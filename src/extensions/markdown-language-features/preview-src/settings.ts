@@ -35,12 +35,40 @@ export function getRawData(key: string): string {
   throw new Error(`Could not load data for ${key}`);
 }
 
-export function getData<T = {}>(key: string): T {
-  return JSON.parse(getRawData(key));
+export function getData(key: string): Record<string, unknown> {
+  const value: unknown = JSON.parse(getRawData(key));
+  if (!isRecord(value)) {
+    throw new Error(`Invalid preview data for ${key}`);
+  }
+  return value;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return !!value && typeof value === "object" && !Array.isArray(value);
+}
+
+function isPreviewSettings(
+  value: Record<string, unknown>,
+): value is Record<string, unknown> & PreviewSettings {
+  return (
+    typeof value.source === "string" &&
+    typeof value.webviewResourceRoot === "string" &&
+    typeof value.scrollEditorWithPreview === "boolean" &&
+    typeof value.disableSecurityWarnings === "boolean" &&
+    typeof value.doubleClickToSwitchToEditor === "boolean"
+  );
 }
 
 export class SettingsManager {
-  #settings: PreviewSettings = getData("data-settings");
+  #settings: PreviewSettings;
+
+  constructor() {
+    const settings = getData("data-settings");
+    if (!isPreviewSettings(settings)) {
+      throw new Error("Invalid preview settings");
+    }
+    this.#settings = settings;
+  }
 
   public get settings(): PreviewSettings {
     return this.#settings;

@@ -29,7 +29,7 @@ interface TaskProgressMessage {
 
 export function activate(context: vscode.ExtensionContext) {
   const provider = {
-    async resolve(request: MarkdownCodeBlockEditorResolveRequest) {
+    resolve(request: MarkdownCodeBlockEditorResolveRequest) {
       const documentKey = request.documentUri.toString();
       let runtimeKey = runtimeKeys.get(documentKey);
       if (!runtimeKey) {
@@ -38,7 +38,7 @@ export function activate(context: vscode.ExtensionContext) {
         runtimeUris.set(runtimeKey, request.documentUri);
       }
 
-      return {
+      return Promise.resolve({
         content: {
           uri: vscode.Uri.joinPath(
             context.extensionUri,
@@ -49,7 +49,7 @@ export function activate(context: vscode.ExtensionContext) {
         runtimeKey,
         contentType: "text",
         initialHeight: 84,
-      };
+      });
     },
 
     async createHostTransport(

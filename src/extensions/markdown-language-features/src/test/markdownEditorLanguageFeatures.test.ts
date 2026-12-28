@@ -35,10 +35,10 @@ suite("Markdown editor diagnostics and completion", () => {
     const commands: vscode.Command[] = [];
     let applied = 0;
     const api: MarkdownCompletionApi = {
-      provide: async (_uri, position, resolveCount) => {
+      provide: (_uri, position, resolveCount) => {
         assert.deepStrictEqual(position, new vscode.Position(2, 2));
         counts.push(resolveCount);
-        return new vscode.CompletionList([item]);
+        return Promise.resolve(new vscode.CompletionList([item]));
       },
       apply: async (edit) => {
         applied++;
@@ -46,8 +46,9 @@ suite("Markdown editor diagnostics and completion", () => {
         text.change(document.getText());
         return result;
       },
-      execute: async (command) => {
+      execute: (command) => {
         commands.push(command);
+        return Promise.resolve();
       },
       ...overrides,
     };
@@ -251,12 +252,12 @@ suite("Markdown editor diagnostics and completion", () => {
       new TestEditorText("i"),
       () => true,
       {
-        provide: async () => new vscode.CompletionList(items),
-        apply: async () => {
-          throw new Error("Unexpected edit");
+        provide: () => Promise.resolve(new vscode.CompletionList(items)),
+        apply: () => {
+          return Promise.reject(new Error("Unexpected edit"));
         },
-        execute: async () => {
-          throw new Error("Unexpected command");
+        execute: () => {
+          return Promise.reject(new Error("Unexpected command"));
         },
       },
     );
@@ -307,7 +308,7 @@ suite("Markdown editor diagnostics and completion", () => {
 
   test("applies resolved additional edits and executes the provider command", async () => {
     const test = await setup({
-      provide: async (_uri, _position, resolveCount) => {
+      provide: (_uri, _position, resolveCount) => {
         const item = new vscode.CompletionItem("Target");
         item.range = new vscode.Range(2, 0, 2, 2);
         if (resolveCount) {
@@ -320,7 +321,7 @@ suite("Markdown editor diagnostics and completion", () => {
             arguments: [42],
           };
         }
-        return new vscode.CompletionList([item]);
+        return Promise.resolve(new vscode.CompletionList([item]));
       },
     });
     await test.features.completions(request);
@@ -394,10 +395,12 @@ suite("Markdown editor diagnostics and completion", () => {
 
   test("refuses a changed item identity when resolving instead of inserting the wrong completion", async () => {
     const test = await setup({
-      provide: async (_uri, _position, count) =>
-        new vscode.CompletionList([
-          new vscode.CompletionItem(count ? "Tampered" : "Target"),
-        ]),
+      provide: (_uri, _position, count) =>
+        Promise.resolve(
+          new vscode.CompletionList([
+            new vscode.CompletionItem(count ? "Tampered" : "Target"),
+          ]),
+        ),
     });
     await test.features.completions(request);
     await assert.rejects(
@@ -409,7 +412,7 @@ suite("Markdown editor diagnostics and completion", () => {
 
   test("compares effective edits when provider resolution drops redundant defaults", async () => {
     const test = await setup({
-      provide: async (_uri, _position, count) => {
+      provide: (_uri, _position, count) => {
         const item = new vscode.CompletionItem("Target");
         if (!count) {
           item.sortText = "Target";
@@ -417,7 +420,7 @@ suite("Markdown editor diagnostics and completion", () => {
           item.insertText = "Target";
           item.range = new vscode.Range(2, 0, 2, 2);
         }
-        return new vscode.CompletionList([item]);
+        return Promise.resolve(new vscode.CompletionList([item]));
       },
     });
     await test.features.completions(request);
@@ -436,7 +439,7 @@ suite("Markdown editor diagnostics and completion", () => {
       /overlapping edits/,
     );
     assert.strictEqual(test.applied, 0);
-    const rejected = await setup({ apply: async () => false });
+    const rejected = await setup({ apply: () => Promise.resolve(false) });
     await rejected.features.completions(request);
     await assert.rejects(
       rejected.features.accept({ requestId: 1, id: "0" }),
@@ -482,8 +485,8 @@ suite("Markdown editor diagnostics and completion", () => {
 
   test("reports a failed follow-up command without hiding the successful insertion", async () => {
     const test = await setup({
-      execute: async () => {
-        throw new Error("Command failed");
+      execute: () => {
+        return Promise.reject(new Error("Command failed"));
       },
     });
     test.item.command = { command: "test.fail", title: "" };

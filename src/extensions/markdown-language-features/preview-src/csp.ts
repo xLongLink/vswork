@@ -25,11 +25,14 @@ export class CspAlerter {
       this.#onCspWarning();
     });
 
-    window.addEventListener("message", (event) => {
-      if (event?.data?.name === "vscode-did-block-svg") {
-        this.#onCspWarning();
-      }
-    });
+    window.addEventListener(
+      "message",
+      (event: MessageEvent<{ name?: unknown }>) => {
+        if (event?.data?.name === "vscode-did-block-svg") {
+          this.#onCspWarning();
+        }
+      },
+    );
   }
 
   public setPoster(poster: MessagePoster) {

@@ -47,7 +47,7 @@ suite("Markdown editor rich link subscriptions", () => {
     });
     controller = new MarkdownEditorRichLinkController(
       document,
-      new MdLinkOpener({ resolveLinkTarget: async () => undefined }),
+      new MdLinkOpener({ resolveLinkTarget: () => Promise.resolve(undefined) }),
       {
         trace: (...args) => {
           errors.push(args);

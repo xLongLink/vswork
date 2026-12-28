@@ -8,7 +8,7 @@ import * as vscode from "vscode";
 export interface Command {
   readonly id: string;
 
-  execute(...args: any[]): unknown;
+  execute(...args: unknown[]): unknown;
 }
 
 export class CommandManager {
@@ -22,21 +22,17 @@ export class CommandManager {
   }
 
   public register<T extends Command>(command: T): vscode.Disposable {
-    this.#registerCommand(command.id, command.execute, command);
+    this.#registerCommand(command.id, command.execute.bind(command));
     return new vscode.Disposable(() => {
       this.#commands.delete(command.id);
     });
   }
 
-  #registerCommand(
-    id: string,
-    impl: (...args: any[]) => unknown,
-    thisArg?: any,
-  ) {
+  #registerCommand(id: string, impl: (...args: unknown[]) => unknown) {
     if (this.#commands.has(id)) {
       return;
     }
 
-    this.#commands.set(id, vscode.commands.registerCommand(id, impl, thisArg));
+    this.#commands.set(id, vscode.commands.registerCommand(id, impl));
   }
 }

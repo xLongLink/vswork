@@ -537,7 +537,7 @@ export class MarkdownEditorProvider
         }[] = [];
         applyingEditorEdit = true;
         bufferedChanges = buffer;
-        let applied = false;
+        let applied: boolean;
         try {
           if (steps.length === 1) {
             const edit = new vscode.WorkspaceEdit();
@@ -933,7 +933,7 @@ export class MarkdownEditorProvider
       prepareRename: (message) => rename.prepare(message),
       rename: (message) => rename.rename(message),
       cancelRename: (message) => rename.cancel(message.requestId),
-      ready: async (_message, _context, { signal }) => {
+      ready: (_message, _context, { signal }) => {
         richLinks.clear();
         webviewReady = true;
         editorWebview.acceptReady();
@@ -942,6 +942,7 @@ export class MarkdownEditorProvider
         postConfiguration();
         postCodeBlockEditorProviders();
         diagnosticsChanged();
+        return Promise.resolve();
       },
 
       resolveCodeBlockEditor: async (message, _context, { signal }) => {
@@ -1946,13 +1947,14 @@ export class MarkdownEditorProvider
       deleteComment: (message) => {
         commentsProvider.deleteComment(message.id);
       },
-      dispose: () =>
+      dispose: () => {
         vscode.Disposable.from(
           commentsProvider,
           onChange,
           onDidRevealComment,
           onReady,
-        ).dispose(),
+        ).dispose();
+      },
     };
   }
 
@@ -2028,12 +2030,12 @@ export class MarkdownEditorProvider
 	<meta name="vscode-markdown-editor-script-nonce" content="${nonce}" />
 	<meta name="vscode-markdown-editor-message-secret" content="${messageSecret}" />
 	<meta id="vscode-markdown-editor-initial-state" content="${initialState}" />
-	<base href="${baseUri}" />
-	<link rel="stylesheet" href="${styleUri}" />
+	<base href="${baseUri.toString()}" />
+	<link rel="stylesheet" href="${styleUri.toString()}" />
 	<title>Markdown Editor</title>
 </head>
 <body>${body}
-	<script nonce="${nonce}" type="module" src="${scriptUri}"></script>
+	<script nonce="${nonce}" type="module" src="${scriptUri.toString()}"></script>
 </body>
 </html>`;
   }

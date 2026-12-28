@@ -242,11 +242,12 @@ suite("Markdown editor initial state", () => {
       linkPresentationRules: [],
     };
     const encoded = encodeWebviewInitialState(state);
+    const roundTrip: unknown = JSON.parse(decodeURIComponent(encoded));
 
     assert.deepStrictEqual(
       {
         containsHtmlAttributeSyntax: /["<>&]/.test(encoded),
-        roundTrip: JSON.parse(decodeURIComponent(encoded)),
+        roundTrip,
       },
       {
         containsHtmlAttributeSyntax: false,

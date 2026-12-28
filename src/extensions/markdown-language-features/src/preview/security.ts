@@ -50,7 +50,7 @@ export class ExtensionContentSecurityPolicyArbiter implements ContentSecurityPol
     // Use new security level setting first
     const level = this.#globalState.get<
       MarkdownPreviewSecurityLevel | undefined
-    >(this.#security_level_key + this.#getRoot(resource), undefined);
+    >(this.#security_level_key + this.#getRoot(resource).toString(), undefined);
     if (typeof level !== "undefined") {
       return level;
     }
@@ -58,7 +58,7 @@ export class ExtensionContentSecurityPolicyArbiter implements ContentSecurityPol
     // Fallback to old trusted workspace setting
     if (
       this.#globalState.get<boolean>(
-        this.#old_trusted_workspace_key + this.#getRoot(resource),
+        this.#old_trusted_workspace_key + this.#getRoot(resource).toString(),
         false,
       )
     ) {
@@ -72,7 +72,7 @@ export class ExtensionContentSecurityPolicyArbiter implements ContentSecurityPol
     level: MarkdownPreviewSecurityLevel,
   ): Thenable<void> {
     return this.#globalState.update(
-      this.#security_level_key + this.#getRoot(resource),
+      this.#security_level_key + this.#getRoot(resource).toString(),
       level,
     );
   }

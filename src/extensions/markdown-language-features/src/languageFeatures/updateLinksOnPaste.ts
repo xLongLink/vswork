@@ -60,10 +60,10 @@ class UpdatePastedLinksEditProvider
       return;
     }
 
-    const metadata = dataTransfer.get(
+    const metadata: unknown = dataTransfer.get(
       UpdatePastedLinksEditProvider.metadataMime,
     )?.value;
-    if (!metadata) {
+    if (typeof metadata !== "string" || !metadata) {
       return;
     }
 

@@ -115,6 +115,7 @@ export async function startClient(
 ): Promise<MdLanguageClient> {
   const mdFileGlob = `**/*.{${markdownFileExtensions.join(",")}}`;
 
+  const i10lLocation: unknown = vscode.l10n.uri?.toJSON();
   const clientOptions: lsp.LanguageClientOptions = {
     documentSelector: markdownLanguageIds,
     synchronize: {
@@ -123,7 +124,7 @@ export async function startClient(
     },
     initializationOptions: {
       markdownFileExtensions,
-      i10lLocation: vscode.l10n.uri?.toJSON(),
+      i10lLocation,
     },
     diagnosticPullOptions: {
       onChange: true,
@@ -219,7 +220,7 @@ export async function startClient(
 
   const watchers = new FileWatcherManager();
 
-  client.onRequest(proto.fs_watcher_create, async (params): Promise<void> => {
+  client.onRequest(proto.fs_watcher_create, (params): Promise<void> => {
     const id = params.id;
     const uri = vscode.Uri.parse(params.uri);
 
@@ -244,10 +245,12 @@ export async function startClient(
         ? undefined
         : () => sendWatcherChange("delete"),
     });
+    return Promise.resolve();
   });
 
-  client.onRequest(proto.fs_watcher_delete, async (params): Promise<void> => {
+  client.onRequest(proto.fs_watcher_delete, (params): Promise<void> => {
     watchers.delete(params.id);
+    return Promise.resolve();
   });
 
   vscode.commands.registerCommand(
@@ -259,7 +262,10 @@ export async function startClient(
 
   vscode.commands.registerCommand(
     "vscodeMarkdownLanguageservice.rename",
-    (uri, pos) => {
+    (
+      uri: Parameters<typeof vscode.Uri.from>[0],
+      pos: { line: number; character: number },
+    ) => {
       return vscode.commands.executeCommand("editor.action.rename", [
         vscode.Uri.from(uri),
         new vscode.Position(pos.line, pos.character),

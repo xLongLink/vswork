@@ -171,39 +171,46 @@ suite("Markdown editor rich links", () => {
     const repository = {
       rootUri,
       state: { remotes: [{ fetchUrl: "https://github.com/owner/repo.git" }] },
-      getCommit: async (ref: string) => ({
-        hash: ref,
-        message: "Hinted commit",
-        shortStat: { insertions: 3, deletions: 2 },
-      }),
+      getCommit: (ref: string) =>
+        Promise.resolve({
+          hash: ref,
+          message: "Hinted commit",
+          shortStat: { insertions: 3, deletions: 2 },
+        }),
     };
     const repositoriesChanged = new vscode.EventEmitter<typeof repository>();
     const resolver = new GitLinkPresentationResolver(
       new ImmutableLinkPresentationCache(),
-      async () => ({
-        enabled: true,
-        getAPI: () => ({
-          repositories: [
-            {
-              ...repository,
-              rootUri: vscode.Uri.file("D:\\repos\\other"),
-              getCommit: async (ref: string) => {
-                unrelatedLookups++;
-                return { hash: ref, message: "Wrong commit" };
+      () =>
+        Promise.resolve({
+          enabled: true,
+          getAPI: () => ({
+            repositories: [
+              {
+                ...repository,
+                rootUri: vscode.Uri.file("D:\\repos\\other"),
+                getCommit: (ref: string) => {
+                  unrelatedLookups++;
+                  return Promise.resolve({
+                    hash: ref,
+                    message: "Wrong commit",
+                  });
+                },
               },
+            ],
+            onDidOpenRepository: repositoriesChanged.event,
+            onDidCloseRepository: repositoriesChanged.event,
+            getRepository: () => null,
+            getRepositoryRoot: (uri) =>
+              Promise.resolve(
+                uri.toString() === rootUri.toString() ? rootUri : null,
+              ),
+            openRepository: (uri) => {
+              opened.push(uri);
+              return Promise.resolve(repository);
             },
-          ],
-          onDidOpenRepository: repositoriesChanged.event,
-          onDidCloseRepository: repositoriesChanged.event,
-          getRepository: () => null,
-          getRepositoryRoot: async (uri) =>
-            uri.toString() === rootUri.toString() ? rootUri : null,
-          openRepository: async (uri) => {
-            opened.push(uri);
-            return repository;
-          },
+          }),
         }),
-      }),
     );
     const read = async (href: string) => {
       const value = resolver.resolve(href, {
@@ -262,7 +269,7 @@ suite("Markdown editor rich links", () => {
         onDidRequestRefresh: refresh.event,
         logger: { trace: () => {} },
       },
-      async () => ({ kind: "file", detail: String(++resolveCount) }),
+      () => Promise.resolve({ kind: "file", detail: String(++resolveCount) }),
       () => ({ kind: "file", status: { kind: "error", label: "Error" } }),
     );
 
@@ -331,15 +338,17 @@ suite("Markdown editor rich links", () => {
   test("caches immutable Git commit presentations without expiry", async () => {
     const cache = new ImmutableLinkPresentationCache();
     let resolveCount = 0;
-    const resolve = async () =>
-      getGitCommitPresentation({
-        hash: "1234567890abcdef",
-        message: "Cached commit",
-        shortStat: {
-          insertions: ++resolveCount,
-          deletions: 0,
-        },
-      });
+    const resolve = () =>
+      Promise.resolve(
+        getGitCommitPresentation({
+          hash: "1234567890abcdef",
+          message: "Cached commit",
+          shortStat: {
+            insertions: ++resolveCount,
+            deletions: 0,
+          },
+        }),
+      );
 
     const href = "https://github.com/microsoft/vscode/commit/1234567890abcdef";
     const first = await cache.get(href, resolve);

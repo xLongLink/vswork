@@ -21,7 +21,7 @@ async function showPreview(
   telemetryReporter: TelemetryReporter,
   uri: vscode.Uri | undefined,
   previewSettings: ShowPreviewSettings,
-): Promise<any> {
+): Promise<void> {
   let resource = uri;
   if (!(resource instanceof vscode.Uri)) {
     if (vscode.window.activeTextEditor) {
@@ -33,7 +33,7 @@ async function showPreview(
   if (!(resource instanceof vscode.Uri)) {
     if (!vscode.window.activeTextEditor) {
       // this is most likely toggling the preview
-      return vscode.commands.executeCommand("markdown.showSource");
+      return vscode.commands.executeCommand<void>("markdown.showSource");
     }
     // nothing found that could be shown or toggled
     return;

@@ -203,15 +203,15 @@ suite("isSafeCopyDestination", () => {
     entries: readonly string[],
   ): Pick<vscode.FileSystem, "stat"> {
     return {
-      stat: async (uri) => {
+      stat: (uri) => {
         const entry = entries.find((e) => e.replace(/@$/, "") === uri.path);
         if (!entry) {
-          throw vscode.FileSystemError.FileNotFound(uri);
+          return Promise.reject(vscode.FileSystemError.FileNotFound(uri));
         }
         const type = entry.endsWith("@")
           ? vscode.FileType.Directory | vscode.FileType.SymbolicLink
           : vscode.FileType.Directory;
-        return { type, ctime: 0, mtime: 0, size: 0 };
+        return Promise.resolve({ type, ctime: 0, mtime: 0, size: 0 });
       },
     };
   }

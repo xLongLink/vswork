@@ -53,6 +53,6 @@ export function generateUuid(): string {
   result += _hex[_data[i++]];
   result += _hex[_data[i++]];
   result += _hex[_data[i++]];
-  result += _hex[_data[i++]];
+  result += _hex[_data[i]];
   return result;
 }

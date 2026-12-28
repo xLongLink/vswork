@@ -75,7 +75,7 @@ interface State {
 const originalState: State = vscode.getState() ?? {};
 const state: State = {
   ...originalState,
-  ...getData<Partial<State>>("data-state"),
+  ...getData("data-state"),
 };
 
 const hasStartingLine =

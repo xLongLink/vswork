@@ -176,7 +176,7 @@ export class GitLinkPresentationResolver implements LinkPresentationResolver {
     }
     throw new AggregateError(
       results
-        .map((result) =>
+        .map((result): unknown =>
           result.status === "rejected" ? result.reason : undefined,
         )
         .filter((error) => error !== undefined),
@@ -343,7 +343,7 @@ interface GitRemote {
   readonly pushUrl?: string;
 }
 
-interface GitCommit extends GitCommitPresentationData {}
+type GitCommit = GitCommitPresentationData;
 
 interface GitCommitResult {
   readonly repository: GitRepository;

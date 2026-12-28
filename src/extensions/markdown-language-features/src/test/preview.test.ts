@@ -73,7 +73,7 @@ function holdNextRenderBody(renderer: MdDocumentRenderer): {
   readonly started: boolean;
   release: () => void;
 } {
-  const original = renderer.renderBody;
+  const original = renderer.renderBody.bind(renderer);
   let release!: () => void;
   const held = new Promise<void>((resolve) => {
     release = resolve;

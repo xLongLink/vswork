@@ -30,12 +30,13 @@ export function createTaskProgressProvider(
   return {
     id: "vscode.markdown.taskProgress",
     selector: { language: "widget:task-progress" },
-    resolve: async () => ({
-      html: taskProgressHtml,
-      runtimeKey: "vscode.markdown.taskProgress",
-      hostTransport: true,
-      initialHeight: 88,
-    }),
+    resolve: () =>
+      Promise.resolve({
+        html: taskProgressHtml,
+        runtimeKey: "vscode.markdown.taskProgress",
+        hostTransport: true,
+        initialHeight: 88,
+      }),
     createHostTransport: () => new TaskProgressHostTransport(counts, labels),
   };
 }

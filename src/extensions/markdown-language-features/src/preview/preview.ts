@@ -56,7 +56,7 @@ export class PreviewDocumentVersion {
 
 interface MarkdownPreviewDelegate {
   getTitle?(resource: vscode.Uri): string;
-  getAdditionalState(): {};
+  getAdditionalState(): object;
   getLineChanges?():
     | MarkdownPreviewLineChanges
     | Promise<MarkdownPreviewLineChanges | undefined>
@@ -115,7 +115,7 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
   #disposed: boolean = false;
 
   readonly #delay = 300;
-  #throttleTimer: any;
+  #throttleTimer: ReturnType<typeof setTimeout> | undefined;
   #forceNextUpdate = false;
 
   readonly #resource: vscode.Uri;
@@ -541,9 +541,10 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
       );
   }
 
-  async #showFileNotFoundError() {
+  #showFileNotFoundError() {
     this.#webviewPanel.webview.html =
       this.#contentProvider.renderFileNotFoundDocument(this.#resource);
+    return Promise.resolve();
   }
 
   #updateWebviewContent(

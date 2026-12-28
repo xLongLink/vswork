@@ -390,10 +390,10 @@ function addNamedHeaderRendering(md: MarkdownIt): void {
     }
   };
 
-  const originalRender = md.render;
+  const originalRender = md.render.bind(md);
   md.render = function (str: string, env?: unknown) {
     slugCounter.clear();
-    return originalRender.call(this, str, env);
+    return originalRender(str, env);
   };
 }
 
