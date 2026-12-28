@@ -811,7 +811,7 @@ export class Repl extends FilterViewPane implements IHistoryNavigationWidget {
       const traverseAndAppend = (node: ITreeNode<IReplElement, FuzzyScore>) => {
         node.children.forEach((child) => {
           if (child.visible) {
-            text += child.element.toString().trimRight() + lineDelimiter;
+            text += child.element.toString().trimEnd() + lineDelimiter;
             if (!child.collapsed && child.children.length) {
               traverseAndAppend(child);
             }

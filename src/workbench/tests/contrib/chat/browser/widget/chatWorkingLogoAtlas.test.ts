@@ -357,7 +357,7 @@ suite("ChatWorkingLogoAtlas", () => {
           ],
         },
       );
-      const held = context.getImageData(0 * 28 + 2, 8 * 28 + 2, 24, 24).data;
+      const held = context.getImageData(2, 8 * 28 + 2, 24, 24).data;
       const expected = $<HTMLCanvasElement>("canvas");
       expected.width = expected.height = 24;
       const expectedContext = expected.getContext("2d", {

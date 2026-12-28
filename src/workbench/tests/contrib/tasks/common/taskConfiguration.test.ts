@@ -2241,7 +2241,7 @@ function assertTaskParseResult(
 
   let index = 0;
   if (expected?.configured) {
-    for (const taskParseResult of expected?.configured) {
+    for (const taskParseResult of expected.configured) {
       assert.strictEqual(
         actual.configured[index]._label,
         taskParseResult.label,
@@ -2251,7 +2251,7 @@ function assertTaskParseResult(
   }
   index = 0;
   if (expected?.custom) {
-    for (const taskParseResult of expected?.custom) {
+    for (const taskParseResult of expected.custom) {
       assert.strictEqual(actual.custom[index]._label, taskParseResult.taskName);
       index++;
     }

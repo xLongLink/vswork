@@ -156,10 +156,7 @@ export class DiffEditorGutter extends Disposable {
           selections.some((s) => Range.areIntersecting(c.modifiedRange, s)),
         ),
       }));
-      if (
-        result.length === 0 ||
-        result.every((r) => r.rangeMappings.length === 0)
-      ) {
+      if (result.every((r) => r.rangeMappings.length === 0)) {
         return emptyArr;
       }
       return result;

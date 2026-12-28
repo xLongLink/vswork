@@ -332,7 +332,7 @@ export function fromNowByDay(
 
   const todayMidnightTime = new Date();
   todayMidnightTime.setHours(0, 0, 0, 0);
-  const yesterdayMidnightTime = new Date(todayMidnightTime.getTime());
+  const yesterdayMidnightTime = new Date(todayMidnightTime);
   yesterdayMidnightTime.setDate(yesterdayMidnightTime.getDate() - 1);
 
   if (date > todayMidnightTime.getTime()) {

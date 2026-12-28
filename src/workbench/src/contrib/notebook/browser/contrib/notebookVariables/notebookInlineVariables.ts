@@ -715,7 +715,7 @@ export class NotebookInlineVariablesController
       if (
         !inBlockComment &&
         lineCommentToken &&
-        line.trimLeft().startsWith(lineCommentToken)
+        line.trimStart().startsWith(lineCommentToken)
       ) {
         const startCol = line.indexOf(lineCommentToken);
         commentRanges.push(

@@ -921,10 +921,10 @@ export class NotebookTextDiffEditor
     this._localStore.add(
       this.notebookDiffViewModel.onDidChangeItems((e) => {
         this._originalWebview?.removeInsets([
-          ...this._originalWebview?.insetMapping.keys(),
+          ...this._originalWebview.insetMapping.keys(),
         ]);
         this._modifiedWebview?.removeInsets([
-          ...this._modifiedWebview?.insetMapping.keys(),
+          ...this._modifiedWebview.insetMapping.keys(),
         ]);
 
         if (

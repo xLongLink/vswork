@@ -1211,7 +1211,7 @@ function isSameMcpServerDetailPresentation(
     equals(a.source?.range, b.source?.range) &&
     a.provenance?.label === b.provenance?.label &&
     a.provenance?.ariaLabel === b.provenance?.ariaLabel &&
-    !a.provenance?.open === !b.provenance?.open &&
+    Boolean(a.provenance?.open) === Boolean(b.provenance?.open) &&
     equals(a.definitionUnavailable, b.definitionUnavailable) &&
     isCustomizationMarketplaceIconEqual(a.icon, b.icon)
   );

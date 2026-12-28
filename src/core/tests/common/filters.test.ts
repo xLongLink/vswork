@@ -391,7 +391,7 @@ suite("Filters", () => {
         boostFullMatch: true,
       },
     );
-    assert.ok(!decoratedWord === !r);
+    assert.strictEqual(Boolean(decoratedWord), Boolean(r));
     if (r) {
       const matches = createMatches(r);
       let actualWord = "";
