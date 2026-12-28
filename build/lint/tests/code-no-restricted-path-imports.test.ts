@@ -4,13 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { RuleTester } from 'oxlint/plugins-dev';
+import { testRule } from './testRule.ts';
 import { suite, test } from 'node:test';
 import { posix } from 'path';
-import rule, { resolveImport } from '../code-no-restricted-path-imports.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
+import { resolveImport } from '../code-no-restricted-path-imports.ts';
 
 const repositoryRoot = posix.normalize(`${import.meta.dirname.replace(/\\/g, '/')}/../../..`);
 const filename = `${repositoryRoot}/src/vs/workbench/contrib/chat/browser/chatTipCatalog.ts`;
@@ -49,7 +46,7 @@ const allowedSources = [
 	'sessions',
 ];
 
-new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } }).run('code-no-restricted-path-imports', rule, {
+testRule('code-no-restricted-path-imports', {
 	valid: [
 		...allowedSources.flatMap(source => importForms.map(form => ({
 			name: `${form.name} of ${source}`,

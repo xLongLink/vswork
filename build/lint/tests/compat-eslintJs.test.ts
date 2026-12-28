@@ -3,14 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RuleTester } from 'oxlint/plugins-dev';
-import { suite, test } from 'node:test';
-import plugin from '../compat/eslintJs.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
-
-const ruleTester = new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } });
+import { testRule } from './testRule.ts';
 
 const multiWindowMessage = 'Use DOM.isMouseEvent() to support multi-window scenarios.';
 const multiWindowOptions = [
@@ -19,7 +12,7 @@ const multiWindowOptions = [
 	{ selector: ':matches(PropertyDefinition, TSParameterProperty, MethodDefinition[key.name!="constructor"])[accessibility="private"]', message: 'Use #private instead' },
 ];
 
-ruleTester.run('no-restricted-syntax', plugin.rules['no-restricted-syntax'], {
+testRule('no-restricted-syntax', {
 	valid: [
 		{ name: 'no options', code: 'const x = a instanceof MouseEvent;' },
 		{ name: 'not matching', code: 'const x = a instanceof KeyboardEvent; class A { constructor(public x: number) { } }', options: multiWindowOptions },
@@ -55,7 +48,7 @@ ruleTester.run('no-restricted-syntax', plugin.rules['no-restricted-syntax'], {
 	],
 });
 
-ruleTester.run('no-buffer-constructor', plugin.rules['no-buffer-constructor'], {
+testRule('no-buffer-constructor', {
 	valid: [
 		{ name: 'factory methods', code: 'Buffer.from(\'x\'); Buffer.alloc(1); Buffer.allocUnsafe(1);' },
 		{ name: 'other callees', code: 'new foo.Buffer(1); globalThis.Buffer(1); new Buffers(1);' },

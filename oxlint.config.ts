@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { OxlintConfig, OxlintOverride } from 'oxlint';
+import type { LintConfig, LintOverride } from './build/lint/config/types.ts';
 import { lintExcludedSources } from './build/filters.ts';
 import { correctnessExceptions } from './build/lint/config/correctnessExceptions.ts';
 import { explicitAnyExclusions } from './build/lint/config/explicitAnyExclusions.ts';
@@ -41,7 +41,7 @@ const chatMustNotImportSessions = {
 	'message': 'contrib/chat must not import from contrib/sessions: Sessions depends on chat, never the reverse. See https://github.com/microsoft/vscode/issues/346756'
 };
 
-const overrides: OxlintOverride[] = [
+const overrides: LintOverride[] = [
 	...correctnessExceptions,
 	// All files (JS and TS)
 	{
@@ -881,4 +881,4 @@ export default {
 		{ name: 'ts-eslint-js', specifier: './build/lint/compat/typescriptEslintJs.ts' },
 	],
 	overrides,
-} satisfies OxlintConfig;
+} satisfies LintConfig;

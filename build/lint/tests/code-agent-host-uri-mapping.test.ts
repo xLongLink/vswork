@@ -4,14 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { RuleTester } from 'oxlint/plugins-dev';
+import { testRule } from './testRule.ts';
 import { getRepositoryFileRules } from '../../lib/oxlintConfig.ts';
-import { suite, test } from 'node:test';
+import { test } from 'node:test';
 import { posix } from 'path';
-import rule from '../code-agent-host-uri-mapping.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
 
 const repositoryRoot = posix.normalize(`${import.meta.dirname.replace(/\\/g, '/')}/../../..`);
 const featureFiles = [
@@ -21,7 +17,7 @@ const featureFiles = [
 const agentHostFilename = `${repositoryRoot}/${featureFiles[0]}`;
 const otherFilename = `${repositoryRoot}/src/vs/workbench/contrib/files/browser/consumer.ts`;
 
-new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } }).run('code-agent-host-uri-mapping', rule, {
+testRule('code-agent-host-uri-mapping', {
 	valid: [
 		{
 			name: 'owning connection resource mappers',

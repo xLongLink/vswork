@@ -5,18 +5,14 @@
 
 import assert from 'assert';
 import { suite, test } from 'node:test';
-import { RuleTester } from 'oxlint/plugins-dev';
+import { testRule } from './testRule.ts';
 import { getRepositoryFileRules } from '../../lib/oxlintConfig.ts';
-import rule from '../code-prefer-event-or-observable.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
 
 const checkPublicMethods = [{ checkPublicMethods: true }];
 const constructorErrors = [{ messageId: 'constructorCallback', data: { name: 'callback' } }];
 const methodErrors = [{ messageId: 'methodCallback', data: { name: 'callback' } }];
 
-new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } }).run('code-prefer-event-or-observable', rule, {
+testRule('code-prefer-event-or-observable', {
 	valid: [
 		`class C { constructor(value: string) {} }`,
 		`class C { constructor(service: IService) {} }`,

@@ -4,13 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { RuleTester } from 'oxlint/plugins-dev';
+import { testRule } from './testRule.ts';
 import { suite, test } from 'node:test';
 import { resolve } from 'path';
-import rule, { createLayeringChecker } from '../code-layering.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
+import { createLayeringChecker } from '../code-layering.ts';
 
 const layers = { 'common': [], 'node': ['common'], 'vscode': ['common'], 'vscode-node': ['common', 'vscode', 'node'] };
 const options = [layers];
@@ -31,7 +28,7 @@ suite('createLayeringChecker', () => {
 	});
 });
 
-new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } }).run('code-layering', rule, {
+testRule('code-layering', {
 	valid: [
 		{ filename: commonFile, options, code: `import { x } from '../../vscodeTypes';` },
 		{ filename: commonFile, options, code: `const x = import('../common/x');` },

@@ -3,16 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RuleTester } from 'oxlint/plugins-dev';
-import { suite, test } from 'node:test';
-import rule from '../code-class-name-pascal-case.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
+import { testRule } from './testRule.ts';
 
 const error = (name: string) => ({ message: `Class name \`${name}\` must match one of the following formats: PascalCase` });
 
-new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } }).run('code-class-name-pascal-case', rule, {
+testRule('code-class-name-pascal-case', {
 	valid: [
 		{ name: 'PascalCase', code: `class SignService {}` },
 		{ name: 'anonymous class expression', code: `const service = class {};` },

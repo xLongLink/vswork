@@ -3,15 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { suite, test } from 'node:test';
-import { RuleTester } from 'oxlint/plugins-dev';
-import rule from '../code-no-bracket-notation-for-identifiers.ts';
+import { testRule } from './testRule.ts';
 
-
-RuleTester.describe = suite;
-RuleTester.it = test;
-
-new RuleTester({ languageOptions: { sourceType: 'module' } }).run('code-no-bracket-notation-for-identifiers', rule, {
+testRule('code-no-bracket-notation-for-identifiers', {
 	valid: [
 		'object.property;',
 		'object[computedProperty];',
@@ -101,4 +95,4 @@ new RuleTester({ languageOptions: { sourceType: 'module' } }).run('code-no-brack
 			errors: [{ messageId: 'noBracketNotation', data: { property } }],
 		})),
 	],
-});
+}, 'js');

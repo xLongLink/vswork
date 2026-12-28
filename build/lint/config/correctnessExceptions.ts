@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { OxlintOverride } from 'oxlint';
+import type { LintOverride } from './types.ts';
 import { typeAwareLintFolders } from './typeAware.ts';
 
 // Narrow or remove these exceptions as existing violations are fixed.
-export const correctnessExceptions: OxlintOverride[] = [
+export const correctnessExceptions: LintOverride[] = [
 	{
 		files: ['**/*'],
 		rules: {

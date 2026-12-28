@@ -3,16 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RuleTester } from 'oxlint/plugins-dev';
-import { suite, test } from 'node:test';
-import plugin from '../compat/jsdoc.ts';
+import { testRule } from './testRule.ts';
 
-RuleTester.describe = suite;
-RuleTester.it = test;
-
-const ruleTester = new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } });
-
-ruleTester.run('check-tag-names', plugin.rules['check-tag-names'], {
+testRule('check-tag-names', {
 	valid: [
 		'/** @hidden\n * @reference Foo\n * @note See {@link Foo}\n * @return A value */\ndeclare function f(): number;',
 		'/** Example:\n * ```ts\n * @decorator\n * ```\n * @template T */\ninterface Box<T> {}',
@@ -33,7 +26,7 @@ ruleTester.run('check-tag-names', plugin.rules['check-tag-names'], {
 	],
 });
 
-ruleTester.run('require-returns', plugin.rules['require-returns'], {
+testRule('require-returns', {
 	valid: [
 		'/** @returns A value */\nexport declare function f(): string;',
 		'/** @inheritdoc */\ndeclare function f(): number;',
@@ -62,7 +55,7 @@ ruleTester.run('require-returns', plugin.rules['require-returns'], {
 	],
 });
 
-ruleTester.run('no-types', plugin.rules['no-types'], {
+testRule('no-types', {
 	valid: [
 		'/**\n * @param a The a.\n * @returns The result.\n */\nfunction f(a: string): number { return 1; }',
 		'/** @param {string} a The a. */\ninterface I { a: string }',
@@ -107,7 +100,7 @@ ruleTester.run('no-types', plugin.rules['no-types'], {
 	],
 });
 
-ruleTester.run('no-multi-asterisks', plugin.rules['no-multi-asterisks'], {
+testRule('no-multi-asterisks', {
 	valid: [
 		{ code: '/**\n * *bold* text\n */\nconst a = 1;', options: [{ allowWhitespace: true }] },
 		{ code: '/** Text. */\nconst a = 1;', options: [{ allowWhitespace: true }] },
@@ -152,7 +145,7 @@ const requireJsdocOptions = [{
 	contexts: ['TSInterfaceDeclaration', 'TSPropertySignature', 'TSMethodSignature', 'TSDeclareFunction', 'ClassDeclaration', 'MethodDefinition', 'PropertyDeclaration', 'TSEnumDeclaration', 'TSEnumMember', 'ExportNamedDeclaration'],
 }];
 
-ruleTester.run('require-jsdoc', plugin.rules['require-jsdoc'], {
+testRule('require-jsdoc', {
 	valid: [
 		{
 			code: [
@@ -248,7 +241,7 @@ ruleTester.run('require-jsdoc', plugin.rules['require-jsdoc'], {
 
 const checkParamNamesOptions = [{ enableFixer: false, checkDestructured: false }];
 
-ruleTester.run('check-param-names', plugin.rules['check-param-names'], {
+testRule('check-param-names', {
 	valid: [
 		{ code: '/**\n * @param a The a.\n * @param b The b.\n */\nexport function f(a: string, b: number): void;', options: checkParamNamesOptions },
 		{ code: '/**\n * @param a The a.\n */\nexport function f(this: Window, a: string): void;', options: checkParamNamesOptions },
@@ -286,7 +279,7 @@ ruleTester.run('check-param-names', plugin.rules['check-param-names'], {
 	],
 });
 
-ruleTester.run('tag-lines', plugin.rules['tag-lines'], {
+testRule('tag-lines', {
 	valid: [
 		'/**\n * Description.\n * @param a The a.\n * @returns The result.\n */\nfunction f(a: string) { }',
 		'/**\n * Description.\n *\n * More description.\n */\nfunction f(a: string) { }',
@@ -306,7 +299,7 @@ ruleTester.run('tag-lines', plugin.rules['tag-lines'], {
 	],
 });
 
-ruleTester.run('valid-types', plugin.rules['valid-types'], {
+testRule('valid-types', {
 	valid: [
 		'/**\n * @param {string} a The a.\n * @returns {Promise<void>} The result.\n */\nfunction f(a) { }',
 		'/**\n * @typedef {{ a: string; b?: (x: number) => void }} Foo\n * @template T\n * @see {@link Foo}\n * @memberof Foo#\n * @module foo/bar\n */\nconst a = 1;',

@@ -3,18 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { suite, test } from 'node:test';
-import { RuleTester } from 'oxlint/plugins-dev';
+import { testRule } from './testRule.ts';
 import { resolve } from 'path';
-import rule from '../code-no-timeout-polling-loop.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
 
 const filename = resolve(import.meta.dirname, '../../../src/vs/workbench/test/browser/example.test.ts');
 const errors = [{ messageId: 'polling' }];
 
-new RuleTester({ languageOptions: { sourceType: 'module' } }).run('code-no-timeout-polling-loop', rule, {
+testRule('code-no-timeout-polling-loop', {
 	valid: [
 		// the loop does work besides waiting
 		{ filename, code: `async function f() { for (const chunk of chunks) { emitter.fire(chunk); await timeout(10); } }` },
@@ -80,4 +75,4 @@ new RuleTester({ languageOptions: { sourceType: 'module' } }).run('code-no-timeo
 		// fake timers disabled
 		{ filename, code: `test('x', () => runWithFakedTimers({ useFakeTimers: false }, async () => { while (!done) { await timeout(1); } }));`, errors },
 	],
-});
+}, 'js');

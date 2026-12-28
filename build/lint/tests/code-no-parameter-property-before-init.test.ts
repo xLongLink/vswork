@@ -3,17 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { suite, test } from 'node:test';
-import { RuleTester } from 'oxlint/plugins-dev';
-import rule from '../code-no-parameter-property-before-init.ts';
-
-RuleTester.describe = suite;
-RuleTester.it = test;
+import { testRule } from './testRule.ts';
 
 const direct = (name: string) => ({ messageId: 'direct', data: { name } });
 const indirect = (name: string, path: string) => ({ messageId: 'indirect', data: { name, path } });
 
-new RuleTester({ languageOptions: { sourceType: 'module', parserOptions: { lang: 'ts' } } }).run('code-no-parameter-property-before-init', rule, {
+testRule('code-no-parameter-property-before-init', {
 	valid: [
 		// The constructor runs after the parameter properties are assigned.
 		`class C { constructor(private readonly s: S) { this.s.run(); } }`,
