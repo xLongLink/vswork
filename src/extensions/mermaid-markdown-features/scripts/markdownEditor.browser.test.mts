@@ -157,10 +157,10 @@ it("renders diagrams at their natural size in the VS Code theme, and follows edi
     const mindmap = await frame.evaluate(() => {
       const nodes = [...document.querySelectorAll("g.node")];
       const root = nodes
-        .find((node) => node.textContent!.trim() === "Project")!
+        .find((node) => node.textContent.trim() === "Project")!
         .getBoundingClientRect();
       const children = nodes
-        .filter((node) => node.textContent!.trim() !== "Project")
+        .filter((node) => node.textContent.trim() !== "Project")
         .map((node) => node.getBoundingClientRect());
       return {
         childAboveRoot: children.some((child) => child.bottom <= root.top),
@@ -193,7 +193,7 @@ it("renders diagrams at their natural size in the VS Code theme, and follows edi
           (cluster) =>
             cluster
               .querySelector(".cluster-label")!
-              .textContent!.trim()
+              .textContent.trim()
               .startsWith(name),
         )!;
         const rect = cluster.querySelector("rect")!;

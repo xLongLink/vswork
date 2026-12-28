@@ -12,6 +12,17 @@ import { chromium } from "playwright";
 import { renderMermaidEditorHtml } from "../src/markdownEditor/editorHtml.ts";
 import { bundleScript } from "./bundleScript.mts";
 
+declare global {
+  interface Window {
+    mermaidInteractiveTest: {
+      setReadOnly(readOnly: boolean): void;
+      reuse(text: string, readOnly: boolean): void;
+      getText(): string;
+      reportedHeights: number[];
+    };
+  }
+}
+
 it("keeps read-only mode untouched, toggles interactivity live, and edits labels without stray native selection", async () => {
   const [guest, host] = await Promise.all([
     bundleScript(`import './preview-src/markdownEditor/index';`),
