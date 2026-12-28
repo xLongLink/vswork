@@ -427,6 +427,7 @@ suite("Types", () => {
   });
 
   suite("isOneOf", () => {
+    const undefinedValue = (): undefined | null => undefined;
     suite("success", () => {
       suite("string", () => {
         test("type", () => {
@@ -528,7 +529,7 @@ suite("Types", () => {
 
         test("subtype", () => {
           assert.doesNotThrow(() => {
-            let item: undefined | null;
+            const item = undefinedValue();
             const list: undefined[] = [undefined];
 
             assert(
@@ -735,7 +736,7 @@ suite("Types", () => {
 
         test("subtype", () => {
           assert.throws(() => {
-            let item: undefined | null;
+            const item = undefinedValue();
             const list: (undefined | null)[] = [null];
 
             assert(isOneOf(item, list), "undefined must be one of: null");
@@ -744,7 +745,7 @@ suite("Types", () => {
 
         test("empty", () => {
           assert.throws(() => {
-            let item: undefined | null;
+            const item = undefinedValue();
             const list: (undefined | null)[] = [];
 
             assert(isOneOf(item, list), "undefined must be one of: empty");

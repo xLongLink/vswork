@@ -158,6 +158,10 @@ class CancellationStore implements IDisposable {
   private readonly _store = new MutableDisposable<DisposableStore>();
   private _tokenSource = new CancellationTokenSource();
 
+  cancel() {
+    this._tokenSource.cancel();
+  }
+
   dispose() {
     this._store.dispose();
     this._tokenSource.dispose(true);
@@ -316,13 +320,13 @@ export class InlayHintsController implements IEditorContribution {
       }),
     );
 
-    let cts: CancellationTokenSource | undefined;
     const watchedProviders = new Set<languages.InlayHintsProvider>();
-
-    this._sessionDisposables.add(model.onWillDispose(() => cts?.cancel()));
 
     const cancellationStore = this._sessionDisposables.add(
       new CancellationStore(),
+    );
+    this._sessionDisposables.add(
+      model.onWillDispose(() => cancellationStore.cancel()),
     );
 
     const scheduler = new RunOnceScheduler(async () => {
@@ -387,7 +391,7 @@ export class InlayHintsController implements IEditorContribution {
     const cursor = this._sessionDisposables.add(new MutableDisposable());
     this._sessionDisposables.add(
       this._editor.onDidChangeModelContent((e) => {
-        cts?.cancel();
+        cancellationStore.cancel();
 
         // mark current cursor position and time after which the whole can be updated/redrawn
         const delay = Math.max(scheduler.delay, 800);

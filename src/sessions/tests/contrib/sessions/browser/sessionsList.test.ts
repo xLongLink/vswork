@@ -678,7 +678,11 @@ suite("Sessions - SessionsList", () => {
         clickRow(twistie);
         assert.deepStrictEqual(
           [collapsed, state()],
-          Array(2).fill({ visible: true, clickable: true, clearOfTitle: true }),
+          Array.from({ length: 2 }, () => ({
+            visible: true,
+            clickable: true,
+            clearOfTitle: true,
+          })),
         );
       });
 
@@ -5751,7 +5755,7 @@ suite("Sessions - SessionsList", () => {
               args: [],
             },
           ],
-          events: Array(2).fill({
+          events: Array.from({ length: 2 }, () => ({
             name: "chatCustomizationEntryPoint.interaction",
             data: {
               action: "buttonClicked",
@@ -5760,7 +5764,7 @@ suite("Sessions - SessionsList", () => {
               windowKind: "agents",
               target: "none",
             },
-          }),
+          })),
         },
       );
     });
@@ -8465,18 +8469,18 @@ suite("Sessions - SessionsList", () => {
           {
             initial: { color: "", interactionColors: ["", "", "", ""] },
             contrasts: Array(40).fill(true),
-            interactionColors: Array(12).fill({
+            interactionColors: Array.from({ length: 12 }, () => ({
               label: "rgb(229, 229, 16)",
               icon: "rgb(229, 229, 16)",
-            }),
-            highContrast: Array(2).fill({
+            })),
+            highContrast: Array.from({ length: 2 }, () => ({
               color: "",
               interactionColors: ["", "", "", ""],
-            }),
-            translucentBackgrounds: Array(3).fill({
+            })),
+            translucentBackgrounds: Array.from({ length: 3 }, () => ({
               color: "",
               interactionColors: ["", "", "", ""],
-            }),
+            })),
             reset: { color: "", interactionColors: ["", "", "", ""] },
           },
         );
@@ -8768,11 +8772,11 @@ suite("Sessions - SessionsList", () => {
 
       assert.deepStrictEqual(
         [workspaceRow, groupRow, sessionRow].map(feedbackGeometry),
-        Array(3).fill({
+        Array.from({ length: 3 }, () => ({
           borderRadius: "0px",
           marginLeft: "0px",
           marginRight: "0px",
-        }),
+        })),
       );
     });
   });
@@ -10057,7 +10061,9 @@ suite("Sessions - SessionsList", () => {
           },
           {
             vscode: hidden,
-            unknownApplications: Array(4).fill(hidden),
+            unknownApplications: Array.from({ length: 4 }, () => ({
+              ...hidden,
+            })),
             external: cliBadge,
             continued: cliBadge,
             vscodeAgentsWindow: hidden,
@@ -13905,21 +13911,21 @@ suite("Sessions - SessionsList", () => {
         assert.deepStrictEqual(
           { initial, updated, cleared, remainingHovers: hovers.size },
           {
-            initial: Array(2).fill({
+            initial: Array.from({ length: 2 }, () => ({
               row: ["+12", "-4"],
               hover: ["+12", "-4"],
               files: true,
-            }),
-            updated: Array(2).fill({
+            })),
+            updated: Array.from({ length: 2 }, () => ({
               row: ["+30", "-10"],
               hover: ["+30", "-10"],
               files: true,
-            }),
-            cleared: Array(2).fill({
+            })),
+            cleared: Array.from({ length: 2 }, () => ({
               row: [undefined, undefined],
               hover: [undefined, undefined],
               files: false,
-            }),
+            })),
             remainingHovers: 0,
           },
         );
@@ -14136,16 +14142,19 @@ suite("Sessions - SessionsList", () => {
         adoptedApplication,
       },
       {
-        snapshots: Array(2).fill({
+        snapshots: Array.from({ length: 2 }, () => ({
           buttonType: "button",
           rows: ["Created in · Copilot CLI"],
-        }),
-        opened: Array(2).fill({
+        })),
+        opened: Array.from({ length: 2 }, () => ({
           uri: `command:${SHOW_SESSION_APPLICATION_FILTERS_COMMAND_ID}`,
           options: { allowCommands: true },
-        }),
+        })),
         vscodeApplication: undefined,
-        unknownApplications: Array(4).fill([undefined, undefined]),
+        unknownApplications: Array.from({ length: 4 }, () => [
+          undefined,
+          undefined,
+        ]),
         customApplication: "Custom Client",
         adoptedApplication: "Custom Client",
       },

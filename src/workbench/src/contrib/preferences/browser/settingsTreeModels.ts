@@ -521,14 +521,15 @@ export class SettingsTreeSettingElement extends SettingsTreeElement {
         inspected.value,
       ) ?? inspected.policyValue;
     this.hasPolicyValue = policyValue !== undefined;
+    const properties = Registry.as<IConfigurationRegistry>(
+      Extensions.Configuration,
+    ).getConfigurationProperties();
     this.policyValueDescription =
       inspected.policyValue !== undefined
-        ? Registry.as<IConfigurationRegistry>(Extensions.Configuration)
-            .getConfigurationProperties()
-            [this.setting.key]?.policyValueDescription?.(
-              inspected.policyValue,
-              inspected[targetSelector],
-            )
+        ? properties[this.setting.key]?.policyValueDescription?.(
+            inspected.policyValue,
+            inspected[targetSelector],
+          )
         : undefined;
     this.managedDefaultDescription = this.hasPolicyValue
       ? undefined
@@ -1397,7 +1398,7 @@ export const enum SearchResultIdx {
 }
 
 export class SearchResultModel extends SettingsTreeModel {
-  private rawSearchResults: ISearchResult[] | null = null;
+  private rawSearchResults: (ISearchResult | undefined)[] | null = null;
   private cachedUniqueSearchResults: Map<boolean, ISearchResult | null>;
   private newExtensionSearchResults: ISearchResult | null = null;
   private searchResultCount: number | null = null;
@@ -1563,7 +1564,7 @@ export class SearchResultModel extends SettingsTreeModel {
       );
 
       this.newExtensionSearchResults =
-        this.rawSearchResults[SearchResultIdx.NewExtensions];
+        this.rawSearchResults[SearchResultIdx.NewExtensions] ?? null;
     }
     combinedFilterMatches = this.sortResults(combinedFilterMatches);
     const result = {
@@ -1574,7 +1575,7 @@ export class SearchResultModel extends SettingsTreeModel {
     return result;
   }
 
-  getRawResults(): ISearchResult[] {
+  getRawResults(): (ISearchResult | undefined)[] {
     return this.rawSearchResults ?? [];
   }
 
@@ -1642,12 +1643,12 @@ export class SearchResultModel extends SettingsTreeModel {
     if (this.rawSearchResults && order === SearchResultIdx.Local) {
       // To prevent the Settings editor from showing
       // stale remote results mid-search.
-      delete this.rawSearchResults[SearchResultIdx.Remote];
+      this.rawSearchResults[SearchResultIdx.Remote] = undefined;
     }
 
     this.rawSearchResults ??= [];
     if (!result) {
-      delete this.rawSearchResults[order];
+      this.rawSearchResults[order] = undefined;
       return;
     }
 

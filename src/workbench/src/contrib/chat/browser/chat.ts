@@ -766,7 +766,7 @@ export interface IChatWidget {
   getCodeBlockInfoForEditor(uri: URI): IChatCodeBlockInfo | undefined;
   getCodeBlockInfosForResponse(
     response: IChatResponseViewModel,
-  ): IChatCodeBlockInfo[];
+  ): (IChatCodeBlockInfo | undefined)[];
   getFileTreeInfosForResponse(
     response: IChatResponseViewModel,
   ): IChatFileTreeInfo[];

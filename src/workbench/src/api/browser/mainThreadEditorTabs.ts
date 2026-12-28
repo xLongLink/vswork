@@ -676,38 +676,38 @@ export class MainThreadEditorTabs implements MainThreadEditorTabsShape {
       case GroupModelChangeKind.EDITOR_LABEL:
         if (event.editor !== undefined && event.editorIndex !== undefined) {
           this._onDidTabLabelChange(groupId, event.editor, event.editorIndex);
-          break;
         }
+        break;
       case GroupModelChangeKind.EDITOR_OPEN:
         if (event.editor !== undefined && event.editorIndex !== undefined) {
           this._onDidTabOpen(groupId, event.editor, event.editorIndex);
-          break;
         }
+        break;
       case GroupModelChangeKind.EDITOR_CLOSE:
         if (event.editorIndex !== undefined) {
           this._onDidTabClose(groupId, event.editorIndex);
-          break;
         }
+        break;
       case GroupModelChangeKind.EDITOR_ACTIVE:
         if (event.editorIndex !== undefined) {
           this._onDidTabActiveChange(groupId, event.editorIndex);
-          break;
         }
+        break;
       case GroupModelChangeKind.EDITOR_DIRTY:
         if (event.editorIndex !== undefined && event.editor !== undefined) {
           this._onDidTabDirty(groupId, event.editorIndex, event.editor);
-          break;
         }
+        break;
       case GroupModelChangeKind.EDITOR_STICKY:
         if (event.editorIndex !== undefined && event.editor !== undefined) {
           this._onDidTabPinChange(groupId, event.editorIndex, event.editor);
-          break;
         }
+        break;
       case GroupModelChangeKind.EDITOR_PIN:
         if (event.editorIndex !== undefined && event.editor !== undefined) {
           this._onDidTabPreviewChange(groupId, event.editorIndex, event.editor);
-          break;
         }
+        break;
       case GroupModelChangeKind.EDITOR_TRANSIENT:
         // Currently not exposed in the API
         break;
@@ -729,8 +729,10 @@ export class MainThreadEditorTabs implements MainThreadEditorTabsShape {
             event.oldEditorIndex,
             event.editor,
           );
-          break;
+        } else {
+          this._createTabsModel();
         }
+        break;
       default:
         // If it's not an optimized case we rebuild the tabs model from scratch
         this._createTabsModel();

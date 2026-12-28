@@ -2033,14 +2033,14 @@ export interface TextEdit {
 }
 
 /** @internal */
-export abstract class TextEdit {
-  static asEditOperation(edit: TextEdit): ISingleEditOperation {
+export namespace TextEdit {
+  export function asEditOperation(edit: TextEdit): ISingleEditOperation {
     const range = Range.lift(edit.range);
     return range.isEmpty()
       ? EditOperation.insert(range.getStartPosition(), edit.text) // moves marker
       : EditOperation.replace(range, edit.text);
   }
-  static isTextEdit(thing: unknown): thing is TextEdit {
+  export function isTextEdit(thing: unknown): thing is TextEdit {
     const possibleTextEdit = thing as TextEdit;
     return (
       typeof possibleTextEdit.text === "string" &&

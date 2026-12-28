@@ -970,13 +970,13 @@ export class NKeyMap<TValue, TKeys extends (string | boolean | number)[]> {
       currentMap = nextMap;
       maps.push(currentMap);
     }
-    const deleted = currentMap.delete(keys[keys.length - 1]);
-    for (let i = keys.length - 2; deleted && i >= 0; i--) {
-      if (maps[i + 1].size === 0) {
-        maps[i].delete(keys[i]);
-      }
+    if (!currentMap.delete(keys[keys.length - 1])) {
+      return false;
     }
-    return deleted;
+    for (let i = keys.length - 2; i >= 0 && maps[i + 1].size === 0; i--) {
+      maps[i].delete(keys[i]);
+    }
+    return true;
   }
 
   public deleteAll(...keys: Partial<TKeys>): boolean {
@@ -995,13 +995,13 @@ export class NKeyMap<TValue, TKeys extends (string | boolean | number)[]> {
       currentMap = nextMap;
       maps.push(currentMap);
     }
-    const deleted = currentMap.delete(keys[keys.length - 1]);
-    for (let i = keys.length - 2; deleted && i >= 0; i--) {
-      if (maps[i + 1].size === 0) {
-        maps[i].delete(keys[i]);
-      }
+    if (!currentMap.delete(keys[keys.length - 1])) {
+      return false;
     }
-    return deleted;
+    for (let i = keys.length - 2; i >= 0 && maps[i + 1].size === 0; i--) {
+      maps[i].delete(keys[i]);
+    }
+    return true;
   }
 
   public clear(): void {

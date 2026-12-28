@@ -322,7 +322,10 @@ suite("Request Service - Electron redirects", () => {
           body: "",
           redirectModes: Array(21).fill("manual"),
         },
-        credentials: [credentials, ...Array(20).fill(noCredentials)],
+        credentials: [
+          credentials,
+          ...Array.from({ length: 20 }, () => ({ ...noCredentials })),
+        ],
       },
     );
   });

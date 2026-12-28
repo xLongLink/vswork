@@ -1529,11 +1529,11 @@ suite("BrowserViewWorkbenchService", () => {
         associatedResource: options.associatedResource,
         initialUrl: options.initialUrl,
       })),
-      Array(2).fill({
+      Array.from({ length: 2 }, () => ({
         session: { scope: BrowserViewStorageScope.Ephemeral },
         associatedResource: undefined,
         initialUrl: "file:///Users/me/index.html",
-      }),
+      })),
     );
   });
 

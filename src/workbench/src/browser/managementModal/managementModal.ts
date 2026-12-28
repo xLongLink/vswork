@@ -2652,7 +2652,10 @@ export class ManagementModalWidget<T>
     const toolbar = this.headerToolBar;
     const items: { readonly index: number; readonly element: HTMLElement }[] =
       [];
-    for (let index = 0; toolbar && index < toolbar.getItemsLength(); index++) {
+    if (!toolbar) {
+      return items;
+    }
+    for (let index = 0; index < toolbar.getItemsLength(); index++) {
       const element = toolbar.getItemElement(index);
       if (element && toolbar.getItemAction(index)?.id !== Separator.ID) {
         items.push({ index, element });

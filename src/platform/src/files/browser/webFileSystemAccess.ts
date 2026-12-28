@@ -57,13 +57,13 @@ export namespace WebFileSystemObserver {
   }
 }
 
-export interface FileSystemObserver {
-  new (
+export declare class FileSystemObserver {
+  constructor(
     callback: (
       records: FileSystemObserverRecord[],
       observer: FileSystemObserver,
     ) => void,
-  ): FileSystemObserver;
+  );
 
   observe(handle: FileSystemHandle): Promise<void>;
   observe(
@@ -106,18 +106,4 @@ export interface FileSystemObserverRecord {
    * The former location of a moved handle. Available only when the type is "moved".
    */
   readonly relativePathMovedFrom?: string[];
-}
-
-export declare class FileSystemObserver {
-  constructor(
-    callback: (
-      records: FileSystemObserverRecord[],
-      observer: FileSystemObserver,
-    ) => void,
-  );
-
-  observe(
-    handle: FileSystemHandle,
-    options?: { recursive: boolean },
-  ): Promise<void>;
 }

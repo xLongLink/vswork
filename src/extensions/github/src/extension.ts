@@ -155,7 +155,7 @@ function initializeGitExtension(
               ),
             ),
           );
-          disposables.add(new GitHubCanonicalUriProvider(gitAPI));
+          disposables.add(new GitHubCanonicalUriProvider());
           disposables.add(new VscodeDevShareProvider(gitAPI));
           setGitHubContext(gitAPI, disposables);
 

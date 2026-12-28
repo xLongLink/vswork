@@ -794,9 +794,7 @@ export class NotebookMultiCursorController
         this.word,
         {
           cellIndex: index,
-          position: focusedCell
-            .getSelections()
-            [focusedCell.getSelections().length - 1].getEndPosition(),
+          position: focusedCell.getSelections().at(-1)!.getEndPosition(),
         },
         false,
         true,

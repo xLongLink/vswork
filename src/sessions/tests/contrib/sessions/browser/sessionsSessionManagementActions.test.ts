@@ -223,10 +223,10 @@ suite("Sessions - Session management actions", () => {
     }
     assert.deepStrictEqual(
       calls,
-      Array(2).fill({
+      Array.from({ length: 2 }, () => ({
         commandId: AICustomizationManagementCommands.OpenEditor,
         target: { sessionResource: session.resource },
-      }),
+      })),
     );
   });
 

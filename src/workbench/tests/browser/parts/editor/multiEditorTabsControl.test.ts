@@ -364,7 +364,8 @@ suite("MultiEditorTabsControl", () => {
   function hoverTab(tabIndex: number): void {
     container
       .querySelectorAll(".tabs-container > .tab")
-      [tabIndex].dispatchEvent(new MouseEvent(EventType.MOUSE_ENTER));
+      .item(tabIndex)
+      .dispatchEvent(new MouseEvent(EventType.MOUSE_ENTER));
   }
 
   function moveMouseOverTabs(altKey: boolean): void {
@@ -378,7 +379,8 @@ suite("MultiEditorTabsControl", () => {
   function mouseDownOnTabAction(tabIndex: number, altKey: boolean): void {
     container
       .querySelectorAll(".tabs-container > .tab")
-      [tabIndex].querySelector(".tab-actions .action-label")!
+      .item(tabIndex)
+      .querySelector(".tab-actions .action-label")!
       .dispatchEvent(
         new MouseEvent(EventType.MOUSE_DOWN, {
           altKey,

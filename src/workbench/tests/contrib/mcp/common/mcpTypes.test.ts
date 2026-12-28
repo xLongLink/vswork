@@ -494,14 +494,14 @@ suite("MCP Types", () => {
     );
     assert.deepStrictEqual(
       policies,
-      Array(4).fill({
+      Array.from({ length: 4 }, () => ({
         network: { allowedDomains: [], deniedDomains: ["blocked.test"] },
         filesystem: {
           allowWrite: [],
           denyRead: ["/private"],
           denyWrite: ["/readonly"],
         },
-      }),
+      })),
     );
   });
 

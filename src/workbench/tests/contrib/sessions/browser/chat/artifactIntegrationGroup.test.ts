@@ -935,7 +935,8 @@ suite("Artifact Integration Groups", () => {
     const actions = (index: number) => [
       ...f
         .rows()
-        [index].querySelectorAll<HTMLElement>(".artifact-group-row-action"),
+        .at(index)!
+        .querySelectorAll<HTMLElement>(".artifact-group-row-action"),
     ];
     actions(0)[1].click();
     const afterPin = !!f.dropdown();

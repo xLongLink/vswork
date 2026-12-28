@@ -645,13 +645,12 @@ suite("Issue reporter media import lifecycle", () => {
       files.files.set(original, VSBuffer.fromString("untouched"));
     }
     const accesses: { status: number; pathMatches: boolean }[] = [];
-    pane
-      .getWizard()!
-      ["requestAddAttachments"]([
-        video(originals[0].fsPath),
-        video(originals[1].fsPath, "video/webm"),
-        video(originals[2].fsPath, "video/quicktime"),
-      ]);
+    const wizard = pane.getWizard()!;
+    wizard["requestAddAttachments"]([
+      video(originals[0].fsPath),
+      video(originals[1].fsPath, "video/webm"),
+      video(originals[2].fsPath, "video/quicktime"),
+    ]);
     await pane.waitForImports();
     for (const resource of files.writes) {
       const access = await checkNativeResourceAccess(resource);
@@ -1421,9 +1420,8 @@ suite("Issue reporter media import lifecycle", () => {
 
   test("uses a generated filename and the video editor for a nameless or path-like MOV import", async () => {
     const { pane, input, files, container, openEditor } = await createPane();
-    pane
-      .getWizard()!
-      ["requestAddAttachments"]([video("../../original.MOV", "")]);
+    const wizard = pane.getWizard()!;
+    wizard["requestAddAttachments"]([video("../../original.MOV", "")]);
     await pane.waitForImports();
     const path = savedFiles(input)![0].filePath;
     container.querySelector<HTMLElement>(".wizard-file-card")!.click();
@@ -1541,9 +1539,8 @@ suite("Issue reporter media import lifecycle", () => {
       "video.webm",
       { type: "video/webm" },
     );
-    pane
-      .getWizard()!
-      ["requestAddAttachments"]([misleadingImage, misleadingVideo]);
+    const wizard = pane.getWizard()!;
+    wizard["requestAddAttachments"]([misleadingImage, misleadingVideo]);
     await pane.waitForImports();
     assert.deepStrictEqual(
       savedFiles(input)?.map((file) => ({
@@ -1650,9 +1647,8 @@ suite("Issue reporter media import lifecycle", () => {
 
   test("does not invent metadata for imported WebM files", async () => {
     const { pane, container } = await createPane();
-    pane
-      .getWizard()!
-      ["requestAddAttachments"]([video("recording.webm", "video/webm")]);
+    const wizard = pane.getWizard()!;
+    wizard["requestAddAttachments"]([video("recording.webm", "video/webm")]);
     await pane.waitForImports();
     const recording = pane.getWizard()!.getFileAttachments()[0];
     assert.deepStrictEqual(

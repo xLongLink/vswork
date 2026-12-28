@@ -458,14 +458,14 @@ suite("ChatPetJumpGame", () => {
     });
     assert.deepStrictEqual(
       results,
-      Array(3).fill({
+      Array.from({ length: 3 }, () => ({
         hops: 16,
         firstLedges: ["static", "static", "static", "static"],
         moving: "moving",
         crumbling: "crumbling",
         firstWall: 12,
         narrower: true,
-      }),
+      })),
     );
   });
 

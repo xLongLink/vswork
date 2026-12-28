@@ -3049,7 +3049,11 @@ suite("Artifact Integration Presentation", () => {
     }
     assert.deepStrictEqual(
       results,
-      Array(3).fill({ selected: false, focused: true, expanded: "false" }),
+      Array.from({ length: 3 }, () => ({
+        selected: false,
+        focused: true,
+        expanded: "false",
+      })),
     );
   });
 

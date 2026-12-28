@@ -90,10 +90,26 @@ suite("IconLabel", () => {
         );
       }
       assert.deepStrictEqual(states, [
-        Array(3).fill({ italic: true, strikethrough: false, bold: false }),
-        Array(3).fill({ italic: false, strikethrough: true, bold: false }),
-        Array(3).fill({ italic: false, strikethrough: false, bold: true }),
-        Array(3).fill({ italic: false, strikethrough: false, bold: false }),
+        Array.from({ length: 3 }, () => ({
+          italic: true,
+          strikethrough: false,
+          bold: false,
+        })),
+        Array.from({ length: 3 }, () => ({
+          italic: false,
+          strikethrough: true,
+          bold: false,
+        })),
+        Array.from({ length: 3 }, () => ({
+          italic: false,
+          strikethrough: false,
+          bold: true,
+        })),
+        Array.from({ length: 3 }, () => ({
+          italic: false,
+          strikethrough: false,
+          bold: false,
+        })),
       ]);
     });
   }

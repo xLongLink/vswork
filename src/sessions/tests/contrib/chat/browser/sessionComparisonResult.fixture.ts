@@ -404,7 +404,8 @@ function renderResult(
   if (options.expandRow !== undefined) {
     result.domNode
       .querySelectorAll<HTMLElement>(".session-comparison-scorecard-toggle")
-      [options.expandRow]?.click();
+      .item(options.expandRow)
+      ?.click();
   }
 }
 

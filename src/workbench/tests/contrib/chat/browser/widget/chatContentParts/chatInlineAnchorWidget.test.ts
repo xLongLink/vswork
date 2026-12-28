@@ -120,12 +120,12 @@ suite("ChatInlineAnchorWidget Metadata Validation", () => {
         decorative: host?.getAttribute("aria-hidden"),
         layers: host?.querySelectorAll(".monaco-file-icon").length,
       })),
-      Array(2).fill({
+      Array.from({ length: 2 }, () => ({
         file: true,
         layered: true,
         decorative: "true",
         layers: 1,
-      }),
+      })),
     );
   });
 

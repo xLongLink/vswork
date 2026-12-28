@@ -502,8 +502,8 @@ export function parsePartialStylesheet(
   // We are at an opening brace. We need to include its selector.
   currentLine = document.positionAt(stream.pos).line;
   openBracesToFind = 0;
-  let foundSelector = false;
-  while (!exit && !stream.sof() && !foundSelector && openBracesToFind >= 0) {
+  let foundSelector = exit;
+  while (!stream.sof() && !foundSelector && openBracesToFind >= 0) {
     consumeLineCommentBackwards();
 
     const ch = stream.backUp(1);

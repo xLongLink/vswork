@@ -613,7 +613,6 @@ export class TernarySearchTree<K, V> {
                 parent.left = newChild;
                 break;
               case Dir.Mid:
-                assert(false);
               case Dir.Right:
                 assert(false);
             }

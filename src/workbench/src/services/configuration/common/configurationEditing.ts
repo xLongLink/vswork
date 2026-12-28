@@ -826,6 +826,12 @@ export class ConfigurationEditing {
             return "";
         }
       }
+      case ConfigurationEditingErrorCode.ERROR_INTERNAL:
+        return nls.localize(
+          "errorUnknown",
+          "Unable to write to {0} because of an internal error.",
+          this.stringifyTarget(target),
+        );
       case ConfigurationEditingErrorCode.ERROR_CONFIGURATION_FILE_MODIFIED_SINCE:
         if (
           operation.workspaceStandAloneConfigurationKey ===
@@ -881,12 +887,6 @@ export class ConfigurationEditing {
               "Unable to write into layout settings because the content of the file is newer.",
             );
         }
-      case ConfigurationEditingErrorCode.ERROR_INTERNAL:
-        return nls.localize(
-          "errorUnknown",
-          "Unable to write to {0} because of an internal error.",
-          this.stringifyTarget(target),
-        );
     }
   }
 

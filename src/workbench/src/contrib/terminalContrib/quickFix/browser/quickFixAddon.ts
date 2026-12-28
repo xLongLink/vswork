@@ -765,6 +765,7 @@ function getQuickFixIcon(quickFix: TerminalQuickFixItem): ThemeIcon {
           quickFix.action.uri.scheme === Schemas.https;
         return isUrl ? Codicon.linkExternal : Codicon.goToFile;
       }
+      return Codicon.run;
     case TerminalQuickFixType.TerminalCommand:
       return Codicon.run;
     case TerminalQuickFixType.Port:

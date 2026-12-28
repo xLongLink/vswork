@@ -1868,7 +1868,10 @@ export class ViewModelLinesFromModelAsIs implements IViewModelLines {
     endLineNumber: number,
     activePosition: IPosition | null,
   ): IndentGuide[][] {
-    return new Array(endLineNumber - startLineNumber + 1).fill([]);
+    return Array.from(
+      { length: endLineNumber - startLineNumber + 1 },
+      () => [],
+    );
   }
 
   public getViewLinesIndentGuides(

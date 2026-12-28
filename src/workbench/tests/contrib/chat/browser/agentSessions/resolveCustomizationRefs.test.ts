@@ -182,7 +182,7 @@ function makePlugin(
     instructions: observableValue("instructions", []),
     mcpServerDefinitions: observableValue(
       "mcpServers",
-      new Array(mcpServers).fill({}),
+      Array.from({ length: mcpServers }, () => ({})),
     ),
     automations: observableValue("automations", []),
   } as unknown as IAgentPlugin;

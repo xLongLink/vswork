@@ -1292,14 +1292,14 @@ suite("FileIconThemeData", () => {
       },
       {
         fallback: { content: '"\u2001"', image: true },
-        states: Array(2).fill({
+        states: Array.from({ length: 2 }, () => ({
           display: "inline-block",
           image: true,
           mask: true,
           compactSize: true,
           artwork: ["contain", "contain"],
           legacyContent: "none",
-        }),
+        })),
       },
     );
   });

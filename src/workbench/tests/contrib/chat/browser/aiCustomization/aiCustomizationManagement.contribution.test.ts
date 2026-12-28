@@ -417,12 +417,12 @@ suite("AI customization management contribution", () => {
       { harnessTargets, opened },
       {
         harnessTargets: [resource, resource],
-        opened: Array(2).fill({
+        opened: Array.from({ length: 2 }, () => ({
           description: "(Copilot · target-project)",
           project: "target-project",
           root: "/target-project",
           creationDirectory: "/target-project/.agents/skills",
-        }),
+        })),
       },
     );
   });

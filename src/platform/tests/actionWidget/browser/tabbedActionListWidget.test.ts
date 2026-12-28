@@ -3358,7 +3358,8 @@ suite("TabbedActionListWidget", () => {
         .querySelectorAll<HTMLElement>(
           ".tabbed-action-list-tabstrip .monaco-button",
         )
-        [index].click();
+        .item(index)
+        .click();
       tabHeights.push(listHeight());
     }
     searching = true;
@@ -3457,7 +3458,8 @@ suite("TabbedActionListWidget", () => {
           .querySelectorAll<HTMLElement>(
             ".tabbed-action-list-tabstrip .monaco-button",
           )
-          [index].click();
+          .item(index)
+          .click();
         await settleLayout();
         tabHeights.push(
           contextView

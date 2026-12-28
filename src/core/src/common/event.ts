@@ -1598,7 +1598,6 @@ export class Emitter<T> {
       const contained = new UniqueContainer(callback);
 
       let removeMonitor: Function | undefined;
-      let stack: Stacktrace | undefined;
       if (
         this._leakWarningThreshold !== undefined &&
         this._size >= Math.ceil(this._leakWarningThreshold * 0.2)
@@ -1612,7 +1611,7 @@ export class Emitter<T> {
       }
 
       if (_enableDisposeWithListenerWarning) {
-        contained.stack = stack ?? Stacktrace.create();
+        contained.stack ??= Stacktrace.create();
       }
 
       if (!this._listeners) {

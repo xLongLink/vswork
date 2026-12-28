@@ -75,20 +75,18 @@ export class ManagedSettingsPresentationService
     setting: string,
     localValue?: unknown,
   ): ManagedSettingsPresentationValue | undefined {
-    return this.registry
-      .getConfigurationProperties()
-      [setting]?.managedSettingsPresentation?.(
-        (key) => this.managedSettingsService.getManagedSettingValue(key),
-        localValue,
-      );
+    const properties = this.registry.getConfigurationProperties();
+    return properties[setting]?.managedSettingsPresentation?.(
+      (key) => this.managedSettingsService.getManagedSettingValue(key),
+      localValue,
+    );
   }
 
   getDefaultDescription(setting: string): string | undefined {
-    return this.registry
-      .getConfigurationProperties()
-      [setting]?.managedDefaultDescription?.(
-        this.managedSettingsService.getManagedSettings(),
-      );
+    const properties = this.registry.getConfigurationProperties();
+    return properties[setting]?.managedDefaultDescription?.(
+      this.managedSettingsService.getManagedSettings(),
+    );
   }
 
   private update(): void {

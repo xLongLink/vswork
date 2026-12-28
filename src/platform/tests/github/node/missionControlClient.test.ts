@@ -486,7 +486,7 @@ suite("Mission Control client", () => {
           null,
         ],
         authentication: Array(10).fill("Bearer token-selected"),
-        headers: Array(9).fill([
+        headers: Array.from({ length: 9 }, () => [
           "test-integration",
           null,
           "omit",
@@ -582,14 +582,17 @@ suite("Mission Control client", () => {
       },
       {
         values: [automationConfiguration, disabled],
-        requests: Array(2).fill([
+        requests: Array.from({ length: 2 }, () => [
           "GET",
           `${apiBaseUri}${collection}/configuration`,
           null,
           true,
           "test-integration",
         ]),
-        metadata: Array(2).fill({ domain: "automations", options }),
+        metadata: Array.from({ length: 2 }, () => ({
+          domain: "automations",
+          options,
+        })),
         callerNoCache: false,
       },
     );

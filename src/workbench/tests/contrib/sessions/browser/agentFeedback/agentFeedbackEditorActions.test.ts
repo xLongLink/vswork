@@ -228,13 +228,13 @@ suite("Agent Feedback - Clear All Feedback", () => {
         clearedAfterConfirm: cleared,
       },
       {
-        confirmations: Array(2).fill({
+        confirmations: Array.from({ length: 2 }, () => ({
           type: "warning",
           message: "Clear all 2 feedback comments?",
           detail:
             "This removes the feedback comments from all files in this session. This action cannot be undone.",
           primaryButton: "&&Clear All",
-        }),
+        })),
         clearedAfterCancel: [],
         clearedAfterConfirm: [sessionResource.toString()],
       },

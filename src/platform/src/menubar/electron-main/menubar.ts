@@ -755,37 +755,18 @@ export class Menubar extends Disposable {
       return false; // We need to draw an empty menu to override the electron default
     }
 
-    switch (menuId) {
-      case "File":
-      case "Help":
-        if (isMacintosh) {
-          return (
-            (this.windowsMainService.getWindowCount() === 0 &&
-              this.closedLastWindow) ||
-            (this.windowsMainService.getWindowCount() > 0 &&
-              this.noActiveMainWindow) ||
-            (!!this.menubarMenus && !!this.menubarMenus[menuId])
-          );
-        }
-
-      case "Window":
-        if (isMacintosh) {
-          return (
-            (this.windowsMainService.getWindowCount() === 0 &&
-              this.closedLastWindow) ||
-            (this.windowsMainService.getWindowCount() > 0 &&
-              this.noActiveMainWindow) ||
-            !!this.menubarMenus
-          );
-        }
-
-      default:
-        return (
-          this.windowsMainService.getWindowCount() > 0 &&
-          !!this.menubarMenus &&
-          !!this.menubarMenus[menuId]
-        );
+    const hasWindows = this.windowsMainService.getWindowCount() > 0;
+    const hasMenu = !!this.menubarMenus?.[menuId];
+    if (
+      isMacintosh &&
+      (menuId === "File" || menuId === "Help" || menuId === "Window")
+    ) {
+      return (
+        (hasWindows ? this.noActiveMainWindow : this.closedLastWindow) ||
+        (menuId === "Window" ? !!this.menubarMenus : hasMenu)
+      );
     }
+    return hasWindows && hasMenu;
   }
 
   private setMenu(menu: Menu, items: Array<MenubarMenuItem>) {

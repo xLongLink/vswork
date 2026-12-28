@@ -7179,7 +7179,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
 
   getCodeBlockInfosForResponse(
     response: IChatResponseViewModel,
-  ): IChatCodeBlockInfo[] {
+  ): (IChatCodeBlockInfo | undefined)[] {
     return this.listWidget.getCodeBlockInfosForResponse(response);
   }
 

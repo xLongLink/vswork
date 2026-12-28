@@ -681,13 +681,13 @@ suite("Release notes editor Try This integration", () => {
         allowFullscreen: true,
         scripts: 2,
         untrustedScript: false,
-        options: Array(3).fill({
+        options: Array.from({ length: 3 }, () => ({
           allowCommands: [
             "workbench.action.openSettings",
             "summarize.release.notes",
             RUN_ONBOARDING_TRYOUT_COMMAND_ID,
           ],
-        }),
+        })),
       },
     );
   });

@@ -78,8 +78,9 @@ export function fitArtifactListHeights(
 ): { readonly heights: readonly number[]; readonly overflow: number } {
   const heights = lists.map((list) => list.preferred);
   const resize = (index: number, height: number) => {
-    overflow += height - heights[index];
+    const delta = height - heights[index];
     heights[index] = height;
+    return delta;
   };
   while (overflow > 0) {
     const index = heights.reduce(
@@ -92,12 +93,15 @@ export function fitArtifactListHeights(
     if (index < 0) {
       break;
     }
-    resize(
+    overflow += resize(
       index,
       Math.max(lists[index].minimum, heights[index] - lists[index].step),
     );
   }
-  while (overflow > slack && overflow < minimumScrollDistance) {
+  while (overflow < minimumScrollDistance) {
+    if (overflow <= slack) {
+      break;
+    }
     const index = heights.reduce(
       (best, height, i) =>
         height < lists[i].preferred && (best < 0 || height < heights[best])
@@ -108,7 +112,7 @@ export function fitArtifactListHeights(
     if (index < 0) {
       break;
     }
-    resize(
+    overflow += resize(
       index,
       Math.min(lists[index].preferred, heights[index] + lists[index].step),
     );

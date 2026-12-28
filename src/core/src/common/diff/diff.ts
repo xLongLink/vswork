@@ -1278,18 +1278,16 @@ export class LcsDiff {
         i < changes.length - 1
           ? changes[i + 1].modifiedStart
           : this._modifiedElementsOrHash.length;
-      const checkOriginal = change.originalLength > 0;
-      const checkModified = change.modifiedLength > 0;
 
       while (
         change.originalStart + change.originalLength < originalStop &&
         change.modifiedStart + change.modifiedLength < modifiedStop &&
-        (!checkOriginal ||
+        (change.originalLength === 0 ||
           this.OriginalElementsAreEqual(
             change.originalStart,
             change.originalStart + change.originalLength,
           )) &&
-        (!checkModified ||
+        (change.modifiedLength === 0 ||
           this.ModifiedElementsAreEqual(
             change.modifiedStart,
             change.modifiedStart + change.modifiedLength,

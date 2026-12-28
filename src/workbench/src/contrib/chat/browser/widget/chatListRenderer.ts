@@ -1626,7 +1626,7 @@ export class ChatListItemRenderer
 
   private readonly codeBlocksByResponseId = new Map<
     string,
-    IChatCodeBlockInfo[]
+    (IChatCodeBlockInfo | undefined)[]
   >();
   private readonly codeBlocksByEditorUri =
     new ResourceMap<IChatCodeBlockInfo>();
@@ -2252,7 +2252,7 @@ export class ChatListItemRenderer
 
   getCodeBlockInfosForResponse(
     response: IChatResponseViewModel,
-  ): IChatCodeBlockInfo[] {
+  ): (IChatCodeBlockInfo | undefined)[] {
     const codeBlocks = this.codeBlocksByResponseId.get(response.id);
     return codeBlocks ?? [];
   }
@@ -7586,8 +7586,10 @@ export class ChatListItemRenderer
       if (part) {
         part.dispose();
         part.domNode?.remove();
-        delete renderedParts[i];
       }
+    }
+    if (renderedParts.length > partsToRender.length) {
+      renderedParts.length = partsToRender.length;
     }
 
     if (!this.pendingProgressContent.has(templateData)) {
@@ -9787,7 +9789,7 @@ export class ChatListItemRenderer
             codeblocks.forEach((info, i) => {
               const codeblock = codeBlocksByResponseId[codeBlockStartIndex + i];
               if (codeblock?.ownerMarkdownPartId === part.codeblocksPartId) {
-                delete codeBlocksByResponseId[codeBlockStartIndex + i];
+                codeBlocksByResponseId[codeBlockStartIndex + i] = undefined;
               }
             });
           }

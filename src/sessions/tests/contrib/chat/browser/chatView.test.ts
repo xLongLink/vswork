@@ -1831,12 +1831,12 @@ suite("Sessions - Chat View", () => {
       {
         whileDisabled: 1,
         empty: {},
-        enabled: Array(4).fill({
+        enabled: Array.from({ length: 4 }, () => ({
           requestId: "r1",
           request: "Add a bullet",
           state: "working",
           response: "Working...",
-        }),
+        })),
       },
     );
   });

@@ -67,7 +67,7 @@ suite("TreeView", function () {
           largestBatchSize = elements.length;
         }
         if (elements) {
-          return Array(elements.length).fill([]);
+          return Array.from({ length: elements.length }, () => []);
         } else {
           return [(await getChildrenOfItem()) ?? []];
         }

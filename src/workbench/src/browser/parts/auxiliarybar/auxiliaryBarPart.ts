@@ -277,25 +277,27 @@ export class AuxiliaryBarPart extends AbstractPaneCompositePart {
    */
   private getSplitButtonMinWidth(action: SubmenuItemAction): number {
     const toolBar = this.toolBar;
-    for (let index = 0; toolBar && index < toolBar.getItemsLength(); index++) {
-      if (toolBar.getItemAction(index) === action) {
-        const viewItem = toolBar.getItemViewItem(index);
-        if (!this.hasMinimumWidth(viewItem)) {
-          this.splitButtonMinWidths.delete(action);
-          this.selfSizingSplitButtonIds.delete(action.id);
-          return 36;
+    if (toolBar) {
+      for (let index = 0; index < toolBar.getItemsLength(); index++) {
+        if (toolBar.getItemAction(index) === action) {
+          const viewItem = toolBar.getItemViewItem(index);
+          if (!this.hasMinimumWidth(viewItem)) {
+            this.splitButtonMinWidths.delete(action);
+            this.selfSizingSplitButtonIds.delete(action.id);
+            return 36;
+          }
+          this.selfSizingSplitButtonIds.add(action.id);
+          const width = viewItem.getMinimumWidth();
+          if (width === undefined) {
+            this.splitButtonMinWidths.delete(action);
+            return 36;
+          }
+          if (this.splitButtonMinWidths.get(action) !== width) {
+            this.splitButtonMinWidths.set(action, width);
+            this.refitSplitButtons();
+          }
+          return width;
         }
-        this.selfSizingSplitButtonIds.add(action.id);
-        const width = viewItem.getMinimumWidth();
-        if (width === undefined) {
-          this.splitButtonMinWidths.delete(action);
-          return 36;
-        }
-        if (this.splitButtonMinWidths.get(action) !== width) {
-          this.splitButtonMinWidths.set(action, width);
-          this.refitSplitButtons();
-        }
-        return width;
       }
     }
     return this.splitButtonMinWidths.get(action) ?? 36;

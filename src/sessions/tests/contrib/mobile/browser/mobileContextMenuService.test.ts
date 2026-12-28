@@ -57,7 +57,8 @@ suite("MobileContextMenuService", () => {
         });
         container
           .querySelectorAll<HTMLButtonElement>(".mobile-picker-sheet-item")
-          [index].click();
+          .item(index)
+          .click();
         await timeout(500);
       }
       assert.deepStrictEqual(

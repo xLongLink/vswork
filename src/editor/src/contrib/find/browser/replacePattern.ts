@@ -290,14 +290,11 @@ export function parseReplaceString(replaceString: string): ReplacePattern {
           break;
         // Case modification of string replacements, patterned after Boost, but only applied
         // to the replacement text, not subsequent content.
+        // Lowercase modifiers affect one character, uppercase modifiers all following characters.
         case CharCode.u:
-        // \u => upper-cases one character.
         case CharCode.U:
-        // \U => upper-cases ALL following characters.
         case CharCode.l:
-        // \l => lower-cases one character.
         case CharCode.L:
-          // \L => lower-cases ALL following characters.
           result.emitUnchanged(i - 1);
           result.emitStatic("", i + 1);
           caseOps.push(String.fromCharCode(nextChCode));

@@ -68,11 +68,11 @@ suite("ColorThemeData - hover link color", () => {
 
     assert.deepStrictEqual(
       results,
-      Array(4).fill({
+      Array.from({ length: 4 }, () => ({
         fallback: undefined,
         customized: "#abcdef",
         restored: undefined,
-      }),
+      })),
     );
   });
 });

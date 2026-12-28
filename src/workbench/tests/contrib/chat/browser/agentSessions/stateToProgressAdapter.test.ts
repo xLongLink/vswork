@@ -2677,11 +2677,11 @@ suite("stateToProgressAdapter", () => {
             source: "artifactIntegration",
             presentation,
           },
-          ...Array(3).fill({
+          ...Array.from({ length: 3 }, () => ({
             prompt: "Analyse the scorecard",
             source: undefined,
             presentation: undefined,
-          }),
+          })),
         ],
       );
     });
@@ -6636,7 +6636,7 @@ suite("stateToProgressAdapter", () => {
             return [invocation.originMessage, invocation.icon];
           },
         ),
-        Array(4).fill([undefined, undefined]),
+        Array.from({ length: 4 }, () => [undefined, undefined]),
       );
     });
 

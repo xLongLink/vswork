@@ -250,7 +250,11 @@ suite("LanguageStatus - detail rendering", () => {
     });
     assert.deepStrictEqual(
       result,
-      Array(2).fill({ separators: 0, tooltip: undefined, ariaLabel: "Ready" }),
+      Array.from({ length: 2 }, () => ({
+        separators: 0,
+        tooltip: undefined,
+        ariaLabel: "Ready",
+      })),
     );
   });
 });

@@ -115,7 +115,8 @@ async function renderAchievementsEditor(
       .querySelectorAll<HTMLElement>(
         '.chat-pet-appearance-target [role="radio"]',
       )
-      [targets.indexOf(options.target)].click();
+      .item(targets.indexOf(options.target))
+      .click();
   }
   // One preview per color preset plus the custom color, or one per achievement plus "No Hat".
   await waitForChatPetAchievementPreviews(
