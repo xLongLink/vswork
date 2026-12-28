@@ -1760,6 +1760,16 @@ fn write_uint(data: &mut Vec<u8>, mut value: u32) {
 	data.push(value as u8);
 }
 
+pub fn parse_modules(
+	config: &Config,
+	modules: &[(&str, bool)],
+) -> anyhow::Result<Vec<Option<ParsedModule>>> {
+	extract(
+		serde_json::json!({ "modules": modules, "policy": config.settings.module_policy }),
+		&[],
+	)
+}
+
 fn extract<T: serde::de::DeserializeOwned>(
 	syntax: impl Serialize,
 	data: &[u8],
@@ -1770,7 +1780,19 @@ fn extract<T: serde::de::DeserializeOwned>(
 	WORKER.with_borrow_mut(|worker| {
 		let worker = match worker {
 			Some(w) => w,
-			None => worker.insert(Worker::start(include_str!("../facts.ts"), &[])?),
+			None => worker.insert(Worker::start(
+				concat!(
+					include_str!("../facts.ts"),
+					"\n",
+					include_str!("../runner.ts"),
+					"\nawait serveFacts(scanModules);"
+				),
+				&[
+					("RIPPLE_PARSER", include_str!("../runnerPlugin.ts")),
+					("RIPPLE_MODULES", include_str!("../modulePlugin.ts")),
+					("RIPPLE_FACTS", include_str!("../facts.ts")),
+				],
+			)?),
 		};
 		worker.frame(syntax, data)
 	})
@@ -1827,7 +1849,22 @@ mod tests {
 			"export function stub<T extends (...args: never[]) => unknown>(method: T): T { return method; }",
 			"const obj = {a: 1}; const obj = {b: 2}; window.addEventListener('load', () => obj.b);",
 			"export const product = globalThis._PRODUCT; export const pkg = self._PACKAGE;",
+			"export const label = `hello`; export const file = `./data/pre-${label}-${id}.json`;",
+			"const name = 'file'; export const x = tag`src/test/${name}.txt`; export const y = `../config.json`;",
+			"export const parse = function(name: string) { return name?.trim()?.toUpperCase(); }; parse('a');",
+			"const obj = { key: 1 }; delete obj.key; export const value = obj!.key;",
+			"export const pattern = /a+b/gi; export const mask = 0xffn; export const ok = pattern.test('aab');",
+			"export const handlers = { run() { return 42; }, 'label': 'a', [key]: 1 };",
+			"export class X { static count = 0; static { X.count++; } }",
+			"export function* ids() { yield 1; yield* more(); }",
+			"export const run = (function () { return init(); })();",
+			"export function pick(x: unknown) { const uri = Array.isArray(x) ? x[0] as (Uri | undefined) : undefined; if (uri?.authority) return uri; }",
+			"export const f = (uri: Uri) => { if (uri?.authority) return uri.authority; };",
 			"export function broken() {",
+			"export const pattern = /unfinished[abc",
+			"export const label = `unfinished ${x} text",
+			"export const value = 'unfinished",
+			"const base = 4; export enum Mask { None = -1, First = 1 << 1, Second = First | base, 'Other' = get() }",
 			"const x = 3 const y = 4;",
 			"export const x = ();",
 			"export const x = ;",
@@ -1838,13 +1875,9 @@ mod tests {
 	fn bun_modules(path: &str, sources: &[&str]) -> Vec<Option<ParsedModule>> {
 		let inputs: Vec<_> = sources
 			.iter()
-			.map(|source| (source, path.ends_with(".tsx")))
+			.map(|source| (*source, path.ends_with(".tsx")))
 			.collect();
-		let parsed: Vec<Option<ParsedModule>> = crate::config::for_tests()
-			.session()
-			.unwrap()
-			.request(serde_json::json!({ "modules": inputs }))
-			.unwrap();
+		let parsed = parse_modules(crate::config::for_tests(), &inputs).unwrap();
 		assert_eq!(parsed.len(), sources.len());
 		parsed
 	}
@@ -1871,6 +1904,7 @@ mod tests {
 			"const [...x:y] = source;",
 			"const [...x=y] = source;",
 			"const {...x:y} = source;",
+			"const x = 1; 'unfinished",
 		];
 		for (source, module) in sources.iter().zip(bun_modules("test.ts", &sources)) {
 			assert!(module.is_none());

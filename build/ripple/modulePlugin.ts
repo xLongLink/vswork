@@ -18,6 +18,9 @@ const kind = {
 	array: 6,
 	object: 8,
 	property: 9,
+	template: 10,
+	tagged: 11,
+	quasi: 12,
 	computed: 13,
 	member: 14,
 	call: 16,
@@ -34,10 +37,12 @@ const kind = {
 	sequence: 34,
 	super: 35,
 	await: 36,
+	chain: 37,
 	group: 38,
 	block: 41,
 	variable: 42,
 	declarator: 43,
+	empty: 44,
 	expression: 45,
 	if: 46,
 	while: 48,
@@ -57,17 +62,21 @@ const kind = {
 	restParameter: 72,
 	body: 73,
 	arrow: 74,
+	yield: 75,
 	class: 76,
 	classBody: 77,
-	importExpression: 83,
 	method: 78,
 	field: 79,
+	staticBlock: 81,
+	importExpression: 83,
 	exported: 90,
 	default: 93,
 	boolean: 97,
 	null: 98,
 	number: 99,
 	string: 100,
+	bigint: 101,
+	regexp: 102,
 	jsxElement: 103,
 	jsxOpen: 104,
 	jsxClose: 105,
@@ -85,6 +94,26 @@ const kind = {
 };
 
 type Policy = Pick<Syntax, 'aliases' | 'pure'> & { loaders: string[]; globals: string[] };
+
+function repositoryPath(value: string) {
+	const size = Buffer.byteLength(value);
+	return size > 3 && size < 240 && value.includes('/') && !/^[/. ]|[ /]$|\/\/|[\x00-\x1f*${}:?#|<>"\\]/.test(value);
+}
+
+function enumLiteral(node: ESTree.Node): boolean {
+	switch (node.type) {
+		case 'Literal':
+			return typeof node.value === 'number' || typeof node.value === 'boolean' || typeof node.value === 'string';
+		case 'TemplateLiteral':
+			return node.expressions.length === 0;
+		case 'UnaryExpression':
+			return enumLiteral(node.argument);
+		case 'BinaryExpression':
+			return enumLiteral(node.left) && enumLiteral(node.right);
+		default:
+			return false;
+	}
+}
 
 function analyze(source: Context['sourceCode'], program: ESTree.Program, { aliases, pure, loaders, globals }: Policy, restored?: Map<number, string>) {
 	const refs = moduleReferences(source);
@@ -167,6 +196,14 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 	const loads: number[] = [];
 	const paths: Syntax['paths'] = [];
 	const roots: Syntax['paths'] = [];
+	const folders: [number, string, boolean, [string, string]][] = [];
+	function pathLiteral(start: number, value: string) {
+		if (isModulePath(value, aliases)) {
+			paths.push([start, value]);
+		} else if (repositoryPath(value)) {
+			roots.push([start, value]);
+		}
+	}
 	const specs: [string, boolean][] = [];
 	const origins = new Map<string, Origin>();
 	const localTypes: [name: string, bases: string[], exported: boolean][] = [];
@@ -219,7 +256,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			key,
 			!!variable,
 			!!variable && variable !== 'const',
-			parent.type === 'FunctionDeclaration' || (parent.type === 'VariableDeclarator' && parent.init?.type === 'ArrowFunctionExpression')
+			parent.type === 'FunctionDeclaration' ||
+				(parent.type === 'VariableDeclarator' && (parent.init?.type === 'ArrowFunctionExpression' || parent.init?.type === 'FunctionExpression'))
 		]);
 		const starts = [offsets[id.start]];
 		if (variable) {
@@ -350,6 +388,9 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 	}
 	function execute(stmt: ESTree.Node): boolean {
 		switch (stmt.type) {
+			case 'EmptyStatement':
+				emit(stmt, kind.empty);
+				return true;
 			case 'BlockStatement':
 				emit(stmt, kind.block);
 				return stmt.body.every(execute);
@@ -450,7 +491,13 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			const id = resolved.get(node.start) ?? nested.get(node.start);
 			return [id === undefined ? { Global: node.name } : { Symbol: id }, member, !grouped(node), indirect];
 		}
-		if (node.type === 'MemberExpression' || node.type === 'CallExpression' || node.type === 'TSAsExpression' || node.type === 'TSSatisfiesExpression') {
+		if (
+			node.type === 'MemberExpression' ||
+			node.type === 'CallExpression' ||
+			node.type === 'TSAsExpression' ||
+			node.type === 'TSSatisfiesExpression' ||
+			node.type === 'TSNonNullExpression'
+		) {
 			const base =
 				node.type === 'MemberExpression'
 					? root(node.object, property(node), indirect)
@@ -462,15 +509,20 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 		}
 		const value =
 			node.type === 'ArrowFunctionExpression' ||
+			node.type === 'FunctionExpression' ||
+			node.type === 'TemplateLiteral' ||
 			node.type === 'ThisExpression' ||
 			node.type === 'NewExpression' ||
 			node.type === 'ObjectExpression' ||
 			node.type === 'ArrayExpression' ||
-			(node.type === 'Literal' && (typeof node.value === 'string' || typeof node.value === 'number'));
+			(node.type === 'Literal' && (typeof node.value === 'string' || typeof node.value === 'number' || Object.hasOwn(node, 'regex')));
 		return [value ? 'Value' : 'Unknown', member, false, indirect];
 	}
 	// Lint omits grouping nodes. Exclude the delimiters of calls and conditions.
 	function grouped(node: ESTree.Node) {
+		if (node.parent?.type === 'ChainExpression') {
+			return;
+		}
 		const before = source.getTokenBefore(node);
 		if (before?.value !== '(' || pairs.get(before.start) !== source.getTokenAfter(node)?.start) {
 			return;
@@ -562,7 +614,45 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				emit(node, kind.spread);
 				return expression(node.argument);
 			case 'ArrowFunctionExpression':
+			case 'FunctionExpression':
 				return functionBody(node);
+			case 'ChainExpression':
+				emit(node, kind.chain);
+				return expression(node.expression);
+			case 'YieldExpression':
+				emit(node, kind.yield);
+				return !node.argument || expression(node.argument);
+			case 'TaggedTemplateExpression':
+				emit(node, kind.tagged);
+				s.operations.push([start, end, context, { kind: 'Tag', tag: root(node.tag) }]);
+				return annotation(node.typeArguments) && expression(node.tag) && expression(node.quasi);
+			case 'TemplateLiteral': {
+				emit(node, kind.template);
+				for (const quasi of node.quasis) {
+					emit({ start: quasi.start + 1 }, kind.quasi);
+					const part = quasi.value.cooked ?? quasi.value.raw;
+					if (!part.isWellFormed()) {
+						return false;
+					}
+					segment(part);
+				}
+				const prefix = node.quasis[0].value.cooked;
+				const suffix = node.quasis.at(-1)!.value.cooked;
+				if (prefix !== null && suffix !== null) {
+					if (!node.expressions.length) {
+						pathLiteral(start, prefix);
+					} else if (prefix.includes('/')) {
+						const slash = prefix.lastIndexOf('/');
+						const folder = prefix.slice(0, slash);
+						const relative = folder === '.' || folder === '..' || folder.startsWith('./') || folder.startsWith('../');
+						const alias = aliases.some(key => (folder + '/').startsWith(key));
+						if (relative || alias || repositoryPath(folder)) {
+							folders.push([start, folder, !relative && !alias, [prefix.slice(slash + 1), suffix]]);
+						}
+					}
+				}
+				return node.expressions.every(part => expression(part));
+			}
 			case 'Super':
 				emit(node, kind.super);
 				s.scope.receivers.push([start, null]);
@@ -611,7 +701,8 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				if (node.type === 'AwaitExpression') {
 					s.operations.push([start, end, context, { kind: 'Await' }]);
 				} else if (node.operator === 'delete') {
-					return false;
+					const arg = node.argument;
+					s.operations.push([start, end, context, { kind: 'Delete', object: arg.type === 'MemberExpression' && !grouped(arg) ? root(arg) : null }]);
 				}
 				emit(node, node.type === 'AwaitExpression' ? kind.await : kind.unary);
 				return expression(node.argument);
@@ -630,6 +721,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 						callee.type !== 'MemberExpression' &&
 						callee.type !== 'Super' &&
 						callee.type !== 'ArrowFunctionExpression' &&
+						callee.type !== 'FunctionExpression' &&
 						callee.type !== 'CallExpression') ||
 					!annotation(node.typeArguments) ||
 					node.arguments.some(a => a.type === 'TSAsExpression' || a.type === 'TSSatisfiesExpression')
@@ -646,7 +738,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 					emit(node, kind.new);
 					s.operations.push([start, end, context, { kind: 'New', callee: target, arguments: args }]);
 				} else {
-					if (callee.type !== 'ArrowFunctionExpression' && grouped(callee)) {
+					if (callee.type !== 'ArrowFunctionExpression' && callee.type !== 'FunctionExpression' && grouped(callee)) {
 						return false;
 					}
 					const object = callee.type === 'MemberExpression' && !callee.computed ? callee.object : null;
@@ -694,8 +786,20 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			}
 			case 'TSAsExpression':
 			case 'TSSatisfiesExpression':
-				if (grouped(node.expression) || !typeSyntax(node.typeAnnotation) || !expression(node.expression, members)) {
+			case 'TSNonNullExpression':
+				if (
+					grouped(node.expression) ||
+					(node.type !== 'TSNonNullExpression' && !typeSyntax(node.typeAnnotation)) ||
+					!expression(node.expression, node.type === 'TSNonNullExpression' ? undefined : members)
+				) {
 					return false;
+				}
+				if (node.type !== 'TSNonNullExpression' && node.typeAnnotation.end < node.end) {
+					for (const token of source.getTokensBetween(node.expression, node.typeAnnotation)) {
+						if (token.value === '(') {
+							parentheses++;
+						}
+					}
 				}
 				s.excluded.push([offsets[node.expression.end], offsets[node.end]]);
 				return true;
@@ -711,21 +815,16 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			}
 			case 'Literal': {
 				const v = node.value;
-				if (typeof v === 'string') {
+				if (Object.hasOwn(node, 'regex')) {
+					emit(node, kind.regexp);
+				} else if (typeof v === 'bigint') {
+					emit(node, kind.bigint);
+				} else if (typeof v === 'string') {
 					if (!v.isWellFormed()) {
 						return false;
 					}
 					if (node.parent.type !== 'ImportExpression') {
-						if (isModulePath(v, aliases)) {
-							paths.push([start, v]);
-						} else if (
-							v.includes('/') &&
-							Buffer.byteLength(v) > 3 &&
-							Buffer.byteLength(v) < 240 &&
-							!/^[/. ]|[ /]$|\/\/|[\x00-\x1f*${}:?#|<>"\\]/.test(v)
-						) {
-							roots.push([start, v]);
-						}
+						pathLiteral(start, v);
 					}
 					segment(v);
 					if (/^[a-zA-Z_$][a-zA-Z0-9_$]{0,78}$/.test(v)) {
@@ -776,15 +875,26 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 						members?.push([offsets[p.start], offsets[p.end], '', 'SpreadOrComputed']);
 						continue;
 					}
-					if (p.computed || p.key.type !== 'Identifier' || p.method) {
+					emit(p, kind.property);
+					if (p.computed || p.key.type === 'Literal') {
+						if (!expression(p.key)) {
+							return false;
+						}
+					} else if (p.key.type === 'Identifier') {
+						emit(p.key, kind.name);
+					} else {
 						return false;
 					}
-					emit(p, kind.property);
-					emit(p.key, kind.name);
 					if (!expression(p.value)) {
 						return false;
 					}
-					members?.push([offsets[p.start], offsets[p.end], p.key.name, 'Object']);
+					if (p.computed) {
+						members?.push([offsets[p.start], offsets[p.end], '', 'SpreadOrComputed']);
+					} else if (p.key.type === 'Identifier' || (p.key.type === 'Literal' && typeof p.key.value === 'string')) {
+						members?.push([offsets[p.start], offsets[p.end], p.key.type === 'Identifier' ? p.key.name : p.key.value, 'Object']);
+					} else {
+						return false;
+					}
 				}
 				return true;
 			default:
@@ -914,6 +1024,7 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			localTypes.push([name, bases, false]);
 		} else if (
 			node.type === 'ExpressionStatement' ||
+			node.type === 'EmptyStatement' ||
 			node.type === 'IfStatement' ||
 			node.type === 'WhileStatement' ||
 			node.type === 'ForStatement' ||
@@ -962,6 +1073,14 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 				localTypes.push([node.id.name, parent ? [...interfaces, parent.name] : interfaces, false]);
 				emit(node.body, kind.classBody);
 				for (const item of node.body.body) {
+					if (item.type === 'StaticBlock') {
+						emit(item, kind.staticBlock);
+						s.operations.push([offsets[item.start], offsets[item.end], 0, { kind: 'StaticBlock' }]);
+						if (!item.body.every(execute)) {
+							return;
+						}
+						continue;
+					}
 					if (
 						(item.type !== 'MethodDefinition' && item.type !== 'PropertyDefinition') ||
 						item.decorators.length ||
@@ -1008,15 +1127,28 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 			emit(node.body, kind.enumBody);
 			const members: Member[] = [];
 			for (const item of node.body.members) {
-				if (item.computed || item.id.type !== 'Identifier') {
+				if (item.computed) {
 					return;
 				}
 				emit(item, kind.enumMember);
-				emit(item.id, kind.name);
-				if (item.initializer && (item.initializer.type !== 'Literal' || item.initializer.value === null || !expression(item.initializer))) {
+				let name: string;
+				if (item.id.type === 'Identifier') {
+					emit(item.id, kind.name);
+					name = item.id.name;
+				} else if (item.id.type === 'Literal' && typeof item.id.value === 'string' && expression(item.id)) {
+					name = item.id.value;
+				} else {
 					return;
 				}
-				members.push([offsets[item.start], offsets[item.end], item.id.name, item.initializer ? 'Enum' : 'ImplicitEnum']);
+				if (item.initializer && !expression(item.initializer)) {
+					return;
+				}
+				members.push([
+					offsets[item.start],
+					offsets[item.end],
+					name,
+					!item.initializer ? 'ImplicitEnum' : enumLiteral(item.initializer) ? 'Enum' : 'DynamicEnum'
+				]);
 			}
 			owner = { Decl: [[node.id.name], exported, members] };
 		} else if (node.type === 'VariableDeclaration') {
@@ -1062,13 +1194,17 @@ function analyze(source: Context['sourceCode'], program: ESTree.Program, { alias
 	s.paths.push(...paths);
 	const rootStart = s.paths.length;
 	s.paths.push(...roots);
+	const pathUses = s.paths.map(([pos, name], i) => [pos, name, i >= rootStart, null]);
+	for (const [pos, folder] of folders) {
+		s.paths.push([pos, folder]);
+	}
 	return {
 		specs,
 		bindings: s.bindings,
 		stars: s.stars,
 		loads,
 		tests,
-		paths: s.paths.map(([pos, name], i) => [pos, name, i >= rootStart, null]),
+		paths: [...pathUses, ...folders],
 		result: extract(s, Buffer.concat([bytes, Buffer.from(stream)]))
 	};
 }
