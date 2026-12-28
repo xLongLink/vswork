@@ -64,13 +64,15 @@ import {
 import { moveEditorsToChatWindow } from "./chatWindowParts.js";
 
 /** The cells of a chat window's grid. */
-export const enum ChatWindowGridCell {
-  TitleRow = "titleRow",
-  Chat = "chat",
-  Main = "main",
-  Strip = "strip",
-  Terminals = "terminals",
-}
+export const ChatWindowGridCell = {
+  TitleRow: "titleRow",
+  Chat: "chat",
+  Main: "main",
+  Strip: "strip",
+  Terminals: "terminals",
+} as const;
+export type ChatWindowGridCell =
+  (typeof ChatWindowGridCell)[keyof typeof ChatWindowGridCell];
 
 /** The type of terminal editors, `TerminalEditorInput.ID`. */
 export const TERMINAL_EDITOR_TYPE_ID = "workbench.editors.terminal";

@@ -20,9 +20,11 @@ export type AppearanceCustomizationValue =
   string | undefined | typeof mixedAppearanceValue;
 export type AppearanceCustomizationControl = "name" | "color" | "icon";
 
-export const enum AppearanceCustomizationSettings {
-  ENABLED = "workbench.appearanceCustomization.enabled",
-}
+export const AppearanceCustomizationSettings = {
+  ENABLED: "workbench.appearanceCustomization.enabled",
+} as const;
+export type AppearanceCustomizationSettings =
+  (typeof AppearanceCustomizationSettings)[keyof typeof AppearanceCustomizationSettings];
 
 /** Whether session groups, sections and terminals offer the appearance items, see {@link AppearanceCustomizationSettings.ENABLED}. */
 export const AppearanceCustomizationEnabledContext = ContextKeyExpr.equals(

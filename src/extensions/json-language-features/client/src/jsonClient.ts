@@ -45,7 +45,6 @@ import {
   RequestType,
   NotificationType,
   FormattingOptions as LSPFormattingOptions,
-  DocumentDiagnosticReportKind,
   Diagnostic as LSPDiagnostic,
   DidChangeConfigurationNotification,
   HandleDiagnosticsSignature,
@@ -466,10 +465,7 @@ async function startClientWithParticipants(
       },
       provideDiagnostics: async (uriOrDoc, previousResolutId, token, next) => {
         const diagnostics = await next(uriOrDoc, previousResolutId, token);
-        if (
-          diagnostics &&
-          diagnostics.kind === DocumentDiagnosticReportKind.Full
-        ) {
+        if (diagnostics && "items" in diagnostics) {
           const uri = uriOrDoc instanceof Uri ? uriOrDoc : uriOrDoc.uri;
           diagnostics.items = handleSchemaErrorDiagnostics(
             uri,

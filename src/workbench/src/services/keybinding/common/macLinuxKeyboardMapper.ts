@@ -285,7 +285,7 @@ class ScanCodeKeyCodeMapper {
         }
         for (let j = 0, len = encodedScanCodeCombos.length; j < len; j++) {
           const entry = encodedScanCodeCombos[j];
-          const entryScanCode = entry >>> 3;
+          const entryScanCode: ScanCode = entry >>> 3;
           if (entryScanCode === scanCode) {
             // Move this entry to the end
             for (let k = j + 1; k < len; k++) {

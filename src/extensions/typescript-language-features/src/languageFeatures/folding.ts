@@ -46,7 +46,8 @@ class TypeScriptFoldingProvider implements vscode.FoldingRangeProvider {
     const kind = TypeScriptFoldingProvider.getFoldingRangeKind(span);
 
     // Workaround for #49904
-    if (span.kind === "comment") {
+    const spanKind: `${typeof span.kind}` = span.kind;
+    if (spanKind === "comment") {
       const line = document.lineAt(range.start.line).text;
       if (/\/\/\s*#endregion/gi.test(line)) {
         return undefined;
@@ -81,7 +82,8 @@ class TypeScriptFoldingProvider implements vscode.FoldingRangeProvider {
   private static getFoldingRangeKind(
     span: Proto.OutliningSpan,
   ): vscode.FoldingRangeKind | undefined {
-    switch (span.kind) {
+    const kind: `${typeof span.kind}` = span.kind;
+    switch (kind) {
       case "comment":
         return vscode.FoldingRangeKind.Comment;
       case "region":

@@ -1233,11 +1233,13 @@ export const enum McpServerInstallState {
   Uninstalled,
 }
 
-export const enum McpServerEditorTab {
-  Readme = "readme",
-  Manifest = "manifest",
-  Configuration = "configuration",
-}
+export const McpServerEditorTab = {
+  Readme: "readme",
+  Manifest: "manifest",
+  Configuration: "configuration",
+} as const;
+export type McpServerEditorTab =
+  (typeof McpServerEditorTab)[keyof typeof McpServerEditorTab];
 
 export type McpServerEnablementStatus = {
   readonly state: McpServerEnablementState;

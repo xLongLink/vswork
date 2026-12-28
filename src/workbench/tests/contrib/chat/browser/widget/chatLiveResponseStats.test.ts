@@ -124,7 +124,7 @@ suite("ChatLiveResponseStats", () => {
       const shown = () => shownIn(stats);
       const configure = async (
         value: string,
-        key = ChatConfiguration.ResponseStats,
+        key: ChatConfiguration = ChatConfiguration.ResponseStats,
       ) => {
         await configurationService.setUserConfiguration(key, value);
         configurationService.onDidChangeConfigurationEmitter.fire({

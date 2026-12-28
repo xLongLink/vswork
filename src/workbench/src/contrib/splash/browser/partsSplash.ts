@@ -299,11 +299,11 @@ export class PartsSplash {
 
   private _getPartBounds(
     part:
-      | Parts.ACTIVITYBAR_PART
-      | Parts.SIDEBAR_PART
-      | Parts.AUXILIARYBAR_PART
-      | Parts.PANEL_PART
-      | Parts.EDITOR_PART,
+      | typeof Parts.ACTIVITYBAR_PART
+      | typeof Parts.SIDEBAR_PART
+      | typeof Parts.AUXILIARYBAR_PART
+      | typeof Parts.PANEL_PART
+      | typeof Parts.EDITOR_PART,
   ): IPartsSplashPartBounds | undefined {
     if (part === Parts.EDITOR_PART) {
       if (!this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow)) {

@@ -249,13 +249,15 @@ export interface IExtensionsWorkbenchService {
   toggleApplyExtensionToAllProfiles(extension: IExtension): Promise<void>;
 }
 
-export const enum ExtensionEditorTab {
-  Readme = "readme",
-  Features = "features",
-  Changelog = "changelog",
-  Dependencies = "dependencies",
-  ExtensionPack = "extensionPack",
-}
+export const ExtensionEditorTab = {
+  Readme: "readme",
+  Features: "features",
+  Changelog: "changelog",
+  Dependencies: "dependencies",
+  ExtensionPack: "extensionPack",
+} as const;
+export type ExtensionEditorTab =
+  (typeof ExtensionEditorTab)[keyof typeof ExtensionEditorTab];
 
 export const ConfigurationKey = "extensions";
 export const AutoUpdateConfigurationKey = "extensions.autoUpdate";

@@ -46,7 +46,9 @@ suite("ChatWorkingLogo", () => {
         configuration.onDidChangeConfigurationEmitter.dispose(),
       ),
     );
-    const fireChange = (key = ChatConfiguration.PersistentProgress) =>
+    const fireChange = (
+      key: ChatConfiguration = ChatConfiguration.PersistentProgress,
+    ) =>
       configuration.onDidChangeConfigurationEmitter.fire({
         source: ConfigurationTarget.USER,
         affectedKeys: new Set([key]),

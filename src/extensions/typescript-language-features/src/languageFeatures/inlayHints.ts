@@ -155,7 +155,7 @@ class TypeScriptInlayHintsProvider
 }
 
 function fromProtocolInlayHintKind(
-  kind: Proto.InlayHintKind,
+  kind: `${Proto.InlayHintKind}`,
 ): vscode.InlayHintKind | undefined {
   switch (kind) {
     case "Parameter":

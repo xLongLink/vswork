@@ -54,13 +54,13 @@ const NOT_WORD_RE = /[^a-z0-9]/i;
 const getStyles = (input: string) =>
   input.match(/\x1b\[[0-9;:]*m/g)?.join("") ?? "";
 
-const enum StatsConstants {
-  StatsBufferSize = 24,
-  StatsSendTelemetryEvery = 1000 * 60 * 5, // how often to collect stats
-  StatsMinSamplesToTurnOn = 5,
-  StatsMinAccuracyToTurnOn = 0.3,
-  StatsToggleOffThreshold = 0.5, // if latency is less than `threshold * this`, turn off
-}
+const StatsConstants = {
+  StatsBufferSize: 24,
+  StatsSendTelemetryEvery: 1000 * 60 * 5, // how often to collect stats
+  StatsMinSamplesToTurnOn: 5,
+  StatsMinAccuracyToTurnOn: 0.3,
+  StatsToggleOffThreshold: 0.5, // if latency is less than `threshold * this`, turn off
+} as const;
 
 /**
  * Codes that should be omitted from sending to the prediction engine and instead omitted directly:

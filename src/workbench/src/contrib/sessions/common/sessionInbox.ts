@@ -37,13 +37,15 @@ export type SessionInboxState =
 export type SessionInboxAction =
   "done" | "hold" | "untilActivity" | number | undefined;
 
-export const enum SessionInboxSection {
-  ReadyForYou = "inbox:readyForYou",
-  Working = "inbox:working",
-  OnHold = "inbox:onHold",
-  Acknowledged = "inbox:acknowledged",
-  Done = "inbox:done",
-}
+export const SessionInboxSection = {
+  ReadyForYou: "inbox:readyForYou",
+  Working: "inbox:working",
+  OnHold: "inbox:onHold",
+  Acknowledged: "inbox:acknowledged",
+  Done: "inbox:done",
+} as const;
+export type SessionInboxSection =
+  (typeof SessionInboxSection)[keyof typeof SessionInboxSection];
 
 export const sessionInboxSections = [
   SessionInboxSection.ReadyForYou,

@@ -463,7 +463,7 @@ export const SCAN_CODE_STR_TO_EVENT_KEY_CODE: {
   [scanCodeStr: string]: number;
 } = {};
 const scanCodeIntToStr: string[] = [];
-const scanCodeStrToInt: { [code: string]: number } = Object.create(null);
+const scanCodeStrToInt: { [code: string]: ScanCode } = Object.create(null);
 const scanCodeLowerCaseStrToInt: { [code: string]: number } =
   Object.create(null);
 
@@ -484,11 +484,11 @@ export const IMMUTABLE_CODE_TO_KEY_CODE: KeyCode[] = [];
  */
 export const IMMUTABLE_KEY_CODE_TO_CODE: ScanCode[] = [];
 
-for (let i = 0; i <= ScanCode.MAX_VALUE; i++) {
+for (let i = ScanCode.None; i <= ScanCode.MAX_VALUE; i++) {
   IMMUTABLE_CODE_TO_KEY_CODE[i] = KeyCode.DependsOnKbLayout;
 }
 
-for (let i = 0; i <= KeyCode.MAX_VALUE; i++) {
+for (let i = KeyCode.Unknown; i <= KeyCode.MAX_VALUE; i++) {
   IMMUTABLE_KEY_CODE_TO_CODE[i] = ScanCode.DependsOnKbLayout;
 }
 

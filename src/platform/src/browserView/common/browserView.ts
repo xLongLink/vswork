@@ -32,60 +32,62 @@ import {
 import type { IntegratedBrowserOpenSource } from "./browserViewTelemetry.js";
 
 const commandPrefix = "workbench.action.browser";
-export enum BrowserViewCommandId {
+export const BrowserViewCommandId = {
   // Tab management
-  Open = `${commandPrefix}.open`,
-  OpenFile = `${commandPrefix}.openFile`,
-  NewTab = `${commandPrefix}.newTab`,
-  DuplicateTab = `${commandPrefix}.duplicateTab`,
-  QuickOpen = `${commandPrefix}.quickOpen`,
-  OpenOrList = `${commandPrefix}.openOrList`,
-  CloseAll = `${commandPrefix}.closeAll`,
-  CloseAllInGroup = `${commandPrefix}.closeAllInGroup`,
+  Open: `${commandPrefix}.open`,
+  OpenFile: `${commandPrefix}.openFile`,
+  NewTab: `${commandPrefix}.newTab`,
+  DuplicateTab: `${commandPrefix}.duplicateTab`,
+  QuickOpen: `${commandPrefix}.quickOpen`,
+  OpenOrList: `${commandPrefix}.openOrList`,
+  CloseAll: `${commandPrefix}.closeAll`,
+  CloseAllInGroup: `${commandPrefix}.closeAllInGroup`,
 
   // Navigation
-  GoBack = `${commandPrefix}.goBack`,
-  GoForward = `${commandPrefix}.goForward`,
-  Reload = `${commandPrefix}.reload`,
-  HardReload = `${commandPrefix}.hardReload`,
+  GoBack: `${commandPrefix}.goBack`,
+  GoForward: `${commandPrefix}.goForward`,
+  Reload: `${commandPrefix}.reload`,
+  HardReload: `${commandPrefix}.hardReload`,
 
   // Editor actions
-  FocusUrlInput = `${commandPrefix}.focusUrlInput`,
-  OpenExternal = `${commandPrefix}.openExternal`,
-  OpenSettings = `${commandPrefix}.openSettings`,
+  FocusUrlInput: `${commandPrefix}.focusUrlInput`,
+  OpenExternal: `${commandPrefix}.openExternal`,
+  OpenSettings: `${commandPrefix}.openSettings`,
 
   // Favorites
-  ToggleFavorite = `${commandPrefix}.toggleFavorite`,
+  ToggleFavorite: `${commandPrefix}.toggleFavorite`,
 
   // History
-  ShowHistory = `${commandPrefix}.showHistory`,
+  ShowHistory: `${commandPrefix}.showHistory`,
 
   // Permissions
-  ManagePermissions = `${commandPrefix}.managePermissions`,
+  ManagePermissions: `${commandPrefix}.managePermissions`,
 
   // Chat actions
-  AddElementToChat = `${commandPrefix}.addElementToChat`,
-  AddElementCommentToChat = `${commandPrefix}.addElementCommentToChat`,
-  AddConsoleLogsToChat = `${commandPrefix}.addConsoleLogsToChat`,
-  AddScreenshotToChat = `${commandPrefix}.addScreenshotToChat`,
-  AddAreaScreenshotToChat = `${commandPrefix}.addAreaScreenshotToChat`,
-  AddFullPageScreenshotToChat = `${commandPrefix}.addFullPageScreenshotToChat`,
+  AddElementToChat: `${commandPrefix}.addElementToChat`,
+  AddElementCommentToChat: `${commandPrefix}.addElementCommentToChat`,
+  AddConsoleLogsToChat: `${commandPrefix}.addConsoleLogsToChat`,
+  AddScreenshotToChat: `${commandPrefix}.addScreenshotToChat`,
+  AddAreaScreenshotToChat: `${commandPrefix}.addAreaScreenshotToChat`,
+  AddFullPageScreenshotToChat: `${commandPrefix}.addFullPageScreenshotToChat`,
 
   // Dev Tools
-  ToggleDevTools = `${commandPrefix}.toggleDevTools`,
+  ToggleDevTools: `${commandPrefix}.toggleDevTools`,
 
   // Storage
-  ClearGlobalStorage = `${commandPrefix}.clearGlobalStorage`,
-  ClearWorkspaceStorage = `${commandPrefix}.clearWorkspaceStorage`,
-  ClearEphemeralStorage = `${commandPrefix}.clearEphemeralStorage`,
-  ClearAgentStorage = `${commandPrefix}.clearAgentStorage`,
+  ClearGlobalStorage: `${commandPrefix}.clearGlobalStorage`,
+  ClearWorkspaceStorage: `${commandPrefix}.clearWorkspaceStorage`,
+  ClearEphemeralStorage: `${commandPrefix}.clearEphemeralStorage`,
+  ClearAgentStorage: `${commandPrefix}.clearAgentStorage`,
 
   // Find in page
-  ShowFind = `${commandPrefix}.showFind`,
-  HideFind = `${commandPrefix}.hideFind`,
-  FindNext = `${commandPrefix}.findNext`,
-  FindPrevious = `${commandPrefix}.findPrevious`,
-}
+  ShowFind: `${commandPrefix}.showFind`,
+  HideFind: `${commandPrefix}.hideFind`,
+  FindNext: `${commandPrefix}.findNext`,
+  FindPrevious: `${commandPrefix}.findPrevious`,
+} as const;
+export type BrowserViewCommandId =
+  (typeof BrowserViewCommandId)[keyof typeof BrowserViewCommandId];
 
 export interface IElementAncestor {
   readonly tagName: string;

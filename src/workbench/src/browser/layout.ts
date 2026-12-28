@@ -3079,7 +3079,10 @@ export abstract class Layout
   private async showPartsLayoutStateViewContainer(
     opens: DisposableStore,
     location: ViewContainerLocation,
-    part: Parts.SIDEBAR_PART | Parts.PANEL_PART | Parts.AUXILIARYBAR_PART,
+    part:
+      | typeof Parts.SIDEBAR_PART
+      | typeof Parts.PANEL_PART
+      | typeof Parts.AUXILIARYBAR_PART,
     view: ISerializableView,
     viewContainerId: string | undefined,
     focusMoves: boolean,
@@ -4415,10 +4418,10 @@ export abstract class Layout
   /** Follows a part the grid shows or hides, for example with the branch it is in. */
   private onDidChangeGridPartVisibility(
     part:
-      | Parts.SIDEBAR_PART
-      | Parts.PANEL_PART
-      | Parts.AUXILIARYBAR_PART
-      | Parts.EDITOR_PART,
+      | typeof Parts.SIDEBAR_PART
+      | typeof Parts.PANEL_PART
+      | typeof Parts.AUXILIARYBAR_PART
+      | typeof Parts.EDITOR_PART,
     visible: boolean,
   ): void {
     if (

@@ -803,15 +803,16 @@ export const EditorType = {
  * Built-in commands.
  * @internal
  */
-export const enum Handler {
-  CompositionStart = "compositionStart",
-  CompositionEnd = "compositionEnd",
-  Type = "type",
-  ReplacePreviousChar = "replacePreviousChar",
-  CompositionType = "compositionType",
-  Paste = "paste",
-  Cut = "cut",
-}
+export const Handler = {
+  CompositionStart: "compositionStart",
+  CompositionEnd: "compositionEnd",
+  Type: "type",
+  ReplacePreviousChar: "replacePreviousChar",
+  CompositionType: "compositionType",
+  Paste: "paste",
+  Cut: "cut",
+} as const;
+export type Handler = (typeof Handler)[keyof typeof Handler];
 
 /**
  * @internal

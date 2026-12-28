@@ -354,10 +354,10 @@ class MyCompletionItem extends vscode.CompletionItem {
       const response = await client.execute("quickinfo", args, token);
       if (response.type === "response" && response.body) {
         switch (response.body.kind) {
-          case "var":
-          case "let":
-          case "const":
-          case "alias":
+          case PConst.Kind.variable:
+          case PConst.Kind.let:
+          case PConst.Kind.const:
+          case PConst.Kind.alias:
             return false;
         }
       }
@@ -537,7 +537,9 @@ class MyCompletionItem extends vscode.CompletionItem {
     }
   }
 
-  private static convertKind(kind: string): vscode.CompletionItemKind {
+  private static convertKind(
+    kind: Proto.ScriptElementKind,
+  ): vscode.CompletionItemKind {
     switch (kind) {
       case PConst.Kind.primitiveType:
       case PConst.Kind.keyword:

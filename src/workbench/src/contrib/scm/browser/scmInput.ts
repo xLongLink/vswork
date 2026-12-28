@@ -144,10 +144,10 @@ export const SCMInputContextKeys = {
   ),
 };
 
-const enum SCMInputWidgetCommandId {
-  CancelAction = "scm.input.cancelAction",
-  SetupAction = "scm.input.triggerSetup",
-}
+const SCMInputWidgetCommandId = {
+  CancelAction: "scm.input.cancelAction",
+  SetupAction: "scm.input.triggerSetup",
+} as const;
 
 const enum SCMInputWidgetStorageKey {
   LastActionId = "scm.input.lastActionId",

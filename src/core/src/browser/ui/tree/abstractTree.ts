@@ -1399,10 +1399,10 @@ class FindWidget<T, TFilterData> extends Disposable {
   }
 }
 
-enum DefaultTreeToggles {
-  Mode = "mode",
-  MatchType = "matchType",
-}
+const DefaultTreeToggles = {
+  Mode: "mode",
+  MatchType: "matchType",
+} as const;
 
 interface IAbstractFindControllerOptions extends IFindWidgetOptions {
   placeholder?: string;

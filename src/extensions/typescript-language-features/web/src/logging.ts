@@ -4,15 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 import type * as ts from "typescript/lib/tsserverlibrary";
 
-/**
- * Matches the ts.server.LogLevel enum
- */
-export enum LogLevel {
-  terse = 0,
-  normal = 1,
-  requestTime = 2,
-  verbose = 3,
-}
+export type LogLevel = ts.server.LogLevel;
+export const LogLevel: typeof ts.server.LogLevel = {
+  terse: 0,
+  normal: 1,
+  requestTime: 2,
+  verbose: 3,
+};
 
 export class Logger {
   public readonly tsLogger: ts.server.Logger;

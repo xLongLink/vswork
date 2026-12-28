@@ -113,11 +113,11 @@ import {
 import { fromNow } from "@vswork/core/common/date.js";
 import { IContextMenuService } from "@vswork/platform/contextview/browser/contextView.js";
 
-const enum McpServerEditorTab {
-  Readme = "readme",
-  Configuration = "configuration",
-  Manifest = "manifest",
-}
+const McpServerEditorTab = {
+  Readme: "readme",
+  Configuration: "configuration",
+  Manifest: "manifest",
+} as const;
 
 class NavBar extends Disposable {
   private _onChange = this._register(
