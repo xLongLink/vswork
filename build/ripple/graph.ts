@@ -6,11 +6,11 @@
 import type { GraphSpec, resolveGraph } from './packageImpact.ts';
 
 type ImportRef = { binding: number; member: string | null };
-type Reference = { Local?: number; Import?: ImportRef; All?: number; Global?: string };
+export type Reference = { Local?: number; Import?: ImportRef; All?: number; Global?: string };
 type Named = { spec: number; name: string };
-type ExportTarget = { Local?: number; Binding?: number; ReExport?: Named; Namespace?: number };
-type Origin = 'External' | { Local?: string; Import?: Named };
-type Heritage = 'External' | { Super?: Reference; Interface?: Named };
+export type ExportTarget = { Local?: number; Binding?: number; ReExport?: Named; Namespace?: number };
+export type Origin = 'External' | { Local?: string; Import?: Named };
+export type Heritage = 'External' | { Super?: Reference; Interface?: Named };
 interface Declaration {
 	pinned: boolean;
 	children?: number[];
