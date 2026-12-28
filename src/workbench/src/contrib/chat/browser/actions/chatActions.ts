@@ -1078,7 +1078,7 @@ export function registerChatViewModeActions(): IDisposable {
               mode,
             );
             if (
-              configurationService.getValue<string>(
+              configurationService.getValue<ChatProgressAnimation>(
                 ChatConfiguration.PersistentProgress,
               ) === ChatProgressAnimation.Off
             ) {

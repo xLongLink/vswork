@@ -28,6 +28,14 @@ export enum HookType {
  */
 export type HookTypeValue = `${HookType}`;
 
+const toolUseHooks: readonly HookTypeValue[] = [
+  HookType.PreToolUse,
+  HookType.PostToolUse,
+];
+export function isToolUseHook(type: HookTypeValue): boolean {
+  return toolUseHooks.includes(type);
+}
+
 export const HOOKS_BY_TARGET: Record<Target, Record<string, HookType>> = {
   // see https://code.visualstudio.com/docs/copilot/customization/hooks#_hook-lifecycle-events
   [Target.VSCode]: {

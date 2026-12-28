@@ -339,12 +339,13 @@ function getPluginMarketplaceTypes(
 }
 
 function getPluginMediaType(plugin: IMarketplacePlugin): string | undefined {
-  switch (plugin.marketplaceType as string) {
+  switch (plugin.marketplaceType) {
     case MarketplaceType.Claude:
       return CustomizationMarketplaceMediaType.ClaudePlugin;
     case MarketplaceType.Copilot:
     case MarketplaceType.OpenPlugin:
       return CustomizationMarketplaceMediaType.CopilotPlugin;
+    default:
+      return undefined;
   }
-  return undefined;
 }

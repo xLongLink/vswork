@@ -50,6 +50,10 @@ import { checkProposedApiEnabled } from "../../services/extensions/common/extens
 import { IconPath, MarkdownString } from "./extHostTypeConverters.js";
 
 export type Item = string | QuickPickItem;
+function isSeparator(item: QuickPickItem) {
+  const kind: QuickPickItemKind | undefined = item.kind;
+  return kind === QuickPickItemKind.Separator;
+}
 
 export interface ExtHostQuickOpen extends IDisposable {
   showQuickPick(
@@ -195,7 +199,7 @@ export function createExtHostQuickOpen(
               const item = items[handle];
               if (typeof item === "string") {
                 pickItems.push({ label: item, handle });
-              } else if (item.kind === QuickPickItemKind.Separator) {
+              } else if (isSeparator(item)) {
                 pickItems.push({ type: "separator", label: item.label });
               } else {
                 if (item.tooltip) {
@@ -286,7 +290,8 @@ export function createExtHostQuickOpen(
       }
 
       let severity: Severity;
-      switch (result.severity) {
+      const validationSeverity: InputBoxValidationSeverity = result.severity;
+      switch (validationSeverity) {
         case InputBoxValidationSeverity.Info:
           severity = Severity.Info;
           break;
@@ -711,7 +716,7 @@ export function createExtHostQuickOpen(
       const pickItems: TransferQuickPickItemOrSeparator[] = [];
       for (let handle = 0; handle < items.length; handle++) {
         const item = items[handle];
-        if (item.kind === QuickPickItemKind.Separator) {
+        if (isSeparator(item)) {
           pickItems.push({ type: "separator", label: item.label });
         } else {
           if (item.tooltip) {

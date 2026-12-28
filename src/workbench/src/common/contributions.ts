@@ -227,7 +227,7 @@ export class WorkbenchContributionsRegistry
       this.environmentService &&
       this.editorPaneService &&
       ((typeof instantiation === "number" &&
-        this.lifecycleService.phase >= instantiation) ||
+        this.lifecycleService.phase >= toLifecyclePhase(instantiation)) ||
         (typeof id === "string" &&
           isOnEditorWorkbenchContributionInstantiation(instantiation) &&
           this.editorPaneService.didInstantiateEditorPane(

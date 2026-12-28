@@ -4435,10 +4435,9 @@ function guessShellTypeFromExecutable(
       PosixShellType.Sh,
       PosixShellType.Zsh,
     ];
-    for (const type of posixShellTypes) {
-      if (exeBasename === type) {
-        return type;
-      }
+    const shell = posixShellTypes.find((type: string) => type === exeBasename);
+    if (shell) {
+      return shell;
     }
   }
   return undefined;

@@ -1004,6 +1004,8 @@ export class ExtHostWorkspace
       const queryOptions: QueryOptions<IFileQueryBuilderOptions>[] =
         filePatternsToUse.map((filePattern) => {
           const excludePatterns = globsToISearchPatternBuilder(options.exclude);
+          const useExcludeSettings: ExcludeSettingOptions | undefined =
+            options.useExcludeSettings;
 
           const fileQueries: IFileQueryBuilderOptions = {
             ignoreSymlinks:
@@ -1023,11 +1025,11 @@ export class ExtHostWorkspace
                 ? !options.useIgnoreFiles.parent
                 : undefined,
             disregardExcludeSettings:
-              options.useExcludeSettings !== undefined &&
-              options.useExcludeSettings === ExcludeSettingOptions.None,
+              useExcludeSettings !== undefined &&
+              useExcludeSettings === ExcludeSettingOptions.None,
             disregardSearchExcludeSettings:
-              options.useExcludeSettings !== undefined &&
-              options.useExcludeSettings !==
+              useExcludeSettings !== undefined &&
+              useExcludeSettings !==
                 ExcludeSettingOptions.SearchAndFilesExclude,
             maxResults: options.maxResults,
             excludePattern:
@@ -1252,6 +1254,8 @@ export class ExtHostWorkspace
         ? globsToISearchPatternBuilder(options.exclude)
         : undefined;
 
+      const useExcludeSettings: ExcludeSettingOptions | undefined =
+        options.useExcludeSettings;
       return {
         options: {
           ignoreSymlinks:
@@ -1271,12 +1275,11 @@ export class ExtHostWorkspace
               ? !options.useIgnoreFiles?.parent
               : undefined,
           disregardExcludeSettings:
-            options.useExcludeSettings !== undefined &&
-            options.useExcludeSettings === ExcludeSettingOptions.None,
+            useExcludeSettings !== undefined &&
+            useExcludeSettings === ExcludeSettingOptions.None,
           disregardSearchExcludeSettings:
-            options.useExcludeSettings !== undefined &&
-            options.useExcludeSettings !==
-              ExcludeSettingOptions.SearchAndFilesExclude,
+            useExcludeSettings !== undefined &&
+            useExcludeSettings !== ExcludeSettingOptions.SearchAndFilesExclude,
           fileEncoding: options.encoding,
           maxResults: options.maxResults,
           ignoreGlobCase: options.caseInsensitive,

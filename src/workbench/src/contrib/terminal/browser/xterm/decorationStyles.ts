@@ -21,16 +21,18 @@ const enum DecorationStyles {
   MarginLeft = -17,
 }
 
-export const enum DecorationSelector {
-  CommandDecoration = "terminal-command-decoration",
-  Hide = "hide",
-  ErrorColor = "error",
-  DefaultColor = "default-color",
-  Default = "default",
-  Codicon = "codicon",
-  XtermDecoration = "xterm-decoration",
-  OverviewRuler = ".xterm-decoration-overview-ruler",
-}
+export const DecorationSelector = {
+  CommandDecoration: "terminal-command-decoration",
+  Hide: "hide",
+  ErrorColor: "error",
+  DefaultColor: "default-color",
+  Default: "default",
+  Codicon: "codicon",
+  XtermDecoration: "xterm-decoration",
+  OverviewRuler: ".xterm-decoration-overview-ruler",
+} as const;
+export type DecorationSelector =
+  (typeof DecorationSelector)[keyof typeof DecorationSelector];
 
 export function getTerminalDecorationHoverContent(
   command: ITerminalCommand | undefined,

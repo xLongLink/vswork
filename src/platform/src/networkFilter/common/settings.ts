@@ -6,8 +6,10 @@
 /**
  * Setting IDs for agent network domain filtering.
  */
-export const enum AgentNetworkDomainSettingId {
-  NetworkFilter = "chat.agent.networkFilter",
-  AllowedNetworkDomains = "chat.agent.sandbox.network.allowedDomains",
-  DeniedNetworkDomains = "chat.agent.sandbox.network.deniedDomains",
-}
+export const AgentNetworkDomainSettingId = {
+  NetworkFilter: "chat.agent.networkFilter",
+  AllowedNetworkDomains: "chat.agent.sandbox.network.allowedDomains",
+  DeniedNetworkDomains: "chat.agent.sandbox.network.deniedDomains",
+} as const;
+export type AgentNetworkDomainSettingId =
+  (typeof AgentNetworkDomainSettingId)[keyof typeof AgentNetworkDomainSettingId];

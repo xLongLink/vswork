@@ -463,26 +463,28 @@ export const enum ExtensionType {
   User,
 }
 
-export const enum TargetPlatform {
-  WIN32_X64 = "win32-x64",
-  WIN32_ARM64 = "win32-arm64",
+export const TargetPlatform = {
+  WIN32_X64: "win32-x64",
+  WIN32_ARM64: "win32-arm64",
 
-  LINUX_X64 = "linux-x64",
-  LINUX_ARM64 = "linux-arm64",
-  LINUX_ARMHF = "linux-armhf",
+  LINUX_X64: "linux-x64",
+  LINUX_ARM64: "linux-arm64",
+  LINUX_ARMHF: "linux-armhf",
 
-  ALPINE_X64 = "alpine-x64",
-  ALPINE_ARM64 = "alpine-arm64",
+  ALPINE_X64: "alpine-x64",
+  ALPINE_ARM64: "alpine-arm64",
 
-  DARWIN_X64 = "darwin-x64",
-  DARWIN_ARM64 = "darwin-arm64",
+  DARWIN_X64: "darwin-x64",
+  DARWIN_ARM64: "darwin-arm64",
 
-  WEB = "web",
+  WEB: "web",
 
-  UNIVERSAL = "universal",
-  UNKNOWN = "unknown",
-  UNDEFINED = "undefined",
-}
+  UNIVERSAL: "universal",
+  UNKNOWN: "unknown",
+  UNDEFINED: "undefined",
+} as const;
+export type TargetPlatform =
+  (typeof TargetPlatform)[keyof typeof TargetPlatform];
 
 export interface IExtension {
   readonly type: ExtensionType;

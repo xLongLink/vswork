@@ -241,7 +241,7 @@ export class DebugTaskRunner implements IDisposable {
         ),
       );
 
-      let choice = -1;
+      let choice: DebugChoice | -1 = -1;
       enum DebugChoice {
         DebugAnyway = 0,
         ConfigureTask = 1,

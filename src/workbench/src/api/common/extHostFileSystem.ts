@@ -242,7 +242,8 @@ export class ExtHostFileSystem implements ExtHostFileSystemShape {
     const subscription = provider.onDidChangeFile((event) => {
       const mapped: IFileChangeDto[] = [];
       for (const e of event) {
-        const { uri: resource, type } = e;
+        const resource = e.uri;
+        const type: FileChangeType = e.type;
         if (resource.scheme !== scheme) {
           // dropping events for wrong scheme
           continue;

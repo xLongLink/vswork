@@ -279,8 +279,9 @@ export namespace TaskHandleDTO {
     if (value.scope !== undefined && typeof value.scope !== "number") {
       folder = value.scope.uri;
     } else if (value.scope !== undefined && typeof value.scope === "number") {
+      const scope: types.TaskScope = value.scope;
       if (
-        value.scope === types.TaskScope.Workspace &&
+        scope === types.TaskScope.Workspace &&
         workspaceService &&
         workspaceService.workspaceFile
       ) {

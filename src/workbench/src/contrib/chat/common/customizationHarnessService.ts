@@ -22,6 +22,7 @@ import {
   AICustomizationManagementSection,
   AICustomizationScope,
   AICustomizationSource,
+  AICustomizationSources,
   BUILTIN_STORAGE,
 } from "./aiCustomizationWorkspaceService.js";
 import { PromptsType, Target } from "./promptSyntax/promptTypes.js";
@@ -1121,14 +1122,20 @@ export class CustomizationHarnessServiceBase implements ICustomizationHarnessSer
     }
 
     const getSource = (item: ICustomizationItem): IAgentSource => {
-      if (item.source === PromptsStorage.extension && item.extensionId) {
+      if (
+        item.source === AICustomizationSources.extension &&
+        item.extensionId
+      ) {
         return {
           storage: PromptsStorage.extension,
           extensionId: new ExtensionIdentifier(item.extensionId),
         };
-      } else if (item.source === PromptsStorage.plugin && item.pluginUri) {
+      } else if (
+        item.source === AICustomizationSources.plugin &&
+        item.pluginUri
+      ) {
         return { storage: PromptsStorage.plugin, pluginUri: item.pluginUri };
-      } else if (item.source === PromptsStorage.user) {
+      } else if (item.source === AICustomizationSources.user) {
         return { storage: PromptsStorage.user };
       }
       return { storage: PromptsStorage.local };

@@ -105,7 +105,7 @@ export class McpRegistry extends Disposable implements IMcpRegistry {
     "delegates",
     [],
   );
-  private readonly _mcpAccessValue: IObservable<string>;
+  private readonly _mcpAccessValue: IObservable<McpAccessValue>;
   private readonly _strictPluginOnlyCustomization: IObservable<StrictPluginOnlyCustomization>;
   public readonly collections: IObservable<readonly McpCollectionDefinition[]> =
     derived((reader) => {

@@ -911,7 +911,8 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {
         }
       }
 
-      if ((partModifiersMask & modifiersMask) === KeyMod.CtrlCmd) {
+      const modifiers: KeyMod = partModifiersMask & modifiersMask;
+      if (modifiers === KeyMod.CtrlCmd) {
         if (
           chord instanceof ScanCodeChord &&
           chord.scanCode >= ScanCode.Digit1 &&

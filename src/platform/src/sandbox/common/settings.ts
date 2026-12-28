@@ -40,25 +40,31 @@ export function isTerminalSandboxSupported(os: OperatingSystem): boolean {
 /**
  * Setting IDs for agent sandboxing.
  */
-export const enum AgentSandboxSettingId {
-  AgentSandboxEnabled = "chat.agent.sandbox.enabled",
-  AgentSandboxAllowNetwork = "chat.agent.sandbox.network.allowNetwork",
-  AgentSandboxAllowLocalNetwork = "chat.agent.sandbox.network.allowLocalNetwork",
-  AgentSandboxAllowUnsandboxedCommands = "chat.agent.sandbox.allowUnsandboxedCommands",
-  AgentSandboxMcpServers = "chat.agent.sandbox.mcpServers",
-  AgentSandboxLspServers = "chat.agent.sandbox.lspServers",
-  AgentSandboxAuthenticateGit = "chat.agent.sandbox.credentials.authenticategit",
-  AgentSandboxAuthenticateGh = "chat.agent.sandbox.credentials.authenticategh",
-  AgentSandboxCredentialEnvVars = "chat.agent.sandbox.credentials.envVars",
-  AgentSandboxAllowDevToolAccess = "chat.agent.sandbox.fileSystem.allowDevToolAccess",
-  AgentSandboxUserConfiguredPaths = "chat.agent.sandbox.fileSystem.userConfiguredPaths",
-  AgentSandboxRetryWithAllowNetworkRequests = "chat.agent.sandbox.retryWithAllowNetworkRequests",
-  AgentSandboxLinuxFileSystem = "chat.agent.sandbox.fileSystem.linux",
-  AgentSandboxMacFileSystem = "chat.agent.sandbox.fileSystem.mac",
-  AgentSandboxAdvancedRuntime = "chat.agent.sandbox.advanced.runtime",
-  AgentSandboxProfilesEnabled = "chat.agent.sandbox.profiles.enabled",
-  AgentSandboxRepairEnabled = "chat.agent.sandbox.repair.enabled",
-}
+export const AgentSandboxSettingId = {
+  AgentSandboxEnabled: "chat.agent.sandbox.enabled",
+  AgentSandboxAllowNetwork: "chat.agent.sandbox.network.allowNetwork",
+  AgentSandboxAllowLocalNetwork: "chat.agent.sandbox.network.allowLocalNetwork",
+  AgentSandboxAllowUnsandboxedCommands:
+    "chat.agent.sandbox.allowUnsandboxedCommands",
+  AgentSandboxMcpServers: "chat.agent.sandbox.mcpServers",
+  AgentSandboxLspServers: "chat.agent.sandbox.lspServers",
+  AgentSandboxAuthenticateGit: "chat.agent.sandbox.credentials.authenticategit",
+  AgentSandboxAuthenticateGh: "chat.agent.sandbox.credentials.authenticategh",
+  AgentSandboxCredentialEnvVars: "chat.agent.sandbox.credentials.envVars",
+  AgentSandboxAllowDevToolAccess:
+    "chat.agent.sandbox.fileSystem.allowDevToolAccess",
+  AgentSandboxUserConfiguredPaths:
+    "chat.agent.sandbox.fileSystem.userConfiguredPaths",
+  AgentSandboxRetryWithAllowNetworkRequests:
+    "chat.agent.sandbox.retryWithAllowNetworkRequests",
+  AgentSandboxLinuxFileSystem: "chat.agent.sandbox.fileSystem.linux",
+  AgentSandboxMacFileSystem: "chat.agent.sandbox.fileSystem.mac",
+  AgentSandboxAdvancedRuntime: "chat.agent.sandbox.advanced.runtime",
+  AgentSandboxProfilesEnabled: "chat.agent.sandbox.profiles.enabled",
+  AgentSandboxRepairEnabled: "chat.agent.sandbox.repair.enabled",
+} as const;
+export type AgentSandboxSettingId =
+  (typeof AgentSandboxSettingId)[keyof typeof AgentSandboxSettingId];
 
 export const enum AgentSandboxEnabledValue {
   Off = "off",

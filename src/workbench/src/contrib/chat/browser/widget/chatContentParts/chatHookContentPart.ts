@@ -15,6 +15,7 @@ import {
   HookType,
   HOOK_METADATA,
   HookTypeValue,
+  isToolUseHook,
 } from "../../../common/promptSyntax/hookTypes.js";
 import { ChatTreeItem } from "../../chat.js";
 import { ChatCollapsibleContentPart } from "./chatCollapsibleContentPart.js";
@@ -105,9 +106,7 @@ export class ChatHookContentPart
       content.appendChild(reasonElement);
     }
 
-    const isToolHook =
-      this.hookPart.hookType === HookType.PreToolUse ||
-      this.hookPart.hookType === HookType.PostToolUse;
+    const isToolHook = isToolUseHook(this.hookPart.hookType);
     if (
       this.hookPart.systemMessage &&
       (isToolHook || !this.hookPart.stopReason)

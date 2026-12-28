@@ -74,10 +74,12 @@ export const enum AgentsVoiceSettingId {
 /**
  * Storage keys for persisting Voice Mode state across restarts.
  */
-export const enum AgentsVoiceStorageKeys {
-  TranscriptIndex = "agentsVoice.transcriptIndex",
-  GptLiveNoticeShown = "agentsVoice.gptLiveNoticeShown",
+export const AgentsVoiceStorageKeys = {
+  TranscriptIndex: "agentsVoice.transcriptIndex",
+  GptLiveNoticeShown: "agentsVoice.gptLiveNoticeShown",
   /** First-run introduction shown above the chat input. */
-  IntroBannerShown = "agentsVoice.introBannerShown",
-  MicrophoneDevice = "agentsVoice.microphoneDevice",
-}
+  IntroBannerShown: "agentsVoice.introBannerShown",
+  MicrophoneDevice: "agentsVoice.microphoneDevice",
+} as const;
+export type AgentsVoiceStorageKeys =
+  (typeof AgentsVoiceStorageKeys)[keyof typeof AgentsVoiceStorageKeys];

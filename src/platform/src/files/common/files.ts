@@ -994,18 +994,20 @@ export function hasReadonlyCapability(
   return !!(provider.capabilities & FileSystemProviderCapabilities.Readonly);
 }
 
-export enum FileSystemProviderErrorCode {
-  FileExists = "EntryExists",
-  FileNotFound = "EntryNotFound",
-  FileNotADirectory = "EntryNotADirectory",
-  FileIsADirectory = "EntryIsADirectory",
-  FileExceedsStorageQuota = "EntryExceedsStorageQuota",
-  FileTooLarge = "EntryTooLarge",
-  FileWriteLocked = "EntryWriteLocked",
-  NoPermissions = "NoPermissions",
-  Unavailable = "Unavailable",
-  Unknown = "Unknown",
-}
+export const FileSystemProviderErrorCode = {
+  FileExists: "EntryExists",
+  FileNotFound: "EntryNotFound",
+  FileNotADirectory: "EntryNotADirectory",
+  FileIsADirectory: "EntryIsADirectory",
+  FileExceedsStorageQuota: "EntryExceedsStorageQuota",
+  FileTooLarge: "EntryTooLarge",
+  FileWriteLocked: "EntryWriteLocked",
+  NoPermissions: "NoPermissions",
+  Unavailable: "Unavailable",
+  Unknown: "Unknown",
+} as const;
+export type FileSystemProviderErrorCode =
+  (typeof FileSystemProviderErrorCode)[keyof typeof FileSystemProviderErrorCode];
 
 export interface IFileSystemProviderError extends Error {
   readonly name: string;

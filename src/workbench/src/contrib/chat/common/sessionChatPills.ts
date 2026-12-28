@@ -19,18 +19,20 @@ import {
 import type { ChatPullRequestState } from "../../../common/chatPullRequest.js";
 
 /** The kinds of pill shown above an agent chat input, each independently hideable. */
-export const enum SessionChatPillKind {
-  Changes = "changes",
-  Artifacts = "artifacts",
-  References = "references",
-  Customizations = "customizations",
-  Canvases = "canvases",
-  PullRequests = "pullRequests",
-  Issues = "issues",
-  Browsers = "browsers",
-  Subagents = "subagents",
-  BackgroundShells = "backgroundShells",
-}
+export const SessionChatPillKind = {
+  Changes: "changes",
+  Artifacts: "artifacts",
+  References: "references",
+  Customizations: "customizations",
+  Canvases: "canvases",
+  PullRequests: "pullRequests",
+  Issues: "issues",
+  Browsers: "browsers",
+  Subagents: "subagents",
+  BackgroundShells: "backgroundShells",
+} as const;
+export type SessionChatPillKind =
+  (typeof SessionChatPillKind)[keyof typeof SessionChatPillKind];
 
 /** All pill kinds, in the order they are offered in the visibility menu. */
 export const SESSION_CHAT_PILL_KINDS: readonly SessionChatPillKind[] = [

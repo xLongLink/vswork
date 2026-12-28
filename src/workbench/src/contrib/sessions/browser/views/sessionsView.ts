@@ -2586,7 +2586,11 @@ export class SessionsView extends ViewPane {
     const sortTitle = localize("sortGroupSheet.sort", "Sort");
     const groupTitle = localize("sortGroupSheet.group", "Group");
 
-    const items: IMobileSortGroupSheetItem[] = [
+    const items: IMobileSortGroupSheetItem<
+      | SessionsSorting
+      | SessionsGrouping
+      | typeof SEPARATE_GROUPS_AND_WORKSPACES_SHEET_ITEM
+    >[] = [
       {
         id: SessionsSorting.Created,
         label: localize("sortByCreated", "Sort by Created"),
@@ -2632,7 +2636,7 @@ export class SessionsView extends ViewPane {
               label: SEPARATE_GROUPS_AND_WORKSPACES_LABEL.value,
               checked: this.groupingState.separateGroupsAndWorkspaces,
               group: "layout",
-            },
+            } as const,
           ]
         : []),
     ];

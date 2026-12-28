@@ -410,7 +410,9 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
       },
       // --- priority
       updateNotebookAffinity(notebook, priority) {
-        if (priority === NotebookControllerAffinity2.Hidden) {
+        const hidden: vscode.NotebookControllerAffinity2 =
+          NotebookControllerAffinity2.Hidden;
+        if (priority === hidden) {
           // This api only adds an extra enum value, the function is the same, so just gate on the new value being passed
           // for proposedAPI check.
           checkProposedApiEnabled(

@@ -689,7 +689,7 @@ export class HTMLFileSystemProvider
       return error; // avoid double conversion
     }
 
-    let code = FileSystemProviderErrorCode.Unknown;
+    let code: FileSystemProviderErrorCode = FileSystemProviderErrorCode.Unknown;
     if (error.name === "NotAllowedError") {
       error = new Error(
         localize(

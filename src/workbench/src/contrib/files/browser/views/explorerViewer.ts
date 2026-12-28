@@ -63,6 +63,8 @@ import {
   ExplorerFindProviderActive,
   IFilesConfiguration,
   UndoConfirmLevel,
+  SortOrder,
+  LexicographicOptions,
 } from "../../common/files.js";
 import {
   dirname,
@@ -2184,15 +2186,15 @@ export class FileSorter implements ITreeSorter<ExplorerItem> {
     let compareFileNames;
     let compareFileExtensions;
     switch (lexicographicOptions) {
-      case "upper":
+      case LexicographicOptions.Upper:
         compareFileNames = compareFileNamesUpper;
         compareFileExtensions = compareFileExtensionsUpper;
         break;
-      case "lower":
+      case LexicographicOptions.Lower:
         compareFileNames = compareFileNamesLower;
         compareFileExtensions = compareFileExtensionsLower;
         break;
-      case "unicode":
+      case LexicographicOptions.Unicode:
         compareFileNames = compareFileNamesUnicode;
         compareFileExtensions = compareFileExtensionsUnicode;
         break;
@@ -2204,7 +2206,7 @@ export class FileSorter implements ITreeSorter<ExplorerItem> {
 
     // Sort Directories
     switch (sortOrder) {
-      case "type":
+      case SortOrder.Type:
         if (statA.isDirectory && !statB.isDirectory) {
           return -1;
         }
@@ -2219,7 +2221,7 @@ export class FileSorter implements ITreeSorter<ExplorerItem> {
 
         break;
 
-      case "filesFirst":
+      case SortOrder.FilesFirst:
         if (statA.isDirectory && !statB.isDirectory) {
           return 1;
         }
@@ -2230,7 +2232,7 @@ export class FileSorter implements ITreeSorter<ExplorerItem> {
 
         break;
 
-      case "foldersNestsFiles":
+      case SortOrder.FoldersNestsFiles:
         if (statA.isDirectory && !statB.isDirectory) {
           return -1;
         }
@@ -2249,7 +2251,7 @@ export class FileSorter implements ITreeSorter<ExplorerItem> {
 
         break;
 
-      case "mixed":
+      case SortOrder.Mixed:
         break; // not sorting when "mixed" is on
 
       default: /* 'default', 'modified' */
@@ -2266,10 +2268,10 @@ export class FileSorter implements ITreeSorter<ExplorerItem> {
 
     // Sort Files
     switch (sortOrder) {
-      case "type":
+      case SortOrder.Type:
         return compareFileExtensions(statA.name, statB.name);
 
-      case "modified":
+      case SortOrder.Modified:
         if (statA.mtime !== statB.mtime) {
           return statA.mtime && statB.mtime && statA.mtime < statB.mtime
             ? 1

@@ -24,7 +24,7 @@ import { SelectBox } from "@vswork/core/browser/ui/selectBox/selectBox.js";
 import { Action } from "@vswork/core/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter } from "@vswork/core/common/event.js";
-import { KeyCode } from "@vswork/core/common/keyCodes.js";
+
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -249,7 +249,7 @@ class BrowserEmulationToolbar extends Disposable {
   private _registerEvents(): void {
     const commitDims = () => this._onDimensionInput();
     const onEnterDims = (e: KeyboardEvent) => {
-      if (e.keyCode === KeyCode.Enter) {
+      if (e.key === "Enter") {
         this._onDimensionInput();
       }
     };
@@ -292,7 +292,7 @@ class BrowserEmulationToolbar extends Disposable {
         this._dprInput.inputElement,
         EventType.KEY_DOWN,
         (e: KeyboardEvent) => {
-          if (e.keyCode === KeyCode.Enter) {
+          if (e.key === "Enter") {
             this._onDprInput();
           }
         },

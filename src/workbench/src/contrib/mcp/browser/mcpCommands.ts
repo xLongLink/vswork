@@ -1399,7 +1399,7 @@ export class MCPServerActionRendering
         );
       }
 
-      let maxState = serversPerState.length - 1;
+      let maxState: DisplayedState = serversPerState.length - 1;
       if (
         maxState === DisplayedState.NewTools &&
         config.read(reader) !== McpAutoStartValue.Never

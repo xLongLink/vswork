@@ -864,9 +864,7 @@ export namespace CoreNavigationCommands {
     new CursorMoveImpl(),
   );
 
-  const enum Constants {
-    PAGE_SIZE_MARKER = -1,
-  }
+  const PAGE_SIZE_MARKER = -1;
 
   export interface CursorMoveCommandOptions extends BaseCommandOptions {
     pageSize?: number;
@@ -887,7 +885,7 @@ export namespace CoreNavigationCommands {
       dynamicArgs: Partial<CursorMoveCommandOptions>,
     ): void {
       let args = this._staticArgs;
-      if (this._staticArgs.value === Constants.PAGE_SIZE_MARKER) {
+      if (this._staticArgs.value === PAGE_SIZE_MARKER) {
         // -1 is a marker for page size
         args = {
           direction: this._staticArgs.direction,
@@ -1050,7 +1048,7 @@ export namespace CoreNavigationCommands {
           direction: CursorMove_.Direction.Up,
           unit: CursorMove_.Unit.WrappedLine,
           select: false,
-          value: Constants.PAGE_SIZE_MARKER,
+          value: PAGE_SIZE_MARKER,
         },
         id: "cursorPageUp",
         precondition: undefined,
@@ -1069,7 +1067,7 @@ export namespace CoreNavigationCommands {
           direction: CursorMove_.Direction.Up,
           unit: CursorMove_.Unit.WrappedLine,
           select: true,
-          value: Constants.PAGE_SIZE_MARKER,
+          value: PAGE_SIZE_MARKER,
         },
         id: "cursorPageUpSelect",
         precondition: undefined,
@@ -1133,7 +1131,7 @@ export namespace CoreNavigationCommands {
           direction: CursorMove_.Direction.Down,
           unit: CursorMove_.Unit.WrappedLine,
           select: false,
-          value: Constants.PAGE_SIZE_MARKER,
+          value: PAGE_SIZE_MARKER,
         },
         id: "cursorPageDown",
         precondition: undefined,
@@ -1152,7 +1150,7 @@ export namespace CoreNavigationCommands {
           direction: CursorMove_.Direction.Down,
           unit: CursorMove_.Unit.WrappedLine,
           select: true,
-          value: Constants.PAGE_SIZE_MARKER,
+          value: PAGE_SIZE_MARKER,
         },
         id: "cursorPageDownSelect",
         precondition: undefined,

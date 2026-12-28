@@ -232,7 +232,7 @@ suite("PromptToolsCodeLensProvider", () => {
 
   function createModel(
     header: string,
-    type = PromptsType.agent,
+    type: PromptsType = PromptsType.agent,
     path = "/test.agent.md",
   ): ITextModel {
     return disposables.add(

@@ -410,11 +410,13 @@ namespace TaskSourceDTO {
     value: ITaskSourceDTO,
     workspace: IWorkspaceContextService,
   ): IExtensionTaskSource {
+    const requestedScope: TaskScope | undefined =
+      typeof value.scope === "number" ? value.scope : undefined;
     let scope: TaskScope;
     let workspaceFolder: IWorkspaceFolder | undefined;
     if (
       value.scope === undefined ||
-      (typeof value.scope === "number" && value.scope !== TaskScope.Global)
+      (typeof value.scope === "number" && requestedScope !== TaskScope.Global)
     ) {
       if (workspace.getWorkspace().folders.length === 0) {
         scope = TaskScope.Global;

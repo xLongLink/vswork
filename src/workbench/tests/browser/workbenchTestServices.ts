@@ -1612,7 +1612,7 @@ export class TestLayoutService implements IWorkbenchLayoutService {
   }
   toggleMenuBar(): void {}
   getSideBarPosition() {
-    return 0;
+    return PartPosition.LEFT;
   }
   setChatPartAnchor(): void {}
   getChatPartPosition(): PartPosition.LEFT | PartPosition.RIGHT {

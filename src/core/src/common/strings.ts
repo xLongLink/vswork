@@ -1358,10 +1358,12 @@ class GraphemeBreakTree {
     const nodeCount = data.length / 3;
     let nodeIndex = 1;
     while (nodeIndex <= nodeCount) {
-      if (codePoint < data[3 * nodeIndex]) {
+      const start: CharCode = data[3 * nodeIndex];
+      const end: CharCode = data[3 * nodeIndex + 1];
+      if (codePoint < start) {
         // go left
         nodeIndex = 2 * nodeIndex;
-      } else if (codePoint > data[3 * nodeIndex + 1]) {
+      } else if (codePoint > end) {
         // go right
         nodeIndex = 2 * nodeIndex + 1;
       } else {

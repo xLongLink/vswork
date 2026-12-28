@@ -86,7 +86,7 @@ export class SetLogLevelAction extends Action {
       if (!sources.length) {
         continue;
       }
-      const channelLogLevel = sources.reduce(
+      const channelLogLevel: LogLevel = sources.reduce(
         (prev, curr) =>
           Math.min(
             prev,

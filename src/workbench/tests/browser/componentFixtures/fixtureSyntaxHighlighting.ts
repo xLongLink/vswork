@@ -397,7 +397,7 @@ function isValidColorMap(
 ): colorMap is readonly Color[] {
   return (
     !!colorMap &&
-    colorMap.length > ColorId.DefaultBackground &&
+    colorMap.length >= ColorId.DefaultBackground + 1 &&
     colorMap.slice(1).every((color) => !!color)
   );
 }

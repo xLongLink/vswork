@@ -23,14 +23,16 @@ import { isString } from "@vswork/core/common/types.js";
  * The set of _internal_ terminal statuses, other components building on the terminal should put
  * their statuses within their component.
  */
-export const enum TerminalStatus {
-  Bell = "bell",
-  Disconnected = "disconnected",
-  RelaunchNeeded = "relaunch-needed",
-  EnvironmentVariableInfoChangesActive = "env-var-info-changes-active",
-  ShellIntegrationInfo = "shell-integration-info",
-  ShellIntegrationAttentionNeeded = "shell-integration-attention-needed",
-}
+export const TerminalStatus = {
+  Bell: "bell",
+  Disconnected: "disconnected",
+  RelaunchNeeded: "relaunch-needed",
+  EnvironmentVariableInfoChangesActive: "env-var-info-changes-active",
+  ShellIntegrationInfo: "shell-integration-info",
+  ShellIntegrationAttentionNeeded: "shell-integration-attention-needed",
+} as const;
+export type TerminalStatus =
+  (typeof TerminalStatus)[keyof typeof TerminalStatus];
 
 export interface ITerminalStatusList {
   /** Gets the most recent, highest severity status. */

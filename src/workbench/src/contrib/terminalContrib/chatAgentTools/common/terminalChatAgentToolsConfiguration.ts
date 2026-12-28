@@ -65,36 +65,40 @@ Registry.as<IConfigurationMigrationRegistry>(
  */
 export const DEFAULT_IDLE_SILENCE_TIMEOUT_MS = 300_000; // 5 minutes
 
-export const enum TerminalChatAgentToolsSettingId {
-  EnableAutoApprove = "chat.tools.terminal.enableAutoApprove",
-  AutoApprove = "chat.tools.terminal.autoApprove",
-  AutoApproveWorkspaceNpmScripts = "chat.tools.terminal.autoApproveWorkspaceNpmScripts",
-  IgnoreDefaultAutoApproveRules = "chat.tools.terminal.ignoreDefaultAutoApproveRules",
-  BlockDetectedFileWrites = "chat.tools.terminal.blockDetectedFileWrites",
-  ShellIntegrationTimeout = "chat.tools.terminal.shellIntegrationTimeout",
-  OutputLocation = "chat.tools.terminal.outputLocation",
-  AgentSandboxLinuxFileSystem = "chat.agent.sandbox.fileSystem.linux",
-  AgentSandboxMacFileSystem = "chat.agent.sandbox.fileSystem.mac",
-  AgentSandboxAdvancedRuntime = "chat.agent.sandbox.advanced.runtime",
-  PreventShellHistory = "chat.tools.terminal.preventShellHistory",
-  EnforceTimeoutFromModel = "chat.tools.terminal.enforceTimeoutFromModel",
-  IdleSilenceTimeoutMs = "chat.tools.terminal.idleSilenceTimeoutMs",
-  DetachBackgroundProcesses = "chat.tools.terminal.detachBackgroundProcesses",
-  BackgroundNotifications = "chat.tools.terminal.backgroundNotifications",
-  OutputDeltas = "chat.tools.terminal.outputDeltas",
-  OutputCompaction = "chat.tools.terminal.outputCompaction",
-  IdlePollInterval = "chat.tools.terminal.idlePollInterval",
+export const TerminalChatAgentToolsSettingId = {
+  EnableAutoApprove: "chat.tools.terminal.enableAutoApprove",
+  AutoApprove: "chat.tools.terminal.autoApprove",
+  AutoApproveWorkspaceNpmScripts:
+    "chat.tools.terminal.autoApproveWorkspaceNpmScripts",
+  IgnoreDefaultAutoApproveRules:
+    "chat.tools.terminal.ignoreDefaultAutoApproveRules",
+  BlockDetectedFileWrites: "chat.tools.terminal.blockDetectedFileWrites",
+  ShellIntegrationTimeout: "chat.tools.terminal.shellIntegrationTimeout",
+  OutputLocation: "chat.tools.terminal.outputLocation",
+  AgentSandboxLinuxFileSystem: "chat.agent.sandbox.fileSystem.linux",
+  AgentSandboxMacFileSystem: "chat.agent.sandbox.fileSystem.mac",
+  AgentSandboxAdvancedRuntime: "chat.agent.sandbox.advanced.runtime",
+  PreventShellHistory: "chat.tools.terminal.preventShellHistory",
+  EnforceTimeoutFromModel: "chat.tools.terminal.enforceTimeoutFromModel",
+  IdleSilenceTimeoutMs: "chat.tools.terminal.idleSilenceTimeoutMs",
+  DetachBackgroundProcesses: "chat.tools.terminal.detachBackgroundProcesses",
+  BackgroundNotifications: "chat.tools.terminal.backgroundNotifications",
+  OutputDeltas: "chat.tools.terminal.outputDeltas",
+  OutputCompaction: "chat.tools.terminal.outputCompaction",
+  IdlePollInterval: "chat.tools.terminal.idlePollInterval",
 
-  TerminalProfileLinux = "chat.tools.terminal.terminalProfile.linux",
-  TerminalProfileMacOs = "chat.tools.terminal.terminalProfile.osx",
-  TerminalProfileWindows = "chat.tools.terminal.terminalProfile.windows",
+  TerminalProfileLinux: "chat.tools.terminal.terminalProfile.linux",
+  TerminalProfileMacOs: "chat.tools.terminal.terminalProfile.osx",
+  TerminalProfileWindows: "chat.tools.terminal.terminalProfile.windows",
 
-  DeprecatedAutoApproveCompatible = "chat.agent.terminal.autoApprove",
-  DeprecatedAutoApprove1 = "chat.agent.terminal.allowList",
-  DeprecatedAutoApprove2 = "chat.agent.terminal.denyList",
-  DeprecatedAutoApprove3 = "github.copilot.chat.agent.terminal.allowList",
-  DeprecatedAutoApprove4 = "github.copilot.chat.agent.terminal.denyList",
-}
+  DeprecatedAutoApproveCompatible: "chat.agent.terminal.autoApprove",
+  DeprecatedAutoApprove1: "chat.agent.terminal.allowList",
+  DeprecatedAutoApprove2: "chat.agent.terminal.denyList",
+  DeprecatedAutoApprove3: "github.copilot.chat.agent.terminal.allowList",
+  DeprecatedAutoApprove4: "github.copilot.chat.agent.terminal.denyList",
+} as const;
+export type TerminalChatAgentToolsSettingId =
+  (typeof TerminalChatAgentToolsSettingId)[keyof typeof TerminalChatAgentToolsSettingId];
 
 export interface ITerminalChatAgentToolsConfiguration {
   autoApprove: { [key: string]: boolean };

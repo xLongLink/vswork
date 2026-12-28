@@ -1614,13 +1614,15 @@ suite("ExtHostLanguageFeatureCommands", function () {
             _token: vscode.CancellationToken,
             context: vscode.SignatureHelpContext,
           ): vscode.SignatureHelp {
+            const triggerKind: types.SignatureHelpTriggerKind =
+              context.triggerKind;
             return {
               activeSignature: 0,
               activeParameter: 1,
               signatures: [
                 {
                   label: "abc",
-                  documentation: `${context.triggerKind === types.SignatureHelpTriggerKind.Invoke ? "invoked" : "unknown"} ${context.triggerCharacter}`,
+                  documentation: `${triggerKind === types.SignatureHelpTriggerKind.Invoke ? "invoked" : "unknown"} ${context.triggerCharacter}`,
                   parameters: [],
                 },
               ],

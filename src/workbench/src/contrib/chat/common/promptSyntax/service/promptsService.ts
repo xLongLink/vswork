@@ -322,7 +322,7 @@ export function isCustomAgentVisibility(
 export interface ICustomAgent {
   readonly id: string;
   /** Optional Ask semantics for a host-provided read-only agent. */
-  readonly kind?: ChatModeKind.Ask;
+  readonly kind?: typeof ChatModeKind.Ask;
   /**
    * URI of a custom agent file.
    */

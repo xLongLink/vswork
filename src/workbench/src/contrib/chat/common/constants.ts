@@ -453,25 +453,28 @@ export const DEFAULT_AGENTS_HANDOFF_TIP_DELAY_SECONDS = 5;
 /**
  * The "kind" of agents for custom agents.
  */
-export enum ChatModeKind {
-  Ask = "ask",
-  Edit = "edit",
-  Agent = "agent",
-}
+export const ChatModeKind = {
+  Ask: "ask",
+  Edit: "edit",
+  Agent: "agent",
+} as const;
+export type ChatModeKind = (typeof ChatModeKind)[keyof typeof ChatModeKind];
 
 /**
  * The permission level controlling tool auto-approval behavior.
  */
-export enum ChatPermissionLevel {
+export const ChatPermissionLevel = {
   /** Use existing auto-approve settings */
-  Default = "default",
+  Default: "default",
   /** Delegate approval decisions to a model */
-  Assisted = "assisted",
+  Assisted: "assisted",
   /** Auto-approve all tool calls, auto-retry on error */
-  AutoApprove = "autoApprove",
+  AutoApprove: "autoApprove",
   /** Everything AutoApprove does plus an internal stop hook that continues until the task is done */
-  Autopilot = "autopilot",
-}
+  Autopilot: "autopilot",
+} as const;
+export type ChatPermissionLevel =
+  (typeof ChatPermissionLevel)[keyof typeof ChatPermissionLevel];
 
 const chatPermissionLevels = new Set<string>(
   Object.values(ChatPermissionLevel),

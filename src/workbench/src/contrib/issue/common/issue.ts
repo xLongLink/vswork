@@ -28,13 +28,14 @@ export const enum IssueType {
   FeatureRequest,
 }
 
-export enum IssueSource {
-  VSCode = "vscode",
-  AgentsWindow = "agentsWindow",
-  Extension = "extension",
-  Marketplace = "marketplace",
-  Unknown = "unknown",
-}
+export const IssueSource = {
+  VSCode: "vscode",
+  AgentsWindow: "agentsWindow",
+  Extension: "extension",
+  Marketplace: "marketplace",
+  Unknown: "unknown",
+} as const;
+export type IssueSource = (typeof IssueSource)[keyof typeof IssueSource];
 
 export const issueReporterLayoutSettingId = "issueReporter.wizard.layout";
 

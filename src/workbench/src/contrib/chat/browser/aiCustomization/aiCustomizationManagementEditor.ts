@@ -5822,10 +5822,11 @@ export class AICustomizationManagementEditor extends EditorPane {
       type,
     ) ?? [],
   ): readonly ICustomizationSourceFolder[] {
+    const source: AICustomizationSource = storage;
     return this.sortCustomizationMigrationFolders(
       availableFolders.filter(
         (folder) =>
-          folder.source === storage &&
+          folder.source === source &&
           !(
             type === PromptsType.skill &&
             storage === PromptsStorage.local &&
@@ -5840,7 +5841,8 @@ export class AICustomizationManagementEditor extends EditorPane {
   ): boolean {
     const root = basename(dirname(folder.uri)).toLowerCase();
     return (
-      root === (folder.source === PromptsStorage.local ? ".github" : ".copilot")
+      root ===
+      (folder.source === AICustomizationSources.local ? ".github" : ".copilot")
     );
   }
 
@@ -5891,11 +5893,12 @@ export class AICustomizationManagementEditor extends EditorPane {
   ): string {
     const useSourceLabel =
       folder.label.startsWith("~") ||
-      (folder.source === PromptsStorage.local && folder.label.startsWith("."));
+      (folder.source === AICustomizationSources.local &&
+        folder.label.startsWith("."));
     let label = useSourceLabel
       ? folder.label
       : this.labelService.getUriLabel(folder.uri, {
-          relative: folder.source === PromptsStorage.local,
+          relative: folder.source === AICustomizationSources.local,
         });
     const folderName = basename(folder.uri);
     const normalizedLabel = label.replaceAll("\\", "/");

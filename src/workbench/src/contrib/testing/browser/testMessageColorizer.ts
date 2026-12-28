@@ -18,15 +18,15 @@ import { Range } from "@vswork/editor/common/core/range.js";
 
 const colorAttrRe = /^\x1b\[([0-9]+)m$/;
 
-const enum Classes {
-  Prefix = "tstm-ansidec-",
-  ForegroundPrefix = Classes.Prefix + "fg",
-  BackgroundPrefix = Classes.Prefix + "bg",
-  Bold = Classes.Prefix + "1",
-  Faint = Classes.Prefix + "2",
-  Italic = Classes.Prefix + "3",
-  Underline = Classes.Prefix + "4",
-}
+const prefix = "tstm-ansidec-";
+const Classes = {
+  ForegroundPrefix: prefix + "fg",
+  BackgroundPrefix: prefix + "bg",
+  Bold: prefix + "1",
+  Faint: prefix + "2",
+  Italic: prefix + "3",
+  Underline: prefix + "4",
+} as const;
 
 export const renderTestMessageAsText = (tm: string | IMarkdownString) =>
   typeof tm === "string" ? removeAnsiEscapeCodes(tm) : renderAsPlaintext(tm);
@@ -74,7 +74,7 @@ export const colorizeTestMessageInEditor = (
           cls = cls.filter((c) => !c.startsWith(Classes.BackgroundPrefix));
           cls.push(Classes.BackgroundPrefix + colorAttr);
         } else {
-          cls.push(Classes.Prefix + colorAttr);
+          cls.push(prefix + colorAttr);
         }
       } else {
         let line = start.lineNumber;

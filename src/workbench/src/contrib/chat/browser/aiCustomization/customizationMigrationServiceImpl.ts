@@ -727,10 +727,11 @@ export class CustomizationMigrationService
     }
     const filteredCandidates = candidates.flatMap((customization) => {
       const targetType = getCustomizationMigrationTargetType(customization);
+      const source: `${PromptsStorage}` = customization.storage;
       const compatibleFolders =
         sourceFolders
           .get(targetType)
-          ?.filter((folder) => folder.source === customization.storage) ?? [];
+          ?.filter((folder) => folder.source === source) ?? [];
       if (
         compatibleFolders.length === 0 ||
         (excludeSupportedLocations &&

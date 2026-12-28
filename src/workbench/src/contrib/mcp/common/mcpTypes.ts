@@ -1504,11 +1504,11 @@ export class McpError extends Error {
   }
 }
 
-export const enum McpToolName {
-  Prefix = "mcp_",
-  MaxPrefixLen = 18,
-  MaxLength = 64,
-}
+export const McpToolName = {
+  Prefix: "mcp_",
+  MaxPrefixLen: 18,
+  MaxLength: 64,
+} as const;
 
 export interface IMcpElicitationService {
   _serviceBrand: undefined;

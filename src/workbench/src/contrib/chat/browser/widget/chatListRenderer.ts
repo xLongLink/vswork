@@ -364,7 +364,7 @@ import { IAccessibilityService } from "@vswork/platform/accessibility/common/acc
 import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
 import { ChatHookContentPart } from "./chatContentParts/chatHookContentPart.js";
 import { ChatPendingDragController } from "./chatPendingDragAndDrop.js";
-import { HookType } from "../../common/promptSyntax/hookTypes.js";
+import { isToolUseHook } from "../../common/promptSyntax/hookTypes.js";
 import { IWorkbenchEnvironmentService } from "../../../../services/environment/common/environmentService.js";
 import { AccessibilityWorkbenchSettingId } from "../../../accessibility/browser/accessibilityConfiguration.js";
 import {
@@ -8408,10 +8408,7 @@ export class ChatListItemRenderer
       if (part.subAgentInvocationId) {
         return false;
       }
-      return (
-        part.hookType === HookType.PreToolUse ||
-        part.hookType === HookType.PostToolUse
-      );
+      return isToolUseHook(part.hookType);
     }
 
     if (collapsedToolsMode === CollapsedToolsDisplayMode.Off) {
@@ -10372,9 +10369,7 @@ export class ChatListItemRenderer
     }
 
     // Only pin preTool/postTool hooks into the thinking part
-    const shouldPinToThinking =
-      hookPart.hookType === HookType.PreToolUse ||
-      hookPart.hookType === HookType.PostToolUse;
+    const shouldPinToThinking = isToolUseHook(hookPart.hookType);
     if (shouldPinToThinking) {
       const hookTitle = hookPart.stopReason
         ? hookPart.toolDisplayName

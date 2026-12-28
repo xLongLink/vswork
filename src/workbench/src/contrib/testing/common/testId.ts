@@ -3,10 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export const enum TestIdPathParts {
+export const TestIdPathParts = {
   /** Delimiter for path parts in test IDs */
-  Delimiter = "\0",
-}
+  Delimiter: "\0",
+} as const;
+export type TestIdPathParts =
+  (typeof TestIdPathParts)[keyof typeof TestIdPathParts];
 
 /**
  * Enum for describing relative positions of tests. Similar to

@@ -25,10 +25,12 @@ import { assertType } from "@vswork/core/common/types.js";
 import { IModelService } from "@vswork/editor/common/services/model.js";
 import { ITextModelService } from "@vswork/editor/common/services/resolverService.js";
 
-export const enum CallHierarchyDirection {
-  CallsTo = "incomingCalls",
-  CallsFrom = "outgoingCalls",
-}
+export const CallHierarchyDirection = {
+  CallsTo: "incomingCalls",
+  CallsFrom: "outgoingCalls",
+} as const;
+export type CallHierarchyDirection =
+  (typeof CallHierarchyDirection)[keyof typeof CallHierarchyDirection];
 
 export interface CallHierarchyItem {
   _sessionId: string;

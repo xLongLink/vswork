@@ -7,26 +7,34 @@ import { localize } from "@vswork/core/nls.js";
 import { MenuId } from "@vswork/platform/actions/common/actions.js";
 import { RawContextKey } from "@vswork/platform/contextkey/common/contextkey.js";
 
-export const enum TerminalChatCommandId {
-  Start = "workbench.action.terminal.chat.start",
-  Close = "workbench.action.terminal.chat.close",
-  MakeRequest = "workbench.action.terminal.chat.makeRequest",
-  Cancel = "workbench.action.terminal.chat.cancel",
-  RunCommand = "workbench.action.terminal.chat.runCommand",
-  RunFirstCommand = "workbench.action.terminal.chat.runFirstCommand",
-  InsertCommand = "workbench.action.terminal.chat.insertCommand",
-  InsertFirstCommand = "workbench.action.terminal.chat.insertFirstCommand",
-  ViewInChat = "workbench.action.terminal.chat.viewInChat",
-  RerunRequest = "workbench.action.terminal.chat.rerunRequest",
-  ViewHiddenChatTerminals = "workbench.action.terminal.chat.viewHiddenChatTerminals",
-  OpenTerminalSettingsLink = "workbench.action.terminal.chat.openTerminalSettingsLink",
-  DisableSessionAutoApproval = "workbench.action.terminal.chat.disableSessionAutoApproval",
-  FocusMostRecentChatTerminalOutput = "workbench.action.terminal.chat.focusMostRecentChatTerminalOutput",
-  FocusMostRecentChatTerminal = "workbench.action.terminal.chat.focusMostRecentChatTerminal",
-  ToggleChatTerminalOutput = "workbench.action.terminal.chat.toggleChatTerminalOutput",
-  FocusChatInstanceAction = "workbench.action.terminal.chat.focusChatInstance",
-  ContinueInBackground = "workbench.action.terminal.chat.continueInBackground",
-}
+export const TerminalChatCommandId = {
+  Start: "workbench.action.terminal.chat.start",
+  Close: "workbench.action.terminal.chat.close",
+  MakeRequest: "workbench.action.terminal.chat.makeRequest",
+  Cancel: "workbench.action.terminal.chat.cancel",
+  RunCommand: "workbench.action.terminal.chat.runCommand",
+  RunFirstCommand: "workbench.action.terminal.chat.runFirstCommand",
+  InsertCommand: "workbench.action.terminal.chat.insertCommand",
+  InsertFirstCommand: "workbench.action.terminal.chat.insertFirstCommand",
+  ViewInChat: "workbench.action.terminal.chat.viewInChat",
+  RerunRequest: "workbench.action.terminal.chat.rerunRequest",
+  ViewHiddenChatTerminals:
+    "workbench.action.terminal.chat.viewHiddenChatTerminals",
+  OpenTerminalSettingsLink:
+    "workbench.action.terminal.chat.openTerminalSettingsLink",
+  DisableSessionAutoApproval:
+    "workbench.action.terminal.chat.disableSessionAutoApproval",
+  FocusMostRecentChatTerminalOutput:
+    "workbench.action.terminal.chat.focusMostRecentChatTerminalOutput",
+  FocusMostRecentChatTerminal:
+    "workbench.action.terminal.chat.focusMostRecentChatTerminal",
+  ToggleChatTerminalOutput:
+    "workbench.action.terminal.chat.toggleChatTerminalOutput",
+  FocusChatInstanceAction: "workbench.action.terminal.chat.focusChatInstance",
+  ContinueInBackground: "workbench.action.terminal.chat.continueInBackground",
+} as const;
+export type TerminalChatCommandId =
+  (typeof TerminalChatCommandId)[keyof typeof TerminalChatCommandId];
 
 export const MENU_TERMINAL_CHAT_WIDGET_INPUT_SIDE_TOOLBAR =
   MenuId.for("terminalChatWidget");

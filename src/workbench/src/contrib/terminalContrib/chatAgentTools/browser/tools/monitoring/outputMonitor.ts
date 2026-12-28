@@ -606,7 +606,7 @@ export class OutputMonitor extends Disposable implements IOutputMonitor {
       ? PollingConsts.ExtendedPollingMaxDuration
       : PollingConsts.FirstPollingMaxDuration;
     const maxInterval = PollingConsts.MaxPollingIntervalDuration;
-    let currentInterval = PollingConsts.MinPollingDuration;
+    let currentInterval: number = PollingConsts.MinPollingDuration;
     let waited = 0;
     let consecutiveIdleEvents = 0;
     let hasReceivedData = false;

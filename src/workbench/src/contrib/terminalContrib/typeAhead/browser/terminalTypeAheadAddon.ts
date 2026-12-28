@@ -39,14 +39,15 @@ import {
 } from "../common/terminalTypeAheadConfiguration.js";
 import { isNumber, type SingleOrMany } from "@vswork/core/common/types.js";
 
-const enum VT {
-  Esc = "\x1b",
-  Csi = `\x1b[`,
-  ShowCursor = `\x1b[?25h`,
-  HideCursor = `\x1b[?25l`,
-  DeleteChar = `\x1b[X`,
-  DeleteRestOfLine = `\x1b[K`,
-}
+const VT = {
+  Esc: "\x1b",
+  Csi: `\x1b[`,
+  ShowCursor: `\x1b[?25h`,
+  HideCursor: `\x1b[?25l`,
+  DeleteChar: `\x1b[X`,
+  DeleteRestOfLine: `\x1b[K`,
+} as const;
+type VT = (typeof VT)[keyof typeof VT];
 
 const CSI_STYLE_RE = /^\x1b\[[0-9;:]*m/;
 const CSI_MOVE_RE = /^\x1b(?:\[([0-9]*)(;[35])?|O)([DC])/;
@@ -346,7 +347,7 @@ class EscapeSequenceScanner {
     "escape" | "escapeIntermediate" | "csi" | "osc" | "string" | undefined;
   private _stringEscape = false;
   private _csiParameters = "";
-  cursorVisibility?: VT.HideCursor | VT.ShowCursor;
+  cursorVisibility?: typeof VT.HideCursor | typeof VT.ShowCursor;
 
   get isIncomplete() {
     return this._state !== undefined;

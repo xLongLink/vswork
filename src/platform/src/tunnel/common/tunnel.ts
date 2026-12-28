@@ -50,16 +50,20 @@ export interface TunnelOptions {
   protocol?: string;
 }
 
-export enum TunnelProtocol {
-  Http = "http",
-  Https = "https",
-}
+export const TunnelProtocol = {
+  Http: "http",
+  Https: "https",
+} as const;
+export type TunnelProtocol =
+  (typeof TunnelProtocol)[keyof typeof TunnelProtocol];
 
-export enum TunnelPrivacyId {
-  ConstantPrivate = "constantPrivate", // private, and changing is unsupported
-  Private = "private",
-  Public = "public",
-}
+export const TunnelPrivacyId = {
+  ConstantPrivate: "constantPrivate", // private, and changing is unsupported
+  Private: "private",
+  Public: "public",
+} as const;
+export type TunnelPrivacyId =
+  (typeof TunnelPrivacyId)[keyof typeof TunnelPrivacyId];
 
 export interface TunnelCreationOptions {
   elevationRequired?: boolean;

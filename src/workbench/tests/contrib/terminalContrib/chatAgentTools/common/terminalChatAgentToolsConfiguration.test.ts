@@ -44,7 +44,7 @@ suite("Terminal chat agent tools configuration", () => {
     type: "object",
     properties: terminalChatAgentToolsConfiguration,
   };
-  const restrictedSettingIds = [
+  const restrictedSettingIds: readonly string[] = [
     TerminalChatAgentToolsSettingId.EnableAutoApprove,
     TerminalChatAgentToolsSettingId.AutoApprove,
     TerminalChatAgentToolsSettingId.IgnoreDefaultAutoApproveRules,
@@ -535,7 +535,7 @@ suite("Terminal chat agent tools configuration", () => {
           parser.configurationModel.getValue(id),
         ),
         restricted: parser.restrictedConfigurations.filter((id) =>
-          restrictedSettingIds.includes(id as TerminalChatAgentToolsSettingId),
+          restrictedSettingIds.includes(id),
         ),
       },
       {
@@ -561,11 +561,7 @@ suite("Terminal chat agent tools configuration", () => {
         ),
         restricted: parser
           .getRestrictedWorkspaceSettings()
-          .filter((id) =>
-            restrictedSettingIds.includes(
-              id as TerminalChatAgentToolsSettingId,
-            ),
-          ),
+          .filter((id) => restrictedSettingIds.includes(id)),
       },
       {
         values: restrictedSettingIds.map(() => undefined),

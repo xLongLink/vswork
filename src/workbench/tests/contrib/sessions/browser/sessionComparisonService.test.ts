@@ -721,7 +721,10 @@ suite("SessionComparisonService", () => {
     );
   });
 
-  for (const evaluator of ["judge", "synthesis"] as const) {
+  for (const evaluator of [
+    SessionComparisonParticipantRole.Judge,
+    SessionComparisonParticipantRole.Synthesis,
+  ] as const) {
     for (const destinationKind of ["promoted", "existing"] as const) {
       test(`${evaluator} creation preserves an attempt moved elsewhere (${destinationKind} session)`, async () => {
         const {
@@ -751,7 +754,7 @@ suite("SessionComparisonService", () => {
         sessionsManagementService.enqueue(stubSession("judge"));
         const comparison = await service.startComparison(startOptions());
         service = await restoreNestedComparison(comparison);
-        if (evaluator === "synthesis") {
+        if (evaluator === SessionComparisonParticipantRole.Synthesis) {
           status.set(SessionStatus.Completed, undefined);
           sessionsManagementService.fireChange();
           await timeout(0);
@@ -793,7 +796,7 @@ suite("SessionComparisonService", () => {
           from: { session: parent, chat: attempt.resource },
           to: { session: outside, chat: movedChat.resource },
         });
-        if (evaluator === "judge") {
+        if (evaluator === SessionComparisonParticipantRole.Judge) {
           status.set(SessionStatus.Completed, undefined);
           sessionsManagementService.fireChange();
           await timeout(0);
@@ -822,11 +825,11 @@ suite("SessionComparisonService", () => {
             outsideAvailable: true,
             outsideGroup: undefined,
             parentChats:
-              evaluator === "judge"
+              evaluator === SessionComparisonParticipantRole.Judge
                 ? ["", "judge"]
                 : ["", "judge", "synthesis"],
             moves:
-              evaluator === "judge"
+              evaluator === SessionComparisonParticipantRole.Judge
                 ? ["second", "judge"]
                 : ["second", "judge", "synthesis"],
           },
@@ -923,7 +926,10 @@ suite("SessionComparisonService", () => {
     });
   }
 
-  for (const evaluator of ["judge", "synthesis"] as const) {
+  for (const evaluator of [
+    SessionComparisonParticipantRole.Judge,
+    SessionComparisonParticipantRole.Synthesis,
+  ] as const) {
     test(`archiving a native parent cleans up a ${evaluator} registered during creation`, async () => {
       const {
         service: initialService,
@@ -953,13 +959,13 @@ suite("SessionComparisonService", () => {
         archived.set(true, undefined);
         sessionsManagementService.fireArchive(parent);
       };
-      if (evaluator === "judge") {
+      if (evaluator === SessionComparisonParticipantRole.Judge) {
         sessionsManagementService.beforeCreateAndSendReturn = archiveParent;
       }
       status.set(SessionStatus.Completed, undefined);
       sessionsManagementService.fireChange();
       await timeout(0);
-      if (evaluator === "synthesis") {
+      if (evaluator === SessionComparisonParticipantRole.Synthesis) {
         service.submitVerdict(
           comparison.id,
           verdict("attempt-one", ["attempt-one", "attempt-two"]),
@@ -1044,7 +1050,10 @@ suite("SessionComparisonService", () => {
     });
   }
 
-  for (const evaluator of ["judge", "synthesis"] as const) {
+  for (const evaluator of [
+    SessionComparisonParticipantRole.Judge,
+    SessionComparisonParticipantRole.Synthesis,
+  ] as const) {
     for (const refused of [false, true]) {
       test(`archiving during ${evaluator} nesting cleans up only a refused move (${refused})`, async () => {
         const {
@@ -1082,7 +1091,7 @@ suite("SessionComparisonService", () => {
             chats.set([...chats.get(), chat], undefined);
           };
         };
-        if (evaluator === "judge") {
+        if (evaluator === SessionComparisonParticipantRole.Judge) {
           holdMove();
         }
         sessionsManagementService.enqueue(stubSession("judge"));
@@ -1090,7 +1099,7 @@ suite("SessionComparisonService", () => {
         await timeout(0);
         await timeout(0);
         let synthesis: Promise<void> | undefined;
-        if (evaluator === "synthesis") {
+        if (evaluator === SessionComparisonParticipantRole.Synthesis) {
           service.submitVerdict(
             comparison.id,
             verdict("attempt-one", ["attempt-one", "attempt-two"]),

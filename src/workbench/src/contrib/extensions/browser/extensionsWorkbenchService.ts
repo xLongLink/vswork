@@ -659,9 +659,8 @@ export class Extension implements IExtension {
     return (
       !!this.local &&
       !!this.gallery &&
-      ![TargetPlatform.UNDEFINED, TargetPlatform.WEB].includes(
-        this.local.targetPlatform,
-      ) &&
+      this.local.targetPlatform !== TargetPlatform.UNDEFINED &&
+      this.local.targetPlatform !== TargetPlatform.WEB &&
       this.gallery.properties.targetPlatform !== TargetPlatform.WEB &&
       this.local.targetPlatform !== this.gallery.properties.targetPlatform &&
       semver.eq(this.latestVersion, this.version)

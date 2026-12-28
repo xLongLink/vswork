@@ -2547,7 +2547,9 @@ suite("ChatWidget", () => {
   });
 
   test("agent-host harnesses share the local welcome content in each chat mode", () => {
-    const input = { currentModeKind: ChatModeKind.Agent };
+    const input: { currentModeKind: ChatModeKind } = {
+      currentModeKind: ChatModeKind.Agent,
+    };
     const widget = Object.assign(Object.create(ChatWidget.prototype), {
       inputPartDisposable: { value: input },
       chatSessionsService: { getChatSessionContribution: () => undefined },

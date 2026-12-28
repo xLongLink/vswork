@@ -96,7 +96,7 @@ export const enum BulkFileOperationType {
 }
 
 export class BulkFileOperation {
-  type = 0;
+  type: BulkFileOperationType | 0 = 0;
   textEdits: BulkTextEdit[] = [];
   originalEdits = new Map<number, ResourceTextEdit | ResourceFileEdit>();
   newUri?: URI;

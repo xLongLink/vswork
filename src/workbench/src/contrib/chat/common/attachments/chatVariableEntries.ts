@@ -489,26 +489,18 @@ export namespace IDiagnosticVariableEntryFilterData {
   }
 
   export function label(data: IDiagnosticVariableEntryFilterData) {
-    const enum TrimThreshold {
-      MaxChars = 30,
-      MaxSpaceLookback = 10,
-    }
+    const maxChars = 30;
+    const maxSpaceLookback = 10;
     if (data.problemMessage) {
-      if (data.problemMessage.length < TrimThreshold.MaxChars) {
+      if (data.problemMessage.length < maxChars) {
         return data.problemMessage;
       }
 
       // Trim the message, on a space if it would not lose too much
       // data (MaxSpaceLookback) or just blindly otherwise.
-      const lastSpace = data.problemMessage.lastIndexOf(
-        " ",
-        TrimThreshold.MaxChars,
-      );
-      if (
-        lastSpace === -1 ||
-        lastSpace + TrimThreshold.MaxSpaceLookback < TrimThreshold.MaxChars
-      ) {
-        return data.problemMessage.substring(0, TrimThreshold.MaxChars) + "…";
+      const lastSpace = data.problemMessage.lastIndexOf(" ", maxChars);
+      if (lastSpace === -1 || lastSpace + maxSpaceLookback < maxChars) {
+        return data.problemMessage.substring(0, maxChars) + "…";
       }
       return data.problemMessage.substring(0, lastSpace) + "…";
     }

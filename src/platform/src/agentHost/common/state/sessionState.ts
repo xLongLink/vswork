@@ -1013,7 +1013,8 @@ function chatAwaitsUserInput(state: ChatState): boolean {
  */
 function chatSummaryStatus(state: ChatState): SessionStatus {
   const status = state.status;
-  if ((status & SessionStatus.InputNeeded) !== SessionStatus.InputNeeded) {
+  const inputStatus: SessionStatus = status & SessionStatus.InputNeeded;
+  if (inputStatus !== SessionStatus.InputNeeded) {
     return status;
   }
   // Only demote when we can positively attribute the InputNeeded to an

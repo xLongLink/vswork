@@ -766,7 +766,10 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<
     // For skills, use the cached skills data and merge in disabled skills
     if (promptType === PromptsType.skill) {
       const skills = cached?.skills || [];
-      const filtered = skills.filter((skill) => skill.storage === storage);
+      const filtered = skills.filter((skill) => {
+        const source: AICustomizationSource = skill.storage;
+        return source === storage;
+      });
       const seenUris = new Set<string>();
       const result: IAICustomizationFileItem[] = filtered.map((skill) => {
         seenUris.add(skill.uri.toString());
@@ -792,8 +795,9 @@ class UnifiedAICustomizationDataSource implements IAsyncDataSource<
           CancellationToken.None,
         );
         for (const file of allSkillFiles) {
+          const source: AICustomizationSource = file.storage;
           if (
-            file.storage === storage &&
+            source === storage &&
             !seenUris.has(file.uri.toString()) &&
             disabledUris.has(file.uri)
           ) {

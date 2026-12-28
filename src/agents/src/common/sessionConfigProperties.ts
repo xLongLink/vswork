@@ -136,12 +136,12 @@ export function getSessionConfigPresentationKey(
   schema: SessionConfigSchema,
 ): string {
   const workspace = getSessionWorkspaceProperties(schema);
+  const branchKey: string = SessionConfigKey.Branch;
   return key === workspace.isolation?.key
     ? SessionConfigKey.Isolation
     : key === workspace.baseBranch?.key
-      ? SessionConfigKey.Branch
-      : key === SessionConfigKey.Branch &&
-          !usesVSCodeWorkspaceProperties(schema)
+      ? branchKey
+      : key === branchKey && !usesVSCodeWorkspaceProperties(schema)
         ? "newBranch"
         : key;
 }

@@ -117,11 +117,13 @@ export enum UIKind {
   Web = 2,
 }
 
-export const enum ExtensionHostExitCode {
+export const ExtensionHostExitCode = {
   // nodejs uses codes 1-13 and exit codes >128 are signal exits
-  VersionMismatch = 55,
-  UnexpectedError = 81,
-}
+  VersionMismatch: 55,
+  UnexpectedError: 81,
+} as const;
+export type ExtensionHostExitCode =
+  (typeof ExtensionHostExitCode)[keyof typeof ExtensionHostExitCode];
 
 /**
  * The time extensions get to wrap up when their extension host terminates: first the tasks

@@ -11,12 +11,14 @@ const XDG_SESSION_TYPE = "XDG_SESSION_TYPE";
 const WAYLAND_DISPLAY = "WAYLAND_DISPLAY";
 const XDG_RUNTIME_DIR = "XDG_RUNTIME_DIR";
 
-const enum DisplayProtocolType {
-  Wayland = "wayland",
-  XWayland = "xwayland",
-  X11 = "x11",
-  Unknown = "unknown",
-}
+const DisplayProtocolType = {
+  Wayland: "wayland",
+  XWayland: "xwayland",
+  X11: "x11",
+  Unknown: "unknown",
+} as const;
+type DisplayProtocolType =
+  (typeof DisplayProtocolType)[keyof typeof DisplayProtocolType];
 
 export async function getDisplayProtocol(
   errorLogger: (error: string | Error) => void,

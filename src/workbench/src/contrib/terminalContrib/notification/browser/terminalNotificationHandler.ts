@@ -19,14 +19,16 @@ import {
   type INotificationHandle,
 } from "@vswork/platform/notification/common/notification.js";
 
-const enum Osc99PayloadType {
-  Title = "title",
-  Body = "body",
-  Buttons = "buttons",
-  Close = "close",
-  Query = "?",
-  Alive = "alive",
-}
+const Osc99PayloadType = {
+  Title: "title",
+  Body: "body",
+  Buttons: "buttons",
+  Close: "close",
+  Query: "?",
+  Alive: "alive",
+} as const;
+type Osc99PayloadType =
+  (typeof Osc99PayloadType)[keyof typeof Osc99PayloadType];
 
 type Osc99Occasion = "always" | "unfocused" | "invisible";
 type Osc99CloseReason = "button" | "secondary" | "auto" | "protocol";

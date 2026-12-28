@@ -1471,7 +1471,7 @@ export class Task implements vscode.Task {
     definition: vscode.TaskDefinition,
     arg2:
       | string
-      | (vscode.TaskScope.Global | vscode.TaskScope.Workspace)
+      | (TaskScope.Global | TaskScope.Workspace)
       | vscode.WorkspaceFolder,
     arg3: any,
     arg4?: any,
@@ -1760,7 +1760,9 @@ export class TreeItem {
     const treeItemThing = thing as vscode.TreeItem;
 
     if (treeItemThing.checkboxState !== undefined) {
-      const checkbox = isNumber(treeItemThing.checkboxState)
+      const checkbox: TreeItemCheckboxState | undefined = isNumber(
+        treeItemThing.checkboxState,
+      )
         ? treeItemThing.checkboxState
         : isObject(treeItemThing.checkboxState) &&
             isNumber(treeItemThing.checkboxState.state)
@@ -1859,10 +1861,12 @@ export class TreeItem {
       console.log("INVALID tree item, invalid command", treeItemThing.command);
       return false;
     }
+    const collapsibleState: TreeItemCollapsibleState | undefined =
+      treeItemThing.collapsibleState;
     if (
-      treeItemThing.collapsibleState !== undefined &&
-      treeItemThing.collapsibleState < TreeItemCollapsibleState.None &&
-      treeItemThing.collapsibleState > TreeItemCollapsibleState.Expanded
+      collapsibleState !== undefined &&
+      (collapsibleState < TreeItemCollapsibleState.None ||
+        collapsibleState > TreeItemCollapsibleState.Expanded)
     ) {
       console.log(
         "INVALID tree item, invalid collapsibleState",

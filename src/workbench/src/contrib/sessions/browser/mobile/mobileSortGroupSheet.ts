@@ -15,8 +15,8 @@ const $ = DOM.$;
 /**
  * One row in the {@link showMobileSortGroupSheet} bottom sheet.
  */
-export interface IMobileSortGroupSheetItem {
-  readonly id: string;
+export interface IMobileSortGroupSheetItem<T extends string = string> {
+  readonly id: T;
   readonly label: string;
   readonly checked: boolean;
   /**
@@ -52,12 +52,12 @@ export interface IMobileSortGroupSheetItem {
  * @returns A promise that resolves with the selected item id, or
  * `undefined` if dismissed without selection.
  */
-export async function showMobileSortGroupSheet(
+export async function showMobileSortGroupSheet<T extends string>(
   workbenchContainer: HTMLElement,
   title: string,
-  items: readonly IMobileSortGroupSheetItem[],
-): Promise<string | undefined> {
-  let selectedId: string | undefined;
+  items: readonly IMobileSortGroupSheetItem<T>[],
+): Promise<T | undefined> {
+  let selectedId: T | undefined;
   await showMobileContentSheet(
     workbenchContainer,
     title,

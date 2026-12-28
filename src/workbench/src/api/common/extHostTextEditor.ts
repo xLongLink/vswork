@@ -173,8 +173,8 @@ export class ExtHostTextEditorOptions {
   private _indentSize!: number;
   private _originalIndentSize!: number | "tabSize";
   private _insertSpaces!: boolean;
-  private _cursorStyle!: TextEditorCursorStyle;
-  private _lineNumbers!: TextEditorLineNumbersStyle;
+  private _cursorStyle!: vscode.TextEditorCursorStyle;
+  private _lineNumbers!: vscode.TextEditorLineNumbersStyle;
 
   readonly value: vscode.TextEditorOptions;
 
@@ -352,7 +352,7 @@ export class ExtHostTextEditorOptions {
 
   // --- internal: cursor style
 
-  private _setCursorStyle(value: TextEditorCursorStyle) {
+  private _setCursorStyle(value: vscode.TextEditorCursorStyle) {
     if (this._cursorStyle === value) {
       // nothing to do
       return;
@@ -368,7 +368,7 @@ export class ExtHostTextEditorOptions {
 
   // --- internal: line number
 
-  private _setLineNumbers(value: TextEditorLineNumbersStyle) {
+  private _setLineNumbers(value: vscode.TextEditorLineNumbersStyle) {
     if (this._lineNumbers === value) {
       // nothing to do
       return;
