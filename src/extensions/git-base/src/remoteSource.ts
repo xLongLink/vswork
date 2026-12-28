@@ -19,7 +19,6 @@ import {
   RemoteSourceAction,
 } from "./api/git-base";
 import { Model } from "./model";
-import { throttle, debounce } from "./decorators";
 
 async function getQuickPickResult<T extends QuickPickItem>(
   quickpick: QuickPick<T>,
@@ -34,13 +33,16 @@ async function getQuickPickResult<T extends QuickPickItem>(
   });
 
   quickpick.hide();
-  listeners.forEach((l) => l.dispose());
+  for (const listener of listeners) listener.dispose();
   return result;
 }
 
 class RemoteSourceProviderQuickPick implements Disposable {
   private disposables: Disposable[] = [];
   private isDisposed: boolean = false;
+  private queryTimer?: ReturnType<typeof setTimeout>;
+  private querying = false;
+  private queryPending = false;
 
   private quickpick:
     QuickPick<QuickPickItem & { remoteSource?: RemoteSource }> | undefined;
@@ -48,7 +50,8 @@ class RemoteSourceProviderQuickPick implements Disposable {
   constructor(private provider: RemoteSourceProvider) {}
 
   dispose() {
-    this.disposables.forEach((d) => d.dispose());
+    clearTimeout(this.queryTimer);
+    for (const disposable of this.disposables) disposable.dispose();
     this.disposables = [];
     this.quickpick = undefined;
     this.isDisposed = true;
@@ -65,7 +68,10 @@ class RemoteSourceProviderQuickPick implements Disposable {
           this.provider.placeholder ??
           l10n.t("Repository name (type to search)");
         this.disposables.push(
-          this.quickpick.onDidChangeValue(this.onDidChangeValue, this),
+          this.quickpick.onDidChangeValue(() => {
+            clearTimeout(this.queryTimer);
+            this.queryTimer = setTimeout(() => this.requestQuery(), 300);
+          }),
         );
       } else {
         this.quickpick.placeholder =
@@ -74,17 +80,18 @@ class RemoteSourceProviderQuickPick implements Disposable {
     }
   }
 
-  @debounce(300)
-  private onDidChangeValue(): void {
-    this.query().catch(console.error);
+  private requestQuery(): void {
+    if (this.querying) {
+      this.queryPending = true;
+    } else {
+      this.query().catch(console.error);
+    }
   }
 
-  @throttle
   private async query(): Promise<void> {
+    if (this.isDisposed) return;
+    this.querying = true;
     try {
-      if (this.isDisposed) {
-        return;
-      }
       this.ensureQuickPick();
       this.quickpick!.busy = true;
       this.quickpick!.show();
@@ -118,17 +125,27 @@ class RemoteSourceProviderQuickPick implements Disposable {
           alwaysShow: true,
         }));
       }
-    } catch (err) {
+    } catch (err: unknown) {
+      if (this.isDisposed) return;
       this.quickpick!.items = [
         {
-          label: l10n.t("{0} Error: {1}", "$(error)", err.message),
+          label: l10n.t(
+            "{0} Error: {1}",
+            "$(error)",
+            err instanceof Error ? err.message : String(err),
+          ),
           alwaysShow: true,
         },
       ];
       console.error(err);
     } finally {
+      this.querying = false;
       if (!this.isDisposed) {
         this.quickpick!.busy = false;
+        if (this.queryPending) {
+          this.queryPending = false;
+          this.requestQuery();
+        }
       }
     }
   }

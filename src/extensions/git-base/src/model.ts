@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { EventEmitter, Disposable } from "vscode";
-import { toDisposable } from "./util";
 import { RemoteSourceProvider } from "./api/git-base";
 import { IRemoteSourceProviderRegistry } from "./remoteProvider";
 
@@ -25,7 +24,7 @@ export class Model implements IRemoteSourceProviderRegistry {
     this.remoteSourceProviders.add(provider);
     this._onDidAddRemoteSourceProvider.fire(provider);
 
-    return toDisposable(() => {
+    return new Disposable(() => {
       this.remoteSourceProviders.delete(provider);
       this._onDidRemoveRemoteSourceProvider.fire(provider);
     });
