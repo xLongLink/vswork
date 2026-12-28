@@ -96,11 +96,8 @@ function hasSupportedVisualStudioVersion() {
 }
 
 async function installHeaders() {
-  const local = getHeaderInfo(path.join(import.meta.dirname, "..", ".."));
-  const remote = getHeaderInfo(
-    path.join(import.meta.dirname, "..", "..", "build/runtimes"),
-  );
-
+  const local = getHeaderInfo(root);
+  const remote = getHeaderInfo(path.join(root, "build/runtimes"));
   for (const info of [local, remote]) {
     if (info) {
       await installNodeGypHeaders(nodeGypArgs(root), info.disturl, info.target);
@@ -116,29 +113,11 @@ async function installHeaders() {
   if (local !== undefined) {
     const localHeaderPath = getNodeGypHeadersDirectory(local.target);
     if (localHeaderPath && fs.existsSync(localHeaderPath)) {
-      copyCustomHeaders(headerOverlayDir, localHeaderPath);
+      fs.cpSync(headerOverlayDir, localHeaderPath, { recursive: true });
     }
   }
 }
 
-function copyCustomHeaders(sourceDir: string, targetDir: string): void {
-  for (const entry of fs.readdirSync(sourceDir, { withFileTypes: true })) {
-    const sourcePath = path.join(sourceDir, entry.name);
-    const targetPath = path.join(targetDir, entry.name);
-    if (entry.isDirectory()) {
-      fs.mkdirSync(targetPath, { recursive: true });
-      copyCustomHeaders(sourcePath, targetPath);
-    } else if (entry.isFile()) {
-      console.log("Overlaying custom header", targetPath);
-      fs.copyFileSync(sourcePath, targetPath);
-    }
-  }
-}
-
-/**
- * Returns where to download the headers of the runtime that the install root `rootDir` builds
- * native modules for, from the `nativeBuild` field of its `package.json`.
- */
 function getHeaderInfo(
   rootDir: string,
 ): { disturl: string; target: string } | undefined {

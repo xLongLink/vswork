@@ -57,7 +57,7 @@ REM ============================================================================
 :install_wsl
 
 REM The agents' Windows Server 2022 image only has the inbox WSL, without a WSL2 kernel. Install the release pinned in
-REM build/checksums/wsl.txt instead, see src/desktop/packaging/win32/wsl.psm1.
+REM src/desktop/packaging/win32/wsl.psm1 instead.
 if not defined WSL_INSTALLER_CACHE_DIR set "WSL_INSTALLER_CACHE_DIR=%TEMP%\wsl-installer"
 echo Installing the current WSL
 pwsh -NoProfile -ExecutionPolicy Bypass -Command "Import-Module '%SCRIPT_DIR%..\..\..\src\desktop\packaging\win32\wsl.psm1'; Install-Wsl -CacheDirectory $env:WSL_INSTALLER_CACHE_DIR"

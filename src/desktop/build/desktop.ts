@@ -226,7 +226,7 @@ function packageTask(
 
     const depFilterPattern = [
       "**",
-      `!**/${getElectronVersion().electronVersion}/**`,
+      `!**/${getElectronVersion()}/**`,
       "!**/bin/darwin-arm64-87/**",
       "!**/package-lock.json",
       "!**/yarn.lock",

@@ -16,6 +16,7 @@ import {
   raiseCloudSandboxFileLimit,
 } from "./cloudSandbox.ts";
 import { getPinnedBunVersion } from "../lib/toolchain.ts";
+import { readNativeBuildConfig } from "./nativeBuildEnv.ts";
 import { getNodeGypHeadersDirectory } from "./nodeGypHeaders.ts";
 
 const root = fs.realpathSync.native(
@@ -93,11 +94,12 @@ function setupFingerprint(): string {
     hash.update(file).update(fs.readFileSync(path.join(root, file)));
   }
   // The runtimes whose headers the preinstall downloads, without the rest of the manifests.
-  for (const file of ["package.json", "build/runtimes/package.json"]) {
-    const { nativeBuild } = JSON.parse(
-      fs.readFileSync(path.join(root, file), "utf8"),
-    );
-    hash.update(file).update(JSON.stringify(nativeBuild ?? null));
+  for (const dir of [".", "build/runtimes"]) {
+    hash
+      .update(dir)
+      .update(
+        JSON.stringify(readNativeBuildConfig(path.join(root, dir)) ?? null),
+      );
   }
   const customHeaders = path.join(root, "build/npm/headers");
   if (fs.existsSync(customHeaders)) {
@@ -113,9 +115,7 @@ function setupFingerprint(): string {
  * modules of the repository root.
  */
 function hasElectronHeaders(): boolean {
-  const target: string | undefined = JSON.parse(
-    fs.readFileSync(path.join(root, "package.json"), "utf8"),
-  ).nativeBuild?.target;
+  const target = readNativeBuildConfig(root)?.target;
   const directory =
     target === undefined ? undefined : getNodeGypHeadersDirectory(target);
   return directory === undefined || fs.existsSync(directory);

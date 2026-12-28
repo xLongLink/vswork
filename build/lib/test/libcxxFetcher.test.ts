@@ -16,7 +16,7 @@ import {
 
 function httpError(statusCode: number, message: string): Error {
   return Object.assign(new Error(`Response code ${statusCode} (${message})`), {
-    response: { statusCode },
+    response: { status: statusCode },
   });
 }
 
@@ -51,7 +51,7 @@ suite("libcxx fetcher", () => {
     const contents = "expected archive contents";
     fs.writeFileSync(file, contents);
     const checksum = createHash("sha256").update(contents).digest("hex");
-    const checksums = `${checksum} *libcxx_headers.zip\n`;
+    const checksums = { "libcxx_headers.zip": checksum };
 
     await verifyLibcxxArtifact(file, "libcxx_headers.zip", checksums);
     fs.writeFileSync(file, "modified archive contents");

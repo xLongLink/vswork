@@ -8,26 +8,15 @@ import { readNativeBuildConfig } from "../npm/nativeBuildEnv.ts";
 
 const root = path.dirname(path.dirname(import.meta.dirname));
 
-/**
- * The Node.js version of the server, and its build in Microsoft's internal feeds: the `target` and
- * `msBuildId` of the `nativeBuild` field of `build/runtimes/package.json`.
- */
-export interface ServerNodeVersion {
-  readonly nodeVersion: string;
-  readonly internalNodeVersion: string;
-}
-
-export function getServerNodeVersion(
-  rootDir: string = root,
-): ServerNodeVersion {
+export function getServerNodeVersion(rootDir: string = root): string {
   const remote = path.join(rootDir, "build/runtimes");
   const config = readNativeBuildConfig(remote);
-  if (config?.runtime !== "node" || !config.target || !config.msBuildId) {
+  if (config?.runtime !== "node" || !config.target) {
     throw new Error(
-      `The nativeBuild field of ${path.join(remote, "package.json")} must have the runtime "node", a target and an msBuildId.`,
+      `The nativeBuild field of ${path.join(remote, "package.json")} must have the runtime "node" and a version.`,
     );
   }
-  return { nodeVersion: config.target, internalNodeVersion: config.msBuildId };
+  return config.target;
 }
 
 /**
@@ -39,7 +28,7 @@ export function getServerNodePath(rootDir: string = root): string {
     rootDir,
     ".build",
     "node",
-    `v${getServerNodeVersion(rootDir).nodeVersion}`,
+    `v${getServerNodeVersion(rootDir)}`,
     `${process.platform}-${process.arch}`,
     node,
   );

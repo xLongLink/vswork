@@ -18,7 +18,6 @@ on:
       - 'build/lib/electron*'
       - 'build/lib/date.ts'
       - 'build/lib/prepareClient.ts'
-      - 'build/checksums/**'
       - 'build/shared/**'
       - 'build/index.ts'
       - 'build/bundle/**'
@@ -129,7 +128,7 @@ jobs:
         with:
           lookup-only: true
           path: .build/electron
-          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ steps.install.outputs.electron }}-${{ hashFiles('build/checksums/electron.txt', 'product.json') }}
+          key: electron-${{ runner.os }}-${{ runner.arch }}-${{ steps.install.outputs.electron }}-${{ hashFiles('bun.lock', 'product.json') }}
       - id: artcraft
         if: env.CACHE_ONLY == 'true'
         uses: actions/cache/restore@v4
