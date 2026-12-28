@@ -480,7 +480,7 @@ async function renderImageLoadingLifecycle(context: ComponentFixtureContext): Pr
 		? encodeBase64(
 				VSBuffer.wrap(
 					new Uint8Array(
-						await readFixtureBinaryResource(fixtureResourceUri('src/vs/workbench/test/browser/componentFixtures/chat/media/generated-image.png'))
+						await readFixtureBinaryResource(fixtureResourceUri('src/workbench/src/test/browser/componentFixtures/chat/media/generated-image.png'))
 					)
 				)
 			)
