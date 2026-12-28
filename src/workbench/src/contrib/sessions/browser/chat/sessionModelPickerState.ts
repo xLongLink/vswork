@@ -3,9 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ILanguageModelChatMetadataAndIdentifier } from '../../../chat/common/languageModels.js';
-import { IPendingModelSelection } from '../../../chat/common/modelSelection.js';
-import { ISessionModelPickerOptions, ISessionModelsSnapshot } from '../../common/sessionsProvider.js';
+import { ILanguageModelChatMetadataAndIdentifier } from "../../../chat/common/languageModels.js";
+import { IPendingModelSelection } from "../../../chat/common/modelSelection.js";
+import {
+  ISessionModelPickerOptions,
+  ISessionModelsSnapshot,
+} from "../../common/sessionsProvider.js";
 
 /**
  * What the picker shows, as opposed to what the conversation runs on. A model it is meant to run on
@@ -13,47 +16,58 @@ import { ISessionModelPickerOptions, ISessionModelsSnapshot } from '../../common
  */
 
 export interface INormalizedSessionModelPickerOptions extends ISessionModelPickerOptions {
-	readonly showAutoModel: boolean;
+  readonly showAutoModel: boolean;
 }
 
 const DEFAULT_MODEL_PICKER_OPTIONS: INormalizedSessionModelPickerOptions = {
-	showUnavailableFeatured: false,
-	showManageModelsAction: false,
-	showAutoModel: true
+  showUnavailableFeatured: false,
+  showManageModelsAction: false,
+  showAutoModel: true,
 };
 
 export interface ISessionModelSelectionState {
-	readonly agentModelPreferences?: ISessionModelsSnapshot['agentModelPreferences'];
-	readonly agentModelPolicyError?: string;
-	readonly currentModel: ILanguageModelChatMetadataAndIdentifier | undefined;
-	readonly pendingSelection: IPendingModelSelection | undefined;
-	readonly models: readonly ILanguageModelChatMetadataAndIdentifier[];
-	readonly options: INormalizedSessionModelPickerOptions;
-	readonly hasSelectableModel: boolean;
+  readonly agentModelPreferences?: ISessionModelsSnapshot["agentModelPreferences"];
+  readonly agentModelPolicyError?: string;
+  readonly currentModel: ILanguageModelChatMetadataAndIdentifier | undefined;
+  readonly pendingSelection: IPendingModelSelection | undefined;
+  readonly models: readonly ILanguageModelChatMetadataAndIdentifier[];
+  readonly options: INormalizedSessionModelPickerOptions;
+  readonly hasSelectableModel: boolean;
 }
 
-export function normalizeModelPickerOptions(options: ISessionModelPickerOptions | undefined): INormalizedSessionModelPickerOptions {
-	return {
-		...DEFAULT_MODEL_PICKER_OPTIONS,
-		...options,
-		showAutoModel: options?.showAutoModel ?? true
-	};
+export function normalizeModelPickerOptions(
+  options: ISessionModelPickerOptions | undefined,
+): INormalizedSessionModelPickerOptions {
+  return {
+    ...DEFAULT_MODEL_PICKER_OPTIONS,
+    ...options,
+    showAutoModel: options?.showAutoModel ?? true,
+  };
 }
 
-export function hasSelectableModel(models: readonly ILanguageModelChatMetadataAndIdentifier[], options: INormalizedSessionModelPickerOptions): boolean {
-	return models.length > 0 || options.showAutoModel;
+export function hasSelectableModel(
+  models: readonly ILanguageModelChatMetadataAndIdentifier[],
+  options: INormalizedSessionModelPickerOptions,
+): boolean {
+  return models.length > 0 || options.showAutoModel;
 }
 
-export function hasSendableModelSelection(state: ISessionModelSelectionState): boolean {
-	return !state.agentModelPolicyError && state.hasSelectableModel && (!state.pendingSelection || state.options.showAutoModel);
+export function hasSendableModelSelection(
+  state: ISessionModelSelectionState,
+): boolean {
+  return (
+    !state.agentModelPolicyError &&
+    state.hasSelectableModel &&
+    (!state.pendingSelection || state.options.showAutoModel)
+  );
 }
 
 export const EMPTY_MODEL_SELECTION_STATE: ISessionModelSelectionState = {
-	currentModel: undefined,
-	pendingSelection: undefined,
-	models: [],
-	options: normalizeModelPickerOptions(undefined),
-	hasSelectableModel: false
+  currentModel: undefined,
+  pendingSelection: undefined,
+  models: [],
+  options: normalizeModelPickerOptions(undefined),
+  hasSelectableModel: false,
 };
 
 /**
@@ -61,18 +75,22 @@ export const EMPTY_MODEL_SELECTION_STATE: ISessionModelSelectionState = {
  * the last model it applied; the intent survives, so it returns once the pool publishes it again.
  */
 export function createModelSelectionState(
-	models: readonly ILanguageModelChatMetadataAndIdentifier[],
-	options: INormalizedSessionModelPickerOptions,
-	currentModel: ILanguageModelChatMetadataAndIdentifier | undefined,
-	pendingSelection: IPendingModelSelection | undefined
+  models: readonly ILanguageModelChatMetadataAndIdentifier[],
+  options: INormalizedSessionModelPickerOptions,
+  currentModel: ILanguageModelChatMetadataAndIdentifier | undefined,
+  pendingSelection: IPendingModelSelection | undefined,
 ): ISessionModelSelectionState {
-	const displayedModel = currentModel && models.some(model => model.identifier === currentModel.identifier) ? currentModel : undefined;
-	return {
-		models,
-		options,
-		hasSelectableModel: hasSelectableModel(models, options),
-		// Nothing is shown while pending: the only correct answer is not available yet.
-		currentModel: pendingSelection ? undefined : displayedModel,
-		pendingSelection
-	};
+  const displayedModel =
+    currentModel &&
+    models.some((model) => model.identifier === currentModel.identifier)
+      ? currentModel
+      : undefined;
+  return {
+    models,
+    options,
+    hasSelectableModel: hasSelectableModel(models, options),
+    // Nothing is shown while pending: the only correct answer is not available yet.
+    currentModel: pendingSelection ? undefined : displayedModel,
+    pendingSelection,
+  };
 }

@@ -3,12 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { MenuRegistry } from '../../../src/actions/common/actions.js';
+import { MenuRegistry } from "../../../src/actions/common/actions.js";
 
 /** The number of listeners of `MenuRegistry.onDidChangeMenu`. */
 export function getMenuChangeListenerCount(): number {
-	// The registry only exposes the event, so read the size of the emitter behind it.
-	return (MenuRegistry as unknown as { readonly _onDidChangeMenu: { readonly _size: number } })._onDidChangeMenu._size;
+  // The registry only exposes the event, so read the size of the emitter behind it.
+  return (
+    MenuRegistry as unknown as {
+      readonly _onDidChangeMenu: { readonly _size: number };
+    }
+  )._onDidChangeMenu._size;
 }
 
 /**
@@ -19,10 +23,14 @@ export function getMenuChangeListenerCount(): number {
  * can take focus or change layout in another suite's test.
  */
 export const menuChangeListenerDetector = {
-	kind: 'menuListeners',
-	snapshot: (): number => getMenuChangeListenerCount(),
-	check: (before: number): string[] => {
-		const added = getMenuChangeListenerCount() - before;
-		return added > 0 ? [`left ${added} MenuRegistry.onDidChangeMenu listener(s), from menus that were not disposed`] : [];
-	}
+  kind: "menuListeners",
+  snapshot: (): number => getMenuChangeListenerCount(),
+  check: (before: number): string[] => {
+    const added = getMenuChangeListenerCount() - before;
+    return added > 0
+      ? [
+          `left ${added} MenuRegistry.onDidChangeMenu listener(s), from menus that were not disposed`,
+        ]
+      : [];
+  },
 };

@@ -3,12 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
-import { localize } from '@vswork/core/nls.js';
-import { Color, RGBA } from '@vswork/core/common/color.js';
+import { registerColor } from "@vswork/platform/theme/common/colorRegistry.js";
+import { localize } from "@vswork/core/nls.js";
+import { Color, RGBA } from "@vswork/core/common/color.js";
 
 export const embeddedEditorBackground = registerColor(
-	'walkThrough.embeddedEditorBackground',
-	{ dark: new Color(new RGBA(0, 0, 0, 0.4)), light: '#f4f4f4', hcDark: null, hcLight: null },
-	localize('walkThrough.embeddedEditorBackground', 'Background color for the embedded editors on the Interactive Playground.')
+  "walkThrough.embeddedEditorBackground",
+  {
+    dark: new Color(new RGBA(0, 0, 0, 0.4)),
+    light: "#f4f4f4",
+    hcDark: null,
+    hcLight: null,
+  },
+  localize(
+    "walkThrough.embeddedEditorBackground",
+    "Background color for the embedded editors on the Interactive Playground.",
+  ),
 );

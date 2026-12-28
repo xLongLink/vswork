@@ -4,24 +4,24 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	IExtensionRecommendationNotificationService,
-	RecommendationsNotificationResult
-} from '@vswork/platform/extensionRecommendations/common/extensionRecommendations.js';
+  IExtensionRecommendationNotificationService,
+  RecommendationsNotificationResult,
+} from "@vswork/platform/extensionRecommendations/common/extensionRecommendations.js";
 
 export class NullExtensionRecommendationNotificationService implements IExtensionRecommendationNotificationService {
-	readonly _serviceBrand: undefined;
+  readonly _serviceBrand: undefined;
 
-	readonly ignoredRecommendations: string[] = [];
+  readonly ignoredRecommendations: string[] = [];
 
-	hasToIgnoreRecommendationNotifications(): boolean {
-		return true;
-	}
+  hasToIgnoreRecommendationNotifications(): boolean {
+    return true;
+  }
 
-	async promptImportantExtensionsInstallNotification(): Promise<RecommendationsNotificationResult> {
-		return RecommendationsNotificationResult.Ignored;
-	}
+  async promptImportantExtensionsInstallNotification(): Promise<RecommendationsNotificationResult> {
+    return RecommendationsNotificationResult.Ignored;
+  }
 
-	async promptWorkspaceRecommendations(): Promise<void> {
-		// no-op
-	}
+  async promptWorkspaceRecommendations(): Promise<void> {
+    // no-op
+  }
 }

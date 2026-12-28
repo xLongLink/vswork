@@ -3,10 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { URI } from '@vswork/core/common/uri.js';
-import type { IRange } from '@vswork/editor/common/core/range.js';
-import type { AgentFeedbackAuthorValue, IFeedbackPullRequest } from '@vswork/agents/common/meta/agentFeedbackAnnotations.js';
-import type { ICodeReviewSuggestion } from './codeReviewService.js';
+import type { URI } from "@vswork/core/common/uri.js";
+import type { IRange } from "@vswork/editor/common/core/range.js";
+import type {
+  AgentFeedbackAuthorValue,
+  IFeedbackPullRequest,
+} from "@vswork/agents/common/meta/agentFeedbackAnnotations.js";
+import type { ICodeReviewSuggestion } from "./codeReviewService.js";
 
 /**
  * Core agent-feedback model types.
@@ -27,12 +30,12 @@ import type { ICodeReviewSuggestion } from './codeReviewService.js';
  * the `listComments` tool) and in telemetry.
  */
 export const enum AgentFeedbackKind {
-	/** Authored by the user. */
-	UserReview = 'user',
-	/** Converted from an in-product (agent) code review comment. */
-	AgentReview = 'codeReview',
-	/** Converted from a pull request review comment. */
-	PRReview = 'prReview'
+  /** Authored by the user. */
+  UserReview = "user",
+  /** Converted from an in-product (agent) code review comment. */
+  AgentReview = "codeReview",
+  /** Converted from a pull request review comment. */
+  PRReview = "prReview",
 }
 
 /**
@@ -43,63 +46,63 @@ export const enum AgentFeedbackKind {
  * visible Submitted state.
  */
 export const enum AgentFeedbackState {
-	/**
-	 * Added by a system (e.g. the `addComment` tool) but not yet accepted by
-	 * the user. Created items are hidden from the `listComments` tool and are
-	 * not attached to the chat input until they are accepted.
-	 */
-	Created = 'created',
-	/**
-	 * Authored or accepted by the user and waiting to be submitted to the
-	 * agent. Only accepted items can be submitted.
-	 */
-	Accepted = 'accepted',
-	/** Submitted to the agent for action. */
-	Submitted = 'submitted',
-	/**
-	 * Resolved — by the agent for agent-host sessions, or directly on submit
-	 * for other providers that have no agent loop to resolve comments. Resolved
-	 * items are hidden from the UI.
-	 */
-	Resolved = 'resolved'
+  /**
+   * Added by a system (e.g. the `addComment` tool) but not yet accepted by
+   * the user. Created items are hidden from the `listComments` tool and are
+   * not attached to the chat input until they are accepted.
+   */
+  Created = "created",
+  /**
+   * Authored or accepted by the user and waiting to be submitted to the
+   * agent. Only accepted items can be submitted.
+   */
+  Accepted = "accepted",
+  /** Submitted to the agent for action. */
+  Submitted = "submitted",
+  /**
+   * Resolved — by the agent for agent-host sessions, or directly on submit
+   * for other providers that have no agent loop to resolve comments. Resolved
+   * items are hidden from the UI.
+   */
+  Resolved = "resolved",
 }
 
 /** A single message within a feedback thread, and who wrote it. */
 export interface IAgentFeedbackReply {
-	readonly text: string;
-	readonly author: AgentFeedbackAuthorValue;
+  readonly text: string;
+  readonly author: AgentFeedbackAuthorValue;
 }
 
 export interface IAgentFeedback {
-	readonly id: string;
-	readonly text: string;
-	readonly resourceUri: URI;
-	readonly range: IRange;
-	readonly sessionResource: URI;
-	readonly suggestion?: ICodeReviewSuggestion;
-	readonly codeSelection?: string;
-	readonly diffHunks?: string;
-	/** Origin of this feedback item (user-authored, converted from code/PR review). */
-	readonly kind: AgentFeedbackKind;
-	/** When this feedback was converted from a PR review comment, the original thread ID. */
-	readonly sourcePRReviewCommentId?: string;
-	readonly sourcePRReviewCommentAuthor?: string;
-	/** Pull request that originated this PR review comment. */
-	readonly sourcePullRequest?: IFeedbackPullRequest;
-	/**
-	 * Additional comment messages that belong to the same thread as this feedback,
-	 * talking about the same code region. The first {@link text} is the initial
-	 * comment; replies are subsequent messages added to it.
-	 */
-	readonly replies?: readonly IAgentFeedbackReply[];
-	/** Lifecycle state of this feedback item. */
-	readonly state: AgentFeedbackState;
+  readonly id: string;
+  readonly text: string;
+  readonly resourceUri: URI;
+  readonly range: IRange;
+  readonly sessionResource: URI;
+  readonly suggestion?: ICodeReviewSuggestion;
+  readonly codeSelection?: string;
+  readonly diffHunks?: string;
+  /** Origin of this feedback item (user-authored, converted from code/PR review). */
+  readonly kind: AgentFeedbackKind;
+  /** When this feedback was converted from a PR review comment, the original thread ID. */
+  readonly sourcePRReviewCommentId?: string;
+  readonly sourcePRReviewCommentAuthor?: string;
+  /** Pull request that originated this PR review comment. */
+  readonly sourcePullRequest?: IFeedbackPullRequest;
+  /**
+   * Additional comment messages that belong to the same thread as this feedback,
+   * talking about the same code region. The first {@link text} is the initial
+   * comment; replies are subsequent messages added to it.
+   */
+  readonly replies?: readonly IAgentFeedbackReply[];
+  /** Lifecycle state of this feedback item. */
+  readonly state: AgentFeedbackState;
 
-	/**
-	 * Transient marker set when the user reveals this comment to the agent via
-	 * the `viewUnreviewedComments` tool. The agent-host server tool returns the
-	 * comments carrying this flag and then clears it. Only meaningful for
-	 * reviewable (PR / code review) comments.
-	 */
-	readonly pendingAgentReveal?: boolean;
+  /**
+   * Transient marker set when the user reveals this comment to the agent via
+   * the `viewUnreviewedComments` tool. The agent-host server tool returns the
+   * comments carrying this flag and then clears it. Only meaningful for
+   * reviewable (PR / code review) comments.
+   */
+  readonly pendingAgentReveal?: boolean;
 }

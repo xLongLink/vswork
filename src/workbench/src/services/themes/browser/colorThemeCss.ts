@@ -3,11 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IColorTheme, ICssStyleCollector, IThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
-import { asCssVariableName, getColorRegistry } from '@vswork/platform/theme/common/colorRegistry.js';
-import { asCssVariableName as asSizeCssVariableName, getSizeRegistry, sizeValueToCss } from '@vswork/platform/theme/common/sizeRegistry.js';
-import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
-import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
+import {
+  IColorTheme,
+  ICssStyleCollector,
+  IThemingParticipant,
+} from "@vswork/platform/theme/common/themeService.js";
+import {
+  asCssVariableName,
+  getColorRegistry,
+} from "@vswork/platform/theme/common/colorRegistry.js";
+import {
+  asCssVariableName as asSizeCssVariableName,
+  getSizeRegistry,
+  sizeValueToCss,
+} from "@vswork/platform/theme/common/sizeRegistry.js";
+import { IEnvironmentService } from "@vswork/platform/environment/common/environment.js";
+import { ISizeService } from "@vswork/platform/theme/common/sizeService.js";
 
 /**
  * Generates CSS content (variables + theming participant rules) for a color theme.
@@ -19,56 +30,60 @@ import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
  * @param environmentService Passed to theming participants (required if themingParticipants is non-empty)
  */
 export function generateColorThemeCSS(
-	theme: IColorTheme,
-	scopeSelector: string,
-	themingParticipants?: readonly IThemingParticipant[],
-	environmentService?: IEnvironmentService,
-	sizeService?: ISizeService
+  theme: IColorTheme,
+  scopeSelector: string,
+  themingParticipants?: readonly IThemingParticipant[],
+  environmentService?: IEnvironmentService,
+  sizeService?: ISizeService,
 ): CSSValue {
-	const cssRules = new Set<string>();
-	const ruleCollector: ICssStyleCollector = {
-		addRule: (rule: string) => {
-			if (!cssRules.has(rule)) {
-				cssRules.add(rule);
-			}
-		}
-	};
+  const cssRules = new Set<string>();
+  const ruleCollector: ICssStyleCollector = {
+    addRule: (rule: string) => {
+      if (!cssRules.has(rule)) {
+        cssRules.add(rule);
+      }
+    },
+  };
 
-	// Base rule
-	ruleCollector.addRule(`${scopeSelector} { forced-color-adjust: none; }`);
+  // Base rule
+  ruleCollector.addRule(`${scopeSelector} { forced-color-adjust: none; }`);
 
-	// Theming participant rules
-	if (themingParticipants && environmentService) {
-		for (const participant of themingParticipants) {
-			participant(theme, ruleCollector, environmentService);
-		}
-	}
+  // Theming participant rules
+  if (themingParticipants && environmentService) {
+    for (const participant of themingParticipants) {
+      participant(theme, ruleCollector, environmentService);
+    }
+  }
 
-	// Color CSS variables
-	const variables: string[] = [];
-	for (const item of getColorRegistry().getColors()) {
-		const color = theme.getColor(item.id, true);
-		if (color) {
-			variables.push(`${asCssVariableName(item.id)}: ${color.toString()};`);
-		}
-	}
+  // Color CSS variables
+  const variables: string[] = [];
+  for (const item of getColorRegistry().getColors()) {
+    const color = theme.getColor(item.id, true);
+    if (color) {
+      variables.push(`${asCssVariableName(item.id)}: ${color.toString()};`);
+    }
+  }
 
-	// Size CSS variables
-	for (const item of getSizeRegistry().getSizes()) {
-		const sizeValue = sizeService ? sizeService.getSize(item.id, theme) : getSizeRegistry().resolveDefaultSize(item.id, theme);
-		if (sizeValue) {
-			variables.push(`${asSizeCssVariableName(item.id)}: ${sizeValueToCss(sizeValue)};`);
-		}
-	}
+  // Size CSS variables
+  for (const item of getSizeRegistry().getSizes()) {
+    const sizeValue = sizeService
+      ? sizeService.getSize(item.id, theme)
+      : getSizeRegistry().resolveDefaultSize(item.id, theme);
+    if (sizeValue) {
+      variables.push(
+        `${asSizeCssVariableName(item.id)}: ${sizeValueToCss(sizeValue)};`,
+      );
+    }
+  }
 
-	ruleCollector.addRule(`${scopeSelector} { ${variables.join('\n')} }`);
+  ruleCollector.addRule(`${scopeSelector} { ${variables.join("\n")} }`);
 
-	return new CSSValue([...cssRules].join('\n'));
+  return new CSSValue([...cssRules].join("\n"));
 }
 
 /**
  * A typed wrapper for CSS content
  */
 export class CSSValue {
-	constructor(readonly code: string) {}
+  constructor(readonly code: string) {}
 }

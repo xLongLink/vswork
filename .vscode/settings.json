@@ -16,7 +16,6 @@
 	"azureMcp.readOnly": true,
 
 	// Editor
-	"editor.insertSpaces": false,
 	"editor.occurrencesHighlightDelay": 0,
 	"files.trimTrailingWhitespace": true,
 	"files.insertFinalNewline": true,
@@ -29,9 +28,6 @@
 	"[rust]": {
 		"editor.defaultFormatter": "rust-lang.rust-analyzer",
 		"editor.formatOnSave": true
-	},
-	"[github-issues]": {
-		"editor.wordWrap": "on"
 	},
 	"css.format.spaceAroundSelectorSeparator": true,
 	"emmet.excludeLanguages": [],
@@ -70,7 +66,6 @@
 		"src/workbench/tests/api/browser/extHostDocumentData.test.perf-data.ts": true,
 		"src/core/tests/node/uri.test.data.txt": true,
 		"src/editor/tests/node/diffing/fixtures/**": true,
-		"build/loader.min": true,
 		"**/*.snap": true
 	},
 
@@ -134,27 +129,5 @@
 	"githubPullRequests.assignCreated": "${user}",
 	"githubPullRequests.defaultMergeMethod": "squash",
 	"githubPullRequests.ignoredPullRequestBranches": ["main"],
-	"githubPullRequests.enableAttestationCommits": true,
-
-	// Debugging and coverage
-	"debug.breakpointsView.presentation": "tree",
-	"debug.javascript.terminalOptions": {
-		"outFiles": ["${workspaceFolder}/out/**/*.js"]
-	},
-	"extension-test-runner.debugOptions": {
-		"outFiles": ["${workspaceFolder}/src/extensions/*/out/**/*.js"]
-	},
-	"lcov.path": [
-		"./.build/coverage/lcov.info",
-		"./.build/coverage-single/lcov.info"
-	],
-	"lcov.watch": [
-		{
-			"pattern": "**/*.test.js",
-			"command": "${workspaceFolder}/build/scripts/test.sh --coverage --run ${file}",
-			"windows": {
-				"command": "${workspaceFolder}\\build\\scripts\\test.bat --coverage --run ${file}"
-			}
-		}
-	]
+	"githubPullRequests.enableAttestationCommits": true
 }

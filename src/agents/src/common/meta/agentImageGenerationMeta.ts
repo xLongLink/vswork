@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 export {
-	imageGenerationToolMetaKey,
-	parseImageGenerationToolMetadata,
-	parseImageGenerationToolUsage,
-	readImageGenerationToolMetadata,
-	type IImageGenerationToolMetadata,
-	type IImageGenerationToolUsage
-} from '@vswork/platform/agentHost/common/meta/vscode/agentImageGenerationMeta.js';
+  imageGenerationToolMetaKey,
+  parseImageGenerationToolMetadata,
+  parseImageGenerationToolUsage,
+  readImageGenerationToolMetadata,
+  type IImageGenerationToolMetadata,
+  type IImageGenerationToolUsage,
+} from "@vswork/platform/agentHost/common/meta/vscode/agentImageGenerationMeta.js";

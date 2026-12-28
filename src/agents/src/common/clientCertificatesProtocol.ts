@@ -3,12 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { vArray, vObj, vString } from '@vswork/core/common/validation.js';
+import { vArray, vObj, vString } from "@vswork/core/common/validation.js";
 
-export const LoadClientCertificatesExtensionMethod = 'vscode/loadCertificates';
-export const loadClientCertificatesResultValidator = vObj({ certificates: vArray(vString()) });
+export const LoadClientCertificatesExtensionMethod = "vscode/loadCertificates";
+export const loadClientCertificatesResultValidator = vObj({
+  certificates: vArray(vString()),
+});
 
 export interface IAgentHostClientCertificatesProvider {
-	isEnabled(): boolean;
-	loadCertificates(): Promise<readonly string[]>;
+  isEnabled(): boolean;
+  loadCertificates(): Promise<readonly string[]>;
 }

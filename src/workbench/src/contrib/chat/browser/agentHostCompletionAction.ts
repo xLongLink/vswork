@@ -3,38 +3,55 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
-import { IStorageService } from '@vswork/platform/storage/common/storage.js';
-import { SessionConfigKey } from '@vswork/agents/common/sessionConfigKeys.js';
-import { ResolveSessionConfigResult } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
+import { IStorageService } from "@vswork/platform/storage/common/storage.js";
+import { SessionConfigKey } from "@vswork/agents/common/sessionConfigKeys.js";
+import { ResolveSessionConfigResult } from "@vswork/platform/agentHost/common/state/protocol/commands.js";
 import {
-	getAvailableSessionApprovalValues,
-	getSessionApprovalProperty,
-	readSessionApprovalLevel,
-	writeSessionApprovalLevel
-} from '@vswork/agents/common/sessionConfigProperties.js';
-import { IAgentHostCompletionAction } from '@vswork/agents/common/meta/agentCompletionAttachmentMeta.js';
-import { isAutoApprovePolicyRestricted, usesHostApprovalPolicy } from '../common/agentHostConfigPolicy.js';
-import { maybeConfirmElevatedPermissionLevel } from '../common/chatPermissionWarnings.js';
-import { ChatConfiguration, ChatPermissionLevel, isChatPermissionLevel } from '../common/constants.js';
-import { localize } from '@vswork/core/nls.js';
+  getAvailableSessionApprovalValues,
+  getSessionApprovalProperty,
+  readSessionApprovalLevel,
+  writeSessionApprovalLevel,
+} from "@vswork/agents/common/sessionConfigProperties.js";
+import { IAgentHostCompletionAction } from "@vswork/agents/common/meta/agentCompletionAttachmentMeta.js";
+import {
+  isAutoApprovePolicyRestricted,
+  usesHostApprovalPolicy,
+} from "../common/agentHostConfigPolicy.js";
+import { maybeConfirmElevatedPermissionLevel } from "../common/chatPermissionWarnings.js";
+import {
+  ChatConfiguration,
+  ChatPermissionLevel,
+  isChatPermissionLevel,
+} from "../common/constants.js";
+import { localize } from "@vswork/core/nls.js";
 
 function getCompletionConfig(
-	action: IAgentHostCompletionAction,
-	sessionConfig: ResolveSessionConfigResult | undefined
+  action: IAgentHostCompletionAction,
+  sessionConfig: ResolveSessionConfigResult | undefined,
 ): Readonly<Record<string, string>> | undefined {
-	const config = action.applyConfig;
-	const approval = getSessionApprovalProperty(sessionConfig?.schema);
-	if (!config || approval?.key !== 'approvalMode' || config[SessionConfigKey.AutoApprove] === undefined) {
-		return config;
-	}
-	const { autoApprove, ...rest } = config;
-	const value = rest.approvalMode ?? writeSessionApprovalLevel(approval, autoApprove);
-	if (value === undefined) {
-		throw new Error(localize('chat.approvalModeUnavailable', 'The selected permission mode is not available.'));
-	}
-	return { ...rest, approvalMode: value };
+  const config = action.applyConfig;
+  const approval = getSessionApprovalProperty(sessionConfig?.schema);
+  if (
+    !config ||
+    approval?.key !== "approvalMode" ||
+    config[SessionConfigKey.AutoApprove] === undefined
+  ) {
+    return config;
+  }
+  const { autoApprove, ...rest } = config;
+  const value =
+    rest.approvalMode ?? writeSessionApprovalLevel(approval, autoApprove);
+  if (value === undefined) {
+    throw new Error(
+      localize(
+        "chat.approvalModeUnavailable",
+        "The selected permission mode is not available.",
+      ),
+    );
+  }
+  return { ...rest, approvalMode: value };
 }
 
 /**
@@ -53,41 +70,57 @@ function getCompletionConfig(
  * `false` when the user cancelled the elevated-permission confirmation.
  */
 export async function applyAgentHostCompletionAction(
-	action: IAgentHostCompletionAction,
-	dialogService: IDialogService,
-	storageService: IStorageService,
-	apply: (config: Readonly<Record<string, string>>) => void | Promise<void>,
-	sessionConfig?: ResolveSessionConfigResult
+  action: IAgentHostCompletionAction,
+  dialogService: IDialogService,
+  storageService: IStorageService,
+  apply: (config: Readonly<Record<string, string>>) => void | Promise<void>,
+  sessionConfig?: ResolveSessionConfigResult,
 ): Promise<boolean> {
-	const config = getCompletionConfig(action, sessionConfig);
-	if (!config || Object.keys(config).length === 0) {
-		return true;
-	}
+  const config = getCompletionConfig(action, sessionConfig);
+  if (!config || Object.keys(config).length === 0) {
+    return true;
+  }
 
-	const approval = getSessionApprovalProperty(sessionConfig?.schema);
-	const value = approval && config[approval.key];
-	if (
-		approval &&
-		sessionConfig &&
-		value !== undefined &&
-		!getAvailableSessionApprovalValues(approval, sessionConfig.schema, sessionConfig.values).includes(value)
-	) {
-		throw new Error(localize('chat.approvalModeUnavailable', 'The selected permission mode is not available.'));
-	}
-	const elevatedLevel = getElevatedAutoApproveLevel(
-		approval && value !== undefined ? readSessionApprovalLevel(approval, value) : config[SessionConfigKey.AutoApprove]
-	);
-	if (elevatedLevel !== undefined) {
-		const confirmed = await maybeConfirmElevatedPermissionLevel(elevatedLevel, dialogService, storageService, {
-			defaultSettingKey: ChatConfiguration.DefaultConfiguration
-		});
-		if (!confirmed) {
-			return false;
-		}
-	}
+  const approval = getSessionApprovalProperty(sessionConfig?.schema);
+  const value = approval && config[approval.key];
+  if (
+    approval &&
+    sessionConfig &&
+    value !== undefined &&
+    !getAvailableSessionApprovalValues(
+      approval,
+      sessionConfig.schema,
+      sessionConfig.values,
+    ).includes(value)
+  ) {
+    throw new Error(
+      localize(
+        "chat.approvalModeUnavailable",
+        "The selected permission mode is not available.",
+      ),
+    );
+  }
+  const elevatedLevel = getElevatedAutoApproveLevel(
+    approval && value !== undefined
+      ? readSessionApprovalLevel(approval, value)
+      : config[SessionConfigKey.AutoApprove],
+  );
+  if (elevatedLevel !== undefined) {
+    const confirmed = await maybeConfirmElevatedPermissionLevel(
+      elevatedLevel,
+      dialogService,
+      storageService,
+      {
+        defaultSettingKey: ChatConfiguration.DefaultConfiguration,
+      },
+    );
+    if (!confirmed) {
+      return false;
+    }
+  }
 
-	await apply(config);
-	return true;
+  await apply(config);
+  return true;
 }
 
 /**
@@ -95,14 +128,20 @@ export async function applyAgentHostCompletionAction(
  * elevated-permission warning should be shown, or `undefined` when the value is
  * not elevated (Default) or not a recognized level.
  */
-function getElevatedAutoApproveLevel(value: string | undefined): ChatPermissionLevel | undefined {
-	if (value === undefined || value === ChatPermissionLevel.Default) {
-		return undefined;
-	}
-	if (!isChatPermissionLevel(value)) {
-		return undefined;
-	}
-	return value === ChatPermissionLevel.AutoApprove || value === ChatPermissionLevel.Assisted || value === ChatPermissionLevel.Autopilot ? value : undefined;
+function getElevatedAutoApproveLevel(
+  value: string | undefined,
+): ChatPermissionLevel | undefined {
+  if (value === undefined || value === ChatPermissionLevel.Default) {
+    return undefined;
+  }
+  if (!isChatPermissionLevel(value)) {
+    return undefined;
+  }
+  return value === ChatPermissionLevel.AutoApprove ||
+    value === ChatPermissionLevel.Assisted ||
+    value === ChatPermissionLevel.Autopilot
+    ? value
+    : undefined;
 }
 
 /**
@@ -110,18 +149,38 @@ function getElevatedAutoApproveLevel(value: string | undefined): ChatPermissionL
  * Hosts without a policy report retain the legacy client-policy guard.
  */
 export function isPolicyBlockedCompletionAction(
-	action: IAgentHostCompletionAction,
-	configurationService: IConfigurationService,
-	config?: ResolveSessionConfigResult
+  action: IAgentHostCompletionAction,
+  configurationService: IConfigurationService,
+  config?: ResolveSessionConfigResult,
 ): boolean {
-	const mode = action.applyConfig?.[SessionConfigKey.AutoApprove];
-	const approval = getSessionApprovalProperty(config?.schema);
-	const value = approval && (action.applyConfig?.[approval.key] ?? (mode !== undefined ? writeSessionApprovalLevel(approval, mode) : undefined));
-	if (usesHostApprovalPolicy(config?.schema) && (mode !== undefined || value !== undefined)) {
-		return !config || !approval || value === undefined || !getAvailableSessionApprovalValues(approval, config.schema, config.values).includes(value);
-	}
-	return (
-		getElevatedAutoApproveLevel(approval && value !== undefined ? readSessionApprovalLevel(approval, value) : mode) !== undefined &&
-		isAutoApprovePolicyRestricted(configurationService)
-	);
+  const mode = action.applyConfig?.[SessionConfigKey.AutoApprove];
+  const approval = getSessionApprovalProperty(config?.schema);
+  const value =
+    approval &&
+    (action.applyConfig?.[approval.key] ??
+      (mode !== undefined
+        ? writeSessionApprovalLevel(approval, mode)
+        : undefined));
+  if (
+    usesHostApprovalPolicy(config?.schema) &&
+    (mode !== undefined || value !== undefined)
+  ) {
+    return (
+      !config ||
+      !approval ||
+      value === undefined ||
+      !getAvailableSessionApprovalValues(
+        approval,
+        config.schema,
+        config.values,
+      ).includes(value)
+    );
+  }
+  return (
+    getElevatedAutoApproveLevel(
+      approval && value !== undefined
+        ? readSessionApprovalLevel(approval, value)
+        : mode,
+    ) !== undefined && isAutoApprovePolicyRestricted(configurationService)
+  );
 }

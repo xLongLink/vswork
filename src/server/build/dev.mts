@@ -3,24 +3,37 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parseServerArgs, startServer } from '../../../build/scripts/startServer.mts';
-import path from 'node:path';
-import open from 'open';
+import {
+  parseServerArgs,
+  startServer,
+} from "../../../build/scripts/startServer.mts";
+import path from "node:path";
+import open from "open";
 
-const entryPoint = path.join(import.meta.dirname, '../../../out/server-main.js');
+const entryPoint = path.join(
+  import.meta.dirname,
+  "../../../out/server-main.js",
+);
 
 function main() {
-	const { values: args, forwarded, enabled } = parseServerArgs('launch');
+  const { values: args, forwarded, enabled } = parseServerArgs("launch");
 
-	if (args.help) {
-		console.log('./build/scripts/code-server.sh|bat [options]\n' + ' --launch              Opens a browser');
-		startServer(entryPoint, ['--help']);
-		return;
-	}
+  if (args.help) {
+    console.log(
+      "./build/scripts/code-server.sh|bat [options]\n" +
+        " --launch              Opens a browser",
+    );
+    startServer(entryPoint, ["--help"]);
+    return;
+  }
 
-	process.env.VSCODE_SERVER_PORT = '9888';
+  process.env.VSCODE_SERVER_PORT = "9888";
 
-	startServer(entryPoint, forwarded, enabled ? address => open(address) : undefined);
+  startServer(
+    entryPoint,
+    forwarded,
+    enabled ? (address) => open(address) : undefined,
+  );
 }
 
 main();

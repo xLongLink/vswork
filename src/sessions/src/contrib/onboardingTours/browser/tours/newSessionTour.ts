@@ -3,16 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from '@vswork/core/common/observable.js';
-import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
-import { EditorPartModalContext } from '@vswork/workbench/common/contextkeys.js';
-import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
-import { IOnboardingScenario } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
-import { ISpotlightPayload, SPOTLIGHT_PRESENTATION_KIND } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
-import { localize } from '@vswork/core/nls.js';
-import { SessionsWelcomeVisibleContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
-import { NewSessionOnboardingHandoffContext } from '../../../../common/agentsWindowContextKeys.js';
+import { IObservable } from "@vswork/core/common/observable.js";
+import { ContextKeyExpr } from "@vswork/platform/contextkey/common/contextkey.js";
+import { EditorPartModalContext } from "@vswork/workbench/common/contextkeys.js";
+import { ChatContextKeys } from "@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js";
+import { onboardingScenarioRegistry } from "@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js";
+import { IOnboardingScenario } from "@vswork/workbench/contrib/onboarding/common/onboardingScenario.js";
+import {
+  ISpotlightPayload,
+  SPOTLIGHT_PRESENTATION_KIND,
+} from "@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js";
+import { localize } from "@vswork/core/nls.js";
+import { SessionsWelcomeVisibleContext } from "@vswork/workbench/contrib/sessions/common/contextkeys.js";
+import { NewSessionOnboardingHandoffContext } from "../../../../common/agentsWindowContextKeys.js";
 
 /**
  * Spotlight steps shown after the user presses the pulsing "New Session"
@@ -26,7 +29,7 @@ import { NewSessionOnboardingHandoffContext } from '../../../../common/agentsWin
  *  - `sessions.newSession.workspacePicker` — contrib/chat/browser/sessionWorkspacePicker.ts
  *  - `sessions.newSession.isolation` — provider-specific config/isolation pickers
  */
-export const NEW_SESSION_TOUR_ID = 'sessions.onboarding.newSession';
+export const NEW_SESSION_TOUR_ID = "sessions.onboarding.newSession";
 onboardingScenarioRegistry.registerDescriptor({ id: NEW_SESSION_TOUR_ID });
 
 /**
@@ -49,33 +52,39 @@ export const NEW_SESSION_ONBOARDING_SEEN_KEY = NEW_SESSION_TOUR_ID;
  *   two tours report into separate scorecards.
  */
 const NEW_SESSION_EXPERIMENT = {
-	behaviorFlag: 'onb.newSession.show',
-	assignmentContextIdFlag: 'onb.newSession.id'
+  behaviorFlag: "onb.newSession.show",
+  assignmentContextIdFlag: "onb.newSession.id",
 } as const;
 
 const newSessionPayload: ISpotlightPayload = {
-	steps: [
-		{
-			id: 'workspacePicker',
-			targetId: 'sessions.newSession.workspacePicker',
-			title: localize('sessions.onboarding.workspace.title', 'Work Across Workspaces'),
-			description: localize(
-				'sessions.onboarding.workspace.description',
-				'Choose between the folders and repositories you work in. Run multiple sessions at once in a single workspace, or across many.'
-			),
-			placement: 'above'
-		},
-		{
-			id: 'isolation',
-			targetId: 'sessions.newSession.isolation',
-			title: localize('sessions.onboarding.isolation.title', 'Isolate Your Work'),
-			description: localize(
-				'sessions.onboarding.isolation.description',
-				'Use a worktree to work on multiple tasks in the same project without conflicts. Each task stays isolated, so you can experiment freely and safely.'
-			),
-			placement: 'below'
-		}
-	]
+  steps: [
+    {
+      id: "workspacePicker",
+      targetId: "sessions.newSession.workspacePicker",
+      title: localize(
+        "sessions.onboarding.workspace.title",
+        "Work Across Workspaces",
+      ),
+      description: localize(
+        "sessions.onboarding.workspace.description",
+        "Choose between the folders and repositories you work in. Run multiple sessions at once in a single workspace, or across many.",
+      ),
+      placement: "above",
+    },
+    {
+      id: "isolation",
+      targetId: "sessions.newSession.isolation",
+      title: localize(
+        "sessions.onboarding.isolation.title",
+        "Isolate Your Work",
+      ),
+      description: localize(
+        "sessions.onboarding.isolation.description",
+        "Use a worktree to work on multiple tasks in the same project without conflicts. Each task stays isolated, so you can experiment freely and safely.",
+      ),
+      placement: "below",
+    },
+  ],
 };
 
 /**
@@ -86,22 +95,24 @@ const newSessionPayload: ISpotlightPayload = {
  * `ChatContextKeys.enabled` keeps the tour hidden when AI features are disabled.
  * Modal-editor and welcome gates keep the tour hidden while either is showing.
  */
-export function createNewSessionTour(signal: IObservable<boolean>): IOnboardingScenario<ISpotlightPayload> {
-	return {
-		id: NEW_SESSION_TOUR_ID,
-		seenKey: NEW_SESSION_ONBOARDING_SEEN_KEY,
-		when: ContextKeyExpr.and(
-			ChatContextKeys.enabled,
-			EditorPartModalContext.toNegated(),
-			NewSessionOnboardingHandoffContext.toNegated(),
-			SessionsWelcomeVisibleContext.toNegated()
-		),
-		trigger: { kind: 'observable', signal },
-		priority: 100,
-		experiment: NEW_SESSION_EXPERIMENT,
-		presentation: {
-			kind: SPOTLIGHT_PRESENTATION_KIND,
-			payload: newSessionPayload
-		}
-	};
+export function createNewSessionTour(
+  signal: IObservable<boolean>,
+): IOnboardingScenario<ISpotlightPayload> {
+  return {
+    id: NEW_SESSION_TOUR_ID,
+    seenKey: NEW_SESSION_ONBOARDING_SEEN_KEY,
+    when: ContextKeyExpr.and(
+      ChatContextKeys.enabled,
+      EditorPartModalContext.toNegated(),
+      NewSessionOnboardingHandoffContext.toNegated(),
+      SessionsWelcomeVisibleContext.toNegated(),
+    ),
+    trigger: { kind: "observable", signal },
+    priority: 100,
+    experiment: NEW_SESSION_EXPERIMENT,
+    presentation: {
+      kind: SPOTLIGHT_PRESENTATION_KIND,
+      payload: newSessionPayload,
+    },
+  };
 }

@@ -3,8 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { extUriBiasedIgnorePathCase, IExtUri } from '@vswork/core/common/resources.js';
-import { URI } from '@vswork/core/common/uri.js';
+import {
+  extUriBiasedIgnorePathCase,
+  IExtUri,
+} from "@vswork/core/common/resources.js";
+import { URI } from "@vswork/core/common/uri.js";
 
 /**
  * Whether a session belongs to a window's own workspace by the `.code-workspace` file the session records as created in
@@ -17,12 +20,15 @@ import { URI } from '@vswork/core/common/uri.js';
  * @param sessionWorkspaceFile The workspace file the session records, `undefined` for a session created for folders alone.
  */
 export function matchesWindowWorkspaceFile(
-	windowWorkspaceFile: URI | undefined,
-	sessionWorkspaceFile: URI | undefined,
-	extUri: IExtUri = extUriBiasedIgnorePathCase
+  windowWorkspaceFile: URI | undefined,
+  sessionWorkspaceFile: URI | undefined,
+  extUri: IExtUri = extUriBiasedIgnorePathCase,
 ): boolean | undefined {
-	if (windowWorkspaceFile) {
-		return !!sessionWorkspaceFile && extUri.isEqual(windowWorkspaceFile, sessionWorkspaceFile);
-	}
-	return sessionWorkspaceFile ? false : undefined;
+  if (windowWorkspaceFile) {
+    return (
+      !!sessionWorkspaceFile &&
+      extUri.isEqual(windowWorkspaceFile, sessionWorkspaceFile)
+    );
+  }
+  return sessionWorkspaceFile ? false : undefined;
 }

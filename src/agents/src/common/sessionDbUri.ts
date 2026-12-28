@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeHex } from '@vswork/core/common/buffer.js';
-import { URI } from '@vswork/core/common/uri.js';
+import { decodeHex } from "@vswork/core/common/buffer.js";
+import { URI } from "@vswork/core/common/uri.js";
 
-export const SESSION_DB_SCHEME = 'session-db';
+export const SESSION_DB_SCHEME = "session-db";
 
 /**
  * Which content of a file-edit row a `session-db:` URI addresses: the file
@@ -14,7 +14,7 @@ export const SESSION_DB_SCHEME = 'session-db';
  * including the edit, which changes made outside of the recorded edits were
  * moved into (see `workingSetFileContents.ts`).
  */
-export type SessionDbUriPart = 'before' | 'after' | 'workingSetBaseline';
+export type SessionDbUriPart = "before" | "after" | "workingSetBaseline";
 
 /**
  * Builds a `session-db:` URI referencing a file-edit content blob in the
@@ -27,37 +27,55 @@ export type SessionDbUriPart = 'before' | 'after' | 'workingSetBaseline';
  * {@link canonicalizeSessionDbUri}, which takes the path from the file URI
  * the host already resolved.
  */
-export function buildSessionDbUri(sessionUri: string, toolCallId: string, filePath: string, part: SessionDbUriPart): string {
-	return sessionDbUri(URI.file(filePath).path, { sessionUri, toolCallId, filePath, part }).toString();
+export function buildSessionDbUri(
+  sessionUri: string,
+  toolCallId: string,
+  filePath: string,
+  part: SessionDbUriPart,
+): string {
+  return sessionDbUri(URI.file(filePath).path, {
+    sessionUri,
+    toolCallId,
+    filePath,
+    part,
+  }).toString();
 }
 
 function sessionDbUri(path: string, fields: ISessionDbUriFields): URI {
-	return URI.from({ scheme: SESSION_DB_SCHEME, path, query: JSON.stringify(fields) });
+  return URI.from({
+    scheme: SESSION_DB_SCHEME,
+    path,
+    query: JSON.stringify(fields),
+  });
 }
 
 /** Parsed fields from a `session-db:` content URI. */
 export interface ISessionDbUriFields {
-	sessionUri: string;
-	toolCallId: string;
-	filePath: string;
-	part: SessionDbUriPart;
+  sessionUri: string;
+  toolCallId: string;
+  filePath: string;
+  part: SessionDbUriPart;
 }
 
 /**
  * Parses a `session-db:` URI produced by {@link buildSessionDbUri}.
  * Returns `undefined` if the URI is not a valid `session-db:` URI.
  */
-export function parseSessionDbUri(raw: string): ISessionDbUriFields | undefined {
-	let parsed: URI;
-	try {
-		parsed = URI.parse(raw);
-	} catch {
-		return undefined;
-	}
-	if (parsed.scheme !== SESSION_DB_SCHEME) {
-		return undefined;
-	}
-	return parsed.query ? parseSessionDbUriQuery(parsed.query) : parseLegacySessionDbUri(parsed);
+export function parseSessionDbUri(
+  raw: string,
+): ISessionDbUriFields | undefined {
+  let parsed: URI;
+  try {
+    parsed = URI.parse(raw);
+  } catch {
+    return undefined;
+  }
+  if (parsed.scheme !== SESSION_DB_SCHEME) {
+    return undefined;
+  }
+  return parsed.query
+    ? parseSessionDbUriQuery(parsed.query)
+    : parseLegacySessionDbUri(parsed);
 }
 
 /**
@@ -74,40 +92,42 @@ export function parseSessionDbUri(raw: string): ISessionDbUriFields | undefined 
  * same way on a POSIX client.
  */
 export function canonicalizeSessionDbUri(uri: URI, fileUri: URI): URI {
-	if (uri.scheme !== SESSION_DB_SCHEME || uri.query) {
-		return uri;
-	}
-	const fields = parseLegacySessionDbUri(uri);
-	if (!fields) {
-		return uri;
-	}
-	return sessionDbUri(fileUri.path, fields);
+  if (uri.scheme !== SESSION_DB_SCHEME || uri.query) {
+    return uri;
+  }
+  const fields = parseLegacySessionDbUri(uri);
+  if (!fields) {
+    return uri;
+  }
+  return sessionDbUri(fileUri.path, fields);
 }
 
 function isNonEmptyString(value: unknown): value is string {
-	return typeof value === 'string' && value.length > 0;
+  return typeof value === "string" && value.length > 0;
 }
 
-function parseSessionDbUriQuery(query: string): ISessionDbUriFields | undefined {
-	let fields: Partial<ISessionDbUriFields>;
-	try {
-		fields = JSON.parse(query) as Partial<ISessionDbUriFields>;
-	} catch {
-		return undefined;
-	}
-	if (typeof fields !== 'object' || fields === null) {
-		return undefined;
-	}
-	const { sessionUri, toolCallId, filePath, part } = fields;
-	if (
-		!isNonEmptyString(sessionUri) ||
-		!isNonEmptyString(toolCallId) ||
-		!isNonEmptyString(filePath) ||
-		(part !== 'before' && part !== 'after' && part !== 'workingSetBaseline')
-	) {
-		return undefined;
-	}
-	return { sessionUri, toolCallId, filePath, part };
+function parseSessionDbUriQuery(
+  query: string,
+): ISessionDbUriFields | undefined {
+  let fields: Partial<ISessionDbUriFields>;
+  try {
+    fields = JSON.parse(query) as Partial<ISessionDbUriFields>;
+  } catch {
+    return undefined;
+  }
+  if (typeof fields !== "object" || fields === null) {
+    return undefined;
+  }
+  const { sessionUri, toolCallId, filePath, part } = fields;
+  if (
+    !isNonEmptyString(sessionUri) ||
+    !isNonEmptyString(toolCallId) ||
+    !isNonEmptyString(filePath) ||
+    (part !== "before" && part !== "after" && part !== "workingSetBaseline")
+  ) {
+    return undefined;
+  }
+  return { sessionUri, toolCallId, filePath, part };
 }
 
 /**
@@ -116,18 +136,18 @@ function parseSessionDbUriQuery(query: string): ISessionDbUriFields | undefined 
  * so snapshots recorded by earlier builds still resolve.
  */
 function parseLegacySessionDbUri(uri: URI): ISessionDbUriFields | undefined {
-	const [, toolCallId, filePath, part] = uri.path.split('/');
-	if (!toolCallId || !filePath || (part !== 'before' && part !== 'after')) {
-		return undefined;
-	}
-	try {
-		return {
-			sessionUri: decodeHex(uri.authority).toString(),
-			toolCallId: decodeURIComponent(toolCallId),
-			filePath: decodeHex(filePath).toString(),
-			part
-		};
-	} catch {
-		return undefined;
-	}
+  const [, toolCallId, filePath, part] = uri.path.split("/");
+  if (!toolCallId || !filePath || (part !== "before" && part !== "after")) {
+    return undefined;
+  }
+  try {
+    return {
+      sessionUri: decodeHex(uri.authority).toString(),
+      toolCallId: decodeURIComponent(toolCallId),
+      filePath: decodeHex(filePath).toString(),
+      part,
+    };
+  } catch {
+    return undefined;
+  }
 }

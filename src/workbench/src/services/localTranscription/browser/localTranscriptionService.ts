@@ -3,15 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from '@vswork/core/common/event.js';
-import { VSBuffer } from '@vswork/core/common/buffer.js';
-import { registerSingleton, InstantiationType } from '@vswork/platform/instantiation/common/extensions.js';
+import { Event } from "@vswork/core/common/event.js";
+import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
-	ILocalTranscriptionModelStatus,
-	ILocalTranscriptionResult,
-	ILocalTranscriptionService,
-	LocalTranscriptionModelState
-} from '@vswork/platform/localTranscription/common/localTranscription.js';
+  registerSingleton,
+  InstantiationType,
+} from "@vswork/platform/instantiation/common/extensions.js";
+import {
+  ILocalTranscriptionModelStatus,
+  ILocalTranscriptionResult,
+  ILocalTranscriptionService,
+  LocalTranscriptionModelState,
+} from "@vswork/platform/localTranscription/common/localTranscription.js";
 
 /**
  * Web/no-op implementation: on-device transcription requires a utility process,
@@ -19,32 +22,41 @@ import {
  * unavailable there — there is no cloud fallback (that transport was removed).
  */
 export class NullLocalTranscriptionService implements ILocalTranscriptionService {
-	declare readonly _serviceBrand: undefined;
+  declare readonly _serviceBrand: undefined;
 
-	readonly isSupported = false;
+  readonly isSupported = false;
 
-	readonly onDidChangeModelStatus: Event<ILocalTranscriptionModelStatus> = Event.None;
-	readonly onDidTranscribe: Event<ILocalTranscriptionResult> = Event.None;
+  readonly onDidChangeModelStatus: Event<ILocalTranscriptionModelStatus> =
+    Event.None;
+  readonly onDidTranscribe: Event<ILocalTranscriptionResult> = Event.None;
 
-	async getModelStatus(): Promise<ILocalTranscriptionModelStatus> {
-		return { state: LocalTranscriptionModelState.Error, error: 'unsupported' };
-	}
+  async getModelStatus(): Promise<ILocalTranscriptionModelStatus> {
+    return { state: LocalTranscriptionModelState.Error, error: "unsupported" };
+  }
 
-	async importModel(): Promise<never> {
-		throw new Error('On-device transcription is not supported in this environment.');
-	}
+  async importModel(): Promise<never> {
+    throw new Error(
+      "On-device transcription is not supported in this environment.",
+    );
+  }
 
-	async start(): Promise<void> {
-		throw new Error('On-device transcription is not supported in this environment.');
-	}
+  async start(): Promise<void> {
+    throw new Error(
+      "On-device transcription is not supported in this environment.",
+    );
+  }
 
-	async pushAudio(_chunk: VSBuffer): Promise<void> {}
+  async pushAudio(_chunk: VSBuffer): Promise<void> {}
 
-	async stop(): Promise<string> {
-		return '';
-	}
+  async stop(): Promise<string> {
+    return "";
+  }
 
-	async cancel(): Promise<void> {}
+  async cancel(): Promise<void> {}
 }
 
-registerSingleton(ILocalTranscriptionService, NullLocalTranscriptionService, InstantiationType.Delayed);
+registerSingleton(
+  ILocalTranscriptionService,
+  NullLocalTranscriptionService,
+  InstantiationType.Delayed,
+);

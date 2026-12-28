@@ -3,118 +3,151 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import './media/sessionsSetUp.css';
-import { Button } from '@vswork/core/browser/ui/button/button.js';
-import { Dialog, DialogContentsAlignment } from '@vswork/core/browser/ui/dialog/dialog.js';
-import { Codicon } from '@vswork/core/common/codicons.js';
-import { onUnexpectedError } from '@vswork/core/common/errors.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
-import { localize } from '@vswork/core/nls.js';
-import { ICommandService } from '@vswork/platform/commands/common/commands.js';
-import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
-import { createWorkbenchDialogOptions } from '@vswork/workbench/browser/parts/dialogs/dialog.js';
-import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
-import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
-import { RETURN_TO_VSCODE_EDITOR_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import "./media/sessionsSetUp.css";
+import { Button } from "@vswork/core/browser/ui/button/button.js";
+import {
+  Dialog,
+  DialogContentsAlignment,
+} from "@vswork/core/browser/ui/dialog/dialog.js";
+import { Codicon } from "@vswork/core/common/codicons.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  Disposable,
+  DisposableStore,
+  IDisposable,
+  toDisposable,
+} from "@vswork/core/common/lifecycle.js";
+import { localize } from "@vswork/core/nls.js";
+import { ICommandService } from "@vswork/platform/commands/common/commands.js";
+import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
+import { createWorkbenchDialogOptions } from "@vswork/workbench/browser/parts/dialogs/dialog.js";
+import { IHostService } from "@vswork/workbench/services/host/browser/host.js";
+import { IWorkbenchLayoutService } from "@vswork/workbench/services/layout/browser/layoutService.js";
+import { RETURN_TO_VSCODE_EDITOR_COMMAND_ID } from "@vswork/workbench/contrib/sessions/common/sessionCommands.js";
 
 export function createSessionsSignInDialogOptions(
-	commandService: ICommandService,
-	showReturnToVSCodeEditor: boolean,
-	allowContinueWithoutSignIn = false,
-	onContinueWithoutSignIn: () => void = () => {}
+  commandService: ICommandService,
+  showReturnToVSCodeEditor: boolean,
+  allowContinueWithoutSignIn = false,
+  onContinueWithoutSignIn: () => void = () => {},
 ) {
-	return {
-		forceSignInDialog: true,
-		autoDismissOnSignIn: true,
-		dialogIcon: Codicon.agent,
-		dialogTitle: localize('sessions.signIn', 'Sign in to use Agents'),
-		disableCloseButton: !allowContinueWithoutSignIn,
-		dialogExtraClasses: ['sessions-welcome-dialog'],
-		allowContinueWithoutSignIn,
-		renderDialogFooter: showReturnToVSCodeEditor
-			? (footer: HTMLElement) =>
-					createDialogAction(footer, localize('sessions.returnToVSCodeEditor', 'Return to VS Code Editor'), () => {
-						void commandService.executeCommand<void>(RETURN_TO_VSCODE_EDITOR_COMMAND_ID).catch(onUnexpectedError);
-					})
-			: undefined,
-		onDidDismissDialog: allowContinueWithoutSignIn ? onContinueWithoutSignIn : undefined
-	};
+  return {
+    forceSignInDialog: true,
+    autoDismissOnSignIn: true,
+    dialogIcon: Codicon.agent,
+    dialogTitle: localize("sessions.signIn", "Sign in to use Agents"),
+    disableCloseButton: !allowContinueWithoutSignIn,
+    dialogExtraClasses: ["sessions-welcome-dialog"],
+    allowContinueWithoutSignIn,
+    renderDialogFooter: showReturnToVSCodeEditor
+      ? (footer: HTMLElement) =>
+          createDialogAction(
+            footer,
+            localize(
+              "sessions.returnToVSCodeEditor",
+              "Return to VS Code Editor",
+            ),
+            () => {
+              void commandService
+                .executeCommand<void>(RETURN_TO_VSCODE_EDITOR_COMMAND_ID)
+                .catch(onUnexpectedError);
+            },
+          )
+      : undefined,
+    onDidDismissDialog: allowContinueWithoutSignIn
+      ? onContinueWithoutSignIn
+      : undefined,
+  };
 }
 
 export class SessionsSigningInDialog extends Disposable {
-	private readonly dialog: Dialog;
-	private isDisposed = false;
-	private didCancel = false;
+  private readonly dialog: Dialog;
+  private isDisposed = false;
+  private didCancel = false;
 
-	constructor(
-		private readonly onCancel: () => void,
-		@IKeybindingService keybindingService: IKeybindingService,
-		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
-		@IHostService hostService: IHostService
-	) {
-		super();
+  constructor(
+    private readonly onCancel: () => void,
+    @IKeybindingService keybindingService: IKeybindingService,
+    @IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
+    @IHostService hostService: IHostService,
+  ) {
+    super();
 
-		this.dialog = this._register(
-			new Dialog(
-				layoutService.activeContainer,
-				localize('sessions.signingIn', 'Signing in…'),
-				[],
-				createWorkbenchDialogOptions(
-					{
-						type: 'none',
-						extraClasses: ['chat-setup-dialog', 'sessions-welcome-dialog'],
-						modalBlockExtraClasses: ['sessions-signing-in-dialog-modal-block'],
-						detail: localize('sessions.signingIn.detail', 'Please complete sign-in in the browser.'),
-						icon: Codicon.agent,
-						alignment: DialogContentsAlignment.Vertical,
-						cancelId: 0,
-						disableCloseAction: true,
-						disableCloseButton: true,
-						disableDefaultAction: true,
-						isExternalFocusAllowed: target => !!target.closest('.quick-input-widget, .mobile-dialog-sheet-overlay')
-					},
-					keybindingService,
-					layoutService,
-					hostService,
-					undefined,
-					commandId => commandId.startsWith('quickInput.')
-				)
-			)
-		);
+    this.dialog = this._register(
+      new Dialog(
+        layoutService.activeContainer,
+        localize("sessions.signingIn", "Signing in…"),
+        [],
+        createWorkbenchDialogOptions(
+          {
+            type: "none",
+            extraClasses: ["chat-setup-dialog", "sessions-welcome-dialog"],
+            modalBlockExtraClasses: ["sessions-signing-in-dialog-modal-block"],
+            detail: localize(
+              "sessions.signingIn.detail",
+              "Please complete sign-in in the browser.",
+            ),
+            icon: Codicon.agent,
+            alignment: DialogContentsAlignment.Vertical,
+            cancelId: 0,
+            disableCloseAction: true,
+            disableCloseButton: true,
+            disableDefaultAction: true,
+            isExternalFocusAllowed: (target) =>
+              !!target.closest(
+                ".quick-input-widget, .mobile-dialog-sheet-overlay",
+              ),
+          },
+          keybindingService,
+          layoutService,
+          hostService,
+          undefined,
+          (commandId) => commandId.startsWith("quickInput."),
+        ),
+      ),
+    );
 
-		const activeContainer = layoutService.activeContainer;
-		activeContainer.classList.add('sessions-signing-in-dialog-visible');
-		this._register(toDisposable(() => activeContainer.classList.remove('sessions-signing-in-dialog-visible')));
+    const activeContainer = layoutService.activeContainer;
+    activeContainer.classList.add("sessions-signing-in-dialog-visible");
+    this._register(
+      toDisposable(() =>
+        activeContainer.classList.remove("sessions-signing-in-dialog-visible"),
+      ),
+    );
 
-		void this.show();
-	}
+    void this.show();
+  }
 
-	private async show(): Promise<void> {
-		await this.dialog.show();
-		if (!this.isDisposed) {
-			this.cancel();
-		}
-	}
+  private async show(): Promise<void> {
+    await this.dialog.show();
+    if (!this.isDisposed) {
+      this.cancel();
+    }
+  }
 
-	private cancel(): void {
-		if (this.didCancel) {
-			return;
-		}
-		this.didCancel = true;
-		this.onCancel();
-	}
+  private cancel(): void {
+    if (this.didCancel) {
+      return;
+    }
+    this.didCancel = true;
+    this.onCancel();
+  }
 
-	override dispose(): void {
-		this.isDisposed = true;
-		super.dispose();
-	}
+  override dispose(): void {
+    this.isDisposed = true;
+    super.dispose();
+  }
 }
 
-function createDialogAction(container: HTMLElement, label: string, run: () => void): IDisposable {
-	const disposables = new DisposableStore();
-	const action = disposables.add(new Button(container, {}));
-	action.element.classList.add('sessions-sign-in-dialog-action');
-	action.label = label;
-	disposables.add(action.onDidClick(run));
-	return disposables;
+function createDialogAction(
+  container: HTMLElement,
+  label: string,
+  run: () => void,
+): IDisposable {
+  const disposables = new DisposableStore();
+  const action = disposables.add(new Button(container, {}));
+  action.element.classList.add("sessions-sign-in-dialog-action");
+  action.label = label;
+  disposables.add(action.onDidClick(run));
+  return disposables;
 }

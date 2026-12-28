@@ -3,10 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isWorktreeUnderRepository } from '@vswork/agents/common/worktreePaths.js';
-import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '@vswork/platform/workspace/common/workspaceTrust.js';
-import { ISessionWorkspace } from '../common/session.js';
-import { getSessionFoldersTrustMessages } from '../common/sessionWorkspaces.js';
+import { isWorktreeUnderRepository } from "@vswork/agents/common/worktreePaths.js";
+import {
+  IWorkspaceTrustManagementService,
+  IWorkspaceTrustRequestService,
+} from "@vswork/platform/workspace/common/workspaceTrust.js";
+import { ISessionWorkspace } from "../common/session.js";
+import { getSessionFoldersTrustMessages } from "../common/sessionWorkspaces.js";
 
 /**
  * Auto-trusts every isolated git worktree in `workspace` that VS Code created off
@@ -29,33 +32,41 @@ import { getSessionFoldersTrustMessages } from '../common/sessionWorkspaces.js';
  * untrusted repository into its worktree.
  */
 export async function ensureSessionWorktreesTrusted(
-	workspace: ISessionWorkspace | undefined,
-	workspaceTrustManagementService: IWorkspaceTrustManagementService
+  workspace: ISessionWorkspace | undefined,
+  workspaceTrustManagementService: IWorkspaceTrustManagementService,
 ): Promise<void> {
-	if (!workspace?.requiresWorkspaceTrust) {
-		return;
-	}
+  if (!workspace?.requiresWorkspaceTrust) {
+    return;
+  }
 
-	await Promise.all(
-		workspace.folders.map(async folder => {
-			const gitRepository = folder.gitRepository;
-			// `workTreeUri` is only set for a worktree (working directory !== repository
-			// root), but on its own it does not prove VS Code created that worktree.
-			// Require the working directory to be a strict descendant of the repository's
-			// `.worktrees` sibling before inheriting trust from the (trusted) base repo.
-			if (!gitRepository?.workTreeUri || !isWorktreeUnderRepository(folder.workingDirectory, gitRepository.uri)) {
-				return;
-			}
+  await Promise.all(
+    workspace.folders.map(async (folder) => {
+      const gitRepository = folder.gitRepository;
+      // `workTreeUri` is only set for a worktree (working directory !== repository
+      // root), but on its own it does not prove VS Code created that worktree.
+      // Require the working directory to be a strict descendant of the repository's
+      // `.worktrees` sibling before inheriting trust from the (trusted) base repo.
+      if (
+        !gitRepository?.workTreeUri ||
+        !isWorktreeUnderRepository(folder.workingDirectory, gitRepository.uri)
+      ) {
+        return;
+      }
 
-			const [worktreeTrust, baseRepoTrust] = await Promise.all([
-				workspaceTrustManagementService.getUriTrustInfo(folder.workingDirectory),
-				workspaceTrustManagementService.getUriTrustInfo(gitRepository.uri)
-			]);
-			if (!worktreeTrust.trusted && baseRepoTrust.trusted) {
-				await workspaceTrustManagementService.setUrisTrust([folder.workingDirectory], true);
-			}
-		})
-	);
+      const [worktreeTrust, baseRepoTrust] = await Promise.all([
+        workspaceTrustManagementService.getUriTrustInfo(
+          folder.workingDirectory,
+        ),
+        workspaceTrustManagementService.getUriTrustInfo(gitRepository.uri),
+      ]);
+      if (!worktreeTrust.trusted && baseRepoTrust.trusted) {
+        await workspaceTrustManagementService.setUrisTrust(
+          [folder.workingDirectory],
+          true,
+        );
+      }
+    }),
+  );
 }
 
 /**
@@ -67,25 +78,34 @@ export async function ensureSessionWorktreesTrusted(
  * not hydrated yet, needs none.
  */
 export async function requestSessionWorkspaceTrust(
-	workspace: ISessionWorkspace | undefined,
-	remoteHostLabel: () => string | undefined,
-	workspaceTrustManagementService: IWorkspaceTrustManagementService,
-	workspaceTrustRequestService: IWorkspaceTrustRequestService
+  workspace: ISessionWorkspace | undefined,
+  remoteHostLabel: () => string | undefined,
+  workspaceTrustManagementService: IWorkspaceTrustManagementService,
+  workspaceTrustRequestService: IWorkspaceTrustRequestService,
 ): Promise<boolean> {
-	if (!workspace?.requiresWorkspaceTrust) {
-		return true;
-	}
-	await ensureSessionWorktreesTrusted(workspace, workspaceTrustManagementService);
-	const folders = workspace.folders.map(folder => folder.workingDirectory);
-	const trustInfos = await Promise.all(folders.map(folder => workspaceTrustManagementService.getUriTrustInfo(folder)));
-	const untrustedFolders = folders.filter((_, index) => !trustInfos[index].trusted);
-	if (!untrustedFolders.length) {
-		return true;
-	}
-	return !!(await workspaceTrustRequestService.requestResourcesTrust({
-		uri: untrustedFolders[0],
-		uris: untrustedFolders,
-		...getSessionFoldersTrustMessages(),
-		remoteHostLabel: remoteHostLabel()
-	}));
+  if (!workspace?.requiresWorkspaceTrust) {
+    return true;
+  }
+  await ensureSessionWorktreesTrusted(
+    workspace,
+    workspaceTrustManagementService,
+  );
+  const folders = workspace.folders.map((folder) => folder.workingDirectory);
+  const trustInfos = await Promise.all(
+    folders.map((folder) =>
+      workspaceTrustManagementService.getUriTrustInfo(folder),
+    ),
+  );
+  const untrustedFolders = folders.filter(
+    (_, index) => !trustInfos[index].trusted,
+  );
+  if (!untrustedFolders.length) {
+    return true;
+  }
+  return !!(await workspaceTrustRequestService.requestResourcesTrust({
+    uri: untrustedFolders[0],
+    uris: untrustedFolders,
+    ...getSessionFoldersTrustMessages(),
+    remoteHostLabel: remoteHostLabel(),
+  }));
 }

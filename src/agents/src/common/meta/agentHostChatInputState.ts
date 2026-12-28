@@ -3,5 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export type { AgentChatInputState } from './vscode/agentHostChatInputState.js';
-export { readChatInputState, withChatInputState } from './vscode/agentHostChatInputState.js';
+export type { AgentChatInputState } from "./vscode/agentHostChatInputState.js";
+export {
+  readChatInputState,
+  withChatInputState,
+} from "./vscode/agentHostChatInputState.js";

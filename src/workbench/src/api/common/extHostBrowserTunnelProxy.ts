@@ -3,11 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
-import { ITunnelProxyInfo } from '@vswork/platform/tunnel/common/tunnelProxy.js';
-import { ExtHostBrowserTunnelProxyShape } from './extHost.protocol.js';
+import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
+import { ITunnelProxyInfo } from "@vswork/platform/tunnel/common/tunnelProxy.js";
+import { ExtHostBrowserTunnelProxyShape } from "./extHost.protocol.js";
 
-export const IExtHostBrowserTunnelProxy = createDecorator<IExtHostBrowserTunnelProxy>('IExtHostBrowserTunnelProxy');
+export const IExtHostBrowserTunnelProxy =
+  createDecorator<IExtHostBrowserTunnelProxy>("IExtHostBrowserTunnelProxy");
 
 /**
  * Hosts (in the local node extension host) one HTTPS proxy server per remote
@@ -23,17 +24,21 @@ export const IExtHostBrowserTunnelProxy = createDecorator<IExtHostBrowserTunnelP
  * host can host a server (see `ExtHostBrowserTunnelProxy` in the node layer).
  */
 export interface IExtHostBrowserTunnelProxy extends ExtHostBrowserTunnelProxyShape {
-	readonly _serviceBrand: undefined;
+  readonly _serviceBrand: undefined;
 }
 
 export class ExtHostBrowserTunnelProxy implements IExtHostBrowserTunnelProxy {
-	declare readonly _serviceBrand: undefined;
+  declare readonly _serviceBrand: undefined;
 
-	$acquireNetworkProxy(_authority: string): Promise<ITunnelProxyInfo> {
-		return Promise.reject(new Error('Browser network proxies require the local node extension host'));
-	}
+  $acquireNetworkProxy(_authority: string): Promise<ITunnelProxyInfo> {
+    return Promise.reject(
+      new Error(
+        "Browser network proxies require the local node extension host",
+      ),
+    );
+  }
 
-	$releaseNetworkProxy(_authority: string): void {
-		// No-op: no network proxy can have been acquired.
-	}
+  $releaseNetworkProxy(_authority: string): void {
+    // No-op: no network proxy can have been acquired.
+  }
 }

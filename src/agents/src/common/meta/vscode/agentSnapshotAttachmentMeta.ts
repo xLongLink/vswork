@@ -3,11 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '@vswork/core/common/network.js';
-import { normalizePath } from '@vswork/core/common/resources.js';
-import { isString } from '@vswork/core/common/types.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { MessageAttachmentKind, type MessageAttachment } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { Schemas } from "@vswork/core/common/network.js";
+import { normalizePath } from "@vswork/core/common/resources.js";
+import { isString } from "@vswork/core/common/types.js";
+import { URI } from "@vswork/core/common/uri.js";
+import {
+  MessageAttachmentKind,
+  type MessageAttachment,
+} from "@vswork/platform/agentHost/common/state/protocol/state.js";
 
 /**
  * Namespaced `_meta` slot recording the host-space `file:` URI that an embedded attachment (such
@@ -15,25 +18,32 @@ import { MessageAttachmentKind, type MessageAttachment } from '@vswork/platform/
  * this slot when snapshotting the attachment so sandbox path policy (`readonlyPaths`,
  * `deniedPaths`) applies to the backing file path just like ordinary file attachments (#353150).
  */
-export const AttachmentSourceUriMetadataKey = 'vscode.agentHost.attachmentSourceUri';
+export const AttachmentSourceUriMetadataKey =
+  "vscode.agentHost.attachmentSourceUri";
 
-export function toAttachmentSourceUriMeta(sourceUri: URI): Record<string, string> {
-	return {
-		[AttachmentSourceUriMetadataKey]: sourceUri.toString()
-	};
+export function toAttachmentSourceUriMeta(
+  sourceUri: URI,
+): Record<string, string> {
+  return {
+    [AttachmentSourceUriMetadataKey]: sourceUri.toString(),
+  };
 }
 
-export function readAttachmentSourceUri(attachment: { readonly _meta?: Record<string, unknown> }): URI | undefined {
-	const value = attachment._meta?.[AttachmentSourceUriMetadataKey];
-	if (!isString(value) || value.length === 0) {
-		return undefined;
-	}
-	try {
-		const parsed = URI.parse(value);
-		return parsed.scheme === Schemas.file && parsed.path.length > 1 ? normalizePath(parsed) : undefined;
-	} catch {
-		return undefined;
-	}
+export function readAttachmentSourceUri(attachment: {
+  readonly _meta?: Record<string, unknown>;
+}): URI | undefined {
+  const value = attachment._meta?.[AttachmentSourceUriMetadataKey];
+  if (!isString(value) || value.length === 0) {
+    return undefined;
+  }
+  try {
+    const parsed = URI.parse(value);
+    return parsed.scheme === Schemas.file && parsed.path.length > 1
+      ? normalizePath(parsed)
+      : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -49,32 +59,46 @@ export function readAttachmentSourceUri(attachment: { readonly _meta?: Record<st
  * note), while Codex/Claude annotate the path reference inline as read-only. The `contentType` is
  * preserved because the on-disk `Resource` no longer carries the original MIME type.
  */
-export const HostSnapshotAttachmentMetadataKey = 'vscode.agentHost.snapshotAttachment';
+export const HostSnapshotAttachmentMetadataKey =
+  "vscode.agentHost.snapshotAttachment";
 
 export interface IHostSnapshotAttachmentMetadata {
-	/** Always `true`; marks the attachment as a host-created read-only snapshot. */
-	readonly isSnapshot: true;
-	/** The original content MIME type, preserved so consumers can inline without re-sniffing. */
-	readonly contentType?: string;
+  /** Always `true`; marks the attachment as a host-created read-only snapshot. */
+  readonly isSnapshot: true;
+  /** The original content MIME type, preserved so consumers can inline without re-sniffing. */
+  readonly contentType?: string;
 }
 
-export function toHostSnapshotAttachmentMeta(contentType: string | undefined): Record<string, IHostSnapshotAttachmentMetadata> {
-	return {
-		[HostSnapshotAttachmentMetadataKey]: contentType ? { isSnapshot: true, contentType } : { isSnapshot: true }
-	};
+export function toHostSnapshotAttachmentMeta(
+  contentType: string | undefined,
+): Record<string, IHostSnapshotAttachmentMetadata> {
+  return {
+    [HostSnapshotAttachmentMetadataKey]: contentType
+      ? { isSnapshot: true, contentType }
+      : { isSnapshot: true },
+  };
 }
 
-export function readHostSnapshotAttachmentMeta(attachment: { readonly _meta?: Record<string, unknown> }): IHostSnapshotAttachmentMetadata | undefined {
-	const metadata = attachment._meta?.[HostSnapshotAttachmentMetadataKey];
-	if (!isRecord(metadata) || metadata.isSnapshot !== true) {
-		return undefined;
-	}
-	const contentType = isString(metadata.contentType) ? metadata.contentType : undefined;
-	return contentType ? { isSnapshot: true, contentType } : { isSnapshot: true };
+export function readHostSnapshotAttachmentMeta(attachment: {
+  readonly _meta?: Record<string, unknown>;
+}): IHostSnapshotAttachmentMetadata | undefined {
+  const metadata = attachment._meta?.[HostSnapshotAttachmentMetadataKey];
+  if (!isRecord(metadata) || metadata.isSnapshot !== true) {
+    return undefined;
+  }
+  const contentType = isString(metadata.contentType)
+    ? metadata.contentType
+    : undefined;
+  return contentType ? { isSnapshot: true, contentType } : { isSnapshot: true };
 }
 
-export function isHostSnapshotAttachment(attachment: MessageAttachment): boolean {
-	return attachment.type === MessageAttachmentKind.Resource && readHostSnapshotAttachmentMeta(attachment) !== undefined;
+export function isHostSnapshotAttachment(
+  attachment: MessageAttachment,
+): boolean {
+  return (
+    attachment.type === MessageAttachmentKind.Resource &&
+    readHostSnapshotAttachmentMeta(attachment) !== undefined
+  );
 }
 
 /**
@@ -82,18 +106,23 @@ export function isHostSnapshotAttachment(attachment: MessageAttachment): boolean
  * `_meta` entries. Used to reject spoofed snapshot metadata on untrusted URIs outside the host's
  * session attachments directories.
  */
-export function withoutHostSnapshotAttachmentMeta<T extends MessageAttachment>(attachment: T): T {
-	if (!attachment._meta || !Object.hasOwn(attachment._meta, HostSnapshotAttachmentMetadataKey)) {
-		return attachment;
-	}
-	const { [HostSnapshotAttachmentMetadataKey]: _, ...rest } = attachment._meta;
-	if (Object.keys(rest).length > 0) {
-		return { ...attachment, _meta: rest };
-	}
-	const { _meta: _removed, ...withoutMeta } = attachment;
-	return withoutMeta as T;
+export function withoutHostSnapshotAttachmentMeta<T extends MessageAttachment>(
+  attachment: T,
+): T {
+  if (
+    !attachment._meta ||
+    !Object.hasOwn(attachment._meta, HostSnapshotAttachmentMetadataKey)
+  ) {
+    return attachment;
+  }
+  const { [HostSnapshotAttachmentMetadataKey]: _, ...rest } = attachment._meta;
+  if (Object.keys(rest).length > 0) {
+    return { ...attachment, _meta: rest };
+  }
+  const { _meta: _removed, ...withoutMeta } = attachment;
+  return withoutMeta as T;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return typeof value === 'object' && value !== null;
+  return typeof value === "object" && value !== null;
 }

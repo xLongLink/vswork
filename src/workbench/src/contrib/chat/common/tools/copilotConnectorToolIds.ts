@@ -8,6 +8,6 @@
  * tools service can refer to them without depending on the tool implementations.
  */
 export const enum CopilotConnectorToolId {
-	List = 'vscode_listConnectors',
-	Suggest = 'vscode_suggestConnector'
+  List = "vscode_listConnectors",
+  Suggest = "vscode_suggestConnector",
 }

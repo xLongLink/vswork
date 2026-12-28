@@ -3,32 +3,54 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
-import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
-import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+import {
+  InstantiationType,
+  registerSingleton,
+} from "@vswork/platform/instantiation/common/extensions.js";
+import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
+import {
+  IStorageService,
+  StorageScope,
+  StorageTarget,
+} from "@vswork/platform/storage/common/storage.js";
 
-const AGENTS_WINDOW_OPEN_COUNT_KEY = 'agentSessions.telemetry.summary.appLaunchCount';
+const AGENTS_WINDOW_OPEN_COUNT_KEY =
+  "agentSessions.telemetry.summary.appLaunchCount";
 
-export const ISessionsWindowUsageService = createDecorator<ISessionsWindowUsageService>('sessionsWindowUsageService');
+export const ISessionsWindowUsageService =
+  createDecorator<ISessionsWindowUsageService>("sessionsWindowUsageService");
 
 export interface ISessionsWindowUsageService {
-	readonly _serviceBrand: undefined;
-	readonly hadPriorWindowOpen: boolean;
-	readonly windowOpenCount: number;
+  readonly _serviceBrand: undefined;
+  readonly hadPriorWindowOpen: boolean;
+  readonly windowOpenCount: number;
 }
 
 export class SessionsWindowUsageService implements ISessionsWindowUsageService {
-	declare readonly _serviceBrand: undefined;
+  declare readonly _serviceBrand: undefined;
 
-	readonly hadPriorWindowOpen: boolean;
-	readonly windowOpenCount: number;
+  readonly hadPriorWindowOpen: boolean;
+  readonly windowOpenCount: number;
 
-	constructor(@IStorageService storageService: IStorageService) {
-		const previousWindowOpenCount = storageService.getNumber(AGENTS_WINDOW_OPEN_COUNT_KEY, StorageScope.APPLICATION, 0);
-		this.hadPriorWindowOpen = previousWindowOpenCount > 0;
-		this.windowOpenCount = previousWindowOpenCount + 1;
-		storageService.store(AGENTS_WINDOW_OPEN_COUNT_KEY, this.windowOpenCount, StorageScope.APPLICATION, StorageTarget.MACHINE);
-	}
+  constructor(@IStorageService storageService: IStorageService) {
+    const previousWindowOpenCount = storageService.getNumber(
+      AGENTS_WINDOW_OPEN_COUNT_KEY,
+      StorageScope.APPLICATION,
+      0,
+    );
+    this.hadPriorWindowOpen = previousWindowOpenCount > 0;
+    this.windowOpenCount = previousWindowOpenCount + 1;
+    storageService.store(
+      AGENTS_WINDOW_OPEN_COUNT_KEY,
+      this.windowOpenCount,
+      StorageScope.APPLICATION,
+      StorageTarget.MACHINE,
+    );
+  }
 }
 
-registerSingleton(ISessionsWindowUsageService, SessionsWindowUsageService, InstantiationType.Eager);
+registerSingleton(
+  ISessionsWindowUsageService,
+  SessionsWindowUsageService,
+  InstantiationType.Eager,
+);

@@ -3,21 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '@vswork/core/common/codicons.js';
-import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { Codicon } from "@vswork/core/common/codicons.js";
+import { ThemeIcon } from "@vswork/core/common/themables.js";
 import {
-	computePullRequestIcon,
-	getPullRequestDisplayState,
-	type ChatPullRequestState,
-	type IPullRequestIconStatus
-} from '../../../../common/chatPullRequest.js';
+  computePullRequestIcon,
+  getPullRequestDisplayState,
+  type ChatPullRequestState,
+  type IPullRequestIconStatus,
+} from "../../../../common/chatPullRequest.js";
 
-export { computePullRequestIcon, getPullRequestDisplayState, type IPullRequestIconStatus };
-export { computeAggregateIssueIcon, computeIssueIcon } from '../../../../common/chatIssue.js';
+export {
+  computePullRequestIcon,
+  getPullRequestDisplayState,
+  type IPullRequestIconStatus,
+};
+export {
+  computeAggregateIssueIcon,
+  computeIssueIcon,
+} from "../../../../common/chatIssue.js";
 
-export const OPEN_PULL_REQUEST_ACTION_ID = 'workbench.agentSessions.action.openPullRequest';
-export const OPEN_PULL_REQUEST_CHANGES_ACTION_ID = 'workbench.agentSessions.action.openPullRequestChanges';
-export const OPEN_ISSUE_ACTION_ID = 'workbench.agentSessions.action.openIssue';
+export const OPEN_PULL_REQUEST_ACTION_ID =
+  "workbench.agentSessions.action.openPullRequest";
+export const OPEN_PULL_REQUEST_CHANGES_ACTION_ID =
+  "workbench.agentSessions.action.openPullRequestChanges";
+export const OPEN_ISSUE_ACTION_ID = "workbench.agentSessions.action.openIssue";
 
 //#region Session Context
 
@@ -26,9 +35,9 @@ export const OPEN_ISSUE_ACTION_ID = 'workbench.agentSessions.action.openIssue';
  * the owner/repo and optionally the PR number.
  */
 export interface IGitHubSessionContext {
-	readonly owner: string;
-	readonly repo: string;
-	readonly prNumber: number | undefined;
+  readonly owner: string;
+  readonly repo: string;
+  readonly prNumber: number | undefined;
 }
 
 //#endregion
@@ -36,21 +45,28 @@ export interface IGitHubSessionContext {
 //#region Repository
 
 export interface IGitHubRepository {
-	readonly owner: string;
-	readonly name: string;
-	readonly fullName: string;
-	readonly defaultBranch: string;
-	readonly isPrivate: boolean;
-	readonly description: string;
+  readonly owner: string;
+  readonly name: string;
+  readonly fullName: string;
+  readonly defaultBranch: string;
+  readonly isPrivate: boolean;
+  readonly description: string;
 }
 
 export interface IGitHubChangedFile {
-	readonly filename: string;
-	readonly previous_filename: string | undefined;
-	readonly status: 'added' | 'removed' | 'modified' | 'renamed' | 'copied' | 'changed' | 'unchanged';
-	readonly additions: number;
-	readonly deletions: number;
-	readonly patch?: string;
+  readonly filename: string;
+  readonly previous_filename: string | undefined;
+  readonly status:
+    | "added"
+    | "removed"
+    | "modified"
+    | "renamed"
+    | "copied"
+    | "changed"
+    | "unchanged";
+  readonly additions: number;
+  readonly deletions: number;
+  readonly patch?: string;
 }
 
 //#endregion
@@ -62,122 +78,122 @@ export interface IGitHubChangedFile {
  * commits bounding its diff.
  */
 export interface IGitHubPullRequestChanges {
-	readonly title: string;
-	readonly baseRef: string;
-	/** The merge base of the pull request's base and head commits (the original side of the diff). */
-	readonly baseSha: string;
-	/** The pull request's head commit (the modified side of the diff). */
-	readonly headSha: string;
-	readonly totalFileCount: number;
-	readonly files: readonly IGitHubChangedFile[];
+  readonly title: string;
+  readonly baseRef: string;
+  /** The merge base of the pull request's base and head commits (the original side of the diff). */
+  readonly baseSha: string;
+  /** The pull request's head commit (the modified side of the diff). */
+  readonly headSha: string;
+  readonly totalFileCount: number;
+  readonly files: readonly IGitHubChangedFile[];
 }
 
 export const enum GitHubPullRequestState {
-	Open = 'open',
-	Closed = 'closed',
-	Merged = 'merged'
+  Open = "open",
+  Closed = "closed",
+  Merged = "merged",
 }
 
 export interface IGitHubUser {
-	readonly login: string;
-	readonly avatarUrl: string;
+  readonly login: string;
+  readonly avatarUrl: string;
 }
 
 export interface IGitHubPullRequest {
-	readonly number: number;
-	readonly title: string;
-	readonly body: string;
-	readonly state: GitHubPullRequestState;
-	readonly author: IGitHubUser;
-	readonly headRef: string;
-	readonly headSha: string;
-	readonly baseRef: string;
-	/**
-	 * The commit of the base branch that GitHub compares the pull request with. It moves with the merge base, such as
-	 * when the head merges the base branch, rather than with every commit to the base branch.
-	 */
-	readonly baseSha: string;
-	readonly isDraft: boolean;
-	readonly createdAt: string;
-	readonly updatedAt: string;
-	readonly mergedAt: string | undefined;
-	readonly closedAt?: string;
-	readonly mergeable: boolean | undefined;
-	readonly mergeableState: string;
+  readonly number: number;
+  readonly title: string;
+  readonly body: string;
+  readonly state: GitHubPullRequestState;
+  readonly author: IGitHubUser;
+  readonly headRef: string;
+  readonly headSha: string;
+  readonly baseRef: string;
+  /**
+   * The commit of the base branch that GitHub compares the pull request with. It moves with the merge base, such as
+   * when the head merges the base branch, rather than with every commit to the base branch.
+   */
+  readonly baseSha: string;
+  readonly isDraft: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly mergedAt: string | undefined;
+  readonly closedAt?: string;
+  readonly mergeable: boolean | undefined;
+  readonly mergeableState: string;
 }
 
 export interface IGitHubPullRequestSummary {
-	readonly number: number;
-	readonly title: string;
-	readonly author: IGitHubUser;
-	readonly headRef: string;
-	readonly checkoutRef: string;
-	readonly isCrossRepository: boolean;
-	readonly isDraft: boolean;
-	readonly updatedAt: string;
-	readonly additions: number;
-	readonly deletions: number;
-	readonly reviewRequestedFromViewer: boolean;
-	readonly assignedToViewer: boolean;
+  readonly number: number;
+  readonly title: string;
+  readonly author: IGitHubUser;
+  readonly headRef: string;
+  readonly checkoutRef: string;
+  readonly isCrossRepository: boolean;
+  readonly isDraft: boolean;
+  readonly updatedAt: string;
+  readonly additions: number;
+  readonly deletions: number;
+  readonly reviewRequestedFromViewer: boolean;
+  readonly assignedToViewer: boolean;
 }
 
 export interface IGitHubPullRequestsPage {
-	readonly pullRequests: readonly IGitHubPullRequestSummary[];
-	readonly cursor: string | undefined;
-	readonly hasNextPage: boolean;
+  readonly pullRequests: readonly IGitHubPullRequestSummary[];
+  readonly cursor: string | undefined;
+  readonly hasNextPage: boolean;
 }
 
 export interface IGitHubPullRequestContextComment {
-	readonly kind: 'issue' | 'review';
-	readonly author: string;
-	readonly body: string;
-	readonly createdAt: string;
-	readonly updatedAt: string;
-	readonly path?: string;
-	readonly line?: number;
+  readonly kind: "issue" | "review";
+  readonly author: string;
+  readonly body: string;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly path?: string;
+  readonly line?: number;
 }
 
 export interface IGitHubPullRequestContext {
-	readonly owner: string;
-	readonly repo: string;
-	readonly number: number;
-	readonly url: string;
-	readonly title: string;
-	readonly description: string;
-	readonly author: string;
-	readonly isDraft: boolean;
-	readonly baseRef: string;
-	readonly branchName: string;
-	readonly headRef: string;
-	readonly updatedAt: string;
-	readonly patch: string;
-	readonly comments: readonly IGitHubPullRequestContextComment[];
+  readonly owner: string;
+  readonly repo: string;
+  readonly number: number;
+  readonly url: string;
+  readonly title: string;
+  readonly description: string;
+  readonly author: string;
+  readonly isDraft: boolean;
+  readonly baseRef: string;
+  readonly branchName: string;
+  readonly headRef: string;
+  readonly updatedAt: string;
+  readonly patch: string;
+  readonly comments: readonly IGitHubPullRequestContextComment[];
 }
 
 export const enum MergeBlockerKind {
-	ChangesRequested = 'changesRequested',
-	CIFailed = 'ciFailed',
-	ApprovalNeeded = 'approvalNeeded',
-	Conflicts = 'conflicts',
-	Draft = 'draft',
-	Unknown = 'unknown'
+  ChangesRequested = "changesRequested",
+  CIFailed = "ciFailed",
+  ApprovalNeeded = "approvalNeeded",
+  Conflicts = "conflicts",
+  Draft = "draft",
+  Unknown = "unknown",
 }
 
 export interface IMergeBlocker {
-	readonly kind: MergeBlockerKind;
-	readonly description: string;
+  readonly kind: MergeBlockerKind;
+  readonly description: string;
 }
 
 export interface IGitHubPullRequestMergeability {
-	readonly canMerge: boolean;
-	readonly blockers: readonly IMergeBlocker[];
+  readonly canMerge: boolean;
+  readonly blockers: readonly IMergeBlocker[];
 }
 
 export interface IGitHubPullRequestReview {
-	readonly id: number;
-	readonly author: IGitHubUser;
-	readonly state: string;
-	readonly submittedAt: string | undefined;
+  readonly id: number;
+  readonly author: IGitHubUser;
+  readonly state: string;
+  readonly submittedAt: string | undefined;
 }
 
 /** Coarse pull request state, recoverable from the icon carried on session GitHub info. */
@@ -188,21 +204,23 @@ export type PullRequestStatus = ChatPullRequestState;
  * status from an icon. Returns `undefined` when the icon is missing or is not
  * one of the known pull request icons (i.e. the state was never resolved).
  */
-export function getPullRequestStatusFromIcon(icon: ThemeIcon | undefined): PullRequestStatus | undefined {
-	switch (icon?.id) {
-		case Codicon.gitPullRequestDone.id:
-			return 'merged';
-		case Codicon.gitPullRequestClosed.id:
-			return 'closed';
-		case Codicon.gitPullRequestDraft.id:
-			return 'draft';
-		case Codicon.gitPullRequest.id:
-		case Codicon.gitPullRequestError.id:
-		case Codicon.gitPullRequestComment.id:
-			return 'open';
-		default:
-			return undefined;
-	}
+export function getPullRequestStatusFromIcon(
+  icon: ThemeIcon | undefined,
+): PullRequestStatus | undefined {
+  switch (icon?.id) {
+    case Codicon.gitPullRequestDone.id:
+      return "merged";
+    case Codicon.gitPullRequestClosed.id:
+      return "closed";
+    case Codicon.gitPullRequestDraft.id:
+      return "draft";
+    case Codicon.gitPullRequest.id:
+    case Codicon.gitPullRequestError.id:
+    case Codicon.gitPullRequestComment.id:
+      return "open";
+    default:
+      return undefined;
+  }
 }
 
 //#endregion
@@ -210,28 +228,28 @@ export function getPullRequestStatusFromIcon(icon: ThemeIcon | undefined): PullR
 //#region Issues
 
 export const enum GitHubIssueState {
-	Open = 'open',
-	Closed = 'closed'
+  Open = "open",
+  Closed = "closed",
 }
 
 /** Why an issue was closed (GitHub's `state_reason` on the REST issue payload). */
 export const enum GitHubIssueStateReason {
-	Completed = 'completed',
-	NotPlanned = 'not_planned',
-	Duplicate = 'duplicate',
-	Reopened = 'reopened'
+  Completed = "completed",
+  NotPlanned = "not_planned",
+  Duplicate = "duplicate",
+  Reopened = "reopened",
 }
 
 export interface IGitHubIssue {
-	readonly number: number;
-	readonly title: string;
-	readonly body: string;
-	readonly state: GitHubIssueState;
-	readonly stateReason: GitHubIssueStateReason | undefined;
-	readonly author: IGitHubUser;
-	readonly createdAt: string;
-	readonly updatedAt: string;
-	readonly closedAt: string | undefined;
+  readonly number: number;
+  readonly title: string;
+  readonly body: string;
+  readonly state: GitHubIssueState;
+  readonly stateReason: GitHubIssueStateReason | undefined;
+  readonly author: IGitHubUser;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  readonly closedAt: string | undefined;
 }
 
 //#endregion
@@ -239,28 +257,28 @@ export interface IGitHubIssue {
 //#region Review Comments & Threads
 
 export interface IGitHubPRComment {
-	readonly id: number;
-	readonly body: string;
-	readonly author: IGitHubUser;
-	readonly createdAt: string;
-	readonly updatedAt: string;
-	/** File path the comment is attached to (undefined for issue-level comments). */
-	readonly path: string | undefined;
-	/** Line number in the diff the comment is attached to. */
-	readonly line: number | undefined;
-	/** The id of the thread this comment belongs to. */
-	readonly threadId: string;
-	/** Whether this is a reply to another comment in the thread. */
-	readonly inReplyToId: number | undefined;
+  readonly id: number;
+  readonly body: string;
+  readonly author: IGitHubUser;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+  /** File path the comment is attached to (undefined for issue-level comments). */
+  readonly path: string | undefined;
+  /** Line number in the diff the comment is attached to. */
+  readonly line: number | undefined;
+  /** The id of the thread this comment belongs to. */
+  readonly threadId: string;
+  /** Whether this is a reply to another comment in the thread. */
+  readonly inReplyToId: number | undefined;
 }
 
 export interface IGitHubPullRequestReviewThread {
-	readonly id: string;
-	readonly isResolved: boolean;
-	readonly path: string;
-	readonly startLine: number | undefined;
-	readonly line: number | undefined;
-	readonly comments: readonly IGitHubPRComment[];
+  readonly id: string;
+  readonly isResolved: boolean;
+  readonly path: string;
+  readonly startLine: number | undefined;
+  readonly line: number | undefined;
+  readonly comments: readonly IGitHubPRComment[];
 }
 
 //#endregion
@@ -268,39 +286,39 @@ export interface IGitHubPullRequestReviewThread {
 //#region CI Checks
 
 export const enum GitHubCheckStatus {
-	Queued = 'queued',
-	InProgress = 'in_progress',
-	Completed = 'completed'
+  Queued = "queued",
+  InProgress = "in_progress",
+  Completed = "completed",
 }
 
 export const enum GitHubCheckConclusion {
-	Success = 'success',
-	Failure = 'failure',
-	Neutral = 'neutral',
-	Cancelled = 'cancelled',
-	Skipped = 'skipped',
-	TimedOut = 'timed_out',
-	ActionRequired = 'action_required',
-	Stale = 'stale'
+  Success = "success",
+  Failure = "failure",
+  Neutral = "neutral",
+  Cancelled = "cancelled",
+  Skipped = "skipped",
+  TimedOut = "timed_out",
+  ActionRequired = "action_required",
+  Stale = "stale",
 }
 
 export interface IGitHubCICheck {
-	readonly id: number;
-	readonly name: string;
-	readonly status: GitHubCheckStatus;
-	readonly conclusion: GitHubCheckConclusion | undefined;
-	readonly startedAt: string | undefined;
-	readonly completedAt: string | undefined;
-	readonly detailsUrl: string | undefined;
+  readonly id: number;
+  readonly name: string;
+  readonly status: GitHubCheckStatus;
+  readonly conclusion: GitHubCheckConclusion | undefined;
+  readonly startedAt: string | undefined;
+  readonly completedAt: string | undefined;
+  readonly detailsUrl: string | undefined;
 }
 
 export const enum GitHubCIOverallStatus {
-	Pending = 'pending',
-	Success = 'success',
-	Failure = 'failure',
-	Neutral = 'neutral',
-	/** It is not known yet which checks count, so neither whether they pass. */
-	Loading = 'loading'
+  Pending = "pending",
+  Success = "success",
+  Failure = "failure",
+  Neutral = "neutral",
+  /** It is not known yet which checks count, so neither whether they pass. */
+  Loading = "loading",
 }
 
 //#endregion

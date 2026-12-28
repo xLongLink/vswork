@@ -3,131 +3,145 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { through } from './streams.ts';
-import buildLog, { style } from './log.ts';
-import fs from 'fs';
-import path from 'path';
+import { through } from "./streams.ts";
+import buildLog, { style } from "./log.ts";
+import fs from "fs";
+import path from "path";
 
 class ErrorLog {
-	public id: string;
+  public id: string;
 
-	constructor(id: string) {
-		this.id = id;
-	}
-	allErrors: string[][] = [];
-	startTime: number | null = null;
-	count = 0;
+  constructor(id: string) {
+    this.id = id;
+  }
+  allErrors: string[][] = [];
+  startTime: number | null = null;
+  count = 0;
 
-	onStart(): void {
-		if (this.count++ > 0) {
-			return;
-		}
+  onStart(): void {
+    if (this.count++ > 0) {
+      return;
+    }
 
-		this.startTime = new Date().getTime();
-		buildLog(`Starting ${style('green', 'compilation')}${this.id ? style('blue', ` ${this.id}`) : ''}...`);
-	}
+    this.startTime = new Date().getTime();
+    buildLog(
+      `Starting ${style("green", "compilation")}${this.id ? style("blue", ` ${this.id}`) : ""}...`,
+    );
+  }
 
-	onEnd(): void {
-		if (--this.count > 0) {
-			return;
-		}
+  onEnd(): void {
+    if (--this.count > 0) {
+      return;
+    }
 
-		this.log();
-	}
+    this.log();
+  }
 
-	log(): void {
-		const errors = this.allErrors.flat();
-		const seen = new Set<string>();
+  log(): void {
+    const errors = this.allErrors.flat();
+    const seen = new Set<string>();
 
-		errors.map(err => {
-			if (!seen.has(err)) {
-				seen.add(err);
-				buildLog(`${style('red', 'Error')}: ${err}`);
-			}
-		});
+    errors.map((err) => {
+      if (!seen.has(err)) {
+        seen.add(err);
+        buildLog(`${style("red", "Error")}: ${err}`);
+      }
+    });
 
-		buildLog(`Finished ${style('green', 'compilation')}${this.id ? style('blue', ` ${this.id}`) : ''} with ${errors.length} errors after ${style('magenta', (Date.now() - this.startTime!) + ' ms')}`);
+    buildLog(
+      `Finished ${style("green", "compilation")}${this.id ? style("blue", ` ${this.id}`) : ""} with ${errors.length} errors after ${style("magenta", Date.now() - this.startTime! + " ms")}`,
+    );
 
-		const regex = /^([^(]+)\((\d+),(\d+)\): (.*)$/s;
-		const messages = errors
-			.map(err => regex.exec(err))
-			.filter(match => !!match)
-			.map(x => x as string[])
-			.map(([, path, line, column, message]) => ({ path, line: parseInt(line), column: parseInt(column), message }));
+    const regex = /^([^(]+)\((\d+),(\d+)\): (.*)$/s;
+    const messages = errors
+      .map((err) => regex.exec(err))
+      .filter((match) => !!match)
+      .map((x) => x as string[])
+      .map(([, path, line, column, message]) => ({
+        path,
+        line: parseInt(line),
+        column: parseInt(column),
+        message,
+      }));
 
-		try {
-			const logFileName = 'log' + (this.id ? `_${this.id}` : '');
-			fs.writeFileSync(path.join(buildLogFolder, logFileName), JSON.stringify(messages));
-		} catch (err) {
-			//noop
-		}
-	}
-
+    try {
+      const logFileName = "log" + (this.id ? `_${this.id}` : "");
+      fs.writeFileSync(
+        path.join(buildLogFolder, logFileName),
+        JSON.stringify(messages),
+      );
+    } catch (err) {
+      //noop
+    }
+  }
 }
 
 const errorLogsById = new Map<string, ErrorLog>();
-function getErrorLog(id: string = '') {
-	let errorLog = errorLogsById.get(id);
-	if (!errorLog) {
-		errorLog = new ErrorLog(id);
-		errorLogsById.set(id, errorLog);
-	}
-	return errorLog;
+function getErrorLog(id: string = "") {
+  let errorLog = errorLogsById.get(id);
+  if (!errorLog) {
+    errorLog = new ErrorLog(id);
+    errorLogsById.set(id, errorLog);
+  }
+  return errorLog;
 }
 
-const buildLogFolder = path.join(path.dirname(path.dirname(import.meta.dirname)), '.build');
+const buildLogFolder = path.join(
+  path.dirname(path.dirname(import.meta.dirname)),
+  ".build",
+);
 
 try {
-	fs.mkdirSync(buildLogFolder);
+  fs.mkdirSync(buildLogFolder);
 } catch (err) {
-	// ignore
+  // ignore
 }
 
 export interface IReporter {
-	(err: string): void;
-	hasErrors(): boolean;
-	end(emitError: boolean): NodeJS.ReadWriteStream;
+  (err: string): void;
+  hasErrors(): boolean;
+  end(emitError: boolean): NodeJS.ReadWriteStream;
 }
 
 class ReporterError extends Error {
-	__reporter__ = true;
+  __reporter__ = true;
 }
 
 interface Errors extends Array<string> {
-	__logged__?: boolean;
+  __logged__?: boolean;
 }
 
 export function createReporter(id?: string): IReporter {
-	const errorLog = getErrorLog(id);
+  const errorLog = getErrorLog(id);
 
-	const errors: Errors = [];
-	errorLog.allErrors.push(errors);
+  const errors: Errors = [];
+  errorLog.allErrors.push(errors);
 
-	const result = (err: string) => errors.push(err);
+  const result = (err: string) => errors.push(err);
 
-	result.hasErrors = () => errors.length > 0;
+  result.hasErrors = () => errors.length > 0;
 
-	result.end = (emitError: boolean): NodeJS.ReadWriteStream => {
-		errors.length = 0;
-		errorLog.onStart();
+  result.end = (emitError: boolean): NodeJS.ReadWriteStream => {
+    errors.length = 0;
+    errorLog.onStart();
 
-		return through(undefined, function (done) {
-			errorLog.onEnd();
+    return through(undefined, function (done) {
+      errorLog.onEnd();
 
-			if (emitError && errors.length > 0) {
-				if (!errors.__logged__) {
-					errorLog.log();
-				}
+      if (emitError && errors.length > 0) {
+        if (!errors.__logged__) {
+          errorLog.log();
+        }
 
-				errors.__logged__ = true;
+        errors.__logged__ = true;
 
-				const err = new ReporterError(`Found ${errors.length} errors`);
-				done(err);
-			} else {
-				done();
-			}
-		});
-	};
+        const err = new ReporterError(`Found ${errors.length} errors`);
+        done(err);
+      } else {
+        done();
+      }
+    });
+  };
 
-	return result;
+  return result;
 }

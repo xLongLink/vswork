@@ -3,9 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from '@vswork/core/common/async.js';
-import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { Disposable } from "@vswork/core/common/lifecycle.js";
+import {
+  IObservable,
+  observableValue,
+} from "@vswork/core/common/observable.js";
 
 /**
  * Tracks short-lived, user-facing feedback for actions taken on individual
@@ -22,18 +25,23 @@ import { IObservable, observableValue } from '@vswork/core/common/observable.js'
  * the confirmation short.
  */
 export class SessionActionFeedback extends Disposable {
-	/** How long the "Approved N sessions" message stays visible, in milliseconds. */
-	private static readonly WINDOW_MS = 3000;
+  /** How long the "Approved N sessions" message stays visible, in milliseconds. */
+  private static readonly WINDOW_MS = 3000;
 
-	private readonly _approvedCount = observableValue<number>('approvedCount', 0);
-	/** Number of sessions approved within the current window; `0` when idle. */
-	readonly approvedCount: IObservable<number> = this._approvedCount;
+  private readonly _approvedCount = observableValue<number>("approvedCount", 0);
+  /** Number of sessions approved within the current window; `0` when idle. */
+  readonly approvedCount: IObservable<number> = this._approvedCount;
 
-	private readonly _resetScheduler = this._register(new RunOnceScheduler(() => this._approvedCount.set(0, undefined), SessionActionFeedback.WINDOW_MS));
+  private readonly _resetScheduler = this._register(
+    new RunOnceScheduler(
+      () => this._approvedCount.set(0, undefined),
+      SessionActionFeedback.WINDOW_MS,
+    ),
+  );
 
-	/** Report that a session's pending action was approved. Restarts the window. */
-	notifyApproved(): void {
-		this._approvedCount.set(this._approvedCount.get() + 1, undefined);
-		this._resetScheduler.schedule();
-	}
+  /** Report that a session's pending action was approved. Restarts the window. */
+  notifyApproved(): void {
+    this._approvedCount.set(this._approvedCount.get() + 1, undefined);
+    this._resetScheduler.schedule();
+  }
 }

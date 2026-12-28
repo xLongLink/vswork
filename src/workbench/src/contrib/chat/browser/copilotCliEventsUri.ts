@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { joinPath } from '@vswork/core/common/resources.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { parseRemoteAgentHostSessionTypeAuthority } from '@vswork/agents/common/agentHostSessionType.js';
+import { joinPath } from "@vswork/core/common/resources.js";
+import { URI } from "@vswork/core/common/uri.js";
+import { parseRemoteAgentHostSessionTypeAuthority } from "@vswork/agents/common/agentHostSessionType.js";
 
 // Scheme conventions for `copilotcli` chat sessions:
 // - Local AH:  `agent-host-copilotcli:/<id>`         (LOCAL_RESOURCE_SCHEME_PREFIX + provider)
@@ -13,7 +13,7 @@ import { parseRemoteAgentHostSessionTypeAuthority } from '@vswork/agents/common/
 // - EH CLI ext: `copilotcli:/<id>`                   (extension's own session type)
 // The copilot agent reports its provider id as `copilotcli` on every host, so
 // the local, remote and EH schemes all carry the `copilotcli` token.
-const COPILOT_CLI_PROVIDER = 'copilotcli';
+const COPILOT_CLI_PROVIDER = "copilotcli";
 export const COPILOT_CLI_LOCAL_AH_SCHEME = `agent-host-${COPILOT_CLI_PROVIDER}`;
 export const COPILOT_CLI_EH_SCHEME = COPILOT_CLI_PROVIDER;
 /** Agent-host provider id for Copilot CLI, used to build backend (AHP channel) session URIs. */
@@ -26,8 +26,11 @@ export const COPILOT_CLI_AGENT_PROVIDER = COPILOT_CLI_PROVIDER;
  * extension-host Copilot CLI provider, which share the same on-disk layout
  * and the same chat session URI shape (`copilotcli:/<rawId>`).
  */
-export function buildLocalEventsUri(copilotHome: URI, rawSessionId: string): URI {
-	return joinPath(copilotHome, 'session-state', rawSessionId, 'events.jsonl');
+export function buildLocalEventsUri(
+  copilotHome: URI,
+  rawSessionId: string,
+): URI {
+  return joinPath(copilotHome, "session-state", rawSessionId, "events.jsonl");
 }
 
 /**
@@ -35,25 +38,29 @@ export function buildLocalEventsUri(copilotHome: URI, rawSessionId: string): URI
  * of the form `remote-<authority>-copilotcli`. Returns `undefined` for
  * any other scheme, including the local `copilotcli` scheme.
  */
-export function parseRemoteAuthorityFromScheme(scheme: string): string | undefined {
-	return parseRemoteAgentHostSessionTypeAuthority(scheme, COPILOT_CLI_PROVIDER);
+export function parseRemoteAuthorityFromScheme(
+  scheme: string,
+): string | undefined {
+  return parseRemoteAgentHostSessionTypeAuthority(scheme, COPILOT_CLI_PROVIDER);
 }
 
 /**
  * Extracts the raw Copilot CLI session id from a chat session resource.
  */
-export function getCopilotCliSessionRawId(sessionResource: URI | undefined): string | undefined {
-	if (!sessionResource) {
-		return undefined;
-	}
-	if (
-		sessionResource.scheme !== COPILOT_CLI_LOCAL_AH_SCHEME &&
-		sessionResource.scheme !== COPILOT_CLI_EH_SCHEME &&
-		!parseRemoteAuthorityFromScheme(sessionResource.scheme)
-	) {
-		return undefined;
-	}
-	return getRawSessionId(sessionResource);
+export function getCopilotCliSessionRawId(
+  sessionResource: URI | undefined,
+): string | undefined {
+  if (!sessionResource) {
+    return undefined;
+  }
+  if (
+    sessionResource.scheme !== COPILOT_CLI_LOCAL_AH_SCHEME &&
+    sessionResource.scheme !== COPILOT_CLI_EH_SCHEME &&
+    !parseRemoteAuthorityFromScheme(sessionResource.scheme)
+  ) {
+    return undefined;
+  }
+  return getRawSessionId(sessionResource);
 }
 
 /**
@@ -72,51 +79,51 @@ export function getCopilotCliSessionRawId(sessionResource: URI | undefined): str
  * a different session and must never be deduped against it.
  */
 export function dedupeMigratedCopilotCliSessions<T>(
-	items: readonly T[],
-	resourceOf: (item: T) => URI,
-	isUnopenedTwin: (item: T) => boolean = () => false
+  items: readonly T[],
+  resourceOf: (item: T) => URI,
+  isUnopenedTwin: (item: T) => boolean = () => false,
 ): T[] {
-	let legacyRawIds: Set<string> | undefined;
-	for (const item of items) {
-		const resource = resourceOf(item);
-		if (resource.scheme === COPILOT_CLI_EH_SCHEME) {
-			const rawId = getCopilotCliSessionRawId(resource);
-			if (rawId) {
-				(legacyRawIds ??= new Set<string>()).add(rawId);
-			}
-		}
-	}
-	if (!legacyRawIds) {
-		return items.slice();
-	}
-	const migratedRawIds = new Set<string>();
-	const supersededTwins = new Set<T>();
-	for (const item of items) {
-		const resource = resourceOf(item);
-		if (resource.scheme !== COPILOT_CLI_LOCAL_AH_SCHEME) {
-			continue;
-		}
-		const rawId = getCopilotCliSessionRawId(resource);
-		if (!rawId || !legacyRawIds.has(rawId)) {
-			continue;
-		}
-		if (isUnopenedTwin(item)) {
-			supersededTwins.add(item);
-		} else {
-			migratedRawIds.add(rawId);
-		}
-	}
-	return items.filter(item => {
-		if (supersededTwins.has(item)) {
-			return false;
-		}
-		const resource = resourceOf(item);
-		if (resource.scheme !== COPILOT_CLI_EH_SCHEME) {
-			return true;
-		}
-		const rawId = getCopilotCliSessionRawId(resource);
-		return !rawId || !migratedRawIds.has(rawId);
-	});
+  let legacyRawIds: Set<string> | undefined;
+  for (const item of items) {
+    const resource = resourceOf(item);
+    if (resource.scheme === COPILOT_CLI_EH_SCHEME) {
+      const rawId = getCopilotCliSessionRawId(resource);
+      if (rawId) {
+        (legacyRawIds ??= new Set<string>()).add(rawId);
+      }
+    }
+  }
+  if (!legacyRawIds) {
+    return items.slice();
+  }
+  const migratedRawIds = new Set<string>();
+  const supersededTwins = new Set<T>();
+  for (const item of items) {
+    const resource = resourceOf(item);
+    if (resource.scheme !== COPILOT_CLI_LOCAL_AH_SCHEME) {
+      continue;
+    }
+    const rawId = getCopilotCliSessionRawId(resource);
+    if (!rawId || !legacyRawIds.has(rawId)) {
+      continue;
+    }
+    if (isUnopenedTwin(item)) {
+      supersededTwins.add(item);
+    } else {
+      migratedRawIds.add(rawId);
+    }
+  }
+  return items.filter((item) => {
+    if (supersededTwins.has(item)) {
+      return false;
+    }
+    const resource = resourceOf(item);
+    if (resource.scheme !== COPILOT_CLI_EH_SCHEME) {
+      return true;
+    }
+    const rawId = getCopilotCliSessionRawId(resource);
+    return !rawId || !migratedRawIds.has(rawId);
+  });
 }
 
 /**
@@ -125,12 +132,16 @@ export function dedupeMigratedCopilotCliSessions<T>(
  * Synchronous by design: open paths must not pay a round-trip for the
  * overwhelmingly common case of a session that is not legacy.
  */
-export function migratedCopilotCliResource(resource: URI | undefined): URI | undefined {
-	if (resource?.scheme !== COPILOT_CLI_EH_SCHEME) {
-		return undefined;
-	}
-	const rawId = getCopilotCliSessionRawId(resource);
-	return rawId ? URI.from({ scheme: COPILOT_CLI_LOCAL_AH_SCHEME, path: `/${rawId}` }) : undefined;
+export function migratedCopilotCliResource(
+  resource: URI | undefined,
+): URI | undefined {
+  if (resource?.scheme !== COPILOT_CLI_EH_SCHEME) {
+    return undefined;
+  }
+  const rawId = getCopilotCliSessionRawId(resource);
+  return rawId
+    ? URI.from({ scheme: COPILOT_CLI_LOCAL_AH_SCHEME, path: `/${rawId}` })
+    : undefined;
 }
 
 /**
@@ -140,15 +151,25 @@ export function migratedCopilotCliResource(resource: URI | undefined): URI | und
  * agent-host session, which is a different session, or a peer chat (a URI
  * fragment), which never existed in the legacy session.
  */
-export function legacyCopilotCliResource(resource: URI | undefined): URI | undefined {
-	if (resource?.scheme !== COPILOT_CLI_LOCAL_AH_SCHEME || resource.fragment || resource.query) {
-		return undefined;
-	}
-	const rawId = getCopilotCliSessionRawId(resource);
-	return rawId ? URI.from({ scheme: COPILOT_CLI_EH_SCHEME, path: `/${rawId}` }) : undefined;
+export function legacyCopilotCliResource(
+  resource: URI | undefined,
+): URI | undefined {
+  if (
+    resource?.scheme !== COPILOT_CLI_LOCAL_AH_SCHEME ||
+    resource.fragment ||
+    resource.query
+  ) {
+    return undefined;
+  }
+  const rawId = getCopilotCliSessionRawId(resource);
+  return rawId
+    ? URI.from({ scheme: COPILOT_CLI_EH_SCHEME, path: `/${rawId}` })
+    : undefined;
 }
 
 function getRawSessionId(sessionResource: URI): string | undefined {
-	const rawId = sessionResource.path.startsWith('/') ? sessionResource.path.substring(1) : sessionResource.path;
-	return rawId || undefined;
+  const rawId = sessionResource.path.startsWith("/")
+    ? sessionResource.path.substring(1)
+    : sessionResource.path;
+  return rawId || undefined;
 }

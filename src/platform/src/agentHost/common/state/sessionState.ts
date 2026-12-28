@@ -10,282 +10,335 @@
 // (synced from the agent-host-protocol repo). This file adds VS Code-specific
 // helpers and re-exports.
 
-import { distinct } from '@vswork/core/common/arrays.js';
-import { decodeBase64, encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
-import { Schemas } from '@vswork/core/common/network.js';
-import { ExtUri, extUriBiasedIgnorePathCase, extUriIgnorePathCase, type IExtUri } from '@vswork/core/common/resources.js';
-import { hasKey } from '@vswork/core/common/types.js';
-import { isUUID } from '@vswork/core/common/uuid.js';
-import { URI as ResourceURI } from '@vswork/core/common/uri.js';
-import { getPullRequestUrlKey } from '../../../github/common/githubUrls.js';
-import type { IProductService } from '../../../product/common/productService.js';
-import { getWorkingDirectoryKey, getWorkingDirectoryScopeId } from '../agentHostWorkingDirectories.js';
-import { isAgentWorkspaceContinuationMessage } from '../meta/agentWorkspaceContinuationMeta.js';
-import { readToolCallMeta } from '../meta/agentToolCallMeta.js';
-import { readUsageInfoMeta, type UsageInfoMeta } from '../meta/agentUsageMeta.js';
-import { isMessageHiddenFromTranscript, isMessageRequestHiddenFromTranscript } from '../meta/agentMessageMeta.js';
-import { readWorkingDirectoryKeyPolicy } from '../meta/agentWorkingDirectoryKeyPolicyMeta.js';
-export { readUsageInfoMeta, type UsageInfoMeta } from '../meta/agentUsageMeta.js';
-export { getInlineToolInput } from '../partialToolInput.js';
-export {
-	isMessageHiddenFromTranscript,
-	isMessageRequestHiddenFromTranscript,
-	readMessageSystemInitiatedLabel,
-	withMessageHiddenFromTranscript,
-	withMessageRequestHiddenFromTranscript,
-	withMessageSystemInitiatedLabel
-} from '../meta/agentMessageMeta.js';
-import { readLegacyTurnError } from './legacyProtocolCompatibility.js';
+import { distinct } from "@vswork/core/common/arrays.js";
 import {
-	MessageKind,
-	ResponsePartKind,
-	SessionStatus,
-	ToolCallStatus,
-	TurnState,
-	SessionLifecycle,
-	TerminalState,
-	ToolResultContentType,
-	ToolResultFileEditContent,
-	ChatOriginKind,
-	ChatInteractivity,
-	type ActiveTurn,
-	type ChangesetState,
-	type ChatState,
-	type ChatSummary,
-	type ChatOrigin,
-	type CanvasState,
-	type ErrorInfo,
-	type ErrorResponsePart,
-	type PendingMessage,
-	type Turn,
-	type AnnotationsState,
-	type AutomationState,
-	type AutomationRunState,
-	type URI as ProtocolURI,
-	type RootState,
-	type SessionState,
-	type SessionChatSummary,
-	type SessionSummary,
-	type TextRange,
-	type ToolCallCancelledState,
-	type ToolCallCompletedState,
-	type ToolCallResult,
-	type ToolCallState,
-	type ToolResultContent,
-	type ToolResultSubagentContent,
-	type ToolResultTextContent,
-	type UsageInfo,
-	type Message
-} from './protocol/state.js';
+  decodeBase64,
+  encodeBase64,
+  VSBuffer,
+} from "@vswork/core/common/buffer.js";
+import { Schemas } from "@vswork/core/common/network.js";
+import {
+  ExtUri,
+  extUriBiasedIgnorePathCase,
+  extUriIgnorePathCase,
+  type IExtUri,
+} from "@vswork/core/common/resources.js";
+import { hasKey } from "@vswork/core/common/types.js";
+import { isUUID } from "@vswork/core/common/uuid.js";
+import { URI as ResourceURI } from "@vswork/core/common/uri.js";
+import { getPullRequestUrlKey } from "../../../github/common/githubUrls.js";
+import type { IProductService } from "../../../product/common/productService.js";
+import {
+  getWorkingDirectoryKey,
+  getWorkingDirectoryScopeId,
+} from "../agentHostWorkingDirectories.js";
+import { isAgentWorkspaceContinuationMessage } from "../meta/agentWorkspaceContinuationMeta.js";
+import { readToolCallMeta } from "../meta/agentToolCallMeta.js";
+import {
+  readUsageInfoMeta,
+  type UsageInfoMeta,
+} from "../meta/agentUsageMeta.js";
+import {
+  isMessageHiddenFromTranscript,
+  isMessageRequestHiddenFromTranscript,
+} from "../meta/agentMessageMeta.js";
+import { readWorkingDirectoryKeyPolicy } from "../meta/agentWorkingDirectoryKeyPolicyMeta.js";
+export {
+  readUsageInfoMeta,
+  type UsageInfoMeta,
+} from "../meta/agentUsageMeta.js";
+export { getInlineToolInput } from "../partialToolInput.js";
+export {
+  isMessageHiddenFromTranscript,
+  isMessageRequestHiddenFromTranscript,
+  readMessageSystemInitiatedLabel,
+  withMessageHiddenFromTranscript,
+  withMessageRequestHiddenFromTranscript,
+  withMessageSystemInitiatedLabel,
+} from "../meta/agentMessageMeta.js";
+import { readLegacyTurnError } from "./legacyProtocolCompatibility.js";
+import {
+  MessageKind,
+  ResponsePartKind,
+  SessionStatus,
+  ToolCallStatus,
+  TurnState,
+  SessionLifecycle,
+  TerminalState,
+  ToolResultContentType,
+  ToolResultFileEditContent,
+  ChatOriginKind,
+  ChatInteractivity,
+  type ActiveTurn,
+  type ChangesetState,
+  type ChatState,
+  type ChatSummary,
+  type ChatOrigin,
+  type CanvasState,
+  type ErrorInfo,
+  type ErrorResponsePart,
+  type PendingMessage,
+  type Turn,
+  type AnnotationsState,
+  type AutomationState,
+  type AutomationRunState,
+  type URI as ProtocolURI,
+  type RootState,
+  type SessionState,
+  type SessionChatSummary,
+  type SessionSummary,
+  type TextRange,
+  type ToolCallCancelledState,
+  type ToolCallCompletedState,
+  type ToolCallResult,
+  type ToolCallState,
+  type ToolResultContent,
+  type ToolResultSubagentContent,
+  type ToolResultTextContent,
+  type UsageInfo,
+  type Message,
+} from "./protocol/state.js";
 
 // Re-export everything from the protocol state module
 export {
-	ChangesetFileStatus,
-	ChangesetOperationScope,
-	ChangesetOperationStatus,
-	ChangesetStatus,
-	CustomizationLoadStatus,
-	CustomizationType,
-	MessageAttachmentKind,
-	MessageKind,
-	PendingMessageKind,
-	PolicyState,
-	ResponsePartKind,
-	ChatInteractivity,
-	ChatOriginKind,
-	SessionLifecycle,
-	SessionStatus,
-	ToolCallCancellationReason,
-	ToolCallConfirmationReason,
-	ToolCallContributorKind,
-	ToolCallRiskAssessmentKind,
-	ToolCallRiskAssessmentStatus,
-	ToolCallStatus,
-	ToolResultContentType,
-	TurnState,
-	type ActiveTurn,
-	type AgentCustomization,
-	type AgentCapabilities,
-	type AgentInfo,
-	type AgentSelection,
-	type Annotation,
-	type AnnotationEntry,
-	type AnnotationOrigin,
-	type AnnotationsState,
-	type AnnotationsSummary,
-	type Changeset,
-	type ChangesetFile,
-	type ChangesetOperation,
-	type ChangesetState,
-	type ChatState,
-	type ChatSummary,
-	type ChatOrigin,
-	type CanvasReference,
-	type CanvasState,
-	type ChildCustomization,
-	type ClientPluginCustomization,
-	type ConfigPropertySchema,
-	type ConfigSchema,
-	type ContentRef,
-	type Customization,
-	type CustomizationDegradedState,
-	type CustomizationErrorState,
-	type CustomizationLoadedState,
-	type CustomizationLoadingState,
-	type CustomizationLoadState,
-	type DirectoryCustomization,
-	type ErrorInfo,
-	type HookCustomization,
-	type FileEdit as ISessionFileDiff,
-	type ToolResultEmbeddedResourceContent as IToolResultBinaryContent,
-	type MarkdownResponsePart,
-	type McpServerCustomization,
-	type MessageAttachment,
-	type MessageResourceAttachment,
-	type MessageEmbeddedResourceAttachment,
-	type MessageAnnotationsAttachment,
-	type MessageChatAttachment,
-	type ModelSelection,
-	type PendingMessage,
-	type PluginCustomization,
-	type ProjectInfo,
-	type PromptCustomization,
-	type ReasoningResponsePart,
-	type ErrorResponsePart,
-	type ResponsePart,
-	type RootState,
-	type RuleCustomization,
-	type SessionActiveClient,
-	type AutomationState,
-	type AutomationRunState,
-	type SessionConfigState,
-	type ChatConfigState,
-	type SessionModelInfo,
-	type SessionState,
-	type SessionSummary,
-	type SkillCustomization,
-	type Snapshot,
-	type StringOrMarkdown,
-	type TerminalState,
-	type TextRange,
-	type ToolAnnotations,
-	type ToolCallCancelledState,
-	type ToolCallCompletedState,
-	type ToolCallPendingConfirmationState,
-	type ToolCallPendingResultConfirmationState,
-	type ToolCallResponsePart,
-	type ToolCallResult,
-	type ToolCallRiskAssessment,
-	type ToolCallRiskAssessmentCompleteState,
-	type ToolCallRiskAssessmentLoadingState,
-	type ToolCallRunningState,
-	type ToolCallState,
-	type ToolCallStreamingState,
-	type ToolCallContributor,
-	type ToolDefinition,
-	type ToolInput,
-	type ToolResultContent,
-	type ToolResultFileEditContent,
-	type TerminalCommandResult,
-	type ToolResultSubagentContent,
-	type ToolResultTerminalContent,
-	type ToolResultTextContent,
-	type Turn,
-	type URI,
-	type UsageInfo,
-	type Message
-} from './protocol/state.js';
+  ChangesetFileStatus,
+  ChangesetOperationScope,
+  ChangesetOperationStatus,
+  ChangesetStatus,
+  CustomizationLoadStatus,
+  CustomizationType,
+  MessageAttachmentKind,
+  MessageKind,
+  PendingMessageKind,
+  PolicyState,
+  ResponsePartKind,
+  ChatInteractivity,
+  ChatOriginKind,
+  SessionLifecycle,
+  SessionStatus,
+  ToolCallCancellationReason,
+  ToolCallConfirmationReason,
+  ToolCallContributorKind,
+  ToolCallRiskAssessmentKind,
+  ToolCallRiskAssessmentStatus,
+  ToolCallStatus,
+  ToolResultContentType,
+  TurnState,
+  type ActiveTurn,
+  type AgentCustomization,
+  type AgentCapabilities,
+  type AgentInfo,
+  type AgentSelection,
+  type Annotation,
+  type AnnotationEntry,
+  type AnnotationOrigin,
+  type AnnotationsState,
+  type AnnotationsSummary,
+  type Changeset,
+  type ChangesetFile,
+  type ChangesetOperation,
+  type ChangesetState,
+  type ChatState,
+  type ChatSummary,
+  type ChatOrigin,
+  type CanvasReference,
+  type CanvasState,
+  type ChildCustomization,
+  type ClientPluginCustomization,
+  type ConfigPropertySchema,
+  type ConfigSchema,
+  type ContentRef,
+  type Customization,
+  type CustomizationDegradedState,
+  type CustomizationErrorState,
+  type CustomizationLoadedState,
+  type CustomizationLoadingState,
+  type CustomizationLoadState,
+  type DirectoryCustomization,
+  type ErrorInfo,
+  type HookCustomization,
+  type FileEdit as ISessionFileDiff,
+  type ToolResultEmbeddedResourceContent as IToolResultBinaryContent,
+  type MarkdownResponsePart,
+  type McpServerCustomization,
+  type MessageAttachment,
+  type MessageResourceAttachment,
+  type MessageEmbeddedResourceAttachment,
+  type MessageAnnotationsAttachment,
+  type MessageChatAttachment,
+  type ModelSelection,
+  type PendingMessage,
+  type PluginCustomization,
+  type ProjectInfo,
+  type PromptCustomization,
+  type ReasoningResponsePart,
+  type ErrorResponsePart,
+  type ResponsePart,
+  type RootState,
+  type RuleCustomization,
+  type SessionActiveClient,
+  type AutomationState,
+  type AutomationRunState,
+  type SessionConfigState,
+  type ChatConfigState,
+  type SessionModelInfo,
+  type SessionState,
+  type SessionSummary,
+  type SkillCustomization,
+  type Snapshot,
+  type StringOrMarkdown,
+  type TerminalState,
+  type TextRange,
+  type ToolAnnotations,
+  type ToolCallCancelledState,
+  type ToolCallCompletedState,
+  type ToolCallPendingConfirmationState,
+  type ToolCallPendingResultConfirmationState,
+  type ToolCallResponsePart,
+  type ToolCallResult,
+  type ToolCallRiskAssessment,
+  type ToolCallRiskAssessmentCompleteState,
+  type ToolCallRiskAssessmentLoadingState,
+  type ToolCallRunningState,
+  type ToolCallState,
+  type ToolCallStreamingState,
+  type ToolCallContributor,
+  type ToolDefinition,
+  type ToolInput,
+  type ToolResultContent,
+  type ToolResultFileEditContent,
+  type TerminalCommandResult,
+  type ToolResultSubagentContent,
+  type ToolResultTerminalContent,
+  type ToolResultTextContent,
+  type Turn,
+  type URI,
+  type UsageInfo,
+  type Message,
+} from "./protocol/state.js";
 
-export function getErrorResponsePart(turn: Turn | ActiveTurn | undefined): ErrorResponsePart | undefined {
-	if (!turn) {
-		return undefined;
-	}
-	const part = turn.responseParts.at(-1);
-	return part?.kind === ResponsePartKind.Error ? part : undefined;
+export function getErrorResponsePart(
+  turn: Turn | ActiveTurn | undefined,
+): ErrorResponsePart | undefined {
+  if (!turn) {
+    return undefined;
+  }
+  const part = turn.responseParts.at(-1);
+  return part?.kind === ResponsePartKind.Error ? part : undefined;
 }
 
-export function createErrorResponsePart(error: ErrorInfo, resumable = false): ErrorResponsePart {
-	return {
-		kind: ResponsePartKind.Error,
-		error,
-		...(resumable ? { resumable: true } : {})
-	};
+export function createErrorResponsePart(
+  error: ErrorInfo,
+  resumable = false,
+): ErrorResponsePart {
+  return {
+    kind: ResponsePartKind.Error,
+    error,
+    ...(resumable ? { resumable: true } : {}),
+  };
 }
 
-export function mergeLogicalTurnUsage(previous: UsageInfo | undefined, current: UsageInfo | undefined): UsageInfo | undefined {
-	if (!previous) {
-		return current;
-	}
-	if (!current) {
-		return previous;
-	}
+export function mergeLogicalTurnUsage(
+  previous: UsageInfo | undefined,
+  current: UsageInfo | undefined,
+): UsageInfo | undefined {
+  if (!previous) {
+    return current;
+  }
+  if (!current) {
+    return previous;
+  }
 
-	const previousMeta = readUsageInfoMeta(previous);
-	const currentMeta = readUsageInfoMeta(current);
-	const cost = sumDefined(previousMeta.cost, currentMeta.cost);
-	const totalNanoAiu = sumDefined(previousMeta.copilotUsage?.totalNanoAiu, currentMeta.copilotUsage?.totalNanoAiu);
-	const turnTokenTotals = mergeTurnTokenTotals(previousMeta.turnTokenTotals, currentMeta.turnTokenTotals);
-	const directTotalNanoAiu = sumDefined(previousMeta.directCopilotUsage?.totalNanoAiu, currentMeta.directCopilotUsage?.totalNanoAiu);
-	const directTurnTokenTotals = mergeTurnTokenTotals(previousMeta.directTurnTokenTotals, currentMeta.directTurnTokenTotals);
-	const meta =
-		previous._meta !== undefined || current._meta !== undefined
-			? {
-					...previous._meta,
-					...current._meta,
-					...(cost !== undefined ? { cost } : {}),
-					...(previousMeta.copilotUsage || currentMeta.copilotUsage
-						? {
-								copilotUsage: {
-									...previousMeta.copilotUsage,
-									...currentMeta.copilotUsage,
-									...(totalNanoAiu !== undefined ? { totalNanoAiu } : {})
-								}
-							}
-						: {}),
-					...(turnTokenTotals ? { turnTokenTotals } : {}),
-					...(directTotalNanoAiu !== undefined ? { directCopilotUsage: { totalNanoAiu: directTotalNanoAiu } } : {}),
-					...(directTurnTokenTotals ? { directTurnTokenTotals } : {})
-				}
-			: undefined;
+  const previousMeta = readUsageInfoMeta(previous);
+  const currentMeta = readUsageInfoMeta(current);
+  const cost = sumDefined(previousMeta.cost, currentMeta.cost);
+  const totalNanoAiu = sumDefined(
+    previousMeta.copilotUsage?.totalNanoAiu,
+    currentMeta.copilotUsage?.totalNanoAiu,
+  );
+  const turnTokenTotals = mergeTurnTokenTotals(
+    previousMeta.turnTokenTotals,
+    currentMeta.turnTokenTotals,
+  );
+  const directTotalNanoAiu = sumDefined(
+    previousMeta.directCopilotUsage?.totalNanoAiu,
+    currentMeta.directCopilotUsage?.totalNanoAiu,
+  );
+  const directTurnTokenTotals = mergeTurnTokenTotals(
+    previousMeta.directTurnTokenTotals,
+    currentMeta.directTurnTokenTotals,
+  );
+  const meta =
+    previous._meta !== undefined || current._meta !== undefined
+      ? {
+          ...previous._meta,
+          ...current._meta,
+          ...(cost !== undefined ? { cost } : {}),
+          ...(previousMeta.copilotUsage || currentMeta.copilotUsage
+            ? {
+                copilotUsage: {
+                  ...previousMeta.copilotUsage,
+                  ...currentMeta.copilotUsage,
+                  ...(totalNanoAiu !== undefined ? { totalNanoAiu } : {}),
+                },
+              }
+            : {}),
+          ...(turnTokenTotals ? { turnTokenTotals } : {}),
+          ...(directTotalNanoAiu !== undefined
+            ? { directCopilotUsage: { totalNanoAiu: directTotalNanoAiu } }
+            : {}),
+          ...(directTurnTokenTotals ? { directTurnTokenTotals } : {}),
+        }
+      : undefined;
 
-	return {
-		...previous,
-		...current,
-		model: current.model ?? previous.model,
-		...(meta ? { _meta: meta } : {})
-	};
+  return {
+    ...previous,
+    ...current,
+    model: current.model ?? previous.model,
+    ...(meta ? { _meta: meta } : {}),
+  };
 }
 
-function sumDefined(first: number | undefined, second: number | undefined): number | undefined {
-	return first === undefined ? second : second === undefined ? first : first + second;
+function sumDefined(
+  first: number | undefined,
+  second: number | undefined,
+): number | undefined {
+  return first === undefined
+    ? second
+    : second === undefined
+      ? first
+      : first + second;
 }
 
-function mergeTurnTokenTotals(previous: UsageInfoMeta['turnTokenTotals'], current: UsageInfoMeta['turnTokenTotals']): UsageInfoMeta['turnTokenTotals'] {
-	if (!previous && !current) {
-		return undefined;
-	}
-	const totals = new Map<string, ITurnTokenTotal>();
-	for (const total of [...(previous ?? []), ...(current ?? [])]) {
-		const existing = totals.get(total.model);
-		totals.set(
-			total.model,
-			existing
-				? {
-						model: total.model,
-						inputTokens: existing.inputTokens + total.inputTokens,
-						cachedTokens: existing.cachedTokens + total.cachedTokens,
-						outputTokens: existing.outputTokens + total.outputTokens
-					}
-				: { ...total }
-		);
-	}
-	return [...totals.values()];
+function mergeTurnTokenTotals(
+  previous: UsageInfoMeta["turnTokenTotals"],
+  current: UsageInfoMeta["turnTokenTotals"],
+): UsageInfoMeta["turnTokenTotals"] {
+  if (!previous && !current) {
+    return undefined;
+  }
+  const totals = new Map<string, ITurnTokenTotal>();
+  for (const total of [...(previous ?? []), ...(current ?? [])]) {
+    const existing = totals.get(total.model);
+    totals.set(
+      total.model,
+      existing
+        ? {
+            model: total.model,
+            inputTokens: existing.inputTokens + total.inputTokens,
+            cachedTokens: existing.cachedTokens + total.cachedTokens,
+            outputTokens: existing.outputTokens + total.outputTokens,
+          }
+        : { ...total },
+    );
+  }
+  return [...totals.values()];
 }
 
 /**
  * Singleton channel containing the host-owned automation catalogue.
  */
-export const AHP_AUTOMATIONS_SCHEME = 'ahp-automations';
+export const AHP_AUTOMATIONS_SCHEME = "ahp-automations";
 export const AUTOMATION_CATALOG_URI = `${AHP_AUTOMATIONS_SCHEME}://`;
 
 /**
@@ -293,23 +346,23 @@ export const AUTOMATION_CATALOG_URI = `${AHP_AUTOMATIONS_SCHEME}://`;
  * including forms normalized by the workbench {@link ResourceURI} class.
  */
 export function isAhpAutomationCatalogChannel(uri: string): boolean {
-	if (uri === AUTOMATION_CATALOG_URI) {
-		return true;
-	}
-	try {
-		return ResourceURI.parse(uri).scheme === AHP_AUTOMATIONS_SCHEME;
-	} catch {
-		return false;
-	}
+  if (uri === AUTOMATION_CATALOG_URI) {
+    return true;
+  }
+  try {
+    return ResourceURI.parse(uri).scheme === AHP_AUTOMATIONS_SCHEME;
+  } catch {
+    return false;
+  }
 }
 
 /** Returns whether `uri` identifies one automation-run channel. */
 export function isAhpAutomationRunChannel(uri: string): boolean {
-	try {
-		return ResourceURI.parse(uri).scheme === 'ahp-automation-run';
-	} catch {
-		return false;
-	}
+  try {
+    return ResourceURI.parse(uri).scheme === "ahp-automation-run";
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -323,81 +376,85 @@ export function isAhpAutomationRunChannel(uri: string): boolean {
  * A hidden workspace-continuation request is also a real provider turn.
  */
 export function isHostNoticeTurn(turn: { readonly message: Message }): boolean {
-	return (
-		turn.message.origin.kind === MessageKind.SystemNotification &&
-		(isMessageHiddenFromTranscript(turn.message) || isMessageRequestHiddenFromTranscript(turn.message)) &&
-		!isAgentWorkspaceContinuationMessage(turn.message)
-	);
+  return (
+    turn.message.origin.kind === MessageKind.SystemNotification &&
+    (isMessageHiddenFromTranscript(turn.message) ||
+      isMessageRequestHiddenFromTranscript(turn.message)) &&
+    !isAgentWorkspaceContinuationMessage(turn.message)
+  );
 }
 
 /** Returns the last turn id that can own file changes, or `undefined` if there is none. */
-export function lastAttributableTurnId(turns: readonly { readonly id: string; readonly message: Message }[] | undefined): string | undefined {
-	if (!turns) {
-		return undefined;
-	}
-	for (let i = turns.length - 1; i >= 0; i--) {
-		if (!isHostNoticeTurn(turns[i])) {
-			return turns[i].id;
-		}
-	}
-	return undefined;
+export function lastAttributableTurnId(
+  turns:
+    readonly { readonly id: string; readonly message: Message }[] | undefined,
+): string | undefined {
+  if (!turns) {
+    return undefined;
+  }
+  for (let i = turns.length - 1; i >= 0; i--) {
+    if (!isHostNoticeTurn(turns[i])) {
+      return turns[i].id;
+    }
+  }
+  return undefined;
 }
 
 /** Whole-turn token consumption attributed to a single model. */
 export interface ITurnTokenTotal {
-	readonly model: string;
-	readonly inputTokens: number;
-	readonly cachedTokens: number;
-	readonly outputTokens: number;
+  readonly model: string;
+  readonly inputTokens: number;
+  readonly cachedTokens: number;
+  readonly outputTokens: number;
 }
 
 export interface IModelRoutedInfo {
-	/** The key of the router in its model id: its name, for a router in the host's folders. */
-	readonly router: string;
-	/** What the router is shown as, when that is not {@link router}: its display name, or the name of a router a client registered. */
-	readonly routerLabel?: string;
-	/** The chosen route's name, when it has one. A chat stays on a named route by this name. */
-	readonly routeName?: string;
-	readonly chosenModel: string;
-	/**
-	 * The entry of the route's `model` that matched, when it is not the chosen model's id: a family
-	 * such as `opus`, or a model on the user's own key. A chat stays on a route without a name by it,
-	 * so the route can move to a newer model.
-	 */
-	readonly routeReference?: string;
-	/** The user's note on the chosen model, when it decided the pick. */
-	readonly preference?: string;
-	/** The thinking effort the router chose for this turn. */
-	readonly effort?: string;
-	/** The context window the router asked for, when its file sets one and the model offers a choice. */
-	readonly contextSize?: 'default' | 'long';
-	/** That context window in tokens. */
-	readonly contextTokens?: number;
-	/** The turn ran on the model's larger context window, whether the router asked for it or the model defaults to it. */
-	readonly longContext?: boolean;
-	/** The model the router moved off on this turn. */
-	readonly switchedFrom?: string;
-	/** The router had no confident pick and used the user's first model. */
-	readonly defaulted?: boolean;
-	/** The chat stayed on the model it was already running. */
-	readonly kept?: boolean;
-	/** The router routes only a chat's first turn, so later turns keep this pick without being routed. */
-	readonly firstTurnOnly?: boolean;
+  /** The key of the router in its model id: its name, for a router in the host's folders. */
+  readonly router: string;
+  /** What the router is shown as, when that is not {@link router}: its display name, or the name of a router a client registered. */
+  readonly routerLabel?: string;
+  /** The chosen route's name, when it has one. A chat stays on a named route by this name. */
+  readonly routeName?: string;
+  readonly chosenModel: string;
+  /**
+   * The entry of the route's `model` that matched, when it is not the chosen model's id: a family
+   * such as `opus`, or a model on the user's own key. A chat stays on a route without a name by it,
+   * so the route can move to a newer model.
+   */
+  readonly routeReference?: string;
+  /** The user's note on the chosen model, when it decided the pick. */
+  readonly preference?: string;
+  /** The thinking effort the router chose for this turn. */
+  readonly effort?: string;
+  /** The context window the router asked for, when its file sets one and the model offers a choice. */
+  readonly contextSize?: "default" | "long";
+  /** That context window in tokens. */
+  readonly contextTokens?: number;
+  /** The turn ran on the model's larger context window, whether the router asked for it or the model defaults to it. */
+  readonly longContext?: boolean;
+  /** The model the router moved off on this turn. */
+  readonly switchedFrom?: string;
+  /** The router had no confident pick and used the user's first model. */
+  readonly defaulted?: boolean;
+  /** The chat stayed on the model it was already running. */
+  readonly kept?: boolean;
+  /** The router routes only a chat's first turn, so later turns keep this pick without being routed. */
+  readonly firstTurnOnly?: boolean;
 }
 
 export interface IAutoModeResolvedInfo {
-	readonly chosenModel: string;
-	readonly reasoningBucket?: 'low' | 'medium' | 'high';
-	readonly categoryScores?: Readonly<Record<string, number | undefined>>;
-	readonly predictedLabel?: string;
-	readonly confidence?: number;
-	readonly candidateModels?: readonly string[];
-	/**
-	 * Display-only sentence from the routing service explaining why
-	 * {@link chosenModel} was picked; it already names the model. Absent for
-	 * on-device selections and when the service supplied no explanation.
-	 */
-	readonly selectionReason?: string;
+  readonly chosenModel: string;
+  readonly reasoningBucket?: "low" | "medium" | "high";
+  readonly categoryScores?: Readonly<Record<string, number | undefined>>;
+  readonly predictedLabel?: string;
+  readonly confidence?: number;
+  readonly candidateModels?: readonly string[];
+  /**
+   * Display-only sentence from the routing service explaining why
+   * {@link chosenModel} was picked; it already names the model. Absent for
+   * on-device selections and when the service supplied no explanation.
+   */
+  readonly selectionReason?: string;
 }
 
 /**
@@ -405,18 +462,18 @@ export interface IAutoModeResolvedInfo {
  * per-source entries describing what occupies the session's context window.
  */
 export interface IContextAttributionData {
-	readonly totalTokens: number;
-	readonly entries: readonly IContextAttributionEntry[];
-	readonly compactions: { readonly count: number };
+  readonly totalTokens: number;
+  readonly entries: readonly IContextAttributionEntry[];
+  readonly compactions: { readonly count: number };
 }
 
 export interface IContextAttributionEntry {
-	readonly kind: string;
-	readonly id: string;
-	readonly label: string;
-	readonly tokens: number;
-	readonly parentId?: string;
-	readonly attributes?: Readonly<Record<string, string | undefined>>;
+  readonly kind: string;
+  readonly id: string;
+  readonly label: string;
+  readonly tokens: number;
+  readonly parentId?: string;
+  readonly attributes?: Readonly<Record<string, string | undefined>>;
 }
 
 /**
@@ -431,41 +488,50 @@ export interface IContextAttributionEntry {
  * question through here rather than testing the object for truthiness.
  */
 export function hasReportedUsage(usage: UsageInfo | undefined): boolean {
-	if (!usage) {
-		return false;
-	}
-	if (typeof usage.inputTokens === 'number' || typeof usage.outputTokens === 'number') {
-		return true;
-	}
-	const meta = readUsageInfoMeta(usage);
-	// Negative totals are treated as absent, matching how credits are read for display.
-	return (
-		(typeof meta.copilotUsage?.totalNanoAiu === 'number' && meta.copilotUsage.totalNanoAiu >= 0) ||
-		// A report can carry only the session total — a compaction billed while no turn
-		// was active advances it without any per-event billing payload — and that is
-		// still consumption worth showing.
-		(typeof meta.copilotUsage?.sessionTotalNanoAiu === 'number' && meta.copilotUsage.sessionTotalNanoAiu >= 0) ||
-		(typeof meta.cost === 'number' && meta.cost >= 0)
-	);
+  if (!usage) {
+    return false;
+  }
+  if (
+    typeof usage.inputTokens === "number" ||
+    typeof usage.outputTokens === "number"
+  ) {
+    return true;
+  }
+  const meta = readUsageInfoMeta(usage);
+  // Negative totals are treated as absent, matching how credits are read for display.
+  return (
+    (typeof meta.copilotUsage?.totalNanoAiu === "number" &&
+      meta.copilotUsage.totalNanoAiu >= 0) ||
+    // A report can carry only the session total — a compaction billed while no turn
+    // was active advances it without any per-event billing payload — and that is
+    // still consumption worth showing.
+    (typeof meta.copilotUsage?.sessionTotalNanoAiu === "number" &&
+      meta.copilotUsage.sessionTotalNanoAiu >= 0) ||
+    (typeof meta.cost === "number" && meta.cost >= 0)
+  );
 }
 
-export { ChangesetOperationTargetKind, type ChangesetOperationFollowUp, type ChangesetOperationTarget } from './protocol/commands.js';
+export {
+  ChangesetOperationTargetKind,
+  type ChangesetOperationFollowUp,
+  type ChangesetOperationTarget,
+} from "./protocol/commands.js";
 
 // Canonical chat-input type names (the protocol renamed the former
 // `SessionInput*` types to `ChatInput*` when input requests moved onto the
 // chat channel). Re-exported here so consumers can import them from the glue
 // layer.
 export {
-	ChatInputAnswerState,
-	ChatInputAnswerValueKind,
-	ChatInputQuestionKind,
-	ChatInputResponseKind,
-	type ChatInputAnswer,
-	type ChatInputOption,
-	type ChatInputQuestion,
-	type ChatInputRequest,
-	type InputRequestResponsePart
-} from './protocol/state.js';
+  ChatInputAnswerState,
+  ChatInputAnswerValueKind,
+  ChatInputQuestionKind,
+  ChatInputResponseKind,
+  type ChatInputAnswer,
+  type ChatInputOption,
+  type ChatInputQuestion,
+  type ChatInputRequest,
+  type InputRequestResponsePart,
+} from "./protocol/state.js";
 
 // ---- File edit kind ---------------------------------------------------------
 
@@ -474,26 +540,26 @@ export {
  * `before`/`after` in {@link ToolResultFileEditContent}.
  */
 export const enum FileEditKind {
-	/** Content edit (same file URI, different content). */
-	Edit = 'edit',
-	/** File creation (no before state). */
-	Create = 'create',
-	/** File deletion (no after state). */
-	Delete = 'delete',
-	/** File rename/move (different before and after URIs). */
-	Rename = 'rename'
+  /** Content edit (same file URI, different content). */
+  Edit = "edit",
+  /** File creation (no before state). */
+  Create = "create",
+  /** File deletion (no after state). */
+  Delete = "delete",
+  /** File rename/move (different before and after URIs). */
+  Rename = "rename",
 }
 
 // ---- Well-known URIs --------------------------------------------------------
 
 /** URI for the root state subscription. */
-export const ROOT_STATE_URI = 'ahp-root://';
+export const ROOT_STATE_URI = "ahp-root://";
 
 /** Scheme used by {@link ROOT_STATE_URI}. */
-export const AHP_ROOT_SCHEME = 'ahp-root';
+export const AHP_ROOT_SCHEME = "ahp-root";
 
 /** Scheme used by resource-watch channel URIs (`ahp-resource-watch:/<encoded>`). */
-export const AHP_RESOURCE_WATCH_SCHEME = 'ahp-resource-watch';
+export const AHP_RESOURCE_WATCH_SCHEME = "ahp-resource-watch";
 
 /**
  * Encode a resource-watch descriptor into its canonical channel URI. The
@@ -504,24 +570,28 @@ export const AHP_RESOURCE_WATCH_SCHEME = 'ahp-resource-watch';
  * after the last drops).
  */
 export function buildResourceWatchChannelUri(descriptor: {
-	readonly root: string;
-	readonly recursive?: boolean;
-	readonly excludes?: { items: readonly string[] };
-	readonly includes?: { items: readonly string[] };
+  readonly root: string;
+  readonly recursive?: boolean;
+  readonly excludes?: { items: readonly string[] };
+  readonly includes?: { items: readonly string[] };
 }): string {
-	const payload: Record<string, unknown> = { root: descriptor.root };
-	if (descriptor.recursive) {
-		payload.recursive = true;
-	}
-	if (descriptor.excludes && descriptor.excludes.items.length > 0) {
-		payload.excludes = [...descriptor.excludes.items];
-	}
-	if (descriptor.includes && descriptor.includes.items.length > 0) {
-		payload.includes = [...descriptor.includes.items];
-	}
+  const payload: Record<string, unknown> = { root: descriptor.root };
+  if (descriptor.recursive) {
+    payload.recursive = true;
+  }
+  if (descriptor.excludes && descriptor.excludes.items.length > 0) {
+    payload.excludes = [...descriptor.excludes.items];
+  }
+  if (descriptor.includes && descriptor.includes.items.length > 0) {
+    payload.includes = [...descriptor.includes.items];
+  }
 
-	const json = encodeBase64(VSBuffer.fromString(JSON.stringify(payload)), false, true);
-	return `${AHP_RESOURCE_WATCH_SCHEME}://r/${json}`;
+  const json = encodeBase64(
+    VSBuffer.fromString(JSON.stringify(payload)),
+    false,
+    true,
+  );
+  return `${AHP_RESOURCE_WATCH_SCHEME}://r/${json}`;
 }
 
 /**
@@ -530,50 +600,71 @@ export function buildResourceWatchChannelUri(descriptor: {
  * surface that as a not-found error to the client.
  */
 export function parseResourceWatchChannelUri(uri: string):
-	| {
-			root: string;
-			recursive: boolean;
-			excludes?: { items: string[] };
-			includes?: { items: string[] };
-	  }
-	| undefined {
-	let parsed: ResourceURI;
-	try {
-		parsed = ResourceURI.parse(uri);
-	} catch {
-		return undefined;
-	}
-	if (parsed.scheme !== AHP_RESOURCE_WATCH_SCHEME) {
-		return undefined;
-	}
-	const encoded = parsed.path.replace(/^\//, '');
-	if (!encoded) {
-		return undefined;
-	}
-	try {
-		const payload = JSON.parse(decodeBase64(encoded).toString()) as { root?: unknown; recursive?: unknown; excludes?: unknown; includes?: unknown };
-		if (typeof payload.root !== 'string') {
-			return undefined;
-		}
+  | {
+      root: string;
+      recursive: boolean;
+      excludes?: { items: string[] };
+      includes?: { items: string[] };
+    }
+  | undefined {
+  let parsed: ResourceURI;
+  try {
+    parsed = ResourceURI.parse(uri);
+  } catch {
+    return undefined;
+  }
+  if (parsed.scheme !== AHP_RESOURCE_WATCH_SCHEME) {
+    return undefined;
+  }
+  const encoded = parsed.path.replace(/^\//, "");
+  if (!encoded) {
+    return undefined;
+  }
+  try {
+    const payload = JSON.parse(decodeBase64(encoded).toString()) as {
+      root?: unknown;
+      recursive?: unknown;
+      excludes?: unknown;
+      includes?: unknown;
+    };
+    if (typeof payload.root !== "string") {
+      return undefined;
+    }
 
-		return {
-			root: payload.root,
-			recursive: payload.recursive === true,
-			...(Array.isArray(payload.excludes) ? { excludes: { items: payload.excludes.filter((x): x is string => typeof x === 'string') } } : {}),
-			...(Array.isArray(payload.includes) ? { includes: { items: payload.includes.filter((x): x is string => typeof x === 'string') } } : {})
-		};
-	} catch {
-		return undefined;
-	}
+    return {
+      root: payload.root,
+      recursive: payload.recursive === true,
+      ...(Array.isArray(payload.excludes)
+        ? {
+            excludes: {
+              items: payload.excludes.filter(
+                (x): x is string => typeof x === "string",
+              ),
+            },
+          }
+        : {}),
+      ...(Array.isArray(payload.includes)
+        ? {
+            includes: {
+              items: payload.includes.filter(
+                (x): x is string => typeof x === "string",
+              ),
+            },
+          }
+        : {}),
+    };
+  } catch {
+    return undefined;
+  }
 }
 
 /** Returns `true` when `uri` identifies a resource-watch channel. */
 export function isAhpResourceWatchChannel(uri: string): boolean {
-	try {
-		return ResourceURI.parse(uri).scheme === AHP_RESOURCE_WATCH_SCHEME;
-	} catch {
-		return false;
-	}
+  try {
+    return ResourceURI.parse(uri).scheme === AHP_RESOURCE_WATCH_SCHEME;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -585,14 +676,14 @@ export function isAhpResourceWatchChannel(uri: string): boolean {
  * spellings stay interchangeable.
  */
 export function isAhpRootChannel(uri: string): boolean {
-	if (uri === ROOT_STATE_URI) {
-		return true;
-	}
-	try {
-		return ResourceURI.parse(uri).scheme === AHP_ROOT_SCHEME;
-	} catch {
-		return false;
-	}
+  if (uri === ROOT_STATE_URI) {
+    return true;
+  }
+  try {
+    return ResourceURI.parse(uri).scheme === AHP_ROOT_SCHEME;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -607,11 +698,11 @@ export function isAhpRootChannel(uri: string): boolean {
  * already contains a fragment cannot collide with a ranged id.
  */
 export function customizationId(uri: string, range?: TextRange): string {
-	if (!range) {
-		return uri;
-	}
-	const safeUri = uri.replace(/#/g, '%23');
-	return `${safeUri}#range=${range.start.line}:${range.start.character}-${range.end.line}:${range.end.character}`;
+  if (!range) {
+    return uri;
+  }
+  const safeUri = uri.replace(/#/g, "%23");
+  return `${safeUri}#range=${range.start.line}:${range.start.character}-${range.end.line}:${range.end.character}`;
 }
 
 // ---- VS Code-specific derived types -----------------------------------------
@@ -619,12 +710,13 @@ export function customizationId(uri: string, range?: TextRange): string {
 /**
  * A tool call in a terminal state, stored in completed turns.
  */
-export type ICompletedToolCall = ToolCallCompletedState | ToolCallCancelledState;
+export type ICompletedToolCall =
+  ToolCallCompletedState | ToolCallCancelledState;
 
 /**
  * Derived status type for the tool call lifecycle.
  */
-export type ToolCallStatusString = ToolCallState['status'];
+export type ToolCallStatusString = ToolCallState["status"];
 
 // ---- Tool output helper -----------------------------------------------------
 
@@ -635,37 +727,42 @@ export type ToolCallStatusString = ToolCallState['status'];
  * Returns `undefined` if there are no text content parts.
  */
 export function getToolOutputText(result: ToolCallResult): string | undefined {
-	if (!result.content || result.content.length === 0) {
-		return undefined;
-	}
+  if (!result.content || result.content.length === 0) {
+    return undefined;
+  }
 
-	const textParts: ToolResultTextContent[] = [];
-	for (const c of result.content) {
-		if (hasKey(c, { type: true }) && c.type === ToolResultContentType.Text) {
-			textParts.push(c);
-		}
-	}
-	if (textParts.length === 0) {
-		return undefined;
-	}
-	return textParts.map(p => p.text).join('\n');
+  const textParts: ToolResultTextContent[] = [];
+  for (const c of result.content) {
+    if (hasKey(c, { type: true }) && c.type === ToolResultContentType.Text) {
+      textParts.push(c);
+    }
+  }
+  if (textParts.length === 0) {
+    return undefined;
+  }
+  return textParts.map((p) => p.text).join("\n");
 }
 
 /**
  * Extracts file edit content entries from a tool call result's `content` array.
  * Returns an empty array if there are no file edit content parts.
  */
-export function getToolFileEdits(result: ToolCallResult): ToolResultFileEditContent[] {
-	if (!result.content || result.content.length === 0) {
-		return [];
-	}
-	const edits: ToolResultFileEditContent[] = [];
-	for (const c of result.content) {
-		if (hasKey(c, { type: true }) && c.type === ToolResultContentType.FileEdit) {
-			edits.push(c);
-		}
-	}
-	return edits;
+export function getToolFileEdits(
+  result: ToolCallResult,
+): ToolResultFileEditContent[] {
+  if (!result.content || result.content.length === 0) {
+    return [];
+  }
+  const edits: ToolResultFileEditContent[] = [];
+  for (const c of result.content) {
+    if (
+      hasKey(c, { type: true }) &&
+      c.type === ToolResultContentType.FileEdit
+    ) {
+      edits.push(c);
+    }
+  }
+  return edits;
 }
 
 /**
@@ -673,91 +770,109 @@ export function getToolFileEdits(result: ToolCallResult): ToolResultFileEditCont
  * Works with both completed tool call results and running tool call states.
  * Returns `undefined` if there are no subagent content parts.
  */
-export function getToolSubagentContent(result: { content?: readonly ToolResultContent[] }): ToolResultSubagentContent | undefined {
-	if (!result.content || result.content.length === 0) {
-		return undefined;
-	}
-	for (const c of result.content) {
-		if (hasKey(c, { type: true }) && c.type === ToolResultContentType.Subagent) {
-			return c as ToolResultSubagentContent;
-		}
-	}
-	return undefined;
+export function getToolSubagentContent(result: {
+  content?: readonly ToolResultContent[];
+}): ToolResultSubagentContent | undefined {
+  if (!result.content || result.content.length === 0) {
+    return undefined;
+  }
+  for (const c of result.content) {
+    if (
+      hasKey(c, { type: true }) &&
+      c.type === ToolResultContentType.Subagent
+    ) {
+      return c as ToolResultSubagentContent;
+    }
+  }
+  return undefined;
 }
 
 // ---- Subagent URI helpers ---------------------------------------------------
 
-const SUBAGENT_URI_SEGMENT = 'subagent';
+const SUBAGENT_URI_SEGMENT = "subagent";
 const SUBAGENT_URI_MARKER = `/${SUBAGENT_URI_SEGMENT}/`;
-const SUBAGENT_URI_PATH_REGEX = /^(?<parentPath>.+)\/subagent\/(?<toolCallId>.+)$/;
+const SUBAGENT_URI_PATH_REGEX =
+  /^(?<parentPath>.+)\/subagent\/(?<toolCallId>.+)$/;
 
 function asResourceUri(uri: ProtocolURI | ResourceURI): ResourceURI {
-	return typeof uri === 'string' ? ResourceURI.parse(uri) : uri;
+  return typeof uri === "string" ? ResourceURI.parse(uri) : uri;
 }
 
-function getSubagentBasePath(parentSession: ProtocolURI | ResourceURI): { parent: ResourceURI; path: string } {
-	const parent = asResourceUri(parentSession);
-	const parentPath = parent.path.endsWith('/') ? parent.path.slice(0, -1) : parent.path;
-	return { parent, path: `${parentPath}${SUBAGENT_URI_MARKER}` };
+function getSubagentBasePath(parentSession: ProtocolURI | ResourceURI): {
+  parent: ResourceURI;
+  path: string;
+} {
+  const parent = asResourceUri(parentSession);
+  const parentPath = parent.path.endsWith("/")
+    ? parent.path.slice(0, -1)
+    : parent.path;
+  return { parent, path: `${parentPath}${SUBAGENT_URI_MARKER}` };
 }
 
 /**
  * Builds a subagent session URI from a parent session URI and tool call ID.
  * Convention: `{parentSessionUri}/subagent/{toolCallId}`
  */
-export function buildSubagentSessionUri(parentSession: ProtocolURI | ResourceURI, toolCallId: string): string {
-	const { parent, path } = getSubagentBasePath(parentSession);
-	return parent.with({ path: `${path}${toolCallId}` }).toString();
+export function buildSubagentSessionUri(
+  parentSession: ProtocolURI | ResourceURI,
+  toolCallId: string,
+): string {
+  const { parent, path } = getSubagentBasePath(parentSession);
+  return parent.with({ path: `${path}${toolCallId}` }).toString();
 }
 
 /** Parses path-based subagent URIs and legacy Copilot fragment selections into their parent and tool call ID. */
-export function parseSubagentSessionUri(uri: ProtocolURI | ResourceURI): { parentSession: ResourceURI; toolCallId: string } | undefined {
-	const resource = asResourceUri(uri);
-	const match = SUBAGENT_URI_PATH_REGEX.exec(resource.path);
-	if (match?.groups) {
-		return {
-			parentSession: resource.with({ path: match.groups.parentPath }),
-			toolCallId: match.groups.toolCallId
-		};
-	}
-	const legacyPrefix = `${SUBAGENT_URI_SEGMENT}/`;
-	if (
-		resource.scheme === 'copilotcli' &&
-		!resource.authority &&
-		!resource.query &&
-		resource.fragment.startsWith(legacyPrefix) &&
-		resource.fragment.length > legacyPrefix.length
-	) {
-		return {
-			parentSession: resource.with({ fragment: '' }),
-			toolCallId: resource.fragment.slice(legacyPrefix.length)
-		};
-	}
-	return undefined;
+export function parseSubagentSessionUri(
+  uri: ProtocolURI | ResourceURI,
+): { parentSession: ResourceURI; toolCallId: string } | undefined {
+  const resource = asResourceUri(uri);
+  const match = SUBAGENT_URI_PATH_REGEX.exec(resource.path);
+  if (match?.groups) {
+    return {
+      parentSession: resource.with({ path: match.groups.parentPath }),
+      toolCallId: match.groups.toolCallId,
+    };
+  }
+  const legacyPrefix = `${SUBAGENT_URI_SEGMENT}/`;
+  if (
+    resource.scheme === "copilotcli" &&
+    !resource.authority &&
+    !resource.query &&
+    resource.fragment.startsWith(legacyPrefix) &&
+    resource.fragment.length > legacyPrefix.length
+  ) {
+    return {
+      parentSession: resource.with({ fragment: "" }),
+      toolCallId: resource.fragment.slice(legacyPrefix.length),
+    };
+  }
+  return undefined;
 }
 
 /**
  * Returns whether a session URI represents a subagent session.
  */
 export function isSubagentSession(uri: ProtocolURI | ResourceURI): boolean {
-	return parseSubagentSessionUri(uri) !== undefined;
+  return parseSubagentSessionUri(uri) !== undefined;
 }
 
 /**
  * Builds the string prefix used by the state manager for cached subagent sessions.
  */
-export function buildSubagentSessionUriPrefix(parentSession: ProtocolURI | ResourceURI): string {
-	const { parent, path } = getSubagentBasePath(parentSession);
-	return parent.with({ path }).toString();
+export function buildSubagentSessionUriPrefix(
+  parentSession: ProtocolURI | ResourceURI,
+): string {
+  const { parent, path } = getSubagentBasePath(parentSession);
+  return parent.with({ path }).toString();
 }
 
 // ---- Factory helpers --------------------------------------------------------
 
 export function createRootState(): RootState {
-	return {
-		agents: [],
-		activeSessions: 0
-	};
+  return {
+    agents: [],
+    activeSessions: 0,
+  };
 }
 
 /**
@@ -767,34 +882,34 @@ export function createRootState(): RootState {
  * onto the state.
  */
 export function createSessionState(summary: SessionSummary): SessionState {
-	const state: SessionState = {
-		provider: summary.provider,
-		title: summary.title,
-		status: summary.status,
-		lifecycle: SessionLifecycle.Creating,
-		activeClients: [],
-		chats: [],
-		defaultChat: undefined
-	};
-	if (summary.activity !== undefined) {
-		state.activity = summary.activity;
-	}
-	if (summary.project !== undefined) {
-		state.project = summary.project;
-	}
-	if (summary.workingDirectories !== undefined) {
-		state.workingDirectories = summary.workingDirectories;
-	}
-	if (summary.annotations !== undefined) {
-		state.annotations = summary.annotations;
-	}
-	if (summary._meta !== undefined) {
-		state._meta = summary._meta;
-	}
-	if (summary.origin !== undefined) {
-		state.origin = summary.origin;
-	}
-	return state;
+  const state: SessionState = {
+    provider: summary.provider,
+    title: summary.title,
+    status: summary.status,
+    lifecycle: SessionLifecycle.Creating,
+    activeClients: [],
+    chats: [],
+    defaultChat: undefined,
+  };
+  if (summary.activity !== undefined) {
+    state.activity = summary.activity;
+  }
+  if (summary.project !== undefined) {
+    state.project = summary.project;
+  }
+  if (summary.workingDirectories !== undefined) {
+    state.workingDirectories = summary.workingDirectories;
+  }
+  if (summary.annotations !== undefined) {
+    state.annotations = summary.annotations;
+  }
+  if (summary._meta !== undefined) {
+    state._meta = summary._meta;
+  }
+  if (summary.origin !== undefined) {
+    state.origin = summary.origin;
+  }
+  return state;
 }
 
 /**
@@ -803,21 +918,21 @@ export function createSessionState(summary: SessionSummary): SessionState {
  * the chat's catalog summary and this seeds an empty conversation.
  */
 export function createChatState(summary: ChatSummary): ChatState {
-	return {
-		resource: summary.resource,
-		title: summary.title,
-		status: summary.status,
-		activity: summary.activity,
-		modifiedAt: summary.modifiedAt,
-		origin: summary.origin,
-		interactivity: summary.interactivity,
-		workingDirectories: summary.workingDirectories,
-		...(summary.changes !== undefined ? { changes: summary.changes } : {}),
-		...(summary.movable !== undefined ? { movable: summary.movable } : {}),
-		...(summary.provider !== undefined ? { provider: summary.provider } : {}),
-		turns: [],
-		activeTurn: undefined
-	};
+  return {
+    resource: summary.resource,
+    title: summary.title,
+    status: summary.status,
+    activity: summary.activity,
+    modifiedAt: summary.modifiedAt,
+    origin: summary.origin,
+    interactivity: summary.interactivity,
+    workingDirectories: summary.workingDirectories,
+    ...(summary.changes !== undefined ? { changes: summary.changes } : {}),
+    ...(summary.movable !== undefined ? { movable: summary.movable } : {}),
+    ...(summary.provider !== undefined ? { provider: summary.provider } : {}),
+    turns: [],
+    activeTurn: undefined,
+  };
 }
 
 /**
@@ -827,25 +942,28 @@ export function createChatState(summary: ChatSummary): ChatState {
  * {@link ChatOriginKind.User | user-originated} chat. Both the session and
  * chat `modifiedAt` are ISO-8601 strings, so it is carried over directly.
  */
-export function createDefaultChatSummary(session: SessionSummary, chatUri: ProtocolURI): ChatSummary {
-	const summary: ChatSummary = {
-		resource: chatUri,
-		title: session.title,
-		status: session.status & STATUS_ACTIVITY_MASK,
-		modifiedAt: session.modifiedAt,
-		origin: { kind: ChatOriginKind.User }
-	};
-	if (session.activity !== undefined) {
-		summary.activity = session.activity;
-	}
-	// `workingDirectories` is deliberately NOT copied: per the protocol it is a
-	// per-chat SUBSET override and, when absent, the chat inherits the session's
-	// full set of working directories (see `mergeSessionWithDefaultChat`).
-	// Seeding it here would denormalize the session default onto every chat as a
-	// fake override, which then goes stale when the session's working
-	// directories are resolved later (e.g. a worktree resolved at
-	// materialization).
-	return summary;
+export function createDefaultChatSummary(
+  session: SessionSummary,
+  chatUri: ProtocolURI,
+): ChatSummary {
+  const summary: ChatSummary = {
+    resource: chatUri,
+    title: session.title,
+    status: session.status & STATUS_ACTIVITY_MASK,
+    modifiedAt: session.modifiedAt,
+    origin: { kind: ChatOriginKind.User },
+  };
+  if (session.activity !== undefined) {
+    summary.activity = session.activity;
+  }
+  // `workingDirectories` is deliberately NOT copied: per the protocol it is a
+  // per-chat SUBSET override and, when absent, the chat inherits the session's
+  // full set of working directories (see `mergeSessionWithDefaultChat`).
+  // Seeding it here would denormalize the session default onto every chat as a
+  // fake override, which then goes stale when the session's working
+  // directories are resolved later (e.g. a worktree resolved at
+  // materialization).
+  return summary;
 }
 
 /** Activity bits (0-4) of {@link SessionStatus}; the high bits carry orthogonal flags (IsRead / IsArchived). */
@@ -853,32 +971,38 @@ const STATUS_ACTIVITY_MASK = (1 << 5) - 1;
 
 /** Whether the active turn has a `PendingConfirmation` tool call auto-approved by the session's bypass setting. */
 function hasAutoApprovedPendingConfirmation(state: ChatState): boolean {
-	return !!state.activeTurn?.responseParts.some(
-		part =>
-			part.kind === ResponsePartKind.ToolCall &&
-			part.toolCall.status === ToolCallStatus.PendingConfirmation &&
-			readToolCallMeta(part.toolCall).autoApproveBySetting === true
-	);
+  return !!state.activeTurn?.responseParts.some(
+    (part) =>
+      part.kind === ResponsePartKind.ToolCall &&
+      part.toolCall.status === ToolCallStatus.PendingConfirmation &&
+      readToolCallMeta(part.toolCall).autoApproveBySetting === true,
+  );
 }
 
 /** Whether the chat is genuinely blocked on user input (an open input request, an auth-required tool, or a non-auto-approved confirmation gate). */
 function chatAwaitsUserInput(state: ChatState): boolean {
-	return !!state.activeTurn?.responseParts.some(part => {
-		// An open elicitation always awaits the user until it is answered.
-		if (part.kind === ResponsePartKind.InputRequest) {
-			return part.response === undefined;
-		}
-		if (part.kind !== ResponsePartKind.ToolCall) {
-			return false;
-		}
-		const status = part.toolCall.status;
-		// Result-confirmation and auth-required gates always require the user; a
-		// parameter-confirmation gate only when it was not auto-approved.
-		if (status === ToolCallStatus.PendingResultConfirmation || status === ToolCallStatus.AuthRequired) {
-			return true;
-		}
-		return status === ToolCallStatus.PendingConfirmation && readToolCallMeta(part.toolCall).autoApproveBySetting !== true;
-	});
+  return !!state.activeTurn?.responseParts.some((part) => {
+    // An open elicitation always awaits the user until it is answered.
+    if (part.kind === ResponsePartKind.InputRequest) {
+      return part.response === undefined;
+    }
+    if (part.kind !== ResponsePartKind.ToolCall) {
+      return false;
+    }
+    const status = part.toolCall.status;
+    // Result-confirmation and auth-required gates always require the user; a
+    // parameter-confirmation gate only when it was not auto-approved.
+    if (
+      status === ToolCallStatus.PendingResultConfirmation ||
+      status === ToolCallStatus.AuthRequired
+    ) {
+      return true;
+    }
+    return (
+      status === ToolCallStatus.PendingConfirmation &&
+      readToolCallMeta(part.toolCall).autoApproveBySetting !== true
+    );
+  });
 }
 
 /**
@@ -888,17 +1012,20 @@ function chatAwaitsUserInput(state: ChatState): boolean {
  * "input needed" in the sessions list while an auto-approved tool runs.
  */
 function chatSummaryStatus(state: ChatState): SessionStatus {
-	const status = state.status;
-	if ((status & SessionStatus.InputNeeded) !== SessionStatus.InputNeeded) {
-		return status;
-	}
-	// Only demote when we can positively attribute the InputNeeded to an
-	// auto-approved confirmation with no genuine blocker present; otherwise (e.g.
-	// a restored summary whose activeTurn is not loaded) preserve the status.
-	if (hasAutoApprovedPendingConfirmation(state) && !chatAwaitsUserInput(state)) {
-		return (status & ~STATUS_ACTIVITY_MASK) | SessionStatus.InProgress;
-	}
-	return status;
+  const status = state.status;
+  if ((status & SessionStatus.InputNeeded) !== SessionStatus.InputNeeded) {
+    return status;
+  }
+  // Only demote when we can positively attribute the InputNeeded to an
+  // auto-approved confirmation with no genuine blocker present; otherwise (e.g.
+  // a restored summary whose activeTurn is not loaded) preserve the status.
+  if (
+    hasAutoApprovedPendingConfirmation(state) &&
+    !chatAwaitsUserInput(state)
+  ) {
+    return (status & ~STATUS_ACTIVITY_MASK) | SessionStatus.InProgress;
+  }
+  return status;
 }
 
 /**
@@ -907,34 +1034,34 @@ function chatSummaryStatus(state: ChatState): SessionStatus {
  * session's `chats` catalog in sync with a chat's denormalized state.
  */
 export function chatSummaryFromState(state: ChatState): ChatSummary {
-	const summary: ChatSummary = {
-		resource: state.resource,
-		title: state.title,
-		status: chatSummaryStatus(state),
-		modifiedAt: state.modifiedAt
-	};
-	if (state.activity !== undefined) {
-		summary.activity = state.activity;
-	}
-	if (state.origin !== undefined) {
-		summary.origin = state.origin;
-	}
-	if (state.interactivity !== undefined) {
-		summary.interactivity = state.interactivity;
-	}
-	if (state.workingDirectories !== undefined) {
-		summary.workingDirectories = state.workingDirectories;
-	}
-	if (state.changes !== undefined) {
-		summary.changes = state.changes;
-	}
-	if (state.movable !== undefined) {
-		summary.movable = state.movable;
-	}
-	if (state.provider !== undefined) {
-		summary.provider = state.provider;
-	}
-	return summary;
+  const summary: ChatSummary = {
+    resource: state.resource,
+    title: state.title,
+    status: chatSummaryStatus(state),
+    modifiedAt: state.modifiedAt,
+  };
+  if (state.activity !== undefined) {
+    summary.activity = state.activity;
+  }
+  if (state.origin !== undefined) {
+    summary.origin = state.origin;
+  }
+  if (state.interactivity !== undefined) {
+    summary.interactivity = state.interactivity;
+  }
+  if (state.workingDirectories !== undefined) {
+    summary.workingDirectories = state.workingDirectories;
+  }
+  if (state.changes !== undefined) {
+    summary.changes = state.changes;
+  }
+  if (state.movable !== undefined) {
+    summary.movable = state.movable;
+  }
+  if (state.provider !== undefined) {
+    summary.provider = state.provider;
+  }
+  return summary;
 }
 
 /**
@@ -950,14 +1077,17 @@ export function chatSummaryFromState(state: ChatState): ChatSummary {
  * ({@link isChatReadOnly}) rather than special-casing archived; the same rule
  * is mirrored client-side to hide the composer.
  */
-export function effectiveChatInteractivity(interactivity: ChatInteractivity | undefined, sessionArchived: boolean): ChatInteractivity {
-	if (interactivity === ChatInteractivity.Hidden) {
-		return ChatInteractivity.Hidden;
-	}
-	if (sessionArchived) {
-		return ChatInteractivity.ReadOnly;
-	}
-	return interactivity ?? ChatInteractivity.Full;
+export function effectiveChatInteractivity(
+  interactivity: ChatInteractivity | undefined,
+  sessionArchived: boolean,
+): ChatInteractivity {
+  if (interactivity === ChatInteractivity.Hidden) {
+    return ChatInteractivity.Hidden;
+  }
+  if (sessionArchived) {
+    return ChatInteractivity.ReadOnly;
+  }
+  return interactivity ?? ChatInteractivity.Full;
 }
 
 /**
@@ -965,59 +1095,71 @@ export function effectiveChatInteractivity(interactivity: ChatInteractivity | un
  * its session's archived state. `true` for `ReadOnly` chats (including archived
  * sessions' interactive chats). See {@link effectiveChatInteractivity}.
  */
-export function isChatReadOnly(interactivity: ChatInteractivity | undefined, sessionArchived: boolean): boolean {
-	return effectiveChatInteractivity(interactivity, sessionArchived) === ChatInteractivity.ReadOnly;
+export function isChatReadOnly(
+  interactivity: ChatInteractivity | undefined,
+  sessionArchived: boolean,
+): boolean {
+  return (
+    effectiveChatInteractivity(interactivity, sessionArchived) ===
+    ChatInteractivity.ReadOnly
+  );
 }
 
-export function createActiveTurn(id: string, message: Message, startedAt: string): ActiveTurn {
-	return {
-		id,
-		startedAt,
-		message,
-		responseParts: [],
-		usage: undefined
-	};
+export function createActiveTurn(
+  id: string,
+  message: Message,
+  startedAt: string,
+): ActiveTurn {
+  return {
+    id,
+    startedAt,
+    message,
+    responseParts: [],
+    usage: undefined,
+  };
 }
 
 export function getTurnError(turn: Turn | undefined): ErrorInfo | undefined {
-	if (turn?.state !== TurnState.Error) {
-		return undefined;
-	}
-	const part = turn.responseParts[turn.responseParts.length - 1];
-	return part?.kind === ResponsePartKind.Error ? part.error : readLegacyTurnError(turn);
+  if (turn?.state !== TurnState.Error) {
+    return undefined;
+  }
+  const part = turn.responseParts[turn.responseParts.length - 1];
+  return part?.kind === ResponsePartKind.Error
+    ? part.error
+    : readLegacyTurnError(turn);
 }
 
 export const enum StateComponents {
-	Root,
-	Session,
-	Chat,
-	Terminal,
-	Changeset,
-	Annotations,
-	AutomationCatalog,
-	AutomationRun,
-	Canvas
+  Root,
+  Session,
+  Chat,
+  Terminal,
+  Changeset,
+  Annotations,
+  AutomationCatalog,
+  AutomationRun,
+  Canvas,
 }
 
 export type ComponentToState = {
-	[StateComponents.Root]: RootState;
-	[StateComponents.Session]: SessionState;
-	[StateComponents.Chat]: ChatState;
-	[StateComponents.Terminal]: TerminalState;
-	[StateComponents.Changeset]: ChangesetState;
-	[StateComponents.Annotations]: AnnotationsState;
-	[StateComponents.AutomationCatalog]: AutomationState;
-	[StateComponents.AutomationRun]: AutomationRunState;
-	[StateComponents.Canvas]: CanvasState;
+  [StateComponents.Root]: RootState;
+  [StateComponents.Session]: SessionState;
+  [StateComponents.Chat]: ChatState;
+  [StateComponents.Terminal]: TerminalState;
+  [StateComponents.Changeset]: ChangesetState;
+  [StateComponents.Annotations]: AnnotationsState;
+  [StateComponents.AutomationCatalog]: AutomationState;
+  [StateComponents.AutomationRun]: AutomationRunState;
+  [StateComponents.Canvas]: CanvasState;
 };
 
 // ---- Default chat URI helpers ----------------------------------------------
 
 /** Scheme used by chat channel URIs (`ahp-chat://...`). */
-export const AHP_CHAT_SCHEME = 'ahp-chat';
+export const AHP_CHAT_SCHEME = "ahp-chat";
 
 /** Chat id of the default chat that every session owns. */
-export const DEFAULT_CHAT_ID = 'default';
+export const DEFAULT_CHAT_ID = "default";
 
 /**
  * Derives the deterministic channel URI for a chat within a session. Every chat
@@ -1028,10 +1170,14 @@ export const DEFAULT_CHAT_ID = 'default';
  *
  * `ahp-chat://<chatId>/<base64(sessionUri)>`
  */
-export function buildChatUri(sessionUri: ProtocolURI | ResourceURI, chatId: string): string {
-	const session = typeof sessionUri === 'string' ? sessionUri : sessionUri.toString();
-	const encoded = encodeBase64(VSBuffer.fromString(session), false, true);
-	return `${AHP_CHAT_SCHEME}://${chatId}/${encoded}`;
+export function buildChatUri(
+  sessionUri: ProtocolURI | ResourceURI,
+  chatId: string,
+): string {
+  const session =
+    typeof sessionUri === "string" ? sessionUri : sessionUri.toString();
+  const encoded = encodeBase64(VSBuffer.fromString(session), false, true);
+  return `${AHP_CHAT_SCHEME}://${chatId}/${encoded}`;
 }
 
 /**
@@ -1040,16 +1186,22 @@ export function buildChatUri(sessionUri: ProtocolURI | ResourceURI, chatId: stri
  * not find an existing session's default chat. Hosts read the recorded default
  * chat and clients read the advertised `SessionState.defaultChat`.
  */
-export function buildDefaultChatUri(sessionUri: ProtocolURI | ResourceURI): string {
-	return buildChatUri(sessionUri, DEFAULT_CHAT_ID);
+export function buildDefaultChatUri(
+  sessionUri: ProtocolURI | ResourceURI,
+): string {
+  return buildChatUri(sessionUri, DEFAULT_CHAT_ID);
 }
 
-const SUBAGENT_CHAT_ID = 'subagent';
+const SUBAGENT_CHAT_ID = "subagent";
 
-export function buildSubagentChatUri(sessionUri: ProtocolURI | ResourceURI, toolCallId: string): string {
-	const session = typeof sessionUri === 'string' ? sessionUri : sessionUri.toString();
-	const encoded = encodeBase64(VSBuffer.fromString(session), false, true);
-	return `${AHP_CHAT_SCHEME}://${SUBAGENT_CHAT_ID}/${encoded}/${encodeURIComponent(toolCallId)}`;
+export function buildSubagentChatUri(
+  sessionUri: ProtocolURI | ResourceURI,
+  toolCallId: string,
+): string {
+  const session =
+    typeof sessionUri === "string" ? sessionUri : sessionUri.toString();
+  const encoded = encodeBase64(VSBuffer.fromString(session), false, true);
+  return `${AHP_CHAT_SCHEME}://${SUBAGENT_CHAT_ID}/${encoded}/${encodeURIComponent(toolCallId)}`;
 }
 
 /**
@@ -1057,36 +1209,40 @@ export function buildSubagentChatUri(sessionUri: ProtocolURI | ResourceURI, tool
  * is not a well-formed chat URI. The session a chat URI was minted for is not
  * exposed: a chat's owner and storage come from the records that contain it.
  */
-export function parseChatUri(uri: ProtocolURI | ResourceURI): { chatId: string } | undefined {
-	let parsed: ResourceURI;
-	try {
-		parsed = typeof uri === 'string' ? ResourceURI.parse(uri) : uri;
-	} catch {
-		return undefined;
-	}
-	if (parsed.scheme !== AHP_CHAT_SCHEME || !parsed.authority) {
-		return undefined;
-	}
-	const encoded = parsed.path.replace(/^\//, '');
-	if (!encoded) {
-		return undefined;
-	}
-	try {
-		if (parsed.authority === SUBAGENT_CHAT_ID) {
-			const [sessionPart, ...toolCallIdParts] = encoded.split('/');
-			const toolCallId = toolCallIdParts.join('/');
-			if (!sessionPart || !toolCallId) {
-				return undefined;
-			}
-			// Validates the minted segment without exposing it.
-			decodeBase64(sessionPart);
-			return { chatId: `${SUBAGENT_CHAT_ID}/${decodeURIComponent(toolCallId)}` };
-		}
-		decodeBase64(encoded);
-		return { chatId: parsed.authority };
-	} catch {
-		return undefined;
-	}
+export function parseChatUri(
+  uri: ProtocolURI | ResourceURI,
+): { chatId: string } | undefined {
+  let parsed: ResourceURI;
+  try {
+    parsed = typeof uri === "string" ? ResourceURI.parse(uri) : uri;
+  } catch {
+    return undefined;
+  }
+  if (parsed.scheme !== AHP_CHAT_SCHEME || !parsed.authority) {
+    return undefined;
+  }
+  const encoded = parsed.path.replace(/^\//, "");
+  if (!encoded) {
+    return undefined;
+  }
+  try {
+    if (parsed.authority === SUBAGENT_CHAT_ID) {
+      const [sessionPart, ...toolCallIdParts] = encoded.split("/");
+      const toolCallId = toolCallIdParts.join("/");
+      if (!sessionPart || !toolCallId) {
+        return undefined;
+      }
+      // Validates the minted segment without exposing it.
+      decodeBase64(sessionPart);
+      return {
+        chatId: `${SUBAGENT_CHAT_ID}/${decodeURIComponent(toolCallId)}`,
+      };
+    }
+    decodeBase64(encoded);
+    return { chatId: parsed.authority };
+  } catch {
+    return undefined;
+  }
 }
 
 const canonicalOpaqueChatPrefix = `${AHP_CHAT_SCHEME}:/`;
@@ -1095,13 +1251,15 @@ const canonicalOpaqueChatPrefix = `${AHP_CHAT_SCHEME}:/`;
  * The uuid of a canonical opaque chat URI (`ahp-chat:/<uuid>` with nothing
  * else), or `undefined` for any other resource.
  */
-export function getCanonicalOpaqueChatUuid(resource: ResourceURI | string): string | undefined {
-	const value = resource.toString();
-	if (!value.startsWith(canonicalOpaqueChatPrefix)) {
-		return undefined;
-	}
-	const uuid = value.slice(canonicalOpaqueChatPrefix.length);
-	return isUUID(uuid) ? uuid : undefined;
+export function getCanonicalOpaqueChatUuid(
+  resource: ResourceURI | string,
+): string | undefined {
+  const value = resource.toString();
+  if (!value.startsWith(canonicalOpaqueChatPrefix)) {
+    return undefined;
+  }
+  const uuid = value.slice(canonicalOpaqueChatPrefix.length);
+  return isUUID(uuid) ? uuid : undefined;
 }
 
 /**
@@ -1112,68 +1270,74 @@ export function getCanonicalOpaqueChatUuid(resource: ResourceURI | string): stri
  * empty fragment or {@link DEFAULT_CHAT_ID}, never by this id.
  */
 export function getAgentHostChatId(resource: ResourceURI | string): string {
-	const uuid = getCanonicalOpaqueChatUuid(resource);
-	if (uuid !== undefined) {
-		return uuid;
-	}
-	const chatId = parseChatUri(resource)?.chatId;
-	return chatId !== undefined && chatId !== DEFAULT_CHAT_ID ? chatId : resource.toString();
+  const uuid = getCanonicalOpaqueChatUuid(resource);
+  if (uuid !== undefined) {
+    return uuid;
+  }
+  const chatId = parseChatUri(resource)?.chatId;
+  return chatId !== undefined && chatId !== DEFAULT_CHAT_ID
+    ? chatId
+    : resource.toString();
 }
 
 const sessionChatResourceIndexes = new WeakMap<
-	readonly Pick<ChatSummary, 'resource'>[],
-	{
-		readonly byResource: ReadonlyMap<string, ProtocolURI>;
-		readonly byId: ReadonlyMap<string, ProtocolURI>;
-	}
+  readonly Pick<ChatSummary, "resource">[],
+  {
+    readonly byResource: ReadonlyMap<string, ProtocolURI>;
+    readonly byId: ReadonlyMap<string, ProtocolURI>;
+  }
 >();
 
 /** Resolves a client chat id against the immutable catalog, preferring exact resources over short ids. */
 export function getSessionChatResource(
-	state: { readonly chats: readonly Pick<ChatSummary, 'resource'>[] },
-	chatId: string,
-	defaultChat: ProtocolURI | undefined
+  state: { readonly chats: readonly Pick<ChatSummary, "resource">[] },
+  chatId: string,
+  defaultChat: ProtocolURI | undefined,
 ): ProtocolURI | undefined {
-	if (chatId === DEFAULT_CHAT_ID) {
-		return defaultChat;
-	}
-	let index = sessionChatResourceIndexes.get(state.chats);
-	if (!index) {
-		const byResource = new Map<string, ProtocolURI>();
-		const byId = new Map<string, ProtocolURI>();
-		for (const chat of state.chats) {
-			const resource = chat.resource;
-			const key = resource.toString();
-			const id = getAgentHostChatId(resource);
-			if (!byResource.has(key)) {
-				byResource.set(key, resource);
-			}
-			if (!byId.has(id)) {
-				byId.set(id, resource);
-			}
-		}
-		index = { byResource, byId };
-		sessionChatResourceIndexes.set(state.chats, index);
-	}
-	return index.byResource.get(chatId) ?? index.byId.get(chatId);
+  if (chatId === DEFAULT_CHAT_ID) {
+    return defaultChat;
+  }
+  let index = sessionChatResourceIndexes.get(state.chats);
+  if (!index) {
+    const byResource = new Map<string, ProtocolURI>();
+    const byId = new Map<string, ProtocolURI>();
+    for (const chat of state.chats) {
+      const resource = chat.resource;
+      const key = resource.toString();
+      const id = getAgentHostChatId(resource);
+      if (!byResource.has(key)) {
+        byResource.set(key, resource);
+      }
+      if (!byId.has(id)) {
+        byId.set(id, resource);
+      }
+    }
+    index = { byResource, byId };
+    sessionChatResourceIndexes.set(state.chats, index);
+  }
+  return index.byResource.get(chatId) ?? index.byId.get(chatId);
 }
 
 /** Returns `true` when `chatId` addresses the session's advertised `defaultChat` (rule 7 matching, exact URI first). */
 export function isSessionDefaultChatId(
-	state: { readonly chats: readonly Pick<ChatSummary, 'resource'>[] },
-	chatId: string,
-	defaultChat: ProtocolURI | undefined
+  state: { readonly chats: readonly Pick<ChatSummary, "resource">[] },
+  chatId: string,
+  defaultChat: ProtocolURI | undefined,
 ): boolean {
-	return defaultChat !== undefined && getSessionChatResource(state, chatId, defaultChat)?.toString() === defaultChat.toString();
+  return (
+    defaultChat !== undefined &&
+    getSessionChatResource(state, chatId, defaultChat)?.toString() ===
+      defaultChat.toString()
+  );
 }
 
 /** Returns `true` when `uri` identifies a chat channel. */
 export function isAhpChatChannel(uri: string): boolean {
-	try {
-		return ResourceURI.parse(uri).scheme === AHP_CHAT_SCHEME;
-	} catch {
-		return false;
-	}
+  try {
+    return ResourceURI.parse(uri).scheme === AHP_CHAT_SCHEME;
+  } catch {
+    return false;
+  }
 }
 
 // ---- Session + default-chat composite --------------------------------------
@@ -1194,16 +1358,16 @@ export function isAhpChatChannel(uri: string): boolean {
  * full set).
  */
 export interface ISessionWithDefaultChat extends SessionState {
-	/** Completed turns of this chat. */
-	turns: Turn[];
-	/** Currently in-progress turn of this chat. */
-	activeTurn?: ActiveTurn;
-	/** Steering message pending on this chat. */
-	steeringMessage?: PendingMessage;
-	/** Steering and queued messages pending on this chat. */
-	queuedMessages?: PendingMessage[];
-	/** Draft input of this chat. */
-	draft?: Message;
+  /** Completed turns of this chat. */
+  turns: Turn[];
+  /** Currently in-progress turn of this chat. */
+  activeTurn?: ActiveTurn;
+  /** Steering message pending on this chat. */
+  steeringMessage?: PendingMessage;
+  /** Steering and queued messages pending on this chat. */
+  queuedMessages?: PendingMessage[];
+  /** Draft input of this chat. */
+  draft?: Message;
 }
 
 /**
@@ -1214,23 +1378,28 @@ export interface ISessionWithDefaultChat extends SessionState {
  * the chat. When the chat state is absent (e.g. not yet hydrated) the
  * conversation fields default to empty and the session defaults apply.
  */
-export function mergeSessionWithDefaultChat(session: SessionState, chat: ChatState | undefined): ISessionWithDefaultChat {
-	return {
-		...session,
-		workingDirectories: chat?.workingDirectories ?? session.workingDirectories,
-		turns: chat?.turns ?? [],
-		activeTurn: chat?.activeTurn,
-		steeringMessage: chat?.steeringMessage,
-		queuedMessages: chat?.queuedMessages,
-		draft: chat?.draft
-	};
+export function mergeSessionWithDefaultChat(
+  session: SessionState,
+  chat: ChatState | undefined,
+): ISessionWithDefaultChat {
+  return {
+    ...session,
+    workingDirectories: chat?.workingDirectories ?? session.workingDirectories,
+    turns: chat?.turns ?? [],
+    activeTurn: chat?.activeTurn,
+    steeringMessage: chat?.steeringMessage,
+    queuedMessages: chat?.queuedMessages,
+    draft: chat?.draft,
+  };
 }
 
 /**
  * Resolves the active turn of a session's default chat, if any.
  */
-export function getActiveTurn(chat: ChatState | undefined): ActiveTurn | undefined {
-	return chat?.activeTurn;
+export function getActiveTurn(
+  chat: ChatState | undefined,
+): ActiveTurn | undefined {
+  return chat?.activeTurn;
 }
 
 // ---- SessionMeta accessors -------------------------------------------------
@@ -1256,26 +1425,31 @@ export type SessionSummaryMeta = Record<string, unknown>;
  * on top of the protocol's generic `_meta` bag — the protocol itself does
  * not know about git state.
  */
-export const SESSION_META_GIT_KEY = 'git';
+export const SESSION_META_GIT_KEY = "git";
 
 /** Reserved key for Git state keyed by normalized working-directory scope. */
-export const SESSION_META_GIT_DATA_KEY = 'gitData';
+export const SESSION_META_GIT_DATA_KEY = "gitData";
 
 /** Host-authored scope ids keyed by their exact backend working-directory list. */
-export const SESSION_META_WORKING_DIRECTORY_SCOPE_IDS_KEY = 'workingDirectoryScopeIds';
+export const SESSION_META_WORKING_DIRECTORY_SCOPE_IDS_KEY =
+  "workingDirectoryScopeIds";
 
-const fileMatchCaseUriComparer = new ExtUri(uri => uri.scheme !== Schemas.file);
+const fileMatchCaseUriComparer = new ExtUri(
+  (uri) => uri.scheme !== Schemas.file,
+);
 
 /** The comparer that derives working-directory keys the way the session's host does. */
-function getHostWorkingDirectoryUriComparer(meta: SessionSummaryMeta | undefined): IExtUri {
-	switch (readWorkingDirectoryKeyPolicy(meta)) {
-		case 'ignoreCase':
-			return extUriIgnorePathCase;
-		case 'matchCase':
-			return fileMatchCaseUriComparer;
-		default:
-			return extUriBiasedIgnorePathCase;
-	}
+function getHostWorkingDirectoryUriComparer(
+  meta: SessionSummaryMeta | undefined,
+): IExtUri {
+  switch (readWorkingDirectoryKeyPolicy(meta)) {
+    case "ignoreCase":
+      return extUriIgnorePathCase;
+    case "matchCase":
+      return fileMatchCaseUriComparer;
+    default:
+      return extUriBiasedIgnorePathCase;
+  }
 }
 
 /**
@@ -1288,100 +1462,121 @@ function getHostWorkingDirectoryUriComparer(meta: SessionSummaryMeta | undefined
  * This is a VS Code-specific convention layered on top of the protocol's generic
  * `_meta` bag — the protocol itself does not know about GitHub state.
  */
-export const SESSION_META_GITHUB_KEY = 'github';
+export const SESSION_META_GITHUB_KEY = "github";
 
 /** Reserved key for durable source-control workflow provenance. */
-export const SESSION_META_SOURCE_CONTROL_KEY = 'vscode.sourceControl';
+export const SESSION_META_SOURCE_CONTROL_KEY = "vscode.sourceControl";
 
-export const SESSION_META_PROMPT_CACHE_KEY = 'vscode.promptCache';
+export const SESSION_META_PROMPT_CACHE_KEY = "vscode.promptCache";
 
-export const SESSION_META_MULTI_ROOT_KEY = 'multiRoot';
+export const SESSION_META_MULTI_ROOT_KEY = "multiRoot";
 
 /** Reserved key for whether a provider-native session has not yet been adopted. */
-export const SESSION_META_EXTERNAL_KEY = 'vscode.external';
+export const SESSION_META_EXTERNAL_KEY = "vscode.external";
 
 const MAX_WORKSPACE_FILE_LENGTH = 4096;
 
 /** Multi-root workspace provenance attached by the creating client. */
 export interface ISessionMultiRootMetadata {
-	readonly workspaceFile: string;
+  readonly workspaceFile: string;
 }
 
 /** Reads validated multi-root workspace provenance from session metadata. */
-export function readSessionMultiRootMetadata(meta: SessionMeta | undefined): ISessionMultiRootMetadata | undefined {
-	return validateSessionMultiRootMetadata(meta?.[SESSION_META_MULTI_ROOT_KEY]);
+export function readSessionMultiRootMetadata(
+  meta: SessionMeta | undefined,
+): ISessionMultiRootMetadata | undefined {
+  return validateSessionMultiRootMetadata(meta?.[SESSION_META_MULTI_ROOT_KEY]);
 }
 
 /** Parses validated multi-root workspace provenance from its persisted JSON representation. */
-export function parseSessionMultiRootMetadata(value: string | undefined): ISessionMultiRootMetadata | undefined {
-	if (!value) {
-		return undefined;
-	}
-	try {
-		return validateSessionMultiRootMetadata(JSON.parse(value));
-	} catch {
-		return undefined;
-	}
+export function parseSessionMultiRootMetadata(
+  value: string | undefined,
+): ISessionMultiRootMetadata | undefined {
+  if (!value) {
+    return undefined;
+  }
+  try {
+    return validateSessionMultiRootMetadata(JSON.parse(value));
+  } catch {
+    return undefined;
+  }
 }
 
 /** Returns session metadata with the multi-root workspace provenance updated or removed. */
-export function withSessionMultiRootMetadata(meta: SessionMeta | undefined, multiRoot: ISessionMultiRootMetadata | undefined): SessionMeta | undefined {
-	const next: SessionMeta = { ...meta };
-	if (multiRoot) {
-		next[SESSION_META_MULTI_ROOT_KEY] = multiRoot;
-	} else {
-		delete next[SESSION_META_MULTI_ROOT_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionMultiRootMetadata(
+  meta: SessionMeta | undefined,
+  multiRoot: ISessionMultiRootMetadata | undefined,
+): SessionMeta | undefined {
+  const next: SessionMeta = { ...meta };
+  if (multiRoot) {
+    next[SESSION_META_MULTI_ROOT_KEY] = multiRoot;
+  } else {
+    delete next[SESSION_META_MULTI_ROOT_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
-function validateSessionMultiRootMetadata(value: unknown): ISessionMultiRootMetadata | undefined {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return undefined;
-	}
-	const raw = value as Record<string, unknown>;
-	if (typeof raw.workspaceFile !== 'string' || raw.workspaceFile.length === 0 || raw.workspaceFile.length > MAX_WORKSPACE_FILE_LENGTH) {
-		return undefined;
-	}
-	try {
-		if (!ResourceURI.parse(raw.workspaceFile, true).scheme) {
-			return undefined;
-		}
-	} catch {
-		return undefined;
-	}
-	return { workspaceFile: raw.workspaceFile };
+function validateSessionMultiRootMetadata(
+  value: unknown,
+): ISessionMultiRootMetadata | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+  const raw = value as Record<string, unknown>;
+  if (
+    typeof raw.workspaceFile !== "string" ||
+    raw.workspaceFile.length === 0 ||
+    raw.workspaceFile.length > MAX_WORKSPACE_FILE_LENGTH
+  ) {
+    return undefined;
+  }
+  try {
+    if (!ResourceURI.parse(raw.workspaceFile, true).scheme) {
+      return undefined;
+    }
+  } catch {
+    return undefined;
+  }
+  return { workspaceFile: raw.workspaceFile };
 }
 
 /** Latest known prompt-cache state for the model active in an agent session. */
 export interface ISessionPromptCacheState {
-	readonly modelId: string;
-	readonly cacheExpiresAt: string;
+  readonly modelId: string;
+  readonly cacheExpiresAt: string;
 }
 
 /** Reads the latest known prompt-cache state from session metadata. */
-export function readSessionPromptCacheState(meta: SessionMeta | undefined): ISessionPromptCacheState | undefined {
-	const value = meta?.[SESSION_META_PROMPT_CACHE_KEY];
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return undefined;
-	}
-	const raw = value as Record<string, unknown>;
-	return typeof raw.modelId === 'string' && typeof raw.cacheExpiresAt === 'string' ? { modelId: raw.modelId, cacheExpiresAt: raw.cacheExpiresAt } : undefined;
+export function readSessionPromptCacheState(
+  meta: SessionMeta | undefined,
+): ISessionPromptCacheState | undefined {
+  const value = meta?.[SESSION_META_PROMPT_CACHE_KEY];
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+  const raw = value as Record<string, unknown>;
+  return typeof raw.modelId === "string" &&
+    typeof raw.cacheExpiresAt === "string"
+    ? { modelId: raw.modelId, cacheExpiresAt: raw.cacheExpiresAt }
+    : undefined;
 }
 
 /** Returns session metadata with the prompt-cache slot updated or removed. */
-export function withSessionPromptCacheState(meta: SessionMeta | undefined, promptCache: ISessionPromptCacheState | undefined): SessionMeta | undefined {
-	const next: SessionMeta = { ...meta };
-	if (promptCache) {
-		next[SESSION_META_PROMPT_CACHE_KEY] = promptCache;
-	} else {
-		delete next[SESSION_META_PROMPT_CACHE_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionPromptCacheState(
+  meta: SessionMeta | undefined,
+  promptCache: ISessionPromptCacheState | undefined,
+): SessionMeta | undefined {
+  const next: SessionMeta = { ...meta };
+  if (promptCache) {
+    next[SESSION_META_PROMPT_CACHE_KEY] = promptCache;
+  } else {
+    delete next[SESSION_META_PROMPT_CACHE_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /** Reserved key for the harness-owned new-session folder-picker decision. */
-export const SESSION_META_FOLDER_PICKER_KEY = 'vscode.folderPicker';
+export const SESSION_META_FOLDER_PICKER_KEY = "vscode.folderPicker";
 
 /**
  * Harness-owned decision about the multi-root new-session Folder picker for an
@@ -1397,63 +1592,81 @@ export const SESSION_META_FOLDER_PICKER_KEY = 'vscode.folderPicker';
  * working directory the client should auto-select before the session starts.
  */
 export interface ISessionFolderPickerDecision {
-	/** Whether the client should hide the multi-root Folder picker. */
-	readonly hidden: boolean;
-	/**
-	 * The working directory the client should auto-select as the primary, as a
-	 * URI string. Present only when the harness pins a specific folder (it
-	 * always accompanies `hidden: true`, but a `hidden` decision need not pin
-	 * one — e.g. when no folder carries hooks the current selection is kept).
-	 */
-	readonly primary?: string;
+  /** Whether the client should hide the multi-root Folder picker. */
+  readonly hidden: boolean;
+  /**
+   * The working directory the client should auto-select as the primary, as a
+   * URI string. Present only when the harness pins a specific folder (it
+   * always accompanies `hidden: true`, but a `hidden` decision need not pin
+   * one — e.g. when no folder carries hooks the current selection is kept).
+   */
+  readonly primary?: string;
 }
 
 /** Reads the validated folder-picker decision from session metadata. */
-export function readSessionFolderPickerDecision(meta: SessionMeta | undefined): ISessionFolderPickerDecision | undefined {
-	return validateSessionFolderPickerDecision(meta?.[SESSION_META_FOLDER_PICKER_KEY]);
+export function readSessionFolderPickerDecision(
+  meta: SessionMeta | undefined,
+): ISessionFolderPickerDecision | undefined {
+  return validateSessionFolderPickerDecision(
+    meta?.[SESSION_META_FOLDER_PICKER_KEY],
+  );
 }
 
 /** Parses the validated folder-picker decision from its persisted JSON representation. */
-export function parseSessionFolderPickerDecision(value: string | undefined): ISessionFolderPickerDecision | undefined {
-	if (!value) {
-		return undefined;
-	}
-	try {
-		return validateSessionFolderPickerDecision(JSON.parse(value));
-	} catch {
-		return undefined;
-	}
+export function parseSessionFolderPickerDecision(
+  value: string | undefined,
+): ISessionFolderPickerDecision | undefined {
+  if (!value) {
+    return undefined;
+  }
+  try {
+    return validateSessionFolderPickerDecision(JSON.parse(value));
+  } catch {
+    return undefined;
+  }
 }
 
-function validateSessionFolderPickerDecision(value: unknown): ISessionFolderPickerDecision | undefined {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return undefined;
-	}
-	const raw = value as Record<string, unknown>;
-	if (typeof raw.hidden !== 'boolean') {
-		return undefined;
-	}
-	const primary = raw.primary;
-	// `primary` is only valid on a hidden, pinned decision (see
-	// ISessionFolderPickerDecision); reject the contradictory `{ hidden: false,
-	// primary }` so malformed persisted/remote metadata can't make the client
-	// both reveal the picker and auto-select/recreate the session.
-	if (primary !== undefined && (typeof primary !== 'string' || primary.length === 0 || raw.hidden !== true)) {
-		return undefined;
-	}
-	return primary !== undefined ? { hidden: true, primary } : { hidden: raw.hidden };
+function validateSessionFolderPickerDecision(
+  value: unknown,
+): ISessionFolderPickerDecision | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+  const raw = value as Record<string, unknown>;
+  if (typeof raw.hidden !== "boolean") {
+    return undefined;
+  }
+  const primary = raw.primary;
+  // `primary` is only valid on a hidden, pinned decision (see
+  // ISessionFolderPickerDecision); reject the contradictory `{ hidden: false,
+  // primary }` so malformed persisted/remote metadata can't make the client
+  // both reveal the picker and auto-select/recreate the session.
+  if (
+    primary !== undefined &&
+    (typeof primary !== "string" || primary.length === 0 || raw.hidden !== true)
+  ) {
+    return undefined;
+  }
+  return primary !== undefined
+    ? { hidden: true, primary }
+    : { hidden: raw.hidden };
 }
 
 /** Returns session metadata with the folder-picker decision updated or removed. */
-export function withSessionFolderPickerDecision(meta: SessionMeta | undefined, decision: ISessionFolderPickerDecision | undefined): SessionMeta | undefined {
-	const next: SessionMeta = { ...meta };
-	if (decision) {
-		next[SESSION_META_FOLDER_PICKER_KEY] =
-			decision.primary !== undefined ? { hidden: decision.hidden, primary: decision.primary } : { hidden: decision.hidden };
-	} else {
-		delete next[SESSION_META_FOLDER_PICKER_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionFolderPickerDecision(
+  meta: SessionMeta | undefined,
+  decision: ISessionFolderPickerDecision | undefined,
+): SessionMeta | undefined {
+  const next: SessionMeta = { ...meta };
+  if (decision) {
+    next[SESSION_META_FOLDER_PICKER_KEY] =
+      decision.primary !== undefined
+        ? { hidden: decision.hidden, primary: decision.primary }
+        : { hidden: decision.hidden };
+  } else {
+    delete next[SESSION_META_FOLDER_PICKER_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /**
@@ -1467,100 +1680,112 @@ export function withSessionFolderPickerDecision(meta: SessionMeta | undefined, d
  * "unknown" from "known to be zero".
  */
 export interface ISessionGitState {
-	/** Whether the working directory has any Git remote. */
-	readonly hasGitRemote?: boolean;
-	/** Whether the working directory has a `github.com` git remote. */
-	readonly hasGitHubRemote?: boolean;
-	/** Current branch name. */
-	readonly branchName?: string;
-	/**
-	 * Whether `HEAD` is detached, which is why {@link branchName} is absent.
-	 * Distinguishes a legitimately branch-less checkout from git state left
-	 * behind by a probe that failed before it could resolve the branch.
-	 */
-	readonly isDetachedHead?: boolean;
-	/** Base branch the work targets (e.g. `main`). */
-	readonly baseBranchName?: string;
-	/**
-	 * Full ref of the base branch Branch Changes compares against and describes (`refs/heads/...` or
-	 * `refs/remotes/...`, e.g. `refs/remotes/origin/main`): the base recorded for the session, a short name recorded
-	 * earlier as the ref it resolves to; without a recorded base, the default branch's remote-tracking branch when it
-	 * exists, else the default branch. {@link baseBranchName} is the branch it names, without its remote.
-	 */
-	readonly baseBranchRef?: string;
-	/** Upstream tracking branch (e.g. `origin/feature`). */
-	readonly upstreamBranchName?: string;
-	/**
-	 * Default branch of the `origin` remote (e.g. `main`), read from
-	 * `refs/remotes/origin/HEAD`. Unlike {@link baseBranchName}, it is never
-	 * replaced by a configured base branch.
-	 */
-	readonly defaultBranchName?: string;
-	/** Remote-tracking branch of {@link defaultBranchName} (e.g. `origin/main`), present only when that ref exists. */
-	readonly defaultRemoteBranchName?: string;
-	/** Number of commits the upstream branch has ahead of the local branch. */
-	readonly incomingChanges?: number;
-	/** Number of commits the local branch has ahead of the upstream branch. */
-	readonly outgoingChanges?: number;
-	/** Number of files with uncommitted changes. */
-	readonly uncommittedChanges?: number;
-	/** Whether the current branch has commits not contained in its local base branch. */
-	readonly hasBaseBranchChanges?: boolean;
-	/** GitHub repository owner parsed from the working copy's GitHub remote (preferring `origin`, falling back to the first GitHub remote). */
-	readonly githubOwner?: string;
-	/** GitHub owner parsed from the current branch's upstream or push remote. */
-	readonly githubHeadOwner?: string;
-	/** GitHub repository name parsed from the working copy's GitHub remote (preferring `origin`, falling back to the first GitHub remote). */
-	readonly githubRepo?: string;
+  /** Whether the working directory has any Git remote. */
+  readonly hasGitRemote?: boolean;
+  /** Whether the working directory has a `github.com` git remote. */
+  readonly hasGitHubRemote?: boolean;
+  /** Current branch name. */
+  readonly branchName?: string;
+  /**
+   * Whether `HEAD` is detached, which is why {@link branchName} is absent.
+   * Distinguishes a legitimately branch-less checkout from git state left
+   * behind by a probe that failed before it could resolve the branch.
+   */
+  readonly isDetachedHead?: boolean;
+  /** Base branch the work targets (e.g. `main`). */
+  readonly baseBranchName?: string;
+  /**
+   * Full ref of the base branch Branch Changes compares against and describes (`refs/heads/...` or
+   * `refs/remotes/...`, e.g. `refs/remotes/origin/main`): the base recorded for the session, a short name recorded
+   * earlier as the ref it resolves to; without a recorded base, the default branch's remote-tracking branch when it
+   * exists, else the default branch. {@link baseBranchName} is the branch it names, without its remote.
+   */
+  readonly baseBranchRef?: string;
+  /** Upstream tracking branch (e.g. `origin/feature`). */
+  readonly upstreamBranchName?: string;
+  /**
+   * Default branch of the `origin` remote (e.g. `main`), read from
+   * `refs/remotes/origin/HEAD`. Unlike {@link baseBranchName}, it is never
+   * replaced by a configured base branch.
+   */
+  readonly defaultBranchName?: string;
+  /** Remote-tracking branch of {@link defaultBranchName} (e.g. `origin/main`), present only when that ref exists. */
+  readonly defaultRemoteBranchName?: string;
+  /** Number of commits the upstream branch has ahead of the local branch. */
+  readonly incomingChanges?: number;
+  /** Number of commits the local branch has ahead of the upstream branch. */
+  readonly outgoingChanges?: number;
+  /** Number of files with uncommitted changes. */
+  readonly uncommittedChanges?: number;
+  /** Whether the current branch has commits not contained in its local base branch. */
+  readonly hasBaseBranchChanges?: boolean;
+  /** GitHub repository owner parsed from the working copy's GitHub remote (preferring `origin`, falling back to the first GitHub remote). */
+  readonly githubOwner?: string;
+  /** GitHub owner parsed from the current branch's upstream or push remote. */
+  readonly githubHeadOwner?: string;
+  /** GitHub repository name parsed from the working copy's GitHub remote (preferring `origin`, falling back to the first GitHub remote). */
+  readonly githubRepo?: string;
 }
 
 export const enum SessionSourceControlOutcome {
-	Merge = 'merge',
-	PullRequest = 'pullRequest'
+  Merge = "merge",
+  PullRequest = "pullRequest",
 }
 
 /** Durable source-control workflow provenance for a session. */
 export interface ISessionSourceControlState {
-	readonly merge?: {
-		/** Resulting target-branch HEAD after the most recent successful merge. */
-		readonly commit: string;
-	};
-	readonly latestOutcome?: SessionSourceControlOutcome;
+  readonly merge?: {
+    /** Resulting target-branch HEAD after the most recent successful merge. */
+    readonly commit: string;
+  };
+  readonly latestOutcome?: SessionSourceControlOutcome;
 }
 
 /** Reads validated source-control workflow provenance from session metadata. */
-export function readSessionSourceControlState(meta: SessionMeta | undefined): ISessionSourceControlState | undefined {
-	const value = meta?.[SESSION_META_SOURCE_CONTROL_KEY];
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return undefined;
-	}
+export function readSessionSourceControlState(
+  meta: SessionMeta | undefined,
+): ISessionSourceControlState | undefined {
+  const value = meta?.[SESSION_META_SOURCE_CONTROL_KEY];
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
 
-	const raw = value as Record<string, unknown>;
-	let merge: ISessionSourceControlState['merge'];
-	const rawMerge = raw.merge;
-	if (rawMerge && typeof rawMerge === 'object' && !Array.isArray(rawMerge)) {
-		const commit = (rawMerge as Record<string, unknown>).commit;
-		merge = typeof commit === 'string' && commit.length > 0 ? { commit } : undefined;
-	}
+  const raw = value as Record<string, unknown>;
+  let merge: ISessionSourceControlState["merge"];
+  const rawMerge = raw.merge;
+  if (rawMerge && typeof rawMerge === "object" && !Array.isArray(rawMerge)) {
+    const commit = (rawMerge as Record<string, unknown>).commit;
+    merge =
+      typeof commit === "string" && commit.length > 0 ? { commit } : undefined;
+  }
 
-	const rawLatestOutcome = raw.latestOutcome;
-	const latestOutcome =
-		rawLatestOutcome === SessionSourceControlOutcome.Merge || rawLatestOutcome === SessionSourceControlOutcome.PullRequest ? rawLatestOutcome : undefined;
-	if (!merge && (!latestOutcome || latestOutcome === SessionSourceControlOutcome.Merge)) {
-		return undefined;
-	}
-	return { merge, latestOutcome };
+  const rawLatestOutcome = raw.latestOutcome;
+  const latestOutcome =
+    rawLatestOutcome === SessionSourceControlOutcome.Merge ||
+    rawLatestOutcome === SessionSourceControlOutcome.PullRequest
+      ? rawLatestOutcome
+      : undefined;
+  if (
+    !merge &&
+    (!latestOutcome || latestOutcome === SessionSourceControlOutcome.Merge)
+  ) {
+    return undefined;
+  }
+  return { merge, latestOutcome };
 }
 
 /** Returns session metadata with source-control workflow provenance updated. */
-export function withSessionSourceControlState(meta: SessionMeta | undefined, state: ISessionSourceControlState | undefined): SessionMeta | undefined {
-	const next: SessionMeta = { ...meta };
-	if (state) {
-		next[SESSION_META_SOURCE_CONTROL_KEY] = state;
-	} else {
-		delete next[SESSION_META_SOURCE_CONTROL_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionSourceControlState(
+  meta: SessionMeta | undefined,
+  state: ISessionSourceControlState | undefined,
+): SessionMeta | undefined {
+  const next: SessionMeta = { ...meta };
+  if (state) {
+    next[SESSION_META_SOURCE_CONTROL_KEY] = state;
+  } else {
+    delete next[SESSION_META_SOURCE_CONTROL_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /**
@@ -1573,27 +1798,27 @@ export function withSessionSourceControlState(meta: SessionMeta | undefined, sta
  * "unknown" from "known to be zero".
  */
 export interface ISessionGitHubState {
-	/** The owner of the GitHub repository. */
-	readonly owner?: string;
-	/** The name of the GitHub repository. */
-	readonly repo?: string;
-	/** GitHub pull request URLs found for the session's checkouts, most recent first. */
-	readonly pullRequestUrls?: readonly string[];
-	/** Pull requests that predate a folder-isolated session. An empty array is a captured baseline. */
-	readonly initialPullRequestUrls?: readonly string[];
-	/** Pull requests explicitly associated through user intent, most recent first. */
-	readonly associatedPullRequestUrls?: readonly string[];
-	/** Last host-observed state of {@link pullRequestStateUrl}. */
-	readonly pullRequestState?: 'open' | 'closed' | 'merged';
-	/** Pull request URL to which {@link pullRequestState} applies. */
-	readonly pullRequestStateUrl?: string;
-	/**
-	 * The name of the branch the most recent {@link pullRequestUrls} entry was found (or created) for.
-	 * A pull request always relates to a branch: when the working copy switches
-	 * to a different branch the host keeps reporting the known pull request but
-	 * resumes looking for one that belongs to the newly checked out branch.
-	 */
-	readonly pullRequestBranchName?: string;
+  /** The owner of the GitHub repository. */
+  readonly owner?: string;
+  /** The name of the GitHub repository. */
+  readonly repo?: string;
+  /** GitHub pull request URLs found for the session's checkouts, most recent first. */
+  readonly pullRequestUrls?: readonly string[];
+  /** Pull requests that predate a folder-isolated session. An empty array is a captured baseline. */
+  readonly initialPullRequestUrls?: readonly string[];
+  /** Pull requests explicitly associated through user intent, most recent first. */
+  readonly associatedPullRequestUrls?: readonly string[];
+  /** Last host-observed state of {@link pullRequestStateUrl}. */
+  readonly pullRequestState?: "open" | "closed" | "merged";
+  /** Pull request URL to which {@link pullRequestState} applies. */
+  readonly pullRequestStateUrl?: string;
+  /**
+   * The name of the branch the most recent {@link pullRequestUrls} entry was found (or created) for.
+   * A pull request always relates to a branch: when the working copy switches
+   * to a different branch the host keeps reporting the known pull request but
+   * resumes looking for one that belongs to the newly checked out branch.
+   */
+  readonly pullRequestBranchName?: string;
 }
 
 /**
@@ -1605,159 +1830,215 @@ export interface ISessionGitHubState {
  * keep their pull request affordances until the host has verified which branch
  * it actually belongs to.
  */
-export function hasSessionPullRequestForBranch(gitHubState: ISessionGitHubState | undefined, branchName: string | undefined): boolean {
-	if (!gitHubState?.pullRequestUrls?.length) {
-		return false;
-	}
-	return gitHubState.pullRequestBranchName === undefined || gitHubState.pullRequestBranchName === branchName;
+export function hasSessionPullRequestForBranch(
+  gitHubState: ISessionGitHubState | undefined,
+  branchName: string | undefined,
+): boolean {
+  if (!gitHubState?.pullRequestUrls?.length) {
+    return false;
+  }
+  return (
+    gitHubState.pullRequestBranchName === undefined ||
+    gitHubState.pullRequestBranchName === branchName
+  );
 }
 
 /** Returns pull requests related to the session rather than inherited from its folder checkout. */
-export function getSessionRelatedPullRequestUrls(gitHubState: ISessionGitHubState | undefined): readonly string[] {
-	const pullRequestUrls = gitHubState?.pullRequestUrls ?? [];
-	const initialPullRequestUrls = gitHubState?.initialPullRequestUrls;
-	const initialUrls = new Set(initialPullRequestUrls?.map(url => url.toLowerCase()) ?? []);
-	const associatedUrls = new Set(gitHubState?.associatedPullRequestUrls?.map(url => url.toLowerCase()) ?? []);
-	return pullRequestUrls.filter(url => !initialUrls.has(url.toLowerCase()) || associatedUrls.has(url.toLowerCase()));
+export function getSessionRelatedPullRequestUrls(
+  gitHubState: ISessionGitHubState | undefined,
+): readonly string[] {
+  const pullRequestUrls = gitHubState?.pullRequestUrls ?? [];
+  const initialPullRequestUrls = gitHubState?.initialPullRequestUrls;
+  const initialUrls = new Set(
+    initialPullRequestUrls?.map((url) => url.toLowerCase()) ?? [],
+  );
+  const associatedUrls = new Set(
+    gitHubState?.associatedPullRequestUrls?.map((url) => url.toLowerCase()) ??
+      [],
+  );
+  return pullRequestUrls.filter(
+    (url) =>
+      !initialUrls.has(url.toLowerCase()) ||
+      associatedUrls.has(url.toLowerCase()),
+  );
 }
 
 /** Maximum pull requests retained for a session. */
 export const MAX_SESSION_PULL_REQUEST_REFERENCES = 10;
 
 function normalizeSessionPullRequestUrls(urls: readonly string[]): string[] {
-	const normalizedUrls = urls.map(url => {
-		const match = /^https:\/\/(?<host>[^/]+)\/(?<owner>[^/]+)\/(?<repo>[^/]+)\/pull\/(?<number>\d+)\/?$/.exec(url);
-		const groups = match?.groups;
-		return groups ? `https://${groups.host.toLowerCase()}/${groups.owner}/${groups.repo}/pull/${groups.number}` : url;
-	});
-	return distinct(normalizedUrls, getPullRequestUrlKey).slice(0, MAX_SESSION_PULL_REQUEST_REFERENCES);
+  const normalizedUrls = urls.map((url) => {
+    const match =
+      /^https:\/\/(?<host>[^/]+)\/(?<owner>[^/]+)\/(?<repo>[^/]+)\/pull\/(?<number>\d+)\/?$/.exec(
+        url,
+      );
+    const groups = match?.groups;
+    return groups
+      ? `https://${groups.host.toLowerCase()}/${groups.owner}/${groups.repo}/pull/${groups.number}`
+      : url;
+  });
+  return distinct(normalizedUrls, getPullRequestUrlKey).slice(
+    0,
+    MAX_SESSION_PULL_REQUEST_REFERENCES,
+  );
 }
 
 /** Returns GitHub state with `pullRequestUrl` moved to the front of its bounded history. */
 export function withMostRecentSessionPullRequest(
-	gitHubState: ISessionGitHubState | undefined,
-	pullRequestUrl: string,
-	branchName: string
+  gitHubState: ISessionGitHubState | undefined,
+  pullRequestUrl: string,
+  branchName: string,
 ): ISessionGitHubState {
-	const pullRequestUrls = normalizeSessionPullRequestUrls([pullRequestUrl, ...(gitHubState?.pullRequestUrls ?? [])]);
-	const normalizedPullRequestUrl = pullRequestUrls[0]?.toLowerCase();
-	const stateApplies = gitHubState?.pullRequestStateUrl?.toLowerCase() === normalizedPullRequestUrl;
+  const pullRequestUrls = normalizeSessionPullRequestUrls([
+    pullRequestUrl,
+    ...(gitHubState?.pullRequestUrls ?? []),
+  ]);
+  const normalizedPullRequestUrl = pullRequestUrls[0]?.toLowerCase();
+  const stateApplies =
+    gitHubState?.pullRequestStateUrl?.toLowerCase() ===
+    normalizedPullRequestUrl;
 
-	return {
-		pullRequestUrls,
-		pullRequestBranchName: branchName,
-		...(stateApplies && gitHubState?.pullRequestState && gitHubState.pullRequestStateUrl
-			? { pullRequestState: gitHubState.pullRequestState, pullRequestStateUrl: gitHubState.pullRequestStateUrl }
-			: {})
-	};
+  return {
+    pullRequestUrls,
+    pullRequestBranchName: branchName,
+    ...(stateApplies &&
+    gitHubState?.pullRequestState &&
+    gitHubState.pullRequestStateUrl
+      ? {
+          pullRequestState: gitHubState.pullRequestState,
+          pullRequestStateUrl: gitHubState.pullRequestStateUrl,
+        }
+      : {}),
+  };
 }
 
 /** Returns state that promotes a pull request from the folder baseline into the session. */
 export function withMostRecentRelatedSessionPullRequest(
-	gitHubState: ISessionGitHubState | undefined,
-	pullRequestUrl: string,
-	branchName: string
+  gitHubState: ISessionGitHubState | undefined,
+  pullRequestUrl: string,
+  branchName: string,
 ): ISessionGitHubState {
-	const next = withMostRecentSessionPullRequest(gitHubState, pullRequestUrl, branchName);
-	const promotedUrl = normalizeSessionPullRequestUrls([pullRequestUrl])[0]?.toLowerCase();
-	const initialPullRequestUrls = gitHubState?.initialPullRequestUrls;
-	const associatedPullRequestUrls = normalizeSessionPullRequestUrls([pullRequestUrl, ...(gitHubState?.associatedPullRequestUrls ?? [])]);
-	return {
-		...next,
-		associatedPullRequestUrls,
-		...(initialPullRequestUrls !== undefined
-			? {
-					initialPullRequestUrls: initialPullRequestUrls.filter(url => url.toLowerCase() !== promotedUrl)
-				}
-			: {})
-	};
+  const next = withMostRecentSessionPullRequest(
+    gitHubState,
+    pullRequestUrl,
+    branchName,
+  );
+  const promotedUrl = normalizeSessionPullRequestUrls([
+    pullRequestUrl,
+  ])[0]?.toLowerCase();
+  const initialPullRequestUrls = gitHubState?.initialPullRequestUrls;
+  const associatedPullRequestUrls = normalizeSessionPullRequestUrls([
+    pullRequestUrl,
+    ...(gitHubState?.associatedPullRequestUrls ?? []),
+  ]);
+  return {
+    ...next,
+    associatedPullRequestUrls,
+    ...(initialPullRequestUrls !== undefined
+      ? {
+          initialPullRequestUrls: initialPullRequestUrls.filter(
+            (url) => url.toLowerCase() !== promotedUrl,
+          ),
+        }
+      : {}),
+  };
 }
 
 /** Returns state that records a pull request in the folder-session baseline. */
-export function withInitialSessionPullRequest(gitHubState: ISessionGitHubState | undefined, pullRequestUrl?: string): ISessionGitHubState {
-	return {
-		initialPullRequestUrls: normalizeSessionPullRequestUrls([...(pullRequestUrl ? [pullRequestUrl] : []), ...(gitHubState?.initialPullRequestUrls ?? [])])
-	};
+export function withInitialSessionPullRequest(
+  gitHubState: ISessionGitHubState | undefined,
+  pullRequestUrl?: string,
+): ISessionGitHubState {
+  return {
+    initialPullRequestUrls: normalizeSessionPullRequestUrls([
+      ...(pullRequestUrl ? [pullRequestUrl] : []),
+      ...(gitHubState?.initialPullRequestUrls ?? []),
+    ]),
+  };
 }
 
 /** Parses a Git state payload, dropping fields with invalid types. */
-export function parseSessionGitState(value: unknown): ISessionGitState | undefined {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return undefined;
-	}
-	const raw = value as Record<string, unknown>;
-	const result: {
-		hasGitRemote?: boolean;
-		hasGitHubRemote?: boolean;
-		branchName?: string;
-		isDetachedHead?: boolean;
-		baseBranchName?: string;
-		baseBranchRef?: string;
-		upstreamBranchName?: string;
-		defaultBranchName?: string;
-		defaultRemoteBranchName?: string;
-		incomingChanges?: number;
-		outgoingChanges?: number;
-		uncommittedChanges?: number;
-		hasBaseBranchChanges?: boolean;
-		githubOwner?: string;
-		githubHeadOwner?: string;
-		githubRepo?: string;
-	} = {};
-	if (typeof raw.hasGitRemote === 'boolean') {
-		result.hasGitRemote = raw.hasGitRemote;
-	}
-	if (typeof raw.hasGitHubRemote === 'boolean') {
-		result.hasGitHubRemote = raw.hasGitHubRemote;
-	}
-	if (typeof raw.branchName === 'string') {
-		result.branchName = raw.branchName;
-	}
-	if (typeof raw.isDetachedHead === 'boolean') {
-		result.isDetachedHead = raw.isDetachedHead;
-	}
-	if (typeof raw.baseBranchName === 'string') {
-		result.baseBranchName = raw.baseBranchName;
-	}
-	if (typeof raw.baseBranchRef === 'string') {
-		result.baseBranchRef = raw.baseBranchRef;
-	}
-	if (typeof raw.upstreamBranchName === 'string') {
-		result.upstreamBranchName = raw.upstreamBranchName;
-	}
-	if (typeof raw.defaultBranchName === 'string') {
-		result.defaultBranchName = raw.defaultBranchName;
-	}
-	if (typeof raw.defaultRemoteBranchName === 'string') {
-		result.defaultRemoteBranchName = raw.defaultRemoteBranchName;
-	}
-	if (typeof raw.incomingChanges === 'number') {
-		result.incomingChanges = raw.incomingChanges;
-	}
-	if (typeof raw.outgoingChanges === 'number') {
-		result.outgoingChanges = raw.outgoingChanges;
-	}
-	if (typeof raw.uncommittedChanges === 'number') {
-		result.uncommittedChanges = raw.uncommittedChanges;
-	}
-	if (typeof raw.hasBaseBranchChanges === 'boolean') {
-		result.hasBaseBranchChanges = raw.hasBaseBranchChanges;
-	}
-	if (typeof raw.githubOwner === 'string') {
-		result.githubOwner = raw.githubOwner;
-	}
-	if (typeof raw.githubHeadOwner === 'string') {
-		result.githubHeadOwner = raw.githubHeadOwner;
-	}
-	if (typeof raw.githubRepo === 'string') {
-		result.githubRepo = raw.githubRepo;
-	}
-	return result;
+export function parseSessionGitState(
+  value: unknown,
+): ISessionGitState | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+  const raw = value as Record<string, unknown>;
+  const result: {
+    hasGitRemote?: boolean;
+    hasGitHubRemote?: boolean;
+    branchName?: string;
+    isDetachedHead?: boolean;
+    baseBranchName?: string;
+    baseBranchRef?: string;
+    upstreamBranchName?: string;
+    defaultBranchName?: string;
+    defaultRemoteBranchName?: string;
+    incomingChanges?: number;
+    outgoingChanges?: number;
+    uncommittedChanges?: number;
+    hasBaseBranchChanges?: boolean;
+    githubOwner?: string;
+    githubHeadOwner?: string;
+    githubRepo?: string;
+  } = {};
+  if (typeof raw.hasGitRemote === "boolean") {
+    result.hasGitRemote = raw.hasGitRemote;
+  }
+  if (typeof raw.hasGitHubRemote === "boolean") {
+    result.hasGitHubRemote = raw.hasGitHubRemote;
+  }
+  if (typeof raw.branchName === "string") {
+    result.branchName = raw.branchName;
+  }
+  if (typeof raw.isDetachedHead === "boolean") {
+    result.isDetachedHead = raw.isDetachedHead;
+  }
+  if (typeof raw.baseBranchName === "string") {
+    result.baseBranchName = raw.baseBranchName;
+  }
+  if (typeof raw.baseBranchRef === "string") {
+    result.baseBranchRef = raw.baseBranchRef;
+  }
+  if (typeof raw.upstreamBranchName === "string") {
+    result.upstreamBranchName = raw.upstreamBranchName;
+  }
+  if (typeof raw.defaultBranchName === "string") {
+    result.defaultBranchName = raw.defaultBranchName;
+  }
+  if (typeof raw.defaultRemoteBranchName === "string") {
+    result.defaultRemoteBranchName = raw.defaultRemoteBranchName;
+  }
+  if (typeof raw.incomingChanges === "number") {
+    result.incomingChanges = raw.incomingChanges;
+  }
+  if (typeof raw.outgoingChanges === "number") {
+    result.outgoingChanges = raw.outgoingChanges;
+  }
+  if (typeof raw.uncommittedChanges === "number") {
+    result.uncommittedChanges = raw.uncommittedChanges;
+  }
+  if (typeof raw.hasBaseBranchChanges === "boolean") {
+    result.hasBaseBranchChanges = raw.hasBaseBranchChanges;
+  }
+  if (typeof raw.githubOwner === "string") {
+    result.githubOwner = raw.githubOwner;
+  }
+  if (typeof raw.githubHeadOwner === "string") {
+    result.githubHeadOwner = raw.githubHeadOwner;
+  }
+  if (typeof raw.githubRepo === "string") {
+    result.githubRepo = raw.githubRepo;
+  }
+  return result;
 }
 
 /** Reads the well-known Git state payload from {@link SessionMeta}. */
-export function readSessionGitState(meta: SessionMeta | undefined): ISessionGitState | undefined {
-	return parseSessionGitState(meta?.[SESSION_META_GIT_KEY]);
+export function readSessionGitState(
+  meta: SessionMeta | undefined,
+): ISessionGitState | undefined {
+  return parseSessionGitState(meta?.[SESSION_META_GIT_KEY]);
 }
 
 /**
@@ -1773,8 +2054,13 @@ export function readSessionGitState(meta: SessionMeta | undefined): ISessionGitS
  * or every caller would refresh in a loop against a repository that will never
  * report a branch.
  */
-export function needsSessionGitStateRefresh(gitState: ISessionGitState | undefined): boolean {
-	return gitState === undefined || (gitState.branchName === undefined && !gitState.isDetachedHead);
+export function needsSessionGitStateRefresh(
+  gitState: ISessionGitState | undefined,
+): boolean {
+  return (
+    gitState === undefined ||
+    (gitState.branchName === undefined && !gitState.isDetachedHead)
+  );
 }
 
 /**
@@ -1782,108 +2068,136 @@ export function needsSessionGitStateRefresh(gitState: ISessionGitState | undefin
  * `gitState`, or with the git slot removed if `gitState` is `undefined`.
  * Returns `undefined` if the result would be empty.
  */
-export function withSessionGitState(meta: SessionMeta | undefined, gitState: ISessionGitState | undefined): SessionMeta | undefined {
-	const next: { [key: string]: unknown } = { ...meta };
-	if (gitState !== undefined) {
-		next[SESSION_META_GIT_KEY] = gitState;
-	} else {
-		delete next[SESSION_META_GIT_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionGitState(
+  meta: SessionMeta | undefined,
+  gitState: ISessionGitState | undefined,
+): SessionMeta | undefined {
+  const next: { [key: string]: unknown } = { ...meta };
+  if (gitState !== undefined) {
+    next[SESSION_META_GIT_KEY] = gitState;
+  } else {
+    delete next[SESSION_META_GIT_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /** Parses Git state keyed by normalized working-directory scope. */
-export function parseSessionGitData(value: unknown): ReadonlyMap<string, ISessionGitState> {
-	const states = new Map<string, ISessionGitState>();
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return states;
-	}
+export function parseSessionGitData(
+  value: unknown,
+): ReadonlyMap<string, ISessionGitState> {
+  const states = new Map<string, ISessionGitState>();
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return states;
+  }
 
-	for (const [scopeId, raw] of Object.entries(value)) {
-		const state = parseSessionGitState(raw);
-		if (state) {
-			states.set(scopeId, state);
-		}
-	}
-	return states;
+  for (const [scopeId, raw] of Object.entries(value)) {
+    const state = parseSessionGitState(raw);
+    if (state) {
+      states.set(scopeId, state);
+    }
+  }
+  return states;
 }
 
 function parseStringMap(value: unknown): ReadonlyMap<string, string> {
-	const entries = new Map<string, string>();
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return entries;
-	}
-	for (const [key, raw] of Object.entries(value)) {
-		if (typeof raw === 'string') {
-			entries.set(key, raw);
-		}
-	}
-	return entries;
+  const entries = new Map<string, string>();
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return entries;
+  }
+  for (const [key, raw] of Object.entries(value)) {
+    if (typeof raw === "string") {
+      entries.set(key, raw);
+    }
+  }
+  return entries;
 }
 
 /** Reads Git state keyed by normalized working-directory scope. */
-export function readSessionGitData(meta: SessionSummaryMeta | undefined): ReadonlyMap<string, ISessionGitState> {
-	return parseSessionGitData(meta?.[SESSION_META_GIT_DATA_KEY]);
+export function readSessionGitData(
+  meta: SessionSummaryMeta | undefined,
+): ReadonlyMap<string, ISessionGitState> {
+  return parseSessionGitData(meta?.[SESSION_META_GIT_DATA_KEY]);
 }
 
-export function readWorkingDirectoryScopeIds(meta: SessionSummaryMeta | undefined): ReadonlyMap<string, string> {
-	return parseStringMap(meta?.[SESSION_META_WORKING_DIRECTORY_SCOPE_IDS_KEY]);
+export function readWorkingDirectoryScopeIds(
+  meta: SessionSummaryMeta | undefined,
+): ReadonlyMap<string, string> {
+  return parseStringMap(meta?.[SESSION_META_WORKING_DIRECTORY_SCOPE_IDS_KEY]);
 }
 
-function workingDirectoryScopeKey(workingDirectories: readonly string[]): string {
-	return JSON.stringify(workingDirectories);
+function workingDirectoryScopeKey(
+  workingDirectories: readonly string[],
+): string {
+  return JSON.stringify(workingDirectories);
 }
 
-export function readWorkingDirectoryScopeId(meta: SessionSummaryMeta | undefined, workingDirectories: readonly string[]): string {
-	return (
-		readWorkingDirectoryScopeIds(meta).get(workingDirectoryScopeKey(workingDirectories)) ??
-		getWorkingDirectoryScopeId(workingDirectories, getHostWorkingDirectoryUriComparer(meta))
-	);
+export function readWorkingDirectoryScopeId(
+  meta: SessionSummaryMeta | undefined,
+  workingDirectories: readonly string[],
+): string {
+  return (
+    readWorkingDirectoryScopeIds(meta).get(
+      workingDirectoryScopeKey(workingDirectories),
+    ) ??
+    getWorkingDirectoryScopeId(
+      workingDirectories,
+      getHostWorkingDirectoryUriComparer(meta),
+    )
+  );
 }
 
 export function withWorkingDirectoryScopeId(
-	meta: SessionSummaryMeta | undefined,
-	workingDirectories: readonly string[],
-	scopeId = getWorkingDirectoryScopeId(workingDirectories)
+  meta: SessionSummaryMeta | undefined,
+  workingDirectories: readonly string[],
+  scopeId = getWorkingDirectoryScopeId(workingDirectories),
 ): SessionSummaryMeta | undefined {
-	const scopes = new Map(readWorkingDirectoryScopeIds(meta));
-	scopes.set(workingDirectoryScopeKey(workingDirectories), scopeId);
-	const next: SessionSummaryMeta = { ...meta };
-	next[SESSION_META_WORKING_DIRECTORY_SCOPE_IDS_KEY] = Object.fromEntries(scopes);
-	return Object.keys(next).length > 0 ? next : undefined;
+  const scopes = new Map(readWorkingDirectoryScopeIds(meta));
+  scopes.set(workingDirectoryScopeKey(workingDirectories), scopeId);
+  const next: SessionSummaryMeta = { ...meta };
+  next[SESSION_META_WORKING_DIRECTORY_SCOPE_IDS_KEY] =
+    Object.fromEntries(scopes);
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /** Reads the Git state recorded for one normalized working-directory scope. */
-export function readFolderScopeGitState(meta: SessionSummaryMeta | undefined, scopeId: string): ISessionGitState | undefined {
-	return readSessionGitData(meta).get(scopeId);
+export function readFolderScopeGitState(
+  meta: SessionSummaryMeta | undefined,
+  scopeId: string,
+): ISessionGitState | undefined {
+  return readSessionGitData(meta).get(scopeId);
 }
 
 /** Returns `meta` with the Git state for one normalized working-directory scope replaced. */
 export function withFolderScopeGitState(
-	meta: SessionSummaryMeta | undefined,
-	scopeId: string,
-	gitState: ISessionGitState | undefined,
-	workingDirectories?: readonly string[]
+  meta: SessionSummaryMeta | undefined,
+  scopeId: string,
+  gitState: ISessionGitState | undefined,
+  workingDirectories?: readonly string[],
 ): SessionSummaryMeta | undefined {
-	const scopes = new Map(readSessionGitData(meta));
-	if (gitState !== undefined) {
-		scopes.set(scopeId, gitState);
-	} else {
-		scopes.delete(scopeId);
-	}
-	const next = withSessionGitData(meta, scopes);
-	return workingDirectories ? withWorkingDirectoryScopeId(next, workingDirectories, scopeId) : next;
+  const scopes = new Map(readSessionGitData(meta));
+  if (gitState !== undefined) {
+    scopes.set(scopeId, gitState);
+  } else {
+    scopes.delete(scopeId);
+  }
+  const next = withSessionGitData(meta, scopes);
+  return workingDirectories
+    ? withWorkingDirectoryScopeId(next, workingDirectories, scopeId)
+    : next;
 }
 
 /** Returns `meta` with all normalized working-directory Git states replaced. */
-export function withSessionGitData(meta: SessionSummaryMeta | undefined, scopes: ReadonlyMap<string, ISessionGitState>): SessionSummaryMeta | undefined {
-	const next: SessionSummaryMeta = { ...meta };
-	if (scopes.size > 0) {
-		next[SESSION_META_GIT_DATA_KEY] = Object.fromEntries(scopes);
-	} else {
-		delete next[SESSION_META_GIT_DATA_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionGitData(
+  meta: SessionSummaryMeta | undefined,
+  scopes: ReadonlyMap<string, ISessionGitState>,
+): SessionSummaryMeta | undefined {
+  const next: SessionSummaryMeta = { ...meta };
+  if (scopes.size > 0) {
+    next[SESSION_META_GIT_DATA_KEY] = Object.fromEntries(scopes);
+  } else {
+    delete next[SESSION_META_GIT_DATA_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /**
@@ -1893,82 +2207,98 @@ export function withSessionGitData(meta: SessionSummaryMeta | undefined, scopes:
  * directory. A session without working directories has no GitHub state. VS
  * Code-specific convention layered on top of the protocol's generic `_meta` bag.
  */
-export const SESSION_META_GITHUB_DATA_KEY = 'githubData';
+export const SESSION_META_GITHUB_DATA_KEY = "githubData";
 
 /** Host-authored folder keys keyed by their exact backend working directory. */
-export const SESSION_META_WORKING_DIRECTORY_KEYS_KEY = 'workingDirectoryKeys';
+export const SESSION_META_WORKING_DIRECTORY_KEYS_KEY = "workingDirectoryKeys";
 
 /**
  * Parses a GitHub state payload. Returns `undefined` when the value is not a
  * plain object (e.g. an array or a primitive). Individual fields with wrong
  * types are silently dropped so partial state still propagates.
  */
-export function parseSessionGitHubState(value: unknown): ISessionGitHubState | undefined {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return undefined;
-	}
-	const raw = value as Record<string, unknown>;
-	const result: {
-		owner?: string;
-		repo?: string;
-		pullRequestUrls?: readonly string[];
-		initialPullRequestUrls?: readonly string[];
-		associatedPullRequestUrls?: readonly string[];
-		pullRequestState?: 'open' | 'closed' | 'merged';
-		pullRequestStateUrl?: string;
-		pullRequestBranchName?: string;
-	} = {};
+export function parseSessionGitHubState(
+  value: unknown,
+): ISessionGitHubState | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+  const raw = value as Record<string, unknown>;
+  const result: {
+    owner?: string;
+    repo?: string;
+    pullRequestUrls?: readonly string[];
+    initialPullRequestUrls?: readonly string[];
+    associatedPullRequestUrls?: readonly string[];
+    pullRequestState?: "open" | "closed" | "merged";
+    pullRequestStateUrl?: string;
+    pullRequestBranchName?: string;
+  } = {};
 
-	if (typeof raw.owner === 'string') {
-		result.owner = raw.owner;
-	}
-	if (typeof raw.repo === 'string') {
-		result.repo = raw.repo;
-	}
-	const pullRequestUrls = Array.isArray(raw.pullRequestUrls)
-		? raw.pullRequestUrls.filter((url): url is string => typeof url === 'string')
-		: typeof raw.pullRequestUrl === 'string'
-			? [raw.pullRequestUrl]
-			: [];
-	if (pullRequestUrls.length > 0) {
-		result.pullRequestUrls = normalizeSessionPullRequestUrls(pullRequestUrls);
-	}
-	if (Array.isArray(raw.initialPullRequestUrls)) {
-		result.initialPullRequestUrls = normalizeSessionPullRequestUrls(raw.initialPullRequestUrls.filter((url): url is string => typeof url === 'string'));
-	}
-	if (Array.isArray(raw.associatedPullRequestUrls)) {
-		const associatedPullRequestUrls = normalizeSessionPullRequestUrls(
-			raw.associatedPullRequestUrls.filter((url): url is string => typeof url === 'string')
-		);
-		if (associatedPullRequestUrls.length > 0) {
-			result.associatedPullRequestUrls = associatedPullRequestUrls;
-		}
-	}
-	if (raw.pullRequestState === 'open' || raw.pullRequestState === 'closed' || raw.pullRequestState === 'merged') {
-		result.pullRequestState = raw.pullRequestState;
-	}
-	if (typeof raw.pullRequestStateUrl === 'string') {
-		result.pullRequestStateUrl = raw.pullRequestStateUrl;
-	}
-	if (typeof raw.pullRequestBranchName === 'string') {
-		result.pullRequestBranchName = raw.pullRequestBranchName;
-	}
-	return result;
+  if (typeof raw.owner === "string") {
+    result.owner = raw.owner;
+  }
+  if (typeof raw.repo === "string") {
+    result.repo = raw.repo;
+  }
+  const pullRequestUrls = Array.isArray(raw.pullRequestUrls)
+    ? raw.pullRequestUrls.filter(
+        (url): url is string => typeof url === "string",
+      )
+    : typeof raw.pullRequestUrl === "string"
+      ? [raw.pullRequestUrl]
+      : [];
+  if (pullRequestUrls.length > 0) {
+    result.pullRequestUrls = normalizeSessionPullRequestUrls(pullRequestUrls);
+  }
+  if (Array.isArray(raw.initialPullRequestUrls)) {
+    result.initialPullRequestUrls = normalizeSessionPullRequestUrls(
+      raw.initialPullRequestUrls.filter(
+        (url): url is string => typeof url === "string",
+      ),
+    );
+  }
+  if (Array.isArray(raw.associatedPullRequestUrls)) {
+    const associatedPullRequestUrls = normalizeSessionPullRequestUrls(
+      raw.associatedPullRequestUrls.filter(
+        (url): url is string => typeof url === "string",
+      ),
+    );
+    if (associatedPullRequestUrls.length > 0) {
+      result.associatedPullRequestUrls = associatedPullRequestUrls;
+    }
+  }
+  if (
+    raw.pullRequestState === "open" ||
+    raw.pullRequestState === "closed" ||
+    raw.pullRequestState === "merged"
+  ) {
+    result.pullRequestState = raw.pullRequestState;
+  }
+  if (typeof raw.pullRequestStateUrl === "string") {
+    result.pullRequestStateUrl = raw.pullRequestStateUrl;
+  }
+  if (typeof raw.pullRequestBranchName === "string") {
+    result.pullRequestBranchName = raw.pullRequestBranchName;
+  }
+  return result;
 }
 
 /** Parses a {@link SESSION_META_GITHUB_DATA_KEY} payload into the GitHub state of each folder, keyed by working-directory key. */
-export function parseSessionGitHubData(value: unknown): ReadonlyMap<string, ISessionGitHubState> {
-	const states = new Map<string, ISessionGitHubState>();
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return states;
-	}
-	for (const [folderKey, raw] of Object.entries(value)) {
-		const state = parseSessionGitHubState(raw);
-		if (state) {
-			states.set(folderKey, state);
-		}
-	}
-	return states;
+export function parseSessionGitHubData(
+  value: unknown,
+): ReadonlyMap<string, ISessionGitHubState> {
+  const states = new Map<string, ISessionGitHubState>();
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return states;
+  }
+  for (const [folderKey, raw] of Object.entries(value)) {
+    const state = parseSessionGitHubState(raw);
+    if (state) {
+      states.set(folderKey, state);
+    }
+  }
+  return states;
 }
 
 /**
@@ -1978,38 +2308,64 @@ export function parseSessionGitHubData(value: unknown): ReadonlyMap<string, ISes
  * value rather than its parent {@link SessionState}: the sessions provider stores and
  * reads a detached meta snapshot without retaining the owning state.
  */
-export function readSessionGitHubData(meta: SessionSummaryMeta | undefined): ReadonlyMap<string, ISessionGitHubState> {
-	return parseSessionGitHubData(meta?.[SESSION_META_GITHUB_DATA_KEY]);
+export function readSessionGitHubData(
+  meta: SessionSummaryMeta | undefined,
+): ReadonlyMap<string, ISessionGitHubState> {
+  return parseSessionGitHubData(meta?.[SESSION_META_GITHUB_DATA_KEY]);
 }
 
-export function readWorkingDirectoryKeys(meta: SessionSummaryMeta | undefined): ReadonlyMap<string, string> {
-	return parseStringMap(meta?.[SESSION_META_WORKING_DIRECTORY_KEYS_KEY]);
+export function readWorkingDirectoryKeys(
+  meta: SessionSummaryMeta | undefined,
+): ReadonlyMap<string, string> {
+  return parseStringMap(meta?.[SESSION_META_WORKING_DIRECTORY_KEYS_KEY]);
 }
 
-export function readWorkingDirectoryKey(meta: SessionSummaryMeta | undefined, workingDirectory: string): string {
-	return readWorkingDirectoryKeys(meta).get(workingDirectory) ?? getWorkingDirectoryKey(workingDirectory, getHostWorkingDirectoryUriComparer(meta));
+export function readWorkingDirectoryKey(
+  meta: SessionSummaryMeta | undefined,
+  workingDirectory: string,
+): string {
+  return (
+    readWorkingDirectoryKeys(meta).get(workingDirectory) ??
+    getWorkingDirectoryKey(
+      workingDirectory,
+      getHostWorkingDirectoryUriComparer(meta),
+    )
+  );
 }
 
 export function withWorkingDirectoryKey(
-	meta: SessionSummaryMeta | undefined,
-	workingDirectory: string,
-	folderKey = getWorkingDirectoryKey(workingDirectory)
+  meta: SessionSummaryMeta | undefined,
+  workingDirectory: string,
+  folderKey = getWorkingDirectoryKey(workingDirectory),
 ): SessionSummaryMeta | undefined {
-	const folders = new Map(readWorkingDirectoryKeys(meta));
-	folders.set(workingDirectory, folderKey);
-	const next: SessionSummaryMeta = { ...meta };
-	next[SESSION_META_WORKING_DIRECTORY_KEYS_KEY] = Object.fromEntries(folders);
-	return Object.keys(next).length > 0 ? next : undefined;
+  const folders = new Map(readWorkingDirectoryKeys(meta));
+  folders.set(workingDirectory, folderKey);
+  const next: SessionSummaryMeta = { ...meta };
+  next[SESSION_META_WORKING_DIRECTORY_KEYS_KEY] = Object.fromEntries(folders);
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /** Reads the GitHub state of the folder with working-directory key `folderKey`. */
-export function readFolderGitHubState(meta: SessionSummaryMeta | undefined, folderKey: string | undefined): ISessionGitHubState | undefined {
-	return folderKey === undefined ? undefined : readSessionGitHubData(meta).get(folderKey);
+export function readFolderGitHubState(
+  meta: SessionSummaryMeta | undefined,
+  folderKey: string | undefined,
+): ISessionGitHubState | undefined {
+  return folderKey === undefined
+    ? undefined
+    : readSessionGitHubData(meta).get(folderKey);
 }
 
 /** Reads the GitHub state of the session folder, the session's first working directory. */
-export function readSessionGitHubState(meta: SessionSummaryMeta | undefined, sessionWorkingDirectory: string | undefined): ISessionGitHubState | undefined {
-	return readFolderGitHubState(meta, sessionWorkingDirectory === undefined ? undefined : readWorkingDirectoryKey(meta, sessionWorkingDirectory));
+export function readSessionGitHubState(
+  meta: SessionSummaryMeta | undefined,
+  sessionWorkingDirectory: string | undefined,
+): ISessionGitHubState | undefined {
+  return readFolderGitHubState(
+    meta,
+    sessionWorkingDirectory === undefined
+      ? undefined
+      : readWorkingDirectoryKey(meta, sessionWorkingDirectory),
+  );
 }
 
 /**
@@ -2019,22 +2375,24 @@ export function readSessionGitHubState(meta: SessionSummaryMeta | undefined, ses
  * the result would be empty.
  */
 export function withFolderGitHubState(
-	meta: SessionSummaryMeta | undefined,
-	folderKey: string | undefined,
-	gitHubState: ISessionGitHubState | undefined,
-	workingDirectory?: string
+  meta: SessionSummaryMeta | undefined,
+  folderKey: string | undefined,
+  gitHubState: ISessionGitHubState | undefined,
+  workingDirectory?: string,
 ): SessionSummaryMeta | undefined {
-	if (folderKey === undefined) {
-		return meta;
-	}
-	const folders = new Map(readSessionGitHubData(meta));
-	if (gitHubState !== undefined) {
-		folders.set(folderKey, gitHubState);
-	} else {
-		folders.delete(folderKey);
-	}
-	const next = withSessionGitHubData(meta, folders);
-	return workingDirectory ? withWorkingDirectoryKey(next, workingDirectory, folderKey) : next;
+  if (folderKey === undefined) {
+    return meta;
+  }
+  const folders = new Map(readSessionGitHubData(meta));
+  if (gitHubState !== undefined) {
+    folders.set(folderKey, gitHubState);
+  } else {
+    folders.delete(folderKey);
+  }
+  const next = withSessionGitHubData(meta, folders);
+  return workingDirectory
+    ? withWorkingDirectoryKey(next, workingDirectory, folderKey)
+    : next;
 }
 
 /**
@@ -2043,40 +2401,59 @@ export function withFolderGitHubState(
  * follow this folder's pull request.
  */
 export function readSessionFolderGitHubState(
-	session: { readonly _meta?: SessionSummaryMeta; readonly workingDirectories?: readonly string[] } | undefined
+  session:
+    | {
+        readonly _meta?: SessionSummaryMeta;
+        readonly workingDirectories?: readonly string[];
+      }
+    | undefined,
 ): ISessionGitHubState | undefined {
-	return readSessionGitHubState(session?._meta, session?.workingDirectories?.[0]);
+  return readSessionGitHubState(
+    session?._meta,
+    session?.workingDirectories?.[0],
+  );
 }
 
 /** Returns `meta` with the GitHub state of the session folder, the session's first working directory, replaced. */
 export function withSessionGitHubState(
-	meta: SessionSummaryMeta | undefined,
-	sessionWorkingDirectory: string | undefined,
-	gitHubState: ISessionGitHubState | undefined
+  meta: SessionSummaryMeta | undefined,
+  sessionWorkingDirectory: string | undefined,
+  gitHubState: ISessionGitHubState | undefined,
 ): SessionSummaryMeta | undefined {
-	return withFolderGitHubState(meta, sessionWorkingDirectory === undefined ? undefined : getWorkingDirectoryKey(sessionWorkingDirectory), gitHubState);
+  return withFolderGitHubState(
+    meta,
+    sessionWorkingDirectory === undefined
+      ? undefined
+      : getWorkingDirectoryKey(sessionWorkingDirectory),
+    gitHubState,
+  );
 }
 
 /**
  * Returns `meta` with the GitHub state of every folder replaced by `folders`,
  * keyed by working-directory key. Returns `undefined` if the result would be empty.
  */
-export function withSessionGitHubData(meta: SessionSummaryMeta | undefined, folders: ReadonlyMap<string, ISessionGitHubState>): SessionSummaryMeta | undefined {
-	const next: { [key: string]: unknown } = { ...meta };
-	if (folders.size > 0) {
-		next[SESSION_META_GITHUB_DATA_KEY] = Object.fromEntries(folders);
-	} else {
-		delete next[SESSION_META_GITHUB_DATA_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionGitHubData(
+  meta: SessionSummaryMeta | undefined,
+  folders: ReadonlyMap<string, ISessionGitHubState>,
+): SessionSummaryMeta | undefined {
+  const next: { [key: string]: unknown } = { ...meta };
+  if (folders.size > 0) {
+    next[SESSION_META_GITHUB_DATA_KEY] = Object.fromEntries(folders);
+  } else {
+    delete next[SESSION_META_GITHUB_DATA_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /**
  * Reads the GitHub state a client supplies under {@link SESSION_META_GITHUB_KEY}
  * in a new session's configuration for the session folder.
  */
-export function readSessionGitHubStateInput(meta: SessionSummaryMeta | undefined): ISessionGitHubState | undefined {
-	return parseSessionGitHubState(meta?.[SESSION_META_GITHUB_KEY]);
+export function readSessionGitHubStateInput(
+  meta: SessionSummaryMeta | undefined,
+): ISessionGitHubState | undefined {
+  return parseSessionGitHubState(meta?.[SESSION_META_GITHUB_KEY]);
 }
 
 /**
@@ -2085,16 +2462,16 @@ export function readSessionGitHubStateInput(meta: SessionSummaryMeta | undefined
  * `undefined`. Returns `undefined` if the result would be empty.
  */
 export function withSessionGitHubStateInput(
-	meta: SessionSummaryMeta | undefined,
-	gitHubState: ISessionGitHubState | undefined
+  meta: SessionSummaryMeta | undefined,
+  gitHubState: ISessionGitHubState | undefined,
 ): SessionSummaryMeta | undefined {
-	const next: { [key: string]: unknown } = { ...meta };
-	if (gitHubState !== undefined) {
-		next[SESSION_META_GITHUB_KEY] = gitHubState;
-	} else {
-		delete next[SESSION_META_GITHUB_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+  const next: { [key: string]: unknown } = { ...meta };
+  if (gitHubState !== undefined) {
+    next[SESSION_META_GITHUB_KEY] = gitHubState;
+  } else {
+    delete next[SESSION_META_GITHUB_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /**
@@ -2105,18 +2482,25 @@ export function withSessionGitHubStateInput(
  * is dropped for a session without working directories.
  */
 export function withMigratedSessionGitHubState(
-	meta: SessionSummaryMeta | undefined,
-	sessionWorkingDirectory: string | undefined,
-	legacyState = readSessionGitHubStateInput(meta)
+  meta: SessionSummaryMeta | undefined,
+  sessionWorkingDirectory: string | undefined,
+  legacyState = readSessionGitHubStateInput(meta),
 ): SessionSummaryMeta | undefined {
-	const next: { [key: string]: unknown } = { ...meta };
-	delete next[SESSION_META_GITHUB_KEY];
-	const folderKey = sessionWorkingDirectory === undefined ? undefined : getWorkingDirectoryKey(sessionWorkingDirectory);
-	const withoutLegacy = Object.keys(next).length > 0 ? next : undefined;
-	if (!legacyState || folderKey === undefined || readFolderGitHubState(withoutLegacy, folderKey)) {
-		return withoutLegacy;
-	}
-	return withFolderGitHubState(withoutLegacy, folderKey, legacyState);
+  const next: { [key: string]: unknown } = { ...meta };
+  delete next[SESSION_META_GITHUB_KEY];
+  const folderKey =
+    sessionWorkingDirectory === undefined
+      ? undefined
+      : getWorkingDirectoryKey(sessionWorkingDirectory);
+  const withoutLegacy = Object.keys(next).length > 0 ? next : undefined;
+  if (
+    !legacyState ||
+    folderKey === undefined ||
+    readFolderGitHubState(withoutLegacy, folderKey)
+  ) {
+    return withoutLegacy;
+  }
+  return withFolderGitHubState(withoutLegacy, folderKey, legacyState);
 }
 
 /**
@@ -2124,20 +2508,28 @@ export function withMigratedSessionGitHubState(
  * `replacement`, for a folder whose checkout moved (for example into a
  * worktree). An existing entry for `replacement` is kept.
  */
-export function withReplacedFolderGitHubState(meta: SessionSummaryMeta | undefined, directory: string, replacement: string): SessionSummaryMeta | undefined {
-	const fromKey = getWorkingDirectoryKey(directory);
-	const toKey = getWorkingDirectoryKey(replacement);
-	const folders = readSessionGitHubData(meta);
-	const state = folders.get(fromKey);
-	if (fromKey === toKey || !state) {
-		return meta;
-	}
-	const next = new Map(folders);
-	next.delete(fromKey);
-	if (!next.has(toKey)) {
-		next.set(toKey, state);
-	}
-	return withWorkingDirectoryKey(withSessionGitHubData(meta, next), replacement, toKey);
+export function withReplacedFolderGitHubState(
+  meta: SessionSummaryMeta | undefined,
+  directory: string,
+  replacement: string,
+): SessionSummaryMeta | undefined {
+  const fromKey = getWorkingDirectoryKey(directory);
+  const toKey = getWorkingDirectoryKey(replacement);
+  const folders = readSessionGitHubData(meta);
+  const state = folders.get(fromKey);
+  if (fromKey === toKey || !state) {
+    return meta;
+  }
+  const next = new Map(folders);
+  next.delete(fromKey);
+  if (!next.has(toKey)) {
+    next.set(toKey, state);
+  }
+  return withWorkingDirectoryKey(
+    withSessionGitHubData(meta, next),
+    replacement,
+    toKey,
+  );
 }
 
 /**
@@ -2145,17 +2537,22 @@ export function withReplacedFolderGitHubState(meta: SessionSummaryMeta | undefin
  * deduplicated, including those of an original single-folder entry that was not
  * migrated yet (see {@link withMigratedSessionGitHubState}).
  */
-export function getAllSessionRelatedPullRequestUrls(meta: SessionSummaryMeta | undefined): readonly string[] {
-	const urls = new Map<string, string>();
-	for (const state of [readSessionGitHubStateInput(meta), ...readSessionGitHubData(meta).values()]) {
-		for (const url of getSessionRelatedPullRequestUrls(state)) {
-			const key = getPullRequestUrlKey(url);
-			if (!urls.has(key)) {
-				urls.set(key, url);
-			}
-		}
-	}
-	return [...urls.values()];
+export function getAllSessionRelatedPullRequestUrls(
+  meta: SessionSummaryMeta | undefined,
+): readonly string[] {
+  const urls = new Map<string, string>();
+  for (const state of [
+    readSessionGitHubStateInput(meta),
+    ...readSessionGitHubData(meta).values(),
+  ]) {
+    for (const url of getSessionRelatedPullRequestUrls(state)) {
+      const key = getPullRequestUrlKey(url);
+      if (!urls.has(key)) {
+        urls.set(key, url);
+      }
+    }
+  }
+  return [...urls.values()];
 }
 
 /**
@@ -2164,110 +2561,138 @@ export function getAllSessionRelatedPullRequestUrls(meta: SessionSummaryMeta | u
  * session). Used to bound recursive session creation. VS Code-specific convention
  * layered on top of the protocol's generic `_meta` bag.
  */
-export const SESSION_META_SPAWN_DEPTH_KEY = 'agentHost/sessionSpawnDepth';
+export const SESSION_META_SPAWN_DEPTH_KEY = "agentHost/sessionSpawnDepth";
 
 /**
  * Reads the `create_session` spawn depth from a {@link SessionSummaryMeta} bag,
  * returning `0` when the key is absent or not a finite number.
  */
-export function readSessionSpawnDepth(meta: SessionSummaryMeta | undefined): number {
-	const value = meta?.[SESSION_META_SPAWN_DEPTH_KEY];
-	return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+export function readSessionSpawnDepth(
+  meta: SessionSummaryMeta | undefined,
+): number {
+  const value = meta?.[SESSION_META_SPAWN_DEPTH_KEY];
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
 /**
  * Returns a new {@link SessionSummaryMeta} with the `create_session` spawn depth
  * set to `depth`, preserving any other keys in the bag.
  */
-export function withSessionSpawnDepth(meta: SessionSummaryMeta | undefined, depth: number): SessionSummaryMeta {
-	return { ...meta, [SESSION_META_SPAWN_DEPTH_KEY]: depth };
+export function withSessionSpawnDepth(
+  meta: SessionSummaryMeta | undefined,
+  depth: number,
+): SessionSummaryMeta {
+  return { ...meta, [SESSION_META_SPAWN_DEPTH_KEY]: depth };
 }
 
-export const SESSION_META_CREATED_BY_SESSION_KEY = 'agentHost/createdBySession';
-export const AH_META_CREATED_BY_SESSION_DB_KEY = 'agentHost.createdBySession';
+export const SESSION_META_CREATED_BY_SESSION_KEY = "agentHost/createdBySession";
+export const AH_META_CREATED_BY_SESSION_DB_KEY = "agentHost.createdBySession";
 
 export interface ISessionCreationReference {
-	readonly session: string;
-	readonly chat?: string;
-	readonly turnId?: string;
+  readonly session: string;
+  readonly chat?: string;
+  readonly turnId?: string;
 }
 
-export function readSessionCreationReference(meta: SessionSummaryMeta | undefined): ISessionCreationReference | undefined {
-	return parseSessionCreationReferenceValue(meta?.[SESSION_META_CREATED_BY_SESSION_KEY]);
+export function readSessionCreationReference(
+  meta: SessionSummaryMeta | undefined,
+): ISessionCreationReference | undefined {
+  return parseSessionCreationReferenceValue(
+    meta?.[SESSION_META_CREATED_BY_SESSION_KEY],
+  );
 }
 
-function parseSessionCreationReferenceValue(value: unknown): ISessionCreationReference | undefined {
-	if (!value || typeof value !== 'object') {
-		return undefined;
-	}
-	const candidate = value as { [key: string]: unknown };
-	if (typeof candidate.session !== 'string') {
-		return undefined;
-	}
-	return {
-		session: candidate.session,
-		...(typeof candidate.chat === 'string' ? { chat: candidate.chat } : {}),
-		...(typeof candidate.turnId === 'string' ? { turnId: candidate.turnId } : {})
-	};
+function parseSessionCreationReferenceValue(
+  value: unknown,
+): ISessionCreationReference | undefined {
+  if (!value || typeof value !== "object") {
+    return undefined;
+  }
+  const candidate = value as { [key: string]: unknown };
+  if (typeof candidate.session !== "string") {
+    return undefined;
+  }
+  return {
+    session: candidate.session,
+    ...(typeof candidate.chat === "string" ? { chat: candidate.chat } : {}),
+    ...(typeof candidate.turnId === "string"
+      ? { turnId: candidate.turnId }
+      : {}),
+  };
 }
 
-export function parseSessionCreationReference(value: string | undefined): ISessionCreationReference | undefined {
-	if (!value) {
-		return undefined;
-	}
-	try {
-		return readSessionCreationReference({ [SESSION_META_CREATED_BY_SESSION_KEY]: JSON.parse(value) });
-	} catch {
-		return undefined;
-	}
+export function parseSessionCreationReference(
+  value: string | undefined,
+): ISessionCreationReference | undefined {
+  if (!value) {
+    return undefined;
+  }
+  try {
+    return readSessionCreationReference({
+      [SESSION_META_CREATED_BY_SESSION_KEY]: JSON.parse(value),
+    });
+  } catch {
+    return undefined;
+  }
 }
 
-export function withSessionCreationReference(meta: SessionSummaryMeta | undefined, creationReference: ISessionCreationReference): SessionSummaryMeta {
-	return { ...meta, [SESSION_META_CREATED_BY_SESSION_KEY]: creationReference };
+export function withSessionCreationReference(
+  meta: SessionSummaryMeta | undefined,
+  creationReference: ISessionCreationReference,
+): SessionSummaryMeta {
+  return { ...meta, [SESSION_META_CREATED_BY_SESSION_KEY]: creationReference };
 }
 
-export const SESSION_META_COMPARISON_KEY = 'agentHost/sessionComparison';
+export const SESSION_META_COMPARISON_KEY = "agentHost/sessionComparison";
 
-export type AgentSessionComparisonRole = 'attempt' | 'judge' | 'synthesis';
+export type AgentSessionComparisonRole = "attempt" | "judge" | "synthesis";
 
 export interface IAgentSessionComparisonMetadata {
-	readonly id: string;
-	readonly role: AgentSessionComparisonRole;
-	readonly attemptIndex?: number;
-	readonly attemptCount: number;
+  readonly id: string;
+  readonly role: AgentSessionComparisonRole;
+  readonly attemptIndex?: number;
+  readonly attemptCount: number;
 }
 
-export function readSessionComparisonMetadata(meta: SessionSummaryMeta | undefined): IAgentSessionComparisonMetadata | undefined {
-	const value = meta?.[SESSION_META_COMPARISON_KEY];
-	if (!value || typeof value !== 'object') {
-		return undefined;
-	}
-	const candidate = value as { [key: string]: unknown };
-	if (
-		typeof candidate.id !== 'string' ||
-		candidate.id.length === 0 ||
-		candidate.id.length > 128 ||
-		(candidate.role !== 'attempt' && candidate.role !== 'judge' && candidate.role !== 'synthesis') ||
-		!Number.isInteger(candidate.attemptCount) ||
-		(candidate.attemptCount as number) < 2 ||
-		(candidate.attemptIndex !== undefined &&
-			(!Number.isInteger(candidate.attemptIndex) ||
-				(candidate.attemptIndex as number) < 0 ||
-				(candidate.attemptIndex as number) >= (candidate.attemptCount as number))) ||
-		(candidate.role === 'attempt') !== (candidate.attemptIndex !== undefined)
-	) {
-		return undefined;
-	}
-	return {
-		id: candidate.id,
-		role: candidate.role,
-		attemptIndex: candidate.attemptIndex as number | undefined,
-		attemptCount: candidate.attemptCount as number
-	};
+export function readSessionComparisonMetadata(
+  meta: SessionSummaryMeta | undefined,
+): IAgentSessionComparisonMetadata | undefined {
+  const value = meta?.[SESSION_META_COMPARISON_KEY];
+  if (!value || typeof value !== "object") {
+    return undefined;
+  }
+  const candidate = value as { [key: string]: unknown };
+  if (
+    typeof candidate.id !== "string" ||
+    candidate.id.length === 0 ||
+    candidate.id.length > 128 ||
+    (candidate.role !== "attempt" &&
+      candidate.role !== "judge" &&
+      candidate.role !== "synthesis") ||
+    !Number.isInteger(candidate.attemptCount) ||
+    (candidate.attemptCount as number) < 2 ||
+    (candidate.attemptIndex !== undefined &&
+      (!Number.isInteger(candidate.attemptIndex) ||
+        (candidate.attemptIndex as number) < 0 ||
+        (candidate.attemptIndex as number) >=
+          (candidate.attemptCount as number))) ||
+    (candidate.role === "attempt") !== (candidate.attemptIndex !== undefined)
+  ) {
+    return undefined;
+  }
+  return {
+    id: candidate.id,
+    role: candidate.role,
+    attemptIndex: candidate.attemptIndex as number | undefined,
+    attemptCount: candidate.attemptCount as number,
+  };
 }
 
-export function withSessionComparisonMetadata(meta: SessionSummaryMeta | undefined, comparison: IAgentSessionComparisonMetadata): SessionSummaryMeta {
-	return { ...meta, [SESSION_META_COMPARISON_KEY]: comparison };
+export function withSessionComparisonMetadata(
+  meta: SessionSummaryMeta | undefined,
+  comparison: IAgentSessionComparisonMetadata,
+): SessionSummaryMeta {
+  return { ...meta, [SESSION_META_COMPARISON_KEY]: comparison };
 }
 
 /**
@@ -2278,7 +2703,7 @@ export function withSessionComparisonMetadata(meta: SessionSummaryMeta | undefin
  * full session state. VS Code-specific convention layered on the protocol's
  * generic `_meta` bag.
  */
-export const SESSION_META_WORKSPACELESS_KEY = 'workspaceless';
+export const SESSION_META_WORKSPACELESS_KEY = "workspaceless";
 
 /**
  * Session-database metadata key recording whether a session is workspace-less (a
@@ -2287,16 +2712,19 @@ export const SESSION_META_WORKSPACELESS_KEY = 'workspaceless';
  * `listSessions`; agents only read it (e.g. to pick the workspace-less system prompt
  * on resume) and never persist it themselves.
  */
-export const AH_META_WORKSPACELESS_DB_KEY = 'agentHost.workspaceless';
+export const AH_META_WORKSPACELESS_DB_KEY = "agentHost.workspaceless";
 
 /** Session-database marker indicating that retained turns include workspace-transition boundaries. */
-export const AH_META_HAS_WORKSPACE_TRANSITIONS_DB_KEY = 'agentHost.hasWorkspaceTransitions';
+export const AH_META_HAS_WORKSPACE_TRANSITIONS_DB_KEY =
+  "agentHost.hasWorkspaceTransitions";
 
 /** Summary metadata mirror of {@link AH_META_HAS_WORKSPACE_TRANSITIONS_DB_KEY}. */
-export const SESSION_META_HAS_WORKSPACE_TRANSITIONS_KEY = 'hasWorkspaceTransitions';
+export const SESSION_META_HAS_WORKSPACE_TRANSITIONS_KEY =
+  "hasWorkspaceTransitions";
 
 /** Blocks turns for a session whose provider could not be detached from an untrusted working directory. */
-export const AH_META_WORKSPACE_CONVERSION_QUARANTINED_DB_KEY = 'agentHost.workspaceConversionQuarantined';
+export const AH_META_WORKSPACE_CONVERSION_QUARANTINED_DB_KEY =
+  "agentHost.workspaceConversionQuarantined";
 
 /**
  * Session-database metadata key recording whether a session is archived. Written by
@@ -2306,57 +2734,76 @@ export const AH_META_WORKSPACE_CONVERSION_QUARANTINED_DB_KEY = 'agentHost.worksp
  * {@link AH_META_IS_DONE_DB_KEY} is the legacy name kept for sessions persisted before
  * the rename; readers fall back to it when {@link AH_META_IS_ARCHIVED_DB_KEY} is absent.
  */
-export const AH_META_IS_ARCHIVED_DB_KEY = 'isArchived';
+export const AH_META_IS_ARCHIVED_DB_KEY = "isArchived";
 
 /** Timestamp written only when merged-session cleanup automatically archives a session. */
-export const AH_META_AUTO_ARCHIVED_AT_DB_KEY = 'agentHost.autoArchivedAt';
+export const AH_META_AUTO_ARCHIVED_AT_DB_KEY = "agentHost.autoArchivedAt";
 
 /** Legacy metadata key for the archived flag; see {@link AH_META_IS_ARCHIVED_DB_KEY}. */
-export const AH_META_IS_DONE_DB_KEY = 'isDone';
+export const AH_META_IS_DONE_DB_KEY = "isDone";
 
 /**
  * Session-database metadata key recording the session aggregate read state. The
  * in-memory truth is {@link SessionStatus.IsRead}; chat state is stored separately.
  */
-export const AH_META_IS_READ_DB_KEY = 'isRead';
+export const AH_META_IS_READ_DB_KEY = "isRead";
 
 /** Session-database metadata key recording the default chat's independent read state. */
-export const AH_META_DEFAULT_CHAT_IS_READ_DB_KEY = 'defaultChatIsRead';
+export const AH_META_DEFAULT_CHAT_IS_READ_DB_KEY = "defaultChatIsRead";
 
 /** Returns `status` with `flag` set or cleared. */
-export function withSessionStatusFlag(status: SessionStatus, flag: SessionStatus, set: boolean): SessionStatus {
-	return set ? status | flag : status & ~flag;
+export function withSessionStatusFlag(
+  status: SessionStatus,
+  flag: SessionStatus,
+  set: boolean,
+): SessionStatus {
+  return set ? status | flag : status & ~flag;
 }
 
 /** Whether the {@link SessionStatus.IsRead} flag bit is set. */
-export function isSessionStatusRead(status: SessionStatus | undefined): boolean {
-	return status !== undefined && (status & SessionStatus.IsRead) !== 0;
+export function isSessionStatusRead(
+  status: SessionStatus | undefined,
+): boolean {
+  return status !== undefined && (status & SessionStatus.IsRead) !== 0;
 }
 
 /**
  * Whether a chat participates in the containing session's aggregate read state.
  * Tool/subagent/hidden chats retain exact per-chat state without making the session unread.
  */
-export function isChatInSessionReadAggregate(resource: ProtocolURI, origin?: ChatOrigin, interactivity?: ChatInteractivity): boolean {
-	return origin?.kind !== ChatOriginKind.Tool && interactivity !== ChatInteractivity.Hidden;
+export function isChatInSessionReadAggregate(
+  resource: ProtocolURI,
+  origin?: ChatOrigin,
+  interactivity?: ChatInteractivity,
+): boolean {
+  return (
+    origin?.kind !== ChatOriginKind.Tool &&
+    interactivity !== ChatInteractivity.Hidden
+  );
 }
 
 /** Whether the {@link SessionStatus.IsArchived} flag bit is set. */
-export function isSessionStatusArchived(status: SessionStatus | undefined): boolean {
-	return status !== undefined && (status & SessionStatus.IsArchived) !== 0;
+export function isSessionStatusArchived(
+  status: SessionStatus | undefined,
+): boolean {
+  return status !== undefined && (status & SessionStatus.IsArchived) !== 0;
 }
 
 /** Reads the archive flag from current chat status or a legacy AHP 0.9 summary. */
-export function isSessionChatArchived(chat: SessionChatSummary & { readonly archived?: boolean }): boolean {
-	return isSessionStatusArchived(chat.status) || chat.archived === true;
+export function isSessionChatArchived(
+  chat: SessionChatSummary & { readonly archived?: boolean },
+): boolean {
+  return isSessionStatusArchived(chat.status) || chat.archived === true;
 }
 
 /**
  * Reads the workspace-less marker from {@link SessionSummaryMeta}. Returns
  * `true` only when the well-known key is present and set to boolean `true`.
  */
-export function readSessionWorkspaceless(meta: SessionSummaryMeta | undefined): boolean {
-	return meta?.[SESSION_META_WORKSPACELESS_KEY] === true;
+export function readSessionWorkspaceless(
+  meta: SessionSummaryMeta | undefined,
+): boolean {
+  return meta?.[SESSION_META_WORKSPACELESS_KEY] === true;
 }
 
 /**
@@ -2364,56 +2811,72 @@ export function readSessionWorkspaceless(meta: SessionSummaryMeta | undefined): 
  * or with the slot removed when `workspaceless` is `false`. Returns `undefined`
  * if the result would be empty.
  */
-export function withSessionWorkspaceless(meta: SessionSummaryMeta | undefined, workspaceless: boolean): SessionSummaryMeta | undefined {
-	const next: { [key: string]: unknown } = { ...meta };
-	if (workspaceless) {
-		next[SESSION_META_WORKSPACELESS_KEY] = true;
-	} else {
-		delete next[SESSION_META_WORKSPACELESS_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionWorkspaceless(
+  meta: SessionSummaryMeta | undefined,
+  workspaceless: boolean,
+): SessionSummaryMeta | undefined {
+  const next: { [key: string]: unknown } = { ...meta };
+  if (workspaceless) {
+    next[SESSION_META_WORKSPACELESS_KEY] = true;
+  } else {
+    delete next[SESSION_META_WORKSPACELESS_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /**
  * Summary `_meta` key listing the scratch folders (host-allocated per-chat folders of workspace-less
  * sessions) a session uses, as an array of folder URI strings.
  */
-export const SessionScratchFoldersMetaKey = 'vscode.scratchFolders';
+export const SessionScratchFoldersMetaKey = "vscode.scratchFolders";
 
 /** Reads the scratch folders of a session summary; `[]` when absent or not an array of non-empty strings. */
-export function readSessionScratchFolders(meta: SessionSummaryMeta | undefined): readonly string[] {
-	const value = meta?.[SessionScratchFoldersMetaKey];
-	if (!Array.isArray(value) || !value.every(folder => typeof folder === 'string' && folder.length > 0)) {
-		return [];
-	}
-	return value;
+export function readSessionScratchFolders(
+  meta: SessionSummaryMeta | undefined,
+): readonly string[] {
+  const value = meta?.[SessionScratchFoldersMetaKey];
+  if (
+    !Array.isArray(value) ||
+    !value.every((folder) => typeof folder === "string" && folder.length > 0)
+  ) {
+    return [];
+  }
+  return value;
 }
 
 /** Returns a new {@link SessionSummaryMeta} listing `folders`, or without the slot when `folders` is empty; `undefined` if the result would be empty. */
-export function withSessionScratchFolders(meta: SessionSummaryMeta | undefined, folders: readonly string[]): SessionSummaryMeta | undefined {
-	const next: { [key: string]: unknown } = { ...meta };
-	if (folders.length > 0) {
-		next[SessionScratchFoldersMetaKey] = [...folders];
-	} else {
-		delete next[SessionScratchFoldersMetaKey];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionScratchFolders(
+  meta: SessionSummaryMeta | undefined,
+  folders: readonly string[],
+): SessionSummaryMeta | undefined {
+  const next: { [key: string]: unknown } = { ...meta };
+  if (folders.length > 0) {
+    next[SessionScratchFoldersMetaKey] = [...folders];
+  } else {
+    delete next[SessionScratchFoldersMetaKey];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /** Whether retained turns in this session include host-owned workspace transitions. */
-export function readSessionHasWorkspaceTransitions(meta: SessionSummaryMeta | undefined): boolean {
-	return meta?.[SESSION_META_HAS_WORKSPACE_TRANSITIONS_KEY] === true;
+export function readSessionHasWorkspaceTransitions(
+  meta: SessionSummaryMeta | undefined,
+): boolean {
+  return meta?.[SESSION_META_HAS_WORKSPACE_TRANSITIONS_KEY] === true;
 }
 
 /** Returns summary metadata with the workspace-transition history marker updated. */
-export function withSessionHasWorkspaceTransitions(meta: SessionSummaryMeta | undefined, hasTransitions: boolean): SessionSummaryMeta | undefined {
-	const next: { [key: string]: unknown } = { ...meta };
-	if (hasTransitions) {
-		next[SESSION_META_HAS_WORKSPACE_TRANSITIONS_KEY] = true;
-	} else {
-		delete next[SESSION_META_HAS_WORKSPACE_TRANSITIONS_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionHasWorkspaceTransitions(
+  meta: SessionSummaryMeta | undefined,
+  hasTransitions: boolean,
+): SessionSummaryMeta | undefined {
+  const next: { [key: string]: unknown } = { ...meta };
+  if (hasTransitions) {
+    next[SESSION_META_HAS_WORKSPACE_TRANSITIONS_KEY] = true;
+  } else {
+    delete next[SESSION_META_HAS_WORKSPACE_TRANSITIONS_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /**
@@ -2422,33 +2885,49 @@ export function withSessionHasWorkspaceTransitions(meta: SessionSummaryMeta | un
  * project, which a client may offer as locations of its folder. A VS Code convention layered on the protocol's `_meta`:
  * a host that omits it isolates chats all the same, and a client that ignores it lists no such worktree.
  */
-export const SESSION_META_ISOLATED_CHAT_WORKTREES_KEY = 'vscode.isolatedChatWorktrees';
+export const SESSION_META_ISOLATED_CHAT_WORKTREES_KEY =
+  "vscode.isolatedChatWorktrees";
 
 /** The isolated chat worktrees a session's summary metadata lists; none where it lists none, or not as strings. */
-export function readSessionIsolatedChatWorktrees(meta: SessionSummaryMeta | undefined): readonly string[] {
-	const value = meta?.[SESSION_META_ISOLATED_CHAT_WORKTREES_KEY];
-	return Array.isArray(value) ? value.filter((directory): directory is string => typeof directory === 'string' && directory.length > 0) : [];
+export function readSessionIsolatedChatWorktrees(
+  meta: SessionSummaryMeta | undefined,
+): readonly string[] {
+  const value = meta?.[SESSION_META_ISOLATED_CHAT_WORKTREES_KEY];
+  return Array.isArray(value)
+    ? value.filter(
+        (directory): directory is string =>
+          typeof directory === "string" && directory.length > 0,
+      )
+    : [];
 }
 
 /** Returns summary metadata listing `worktrees` as the session's isolated chat worktrees, without the key when there are none. */
-export function withSessionIsolatedChatWorktrees(meta: SessionSummaryMeta | undefined, worktrees: readonly string[]): SessionSummaryMeta | undefined {
-	const next: { [key: string]: unknown } = { ...meta };
-	if (worktrees.length) {
-		next[SESSION_META_ISOLATED_CHAT_WORKTREES_KEY] = [...worktrees];
-	} else {
-		delete next[SESSION_META_ISOLATED_CHAT_WORKTREES_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionIsolatedChatWorktrees(
+  meta: SessionSummaryMeta | undefined,
+  worktrees: readonly string[],
+): SessionSummaryMeta | undefined {
+  const next: { [key: string]: unknown } = { ...meta };
+  if (worktrees.length) {
+    next[SESSION_META_ISOLATED_CHAT_WORKTREES_KEY] = [...worktrees];
+  } else {
+    delete next[SESSION_META_ISOLATED_CHAT_WORKTREES_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /** Whether a provider-native session has not yet been adopted by the host. */
-export function readSessionExternal(meta: SessionSummaryMeta | undefined): boolean {
-	return meta?.[SESSION_META_EXTERNAL_KEY] === true;
+export function readSessionExternal(
+  meta: SessionSummaryMeta | undefined,
+): boolean {
+  return meta?.[SESSION_META_EXTERNAL_KEY] === true;
 }
 
 /** Writes an explicit external flag so clearing it survives serialization and metadata-only refreshes. */
-export function withSessionExternal(meta: SessionSummaryMeta | undefined, external: boolean): SessionSummaryMeta {
-	return { ...meta, [SESSION_META_EXTERNAL_KEY]: external };
+export function withSessionExternal(
+  meta: SessionSummaryMeta | undefined,
+  external: boolean,
+): SessionSummaryMeta {
+  return { ...meta, [SESSION_META_EXTERNAL_KEY]: external };
 }
 
 /**
@@ -2458,16 +2937,20 @@ export function withSessionExternal(meta: SessionSummaryMeta | undefined, extern
  * the user opens it. Cleared implicitly once the session is adopted (it no
  * longer surfaces as adoptable).
  */
-export const SESSION_META_EHCLI_ADOPTABLE_KEY = 'ehcliAdoptable';
+export const SESSION_META_EHCLI_ADOPTABLE_KEY = "ehcliAdoptable";
 
 /** Whether the session is an un-adopted legacy Copilot CLI session surfaced as adoptable. */
-export function readSessionEhcliAdoptable(meta: SessionSummaryMeta | undefined): boolean {
-	return meta?.[SESSION_META_EHCLI_ADOPTABLE_KEY] === true;
+export function readSessionEhcliAdoptable(
+  meta: SessionSummaryMeta | undefined,
+): boolean {
+  return meta?.[SESSION_META_EHCLI_ADOPTABLE_KEY] === true;
 }
 
 /** Returns a new {@link SessionSummaryMeta} with the adoptable-legacy marker set. */
-export function withSessionEhcliAdoptable(meta: SessionSummaryMeta | undefined): SessionSummaryMeta {
-	return { ...meta, [SESSION_META_EHCLI_ADOPTABLE_KEY]: true };
+export function withSessionEhcliAdoptable(
+  meta: SessionSummaryMeta | undefined,
+): SessionSummaryMeta {
+  return { ...meta, [SESSION_META_EHCLI_ADOPTABLE_KEY]: true };
 }
 
 /**
@@ -2476,25 +2959,30 @@ export function withSessionEhcliAdoptable(meta: SessionSummaryMeta | undefined):
  * survives adoption, so consumers can keep treating the session as legacy for
  * the rest of its life — a migrated session must not change how it is listed.
  */
-export const AH_META_EHCLI_ADOPTED_DB_KEY = 'agentHost.ehcliAdopted';
+export const AH_META_EHCLI_ADOPTED_DB_KEY = "agentHost.ehcliAdopted";
 
 /** `_meta` key mirroring {@link AH_META_EHCLI_ADOPTED_DB_KEY} on a summary. */
-export const SESSION_META_EHCLI_ADOPTED_KEY = 'ehcliAdopted';
+export const SESSION_META_EHCLI_ADOPTED_KEY = "ehcliAdopted";
 
 /** Whether the session was adopted from a legacy Copilot CLI chat. */
-export function readSessionEhcliAdopted(meta: SessionSummaryMeta | undefined): boolean {
-	return meta?.[SESSION_META_EHCLI_ADOPTED_KEY] === true;
+export function readSessionEhcliAdopted(
+  meta: SessionSummaryMeta | undefined,
+): boolean {
+  return meta?.[SESSION_META_EHCLI_ADOPTED_KEY] === true;
 }
 
 /** Returns a copy of `meta` with the adopted-legacy provenance marker updated. */
-export function withSessionEhcliAdopted(meta: SessionSummaryMeta | undefined, adopted: boolean): SessionSummaryMeta | undefined {
-	const next: { [key: string]: unknown } = { ...meta };
-	if (adopted) {
-		next[SESSION_META_EHCLI_ADOPTED_KEY] = true;
-	} else {
-		delete next[SESSION_META_EHCLI_ADOPTED_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withSessionEhcliAdopted(
+  meta: SessionSummaryMeta | undefined,
+  adopted: boolean,
+): SessionSummaryMeta | undefined {
+  const next: { [key: string]: unknown } = { ...meta };
+  if (adopted) {
+    next[SESSION_META_EHCLI_ADOPTED_KEY] = true;
+  } else {
+    delete next[SESSION_META_EHCLI_ADOPTED_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /**
@@ -2505,23 +2993,28 @@ export function withSessionEhcliAdopted(meta: SessionSummaryMeta | undefined, ad
  * per-turn changeset (see the chat editor fallback) can target exactly that
  * turn and never a post-adoption one.
  */
-export const AH_META_EHCLI_LAST_TURN_DB_KEY = 'agentHost.ehcliLastMigratedTurn';
+export const AH_META_EHCLI_LAST_TURN_DB_KEY = "agentHost.ehcliLastMigratedTurn";
 
 /** `_meta` key mirroring {@link AH_META_EHCLI_LAST_TURN_DB_KEY} on a summary. */
-export const SESSION_META_EHCLI_LAST_TURN_KEY = 'ehcliLastMigratedTurn';
+export const SESSION_META_EHCLI_LAST_TURN_KEY = "ehcliLastMigratedTurn";
 
 /** The id of the last turn migrated when the legacy Copilot CLI session was adopted, if recorded. */
-export function readSessionEhcliLastMigratedTurn(meta: SessionSummaryMeta | undefined): string | undefined {
-	const value = meta?.[SESSION_META_EHCLI_LAST_TURN_KEY];
-	return typeof value === 'string' && value ? value : undefined;
+export function readSessionEhcliLastMigratedTurn(
+  meta: SessionSummaryMeta | undefined,
+): string | undefined {
+  const value = meta?.[SESSION_META_EHCLI_LAST_TURN_KEY];
+  return typeof value === "string" && value ? value : undefined;
 }
 
 /** Returns a copy of `meta` with the last-migrated-turn marker set, or unchanged when `turnId` is empty. */
-export function withSessionEhcliLastMigratedTurn(meta: SessionSummaryMeta | undefined, turnId: string | undefined): SessionSummaryMeta | undefined {
-	if (!turnId) {
-		return meta;
-	}
-	return { ...meta, [SESSION_META_EHCLI_LAST_TURN_KEY]: turnId };
+export function withSessionEhcliLastMigratedTurn(
+  meta: SessionSummaryMeta | undefined,
+  turnId: string | undefined,
+): SessionSummaryMeta | undefined {
+  if (!turnId) {
+    return meta;
+  }
+  return { ...meta, [SESSION_META_EHCLI_LAST_TURN_KEY]: turnId };
 }
 
 /**
@@ -2531,8 +3024,10 @@ export function withSessionEhcliLastMigratedTurn(meta: SessionSummaryMeta | unde
  * repository; agent-host-native worktree sessions are deliberately not surfaced
  * in a window opened on their source repository.
  */
-export function readSessionMatchesByProjectRoot(meta: SessionSummaryMeta | undefined): boolean {
-	return readSessionEhcliAdoptable(meta) || readSessionEhcliAdopted(meta);
+export function readSessionMatchesByProjectRoot(
+  meta: SessionSummaryMeta | undefined,
+): boolean {
+  return readSessionEhcliAdoptable(meta) || readSessionEhcliAdopted(meta);
 }
 
 // ---- RootState _meta accessors ---------------------------------------------
@@ -2550,7 +3045,7 @@ export type RootMeta = Record<string, unknown>;
  * This is a VS Code-specific convention layered on top of the protocol's
  * generic `_meta` bag — the protocol itself does not know about build info.
  */
-export const ROOT_META_HOST_BUILD_KEY = 'hostBuild';
+export const ROOT_META_HOST_BUILD_KEY = "hostBuild";
 
 /**
  * Build information about the program hosting the agent host (the VS Code CLI),
@@ -2562,26 +3057,28 @@ export const ROOT_META_HOST_BUILD_KEY = 'hostBuild';
  * a particular field should omit it.
  */
 export interface IHostBuildInfo {
-	/** Product version (e.g. `1.96.0`). */
-	readonly version: string;
-	/** Commit SHA of the build, if known. */
-	readonly commit?: string;
-	/** Build date (ISO 8601), if known. */
-	readonly date?: string;
-	/** Release quality (e.g. `stable`, `insider`), if known. */
-	readonly quality?: string;
+  /** Product version (e.g. `1.96.0`). */
+  readonly version: string;
+  /** Commit SHA of the build, if known. */
+  readonly commit?: string;
+  /** Build date (ISO 8601), if known. */
+  readonly date?: string;
+  /** Release quality (e.g. `stable`, `insider`), if known. */
+  readonly quality?: string;
 }
 
 /**
  * Derives {@link IHostBuildInfo} from the host's {@link IProductService}.
  */
-export function hostBuildInfoFromProduct(productService: IProductService): IHostBuildInfo {
-	return {
-		version: productService.version,
-		commit: productService.commit,
-		date: productService.date,
-		quality: productService.quality
-	};
+export function hostBuildInfoFromProduct(
+  productService: IProductService,
+): IHostBuildInfo {
+  return {
+    version: productService.version,
+    commit: productService.commit,
+    date: productService.date,
+    quality: productService.quality,
+  };
 }
 
 /**
@@ -2590,29 +3087,36 @@ export function hostBuildInfoFromProduct(productService: IProductService): IHost
  * key is not a plain object with a string `version`. Optional fields with wrong
  * types are silently dropped.
  */
-export function readHostBuildInfo(state: RootState | undefined): IHostBuildInfo | undefined {
-	const meta = state?._meta;
-	const value = meta?.[ROOT_META_HOST_BUILD_KEY];
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
-		return undefined;
-	}
-	const raw = value as Record<string, unknown>;
-	if (typeof raw.version !== 'string') {
-		return undefined;
-	}
-	const result: { version: string; commit?: string; date?: string; quality?: string } = {
-		version: raw.version
-	};
-	if (typeof raw.commit === 'string') {
-		result.commit = raw.commit;
-	}
-	if (typeof raw.date === 'string') {
-		result.date = raw.date;
-	}
-	if (typeof raw.quality === 'string') {
-		result.quality = raw.quality;
-	}
-	return result;
+export function readHostBuildInfo(
+  state: RootState | undefined,
+): IHostBuildInfo | undefined {
+  const meta = state?._meta;
+  const value = meta?.[ROOT_META_HOST_BUILD_KEY];
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return undefined;
+  }
+  const raw = value as Record<string, unknown>;
+  if (typeof raw.version !== "string") {
+    return undefined;
+  }
+  const result: {
+    version: string;
+    commit?: string;
+    date?: string;
+    quality?: string;
+  } = {
+    version: raw.version,
+  };
+  if (typeof raw.commit === "string") {
+    result.commit = raw.commit;
+  }
+  if (typeof raw.date === "string") {
+    result.date = raw.date;
+  }
+  if (typeof raw.quality === "string") {
+    result.quality = raw.quality;
+  }
+  return result;
 }
 
 /**
@@ -2620,14 +3124,17 @@ export function readHostBuildInfo(state: RootState | undefined): IHostBuildInfo 
  * `buildInfo`, or with the slot removed if `buildInfo` is `undefined`. Returns
  * `undefined` if the result would be empty.
  */
-export function withHostBuildInfo(meta: RootMeta | undefined, buildInfo: IHostBuildInfo | undefined): RootMeta | undefined {
-	const next: { [key: string]: unknown } = { ...meta };
-	if (buildInfo !== undefined) {
-		next[ROOT_META_HOST_BUILD_KEY] = buildInfo;
-	} else {
-		delete next[ROOT_META_HOST_BUILD_KEY];
-	}
-	return Object.keys(next).length > 0 ? next : undefined;
+export function withHostBuildInfo(
+  meta: RootMeta | undefined,
+  buildInfo: IHostBuildInfo | undefined,
+): RootMeta | undefined {
+  const next: { [key: string]: unknown } = { ...meta };
+  if (buildInfo !== undefined) {
+    next[ROOT_META_HOST_BUILD_KEY] = buildInfo;
+  } else {
+    delete next[ROOT_META_HOST_BUILD_KEY];
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
 }
 
 /**
@@ -2635,15 +3142,17 @@ export function withHostBuildInfo(meta: RootMeta | undefined, buildInfo: IHostBu
  * e.g. `1.96.0 (commit abc1234, 2024-01-02T03:04:05Z, insider)`.
  */
 export function formatHostBuildInfo(info: IHostBuildInfo): string {
-	const details: string[] = [];
-	if (info.commit) {
-		details.push(`commit ${info.commit}`);
-	}
-	if (info.date) {
-		details.push(info.date);
-	}
-	if (info.quality) {
-		details.push(info.quality);
-	}
-	return details.length > 0 ? `${info.version} (${details.join(', ')})` : info.version;
+  const details: string[] = [];
+  if (info.commit) {
+    details.push(`commit ${info.commit}`);
+  }
+  if (info.date) {
+    details.push(info.date);
+  }
+  if (info.quality) {
+    details.push(info.quality);
+  }
+  return details.length > 0
+    ? `${info.version} (${details.join(", ")})`
+    : info.version;
 }

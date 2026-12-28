@@ -3,4 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export { readWorkingDirectoryKeyPolicy, withWorkingDirectoryKeyPolicy, type WorkingDirectoryKeyPolicy } from './vscode/agentWorkingDirectoryKeyPolicyMeta.js';
+export {
+  readWorkingDirectoryKeyPolicy,
+  withWorkingDirectoryKeyPolicy,
+  type WorkingDirectoryKeyPolicy,
+} from "./vscode/agentWorkingDirectoryKeyPolicyMeta.js";

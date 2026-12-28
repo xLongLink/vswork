@@ -3,16 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from '@vswork/core/common/uri.js';
-import { createDecorator } from '../../instantiation/common/instantiation.js';
+import { URI } from "@vswork/core/common/uri.js";
+import { createDecorator } from "../../instantiation/common/instantiation.js";
 
-export const IChecksumService = createDecorator<IChecksumService>('checksumService');
+export const IChecksumService =
+  createDecorator<IChecksumService>("checksumService");
 
 export interface IChecksumService {
-	readonly _serviceBrand: undefined;
+  readonly _serviceBrand: undefined;
 
-	/**
-	 * Computes the checksum of the contents of the resource.
-	 */
-	checksum(resource: URI): Promise<string>;
+  /**
+   * Computes the checksum of the contents of the resource.
+   */
+  checksum(resource: URI): Promise<string>;
 }

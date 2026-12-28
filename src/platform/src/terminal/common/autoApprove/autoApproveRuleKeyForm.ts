@@ -12,17 +12,19 @@
  * @returns The distinct key forms as a sorted, comma-separated list, or
  * `undefined` when there are no keys.
  */
-export function getTerminalAutoApproveRuleKeyForms(keys: readonly string[]): string | undefined {
-	if (keys.length === 0) {
-		return undefined;
-	}
-	const keyForms = new Set(
-		keys.map(key => {
-			if (/^\/.+\/[dgimsuvy]*$/.test(key)) {
-				return 'regex';
-			}
-			return key.includes('/') || key.includes('\\') ? 'path' : 'plain';
-		})
-	);
-	return [...keyForms].sort().join(',');
+export function getTerminalAutoApproveRuleKeyForms(
+  keys: readonly string[],
+): string | undefined {
+  if (keys.length === 0) {
+    return undefined;
+  }
+  const keyForms = new Set(
+    keys.map((key) => {
+      if (/^\/.+\/[dgimsuvy]*$/.test(key)) {
+        return "regex";
+      }
+      return key.includes("/") || key.includes("\\") ? "path" : "plain";
+    }),
+  );
+  return [...keyForms].sort().join(",");
 }
