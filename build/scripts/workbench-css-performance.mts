@@ -744,7 +744,7 @@ function prepareCode(): Promise<void> {
   return new Promise((resolve, reject) => {
     const child = spawn(
       process.execPath,
-      [path.join(options.codeRoot, "build", "lib", "preLaunch.ts")],
+      [path.join(options.codeRoot, "build", "shared", "launch.ts")],
       {
         cwd: options.codeRoot,
         env: process.env,

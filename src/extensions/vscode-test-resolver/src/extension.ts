@@ -312,29 +312,15 @@ export function activate(context: vscode.ExtensionContext) {
             { env },
           );
         } else if (!commit) {
-          // dev mode
-          const serverCommand =
-            process.platform === "win32" ? "code-server.bat" : "code-server.sh";
-          const vscodePath = path.resolve(
-            path.join(context.extensionPath, "..", "..", ".."),
-          );
-          const serverCommandPath = path.join(
-            vscodePath,
-            "build",
-            "scripts",
-            serverCommand,
-          );
-
+          const vscodePath = path.resolve(context.extensionPath, "../../..");
+          const launcher = "src/server/build/dev.mts";
           outputChannel.appendLine(
-            `Launching server: "${serverCommandPath}" ${commandArgs.join(" ")}`,
+            `Launching server: bun ${launcher} ${commandArgs.join(" ")}`,
           );
-          const shell = process.platform === "win32";
-          // Skip prelaunch to avoid redownloading electron while it may be in use
           env.VSCODE_SKIP_PRELAUNCH = "1";
-          extHostProcess = cp.spawn(serverCommandPath, commandArgs, {
+          extHostProcess = cp.spawn("bun", [launcher, ...commandArgs], {
             env,
             cwd: vscodePath,
-            shell,
           });
         } else {
           const extensionToInstall =

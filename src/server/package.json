@@ -13,7 +13,7 @@
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
 		"clean": "bun build/index.ts clean",
-		"dev": "bun build/index.ts assemble && bun build/dev.mts",
+		"dev": "bun build/dev.mts",
 		"bundle": "bun build/index.ts bundle",
 		"bundle:web": "bun build/index.ts bundle:web",
 		"package": "bun build/index.ts package",

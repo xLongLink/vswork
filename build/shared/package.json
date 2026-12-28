@@ -5,6 +5,8 @@
 	"exports": {
 		".": "./project.ts",
 		"./layout": "./layout.ts",
+		"./launch": "./launch.ts",
+		"./startServer": "./startServer.mts",
 		"./transpile": "./transpile.ts",
 		"./compile": "./compile.ts"
 	}

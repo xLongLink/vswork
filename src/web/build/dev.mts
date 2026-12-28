@@ -3,10 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  parseServerArgs,
-  startServer,
-} from "../../../build/scripts/startServer.mts";
+import { parseServerArgs, startServer } from "@vswork/build/startServer";
+import { getBuiltInExtensions } from "../../../build/lib/builtInExtensions.ts";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -30,7 +28,7 @@ async function main() {
 
   if (args.help) {
     console.log(
-      "./build/scripts/code-web.sh|bat[, folderMountPath[, options]]\n" +
+      "bun run --cwd src/web dev [folderMountPath] [options]\n" +
         "                           Start with an empty workspace and no folder opened in explorer\n" +
         "  folderMountPath          Open local folder (eg: use `.` to open current directory)\n" +
         "  --playground             Include the vscode-web-playground extension\n",
@@ -51,7 +49,7 @@ async function main() {
     serverArgs.push("--port", PORT);
   }
 
-  // only use `./build/scripts/code-web.sh --playground` to add vscode-web-playground extension by default.
+  await getBuiltInExtensions();
   if (enabled) {
     serverArgs.push("--extensionPath", WEB_DEV_EXTENSIONS_ROOT);
     serverArgs.push("--folder-uri", "memfs:///sample-folder");
