@@ -20,7 +20,7 @@ suite('ArcTracker', () => {
 	ensureDependenciesAreSet();
 
 	const fixturesOutDir = FileAccess.asFileUri('vs/workbench/contrib/editTelemetry/test/node/data').fsPath;
-	const fixturesSrcDir = resolve(fixturesOutDir).replaceAll('\\', '/').replace('/out/vs/workbench/', '/src/vs/workbench/');
+	const fixturesSrcDir = resolve(fixturesOutDir).replaceAll('\\', '/').replace('/out/vs/workbench/', '/src/workbench/src/');
 
 	function getData(name: string): IEdits {
 		const path = join(fixturesSrcDir, name + '.edits.w.json');

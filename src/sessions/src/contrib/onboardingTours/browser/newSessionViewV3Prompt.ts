@@ -43,12 +43,7 @@ import {
 	IGitHubRecentUserWork
 } from '@vswork/workbench/contrib/sessions/browser/github/fetchers/githubRecentUserWorkFetcher.js';
 import { IGitHubService } from '@vswork/workbench/contrib/sessions/browser/github/githubService.js';
-import {
-	computeIssueIcon,
-	computePullRequestIcon,
-	GitHubIssueState,
-	GitHubPullRequestState
-} from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { computeIssueIcon, computePullRequestIcon, GitHubIssueState, GitHubPullRequestState } from '@vswork/workbench/contrib/sessions/common/github/types.js';
 import { resolveGitHubRepositoryFromGitConfig } from '@vswork/workbench/contrib/sessions/browser/gitHubRepositoryResolver.js';
 import {
 	NEW_SESSION_VIEW_V3_GITHUB_PROMPT_VARIATION,

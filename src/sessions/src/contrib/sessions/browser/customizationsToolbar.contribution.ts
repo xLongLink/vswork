@@ -33,10 +33,7 @@ import { autorun, IObservable } from '@vswork/core/common/observable.js';
 import { Button } from '@vswork/core/browser/ui/button/button.js';
 import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
-import {
-	AICustomizationManagementSection,
-	IAICustomizationWorkspaceService
-} from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { AICustomizationManagementSection, IAICustomizationWorkspaceService } from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
 import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import { ICustomizationHarnessService } from '@vswork/workbench/contrib/chat/common/customizationHarnessService.js';
 import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
@@ -47,10 +44,7 @@ import {
 	IAICustomizationMcpServerCountService
 } from '@vswork/workbench/contrib/sessions/browser/customizationMcpServerCount.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
-import {
-	IOpenAICustomizationsCommandOptions,
-	OPEN_AI_CUSTOMIZATIONS_COMMAND_ID
-} from '@vswork/workbench/contrib/sessions/browser/customizationsConstants.js';
+import { IOpenAICustomizationsCommandOptions, OPEN_AI_CUSTOMIZATIONS_COMMAND_ID } from '@vswork/workbench/contrib/sessions/browser/customizationsConstants.js';
 import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import {
 	ICustomizationItemConfig,
@@ -64,10 +58,7 @@ import {
 	SESSIONS_SIDEBAR_CUSTOMIZATIONS_CATEGORIES_SETTING,
 	SessionsSidebarCustomizationsCategories
 } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
-import {
-	ChatCustomizationsActionViewItem,
-	ChatCustomizationsHover
-} from '@vswork/workbench/contrib/chat/browser/aiCustomization/chatCustomizationsHover.js';
+import { ChatCustomizationsActionViewItem, ChatCustomizationsHover } from '@vswork/workbench/contrib/chat/browser/aiCustomization/chatCustomizationsHover.js';
 import {
 	observeVisibleSectionBadge,
 	observeVisibleSectionsBadge

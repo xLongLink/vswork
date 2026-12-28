@@ -16,16 +16,7 @@ import { Emitter, Event as VSCodeEvent } from '@vswork/core/common/event.js';
 import { DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ResourceMap } from '@vswork/core/common/map.js';
 import { KeyCode } from '@vswork/core/common/keyCodes.js';
-import {
-	autorun,
-	constObservable,
-	derived,
-	IObservable,
-	IReader,
-	ISettableObservable,
-	observableValue,
-	transaction
-} from '@vswork/core/common/observable.js';
+import { autorun, constObservable, derived, IObservable, IReader, ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';

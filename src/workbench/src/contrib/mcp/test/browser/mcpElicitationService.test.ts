@@ -11,13 +11,7 @@ import { constObservable } from '@vswork/core/common/observable.js';
 import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
-import {
-	INotification,
-	INotificationService,
-	NoOpNotification,
-	NotificationsFilter,
-	Severity
-} from '@vswork/platform/notification/common/notification.js';
+import { INotification, INotificationService, NoOpNotification, NotificationsFilter, Severity } from '@vswork/platform/notification/common/notification.js';
 import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
 import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';

@@ -31,11 +31,7 @@ import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { getManagedSupportUrl, IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
-import {
-	COPILOT_HYDRA_FUSION_MAX_MODEL_ID,
-	COPILOT_HYDRA_FUSION_MODEL_ID,
-	isCopilotHydraFusionModelId
-} from '@vswork/agents/common/copilotCliConfig.js';
+import { COPILOT_HYDRA_FUSION_MAX_MODEL_ID, COPILOT_HYDRA_FUSION_MODEL_ID, isCopilotHydraFusionModelId } from '@vswork/agents/common/copilotCliConfig.js';
 import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import {
 	COPILOT_VENDOR_ID,

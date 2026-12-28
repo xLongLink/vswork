@@ -16,7 +16,7 @@ suite('Webview service worker', () => {
 
 	function readWorkerSource(): string {
 		const compiledDir = FileAccess.asFileUri('vs/workbench/contrib/webview/test/node').fsPath;
-		const sourceDir = resolve(compiledDir).replaceAll('\\', '/').replace('/out/vs/workbench/', '/src/vs/workbench/');
+		const sourceDir = resolve(compiledDir).replaceAll('\\', '/').replace('/out/vs/workbench/', '/src/workbench/src/');
 		return readFileSync(join(sourceDir, '../../browser/pre/service-worker.js'), 'utf8');
 	}
 

@@ -20,12 +20,7 @@ import { IAgentHostFilterService } from '@vswork/workbench/contrib/sessions/comm
 import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import { ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
-import {
-	BlockedSessionReason,
-	BlockedSessions,
-	describeBlockedSessions,
-	IBlockedSession
-} from '@vswork/workbench/contrib/sessions/browser/blockedSessions.js';
+import { BlockedSessionReason, BlockedSessions, describeBlockedSessions, IBlockedSession } from '@vswork/workbench/contrib/sessions/browser/blockedSessions.js';
 import { BlockedSessionsCIFixModel } from './blockedSessionsCIFixModel.js';
 import { IApprovedSession } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
 import { getFirstApprovalAcrossChats } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListHelpers.js';

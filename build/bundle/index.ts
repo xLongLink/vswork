@@ -26,7 +26,7 @@ const REPO_ROOT = path.dirname(path.dirname(import.meta.dirname));
 const commit = getVersion(REPO_ROOT);
 const quality = (product as { quality?: string }).quality;
 const version = (quality && quality !== 'stable') ? `${packageJson.version}-${quality}` : packageJson.version;
-import { stageSources } from "../client/transpile.ts";
+import { stageSources } from '../client/transpile.ts';
 
 async function bundleMobile() {
 	const outDir = `${mobileDirectory}/out`;

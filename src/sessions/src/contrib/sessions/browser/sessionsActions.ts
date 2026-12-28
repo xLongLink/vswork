@@ -171,10 +171,7 @@ import { logSessionsInteraction, SessionsInteractionSource } from '@vswork/workb
 import { NEW_SESSION_ACTION_ID, NEW_SESSION_IN_CHAT_WINDOW_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 import { IWindowCommandContext } from '@vswork/workbench/common/windowCommandContext.js';
 import { groupSessionsForPicker } from './sessionsPicker.js';
-import {
-	getSessionConversationActionId,
-	SESSION_CONVERSATION_SIDE_CHATS_GROUP
-} from '@vswork/workbench/contrib/sessions/browser/sessionConversationGroups.js';
+import { getSessionConversationActionId, SESSION_CONVERSATION_SIDE_CHATS_GROUP } from '@vswork/workbench/contrib/sessions/browser/sessionConversationGroups.js';
 import { SessionsList } from '@vswork/workbench/contrib/sessions/browser/views/sessionsList.js';
 import {
 	ISessionChatItem,

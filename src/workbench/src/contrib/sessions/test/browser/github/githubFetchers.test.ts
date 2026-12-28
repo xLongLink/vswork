@@ -18,12 +18,7 @@ import { PullRequestsClient } from '@vswork/platform/github/common/core/pullRequ
 import { createTestPullRequestResponse, FixtureApiRequestProvider } from '@vswork/platform/github/test/common/githubClientTestUtils.js';
 import { GitHubRequestError } from '@vswork/platform/github/common/githubTypes.js';
 import { GitHubCredential } from '@vswork/platform/github/common/githubCredentialService.js';
-import {
-	PullRequestCore,
-	PullRequestFragment,
-	PullRequestSnapshot,
-	PullRequestSubscription
-} from '@vswork/platform/github/common/githubPullRequestService.js';
+import { PullRequestCore, PullRequestFragment, PullRequestSnapshot, PullRequestSubscription } from '@vswork/platform/github/common/githubPullRequestService.js';
 import { IGitHubClient } from '@vswork/platform/github/common/githubService.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { IWorkbenchGitHubService } from '../../../../../services/github/common/githubService.js';

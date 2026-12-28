@@ -65,11 +65,7 @@ import { MouseWheelClassifier } from '@vswork/core/browser/ui/scrollbar/scrollab
 import { IMouseWheelEvent, StandardWheelEvent } from '@vswork/core/browser/mouseEvent.js';
 import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 import { AccessibilitySignal, IAccessibilitySignalService } from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
-import {
-	scrollbarSliderActiveBackground,
-	scrollbarSliderBackground,
-	scrollbarSliderHoverBackground
-} from '@vswork/platform/theme/common/colorRegistry.js';
+import { scrollbarSliderActiveBackground, scrollbarSliderBackground, scrollbarSliderHoverBackground } from '@vswork/platform/theme/common/colorRegistry.js';
 import { XtermAddonImporter } from './xtermAddonImporter.js';
 import { equals } from '@vswork/core/common/objects.js';
 import type { IProgressState } from '@xterm/addon-progress';

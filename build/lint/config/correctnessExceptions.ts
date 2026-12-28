@@ -79,7 +79,7 @@ export const correctnessExceptions: LintOverride[] = [
 			'src/core/src/amdX.ts',
 			'src/core/src/common/stopwatch.ts',
 			'src/core/src/common/worker/webWorkerBootstrap.ts',
-			'src/vs/monaco.d.ts',
+			'src/editor/src/monaco.d.ts',
 			'src/workbench/src/contrib/notebook/browser/view/renderers/webviewPreloads.ts',
 		],
 		rules: { 'no-shadow-restricted-names': 'off' },

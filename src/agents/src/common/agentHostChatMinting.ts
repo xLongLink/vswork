@@ -5,7 +5,13 @@
 
 import { generateUuid } from '@vswork/core/common/uuid.js';
 import { isShapedChatUri, uuidFromSha1 } from './agentHostChatIdentity.js';
-import { AHP_CHAT_SCHEME, buildChatUri, buildDefaultChatUri, buildSubagentChatUri, getAgentHostChatId } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import {
+	AHP_CHAT_SCHEME,
+	buildChatUri,
+	buildDefaultChatUri,
+	buildSubagentChatUri,
+	getAgentHostChatId
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 /**
  * The spelling new chats of a session use. It follows the session's recorded

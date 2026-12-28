@@ -28,12 +28,7 @@ import {
 	IConfigurationValue
 } from '@vswork/platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
-import {
-	ExtensionIdentifier,
-	IChatFileContribution,
-	IExtensionDescription,
-	TargetPlatform
-} from '@vswork/platform/extensions/common/extensions.js';
+import { ExtensionIdentifier, IChatFileContribution, IExtensionDescription, TargetPlatform } from '@vswork/platform/extensions/common/extensions.js';
 import { IFileContent, IFileService, IReadFileOptions } from '@vswork/platform/files/common/files.js';
 import { FileService } from '@vswork/platform/files/common/fileService.js';
 import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';

@@ -9,15 +9,7 @@ import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';
 import { cancelOnDispose } from '@vswork/core/common/cancellation.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
-import {
-	autorun,
-	derived,
-	IObservable,
-	IReaderWithStore,
-	ISettableObservable,
-	observableSignal,
-	observableValue
-} from '@vswork/core/common/observable.js';
+import { autorun, derived, IObservable, IReaderWithStore, ISettableObservable, observableSignal, observableValue } from '@vswork/core/common/observable.js';
 import { language } from '@vswork/core/common/platform.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { localize } from '@vswork/core/nls.js';

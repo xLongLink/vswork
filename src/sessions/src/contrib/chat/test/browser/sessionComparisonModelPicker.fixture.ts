@@ -10,11 +10,7 @@ import { IStorageService, InMemoryStorageService } from '@vswork/platform/storag
 import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { ChatEntitlement } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
 import { renderPicker } from '@vswork/workbench/test/browser/componentFixtures/chat/tabbedModelPicker.fixture.js';
-import {
-	ComponentFixtureContext,
-	defineComponentFixture,
-	defineThemedFixtureGroup
-} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { SessionComparisonModelSelection } from '@vswork/workbench/contrib/sessions/browser/chat/sessionComparisonModelSelection.js';
 
 type ComparisonPickerState = 'single' | 'empty' | 'attempts' | 'judge' | 'synthesizer' | 'folderless';

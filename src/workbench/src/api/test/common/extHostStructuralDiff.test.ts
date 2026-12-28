@@ -12,13 +12,7 @@ import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { mock } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { Range } from '@vswork/editor/common/core/range.js';
-import {
-	StructuralDiffClassification,
-	StructuralDiffContext,
-	StructuralDiffResult,
-	StructuralDiffTag,
-	SymbolKind
-} from '@vswork/editor/common/languages.js';
+import { StructuralDiffClassification, StructuralDiffContext, StructuralDiffResult, StructuralDiffTag, SymbolKind } from '@vswork/editor/common/languages.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import { SerializableObjectWithBuffers } from '../../../services/extensions/common/proxyIdentifier.js';

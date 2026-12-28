@@ -23,10 +23,7 @@ import {
 } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import { SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
-import {
-	ExternalSessionBanner,
-	getExternalSessionVisibilityConfirmation
-} from '@vswork/workbench/contrib/sessions/browser/chat/externalSessionBanner.js';
+import { ExternalSessionBanner, getExternalSessionVisibilityConfirmation } from '@vswork/workbench/contrib/sessions/browser/chat/externalSessionBanner.js';
 
 export default defineThemedFixtureGroup(
 	{ path: 'sessions/externalSessionBanner/' },

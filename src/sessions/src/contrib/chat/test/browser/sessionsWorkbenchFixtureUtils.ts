@@ -28,11 +28,7 @@ import { ChatEntitlement, IChatEntitlementService } from '@vswork/workbench/serv
 import { IBrowserWorkbenchEnvironmentService } from '@vswork/workbench/services/environment/browser/environmentService.js';
 import { IHostService } from '@vswork/workbench/services/host/browser/host.js';
 import { IWorkbenchLayoutService, Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
-import {
-	ComponentFixtureContext,
-	createEditorServices,
-	registerWorkbenchServices
-} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { ComponentFixtureContext, createEditorServices, registerWorkbenchServices } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { TestProductService } from '@vswork/workbench/test/common/workbenchTestServices.js';
 import { OpenInVSCodeAction, OpenInVSCodeWidgetContribution } from '../../../../browser/actions/vscodeActions.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
@@ -48,11 +44,7 @@ import '../../../../browser/parts/sessionsPartContent.registration.js';
 import { TitlebarPart } from '../../../../browser/parts/titlebarPart.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
 import { AGENTS_FLOATING_PANEL_GAP } from '@vswork/workbench/contrib/sessions/common/layoutConstants.js';
-import {
-	CanGoBackContext,
-	MultipleSessionsVisibleContext,
-	SessionWorkspaceIsVirtualContext
-} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { CanGoBackContext, MultipleSessionsVisibleContext, SessionWorkspaceIsVirtualContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import { ISessionsChatBackground, ISessionsChatBackgroundService } from '@vswork/workbench/contrib/sessions/browser/chatBackgroundService.js';
 import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';

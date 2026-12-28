@@ -8,15 +8,7 @@ import { AsyncIterableProducer, raceCancellation, raceCancellationError, RunOnce
 import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
-import {
-	combinedDisposable,
-	Disposable,
-	DisposableMap,
-	DisposableStore,
-	IDisposable,
-	MutableDisposable,
-	toDisposable
-} from '@vswork/core/common/lifecycle.js';
+import { combinedDisposable, Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import * as resources from '@vswork/core/common/resources.js';

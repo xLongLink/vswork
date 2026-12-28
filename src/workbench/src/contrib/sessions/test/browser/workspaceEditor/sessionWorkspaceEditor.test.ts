@@ -24,13 +24,7 @@ import { INotificationService } from '@vswork/platform/notification/common/notif
 import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ColorScheme } from '@vswork/platform/theme/common/theme.js';
 import { TestColorTheme, TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
-import {
-	IQuickInputHideEvent,
-	IQuickInputService,
-	IQuickPickItem,
-	IQuickWidget,
-	QuickInputHideReason
-} from '@vswork/platform/quickinput/common/quickInput.js';
+import { IQuickInputHideEvent, IQuickInputService, IQuickPickItem, IQuickWidget, QuickInputHideReason } from '@vswork/platform/quickinput/common/quickInput.js';
 import { setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
 import { Emitter, Event as BaseEvent } from '@vswork/core/common/event.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
@@ -49,13 +43,7 @@ import { WorkbenchModeContext } from '../../../../../common/contextkeys.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { Menus } from '../../../browser/menus.js';
 import { IHostService } from '../../../../../services/host/browser/host.js';
-import {
-	IOpenEmptyWindowOptions,
-	IOpenWindowOptions,
-	isFolderToOpen,
-	isWorkspaceToOpen,
-	IWindowOpenable
-} from '@vswork/platform/window/common/window.js';
+import { IOpenEmptyWindowOptions, IOpenWindowOptions, isFolderToOpen, isWorkspaceToOpen, IWindowOpenable } from '@vswork/platform/window/common/window.js';
 import {
 	SessionSectionToolbarMenuId,
 	SessionSectionTypeContext,

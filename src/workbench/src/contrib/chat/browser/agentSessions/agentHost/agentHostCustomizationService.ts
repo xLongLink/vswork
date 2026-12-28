@@ -17,12 +17,7 @@ import { Disposable, DisposableResourceMap, DisposableStore, MutableDisposable, 
 import { ResourceSet } from '@vswork/core/common/map.js';
 import { AgentHostMcpServers, AgentHostMcpServersConfigKey, IPermissionsValue } from '@vswork/agents/common/agentHostSchema.js';
 import { readMcpServerLogsChannelTemplate } from '@vswork/agents/common/otlp/mcpServerLogsChannel.js';
-import {
-	iterateOtlpLogRecords,
-	logLevelToOtlpLevelName,
-	severityNumberToLogLevel,
-	type IOtlpLogRecord
-} from '@vswork/agents/common/otlp/otlpLogEmitter.js';
+import { iterateOtlpLogRecords, logLevelToOtlpLevelName, severityNumberToLogLevel, type IOtlpLogRecord } from '@vswork/agents/common/otlp/otlpLogEmitter.js';
 import { SessionConfigKey } from '@vswork/agents/common/sessionConfigKeys.js';
 import { IAgentConnection } from '@vswork/agents/common/agentService.js';
 import { type AgentProvider, type IAgentPluginInstallation } from '@vswork/platform/agentHost/common/agent.js';
@@ -39,11 +34,7 @@ import {
 	readMcpServerSource,
 	readMcpServerSourcePlugin
 } from '@vswork/agents/common/meta/mcpCustomizationMeta.js';
-import {
-	getCustomizationDisabledReason,
-	isCustomizationEnabled,
-	withCustomizationEnablement
-} from '@vswork/agents/common/customizationEnablement.js';
+import { getCustomizationDisabledReason, isCustomizationEnabled, withCustomizationEnablement } from '@vswork/agents/common/customizationEnablement.js';
 import { AuthenticateTargetKind } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
 import {
 	CustomizationEnablementKind,

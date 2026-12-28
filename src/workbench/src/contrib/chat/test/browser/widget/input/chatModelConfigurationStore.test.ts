@@ -13,11 +13,7 @@ import { URI } from '@vswork/core/common/uri.js';
 import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
-import {
-	IManagedSettingsService,
-	ManagedSettingsData,
-	NullManagedSettingsService
-} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import { IManagedSettingsService, ManagedSettingsData, NullManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { ChatInputModelSelectionController, IChatInputModelSelectionRuntime } from '../../../../browser/widget/input/chatInputModelSelectionController.js';
 import { ChatInputPart } from '../../../../browser/widget/input/chatInputPart.js';

@@ -8,16 +8,7 @@ import { $, getWindow, isAncestorOfActiveElement, size } from '@vswork/core/brow
 import { Color } from '@vswork/core/common/color.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { DisposableMap, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
-import {
-	autorun,
-	derived,
-	IObservable,
-	IReader,
-	ISettableObservable,
-	ITransaction,
-	observableValue,
-	transaction
-} from '@vswork/core/common/observable.js';
+import { autorun, derived, IObservable, IReader, ISettableObservable, ITransaction, observableValue, transaction } from '@vswork/core/common/observable.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { Direction, ISerializedGrid, IViewDeserializer, SerializableGrid, Sizing } from '@vswork/core/browser/ui/grid/grid.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';

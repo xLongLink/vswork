@@ -20,11 +20,7 @@ import {
 	ThemeSettingDefaults
 } from '../../../services/themes/common/workbenchThemeService.js';
 import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
-import {
-	IExtensionGalleryService,
-	IExtensionManagementService,
-	IGalleryExtension
-} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IExtensionGalleryService, IExtensionManagementService, IGalleryExtension } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { IColorRegistry, Extensions as ColorRegistryExtensions } from '@vswork/platform/theme/common/colorRegistry.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { Color } from '@vswork/core/common/color.js';

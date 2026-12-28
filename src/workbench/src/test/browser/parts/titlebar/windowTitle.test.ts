@@ -18,11 +18,7 @@ import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import {
-	IFolderLocationChangeEvent,
-	IResolvedFolderLocation,
-	IWorkspaceFolderLocationService
-} from '@vswork/platform/workspace/common/folderLocations.js';
+import { IFolderLocationChangeEvent, IResolvedFolderLocation, IWorkspaceFolderLocationService } from '@vswork/platform/workspace/common/folderLocations.js';
 import { IAnyWorkspaceIdentifier, IWorkspaceContextService, Workspace, WorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 import { Workspace as DerivedIdentityWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { defaultWindowTitle, WindowTitle } from '../../../../browser/parts/titlebar/windowTitle.js';

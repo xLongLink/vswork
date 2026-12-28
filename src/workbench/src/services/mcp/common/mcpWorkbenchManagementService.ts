@@ -24,12 +24,7 @@ import { IUserDataProfileService } from '../../userDataProfile/common/userDataPr
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { getErrorMessage } from '@vswork/core/common/errors.js';
 import { collectMcpInputIds, IMcpResourceScannerService, McpResourceTarget } from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
-import {
-	isWorkspaceFolder,
-	IWorkspaceContextService,
-	IWorkspaceFolder,
-	IWorkspaceFoldersChangeEvent
-} from '@vswork/platform/workspace/common/workspace.js';
+import { isWorkspaceFolder, IWorkspaceContextService, IWorkspaceFolder, IWorkspaceFoldersChangeEvent } from '@vswork/platform/workspace/common/workspace.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { MCP_CONFIGURATION_KEY, WORKSPACE_STANDALONE_CONFIGURATIONS } from '../../configuration/common/configuration.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
@@ -40,11 +35,7 @@ import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { McpManagementChannelClient } from '@vswork/platform/mcp/common/mcpManagementIpc.js';
 import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IRemoteUserDataProfilesService } from '../../userDataProfile/common/remoteUserDataProfiles.js';
-import {
-	AbstractMcpManagementService,
-	AbstractMcpResourceManagementService,
-	ILocalMcpServerInfo
-} from '@vswork/platform/mcp/common/mcpManagementService.js';
+import { AbstractMcpManagementService, AbstractMcpResourceManagementService, ILocalMcpServerInfo } from '@vswork/platform/mcp/common/mcpManagementService.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { ResourceMap } from '@vswork/core/common/map.js';
 import { IMarkdownString } from '@vswork/core/common/htmlContent.js';

@@ -17,13 +17,7 @@ import {
 	ICreateFileOperation,
 	WorkingCopyFileOperationCancellationError
 } from '../../../services/workingCopy/common/workingCopyFileService.js';
-import {
-	IWorkspaceUndoRedoElement,
-	UndoRedoElementType,
-	IUndoRedoService,
-	UndoRedoGroup,
-	UndoRedoSource
-} from '@vswork/platform/undoRedo/common/undoRedo.js';
+import { IWorkspaceUndoRedoElement, UndoRedoElementType, IUndoRedoService, UndoRedoGroup, UndoRedoSource } from '@vswork/platform/undoRedo/common/undoRedo.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';

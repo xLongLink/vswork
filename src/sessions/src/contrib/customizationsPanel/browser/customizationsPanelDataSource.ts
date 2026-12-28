@@ -40,10 +40,7 @@ import {
 	getMcpInstalledEntryIcon,
 	McpEntryGroup
 } from '@vswork/workbench/contrib/chat/browser/aiCustomization/mcpListWidget.js';
-import {
-	AICustomizationManagementSection,
-	IAICustomizationWorkspaceService
-} from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { AICustomizationManagementSection, IAICustomizationWorkspaceService } from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
 import { ICustomizationHarnessService } from '@vswork/workbench/contrib/chat/common/customizationHarnessService.js';
 import { ICustomizationMarketplaceInstallService } from '@vswork/workbench/contrib/chat/common/customizationMarketplaceInstallService.js';
 import { isAgentHostTarget } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';

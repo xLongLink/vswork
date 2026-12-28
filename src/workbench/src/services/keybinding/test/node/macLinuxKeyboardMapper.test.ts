@@ -5,14 +5,7 @@
 
 import assert from 'assert';
 import { KeyChord, KeyCode, KeyMod, ScanCode, ScanCodeUtils } from '@vswork/core/common/keyCodes.js';
-import {
-	KeyCodeChord,
-	decodeKeybinding,
-	createSimpleKeybinding,
-	ScanCodeChord,
-	Keybinding,
-	SingleModifierChord
-} from '@vswork/core/common/keybindings.js';
+import { KeyCodeChord, decodeKeybinding, createSimpleKeybinding, ScanCodeChord, Keybinding, SingleModifierChord } from '@vswork/core/common/keybindings.js';
 import { UserSettingsLabelProvider } from '@vswork/core/common/keybindingLabels.js';
 import { OperatingSystem } from '@vswork/core/common/platform.js';
 import { IKeyboardEvent } from '@vswork/platform/keybinding/common/keybinding.js';

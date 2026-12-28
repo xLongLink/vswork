@@ -36,12 +36,7 @@ import { Extensions, IJSONContributionRegistry } from '@vswork/platform/jsonsche
 import { AbstractKeybindingService } from '@vswork/platform/keybinding/common/abstractKeybindingService.js';
 import { IKeybindingService, IKeyboardEvent, KeybindingsSchemaContribution } from '@vswork/platform/keybinding/common/keybinding.js';
 import { KeybindingResolver } from '@vswork/platform/keybinding/common/keybindingResolver.js';
-import {
-	IExtensionKeybindingRule,
-	IKeybindingItem,
-	KeybindingsRegistry,
-	KeybindingWeight
-} from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
+import { IExtensionKeybindingRule, IKeybindingItem, KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
 import { IKeyboardLayoutService } from '@vswork/platform/keyboardLayout/common/keyboardLayout.js';
 import { IKeyboardMapper } from '@vswork/platform/keyboardLayout/common/keyboardMapper.js';

@@ -21,10 +21,7 @@ import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { INotification, INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
 import { IRequestService } from '@vswork/platform/request/common/request.js';
-import {
-	ISharedWebContentExtractorService,
-	NullSharedWebContentExtractorService
-} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { ISharedWebContentExtractorService, NullSharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerService.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { hookUpResourceContextMenu } from '../../browser/attachments/chatAttachmentWidgets.js';

@@ -23,11 +23,7 @@ import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
 import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { NullLogService, ILogService } from '@vswork/platform/log/common/log.js';
 import { ITerminalGroup, ITerminalGroupService, ITerminalInstance, ITerminalService } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
-import {
-	ITerminalCapabilityStore,
-	ICommandDetectionCapability,
-	TerminalCapability
-} from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { ITerminalCapabilityStore, ICommandDetectionCapability, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import { TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
 import { toAgentHostUri } from '@vswork/platform/agentHost/common/agentHostUri.js';
 import { AgentSessionProviders } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentSessions.js';

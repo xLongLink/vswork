@@ -57,12 +57,7 @@ import { CustomizationToggle } from '@vswork/workbench/contrib/chat/browser/aiCu
 import { asTreeRenderer, customizationTreeStyles } from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationTree.js';
 import { UninstallAction } from '@vswork/workbench/contrib/extensions/browser/extensionsActions.js';
 import { ExtensionIconWidget, InstallCountWidget, RatingsWidget } from '@vswork/workbench/contrib/extensions/browser/extensionsWidgets.js';
-import {
-	ExtensionRuntimeActionType,
-	ExtensionState,
-	IExtension,
-	IExtensionsWorkbenchService
-} from '@vswork/workbench/contrib/extensions/common/extensions.js';
+import { ExtensionRuntimeActionType, ExtensionState, IExtension, IExtensionsWorkbenchService } from '@vswork/workbench/contrib/extensions/common/extensions.js';
 import { EnablementState, IWorkbenchExtensionEnablementService } from '@vswork/workbench/services/extensionManagement/common/extensionManagement.js';
 import {
 	getSessionsWindowMissingFeatures,

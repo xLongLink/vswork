@@ -94,22 +94,14 @@ import {
 import { TestProductService } from '@vswork/workbench/test/common/workbenchTestServices.js';
 import { TestQuickInputService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
-import {
-	IsPhoneLayoutContext,
-	SessionsListRearrangeContext,
-	SessionWorkspacesEnabledContext
-} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { IsPhoneLayoutContext, SessionsListRearrangeContext, SessionWorkspacesEnabledContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { IAgentHostFilterService } from '@vswork/workbench/contrib/sessions/common/agentHostFilter.js';
 import { ISessionsListPresentation } from '@vswork/workbench/contrib/sessions/browser/sessionsListPresentation.js';
 import { DefaultSessionsListPresentation } from '@vswork/workbench/contrib/sessions/browser/defaultSessionsListPresentation.js';
 import { IPinnedCanvasService } from '@vswork/workbench/contrib/sessions/browser/pinnedCanvases.js';
 import { ISideChatPlacementService } from '@vswork/workbench/contrib/sessions/browser/sideChatPlacement.js';
 import { ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/customView.js';
-import {
-	getSessionGroupSectionId,
-	ISessionGroupsService,
-	SessionGroupsService
-} from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
+import { getSessionGroupSectionId, ISessionGroupsService, SessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
 import { ISessionAgentMergeService, SessionAgentMergeService } from '@vswork/workbench/contrib/sessions/browser/sessionAgentMerge.js';
 import { IRecentSessionWorkspace, ISessionWorkspacesService } from '@vswork/workbench/services/sessions/common/sessionWorkspaces.js';
 import { TestSessionWorkspacesService } from '@vswork/workbench/contrib/sessions/test/browser/testSessionWorkspacesService.js';

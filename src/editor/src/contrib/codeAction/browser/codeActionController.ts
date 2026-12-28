@@ -24,11 +24,7 @@ import { IContextKeyService } from '@vswork/platform/contextkey/common/contextke
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IMarkerService } from '@vswork/platform/markers/common/markers.js';
 import { IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
-import {
-	editorFindMatchHighlight,
-	editorFindMatchHighlightBorder,
-	editorFindMatchHighlightForeground
-} from '@vswork/platform/theme/common/colorRegistry.js';
+import { editorFindMatchHighlight, editorFindMatchHighlightBorder, editorFindMatchHighlightForeground } from '@vswork/platform/theme/common/colorRegistry.js';
 import { isHighContrast } from '@vswork/platform/theme/common/theme.js';
 import { registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';

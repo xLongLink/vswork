@@ -11,11 +11,7 @@ import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/l
 import { generateUuid, isUUID } from '@vswork/core/common/uuid.js';
 import { localize } from '@vswork/core/nls.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
-import {
-	IOnboardingTryoutRunOptions,
-	isOnboardingTryoutSource,
-	OnboardingTryoutSource
-} from '@vswork/platform/onboarding/common/onboardingTryoutHandoff.js';
+import { IOnboardingTryoutRunOptions, isOnboardingTryoutSource, OnboardingTryoutSource } from '@vswork/platform/onboarding/common/onboardingTryoutHandoff.js';
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IChatEntitlementService, chatRequiresSetup } from '../../../services/chat/common/chatEntitlementService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';

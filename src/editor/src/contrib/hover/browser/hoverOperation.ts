@@ -3,12 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-	AsyncIterableProducer,
-	CancelableAsyncIterableProducer,
-	createCancelableAsyncIterableProducer,
-	RunOnceScheduler
-} from '@vswork/core/common/async.js';
+import { AsyncIterableProducer, CancelableAsyncIterableProducer, createCancelableAsyncIterableProducer, RunOnceScheduler } from '@vswork/core/common/async.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Emitter } from '@vswork/core/common/event.js';

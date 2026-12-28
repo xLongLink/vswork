@@ -99,11 +99,7 @@ import { IPluginInstallService } from './pluginInstallService.js';
 import { IMarketplacePlugin, IPluginMarketplaceService } from './pluginMarketplaceService.js';
 
 // Re-export shared helpers so existing consumers (including tests) continue to work.
-export {
-	shellQuotePluginRootInCommand,
-	resolveMcpServersMap,
-	convertBareEnvVarsToVsCodeSyntax
-} from '@vswork/platform/agentPlugins/common/pluginParsers.js';
+export { shellQuotePluginRootInCommand, resolveMcpServersMap, convertBareEnvVarsToVsCodeSyntax } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 
 /**
  * Converts platform-layer parsed hook groups to the workbench's {@link IAgentPluginHook} type.

@@ -13,7 +13,7 @@ export const explicitAnyExclusions = [
 	'src/extensions/github/src/util.ts',
 	// vscode d.ts
 	'src/core/src/amdX.ts',
-	'src/vs/monaco.d.ts',
+	'src/editor/src/monaco.d.ts',
 	'src/vscode-dts/**',
 	// Base
 	'src/core/src/browser/dom.ts',

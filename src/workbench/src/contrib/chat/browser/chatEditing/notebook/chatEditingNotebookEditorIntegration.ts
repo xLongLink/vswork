@@ -5,14 +5,7 @@
 
 import { ActionViewItem } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
 import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
-import {
-	autorun,
-	debouncedObservable,
-	IObservable,
-	ISettableObservable,
-	observableFromEvent,
-	observableValue
-} from '@vswork/core/common/observable.js';
+import { autorun, debouncedObservable, IObservable, ISettableObservable, observableFromEvent, observableValue } from '@vswork/core/common/observable.js';
 import { basename } from '@vswork/core/common/resources.js';
 import { assertType } from '@vswork/core/common/types.js';
 import { Range } from '@vswork/editor/common/core/range.js';

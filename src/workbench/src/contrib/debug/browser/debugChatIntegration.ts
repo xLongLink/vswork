@@ -6,15 +6,7 @@
 import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
-import {
-	autorun,
-	debouncedObservable,
-	derived,
-	IObservable,
-	ISettableObservable,
-	ObservablePromise,
-	observableValue
-} from '@vswork/core/common/observable.js';
+import { autorun, debouncedObservable, derived, IObservable, ISettableObservable, ObservablePromise, observableValue } from '@vswork/core/common/observable.js';
 import { basename } from '@vswork/core/common/resources.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { Range } from '@vswork/editor/common/core/range.js';

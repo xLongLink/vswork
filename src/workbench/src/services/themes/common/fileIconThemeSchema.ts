@@ -7,14 +7,7 @@ import * as nls from '@vswork/core/nls.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { Extensions as JSONExtensions, IJSONContributionRegistry } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
 import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
-import {
-	fontWeightRegex,
-	fontStyleRegex,
-	fontSizeRegex,
-	fontIdRegex,
-	fontColorRegex,
-	fontIdErrorMessage
-} from '@vswork/platform/theme/common/iconRegistry.js';
+import { fontWeightRegex, fontStyleRegex, fontSizeRegex, fontIdRegex, fontColorRegex, fontIdErrorMessage } from '@vswork/platform/theme/common/iconRegistry.js';
 
 const schemaId = 'vscode://schemas/icon-theme';
 const schema: IJSONSchema = {

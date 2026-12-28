@@ -14,10 +14,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/commo
 import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/runWithFakedTimers.js';
 import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IDialogService, IPrompt } from '@vswork/platform/dialogs/common/dialogs.js';
-import {
-	ExtensionGalleryManifestStatus,
-	IExtensionGalleryManifestService
-} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { ExtensionGalleryManifestStatus, IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
 import {
 	ExtensionManagementError,
 	ExtensionManagementErrorCode,
@@ -35,12 +32,7 @@ import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.j
 import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { InstallDropdownAction } from '@vswork/workbench/contrib/extensions/browser/extensionsActions.js';
-import {
-	ExtensionState,
-	IExtension,
-	IExtensionsWorkbenchService,
-	InstallExtensionOptions
-} from '@vswork/workbench/contrib/extensions/common/extensions.js';
+import { ExtensionState, IExtension, IExtensionsWorkbenchService, InstallExtensionOptions } from '@vswork/workbench/contrib/extensions/common/extensions.js';
 import { IWorkbenchIssueService } from '@vswork/workbench/contrib/issue/common/issue.js';
 import {
 	IExtensionManagementServerService,

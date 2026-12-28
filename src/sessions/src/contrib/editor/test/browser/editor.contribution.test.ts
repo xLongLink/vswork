@@ -32,11 +32,7 @@ import { TestConfigurationService } from '@vswork/platform/configuration/test/co
 import { ContextKeyExpression, ContextKeyValue, IContext, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
-import {
-	MockContextKeyService,
-	MockKeybindingService,
-	MockScopableContextKeyService
-} from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
+import { MockContextKeyService, MockKeybindingService, MockScopableContextKeyService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';

@@ -51,10 +51,7 @@ import {
 	WORKTREE_SUGGESTION_TOUR_ID,
 	WorktreeSuggestionVariant
 } from '@vswork/workbench/contrib/sessions/common/worktreeSuggestion.js';
-import {
-	getChangedFileLabel,
-	getInlineHintMessage
-} from '@vswork/workbench/contrib/sessions/browser/worktreeSuggestion/worktreeSuggestionPresentation.js';
+import { getChangedFileLabel, getInlineHintMessage } from '@vswork/workbench/contrib/sessions/browser/worktreeSuggestion/worktreeSuggestionPresentation.js';
 import {
 	IUncommittedChangesListItem,
 	IWorktreeSuggestion,

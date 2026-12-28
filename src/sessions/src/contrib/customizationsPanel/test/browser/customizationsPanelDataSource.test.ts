@@ -28,10 +28,7 @@ import {
 	ICustomizationMarketplaceInstallService,
 	IRecordedCustomizationMarketplaceResource
 } from '@vswork/workbench/contrib/chat/common/customizationMarketplaceInstallService.js';
-import {
-	AICustomizationManagementSection,
-	IAICustomizationWorkspaceService
-} from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { AICustomizationManagementSection, IAICustomizationWorkspaceService } from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
 import { ContributionEnablementState } from '@vswork/workbench/contrib/chat/common/enablement.js';
 import { IMcpRegistry } from '@vswork/workbench/contrib/mcp/common/mcpRegistryTypes.js';
 import { IMcpServer, IMcpService, IMcpWorkbenchService } from '@vswork/workbench/contrib/mcp/common/mcpTypes.js';

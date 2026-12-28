@@ -9,14 +9,7 @@ import { KeybindingLabel, unthemedKeybindingLabelOptions } from '@vswork/core/br
 import { IEquatable } from '@vswork/core/common/equals.js';
 import { Emitter } from '@vswork/core/common/event.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
-import {
-	constObservable,
-	derived,
-	IObservable,
-	observableFromEvent,
-	observableFromPromise,
-	observableValue
-} from '@vswork/core/common/observable.js';
+import { constObservable, derived, IObservable, observableFromEvent, observableFromPromise, observableValue } from '@vswork/core/common/observable.js';
 import { OS } from '@vswork/core/common/platform.js';
 import { localize } from '@vswork/core/nls.js';
 import { IHoverService } from '@vswork/platform/hover/browser/hover.js';

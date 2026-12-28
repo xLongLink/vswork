@@ -9,11 +9,7 @@ import { ITextModelContentProvider, ITextModelService } from '@vswork/editor/com
 import { URI } from '@vswork/core/common/uri.js';
 import { ITextModel } from '@vswork/editor/common/model.js';
 import { Schemas } from '@vswork/core/common/network.js';
-import {
-	ICommandDetectionCapability,
-	ITerminalCapabilityStore,
-	TerminalCapability
-} from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { ICommandDetectionCapability, ITerminalCapabilityStore, TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import { TerminalShellType } from '@vswork/platform/terminal/common/terminal.js';
 import { VSCODE_LSP_TERMINAL_PROMPT_TRACKER } from './lspTerminalUtil.js';
 

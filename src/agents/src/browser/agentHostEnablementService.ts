@@ -10,7 +10,11 @@ import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettin
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { bindContextKey, observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
-import { COPILOT_SANDBOX_ALLOW_BYPASS_KEY, COPILOT_SANDBOX_ENABLED_KEY, IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
+import {
+	COPILOT_SANDBOX_ALLOW_BYPASS_KEY,
+	COPILOT_SANDBOX_ENABLED_KEY,
+	IManagedSettingsService
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { AGENT_HOST_ENABLED_CONTEXT_KEY, IAgentHostEnablementService } from '../common/agentHostEnablementService.js';
 
 export class AgentHostEnablementService extends Disposable implements IAgentHostEnablementService {

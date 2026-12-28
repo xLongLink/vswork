@@ -15,15 +15,7 @@ import { CancellationError, errorHandler } from '@vswork/core/common/errors.js';
 import { createErrorWithActions, isErrorWithActions } from '@vswork/core/common/errorMessage.js';
 import { toAction } from '@vswork/core/common/actions.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
-import {
-	combinedDisposable,
-	Disposable,
-	DisposableMap,
-	DisposableStore,
-	IDisposable,
-	MutableDisposable,
-	toDisposable
-} from '@vswork/core/common/lifecycle.js';
+import { combinedDisposable, Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	autorun,
 	constObservable,
@@ -116,11 +108,7 @@ import { DefaultNewSessionPresentation } from '@vswork/workbench/contrib/session
 import { INewSessionPresentationController } from '@vswork/workbench/contrib/sessions/browser/newSessionPresentation.js';
 import { getNewSessionWelcomePhrases } from '@vswork/workbench/contrib/sessions/common/welcomePhrases.js';
 import { SessionInputPickerVisibility } from '@vswork/workbench/contrib/sessions/common/sessionPickerVisibility.js';
-import {
-	IChatRequestVariableEntry,
-	toFileVariableEntry,
-	toPasteVariableEntry
-} from '@vswork/workbench/contrib/chat/common/attachments/chatVariableEntries.js';
+import { IChatRequestVariableEntry, toFileVariableEntry, toPasteVariableEntry } from '@vswork/workbench/contrib/chat/common/attachments/chatVariableEntries.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { getAdditionalFolderContextId, getAdditionalRepositoryContextId } from '@vswork/workbench/contrib/sessions/common/newChatContextIds.js';
 import {

@@ -36,11 +36,7 @@ import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationUpdateOverrides } from '@vswork/platform/configuration/common/configuration.js';
 import { ConfigurationScope, Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
-import {
-	IExtensionGalleryService,
-	IExtensionManagementService,
-	IGalleryExtension
-} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IExtensionGalleryService, IExtensionManagementService, IGalleryExtension } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';

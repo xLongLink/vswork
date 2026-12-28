@@ -13,11 +13,7 @@ import { IConfigurationService } from '@vswork/platform/configuration/common/con
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { IDialogService, IPrompt } from '@vswork/platform/dialogs/common/dialogs.js';
 import { AllowedExtensionsService } from '@vswork/platform/extensionManagement/common/allowedExtensionsService.js';
-import {
-	IAllowedExtensionsService,
-	IExtensionGalleryService,
-	IGalleryExtension
-} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IAllowedExtensionsService, IExtensionGalleryService, IGalleryExtension } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { FileService } from '@vswork/platform/files/common/fileService.js';

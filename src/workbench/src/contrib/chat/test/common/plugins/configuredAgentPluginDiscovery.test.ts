@@ -10,13 +10,7 @@ import { URI } from '@vswork/core/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { mock } from '@vswork/core/test/common/mock.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
-import {
-	IFileService,
-	IFileStat,
-	IFileStatWithMetadata,
-	IResolveFileOptions,
-	IResolveMetadataFileOptions
-} from '@vswork/platform/files/common/files.js';
+import { IFileService, IFileStat, IFileStatWithMetadata, IResolveFileOptions, IResolveMetadataFileOptions } from '@vswork/platform/files/common/files.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { TestContextService } from '../../../../../test/common/workbenchTestServices.js';

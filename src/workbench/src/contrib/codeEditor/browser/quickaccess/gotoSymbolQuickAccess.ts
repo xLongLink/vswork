@@ -16,11 +16,7 @@ import {
 import { IEditorService, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
 import { IRange } from '@vswork/editor/common/core/range.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
-import {
-	IQuickAccessRegistry,
-	Extensions as QuickaccessExtensions,
-	IQuickAccessProviderRunOptions
-} from '@vswork/platform/quickinput/common/quickAccess.js';
+import { IQuickAccessRegistry, Extensions as QuickaccessExtensions, IQuickAccessProviderRunOptions } from '@vswork/platform/quickinput/common/quickAccess.js';
 import { AbstractGotoSymbolQuickAccessProvider, IGotoSymbolQuickPickItem } from '@vswork/editor/contrib/quickAccess/browser/gotoSymbolQuickAccess.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IWorkbenchEditorConfiguration } from '../../../../common/editor.js';

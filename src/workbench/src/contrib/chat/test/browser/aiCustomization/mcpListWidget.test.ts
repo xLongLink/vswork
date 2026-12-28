@@ -13,15 +13,7 @@ import { URI } from '@vswork/core/common/uri.js';
 import { Action, IAction, Separator } from '@vswork/core/common/actions.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { Disposable, DisposableStore, isDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
-import {
-	autorun,
-	constObservable,
-	derived,
-	IObservable,
-	IReader,
-	observableSignalFromEvent,
-	observableValue
-} from '@vswork/core/common/observable.js';
+import { autorun, constObservable, derived, IObservable, IReader, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
 import { mock } from '@vswork/core/test/common/mock.js';
 import { IManagedHoverContent } from '@vswork/core/browser/ui/hover/hover.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
@@ -58,12 +50,7 @@ import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
-import {
-	mcpAccessConfig,
-	McpAccessValue,
-	mcpGalleryServiceEnablementConfig,
-	mcpGalleryServiceUrlConfig
-} from '@vswork/platform/mcp/common/mcpManagement.js';
+import { mcpAccessConfig, McpAccessValue, mcpGalleryServiceEnablementConfig, mcpGalleryServiceUrlConfig } from '@vswork/platform/mcp/common/mcpManagement.js';
 import { McpServerType } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IExtensionsWorkbenchService } from '../../../../extensions/common/extensions.js';

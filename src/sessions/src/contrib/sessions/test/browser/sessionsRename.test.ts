@@ -48,11 +48,7 @@ import { IViewsService } from '@vswork/workbench/services/views/common/viewsServ
 import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import { ISessionsHostLayoutService } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
-import {
-	ARCHIVE_SESSION_COMMAND_ID,
-	RENAME_CHAT_COMMAND_ID,
-	RENAME_SESSION_COMMAND_ID
-} from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
+import { ARCHIVE_SESSION_COMMAND_ID, RENAME_CHAT_COMMAND_ID, RENAME_SESSION_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 import { SESSIONS_LIST_INBOX_TABS_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import { SessionView } from '@vswork/workbench/contrib/sessions/browser/parts/sessionView.js';
 import { IAgentHostFilterService } from '@vswork/workbench/contrib/sessions/common/agentHostFilter.js';
@@ -69,11 +65,7 @@ import { SessionsChatAccessibilityHelp } from '../../../chat/browser/sessionsCha
 import { SessionsList } from '@vswork/workbench/contrib/sessions/browser/views/sessionsList.js';
 import { SessionsFlatList } from '@vswork/workbench/contrib/sessions/browser/views/sessionsFlatList.js';
 import { SessionsGrouping, SessionsSorting } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
-import {
-	GROUPS_SECTION_ID,
-	QUICK_CHATS_SECTION_ID,
-	WORKSPACES_SECTION_ID
-} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListHelpers.js';
+import { GROUPS_SECTION_ID, QUICK_CHATS_SECTION_ID, WORKSPACES_SECTION_ID } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListHelpers.js';
 import { createListHarness, createTestSession, TestCommandService, TestSessionsManagementService } from './sessionsListTestUtils.js';
 import '../../browser/sessionsActions.js';
 import '../../browser/views/sessionsViewActions.js';

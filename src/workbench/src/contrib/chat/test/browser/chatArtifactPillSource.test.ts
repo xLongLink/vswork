@@ -22,10 +22,7 @@ import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IFileContent, IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
 import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
-import {
-	ISharedWebContentExtractorService,
-	NullSharedWebContentExtractorService
-} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { ISharedWebContentExtractorService, NullSharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { IChatPillSection } from '../../../../browser/chatPills.js';
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { ChatArtifactPillSource, mergeChatArtifactSections } from '../../browser/chatArtifactPillSource.js';

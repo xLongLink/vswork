@@ -19,10 +19,7 @@ import { singlePagePager } from '@vswork/core/common/paging.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { mock } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import {
-	ExtensionGalleryManifestStatus,
-	IExtensionGalleryManifestService
-} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { ExtensionGalleryManifestStatus, IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
 import {
 	IAllowedExtensionsService,
 	IExtensionGalleryService,

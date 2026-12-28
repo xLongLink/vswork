@@ -67,6 +67,7 @@ const util = require('util');
 const coverage = require('../coverage.ts');
 const { trackTestFiles, distributeTestFiles } = require('../parallel.mts');
 const { findTestFiles, selectShard } = require('./testFiles.ts');
+const { runtimePath } = require('../../../build/client/layout.ts');
 const { pathToFileURL } = require('url');
 
 // Disabled custom inspect. See #38847
@@ -171,7 +172,7 @@ async function loadTestModules(opts) {
 	if (opts.run) {
 		const files = Array.isArray(opts.run) ? opts.run : [opts.run];
 		const modules = files.map(file => {
-			file = file.replace(/^src[\\/]/, '');
+			file = runtimePath(file.replaceAll('\\', '/').replace(/^src\//, ''));
 			return file.replace(/\.[jt]s$/, '');
 		});
 		return loadModules(modules);

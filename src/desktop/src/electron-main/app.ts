@@ -140,7 +140,10 @@ import { hasWorkspaceFileExtension } from '@vswork/platform/workspace/common/wor
 import { IWorkspacesService } from '@vswork/platform/workspaces/common/workspaces.js';
 import { IWorkspacesHistoryMainService, WorkspacesHistoryMainService } from '@vswork/platform/workspaces/electron-main/workspacesHistoryMainService.js';
 import { WorkspacesMainService } from '@vswork/platform/workspaces/electron-main/workspacesMainService.js';
-import { IWorkspacesManagementMainService, WorkspacesManagementMainService } from '@vswork/platform/workspaces/electron-main/workspacesManagementMainService.js';
+import {
+	IWorkspacesManagementMainService,
+	WorkspacesManagementMainService
+} from '@vswork/platform/workspaces/electron-main/workspacesManagementMainService.js';
 import { IPolicyService } from '@vswork/platform/policy/common/policy.js';
 import { INativeManagedSettingsService, IFileManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { NativeManagedSettingsChannel } from '@vswork/platform/policy/common/nativeManagedSettingsIpc.js';

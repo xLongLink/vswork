@@ -21,7 +21,7 @@ export default new class NoNlsInStandaloneEditorRule implements CreateRule {
 
 	create(context: Context): Visitor {
 
-		if (/vs(\/|\\)editor/.test(context.filename)) {
+		if (/src[/\\]editor[/\\]src/.test(context.filename)) {
 			// the vs/editor folder is allowed to use the standalone editor
 			return {};
 		}
@@ -38,6 +38,7 @@ export default new class NoNlsInStandaloneEditorRule implements CreateRule {
 				path = join(context.filename, path);
 			}
 
+			path = path.replace(/\\/g, '/').replace('src/editor/src/', 'vs/editor/').replace('@vswork/editor/', 'vs/editor/');
 			if (
 				/vs(\/|\\)editor(\/|\\)standalone(\/|\\)/.test(path)
 				|| /vs(\/|\\)editor(\/|\\)common(\/|\\)standalone(\/|\\)/.test(path)

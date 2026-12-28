@@ -24,11 +24,7 @@ import {
 } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import { isSessionCreated, SessionStatus, ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import { inheritableSessionTarget, ISendRequestOptions, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
-import {
-	INewChatVoiceComposer,
-	INewChatVoiceTargetService,
-	NEW_CHAT_VOICE_SENTINEL
-} from '@vswork/workbench/contrib/sessions/browser/chat/newChatVoice.js';
+import { INewChatVoiceComposer, INewChatVoiceTargetService, NEW_CHAT_VOICE_SENTINEL } from '@vswork/workbench/contrib/sessions/browser/chat/newChatVoice.js';
 import { INewSessionComposerService } from '@vswork/workbench/contrib/sessions/browser/newSessionComposerService.js';
 import { ChatRequestQueueKind } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
 

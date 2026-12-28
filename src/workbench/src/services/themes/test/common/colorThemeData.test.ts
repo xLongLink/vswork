@@ -10,13 +10,7 @@ import { mock } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
 import { InMemoryStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
-import {
-	editorBackground,
-	editorHoverLinkForeground,
-	foreground,
-	inputBackground,
-	inputForeground
-} from '@vswork/platform/theme/common/colorRegistry.js';
+import { editorBackground, editorHoverLinkForeground, foreground, inputBackground, inputForeground } from '@vswork/platform/theme/common/colorRegistry.js';
 import { ColorThemeData } from '../../common/colorThemeData.js';
 
 suite('ColorThemeData - loading', () => {

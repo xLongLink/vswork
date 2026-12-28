@@ -54,10 +54,7 @@ import { SessionsWelcomeVisibleContext, IsQuickChatSessionContext, DesktopLayout
 import { CustomViewVisibleContext, SessionActivityBarLayoutActionsContext } from '../../../common/agentsWindowContextKeys.js';
 import { TOGGLE_SIDE_PANEL_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 import { IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
-import {
-	ChatWindowLayoutCommandsContext,
-	toggleChatWindowEditorAsSidePanel
-} from '@vswork/workbench/contrib/chatWindow/browser/chatWindowLayoutActions.js';
+import { ChatWindowLayoutCommandsContext, toggleChatWindowEditorAsSidePanel } from '@vswork/workbench/contrib/chatWindow/browser/chatWindowLayoutActions.js';
 import { logSidePanelToggle } from '@vswork/workbench/contrib/sessions/common/sessionsTelemetry.js';
 import { ChatLayoutContext } from '../../../common/chatLayout.js';
 import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';

@@ -3,15 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-	IObservableWithChange,
-	derivedHandleChanges,
-	observableValue,
-	runOnChange,
-	IObservable,
-	autorun,
-	derived
-} from '@vswork/core/common/observable.js';
+import { IObservableWithChange, derivedHandleChanges, observableValue, runOnChange, IObservable, autorun, derived } from '@vswork/core/common/observable.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { StringEdit, StringReplacement } from '@vswork/editor/common/core/edits/stringEdit.js';
 import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';

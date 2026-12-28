@@ -4,14 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Emitter } from '@vswork/core/common/event.js';
-import {
-	IStorage,
-	IStorageDatabase,
-	IStorageItemsChangeEvent,
-	IUpdateRequest,
-	Storage,
-	StorageHint
-} from '@vswork/core/parts/storage/common/storage.js';
+import { IStorage, IStorageDatabase, IStorageItemsChangeEvent, IUpdateRequest, Storage, StorageHint } from '@vswork/core/parts/storage/common/storage.js';
 import { InMemoryStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
 import { IUserDataProfile, toUserDataProfile } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { URI } from '@vswork/core/common/uri.js';

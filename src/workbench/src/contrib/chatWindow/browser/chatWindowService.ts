@@ -9,15 +9,7 @@ import { mainWindow } from '@vswork/core/browser/window.js';
 import { disposableTimeout, SequencerByKey } from '@vswork/core/common/async.js';
 import { CancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
-import {
-	combinedDisposable,
-	Disposable,
-	DisposableMap,
-	DisposableStore,
-	IDisposable,
-	MutableDisposable,
-	toDisposable
-} from '@vswork/core/common/lifecycle.js';
+import { combinedDisposable, Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { autorun, derived, derivedOpts, IObservable, ITransaction, observableValue, transaction } from '@vswork/core/common/observable.js';
 import { arrayEqualsC } from '@vswork/core/common/equals.js';
 import { isEqual } from '@vswork/core/common/resources.js';

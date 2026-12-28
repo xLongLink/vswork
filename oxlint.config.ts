@@ -489,6 +489,7 @@ const overrides: LintOverride[] = [
 	// common/browser layer
 	{
 		files: [
+			'src/web/src/**/*.ts',
 			'src/*/src/**/{common,browser}/**/*.ts'
 		],
 		rules: {
@@ -498,7 +499,9 @@ const overrides: LintOverride[] = [
 	// node/electron layer
 	{
 		files: [
-			'src/*.ts',
+			'src/core/src/bootstrap-*.ts',
+			'src/desktop/src/*.ts',
+			'src/server/src/*.ts',
 			'src/*/src/**/{node,electron-main,electron-utility}/**/*.ts'
 		],
 		rules: {
@@ -535,6 +538,7 @@ const overrides: LintOverride[] = [
 	// browser/electron-browser layer
 	{
 		files: [
+			'src/web/src/**/*.ts',
 			'src/*/src/**/{browser,electron-browser}/**/*.ts'
 		],
 		rules: {

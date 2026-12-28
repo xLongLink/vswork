@@ -4,15 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { $, addDisposableListener, EventType, getWindow, isHTMLElement, scheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
-import {
-	Direction,
-	ISerializedBranchNode,
-	ISerializedGrid,
-	ISerializedNode,
-	IViewSize,
-	Orientation,
-	orthogonal
-} from '@vswork/core/browser/ui/grid/grid.js';
+import { Direction, ISerializedBranchNode, ISerializedGrid, ISerializedNode, IViewSize, Orientation, orthogonal } from '@vswork/core/browser/ui/grid/grid.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { combinedDisposable, Disposable, DisposableMap, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { autorun, constObservable, IObservable, observableValue } from '@vswork/core/common/observable.js';

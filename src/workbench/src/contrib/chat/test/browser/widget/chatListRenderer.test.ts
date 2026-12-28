@@ -18,15 +18,7 @@ import { Codicon } from '@vswork/core/common/codicons.js';
 import { safeIntl } from '@vswork/core/common/date.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { MarkdownString } from '@vswork/core/common/htmlContent.js';
-import {
-	Disposable,
-	DisposableMap,
-	DisposableStore,
-	IDisposable,
-	MutableDisposable,
-	toDisposable,
-	trackDisposable
-} from '@vswork/core/common/lifecycle.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable, trackDisposable } from '@vswork/core/common/lifecycle.js';
 import { ResourceMap } from '@vswork/core/common/map.js';
 import { revive } from '@vswork/core/common/marshalling.js';
 import { Schemas } from '@vswork/core/common/network.js';

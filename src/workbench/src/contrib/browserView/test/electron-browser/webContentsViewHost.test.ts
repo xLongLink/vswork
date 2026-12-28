@@ -20,11 +20,7 @@ import { TestDialogService } from '@vswork/platform/dialogs/test/common/testDial
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
-import {
-	IBrowserViewCaptureScreenshotOptions,
-	IBrowserViewDialog,
-	IBrowserViewDialogResponse
-} from '@vswork/platform/browserView/common/browserView.js';
+import { IBrowserViewCaptureScreenshotOptions, IBrowserViewDialog, IBrowserViewDialogResponse } from '@vswork/platform/browserView/common/browserView.js';
 import { IBrowserViewModel } from '../../common/browserView.js';
 import { WebContentsViewHost } from '../../electron-browser/webContentsViewHost.js';
 

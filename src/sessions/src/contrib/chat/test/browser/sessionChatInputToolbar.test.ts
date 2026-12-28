@@ -40,11 +40,7 @@ import { IBrowserViewWorkbenchService } from '@vswork/workbench/contrib/browserV
 import type { BrowserEditorInput } from '@vswork/workbench/contrib/browserView/common/browserEditorInput.js';
 import { IChatImageCarouselService } from '@vswork/workbench/contrib/chat/browser/chatImageCarouselService.js';
 import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
-import {
-	ISessionChatPillVisibilityService,
-	SessionChatPillKind,
-	SessionChatPillVisibility
-} from '@vswork/workbench/contrib/chat/common/sessionChatPills.js';
+import { ISessionChatPillVisibilityService, SessionChatPillKind, SessionChatPillVisibility } from '@vswork/workbench/contrib/chat/common/sessionChatPills.js';
 import { TestEditorInput, workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
 import { WebviewInput } from '@vswork/workbench/contrib/webviewPanel/browser/webviewEditorInput.js';
@@ -113,11 +109,7 @@ import {
 	SessionChatInputToolbar
 } from '@vswork/workbench/contrib/sessions/browser/chat/sessionChatInputToolbar.js';
 import { buildSessionArtifactSections, type ISessionArtifactActions } from '@vswork/workbench/contrib/sessions/browser/chat/sessionArtifacts.js';
-import {
-	ITestSessionsService,
-	ITestSessionWithChat,
-	LegacyFakePaneState
-} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ITestSessionsService, ITestSessionWithChat, LegacyFakePaneState } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { stubSessionsHostLayout } from '../../../../test/browser/sessionsHostLayoutTestUtils.js';
 import { type IChatBackgroundShell } from '@vswork/workbench/common/chatBackgroundShell.js';
 

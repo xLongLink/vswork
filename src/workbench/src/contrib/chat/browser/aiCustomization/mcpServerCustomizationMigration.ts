@@ -18,13 +18,7 @@ import { URI } from '@vswork/core/common/uri.js';
 import { normalizeMcpServerConfiguration } from '@vswork/platform/agentPlugins/common/pluginParsers.js';
 import { IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
 import { hasConfigurationVariable } from '@vswork/platform/configuration/common/configurationVariables.js';
-import {
-	FileOperationError,
-	FileOperationResult,
-	IFileService,
-	IFileStatWithMetadata,
-	toFileOperationResult
-} from '@vswork/platform/files/common/files.js';
+import { FileOperationError, FileOperationResult, IFileService, IFileStatWithMetadata, toFileOperationResult } from '@vswork/platform/files/common/files.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
 import { hasEnvVarReferences, MAX_ENV_VAR_RESOLVE_LENGTH } from '@vswork/platform/mcp/common/envVarResolution.js';

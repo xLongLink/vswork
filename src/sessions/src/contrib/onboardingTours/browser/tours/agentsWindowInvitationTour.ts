@@ -5,11 +5,7 @@
 
 import { localize } from '@vswork/core/nls.js';
 import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
-import {
-	ISpotlightPayload,
-	ISpotlightStep,
-	SPOTLIGHT_PRESENTATION_KIND
-} from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
+import { ISpotlightPayload, ISpotlightStep, SPOTLIGHT_PRESENTATION_KIND } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
 import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
 import { IOnboardingScenario } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';
 

@@ -5,11 +5,7 @@
 
 import { localize } from '@vswork/core/nls.js';
 import { IStringDictionary } from '@vswork/core/common/collections.js';
-import {
-	COPILOT_HYDRA_FUSION_MAX_MODEL_ID,
-	COPILOT_HYDRA_FUSION_MODEL_ID,
-	isCopilotHydraFusionModelId
-} from '@vswork/agents/common/copilotCliConfig.js';
+import { COPILOT_HYDRA_FUSION_MAX_MODEL_ID, COPILOT_HYDRA_FUSION_MODEL_ID, isCopilotHydraFusionModelId } from '@vswork/agents/common/copilotCliConfig.js';
 import { COPILOT_CLI_AGENT_PROVIDER_ID } from '@vswork/platform/agentHost/common/agent.js';
 import { getFusionAutoModeTierLabel } from '@vswork/agents/common/autoModeTiers.js';
 import {

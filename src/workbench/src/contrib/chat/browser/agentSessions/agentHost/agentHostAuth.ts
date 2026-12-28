@@ -17,17 +17,9 @@ import { isObject } from '@vswork/core/common/types.js';
 import type { AuthenticateResult } from '@vswork/platform/agentHost/common/agent.js';
 import { readAgentModelByokIdentifier } from '@vswork/agents/common/agentModelByokMeta.js';
 import { IAgentHostMcpOAuthMetadataService } from '@vswork/agents/common/agentHostMcpOAuthMetadataService.js';
-import {
-	copilotEntraDiscoveryResource,
-	copilotEntraResources,
-	copilotServiceForResource
-} from '@vswork/agents/common/copilotEntraAuthentication.js';
+import { copilotEntraDiscoveryResource, copilotEntraResources, copilotServiceForResource } from '@vswork/agents/common/copilotEntraAuthentication.js';
 import { AgentHostAuthenticationPendingError } from '@vswork/agents/common/agentHostAdvertisedAuthentication.js';
-import {
-	agentEntitlementHintMeta,
-	readAgentEntitlementHint,
-	type IAgentEntitlementHint
-} from '@vswork/agents/common/meta/agentEntitlementHintMeta.js';
+import { agentEntitlementHintMeta, readAgentEntitlementHint, type IAgentEntitlementHint } from '@vswork/agents/common/meta/agentEntitlementHintMeta.js';
 import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
 import { MICROSOFT_DEFAULT_ACCOUNT_PROVIDER_ID, type IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
 import { deriveGitHubEndpoints } from '@vswork/platform/github/common/githubEndpoints.js';

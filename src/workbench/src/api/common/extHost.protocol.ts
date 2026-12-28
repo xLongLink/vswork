@@ -46,12 +46,7 @@ import {
 	ArtifactReconciliation,
 	ArtifactRun
 } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
-import {
-	ConfigurationTarget,
-	IConfigurationChange,
-	IConfigurationData,
-	IConfigurationOverrides
-} from '@vswork/platform/configuration/common/configuration.js';
+import { ConfigurationTarget, IConfigurationChange, IConfigurationData, IConfigurationOverrides } from '@vswork/platform/configuration/common/configuration.js';
 import { LinkPresentationKind } from '@vswork/platform/dataChannel/common/dataChannel.js';
 import { ConfigurationScope } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { IEditorOptions, ViewColumn } from '@vswork/platform/editor/common/editor.js';

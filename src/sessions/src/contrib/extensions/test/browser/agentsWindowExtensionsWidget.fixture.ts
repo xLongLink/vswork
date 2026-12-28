@@ -10,15 +10,8 @@ import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { constObservable } from '@vswork/core/common/observable.js';
 import { singlePagePager } from '@vswork/core/common/paging.js';
 import { mock } from '@vswork/core/test/common/mock.js';
-import {
-	ExtensionGalleryManifestStatus,
-	IExtensionGalleryManifestService
-} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
-import {
-	IAllowedExtensionsService,
-	IExtensionGalleryService,
-	ILocalExtension
-} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ExtensionGalleryManifestStatus, IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { IAllowedExtensionsService, IExtensionGalleryService, ILocalExtension } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
 import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
 import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';

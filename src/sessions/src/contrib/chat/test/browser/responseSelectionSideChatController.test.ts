@@ -23,12 +23,7 @@ import { INotificationHandle, INotificationService, Severity } from '@vswork/pla
 import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
-import {
-	IChatWidget,
-	IChatWidgetService,
-	IChatWidgetViewModelChangeEvent,
-	isResponseSelectionSupported
-} from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IChatWidget, IChatWidgetService, IChatWidgetViewModelChangeEvent, isResponseSelectionSupported } from '@vswork/workbench/contrib/chat/browser/chat.js';
 import {
 	AskSelectionInSideChatAction,
 	EditorResponseSelectionSideChatContribution,

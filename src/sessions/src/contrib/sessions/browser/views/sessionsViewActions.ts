@@ -16,11 +16,7 @@ import { IViewsService } from '@vswork/workbench/services/views/common/viewsServ
 import { CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID } from '../../../../browser/workbench.js';
 import { EditorsVisibleContext, EditorAreaFocusContext, IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
 import { SessionsCategories } from '@vswork/workbench/contrib/sessions/common/categories.js';
-import {
-	IsNewChatSessionContext,
-	IsPhoneLayoutContext,
-	SessionItemIsMultiSelectionContext
-} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { IsNewChatSessionContext, IsPhoneLayoutContext, SessionItemIsMultiSelectionContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	SessionGroupToolbarMenuId,
 	SessionGroupIsComparisonContext,

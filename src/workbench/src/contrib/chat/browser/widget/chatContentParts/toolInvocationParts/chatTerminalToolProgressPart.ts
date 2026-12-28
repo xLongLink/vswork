@@ -63,11 +63,7 @@ import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import { DomScrollableElement } from '@vswork/core/browser/ui/scrollbar/scrollableElement.js';
 import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
 import { localize } from '@vswork/core/nls.js';
-import {
-	ITerminalCommand,
-	TerminalCapability,
-	type ICommandDetectionCapability
-} from '@vswork/platform/terminal/common/capabilities/capabilities.js';
+import { ITerminalCommand, TerminalCapability, type ICommandDetectionCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import { IMarkdownRenderer } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { URI } from '@vswork/core/common/uri.js';

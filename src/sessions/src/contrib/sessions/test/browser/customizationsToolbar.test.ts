@@ -45,10 +45,7 @@ import {
 } from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationMigrationIgnoredGroups.js';
 import { IAgentHostToolSetEnablementService } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostToolSetEnablementService.js';
 import { getCopilotCliBuiltinToolSet } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/copilotCliBuiltinToolSet.js';
-import {
-	AICustomizationManagementSection,
-	IAICustomizationWorkspaceService
-} from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { AICustomizationManagementSection, IAICustomizationWorkspaceService } from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
 import { ICustomizationHarnessService, IHarnessDescriptor } from '@vswork/workbench/contrib/chat/common/customizationHarnessService.js';
 import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import {

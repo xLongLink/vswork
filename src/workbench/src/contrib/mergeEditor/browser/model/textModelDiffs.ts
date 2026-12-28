@@ -12,15 +12,7 @@ import { LineRangeEdit } from './editing.js';
 import { MergeEditorLineRange } from './lineRange.js';
 import { ReentrancyBarrier } from '@vswork/core/common/controlFlow.js';
 import { IMergeDiffComputer } from './diffComputer.js';
-import {
-	autorun,
-	IObservableWithChange,
-	IReader,
-	ITransaction,
-	observableSignal,
-	observableValue,
-	transaction
-} from '@vswork/core/common/observable.js';
+import { autorun, IObservableWithChange, IReader, ITransaction, observableSignal, observableValue, transaction } from '@vswork/core/common/observable.js';
 import { UndoRedoGroup } from '@vswork/platform/undoRedo/common/undoRedo.js';
 
 export class TextModelDiffs extends Disposable {

@@ -7,12 +7,7 @@ import * as dom from '@vswork/core/browser/dom.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
-import {
-	getSelectionSearchString,
-	NextMatchFindAction,
-	PreviousMatchFindAction,
-	StartFindAction
-} from '@vswork/editor/contrib/find/browser/findController.js';
+import { getSelectionSearchString, NextMatchFindAction, PreviousMatchFindAction, StartFindAction } from '@vswork/editor/contrib/find/browser/findController.js';
 import { localize2 } from '@vswork/core/nls.js';
 import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';

@@ -54,12 +54,7 @@ import {
 	listHoverBackground,
 	listHoverForeground
 } from '@vswork/platform/theme/common/colors/listColors.js';
-import {
-	menuBackground,
-	menuSelectionBackground,
-	menuSelectionBorder,
-	menuSelectionForeground
-} from '@vswork/platform/theme/common/colors/menuColors.js';
+import { menuBackground, menuSelectionBackground, menuSelectionBorder, menuSelectionForeground } from '@vswork/platform/theme/common/colors/menuColors.js';
 import {
 	quickInputBackground,
 	quickInputListFocusBackground,
@@ -83,11 +78,7 @@ import {
 	SIDE_BAR_BACKGROUND,
 	SIDE_BAR_FOREGROUND
 } from '@vswork/workbench/common/theme.js';
-import {
-	ansiColorIdentifiers,
-	TERMINAL_BACKGROUND_COLOR,
-	TERMINAL_FOREGROUND_COLOR
-} from '@vswork/workbench/contrib/terminal/common/terminalColorRegistry.js';
+import { ansiColorIdentifiers, TERMINAL_BACKGROUND_COLOR, TERMINAL_FOREGROUND_COLOR } from '@vswork/workbench/contrib/terminal/common/terminalColorRegistry.js';
 import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import { ColorThemeData } from '@vswork/workbench/services/themes/common/colorThemeData.js';
 import { IColorMap, IWorkbenchColorTheme, IWorkbenchThemeService } from '@vswork/workbench/services/themes/common/workbenchThemeService.js';
@@ -95,10 +86,7 @@ import '../../../../browser/media/workbench.css';
 import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { applyAgentsPartCardStyles } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
 import { applySessionViewThemeColors } from '@vswork/workbench/contrib/sessions/browser/parts/sessionBarStyles.js';
-import {
-	SessionsChatBackgroundAvailableContext,
-	SessionsChatBackgroundImageConfiguredContext
-} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { SessionsChatBackgroundAvailableContext, SessionsChatBackgroundImageConfiguredContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	activeSessionViewBackground,
 	activeSessionViewForeground,

@@ -7,11 +7,7 @@ import { IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInp
 import { IPickerQuickAccessItem, PickerQuickAccessProvider } from '@vswork/platform/quickinput/browser/pickerQuickAccess.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { localize } from '@vswork/core/nls.js';
-import {
-	IExtensionGalleryService,
-	IExtensionManagementService,
-	IGalleryExtension
-} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IExtensionGalleryService, IExtensionManagementService, IGalleryExtension } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { DisposableStore } from '@vswork/core/common/lifecycle.js';

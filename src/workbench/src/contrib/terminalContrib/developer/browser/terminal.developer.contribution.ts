@@ -7,15 +7,7 @@ import type { Terminal } from '@xterm/xterm';
 import { Delayer } from '@vswork/core/common/async.js';
 import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { Event } from '@vswork/core/common/event.js';
-import {
-	Disposable,
-	DisposableMap,
-	DisposableStore,
-	IDisposable,
-	MutableDisposable,
-	combinedDisposable,
-	dispose
-} from '@vswork/core/common/lifecycle.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, combinedDisposable, dispose } from '@vswork/core/common/lifecycle.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
 import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';

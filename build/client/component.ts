@@ -30,6 +30,9 @@ copyCodicons();
 await emit('out', !testing, [...components]);
 if (testing) {
 	const files = globSync(`src/${component}/src/**/test/**/*.test.ts`);
+	if (!files.length) {
+		throw new Error(`No tests found for ${component}`);
+	}
 	const list = `.build/test-plan/${component}.txt`;
 	mkdirSync(path.dirname(list), { recursive: true });
 	writeFileSync(list, files.join('\n'));

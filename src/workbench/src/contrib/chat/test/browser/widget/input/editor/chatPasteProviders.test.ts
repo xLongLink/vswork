@@ -6,12 +6,7 @@
 import assert from 'assert';
 import { decodeBase64 } from '@vswork/core/common/buffer.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
-import {
-	createFileDataTransferItem,
-	createStringDataTransferItem,
-	IDataTransferFile,
-	VSDataTransfer
-} from '@vswork/core/common/dataTransfer.js';
+import { createFileDataTransferItem, createStringDataTransferItem, IDataTransferFile, VSDataTransfer } from '@vswork/core/common/dataTransfer.js';
 import { Mimes } from '@vswork/core/common/mime.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import { URI } from '@vswork/core/common/uri.js';

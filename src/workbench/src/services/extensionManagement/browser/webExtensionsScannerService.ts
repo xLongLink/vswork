@@ -31,12 +31,7 @@ import {
 	IGalleryMetadata,
 	Metadata
 } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
-import {
-	areSameExtensions,
-	getGalleryExtensionId,
-	getExtensionId,
-	isMalicious
-} from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
+import { areSameExtensions, getGalleryExtensionId, getExtensionId, isMalicious } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ITranslations, localizeManifest } from '@vswork/platform/extensionManagement/common/extensionNls.js';
 import { localize, localize2 } from '@vswork/core/nls.js';

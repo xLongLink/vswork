@@ -31,10 +31,7 @@ import {
 import { IAICustomizationItemsModel, ItemsModelSection } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemsModel.js';
 import { ICustomizationHarnessService, IHarnessDescriptor } from '@vswork/workbench/contrib/chat/common/customizationHarnessService.js';
 import { getChatSessionType } from '@vswork/workbench/contrib/chat/common/model/chatUri.js';
-import {
-	AICustomizationManagementSection,
-	IAICustomizationWorkspaceService
-} from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
+import { AICustomizationManagementSection, IAICustomizationWorkspaceService } from '@vswork/workbench/contrib/chat/common/aiCustomizationWorkspaceService.js';
 import { IAICustomizationListItem } from '@vswork/workbench/contrib/chat/browser/aiCustomization/aiCustomizationItemSource.js';
 import { AICustomizationShortcutsWidget } from '@vswork/workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.js';
 import { CustomizationLinkViewItem } from '../../browser/customizationsToolbar.contribution.js';

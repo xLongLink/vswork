@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stageSources } from '../../client/transpile.ts';
 import assert from 'assert';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -14,7 +13,7 @@ import * as vm from 'vm';
 import { SourceMapConsumer, type RawSourceMap } from 'source-map';
 import { copyResources, getResourcePaths, type BuildTarget } from '../resources.ts';
 import { optimizeSvgFiles } from '../svg.ts';
-import { applyIncrementalClientChanges, copyFile } from '../../client/transpile.ts';
+import { applyIncrementalClientChanges, copyFile, stageSources } from '../../client/transpile.ts';
 
 const sources = stageSources('resource-test');
 const preDirectory = 'vs/workbench/contrib/webview/browser/pre';

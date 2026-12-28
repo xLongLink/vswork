@@ -21,13 +21,7 @@ import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
 import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
-import {
-	IQuickInputHideEvent,
-	IQuickInputService,
-	IQuickTree,
-	IQuickTreeItem,
-	QuickInputHideReason
-} from '@vswork/platform/quickinput/common/quickInput.js';
+import { IQuickInputHideEvent, IQuickInputService, IQuickTree, IQuickTreeItem, QuickInputHideReason } from '@vswork/platform/quickinput/common/quickInput.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { showToolsPicker } from '../../../browser/actions/chatToolPicker.js';
 import { PromptToolsCodeLensProvider } from '../../../browser/promptSyntax/promptToolsCodeLensProvider.js';

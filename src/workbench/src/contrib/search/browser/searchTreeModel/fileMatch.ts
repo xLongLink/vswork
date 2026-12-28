@@ -8,7 +8,7 @@ import { Lazy } from '@vswork/core/common/lazy.js';
 import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { themeColorFromId } from '@vswork/core/common/themables.js';
 import { URI } from '@vswork/core/common/uri.js';
-import { TrackedRangeStickiness, MinimapPosition, ITextModel, FindMatch, IModelDeltaDecoration } from '@vswork/editor/common/model.js';
+import { TrackedRangeStickiness, MinimapPosition, OverviewRulerLane, ITextModel, FindMatch, IModelDeltaDecoration } from '@vswork/editor/common/model.js';
 import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
 import { IModelService } from '@vswork/editor/common/services/model.js';
 import { IFileStatWithPartialMetadata, IFileService } from '@vswork/platform/files/common/files.js';
@@ -29,7 +29,6 @@ import { IReplaceService } from '../replace.js';
 import { FILE_MATCH_PREFIX, ISearchTreeFileMatch, ISearchTreeFolderMatch, ISearchTreeFolderMatchWorkspaceRoot, ISearchTreeMatch } from './searchTreeCommon.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { textSearchResultToMatches } from './match.js';
-import { OverviewRulerLane } from '@vswork/editor/common/standalone/standaloneEnums.js';
 
 export class FileMatchImpl extends Disposable implements ISearchTreeFileMatch {
 	private static readonly _CURRENT_FIND_MATCH = ModelDecorationOptions.register({

@@ -28,7 +28,10 @@ import type {
 	SessionConfigCompletionsResult
 } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
 import type { InitializeResult } from '@vswork/platform/agentHost/common/state/protocol/common/commands.js';
-import type { InvokeChangesetOperationParams, InvokeChangesetOperationResult } from '@vswork/platform/agentHost/common/state/protocol/channels-changeset/commands.js';
+import type {
+	InvokeChangesetOperationParams,
+	InvokeChangesetOperationResult
+} from '@vswork/platform/agentHost/common/state/protocol/channels-changeset/commands.js';
 import type {
 	FetchAutomationRunsParams,
 	FetchAutomationRunsResult,

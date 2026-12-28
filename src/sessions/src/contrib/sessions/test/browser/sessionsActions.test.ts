@@ -74,14 +74,7 @@ import {
 	type IOpenSessionsOptions,
 	ISessionsService
 } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
-import {
-	ChatInteractivity,
-	ChatOriginKind,
-	IChat,
-	ISession,
-	ISessionWorkspace,
-	SessionStatus
-} from '@vswork/workbench/services/sessions/common/session.js';
+import { ChatInteractivity, ChatOriginKind, IChat, ISession, ISessionWorkspace, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { ICreateNewSessionOptions, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISideChatPlacementService } from '@vswork/workbench/contrib/sessions/browser/sideChatPlacement.js';
 import { VisibleSessions } from '@vswork/workbench/services/sessions/browser/visibleSessions.js';
@@ -117,11 +110,7 @@ import {
 	SessionItemIsCloudContext
 } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { ISessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
-import {
-	WorkspaceSelectionOrigin,
-	ISelectWorkspaceOptions,
-	WorkspaceSelectionResult
-} from '@vswork/workbench/services/sessions/common/workspaceSelection.js';
+import { WorkspaceSelectionOrigin, ISelectWorkspaceOptions, WorkspaceSelectionResult } from '@vswork/workbench/services/sessions/common/workspaceSelection.js';
 import {
 	ARCHIVE_CHAT_COMMAND_ID,
 	ARCHIVE_SESSION_COMMAND_ID,
@@ -170,12 +159,7 @@ import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/br
 import { ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
 import { IAgentHostSessionsProvider } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
 import { ChordRepeatContext, IsAuxiliaryWindowContext, IsSessionsWindowContext } from '@vswork/workbench/common/contextkeys.js';
-import {
-	IFocusedSessionHostService,
-	ISessionHost,
-	ISessionHostService,
-	SessionHostKind
-} from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IFocusedSessionHostService, ISessionHost, ISessionHostService, SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import { IChatWindow, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
 import { ISessionEditorWorkingSetService, SessionEditorWorkingSetService } from '../../../layout/common/sessionEditorWorkingSet.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';

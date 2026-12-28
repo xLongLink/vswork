@@ -6,15 +6,7 @@ import { $, getWindow, n } from '@vswork/core/browser/dom.js';
 import { Color } from '@vswork/core/common/color.js';
 import { Emitter } from '@vswork/core/common/event.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
-import {
-	IObservable,
-	IReader,
-	autorun,
-	constObservable,
-	derived,
-	derivedObservableWithCache,
-	observableFromEvent
-} from '@vswork/core/common/observable.js';
+import { IObservable, IReader, autorun, constObservable, derived, derivedObservableWithCache, observableFromEvent } from '@vswork/core/common/observable.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { asCssVariable } from '@vswork/platform/theme/common/colorUtils.js';
 import { IThemeService } from '@vswork/platform/theme/common/themeService.js';

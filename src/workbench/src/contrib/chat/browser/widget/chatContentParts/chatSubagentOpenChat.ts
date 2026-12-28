@@ -6,16 +6,7 @@
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ChatContextKeys } from '../../../common/actions/chatContextKeys.js';
 import './media/chatSubagentOpenChat.css';
-import {
-	$,
-	addDisposableListener,
-	EventHelper,
-	EventLike,
-	EventType,
-	getWindow,
-	isHTMLElement,
-	WindowIntervalTimer
-} from '@vswork/core/browser/dom.js';
+import { $, addDisposableListener, EventHelper, EventLike, EventType, getWindow, isHTMLElement, WindowIntervalTimer } from '@vswork/core/browser/dom.js';
 import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
 import { BaseActionViewItem, IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
 import { createPixelSpinner } from '@vswork/core/browser/ui/pixelSpinner/pixelSpinner.js';

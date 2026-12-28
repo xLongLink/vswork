@@ -8,10 +8,7 @@ import { gitHubPullRequestArtifactOptions } from '@vswork/agents/common/githubPu
 import { AgentHostArtifactNoticeMetaKey } from '@vswork/agents/common/meta/agentHostArtifactIntegrationMeta.js';
 import { ArtifactActor, ArtifactAutomationOption } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
 import { getArtifactAutomationNotices } from '@vswork/platform/artifactIntegrations/common/artifactIntegrationNotices.js';
-import {
-	applyArtifactAutomationSelection,
-	emptyArtifactConfiguration
-} from '@vswork/platform/artifactIntegrations/common/artifactAutomationConfiguration.js';
+import { applyArtifactAutomationSelection, emptyArtifactConfiguration } from '@vswork/platform/artifactIntegrations/common/artifactAutomationConfiguration.js';
 import { ArtifactIntegrationState, ArtifactStoredBinding } from '@vswork/platform/artifactIntegrations/common/artifactIntegrationStore.js';
 import { ArtifactAutomationNotice } from '@vswork/platform/artifactIntegrations/common/artifactRuntime.js';
 import { systemNotificationToChatPart } from '../../../../contrib/chat/browser/agentSessions/agentHost/stateToProgressAdapter.js';

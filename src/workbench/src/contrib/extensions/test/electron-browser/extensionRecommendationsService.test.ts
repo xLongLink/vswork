@@ -78,10 +78,7 @@ import { IUpdateService, State } from '@vswork/platform/update/common/update.js'
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 import { IMeteredConnectionService } from '@vswork/platform/meteredConnection/common/meteredConnection.js';
-import {
-	ExtensionGalleryManifestStatus,
-	IExtensionGalleryManifestService
-} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { ExtensionGalleryManifestStatus, IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 
 const ROOT = URI.file('tests').with({ scheme: 'vscode-tests' });

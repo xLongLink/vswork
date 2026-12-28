@@ -45,10 +45,7 @@ import {
 } from '../../../../services/themes/common/colorThemeData.js';
 import { SemanticTokenRule, TokenStyleData, TokenStyle } from '@vswork/platform/theme/common/tokenClassificationRegistry.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import {
-	SEMANTIC_HIGHLIGHTING_SETTING_ID,
-	IEditorSemanticHighlightingOptions
-} from '@vswork/editor/contrib/semanticTokens/common/semanticTokensConfig.js';
+import { SEMANTIC_HIGHLIGHTING_SETTING_ID, IEditorSemanticHighlightingOptions } from '@vswork/editor/contrib/semanticTokens/common/semanticTokensConfig.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import type * as TreeSitter from '@vscode/tree-sitter-wasm';

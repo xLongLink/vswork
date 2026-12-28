@@ -18,14 +18,7 @@ import { DidChangeUserDataProfileEvent, IUserDataProfileService } from '@vswork/
 import { INonSessionTaskEntry, SessionsTasksService, ITaskEntry } from '../../browser/sessionsTasksService.js';
 import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { constObservable, observableValue } from '@vswork/core/common/observable.js';
-import {
-	ChatInteractivity,
-	IChat,
-	ISession,
-	ISessionFolder,
-	ISessionWorkspace,
-	SessionStatus
-} from '@vswork/workbench/services/sessions/common/session.js';
+import { ChatInteractivity, IChat, ISession, ISessionFolder, ISessionWorkspace, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { ISessionTaskRunner, ISessionTaskRunnerRegistry, SessionTaskRunnerRegistry } from '../../browser/sessionTaskRunner.js';
 

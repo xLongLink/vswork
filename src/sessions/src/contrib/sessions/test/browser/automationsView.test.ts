@@ -73,12 +73,7 @@ import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.j
 import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { TestExperimentTriggerTelemetryService } from '@vswork/platform/telemetry/test/common/experimentTriggerTestUtils.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
-import {
-	IAutomationDescriptor,
-	IAutomationRun,
-	IAutomationSchedule,
-	AutomationTarget
-} from '@vswork/workbench/contrib/chat/common/automations/automation.js';
+import { IAutomationDescriptor, IAutomationRun, IAutomationSchedule, AutomationTarget } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
 import {
 	IAutomationDialogResult,
 	IAutomationDialogService,
@@ -90,11 +85,7 @@ import {
 	CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING,
 	ChatAutomationsEnabledContext
 } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
-import {
-	IAutomationRunDispatch,
-	IAutomationRunner,
-	IAutomationRunOperation
-} from '@vswork/workbench/contrib/chat/common/automations/automationRunner.js';
+import { IAutomationRunDispatch, IAutomationRunner, IAutomationRunOperation } from '@vswork/workbench/contrib/chat/common/automations/automationRunner.js';
 import {
 	AutomationCatalogueState,
 	AutomationMutationGuard,

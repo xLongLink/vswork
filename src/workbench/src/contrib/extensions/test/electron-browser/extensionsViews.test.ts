@@ -68,10 +68,7 @@ import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IUpdateService, State } from '@vswork/platform/update/common/update.js';
 import { IMeteredConnectionService } from '@vswork/platform/meteredConnection/common/meteredConnection.js';
-import {
-	ExtensionGalleryManifestStatus,
-	IExtensionGalleryManifestService
-} from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { ExtensionGalleryManifestStatus, IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { FileService } from '@vswork/platform/files/common/fileService.js';
 import { IUserDataProfileService } from '../../../../services/userDataProfile/common/userDataProfile.js';

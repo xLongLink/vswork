@@ -22,11 +22,7 @@ import { QuickInputController } from '@vswork/platform/quickinput/browser/quickI
 import { IInputOptions, IPickOptions, IQuickPickItem, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { QuickInputService } from '@vswork/workbench/services/quickinput/browser/quickInputService.js';
-import {
-	IMobilePickerSheetItem,
-	showMobileContentSheet,
-	showMobilePickerSheet
-} from '@vswork/workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
+import { IMobilePickerSheetItem, showMobileContentSheet, showMobilePickerSheet } from '@vswork/workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
 
 const $ = dom.$;
 

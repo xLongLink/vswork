@@ -15,16 +15,8 @@ import { IConfigurationService } from '@vswork/platform/configuration/common/con
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { ExtensionIdentifier, type IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
-import {
-	EnvironmentVariableMutatorType,
-	type ISerializableEnvironmentVariableCollections
-} from '@vswork/platform/terminal/common/environmentVariable.js';
-import {
-	ILocalPtyService,
-	ITerminalChildProcess,
-	ITerminalLogService,
-	type ISerializedTerminalState
-} from '@vswork/platform/terminal/common/terminal.js';
+import { EnvironmentVariableMutatorType, type ISerializableEnvironmentVariableCollections } from '@vswork/platform/terminal/common/environmentVariable.js';
+import { ILocalPtyService, ITerminalChildProcess, ITerminalLogService, type ISerializedTerminalState } from '@vswork/platform/terminal/common/terminal.js';
 import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { IConfigurationResolverService } from '../../../../services/configurationResolver/common/configurationResolver.js';

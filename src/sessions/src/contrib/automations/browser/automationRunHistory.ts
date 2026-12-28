@@ -13,15 +13,7 @@ import { Action, IAction, Separator, toAction } from '@vswork/core/common/action
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { isCancellationError } from '@vswork/core/common/errors.js';
 import { MarkdownString } from '@vswork/core/common/htmlContent.js';
-import {
-	combinedDisposable,
-	Disposable,
-	DisposableMap,
-	DisposableStore,
-	IDisposable,
-	MutableDisposable,
-	toDisposable
-} from '@vswork/core/common/lifecycle.js';
+import { combinedDisposable, Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { autorun, derived, IObservable, IReader, ISettableObservable, observableValue, transaction } from '@vswork/core/common/observable.js';
 import { isEqual } from '@vswork/core/common/resources.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';

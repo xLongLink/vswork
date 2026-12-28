@@ -16,13 +16,7 @@ import { URI } from '@vswork/core/common/uri.js';
 import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { runWithFakedTimers } from '@vswork/core/test/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import {
-	FileChangesEvent,
-	IFileContent,
-	IFileService,
-	IFileSystemProviderRegistrationEvent,
-	IFileSystemWatcher
-} from '@vswork/platform/files/common/files.js';
+import { FileChangesEvent, IFileContent, IFileService, IFileSystemProviderRegistrationEvent, IFileSystemWatcher } from '@vswork/platform/files/common/files.js';
 import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';

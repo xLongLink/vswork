@@ -50,15 +50,7 @@ import { EditorMarkdownCodeBlockRenderer } from '@vswork/editor/browser/widget/m
 import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
 import { MenuWorkbenchToolBar } from '@vswork/platform/actions/browser/toolbar.js';
-import {
-	IMenu,
-	IMenuChangeEvent,
-	IMenuCreateOptions,
-	IMenuService,
-	MenuId,
-	MenuItemAction,
-	MenuRegistry
-} from '@vswork/platform/actions/common/actions.js';
+import { IMenu, IMenuChangeEvent, IMenuCreateOptions, IMenuService, MenuId, MenuItemAction, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import { MenuService } from '@vswork/platform/actions/common/menuService.js';
 import {
 	ChatSessionArchiveActionWording,
@@ -117,11 +109,7 @@ import '@vswork/workbench/browser/actions/listCommands.js';
 import { AgentMergeSessionState } from '@vswork/agents/common/agentMerge.js';
 import { MessageKind } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { getSessionChatDragData, isSessionChatDrag, SessionsDataTransfers } from '@vswork/workbench/contrib/sessions/browser/dnd.js';
-import {
-	IsPhoneLayoutContext,
-	SessionIsArchivedContext,
-	SessionSupportsMultipleChatsContext
-} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { IsPhoneLayoutContext, SessionIsArchivedContext, SessionSupportsMultipleChatsContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { IsSessionsWindowContext, WorkbenchModeContext, WorkbenchScopeContext } from '@vswork/workbench/common/contextkeys.js';
 import {
 	ACKNOWLEDGE_INBOX_SESSION_COMMAND_ID,
@@ -185,11 +173,7 @@ import {
 	SessionStatus,
 	SessionTypeAuthRequirement
 } from '@vswork/workbench/services/sessions/common/session.js';
-import {
-	ICreateNewSessionOptions,
-	ISessionsChangeEvent,
-	ISessionsManagementService
-} from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ICreateNewSessionOptions, ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISessionChangeEvent, ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
 import {
 	ISessionComparison,
@@ -274,10 +258,7 @@ import {
 	TestSessionsManagementService
 } from './sessionsListTestUtils.js';
 import { MobileSessionsListPresentation } from '../../../mobile/browser/mobileSessionsListPresentation.js';
-import {
-	registerSessionsListActions,
-	SessionsArchiveActionsContribution
-} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListActions.js';
+import { registerSessionsListActions, SessionsArchiveActionsContribution } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListActions.js';
 import { SessionsView, SessionsViewGroupingContext } from '@vswork/workbench/contrib/sessions/browser/views/sessionsView.js';
 import {
 	computePullRequestIcon,

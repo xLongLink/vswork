@@ -17,10 +17,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/commo
 import { IFileContent, IFileService } from '@vswork/platform/files/common/files.js';
 import { ConfirmResult, IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { INotificationService } from '@vswork/platform/notification/common/notification.js';
-import {
-	ISharedWebContentExtractorService,
-	NullSharedWebContentExtractorService
-} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { ISharedWebContentExtractorService, NullSharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
 import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';

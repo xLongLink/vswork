@@ -18,10 +18,7 @@ import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IFileContent, IFileService, IFileStatWithMetadata } from '@vswork/platform/files/common/files.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
-import {
-	ISharedWebContentExtractorService,
-	NullSharedWebContentExtractorService
-} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { ISharedWebContentExtractorService, NullSharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { IChatImageCarouselService } from '../../../browser/chatImageCarouselService.js';
 import { ChatArtifactsWidget } from '../../../browser/widget/chatArtifactsWidget.js';

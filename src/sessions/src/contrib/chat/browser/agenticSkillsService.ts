@@ -17,10 +17,7 @@ import { SKILL_FILENAME } from '@vswork/workbench/contrib/chat/common/promptSynt
 import { PromptFileParser } from '@vswork/workbench/contrib/chat/common/promptSyntax/promptFileParser.js';
 import { PromptsType } from '@vswork/workbench/contrib/chat/common/promptSyntax/promptTypes.js';
 import { IAgenticSkillsService } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/agenticSkillsService.js';
-import {
-	readDisabledPromptFiles,
-	storeDisabledPromptFiles
-} from '@vswork/workbench/contrib/chat/common/promptSyntax/service/disabledPromptFilesStorage.js';
+import { readDisabledPromptFiles, storeDisabledPromptFiles } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/disabledPromptFilesStorage.js';
 import { IBuiltinPromptPath, PromptsStorage } from '@vswork/workbench/contrib/chat/common/promptSyntax/service/promptsService.js';
 import { AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/chatConstants.js';
 import { CHAT_AUTOMATIONS_ENABLED_SETTING } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';

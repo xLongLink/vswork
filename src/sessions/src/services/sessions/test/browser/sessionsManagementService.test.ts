@@ -15,16 +15,7 @@ import { createErrorWithActions } from '@vswork/core/common/errorMessage.js';
 import { toAction } from '@vswork/core/common/actions.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
-import {
-	autorun,
-	constObservable,
-	derived,
-	IObservable,
-	IReader,
-	ISettableObservable,
-	observableValue,
-	waitForState
-} from '@vswork/core/common/observable.js';
+import { autorun, constObservable, derived, IObservable, IReader, ISettableObservable, observableValue, waitForState } from '@vswork/core/common/observable.js';
 import { ExtUri, extUriBiasedIgnorePathCase, isEqual } from '@vswork/core/common/resources.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import { isLinux } from '@vswork/core/common/platform.js';
@@ -115,12 +106,7 @@ import {
 	trackNewSessionRequestEnd,
 	WorkspaceNotTrustedError
 } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
-import {
-	IOpenNewSessionOptions,
-	IOpenSessionOptions,
-	ISessionsService,
-	SessionsService
-} from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IOpenNewSessionOptions, IOpenSessionOptions, ISessionsService, SessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import { SessionDraftsService } from '@vswork/workbench/contrib/sessions/browser/sessionDraftsService.js';
 import { ISessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
 import { ISessionGridState } from '@vswork/workbench/browser/parts/sessions/sessionGridState.js';

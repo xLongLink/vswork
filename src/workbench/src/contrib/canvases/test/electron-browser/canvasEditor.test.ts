@@ -18,12 +18,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/commo
 import { runWithFakedTimers } from '@vswork/core/test/common/virtualScheduling/runWithFakedTimers.js';
 import { IAccessibleViewService, AccessibleViewType } from '@vswork/platform/accessibility/browser/accessibleView.js';
 import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
-import {
-	IBrowserViewBounds,
-	IBrowserViewDialog,
-	IBrowserViewLoadError,
-	IBrowserViewLoadingEvent
-} from '@vswork/platform/browserView/common/browserView.js';
+import { IBrowserViewBounds, IBrowserViewDialog, IBrowserViewLoadError, IBrowserViewLoadingEvent } from '@vswork/platform/browserView/common/browserView.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IOpenerService, OpenOptions } from '@vswork/platform/opener/common/opener.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';

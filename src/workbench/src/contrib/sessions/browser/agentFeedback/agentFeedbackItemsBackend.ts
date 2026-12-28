@@ -13,13 +13,7 @@ import { IRange } from '@vswork/editor/common/core/range.js';
 import { IAgentConnection } from '@vswork/agents/common/agentService.js';
 import { IAgentSubscription } from '@vswork/agents/common/state/agentSubscription.js';
 import { ActionType } from '@vswork/platform/agentHost/common/state/protocol/common/actions.js';
-import {
-	Annotation,
-	AnnotationEntry,
-	AnnotationsState,
-	StateComponents,
-	StringOrMarkdown
-} from '@vswork/platform/agentHost/common/state/sessionState.js';
+import { Annotation, AnnotationEntry, AnnotationsState, StateComponents, StringOrMarkdown } from '@vswork/platform/agentHost/common/state/sessionState.js';
 import { TextRange } from '@vswork/platform/agentHost/common/state/protocol/common/state.js';
 import {
 	authorForFeedbackKind,

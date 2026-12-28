@@ -11,15 +11,7 @@ import { DomEmitter } from '@vswork/core/browser/event.js';
 import { Color } from '@vswork/core/common/color.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { getErrorMessage } from '@vswork/core/common/errors.js';
-import {
-	IDisposable,
-	toDisposable,
-	dispose,
-	DisposableStore,
-	setDisposableTracker,
-	DisposableTracker,
-	DisposableInfo
-} from '@vswork/core/common/lifecycle.js';
+import { IDisposable, toDisposable, dispose, DisposableStore, setDisposableTracker, DisposableTracker, DisposableInfo } from '@vswork/core/common/lifecycle.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { generateUuid } from '@vswork/core/common/uuid.js';

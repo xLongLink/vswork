@@ -41,13 +41,7 @@ import { ICustomViewService } from '@vswork/workbench/contrib/sessions/browser/c
 import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import { ISessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
 import { ISessionsNavigationService } from '@vswork/workbench/contrib/sessions/browser/sessionsNavigationService.js';
-import {
-	getChatCapabilities,
-	IChat,
-	isActiveSessionStatus,
-	ISession,
-	ISessionCanvasDefinition
-} from '@vswork/workbench/services/sessions/common/session.js';
+import { getChatCapabilities, IChat, isActiveSessionStatus, ISession, ISessionCanvasDefinition } from '@vswork/workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import {
 	CanvasesPinnedToSidebarContext,

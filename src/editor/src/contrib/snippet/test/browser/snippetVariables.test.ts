@@ -25,13 +25,7 @@ import {
 } from '../../browser/snippetVariables.js';
 import { createTextModel } from '../../../../test/common/testTextModel.js';
 import { ILabelService } from '@vswork/platform/label/common/label.js';
-import {
-	IWorkspace,
-	IWorkspaceContextService,
-	toWorkspaceFolder,
-	WorkbenchMode,
-	getWorkspaceScope
-} from '@vswork/platform/workspace/common/workspace.js';
+import { IWorkspace, IWorkspaceContextService, toWorkspaceFolder, WorkbenchMode, getWorkspaceScope } from '@vswork/platform/workspace/common/workspace.js';
 import { Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { toWorkspaceFolders } from '@vswork/platform/workspaces/common/workspaces.js';
 

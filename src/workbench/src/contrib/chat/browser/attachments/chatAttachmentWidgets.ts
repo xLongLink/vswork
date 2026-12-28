@@ -11,13 +11,7 @@ import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
 import { Button } from '@vswork/core/browser/ui/button/button.js';
 import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
 import { IAction, Separator } from '@vswork/core/common/actions.js';
-import {
-	HoverStyle,
-	IDelayedHoverOptions,
-	type IHoverLifecycleOptions,
-	type IHoverOptions,
-	type IManagedHover
-} from '@vswork/core/browser/ui/hover/hover.js';
+import { HoverStyle, IDelayedHoverOptions, type IHoverLifecycleOptions, type IHoverOptions, type IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';
 import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
 import { createInstantHoverDelegate, getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
 import { HoverPosition } from '@vswork/core/browser/ui/hover/hoverWidget.js';

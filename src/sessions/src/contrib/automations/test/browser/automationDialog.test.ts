@@ -94,12 +94,7 @@ import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import { MobileSessionTypePicker } from '@vswork/workbench/contrib/sessions/browser/chat/mobile/mobileSessionTypePicker.js';
 import { SessionModelSelection } from '@vswork/workbench/contrib/sessions/browser/chat/sessionModelSelection.js';
-import {
-	GITHUB_REMOTE_FILE_SCHEME,
-	ISession,
-	ISessionWorkspace,
-	SessionTypeAuthRequirement
-} from '@vswork/workbench/services/sessions/common/session.js';
+import { GITHUB_REMOTE_FILE_SCHEME, ISession, ISessionWorkspace, SessionTypeAuthRequirement } from '@vswork/workbench/services/sessions/common/session.js';
 import { IAutomationSessionConfiguration, ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
 import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';

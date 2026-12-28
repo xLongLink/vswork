@@ -30,11 +30,7 @@ import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/c
 import { OnboardingScenarioService } from '@vswork/workbench/contrib/onboarding/browser/onboardingService.js';
 import { markOnboardingTarget } from '@vswork/workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
 import { SpotlightPresentation } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightPresentation.js';
-import {
-	ISpotlightPayload,
-	ISpotlightStep,
-	SPOTLIGHT_PRESENTATION_KIND
-} from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
+import { ISpotlightPayload, ISpotlightStep, SPOTLIGHT_PRESENTATION_KIND } from '@vswork/workbench/contrib/onboarding/browser/spotlight/spotlightTypes.js';
 import { IOnboardingPresentation, onboardingPresentationRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingPresentation.js';
 import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
 import { OnboardingDismissReason, OnboardingOutcome } from '@vswork/workbench/contrib/onboarding/common/onboardingScenario.js';

@@ -37,7 +37,16 @@ import { InstantiationService } from '@vswork/platform/instantiation/common/inst
 import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
 import { NativeLanguagePackService } from '@vswork/platform/languagePacks/node/languagePacks.js';
-import { AbstractLogger, DEFAULT_LOG_LEVEL, getLogLevel, ILoggerService, ILogService, log, LogLevel, LogLevelToString } from '@vswork/platform/log/common/log.js';
+import {
+	AbstractLogger,
+	DEFAULT_LOG_LEVEL,
+	getLogLevel,
+	ILoggerService,
+	ILogService,
+	log,
+	LogLevel,
+	LogLevelToString
+} from '@vswork/platform/log/common/log.js';
 import product from '@vswork/platform/product/common/product.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { RemoteAgentConnectionContext } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';

@@ -58,13 +58,7 @@ import { DefaultConfiguration } from '../../../browser/configuration.js';
 import { ISetting } from '../../../../preferences/common/preferences.js';
 import { TestProductService } from '../../../../../test/common/workbenchTestServices.js';
 import { IWorkbenchEnvironmentService } from '../../../../environment/common/environmentService.js';
-import {
-	INotificationHandle,
-	INotificationService,
-	IPromptChoice,
-	NotificationMessage,
-	Severity
-} from '@vswork/platform/notification/common/notification.js';
+import { INotificationHandle, INotificationService, IPromptChoice, NotificationMessage, Severity } from '@vswork/platform/notification/common/notification.js';
 import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
 import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
 import { IEditorService } from '../../../../editor/common/editorService.js';

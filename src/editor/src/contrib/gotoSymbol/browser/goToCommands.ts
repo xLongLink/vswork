@@ -27,14 +27,7 @@ import { ISymbolNavigationService } from './symbolNavigation.js';
 import { MessageController } from '../../message/browser/messageController.js';
 import { PeekContext } from '../../peekView/browser/peekView.js';
 import * as nls from '@vswork/core/nls.js';
-import {
-	IAction2F1RequiredOptions,
-	IAction2Options,
-	ISubmenuItem,
-	MenuId,
-	MenuRegistry,
-	registerAction2
-} from '@vswork/platform/actions/common/actions.js';
+import { IAction2F1RequiredOptions, IAction2Options, ISubmenuItem, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { TextEditorSelectionRevealType, TextEditorSelectionSource } from '@vswork/platform/editor/common/editor.js';

@@ -8,13 +8,7 @@ import { isLinux } from '@vswork/core/common/platform.js';
 import Severity from '@vswork/core/common/severity.js';
 import { localize } from '@vswork/core/nls.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
-import {
-	IEncryptionService,
-	KnownStorageProvider,
-	PasswordStoreCLIOption,
-	isGnome,
-	isKwallet
-} from '@vswork/platform/encryption/common/encryptionService.js';
+import { IEncryptionService, KnownStorageProvider, PasswordStoreCLIOption, isGnome, isKwallet } from '@vswork/platform/encryption/common/encryptionService.js';
 import { INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';

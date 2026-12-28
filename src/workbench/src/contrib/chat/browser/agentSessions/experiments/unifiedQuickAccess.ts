@@ -11,12 +11,7 @@ import { IInstantiationService } from '@vswork/platform/instantiation/common/ins
 import { localize } from '@vswork/core/nls.js';
 import { Radio, IRadioOptionItem } from '@vswork/core/browser/ui/radio/radio.js';
 import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
-import {
-	Extensions,
-	IQuickAccessProvider,
-	IQuickAccessProviderDescriptor,
-	IQuickAccessRegistry
-} from '@vswork/platform/quickinput/common/quickAccess.js';
+import { Extensions, IQuickAccessProvider, IQuickAccessProviderDescriptor, IQuickAccessRegistry } from '@vswork/platform/quickinput/common/quickAccess.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { createInstantHoverDelegate, getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';

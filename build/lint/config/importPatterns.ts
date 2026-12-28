@@ -8,7 +8,7 @@ import type { LintOverride } from './types.ts';
 export const importPatterns: LintOverride[] = [
 	{
 		files: [
-			'src/vs/**/*.ts'
+			'src/*/src/**/*.ts'
 		],
 		rules: {
 			'no-restricted-imports': [
@@ -883,6 +883,7 @@ export const importPatterns: LintOverride[] = [
 					'target': 'test/unit/**',
 					'restrictions': [
 						'test/unit/**',
+						'build/client/layout.ts',
 						'*' // node modules
 					]
 				},

@@ -8,16 +8,7 @@ import { CancellationToken, CancellationTokenSource, cancelOnDispose } from '@vs
 import { CancellationError, isCancellationError } from '@vswork/core/common/errors.js';
 import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
 import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
-import {
-	autorun,
-	derived,
-	IObservable,
-	IReader,
-	observableFromEvent,
-	observableSignal,
-	observableValue,
-	transaction
-} from '@vswork/core/common/observable.js';
+import { autorun, derived, IObservable, IReader, observableFromEvent, observableSignal, observableValue, transaction } from '@vswork/core/common/observable.js';
 import { StopWatch } from '@vswork/core/common/stopwatch.js';
 import {
 	ChatMicrosoftAuthenticationEnabledSettingId,

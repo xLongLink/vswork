@@ -16,12 +16,7 @@ import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js'
 import { mock } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { ConfigurationTarget, IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
-import {
-	ConfigurationScope,
-	Extensions,
-	IConfigurationNode,
-	IConfigurationRegistry
-} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ConfigurationScope, Extensions, IConfigurationNode, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
 import { IExtensionGalleryService, IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';

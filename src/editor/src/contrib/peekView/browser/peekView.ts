@@ -25,13 +25,7 @@ import { createActionViewItem } from '@vswork/platform/actions/browser/menuEntry
 import { IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
-import {
-	activeContrastBorder,
-	contrastBorder,
-	editorForeground,
-	editorInfoForeground,
-	registerColor
-} from '@vswork/platform/theme/common/colorRegistry.js';
+import { activeContrastBorder, contrastBorder, editorForeground, editorInfoForeground, registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
 import { observableCodeEditor } from '../../../browser/observableCodeEditor.js';
 
 export const IPeekViewService = createDecorator<IPeekViewService>('IPeekViewService');

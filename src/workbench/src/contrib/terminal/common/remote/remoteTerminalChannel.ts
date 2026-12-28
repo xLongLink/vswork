@@ -10,10 +10,7 @@ import { IWorkbenchConfigurationService } from '../../../../services/configurati
 import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
-import {
-	serializeEnvironmentDescriptionMap,
-	serializeEnvironmentVariableCollection
-} from '@vswork/platform/terminal/common/environmentVariableShared.js';
+import { serializeEnvironmentDescriptionMap, serializeEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariableShared.js';
 import { IConfigurationResolverService } from '../../../../services/configurationResolver/common/configurationResolver.js';
 import { SideBySideEditor, EditorResourceAccessor } from '../../../../common/editor.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
@@ -45,10 +42,7 @@ import { IGetTerminalLayoutInfoArgs, IProcessDetails, ISetTerminalLayoutInfoArgs
 import { IProcessEnvironment, OperatingSystem } from '@vswork/core/common/platform.js';
 import { ICompleteTerminalConfiguration } from '../terminal.js';
 import { IPtyHostProcessReplayEvent } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
-import {
-	ISerializableEnvironmentDescriptionMap,
-	ISerializableEnvironmentVariableCollection
-} from '@vswork/platform/terminal/common/environmentVariable.js';
+import { ISerializableEnvironmentDescriptionMap, ISerializableEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariable.js';
 import type * as performance from '@vswork/core/common/performance.js';
 import { RemoteTerminalChannelEvent, RemoteTerminalChannelRequest } from './terminal.js';
 import { ConfigurationResolverExpression } from '../../../../services/configurationResolver/common/configurationResolverExpression.js';

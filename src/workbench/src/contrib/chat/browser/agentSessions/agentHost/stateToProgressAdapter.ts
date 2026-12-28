@@ -9,12 +9,7 @@ import {
 	readMessageSystemInitiatedLabel,
 	readAgentMessageRoundTripMetadata
 } from '@vswork/platform/agentHost/common/meta/agentMessageMeta.js';
-import {
-	readUsageInfoMeta,
-	type UsageInfoMeta,
-	type IAgentContextUsage,
-	type IAgentChatUsage
-} from '@vswork/platform/agentHost/common/meta/agentUsageMeta.js';
+import { readUsageInfoMeta, type UsageInfoMeta, type IAgentContextUsage, type IAgentChatUsage } from '@vswork/platform/agentHost/common/meta/agentUsageMeta.js';
 import { readAgentModelCallDiagnostics } from '@vswork/agents/common/meta/agentModelCallMeta.js';
 import { decodeBase64 } from '@vswork/core/common/buffer.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
@@ -73,11 +68,7 @@ import {
 	readShellAuthentication,
 	type IShellAuthenticationPrompt
 } from '@vswork/agents/common/meta/agentShellAuthenticationMeta.js';
-import {
-	isComputerUseActivationAccepted,
-	readComputerUseActivationCard,
-	readComputerUseSetupCard
-} from '@vswork/agents/common/meta/computerUse.js';
+import { isComputerUseActivationAccepted, readComputerUseActivationCard, readComputerUseSetupCard } from '@vswork/agents/common/meta/computerUse.js';
 import { getToolKind as getProtocolToolKind } from '@vswork/agents/common/state/sessionReducers.js';
 import {
 	copilotCliToolInputContract,
@@ -105,10 +96,7 @@ import {
 	toAgentHostContentUri,
 	toAgentHostUri
 } from '@vswork/platform/agentHost/common/agentHostUri.js';
-import {
-	AgentHostElementAttachmentDisplayKind,
-	getElementAttachmentCorrelationId
-} from '@vswork/agents/common/meta/agentElementAttachments.js';
+import { AgentHostElementAttachmentDisplayKind, getElementAttachmentCorrelationId } from '@vswork/agents/common/meta/agentElementAttachments.js';
 import { AgentHostAutoReplyAnswer } from '@vswork/agents/common/agentHostSchema.js';
 import { isPresentWorkTool, SessionServerToolName } from '@vswork/platform/agentHost/common/serverToolNames.js';
 import { mapWorkPresentationMediaPaths, toWorkPresentationMarkdown } from '@vswork/agents/common/workPresentation.js';
@@ -126,17 +114,10 @@ import {
 	isDebugSessionConsoleAttachment,
 	isDebugVariableAttachment
 } from '@vswork/agents/common/meta/debugAttachments.js';
-import {
-	getTestResultAttachmentMetadata,
-	isTestResultAttachment,
-	isTestResultOutputAttachment
-} from '@vswork/agents/common/meta/testingAttachments.js';
+import { getTestResultAttachmentMetadata, isTestResultAttachment, isTestResultOutputAttachment } from '@vswork/agents/common/meta/testingAttachments.js';
 import { readAgentMessageDelegationMeta } from '@vswork/agents/common/meta/agentMessageDelegationMeta.js';
 import { isAgentMergeMessage } from '@vswork/agents/common/meta/agentMergeMessageMeta.js';
-import {
-	readArtifactIntegrationNotice,
-	readArtifactIntegrationRequest
-} from '@vswork/agents/common/meta/agentHostArtifactIntegrationMeta.js';
+import { readArtifactIntegrationNotice, readArtifactIntegrationRequest } from '@vswork/agents/common/meta/agentHostArtifactIntegrationMeta.js';
 import { getReasoningEffortLabel } from '@vswork/agents/common/reasoningEffort.js';
 import {
 	AgentHookOutcome,

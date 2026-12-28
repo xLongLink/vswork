@@ -5,10 +5,7 @@
 
 import * as dom from '@vswork/core/browser/dom.js';
 import { URI } from '@vswork/core/common/uri.js';
-import {
-	AgentHostArtifactRequestMetaKey,
-	AgentHostArtifactRunMetaKey
-} from '@vswork/agents/common/meta/agentHostArtifactIntegrationMeta.js';
+import { AgentHostArtifactRequestMetaKey, AgentHostArtifactRunMetaKey } from '@vswork/agents/common/meta/agentHostArtifactIntegrationMeta.js';
 import { MessageKind, Turn, TurnState } from '@vswork/platform/agentHost/common/state/sessionState.js';
 import { ArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
 import { createTestArtifactRequestPresentation } from '@vswork/platform/artifactIntegrations/test/common/artifactIntegrationTestUtils.js';

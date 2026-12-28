@@ -8,15 +8,7 @@ import { Delayer } from '@vswork/core/common/async.js';
 import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { Event } from '@vswork/core/common/event.js';
 import { Iterable } from '@vswork/core/common/iterator.js';
-import {
-	Disposable,
-	DisposableStore,
-	IDisposable,
-	IReference,
-	MutableDisposable,
-	combinedDisposable,
-	toDisposable
-} from '@vswork/core/common/lifecycle.js';
+import { Disposable, DisposableStore, IDisposable, IReference, MutableDisposable, combinedDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ScrollEvent } from '@vswork/core/common/scrollable.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { ICodeEditor, IDiffEditorConstructionOptions } from '@vswork/editor/browser/editorBrowser.js';

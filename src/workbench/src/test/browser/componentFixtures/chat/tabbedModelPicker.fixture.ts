@@ -17,12 +17,7 @@ import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { localize } from '@vswork/core/nls.js';
 import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { TestAccessibilityService } from '@vswork/platform/accessibility/test/common/testAccessibilityService.js';
-import {
-	autoModeTiers,
-	defaultAutoModeTier,
-	getAutoModeTierDescription,
-	getAutoModeTierLabel
-} from '@vswork/agents/common/autoModeTiers.js';
+import { autoModeTiers, defaultAutoModeTier, getAutoModeTierDescription, getAutoModeTierLabel } from '@vswork/agents/common/autoModeTiers.js';
 import {
 	ILocalModelContextV1,
 	ILocalModelFamilyV1,

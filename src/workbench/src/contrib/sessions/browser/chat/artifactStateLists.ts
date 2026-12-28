@@ -3,16 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-	$,
-	addDisposableListener,
-	append,
-	EventHelper,
-	EventType,
-	getActiveElement,
-	isAncestorOfActiveElement,
-	reset
-} from '@vswork/core/browser/dom.js';
+import { $, addDisposableListener, append, EventHelper, EventType, getActiveElement, isAncestorOfActiveElement, reset } from '@vswork/core/browser/dom.js';
 import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
 import { Button, ButtonWithIcon } from '@vswork/core/browser/ui/button/button.js';
 import { HoverStyle, IHoverLifecycleOptions, IHoverWidget } from '@vswork/core/browser/ui/hover/hover.js';

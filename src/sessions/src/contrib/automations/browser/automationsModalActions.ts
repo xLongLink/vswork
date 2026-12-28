@@ -17,10 +17,7 @@ import { ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/commo
 import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
-import {
-	CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING,
-	ChatAutomationsEnabledContext
-} from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING, ChatAutomationsEnabledContext } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import { AutomationHeaderButtonActionViewItem, AutomationHeaderSplitButtonActionViewItem } from './automationActionViewItems.js';
 import { AutomationCommands, handOffAutomationCatalogueRefresh } from './automationCommands.js';

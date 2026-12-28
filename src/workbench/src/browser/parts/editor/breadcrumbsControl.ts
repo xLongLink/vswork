@@ -6,12 +6,7 @@
 import * as dom from '@vswork/core/browser/dom.js';
 import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
 import { PixelRatio } from '@vswork/core/browser/pixelRatio.js';
-import {
-	BreadcrumbsItem,
-	BreadcrumbsWidget,
-	IBreadcrumbsItemEvent,
-	IBreadcrumbsWidgetStyles
-} from '@vswork/core/browser/ui/breadcrumbs/breadcrumbsWidget.js';
+import { BreadcrumbsItem, BreadcrumbsWidget, IBreadcrumbsItemEvent, IBreadcrumbsWidgetStyles } from '@vswork/core/browser/ui/breadcrumbs/breadcrumbsWidget.js';
 import { applyDragImage } from '@vswork/core/browser/ui/dnd/dnd.js';
 import { IHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegate.js';
 import { IManagedHover } from '@vswork/core/browser/ui/hover/hover.js';

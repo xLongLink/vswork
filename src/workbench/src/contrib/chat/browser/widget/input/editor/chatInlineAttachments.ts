@@ -14,13 +14,7 @@ import { URI } from '@vswork/core/common/uri.js';
 import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
-import {
-	ContentWidgetPositionPreference,
-	ICodeEditor,
-	IContentWidget,
-	IContentWidgetPosition,
-	MouseTargetType
-} from '@vswork/editor/browser/editorBrowser.js';
+import { ContentWidgetPositionPreference, ICodeEditor, IContentWidget, IContentWidgetPosition, MouseTargetType } from '@vswork/editor/browser/editorBrowser.js';
 import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
 import { IClipboardCopyEvent } from '@vswork/editor/browser/controller/editContext/clipboardUtils.js';
 import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';

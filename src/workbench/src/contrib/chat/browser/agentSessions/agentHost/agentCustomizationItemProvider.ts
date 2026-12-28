@@ -21,11 +21,7 @@ import {
 	isCustomizationEnabled,
 	type CustomizationDisabledReason
 } from '@vswork/agents/common/customizationEnablement.js';
-import {
-	getMcpSkillNamePrefix,
-	hasReadableCustomizationContent,
-	isAgentBuiltinCustomizationUri
-} from '@vswork/agents/common/agentHostCustomizationUri.js';
+import { getMcpSkillNamePrefix, hasReadableCustomizationContent, isAgentBuiltinCustomizationUri } from '@vswork/agents/common/agentHostCustomizationUri.js';
 import {
 	CustomizationLoadStatus,
 	CustomizationType,

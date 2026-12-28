@@ -11,10 +11,7 @@ import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
 import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
-import {
-	ISharedWebContentExtractorService,
-	NullSharedWebContentExtractorService
-} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { ISharedWebContentExtractorService, NullSharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { ChatArtifactsWidget } from '../../../../contrib/chat/browser/widget/chatArtifactsWidget.js';
 import { IChatImageCarouselService } from '../../../../contrib/chat/browser/chatImageCarouselService.js';
 import { IChatArtifact, IChatArtifacts, IChatArtifactsService, IArtifactSourceGroup } from '../../../../contrib/chat/common/tools/chatArtifactsService.js';

@@ -62,11 +62,7 @@ import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIden
 import { basename, extUri } from '@vswork/core/common/resources.js';
 import { ISessionsProvidersChangeEvent, ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ISendRequestOptions, ISessionChangeEvent, ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
-import {
-	AgentHostFilterConnectionStatus,
-	IAgentHostFilterEntry,
-	IAgentHostFilterService
-} from '@vswork/workbench/contrib/sessions/common/agentHostFilter.js';
+import { AgentHostFilterConnectionStatus, IAgentHostFilterEntry, IAgentHostFilterService } from '@vswork/workbench/contrib/sessions/common/agentHostFilter.js';
 import { IAgentHostSessionsProvider } from '@vswork/workbench/contrib/sessions/common/agentHostSessionsProvider.js';
 import {
 	GITHUB_REMOTE_FILE_SCHEME,
@@ -154,10 +150,7 @@ import { NullHoverService } from '@vswork/platform/hover/test/browser/nullHoverS
 import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
 import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { hasOnboardingTargetSelection, onDidSelectOnboardingTarget } from '@vswork/workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
-import {
-	getDefaultSessionCreationEnvironment,
-	ISessionCreationEnvironment
-} from '@vswork/workbench/contrib/sessions/browser/chat/sessionEnvironmentPicker.js';
+import { getDefaultSessionCreationEnvironment, ISessionCreationEnvironment } from '@vswork/workbench/contrib/sessions/browser/chat/sessionEnvironmentPicker.js';
 
 // ---- Storage key (must match the one in sessionWorkspacePicker.ts) ----------
 const STORAGE_KEY_RECENT_WORKSPACES = 'sessions.recentlyPickedWorkspaces';

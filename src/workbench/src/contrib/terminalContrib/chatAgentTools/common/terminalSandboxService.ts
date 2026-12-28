@@ -22,11 +22,7 @@ import { IProductService } from '@vswork/platform/product/common/productService.
 import { IRemoteAgentEnvironment } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
 import { SANDBOX_HELPER_CHANNEL_NAME, SandboxHelperChannelClient } from '@vswork/platform/sandbox/common/sandboxHelperIpc.js';
 import { ISandboxDependencyStatus, ISandboxHelperService } from '@vswork/platform/sandbox/common/sandboxHelperService.js';
-import {
-	ITerminalSandboxEngineHost,
-	ITerminalSandboxRuntimeInfo,
-	TerminalSandboxEngine
-} from '@vswork/platform/sandbox/common/terminalSandboxEngine.js';
+import { ITerminalSandboxEngineHost, ITerminalSandboxRuntimeInfo, TerminalSandboxEngine } from '@vswork/platform/sandbox/common/terminalSandboxEngine.js';
 import { readSandboxSetting, SANDBOX_SETTING_KEYS } from './sandboxSettingsReader.js';
 import {
 	getSandboxTempDir,

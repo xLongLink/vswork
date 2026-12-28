@@ -225,15 +225,7 @@ import { Emitter, Event } from '@vswork/core/common/event.js';
 import { FuzzyScore } from '@vswork/core/common/filters.js';
 import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import { disposableTimeout } from '@vswork/core/common/async.js';
-import {
-	Disposable,
-	DisposableMap,
-	DisposableStore,
-	IDisposable,
-	isDisposable,
-	MutableDisposable,
-	toDisposable
-} from '@vswork/core/common/lifecycle.js';
+import { Disposable, DisposableMap, DisposableStore, IDisposable, isDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
 	constObservable,
 	IObservable,

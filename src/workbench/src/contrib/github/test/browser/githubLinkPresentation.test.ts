@@ -13,11 +13,7 @@ import { observableValue } from '@vswork/core/common/observable.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { mock } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import {
-	ILinkPresentationProvider,
-	ILinkPresentationProviderRegistration,
-	ILinkPresentationService
-} from '@vswork/platform/dataChannel/common/dataChannel.js';
+import { ILinkPresentationProvider, ILinkPresentationProviderRegistration, ILinkPresentationService } from '@vswork/platform/dataChannel/common/dataChannel.js';
 import { IDefaultAccountService } from '@vswork/platform/defaultAccount/common/defaultAccount.js';
 import { FragmentState, PullRequestCore, PullRequestSnapshot } from '@vswork/platform/github/common/githubPullRequestService.js';
 import { GitHubIssue, GitHubRepository } from '@vswork/platform/github/common/githubQueryService.js';

@@ -23,11 +23,7 @@ import { createTextModel } from '@vswork/editor/test/common/testTextModel.js';
 import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
-import {
-	IChatInputCompletionsParams,
-	IChatInputCompletionsResult,
-	IChatSessionsService
-} from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
+import { IChatInputCompletionsParams, IChatInputCompletionsResult, IChatSessionsService } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
 import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { AutomationInputCompletions } from '../../browser/automationInputCompletions.js';

@@ -12,12 +12,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/commo
 import { ActionListItemKind, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
 import { IActionWidgetDropdownAction } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
 import { IAgentConnection } from '@vswork/agents/common/agentService.js';
-import {
-	ILocalModelConsent,
-	ILocalModelFamilyV1,
-	ILocalModelStatusV1,
-	LocalModelEnabledSettingId
-} from '@vswork/platform/agentHost/common/localModel.js';
+import { ILocalModelConsent, ILocalModelFamilyV1, ILocalModelStatusV1, LocalModelEnabledSettingId } from '@vswork/platform/agentHost/common/localModel.js';
 import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';

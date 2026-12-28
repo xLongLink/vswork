@@ -3,14 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-	constObservable,
-	derived,
-	IObservable,
-	observableFromEventOpts,
-	observableSignalFromEvent,
-	observableValue
-} from '@vswork/core/common/observable.js';
+import { constObservable, derived, IObservable, observableFromEventOpts, observableSignalFromEvent, observableValue } from '@vswork/core/common/observable.js';
 import { basename, isEqual } from '@vswork/core/common/resources.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';

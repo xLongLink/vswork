@@ -74,11 +74,7 @@ import {
 import { AICustomizationShortcutsWidget } from '../aiCustomizationShortcutsWidget.js';
 import { AgentHostShortcutsWidget } from '../agentHostShortcutsWidget.js';
 import { Action2, IMenuService, MenuItemAction, MenuRegistry, registerAction2, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
-import {
-	getFlatContextMenuActions,
-	MenuEntryActionViewItem,
-	SubmenuEntryActionViewItem
-} from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { getFlatContextMenuActions, MenuEntryActionViewItem, SubmenuEntryActionViewItem } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 import { IDropdownMenuActionViewItemOptions } from '@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js';
 import { IActionViewItem } from '@vswork/core/browser/ui/actionbar/actionbar.js';
 import { IAction } from '@vswork/core/common/actions.js';

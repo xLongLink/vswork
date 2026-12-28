@@ -9,12 +9,7 @@ import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { CancellationError } from '@vswork/core/common/errors.js';
 import { Event } from '@vswork/core/common/event.js';
-import {
-	appendEscapedMarkdownInlineCode,
-	escapeMarkdownSyntaxTokens,
-	MarkdownString,
-	type IMarkdownString
-} from '@vswork/core/common/htmlContent.js';
+import { appendEscapedMarkdownInlineCode, escapeMarkdownSyntaxTokens, MarkdownString, type IMarkdownString } from '@vswork/core/common/htmlContent.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ResourceMap } from '@vswork/core/common/map.js';
 import { getMediaMime } from '@vswork/core/common/mime.js';

@@ -15,13 +15,7 @@ import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
-import {
-	IQuickInputService,
-	IQuickPick,
-	IQuickPickItem,
-	IQuickPickSeparator,
-	QuickInputHideReason
-} from '@vswork/platform/quickinput/common/quickInput.js';
+import { IQuickInputService, IQuickPick, IQuickPickItem, IQuickPickSeparator, QuickInputHideReason } from '@vswork/platform/quickinput/common/quickInput.js';
 import { BrowserEditorInput } from '../../common/browserEditorInput.js';
 import {
 	BrowserEditorContribution,

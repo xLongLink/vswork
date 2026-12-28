@@ -31,10 +31,7 @@ import {
 } from '@vswork/workbench/contrib/chat/common/tools/languageModelToolsService.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
-import {
-	SESSIONS_LIST_AGENT_TOOLS_SETTING,
-	SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING
-} from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
+import { SESSIONS_LIST_AGENT_TOOLS_SETTING, SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { getSessionGroupSectionId, ISessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
 import { ISession, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';

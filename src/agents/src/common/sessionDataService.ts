@@ -9,7 +9,13 @@ import { URI } from '@vswork/core/common/uri.js';
 import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import { Event } from '@vswork/core/common/event.js';
 import { getLargeFileConfirmationLimit } from '@vswork/platform/files/common/files.js';
-import type { FileEditKind, MarkdownResponsePart, Message, ReasoningResponsePart, ResponsePartKind } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import type {
+	FileEditKind,
+	MarkdownResponsePart,
+	Message,
+	ReasoningResponsePart,
+	ResponsePartKind
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 export const ISessionDataService = createDecorator<ISessionDataService>('sessionDataService');
 

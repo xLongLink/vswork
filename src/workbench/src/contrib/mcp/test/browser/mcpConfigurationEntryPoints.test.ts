@@ -41,13 +41,7 @@ import {
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
-import {
-	isWorkspaceFolder,
-	IWorkspaceContextService,
-	toWorkspaceFolder,
-	WorkbenchMode,
-	WorkbenchState
-} from '@vswork/platform/workspace/common/workspace.js';
+import { isWorkspaceFolder, IWorkspaceContextService, toWorkspaceFolder, WorkbenchMode, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { Workspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { ActiveEditorContext, ResourceContextKey } from '../../../../common/contextkeys.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';

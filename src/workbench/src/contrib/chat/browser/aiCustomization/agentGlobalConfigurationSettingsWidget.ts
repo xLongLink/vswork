@@ -11,10 +11,7 @@ import { Disposable, DisposableStore, MutableDisposable } from '@vswork/core/com
 import { autorun, type IObservable } from '@vswork/core/common/observable.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
-import {
-	readAgentCustomizationSettings,
-	type IAgentCustomizationSettingsDescriptor
-} from '@vswork/agents/common/agentCustomizationSettings.js';
+import { readAgentCustomizationSettings, type IAgentCustomizationSettingsDescriptor } from '@vswork/agents/common/agentCustomizationSettings.js';
 import type { ConfigPropertySchema, RootState } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
 import { IHoverService } from '@vswork/platform/hover/browser/hover.js';

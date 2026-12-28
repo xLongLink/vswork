@@ -3,12 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-	ExtensionIdentifier,
-	ExtensionIdentifierMap,
-	ExtensionIdentifierSet,
-	IExtensionDescription
-} from '@vswork/platform/extensions/common/extensions.js';
+import { ExtensionIdentifier, ExtensionIdentifierMap, ExtensionIdentifierSet, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { Emitter } from '@vswork/core/common/event.js';
 import * as path from '@vswork/core/common/path.js';
 import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';

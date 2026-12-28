@@ -35,10 +35,7 @@ import {
 	toggleSessionChangesTestFilesSeparated
 } from '@vswork/workbench/contrib/sessions/common/changes.js';
 import { ChangesMultiDiffSourceResolver } from '@vswork/workbench/contrib/sessionChanges/browser/changesMultiDiffSourceResolver.js';
-import {
-	IMultiDiffSourceResolver,
-	IMultiDiffSourceResolverService
-} from '@vswork/workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
+import { IMultiDiffSourceResolver, IMultiDiffSourceResolverService } from '@vswork/workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
 import { IModelService } from '@vswork/editor/common/services/model.js';
 import { TextFileOperationError, TextFileOperationResult } from '@vswork/workbench/services/textfile/common/textfiles.js';
 import {

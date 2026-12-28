@@ -17,13 +17,7 @@ import {
 } from '../../../services/userDataProfile/common/userDataProfile.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IExtensionBisectService } from '../../../services/extensionManagement/browser/extensionBisect.js';
-import {
-	INotificationHandle,
-	INotificationService,
-	IPromptChoice,
-	NotificationPriority,
-	Severity
-} from '@vswork/platform/notification/common/notification.js';
+import { INotificationHandle, INotificationService, IPromptChoice, NotificationPriority, Severity } from '@vswork/platform/notification/common/notification.js';
 import { IWorkbenchExtensionEnablementService } from '../../../services/extensionManagement/common/extensionManagement.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IUserDataProfile, IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';

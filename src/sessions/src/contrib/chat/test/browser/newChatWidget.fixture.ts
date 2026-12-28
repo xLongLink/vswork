@@ -91,12 +91,7 @@ import {
 	storeIgnoredCustomizationMigrationGroupKeys
 } from '@vswork/workbench/contrib/chat/browser/aiCustomization/customizationMigrationIgnoredGroups.js';
 import { IMcpWorkbenchService } from '@vswork/workbench/contrib/mcp/common/mcpTypes.js';
-import {
-	CHAT_ATTACH_CONTEXT_ACTION_ID,
-	ChatAgentLocation,
-	ChatConfiguration,
-	ChatPermissionLevel
-} from '@vswork/workbench/contrib/chat/common/constants.js';
+import { CHAT_ATTACH_CONTEXT_ACTION_ID, ChatAgentLocation, ChatConfiguration, ChatPermissionLevel } from '@vswork/workbench/contrib/chat/common/constants.js';
 import { renderModePickerTrigger } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostModePickerPresentation.js';
 import { IChatPhoneInputPresenter } from '@vswork/workbench/contrib/chat/browser/widget/input/chatPhoneInputPresenter.js';
 import { IChatInputPickerResponsiveState } from '@vswork/workbench/contrib/chat/browser/widget/input/chatInputPickerResponsiveLayout.js';
@@ -169,12 +164,7 @@ import { ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/ses
 import { AGENT_FEEDBACK_NEW_SESSION_RESOURCE, IAgentFeedbackService } from '@vswork/workbench/contrib/sessions/browser/agentFeedback.js';
 import { AgentFeedbackKind, AgentFeedbackState, IAgentFeedback } from '@vswork/workbench/contrib/sessions/browser/agentFeedbackModel.js';
 import { IAquariumService } from '@vswork/workbench/contrib/sessions/browser/aquarium.js';
-import {
-	computeIssueIcon,
-	computePullRequestIcon,
-	GitHubIssueState,
-	GitHubPullRequestState
-} from '@vswork/workbench/contrib/sessions/common/github/types.js';
+import { computeIssueIcon, computePullRequestIcon, GitHubIssueState, GitHubPullRequestState } from '@vswork/workbench/contrib/sessions/common/github/types.js';
 import { DefaultChatViewFactory } from '@vswork/workbench/contrib/sessions/browser/chat/defaultChatViewFactory.js';
 import { MobileChatViewFactory } from '../../../mobile/browser/mobileChatViewFactory.js';
 import { getSingletonServiceDescriptors } from '@vswork/platform/instantiation/common/extensions.js';
@@ -220,11 +210,7 @@ import {
 	COMPOSER_SESSION_CONTROLS_ACTION_ID,
 	SharedChatInputComposerContribution
 } from '@vswork/workbench/contrib/sessions/browser/chat/sharedChatInputComposerToolbar.js';
-import {
-	focusedSessionHostServiceOf,
-	ITestSessionWithChat,
-	stubSessionHosts
-} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { focusedSessionHostServiceOf, ITestSessionWithChat, stubSessionHosts } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import '../../browser/modelPicker.js';
 import '../../browser/sharedChatInputComposer.contribution.js';
 

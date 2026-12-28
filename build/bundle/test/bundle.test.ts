@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stageSources } from "../../client/transpile.ts";
+import { stageSources } from '../../client/transpile.ts';
 import assert from 'assert';
 import { suite, test } from 'node:test';
 import * as path from 'path';

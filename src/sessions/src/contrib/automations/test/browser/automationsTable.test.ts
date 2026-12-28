@@ -44,11 +44,7 @@ import {
 	IUpdateAutomationOptions
 } from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
 import { IAutomationDialogService, IShowAutomationDialogOptions } from '@vswork/workbench/contrib/chat/common/automations/automationDialogService.js';
-import {
-	IAutomationRunner,
-	IAutomationRunDispatch,
-	IAutomationRunOperation
-} from '@vswork/workbench/contrib/chat/common/automations/automationRunner.js';
+import { IAutomationRunner, IAutomationRunDispatch, IAutomationRunOperation } from '@vswork/workbench/contrib/chat/common/automations/automationRunner.js';
 import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '@vswork/workbench/contrib/sessions/common/sessionConfig.js';
 import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
@@ -69,10 +65,7 @@ import { createDragEvent, fileDataTransfer, ProtectedModeDataTransfer } from './
 import { createTestSession } from '../../../sessions/test/browser/sessionsListTestUtils.js';
 import { SessionArtifactKind, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { AutomationDisableConditionKind } from '@vswork/platform/agentHost/common/state/protocol/channels-automation/state.js';
-import {
-	SessionItemIsAutomationContext,
-	SessionItemIsInSessionsListContext
-} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { SessionItemIsAutomationContext, SessionItemIsInSessionsListContext } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { SessionIsArchivedContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import {
 	HIDE_AUTOMATION_SESSION_FROM_LIST_COMMAND_ID,

@@ -38,10 +38,7 @@ import { SessionsView } from '@vswork/workbench/contrib/sessions/browser/views/s
 import { createTestSession } from '../../../sessions/test/browser/sessionsListTestUtils.js';
 import { GetStartedItemId } from '../../common/getStartedChecklist.js';
 import { GetStartedTourRunner } from '../../browser/getStartedTourRunner.js';
-import {
-	ITestSessionWithChat,
-	stubFocusedSessionHostFromSessionsService
-} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ITestSessionWithChat, stubFocusedSessionHostFromSessionsService } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 interface IRunnerScenario {
 	readonly sessions: readonly ISession[];

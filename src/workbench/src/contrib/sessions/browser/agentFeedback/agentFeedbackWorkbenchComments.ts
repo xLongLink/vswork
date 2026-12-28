@@ -15,14 +15,7 @@ import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
 import { IRange, Range } from '@vswork/editor/common/core/range.js';
-import {
-	Comment,
-	CommentMode,
-	CommentReaction,
-	CommentThread,
-	CommentThreadCollapsibleState,
-	CommentThreadState
-} from '@vswork/editor/common/languages.js';
+import { Comment, CommentMode, CommentReaction, CommentThread, CommentThreadCollapsibleState, CommentThreadState } from '@vswork/editor/common/languages.js';
 import { ITextModel } from '@vswork/editor/common/model.js';
 import { IModelService } from '@vswork/editor/common/services/model.js';
 import { localize, localize2 } from '@vswork/core/nls.js';

@@ -11,10 +11,7 @@ import {
 	defineThemedFixtureGroup,
 	registerWorkbenchServices
 } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
-import {
-	ISessionInputBanner,
-	SessionInputBannerWidget
-} from '@vswork/workbench/contrib/sessions/browser/sessionInputBanners/sessionInputBannerWidget.js';
+import { ISessionInputBanner, SessionInputBannerWidget } from '@vswork/workbench/contrib/sessions/browser/sessionInputBanners/sessionInputBannerWidget.js';
 
 export default defineThemedFixtureGroup(
 	{ path: 'sessions/inputBanners/' },

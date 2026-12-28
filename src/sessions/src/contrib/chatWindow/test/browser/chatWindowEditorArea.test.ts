@@ -31,11 +31,7 @@ import { IContentPart, IEditorGroup, IEditorGroupsService } from '@vswork/workbe
 import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
 import { Menus } from '@vswork/workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
-import {
-	IsQuickChatSessionContext,
-	SessionHasWorkspaceContext,
-	SessionsWelcomeVisibleContext
-} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { IsQuickChatSessionContext, SessionHasWorkspaceContext, SessionsWelcomeVisibleContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { ISessionHostService, SessionHost, SessionHostKind } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import { IChat } from '@vswork/workbench/services/sessions/common/session.js';

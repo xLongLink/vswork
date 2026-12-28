@@ -28,15 +28,7 @@ import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Iterable } from '@vswork/core/common/iterator.js';
 import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import { Lazy } from '@vswork/core/common/lazy.js';
-import {
-	combinedDisposable,
-	Disposable,
-	DisposableMap,
-	DisposableStore,
-	IDisposable,
-	MutableDisposable,
-	toDisposable
-} from '@vswork/core/common/lifecycle.js';
+import { combinedDisposable, Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ResourceSet } from '@vswork/core/common/map.js';
 import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
 import { Schemas } from '@vswork/core/common/network.js';

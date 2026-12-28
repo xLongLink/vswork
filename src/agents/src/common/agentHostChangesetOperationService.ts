@@ -8,7 +8,10 @@ import type { IDisposable } from '@vswork/core/common/lifecycle.js';
 import type { IAgentHostCredentialSource } from '@vswork/platform/agentHost/common/agentHostCredentials.js';
 import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 import type { ChangesetKind } from './changesetUri.js';
-import type { InvokeChangesetOperationParams, InvokeChangesetOperationResult } from '@vswork/platform/agentHost/common/state/protocol/channels-changeset/commands.js';
+import type {
+	InvokeChangesetOperationParams,
+	InvokeChangesetOperationResult
+} from '@vswork/platform/agentHost/common/state/protocol/channels-changeset/commands.js';
 import type { ChangesetOperation, ISessionGitHubState, ISessionGitState, URI } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
 export const IAgentHostChangesetOperationService = createDecorator<IAgentHostChangesetOperationService>('agentHostChangesetOperationService');

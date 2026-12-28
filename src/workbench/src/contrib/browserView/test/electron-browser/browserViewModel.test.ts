@@ -8,12 +8,7 @@ import { Event } from '@vswork/core/common/event.js';
 import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { upcastPartial } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import {
-	BrowserViewStorageScope,
-	browserZoomDefaultIndex,
-	IBrowserViewService,
-	IBrowserViewState
-} from '@vswork/platform/browserView/common/browserView.js';
+import { BrowserViewStorageScope, browserZoomDefaultIndex, IBrowserViewService, IBrowserViewState } from '@vswork/platform/browserView/common/browserView.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';

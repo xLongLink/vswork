@@ -28,12 +28,7 @@ import { Range } from '@vswork/editor/common/core/range.js';
 import { IEditor, IEditorContribution, ScrollType } from '@vswork/editor/common/editorCommon.js';
 import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
 import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
-import {
-	IPeekViewService,
-	PeekViewWidget,
-	peekViewTitleForeground,
-	peekViewTitleInfoForeground
-} from '@vswork/editor/contrib/peekView/browser/peekView.js';
+import { IPeekViewService, PeekViewWidget, peekViewTitleForeground, peekViewTitleInfoForeground } from '@vswork/editor/contrib/peekView/browser/peekView.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
 import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 import { fillInActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';

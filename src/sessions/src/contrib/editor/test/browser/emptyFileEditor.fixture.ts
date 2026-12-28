@@ -15,11 +15,7 @@ import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { TestThemeService } from '@vswork/platform/theme/test/common/testThemeService.js';
 import { NEW_UNTITLED_FILE_COMMAND_ID } from '@vswork/workbench/contrib/files/browser/fileConstants.js';
 import { IEditorGroup } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
-import {
-	ComponentFixtureContext,
-	defineComponentFixture,
-	defineThemedFixtureGroup
-} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { workbenchInstantiationService } from '@vswork/workbench/test/browser/workbenchTestServices.js';
 import { FixtureKeybindingService, FixtureMenuService, IFixtureEntry } from '../../../../test/browser/addTabFixtureUtils.js';
 import { EmptyFileEditor, OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID } from '../../browser/emptyFileEditor.js';

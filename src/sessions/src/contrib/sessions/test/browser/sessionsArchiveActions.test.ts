@@ -23,11 +23,7 @@ import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { NullTelemetryServiceShape } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
 import { IChatSessionItemArchiveState } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
-import {
-	getSessionGroupSectionId,
-	ISessionGroupsService,
-	SessionGroupsService
-} from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
+import { getSessionGroupSectionId, ISessionGroupsService, SessionGroupsService } from '@vswork/workbench/contrib/sessions/browser/sessionGroupsService.js';
 import { ISessionSectionOrderService, SessionSectionOrderService } from '@vswork/workbench/services/sessions/browser/sessionSectionOrderService.js';
 import { ARCHIVE_SESSION_COMMAND_ID, DELETE_SESSION_GROUP_WITH_UNDO_COMMAND_ID } from '@vswork/workbench/contrib/sessions/common/sessionCommands.js';
 import { SessionComparisonService } from '@vswork/workbench/contrib/sessions/browser/sessionComparisonService.js';
@@ -42,12 +38,7 @@ import { ISessionAttentionService } from '@vswork/workbench/contrib/sessions/com
 import { ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 import { SessionsList } from '@vswork/workbench/contrib/sessions/browser/views/sessionsList.js';
-import {
-	ISessionGroupItem,
-	ISessionSection,
-	SessionsGrouping,
-	SessionsSorting
-} from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import { ISessionGroupItem, ISessionSection, SessionsGrouping, SessionsSorting } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { ISessionsListChange, ISessionsListUndoService } from '@vswork/workbench/contrib/sessions/browser/sessionsListUndoService.js';
 import { getSessionsArchiveActionConstructors } from '@vswork/workbench/contrib/sessions/browser/views/sessionsListActions.js';
 import { createListHarness, createTestSession } from './sessionsListTestUtils.js';

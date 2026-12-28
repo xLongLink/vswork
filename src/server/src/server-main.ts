@@ -382,7 +382,8 @@ async function bootstrapCode(nlsConfiguration: INLSConfiguration) {
 		// When running out of sources, we need to load node modules from build/runtimes/server/node_modules,
 		// which are compiled against nodejs, not electron
 		process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] =
-			process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] || path.join(import.meta.dirname, import.meta.url.endsWith('.ts') ? '../../..' : '..', 'build/runtimes/server', 'node_modules');
+			process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] ||
+			path.join(import.meta.dirname, import.meta.url.endsWith('.ts') ? '../../..' : '..', 'build/runtimes/server', 'node_modules');
 		devInjectNodeModuleLookupPath(process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH']);
 	} else {
 		delete process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'];

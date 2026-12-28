@@ -18,11 +18,7 @@ import { Location, LocationLink } from '@vswork/editor/common/languages.js';
 import { IModelService } from '@vswork/editor/common/services/model.js';
 import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
-import {
-	getDefinitionsAtPosition,
-	getImplementationsAtPosition,
-	getReferencesAtPosition
-} from '@vswork/editor/contrib/gotoSymbol/browser/goToSymbol.js';
+import { getDefinitionsAtPosition, getImplementationsAtPosition, getReferencesAtPosition } from '@vswork/editor/contrib/gotoSymbol/browser/goToSymbol.js';
 import { localize } from '@vswork/core/nls.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';

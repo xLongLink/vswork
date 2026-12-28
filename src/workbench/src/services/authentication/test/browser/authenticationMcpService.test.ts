@@ -9,13 +9,7 @@ import { Emitter, Event } from '@vswork/core/common/event.js';
 import { mock } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
-import {
-	IQuickInputHideEvent,
-	IQuickInputService,
-	IQuickPick,
-	IQuickPickItem,
-	QuickInputHideReason
-} from '@vswork/platform/quickinput/common/quickInput.js';
+import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickItem, QuickInputHideReason } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IActivityService } from '../../../activity/common/activity.js';
 import { TestProductService, TestStorageService } from '../../../../test/common/workbenchTestServices.js';
 import { AuthenticationMcpService } from '../../browser/authenticationMcpService.js';

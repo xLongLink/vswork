@@ -6,15 +6,7 @@
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { structuralEquals } from '@vswork/core/common/equals.js';
 import { Event } from '@vswork/core/common/event.js';
-import {
-	constObservable,
-	derived,
-	derivedOpts,
-	IObservable,
-	IReader,
-	observableFromEvent,
-	observableSignalFromEvent
-} from '@vswork/core/common/observable.js';
+import { constObservable, derived, derivedOpts, IObservable, IReader, observableFromEvent, observableSignalFromEvent } from '@vswork/core/common/observable.js';
 import { themeColorFromId, ThemeIcon } from '@vswork/core/common/themables.js';
 import {
 	AgentMergeConfiguration,

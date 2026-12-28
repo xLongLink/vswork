@@ -15,18 +15,11 @@ import {
 	AgentHostChatInputState,
 	RETRY_CHAT_PREPARATION_COMMAND
 } from '@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostChatInputState.js';
-import {
-	IChatInputNotification,
-	IChatInputNotificationService
-} from '@vswork/workbench/contrib/chat/browser/widget/input/chatInputNotificationService.js';
+import { IChatInputNotification, IChatInputNotificationService } from '@vswork/workbench/contrib/chat/browser/widget/input/chatInputNotificationService.js';
 import { SessionType } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
 import { renderChatInput } from '@vswork/workbench/test/browser/componentFixtures/chat/renderChatInput.js';
 import { shortNameModels } from '@vswork/workbench/test/browser/componentFixtures/chat/chatInput.fixture.js';
-import {
-	ComponentFixtureContext,
-	defineComponentFixture,
-	defineThemedFixtureGroup
-} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { ChatAgentLocation } from '@vswork/workbench/contrib/chat/common/constants.js';
 import { ILanguageModelChatMetadataAndIdentifier } from '@vswork/workbench/contrib/chat/common/languageModels.js';

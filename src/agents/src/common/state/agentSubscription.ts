@@ -51,7 +51,13 @@ import type {
 	TerminalState
 } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import type { IStateSnapshot } from '@vswork/platform/agentHost/common/state/sessionProtocol.js';
-import { isAhpAutomationCatalogChannel, isAhpAutomationRunChannel, isAhpRootChannel, ROOT_STATE_URI, StateComponents } from '@vswork/platform/agentHost/common/state/sessionState.js';
+import {
+	isAhpAutomationCatalogChannel,
+	isAhpAutomationRunChannel,
+	isAhpRootChannel,
+	ROOT_STATE_URI,
+	StateComponents
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
 import { normalizeLegacyChatStateErrors } from '@vswork/platform/agentHost/common/state/legacyProtocolCompatibility.js';
 
 // --- Public API --------------------------------------------------------------

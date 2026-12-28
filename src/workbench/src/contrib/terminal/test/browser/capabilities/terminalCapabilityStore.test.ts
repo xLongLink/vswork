@@ -12,10 +12,7 @@ import {
 	type INaiveCwdDetectionCapability,
 	type ITerminalCapabilityStore
 } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
-import {
-	TerminalCapabilityStore,
-	TerminalCapabilityStoreMultiplexer
-} from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
+import { TerminalCapabilityStore, TerminalCapabilityStoreMultiplexer } from '@vswork/platform/terminal/common/capabilities/terminalCapabilityStore.js';
 
 suite('TerminalCapabilityStore', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();

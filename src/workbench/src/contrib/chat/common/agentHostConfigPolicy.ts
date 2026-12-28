@@ -8,11 +8,7 @@ import { isObject } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
 import { IAgentConnection } from '@vswork/agents/common/agentService.js';
-import {
-	getAvailableSessionApprovalValues,
-	getSessionApprovalProperty,
-	writeSessionApprovalLevel
-} from '@vswork/agents/common/sessionConfigProperties.js';
+import { getAvailableSessionApprovalValues, getSessionApprovalProperty, writeSessionApprovalLevel } from '@vswork/agents/common/sessionConfigProperties.js';
 import { SessionConfigKey } from '@vswork/agents/common/sessionConfigKeys.js';
 import { ResolveSessionConfigResult, SessionConfigSchema } from '@vswork/platform/agentHost/common/state/protocol/commands.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';

@@ -49,11 +49,7 @@ import {
 	type ModelRouterDecisionReason
 } from '@vswork/agents/common/meta/agentSystemNotificationMeta.js';
 import { toAgentWorkspaceContinuationMessageMeta } from '@vswork/platform/agentHost/common/meta/agentWorkspaceContinuationMeta.js';
-import {
-	getComputerUseActivationAnswers,
-	withComputerUseActivationCard,
-	withComputerUseSetupCard
-} from '@vswork/agents/common/meta/computerUse.js';
+import { getComputerUseActivationAnswers, withComputerUseActivationCard, withComputerUseSetupCard } from '@vswork/agents/common/meta/computerUse.js';
 import { createShellAuthenticationRequest } from '@vswork/agents/common/meta/agentShellAuthenticationMeta.js';
 import { ConfirmationOptionKind, McpAuthRequiredReason } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 import {

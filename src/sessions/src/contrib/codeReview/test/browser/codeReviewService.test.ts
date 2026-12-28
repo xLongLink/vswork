@@ -55,10 +55,7 @@ import { IChatWidgetService } from '@vswork/workbench/contrib/chat/browser/chat.
 import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import { ISessionChangesService } from '@vswork/workbench/contrib/sessionChanges/browser/sessionChangesService.js';
 import '../../browser/codeReview.contributions.js';
-import {
-	ITestSessionWithChat,
-	stubFocusedSessionHostFromSessionsService
-} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { ITestSessionWithChat, stubFocusedSessionHostFromSessionsService } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { IChatSessionFileChange, IChatSessionFileChange2 } from '@vswork/workbench/common/chatSessionFileChange.js';
 
 suite('CodeReviewService', () => {

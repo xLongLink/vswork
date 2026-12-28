@@ -16,11 +16,7 @@ import { ActionListItemKind, IActionListItem, IActionListOptions } from '@vswork
 import { IActionWidgetService } from '@vswork/platform/actionWidget/browser/actionWidget.js';
 import { IMenuService, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { IExtensionRemoteAgentHostsService, toExtensionRemoteAgentHostEntry } from '@vswork/agents/common/extensionRemoteAgentHosts.js';
-import {
-	RemoteAgentHostConnectionStatus,
-	RemoteAgentHostEntryType,
-	type RemoteAgentHostConnection
-} from '@vswork/agents/common/remoteAgentHostService.js';
+import { RemoteAgentHostConnectionStatus, RemoteAgentHostEntryType, type RemoteAgentHostConnection } from '@vswork/agents/common/remoteAgentHostService.js';
 import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ContextKeyExpression, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';

@@ -28,10 +28,7 @@ import {
 	type IAgentModelAutoTierPromotion,
 	type IAgentModelAutoTiersMeta
 } from '@vswork/agents/common/meta/agentModelMeta.js';
-import {
-	readAgentManagedModelDefaults,
-	readAgentModelConfigurationDefaults
-} from '@vswork/agents/common/meta/agentModelConfigurationMeta.js';
+import { readAgentManagedModelDefaults, readAgentModelConfigurationDefaults } from '@vswork/agents/common/meta/agentModelConfigurationMeta.js';
 import { readAgentModelByokIdentifier } from '@vswork/agents/common/agentModelByokMeta.js';
 import { readAgentModelGroupId, readAgentModelSourceId } from '@vswork/agents/common/agentModelSource.js';
 import { parseByokModelSourceId } from '@vswork/agents/common/byokModelSource.js';

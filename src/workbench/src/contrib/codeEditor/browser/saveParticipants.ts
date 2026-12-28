@@ -20,11 +20,7 @@ import { ITextModel } from '@vswork/editor/common/model.js';
 import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { ApplyCodeActionReason, applyCodeAction, getCodeActions } from '@vswork/editor/contrib/codeAction/browser/codeAction.js';
 import { CodeActionKind, CodeActionTriggerSource } from '@vswork/editor/contrib/codeAction/common/types.js';
-import {
-	FormattingMode,
-	formatDocumentRangesWithSelectedProvider,
-	formatDocumentWithSelectedProvider
-} from '@vswork/editor/contrib/format/browser/format.js';
+import { FormattingMode, formatDocumentRangesWithSelectedProvider, formatDocumentWithSelectedProvider } from '@vswork/editor/contrib/format/browser/format.js';
 import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { localize } from '@vswork/core/nls.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';

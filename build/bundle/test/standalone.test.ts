@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { stageSources } from "../../client/transpile.ts";
 import assert from 'assert';
 import * as crypto from 'crypto';
 import * as fs from 'fs';
@@ -18,7 +17,7 @@ import { type BuildFile, readFiles, writeFiles } from '../../lib/buildFiles.ts';
 import { filter } from '../../lib/fileTransforms.ts';
 import { compileEarlyBootstraps, compileLocalizedScripts, compileStandaloneFiles } from '../standalone.ts';
 import { createNLSCollector, nlsPlugin } from '../nls-plugin.ts';
-import { transpileFiles } from '../../client/transpile.ts';
+import { stageSources, transpileFiles } from '../../client/transpile.ts';
 
 const srcDir = stageSources('standalone-test');
 const sourceMapRoot = 'https://example.test/sourcemaps/commit';

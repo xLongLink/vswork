@@ -21,10 +21,7 @@ import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import { IWebviewService } from '../../../contrib/webview/browser/webview.js';
 import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
-import {
-	ISharedWebContentExtractorService,
-	NullSharedWebContentExtractorService
-} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
+import { ISharedWebContentExtractorService, NullSharedWebContentExtractorService } from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerService.js';
 
 function createSolidPng(r: number, g: number, b: number, width: number = 64, height: number = 64): VSBuffer {

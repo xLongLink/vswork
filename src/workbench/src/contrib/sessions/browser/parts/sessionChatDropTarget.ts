@@ -4,16 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionChatDropTarget.css';
-import {
-	$,
-	addDisposableListener,
-	DragAndDropObserver,
-	EventHelper,
-	EventType,
-	getWindow,
-	getWindowId,
-	isHTMLElement
-} from '@vswork/core/browser/dom.js';
+import { $, addDisposableListener, DragAndDropObserver, EventHelper, EventType, getWindow, getWindowId, isHTMLElement } from '@vswork/core/browser/dom.js';
 import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { isEqual } from '@vswork/core/common/resources.js';
 import { URI } from '@vswork/core/common/uri.js';

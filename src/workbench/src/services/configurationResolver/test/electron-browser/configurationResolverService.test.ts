@@ -20,13 +20,7 @@ import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IConfigurationOverrides, IConfigurationService, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
-import {
-	IFormatterChangeEvent,
-	ILabelService,
-	IWorkspaceLabelDecorator,
-	ResourceLabelFormatter,
-	Verbosity
-} from '@vswork/platform/label/common/label.js';
+import { IFormatterChangeEvent, ILabelService, IWorkspaceLabelDecorator, ResourceLabelFormatter, Verbosity } from '@vswork/platform/label/common/label.js';
 import { IWorkspace, IWorkspaceFolder, IWorkspaceIdentifier, Workspace } from '@vswork/platform/workspace/common/workspace.js';
 import { testWorkspace } from '@vswork/platform/workspace/test/common/testWorkspace.js';
 import { TestEditorService, TestQuickInputService } from '../../../../test/browser/workbenchTestServices.js';

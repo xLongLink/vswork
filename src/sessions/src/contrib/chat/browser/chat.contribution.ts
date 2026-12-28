@@ -41,10 +41,7 @@ import { CHAT_CATEGORY } from '@vswork/workbench/contrib/chat/browser/actions/ch
 import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
 import { SessionComparisonAccessibleView } from './sessionsChatAccessibilityHelp.js';
-import {
-	ArtifactDetailsAccessibilityHelp,
-	ArtifactDetailsAccessibleView
-} from '@vswork/workbench/contrib/sessions/browser/chat/artifactDetailsContextView.js';
+import { ArtifactDetailsAccessibilityHelp, ArtifactDetailsAccessibleView } from '@vswork/workbench/contrib/sessions/browser/chat/artifactDetailsContextView.js';
 import { SessionsOpenerParticipantContribution } from './sessionsOpenerParticipant.js';
 import { ActiveSessionChatRevealerContribution } from './activeSessionChatRevealer.js';
 import { AGENT_SESSIONS_SCOPED_INPUT_HISTORY_SETTING } from '@vswork/workbench/contrib/sessions/browser/chat/sessionsChatHistory.js';
@@ -114,10 +111,7 @@ import {
 } from '@vswork/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService.js';
 import '@vswork/workbench/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanup.contribution.js';
 import { INewChatVoiceTargetService, NewChatVoiceTargetService } from '@vswork/workbench/contrib/sessions/browser/chat/newChatVoice.js';
-import {
-	ISessionChatPillsDebugService,
-	SessionChatPillsDebugService
-} from '@vswork/workbench/contrib/sessions/browser/chat/sessionChatInputToolbarDebug.js';
+import { ISessionChatPillsDebugService, SessionChatPillsDebugService } from '@vswork/workbench/contrib/sessions/browser/chat/sessionChatInputToolbarDebug.js';
 import { registerReplacePromptTemplatePlaceholderCommand } from '@vswork/workbench/contrib/sessions/browser/chat/promptTemplatePlaceholder.js';
 import { registerCompareAgentsSpotlightDescriptor } from '@vswork/workbench/contrib/sessions/browser/chat/compareAgentsSpotlight.js';
 import { registerWorktreeSuggestionTourDescriptor } from '@vswork/workbench/contrib/sessions/browser/tours/worktreeSuggestionTour.js';

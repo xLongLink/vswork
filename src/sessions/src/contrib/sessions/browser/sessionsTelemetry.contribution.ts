@@ -42,11 +42,7 @@ import { IChat, ISession, ISessionWorkspace, SessionStatus } from '@vswork/workb
 import { ISendRequestSentEvent, ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import { IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
-import {
-	ISendRequestOptions,
-	ISessionChangesetOperationInvokedEvent,
-	ISessionsProvider
-} from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import { ISendRequestOptions, ISessionChangesetOperationInvokedEvent, ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
 import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import {
 	classifySessionWorkspaceTopology,

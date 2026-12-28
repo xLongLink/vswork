@@ -38,16 +38,8 @@ import {
 	SessionRepositoryKind,
 	SessionStatus
 } from '@vswork/workbench/services/sessions/common/session.js';
-import {
-	ISendRequestSentEvent,
-	ISessionsChangeEvent,
-	ISessionsManagementService
-} from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
-import {
-	ISessionChangeEvent,
-	ISessionChangesetOperationInvokedEvent,
-	ISessionsProvider
-} from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
+import { ISendRequestSentEvent, ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
+import { ISessionChangeEvent, ISessionChangesetOperationInvokedEvent, ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';
 import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
 import { ISessionsProvidersService, SessionsProvidersService } from '@vswork/workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
@@ -59,11 +51,7 @@ import { IWorkbenchAssignmentService } from '@vswork/workbench/services/assignme
 import { EditorChatUsage } from '@vswork/workbench/contrib/chat/common/editorChatUsage.js';
 import { ChatEntitlement, IChatEntitlementService } from '@vswork/workbench/services/chat/common/chatEntitlementService.js';
 import { TestChatEntitlementService, TestLifecycleService } from '@vswork/workbench/test/common/workbenchTestServices.js';
-import {
-	focusedSessionHostServiceOf,
-	ITestSessionWithChat,
-	testGridPanes
-} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { focusedSessionHostServiceOf, ITestSessionWithChat, testGridPanes } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 interface IRequestSentTelemetry {
 	readonly isNewSession: boolean;

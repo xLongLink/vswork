@@ -10,13 +10,7 @@ import { constObservable } from '@vswork/core/common/observable.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { mock } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import {
-	INotificationHandle,
-	IPromptChoice,
-	IPromptOptions,
-	NotificationMessage,
-	Severity
-} from '@vswork/platform/notification/common/notification.js';
+import { INotificationHandle, IPromptChoice, IPromptOptions, NotificationMessage, Severity } from '@vswork/platform/notification/common/notification.js';
 import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
 import { IExtensionsWorkbenchService } from '../../../../extensions/common/extensions.js';
 import { AgentPluginRecommendations } from '../../../browser/claudePluginRecommendations.js';

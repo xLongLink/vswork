@@ -19,12 +19,7 @@ import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import { ITunnelService } from '@vswork/platform/tunnel/common/tunnel.js';
-import {
-	FindInFrameOptions,
-	IWebviewManagerService,
-	WebviewWebContentsId,
-	WebviewWindowId
-} from '@vswork/platform/webview/common/webviewManagerService.js';
+import { FindInFrameOptions, IWebviewManagerService, WebviewWebContentsId, WebviewWindowId } from '@vswork/platform/webview/common/webviewManagerService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { WebviewThemeDataProvider } from '../browser/themeing.js';

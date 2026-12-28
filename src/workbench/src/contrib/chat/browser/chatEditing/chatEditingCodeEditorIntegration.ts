@@ -9,15 +9,7 @@ import { getTotalWidth } from '@vswork/core/browser/dom.js';
 import { RunOnceScheduler } from '@vswork/core/common/async.js';
 import { Event } from '@vswork/core/common/event.js';
 import { DisposableStore, dispose, IDisposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
-import {
-	autorun,
-	autorunSelfDisposable,
-	constObservable,
-	derived,
-	IObservable,
-	observableFromEvent,
-	observableValue
-} from '@vswork/core/common/observable.js';
+import { autorun, autorunSelfDisposable, constObservable, derived, IObservable, observableFromEvent, observableValue } from '@vswork/core/common/observable.js';
 import { basename, isEqual } from '@vswork/core/common/resources.js';
 import { themeColorFromId } from '@vswork/core/common/themables.js';
 import {
@@ -31,11 +23,7 @@ import {
 import { observableCodeEditor } from '@vswork/editor/browser/observableCodeEditor.js';
 import { AccessibleDiffViewer, IAccessibleDiffViewerModel } from '@vswork/editor/browser/widget/diffEditor/components/accessibleDiffViewer.js';
 import { LineSource, renderLines, RenderOptions } from '@vswork/editor/browser/widget/diffEditor/components/diffEditorViewZones/renderLines.js';
-import {
-	diffAddDecoration,
-	diffDeleteDecoration,
-	diffWholeLineAddDecoration
-} from '@vswork/editor/browser/widget/diffEditor/registrations.contribution.js';
+import { diffAddDecoration, diffDeleteDecoration, diffWholeLineAddDecoration } from '@vswork/editor/browser/widget/diffEditor/registrations.contribution.js';
 import { EditorOption, IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
 import { Position } from '@vswork/editor/common/core/position.js';
 import { Range } from '@vswork/editor/common/core/range.js';

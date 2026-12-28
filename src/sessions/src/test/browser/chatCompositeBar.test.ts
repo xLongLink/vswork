@@ -48,14 +48,7 @@ import { ISessionsProvidersService } from '@vswork/workbench/contrib/sessions/br
 import { ISessionsListModelService } from '@vswork/workbench/contrib/sessions/browser/sessionsListModelService.js';
 import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
 import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
-import {
-	ChatInteractivity,
-	ChatOriginKind,
-	IChat,
-	ISession,
-	ISessionCapabilities,
-	SessionStatus
-} from '@vswork/workbench/services/sessions/common/session.js';
+import { ChatInteractivity, ChatOriginKind, IChat, ISession, ISessionCapabilities, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { ITestSessionWithChat } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { ISessionsProvider } from '@vswork/workbench/contrib/sessions/common/sessionsProvider.js';

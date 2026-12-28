@@ -5,11 +5,7 @@
 
 import * as nls from '@vswork/core/nls.js';
 import { IRemoteAgentService } from '../common/remoteAgentService.js';
-import {
-	IRemoteAuthorityResolverService,
-	RemoteConnectionType,
-	RemoteAuthorityResolverError
-} from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { IRemoteAuthorityResolverService, RemoteConnectionType, RemoteAuthorityResolverError } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { AbstractRemoteAgentService } from '../common/abstractRemoteAgentService.js';
 import { ISignService } from '@vswork/platform/sign/common/sign.js';

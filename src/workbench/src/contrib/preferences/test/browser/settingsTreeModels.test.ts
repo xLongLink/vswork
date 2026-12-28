@@ -24,12 +24,7 @@ import {
 import { mock } from '@vswork/core/test/common/mock.js';
 import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { ConfigurationTarget, IConfigurationOverrides, IConfigurationValue } from '@vswork/platform/configuration/common/configuration.js';
-import {
-	ConfigurationScope,
-	Extensions,
-	IConfigurationNode,
-	IConfigurationRegistry
-} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ConfigurationScope, Extensions, IConfigurationNode, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { TestInstantiationService } from '@vswork/platform/instantiation/test/common/instantiationServiceMock.js';

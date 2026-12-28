@@ -6,12 +6,7 @@ import assert from 'assert';
 import { IAction } from '@vswork/core/common/actions.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import {
-	ConfigurationScope,
-	Extensions,
-	IConfigurationNode,
-	IConfigurationRegistry
-} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ConfigurationScope, Extensions, IConfigurationNode, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
 import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';

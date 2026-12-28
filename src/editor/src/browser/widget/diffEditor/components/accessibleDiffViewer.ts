@@ -11,16 +11,7 @@ import { forEachAdjacent, groupAdjacentBy } from '@vswork/core/common/arrays.js'
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
-import {
-	IObservable,
-	ITransaction,
-	autorun,
-	autorunWithStore,
-	derived,
-	observableValue,
-	subtransaction,
-	transaction
-} from '@vswork/core/common/observable.js';
+import { IObservable, ITransaction, autorun, autorunWithStore, derived, observableValue, subtransaction, transaction } from '@vswork/core/common/observable.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { applyFontInfo } from '../../../config/domFontInfo.js';
 import { applyStyle } from '../utils.js';

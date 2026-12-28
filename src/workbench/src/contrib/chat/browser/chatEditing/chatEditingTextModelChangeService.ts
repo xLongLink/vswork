@@ -21,11 +21,7 @@ import { DetailedLineRangeMapping } from '@vswork/editor/common/diff/rangeMappin
 import { TextEdit, VersionedExtensionId } from '@vswork/editor/common/languages.js';
 import { IModelDeltaDecoration, ITextModel, ITextSnapshot, MinimapPosition, OverviewRulerLane } from '@vswork/editor/common/model.js';
 import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';
-import {
-	offsetEditFromContentChanges,
-	offsetEditFromLineRangeMapping,
-	offsetEditToEditOperations
-} from '@vswork/editor/common/model/textModelStringEdit.js';
+import { offsetEditFromContentChanges, offsetEditFromLineRangeMapping, offsetEditToEditOperations } from '@vswork/editor/common/model/textModelStringEdit.js';
 import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
 import { EditSources, TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
 import { IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';

@@ -6,7 +6,12 @@
 import { isEqualOrParent } from '@vswork/core/common/resources.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { isCustomizationEnabled } from './customizationEnablement.js';
-import { CustomizationType, type AgentCustomization, type ClientPluginCustomization, type Customization } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import {
+	CustomizationType,
+	type AgentCustomization,
+	type ClientPluginCustomization,
+	type Customization
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /**
  * Computes the effective set of selectable custom agents for a session.

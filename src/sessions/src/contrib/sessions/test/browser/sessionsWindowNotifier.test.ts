@@ -22,18 +22,10 @@ import { setChatNotificationResource } from '@vswork/workbench/contrib/chat/comm
 import { IHostService, IToastOptions, IToastResult } from '@vswork/workbench/services/host/browser/host.js';
 import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import { IChat, ISession, ISessionWorkspace, SessionStatus } from '@vswork/workbench/services/sessions/common/session.js';
-import {
-	ISessionComparison,
-	ISessionComparisonParticipant,
-	ISessionComparisonService
-} from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
+import { ISessionComparison, ISessionComparisonParticipant, ISessionComparisonService } from '@vswork/workbench/contrib/sessions/common/sessionComparison.js';
 import { ISessionsChangeEvent, ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { SessionsWindowNotifier } from '../../browser/sessionsWindowNotifier.js';
-import {
-	focusedSessionHostServiceOf,
-	ITestSessionWithChat,
-	testGridPanes
-} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { focusedSessionHostServiceOf, ITestSessionWithChat, testGridPanes } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 class TestSessionsManagementService extends mock<ISessionsManagementService>() {
 	private readonly _onDidChangeSessions = new Emitter<ISessionsChangeEvent>();

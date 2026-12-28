@@ -24,11 +24,7 @@ import { IAccessibilityService } from '@vswork/platform/accessibility/common/acc
 import { ActionListItemKind, IActionListHeaderLink, IActionListItem } from '@vswork/platform/actionWidget/browser/actionList.js';
 import { IActionWidgetDropdownAction, withActionWidgetDropdownMotion } from '@vswork/platform/actionWidget/browser/actionWidgetDropdown.js';
 import { ITabBarAction, ITabDescriptor, TabbedActionListWidget } from '@vswork/platform/actionWidget/browser/tabbedActionListWidget.js';
-import {
-	COPILOT_HYDRA_FUSION_MAX_MODEL_ID,
-	COPILOT_HYDRA_FUSION_MODEL_ID,
-	COPILOT_HYDRA_FUSION_MODEL_IDS
-} from '@vswork/agents/common/copilotCliConfig.js';
+import { COPILOT_HYDRA_FUSION_MAX_MODEL_ID, COPILOT_HYDRA_FUSION_MODEL_ID, COPILOT_HYDRA_FUSION_MODEL_IDS } from '@vswork/agents/common/copilotCliConfig.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IManagedSettingsService } from '@vswork/platform/policy/common/copilotManagedSettings.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';

@@ -15,11 +15,7 @@ import { ChatAgentLocation, ChatModeKind, ChatPermissionLevel } from '../constan
 import { COPILOT_VENDOR_ID, ILanguageModelsService } from '../languageModels.js';
 import { chatSessionResourceToId, getChatSessionType } from '../model/chatUri.js';
 import { getAgentHostProviderForTelemetry, IChatSessionsService, isAgentHostSessionResource } from '../chatSessionsService.js';
-import {
-	isCopilotAgentHostProvider,
-	isRemoteAgentHostSessionType,
-	parseRemoteAgentHostHarness
-} from '@vswork/agents/common/agentHostSessionType.js';
+import { isCopilotAgentHostProvider, isRemoteAgentHostSessionType, parseRemoteAgentHostHarness } from '@vswork/agents/common/agentHostSessionType.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { isByokModel } from '../chatSelectedModel.js';
 

@@ -14,15 +14,7 @@ import { Schemas } from '@vswork/core/common/network.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
-import {
-	IMenuService,
-	isIMenuItem,
-	isISubmenuItem,
-	MenuId,
-	MenuItemAction,
-	MenuRegistry,
-	SubmenuItemAction
-} from '@vswork/platform/actions/common/actions.js';
+import { IMenuService, isIMenuItem, isISubmenuItem, MenuId, MenuItemAction, MenuRegistry, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { MenuService } from '@vswork/platform/actions/common/menuService.js';
 import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { TestConfigurationService } from '@vswork/platform/configuration/test/common/testConfigurationService.js';
@@ -36,11 +28,7 @@ import { ActiveEditorContext, IsSessionsWindowContext, LayoutModeContext, Resour
 import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
 import { IChatWindow, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
 import { bindWindowLayoutContext, bindWindowTerminalsContext } from '@vswork/workbench/contrib/chatWindow/browser/chatWindowContextKeys.js';
-import {
-	ChatWindowLayoutMode,
-	ChatWindowSplitLayout,
-	ChatWindowTerminalPosition
-} from '@vswork/workbench/contrib/chatWindow/common/chatWindowLayout.js';
+import { ChatWindowLayoutMode, ChatWindowSplitLayout, ChatWindowTerminalPosition } from '@vswork/workbench/contrib/chatWindow/common/chatWindowLayout.js';
 import { terminalEditorId } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
 import { MoveTerminalEditorToPanelWhen } from '@vswork/workbench/contrib/terminal/browser/terminalMenus.js';
 import { DEFAULT_COMMANDS_TO_SKIP_SHELL } from '@vswork/workbench/contrib/terminal/common/terminal.js';

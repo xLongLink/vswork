@@ -70,11 +70,7 @@ import { IChat, ISession } from '@vswork/workbench/services/sessions/common/sess
 import { ISessionsManagementService } from '@vswork/workbench/contrib/sessions/common/sessionsManagement.js';
 import { IFocusedSessionHostService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
 import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
-import {
-	focusedSessionHostServiceOf,
-	ITestSessionWithChat,
-	stubSessionHosts
-} from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import { focusedSessionHostServiceOf, ITestSessionWithChat, stubSessionHosts } from '@vswork/workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 const observedAt = Date.UTC(2026, 0, 12, 9);
 const chat = 'fixture-chat';

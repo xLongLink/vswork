@@ -28,19 +28,10 @@ import {
 	IAgentCustomizationInstallationSecretPrompt,
 	IAgentCustomizationInstallationValuePrompt
 } from '@vswork/platform/agentHost/common/agent.js';
-import {
-	configuredNumberPattern,
-	configuredVariableReferencePattern,
-	maxConfiguredValueBytes
-} from '@vswork/agents/common/customizationInstallationValues.js';
+import { configuredNumberPattern, configuredVariableReferencePattern, maxConfiguredValueBytes } from '@vswork/agents/common/customizationInstallationValues.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
-import {
-	defaultButtonStyles,
-	defaultCheckboxStyles,
-	defaultSelectBoxStyles,
-	getInputBoxStyle
-} from '@vswork/platform/theme/browser/defaultStyles.js';
+import { defaultButtonStyles, defaultCheckboxStyles, defaultSelectBoxStyles, getInputBoxStyle } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { hasNativeContextMenu } from '@vswork/platform/window/common/window.js';
 import { settingsTextInputBorder } from '../../../../preferences/common/settingsEditorColorRegistry.js';
 

@@ -3,16 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-	$,
-	addDisposableListener,
-	append,
-	EventType,
-	getActiveElement,
-	isAncestorOfActiveElement,
-	isHTMLElement,
-	reset
-} from '@vswork/core/browser/dom.js';
+import { $, addDisposableListener, append, EventType, getActiveElement, isAncestorOfActiveElement, isHTMLElement, reset } from '@vswork/core/browser/dom.js';
 import { IListRenderer } from '@vswork/core/browser/ui/list/list.js';
 import { HoverStyle } from '@vswork/core/browser/ui/hover/hover.js';
 import { equals } from '@vswork/core/common/arrays.js';

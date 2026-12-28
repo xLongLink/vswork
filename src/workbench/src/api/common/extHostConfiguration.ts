@@ -9,12 +9,7 @@ import type * as vscode from 'vscode';
 import { ExtHostWorkspace, IExtHostWorkspace } from './extHostWorkspace.js';
 import { ExtHostConfigurationShape, MainThreadConfigurationShape, IConfigurationInitData, MainContext } from './extHost.protocol.js';
 import { ConfigurationTarget as ExtHostConfigurationTarget } from './extHostTypes.js';
-import {
-	ConfigurationTarget,
-	IConfigurationChange,
-	IConfigurationData,
-	IConfigurationOverrides
-} from '@vswork/platform/configuration/common/configuration.js';
+import { ConfigurationTarget, IConfigurationChange, IConfigurationData, IConfigurationOverrides } from '@vswork/platform/configuration/common/configuration.js';
 import { Configuration, ConfigurationChangeEvent } from '@vswork/platform/configuration/common/configurationModels.js';
 import { ConfigurationScope, OVERRIDE_PROPERTY_REGEX } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { isObject } from '@vswork/core/common/types.js';

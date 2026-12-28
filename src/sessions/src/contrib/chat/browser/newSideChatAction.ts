@@ -16,11 +16,7 @@ import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/c
 import { IChatSideChatService } from '@vswork/workbench/contrib/chat/common/chatSideChatService.js';
 import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
 import { SessionsCategories } from '@vswork/workbench/contrib/sessions/common/categories.js';
-import {
-	SessionIsArchivedContext,
-	SessionIsCreatedContext,
-	SessionSupportsSideChatContext
-} from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
+import { SessionIsArchivedContext, SessionIsCreatedContext, SessionSupportsSideChatContext } from '@vswork/workbench/contrib/sessions/common/contextkeys.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 
 export const NEW_SIDE_CHAT_COMMAND_ID = 'workbench.action.agentSessions.newSideChat';

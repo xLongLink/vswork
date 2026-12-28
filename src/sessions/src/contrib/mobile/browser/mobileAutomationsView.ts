@@ -31,10 +31,7 @@ import {
 	IAutomationProviderDescriptor,
 	IAutomationService
 } from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
-import {
-	CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING,
-	ChatAutomationsEnabledContext
-} from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
+import { CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING, ChatAutomationsEnabledContext } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
 import { hasAutomationEventTrigger } from '@vswork/workbench/contrib/chat/common/automations/automationTriggers.js';
 import {
 	getShowDisabledAutomations,

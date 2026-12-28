@@ -11,12 +11,7 @@ import { getNonWhitespacePrefix } from './snippetsService.js';
 import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IEditorContribution } from '@vswork/editor/common/editorCommon.js';
 import { Range } from '@vswork/editor/common/core/range.js';
-import {
-	registerEditorContribution,
-	EditorCommand,
-	registerEditorCommand,
-	EditorContributionInstantiation
-} from '@vswork/editor/browser/editorExtensions.js';
+import { registerEditorContribution, EditorCommand, registerEditorCommand, EditorContributionInstantiation } from '@vswork/editor/browser/editorExtensions.js';
 import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { showSimpleSuggestions } from '@vswork/editor/contrib/suggest/browser/suggest.js';
 import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';

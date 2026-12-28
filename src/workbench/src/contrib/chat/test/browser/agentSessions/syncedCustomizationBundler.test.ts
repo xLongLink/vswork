@@ -17,14 +17,7 @@ import { URI } from '@vswork/core/common/uri.js';
 import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { FileService } from '@vswork/platform/files/common/fileService.js';
-import {
-	FilePermission,
-	FileSystemProviderCapabilities,
-	FileType,
-	IFileService,
-	IFileWriteOptions,
-	IStat
-} from '@vswork/platform/files/common/files.js';
+import { FilePermission, FileSystemProviderCapabilities, FileType, IFileService, IFileWriteOptions, IStat } from '@vswork/platform/files/common/files.js';
 import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
 import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
 import { McpServerType, type IMcpServerConfiguration } from '@vswork/platform/mcp/common/mcpPlatformTypes.js';

@@ -23,12 +23,7 @@ import { IContextKeyService } from '@vswork/platform/contextkey/common/contextke
 import { nativeHoverDelegate } from '@vswork/platform/hover/browser/hover.js';
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { defaultKeybindingLabelStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
-import {
-	asCssVariable,
-	descriptionForeground,
-	editorActionListForeground,
-	editorHoverBorder
-} from '@vswork/platform/theme/common/colorRegistry.js';
+import { asCssVariable, descriptionForeground, editorActionListForeground, editorHoverBorder } from '@vswork/platform/theme/common/colorRegistry.js';
 import { ObservableCodeEditor } from '../../../../../../browser/observableCodeEditor.js';
 import { EditorOption } from '../../../../../../common/config/editorOptions.js';
 import {

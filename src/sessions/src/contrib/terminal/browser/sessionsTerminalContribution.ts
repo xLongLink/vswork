@@ -16,19 +16,9 @@ import { AGENT_HOST_SCHEME, fromAgentHostUri } from '@vswork/platform/agentHost/
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
-import {
-	IWorkbenchContribution,
-	getWorkbenchContribution,
-	registerWorkbenchContribution2,
-	WorkbenchPhase
-} from '@vswork/workbench/common/contributions.js';
+import { IWorkbenchContribution, getWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '@vswork/workbench/common/contributions.js';
 import { IAgentHostTerminalProfileInfo, IAgentHostTerminalService } from '@vswork/workbench/contrib/terminal/browser/agentHostTerminalService.js';
-import {
-	ITerminalGroupService,
-	ITerminalInstance,
-	ITerminalLocationOptions,
-	ITerminalService
-} from '@vswork/workbench/contrib/terminal/browser/terminal.js';
+import { ITerminalGroupService, ITerminalInstance, ITerminalLocationOptions, ITerminalService } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
 import { TerminalCapability } from '@vswork/platform/terminal/common/capabilities/capabilities.js';
 import { TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
 import { IPathService } from '@vswork/workbench/services/path/common/pathService.js';

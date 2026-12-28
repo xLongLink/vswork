@@ -19,13 +19,7 @@ import { MockContextKeyService } from '@vswork/platform/keybinding/test/common/m
 import { NullLoggerService } from '@vswork/platform/log/common/log.js';
 import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
-import {
-	IQuickInputHideEvent,
-	IQuickInputService,
-	IQuickPick,
-	IQuickPickItem,
-	QuickInputHideReason
-} from '@vswork/platform/quickinput/common/quickInput.js';
+import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickItem, QuickInputHideReason } from '@vswork/platform/quickinput/common/quickInput.js';
 import {
 	INACTIVE_TUNNEL_MODE,
 	IRemoteTunnelService,

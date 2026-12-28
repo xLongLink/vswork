@@ -38,13 +38,7 @@ import { TestInstantiationService } from '@vswork/platform/instantiation/test/co
 import { MockContextKeyService, MockKeybindingService } from '@vswork/platform/keybinding/test/common/mockKeybindingService.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { TestNotificationService } from '@vswork/platform/notification/test/common/testNotificationService.js';
-import {
-	IQuickInputHideEvent,
-	IQuickInputService,
-	IQuickPickItem,
-	IQuickWidget,
-	QuickInputHideReason
-} from '@vswork/platform/quickinput/common/quickInput.js';
+import { IQuickInputHideEvent, IQuickInputService, IQuickPickItem, IQuickWidget, QuickInputHideReason } from '@vswork/platform/quickinput/common/quickInput.js';
 import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
 import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { IsSessionsWindowContext, WorkbenchModeContext } from '@vswork/workbench/common/contextkeys.js';

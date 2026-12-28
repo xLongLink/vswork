@@ -55,10 +55,7 @@ import {
 	type IUpdateAutomationOptions
 } from '@vswork/workbench/contrib/chat/common/automations/automationService.js';
 import { hasAutomationEventTrigger } from '@vswork/workbench/contrib/chat/common/automations/automationTriggers.js';
-import {
-	getShowSharedAutomationsByOthers,
-	setShowSharedAutomationsByOthers
-} from '@vswork/workbench/contrib/chat/common/automations/automationViewState.js';
+import { getShowSharedAutomationsByOthers, setShowSharedAutomationsByOthers } from '@vswork/workbench/contrib/chat/common/automations/automationViewState.js';
 import { CHAT_AUTOMATIONS_ENABLED_SETTING, ChatAutomationsEnabledContext } from '@vswork/workbench/contrib/chat/common/automations/automationsEnabled.js';
 import { INewSessionInAgentsWindowOptions } from '@vswork/workbench/contrib/chat/common/chatSessionsService.js';
 import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';

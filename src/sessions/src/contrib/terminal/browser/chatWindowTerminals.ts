@@ -15,12 +15,7 @@ import { TerminalLocation } from '@vswork/platform/terminal/common/terminal.js';
 import { GroupModelChangeKind } from '@vswork/workbench/common/editor.js';
 import { EditorInput } from '@vswork/workbench/common/editor/editorInput.js';
 import { IChatWindow, IChatWindowService } from '@vswork/workbench/contrib/chatWindow/browser/chatWindow.js';
-import {
-	ITerminalGroupService,
-	ITerminalInstance,
-	ITerminalLocationOptions,
-	ITerminalService
-} from '@vswork/workbench/contrib/terminal/browser/terminal.js';
+import { ITerminalGroupService, ITerminalInstance, ITerminalLocationOptions, ITerminalService } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
 import { TerminalEditorInput } from '@vswork/workbench/contrib/terminal/browser/terminalEditorInput.js';
 import { editorGroupToColumn } from '@vswork/workbench/services/editor/common/editorGroupColumn.js';
 import { GroupsOrder, IEditorGroup, IEditorGroupsService, IEditorPart } from '@vswork/workbench/services/editor/common/editorGroupsService.js';

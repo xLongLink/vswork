@@ -11,17 +11,8 @@ import { URI } from '@vswork/core/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 import { mock } from '@vswork/core/test/common/mock.js';
 import { ILabelService } from '@vswork/platform/label/common/label.js';
-import {
-	IFolderLocationChangeEvent,
-	IResolvedFolderLocation,
-	IWorkspaceFolderLocationService
-} from '@vswork/platform/workspace/common/folderLocations.js';
-import {
-	IWorkspaceContextService,
-	IWorkspaceFolder,
-	IWorkspaceFoldersChangeEvent,
-	WorkbenchState
-} from '@vswork/platform/workspace/common/workspace.js';
+import { IFolderLocationChangeEvent, IResolvedFolderLocation, IWorkspaceFolderLocationService } from '@vswork/platform/workspace/common/folderLocations.js';
+import { IWorkspaceContextService, IWorkspaceFolder, IWorkspaceFoldersChangeEvent, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { IActivityService, IViewTitleBadge } from '../../../../services/activity/common/activity.js';
 import { SESSIONS_FILES_VIEW_ID, VIEW_ID } from '../../../files/common/files.js';
 import { FolderLocationTitleBadgeContribution } from '../../browser/folderLocationTitleBadge.js';

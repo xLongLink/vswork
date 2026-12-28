@@ -10,17 +10,7 @@ import Severity from '@vswork/core/common/severity.js';
 import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { EditorExtensions, EditorInputCapabilities, IEditorOpenContext, IVisibleEditorPane, isEditorOpenError } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import {
-	Dimension,
-	show,
-	hide,
-	IDomNodePagePosition,
-	isAncestor,
-	getActiveElement,
-	getWindowById,
-	isEditableElement,
-	$
-} from '@vswork/core/browser/dom.js';
+import { Dimension, show, hide, IDomNodePagePosition, isAncestor, getActiveElement, getWindowById, isEditableElement, $ } from '@vswork/core/browser/dom.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IEditorPaneRegistry, IEditorPaneDescriptor } from '../../editor.js';
 import { IWorkbenchLayoutService } from '../../../services/layout/browser/layoutService.js';

@@ -7,10 +7,7 @@ import { deepStrictEqual, strictEqual } from 'assert';
 import { EnvironmentVariableMutatorType } from '@vswork/platform/terminal/common/environmentVariable.js';
 import { IProcessEnvironment, isWindows } from '@vswork/core/common/platform.js';
 import { MergedEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariableCollection.js';
-import {
-	deserializeEnvironmentDescriptionMap,
-	deserializeEnvironmentVariableCollection
-} from '@vswork/platform/terminal/common/environmentVariableShared.js';
+import { deserializeEnvironmentDescriptionMap, deserializeEnvironmentVariableCollection } from '@vswork/platform/terminal/common/environmentVariableShared.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/test/common/utils.js';
 

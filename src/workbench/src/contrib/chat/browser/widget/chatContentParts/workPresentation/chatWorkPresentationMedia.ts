@@ -20,11 +20,7 @@ import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
 import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IWebviewService, WebviewContentPurpose } from '../../../../../webview/browser/webview.js';
-import {
-	getWorkPresentationMediaMimeType,
-	IWorkPresentationMedia,
-	toWorkPresentationMediaUri
-} from '@vswork/agents/common/workPresentation.js';
+import { getWorkPresentationMediaMimeType, IWorkPresentationMedia, toWorkPresentationMediaUri } from '@vswork/agents/common/workPresentation.js';
 import { IChatWidgetService } from '../../../chat.js';
 import { delegateWebviewScrollToChatWidget, IChatOutputRendererService } from '../../../chatOutputItemRenderer.js';
 import { createHtmlPreviewDocument, getHtmlPreviewWebviewOptions } from '../chatHtmlPreviewDocument.js';

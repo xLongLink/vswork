@@ -5,15 +5,7 @@
 import { n } from '@vswork/core/browser/dom.js';
 import { Emitter } from '@vswork/core/common/event.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
-import {
-	autorun,
-	constObservable,
-	derived,
-	derivedObservableWithCache,
-	IObservable,
-	IReader,
-	observableValue
-} from '@vswork/core/common/observable.js';
+import { autorun, constObservable, derived, derivedObservableWithCache, IObservable, IReader, observableValue } from '@vswork/core/common/observable.js';
 import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { ICodeEditor } from '../../../../../../browser/editorBrowser.js';
 import { ObservableCodeEditor, observableCodeEditor } from '../../../../../../browser/observableCodeEditor.js';

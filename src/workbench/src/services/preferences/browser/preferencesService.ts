@@ -16,12 +16,7 @@ import { IModelService } from '@vswork/editor/common/services/model.js';
 import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import * as nls from '@vswork/core/nls.js';
 import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
-import {
-	Extensions,
-	getDefaultValue,
-	IConfigurationRegistry,
-	OVERRIDE_PROPERTY_REGEX
-} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Extensions, getDefaultValue, IConfigurationRegistry, OVERRIDE_PROPERTY_REGEX } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { FileOperationError, FileOperationResult } from '@vswork/platform/files/common/files.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';

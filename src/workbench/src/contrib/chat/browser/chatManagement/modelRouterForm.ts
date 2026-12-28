@@ -19,12 +19,7 @@ import { equals } from '@vswork/core/common/objects.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
-import {
-	isSameModelReference,
-	MODEL_ROUTER_MAX_ROUTES,
-	ModelRouterContextSize,
-	ModelRouterEffortLevel
-} from '@vswork/agents/common/modelRouter.js';
+import { isSameModelReference, MODEL_ROUTER_MAX_ROUTES, ModelRouterContextSize, ModelRouterEffortLevel } from '@vswork/agents/common/modelRouter.js';
 import { getReasoningEffortLabel, reasoningEffortLevels } from '@vswork/agents/common/reasoningEffort.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';

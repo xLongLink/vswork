@@ -12,11 +12,7 @@ import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorke
 import { EditorOption } from '@vswork/editor/common/config/editorOptions.js';
 import { themeColorFromId } from '@vswork/core/common/themables.js';
 import { RenderOptions, LineSource, renderLines } from '@vswork/editor/browser/widget/diffEditor/components/diffEditorViewZones/renderLines.js';
-import {
-	diffAddDecoration,
-	diffWholeLineAddDecoration,
-	diffDeleteDecoration
-} from '@vswork/editor/browser/widget/diffEditor/registrations.contribution.js';
+import { diffAddDecoration, diffWholeLineAddDecoration, diffDeleteDecoration } from '@vswork/editor/browser/widget/diffEditor/registrations.contribution.js';
 import { IDocumentDiff } from '@vswork/editor/common/diff/documentDiffProvider.js';
 import { ITextModel, TrackedRangeStickiness, MinimapPosition, IModelDeltaDecoration, OverviewRulerLane } from '@vswork/editor/common/model.js';
 import { ModelDecorationOptions } from '@vswork/editor/common/model/textModel.js';

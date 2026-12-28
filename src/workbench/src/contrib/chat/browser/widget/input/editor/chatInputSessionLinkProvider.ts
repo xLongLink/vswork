@@ -17,11 +17,7 @@ import { ITextModel } from '@vswork/editor/common/model.js';
 import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { localize2 } from '@vswork/core/nls.js';
 import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
-import {
-	AGENT_HOST_SESSION_LINK_SCHEME,
-	parseExternalOpenSessionLinkUri,
-	parseOpenSessionLinkUri
-} from '@vswork/platform/agentHost/common/openSessionLink.js';
+import { AGENT_HOST_SESSION_LINK_SCHEME, parseExternalOpenSessionLinkUri, parseOpenSessionLinkUri } from '@vswork/platform/agentHost/common/openSessionLink.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';

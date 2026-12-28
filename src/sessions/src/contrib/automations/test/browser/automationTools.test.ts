@@ -20,17 +20,8 @@ import { INotificationService } from '@vswork/platform/notification/common/notif
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { ChatContextKeys } from '@vswork/workbench/contrib/chat/common/actions/chatContextKeys.js';
-import {
-	AutomationTarget,
-	IAutomationDescriptor,
-	IAutomationRun,
-	IAutomationSchedule
-} from '@vswork/workbench/contrib/chat/common/automations/automation.js';
-import {
-	IAutomationRunDispatch,
-	IAutomationRunner,
-	IAutomationRunOperation
-} from '@vswork/workbench/contrib/chat/common/automations/automationRunner.js';
+import { AutomationTarget, IAutomationDescriptor, IAutomationRun, IAutomationSchedule } from '@vswork/workbench/contrib/chat/common/automations/automation.js';
+import { IAutomationRunDispatch, IAutomationRunner, IAutomationRunOperation } from '@vswork/workbench/contrib/chat/common/automations/automationRunner.js';
 import {
 	type AutomationCatalogueState,
 	AutomationMutationGuard,

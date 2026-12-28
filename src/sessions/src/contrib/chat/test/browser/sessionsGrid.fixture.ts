@@ -14,11 +14,7 @@ import { URI } from '@vswork/core/common/uri.js';
 import { mock, upcastPartial } from '@vswork/core/test/common/mock.js';
 import { IChatWidgetFixtureHandle, renderChatWidget } from '@vswork/workbench/test/browser/componentFixtures/chat/chatWidget.fixture.js';
 import { renderEditorTabsFixture } from '@vswork/workbench/test/browser/componentFixtures/editor/tabs.fixture.js';
-import {
-	ComponentFixtureContext,
-	defineComponentFixture,
-	defineThemedFixtureGroup
-} from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
+import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '@vswork/workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { AgentsPartCard, getAgentsPartCardContentSize, getSidePaneBottomFrameInset } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
 import { AbstractChatView, ChatViewKind } from '@vswork/workbench/contrib/sessions/browser/parts/chatView.js';
 import { GRID_GAP_SASH_CLASS } from '@vswork/workbench/browser/parts/partGrid/partGridGap.js';
