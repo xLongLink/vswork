@@ -6,9 +6,9 @@
 import { app, BrowserWindow, Event as IpcEvent } from "electron";
 import { validatedIpcMain } from "@vswork/core/parts/ipc/electron-main/ipcMain.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
+import { raceTimeout } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
-  IDiagnosticInfo,
   IDiagnosticInfoOptions,
   IGPULogMessage,
   IMainProcessDiagnostics,
@@ -65,7 +65,7 @@ export class DiagnosticsMainService implements IDiagnosticsMainService {
   ): Promise<(IRemoteDiagnosticInfo | IRemoteDiagnosticError)[]> {
     const windows = this.windowsMainService.getWindows();
     const diagnostics: Array<
-      IDiagnosticInfo | IRemoteDiagnosticError | undefined
+      IRemoteDiagnosticInfo | IRemoteDiagnosticError | undefined
     > = await Promise.all(
       windows.map(async (window) => {
         const remoteAuthority = window.remoteAuthority;
@@ -81,37 +81,36 @@ export class DiagnosticsMainService implements IDiagnosticsMainService {
             : undefined,
         };
 
-        return new Promise<IDiagnosticInfo | IRemoteDiagnosticError>(
-          (resolve) => {
-            window.sendWhenReady(
-              "vscode:getDiagnosticInfo",
-              CancellationToken.None,
-              { replyChannel, args },
-            );
-
-            validatedIpcMain.once(
-              replyChannel,
-              (_: IpcEvent, data: IRemoteDiagnosticInfo) => {
-                // No data is returned if getting the connection fails.
-                if (!data) {
-                  resolve({
-                    hostName: remoteAuthority,
-                    errorMessage: `Unable to resolve connection to '${remoteAuthority}'.`,
-                  });
-                }
-
-                resolve(data);
-              },
-            );
-
-            setTimeout(() => {
-              resolve({
-                hostName: remoteAuthority,
-                errorMessage: `Connection to '${remoteAuthority}' could not be established`,
-              });
-            }, 5000);
-          },
-        );
+        const reply = Promise.withResolvers<
+          IRemoteDiagnosticInfo | IRemoteDiagnosticError
+        >();
+        const onReply = (
+          _: IpcEvent,
+          data?: IRemoteDiagnosticInfo | IRemoteDiagnosticError,
+        ) => {
+          reply.resolve(
+            data ?? {
+              hostName: remoteAuthority,
+              errorMessage: `Unable to resolve connection to '${remoteAuthority}'.`,
+            },
+          );
+        };
+        validatedIpcMain.on(replyChannel, onReply);
+        try {
+          window.sendWhenReady(
+            "vscode:getDiagnosticInfo",
+            CancellationToken.None,
+            { replyChannel, args },
+          );
+          return (
+            (await raceTimeout(reply.promise, 5000)) ?? {
+              hostName: remoteAuthority,
+              errorMessage: `Connection to '${remoteAuthority}' could not be established`,
+            }
+          );
+        } finally {
+          validatedIpcMain.removeListener(replyChannel, onReply);
+        }
       }),
     );
 

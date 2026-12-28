@@ -7,6 +7,7 @@ import path from "path";
 import fs from "fs";
 import { through, type ThroughStream, merge, mapStream } from "./streams.ts";
 import { BuildFile as File, readFiles } from "./buildFiles.ts";
+import { promisify } from "node:util";
 import xml2js from "xml2js";
 import buildLog, { style } from "./log.ts";
 import {
@@ -144,6 +145,22 @@ class TextModel {
   }
 }
 
+interface XlfDocument {
+  xliff?: {
+    file?: {
+      $?: { original?: string; "target-language"?: string };
+      body: {
+        "trans-unit"?: {
+          $?: { id?: string };
+          target?: (string | { _?: string })[];
+        }[];
+      }[];
+    }[];
+  };
+}
+
+const parseXlfXml = promisify<string, XlfDocument>(xml2js.parseString);
+
 export class XLF {
   private buffer: string[];
   private files: Record<string, Item[]>;
@@ -261,87 +278,60 @@ export class XLF {
     this.buffer.push(line.toString());
   }
 
-  static parse = function (xlfString: string): Promise<l10nJsonDetails[]> {
-    return new Promise((resolve, reject) => {
-      const parser = new xml2js.Parser();
-
-      const files: {
-        messages: Record<string, string>;
-        name: string;
-        language: string;
-      }[] = [];
-
-      parser.parseString(
-        xlfString,
-        function (err: Error | undefined, result: any) {
-          if (err) {
-            reject(
-              new Error(
-                `XLF parsing error: Failed to parse XLIFF string. ${err}`,
-              ),
-            );
-          }
-
-          const fileNodes: any[] = result.xliff.file;
-          if (!fileNodes) {
-            reject(
-              new Error(
-                `XLF parsing error: XLIFF file does not contain "xliff" or "file" node(s) required for parsing.`,
-              ),
-            );
-          }
-
-          fileNodes.forEach((file) => {
-            const name = file.$.original;
-            if (!name) {
-              reject(
-                new Error(
-                  `XLF parsing error: XLIFF file node does not contain original attribute to determine the original location of the resource file.`,
-                ),
-              );
-            }
-            const language = file.$["target-language"];
-            if (!language) {
-              reject(
-                new Error(
-                  `XLF parsing error: XLIFF file node does not contain target-language attribute to determine translated language.`,
-                ),
-              );
-            }
-            const messages: Record<string, string> = {};
-
-            const transUnits = file.body[0]["trans-unit"];
-            if (transUnits) {
-              transUnits.forEach((unit: any) => {
-                const key = unit.$.id;
-                if (!unit.target) {
-                  return; // No translation available
-                }
-
-                let val = unit.target[0];
-                if (typeof val !== "string") {
-                  // We allow empty source values so support them for translations as well.
-                  val = val._ ? val._ : "";
-                }
-                if (!key) {
-                  reject(
-                    new Error(
-                      `XLF parsing error: trans-unit ${JSON.stringify(unit, undefined, 0)} defined in file ${name} is missing the ID attribute.`,
-                    ),
-                  );
-                  return;
-                }
-                messages[key] = decodeEntities(val);
-              });
-              files.push({ messages, name, language: language.toLowerCase() });
-            }
-          });
-
-          resolve(files);
-        },
+  static async parse(xlfString: string): Promise<l10nJsonDetails[]> {
+    let result;
+    try {
+      result = await parseXlfXml(xlfString);
+    } catch (err) {
+      throw new Error(
+        `XLF parsing error: Failed to parse XLIFF string. ${err}`,
+        { cause: err },
       );
-    });
-  };
+    }
+    const fileNodes = result?.xliff?.file;
+    if (!fileNodes) {
+      throw new Error(
+        'XLF parsing error: XLIFF file does not contain "xliff" or "file" node(s) required for parsing.',
+      );
+    }
+    const files: l10nJsonDetails[] = [];
+    for (const file of fileNodes) {
+      const name = file.$?.original;
+      if (!name) {
+        throw new Error(
+          "XLF parsing error: XLIFF file node does not contain original attribute to determine the original location of the resource file.",
+        );
+      }
+      const language = file.$?.["target-language"];
+      if (!language) {
+        throw new Error(
+          "XLF parsing error: XLIFF file node does not contain target-language attribute to determine translated language.",
+        );
+      }
+      const transUnits = file.body[0]["trans-unit"];
+      if (!transUnits) {
+        continue;
+      }
+      const messages: Record<string, string> = {};
+      for (const unit of transUnits) {
+        if (!unit.target) {
+          continue;
+        }
+        const key = unit.$?.id;
+        if (!key) {
+          throw new Error(
+            `XLF parsing error: trans-unit ${JSON.stringify(unit)} defined in file ${name} is missing the ID attribute.`,
+          );
+        }
+        const target = unit.target[0];
+        messages[key] = decodeEntities(
+          typeof target === "string" ? target : target._ || "",
+        );
+      }
+      files.push({ messages, name, language: language.toLowerCase() });
+    }
+    return files;
+  }
 }
 
 function sortLanguages(languages: Language[]): Language[] {

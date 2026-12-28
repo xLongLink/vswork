@@ -26,6 +26,7 @@ function exec(
     cp.exec(command, options, (error, stdout, stderr) => {
       if (error) {
         reject({ error, stdout, stderr });
+        return;
       }
       resolve({ stdout: stdout.toString(), stderr: stderr.toString() });
     });

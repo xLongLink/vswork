@@ -32,11 +32,17 @@ suite("XLF Parser Tests", () => {
     assert.strictEqual(xlfString.replace(/\s{2,}/g, ""), sampleXlf);
   });
 
-  test("XLF to keys & messages conversion", () => {
-    i18n.XLF.parse(sampleTranslatedXlf).then(function (resolvedFiles) {
-      assert.deepStrictEqual(resolvedFiles[0].messages, translatedMessages);
-      assert.strictEqual(resolvedFiles[0].name, name);
-    });
+  test("XLF to keys & messages conversion", async () => {
+    const [file] = await i18n.XLF.parse(sampleTranslatedXlf);
+    assert.deepStrictEqual(file.messages, translatedMessages);
+    assert.strictEqual(file.name, name);
+  });
+
+  test("rejects a translated unit without an ID instead of returning partial messages", async () => {
+    await assert.rejects(
+      i18n.XLF.parse(sampleTranslatedXlf.replace(' id="key2"', "")),
+      /missing the ID attribute/,
+    );
   });
 
   test("JSON file source path to Transifex resource match", () => {
