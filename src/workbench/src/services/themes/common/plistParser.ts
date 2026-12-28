@@ -18,15 +18,11 @@ const enum ChCode {
   EXCLAMATION_MARK = 33,
 }
 
-const enum State {
-  ROOT_STATE = 0,
-  DICT_STATE = 1,
-  ARR_STATE = 2,
-}
+type Container = Record<string, unknown> | unknown[];
 /**
  * A very fast plist parser
  */
-export function parse(content: string): any {
+export function parse(content: string): unknown {
   return _parse(content, null, null);
 }
 
@@ -34,7 +30,7 @@ function _parse(
   content: string,
   filename: string | null,
   locationKeyName: string | null,
-): any {
+): unknown {
   const len = content.length;
 
   let pos = 0;
@@ -119,27 +115,10 @@ function _parse(
     }
   }
 
-  let state = State.ROOT_STATE;
-
-  let cur: any = null;
-  const stateStack: State[] = [];
-  const objStack: any[] = [];
+  let root: unknown = null;
+  let current: Container | undefined;
+  const stack: Container[] = [];
   let curKey: string | null = null;
-
-  function pushState(newState: State, newCur: any): void {
-    stateStack.push(state);
-    objStack.push(cur);
-    state = newState;
-    cur = newCur;
-  }
-
-  function popState(): void {
-    if (stateStack.length === 0) {
-      return fail("illegal state stack");
-    }
-    state = stateStack.pop()!;
-    cur = objStack.pop();
-  }
 
   function fail(msg: string): void {
     throw new Error(
@@ -153,205 +132,55 @@ function _parse(
     );
   }
 
-  const dictState = {
-    enterDict: function () {
-      if (curKey === null) {
-        return fail("missing <key>");
-      }
-      const newDict: { [key: string]: any } = {};
-      if (locationKeyName !== null) {
-        newDict[locationKeyName] = {
-          filename: filename,
-          line: line,
-          char: char,
-        };
-      }
-      cur[curKey] = newDict;
+  function acceptValue(value: unknown) {
+    if (!current) {
+      root = value;
+    } else if (Array.isArray(current)) {
+      current.push(value);
+    } else {
+      if (curKey === null) return fail("missing <key>");
+      current[curKey] = value;
       curKey = null;
-      pushState(State.DICT_STATE, newDict);
-    },
-    enterArray: function () {
-      if (curKey === null) {
-        return fail("missing <key>");
-      }
-      const newArr: any[] = [];
-      cur[curKey] = newArr;
-      curKey = null;
-      pushState(State.ARR_STATE, newArr);
-    },
-  };
+    }
+  }
 
-  const arrState = {
-    enterDict: function () {
-      const newDict: { [key: string]: any } = {};
-      if (locationKeyName !== null) {
-        newDict[locationKeyName] = {
-          filename: filename,
-          line: line,
-          char: char,
-        };
-      }
-      cur.push(newDict);
-      pushState(State.DICT_STATE, newDict);
-    },
-    enterArray: function () {
-      const newArr: any[] = [];
-      cur.push(newArr);
-      pushState(State.ARR_STATE, newArr);
-    },
-  };
+  function enter(container: Container) {
+    acceptValue(container);
+    if (current) stack.push(current);
+    current = container;
+  }
 
   function enterDict() {
-    if (state === State.DICT_STATE) {
-      dictState.enterDict();
-    } else if (state === State.ARR_STATE) {
-      arrState.enterDict();
-    } else {
-      // ROOT_STATE
-      cur = {};
-      if (locationKeyName !== null) {
-        cur[locationKeyName] = {
-          filename: filename,
-          line: line,
-          char: char,
-        };
-      }
-      pushState(State.DICT_STATE, cur);
-    }
+    const dict: Record<string, unknown> = {};
+    if (locationKeyName !== null)
+      dict[locationKeyName] = { filename, line, char };
+    enter(dict);
   }
+
   function leaveDict() {
-    if (state === State.DICT_STATE) {
-      popState();
-    } else if (state === State.ARR_STATE) {
-      return fail("unexpected </dict>");
-    } else {
-      // ROOT_STATE
-      return fail("unexpected </dict>");
-    }
+    if (!current || Array.isArray(current)) return fail("unexpected </dict>");
+    current = stack.pop();
   }
-  function enterArray() {
-    if (state === State.DICT_STATE) {
-      dictState.enterArray();
-    } else if (state === State.ARR_STATE) {
-      arrState.enterArray();
-    } else {
-      // ROOT_STATE
-      cur = [];
-      pushState(State.ARR_STATE, cur);
-    }
-  }
+
   function leaveArray() {
-    if (state === State.DICT_STATE) {
-      return fail("unexpected </array>");
-    } else if (state === State.ARR_STATE) {
-      popState();
-    } else {
-      // ROOT_STATE
-      return fail("unexpected </array>");
-    }
+    if (!Array.isArray(current)) return fail("unexpected </array>");
+    current = stack.pop();
   }
+
   function acceptKey(val: string) {
-    if (state === State.DICT_STATE) {
-      if (curKey !== null) {
-        return fail("too many <key>");
-      }
-      curKey = val;
-    } else if (state === State.ARR_STATE) {
-      return fail("unexpected <key>");
-    } else {
-      // ROOT_STATE
-      return fail("unexpected <key>");
-    }
+    if (!current || Array.isArray(current)) return fail("unexpected <key>");
+    if (curKey !== null) return fail("too many <key>");
+    curKey = val;
   }
-  function acceptString(val: string) {
-    if (state === State.DICT_STATE) {
-      if (curKey === null) {
-        return fail("missing <key>");
-      }
-      cur[curKey] = val;
-      curKey = null;
-    } else if (state === State.ARR_STATE) {
-      cur.push(val);
-    } else {
-      // ROOT_STATE
-      cur = val;
-    }
-  }
+
   function acceptReal(val: number) {
-    if (isNaN(val)) {
-      return fail("cannot parse float");
-    }
-    if (state === State.DICT_STATE) {
-      if (curKey === null) {
-        return fail("missing <key>");
-      }
-      cur[curKey] = val;
-      curKey = null;
-    } else if (state === State.ARR_STATE) {
-      cur.push(val);
-    } else {
-      // ROOT_STATE
-      cur = val;
-    }
+    if (isNaN(val)) return fail("cannot parse float");
+    acceptValue(val);
   }
+
   function acceptInteger(val: number) {
-    if (isNaN(val)) {
-      return fail("cannot parse integer");
-    }
-    if (state === State.DICT_STATE) {
-      if (curKey === null) {
-        return fail("missing <key>");
-      }
-      cur[curKey] = val;
-      curKey = null;
-    } else if (state === State.ARR_STATE) {
-      cur.push(val);
-    } else {
-      // ROOT_STATE
-      cur = val;
-    }
-  }
-  function acceptDate(val: Date) {
-    if (state === State.DICT_STATE) {
-      if (curKey === null) {
-        return fail("missing <key>");
-      }
-      cur[curKey] = val;
-      curKey = null;
-    } else if (state === State.ARR_STATE) {
-      cur.push(val);
-    } else {
-      // ROOT_STATE
-      cur = val;
-    }
-  }
-  function acceptData(val: string) {
-    if (state === State.DICT_STATE) {
-      if (curKey === null) {
-        return fail("missing <key>");
-      }
-      cur[curKey] = val;
-      curKey = null;
-    } else if (state === State.ARR_STATE) {
-      cur.push(val);
-    } else {
-      // ROOT_STATE
-      cur = val;
-    }
-  }
-  function acceptBool(val: boolean) {
-    if (state === State.DICT_STATE) {
-      if (curKey === null) {
-        return fail("missing <key>");
-      }
-      cur[curKey] = val;
-      curKey = null;
-    } else if (state === State.ARR_STATE) {
-      cur.push(val);
-    } else {
-      // ROOT_STATE
-      cur = val;
-    }
+    if (isNaN(val)) return fail("cannot parse integer");
+    acceptValue(val);
   }
 
   function escapeVal(str: string): string {
@@ -478,7 +307,7 @@ function _parse(
         continue;
 
       case "array":
-        enterArray();
+        enter([]);
         if (tag.isClosed) {
           leaveArray();
         }
@@ -489,7 +318,7 @@ function _parse(
         continue;
 
       case "string":
-        acceptString(parseTagValue(tag));
+        acceptValue(parseTagValue(tag));
         continue;
 
       case "real":
@@ -501,21 +330,21 @@ function _parse(
         continue;
 
       case "date":
-        acceptDate(new Date(parseTagValue(tag)));
+        acceptValue(new Date(parseTagValue(tag)));
         continue;
 
       case "data":
-        acceptData(parseTagValue(tag));
+        acceptValue(parseTagValue(tag));
         continue;
 
       case "true":
         parseTagValue(tag);
-        acceptBool(true);
+        acceptValue(true);
         continue;
 
       case "false":
         parseTagValue(tag);
-        acceptBool(false);
+        acceptValue(false);
         continue;
     }
 
@@ -526,5 +355,5 @@ function _parse(
     return fail("unexpected opened tag " + tag.name);
   }
 
-  return cur;
+  return current ?? root;
 }

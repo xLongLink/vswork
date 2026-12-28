@@ -783,8 +783,8 @@ export class WorkbenchThemeService
     return this.currentColorTheme;
   }
 
-  public async getColorThemes(): Promise<IWorkbenchColorTheme[]> {
-    return this.colorThemeRegistry.getThemes();
+  public getColorThemes(): Promise<IWorkbenchColorTheme[]> {
+    return Promise.resolve(this.colorThemeRegistry.getThemes());
   }
 
   public getPreferredColorScheme(): ColorScheme | undefined {
@@ -903,14 +903,15 @@ export class WorkbenchThemeService
       await themeData.ensureLoaded(this.extensionResourceLoaderService);
       themeData.setCustomizations(this.settings);
       return this.applyTheme(themeData, settingsTarget);
-    } catch (error) {
+    } catch (error: unknown) {
       throw new Error(
         nls.localize(
           "error.cannotloadtheme",
           "Unable to load {0}: {1}",
           themeData.location?.toString(),
-          error.message,
+          error instanceof Error ? error.message : String(error),
         ),
+        { cause: error },
       );
     }
   }
@@ -1070,8 +1071,8 @@ export class WorkbenchThemeService
     }
   }
 
-  public async getFileIconThemes(): Promise<IWorkbenchFileIconTheme[]> {
-    return this.fileIconThemeRegistry.getThemes();
+  public getFileIconThemes(): Promise<IWorkbenchFileIconTheme[]> {
+    return Promise.resolve(this.fileIconThemeRegistry.getThemes());
   }
 
   public getFileIconTheme() {
@@ -1216,8 +1217,8 @@ export class WorkbenchThemeService
     }
   }
 
-  public async getProductIconThemes(): Promise<IWorkbenchProductIconTheme[]> {
-    return this.productIconThemeRegistry.getThemes();
+  public getProductIconThemes(): Promise<IWorkbenchProductIconTheme[]> {
+    return Promise.resolve(this.productIconThemeRegistry.getThemes());
   }
 
   public getProductIconTheme() {

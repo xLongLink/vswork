@@ -14,6 +14,7 @@ import {
 } from "../../extensions/common/extensionsRegistry.js";
 import {
   ExtensionData,
+  isThemeObject,
   IThemeExtensionPoint,
   migrateThemeSettingsId,
 } from "./workbenchThemeService.js";
@@ -442,13 +443,31 @@ export class ThemeRegistry<T extends IThemeData> implements IDisposable {
   }
 
   public getMarketplaceThemes(
-    manifest: any,
+    manifest: unknown,
     extensionLocation: URI,
     extensionData: ExtensionData,
   ): T[] {
-    const themes = manifest?.contributes?.[this.themesExtPoint.name];
+    if (!isThemeObject(manifest) || !isThemeObject(manifest.contributes))
+      return [];
+    const themes = manifest.contributes[this.themesExtPoint.name];
     if (Array.isArray(themes)) {
-      return this.onThemes(extensionData, extensionLocation, themes);
+      const contributions: IThemeExtensionPoint[] = [];
+      for (const theme of themes) {
+        if (!isThemeObject(theme) || typeof theme.path !== "string") continue;
+        const { id, path, label, description, uiTheme, _watch } = theme;
+        contributions.push({
+          path,
+          id: typeof id === "string" ? id : "",
+          label: typeof label === "string" ? label : undefined,
+          description:
+            typeof description === "string" ? description : undefined,
+          uiTheme: Object.values(ThemeTypeSelector).find(
+            (type) => type === uiTheme,
+          ),
+          _watch: _watch === true,
+        });
+      }
+      return this.onThemes(extensionData, extensionLocation, contributions);
     }
     return [];
   }

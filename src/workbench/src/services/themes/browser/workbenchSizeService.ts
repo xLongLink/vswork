@@ -28,7 +28,7 @@ export class WorkbenchSizeService extends Disposable implements ISizeService {
   private readonly _onDidChangeSizes = this._register(new Emitter<void>());
   readonly onDidChangeSizes = this._onDidChangeSizes.event;
 
-  private customizations: Record<string, number> = Object.create(null);
+  private customizations: Record<string, number> = {};
 
   constructor(
     @IConfigurationService
@@ -58,7 +58,8 @@ export class WorkbenchSizeService extends Disposable implements ISizeService {
   }
 
   private update(): void {
-    this.customizations = Object.create(null);
+    this.customizations = {};
+    Object.setPrototypeOf(this.customizations, null);
     const value = this.configurationService.getValue<unknown>(
       SIZE_CUSTOMIZATIONS_SETTING,
     );

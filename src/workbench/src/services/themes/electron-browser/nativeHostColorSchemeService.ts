@@ -79,13 +79,15 @@ export class NativeHostColorSchemeService
     );
     if (stored) {
       try {
-        const scheme = JSON.parse(stored);
+        const scheme: unknown = JSON.parse(stored);
         if (
           isObject(scheme) &&
+          "highContrast" in scheme &&
+          "dark" in scheme &&
           isBoolean(scheme.highContrast) &&
           isBoolean(scheme.dark)
         ) {
-          return scheme as IColorScheme;
+          return { highContrast: scheme.highContrast, dark: scheme.dark };
         }
       } catch {
         // ignore

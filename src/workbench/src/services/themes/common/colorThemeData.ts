@@ -8,6 +8,7 @@ import * as Json from "@vswork/core/common/json.js";
 import { Color } from "@vswork/core/common/color.js";
 import {
   ExtensionData,
+  isThemeObject,
   ITokenColorCustomizations,
   ITextMateThemingRule,
   IWorkbenchColorTheme,
@@ -254,7 +255,7 @@ export class ColorThemeData implements IWorkbenchColorTheme {
     useDefault = true,
     definitions: TokenStyleDefinitions = {},
   ): TokenStyle | undefined {
-    const result: any = {
+    const result: TokenStyleData = {
       foreground: undefined,
       bold: undefined,
       underline: undefined,
@@ -282,8 +283,12 @@ export class ColorThemeData implements IWorkbenchColorTheme {
         result.foreground = style.foreground;
         definitions.foreground = definition;
       }
-      for (const p of ["bold", "underline", "strikethrough", "italic"]) {
-        const property = p as keyof TokenStyle;
+      for (const property of [
+        "bold",
+        "underline",
+        "strikethrough",
+        "italic",
+      ] as const) {
         const info = style[property];
         if (info !== undefined) {
           if (score[property] <= matchScore) {
@@ -529,7 +534,7 @@ export class ColorThemeData implements IWorkbenchColorTheme {
     }
     return (
       customColor === undefined /* !== DEFAULT_COLOR_CONFIG_VALUE */ &&
-      this.colorMap.hasOwnProperty(colorId)
+      Object.hasOwn(this.colorMap, colorId)
     );
   }
 
@@ -908,24 +913,31 @@ export class ColorThemeData implements IWorkbenchColorTheme {
       return undefined;
     }
     try {
-      const data = JSON.parse(input);
+      const data: unknown = JSON.parse(input);
+      if (!isThemeObject(data)) return undefined;
       const theme = new ColorThemeData("", "", "");
       for (const key in data) {
         switch (key) {
           case "colorMap": {
             const colorMapData = data[key];
-            for (const id in colorMapData) {
-              theme.colorMap[id] = Color.fromHex(colorMapData[id]);
+            if (!isThemeObject(colorMapData)) break;
+            for (const [id, color] of Object.entries(colorMapData)) {
+              if (typeof color === "string")
+                theme.colorMap[id] = Color.fromHex(color);
             }
             break;
           }
           case "themeTokenColors":
+            theme.themeTokenColors = readTextMateRules(data[key]) ?? [];
+            break;
           case "id":
           case "label":
           case "settingsId":
+            if (typeof data[key] === "string") theme[key] = data[key];
+            break;
           case "watch":
           case "themeSemanticHighlighting":
-            (theme as any)[key] = data[key];
+            if (typeof data[key] === "boolean") theme[key] = data[key];
             break;
           case "semanticTokenRules": {
             const rulesData = data[key];
@@ -962,6 +974,7 @@ export class ColorThemeData implements IWorkbenchColorTheme {
   }
 
   static fromExtensionTheme(
+    this: void,
     theme: IThemeExtensionPoint,
     colorThemeLocation: URI,
     extensionData: ExtensionData,
@@ -995,6 +1008,27 @@ function toCSSSelector(extensionId: string, path: string) {
   return str;
 }
 
+function readTextMateRules(value: unknown): ITextMateThemingRule[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const rules: ITextMateThemingRule[] = [];
+  for (const rule of value) {
+    if (!isThemeObject(rule)) continue;
+    const { scope, settings } = rule;
+    if (
+      scope !== undefined &&
+      !types.isString(scope) &&
+      !types.isStringArray(scope)
+    )
+      continue;
+    rules.push({
+      ...rule,
+      scope,
+      settings: isThemeObject(settings) ? settings : {},
+    });
+  }
+  return rules;
+}
+
 async function _loadColorTheme(
   extensionResourceLoaderService: IExtensionResourceLoaderService,
   themeLocation: URI,
@@ -1002,14 +1036,14 @@ async function _loadColorTheme(
     textMateRules: ITextMateThemingRule[];
     colors: IColorMap;
     semanticTokenRules: SemanticTokenRule[];
-    semanticHighlighting: boolean;
+    semanticHighlighting: boolean | undefined;
   },
-): Promise<any> {
+): Promise<void | null> {
   if (resources.extname(themeLocation) === ".json") {
     const content =
       await extensionResourceLoaderService.readExtensionResource(themeLocation);
     const errors: Json.ParseError[] = [];
-    const contentValue = Json.parse(content, errors);
+    const contentValue: unknown = Json.parse(content, errors);
     if (errors.length > 0) {
       return Promise.reject(
         new Error(
@@ -1020,7 +1054,7 @@ async function _loadColorTheme(
           ),
         ),
       );
-    } else if (Json.getNodeType(contentValue) !== "object") {
+    } else if (!isThemeObject(contentValue)) {
       return Promise.reject(
         new Error(
           nls.localize(
@@ -1030,7 +1064,7 @@ async function _loadColorTheme(
         ),
       );
     }
-    if (contentValue.include) {
+    if (typeof contentValue.include === "string" && contentValue.include) {
       await _loadColorTheme(
         extensionResourceLoaderService,
         resources.joinPath(
@@ -1040,15 +1074,19 @@ async function _loadColorTheme(
         result,
       );
     }
-    if (Array.isArray(contentValue.settings)) {
-      convertSettings(contentValue.settings, result);
+    const settings = readTextMateRules(contentValue.settings);
+    if (settings) {
+      convertSettings(settings, result);
       return null;
     }
     result.semanticHighlighting =
-      result.semanticHighlighting || contentValue.semanticHighlighting;
+      result.semanticHighlighting ||
+      (typeof contentValue.semanticHighlighting === "boolean"
+        ? contentValue.semanticHighlighting
+        : undefined);
     const colors = contentValue.colors;
     if (colors) {
-      if (typeof colors !== "object") {
+      if (!isThemeObject(colors)) {
         return Promise.reject(
           new Error(
             nls.localize(
@@ -1071,14 +1109,15 @@ async function _loadColorTheme(
           // ignore colors that are set to to default
           delete result.colors[colorId];
         } else if (typeof colorVal === "string") {
-          result.colors[colorId] = Color.fromHex(colors[colorId]);
+          result.colors[colorId] = Color.fromHex(colorVal);
         }
       }
     }
     const tokenColors = contentValue.tokenColors;
     if (tokenColors) {
-      if (Array.isArray(tokenColors)) {
-        result.textMateRules.push(...tokenColors);
+      const rules = readTextMateRules(tokenColors);
+      if (rules) {
+        result.textMateRules.push(...rules);
       } else if (typeof tokenColors === "string") {
         await _loadSyntaxTokens(
           extensionResourceLoaderService,
@@ -1103,7 +1142,7 @@ async function _loadColorTheme(
       }
     }
     const semanticTokenColors = contentValue.semanticTokenColors;
-    if (semanticTokenColors && typeof semanticTokenColors === "object") {
+    if (isThemeObject(semanticTokenColors)) {
       for (const key in semanticTokenColors) {
         try {
           const rule = readSemanticTokenRule(key, semanticTokenColors[key]);
@@ -1141,15 +1180,17 @@ function _loadSyntaxTokens(
   extensionResourceLoaderService: IExtensionResourceLoaderService,
   themeLocation: URI,
   result: { textMateRules: ITextMateThemingRule[]; colors: IColorMap },
-): Promise<any> {
+): Promise<void | null> {
   return extensionResourceLoaderService
     .readExtensionResource(themeLocation)
     .then(
       (content) => {
         try {
           const contentValue = parsePList(content);
-          const settings: ITextMateThemingRule[] = contentValue.settings;
-          if (!Array.isArray(settings)) {
+          const settings = isThemeObject(contentValue)
+            ? readTextMateRules(contentValue.settings)
+            : undefined;
+          if (!settings) {
             return Promise.reject(
               new Error(
                 nls.localize(
@@ -1162,26 +1203,26 @@ function _loadSyntaxTokens(
           }
           convertSettings(settings, result);
           return Promise.resolve(null);
-        } catch (e) {
+        } catch (e: unknown) {
           return Promise.reject(
             new Error(
               nls.localize(
                 "error.cannotparse",
                 "Problems parsing tmTheme file: {0}",
-                e.message,
+                e instanceof Error ? e.message : String(e),
               ),
             ),
           );
         }
       },
-      (error) => {
+      (error: unknown) => {
         return Promise.reject(
           new Error(
             nls.localize(
               "error.cannotload",
               "Problems loading tmTheme file {0}: {1}",
               themeLocation.toString(),
-              error.message,
+              error instanceof Error ? error.message : String(error),
             ),
           ),
         );
@@ -1278,7 +1319,7 @@ function getScopeMatcher(rule: ITextMateThemingRule): Matcher<ProbeScope> {
 
 function readSemanticTokenRule(
   selectorString: string,
-  settings: ISemanticTokenColorizationSetting | string | boolean | undefined,
+  settings: unknown,
 ): SemanticTokenRule | undefined {
   const selector =
     tokenClassificationRegistry.parseTokenSelector(selectorString);
@@ -1302,10 +1343,10 @@ function readSemanticTokenRule(
 }
 
 function isSemanticTokenColorizationSetting(
-  style: any,
+  style: unknown,
 ): style is ISemanticTokenColorizationSetting {
   return (
-    style &&
+    isThemeObject(style) &&
     (types.isString(style.foreground) ||
       types.isString(style.fontStyle) ||
       types.isBoolean(style.italic) ||
@@ -1368,12 +1409,11 @@ export function findMetadata(
 class TokenColorIndex {
   private _lastColorId: number;
   private _id2color: string[];
-  private _color2id: { [color: string]: number };
+  private readonly _color2id = new Map<string, number>();
 
   constructor() {
     this._lastColorId = 0;
     this._id2color = [];
-    this._color2id = Object.create(null);
   }
 
   public add(color: string | Color | undefined): number {
@@ -1382,12 +1422,12 @@ class TokenColorIndex {
       return 0;
     }
 
-    let value = this._color2id[color];
+    let value = this._color2id.get(color);
     if (value) {
       return value;
     }
     value = ++this._lastColorId;
-    this._color2id[color] = value;
+    this._color2id.set(color, value);
     this._id2color[value] = color;
     return value;
   }
@@ -1397,7 +1437,7 @@ class TokenColorIndex {
     if (color === undefined) {
       return 0;
     }
-    const value = this._color2id[color];
+    const value = this._color2id.get(color);
     if (value) {
       return value;
     }

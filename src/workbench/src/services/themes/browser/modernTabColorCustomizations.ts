@@ -581,7 +581,7 @@ registerThemingParticipant((theme, collector) => {
   }
   const declarations: string[] = [];
   collectModernTabColorCustomizations(theme, (name, color) =>
-    declarations.push(`${name}: ${color};`),
+    declarations.push(`${name}: ${color.toString()};`),
   );
   if (declarations.length > 0) {
     // The doubled `.monaco-workbench` raises specificity above the defaults in tabs.css so these overrides win regardless of style injection order.
