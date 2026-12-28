@@ -124,7 +124,7 @@ export async function prepareMobile(
     throw error;
   });
   if (files.length > 0) {
-    let marker: { schemaVersion?: number; kind?: string } | null;
+    let marker: unknown;
     try {
       const markerPath = path.join(mobileRoot, ".mobile-build.json");
       const stat = await fs.lstat(markerPath);
@@ -138,7 +138,14 @@ export async function prepareMobile(
         { cause: error },
       );
     }
-    if (marker?.schemaVersion !== 1 || marker?.kind !== manifestKind) {
+    if (
+      !marker ||
+      typeof marker !== "object" ||
+      !("schemaVersion" in marker) ||
+      marker.schemaVersion !== 1 ||
+      !("kind" in marker) ||
+      marker.kind !== manifestKind
+    ) {
       throw new Error(
         `Refusing to overwrite an unowned ${mobileDirectory} directory`,
       );
@@ -475,10 +482,16 @@ async function packageExtensionNotices(
       continue;
     }
     const mapFile = path.join(output, "dist", file);
-    const map: { sources: string[] } = JSON.parse(
-      await fs.readFile(mapFile, "utf8"),
+    const map: unknown = JSON.parse(await fs.readFile(mapFile, "utf8"));
+    assert.ok(
+      map &&
+        typeof map === "object" &&
+        "sources" in map &&
+        Array.isArray(map.sources),
+      `Missing sources in ${mapFile}`,
     );
     for (const entry of map.sources) {
+      assert.ok(typeof entry === "string", `Invalid source in ${mapFile}`);
       if (/^[a-zA-Z][a-zA-Z\d+.-]*:|^</.test(entry)) {
         continue;
       }
@@ -521,13 +534,13 @@ async function packageExtensionNotices(
   }
   for (const directory of [...dependencies].sort()) {
     const relative = path.relative(root, directory).replaceAll("\\", "/");
-    const manifest: {
+    const manifest = JSON.parse(
+      (await readMobileFile(root, `${relative}/package.json`)).toString(),
+    ) as {
       name: string;
       version: string;
       license?: string | { type: string };
-    } = JSON.parse(
-      (await readMobileFile(root, `${relative}/package.json`)).toString(),
-    );
+    };
     const files = (await fs.readdir(directory))
       .filter((file) =>
         /^(?:licen[sc]e|notice|thirdpartynotices)(?:[.-]|$)/i.test(file),
@@ -570,11 +583,11 @@ export async function packageMobileExtensions(
   const manifests = await Promise.all(
     names.map(async (name) => {
       assert.match(name, /^[a-z0-9-]+$/, "Invalid mobile extension folder");
-      const manifest: ExtensionManifest = JSON.parse(
+      const manifest = JSON.parse(
         (
           await readMobileFile(root, `src/extensions/${name}/package.json`)
         ).toString(),
-      );
+      ) as ExtensionManifest;
       extensionId(manifest);
       assert.ok(
         !manifest.main || manifest.browser,
@@ -695,9 +708,9 @@ export async function readMobileExtensions(
       assets.has(manifestPath),
       `Missing packaged extension manifest: ${manifestPath}`,
     );
-    const manifest: ExtensionManifest = JSON.parse(
+    const manifest = JSON.parse(
       (await readContents(manifestPath)).toString(),
-    );
+    ) as ExtensionManifest;
     assert.ok(
       !manifest.main,
       `Mobile extension ${name} must not reference a desktop entry`,
@@ -746,13 +759,13 @@ export async function readMobileExtensions(
       }
       visitedThemes.add(file);
       const errors: ParseError[] = [];
-      const theme: {
+      const theme = parseJsonc((await readContents(file)).toString(), errors, {
+        allowTrailingComma: true,
+      }) as {
         include?: string;
         fonts?: { src: { path: string }[] }[];
         iconDefinitions?: Record<string, { iconPath?: string }>;
-      } = parseJsonc((await readContents(file)).toString(), errors, {
-        allowTrailingComma: true,
-      });
+      };
       assert.equal(errors.length, 0, `Invalid packaged theme: ${file}`);
       if (theme.include) {
         await checkTheme(resource(file, theme.include));
@@ -853,12 +866,13 @@ export async function writeMobileManifest(
     }
   }
   assets.sort((a, b) => a.path.localeCompare(b.path));
-  const keys: [string, string[]][] = JSON.parse(
+  const keys = JSON.parse(
     await fs.readFile(path.join(mobileRoot, "out/nls.keys.json"), "utf8"),
-  );
-  const messages: string[] = JSON.parse(
+  ) as [string, string[]][];
+  const messages: unknown = JSON.parse(
     await fs.readFile(path.join(mobileRoot, "out/nls.messages.json"), "utf8"),
   );
+  assert.ok(Array.isArray(messages), "Invalid mobile NLS messages");
   assert.equal(
     keys.reduce((sum, [, keys]) => sum + keys.length, 0),
     messages.length,
