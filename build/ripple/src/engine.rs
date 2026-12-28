@@ -47,7 +47,7 @@ pub fn dependency_impact(
 		let before = c.old.as_deref().map(&mut *read).transpose()?;
 		let after = c.new.as_deref().map(&mut *read).transpose()?;
 		if c.path == "package.json" {
-			impact.add_package_json(config, before.as_deref(), after.as_deref());
+			impact.add_package_json(config, before.as_deref(), after.as_deref())?;
 		} else {
 			impact.add_lockfile(before.as_deref(), after.as_deref());
 		}

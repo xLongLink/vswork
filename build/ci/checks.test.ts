@@ -7,10 +7,52 @@ import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { packageImpact } from '../ripple/packageImpact.ts';
 import { fullSuiteReason } from '../ripple/plan.ts';
 import { selectSuites } from './suites.ts';
 
 const { selectShard } = createRequire(import.meta.url)('../../test/unit/electron/testFiles.ts');
+
+test('package changes distinguish runtime readers, direct dependency changes and install permissions', () => {
+	const config = { ignoredFields: ['distro'] };
+	const before = { dependencies: { removed: '1', stable: '2' }, overrides: { parent: { x: '1', y: '2' } } };
+	const metadata = { ...before, description: 'new', distro: true, scripts: { lint: 'bun lint' }, overrides: { parent: { y: '2', x: '1' } } };
+	const ignored = packageImpact(config, before, metadata);
+	assert.equal(ignored.packageJson, false);
+	assert.deepEqual(ignored.packages, []);
+	const changed = packageImpact(config, before, {
+		...metadata,
+		dependencies: { stable: '2' },
+		peerDependencies: { added: '1' },
+		allowScripts: { '@scope/native@2': true }
+	});
+	assert.equal(changed.packageJson, true);
+	assert.deepEqual(changed.packages, ['removed', 'added']);
+	assert.deepEqual(changed.installed, ['@scope/native']);
+});
+
+test('Bun selects the full suite for lifecycle hooks and packages loaded through runner scripts', () => {
+	const config = {
+		modules: ['src/**/*.ts'],
+		runEverything: { runner: ['test/main.ts'] },
+		runEveryIntegrationTest: {},
+		pathAliases: { 'vs/': 'src/vs/' },
+		packages: { testScripts: ['install', 'test-node'], toolchain: ['compiler'] }
+	};
+	const full = (manifest: object) => {
+		const files = new Map([
+			['package.json', JSON.stringify(manifest)],
+			['test/main.ts', `import './helper.js';`],
+			['test/helper.ts', `import '@scope/runtime/sub'; import type { T } from 'types'; import 'vs/foo';`]
+		]);
+		return fullSuiteReason(config, new Set(['package.json']), new Set(files.keys()), file => files.get(file)!, {});
+	};
+	assert.ok(full({ scripts: { postinstall: 'new' } }));
+	assert.ok(full({ scripts: { 'pretest-node': 'new' } }));
+	assert.ok(full({ devDependencies: { compiler: '2' } }));
+	assert.ok(full({ optionalDependencies: { '@scope/runtime': '2' } }));
+	assert.equal(full({ scripts: { 'prepretest-node': 'new' }, dependencies: { types: '2', vs: '2', '@scope/other': '2' } }), undefined);
+});
 
 test('full-suite checks follow runner dependencies without treating type-only or excluded scripts as runtime inputs', () => {
 	const config = {
