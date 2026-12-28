@@ -107,10 +107,12 @@ export function updatePackageJson(
     }));
 
   const contributes = currentPackageJson.contributes ?? {};
+  const commandId = (item: Record<string, unknown>) =>
+    typeof item.command === "string" ? item.command : "";
   const commands = replaceGeneratedItems(
     contributes.commands ?? [],
     generatedCommands,
-    (item) => String(item.command ?? ""),
+    commandId,
     "command",
   );
   const keybindings = replaceGeneratedItems(
@@ -123,7 +125,7 @@ export function updatePackageJson(
   const commandPalette = replaceGeneratedItems(
     menus.commandPalette ?? [],
     generatedCommandPaletteEntries,
-    (item) => String(item.command ?? ""),
+    commandId,
     "Command Palette entry",
   );
   const updatedPackageJson: PackageJson = {

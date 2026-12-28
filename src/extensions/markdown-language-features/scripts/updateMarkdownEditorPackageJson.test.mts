@@ -209,7 +209,7 @@ describe("updatePackageNlsJson", () => {
 describe("debounceAsync", () => {
   it("combines calls made before the delay elapses", async () => {
     let callCount = 0;
-    const debounced = debounceAsync(async () => ++callCount, 0);
+    const debounced = debounceAsync(() => Promise.resolve(++callCount), 0);
 
     const first = debounced();
     const second = debounced();

@@ -180,9 +180,7 @@ test("propagates read errors and rejects malformed or truncated responses", asyn
   await assert.rejects(
     readClipboardMediaContents(
       file,
-      async () => {
-        throw new Error("read failed");
-      },
+      () => Promise.reject(new Error("read failed")),
       () => {},
     ),
     /read failed/,
@@ -191,7 +189,7 @@ test("propagates read errors and rejects malformed or truncated responses", asyn
     await assert.rejects(
       readClipboardMediaContents(
         file,
-        async () => ({ base64 }),
+        () => Promise.resolve({ base64 }),
         () => {},
       ),
       /clipboard media chunk/,

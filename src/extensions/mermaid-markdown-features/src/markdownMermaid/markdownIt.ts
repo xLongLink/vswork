@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import type MarkdownIt from "markdown-it";
+import type StateBlock from "markdown-it/lib/rules_block/state_block.mjs";
+import type Token from "markdown-it/lib/token.mjs";
 
 const mermaidLanguageId = "mermaid";
 const containerTokenName = "mermaidContainer";
@@ -25,7 +27,7 @@ export function extendMarkdownItWithMermaid(
 ): MarkdownIt {
   md.use((md: MarkdownIt) => {
     function container(
-      state: MarkdownIt.StateBlock,
+      state: StateBlock,
       startLine: number,
       endLine: number,
       silent: boolean,
@@ -107,7 +109,7 @@ export function extendMarkdownItWithMermaid(
 
       const oldParent = state.parentType;
       const oldLineMax = state.lineMax;
-      state.parentType = "container" as MarkdownIt.StateBlock.ParentType;
+      state.parentType = "container" as StateBlock["parentType"];
 
       state.lineMax = nextLine;
 
@@ -133,10 +135,7 @@ export function extendMarkdownItWithMermaid(
     md.block.ruler.before("fence", containerTokenName, container, {
       alt: ["paragraph", "reference", "blockquote", "list"],
     });
-    md.renderer.rules[containerTokenName] = (
-      tokens: MarkdownIt.Token[],
-      idx: number,
-    ) => {
+    md.renderer.rules[containerTokenName] = (tokens: Token[], idx: number) => {
       return renderMermaidBlock("div", "", tokens[idx].content);
     };
   });

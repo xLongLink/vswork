@@ -11,6 +11,8 @@ import path from "node:path";
 import { it } from "node:test";
 import MarkdownIt from "markdown-it";
 import { chromium } from "playwright";
+import mathManifest from "../../markdown-math/package.json" with { type: "json" };
+import previewManifest from "../package.json" with { type: "json" };
 
 it("renders IPython Latex matrices without treating all LaTeX or Markdown as math", async () => {
   const matrix = String.raw`\left[ \begin{matrix} 1 & 2 \\ 3 & 4 \end{matrix} \right]`;
@@ -61,13 +63,28 @@ it("renders IPython Latex matrices without treating all LaTeX or Markdown as mat
       actual.push(
         await page.evaluate(
           async ({ trusted, matrix, mixed, invalid, restricted }) => {
-            const load = (name: string) => import(name);
+            interface Renderer {
+              renderOutputItem(
+                item: { mime: string; text(): string },
+                output: HTMLElement,
+              ): void;
+            }
+            const load = (
+              name: string,
+            ): Promise<{
+              activate(options: {
+                workspace: { isTrusted: boolean };
+              }): Renderer;
+              activate(options: {
+                getRenderer(): Promise<Renderer>;
+              }): Promise<void>;
+            }> => import(name);
             const renderer = (await load("/markdown.js")).activate({
               workspace: { isTrusted: trusted },
             });
             await (
               await load("/katex.js")
-            ).activate({ getRenderer: async () => renderer });
+            ).activate({ getRenderer: () => Promise.resolve(renderer) });
             const render = (text: string, mime = "text/latex"): HTMLElement => {
               const output = document.createElement("div");
               renderer.renderOutputItem({ mime, text: () => text }, output);
@@ -162,10 +179,12 @@ it("preserves wide typeset math and its accessible MathML in a narrow Markdown p
   const katexDist = path.dirname(
     createRequire(plugin).resolve("katex/dist/katex.min.css"),
   );
-  const mathStyles: string[] =
-    mathRequire("./package.json").contributes["markdown.previewStyles"];
+  const mathStyles = mathManifest.contributes["markdown.previewStyles"];
+  const katex = mathRequire(plugin) as {
+    default: Parameters<MarkdownIt["use"]>[0];
+  };
   const html = new MarkdownIt()
-    .use(mathRequire(plugin).default)
+    .use(katex.default)
     .render(`$$\n${"x_i + ".repeat(24)}\\frac{a}{b}\n$$`);
 
   const browser = await chromium.launch();
@@ -187,9 +206,7 @@ it("preserves wide typeset math and its accessible MathML in a narrow Markdown p
       return route.fulfill({ path: resource });
     });
     await page.goto("https://preview.test/");
-    const previewStyles: string[] = createRequire(import.meta.url)(
-      "../package.json",
-    ).contributes["markdown.previewStyles"];
+    const previewStyles = previewManifest.contributes["markdown.previewStyles"];
     for (const style of previewStyles) {
       await page.addStyleTag({
         path: path.resolve(import.meta.dirname, "..", style),

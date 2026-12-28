@@ -26,9 +26,12 @@ const taskProgressDir = new URL(
   import.meta.url,
 );
 const html = await buildTaskProgressHtml(fileURLToPath(taskProgressDir));
-mock.module("../markdown-editor-src/taskProgress/taskProgress.html", () => ({
-  default: html,
-}));
+await mock.module(
+  "../markdown-editor-src/taskProgress/taskProgress.html",
+  () => ({
+    default: html,
+  }),
+);
 const { countTasks, createTaskProgressProvider, isTaskProgressLabels } =
   await import("../markdown-editor-src/taskProgress/taskProgressProvider.ts");
 

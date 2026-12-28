@@ -204,12 +204,12 @@ it("keeps diagnostic hovers, comments and suggestions anchored to zoomed text", 
     text && underline && comment && Math.abs(comment.y - text.y) < 10,
     "comment follows its source line",
   );
-  const glyphs = await paragraph.evaluate((p) => {
+  const glyphTop = await paragraph.evaluate((p) => {
     const range = document.createRange();
     range.selectNodeContents(p.firstChild!);
-    return range.getClientRects()[0].toJSON();
+    return range.getClientRects()[0].top;
   });
-  const pointer = { x: underline.x + underline.width / 2, y: glyphs.top + 2 };
+  const pointer = { x: underline.x + underline.width / 2, y: glyphTop + 2 };
   await page.mouse.move(pointer.x, pointer.y);
   const hover = page.getByRole("tooltip");
   await hover.waitFor();

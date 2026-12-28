@@ -1,0 +1,11 @@
+{
+  "extends": "../../../../build/tsconfig.json",
+  "compilerOptions": {
+    "module": "Preserve",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "typeRoots": ["../../../../build/node_modules/@types"],
+    "types": ["node", "bun"],
+    "tsBuildInfoFile": "../../../../.build/markdown-scripts.tsbuildinfo"
+  },
+  "include": ["*.mts", "../markdown-editor-src/declarations.d.ts", "../../../vscode-dts/vscode.d.ts"]
+}

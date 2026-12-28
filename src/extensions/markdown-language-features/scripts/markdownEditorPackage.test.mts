@@ -132,24 +132,27 @@ test("Markdown editor package selection without dependency links", async (t) => 
           const css = await build.outputs
             .find((file) => file.path.endsWith(".css"))!
             .text();
-          assert.equal(
-            (
-              await import(
-                `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
-              )
-            ).source,
-            name,
+          const selectedModule: unknown = await import(
+            `data:text/javascript;base64,${Buffer.from(js).toString("base64")}`
           );
+          assert.ok(
+            selectedModule &&
+              typeof selectedModule === "object" &&
+              "source" in selectedModule,
+          );
+          assert.equal(selectedModule.source, name);
           assert.match(css, new RegExp(`--selected-package: ${name}`));
           assert.match(css, new RegExp(`--base-package: ${name}`));
           await assert.rejects(
             bundle(`import '@vscode/markdown-editor/not-exported';`),
             (error) =>
               error instanceof AggregateError &&
-              error.errors.some((item) =>
-                item.message.includes(
-                  "Could not resolve @vscode/markdown-editor/not-exported",
-                ),
+              error.errors.some(
+                (item: unknown) =>
+                  item instanceof Error &&
+                  item.message.includes(
+                    "Could not resolve @vscode/markdown-editor/not-exported",
+                  ),
               ),
           );
 
@@ -163,17 +166,17 @@ test("Markdown editor package selection without dependency links", async (t) => 
           );
           const manifest = JSON.parse(
             await readFile(join(generatorDirectory, "package.json"), "utf8"),
-          );
+          ) as { contributes: { commands: { command: string }[] } };
           const titles = JSON.parse(
             await readFile(
               join(generatorDirectory, "package.nls.json"),
               "utf8",
             ),
-          );
+          ) as Record<string, { message: string }>;
           assert.deepEqual(
             {
               commands: manifest.contributes.commands.map(
-                (command: { command: string }) => command.command,
+                (command) => command.command,
               ),
               title: titles[`markdown.editor.${name}.title`].message,
             },
