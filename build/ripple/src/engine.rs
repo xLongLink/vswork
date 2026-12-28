@@ -14,9 +14,9 @@ use rayon::prelude::*;
 
 use crate::analyze::{ExportTarget, FileFacts, analyze, name_id};
 use crate::config::Config;
-use crate::deps::{DepImpact, PackageFiles, RunnerRoot, RuntimeImports};
+use crate::deps::{DepImpact, PackageFiles, RunnerRoot, RunnerSnapshot};
 use crate::git::{BlobReader, Change, ls_tree};
-use crate::graph::{Entry, Graph, Scratch, Snapshot, join};
+use crate::graph::{Entry, Graph, Scratch, Snapshot};
 
 /// Reads text blobs of a repository by object id.
 pub type ReadBlob<'r> = dyn FnMut(&str) -> Result<String> + 'r;
@@ -62,21 +62,38 @@ fn dependency_impact(
 	{
 		files.lock_after = Some(read(&head.entries[i as usize].oid)?);
 	}
-	let roots: Vec<_> = head
-		.entries
-		.iter()
-		.filter(|e| is_script(&e.path))
-		.filter_map(|e| {
-			let (group, scope) = config.trigger(&e.path)?;
-			Some(RunnerRoot {
-				path: e.path.to_string(),
+	let mut snapshot = RunnerSnapshot::default();
+	for entry in &head.entries {
+		let path = entry.path.as_ref();
+		snapshot.paths.push(path);
+		if !is_script(path) {
+			continue;
+		}
+		if !entry.role.is_module() && !config.excluded_from_run_everything(path) {
+			snapshot.targets.push(path);
+		}
+		if let Some((group, scope)) = config.trigger(path) {
+			snapshot.roots.push(RunnerRoot {
+				path: path.to_owned(),
 				group: group.to_owned(),
 				scope,
-			})
-		})
-		.collect();
-	let impact = DepImpact::analyze(config, files, &roots, script_changes, |path| {
-		runtime_imports(config, head, read, path)
+			});
+		}
+	}
+	let impact = DepImpact::analyze(config, files, snapshot, script_changes, |path| {
+		let i = head
+			.find(path)
+			.ok_or_else(|| anyhow::anyhow!("unknown runner {path}"))?;
+		let facts = analyze(path, &read(&head.entries[i as usize].oid)?, config);
+		if facts.error {
+			anyhow::bail!("{path}: cannot find the files it loads");
+		}
+		Ok(facts
+			.specs
+			.into_iter()
+			.filter(|spec| !spec.type_only && !spec.root && spec.data.is_none())
+			.map(|spec| spec.specifier)
+			.collect())
 	})?;
 	Ok(Some(impact))
 }
@@ -87,41 +104,6 @@ fn is_script(path: &str) -> bool {
 		.iter()
 		.any(|x| path.ends_with(x))
 		&& !path.ends_with(".d.ts")
-}
-
-/// Resolve one script using the same semantic facts and snapshot as the declaration graph.
-fn runtime_imports(
-	config: &Config,
-	snap: &Snapshot,
-	read: &mut ReadBlob,
-	path: &str,
-) -> Result<RuntimeImports> {
-	let i = snap
-		.find(path)
-		.ok_or_else(|| anyhow::anyhow!("unknown runner {path}"))?;
-	let facts = analyze(path, &read(&snap.entries[i as usize].oid)?, config);
-	if facts.error {
-		anyhow::bail!("{path}: cannot find the files it loads");
-	}
-	let dir = path.rsplit_once('/').map_or("", |(dir, _)| dir);
-	let mut result = RuntimeImports::default();
-	for spec in facts.specs {
-		if spec.type_only || spec.root || spec.data.is_some() {
-			continue;
-		}
-		if !spec.specifier.starts_with('.') {
-			result.imports.push(spec.specifier);
-		} else if let Some(t) = join(dir, &spec.specifier).and_then(|p| snap.resolve_file(&p)) {
-			let e = &snap.entries[t as usize];
-			if is_script(&e.path)
-				&& !e.role.is_module()
-				&& !config.excluded_from_run_everything(&e.path)
-			{
-				result.targets.push(e.path.to_string());
-			}
-		}
-	}
-	Ok(result)
 }
 
 /// A module that the test runners load into every test run, or that serves requests of the

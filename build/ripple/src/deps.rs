@@ -24,9 +24,10 @@ pub struct RunnerRoot {
 }
 
 #[derive(Default, Serialize)]
-pub struct RuntimeImports {
-	pub imports: Vec<String>,
-	pub targets: Vec<String>,
+pub struct RunnerSnapshot<'a> {
+	pub roots: Vec<RunnerRoot>,
+	pub paths: Vec<&'a str>,
+	pub targets: Vec<&'a str>,
 }
 
 #[derive(Default, Serialize)]
@@ -55,9 +56,9 @@ impl DepImpact {
 	pub fn analyze(
 		config: &Config,
 		files: PackageFiles,
-		roots: &[RunnerRoot],
+		snapshot: RunnerSnapshot<'_>,
 		changed: &[&str],
-		mut scan: impl FnMut(&str) -> Result<RuntimeImports>,
+		mut scan: impl FnMut(&str) -> Result<Vec<String>>,
 	) -> Result<Self> {
 		// Embed the same classifier as CI so historical revisions supply data only.
 		let mut child = Command::new("bun")
@@ -81,7 +82,7 @@ impl DepImpact {
 				"builtins": BUILTINS,
 			},
 			"files": files,
-			"roots": roots,
+			"snapshot": snapshot,
 			"changed": changed,
 		});
 		#[derive(Deserialize)]
@@ -143,7 +144,14 @@ mod tests {
 	}
 
 	fn analyze(files: PackageFiles) -> DepImpact {
-		DepImpact::analyze(for_tests(), files, &[], &[], |_| unreachable!()).unwrap()
+		DepImpact::analyze(
+			for_tests(),
+			files,
+			RunnerSnapshot::default(),
+			&[],
+			|_| unreachable!(),
+		)
+		.unwrap()
 	}
 
 	#[test]
@@ -225,16 +233,16 @@ mod tests {
 	fn packages_of_files_every_test_depends_on_run_everything() {
 		let before = r#"{"packages":{"":{},"node_modules/server":{"version":"1","dependencies":{"mime":"^1"}},"node_modules/mime":{"version":"1"}}}"#;
 		let after = r#"{"packages":{"":{},"node_modules/server":{"version":"1","dependencies":{"mime":"^1"}},"node_modules/mime":{"version":"2"}}}"#;
-		let runners = [RunnerRoot {
-			path: "test/runner.js".into(),
-			group: "test runner".into(),
-			scope: Scope::All,
-		}];
-		let i = DepImpact::analyze(for_tests(), lockfile(before, after), &runners, &[], |_| {
-			Ok(RuntimeImports {
-				imports: vec!["server".into()],
-				..Default::default()
-			})
+		let snapshot = RunnerSnapshot {
+			roots: vec![RunnerRoot {
+				path: "test/runner.js".into(),
+				group: "test runner".into(),
+				scope: Scope::All,
+			}],
+			..Default::default()
+		};
+		let i = DepImpact::analyze(for_tests(), lockfile(before, after), snapshot, &[], |_| {
+			Ok(vec!["server".into()])
 		})
 		.unwrap();
 		assert_eq!(
@@ -247,16 +255,16 @@ mod tests {
 	fn packages_of_files_every_integration_test_depends_on_run_every_integration_test() {
 		let before = r#"{"packages":{"":{},"node_modules/launcher":{"version":"1"}}}"#;
 		let after = r#"{"packages":{"":{},"node_modules/launcher":{"version":"2"}}}"#;
-		let runners = [RunnerRoot {
-			path: "scripts/integration.ts".into(),
-			group: "integration test runner".into(),
-			scope: Scope::Integration,
-		}];
-		let i = DepImpact::analyze(for_tests(), lockfile(before, after), &runners, &[], |_| {
-			Ok(RuntimeImports {
-				imports: vec!["launcher".into()],
-				..Default::default()
-			})
+		let snapshot = RunnerSnapshot {
+			roots: vec![RunnerRoot {
+				path: "scripts/integration.ts".into(),
+				group: "integration test runner".into(),
+				scope: Scope::Integration,
+			}],
+			..Default::default()
+		};
+		let i = DepImpact::analyze(for_tests(), lockfile(before, after), snapshot, &[], |_| {
+			Ok(vec!["launcher".into()])
 		})
 		.unwrap();
 		assert_eq!(
