@@ -35,7 +35,7 @@ import { SingleProxyRPCProtocol } from "../common/testRPCProtocol.js";
 suite("MainThreadLanguageModels", function () {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("bridges onDidChangeLanguageModels to $onChatModelsChange when the model id set changes", async () => {
+  test("bridges onDidChangeLanguageModels to $onChatModelsChange when the model id set changes", () => {
     const store = disposables.add(new DisposableStore());
     const onDidChangeLanguageModels = store.add(new Emitter<string>());
     let onChatModelsChangeCount = 0;
@@ -132,68 +132,69 @@ suite("MainThreadLanguageModels", function () {
     const copilotExtensionId =
       TestProductService.defaultChatAgent?.chatExtensionId;
     const proxy: Partial<ExtHostLanguageModelsShape> = {
-      $provideLanguageModelChatInfo: async () => [
-        {
-          identifier: "explicit-true",
-          metadata: {
-            extension: new ExtensionIdentifier("custom.explicit-true"),
-            name: "explicit-true",
-            id: "explicit-true",
-            vendor: "test-vendor",
-            version: "1",
-            family: "test-family",
-            maxInputTokens: 1,
-            maxOutputTokens: 1,
-            isDefaultForLocation: {},
-            isBYOK: true,
+      $provideLanguageModelChatInfo: () =>
+        asPromise(() => [
+          {
+            identifier: "explicit-true",
+            metadata: {
+              extension: new ExtensionIdentifier("custom.explicit-true"),
+              name: "explicit-true",
+              id: "explicit-true",
+              vendor: "test-vendor",
+              version: "1",
+              family: "test-family",
+              maxInputTokens: 1,
+              maxOutputTokens: 1,
+              isDefaultForLocation: {},
+              isBYOK: true,
+            },
           },
-        },
-        {
-          identifier: "explicit-false",
-          metadata: {
-            extension: new ExtensionIdentifier("custom.explicit-false"),
-            name: "explicit-false",
-            id: "explicit-false",
-            vendor: "test-vendor",
-            version: "1",
-            family: "test-family",
-            maxInputTokens: 1,
-            maxOutputTokens: 1,
-            isDefaultForLocation: {},
-            isBYOK: false,
+          {
+            identifier: "explicit-false",
+            metadata: {
+              extension: new ExtensionIdentifier("custom.explicit-false"),
+              name: "explicit-false",
+              id: "explicit-false",
+              vendor: "test-vendor",
+              version: "1",
+              family: "test-family",
+              maxInputTokens: 1,
+              maxOutputTokens: 1,
+              isDefaultForLocation: {},
+              isBYOK: false,
+            },
           },
-        },
-        {
-          identifier: "builtin-default",
-          metadata: {
-            extension: new ExtensionIdentifier(
-              copilotExtensionId ?? "builtin.copilot",
-            ),
-            name: "builtin-default",
-            id: "builtin-default",
-            vendor: "test-vendor",
-            version: "1",
-            family: "test-family",
-            maxInputTokens: 1,
-            maxOutputTokens: 1,
-            isDefaultForLocation: {},
+          {
+            identifier: "builtin-default",
+            metadata: {
+              extension: new ExtensionIdentifier(
+                copilotExtensionId ?? "builtin.copilot",
+              ),
+              name: "builtin-default",
+              id: "builtin-default",
+              vendor: "test-vendor",
+              version: "1",
+              family: "test-family",
+              maxInputTokens: 1,
+              maxOutputTokens: 1,
+              isDefaultForLocation: {},
+            },
           },
-        },
-        {
-          identifier: "external-default",
-          metadata: {
-            extension: new ExtensionIdentifier("custom.external"),
-            name: "external-default",
-            id: "external-default",
-            vendor: "test-vendor",
-            version: "1",
-            family: "test-family",
-            maxInputTokens: 1,
-            maxOutputTokens: 1,
-            isDefaultForLocation: {},
+          {
+            identifier: "external-default",
+            metadata: {
+              extension: new ExtensionIdentifier("custom.external"),
+              name: "external-default",
+              id: "external-default",
+              vendor: "test-vendor",
+              version: "1",
+              family: "test-family",
+              maxInputTokens: 1,
+              maxOutputTokens: 1,
+              isDefaultForLocation: {},
+            },
           },
-        },
-      ],
+        ]),
     };
     const languageModelsService =
       new (class extends mock<ILanguageModelsService>() {

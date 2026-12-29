@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   IStorageService,
   StorageScope,
@@ -85,8 +86,10 @@ export class MainThreadStorage implements MainThreadStorageShape {
     );
   }
 
-  async $setValue(shared: boolean, key: string, value: object): Promise<void> {
-    this._extensionStorageService.setExtensionState(key, value, shared);
+  $setValue(shared: boolean, key: string, value: object): Promise<void> {
+    return asPromise(() => {
+      this._extensionStorageService.setExtensionState(key, value, shared);
+    });
   }
 
   $registerExtensionStorageKeysToSync(
@@ -143,7 +146,7 @@ export class MainThreadStorage implements MainThreadStorageShape {
         );
       }
     } catch (error) {
-      this._logService.error(error);
+      this._logService.error(error instanceof Error ? error : String(error));
     }
   }
 }

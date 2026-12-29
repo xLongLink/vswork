@@ -84,7 +84,7 @@ suite("ExtHostStatusBar command lifetime", () => {
       converted.returnValues.map(
         (command) => commands.converter.fromInternal(command!)?.arguments,
       ),
-      [...Array(36).fill(undefined), [36]],
+      [...Array<undefined>(36).fill(undefined), [36]],
     );
   });
 
@@ -269,7 +269,7 @@ suite("ExtHostStatusBar command lifetime", () => {
       converted.returnValues.map(
         (command) => commands.converter.fromInternal(command!)?.arguments,
       ),
-      [["published"], ...Array(36).fill(undefined), [36]],
+      [["published"], ...Array<undefined>(36).fill(undefined), [36]],
     );
     item.dispose();
     assert.ok(

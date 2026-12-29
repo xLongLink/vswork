@@ -37,13 +37,13 @@ export class MainThreadWindow implements MainThreadWindowShape {
     this.proxy = extHostContext.getProxy(ExtHostContext.ExtHostWindow);
 
     Event.latch(hostService.onDidChangeFocus)(
-      this.proxy.$onDidChangeWindowFocus,
-      this.proxy,
+      this.proxy.$onDidChangeWindowFocus.bind(this.proxy),
+      undefined,
       this.disposables,
     );
     userActivityService.onDidChangeIsActive(
-      this.proxy.$onDidChangeWindowActive,
-      this.proxy,
+      this.proxy.$onDidChangeWindowActive.bind(this.proxy),
+      undefined,
       this.disposables,
     );
     this.registerNativeHandle();

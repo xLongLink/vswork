@@ -109,7 +109,10 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
     this._instanceId = String(++MainThreadTextEditors.INSTANCE_COUNT);
     this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostEditors);
 
-    this._textEditorsListenersMap = Object.create(null);
+    this._textEditorsListenersMap = Object.create(null) as Record<
+      string,
+      never
+    >;
     this._editorPositionData = null;
 
     this._toDispose.add(
@@ -128,19 +131,28 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
       ),
     );
 
-    this._registeredDecorationTypes = Object.create(null);
+    this._registeredDecorationTypes = Object.create(null) as Record<
+      string,
+      never
+    >;
   }
 
   dispose(): void {
     Object.keys(this._textEditorsListenersMap).forEach((editorId) => {
       dispose(this._textEditorsListenersMap[editorId]);
     });
-    this._textEditorsListenersMap = Object.create(null);
+    this._textEditorsListenersMap = Object.create(null) as Record<
+      string,
+      never
+    >;
     this._toDispose.dispose();
     for (const decorationType in this._registeredDecorationTypes) {
       this._codeEditorService.removeDecorationType(decorationType);
     }
-    this._registeredDecorationTypes = Object.create(null);
+    this._registeredDecorationTypes = Object.create(null) as Record<
+      string,
+      never
+    >;
   }
 
   handleTextEditorAdded(textEditor: MainThreadTextEditor): void {
@@ -181,7 +193,10 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
   }
 
   private _getTextEditorPositionData(): ITextEditorPositionData {
-    const result: ITextEditorPositionData = Object.create(null);
+    const result: ITextEditorPositionData = Object.create(null) as Record<
+      string,
+      never
+    >;
     for (const editorPane of this._editorService.visibleEditorPanes) {
       const id = this._editorLocator.findTextEditorIdFor(editorPane);
       if (id) {
@@ -523,7 +538,7 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
     key = `${this._instanceId}-${key}`;
     this._registeredDecorationTypes[key] = true;
     this._codeEditorService.registerDecorationType(
-      `exthost-api-${extensionId}`,
+      `exthost-api-${extensionId.value}`,
       key,
       options,
     );

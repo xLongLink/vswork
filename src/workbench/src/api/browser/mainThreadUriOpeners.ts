@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { getWindowById } from "@vswork/core/browser/dom.js";
 import { Action } from "@vswork/core/common/actions.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
@@ -173,7 +174,7 @@ export class MainThreadUriOpeners
                 },
                 "Could not open uri with '{0}': {1}",
                 id,
-                e.toString(),
+                String(e),
               ),
               actions: {
                 primary: [openDefaultAction],
@@ -186,31 +187,35 @@ export class MainThreadUriOpeners
     };
   }
 
-  async $registerUriOpener(
+  $registerUriOpener(
     id: string,
     schemes: readonly string[],
     extensionId: ExtensionIdentifier,
     label: string,
   ): Promise<void> {
-    if (this._registeredOpeners.has(id)) {
-      throw new Error(`Opener with id '${id}' already registered`);
-    }
+    return asPromise(() => {
+      if (this._registeredOpeners.has(id)) {
+        throw new Error(`Opener with id '${id}' already registered`);
+      }
 
-    this._registeredOpeners.set(id, {
-      schemes: new Set(schemes),
-      label,
-      extensionId,
+      this._registeredOpeners.set(id, {
+        schemes: new Set(schemes),
+        label,
+        extensionId,
+      });
+
+      this._contributedExternalUriOpenersStore.didRegisterOpener(
+        id,
+        extensionId.value,
+      );
     });
-
-    this._contributedExternalUriOpenersStore.didRegisterOpener(
-      id,
-      extensionId.value,
-    );
   }
 
-  async $unregisterUriOpener(id: string): Promise<void> {
-    this._registeredOpeners.delete(id);
-    this._contributedExternalUriOpenersStore.delete(id);
+  $unregisterUriOpener(id: string): Promise<void> {
+    return asPromise(() => {
+      this._registeredOpeners.delete(id);
+      this._contributedExternalUriOpenersStore.delete(id);
+    });
   }
 
   override dispose(): void {

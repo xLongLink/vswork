@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { SingleProxyRPCProtocol } from "../common/testRPCProtocol.js";
 import assert from "assert";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import {
@@ -19,7 +20,6 @@ import {
 import {
   IMarkerChange,
   MainThreadDiagnosticsShape,
-  IMainContext,
 } from "../../../src/api/common/extHost.protocol.js";
 import {
   IMarkerData,
@@ -165,7 +165,7 @@ suite("ExtHostDiagnostics", () => {
       () => (array[0] = new Diagnostic(new Range(0, 0, 0, 0), "evil")),
     );
 
-    collection.forEach((uri: URI, array: readonly vscode.Diagnostic[]): any => {
+    collection.forEach((uri: URI, array: readonly vscode.Diagnostic[]) => {
       assert.throws(() => ((array as Diagnostic[]).length = 0));
       assert.throws(() => (array as Diagnostic[]).pop());
       assert.throws(
@@ -288,14 +288,13 @@ suite("ExtHostDiagnostics", () => {
     const [[, data2]] = lastEntries;
     assert.strictEqual(data2.length, 1);
     assert.strictEqual(data2[0].message, "warning");
-    lastEntries = undefined!;
   });
 
   test("do send message when not making a change", function () {
     let changeCount = 0;
     let eventCount = 0;
 
-    const emitter = new Emitter<any>();
+    const emitter = new Emitter<readonly vscode.Uri[]>();
     store.add(emitter.event((_) => (eventCount += 1)));
     const collection = new DiagnosticCollection(
       "test",
@@ -562,7 +561,7 @@ suite("ExtHostDiagnostics", () => {
           done();
         }
       })(),
-      new Emitter<any>(),
+      new Emitter<readonly vscode.Uri[]>(),
     );
 
     const diag = new Diagnostic(new Range(0, 0, 1, 1), "Foo");
@@ -583,23 +582,13 @@ suite("ExtHostDiagnostics", () => {
   test("vscode.languages.getDiagnostics appears to return old diagnostics in some circumstances #54359", function () {
     const ownerHistory: string[] = [];
     const diags = new ExtHostDiagnostics(
-      new (class implements IMainContext {
-        getProxy(_id: any): any {
-          return new (class DiagnosticsShape {
-            $clear(owner: string): void {
-              ownerHistory.push(owner);
-            }
-          })();
-        }
-        set(): any {
-          return null;
-        }
-        dispose() {}
-        assertRegistered(): void {}
-        drain() {
-          return undefined!;
-        }
-      })(),
+      SingleProxyRPCProtocol(
+        new (class DiagnosticsShape {
+          $clear(owner: string): void {
+            ownerHistory.push(owner);
+          }
+        })(),
+      ),
       new NullLogService(),
       fileSystemInfoService,
       new (class extends mock<IExtHostDocumentsAndEditors>() {
@@ -643,7 +632,7 @@ suite("ExtHostDiagnostics", () => {
           callCount += 1;
         }
       })(),
-      new Emitter<any>(),
+      new Emitter<readonly vscode.Uri[]>(),
     );
 
     const array: Diagnostic[] = [];
@@ -665,19 +654,7 @@ suite("ExtHostDiagnostics", () => {
 
   test("getDiagnostics does not tolerate sparse diagnostic arrays", function () {
     const diags = new ExtHostDiagnostics(
-      new (class implements IMainContext {
-        getProxy(): any {
-          return new DiagnosticsShape();
-        }
-        set(): any {
-          return null;
-        }
-        dispose(): void {}
-        assertRegistered(): void {}
-        drain() {
-          return undefined!;
-        }
-      })(),
+      SingleProxyRPCProtocol(new DiagnosticsShape()),
       new NullLogService(),
       fileSystemInfoService,
       new (class extends mock<IExtHostDocumentsAndEditors>() {
@@ -729,7 +706,7 @@ suite("ExtHostDiagnostics", () => {
           all.push(...entries);
         }
       })(),
-      new Emitter<any>(),
+      new Emitter<readonly vscode.Uri[]>(),
     );
 
     const array: Diagnostic[] = [];
@@ -751,19 +728,7 @@ suite("ExtHostDiagnostics", () => {
   test(`Diagnostics created by tasks aren't accessible to extensions #47292`, async function () {
     return runWithFakedTimers({}, async function () {
       const diags = new ExtHostDiagnostics(
-        new (class implements IMainContext {
-          getProxy(_id: any): any {
-            return {};
-          }
-          set(): any {
-            return null;
-          }
-          dispose() {}
-          assertRegistered(): void {}
-          drain() {
-            return undefined!;
-          }
-        })(),
+        SingleProxyRPCProtocol({}),
         new NullLogService(),
         fileSystemInfoService,
         new (class extends mock<IExtHostDocumentsAndEditors>() {
@@ -800,19 +765,7 @@ suite("ExtHostDiagnostics", () => {
 
   test(`languages.getDiagnostics doesn't handle case insensitivity correctly #128198`, function () {
     const diags = new ExtHostDiagnostics(
-      new (class implements IMainContext {
-        getProxy(_id: any): any {
-          return new DiagnosticsShape();
-        }
-        set(): any {
-          return null;
-        }
-        dispose() {}
-        assertRegistered(): void {}
-        drain() {
-          return undefined!;
-        }
-      })(),
+      SingleProxyRPCProtocol(new DiagnosticsShape()),
       new NullLogService(),
       new (class extends mock<IExtHostFileSystemInfo>() {
         override readonly extUri = new ExtUri(

@@ -35,15 +35,14 @@ export class MainThreadPower
 
     // Forward power events to extension host
     this._register(
-      this.powerService.onDidSuspend(this.proxy.$onDidSuspend, this.proxy),
+      this.powerService.onDidSuspend(this.proxy.$onDidSuspend.bind(this.proxy)),
     );
     this._register(
-      this.powerService.onDidResume(this.proxy.$onDidResume, this.proxy),
+      this.powerService.onDidResume(this.proxy.$onDidResume.bind(this.proxy)),
     );
     this._register(
       this.powerService.onDidChangeOnBatteryPower(
-        this.proxy.$onDidChangeOnBatteryPower,
-        this.proxy,
+        this.proxy.$onDidChangeOnBatteryPower.bind(this.proxy),
       ),
     );
     this._register(
@@ -55,23 +54,22 @@ export class MainThreadPower
     );
     this._register(
       this.powerService.onDidChangeSpeedLimit(
-        this.proxy.$onDidChangeSpeedLimit,
-        this.proxy,
+        this.proxy.$onDidChangeSpeedLimit.bind(this.proxy),
       ),
     );
     this._register(
-      this.powerService.onWillShutdown(this.proxy.$onWillShutdown, this.proxy),
+      this.powerService.onWillShutdown(
+        this.proxy.$onWillShutdown.bind(this.proxy),
+      ),
     );
     this._register(
       this.powerService.onDidLockScreen(
-        this.proxy.$onDidLockScreen,
-        this.proxy,
+        this.proxy.$onDidLockScreen.bind(this.proxy),
       ),
     );
     this._register(
       this.powerService.onDidUnlockScreen(
-        this.proxy.$onDidUnlockScreen,
-        this.proxy,
+        this.proxy.$onDidUnlockScreen.bind(this.proxy),
       ),
     );
   }

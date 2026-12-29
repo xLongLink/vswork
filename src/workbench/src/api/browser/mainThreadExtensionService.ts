@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -108,7 +109,7 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
       new ExtensionHostProxy(extHostExtensionService, this._extensionLocks),
     );
     internalExtHostContext._setAllMainProxyIdentifiers(
-      Object.keys(MainContext).map((key) => (<any>MainContext)[key]),
+      Object.values(MainContext),
     );
   }
 
@@ -125,10 +126,10 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
   ): Promise<void> {
     return this._internalExtensionService._activateById(extensionId, reason);
   }
-  async $onWillActivateExtension(
-    extensionId: ExtensionIdentifier,
-  ): Promise<void> {
-    this._internalExtensionService._onWillActivateExtension(extensionId);
+  $onWillActivateExtension(extensionId: ExtensionIdentifier): Promise<void> {
+    return asPromise(() => {
+      this._internalExtensionService._onWillActivateExtension(extensionId);
+    });
   }
   $onDidActivateExtension(
     extensionId: ExtensionIdentifier,
@@ -204,57 +205,20 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
     console.error(error.message);
   }
 
-  private async _handleMissingInstalledDependency(
+  private _handleMissingInstalledDependency(
     extension: IExtensionDescription,
     missingInstalledDependency: ILocalExtension,
   ): Promise<void> {
-    const extName = extension.displayName || extension.name;
-    if (
-      this._extensionEnablementService.isEnabled(missingInstalledDependency)
-    ) {
-      this._notificationService.notify({
-        severity: Severity.Error,
-        message: localize(
-          "reload window",
-          "Cannot activate the '{0}' extension because it depends on the '{1}' extension, which is not loaded. Would you like to reload the window to load the extension?",
-          extName,
-          missingInstalledDependency.manifest.displayName ||
-            missingInstalledDependency.manifest.name,
-        ),
-        actions: {
-          primary: [
-            toAction({
-              id: "reload",
-              label: localize("reload", "Reload Window"),
-              run: () => this._hostService.reload(),
-            }),
-          ],
-        },
-      });
-    } else {
-      const enablementState =
-        this._extensionEnablementService.getEnablementState(
-          missingInstalledDependency,
-        );
-      if (enablementState === EnablementState.DisabledByVirtualWorkspace) {
-        this._notificationService.notify({
-          severity: Severity.Error,
-          message: localize(
-            "notSupportedInWorkspace",
-            "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is not supported in the current workspace",
-            extName,
-            missingInstalledDependency.manifest.displayName ||
-              missingInstalledDependency.manifest.name,
-          ),
-        });
-      } else if (
-        enablementState === EnablementState.DisabledByTrustRequirement
+    return asPromise(() => {
+      const extName = extension.displayName || extension.name;
+      if (
+        this._extensionEnablementService.isEnabled(missingInstalledDependency)
       ) {
         this._notificationService.notify({
           severity: Severity.Error,
           message: localize(
-            "restrictedMode",
-            "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is not supported in Restricted Mode",
+            "reload window",
+            "Cannot activate the '{0}' extension because it depends on the '{1}' extension, which is not loaded. Would you like to reload the window to load the extension?",
             extName,
             missingInstalledDependency.manifest.displayName ||
               missingInstalledDependency.manifest.name,
@@ -262,66 +226,110 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
           actions: {
             primary: [
               toAction({
-                id: "manageWorkspaceTrust",
-                label: localize(
-                  "manageWorkspaceTrust",
-                  "Manage Workspace Trust",
-                ),
-                run: () =>
-                  this._commandService.executeCommand("workbench.trust.manage"),
-              }),
-            ],
-          },
-        });
-      } else if (
-        this._extensionEnablementService.canChangeEnablement(
-          missingInstalledDependency,
-        )
-      ) {
-        this._notificationService.notify({
-          severity: Severity.Error,
-          message: localize(
-            "disabledDep",
-            "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is disabled. Would you like to enable the extension and reload the window?",
-            extName,
-            missingInstalledDependency.manifest.displayName ||
-              missingInstalledDependency.manifest.name,
-          ),
-          actions: {
-            primary: [
-              toAction({
-                id: "enable",
-                label: localize("enable dep", "Enable and Reload"),
-                enabled: true,
-                run: () =>
-                  this._extensionEnablementService
-                    .setEnablement(
-                      [missingInstalledDependency],
-                      enablementState === EnablementState.DisabledGlobally
-                        ? EnablementState.EnabledGlobally
-                        : EnablementState.EnabledWorkspace,
-                    )
-                    .then(
-                      () => this._hostService.reload(),
-                      (e) => this._notificationService.error(e),
-                    ),
+                id: "reload",
+                label: localize("reload", "Reload Window"),
+                run: () => this._hostService.reload(),
               }),
             ],
           },
         });
       } else {
-        this._notificationService.notify({
-          severity: Severity.Error,
-          message: localize(
-            "disabledDepNoAction",
-            "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is disabled.",
-            extName,
-            missingInstalledDependency.manifest.displayName ||
-              missingInstalledDependency.manifest.name,
-          ),
-        });
+        const enablementState =
+          this._extensionEnablementService.getEnablementState(
+            missingInstalledDependency,
+          );
+        if (enablementState === EnablementState.DisabledByVirtualWorkspace) {
+          this._notificationService.notify({
+            severity: Severity.Error,
+            message: localize(
+              "notSupportedInWorkspace",
+              "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is not supported in the current workspace",
+              extName,
+              missingInstalledDependency.manifest.displayName ||
+                missingInstalledDependency.manifest.name,
+            ),
+          });
+        } else if (
+          enablementState === EnablementState.DisabledByTrustRequirement
+        ) {
+          this._notificationService.notify({
+            severity: Severity.Error,
+            message: localize(
+              "restrictedMode",
+              "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is not supported in Restricted Mode",
+              extName,
+              missingInstalledDependency.manifest.displayName ||
+                missingInstalledDependency.manifest.name,
+            ),
+            actions: {
+              primary: [
+                toAction({
+                  id: "manageWorkspaceTrust",
+                  label: localize(
+                    "manageWorkspaceTrust",
+                    "Manage Workspace Trust",
+                  ),
+                  run: () =>
+                    this._commandService.executeCommand(
+                      "workbench.trust.manage",
+                    ),
+                }),
+              ],
+            },
+          });
+        } else if (
+          this._extensionEnablementService.canChangeEnablement(
+            missingInstalledDependency,
+          )
+        ) {
+          this._notificationService.notify({
+            severity: Severity.Error,
+            message: localize(
+              "disabledDep",
+              "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is disabled. Would you like to enable the extension and reload the window?",
+              extName,
+              missingInstalledDependency.manifest.displayName ||
+                missingInstalledDependency.manifest.name,
+            ),
+            actions: {
+              primary: [
+                toAction({
+                  id: "enable",
+                  label: localize("enable dep", "Enable and Reload"),
+                  enabled: true,
+                  run: () =>
+                    this._extensionEnablementService
+                      .setEnablement(
+                        [missingInstalledDependency],
+                        enablementState === EnablementState.DisabledGlobally
+                          ? EnablementState.EnabledGlobally
+                          : EnablementState.EnabledWorkspace,
+                      )
+                      .then(
+                        () => this._hostService.reload(),
+                        (e: unknown) =>
+                          this._notificationService.error(
+                            e instanceof Error ? e : String(e),
+                          ),
+                      ),
+                }),
+              ],
+            },
+          });
+        } else {
+          this._notificationService.notify({
+            severity: Severity.Error,
+            message: localize(
+              "disabledDepNoAction",
+              "Cannot activate the '{0}' extension because it depends on the '{1}' extension which is disabled.",
+              extName,
+              missingInstalledDependency.manifest.displayName ||
+                missingInstalledDependency.manifest.name,
+            ),
+          });
+        }
       }
-    }
+    });
   }
 
   private async _handleMissingNotInstalledDependency(
@@ -337,7 +345,9 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
           CancellationToken.None,
         )
       )[0];
-    } catch {}
+    } catch {
+      dependencyExtension = null;
+    }
     if (dependencyExtension) {
       this._notificationService.notify({
         severity: Severity.Error,
@@ -358,7 +368,10 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
                   .install(dependencyExtension)
                   .then(
                     () => this._hostService.reload(),
-                    (e) => this._notificationService.error(e),
+                    (e: unknown) =>
+                      this._notificationService.error(
+                        e instanceof Error ? e : String(e),
+                      ),
                   ),
             }),
           ],
@@ -376,26 +389,32 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
     }
   }
 
-  async $setPerformanceMarks(marks: PerformanceMark[]): Promise<void> {
-    if (this._extensionHostKind === ExtensionHostKind.LocalProcess) {
-      this._timerService.setPerformanceMarks("localExtHost", marks);
-    } else if (this._extensionHostKind === ExtensionHostKind.LocalWebWorker) {
-      this._timerService.setPerformanceMarks("workerExtHost", marks);
-    } else {
-      this._timerService.setPerformanceMarks("remoteExtHost", marks);
-    }
+  $setPerformanceMarks(marks: PerformanceMark[]): Promise<void> {
+    return asPromise(() => {
+      if (this._extensionHostKind === ExtensionHostKind.LocalProcess) {
+        this._timerService.setPerformanceMarks("localExtHost", marks);
+      } else if (this._extensionHostKind === ExtensionHostKind.LocalWebWorker) {
+        this._timerService.setPerformanceMarks("workerExtHost", marks);
+      } else {
+        this._timerService.setPerformanceMarks("remoteExtHost", marks);
+      }
+    });
   }
 
-  async $asBrowserUri(uri: UriComponents): Promise<UriComponents> {
-    return FileAccess.uriToBrowserUri(URI.revive(uri));
+  $asBrowserUri(uri: UriComponents): Promise<UriComponents> {
+    return asPromise(() => {
+      return FileAccess.uriToBrowserUri(URI.revive(uri));
+    });
   }
 
   $acquireExtensionLock(callId: string, extensionId: string): Promise<void> {
     return this._extensionLocks.acquire(callId, extensionId);
   }
 
-  async $releaseExtensionLock(callId: string): Promise<void> {
-    this._extensionLocks.release(callId);
+  $releaseExtensionLock(callId: string): Promise<void> {
+    return asPromise(() => {
+      this._extensionLocks.release(callId);
+    });
   }
 }
 

@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IMarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -511,9 +511,11 @@ export class MainThreadChatAgents2
     return hookFiles.map((hookFile) => this._toHookDto(hookFile));
   }
 
-  async $providePlugins(_token: CancellationToken): Promise<IPluginDto[]> {
-    const plugins = this._agentPluginService.plugins.get();
-    return plugins.map((plugin) => this._toPluginDto(plugin));
+  $providePlugins(_token: CancellationToken): Promise<IPluginDto[]> {
+    return asPromise(() => {
+      const plugins = this._agentPluginService.plugins.get();
+      return plugins.map((plugin) => this._toPluginDto(plugin));
+    });
   }
 
   $unregisterAgent(handle: number): void {
@@ -876,7 +878,7 @@ export class MainThreadChatAgents2
 
       const revivedProgress =
         progress.kind === "notebookEdit"
-          ? ChatNotebookEdit.fromChatEdit(progress)
+          ? fromChatEdit(progress)
           : (revive(progress) as IChatProgress);
 
       if (
@@ -1374,14 +1376,12 @@ function computeCompletionRanges(
   return { insert, replace };
 }
 
-namespace ChatNotebookEdit {
-  export function fromChatEdit(part: IChatNotebookEditDto): IChatNotebookEdit {
-    return {
-      kind: "notebookEdit",
-      uri: URI.revive(part.uri),
-      done: part.done,
-      autoTier: part.autoTier,
-      edits: part.edits.map(NotebookDto.fromCellEditOperationDto),
-    };
-  }
+function fromChatEdit(part: IChatNotebookEditDto): IChatNotebookEdit {
+  return {
+    kind: "notebookEdit",
+    uri: URI.revive(part.uri),
+    done: part.done,
+    autoTier: part.autoTier,
+    edits: part.edits.map(NotebookDto.fromCellEditOperationDto),
+  };
 }

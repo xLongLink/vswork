@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import {
@@ -105,69 +106,73 @@ export class MainThreadTunnelService
     );
   }
 
-  async $setRemoteTunnelService(processId: number): Promise<void> {
-    this.remoteExplorerService.namedProcesses.set(
-      processId,
-      "Code Extension Host",
-    );
-    if (
-      this.remoteExplorerService.portsFeaturesEnabled ===
-      PortsEnablement.AdditionalFeatures
-    ) {
-      this._proxy
-        .$registerCandidateFinder(this.processFindingEnabled())
-        ?.catch(onUnexpectedError);
-    } else {
-      this._register(
-        this.remoteExplorerService.onEnabledPortsFeatures(() =>
-          this._proxy.$registerCandidateFinder(this.processFindingEnabled()),
-        ),
+  $setRemoteTunnelService(processId: number): Promise<void> {
+    return asPromise(() => {
+      this.remoteExplorerService.namedProcesses.set(
+        processId,
+        "Code Extension Host",
       );
-    }
-    this._register(
-      this.configurationService.onDidChangeConfiguration(async (e) => {
-        if (
-          this.remoteExplorerService.portsFeaturesEnabled ===
-            PortsEnablement.AdditionalFeatures &&
-          (e.affectsConfiguration(PORT_AUTO_FORWARD_SETTING) ||
-            e.affectsConfiguration(PORT_AUTO_SOURCE_SETTING))
-        ) {
-          return this._proxy.$registerCandidateFinder(
-            this.processFindingEnabled(),
-          );
-        }
-      }),
-    );
-    this._register(
-      this.tunnelService.onAddedTunnelProvider(async () => {
-        if (
-          this.remoteExplorerService.portsFeaturesEnabled ===
-          PortsEnablement.AdditionalFeatures
-        ) {
-          return this._proxy.$registerCandidateFinder(
-            this.processFindingEnabled(),
-          );
-        }
-      }),
-    );
+      if (
+        this.remoteExplorerService.portsFeaturesEnabled ===
+        PortsEnablement.AdditionalFeatures
+      ) {
+        this._proxy
+          .$registerCandidateFinder(this.processFindingEnabled())
+          ?.catch(onUnexpectedError);
+      } else {
+        this._register(
+          this.remoteExplorerService.onEnabledPortsFeatures(() =>
+            this._proxy.$registerCandidateFinder(this.processFindingEnabled()),
+          ),
+        );
+      }
+      this._register(
+        this.configurationService.onDidChangeConfiguration(async (e) => {
+          if (
+            this.remoteExplorerService.portsFeaturesEnabled ===
+              PortsEnablement.AdditionalFeatures &&
+            (e.affectsConfiguration(PORT_AUTO_FORWARD_SETTING) ||
+              e.affectsConfiguration(PORT_AUTO_SOURCE_SETTING))
+          ) {
+            return this._proxy.$registerCandidateFinder(
+              this.processFindingEnabled(),
+            );
+          }
+        }),
+      );
+      this._register(
+        this.tunnelService.onAddedTunnelProvider(async () => {
+          if (
+            this.remoteExplorerService.portsFeaturesEnabled ===
+            PortsEnablement.AdditionalFeatures
+          ) {
+            return this._proxy.$registerCandidateFinder(
+              this.processFindingEnabled(),
+            );
+          }
+        }),
+      );
+    });
   }
 
   private _alreadyRegistered: boolean = false;
-  async $registerPortsAttributesProvider(
+  $registerPortsAttributesProvider(
     selector: PortAttributesSelector,
     providerHandle: number,
   ): Promise<void> {
-    this.portsAttributesProviders.set(providerHandle, selector);
-    if (!this._alreadyRegistered) {
-      this.remoteExplorerService.tunnelModel.addAttributesProvider(this);
-      this._alreadyRegistered = true;
-    }
+    return asPromise(() => {
+      this.portsAttributesProviders.set(providerHandle, selector);
+      if (!this._alreadyRegistered) {
+        this.remoteExplorerService.tunnelModel.addAttributesProvider(this);
+        this._alreadyRegistered = true;
+      }
+    });
   }
 
-  async $unregisterPortsAttributesProvider(
-    providerHandle: number,
-  ): Promise<void> {
-    this.portsAttributesProviders.delete(providerHandle);
+  $unregisterPortsAttributesProvider(providerHandle: number): Promise<void> {
+    return asPromise(() => {
+      this.portsAttributesProviders.delete(providerHandle);
+    });
   }
 
   async providePortAttributes(
@@ -244,48 +249,53 @@ export class MainThreadTunnelService
     return TunnelDtoConverter.fromServiceTunnel(tunnel);
   }
 
-  private async elevationPrompt(
+  private elevationPrompt(
     tunnelOptions: TunnelOptions,
     tunnel: RemoteTunnel,
     source: string,
   ) {
-    return this.notificationService.prompt(
-      Severity.Info,
-      nls.localize(
-        "remote.tunnel.openTunnel",
-        "The extension {0} has forwarded port {1}. You'll need to run as superuser to use port {2} locally.",
-        source,
-        tunnelOptions.remoteAddress.port,
-        tunnelOptions.localAddressPort,
-      ),
-      [
-        {
-          label: nls.localize(
-            "remote.tunnelsView.elevationButton",
-            "Use Port {0} as Sudo...",
-            tunnel.tunnelRemotePort,
-          ),
-          run: async () => {
-            this.elevateionRetry = true;
-            await this.remoteExplorerService.close(
-              { host: tunnel.tunnelRemoteHost, port: tunnel.tunnelRemotePort },
-              TunnelCloseReason.Other,
-            );
-            await this.remoteExplorerService.forward({
-              remote: tunnelOptions.remoteAddress,
-              local: tunnelOptions.localAddressPort,
-              name: tunnelOptions.label,
-              source: {
-                source: TunnelSource.Extension,
-                description: source,
-              },
-              elevateIfNeeded: true,
-            });
-            this.elevateionRetry = false;
+    return asPromise(() => {
+      return this.notificationService.prompt(
+        Severity.Info,
+        nls.localize(
+          "remote.tunnel.openTunnel",
+          "The extension {0} has forwarded port {1}. You'll need to run as superuser to use port {2} locally.",
+          source,
+          tunnelOptions.remoteAddress.port,
+          tunnelOptions.localAddressPort,
+        ),
+        [
+          {
+            label: nls.localize(
+              "remote.tunnelsView.elevationButton",
+              "Use Port {0} as Sudo...",
+              tunnel.tunnelRemotePort,
+            ),
+            run: async () => {
+              this.elevateionRetry = true;
+              await this.remoteExplorerService.close(
+                {
+                  host: tunnel.tunnelRemoteHost,
+                  port: tunnel.tunnelRemotePort,
+                },
+                TunnelCloseReason.Other,
+              );
+              await this.remoteExplorerService.forward({
+                remote: tunnelOptions.remoteAddress,
+                local: tunnelOptions.localAddressPort,
+                name: tunnelOptions.label,
+                source: {
+                  source: TunnelSource.Extension,
+                  description: source,
+                },
+                elevateIfNeeded: true,
+              });
+              this.elevateionRetry = false;
+            },
           },
-        },
-      ],
-    );
+        ],
+      );
+    });
   }
 
   async $closeTunnel(remote: { host: string; port: number }): Promise<void> {
@@ -306,134 +316,147 @@ export class MainThreadTunnelService
     });
   }
 
-  async $onFoundNewCandidates(candidates: CandidatePort[]): Promise<void> {
-    this.remoteExplorerService.onFoundNewCandidates(candidates);
+  $onFoundNewCandidates(candidates: CandidatePort[]): Promise<void> {
+    return asPromise(() => {
+      this.remoteExplorerService.onFoundNewCandidates(candidates);
+    });
   }
 
-  async $setTunnelProvider(
+  $setTunnelProvider(
     features: TunnelProviderFeatures | undefined,
     isResolver: boolean,
   ): Promise<void> {
-    const tunnelProvider: ITunnelProvider = {
-      forwardPort: (
-        tunnelOptions: TunnelOptions,
-        tunnelCreationOptions: TunnelCreationOptions,
-      ) => {
-        const forward = this._proxy.$forwardPort(
-          tunnelOptions,
-          tunnelCreationOptions,
-        );
-        return forward.then((tunnelOrError) => {
-          if (!tunnelOrError) {
-            return undefined;
-          } else if (typeof tunnelOrError === "string") {
-            return tunnelOrError;
-          }
-          const tunnel = tunnelOrError;
-          this.logService.trace(
-            `ForwardedPorts: (MainThreadTunnelService) New tunnel established by tunnel provider: ${tunnel?.remoteAddress.host}:${tunnel?.remoteAddress.port}`,
+    return asPromise(() => {
+      const tunnelProvider: ITunnelProvider = {
+        forwardPort: (
+          tunnelOptions: TunnelOptions,
+          tunnelCreationOptions: TunnelCreationOptions,
+        ) => {
+          const forward = this._proxy.$forwardPort(
+            tunnelOptions,
+            tunnelCreationOptions,
           );
+          return forward.then((tunnelOrError) => {
+            if (!tunnelOrError) {
+              return undefined;
+            } else if (typeof tunnelOrError === "string") {
+              return tunnelOrError;
+            }
+            const tunnel = tunnelOrError;
+            this.logService.trace(
+              `ForwardedPorts: (MainThreadTunnelService) New tunnel established by tunnel provider: ${tunnel?.remoteAddress.host}:${tunnel?.remoteAddress.port}`,
+            );
 
-          return {
-            tunnelRemotePort: tunnel.remoteAddress.port,
-            tunnelRemoteHost: tunnel.remoteAddress.host,
-            localAddress:
-              typeof tunnel.localAddress === "string"
-                ? tunnel.localAddress
-                : makeAddress(
-                    tunnel.localAddress.host,
-                    tunnel.localAddress.port,
-                  ),
-            tunnelLocalPort:
-              typeof tunnel.localAddress !== "string"
-                ? tunnel.localAddress.port
-                : undefined,
-            public: tunnel.public,
-            privacy: tunnel.privacy,
-            protocol: tunnel.protocol ?? TunnelProtocol.Http,
-            dispose: async (silent?: boolean) => {
-              this.logService.trace(
-                `ForwardedPorts: (MainThreadTunnelService) Closing tunnel from tunnel provider: ${tunnel?.remoteAddress.host}:${tunnel?.remoteAddress.port}`,
-              );
-              return this._proxy.$closeTunnel(
+            return {
+              tunnelRemotePort: tunnel.remoteAddress.port,
+              tunnelRemoteHost: tunnel.remoteAddress.host,
+              localAddress:
+                typeof tunnel.localAddress === "string"
+                  ? tunnel.localAddress
+                  : makeAddress(
+                      tunnel.localAddress.host,
+                      tunnel.localAddress.port,
+                    ),
+              tunnelLocalPort:
+                typeof tunnel.localAddress !== "string"
+                  ? tunnel.localAddress.port
+                  : undefined,
+              public: tunnel.public,
+              privacy: tunnel.privacy,
+              protocol: tunnel.protocol ?? TunnelProtocol.Http,
+              dispose: async (silent?: boolean) => {
+                this.logService.trace(
+                  `ForwardedPorts: (MainThreadTunnelService) Closing tunnel from tunnel provider: ${tunnel?.remoteAddress.host}:${tunnel?.remoteAddress.port}`,
+                );
+                return this._proxy.$closeTunnel(
+                  {
+                    host: tunnel.remoteAddress.host,
+                    port: tunnel.remoteAddress.port,
+                  },
+                  silent,
+                );
+              },
+            };
+          });
+        },
+      };
+      if (features) {
+        this.tunnelService.setTunnelFeatures(features);
+      }
+      this.tunnelService.setTunnelProvider(tunnelProvider);
+      // At this point we clearly want the ports view/features since we have a tunnel factory
+      if (isResolver) {
+        this.contextKeyService.createKey(
+          forwardedPortsFeaturesEnabled.key,
+          true,
+        );
+      }
+    });
+  }
+
+  $hasTunnelProvider(): Promise<boolean> {
+    return asPromise(() => {
+      return this.tunnelService.hasTunnelProvider;
+    });
+  }
+
+  $setCandidateFilter(): Promise<void> {
+    return asPromise(() => {
+      this.remoteExplorerService.setCandidateFilter(
+        (candidates: CandidatePort[]): Promise<CandidatePort[]> => {
+          return this._proxy.$applyCandidateFilter(candidates);
+        },
+      );
+    });
+  }
+
+  $setCandidatePortSource(source: CandidatePortSource): Promise<void> {
+    return asPromise(() => {
+      // Must wait for the remote environment before trying to set settings there.
+      this.remoteAgentService
+        .getEnvironment()
+        .then(() => {
+          switch (source) {
+            case CandidatePortSource.None: {
+              Registry.as<IConfigurationRegistry>(
+                ConfigurationExtensions.Configuration,
+              ).registerDefaultConfigurations([
+                { overrides: { "remote.autoForwardPorts": false } },
+              ]);
+              break;
+            }
+            case CandidatePortSource.Output: {
+              Registry.as<IConfigurationRegistry>(
+                ConfigurationExtensions.Configuration,
+              ).registerDefaultConfigurations([
                 {
-                  host: tunnel.remoteAddress.host,
-                  port: tunnel.remoteAddress.port,
+                  overrides: {
+                    "remote.autoForwardPortsSource":
+                      PORT_AUTO_SOURCE_SETTING_OUTPUT,
+                  },
                 },
-                silent,
-              );
-            },
-          };
+              ]);
+              break;
+            }
+            case CandidatePortSource.Hybrid: {
+              Registry.as<IConfigurationRegistry>(
+                ConfigurationExtensions.Configuration,
+              ).registerDefaultConfigurations([
+                {
+                  overrides: {
+                    "remote.autoForwardPortsSource":
+                      PORT_AUTO_SOURCE_SETTING_HYBRID,
+                  },
+                },
+              ]);
+              break;
+            }
+            default: // Do nothing, the defaults for these settings should be used.
+          }
+        })
+        .catch(() => {
+          // The remote failed to get setup. Errors from that area will already be surfaced to the user.
         });
-      },
-    };
-    if (features) {
-      this.tunnelService.setTunnelFeatures(features);
-    }
-    this.tunnelService.setTunnelProvider(tunnelProvider);
-    // At this point we clearly want the ports view/features since we have a tunnel factory
-    if (isResolver) {
-      this.contextKeyService.createKey(forwardedPortsFeaturesEnabled.key, true);
-    }
-  }
-
-  async $hasTunnelProvider(): Promise<boolean> {
-    return this.tunnelService.hasTunnelProvider;
-  }
-
-  async $setCandidateFilter(): Promise<void> {
-    this.remoteExplorerService.setCandidateFilter(
-      (candidates: CandidatePort[]): Promise<CandidatePort[]> => {
-        return this._proxy.$applyCandidateFilter(candidates);
-      },
-    );
-  }
-
-  async $setCandidatePortSource(source: CandidatePortSource): Promise<void> {
-    // Must wait for the remote environment before trying to set settings there.
-    this.remoteAgentService
-      .getEnvironment()
-      .then(() => {
-        switch (source) {
-          case CandidatePortSource.None: {
-            Registry.as<IConfigurationRegistry>(
-              ConfigurationExtensions.Configuration,
-            ).registerDefaultConfigurations([
-              { overrides: { "remote.autoForwardPorts": false } },
-            ]);
-            break;
-          }
-          case CandidatePortSource.Output: {
-            Registry.as<IConfigurationRegistry>(
-              ConfigurationExtensions.Configuration,
-            ).registerDefaultConfigurations([
-              {
-                overrides: {
-                  "remote.autoForwardPortsSource":
-                    PORT_AUTO_SOURCE_SETTING_OUTPUT,
-                },
-              },
-            ]);
-            break;
-          }
-          case CandidatePortSource.Hybrid: {
-            Registry.as<IConfigurationRegistry>(
-              ConfigurationExtensions.Configuration,
-            ).registerDefaultConfigurations([
-              {
-                overrides: {
-                  "remote.autoForwardPortsSource":
-                    PORT_AUTO_SOURCE_SETTING_HYBRID,
-                },
-              },
-            ]);
-            break;
-          }
-          default: // Do nothing, the defaults for these settings should be used.
-        }
-      })
-      .catch(() => {
-        // The remote failed to get setup. Errors from that area will already be surfaced to the user.
-      });
+    });
   }
 }

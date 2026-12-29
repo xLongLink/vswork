@@ -266,7 +266,9 @@ suite("ExtHostExtensionService - extension locks on termination", () => {
       await context
         .withLock(() => asPromise(() => log.push("late task starts")))
         .then(undefined, (error) =>
-          log.push(`late call rejects: ${error.message}`),
+          log.push(
+            `late call rejects: ${error instanceof Error ? error.message : String(error)}`,
+          ),
         );
       log.push("--- the task proceeds");
       Promise.resolve(task.proceed()).catch(onUnexpectedError);

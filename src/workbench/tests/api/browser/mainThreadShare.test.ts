@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { SingleProxyRPCProtocol } from "../common/testRPCProtocol.js";
 import assert from "assert";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -10,8 +11,6 @@ import {
   IShareProvider,
   IShareService,
 } from "../../../src/contrib/share/common/share.js";
-import { IExtHostContext } from "../../../src/services/extensions/common/extHostCustomers.js";
-import { ExtensionHostKind } from "../../../src/services/extensions/common/extensionHostKind.js";
 import { mock } from "../../common/workbenchTestServices.js";
 import { MainThreadShare } from "../../../src/api/browser/mainThreadShare.js";
 
@@ -25,13 +24,7 @@ suite("MainThreadShare", () => {
         return toDisposable(() => (registrationDisposed = true));
       }
     })();
-    const extHostContext = new (class extends mock<IExtHostContext>() {
-      override readonly remoteAuthority = "";
-      override readonly extensionHostKind = ExtensionHostKind.LocalProcess;
-      override getProxy(): any {
-        return {};
-      }
-    })();
+    const extHostContext = SingleProxyRPCProtocol({});
     const service = store.add(
       new MainThreadShare(extHostContext, shareService),
     );

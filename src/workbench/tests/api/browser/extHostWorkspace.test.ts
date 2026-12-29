@@ -607,7 +607,7 @@ suite("ExtHostWorkspace", function () {
     );
 
     let finished = false;
-    const finish = (error?: any) => {
+    const finish = (error?: unknown) => {
       if (!finished) {
         finished = true;
         done(error);
@@ -977,7 +977,7 @@ suite("ExtHostWorkspace", function () {
 
   test("updateWorkspaceFolders - valid arguments", function (done) {
     let finished = false;
-    const finish = (error?: any) => {
+    const finish = (error?: unknown) => {
       if (!finished) {
         finished = true;
         done(error);
@@ -1391,7 +1391,7 @@ suite("ExtHostWorkspace", function () {
 
   test("Multiroot change event is immutable", function (done) {
     let finished = false;
-    const finish = (error?: any) => {
+    const finish = (error?: unknown) => {
       if (!finished) {
         finished = true;
         done(error);
@@ -1406,7 +1406,7 @@ suite("ExtHostWorkspace", function () {
     const sub = ws.onDidChangeWorkspace((e) => {
       try {
         assert.throws(() => {
-          (<any>e).added = [];
+          Object.assign(e, { added: [] });
         });
         // assert.throws(() => {
         // 	(<any>e.added)[0] = null;

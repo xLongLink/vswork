@@ -467,8 +467,7 @@ export class MainThreadTesting
       this.testService.collection.getReviverDiff().map(TestsDiffOp.serialize),
     );
     this.diffListener.value = this.testService.onDidProcessDiff(
-      this.proxy.$acceptDiff,
-      this.proxy,
+      this.proxy.$acceptDiff.bind(this.proxy),
     );
   }
 

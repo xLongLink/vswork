@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { SingleProxyRPCProtocol } from "../common/testRPCProtocol.js";
 import assert from "assert";
 import * as sinon from "sinon";
 import { DeferredPromise } from "@vswork/core/common/async.js";
@@ -42,8 +43,6 @@ import { ILanguageModelToolsService } from "../../../src/contrib/chat/common/too
 import { MockChatService } from "../../contrib/chat/common/chatService/mockChatService.js";
 import { MockChatSessionsService } from "../../contrib/chat/common/mockChatSessionsService.js";
 import { IWorkbenchEnvironmentService } from "../../../src/services/environment/common/environmentService.js";
-import { IExtHostContext } from "../../../src/services/extensions/common/extHostCustomers.js";
-import { ExtensionHostKind } from "../../../src/services/extensions/common/extensionHostKind.js";
 import { IExtensionService } from "../../../src/services/extensions/common/extensions.js";
 import {
   mock,
@@ -81,21 +80,7 @@ suite("MainThreadChatAgents2", function () {
       $invokeAgent: () => invokePromise,
       $onDidChangePlugins: () => {},
     };
-    const extHostContext = new (class implements IExtHostContext {
-      remoteAuthority = "";
-      extensionHostKind = ExtensionHostKind.LocalProcess;
-      dispose() {}
-      assertRegistered() {}
-      set(_v: any): any {
-        return null;
-      }
-      getProxy(): any {
-        return proxy;
-      }
-      drain(): any {
-        return null;
-      }
-    })();
+    const extHostContext = SingleProxyRPCProtocol(proxy);
 
     let capturedImpl: IChatAgentImplementation | undefined;
     const chatAgentService = new (class extends mock<IChatAgentService>() {
@@ -283,7 +268,7 @@ suite("MainThreadChatAgents2", function () {
 
   test("sets usage on the response model for a non-subagent request", async function () {
     const sessionResource = URI.parse("vscode-chat:/parent-session");
-    const setUsage = sinon.spy();
+    const setUsage = sinon.spy((_usage: { copilotCredits: number }) => {});
     addSession(sessionResource, [{ id: "req-parent", response: { setUsage } }]);
 
     const forwarded = await routeUsageChunk(

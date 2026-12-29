@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import * as nls from "@vswork/core/nls.js";
 
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
@@ -93,41 +94,37 @@ import {
 import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
 import { ConfigurationResolverExpression } from "../../services/configurationResolver/common/configurationResolverExpression.js";
 
-namespace TaskExecutionDTO {
-  export function from(value: ITaskExecution): ITaskExecutionDTO {
+const TaskExecutionDTO = {
+  from(value: ITaskExecution): ITaskExecutionDTO {
     return {
       id: value.id,
       task: TaskDTO.from(value.task),
     };
-  }
-}
+  },
+};
 
 export interface ITaskProblemMatcherStartedDto {
   execution: ITaskExecutionDTO;
 }
 
-export namespace TaskProblemMatcherStartedDto {
-  export function from(
-    value: ITaskProblemMatcherStarted,
-  ): ITaskProblemMatcherStartedDto {
+export const TaskProblemMatcherStartedDto = {
+  from(value: ITaskProblemMatcherStarted): ITaskProblemMatcherStartedDto {
     return {
       execution: {
         id: value.execution.id,
         task: TaskDTO.from(value.execution.task),
       },
     };
-  }
-}
+  },
+};
 
 export interface ITaskProblemMatcherEndedDto {
   execution: ITaskExecutionDTO;
   hasErrors: boolean;
 }
 
-export namespace TaskProblemMatcherEndedDto {
-  export function from(
-    value: ITaskProblemMatcherEnded,
-  ): ITaskProblemMatcherEndedDto {
+export const TaskProblemMatcherEndedDto = {
+  from(value: ITaskProblemMatcherEnded): ITaskProblemMatcherEndedDto {
     return {
       execution: {
         id: value.execution.id,
@@ -135,23 +132,20 @@ export namespace TaskProblemMatcherEndedDto {
       },
       hasErrors: value.hasErrors,
     };
-  }
-}
+  },
+};
 
-namespace TaskProcessStartedDTO {
-  export function from(
-    value: ITaskExecution,
-    processId: number,
-  ): ITaskProcessStartedDTO {
+const TaskProcessStartedDTO = {
+  from(value: ITaskExecution, processId: number): ITaskProcessStartedDTO {
     return {
       id: value.id,
       processId,
     };
-  }
-}
+  },
+};
 
-namespace TaskProcessEndedDTO {
-  export function from(
+const TaskProcessEndedDTO = {
+  from(
     value: ITaskExecution,
     exitCode: number | undefined,
   ): ITaskProcessEndedDTO {
@@ -159,16 +153,15 @@ namespace TaskProcessEndedDTO {
       id: value.id,
       exitCode,
     };
-  }
-}
+  },
+};
 
-namespace TaskDefinitionDTO {
-  export function from(value: KeyedTaskIdentifier): ITaskDefinitionDTO {
-    const result = Object.assign(Object.create(null), value);
-    delete result._key;
-    return result;
-  }
-  export function to(
+const TaskDefinitionDTO = {
+  from(value: KeyedTaskIdentifier): ITaskDefinitionDTO {
+    const { _key, ...definition } = value;
+    return { __proto__: null, ...definition };
+  },
+  to(
     value: ITaskDefinitionDTO,
     executeOnly: boolean,
   ): KeyedTaskIdentifier | undefined {
@@ -180,51 +173,47 @@ namespace TaskDefinitionDTO {
       };
     }
     return result;
-  }
-}
+  },
+};
 
-namespace TaskPresentationOptionsDTO {
-  export function from(
+const TaskPresentationOptionsDTO = {
+  from(
     value: IPresentationOptions | undefined,
   ): ITaskPresentationOptionsDTO | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
-    return Object.assign(Object.create(null), value);
-  }
-  export function to(
-    value: ITaskPresentationOptionsDTO | undefined,
-  ): IPresentationOptions {
+    return Object.assign({ __proto__: null }, value);
+  },
+  to(value: ITaskPresentationOptionsDTO | undefined): IPresentationOptions {
     if (value === undefined || value === null) {
       return PresentationOptions.defaults;
     }
     return Object.assign(
-      Object.create(null),
+      { __proto__: null },
       PresentationOptions.defaults,
       value,
     );
-  }
-}
+  },
+};
 
-namespace RunOptionsDTO {
-  export function from(value: IRunOptions): IRunOptionsDTO | undefined {
+const RunOptionsDTO = {
+  from(value: IRunOptions): IRunOptionsDTO | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
-    return Object.assign(Object.create(null), value);
-  }
-  export function to(value: IRunOptionsDTO | undefined): IRunOptions {
+    return Object.assign({ __proto__: null }, value);
+  },
+  to(value: IRunOptionsDTO | undefined): IRunOptions {
     if (value === undefined || value === null) {
       return RunOptions.defaults;
     }
-    return Object.assign(Object.create(null), RunOptions.defaults, value);
-  }
-}
+    return Object.assign({ __proto__: null }, RunOptions.defaults, value);
+  },
+};
 
-namespace ProcessExecutionOptionsDTO {
-  export function from(
-    value: CommandOptions,
-  ): IProcessExecutionOptionsDTO | undefined {
+const ProcessExecutionOptionsDTO = {
+  from(value: CommandOptions): IProcessExecutionOptionsDTO | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
@@ -232,10 +221,8 @@ namespace ProcessExecutionOptionsDTO {
       cwd: value.cwd,
       env: value.env,
     };
-  }
-  export function to(
-    value: IProcessExecutionOptionsDTO | undefined,
-  ): CommandOptions {
+  },
+  to(value: IProcessExecutionOptionsDTO | undefined): CommandOptions {
     if (value === undefined || value === null) {
       return CommandOptions.defaults;
     }
@@ -243,17 +230,17 @@ namespace ProcessExecutionOptionsDTO {
       cwd: value.cwd || CommandOptions.defaults.cwd,
       env: value.env,
     };
-  }
-}
+  },
+};
 
-namespace ProcessExecutionDTO {
-  export function is(
+const ProcessExecutionDTO = {
+  is(
     value: IShellExecutionDTO | IProcessExecutionDTO | ICustomExecutionDTO,
   ): value is IProcessExecutionDTO {
     const candidate = value as IProcessExecutionDTO;
     return candidate && !!candidate.process;
-  }
-  export function from(value: ICommandConfiguration): IProcessExecutionDTO {
+  },
+  from(value: ICommandConfiguration): IProcessExecutionDTO {
     const process: string = Types.isString(value.name)
       ? value.name
       : value.name!.value;
@@ -268,8 +255,8 @@ namespace ProcessExecutionDTO {
       result.options = ProcessExecutionOptionsDTO.from(value.options);
     }
     return result;
-  }
-  export function to(value: IProcessExecutionDTO): ICommandConfiguration {
+  },
+  to(value: IProcessExecutionDTO): ICommandConfiguration {
     const result: ICommandConfiguration = {
       runtime: RuntimeType.Process,
       name: value.process,
@@ -278,13 +265,11 @@ namespace ProcessExecutionDTO {
     };
     result.options = ProcessExecutionOptionsDTO.to(value.options);
     return result;
-  }
-}
+  },
+};
 
-namespace ShellExecutionOptionsDTO {
-  export function from(
-    value: CommandOptions,
-  ): IShellExecutionOptionsDTO | undefined {
+const ShellExecutionOptionsDTO = {
+  from(value: CommandOptions): IShellExecutionOptionsDTO | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
@@ -298,10 +283,8 @@ namespace ShellExecutionOptionsDTO {
       result.shellQuoting = value.shell.quoting;
     }
     return result;
-  }
-  export function to(
-    value: IShellExecutionOptionsDTO,
-  ): CommandOptions | undefined {
+  },
+  to(value: IShellExecutionOptionsDTO): CommandOptions | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
@@ -321,17 +304,17 @@ namespace ShellExecutionOptionsDTO {
       }
     }
     return result;
-  }
-}
+  },
+};
 
-namespace ShellExecutionDTO {
-  export function is(
+const ShellExecutionDTO = {
+  is(
     value: IShellExecutionDTO | IProcessExecutionDTO | ICustomExecutionDTO,
   ): value is IShellExecutionDTO {
     const candidate = value as IShellExecutionDTO;
     return candidate && (!!candidate.commandLine || !!candidate.command);
-  }
-  export function from(value: ICommandConfiguration): IShellExecutionDTO {
+  },
+  from(value: ICommandConfiguration): IShellExecutionDTO {
     const result: IShellExecutionDTO = {};
     if (
       value.name &&
@@ -349,8 +332,8 @@ namespace ShellExecutionDTO {
       result.options = ShellExecutionOptionsDTO.from(value.options);
     }
     return result;
-  }
-  export function to(value: IShellExecutionDTO): ICommandConfiguration {
+  },
+  to(value: IShellExecutionDTO): ICommandConfiguration {
     const result: ICommandConfiguration = {
       runtime: RuntimeType.Shell,
       name: value.commandLine ? value.commandLine : value.command,
@@ -361,33 +344,33 @@ namespace ShellExecutionDTO {
       result.options = ShellExecutionOptionsDTO.to(value.options);
     }
     return result;
-  }
-}
+  },
+};
 
-namespace CustomExecutionDTO {
-  export function is(
+const CustomExecutionDTO = {
+  is(
     value: IShellExecutionDTO | IProcessExecutionDTO | ICustomExecutionDTO,
   ): value is ICustomExecutionDTO {
     const candidate = value as ICustomExecutionDTO;
     return candidate && candidate.customExecution === "customExecution";
-  }
+  },
 
-  export function from(_value: ICommandConfiguration): ICustomExecutionDTO {
+  from(_value: ICommandConfiguration): ICustomExecutionDTO {
     return {
       customExecution: "customExecution",
     };
-  }
+  },
 
-  export function to(_value: ICustomExecutionDTO): ICommandConfiguration {
+  to(_value: ICustomExecutionDTO): ICommandConfiguration {
     return {
       runtime: RuntimeType.CustomExecution,
       presentation: undefined,
     };
-  }
-}
+  },
+};
 
-namespace TaskSourceDTO {
-  export function from(value: TaskSource): ITaskSourceDTO {
+const TaskSourceDTO = {
+  from(value: TaskSource): ITaskSourceDTO {
     const result: ITaskSourceDTO = {
       label: value.label,
     };
@@ -405,8 +388,8 @@ namespace TaskSourceDTO {
         : TaskScope.Global;
     }
     return result;
-  }
-  export function to(
+  },
+  to(
     value: ITaskSourceDTO,
     workspace: IWorkspaceContextService,
   ): IExtensionTaskSource {
@@ -440,20 +423,20 @@ namespace TaskSourceDTO {
       workspaceFolder,
     };
     return result;
-  }
-}
+  },
+};
 
-namespace TaskHandleDTO {
-  export function is(value: unknown): value is ITaskHandleDTO {
+const TaskHandleDTO = {
+  is(value: unknown): value is ITaskHandleDTO {
     const candidate = value as ITaskHandleDTO | undefined;
     return (
       !!candidate && Types.isString(candidate.id) && !!candidate.workspaceFolder
     );
-  }
-}
+  },
+};
 
-namespace TaskDTO {
-  export function from(task: Task | ConfiguringTask): ITaskDTO | undefined {
+const TaskDTO = {
+  from(task: Task | ConfiguringTask): ITaskDTO | undefined {
     if (
       task === undefined ||
       task === null ||
@@ -506,9 +489,9 @@ namespace TaskDTO {
       }
     }
     return result;
-  }
+  },
 
-  export function to(
+  to(
     task: ITaskDTO | undefined,
     workspace: IWorkspaceContextService,
     executeOnly: boolean,
@@ -570,13 +553,11 @@ namespace TaskDTO {
       },
     );
     return result;
-  }
-}
+  },
+};
 
-namespace TaskGroupDTO {
-  export function from(
-    value: string | TaskGroup | undefined,
-  ): ITaskGroupDTO | undefined {
+const TaskGroupDTO = {
+  from(value: string | TaskGroup | undefined): ITaskGroupDTO | undefined {
     if (value === undefined) {
       return undefined;
     }
@@ -589,19 +570,17 @@ namespace TaskGroupDTO {
             ? false
             : value.isDefault,
     };
-  }
-}
+  },
+};
 
-namespace TaskFilterDTO {
-  export function from(value: ITaskFilter): ITaskFilterDTO {
+const TaskFilterDTO = {
+  from(value: ITaskFilter): ITaskFilterDTO {
     return value;
-  }
-  export function to(
-    value: ITaskFilterDTO | undefined,
-  ): ITaskFilter | undefined {
+  },
+  to(value: ITaskFilterDTO | undefined): ITaskFilter | undefined {
     return value;
-  }
-}
+  },
+};
 
 /**
  * An execution an extension asked to run, which may not have been accepted by the task system yet.
@@ -1055,14 +1034,9 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
             if (id === task._id) {
               this._taskService
                 .extensionCallbackTaskComplete(task, result)
-                .then(
-                  (_value) => {
-                    resolve(undefined);
-                  },
-                  (error) => {
-                    reject(error);
-                  },
-                );
+                .then((_value) => {
+                  resolve(undefined);
+                }, reject);
               return;
             }
           }
@@ -1080,27 +1054,23 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
       requested.terminateRequested = true;
       return this._terminateRequestedExecution(requested);
     }
-    return new Promise<void>((resolve, reject) => {
-      this._taskService
-        .getActiveTasks()
-        .then((tasks) => {
-          for (const task of tasks) {
-            if (id === task._id) {
-              this._taskService.terminate(task).then(
-                (_value) => {
-                  resolve(undefined);
-                },
-                (_error) => {
-                  reject(undefined);
-                },
-              );
-              return;
-            }
-          }
-          reject(new ErrorNoTelemetry("Task to terminate not found"));
-        })
-        .catch(onUnexpectedError);
-    });
+    const termination = new DeferredPromise<void>();
+    this._taskService
+      .getActiveTasks()
+      .then((tasks) => {
+        const task = tasks.find((candidate) => candidate._id === id);
+        if (!task) {
+          return termination.error(
+            new ErrorNoTelemetry("Task to terminate not found"),
+          );
+        }
+        return this._taskService.terminate(task).then(
+          () => termination.complete(),
+          () => termination.error(undefined),
+        );
+      })
+      .catch(onUnexpectedError);
+    return termination.p;
   }
 
   public $registerTaskSystem(key: string, info: ITaskSystemInfoDTO): void {
@@ -1157,45 +1127,37 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
                   undefined,
                   target,
                 )
-                .then(
-                  (resolvedVars) => {
-                    if (!resolvedVars) {
-                      resolve(undefined);
-                    }
+                .then((resolvedVars) => {
+                  if (!resolvedVars) {
+                    resolve(undefined);
+                  }
 
-                    const result: IResolvedVariables = {
-                      process: undefined,
-                      variables: new Map<string, string>(),
-                    };
-                    for (let i = 0; i < partiallyResolvedVars.length; i++) {
-                      const variableName = vars[i].substring(
-                        2,
-                        vars[i].length - 1,
-                      );
-                      if (
-                        resolvedVars &&
-                        values.variables[vars[i]] === vars[i]
-                      ) {
-                        const resolved = resolvedVars.get(variableName);
-                        if (typeof resolved === "string") {
-                          result.variables.set(variableName, resolved);
-                        }
-                      } else {
-                        result.variables.set(
-                          variableName,
-                          partiallyResolvedVars[i],
-                        );
+                  const result: IResolvedVariables = {
+                    process: undefined,
+                    variables: new Map<string, string>(),
+                  };
+                  for (let i = 0; i < partiallyResolvedVars.length; i++) {
+                    const variableName = vars[i].substring(
+                      2,
+                      vars[i].length - 1,
+                    );
+                    if (resolvedVars && values.variables[vars[i]] === vars[i]) {
+                      const resolved = resolvedVars.get(variableName);
+                      if (typeof resolved === "string") {
+                        result.variables.set(variableName, resolved);
                       }
+                    } else {
+                      result.variables.set(
+                        variableName,
+                        partiallyResolvedVars[i],
+                      );
                     }
-                    if (Types.isString(values.process)) {
-                      result.process = values.process;
-                    }
-                    resolve(result);
-                  },
-                  (reason) => {
-                    reject(reason);
-                  },
-                );
+                  }
+                  if (Types.isString(values.process)) {
+                    result.process = values.process;
+                  }
+                  resolve(result);
+                }, reject);
             },
           );
         });
@@ -1210,15 +1172,17 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
     });
   }
 
-  async $registerSupportedExecutions(
+  $registerSupportedExecutions(
     custom?: boolean,
     shell?: boolean,
     process?: boolean,
   ): Promise<void> {
-    return this._taskService.registerSupportedExecutions(
-      custom,
-      shell,
-      process,
-    );
+    return asPromise(() => {
+      return this._taskService.registerSupportedExecutions(
+        custom,
+        shell,
+        process,
+      );
+    });
   }
 }

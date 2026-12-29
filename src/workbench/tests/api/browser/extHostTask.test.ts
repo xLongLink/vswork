@@ -83,7 +83,7 @@ suite("ExtHostTask", () => {
       const result = await raceTimeout(
         service.$provideTasks(0, {}).then(
           () => undefined,
-          (error) => error,
+          (error: unknown) => error,
         ),
         100,
       );
@@ -115,7 +115,7 @@ suite("ExtHostTask", () => {
     const result = await raceTimeout(
       service.$provideTasks(0, { test: true }).then(
         () => undefined,
-        (error) => error,
+        (error: unknown) => error,
       ),
       100,
     );

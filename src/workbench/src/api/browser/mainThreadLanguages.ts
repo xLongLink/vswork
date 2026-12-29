@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { ILanguageService } from "@vswork/editor/common/languages/language.js";
 import { IModelService } from "@vswork/editor/common/services/model.js";
@@ -92,27 +93,29 @@ export class MainThreadLanguages
     }
   }
 
-  async $tokensAtPosition(
+  $tokensAtPosition(
     resource: UriComponents,
     position: IPosition,
   ): Promise<undefined | { type: StandardTokenType; range: IRange }> {
-    const uri = URI.revive(resource);
-    const model = this._modelService.getModel(uri);
-    if (!model) {
-      return undefined;
-    }
-    model.tokenization.tokenizeIfCheap(position.lineNumber);
-    const tokens = model.tokenization.getLineTokens(position.lineNumber);
-    const idx = tokens.findTokenIndexAtOffset(position.column - 1);
-    return {
-      type: tokens.getStandardTokenType(idx),
-      range: new Range(
-        position.lineNumber,
-        1 + tokens.getStartOffset(idx),
-        position.lineNumber,
-        1 + tokens.getEndOffset(idx),
-      ),
-    };
+    return asPromise(() => {
+      const uri = URI.revive(resource);
+      const model = this._modelService.getModel(uri);
+      if (!model) {
+        return undefined;
+      }
+      model.tokenization.tokenizeIfCheap(position.lineNumber);
+      const tokens = model.tokenization.getLineTokens(position.lineNumber);
+      const idx = tokens.findTokenIndexAtOffset(position.column - 1);
+      return {
+        type: tokens.getStandardTokenType(idx),
+        range: new Range(
+          position.lineNumber,
+          1 + tokens.getStartOffset(idx),
+          position.lineNumber,
+          1 + tokens.getEndOffset(idx),
+        ),
+      };
+    });
   }
 
   async $computeFullSyntaxHighlighting(

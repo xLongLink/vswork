@@ -17,7 +17,6 @@ import {
 import {
   TreeDataProvider,
   TreeItem,
-  DataTransfer as ApiDataTransfer,
   DataTransferItem as ApiDataTransferItem,
   TreeDragAndDropController,
 } from "vscode";
@@ -128,7 +127,10 @@ suite("ExtHostTreeView", function () {
   let target: RecordingShape;
   let onDidChangeTreeNode: Emitter<{ key: string } | undefined>;
   let onDidChangeTreeNodeWithId: Emitter<{ key: string }>;
-  let tree: { [key: string]: any };
+  interface Tree {
+    [key: string]: Tree;
+  }
+  let tree: Tree;
   let labels: { [key: string]: string };
   let nodes: { [key: string]: { key: string } };
 
@@ -212,14 +214,9 @@ suite("ExtHostTreeView", function () {
       await testObject.$getChildren("dragTransferTree"),
     );
     assert.ok(children?.length);
-    const service: TreeViewsDnDService<ApiDataTransfer> = Reflect.get(
-      testObject,
-      "_treeDragAndDropService",
-    );
-    const operations: Map<
-      string,
-      Promise<ApiDataTransfer | undefined>
-    > = Reflect.get(service, "_dragOperations");
+    const service = testObject["_treeDragAndDropService"];
+    assert.ok(service instanceof TreeViewsDnDService);
+    const operations: ReadonlyMap<string, unknown> = service["_dragOperations"];
     return { handle: children[0].handle, operations };
   }
 
@@ -942,7 +939,7 @@ suite("ExtHostTreeView", function () {
     tree[dupItems.adup1] = {};
     tree.d = {};
 
-    const bdup1Tree: { [key: string]: any } = {};
+    const bdup1Tree: Tree = {};
     bdup1Tree.h = {};
     bdup1Tree[dupItems.hdup1] = {};
     bdup1Tree.j = {};
@@ -1193,25 +1190,19 @@ suite("ExtHostTreeView", function () {
         },
         extensionsDescription,
       );
-      const treeViews: Map<string, IDisposable> = Reflect.get(
-        testObject,
-        "_treeViews",
-      );
-      const viewStore: { _toDispose: Set<IDisposable> } = Reflect.get(
-        treeViews.get("leakTestProvider")!,
-        "_store",
-      );
+      const viewStore =
+        testObject["_treeViews"].get("leakTestProvider")!["_store"];
 
       await testObject.$getChildren("leakTestProvider");
       await refreshRoot(onDidChange);
       await testObject.$getChildren("leakTestProvider");
-      const sizeAfterFirstRefresh = viewStore._toDispose.size;
+      const sizeAfterFirstRefresh = viewStore["_toDispose"].size;
       for (let i = 0; i < 5; i++) {
         await refreshRoot(onDidChange);
         await testObject.$getChildren("leakTestProvider");
       }
 
-      assert.strictEqual(viewStore._toDispose.size, sizeAfterFirstRefresh);
+      assert.strictEqual(viewStore["_toDispose"].size, sizeAfterFirstRefresh);
       await treeView.dispose();
     }));
 
@@ -1363,9 +1354,7 @@ suite("ExtHostTreeView", function () {
       );
       assert.deepStrictEqual(
         expected.parentChain,
-        (<Array<any>>revealTarget.args[0][1]!.parentChain).map((arg) =>
-          removeUnsetKeys(arg),
-        ),
+        revealTarget.args[0][1]!.parentChain.map((arg) => removeUnsetKeys(arg)),
       );
       assert.deepStrictEqual(
         { select: true, focus: false, expand: false },
@@ -1409,7 +1398,7 @@ suite("ExtHostTreeView", function () {
           );
           assert.deepStrictEqual(
             expected.parentChain,
-            (<Array<any>>revealTarget.args[0][1]!.parentChain).map((arg) =>
+            revealTarget.args[0][1]!.parentChain.map((arg) =>
               removeUnsetKeys(arg),
             ),
           );
@@ -1467,7 +1456,7 @@ suite("ExtHostTreeView", function () {
         );
         assert.deepStrictEqual(
           expected.parentChain,
-          (<Array<any>>revealTarget.args[0][1]!.parentChain).map((arg) =>
+          revealTarget.args[0][1]!.parentChain.map((arg) =>
             removeUnsetKeys(arg),
           ),
         );
@@ -1522,7 +1511,7 @@ suite("ExtHostTreeView", function () {
         );
         assert.deepStrictEqual(
           expected.parentChain,
-          (<Array<any>>revealTarget.args[0][1]!.parentChain).map((arg) =>
+          revealTarget.args[0][1]!.parentChain.map((arg) =>
             removeUnsetKeys(arg),
           ),
         );
@@ -1587,7 +1576,7 @@ suite("ExtHostTreeView", function () {
                 collapsibleState: TreeItemCollapsibleState.Collapsed,
               },
             ],
-            (<Array<any>>revealTarget.args[0][1]!.parentChain).map((arg) =>
+            revealTarget.args[0][1]!.parentChain.map((arg) =>
               removeUnsetKeys(arg),
             ),
           );
@@ -1611,16 +1600,16 @@ suite("ExtHostTreeView", function () {
       .then(() => null);
   }
 
-  function removeUnsetKeys(obj: any): any {
+  function removeUnsetKeys(obj: unknown): unknown {
     if (Array.isArray(obj)) {
       return obj.map((o) => removeUnsetKeys(o));
     }
 
-    if (typeof obj === "object") {
-      const result: { [key: string]: any } = {};
-      for (const key of Object.keys(obj)) {
-        if (obj[key] !== undefined) {
-          result[key] = removeUnsetKeys(obj[key]);
+    if (obj && typeof obj === "object") {
+      const result: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(obj)) {
+        if (value !== undefined) {
+          result[key] = removeUnsetKeys(value);
         }
       }
       return result;
@@ -1697,7 +1686,7 @@ suite("ExtHostTreeView", function () {
     };
   }
 
-  function getTreeElement(element: string): any {
+  function getTreeElement(element: string): Tree | null {
     let parent = tree;
     for (let i = 0; i < element.length; i++) {
       parent = parent[element.substring(0, i + 1)];

@@ -94,7 +94,7 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
       }),
     );
 
-    const that = this;
+    const { _proxy } = this;
     const fileOperationParticipant =
       new (class implements IWorkingCopyFileOperationParticipant {
         async participate(
@@ -122,7 +122,7 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
               },
               () => {
                 // race extension host event delivery against timeout AND user-cancel
-                const onWillEvent = that._proxy.$onWillRunFileOperation(
+                const onWillEvent = _proxy.$onWillRunFileOperation(
                   operation,
                   files,
                   timeout,

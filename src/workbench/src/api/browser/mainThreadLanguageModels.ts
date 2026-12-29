@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
+  asPromise,
   AsyncIterableSource,
   DeferredPromise,
 } from "@vswork/core/common/async.js";
@@ -274,49 +275,53 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
     this._lmProviderChange.fire({ vendor });
   }
 
-  async $reportResponsePart(
+  $reportResponsePart(
     requestId: number,
     chunk: SerializableObjectWithBuffers<
       IChatResponsePart | IChatResponsePart[]
     >,
   ): Promise<void> {
-    const data = this._pendingProgress.get(requestId);
-    this._logService.trace(
-      "[LM] report response PART",
-      Boolean(data),
-      requestId,
-      chunk,
-    );
-    if (data) {
-      data.stream.emitOne(chunk.value);
-    }
+    return asPromise(() => {
+      const data = this._pendingProgress.get(requestId);
+      this._logService.trace(
+        "[LM] report response PART",
+        Boolean(data),
+        requestId,
+        chunk,
+      );
+      if (data) {
+        data.stream.emitOne(chunk.value);
+      }
+    });
   }
 
-  async $reportResponseDone(
+  $reportResponseDone(
     requestId: number,
     err: SerializedError | undefined,
   ): Promise<void> {
-    const data = this._pendingProgress.get(requestId);
-    this._logService.trace(
-      "[LM] report response DONE",
-      Boolean(data),
-      requestId,
-      err,
-    );
-    if (data) {
-      this._pendingProgress.delete(requestId);
-      this._pendingCancelCTS.deleteAndDispose(requestId);
-      if (err) {
-        const error =
-          LanguageModelError.tryDeserialize(err) ??
-          transformErrorFromSerialization(err);
-        data.stream.reject(error);
-        void data.defer.error(error);
-      } else {
-        data.stream.resolve();
-        void data.defer.complete(undefined);
+    return asPromise(() => {
+      const data = this._pendingProgress.get(requestId);
+      this._logService.trace(
+        "[LM] report response DONE",
+        Boolean(data),
+        requestId,
+        err,
+      );
+      if (data) {
+        this._pendingProgress.delete(requestId);
+        this._pendingCancelCTS.deleteAndDispose(requestId);
+        if (err) {
+          const error =
+            LanguageModelError.tryDeserialize(err) ??
+            transformErrorFromSerialization(err);
+          data.stream.reject(error);
+          void data.defer.error(error);
+        } else {
+          data.stream.resolve();
+          void data.defer.complete(undefined);
+        }
       }
-    }
+    });
   }
 
   $unregisterProvider(vendor: string): void {
@@ -336,7 +341,7 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
     modelIdentifier: string,
     requestId: number,
     messages: SerializableObjectWithBuffers<IChatMessage[]>,
-    options: {},
+    options: object,
     token: CancellationToken,
   ): Promise<void> {
     this._logService.trace(
@@ -478,7 +483,7 @@ export class MainThreadLanguageModels implements MainThreadLanguageModelsShape {
     );
     disposables.add(
       this._authenticationAccessService.onDidChangeExtensionSessionAccess(
-        async (e) => {
+        async () => {
           const allowedExtensions =
             this._authenticationAccessService.readAllowedExtensions(
               authProviderId,
@@ -557,14 +562,16 @@ class LanguageModelAccessAuthProvider implements IAuthenticationProvider {
     }
     return [await this.createSession(scopes || [])];
   }
-  async createSession(scopes: string[]): Promise<AuthenticationSession> {
-    this._session = this._createFakeSession(scopes);
-    this._onDidChangeSessions.fire({
-      added: [this._session],
-      changed: [],
-      removed: [],
+  createSession(scopes: string[]): Promise<AuthenticationSession> {
+    return asPromise(() => {
+      this._session = this._createFakeSession(scopes);
+      this._onDidChangeSessions.fire({
+        added: [this._session],
+        changed: [],
+        removed: [],
+      });
+      return this._session;
     });
-    return this._session;
   }
   removeSession(_sessionId: string): Promise<void> {
     if (this._session) {

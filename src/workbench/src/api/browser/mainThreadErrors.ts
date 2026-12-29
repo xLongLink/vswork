@@ -20,7 +20,7 @@ export class MainThreadErrors implements MainThreadErrorsShape {
     //
   }
 
-  $onUnexpectedError(err: unknown | SerializedError): void {
+  $onUnexpectedError(err: unknown): void {
     if ((err as SerializedError | undefined)?.$isError) {
       err = transformErrorFromSerialization(err as SerializedError);
     }

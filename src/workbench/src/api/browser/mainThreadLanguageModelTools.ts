@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   Disposable,
@@ -105,8 +106,10 @@ export class MainThreadLanguageModelTools
     );
   }
 
-  async $getTools(): Promise<IToolDataDto[]> {
-    return this.getToolDtos();
+  $getTools(): Promise<IToolDataDto[]> {
+    return asPromise(() => {
+      return this.getToolDtos();
+    });
   }
 
   async $invokeTool(

@@ -45,7 +45,7 @@ suite("ExtHostDocumentsAndEditors", () => {
           }
           resolve(undefined);
         } catch (e) {
-          reject(e);
+          reject(e instanceof Error ? e : new Error(String(e)));
         } finally {
           d.dispose();
         }

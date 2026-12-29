@@ -40,11 +40,11 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 
 suite("ExtHostConfiguration", function () {
   class RecordingShape extends mock<MainThreadConfigurationShape>() {
-    lastArgs!: [ConfigurationTarget, string, any];
+    lastArgs!: [ConfigurationTarget, string, unknown];
     override $updateConfigurationOption(
       target: ConfigurationTarget,
       key: string,
-      value: any,
+      value: unknown,
     ): Promise<void> {
       this.lastArgs = [target, key, value];
       return Promise.resolve(undefined);
@@ -68,7 +68,10 @@ suite("ExtHostConfiguration", function () {
   }
 
   function createExtHostConfiguration(
-    contents: any = Object.create(null),
+    contents: Record<string, unknown> = Object.create(null) as Record<
+      string,
+      unknown
+    >,
     shape?: MainThreadConfigurationShape,
   ) {
     if (!shape) {
@@ -82,7 +85,9 @@ suite("ExtHostConfiguration", function () {
     );
   }
 
-  function createConfigurationData(contents: any): IConfigurationInitData {
+  function createConfigurationData(
+    contents: Record<string, unknown>,
+  ): IConfigurationInitData {
     return {
       defaults: new ConfigurationModel(
         contents,
@@ -127,9 +132,9 @@ suite("ExtHostConfiguration", function () {
       true,
     );
     assert.strictEqual(
-      extHostConfig.getConfiguration("search").get<any>("exclude")[
-        "**/node_modules"
-      ],
+      extHostConfig
+        .getConfiguration("search")
+        .get<Record<string, boolean>>("exclude")!["**/node_modules"],
       true,
     );
 
@@ -239,7 +244,11 @@ suite("ExtHostConfiguration", function () {
     });
 
     let testObject = all.getConfiguration();
-    let actual = testObject.get<any>("farboo")!;
+    let actual = testObject.get<{
+      nested: { config1: number };
+      farboo1?: string;
+      config0: boolean;
+    }>("farboo")!;
     actual.nested.config1 = 41;
     assert.strictEqual(41, actual.nested.config1);
     actual.farboo1 = "newValue";
@@ -261,17 +270,22 @@ suite("ExtHostConfiguration", function () {
     assert.strictEqual(actual.config0, true);
 
     testObject = all.getConfiguration();
-    actual = testObject.inspect("farboo")!;
-    actual.value = "effectiveValue";
-    assert.strictEqual("effectiveValue", actual.value);
+    const inspected = testObject.inspect("farboo")!;
+    Object.assign(inspected, { value: "effectiveValue" });
+    assert.strictEqual(
+      "effectiveValue",
+      "value" in inspected && inspected.value,
+    );
 
     testObject = all.getConfiguration("workbench");
-    actual = testObject.get("colorCustomizations")!;
-    actual["statusBar.foreground"] = undefined;
-    assert.strictEqual(actual["statusBar.foreground"], undefined);
+    let colors = testObject.get<Record<string, string | undefined>>(
+      "colorCustomizations",
+    )!;
+    colors["statusBar.foreground"] = undefined;
+    assert.strictEqual(colors["statusBar.foreground"], undefined);
     testObject = all.getConfiguration("workbench");
-    actual = testObject.get("colorCustomizations")!;
-    assert.strictEqual(actual["statusBar.foreground"], "somevalue");
+    colors = testObject.get("colorCustomizations")!;
+    assert.strictEqual(colors["statusBar.foreground"], "somevalue");
   });
 
   test("Stringify returned configuration", function () {
@@ -293,7 +307,7 @@ suite("ExtHostConfiguration", function () {
     });
 
     const testObject = all.getConfiguration();
-    let actual: any = testObject.get("farboo");
+    let actual = testObject.get<Record<string, unknown>>("farboo");
     assert.deepStrictEqual(
       JSON.stringify({
         config0: true,
@@ -325,7 +339,9 @@ suite("ExtHostConfiguration", function () {
       JSON.stringify(actual),
     );
 
-    actual = testObject.get<any>("workbench")!.colorCustomizations!;
+    actual = testObject.get<{ colorCustomizations: Record<string, string> }>(
+      "workbench",
+    )!.colorCustomizations!;
     actual["statusBar.background"] = "anothervalue";
     assert.deepStrictEqual(
       JSON.stringify({
@@ -335,7 +351,7 @@ suite("ExtHostConfiguration", function () {
       JSON.stringify(actual),
     );
 
-    actual = testObject.get("workbench");
+    actual = testObject.get("workbench")!;
     actual.unknownkey = "somevalue";
     assert.deepStrictEqual(
       JSON.stringify({
@@ -389,22 +405,12 @@ suite("ExtHostConfiguration", function () {
       },
     });
 
-    const testObject: any = all.getConfiguration();
-
-    try {
-      testObject.get = null;
-      assert.fail("This should be readonly");
-    } catch {}
-
-    try {
-      testObject.farboo.config0 = false;
-      assert.fail("This should be readonly");
-    } catch {}
-
-    try {
-      testObject.farboo.farboo1 = "hello";
-      assert.fail("This should be readonly");
-    } catch {}
+    const testObject = all.getConfiguration();
+    assert.throws(() => Object.assign(testObject, { get: null }));
+    const section: unknown = testObject.farboo;
+    assert.ok(section && typeof section === "object");
+    assert.throws(() => Object.assign(section, { config0: false }));
+    assert.throws(() => Object.assign(section, { farboo1: "hello" }));
   });
 
   test("inspect in no workspace context", function () {
@@ -1023,8 +1029,8 @@ suite("ExtHostConfiguration", function () {
 
     assert.ok(config.has("get"));
     assert.strictEqual(config.get("get"), "get-prop");
-    assert.deepStrictEqual(config.get, config.get);
-    assert.throws(() => (config.get = <any>"get-prop"));
+    assert.strictEqual(Reflect.get(config, "get"), Reflect.get(config, "get"));
+    assert.throws(() => Object.assign(config, { get: "get-prop" }));
   });
 
   test("update: no target passes null", function () {
@@ -1095,8 +1101,8 @@ suite("ExtHostConfiguration", function () {
       override $updateConfigurationOption(
         _target: ConfigurationTarget,
         _key: string,
-        _value: any,
-      ): Promise<any> {
+        _value: unknown,
+      ): Promise<void> {
         return Promise.reject(new Error("Unknown Key")); // something !== OK
       }
     })();
@@ -1203,7 +1209,7 @@ suite("ExtHostConfiguration", function () {
     return new WorkspaceFolder({ uri, name, index });
   }
 
-  function toConfigurationModel(obj: any): ConfigurationModel {
+  function toConfigurationModel(obj: unknown): ConfigurationModel {
     const parser = new ConfigurationModelParser("test", new NullLogService());
     parser.parse(JSON.stringify(obj));
     return parser.configurationModel;

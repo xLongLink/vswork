@@ -31,6 +31,7 @@ import {
   IQuickInputService,
   IQuickPickDidAcceptEvent,
   IQuickPickItem,
+  IQuickPick,
   QuickInputHideReason,
 } from "@vswork/platform/quickinput/common/quickInput.js";
 import { IStorageService } from "@vswork/platform/storage/common/storage.js";
@@ -129,39 +130,39 @@ import { ServiceCollection } from "@vswork/platform/instantiation/common/service
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import { Proxied } from "../../../src/services/extensions/common/proxyIdentifier.js";
 
-class AuthQuickPick {
-  private accept: ((e: IQuickPickDidAcceptEvent) => any) | undefined;
-  private hide: ((e: IQuickInputHideEvent) => any) | undefined;
-  public items: IQuickPickItem[] = [];
-
-  constructor(private readonly selectedItemIndex = 0) {}
-
-  public get selectedItems(): IQuickPickItem[] {
-    const selected = this.items.at(this.selectedItemIndex);
-    return selected ? [selected] : [];
-  }
-
-  onDidAccept(listener: (e: IQuickPickDidAcceptEvent) => any) {
-    this.accept = listener;
-  }
-  onDidHide(listener: (e: IQuickInputHideEvent) => any) {
-    this.hide = listener;
-  }
-
-  dispose() {}
-  show() {
-    this.accept?.({ inBackground: false });
-    this.hide?.({ reason: QuickInputHideReason.Other });
-  }
-}
 class AuthTestQuickInputService extends TestQuickInputService {
   selectedItemIndex = 0;
-
-  override createQuickPick() {
-    return <any>new AuthQuickPick(this.selectedItemIndex);
+  override createQuickPick<T extends IQuickPickItem>() {
+    const index = this.selectedItemIndex;
+    return new (class extends mock<
+      IQuickPick<T, { useSeparators: boolean }>
+    >() {
+      private acceptListener?: (event: IQuickPickDidAcceptEvent) => void;
+      private hideListener?: (event: IQuickInputHideEvent) => void;
+      override items: T[] = [];
+      override selectedItems: T[] = [];
+      override onDidAccept = (
+        listener: (event: IQuickPickDidAcceptEvent) => void,
+      ) => {
+        this.acceptListener = listener;
+        return Disposable.None;
+      };
+      override onDidHide = (
+        listener: (event: IQuickInputHideEvent) => void,
+      ) => {
+        this.hideListener = listener;
+        return Disposable.None;
+      };
+      override dispose() {}
+      override show() {
+        const item = this.items.at(index);
+        this.selectedItems = item ? [item] : [];
+        this.acceptListener?.({ inBackground: false });
+        this.hideListener?.({ reason: QuickInputHideReason.Other });
+      }
+    })();
   }
 }
-
 class TestAuthUsageService implements IAuthenticationUsageService {
   _serviceBrand: undefined;
   initializeExtensionUsageCache(): Promise<void> {
@@ -237,7 +238,10 @@ class ContextAuthProvider extends Disposable implements AuthenticationProvider {
   readonly onDidChangeSessions = this.sessionChanges.event;
   readonly requests: {
     operation: "get" | "create";
-    options: IAuthenticationProviderSessionOptions;
+    options: IAuthenticationProviderSessionOptions & {
+      createIfNone?: unknown;
+      forceNewSession?: unknown;
+    };
   }[] = [];
   private readonly sessions: {
     session: AuthenticationSession;
@@ -254,41 +258,45 @@ class ContextAuthProvider extends Disposable implements AuthenticationProvider {
     ]);
   }
 
-  async getSessions(
+  getSessions(
     scopes: readonly string[] | undefined,
     options: IAuthenticationProviderSessionOptions = {},
   ): Promise<AuthenticationSession[]> {
-    this.requests.push({ operation: "get", options });
-    return this.sessions
-      .filter(
-        (entry) =>
-          (!options.account ||
-            entry.session.account.id === options.account.id) &&
-          (!scopes ||
-            (entry.context === this.contextKey(options) &&
-              scopes.every((scope) => entry.session.scopes.includes(scope)))),
-      )
-      .map((entry) => entry.session);
+    return asPromise(() => {
+      this.requests.push({ operation: "get", options });
+      return this.sessions
+        .filter(
+          (entry) =>
+            (!options.account ||
+              entry.session.account.id === options.account.id) &&
+            (!scopes ||
+              (entry.context === this.contextKey(options) &&
+                scopes.every((scope) => entry.session.scopes.includes(scope)))),
+        )
+        .map((entry) => entry.session);
+    });
   }
 
-  async createSession(
+  createSession(
     scopes: readonly string[],
     options: IAuthenticationProviderSessionOptions = {},
   ): Promise<AuthenticationSession> {
-    this.requests.push({ operation: "create", options });
-    const id = `session-${this.nextSessionId++}`;
-    const session: AuthenticationSession = {
-      id,
-      accessToken: `token-${id}`,
-      account: options.account ?? {
-        id: "context-account",
-        label: "Context Account",
-      },
-      scopes: [...scopes],
-    };
-    this.sessions.push({ session, context: this.contextKey(options) });
-    this.sessionChanges.fire({ added: [session], removed: [], changed: [] });
-    return session;
+    return asPromise(() => {
+      this.requests.push({ operation: "create", options });
+      const id = `session-${this.nextSessionId++}`;
+      const session: AuthenticationSession = {
+        id,
+        accessToken: `token-${id}`,
+        account: options.account ?? {
+          id: "context-account",
+          label: "Context Account",
+        },
+        scopes: [...scopes],
+      };
+      this.sessions.push({ session, context: this.contextKey(options) });
+      this.sessionChanges.fire({ added: [session], removed: [], changed: [] });
+      return session;
+    });
   }
 
   removeSession(sessionId: string): Promise<void> {
@@ -319,7 +327,7 @@ suite("ExtHostAuthentication", () => {
   });
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  setup(async () => {
+  setup(() => {
     // services
     const services = new ServiceCollection();
     services.set(ILogService, new SyncDescriptor(NullLogService));
@@ -406,7 +414,7 @@ suite("ExtHostAuthentication", () => {
         appUriScheme: "test",
         appName: "Test",
       },
-    } as any;
+    } as IExtHostInitDataService;
     extHostAuthentication = new (class extends ExtHostAuthentication {
       override registerAuthenticationProvider(
         ...args: Parameters<
@@ -419,12 +427,7 @@ suite("ExtHostAuthentication", () => {
       }
     })(
       rpcProtocol,
-      {
-        environment: {
-          appUriScheme: "test",
-          appName: "Test",
-        },
-      } as any,
+      initData,
       new ExtHostWindow(initData, rpcProtocol),
       new ExtHostUrls(rpcProtocol),
       new ExtHostProgress(rpcProtocol),
@@ -539,28 +542,32 @@ suite("ExtHostAuthentication", () => {
         const creations: IAuthenticationProviderSessionOptions[] = [];
         const provider: AuthenticationProvider = {
           onDidChangeSessions: changes.event,
-          getSessions: async (scopes, options = {}) => {
-            lookups.push(options);
-            return storedSessions.filter(
-              (session) =>
-                (!scopes ||
-                  scopes.every((scope) => session.scopes.includes(scope))) &&
-                (!options.account ||
-                  (options.account.id === session.account.id &&
-                    options.account.label === session.account.label)) &&
-                (!options.authorizationServer ||
-                  isEqual(
-                    options.authorizationServer,
-                    session.authorizationServer,
-                  )),
-            );
+          getSessions: (scopes, options = {}) => {
+            return asPromise(() => {
+              lookups.push(options);
+              return storedSessions.filter(
+                (session) =>
+                  (!scopes ||
+                    scopes.every((scope) => session.scopes.includes(scope))) &&
+                  (!options.account ||
+                    (options.account.id === session.account.id &&
+                      options.account.label === session.account.label)) &&
+                  (!options.authorizationServer ||
+                    isEqual(
+                      options.authorizationServer,
+                      session.authorizationServer,
+                    )),
+              );
+            });
           },
-          createSession: async (scopes, options = {}) => {
-            creations.push(options);
-            const session = { ...sessions[1], scopes: [...scopes] };
-            storedSessions.push(session);
-            changes.fire({ added: [session], changed: [], removed: [] });
-            return session;
+          createSession: (scopes, options = {}) => {
+            return asPromise(() => {
+              creations.push(options);
+              const session = { ...sessions[1], scopes: [...scopes] };
+              storedSessions.push(session);
+              changes.fire({ added: [session], changed: [], removed: [] });
+              return session;
+            });
           },
           getSessionsFromChallenges: (constraint, options) =>
             provider.getSessions(constraint.fallbackScopes, options),
@@ -1834,11 +1841,13 @@ suite("ExtHostAuthentication", () => {
         >() {
           override $setSessionsForDynamicAuthProvider =
             async (): Promise<void> => {};
-          override $promptForClientRegistration = async (): Promise<{
+          override $promptForClientRegistration = (): Promise<{
             clientId: string;
           }> => {
-            registrationPrompts++;
-            return { clientId: "replacement-client" };
+            return asPromise(() => {
+              registrationPrompts++;
+              return { clientId: "replacement-client" };
+            });
           };
         })();
         const provider = disposables.add(
@@ -2217,23 +2226,23 @@ suite("ExtHostAuthentication", () => {
   });
 
   test("Can get multiple sessions (with different scopes) in one extension", async () => {
-    let session: AuthenticationSession | undefined =
-      await extHostAuthentication.getSession(
-        extensionDescription,
-        "test-multiple",
-        ["foo"],
-        {
-          createIfNone: true,
-        },
-      );
-    session = await extHostAuthentication.getSession(
+    await extHostAuthentication.getSession(
       extensionDescription,
       "test-multiple",
-      ["bar"],
+      ["foo"],
       {
         createIfNone: true,
       },
     );
+    let session: AuthenticationSession | undefined =
+      await extHostAuthentication.getSession(
+        extensionDescription,
+        "test-multiple",
+        ["bar"],
+        {
+          createIfNone: true,
+        },
+      );
     assert.strictEqual(session?.id, "2");
     assert.strictEqual(session?.scopes[0], "bar");
 
@@ -2250,16 +2259,15 @@ suite("ExtHostAuthentication", () => {
   });
 
   test("Can get multiple sessions (from different providers) in one extension", async () => {
-    let session: AuthenticationSession | undefined =
-      await extHostAuthentication.getSession(
-        extensionDescription,
-        "test-multiple",
-        ["foo"],
-        {
-          createIfNone: true,
-        },
-      );
-    session = await extHostAuthentication.getSession(
+    await extHostAuthentication.getSession(
+      extensionDescription,
+      "test-multiple",
+      ["foo"],
+      {
+        createIfNone: true,
+      },
+    );
+    const session = await extHostAuthentication.getSession(
       extensionDescription,
       "test",
       ["foo"],

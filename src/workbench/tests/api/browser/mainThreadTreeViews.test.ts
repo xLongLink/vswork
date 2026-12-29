@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { SingleProxyRPCProtocol } from "../common/testRPCProtocol.js";
 import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
@@ -33,6 +34,7 @@ import {
   Extensions,
   ITreeItem,
   ITreeView,
+  IViewPaneContainer,
   ITreeViewDescriptor,
   IViewContainersRegistry,
   IViewDescriptorService,
@@ -41,8 +43,6 @@ import {
   ViewContainer,
   ViewContainerLocation,
 } from "../../../src/common/views.js";
-import { IExtHostContext } from "../../../src/services/extensions/common/extHostCustomers.js";
-import { ExtensionHostKind } from "../../../src/services/extensions/common/extensionHostKind.js";
 import { ViewDescriptorService } from "../../../src/services/views/browser/viewDescriptorService.js";
 import {
   TestViewsService,
@@ -150,7 +150,7 @@ suite("MainThreadHostTreeView", function () {
       {
         id: "testContainer",
         title: nls.localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.Sidebar,
     );
@@ -174,21 +174,7 @@ suite("MainThreadHostTreeView", function () {
     notificationService = new RecordingNotificationService();
     mainThreadTreeViews = disposables.add(
       new MainThreadTreeViews(
-        new (class implements IExtHostContext {
-          remoteAuthority = "";
-          extensionHostKind = ExtensionHostKind.LocalProcess;
-          dispose() {}
-          assertRegistered() {}
-          set(_v: any): any {
-            return null;
-          }
-          getProxy(): any {
-            return extHostTreeViewsShape;
-          }
-          drain(): any {
-            return null;
-          }
-        })(),
+        SingleProxyRPCProtocol(extHostTreeViewsShape),
         new TestViewsService(),
         notificationService,
         testExtensionService,
@@ -275,14 +261,13 @@ suite("MainThreadHostTreeView", function () {
         ViewsRegistry.getView(testTreeViewId)
       )).treeView;
       treeView.setVisibility(false);
-      const drag: CustomTreeViewDragAndDrop = Reflect.get(
-        treeView,
-        "treeViewDnd",
-      );
+      assert.ok(treeView instanceof CustomTreeView);
+      const drag = treeView["treeViewDnd"];
+      assert.ok(drag instanceof CustomTreeViewDragAndDrop);
       const operations: Map<
         string,
         Promise<VSDataTransfer | undefined>
-      > = Reflect.get(dragService, "_dragOperations");
+      > = dragService["_dragOperations"];
       drag.onDragStart(
         new ElementsDragAndDropData([
           {
@@ -405,21 +390,7 @@ suite("MainThreadHostTreeView", function () {
     const dragTestExtensionService = new TestExtensionService();
     const dragTestMainThreadTreeViews = disposables.add(
       new MainThreadTreeViews(
-        new (class implements IExtHostContext {
-          remoteAuthority = "";
-          extensionHostKind = ExtensionHostKind.LocalProcess;
-          dispose() {}
-          assertRegistered() {}
-          set(_v: any): any {
-            return null;
-          }
-          getProxy(): any {
-            return mockExtHostWithDrag;
-          }
-          drain(): any {
-            return null;
-          }
-        })(),
+        SingleProxyRPCProtocol(mockExtHostWithDrag),
         new TestViewsService(),
         new TestNotificationService(),
         dragTestExtensionService,

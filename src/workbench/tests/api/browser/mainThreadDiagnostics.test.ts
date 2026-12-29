@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { SingleProxyRPCProtocol } from "../common/testRPCProtocol.js";
 import assert from "assert";
 import { timeout } from "@vswork/core/common/async.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
@@ -12,8 +13,6 @@ import { MarkerService } from "@vswork/platform/markers/common/markerService.js"
 import { IMarkerData } from "@vswork/platform/markers/common/markers.js";
 import { IUriIdentityService } from "@vswork/platform/uriIdentity/common/uriIdentity.js";
 import { MainThreadDiagnostics } from "../../../src/api/browser/mainThreadDiagnostics.js";
-import { IExtHostContext } from "../../../src/services/extensions/common/extHostCustomers.js";
-import { ExtensionHostKind } from "../../../src/services/extensions/common/extensionHostKind.js";
 import { mock } from "../../common/workbenchTestServices.js";
 
 suite("MainThreadDiagnostics", function () {
@@ -31,23 +30,9 @@ suite("MainThreadDiagnostics", function () {
 
   test("clear markers on dispose", function () {
     const diag = new MainThreadDiagnostics(
-      new (class implements IExtHostContext {
-        remoteAuthority = "";
-        extensionHostKind = ExtensionHostKind.LocalProcess;
-        dispose() {}
-        assertRegistered() {}
-        set(_v: any): any {
-          return null;
-        }
-        getProxy(): any {
-          return {
-            $acceptMarkersChange() {},
-          };
-        }
-        drain(): any {
-          return null;
-        }
-      })(),
+      SingleProxyRPCProtocol({
+        $acceptMarkersChange() {},
+      }),
       markerService,
       new (class extends mock<IUriIdentityService>() {
         override asCanonicalUri(uri: URI) {
@@ -104,25 +89,11 @@ suite("MainThreadDiagnostics", function () {
       const changedData: [UriComponents, IMarkerData[]][][] = [];
 
       const diag = new MainThreadDiagnostics(
-        new (class implements IExtHostContext {
-          remoteAuthority = "";
-          extensionHostKind = ExtensionHostKind.LocalProcess;
-          dispose() {}
-          assertRegistered() {}
-          set(_v: any): any {
-            return null;
-          }
-          getProxy(): any {
-            return {
-              $acceptMarkersChange(data: [UriComponents, IMarkerData[]][]) {
-                changedData.push(data);
-              },
-            };
-          }
-          drain(): any {
-            return null;
-          }
-        })(),
+        SingleProxyRPCProtocol({
+          $acceptMarkersChange(data: [UriComponents, IMarkerData[]][]) {
+            changedData.push(data);
+          },
+        }),
         markerService,
         new (class extends mock<IUriIdentityService>() {
           override asCanonicalUri(uri: URI) {
@@ -179,25 +150,11 @@ suite("MainThreadDiagnostics", function () {
       const changedData: [UriComponents, IMarkerData[]][][] = [];
 
       const diag = new MainThreadDiagnostics(
-        new (class implements IExtHostContext {
-          remoteAuthority = "";
-          extensionHostKind = ExtensionHostKind.LocalProcess;
-          dispose() {}
-          assertRegistered() {}
-          set(_v: any): any {
-            return null;
-          }
-          getProxy(): any {
-            return {
-              $acceptMarkersChange(data: [UriComponents, IMarkerData[]][]) {
-                changedData.push(data);
-              },
-            };
-          }
-          drain(): any {
-            return null;
-          }
-        })(),
+        SingleProxyRPCProtocol({
+          $acceptMarkersChange(data: [UriComponents, IMarkerData[]][]) {
+            changedData.push(data);
+          },
+        }),
         markerService,
         new (class extends mock<IUriIdentityService>() {
           override asCanonicalUri(uri: URI) {

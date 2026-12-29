@@ -22,9 +22,14 @@ suite("MainThreadManagedSockets", () => {
     let extHost: ExtHostMock;
     let half: RemoteSocketHalf;
 
+    interface SocketEvent {
+      socketId: number;
+      data?: string;
+      event?: "end" | "drain";
+    }
     class ExtHostMock extends mock<ExtHostManagedSocketsShape>() {
       private onDidFire = new Emitter<void>();
-      public readonly events: any[] = [];
+      public readonly events: SocketEvent[] = [];
 
       override $remoteSocketWrite(socketId: number, buffer: VSBuffer): void {
         this.events.push({ socketId, data: buffer.toString() });
@@ -42,7 +47,7 @@ suite("MainThreadManagedSockets", () => {
         this.onDidFire.fire();
       }
 
-      expectEvent(test: (evt: any) => void, message: string) {
+      expectEvent(test: (evt: SocketEvent) => unknown, message: string) {
         if (this.events.some(test)) {
           return;
         }

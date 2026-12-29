@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -98,23 +99,25 @@ export class MainThreadFileSystem implements MainThreadFileSystemShape {
     this._fileProvider.dispose();
   }
 
-  async $registerFileSystemProvider(
+  $registerFileSystemProvider(
     handle: number,
     scheme: string,
     capabilities: FileSystemProviderCapabilities,
     readonlyMessage?: IMarkdownString,
   ): Promise<void> {
-    this._fileProvider.set(
-      handle,
-      new RemoteFileSystemProvider(
-        this._fileService,
-        scheme,
-        capabilities,
-        readonlyMessage,
+    return asPromise(() => {
+      this._fileProvider.set(
         handle,
-        this._proxy,
-      ),
-    );
+        new RemoteFileSystemProvider(
+          this._fileService,
+          scheme,
+          capabilities,
+          readonlyMessage,
+          handle,
+          this._proxy,
+        ),
+      );
+    });
   }
 
   $unregisterProvider(handle: number): void {
@@ -323,7 +326,7 @@ class RemoteFileSystemProvider
 
   $onFileSystemChange(changes: IFileChangeDto[]): void {
     this._onDidChange.fire(
-      changes.map(RemoteFileSystemProvider._createFileChange),
+      changes.map((item) => RemoteFileSystemProvider._createFileChange(item)),
     );
   }
 

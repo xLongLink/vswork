@@ -143,7 +143,7 @@ suite("MainThreadCommands", function () {
       );
       const crossedRpc: unknown[] = [];
       extHostCommands.registerArgumentProcessor({
-        processArgument: (arg) => {
+        processArgument: (arg: unknown) => {
           crossedRpc.push(arg);
           return arg;
         },
@@ -171,7 +171,7 @@ suite("MainThreadCommands", function () {
         extHostCommands.registerCommand(
           false,
           "demo.analyze",
-          (...args: unknown[]): any => {
+          (...args: unknown[]) => {
             received.push(args);
           },
         ),

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
@@ -126,17 +127,19 @@ export class MainThreadBrowsers
   // #region Browser tab tracking
 
   private _lastActiveBrowserId: string | undefined = undefined;
-  private async _syncActiveBrowserTab(): Promise<void> {
-    const active = this.editorService.activeEditorPane?.input;
-    let activeId: string | undefined;
-    if (active instanceof BrowserEditorInput) {
-      this._track(active);
-      activeId = active.id;
-    }
-    if (this._lastActiveBrowserId !== activeId) {
-      this._lastActiveBrowserId = activeId;
-      this._proxy.$onDidChangeActiveBrowserTab(activeId);
-    }
+  private _syncActiveBrowserTab(): Promise<void> {
+    return asPromise(() => {
+      const active = this.editorService.activeEditorPane?.input;
+      let activeId: string | undefined;
+      if (active instanceof BrowserEditorInput) {
+        this._track(active);
+        activeId = active.id;
+      }
+      if (this._lastActiveBrowserId !== activeId) {
+        this._lastActiveBrowserId = activeId;
+        this._proxy.$onDidChangeActiveBrowserTab(activeId);
+      }
+    });
   }
 
   private _track(input: BrowserEditorInput): void {
@@ -232,8 +235,10 @@ export class MainThreadBrowsers
     });
   }
 
-  async $closeCDPSession(sessionId: string): Promise<void> {
-    this._cdpSessions.deleteAndDispose(sessionId);
+  $closeCDPSession(sessionId: string): Promise<void> {
+    return asPromise(() => {
+      this._cdpSessions.deleteAndDispose(sessionId);
+    });
   }
 
   async $sendCDPMessage(sessionId: string, message: CDPRequest): Promise<void> {
@@ -243,12 +248,14 @@ export class MainThreadBrowsers
     }
   }
 
-  async $closeBrowserTab(browserId: string): Promise<void> {
-    const known = this._knownBrowsers.get(browserId);
-    if (!known) {
-      throw new Error(`Unknown browser id: ${browserId}`);
-    }
-    known.input.dispose();
+  $closeBrowserTab(browserId: string): Promise<void> {
+    return asPromise(() => {
+      const known = this._knownBrowsers.get(browserId);
+      if (!known) {
+        throw new Error(`Unknown browser id: ${browserId}`);
+      }
+      known.input.dispose();
+    });
   }
 
   // #endregion

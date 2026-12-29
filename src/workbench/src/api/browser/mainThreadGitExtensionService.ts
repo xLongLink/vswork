@@ -45,7 +45,7 @@ function toGitRefType(type: GitRefTypeDto): GitRefType {
     case GitRefTypeDto.Tag:
       return GitRefType.Tag;
     default:
-      throw new Error(`Unknown GitRefType: ${type}`);
+      throw new Error(`Unknown GitRefType: ${String(type)}`);
   }
 }
 

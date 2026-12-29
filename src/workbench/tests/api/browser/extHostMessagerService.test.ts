@@ -56,7 +56,7 @@ const emptyCommandService: ICommandService = {
   _serviceBrand: undefined,
   onWillExecuteCommand: () => Disposable.None,
   onDidExecuteCommand: () => Disposable.None,
-  executeCommand: (_commandId: string, ..._args: unknown[]): Promise<any> => {
+  executeCommand: (_commandId: string, ..._args: unknown[]) => {
     return Promise.resolve(undefined);
   },
 };
@@ -115,13 +115,13 @@ class EmptyNotificationService implements INotificationService {
 
     return new NoOpNotification();
   }
-  info(_message: any): void {
+  info(_message: unknown): void {
     throw new Error("Method not implemented.");
   }
-  warn(_message: any): void {
+  warn(_message: unknown): void {
     throw new Error("Method not implemented.");
   }
-  error(_message: any): void {
+  error(_message: unknown): void {
     throw new Error("Method not implemented.");
   }
   prompt(
@@ -440,7 +440,7 @@ suite("ExtHostMessageService", function () {
             message,
             buttons,
             cancelButton,
-          }: IPrompt<any>) {
+          }: IPrompt<unknown>) {
             assert.strictEqual(type, 1);
             assert.strictEqual(message, "h");
             assert.strictEqual(buttons!.length, 1);
@@ -470,7 +470,7 @@ suite("ExtHostMessageService", function () {
         emptyNotificationService,
         emptyCommandService,
         new (class extends mock<IDialogService>() {
-          override prompt(prompt: IPrompt<any>) {
+          override prompt(prompt: IPrompt<unknown>) {
             return Promise.resolve({
               result: (prompt.cancelButton as IPromptButton<unknown>).run({
                 checkboxChecked: false,
@@ -495,7 +495,7 @@ suite("ExtHostMessageService", function () {
         emptyNotificationService,
         emptyCommandService,
         new (class extends mock<IDialogService>() {
-          override prompt({ buttons, cancelButton }: IPrompt<any>) {
+          override prompt({ buttons, cancelButton }: IPrompt<unknown>) {
             assert.strictEqual(buttons!.length, 0);
             assert.ok(cancelButton);
             return Promise.resolve({

@@ -443,7 +443,9 @@ class ExtensionArtifactAutomation extends Disposable {
       )
       .catch((error) => {
         if (!this._store.isDisposed) {
-          failed(error);
+          failed(
+            error instanceof Error ? error : new Error(toErrorMessage(error)),
+          );
         }
       });
     this._register(

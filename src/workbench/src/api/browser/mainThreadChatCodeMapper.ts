@@ -97,7 +97,7 @@ export class MainThreadChatCodemapper
       const resource = URI.revive(data.uri);
       if (!edits.length) {
         response.textEdit(resource, []);
-      } else if (edits.every(TextEdit.isTextEdit)) {
+      } else if (edits.every((item) => TextEdit.isTextEdit(item))) {
         response.textEdit(resource, edits);
       } else {
         response.notebookEdit(

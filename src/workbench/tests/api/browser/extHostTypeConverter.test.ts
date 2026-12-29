@@ -29,7 +29,7 @@ import { nullExtensionDescription } from "../../../src/services/extensions/commo
 suite("ExtHostTypeConverter", function () {
   ensureNoDisposablesAreLeakedInTestSuite();
 
-  function size<T>(from: Record<any, any>): number {
+  function size(from: object): number {
     let count = 0;
     for (const key in from) {
       if (Object.prototype.hasOwnProperty.call(from, key)) {

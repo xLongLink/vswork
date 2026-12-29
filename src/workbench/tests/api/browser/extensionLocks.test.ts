@@ -175,7 +175,10 @@ suite("ExtensionLocks", () => {
   ): void {
     call.then(
       (result) => log.push(`${name} call resolves with '${result}'`),
-      (error) => log.push(`${name} call rejects: ${error.message}`),
+      (error) =>
+        log.push(
+          `${name} call rejects: ${error instanceof Error ? error.message : String(error)}`,
+        ),
     );
   }
 

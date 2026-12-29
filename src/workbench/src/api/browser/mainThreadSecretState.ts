@@ -35,7 +35,7 @@ export class MainThreadSecretState
     private readonly secretStorageService: ISecretStorageService,
     @ILogService private readonly logService: ILogService,
     @IBrowserWorkbenchEnvironmentService
-    environmentService: IBrowserWorkbenchEnvironmentService,
+    _environmentService: IBrowserWorkbenchEnvironmentService,
   ) {
     super();
 
@@ -158,7 +158,18 @@ export class MainThreadSecretState
     key: string,
   ): { extensionId: string; key: string } | undefined {
     try {
-      return JSON.parse(key);
+      const parsed: unknown = JSON.parse(key);
+      if (
+        parsed &&
+        typeof parsed === "object" &&
+        "extensionId" in parsed &&
+        typeof parsed.extensionId === "string" &&
+        "key" in parsed &&
+        typeof parsed.key === "string"
+      ) {
+        return { extensionId: parsed.extensionId, key: parsed.key };
+      }
+      return undefined;
     } catch {
       return undefined;
     }

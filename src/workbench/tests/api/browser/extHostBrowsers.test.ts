@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { URI } from "@vswork/core/common/uri.js";
 import type * as vscode from "vscode";
 import assert from "assert";
 import { mock } from "@vswork/core/tests/common/mock.js";
@@ -283,10 +284,9 @@ suite("ExtHostBrowsers", () => {
       createDto({ id: "b1", favicon: "https://example.com/favicon.ico" }),
     );
 
-    assert.strictEqual(
-      String(extHost.browserTabs[0].icon),
-      "https://example.com/favicon.ico",
-    );
+    const icon = extHost.browserTabs[0].icon;
+    assert.ok(URI.isUri(icon));
+    assert.strictEqual(icon.toString(), "https://example.com/favicon.ico");
   });
 
   test("icon updates when favicon changes", () => {
@@ -300,10 +300,9 @@ suite("ExtHostBrowsers", () => {
     extHost.$onDidChangeBrowserTabState(
       createDto({ id: "b1", favicon: "https://example.com/new.ico" }),
     );
-    assert.strictEqual(
-      String(extHost.browserTabs[0].icon),
-      "https://example.com/new.ico",
-    );
+    const icon = extHost.browserTabs[0].icon;
+    assert.ok(URI.isUri(icon));
+    assert.strictEqual(icon.toString(), "https://example.com/new.ico");
   });
 
   test("icon reverts to globe when favicon is cleared", () => {
@@ -311,10 +310,9 @@ suite("ExtHostBrowsers", () => {
     extHost.$onDidOpenBrowserTab(
       createDto({ id: "b1", favicon: "https://example.com/icon.ico" }),
     );
-    assert.strictEqual(
-      String(extHost.browserTabs[0].icon),
-      "https://example.com/icon.ico",
-    );
+    const icon = extHost.browserTabs[0].icon;
+    assert.ok(URI.isUri(icon));
+    assert.strictEqual(icon.toString(), "https://example.com/icon.ico");
 
     extHost.$onDidChangeBrowserTabState(
       createDto({ id: "b1", favicon: undefined }),

@@ -128,7 +128,7 @@ class ModelTracker extends Disposable {
         if (e.detailedReasonsChangeLengths.length !== 1) {
           onUnexpectedError(
             new Error(
-              `Unexpected reasons: ${e.detailedReasons.map((r) => r.toString())}`,
+              `Unexpected reasons: ${e.detailedReasons.map((r) => r.toString()).join(",")}`,
             ),
           );
         }
@@ -198,7 +198,7 @@ export class MainThreadDocuments
     this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostDocuments);
 
     this._store.add(
-      _modelService.onModelLanguageChanged(this._onModelModeChanged, this),
+      _modelService.onModelLanguageChanged(this._onModelModeChanged.bind(this)),
     );
 
     this._store.add(

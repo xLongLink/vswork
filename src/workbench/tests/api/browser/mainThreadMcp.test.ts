@@ -853,7 +853,7 @@ suite("MainThreadMcp - request policy", () => {
       // Exercise the private request boundary without widening the transport API.
       fetch: () =>
         httpHandle["_fetch"](initialUrl, { method: "POST", headers: {} }),
-      async denyDestination() {
+      async denyDestination(this: void) {
         await configuration.setUserConfiguration(mcpDeniedServersConfig, [
           { serverUrl: destination },
         ]);

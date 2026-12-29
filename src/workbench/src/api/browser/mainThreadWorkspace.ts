@@ -91,7 +91,7 @@ export class MainThreadWorkspace
 {
   private readonly _activeCancelTokens: {
     [id: number]: CancellationTokenSource;
-  } = Object.create(null);
+  } = Object.create(null) as Record<string, never>;
   private readonly _proxy: ExtHostWorkspaceShape;
   private readonly _queryBuilder: QueryBuilder;
   private _locationsRequested = false;
@@ -175,32 +175,27 @@ export class MainThreadWorkspace
     );
     this._register(
       this._contextService.onDidChangeWorkspaceFolders(
-        this._onDidChangeWorkspace,
-        this,
+        this._onDidChangeWorkspace.bind(this),
       ),
     );
     this._register(
       this._contextService.onDidChangeWorkbenchState(
-        this._onDidChangeWorkspace,
-        this,
+        this._onDidChangeWorkspace.bind(this),
       ),
     );
     this._register(
       this._contextService.onDidChangeWorkbenchMode(
-        this._onDidChangeWorkspace,
-        this,
+        this._onDidChangeWorkspace.bind(this),
       ),
     );
     this._register(
       this._workspaceTrustManagementService.onDidChangeTrust(
-        this._onDidGrantWorkspaceTrust,
-        this,
+        this._onDidGrantWorkspaceTrust.bind(this),
       ),
     );
     this._register(
       this._workspaceTrustManagementService.onDidChangeTrustedFolders(
-        this._onDidChangeWorkspaceTrustedFolders,
-        this,
+        this._onDidChangeWorkspaceTrustedFolders.bind(this),
       ),
     );
   }
@@ -422,7 +417,7 @@ export class MainThreadWorkspace
       (result) => {
         return result.results.map((m) => m.resource);
       },
-      (err) => {
+      (err: Error) => {
         if (!isCancellationError(err)) {
           return Promise.reject(err);
         }
@@ -459,7 +454,7 @@ export class MainThreadWorkspace
         (result) => {
           return { limitHit: result.limitHit };
         },
-        (err) => {
+        (err: Error) => {
           if (!isCancellationError(err)) {
             return Promise.reject(err);
           }

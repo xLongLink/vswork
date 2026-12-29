@@ -31,8 +31,8 @@ import type {
 } from "vscode";
 
 interface TelemetryLoggerSpy {
-  dataArr: any[];
-  exceptionArr: any[];
+  dataArr: { eventName: string; data: Record<string, unknown> }[];
+  exceptionArr: { exception: Error; data: Record<string, unknown> }[];
   flushCalled: boolean;
 }
 
@@ -109,10 +109,10 @@ suite("ExtHostTelemetry", function () {
     // This is the appender which the extension would contribute
     const appender: TelemetrySender = {
       sendEventData: (eventName: string, data) => {
-        functionSpy.dataArr.push({ eventName, data });
+        functionSpy.dataArr.push({ eventName, data: data ?? {} });
       },
       sendErrorData: (exception, data) => {
-        functionSpy.exceptionArr.push({ exception, data });
+        functionSpy.exceptionArr.push({ exception, data: data ?? {} });
       },
       flush: () => {
         functionSpy.flushCalled = true;
@@ -133,23 +133,25 @@ suite("ExtHostTelemetry", function () {
   };
 
   test("Validate sender instances", function () {
-    assert.throws(() => ExtHostTelemetryLogger.validateSender(<any>null));
-    assert.throws(() => ExtHostTelemetryLogger.validateSender(<any>1));
-    assert.throws(() => ExtHostTelemetryLogger.validateSender(<any>{}));
+    const validateSender = (sender: unknown) =>
+      ExtHostTelemetryLogger.validateSender(sender as TelemetrySender);
+    assert.throws(() => validateSender(null));
+    assert.throws(() => validateSender(1));
+    assert.throws(() => validateSender({}));
     assert.throws(() => {
-      ExtHostTelemetryLogger.validateSender(<any>{
+      validateSender({
         sendErrorData: () => {},
         sendEventData: true,
       });
     });
     assert.throws(() => {
-      ExtHostTelemetryLogger.validateSender(<any>{
+      validateSender({
         sendErrorData: 123,
         sendEventData: () => {},
       });
     });
     assert.throws(() => {
-      ExtHostTelemetryLogger.validateSender(<any>{
+      validateSender({
         sendErrorData: () => {},
         sendEventData: () => {},
         flush: true,
@@ -406,11 +408,15 @@ suite("ExtHostTelemetry", function () {
     });
     assert.strictEqual(functionSpy.dataArr.length, 3);
     assert.strictEqual(
-      functionSpy.dataArr[2].data.properties["common.foo"],
+      (functionSpy.dataArr[2].data.properties as Record<string, unknown>)[
+        "common.foo"
+      ],
       "bar",
     );
     assert.strictEqual(
-      functionSpy.dataArr[2].data.properties["common.product"],
+      (functionSpy.dataArr[2].data.properties as Record<string, unknown>)[
+        "common.product"
+      ],
       "test",
     );
 

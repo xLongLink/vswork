@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { handleAsync } from "@vswork/core/common/errors.js";
-import { Barrier } from "@vswork/core/common/async.js";
+import { asPromise, Barrier } from "@vswork/core/common/async.js";
 import {
   isUriComponents,
   URI,
@@ -149,16 +149,18 @@ class SCMInputBoxContentProvider
     );
   }
 
-  async provideTextContent(resource: URI): Promise<ITextModel | null> {
-    const existing = this.modelService.getModel(resource);
-    if (existing) {
-      return existing;
-    }
-    return this.modelService.createModel(
-      "",
-      this.languageService.createById("scminput"),
-      resource,
-    );
+  provideTextContent(resource: URI): Promise<ITextModel | null> {
+    return asPromise(() => {
+      const existing = this.modelService.getModel(resource);
+      if (existing) {
+        return existing;
+      }
+      return this.modelService.createModel(
+        "",
+        this.languageService.createById("scminput"),
+        resource,
+      );
+    });
   }
 }
 
@@ -531,7 +533,7 @@ class MainThreadSCMProvider implements ISCMProvider {
 
   private readonly _groupsByHandle: {
     [handle: number]: MainThreadSCMResourceGroup;
-  } = Object.create(null);
+  } = Object.create(null) as Record<string, never>;
 
   // get groups(): ISequence<ISCMResourceGroup> {
   // 	return {

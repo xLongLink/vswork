@@ -95,7 +95,7 @@ suite("ExtHostLanguageFeatures", function () {
   const disposables = new DisposableStore();
   let rpcProtocol: TestRPCProtocol;
   let languageFeaturesService: ILanguageFeaturesService;
-  let originalErrorHandler: (e: any) => any;
+  let originalErrorHandler: (e: unknown) => void;
   let instantiationService: TestInstantiationService;
   let extHostDocumentsAndEditors: ExtHostDocumentsAndEditors;
 
@@ -466,7 +466,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentSymbolProvider {
-          provideDocumentSymbols(): any {
+          provideDocumentSymbols(): never {
             throw new Error("evil document symbol provider");
           }
         })(),
@@ -477,13 +477,13 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentSymbolProvider {
-          provideDocumentSymbols(): any {
+          provideDocumentSymbols() {
             return [
               new types.SymbolInformation(
                 "test",
                 types.SymbolKind.Field,
                 new types.Range(0, 0, 0, 0),
-              ),
+              ) as vscode.SymbolInformation,
             ];
           }
         })(),
@@ -507,13 +507,13 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentSymbolProvider {
-          provideDocumentSymbols(): any {
+          provideDocumentSymbols() {
             return [
               new types.SymbolInformation(
                 "test",
                 types.SymbolKind.Field,
                 new types.Range(0, 0, 0, 0),
-              ),
+              ) as vscode.SymbolInformation,
             ];
           }
         })(),
@@ -602,7 +602,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         {
-          provideDocumentSymbols: (_doc, _token): any => {
+          provideDocumentSymbols: (_doc, _token) => {
             return symbols.map((s) => {
               return new types.SymbolInformation(
                 s.name,
@@ -613,7 +613,7 @@ suite("ExtHostLanguageFeatures", function () {
                   s.range.endLineNumber - 1,
                   s.range.endColumn - 1,
                 ),
-              );
+              ) as vscode.SymbolInformation;
             });
           },
         },
@@ -828,7 +828,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CodeLensProvider {
-            provideCodeLenses(): any {
+            provideCodeLenses(): never {
               throw new Error("evil");
             }
           })(),
@@ -864,7 +864,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CodeLensProvider {
-            provideCodeLenses(): any {
+            provideCodeLenses() {
               return [
                 new types.CodeLens(new types.Range(0, 0, 0, 0), {
                   command: "id",
@@ -872,7 +872,7 @@ suite("ExtHostLanguageFeatures", function () {
                 }),
               ];
             }
-            resolveCodeLens(): any {
+            resolveCodeLens(): never {
               assert.ok(false, "do not resolve");
             }
           })(),
@@ -942,7 +942,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DefinitionProvider {
-          provideDefinition(): any {
+          provideDefinition() {
             return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
           }
         })(),
@@ -974,7 +974,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DefinitionProvider {
-          provideDefinition(): any {
+          provideDefinition() {
             return [new types.Location(model.uri, new types.Range(1, 1, 1, 1))];
           }
         })(),
@@ -985,7 +985,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DefinitionProvider {
-          provideDefinition(): any {
+          provideDefinition() {
             return new types.Location(model.uri, new types.Range(2, 1, 1, 1));
           }
         })(),
@@ -1009,7 +1009,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DefinitionProvider {
-          provideDefinition(): any {
+          provideDefinition() {
             return [
               new types.Location(
                 URI.parse("far://first"),
@@ -1026,7 +1026,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DefinitionProvider {
-          provideDefinition(): any {
+          provideDefinition() {
             return new types.Location(
               URI.parse("far://second"),
               new types.Range(1, 2, 3, 4),
@@ -1056,7 +1056,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DefinitionProvider {
-          provideDefinition(): any {
+          provideDefinition(): never {
             throw new Error("evil provider");
           }
         })(),
@@ -1067,7 +1067,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DefinitionProvider {
-          provideDefinition(): any {
+          provideDefinition() {
             return new types.Location(model.uri, new types.Range(1, 1, 1, 1));
           }
         })(),
@@ -1093,7 +1093,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DeclarationProvider {
-          provideDeclaration(): any {
+          provideDeclaration() {
             return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
           }
         })(),
@@ -1127,7 +1127,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.ImplementationProvider {
-          provideImplementation(): any {
+          provideImplementation() {
             return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
           }
         })(),
@@ -1161,7 +1161,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.TypeDefinitionProvider {
-          provideTypeDefinition(): any {
+          provideTypeDefinition() {
             return [new types.Location(model.uri, new types.Range(1, 2, 3, 4))];
           }
         })(),
@@ -1195,7 +1195,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.HoverProvider {
-          provideHover(): any {
+          provideHover() {
             return new types.Hover("Hello");
           }
         })(),
@@ -1225,7 +1225,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.HoverProvider {
-          provideHover(): any {
+          provideHover() {
             return new types.Hover("Hello", new types.Range(3, 0, 8, 7));
           }
         })(),
@@ -1255,7 +1255,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.HoverProvider {
-          provideHover(): any {
+          provideHover() {
             return new types.Hover("registered first");
           }
         })(),
@@ -1267,7 +1267,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.HoverProvider {
-          provideHover(): any {
+          provideHover() {
             return new types.Hover("registered second");
           }
         })(),
@@ -1293,7 +1293,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.HoverProvider {
-          provideHover(): any {
+          provideHover(): never {
             throw new Error("evil");
           }
         })(),
@@ -1304,7 +1304,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.HoverProvider {
-          provideHover(): any {
+          provideHover() {
             return new types.Hover("Hello");
           }
         })(),
@@ -1329,7 +1329,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentHighlightProvider {
-          provideDocumentHighlights(): any {
+          provideDocumentHighlights() {
             return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
           }
         })(),
@@ -1361,7 +1361,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentHighlightProvider {
-          provideDocumentHighlights(): any {
+          provideDocumentHighlights() {
             return undefined;
           }
         })(),
@@ -1372,7 +1372,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         "*",
         new (class implements vscode.DocumentHighlightProvider {
-          provideDocumentHighlights(): any {
+          provideDocumentHighlights() {
             return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
           }
         })(),
@@ -1404,7 +1404,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentHighlightProvider {
-          provideDocumentHighlights(): any {
+          provideDocumentHighlights() {
             return [new types.DocumentHighlight(new types.Range(0, 0, 0, 2))];
           }
         })(),
@@ -1415,7 +1415,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         "*",
         new (class implements vscode.DocumentHighlightProvider {
-          provideDocumentHighlights(): any {
+          provideDocumentHighlights() {
             return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
           }
         })(),
@@ -1447,7 +1447,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentHighlightProvider {
-          provideDocumentHighlights(): any {
+          provideDocumentHighlights(): never {
             throw new Error("evil");
           }
         })(),
@@ -1459,7 +1459,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentHighlightProvider {
-          provideDocumentHighlights(): any {
+          provideDocumentHighlights() {
             return [new types.DocumentHighlight(new types.Range(0, 0, 0, 4))];
           }
         })(),
@@ -1485,7 +1485,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.ReferenceProvider {
-          provideReferences(): any {
+          provideReferences() {
             return [
               new types.Location(
                 URI.parse("far://register/first"),
@@ -1502,7 +1502,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.ReferenceProvider {
-          provideReferences(): any {
+          provideReferences() {
             return [
               new types.Location(
                 URI.parse("far://register/second"),
@@ -1535,7 +1535,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.ReferenceProvider {
-          provideReferences(): any {
+          provideReferences() {
             return [new types.Location(model.uri, new types.Position(0, 0))];
           }
         })(),
@@ -1568,7 +1568,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.ReferenceProvider {
-          provideReferences(): any {
+          provideReferences(): never {
             throw new Error("evil");
           }
         })(),
@@ -1579,7 +1579,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.ReferenceProvider {
-          provideReferences(): any {
+          provideReferences() {
             return [new types.Location(model.uri, new types.Range(0, 0, 0, 0))];
           }
         })(),
@@ -1682,8 +1682,12 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CodeActionProvider {
-            provideCodeActions(): any {
-              return [undefined, null, { command: "test", title: "Testing" }];
+            provideCodeActions() {
+              return [
+                undefined,
+                null,
+                { command: "test", title: "Testing" },
+              ] as vscode.Command[];
             }
           })(),
         ),
@@ -1714,7 +1718,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CodeActionProvider {
-            provideCodeActions(): any {
+            provideCodeActions(): never {
               throw new Error("evil");
             }
           })(),
@@ -1725,7 +1729,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CodeActionProvider {
-            provideCodeActions(): any {
+            provideCodeActions() {
               return [{ command: "test", title: "Testing" }];
             }
           })(),
@@ -1757,7 +1761,7 @@ suite("ExtHostLanguageFeatures", function () {
       extHost.registerWorkspaceSymbolProvider(
         defaultExtension,
         new (class implements vscode.WorkspaceSymbolProvider {
-          provideWorkspaceSymbols(): any {
+          provideWorkspaceSymbols(): never {
             throw new Error("evil");
           }
         })(),
@@ -1768,13 +1772,13 @@ suite("ExtHostLanguageFeatures", function () {
       extHost.registerWorkspaceSymbolProvider(
         defaultExtension,
         new (class implements vscode.WorkspaceSymbolProvider {
-          provideWorkspaceSymbols(): any {
+          provideWorkspaceSymbols() {
             return [
               new types.SymbolInformation(
                 "testing",
                 types.SymbolKind.Array,
                 new types.Range(0, 0, 1, 1),
-              ),
+              ) as vscode.SymbolInformation,
             ];
           }
         })(),
@@ -1794,14 +1798,14 @@ suite("ExtHostLanguageFeatures", function () {
       extHost.registerWorkspaceSymbolProvider(
         defaultExtension,
         new (class implements vscode.WorkspaceSymbolProvider {
-          provideWorkspaceSymbols(): any {
+          provideWorkspaceSymbols() {
             return [
               new types.SymbolInformation(
                 "ONE",
                 types.SymbolKind.Array,
                 undefined,
                 new types.Location(uri, new types.Range(0, 0, 1, 1)),
-              ),
+              ) as vscode.SymbolInformation,
             ];
           }
         })(),
@@ -1812,14 +1816,14 @@ suite("ExtHostLanguageFeatures", function () {
       extHost.registerWorkspaceSymbolProvider(
         defaultExtension,
         new (class implements vscode.WorkspaceSymbolProvider {
-          provideWorkspaceSymbols(): any {
+          provideWorkspaceSymbols() {
             return [
               new types.SymbolInformation(
                 "ONE",
                 types.SymbolKind.Array,
                 undefined,
                 new types.Location(uri, new types.Range(0, 0, 1, 1)),
-              ),
+              ) as vscode.SymbolInformation,
             ]; // get de-duped
           }
         })(),
@@ -1830,14 +1834,14 @@ suite("ExtHostLanguageFeatures", function () {
       extHost.registerWorkspaceSymbolProvider(
         defaultExtension,
         new (class implements vscode.WorkspaceSymbolProvider {
-          provideWorkspaceSymbols(): any {
+          provideWorkspaceSymbols() {
             return [
               new types.SymbolInformation(
                 "ONE",
                 types.SymbolKind.Array,
                 undefined,
                 new types.Location(uri, undefined!),
-              ),
+              ) as vscode.SymbolInformation,
             ]; // NO dedupe because of resolve
           }
           resolveWorkspaceSymbol(a: vscode.SymbolInformation) {
@@ -1851,14 +1855,14 @@ suite("ExtHostLanguageFeatures", function () {
       extHost.registerWorkspaceSymbolProvider(
         defaultExtension,
         new (class implements vscode.WorkspaceSymbolProvider {
-          provideWorkspaceSymbols(): any {
+          provideWorkspaceSymbols() {
             return [
               new types.SymbolInformation(
                 "ONE",
                 types.SymbolKind.Struct,
                 undefined,
                 new types.Location(uri, new types.Range(0, 0, 1, 1)),
-              ),
+              ) as vscode.SymbolInformation,
             ]; // NO dedupe because of kind
           }
         })(),
@@ -1874,15 +1878,11 @@ suite("ExtHostLanguageFeatures", function () {
 
   test("Rename, evil provider 0/2", async () => {
     disposables.add(
-      extHost.registerRenameProvider(
-        defaultExtension,
-        defaultSelector,
-        new (class implements vscode.RenameProvider {
-          provideRenameEdits(): any {
-            throw new (class Foo {})();
-          }
-        })(),
-      ),
+      extHost.registerRenameProvider(defaultExtension, defaultSelector, {
+        provideRenameEdits: sinon
+          .stub<[], never>()
+          .throws(new (class Foo {})()),
+      }),
     );
 
     await rpcProtocol.sync();
@@ -1905,7 +1905,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.RenameProvider {
-          provideRenameEdits(): any {
+          provideRenameEdits(): never {
             throw Error("evil");
           }
         })(),
@@ -1928,7 +1928,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         "*",
         new (class implements vscode.RenameProvider {
-          provideRenameEdits(): any {
+          provideRenameEdits(): never {
             throw Error("evil");
           }
         })(),
@@ -1940,7 +1940,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.RenameProvider {
-          provideRenameEdits(): any {
+          provideRenameEdits() {
             const edit = new types.WorkspaceEdit();
             edit.replace(model.uri, new types.Range(0, 0, 0, 0), "testing");
             return edit;
@@ -1965,7 +1965,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         "*",
         new (class implements vscode.RenameProvider {
-          provideRenameEdits(): any {
+          provideRenameEdits() {
             const edit = new types.WorkspaceEdit();
             edit.replace(model.uri, new types.Range(0, 0, 0, 0), "testing");
             edit.replace(model.uri, new types.Range(1, 0, 1, 0), "testing");
@@ -1980,7 +1980,9 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.RenameProvider {
-          provideRenameEdits(): any {}
+          provideRenameEdits() {
+            return undefined;
+          }
         })(),
       ),
     );
@@ -2031,7 +2033,7 @@ suite("ExtHostLanguageFeatures", function () {
             _position: vscode.Position,
           ): vscode.ProviderResult<vscode.Range> {
             called[2] = true;
-            return Promise.reject("Cannot rename this symbol2.");
+            return Promise.reject(new Error("Cannot rename this symbol2."));
           }
           provideRenameEdits(): vscode.ProviderResult<vscode.WorkspaceEdit> {
             called[3] = true;
@@ -2114,7 +2116,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.SignatureHelpProvider {
-          provideSignatureHelp(): any {
+          provideSignatureHelp() {
             return undefined;
           }
         })(),
@@ -2159,7 +2161,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.SignatureHelpProvider {
-          provideSignatureHelp(): any {
+          provideSignatureHelp(): never {
             throw new Error("evil");
           }
         })(),
@@ -2190,7 +2192,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           "*",
           new (class implements vscode.CompletionItemProvider {
-            provideCompletionItems(): any {
+            provideCompletionItems() {
               return [new types.CompletionItem("testing1")];
             }
           })(),
@@ -2203,7 +2205,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CompletionItemProvider {
-            provideCompletionItems(): any {
+            provideCompletionItems() {
               return [new types.CompletionItem("testing2")];
             }
           })(),
@@ -2236,7 +2238,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           "*",
           new (class implements vscode.CompletionItemProvider {
-            provideCompletionItems(): any {
+            provideCompletionItems() {
               return [new types.CompletionItem("weak-selector")]; // weaker selector but result
             }
           })(),
@@ -2249,7 +2251,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CompletionItemProvider {
-            provideCompletionItems(): any {
+            provideCompletionItems() {
               return []; // stronger selector but not a good result;
             }
           })(),
@@ -2282,7 +2284,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CompletionItemProvider {
-            provideCompletionItems(): any {
+            provideCompletionItems() {
               return [new types.CompletionItem("strong-1")];
             }
           })(),
@@ -2295,7 +2297,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CompletionItemProvider {
-            provideCompletionItems(): any {
+            provideCompletionItems() {
               return [new types.CompletionItem("strong-2")];
             }
           })(),
@@ -2329,7 +2331,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CompletionItemProvider {
-            provideCompletionItems(): any {
+            provideCompletionItems(): never {
               throw new Error("evil");
             }
           })(),
@@ -2342,7 +2344,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CompletionItemProvider {
-            provideCompletionItems(): any {
+            provideCompletionItems() {
               return [new types.CompletionItem("testing")];
             }
           })(),
@@ -2374,7 +2376,7 @@ suite("ExtHostLanguageFeatures", function () {
           defaultExtension,
           defaultSelector,
           new (class implements vscode.CompletionItemProvider {
-            provideCompletionItems(): any {
+            provideCompletionItems() {
               return new types.CompletionList(
                 [new types.CompletionItem("hello")],
                 true,
@@ -2420,7 +2422,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentFormattingEditProvider {
-          provideDocumentFormattingEdits(): any {
+          provideDocumentFormattingEdits() {
             return [
               new types.TextEdit(new types.Range(0, 0, 0, 0), "testing"),
               types.TextEdit.setEndOfLine(types.EndOfLine.LF),
@@ -2463,7 +2465,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentFormattingEditProvider {
-          provideDocumentFormattingEdits(): any {
+          provideDocumentFormattingEdits(): never {
             throw new Error("evil");
           }
         })(),
@@ -2486,7 +2488,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentFormattingEditProvider {
-          provideDocumentFormattingEdits(): any {
+          provideDocumentFormattingEdits() {
             return undefined;
           }
         })(),
@@ -2498,7 +2500,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentFormattingEditProvider {
-          provideDocumentFormattingEdits(): any {
+          provideDocumentFormattingEdits() {
             return [new types.TextEdit(new types.Range(0, 0, 0, 0), "testing")];
           }
         })(),
@@ -2510,7 +2512,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentFormattingEditProvider {
-          provideDocumentFormattingEdits(): any {
+          provideDocumentFormattingEdits() {
             return undefined;
           }
         })(),
@@ -2542,7 +2544,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentRangeFormattingEditProvider {
-          provideDocumentRangeFormattingEdits(): any {
+          provideDocumentRangeFormattingEdits() {
             return [new types.TextEdit(new types.Range(0, 0, 0, 0), "testing")];
           }
         })(),
@@ -2575,7 +2577,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentRangeFormattingEditProvider {
-          provideDocumentRangeFormattingEdits(): any {
+          provideDocumentRangeFormattingEdits() {
             return [new types.TextEdit(new types.Range(0, 0, 0, 0), "range")];
           }
         })(),
@@ -2586,7 +2588,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentRangeFormattingEditProvider {
-          provideDocumentRangeFormattingEdits(): any {
+          provideDocumentRangeFormattingEdits() {
             return [new types.TextEdit(new types.Range(2, 3, 4, 5), "range2")];
           }
         })(),
@@ -2597,7 +2599,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentFormattingEditProvider {
-          provideDocumentFormattingEdits(): any {
+          provideDocumentFormattingEdits() {
             return [new types.TextEdit(new types.Range(0, 0, 1, 1), "doc")];
           }
         })(),
@@ -2627,7 +2629,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentRangeFormattingEditProvider {
-          provideDocumentRangeFormattingEdits(): any {
+          provideDocumentRangeFormattingEdits(): never {
             throw new Error("evil");
           }
         })(),
@@ -2651,10 +2653,12 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.OnTypeFormattingEditProvider {
-          provideOnTypeFormattingEdits(): any {
-            return [
-              new types.TextEdit(new types.Range(0, 0, 0, 0), arguments[2]),
-            ];
+          provideOnTypeFormattingEdits(
+            _doc: vscode.TextDocument,
+            _pos: vscode.Position,
+            ch: string,
+          ) {
+            return [new types.TextEdit(new types.Range(0, 0, 0, 0), ch)];
           }
         })(),
         [";"],
@@ -2743,7 +2747,7 @@ suite("ExtHostLanguageFeatures", function () {
         defaultExtension,
         defaultSelector,
         new (class implements vscode.DocumentLinkProvider {
-          provideDocumentLinks(): any {
+          provideDocumentLinks(): never {
             throw new Error();
           }
         })(),
@@ -2855,7 +2859,7 @@ suite("ExtHostLanguageFeatures", function () {
         new types.Range(0, 10, 0, 18),
         new types.SelectionRange(new types.Range(0, 11, 0, 18)),
       );
-      assert.ok(false, String(_a));
+      assert.ok(false, JSON.stringify(_a));
     } catch {
       assert.ok(true);
     }

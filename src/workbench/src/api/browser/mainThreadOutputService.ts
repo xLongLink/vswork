@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import {
@@ -92,71 +93,74 @@ export class MainThreadOutputService
     setVisibleChannel();
   }
 
-  public async $register(
+  public $register(
     label: string,
     file: UriComponents,
     languageId: string | undefined,
     extensionId: string,
   ): Promise<string> {
-    const idCounter =
-      (MainThreadOutputService._extensionIdPool.get(extensionId) || 0) + 1;
-    MainThreadOutputService._extensionIdPool.set(extensionId, idCounter);
-    const id = `extension-output-${extensionId}-#${idCounter}-${label}`;
-    const resource = URI.revive(file);
+    return asPromise(() => {
+      const idCounter =
+        (MainThreadOutputService._extensionIdPool.get(extensionId) || 0) + 1;
+      MainThreadOutputService._extensionIdPool.set(extensionId, idCounter);
+      const id = `extension-output-${extensionId}-#${idCounter}-${label}`;
+      const resource = URI.revive(file);
 
-    Registry.as<IOutputChannelRegistry>(
-      Extensions.OutputChannels,
-    ).registerChannel({
-      id,
-      label,
-      source: { resource },
-      log: false,
-      languageId,
-      extensionId,
+      Registry.as<IOutputChannelRegistry>(
+        Extensions.OutputChannels,
+      ).registerChannel({
+        id,
+        label,
+        source: { resource },
+        log: false,
+        languageId,
+        extensionId,
+      });
+      this._register(toDisposable(handleAsync(() => this.$dispose(id))));
+      return id;
     });
-    this._register(toDisposable(handleAsync(() => this.$dispose(id))));
-    return id;
   }
 
-  public async $update(
+  public $update(
     channelId: string,
     mode: OutputChannelUpdateMode,
     till?: number,
   ): Promise<void> {
-    const channel = this._getChannel(channelId);
-    if (channel) {
-      if (mode === OutputChannelUpdateMode.Append) {
-        channel.update(mode);
-      } else if (isNumber(till)) {
-        channel.update(mode, till);
+    return asPromise(() => {
+      const channel = this._getChannel(channelId);
+      if (channel) {
+        if (mode === OutputChannelUpdateMode.Append) {
+          channel.update(mode);
+        } else if (isNumber(till)) {
+          channel.update(mode, till);
+        }
       }
-    }
+    });
   }
 
-  public async $reveal(
-    channelId: string,
-    preserveFocus: boolean,
-  ): Promise<void> {
-    const channel = this._getChannel(channelId);
-    if (!channel) {
-      return;
-    }
+  public $reveal(channelId: string, preserveFocus: boolean): Promise<void> {
+    return asPromise(() => {
+      const channel = this._getChannel(channelId);
+      if (!channel) {
+        return;
+      }
 
-    const viewsToShowQuietly =
-      this._configurationService.getValue<Record<string, boolean> | undefined>(
-        "workbench.view.showQuietly",
-      ) ?? {};
-    if (
-      !this._viewsService.isViewVisible(OUTPUT_VIEW_ID) &&
-      viewsToShowQuietly[OUTPUT_VIEW_ID]
-    ) {
-      this._showChannelQuietly(channel);
-      return;
-    }
+      const viewsToShowQuietly =
+        this._configurationService.getValue<
+          Record<string, boolean> | undefined
+        >("workbench.view.showQuietly") ?? {};
+      if (
+        !this._viewsService.isViewVisible(OUTPUT_VIEW_ID) &&
+        viewsToShowQuietly[OUTPUT_VIEW_ID]
+      ) {
+        this._showChannelQuietly(channel);
+        return;
+      }
 
-    this._outputService
-      .showChannel(channel.id, preserveFocus)
-      ?.catch(onUnexpectedError);
+      this._outputService
+        .showChannel(channel.id, preserveFocus)
+        ?.catch(onUnexpectedError);
+    });
   }
 
   // Show status bar indicator
@@ -196,18 +200,22 @@ export class MainThreadOutputService
     }
   }
 
-  public async $close(channelId: string): Promise<void> {
-    if (this._viewsService.isViewVisible(OUTPUT_VIEW_ID)) {
-      const activeChannel = this._outputService.getActiveChannel();
-      if (activeChannel && channelId === activeChannel.id) {
-        this._viewsService.closeView(OUTPUT_VIEW_ID);
+  public $close(channelId: string): Promise<void> {
+    return asPromise(() => {
+      if (this._viewsService.isViewVisible(OUTPUT_VIEW_ID)) {
+        const activeChannel = this._outputService.getActiveChannel();
+        if (activeChannel && channelId === activeChannel.id) {
+          this._viewsService.closeView(OUTPUT_VIEW_ID);
+        }
       }
-    }
+    });
   }
 
-  public async $dispose(channelId: string): Promise<void> {
-    const channel = this._getChannel(channelId);
-    channel?.dispose();
+  public $dispose(channelId: string): Promise<void> {
+    return asPromise(() => {
+      const channel = this._getChannel(channelId);
+      channel?.dispose();
+    });
   }
 
   private _getChannel(channelId: string): IOutputChannel | undefined {

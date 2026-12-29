@@ -110,7 +110,7 @@ export class MainThreadWebviewsViews
             options.serializeBuffersForPostMessage,
         });
 
-        let state = undefined;
+        let state: unknown;
         if (webviewView.webview.state) {
           try {
             state = JSON.parse(webviewView.webview.state);
