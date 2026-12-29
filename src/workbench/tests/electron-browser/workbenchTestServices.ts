@@ -116,6 +116,7 @@ export class TestSharedProcessService implements ISharedProcessService {
 }
 
 export class TestNativeHostService implements INativeHostService {
+    async closeProject(): Promise<void> {}
     declare readonly _serviceBrand: undefined;
 
     readonly windowId = -1;

@@ -642,7 +642,7 @@ export class CodeApplication extends Disposable {
             }
 
             // Check to see if the request comes from one of the main windows (or shared process) and not from embedded content
-            const windows = getAllWindowsExcludingOffscreen();
+            const windows = [...getAllWindowsExcludingOffscreen(), ...this.windowsMainService.getWindows()];
             for (const window of windows) {
                 if (frame.processId === window.webContents.mainFrame.processId) {
                     return true;
@@ -665,7 +665,7 @@ export class CodeApplication extends Disposable {
             // Check to see if the request comes from one of the main editor windows.
             for (const window of this.windowsMainService.getWindows()) {
                 if (window.win) {
-                    if (frame.processId === window.win.webContents.mainFrame.processId) {
+                    if (frame.processId === window.webContents.mainFrame.processId) {
                         return true;
                     }
                 }

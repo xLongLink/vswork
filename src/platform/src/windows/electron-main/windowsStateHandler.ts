@@ -29,6 +29,7 @@ import {
 import { IWindowsMainService } from './windows.js';
 
 export interface IWindowState {
+    projectGroup?: number;
     readonly windowId?: number;
     workspace?: IWorkspaceIdentifier;
     folderUri?: URI;
@@ -54,6 +55,7 @@ interface ISerializedWindowsState {
 }
 
 interface ISerializedWindowState {
+    readonly projectGroup?: number;
     readonly workspaceIdentifier?: { id: string; configURIPath: string };
     readonly folder?: string;
     readonly backupPath?: string;
@@ -94,6 +96,7 @@ export class WindowsStateHandler extends Disposable {
     private nextExactRestore: IExactRestoreState | undefined = undefined;
 
     private lastClosedState: IWindowState | undefined = undefined;
+    private lastClosedProjects: IWindowState[] = [];
 
     private shuttingDown = false;
 
@@ -175,6 +178,7 @@ export class WindowsStateHandler extends Disposable {
                     // otherwise closing the last window, opening a new window and then quitting would
                     // use the state of the previously closed window when restarting.
                     this.lastClosedState = undefined;
+                    this.lastClosedProjects = [];
                 }
             })
         );
@@ -235,7 +239,7 @@ export class WindowsStateHandler extends Disposable {
         const exact = !!this.nextExactRestore;
 
         const currentWindowsState: IWindowsState = {
-            openedWindows: [],
+            openedWindows: this.lastClosedProjects,
             lastPluginDevelopmentHostWindow: this._state.lastPluginDevelopmentHostWindow,
             lastActiveWindow: this.lastClosedState
         };
@@ -354,7 +358,13 @@ export class WindowsStateHandler extends Disposable {
         // before quitting, we need to remember the UI state of this window to be able to persist it.
         // On macOS we keep the last closed window state ready in case the user wants to quit right after or
         // wants to open another window, in which case we use this state over the persisted one.
-        if (this.windowsMainService.getWindowCount() === 1) {
+        if (
+            window.projects?.windows.length > 1 &&
+            this.windowsMainService.getWindowCount() === window.projects.windows.length
+        ) {
+            this.lastClosedState = this.toWindowState(window.projects.active);
+            this.lastClosedProjects = window.projects.windows.map((project) => this.toWindowState(project));
+        } else if (this.windowsMainService.getWindowCount() === 1) {
             this.lastClosedState = state;
         }
     }
@@ -362,6 +372,7 @@ export class WindowsStateHandler extends Disposable {
     private toWindowState(window: ICodeWindow, exact = false): IWindowState {
         return {
             windowId: window.id,
+            projectGroup: window.projects?.windows.length > 1 ? window.win?.id : undefined,
             workspace: isWorkspaceIdentifier(window.openedWorkspace) ? window.openedWorkspace : undefined,
             folderUri: isSingleFolderWorkspaceIdentifier(window.openedWorkspace)
                 ? window.openedWorkspace.uri
@@ -571,6 +582,9 @@ export function restoreWindowsState(data: ISerializedWindowsState | undefined): 
 
 function restoreWindowState(windowState: ISerializedWindowState): IWindowState {
     const result: IWindowState = { uiState: windowState.uiState };
+    if (windowState.projectGroup !== undefined) {
+        result.projectGroup = windowState.projectGroup;
+    }
     if (windowState.backupPath) {
         result.backupPath = windowState.backupPath;
     }
@@ -605,6 +619,7 @@ export function getWindowsStateStoreData(windowsState: IWindowsState): IWindowsS
 
 function serializeWindowState(windowState: IWindowState): ISerializedWindowState {
     return {
+        projectGroup: windowState.projectGroup,
         workspaceIdentifier: windowState.workspace && {
             id: windowState.workspace.id,
             configURIPath: windowState.workspace.configPath.toString()

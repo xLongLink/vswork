@@ -26,7 +26,6 @@ import {
     originalFSPath,
     removeTrailingPathSeparator
 } from '@vswork/core/common/resources.js';
-import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { getNLSLanguage, getNLSMessages, localize } from '@vswork/core/nls.js';
 import { addUNCHostToAllowlist } from '@vswork/core/node/unc.js';
@@ -109,6 +108,7 @@ import { IWindowState, WindowsStateHandler } from './windowsStateHandler.js';
 type RestoreWindowsSetting = 'preserve' | 'all' | 'folders' | 'one' | 'none';
 
 interface IOpenBrowserWindowOptions {
+    readonly projectHost?: ICodeWindow;
     readonly userEnv?: IProcessEnvironment;
     readonly cli?: NativeParsedArgs;
 
@@ -262,6 +262,8 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
     );
     readonly onDidTriggerSystemContextMenu = this._onDidTriggerSystemContextMenu.event;
 
+    private readonly projectChange = this._register(new Emitter<{ previous: number; current: number }>());
+    readonly onDidSwitchProject = this.projectChange.event;
     private readonly windows = new Map<number, ICodeWindow>();
 
     private readonly windowsStateHandler: WindowsStateHandler;
@@ -811,6 +813,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
         const allFoldersToOpen = distinct(foldersToOpen, (folder) =>
             extUriBiasedIgnorePathCase.getComparisonKey(folder.workspace.uri)
         ); // prevent duplicates
+        const restoredGroups = new Map<number, ICodeWindow>();
         if (allFoldersToOpen.length > 0) {
             // Check for existing instances
             const windowsOnFolderPath = coalesce(
@@ -853,16 +856,21 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
                     ? filesToOpen
                     : undefined;
 
-                // Do open folder
-                addUsedWindow(
-                    await this.doOpenFolderOrWorkspace(
-                        openConfig,
-                        folderToOpen,
-                        openFolderInNewWindow,
-                        filesToOpenInWindow
-                    ),
-                    !!filesToOpenInWindow
+                const group = openConfig.initialStartup
+                    ? this.windowsStateHandler.state.openedWindows.find((entry) =>
+                          extUriBiasedIgnorePathCase.isEqual(entry.folderUri, folderToOpen.workspace.uri)
+                      )?.projectGroup
+                    : undefined;
+                const opened = await this.doOpenFolderOrWorkspace(
+                    group === undefined ? openConfig : { ...openConfig, projectHost: restoredGroups.get(group) },
+                    folderToOpen,
+                    openFolderInNewWindow,
+                    filesToOpenInWindow
                 );
+                if (group !== undefined && !restoredGroups.has(group)) {
+                    restoredGroups.set(group, opened);
+                }
+                addUsedWindow(opened, !!filesToOpenInWindow);
 
                 openFolderInNewWindow = true; // any other folders to open must open in new window then
             }
@@ -872,6 +880,12 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
         const allEmptyToRestore = distinct(emptyToRestore, (info) => info.backupFolder); // prevent duplicates
         if (allEmptyToRestore.length > 0) {
             for (const emptyWindowBackupInfo of allEmptyToRestore) {
+                const group = openConfig.initialStartup
+                    ? this.windowsStateHandler.state.openedWindows.find(
+                          (entry) =>
+                              entry.backupPath && basename(entry.backupPath) === emptyWindowBackupInfo.backupFolder
+                      )?.projectGroup
+                    : undefined;
                 const remoteAuthority = emptyWindowBackupInfo.remoteAuthority;
                 const filesToOpenInWindow = isEqualAuthority(filesToOpen?.remoteAuthority, remoteAuthority)
                     ? filesToOpen
@@ -879,7 +893,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
                 addUsedWindow(
                     await this.doOpenEmpty(
-                        openConfig,
+                        group === undefined ? openConfig : { ...openConfig, projectHost: restoredGroups.get(group) },
                         true,
                         remoteAuthority,
                         filesToOpenInWindow,
@@ -988,6 +1002,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
         const resolved = this.resolveContextWindow(openConfig, forceNewWindow);
 
         return this.openInBrowserWindow({
+            projectHost: emptyWindowBackupInfo ? openConfig.projectHost : undefined,
             userEnv: openConfig.userEnv,
             cli: openConfig.cli,
             initialStartup: openConfig.initialStartup,
@@ -1061,6 +1076,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
         }
 
         return this.openInBrowserWindow({
+            projectHost: openConfig.projectHost,
             workspace: folderOrWorkspace.workspace,
             ...folderLocation,
             userEnv: openConfig.userEnv,
@@ -1869,7 +1885,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
             this.userDataProfilesMainService.defaultProfile;
 
         let window: ICodeWindow | undefined;
-        if (!options.forceNewWindow && !options.forceNewTabbedWindow) {
+        if (!options.projectHost && !options.forceNewWindow && !options.forceNewTabbedWindow) {
             window = options.windowToUse || lastActiveWindow;
             if (window) {
                 window.focus();
@@ -1960,6 +1976,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
             // Create the window
             mark('code/willCreateCodeWindow');
             const createdWindow = (window = this.instantiationService.createInstance(CodeWindow, {
+                projectHost: options.projectHost,
                 state,
                 extensionDevelopmentPath: configuration.extensionDevelopmentPath,
                 isExtensionTestHost: !!configuration.extensionTestsPath,
@@ -1987,6 +2004,9 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
             // Window Events
             const disposables = new DisposableStore();
+            if (!options.projectHost) {
+                disposables.add(createdWindow.projects.onDidChange((event) => this.projectChange.fire(event)));
+            }
             disposables.add(createdWindow.onDidSignalReady(() => this._onDidSignalReadyWindow.fire(createdWindow)));
             disposables.add(
                 Event.once(createdWindow.onDidClose)(() => this.onWindowClosed(createdWindow, disposables))
@@ -2015,7 +2035,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
                 )
             );
 
-            const webContents = assertReturnsDefined(createdWindow.win?.webContents);
+            const webContents = createdWindow.webContents;
             webContents.removeAllListeners('devtools-reload-page'); // remove built in listener so we can handle this on our own
             disposables.add(
                 Event.fromNodeEventEmitter(
@@ -2068,6 +2088,9 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
             await this.doOpenInBrowserWindow(window, configuration, options, defaultProfile);
         }
 
+        if (options.projectHost && !options.initialStartup) {
+            window.focus();
+        }
         return window;
     }
 
@@ -2165,7 +2188,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
     getFocusedWindow(): ICodeWindow | undefined {
         const window = BrowserWindow.getFocusedWindow();
         if (window) {
-            return this.getWindowById(window.id);
+            return this.getWindowById(window.id)?.projects.active;
         }
 
         return undefined;
@@ -2222,14 +2245,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
     }
 
     getWindowByWebContents(webContents: WebContents): ICodeWindow | undefined {
-        const browserWindow = BrowserWindow.fromWebContents(webContents);
-        if (!browserWindow) {
-            return undefined;
-        }
-
-        const window = this.getWindowById(browserWindow.id);
-
-        return window?.matches(webContents) ? window : undefined;
+        return this.getWindows().find((window) => window.matches(webContents));
     }
 
     restoreExactlyOnNextStartup(restore: boolean): void {

@@ -13,6 +13,7 @@ import { ISerializableCommandAction } from '../../action/common/action.js';
 import { NativeParsedArgs } from '../../environment/common/argv.js';
 import { FocusMode, IApplicationBadge } from '../../native/common/native.js';
 import { IUserDataProfile } from '../../userDataProfile/common/userDataProfile.js';
+import type { ProjectViews } from '../../windows/electron-main/projectViews.js';
 import { ISingleFolderWorkspaceIdentifier, IWorkspaceIdentifier } from '../../workspace/common/workspace.js';
 import {
     DEFAULT_AUX_WINDOW_SIZE,
@@ -31,6 +32,7 @@ export interface IBaseWindow extends IDisposable {
 
     readonly id: number;
     readonly win: electron.BrowserWindow | null;
+    readonly webContents: electron.WebContents;
 
     readonly lastFocusTime: number;
     focus(options?: { mode: FocusMode }): void;
@@ -61,6 +63,8 @@ export interface IBaseWindow extends IDisposable {
 }
 
 export interface ICodeWindow extends IBaseWindow {
+    readonly projects: ProjectViews;
+    closeProject(): Promise<void>;
     readonly onWillLoad: Event<ILoadEvent>;
     readonly onDidSignalReady: Event<void>;
     readonly onDidDestroy: Event<void>;

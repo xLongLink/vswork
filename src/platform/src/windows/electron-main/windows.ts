@@ -39,6 +39,7 @@ export interface IWindowsMainService {
     readonly onDidChangeWindowsCount: Event<IWindowsCountChangedEvent>;
 
     readonly onDidOpenWindow: Event<ICodeWindow>;
+    readonly onDidSwitchProject: Event<{ previous: number; current: number }>;
     readonly onDidSignalReadyWindow: Event<ICodeWindow>;
     readonly onDidMaximizeWindow: Event<ICodeWindow>;
     readonly onDidUnmaximizeWindow: Event<ICodeWindow>;
@@ -114,6 +115,7 @@ export interface IBaseOpenConfiguration {
 }
 
 export interface IOpenConfiguration extends IBaseOpenConfiguration {
+    readonly projectHost?: ICodeWindow;
     readonly cli: NativeParsedArgs;
     readonly userEnv?: IProcessEnvironment;
     readonly urisToOpen?: IWindowOpenable[];
