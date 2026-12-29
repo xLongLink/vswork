@@ -674,7 +674,6 @@ export enum KeyCode {
 	 */
 	MAX_VALUE = 132
 }
-
 export enum MarkerSeverity {
 	Hint = 1,
 	Info = 2,

@@ -10,6 +10,7 @@ import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
 
 import { createDecorator } from '../../instantiation/common/instantiation.js';
+import { MarkerSeverity as SeverityValue } from './markerSeverity.js';
 
 export interface IMarkerReadOptions {
     owner?: string;
@@ -58,13 +59,6 @@ export interface IRelatedInformation {
 export const enum MarkerTag {
     Unnecessary = 1,
     Deprecated = 2
-}
-
-enum SeverityValue {
-    Hint = 1,
-    Info = 2,
-    Warning = 4,
-    Error = 8
 }
 
 export type MarkerSeverity = SeverityValue;

@@ -69,7 +69,8 @@ declare namespace monaco {
 		dispose(): void;
 	}
 
-#include(vs/platform/markers/common/markers.js): MarkerTag, MarkerSeverity
+#include(vs/platform/markers/common/markers.js): MarkerTag
+#include(vs/platform/markers/common/markerSeverity.js): MarkerSeverity
 #include(vs/base/common/cancellation.js): CancellationTokenSource, CancellationToken
 #include(vs/base/common/uri.js): URI, UriComponents
 #include(vs/base/common/keyCodes.js): KeyCode
