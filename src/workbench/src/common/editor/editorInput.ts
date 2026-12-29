@@ -259,11 +259,11 @@ export abstract class EditorInput extends AbstractEditorInput {
    * this operation or `undefined` to indicate that the operation
    * failed or was canceled.
    */
-  async save(
+  save(
     _group: GroupIdentifier,
     _options?: ISaveOptions,
   ): Promise<EditorInput | IUntypedEditorInput | undefined> {
-    return this;
+    return Promise.resolve(this);
   }
 
   /**
@@ -275,11 +275,11 @@ export abstract class EditorInput extends AbstractEditorInput {
    * of this operation or `undefined` to indicate that the operation
    * failed or was canceled.
    */
-  async saveAs(
+  saveAs(
     _group: GroupIdentifier,
     _options?: ISaveOptions,
   ): Promise<EditorInput | IUntypedEditorInput | undefined> {
-    return this;
+    return Promise.resolve(this);
   }
 
   /**

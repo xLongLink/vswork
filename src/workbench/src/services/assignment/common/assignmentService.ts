@@ -734,7 +734,7 @@ export class WorkbenchAssignmentService
         this.signedOutAssignmentsEndpoint = endpoint;
         void result.complete({
           status: response.status,
-          json: async () => data,
+          json: () => Promise.resolve(data),
         });
       } catch (error) {
         if (result.isSettled) {
@@ -809,28 +809,27 @@ export class WorkbenchAssignmentService
 
     // Reference the shared memento/telemetry/fetch lazily (at call time): they are assigned in
     // the constructor body after the initial setupTASClient() call has already started.
-    const service = this;
 
     const keyValueStorage: IKeyValueStorage = {
-      getValue<T>(key: string, defaultValue?: T): Promise<T | undefined> {
-        return service.keyValueStorage.getValue<T>(key, defaultValue);
+      getValue: <T>(key: string, defaultValue?: T): Promise<T | undefined> => {
+        return this.keyValueStorage.getValue<T>(key, defaultValue);
       },
-      setValue<T>(key: string, value: T): void {
+      setValue: <T>(key: string, value: T): void => {
         if (!revoked) {
-          service.keyValueStorage.setValue<T>(key, value);
+          this.keyValueStorage.setValue<T>(key, value);
         }
       },
     };
 
     const telemetry: IExperimentationTelemetry = {
-      setSharedProperty(name: string, value: string): void {
+      setSharedProperty: (name: string, value: string): void => {
         if (!revoked) {
-          service.telemetry.setSharedProperty(name, value);
+          this.telemetry.setSharedProperty(name, value);
         }
       },
-      postEvent(eventName: string, props: Map<string, string>): void {
+      postEvent: (eventName: string, props: Map<string, string>): void => {
         if (!revoked) {
-          service.telemetry.postEvent(eventName, props);
+          this.telemetry.postEvent(eventName, props);
         }
       },
     };
@@ -935,8 +934,8 @@ export class WorkbenchAssignmentService
           throw new CancellationError();
         }
         return signedOut
-          ? service.fetchSignedOutAssignments(init, () => revoked)
-          : service.assignmentsFetch(url, init);
+          ? this.fetchSignedOutAssignments(init, () => revoked)
+          : this.assignmentsFetch(url, init);
       },
       // TAS polling only updates persistent storage after treatments have been consumed.
       refetchInterval: 0,

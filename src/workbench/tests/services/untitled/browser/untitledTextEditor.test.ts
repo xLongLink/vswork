@@ -762,7 +762,7 @@ suite("Untitled text editors", () => {
 
     let counter = 0;
 
-    let model = disposables.add(await input.resolve());
+    const model = disposables.add(await input.resolve());
     disposables.add(model.onDidChangeName(() => counter++));
 
     model.textEditorModel?.setValue("foo");
@@ -851,7 +851,7 @@ suite("Untitled text editors", () => {
         service.create({ initialValue: "Foo" }),
       ),
     );
-    model = disposables.add(await inputWithContents.resolve());
+    disposables.add(await inputWithContents.resolve());
 
     assert.strictEqual(inputWithContents.getName(), "Foo");
   });

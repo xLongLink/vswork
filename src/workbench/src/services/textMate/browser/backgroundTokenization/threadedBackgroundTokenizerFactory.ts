@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   DisposableStore,
@@ -170,7 +171,7 @@ export class ThreadedBackgroundTokenizerFactory implements IDisposable {
         });
 
         this._telemetryService.publicLog2<
-          {},
+          Record<never, never>,
           {
             owner: "hediet";
             comment: "Used to see if async tokenization is bug-free";
@@ -237,28 +238,30 @@ export class ThreadedBackgroundTokenizerFactory implements IDisposable {
           resource,
         );
       },
-      $setTokensAndStates: async (
+      $setTokensAndStates: (
         controllerId: number,
         versionId: number,
         tokens: Uint8Array,
         fontTokens: ISerializedAnnotation<IFontTokenOption>[],
         lineEndStateDeltas: StateDeltas[],
       ): Promise<void> => {
-        const controller = this._workerTokenizerControllers.get(controllerId);
-        // When a model detaches, it is removed synchronously from the map.
-        // However, the worker might still be sending tokens for that model,
-        // so we ignore the event when there is no controller.
-        if (controller) {
-          controller
-            .setTokensAndStates(
-              controllerId,
-              versionId,
-              tokens,
-              fontTokens,
-              lineEndStateDeltas,
-            )
-            ?.catch(onUnexpectedError);
-        }
+        return asPromise(() => {
+          const controller = this._workerTokenizerControllers.get(controllerId);
+          // When a model detaches, it is removed synchronously from the map.
+          // However, the worker might still be sending tokens for that model,
+          // so we ignore the event when there is no controller.
+          if (controller) {
+            controller
+              .setTokensAndStates(
+                controllerId,
+                versionId,
+                tokens,
+                fontTokens,
+                lineEndStateDeltas,
+              )
+              ?.catch(onUnexpectedError);
+          }
+        });
       },
       $reportTokenizationTime: (
         timeMs: number,

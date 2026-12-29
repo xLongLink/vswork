@@ -465,7 +465,9 @@ export class BrowserWorkbenchEnvironmentService implements IBrowserWorkbenchEnvi
             break;
           case "extensionEnvironment":
             try {
-              extensionHostDebugEnvironment.params.env = JSON.parse(value);
+              extensionHostDebugEnvironment.params.env = JSON.parse(
+                value,
+              ) as typeof extensionHostDebugEnvironment.params.env;
             } catch (error) {
               onUnexpectedError(error);
             }

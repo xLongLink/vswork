@@ -80,7 +80,7 @@ export class CommandService extends Disposable implements ICommandService {
       // if the activation event has already resolved (i.e. subsequent call),
       // we will execute the registered command immediately
       if (this._extensionService.activationEventIsDone(activationEvent)) {
-        return this._tryExecuteCommand(id, args);
+        return this._tryExecuteCommand<T>(id, args);
       }
 
       // if the extension host didn't start yet, we will execute the registered
@@ -89,12 +89,12 @@ export class CommandService extends Disposable implements ICommandService {
         this._extensionService
           .activateByEvent(activationEvent)
           ?.catch(onUnexpectedError); // intentionally not awaited
-        return this._tryExecuteCommand(id, args);
+        return this._tryExecuteCommand<T>(id, args);
       }
 
       // we will wait for a simple activation event (e.g. in case an extension wants to overwrite it)
       await this._extensionService.activateByEvent(activationEvent);
-      return this._tryExecuteCommand(id, args);
+      return this._tryExecuteCommand<T>(id, args);
     }
 
     // finally, if the command is not registered we will send a simple activation event
@@ -110,25 +110,21 @@ export class CommandService extends Disposable implements ICommandService {
       ]),
     ]);
 
-    return this._tryExecuteCommand(id, args);
+    return this._tryExecuteCommand<T>(id, args);
   }
 
-  private _tryExecuteCommand(id: string, args: unknown[]): Promise<any> {
+  private _tryExecuteCommand<T>(id: string, args: unknown[]): T | Promise<T> {
     const command = CommandsRegistry.getCommand(id);
     if (!command) {
-      return Promise.reject(new Error(`command '${id}' not found`));
+      throw new Error(`command '${id}' not found`);
     }
-    try {
-      this._onWillExecuteCommand.fire({ commandId: id, args });
-      const result = this._instantiationService.invokeFunction(
-        command.handler,
-        ...args,
-      );
-      this._onDidExecuteCommand.fire({ commandId: id, args });
-      return Promise.resolve(result);
-    } catch (err) {
-      return Promise.reject(err);
-    }
+    this._onWillExecuteCommand.fire({ commandId: id, args });
+    const result = this._instantiationService.invokeFunction(
+      command.handler,
+      ...args,
+    );
+    this._onDidExecuteCommand.fire({ commandId: id, args });
+    return result as T | Promise<T>;
   }
 
   public override dispose(): void {

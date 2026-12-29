@@ -34,9 +34,7 @@ export function getConfiguredGitHubEnterpriseUris(
   );
   const legacy = configurationService.getValue<string>(legacySetting);
   const uris = configured
-    ? configurationService.getValue<readonly string[]>(
-        gitHubEnterpriseUrisSetting,
-      )
+    ? configurationService.getValue<string[]>(gitHubEnterpriseUrisSetting)
     : legacy
       ? [legacy]
       : [];

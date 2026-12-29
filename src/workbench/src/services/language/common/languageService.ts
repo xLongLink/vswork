@@ -456,7 +456,7 @@ export class WorkbenchLanguageService extends LanguageService {
   }
 }
 
-function isUndefinedOrStringArray(value: string[]): boolean {
+function isUndefinedOrStringArray(value: unknown): boolean {
   if (typeof value === "undefined") {
     return true;
   }
@@ -467,7 +467,7 @@ function isUndefinedOrStringArray(value: string[]): boolean {
 }
 
 function isValidLanguageExtensionPoint(
-  value: any,
+  value: Partial<IRawLanguageExtensionPoint>,
   collector?: ExtensionMessageCollector,
 ): value is IRawLanguageExtensionPoint {
   if (!value) {
@@ -559,6 +559,7 @@ function isValidLanguageExtensionPoint(
   if (typeof value.icon !== "undefined") {
     if (
       typeof value.icon !== "object" ||
+      !value.icon ||
       typeof value.icon.light !== "string" ||
       typeof value.icon.dark !== "string"
     ) {

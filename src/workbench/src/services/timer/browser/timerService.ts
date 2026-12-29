@@ -618,7 +618,8 @@ export abstract class AbstractTimerService implements ITimerService {
 
         const worker = createBlobWorker(blobUrl, { name: "perfBaseline" });
         return new Promise<number>((resolve) => {
-          worker.onmessage = (e) => resolve(e.data.value);
+          worker.onmessage = (e: MessageEvent<{ value: number }>) =>
+            resolve(e.data.value);
         }).finally(() => {
           worker.terminate();
           URL.revokeObjectURL(blobUrl);
@@ -946,12 +947,13 @@ export class TimerService extends AbstractTimerService {
   protected _getWindowCount(): Promise<number> {
     return Promise.resolve(1);
   }
-  protected async _extendStartupInfo(
+  protected _extendStartupInfo(
     info: Writeable<IStartupMetrics>,
   ): Promise<void> {
     info.isVMLikelyhood = 0;
     info.isARM64Emulated = false;
     info.platform = navigator.userAgent;
     info.release = navigator.appVersion;
+    return Promise.resolve();
   }
 }

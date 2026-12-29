@@ -253,7 +253,7 @@ export class TextMateTokenizationFeature
       grammar.path,
     );
 
-    const embeddedLanguages: IValidEmbeddedLanguagesMap = Object.create(null);
+    const embeddedLanguages = Object.create(null) as IValidEmbeddedLanguagesMap;
     if (grammar.embeddedLanguages) {
       const scopes = Object.keys(grammar.embeddedLanguages);
       for (let i = 0, len = scopes.length; i < len; i++) {
@@ -270,7 +270,7 @@ export class TextMateTokenizationFeature
       }
     }
 
-    const tokenTypes: IValidTokenTypeMap = Object.create(null);
+    const tokenTypes = Object.create(null) as IValidTokenTypeMap;
     if (grammar.tokenTypes) {
       const scopes = Object.keys(grammar.tokenTypes);
       for (const scope of scopes) {
@@ -514,7 +514,10 @@ export class TextMateTokenizationFeature
         maxTokenizationLineLength,
       );
     } catch (err) {
-      if (err.message && err.message === missingTMGrammarErrorMessage) {
+      if (
+        err instanceof Error &&
+        err.message === missingTMGrammarErrorMessage
+      ) {
         // Don't log this error message
         return null;
       }

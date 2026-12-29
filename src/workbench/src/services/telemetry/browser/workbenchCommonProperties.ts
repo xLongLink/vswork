@@ -44,7 +44,7 @@ export function resolveWorkbenchCommonProperties(
     embedderIdentifier: productIdentifier,
     removeTelemetryMachineId: removeMachineId,
   } = productService ?? {};
-  const result: ICommonProperties = Object.create(null);
+  const result: ICommonProperties = Object.create(null) as ICommonProperties;
   const firstSessionDate = storageService.get(
     firstSessionDateStorageKey,
     StorageScope.APPLICATION,

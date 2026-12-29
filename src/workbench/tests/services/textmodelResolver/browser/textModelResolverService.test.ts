@@ -279,8 +279,8 @@ suite("Workbench - TextModelResolverService", () => {
   });
 
   test("even loading documents should be refcounted", async () => {
-    let resolveModel!: Function;
-    const waitForIt = new Promise((resolve) => {
+    let resolveModel!: () => void;
+    const waitForIt = new Promise<void>((resolve) => {
       resolveModel = resolve;
     });
 

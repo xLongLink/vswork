@@ -59,7 +59,7 @@ class IntegrityStorage {
     }
 
     try {
-      return JSON.parse(jsonValue);
+      return JSON.parse(jsonValue) as IStorageData | null;
     } catch {
       return null;
     }

@@ -29,12 +29,12 @@ export class BrowserElevatedFileService implements IElevatedFileService {
     return false;
   }
 
-  async writeFileElevated(
+  writeFileElevated(
     _resource: URI,
     _value: VSBuffer | VSBufferReadable | VSBufferReadableStream,
     _options?: IWriteFileOptions,
   ): Promise<IFileStatWithMetadata> {
-    throw new Error("Unsupported");
+    return Promise.reject(new Error("Unsupported"));
   }
 }
 

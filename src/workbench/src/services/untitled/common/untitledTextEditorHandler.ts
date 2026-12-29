@@ -91,9 +91,9 @@ export class UntitledTextEditorInputSerializer implements IEditorSerializer {
     serializedEditorInput: string,
   ): UntitledTextEditorInput {
     return instantiationService.invokeFunction((accessor) => {
-      const deserialized: ISerializedUntitledTextEditorInput = JSON.parse(
+      const deserialized = JSON.parse(
         serializedEditorInput,
-      );
+      ) as ISerializedUntitledTextEditorInput;
       const resource = URI.revive(deserialized.resourceJSON);
       const languageId = deserialized.modeId;
       const encoding = deserialized.encoding;

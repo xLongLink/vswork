@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Emitter } from "@vswork/core/common/event.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   IDisposable,
@@ -67,7 +67,11 @@ import { IUriIdentityService } from "@vswork/platform/uriIdentity/common/uriIden
 import { isEqualAuthority } from "@vswork/core/common/resources.js";
 import { isWeb } from "@vswork/core/common/platform.js";
 import { IFileService } from "@vswork/platform/files/common/files.js";
-import { raceTimeout, Sequencer } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  raceTimeout,
+  Sequencer,
+} from "@vswork/core/common/async.js";
 import { ResourceMap, ResourceSet } from "@vswork/core/common/map.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { ICanonicalUriService } from "@vswork/platform/workspace/common/canonicalUri.js";
@@ -618,9 +622,11 @@ export class WorkspaceTrustManagementService
     let result: IWorkspaceTrustInfo | undefined;
     try {
       if (infoAsString) {
-        result = JSON.parse(infoAsString);
+        result = JSON.parse(infoAsString) as IWorkspaceTrustInfo;
       }
-    } catch {}
+    } catch {
+      result = undefined;
+    }
 
     if (!result) {
       result = {
@@ -1409,35 +1415,37 @@ export class WorkspaceTrustRequestService
       ?.catch(onUnexpectedError);
   }
 
-  async completeOpenFilesTrustRequest(
+  completeOpenFilesTrustRequest(
     result: WorkspaceTrustUriResponse,
     saveResponse?: boolean,
   ): Promise<void> {
-    if (!this._openFilesTrustRequestResolver) {
-      return;
-    }
+    return asPromise(() => {
+      if (!this._openFilesTrustRequestResolver) {
+        return;
+      }
 
-    // Set acceptsOutOfWorkspaceFiles
-    if (result === WorkspaceTrustUriResponse.Open) {
-      this.workspaceTrustManagementService.acceptsOutOfWorkspaceFiles = true;
-    }
-
-    // Save response
-    if (saveResponse) {
+      // Set acceptsOutOfWorkspaceFiles
       if (result === WorkspaceTrustUriResponse.Open) {
-        this.untrustedFilesSetting = "open";
+        this.workspaceTrustManagementService.acceptsOutOfWorkspaceFiles = true;
       }
 
-      if (result === WorkspaceTrustUriResponse.OpenInNewWindow) {
-        this.untrustedFilesSetting = "newWindow";
+      // Save response
+      if (saveResponse) {
+        if (result === WorkspaceTrustUriResponse.Open) {
+          this.untrustedFilesSetting = "open";
+        }
+
+        if (result === WorkspaceTrustUriResponse.OpenInNewWindow) {
+          this.untrustedFilesSetting = "newWindow";
+        }
       }
-    }
 
-    // Resolve promise
-    this._openFilesTrustRequestResolver(result);
+      // Resolve promise
+      this._openFilesTrustRequestResolver(result);
 
-    this._openFilesTrustRequestResolver = undefined;
-    this._openFilesTrustRequestPromise = undefined;
+      this._openFilesTrustRequestResolver = undefined;
+      this._openFilesTrustRequestPromise = undefined;
+    });
   }
 
   async requestOpenFilesTrust(uris: URI[]): Promise<WorkspaceTrustUriResponse> {
@@ -1511,7 +1519,7 @@ export class WorkspaceTrustRequestService
       resolver(trusted);
     } catch (error) {
       resolver(undefined);
-      this.notificationService.error(error);
+      this.notificationService.error(toError(error));
     } finally {
       this._resourcesTrustRequestResolvers.delete(uri);
       this._resourcesTrustRequestPromises.delete(uri);
@@ -1631,7 +1639,7 @@ export class WorkspaceTrustRequestService
       this.resolveWorkspaceTrustRequest();
     } catch (error) {
       this.cancelWorkspaceTrustRequest();
-      this.notificationService.error(error);
+      this.notificationService.error(toError(error));
     }
   }
 

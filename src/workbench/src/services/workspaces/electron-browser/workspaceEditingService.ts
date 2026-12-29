@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkspaceFolderLocationService } from "@vswork/platform/workspace/common/folderLocations.js";
 import { localize } from "@vswork/core/nls.js";
 import { IWorkspaceEditingService } from "../common/workspaceEditing.js";
@@ -317,7 +317,7 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
       try {
         await this.agentsModeService.reenter();
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(toError(error));
       }
     };
   }
@@ -385,7 +385,7 @@ export class NativeWorkspaceEditingService extends AbstractWorkspaceEditingServi
       try {
         await this.extensionService.startExtensionHosts();
       } catch (restartError) {
-        this.logService.error(restartError);
+        this.logService.error(toError(restartError));
       }
       throw error;
     }

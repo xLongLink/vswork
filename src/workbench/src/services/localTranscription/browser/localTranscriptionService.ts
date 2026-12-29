@@ -30,19 +30,26 @@ export class NullLocalTranscriptionService implements ILocalTranscriptionService
     Event.None;
   readonly onDidTranscribe: Event<ILocalTranscriptionResult> = Event.None;
 
-  async getModelStatus(): Promise<ILocalTranscriptionModelStatus> {
-    return { state: LocalTranscriptionModelState.Error, error: "unsupported" };
+  getModelStatus(): Promise<ILocalTranscriptionModelStatus> {
+    return Promise.resolve({
+      state: LocalTranscriptionModelState.Error,
+      error: "unsupported",
+    });
   }
 
-  async importModel(): Promise<never> {
-    throw new Error(
-      "On-device transcription is not supported in this environment.",
+  importModel(): Promise<never> {
+    return Promise.reject(
+      new Error(
+        "On-device transcription is not supported in this environment.",
+      ),
     );
   }
 
-  async start(): Promise<void> {
-    throw new Error(
-      "On-device transcription is not supported in this environment.",
+  start(): Promise<void> {
+    return Promise.reject(
+      new Error(
+        "On-device transcription is not supported in this environment.",
+      ),
     );
   }
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   getActionForAltMode,
   IAction,
@@ -473,7 +473,7 @@ export class NativeContextMenuService
         await actionToRun.run(context);
       }
     } catch (error) {
-      this.notificationService.error(error);
+      this.notificationService.error(toError(error));
     }
   }
 }

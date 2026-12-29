@@ -236,7 +236,7 @@ export class TextResourceEditorInput
       this.modelReference = undefined;
 
       throw new Error(
-        `Unexpected model for TextResourceEditorInput: ${this.resource}`,
+        `Unexpected model for TextResourceEditorInput: ${this.resource.toString()}`,
       );
     }
 

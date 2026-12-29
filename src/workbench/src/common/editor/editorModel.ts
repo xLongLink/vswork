@@ -20,8 +20,9 @@ export class EditorModel extends Disposable {
   /**
    * Causes this model to resolve returning a promise when loading is completed.
    */
-  async resolve(): Promise<void> {
+  resolve(): Promise<void> {
     this.resolved = true;
+    return Promise.resolve();
   }
 
   /**

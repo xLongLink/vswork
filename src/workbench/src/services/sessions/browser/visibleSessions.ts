@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { Iterable } from "@vswork/core/common/iterator.js";
 import {
   Disposable,
   DisposableMap,
@@ -755,7 +756,7 @@ export class VisibleSessions extends Disposable {
           ? lastRoot === undefined
             ? undefined
             : this._wrappers.get(lastRoot)
-          : this._detached.values().next().value?.state;
+          : Iterable.first(this._detached.values())?.state;
         this._setActiveSession(
           this._wrappers.get(session.sessionId) ?? sibling ?? fallback,
           false,
@@ -1282,8 +1283,8 @@ export class VisibleSessions extends Disposable {
       }
       if (!activeWrapper && slots[activeIndex]?.session) {
         activeWrapper =
-          this._wrappers.values().next().value ??
-          this._detached.values().next().value?.state;
+          Iterable.first(this._wrappers.values()) ??
+          Iterable.first(this._detached.values())?.state;
       }
       this._setActiveSession(activeWrapper, false, tsx);
       this._refresh(tsx);
@@ -1528,7 +1529,7 @@ export class VisibleSessions extends Disposable {
           this._setActiveSession(child, preserveFocus, tsx);
         } else if (this._visibleList.length === 0) {
           this._setActiveSession(
-            this._detached.values().next().value?.state,
+            Iterable.first(this._detached.values())?.state,
             preserveFocus,
             tsx,
           );
@@ -1707,7 +1708,7 @@ export class VisibleSessions extends Disposable {
         this._setActiveSession(
           activePane ||
             visibleSession ||
-            this._detached.values().next().value?.state ||
+            Iterable.first(this._detached.values())?.state ||
             (firstRoot === undefined
               ? undefined
               : this._wrappers.get(firstRoot)),

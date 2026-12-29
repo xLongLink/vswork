@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IConfigurationChangeEvent } from "@vswork/platform/configuration/common/configuration.js";
+import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import assert from "assert";
 import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -54,18 +56,22 @@ suite("ResourceGlobMatcher", () => {
     await configurationService.setUserConfiguration(SETTING, {
       "**/*.foo": true,
     });
-    configurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration: (key: string) => key === SETTING,
-    } as any);
+    configurationService.onDidChangeConfigurationEmitter.fire(
+      upcastPartial<IConfigurationChangeEvent>({
+        affectsConfiguration: (key: string) => key === SETTING,
+      }),
+    );
     assert.equal(eventCounter, 1);
 
     assert.equal(matcher.matches(URI.file("/foo/bar.md")), false);
     assert.equal(matcher.matches(URI.file("/foo/bar.foo")), true);
 
     await configurationService.setUserConfiguration(SETTING, undefined);
-    configurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration: (key: string) => key === SETTING,
-    } as any);
+    configurationService.onDidChangeConfigurationEmitter.fire(
+      upcastPartial<IConfigurationChangeEvent>({
+        affectsConfiguration: (key: string) => key === SETTING,
+      }),
+    );
     assert.equal(eventCounter, 2);
 
     assert.equal(matcher.matches(URI.file("/foo/bar.md")), false);
@@ -77,9 +83,11 @@ suite("ResourceGlobMatcher", () => {
       "C:/bar/**": true,
       "/bar/**": true,
     });
-    configurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration: (key: string) => key === SETTING,
-    } as any);
+    configurationService.onDidChangeConfigurationEmitter.fire(
+      upcastPartial<IConfigurationChangeEvent>({
+        affectsConfiguration: (key: string) => key === SETTING,
+      }),
+    );
 
     assert.equal(matcher.matches(URI.file("/bar/foo.1")), true);
     assert.equal(matcher.matches(URI.file("C:/bar/foo.1")), true);

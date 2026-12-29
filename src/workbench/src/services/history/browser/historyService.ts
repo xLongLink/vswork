@@ -1524,7 +1524,7 @@ export class HistoryService extends Disposable implements IHistoryService {
                     resource: root,
                   })
                 : this.configurationService.getValue<ISearchConfiguration>(),
-            ) || Object.create(null),
+            ) || {},
           (event) =>
             event.affectsConfiguration(FILES_EXCLUDE_CONFIG) ||
             event.affectsConfiguration(SEARCH_EXCLUDE_CONFIG),
@@ -2031,8 +2031,8 @@ export class HistoryService extends Disposable implements IHistoryService {
     );
     if (savedRaw) {
       try {
-        const savedParsed: Partial<ISerializedSavedHistory> | undefined =
-          JSON.parse(savedRaw);
+        const savedParsed = JSON.parse(savedRaw) as
+          Partial<ISerializedSavedHistory> | undefined;
         if (savedParsed?.version === 1 && Array.isArray(savedParsed.entries)) {
           const putAway = this.parsePutAwayFolders(savedParsed.putAway);
           if (putAway) {
@@ -2062,8 +2062,15 @@ export class HistoryService extends Disposable implements IHistoryService {
     }
 
     const putAway = new Map<string, IResourceEditorInput[]>();
-    for (const item of folders) {
-      if (typeof item?.folder === "string" && Array.isArray(item.entries)) {
+    for (const item of folders as unknown[]) {
+      if (
+        item &&
+        typeof item === "object" &&
+        "folder" in item &&
+        "entries" in item &&
+        typeof item.folder === "string" &&
+        Array.isArray(item.entries)
+      ) {
         putAway.set(item.folder, this.deserializeHistory(item.entries));
       }
     }
@@ -2279,7 +2286,7 @@ export class HistoryService extends Disposable implements IHistoryService {
   private ensureHistoryLoaded(
     history: Array<EditorInput | IResourceEditorInput> | undefined,
   ): asserts history {
-    if (!this.history) {
+    if (!history) {
       // Until history is loaded, it is just empty
       this.history = [];
 
@@ -2424,8 +2431,8 @@ export class HistoryService extends Disposable implements IHistoryService {
       );
       if (putAwayRaw) {
         try {
-          const putAwayParsed: Partial<ISerializedPutAwayHistory> | undefined =
-            JSON.parse(putAwayRaw);
+          const putAwayParsed = JSON.parse(putAwayRaw) as
+            Partial<ISerializedPutAwayHistory> | undefined;
           if (putAwayParsed?.version === 1) {
             this.putAwayHistory =
               this.parsePutAwayFolders(putAwayParsed.folders) ??
@@ -2447,7 +2454,9 @@ export class HistoryService extends Disposable implements IHistoryService {
     );
     if (entriesRaw) {
       try {
-        return this.deserializeHistory(JSON.parse(entriesRaw));
+        return this.deserializeHistory(
+          JSON.parse(entriesRaw) as ISerializedEditorHistoryEntry[],
+        );
       } catch (error) {
         onUnexpectedError(error); // https://github.com/microsoft/vscode/issues/99075
       }
@@ -3620,7 +3629,7 @@ ${entryLabels.join("\n")}
   private doNavigate(
     location: IEditorNavigationStackEntry,
   ): Promise<IEditorPane | undefined> {
-    let options: IEditorOptions = Object.create(null);
+    let options: IEditorOptions = Object.create(null) as IEditorOptions;
 
     // Apply selection if any
     if (location.selection) {
@@ -3808,7 +3817,7 @@ class EditorHelper {
 
   onEditorDispose(
     editor: EditorInput,
-    listener: Function,
+    listener: () => void,
     mapEditorToDispose: DisposableMap<EditorInput, DisposableStore>,
   ): void {
     const toDispose = Event.once(editor.onWillDispose)(() => {

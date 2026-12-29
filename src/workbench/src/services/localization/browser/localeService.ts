@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { Language, LANGUAGE_DEFAULT } from "@vswork/core/common/platform.js";
 import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
@@ -189,7 +189,7 @@ class WebActiveLanguagePackService implements IActiveLanguagePackService {
       // Since no such language packs exist yet, we can wait until that happens to implement this.
     } catch (e) {
       // Best effort
-      this.logService.error(e);
+      this.logService.error(toError(e));
     }
 
     return undefined;

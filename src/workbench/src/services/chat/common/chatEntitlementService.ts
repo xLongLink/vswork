@@ -5,7 +5,7 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import product from "@vswork/platform/product/common/product.js";
-import { Barrier } from "@vswork/core/common/async.js";
+import { asPromise, Barrier } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -73,8 +73,8 @@ import {
 } from "@vswork/core/common/defaultAccount.js";
 import { isInternalAccount } from "@vswork/platform/assignment/common/assignment.js";
 
-export namespace ChatEntitlementContextKeys {
-  export const Setup = {
+export const ChatEntitlementContextKeys = {
+  Setup: {
     hidden: new RawContextKey<boolean>("chatSetupHidden", false, true), // True when chat setup is explicitly hidden.
     installed: new RawContextKey<boolean>("chatSetupInstalled", false, true), // True when the chat extension is installed and enabled.
     disabled: new RawContextKey<boolean>("chatSetupDisabled", false, true), // True when the chat extension is disabled due to any other reason than workspace trust.
@@ -87,9 +87,9 @@ export namespace ChatEntitlementContextKeys {
     later: new RawContextKey<boolean>("chatSetupLater", false, true), // True when the user wants to finish setup later.
     registered: new RawContextKey<boolean>("chatSetupRegistered", false, true), // True when the user has registered as Free or Pro user.
     completed: new RawContextKey<boolean>("chatSetupCompleted", false, true), // True when the user has completed the setup flow, regardless of the outcome.
-  };
+  },
 
-  export const Entitlement = {
+  Entitlement: {
     signedOut: new RawContextKey<boolean>(
       "chatEntitlementSignedOut",
       false,
@@ -120,37 +120,33 @@ export namespace ChatEntitlementContextKeys {
       true,
     ), // True when the user is GitHub/Microsoft staff or belongs to an internal organisation.
     sku: new RawContextKey<string>("chatEntitlementSku", undefined, true), // The SKU of the user.
-  };
+  },
 
-  export const chatQuotaExceeded = new RawContextKey<boolean>(
+  chatQuotaExceeded: new RawContextKey<boolean>(
     "chatQuotaExceeded",
     false,
     true,
-  );
-  export const completionsQuotaExceeded = new RawContextKey<boolean>(
+  ),
+  completionsQuotaExceeded: new RawContextKey<boolean>(
     "completionsQuotaExceeded",
     false,
     true,
-  );
+  ),
 
-  export const chatAnonymous = new RawContextKey<boolean>(
-    "chatAnonymous",
-    false,
-    true,
-  );
+  chatAnonymous: new RawContextKey<boolean>("chatAnonymous", false, true),
 
-  export const clientByokEnabled = new RawContextKey<boolean>(
+  clientByokEnabled: new RawContextKey<boolean>(
     "github.copilot.clientByokEnabled",
     true,
     true,
-  );
+  ),
 
-  export const hasByokModels = new RawContextKey<boolean>(
+  hasByokModels: new RawContextKey<boolean>(
     "github.copilot.hasByokModels",
     false,
     true,
-  );
-}
+  ),
+} as const;
 
 export const IChatEntitlementService = createDecorator<IChatEntitlementService>(
   "chatEntitlementService",
@@ -1974,78 +1970,80 @@ export class ChatEntitlementRequests extends Disposable {
     return entitlements;
   }
 
-  private async doResolveEntitlement(
+  private doResolveEntitlement(
     defaultAccount: IDefaultAccount,
     token: CancellationToken,
   ): Promise<IEntitlements | undefined> {
-    if (token.isCancellationRequested) {
-      return undefined;
-    }
+    return asPromise(() => {
+      if (token.isCancellationRequested) {
+        return undefined;
+      }
 
-    const simulatedEntitlement = this._simulatedEntitlement;
-    const entitlementsData =
-      simulatedEntitlement !== undefined
-        ? simulateEntitlementsData(
-            simulatedEntitlement,
-            defaultAccount.entitlementsData,
-          )
-        : defaultAccount.entitlementsData;
-    if (!entitlementsData) {
-      this.logService.trace(
-        "[chat entitlement]: no entitlements data available on default account",
-      );
-      return {
-        entitlement:
-          entitlementsData === null
-            ? ChatEntitlement.Unknown
-            : ChatEntitlement.Unresolved,
+      const simulatedEntitlement = this._simulatedEntitlement;
+      const entitlementsData =
+        simulatedEntitlement !== undefined
+          ? simulateEntitlementsData(
+              simulatedEntitlement,
+              defaultAccount.entitlementsData,
+            )
+          : defaultAccount.entitlementsData;
+      if (!entitlementsData) {
+        this.logService.trace(
+          "[chat entitlement]: no entitlements data available on default account",
+        );
+        return {
+          entitlement:
+            entitlementsData === null
+              ? ChatEntitlement.Unknown
+              : ChatEntitlement.Unresolved,
+        };
+      }
+
+      const entitlements: IEntitlements = {
+        entitlement: getChatEntitlement(entitlementsData),
+        organisations: entitlementsData.organization_login_list,
+        isStaff: entitlementsData.is_staff,
+        quotas: this.toQuotas(entitlementsData),
+        sku: entitlementsData.access_type_sku,
+        copilotTrackingId: entitlementsData.analytics_tracking_id,
       };
-    }
 
-    const entitlements: IEntitlements = {
-      entitlement: getChatEntitlement(entitlementsData),
-      organisations: entitlementsData.organization_login_list,
-      isStaff: entitlementsData.is_staff,
-      quotas: this.toQuotas(entitlementsData),
-      sku: entitlementsData.access_type_sku,
-      copilotTrackingId: entitlementsData.analytics_tracking_id,
-    };
+      this.logService.trace(
+        `[chat entitlement]: resolved to ${entitlements.entitlement}${simulatedEntitlement !== undefined ? " (simulated)" : ""}, quotas: ${JSON.stringify(entitlements.quotas)}`,
+      );
+      if (simulatedEntitlement !== undefined) {
+        return entitlements; // never report a simulated entitlement as the actual one
+      }
 
-    this.logService.trace(
-      `[chat entitlement]: resolved to ${entitlements.entitlement}${simulatedEntitlement !== undefined ? " (simulated)" : ""}, quotas: ${JSON.stringify(entitlements.quotas)}`,
-    );
-    if (simulatedEntitlement !== undefined) {
-      return entitlements; // never report a simulated entitlement as the actual one
-    }
+      this.telemetryService.publicLog2<
+        EntitlementEvent,
+        EntitlementClassification
+      >("chatInstallEntitlement", {
+        entitlement: entitlements.entitlement,
+        tid: entitlementsData.analytics_tracking_id,
+        sku: entitlements.sku,
+        quotaChatUnlimited: entitlements.quotas?.chat?.unlimited,
+        quotaChatHasQuota: entitlements.quotas?.chat?.hasQuota,
+        quotaChatEntitlement: entitlements.quotas?.chat?.entitlement,
+        quotaPremiumChat: entitlements.quotas?.premiumChat?.percentRemaining,
+        quotaPremiumChatUnlimited: entitlements.quotas?.premiumChat?.unlimited,
+        quotaPremiumChatHasQuota: entitlements.quotas?.premiumChat?.hasQuota,
+        quotaPremiumChatEntitlement:
+          entitlements.quotas?.premiumChat?.entitlement,
+        quotaCompletions: entitlements.quotas?.completions?.percentRemaining,
+        quotaCompletionsUnlimited: entitlements.quotas?.completions?.unlimited,
+        quotaCompletionsHasQuota: entitlements.quotas?.completions?.hasQuota,
+        quotaCompletionsEntitlement:
+          entitlements.quotas?.completions?.entitlement,
+        quotaResetDate: entitlements.quotas?.resetDate,
+        usageBasedBilling: entitlements.quotas?.usageBasedBilling,
+        additionalUsageEnabled: entitlements.quotas?.additionalUsageEnabled,
+        additionalUsageCount: entitlements.quotas?.additionalUsageCount,
+        canUpgradePlan: entitlements.quotas?.canUpgradePlan,
+      });
 
-    this.telemetryService.publicLog2<
-      EntitlementEvent,
-      EntitlementClassification
-    >("chatInstallEntitlement", {
-      entitlement: entitlements.entitlement,
-      tid: entitlementsData.analytics_tracking_id,
-      sku: entitlements.sku,
-      quotaChatUnlimited: entitlements.quotas?.chat?.unlimited,
-      quotaChatHasQuota: entitlements.quotas?.chat?.hasQuota,
-      quotaChatEntitlement: entitlements.quotas?.chat?.entitlement,
-      quotaPremiumChat: entitlements.quotas?.premiumChat?.percentRemaining,
-      quotaPremiumChatUnlimited: entitlements.quotas?.premiumChat?.unlimited,
-      quotaPremiumChatHasQuota: entitlements.quotas?.premiumChat?.hasQuota,
-      quotaPremiumChatEntitlement:
-        entitlements.quotas?.premiumChat?.entitlement,
-      quotaCompletions: entitlements.quotas?.completions?.percentRemaining,
-      quotaCompletionsUnlimited: entitlements.quotas?.completions?.unlimited,
-      quotaCompletionsHasQuota: entitlements.quotas?.completions?.hasQuota,
-      quotaCompletionsEntitlement:
-        entitlements.quotas?.completions?.entitlement,
-      quotaResetDate: entitlements.quotas?.resetDate,
-      usageBasedBilling: entitlements.quotas?.usageBasedBilling,
-      additionalUsageEnabled: entitlements.quotas?.additionalUsageEnabled,
-      additionalUsageCount: entitlements.quotas?.additionalUsageCount,
-      canUpgradePlan: entitlements.quotas?.canUpgradePlan,
+      return entitlements;
     });
-
-    return entitlements;
   }
 
   private toQuotas(entitlementsData: IEntitlementsData): IQuotas {
@@ -2205,7 +2203,9 @@ export class ChatEntitlementRequests extends Disposable {
         try {
           const responseText = await asText(response);
           if (responseText) {
-            const responseError: { message: string } = JSON.parse(responseText);
+            const responseError = JSON.parse(responseText) as {
+              message: string;
+            };
             if (
               typeof responseError.message === "string" &&
               responseError.message
@@ -2249,9 +2249,9 @@ export class ChatEntitlementRequests extends Disposable {
       return retry ? this.doSignUpFree(sessions) : { errorCode: 2 };
     }
 
-    let parsedResult: { subscribed: boolean } | undefined = undefined;
+    let parsedResult: { subscribed: boolean } | undefined;
     try {
-      parsedResult = JSON.parse(responseText);
+      parsedResult = JSON.parse(responseText) as typeof parsedResult;
       this.logService.trace(
         `[chat entitlement] sign-up: response is ${responseText}`,
       );

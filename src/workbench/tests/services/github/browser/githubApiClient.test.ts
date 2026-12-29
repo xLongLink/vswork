@@ -83,7 +83,9 @@ suite("GitHubApiClient", () => {
         return asPromise(() => {
           signIns.push(options);
           if (signInError) {
-            throw signInError;
+            const failed = new DeferredPromise<never>();
+            void failed.error(signInError);
+            return failed.p;
           }
           if (!signInResult) {
             return null;

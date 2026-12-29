@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorMessage } from "@vswork/core/common/errors.js";
 import {
   FolderLocationChangeReason,
   IResolvedFolderLocation,
@@ -32,7 +33,6 @@ import {
 } from "@vswork/platform/workspace/common/workspace.js";
 import {
   IJSONEditingService,
-  JSONEditingError,
   JSONEditingErrorCode,
 } from "../../configuration/common/jsonEditing.js";
 import {
@@ -983,15 +983,16 @@ export abstract class AbstractWorkspaceEditingService
     ]);
   }
 
-  private handleWorkspaceConfigurationEditingError(
-    error: JSONEditingError,
-  ): void {
-    switch (error.code) {
-      case JSONEditingErrorCode.ERROR_INVALID_FILE:
-        this.onInvalidWorkspaceConfigurationFileError();
-        break;
-      default:
-        this.notificationService.error(error.message);
+  private handleWorkspaceConfigurationEditingError(error: unknown): void {
+    if (
+      error &&
+      typeof error === "object" &&
+      "code" in error &&
+      error.code === JSONEditingErrorCode.ERROR_INVALID_FILE
+    ) {
+      this.onInvalidWorkspaceConfigurationFileError();
+    } else {
+      this.notificationService.error(getErrorMessage(error));
     }
   }
 

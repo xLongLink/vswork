@@ -34,16 +34,14 @@ import { IEditorPaneService } from "../services/editor/common/editorPaneService.
 /**
  * A workbench contribution that will be loaded when the workbench starts and disposed when the workbench shuts down.
  */
-export interface IWorkbenchContribution {
-  // Marker Interface
-}
+export type IWorkbenchContribution = object;
 
-export namespace Extensions {
+export const Extensions = {
   /**
    * @deprecated use `registerWorkbenchContribution2` instead.
    */
-  export const Workbench = "workbench.contributions.kind";
-}
+  Workbench: "workbench.contributions.kind",
+} as const;
 
 export const enum WorkbenchPhase {
   /**

@@ -35,8 +35,10 @@ export interface IOutlineService {
     editor: IEditorPane,
     target: OutlineTarget,
     token: CancellationToken,
-  ): Promise<IOutline<any> | undefined>;
-  registerOutlineCreator(creator: IOutlineCreator<any, any>): IDisposable;
+  ): Promise<IOutline<unknown> | undefined>;
+  registerOutlineCreator(
+    creator: IOutlineCreator<IEditorPane, unknown>,
+  ): IDisposable;
   notifyOutlineChanged(): void;
 }
 
@@ -80,9 +82,18 @@ export interface IOutlineListConfig<E> {
   readonly breadcrumbsDataSource: IBreadcrumbsDataSource<E>;
   readonly treeDataSource: IDataSource<IOutline<E>, E>;
   readonly delegate: IListVirtualDelegate<E>;
-  readonly renderers: ITreeRenderer<E, FuzzyScore, any>[];
+  readonly renderers: ITreeRenderer<E, FuzzyScore, unknown>[];
   readonly comparator: IOutlineComparator<E>;
-  readonly options: IWorkbenchDataTreeOptions<E, FuzzyScore>;
+  readonly options: Pick<
+    IWorkbenchDataTreeOptions<E, FuzzyScore>,
+    | "identityProvider"
+    | "keyboardNavigationLabelProvider"
+    | "accessibilityProvider"
+    | "filter"
+    | "collapseByDefault"
+    | "dnd"
+    | "multipleSelectionSupport"
+  >;
   readonly quickPickDataSource: IQuickPickDataSource<E>;
 }
 

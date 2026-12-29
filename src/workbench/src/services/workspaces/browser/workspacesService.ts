@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   InstantiationType,
@@ -151,44 +152,48 @@ export class BrowserWorkspacesService
 
   //#region Workspaces History
 
-  async getRecentlyOpened(): Promise<IRecentlyOpened> {
-    const recentlyOpenedRaw = this.storageService.get(
-      BrowserWorkspacesService.RECENTLY_OPENED_KEY,
-      StorageScope.APPLICATION,
-    );
-    if (recentlyOpenedRaw) {
-      const recentlyOpened = restoreRecentlyOpened(
-        JSON.parse(recentlyOpenedRaw),
-        this.logService,
+  getRecentlyOpened(): Promise<IRecentlyOpened> {
+    return asPromise(() => {
+      const recentlyOpenedRaw = this.storageService.get(
+        BrowserWorkspacesService.RECENTLY_OPENED_KEY,
+        StorageScope.APPLICATION,
       );
-      recentlyOpened.workspaces = recentlyOpened.workspaces.filter((recent) => {
-        // In web, unless we are in a temporary workspace, we cannot support
-        // to switch to local folders because this would require a window
-        // reload and local file access only works with explicit user gesture
-        // from the current session.
-        if (
-          isRecentFolder(recent) &&
-          recent.folderUri.scheme === Schemas.file &&
-          !isTemporaryWorkspace(this.contextService.getWorkspace())
-        ) {
-          return false;
-        }
+      if (recentlyOpenedRaw) {
+        const recentlyOpened = restoreRecentlyOpened(
+          JSON.parse(recentlyOpenedRaw) as object,
+          this.logService,
+        );
+        recentlyOpened.workspaces = recentlyOpened.workspaces.filter(
+          (recent) => {
+            // In web, unless we are in a temporary workspace, we cannot support
+            // to switch to local folders because this would require a window
+            // reload and local file access only works with explicit user gesture
+            // from the current session.
+            if (
+              isRecentFolder(recent) &&
+              recent.folderUri.scheme === Schemas.file &&
+              !isTemporaryWorkspace(this.contextService.getWorkspace())
+            ) {
+              return false;
+            }
 
-        // Never offer temporary workspaces in the history
-        if (
-          isRecentWorkspace(recent) &&
-          isTemporaryWorkspace(recent.workspace.configPath)
-        ) {
-          return false;
-        }
+            // Never offer temporary workspaces in the history
+            if (
+              isRecentWorkspace(recent) &&
+              isTemporaryWorkspace(recent.workspace.configPath)
+            ) {
+              return false;
+            }
 
-        return true;
-      });
+            return true;
+          },
+        );
 
-      return recentlyOpened;
-    }
+        return recentlyOpened;
+      }
 
-    return { workspaces: [], files: [] };
+      return { workspaces: [], files: [] };
+    });
   }
 
   async addRecentlyOpened(recents: IRecent[]): Promise<void> {
@@ -241,20 +246,24 @@ export class BrowserWorkspacesService
     );
   }
 
-  private async saveRecentlyOpened(data: IRecentlyOpened): Promise<void> {
-    return this.storageService.store(
-      BrowserWorkspacesService.RECENTLY_OPENED_KEY,
-      JSON.stringify(toStoreData(data)),
-      StorageScope.APPLICATION,
-      StorageTarget.USER,
-    );
+  private saveRecentlyOpened(data: IRecentlyOpened): Promise<void> {
+    return asPromise(() => {
+      return this.storageService.store(
+        BrowserWorkspacesService.RECENTLY_OPENED_KEY,
+        JSON.stringify(toStoreData(data)),
+        StorageScope.APPLICATION,
+        StorageTarget.USER,
+      );
+    });
   }
 
-  async clearRecentlyOpened(): Promise<void> {
-    this.storageService.remove(
-      BrowserWorkspacesService.RECENTLY_OPENED_KEY,
-      StorageScope.APPLICATION,
-    );
+  clearRecentlyOpened(): Promise<void> {
+    return asPromise(() => {
+      this.storageService.remove(
+        BrowserWorkspacesService.RECENTLY_OPENED_KEY,
+        StorageScope.APPLICATION,
+      );
+    });
   }
 
   //#endregion
@@ -321,10 +330,10 @@ export class BrowserWorkspacesService
     }
   }
 
-  async getWorkspaceIdentifier(
-    workspaceUri: URI,
-  ): Promise<IWorkspaceIdentifier> {
-    return getWorkspaceIdentifier(workspaceUri);
+  getWorkspaceIdentifier(workspaceUri: URI): Promise<IWorkspaceIdentifier> {
+    return asPromise(() => {
+      return getWorkspaceIdentifier(workspaceUri);
+    });
   }
 
   //#endregion

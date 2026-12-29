@@ -133,12 +133,8 @@ function migrateSyncedOrderState(
   syncedRaw: string,
   raw: string | undefined,
 ): IMigratedSessionsListState {
-  try {
-    if (isUserMadeOrderState(JSON.parse(syncedRaw))) {
-      return { value: syncedRaw, userMade: true };
-    }
-  } catch {
-    // ignore corrupt data
+  if (isUserMadeOrderState(parseOrderState(syncedRaw))) {
+    return { value: syncedRaw, userMade: true };
   }
   return { value: raw, userMade: false };
 }

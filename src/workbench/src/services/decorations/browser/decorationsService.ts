@@ -49,7 +49,7 @@ import { getIconRegistry } from "@vswork/platform/theme/common/iconRegistry.js";
 class DecorationRule {
   static keyOf(data: IDecorationData | IDecorationData[]): string {
     if (Array.isArray(data)) {
-      return data.map(DecorationRule.keyOf).join(",");
+      return data.map((item) => DecorationRule.keyOf(item)).join(",");
     } else {
       const { color, letter } = data;
       if (ThemeIcon.isThemeIcon(letter)) {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   InstantiationType,
   registerSingleton,
@@ -134,10 +135,12 @@ class EmbedderTerminalProcess
     }
   }
 
-  async start(): Promise<ITerminalLaunchError | undefined> {
-    this._onProcessReady.fire({ pid: -1, cwd: "", windowsPty: undefined });
-    this._pty.open();
-    return undefined;
+  start(): Promise<ITerminalLaunchError | undefined> {
+    return asPromise(() => {
+      this._onProcessReady.fire({ pid: -1, cwd: "", windowsPty: undefined });
+      this._pty.open();
+      return undefined;
+    });
   }
   shutdown(): void {
     this._pty.close();
@@ -183,7 +186,7 @@ class EmbedderTerminalProcess
 
   updateProperty(property: ProcessPropertyType, value: unknown): Promise<void> {
     throw new Error(
-      `updateProperty is not suppported in EmbedderTerminalProcess. property: ${property}, value: ${value}`,
+      `updateProperty is not suppported in EmbedderTerminalProcess. property: ${property}, value: ${String(value)}`,
     );
   }
 }

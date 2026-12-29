@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -480,7 +480,7 @@ export interface ITextDiffEditorPane extends IEditorPane {
  * have to cast the control to work with it, e.g. via methods
  * such as `isCodeEditor(control)`.
  */
-export interface IEditorControl extends ICompositeControl {}
+export type IEditorControl = ICompositeControl;
 
 export interface IFileEditorFactory {
   /**
@@ -1434,7 +1434,7 @@ export interface IEditorWillMoveEvent extends IEditorIdentifier {
   readonly target: GroupIdentifier;
 }
 
-export interface IEditorWillOpenEvent extends IEditorIdentifier {}
+export type IEditorWillOpenEvent = IEditorIdentifier;
 
 export interface IWillInstantiateEditorPaneEvent {
   /**
@@ -1483,14 +1483,15 @@ interface IEditorPartLimitConfiguration {
   perEditorGroup?: boolean;
 }
 
-export interface IEditorPartLimitOptions extends Required<IEditorPartLimitConfiguration> {}
+export type IEditorPartLimitOptions = Required<IEditorPartLimitConfiguration>;
 
 interface IEditorPartDecorationsConfiguration {
   badges?: boolean;
   colors?: boolean;
 }
 
-export interface IEditorPartDecorationOptions extends Required<IEditorPartDecorationsConfiguration> {}
+export type IEditorPartDecorationOptions =
+  Required<IEditorPartDecorationsConfiguration>;
 
 interface IEditorPartConfiguration {
   showTabs?: "multiple" | "single" | "none";
@@ -2028,7 +2029,7 @@ export async function pathsToEditors(
             : FileType.Unknown;
           exists = true;
         } catch (error) {
-          logService.error(error);
+          logService.error(toError(error));
           exists = false;
         }
       }

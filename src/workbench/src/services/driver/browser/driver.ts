@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   getClientArea,
   getTopLeftOffset,
@@ -74,47 +75,51 @@ export class BrowserWindowDriver implements IWindowDriver {
     inputElement.dispatchEvent(event);
   }
 
-  async isActiveElement(selector: string): Promise<boolean> {
-    const element = mainWindow.document.querySelector(selector);
+  isActiveElement(selector: string): Promise<boolean> {
+    return asPromise(() => {
+      const element = mainWindow.document.querySelector(selector);
 
-    if (element !== mainWindow.document.activeElement) {
-      const chain: string[] = [];
-      let el = mainWindow.document.activeElement;
+      if (element !== mainWindow.document.activeElement) {
+        const chain: string[] = [];
+        let el = mainWindow.document.activeElement;
 
-      while (el) {
-        const tagName = el.tagName;
-        const id = el.id ? `#${el.id}` : "";
-        const classes = coalesce(
-          el.className.split(/\s+/g).map((c) => c.trim()),
-        )
-          .map((c) => `.${c}`)
-          .join("");
-        chain.unshift(`${tagName}${id}${classes}`);
+        while (el) {
+          const tagName = el.tagName;
+          const id = el.id ? `#${el.id}` : "";
+          const classes = coalesce(
+            el.className.split(/\s+/g).map((c) => c.trim()),
+          )
+            .map((c) => `.${c}`)
+            .join("");
+          chain.unshift(`${tagName}${id}${classes}`);
 
-        el = el.parentElement;
+          el = el.parentElement;
+        }
+
+        throw new Error(
+          `Active element not found. Current active element is '${chain.join(" > ")}'. Looking for ${selector}`,
+        );
       }
 
-      throw new Error(
-        `Active element not found. Current active element is '${chain.join(" > ")}'. Looking for ${selector}`,
-      );
-    }
-
-    return true;
+      return true;
+    });
   }
 
-  async getElements(selector: string, recursive: boolean): Promise<IElement[]> {
-    const query = mainWindow.document.querySelectorAll(selector);
-    const result: IElement[] = [];
-    for (let i = 0; i < query.length; i++) {
-      const element = query.item(i);
-      result.push(this.serializeElement(element, recursive));
-    }
+  getElements(selector: string, recursive: boolean): Promise<IElement[]> {
+    return asPromise(() => {
+      const query = mainWindow.document.querySelectorAll(selector);
+      const result: IElement[] = [];
+      for (let i = 0; i < query.length; i++) {
+        const element = query.item(i);
+        result.push(this.serializeElement(element, recursive));
+      }
 
-    return result;
+      return result;
+    });
   }
 
   private serializeElement(element: Element, recursive: boolean): IElement {
-    const attributes = Object.create(null);
+    const attributes = Object.create(null) as Record<string, string>;
 
     for (let j = 0; j < element.attributes.length; j++) {
       const attr = element.attributes.item(j);
@@ -159,107 +164,113 @@ export class BrowserWindowDriver implements IWindowDriver {
     return this._getElementXY(selector, offset);
   }
 
-  async typeInEditor(selector: string, text: string): Promise<void> {
-    const element = mainWindow.document.querySelector(selector);
+  typeInEditor(selector: string, text: string): Promise<void> {
+    return asPromise(() => {
+      const element = mainWindow.document.querySelector(selector);
 
-    if (!element) {
-      throw new Error(`Editor not found: ${selector}`);
-    }
-    if (isHTMLDivElement(element)) {
-      // Edit context is enabled
-      const editContext = element.editContext;
-      if (!editContext) {
-        throw new Error(`Edit context not found: ${selector}`);
+      if (!element) {
+        throw new Error(`Editor not found: ${selector}`);
       }
-      const selectionStart = editContext.selectionStart;
-      const selectionEnd = editContext.selectionEnd;
-      const event = new TextUpdateEvent("textupdate", {
-        updateRangeStart: selectionStart,
-        updateRangeEnd: selectionEnd,
-        text,
-        selectionStart: selectionStart + text.length,
-        selectionEnd: selectionStart + text.length,
-        compositionStart: 0,
-        compositionEnd: 0,
-      });
-      editContext.dispatchEvent(event);
-    } else if (isHTMLTextAreaElement(element)) {
-      const start = element.selectionStart;
-      const newStart = start + text.length;
-      const value = element.value;
-      const newValue = value.substr(0, start) + text + value.substr(start);
+      if (isHTMLDivElement(element)) {
+        // Edit context is enabled
+        const editContext = element.editContext;
+        if (!editContext) {
+          throw new Error(`Edit context not found: ${selector}`);
+        }
+        const selectionStart = editContext.selectionStart;
+        const selectionEnd = editContext.selectionEnd;
+        const event = new TextUpdateEvent("textupdate", {
+          updateRangeStart: selectionStart,
+          updateRangeEnd: selectionEnd,
+          text,
+          selectionStart: selectionStart + text.length,
+          selectionEnd: selectionStart + text.length,
+          compositionStart: 0,
+          compositionEnd: 0,
+        });
+        editContext.dispatchEvent(event);
+      } else if (isHTMLTextAreaElement(element)) {
+        const start = element.selectionStart;
+        const newStart = start + text.length;
+        const value = element.value;
+        const newValue = value.substr(0, start) + text + value.substr(start);
 
-      element.value = newValue;
-      element.setSelectionRange(newStart, newStart);
+        element.value = newValue;
+        element.setSelectionRange(newStart, newStart);
 
-      const event = new Event("input", { bubbles: true, cancelable: true });
-      element.dispatchEvent(event);
-    }
+        const event = new Event("input", { bubbles: true, cancelable: true });
+        element.dispatchEvent(event);
+      }
+    });
   }
 
-  async getEditorSelection(
+  getEditorSelection(
     selector: string,
   ): Promise<{ selectionStart: number; selectionEnd: number }> {
-    const element = mainWindow.document.querySelector(selector);
-    if (!element) {
-      throw new Error(`Editor not found: ${selector}`);
-    }
-    if (isHTMLDivElement(element)) {
-      const editContext = element.editContext;
-      if (!editContext) {
-        throw new Error(`Edit context not found: ${selector}`);
+    return asPromise(() => {
+      const element = mainWindow.document.querySelector(selector);
+      if (!element) {
+        throw new Error(`Editor not found: ${selector}`);
       }
-      return {
-        selectionStart: editContext.selectionStart,
-        selectionEnd: editContext.selectionEnd,
-      };
-    } else if (isHTMLTextAreaElement(element)) {
-      return {
-        selectionStart: element.selectionStart,
-        selectionEnd: element.selectionEnd,
-      };
-    } else {
-      throw new Error(`Unknown type of element: ${selector}`);
-    }
+      if (isHTMLDivElement(element)) {
+        const editContext = element.editContext;
+        if (!editContext) {
+          throw new Error(`Edit context not found: ${selector}`);
+        }
+        return {
+          selectionStart: editContext.selectionStart,
+          selectionEnd: editContext.selectionEnd,
+        };
+      } else if (isHTMLTextAreaElement(element)) {
+        return {
+          selectionStart: element.selectionStart,
+          selectionEnd: element.selectionEnd,
+        };
+      } else {
+        throw new Error(`Unknown type of element: ${selector}`);
+      }
+    });
   }
 
-  async getTerminalBuffer(selector: string): Promise<string[]> {
-    const element = mainWindow.document.querySelector(selector);
+  getTerminalBuffer(selector: string): Promise<string[]> {
+    return asPromise(() => {
+      const element = mainWindow.document.querySelector(selector);
 
-    if (!element) {
-      throw new Error(`Terminal not found: ${selector}`);
-    }
+      if (!element) {
+        throw new Error(`Terminal not found: ${selector}`);
+      }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const xterm = (element as any).xterm;
+      const xterm = (element as Element & { xterm?: XtermTerminal }).xterm;
 
-    if (!xterm) {
-      throw new Error(`Xterm not found: ${selector}`);
-    }
+      if (!xterm) {
+        throw new Error(`Xterm not found: ${selector}`);
+      }
 
-    const lines: string[] = [];
-    for (let i = 0; i < xterm.buffer.active.length; i++) {
-      lines.push(xterm.buffer.active.getLine(i)!.translateToString(true));
-    }
+      const lines: string[] = [];
+      for (let i = 0; i < xterm.buffer.active.length; i++) {
+        lines.push(xterm.buffer.active.getLine(i)!.translateToString(true));
+      }
 
-    return lines;
+      return lines;
+    });
   }
 
-  async writeInTerminal(selector: string, text: string): Promise<void> {
-    const element = mainWindow.document.querySelector(selector);
+  writeInTerminal(selector: string, text: string): Promise<void> {
+    return asPromise(() => {
+      const element = mainWindow.document.querySelector(selector);
 
-    if (!element) {
-      throw new Error(`Element not found: ${selector}`);
-    }
+      if (!element) {
+        throw new Error(`Element not found: ${selector}`);
+      }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const xterm = (element as any).xterm as XtermTerminal | undefined;
+      const xterm = (element as Element & { xterm?: XtermTerminal }).xterm;
 
-    if (!xterm) {
-      throw new Error(`Xterm not found: ${selector}`);
-    }
+      if (!xterm) {
+        throw new Error(`Xterm not found: ${selector}`);
+      }
 
-    xterm.input(text);
+      xterm.input(text);
+    });
   }
 
   getLocaleInfo(): Promise<ILocaleInfo> {

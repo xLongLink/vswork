@@ -61,7 +61,7 @@ suite("AssignmentContextFilter", () => {
       FILTERED_OUT_IDS_STORAGE_KEY,
       StorageScope.APPLICATION,
     );
-    return raw ? JSON.parse(raw) : undefined;
+    return raw ? (JSON.parse(raw) as Record<string, string[]>) : undefined;
   }
 
   test("persists filtered-out ids keyed by filter id and removes them from the context", () => {
