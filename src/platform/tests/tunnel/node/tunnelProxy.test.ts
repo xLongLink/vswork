@@ -6,7 +6,7 @@
 import assert from "assert";
 import type { IncomingHttpHeaders, Server } from "http";
 import type { AddressInfo } from "net";
-import type { TLSSocket } from "tls";
+import { connect as connectTls, type TLSSocket } from "tls";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "../../../src/log/common/log.js";
 import {
@@ -226,14 +226,13 @@ function pullByteStream(socket: import("net").Socket): ITunnelByteStream {
 }
 
 /** Sends a CONNECT to the proxy and returns the socket without waiting for the response. */
-async function proxyConnectSocket(
+function proxyConnectSocket(
   info: ITunnelProxyInfo,
   target: string,
   auth: boolean,
 ): Promise<TLSSocket> {
-  const tls = await import("tls");
   return new Promise((resolve, reject) => {
-    const socket = tls.connect(
+    const socket = connectTls(
       { host: "127.0.0.1", port: info.port, rejectUnauthorized: false },
       () => {
         let request = `CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n`;
@@ -379,9 +378,8 @@ suite("TunnelProxy", () => {
   // --- TLS ---
 
   test("server uses TLS", async () => {
-    const tls = await import("tls");
     const socket = await new Promise<TLSSocket>((resolve, reject) => {
-      const s = tls.connect(
+      const s = connectTls(
         {
           host: "127.0.0.1",
           port: proxyInfo.port,
@@ -1150,8 +1148,6 @@ suite("TunnelProxy", () => {
   });
 
   test("dispose terminates CONNECT sockets stuck waiting for the upstream tunnel", async () => {
-    const tls = await import("tls");
-
     // Mock connect that never resolves — simulates a slow/hung
     // upstream tunnel. The CONNECT socket sits in limbo between the
     // `connect` event firing and the upstream returning, and must
@@ -1170,7 +1166,7 @@ suite("TunnelProxy", () => {
     const info = await p.start();
 
     const clientSocket = await new Promise<TLSSocket>((resolve, reject) => {
-      const s = tls.connect(
+      const s = connectTls(
         {
           host: "127.0.0.1",
           port: info.port,

@@ -40,6 +40,10 @@ function createWillFrameNavigateEvent(url: string): MockWillFrameNavigateEvent {
   } as MockWillFrameNavigateEvent;
 }
 
+type WebRequestListener<T> = (
+  details: { url: string; resourceType?: string } & Partial<T>,
+  callback: (result: T) => void,
+) => void;
 class MockWebContents {
   private readonly _listeners = new Map<
     string,
@@ -50,15 +54,32 @@ class MockWebContents {
   public loadURL = sinon.stub().resolves();
   public getTitle = sinon.stub().returns("Test Page Title");
   public executeJavaScript = sinon.stub().resolves(undefined);
-  public setWindowOpenHandler = sinon.stub();
+  public setWindowOpenHandler = sinon.stub<
+    [(details: { url: string }) => unknown],
+    void
+  >();
 
   public session = {
     webRequest: {
-      onBeforeRequest: sinon.stub(),
-      onBeforeSendHeaders: sinon.stub(),
-      onHeadersReceived: sinon.stub(),
+      onBeforeRequest: sinon.stub<
+        [WebRequestListener<{ cancel: boolean }>],
+        void
+      >(),
+      onBeforeSendHeaders: sinon.stub<
+        [WebRequestListener<{ requestHeaders: Record<string, string> }>],
+        void
+      >(),
+      onHeadersReceived: sinon.stub<
+        [
+          WebRequestListener<{
+            responseHeaders?: Record<string, string[]>;
+            cancel?: boolean;
+          }>,
+        ],
+        void
+      >(),
     },
-    on: sinon.stub(),
+    on: sinon.stub<[string, (event: unknown, item: unknown) => void], void>(),
   };
 
   constructor() {
@@ -112,7 +133,9 @@ class MockDebugger {
     ((...args: unknown[]) => void)[]
   >();
   public attach = sinon.stub();
-  public sendCommand = sinon.stub().resolves({});
+  public sendCommand = sinon
+    .stub<[string, { frameId?: string }?], Promise<unknown>>()
+    .resolves({});
 
   on(event: string, listener: (...args: unknown[]) => void): this {
     if (!this._listeners.has(event)) {
@@ -165,7 +188,7 @@ suite("WebPageLoader", () => {
     const loader = new WebPageLoader(
       (options) => {
         window = new MockBrowserWindow(options);
-        return window as any;
+        return window as unknown as Electron.BrowserWindow;
       },
       new NullLogService(),
       uri,
@@ -728,8 +751,8 @@ suite("WebPageLoader", () => {
     assert.ok(window.webContents.session.webRequest.onBeforeRequest.calledOnce);
     const listener =
       window.webContents.session.webRequest.onBeforeRequest.firstCall.args[0];
-    const deniedCallback = sinon.stub();
-    const allowedCallback = sinon.stub();
+    const deniedCallback = sinon.stub<[{ cancel: boolean }], void>();
+    const allowedCallback = sinon.stub<[{ cancel: boolean }], void>();
 
     listener(
       { url: "https://denied.example/private", resourceType: "subFrame" },
@@ -786,7 +809,7 @@ suite("WebPageLoader", () => {
       "https://evil.com%2fx/",
       "https://evil.com%5c/",
     ];
-    const callbacks = urls.map(() => sinon.stub());
+    const callbacks = urls.map(() => sinon.stub<[{ cancel: boolean }], void>());
     urls.forEach((url, index) =>
       listener({ url, resourceType: "subFrame" }, callbacks[index]),
     );
@@ -976,7 +999,7 @@ suite("WebPageLoader", () => {
     createWebPageLoader(URI.parse("https://allowed.example/page"));
     const requestListener =
       window.webContents.session.webRequest.onBeforeRequest.firstCall.args[0];
-    const requestCallback = sinon.stub();
+    const requestCallback = sinon.stub<[{ cancel: boolean }], void>();
     const frameEvent = createWillFrameNavigateEvent("not a uri");
 
     requestListener(
