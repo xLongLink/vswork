@@ -374,9 +374,9 @@ export class CodeCoverageDecorations
 
     model.changeDecorations((e) => {
       for (const [id, decoration] of this.decorationIds) {
-        const { applyHoverOptions, options } = decoration;
+        const { options } = decoration;
         const dup = { ...options };
-        applyHoverOptions(dup);
+        decoration.applyHoverOptions(dup);
         e.changeDecorationOptions(id, dup);
       }
     });
@@ -1328,7 +1328,9 @@ registerAction2(
         return;
       }
 
-      const tests = [...coverage.perTestData].map(TestId.fromString);
+      const tests = [...coverage.perTestData].map((id) =>
+        TestId.fromString(id),
+      );
       const commonPrefix = TestId.getLengthOfCommonPrefix(
         tests.length,
         (i) => tests[i],

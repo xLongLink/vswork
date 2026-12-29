@@ -114,7 +114,7 @@ export interface ITaskRunOptions extends IProblemMatcherRunOptions {
    * when the instance limit is reached, the already active instance. Terminating this
    * instance stops the run, even before its terminal is attached.
    */
-  onDidSelectInstance?(task: Task): void;
+  onDidSelectInstance?: (task: Task) => void;
 }
 
 export interface ICustomizationProperties {
@@ -199,7 +199,7 @@ export interface ITaskService {
   getTaskDescription(task: Task | ConfiguringTask): string | undefined;
   customize(
     task: ContributedTask | CustomTask | ConfiguringTask,
-    properties?: {},
+    properties?: object,
     openConfig?: boolean,
   ): Promise<void>;
   openConfig(task: CustomTask | ConfiguringTask | undefined): Promise<boolean>;

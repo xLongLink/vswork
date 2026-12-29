@@ -280,7 +280,6 @@ export const testsInFile = async function* (
       : testService.collection.rootIds,
   );
 
-  let n = 0;
   let gather: IncrementalTestCollectionItem[] = [];
   while (queue.size > 0) {
     if (token.isCancellationRequested) {
@@ -304,7 +303,6 @@ export const testsInFile = async function* (
       if (token.isCancellationRequested) {
         throw new CancellationError();
       }
-      n++;
       const test = testService.collection.getNodeById(id);
       if (!test) {
         continue; // possible because we expand async and things could delete

@@ -92,7 +92,7 @@ class TestTask extends CommonTask {
   protected getFolderId(): string | undefined {
     throw new Error("Method not implemented.");
   }
-  protected fromObject(_object: any): Task {
+  protected fromObject(_object: unknown): Task {
     throw new Error("Method not implemented.");
   }
 }
@@ -125,8 +125,8 @@ suite("Task Terminal Status", () => {
     accessibilitySignalService = new TestaccessibilitySignalService();
     taskTerminalStatus = store.add(
       new TaskTerminalStatus(
-        taskService as any,
-        accessibilitySignalService as any,
+        upcastPartial<ITaskService>(taskService),
+        upcastPartial<IAccessibilitySignalService>(accessibilitySignalService),
       ),
     );
     testTerminal = store.add(

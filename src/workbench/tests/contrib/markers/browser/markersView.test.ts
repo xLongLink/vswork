@@ -146,7 +146,8 @@ suite("MarkersView", () => {
           instance instanceof ResourceMarkersRenderer,
       )!;
       renderers.push(renderer);
-      const relay: Relay<never> = relayInput.set.lastCall.thisValue;
+      const relay: unknown = relayInput.set.lastCall.thisValue;
+      assert.ok(relay instanceof Relay);
       assert.deepStrictEqual(
         {
           freshLabels: new Set(labels).size,

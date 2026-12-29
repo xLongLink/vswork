@@ -175,25 +175,26 @@ export interface ITestUriCanonicalizer {
   asCanonicalUri(uri: URI): URI;
 }
 
-export namespace IRichLocation {
+export declare namespace IRichLocation {
   export interface Serialize {
     range: IRange;
     uri: UriComponents;
   }
-
-  export const serialize = (location: Readonly<IRichLocation>): Serialize => ({
+}
+export const IRichLocation = {
+  serialize: (location: Readonly<IRichLocation>): IRichLocation.Serialize => ({
     range: location.range.toJSON(),
     uri: location.uri.toJSON(),
-  });
+  }),
 
-  export const deserialize = (
+  deserialize: (
     uriIdentity: ITestUriCanonicalizer,
-    location: Serialize,
+    location: IRichLocation.Serialize,
   ): IRichLocation => ({
     range: Range.lift(location.range),
     uri: uriIdentity.asCanonicalUri(URI.revive(location.uri)),
-  });
-}
+  }),
+};
 
 export const enum TestMessageType {
   Error,
@@ -206,32 +207,33 @@ export interface ITestMessageStackFrame {
   position: Position | undefined;
 }
 
-export namespace ITestMessageStackFrame {
+export declare namespace ITestMessageStackFrame {
   export interface Serialized {
     label: string;
     uri: UriComponents | undefined;
     position: IPosition | undefined;
   }
-
-  export const serialize = (
+}
+export const ITestMessageStackFrame = {
+  serialize: (
     stack: Readonly<ITestMessageStackFrame>,
-  ): Serialized => ({
+  ): ITestMessageStackFrame.Serialized => ({
     label: stack.label,
     uri: stack.uri?.toJSON(),
     position: stack.position?.toJSON(),
-  });
+  }),
 
-  export const deserialize = (
+  deserialize: (
     uriIdentity: ITestUriCanonicalizer,
-    stack: Serialized,
+    stack: ITestMessageStackFrame.Serialized,
   ): ITestMessageStackFrame => ({
     label: stack.label,
     uri: stack.uri
       ? uriIdentity.asCanonicalUri(URI.revive(stack.uri))
       : undefined,
     position: stack.position ? Position.lift(stack.position) : undefined,
-  });
-}
+  }),
+};
 
 export interface ITestErrorMessage {
   message: string | IMarkdownString;
@@ -243,7 +245,7 @@ export interface ITestErrorMessage {
   stackTrace: undefined | ITestMessageStackFrame[];
 }
 
-export namespace ITestErrorMessage {
+export declare namespace ITestErrorMessage {
   export interface Serialized {
     message: string | IMarkdownString;
     type: TestMessageType.Error;
@@ -253,10 +255,11 @@ export namespace ITestErrorMessage {
     location: IRichLocation.Serialize | undefined;
     stackTrace: undefined | ITestMessageStackFrame.Serialized[];
   }
-
-  export const serialize = (
+}
+export const ITestErrorMessage = {
+  serialize: (
     message: Readonly<ITestErrorMessage>,
-  ): Serialized => ({
+  ): ITestErrorMessage.Serialized => ({
     message: message.message,
     type: TestMessageType.Error,
     expected: message.expected,
@@ -264,11 +267,11 @@ export namespace ITestErrorMessage {
     contextValue: message.contextValue,
     location: message.location && IRichLocation.serialize(message.location),
     stackTrace: message.stackTrace?.map(ITestMessageStackFrame.serialize),
-  });
+  }),
 
-  export const deserialize = (
+  deserialize: (
     uriIdentity: ITestUriCanonicalizer,
-    message: Serialized,
+    message: ITestErrorMessage.Serialized,
   ): ITestErrorMessage => ({
     message: message.message,
     type: TestMessageType.Error,
@@ -283,8 +286,8 @@ export namespace ITestErrorMessage {
       message.stackTrace.map((s) =>
         ITestMessageStackFrame.deserialize(uriIdentity, s),
       ),
-  });
-}
+  }),
+};
 
 export interface ITestOutputMessage {
   message: string;
@@ -302,7 +305,7 @@ export interface ITestOutputMessage {
 export const getMarkId = (marker: number, start: boolean) =>
   `${start ? "s" : "e"}${marker}`;
 
-export namespace ITestOutputMessage {
+export declare namespace ITestOutputMessage {
   export interface Serialized {
     message: string;
     offset: number;
@@ -310,20 +313,21 @@ export namespace ITestOutputMessage {
     type: TestMessageType.Output;
     location: IRichLocation.Serialize | undefined;
   }
-
-  export const serialize = (
+}
+export const ITestOutputMessage = {
+  serialize: (
     message: Readonly<ITestOutputMessage>,
-  ): Serialized => ({
+  ): ITestOutputMessage.Serialized => ({
     message: message.message,
     type: TestMessageType.Output,
     offset: message.offset,
     length: message.length,
     location: message.location && IRichLocation.serialize(message.location),
-  });
+  }),
 
-  export const deserialize = (
+  deserialize: (
     uriIdentity: ITestUriCanonicalizer,
-    message: Serialized,
+    message: ITestOutputMessage.Serialized,
   ): ITestOutputMessage => ({
     message: message.message,
     type: TestMessageType.Output,
@@ -332,35 +336,36 @@ export namespace ITestOutputMessage {
     location:
       message.location &&
       IRichLocation.deserialize(uriIdentity, message.location),
-  });
-}
+  }),
+};
 
 export type ITestMessage = ITestErrorMessage | ITestOutputMessage;
 
-export namespace ITestMessage {
+export declare namespace ITestMessage {
   export type Serialized =
     ITestErrorMessage.Serialized | ITestOutputMessage.Serialized;
-
-  export const serialize = (message: Readonly<ITestMessage>): Serialized =>
+}
+export const ITestMessage = {
+  serialize: (message: Readonly<ITestMessage>): ITestMessage.Serialized =>
     message.type === TestMessageType.Error
       ? ITestErrorMessage.serialize(message)
-      : ITestOutputMessage.serialize(message);
+      : ITestOutputMessage.serialize(message),
 
-  export const deserialize = (
+  deserialize: (
     uriIdentity: ITestUriCanonicalizer,
-    message: Serialized,
+    message: ITestMessage.Serialized,
   ): ITestMessage =>
     message.type === TestMessageType.Error
       ? ITestErrorMessage.deserialize(uriIdentity, message)
-      : ITestOutputMessage.deserialize(uriIdentity, message);
+      : ITestOutputMessage.deserialize(uriIdentity, message),
 
-  export const isDiffable = (
+  isDiffable: (
     message: ITestMessage,
   ): message is ITestErrorMessage & { actual: string; expected: string } =>
     message.type === TestMessageType.Error &&
     message.actual !== undefined &&
-    message.expected !== undefined;
-}
+    message.expected !== undefined,
+};
 
 export interface ITestTaskState {
   state: TestResultState;
@@ -368,38 +373,39 @@ export interface ITestTaskState {
   messages: ITestMessage[];
 }
 
-export namespace ITestTaskState {
+export declare namespace ITestTaskState {
   export interface Serialized {
     state: TestResultState;
     duration: number | undefined;
     messages: ITestMessage.Serialized[];
   }
-
-  export const serializeWithoutMessages = (
+}
+export const ITestTaskState = {
+  serializeWithoutMessages: (
     state: ITestTaskState,
-  ): Serialized => ({
+  ): ITestTaskState.Serialized => ({
     state: state.state,
     duration: state.duration,
     messages: [],
-  });
+  }),
 
-  export const serialize = (state: Readonly<ITestTaskState>): Serialized => ({
+  serialize: (state: Readonly<ITestTaskState>): ITestTaskState.Serialized => ({
     state: state.state,
     duration: state.duration,
     messages: state.messages.map(ITestMessage.serialize),
-  });
+  }),
 
-  export const deserialize = (
+  deserialize: (
     uriIdentity: ITestUriCanonicalizer,
-    state: Serialized,
+    state: ITestTaskState.Serialized,
   ): ITestTaskState => ({
     state: state.state,
     duration: state.duration,
     messages: state.messages.map((m) =>
       ITestMessage.deserialize(uriIdentity, m),
     ),
-  });
-}
+  }),
+};
 
 export interface ITestRunTask {
   id: string;
@@ -446,7 +452,7 @@ export interface ITestItem {
   sortText: string | null;
 }
 
-export namespace ITestItem {
+export declare namespace ITestItem {
   export interface Serialized {
     extId: string;
     label: string;
@@ -459,8 +465,9 @@ export namespace ITestItem {
     error: string | IMarkdownString | null;
     sortText: string | null;
   }
-
-  export const serialize = (item: Readonly<ITestItem>): Serialized => ({
+}
+export const ITestItem = {
+  serialize: (item: Readonly<ITestItem>): ITestItem.Serialized => ({
     extId: item.extId,
     label: item.label,
     tags: item.tags,
@@ -471,11 +478,11 @@ export namespace ITestItem {
     description: item.description,
     error: item.error,
     sortText: item.sortText,
-  });
+  }),
 
-  export const deserialize = (
+  deserialize: (
     uriIdentity: ITestUriCanonicalizer,
-    serialized: Serialized,
+    serialized: ITestItem.Serialized,
   ): ITestItem => ({
     extId: serialized.extId,
     label: serialized.label,
@@ -489,8 +496,8 @@ export namespace ITestItem {
     description: serialized.description,
     error: serialized.error,
     sortText: serialized.sortText,
-  });
-}
+  }),
+};
 
 export const enum TestItemExpandState {
   NotExpandable,
@@ -511,20 +518,23 @@ export interface InternalTestItem {
   item: ITestItem;
 }
 
-export namespace InternalTestItem {
+export declare namespace InternalTestItem {
   export interface Serialized {
     expand: TestItemExpandState;
     item: ITestItem.Serialized;
   }
-
-  export const serialize = (item: Readonly<InternalTestItem>): Serialized => ({
+}
+export const InternalTestItem = {
+  serialize: (
+    item: Readonly<InternalTestItem>,
+  ): InternalTestItem.Serialized => ({
     expand: item.expand,
     item: ITestItem.serialize(item.item),
-  });
+  }),
 
-  export const deserialize = (
+  deserialize: (
     uriIdentity: ITestUriCanonicalizer,
-    serialized: Serialized,
+    serialized: InternalTestItem.Serialized,
   ): InternalTestItem => ({
     // the `controllerId` is derived from the test.item.extId. It's redundant
     // in the non-serialized InternalTestItem too, but there just because it's
@@ -532,8 +542,8 @@ export namespace InternalTestItem {
     controllerId: TestId.root(serialized.item.extId),
     expand: serialized.expand,
     item: ITestItem.deserialize(uriIdentity, serialized.item),
-  });
-}
+  }),
+};
 
 /**
  * A partial update made to an existing InternalTestItem.
@@ -544,14 +554,15 @@ export interface ITestItemUpdate {
   item?: Partial<ITestItem>;
 }
 
-export namespace ITestItemUpdate {
+export declare namespace ITestItemUpdate {
   export interface Serialized {
     extId: string;
     expand?: TestItemExpandState;
     item?: Partial<ITestItem.Serialized>;
   }
-
-  export const serialize = (u: Readonly<ITestItemUpdate>): Serialized => {
+}
+export const ITestItemUpdate = {
+  serialize: (u: Readonly<ITestItemUpdate>): ITestItemUpdate.Serialized => {
     let item: Partial<ITestItem.Serialized> | undefined;
     if (u.item) {
       item = {};
@@ -582,9 +593,9 @@ export namespace ITestItemUpdate {
     }
 
     return { extId: u.extId, expand: u.expand, item };
-  };
+  },
 
-  export const deserialize = (u: Serialized): ITestItemUpdate => {
+  deserialize: (u: ITestItemUpdate.Serialized): ITestItemUpdate => {
     let item: Partial<ITestItem> | undefined;
     if (u.item) {
       item = {};
@@ -612,8 +623,8 @@ export namespace ITestItemUpdate {
     }
 
     return { extId: u.extId, expand: u.expand, item };
-  };
-}
+  },
+};
 
 export const applyTestItemUpdate = (
   internal: InternalTestItem | ITestItemUpdate,
@@ -659,7 +670,7 @@ export interface TestResultItem extends InternalTestItem {
   retired?: boolean;
 }
 
-export namespace TestResultItem {
+export declare namespace TestResultItem {
   /**
    * Serialized version of the TestResultItem. Note that 'retired' is not
    * included since all hydrated items are automatically retired.
@@ -669,28 +680,29 @@ export namespace TestResultItem {
     ownComputedState: TestResultState;
     computedState: TestResultState;
   }
-
-  export const serializeWithoutMessages = (
+}
+export const TestResultItem = {
+  serializeWithoutMessages: (
     original: TestResultItem,
-  ): Serialized => ({
+  ): TestResultItem.Serialized => ({
     ...InternalTestItem.serialize(original),
     ownComputedState: original.ownComputedState,
     computedState: original.computedState,
     tasks: original.tasks.map(ITestTaskState.serializeWithoutMessages),
-  });
+  }),
 
-  export const serialize = (
+  serialize: (
     original: Readonly<TestResultItem>,
-  ): Serialized => ({
+  ): TestResultItem.Serialized => ({
     ...InternalTestItem.serialize(original),
     ownComputedState: original.ownComputedState,
     computedState: original.computedState,
     tasks: original.tasks.map(ITestTaskState.serialize),
-  });
+  }),
 
-  export const deserialize = (
+  deserialize: (
     uriIdentity: ITestUriCanonicalizer,
-    serialized: Serialized,
+    serialized: TestResultItem.Serialized,
   ): TestResultItem => ({
     ...InternalTestItem.deserialize(uriIdentity, serialized),
     ownComputedState: serialized.ownComputedState,
@@ -699,8 +711,8 @@ export namespace TestResultItem {
       ITestTaskState.deserialize(uriIdentity, m),
     ),
     retired: true,
-  });
-}
+  }),
+};
 
 export interface ISerializedTestResults {
   /** ID of these test results */
@@ -731,16 +743,13 @@ export interface ICoverageCount {
   total: number;
 }
 
-export namespace ICoverageCount {
-  export const empty = (): ICoverageCount => ({ covered: 0, total: 0 });
-  export const sum = (
-    target: ICoverageCount,
-    src: Readonly<ICoverageCount>,
-  ) => {
+export const ICoverageCount = {
+  empty: (): ICoverageCount => ({ covered: 0, total: 0 }),
+  sum: (target: ICoverageCount, src: Readonly<ICoverageCount>) => {
     target.covered += src.covered;
     target.total += src.total;
-  };
-}
+  },
+};
 
 export interface IFileCoverage {
   id: string;
@@ -751,7 +760,7 @@ export interface IFileCoverage {
   declaration?: ICoverageCount;
 }
 
-export namespace IFileCoverage {
+export declare namespace IFileCoverage {
   export interface Serialized {
     id: string;
     uri: UriComponents;
@@ -760,19 +769,20 @@ export namespace IFileCoverage {
     branch?: ICoverageCount;
     declaration?: ICoverageCount;
   }
-
-  export const serialize = (original: Readonly<IFileCoverage>): Serialized => ({
+}
+export const IFileCoverage = {
+  serialize: (original: Readonly<IFileCoverage>): IFileCoverage.Serialized => ({
     id: original.id,
     statement: original.statement,
     branch: original.branch,
     declaration: original.declaration,
     testIds: original.testIds,
     uri: original.uri.toJSON(),
-  });
+  }),
 
-  export const deserialize = (
+  deserialize: (
     uriIdentity: ITestUriCanonicalizer,
-    serialized: Serialized,
+    serialized: IFileCoverage.Serialized,
   ): IFileCoverage => ({
     id: serialized.id,
     statement: serialized.statement,
@@ -780,14 +790,14 @@ export namespace IFileCoverage {
     declaration: serialized.declaration,
     testIds: serialized.testIds,
     uri: uriIdentity.asCanonicalUri(URI.revive(serialized.uri)),
-  });
+  }),
 
-  export const empty = (id: string, uri: URI): IFileCoverage => ({
+  empty: (id: string, uri: URI): IFileCoverage => ({
     id,
     uri,
     statement: ICoverageCount.empty(),
-  });
-}
+  }),
+};
 
 function serializeThingWithLocation<T extends { location?: Range | Position }>(
   serialized: T,
@@ -820,20 +830,23 @@ export const enum DetailType {
 
 export type CoverageDetails = IDeclarationCoverage | IStatementCoverage;
 
-export namespace CoverageDetails {
+export declare namespace CoverageDetails {
   export type Serialized =
     IDeclarationCoverage.Serialized | IStatementCoverage.Serialized;
-
-  export const serialize = (original: Readonly<CoverageDetails>): Serialized =>
+}
+export const CoverageDetails = {
+  serialize: (
+    original: Readonly<CoverageDetails>,
+  ): CoverageDetails.Serialized =>
     original.type === DetailType.Declaration
       ? IDeclarationCoverage.serialize(original)
-      : IStatementCoverage.serialize(original);
+      : IStatementCoverage.serialize(original),
 
-  export const deserialize = (serialized: Serialized): CoverageDetails =>
+  deserialize: (serialized: CoverageDetails.Serialized): CoverageDetails =>
     serialized.type === DetailType.Declaration
       ? IDeclarationCoverage.deserialize(serialized)
-      : IStatementCoverage.deserialize(serialized);
-}
+      : IStatementCoverage.deserialize(serialized),
+};
 
 export interface IBranchCoverage {
   count: number | boolean;
@@ -841,18 +854,17 @@ export interface IBranchCoverage {
   location?: Range | Position;
 }
 
-export namespace IBranchCoverage {
+export declare namespace IBranchCoverage {
   export interface Serialized {
     count: number | boolean;
     label?: string;
     location?: IRange | IPosition;
   }
-
-  export const serialize: (original: IBranchCoverage) => Serialized =
-    serializeThingWithLocation;
-  export const deserialize: (original: Serialized) => IBranchCoverage =
-    deserializeThingWithLocation;
 }
+export const IBranchCoverage = {
+  serialize: serializeThingWithLocation<IBranchCoverage>,
+  deserialize: deserializeThingWithLocation<IBranchCoverage.Serialized>,
+};
 
 export interface IDeclarationCoverage {
   type: DetailType.Declaration;
@@ -861,19 +873,18 @@ export interface IDeclarationCoverage {
   location: Range | Position;
 }
 
-export namespace IDeclarationCoverage {
+export declare namespace IDeclarationCoverage {
   export interface Serialized {
     type: DetailType.Declaration;
     name: string;
     count: number | boolean;
     location: IRange | IPosition;
   }
-
-  export const serialize: (original: IDeclarationCoverage) => Serialized =
-    serializeThingWithLocation;
-  export const deserialize: (original: Serialized) => IDeclarationCoverage =
-    deserializeThingWithLocation;
 }
+export const IDeclarationCoverage = {
+  serialize: serializeThingWithLocation<IDeclarationCoverage>,
+  deserialize: deserializeThingWithLocation<IDeclarationCoverage.Serialized>,
+};
 
 export interface IStatementCoverage {
   type: DetailType.Statement;
@@ -882,26 +893,29 @@ export interface IStatementCoverage {
   branches?: IBranchCoverage[];
 }
 
-export namespace IStatementCoverage {
+export declare namespace IStatementCoverage {
   export interface Serialized {
     type: DetailType.Statement;
     count: number | boolean;
     location: IRange | IPosition;
     branches?: IBranchCoverage.Serialized[];
   }
-
-  export const serialize = (
+}
+export const IStatementCoverage = {
+  serialize: (
     original: Readonly<IStatementCoverage>,
-  ): Serialized => ({
+  ): IStatementCoverage.Serialized => ({
     ...serializeThingWithLocation(original),
     branches: original.branches?.map(IBranchCoverage.serialize),
-  });
+  }),
 
-  export const deserialize = (serialized: Serialized): IStatementCoverage => ({
+  deserialize: (
+    serialized: IStatementCoverage.Serialized,
+  ): IStatementCoverage => ({
     ...deserializeThingWithLocation(serialized),
     branches: serialized.branches?.map(IBranchCoverage.deserialize),
-  });
-}
+  }),
+};
 
 export const enum TestDiffOpType {
   /** Adds a new test (with children) */
@@ -932,7 +946,7 @@ export type TestsDiffOp =
   | { op: TestDiffOpType.RemoveTag; id: string }
   | { op: TestDiffOpType.DocumentSynced; uri: URI; docv?: number };
 
-export namespace TestsDiffOp {
+export declare namespace TestsDiffOp {
   export type Serialized =
     | { op: TestDiffOpType.Add; item: InternalTestItem.Serialized }
     | { op: TestDiffOpType.Update; item: ITestItemUpdate.Serialized }
@@ -942,10 +956,11 @@ export namespace TestsDiffOp {
     | { op: TestDiffOpType.AddTag; tag: ITestTagDisplayInfo }
     | { op: TestDiffOpType.RemoveTag; id: string }
     | { op: TestDiffOpType.DocumentSynced; uri: UriComponents; docv?: number };
-
-  export const deserialize = (
+}
+export const TestsDiffOp = {
+  deserialize: (
     uriIdentity: ITestUriCanonicalizer,
-    u: Serialized,
+    u: TestsDiffOp.Serialized,
   ): TestsDiffOp => {
     if (u.op === TestDiffOpType.Add) {
       return {
@@ -963,9 +978,9 @@ export namespace TestsDiffOp {
     } else {
       return u;
     }
-  };
+  },
 
-  export const serialize = (u: Readonly<TestsDiffOp>): Serialized => {
+  serialize: (u: Readonly<TestsDiffOp>): TestsDiffOp.Serialized => {
     if (u.op === TestDiffOpType.Add) {
       return { op: u.op, item: InternalTestItem.serialize(u.item) };
     } else if (u.op === TestDiffOpType.Update) {
@@ -973,8 +988,8 @@ export namespace TestsDiffOp {
     } else {
       return u;
     }
-  };
-}
+  },
+};
 
 /**
  * Context for actions taken in the test explorer view.

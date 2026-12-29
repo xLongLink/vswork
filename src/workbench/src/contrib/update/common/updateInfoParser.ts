@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { hasKey, Mutable } from "@vswork/core/common/types.js";
+import { Mutable } from "@vswork/core/common/types.js";
 
 const MAX_FEATURES = 5;
 
@@ -205,13 +205,15 @@ function parseUpdateInfoButtons(
   }
 
   const parsedButtons: IUpdateInfoButton[] = [];
-  for (const button of buttons) {
+  const entries: unknown[] = buttons;
+  for (const button of entries) {
     if (typeof button !== "object" || button === null) {
       continue;
     }
 
     if (
-      !hasKey(button, { label: true, commandId: true }) ||
+      !("label" in button) ||
+      !("commandId" in button) ||
       typeof button.label !== "string" ||
       typeof button.commandId !== "string"
     ) {
@@ -219,14 +221,12 @@ function parseUpdateInfoButtons(
     }
 
     const style =
-      hasKey(button, { style: true }) &&
+      "style" in button &&
       (button.style === "primary" || button.style === "secondary")
         ? button.style
         : undefined;
     const args =
-      hasKey(button, { args: true }) && Array.isArray(button.args)
-        ? button.args
-        : undefined;
+      "args" in button && Array.isArray(button.args) ? button.args : undefined;
     parsedButtons.push({
       label: button.label,
       commandId: button.commandId,

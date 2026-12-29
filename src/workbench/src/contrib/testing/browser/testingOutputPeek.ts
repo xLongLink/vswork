@@ -222,7 +222,9 @@ export class TestingPeekOpener
     private readonly notificationService: INotificationService,
   ) {
     super();
-    this._register(testResults.onTestChanged(this.openPeekOnFailure, this));
+    this._register(
+      testResults.onTestChanged(this.openPeekOnFailure.bind(this)),
+    );
     this.historyVisible = this._register(
       MutableObservableValue.stored(
         new StoredValue<boolean>(
@@ -384,7 +386,7 @@ export class TestingPeekOpener
             localize(
               "testing.markdownPeekError",
               "Could not open markdown preview: {0}.\n\nPlease make sure the markdown extension is enabled.",
-              err.message,
+              err instanceof Error ? err.message : String(err),
             ),
           );
         });
@@ -496,7 +498,9 @@ export class TestingPeekOpener
         return; // never show
     }
 
-    const controllers = editors.map(TestingOutputPeekController.get);
+    const controllers = editors.map((editor) =>
+      TestingOutputPeekController.get(editor),
+    );
     if (controllers.some((c) => c?.subject.get())) {
       return;
     }
@@ -507,7 +511,7 @@ export class TestingPeekOpener
   /**
    * Gets the message closest to the given position from a test in the file.
    */
-  private async getFileCandidateMessage(uri: URI, position: Position | null) {
+  private getFileCandidateMessage(uri: URI, position: Position | null) {
     let best: TestUriWithDocument | undefined;
     let bestDistance = Infinity;
 
@@ -551,7 +555,7 @@ export class TestingPeekOpener
       );
     }
 
-    return best;
+    return Promise.resolve(best);
   }
 
   /**
@@ -674,25 +678,30 @@ export class TestingOutputPeekController
       editor.onDidChangeModel(() => this.peek.set(undefined, undefined)),
     );
     this._register(
-      testResults.onResultsChanged(this.closePeekOnCertainResultEvents, this),
+      testResults.onResultsChanged(
+        this.closePeekOnCertainResultEvents.bind(this),
+      ),
     );
-    this._register(testResults.onTestChanged(this.closePeekOnTestChange, this));
+    this._register(
+      testResults.onTestChanged(this.closePeekOnTestChange.bind(this)),
+    );
   }
 
   /**
    * Shows a peek for the message in the editor.
    */
-  public async show(uri: URI) {
+  public show(uri: URI) {
     const subject = this.retrieveTest(uri);
     if (subject) {
       this.showSubject(subject)?.catch(onUnexpectedError);
     }
+    return Promise.resolve();
   }
 
   /**
    * Shows a peek for the existing inspect subject.
    */
-  public async showSubject(subject: InspectSubject) {
+  public showSubject(subject: InspectSubject) {
     if (!this.peek.get()) {
       const peek = this.instantiationService.createInstance(
         TestResultsPeek,
@@ -713,6 +722,7 @@ export class TestingOutputPeekController
     }
 
     this.peek.get()!.setModel(subject)?.catch(onUnexpectedError);
+    return Promise.resolve();
   }
 
   public async openAndShow(uri: URI) {
@@ -971,7 +981,7 @@ class TestResultsPeek extends PeekViewWidget {
     );
 
     this._disposables.add(
-      themeService.onDidColorThemeChange(this.applyTheme, this),
+      themeService.onDidColorThemeChange(this.applyTheme.bind(this)),
     );
     peekViewService.addExclusiveWidget(editor, this);
   }

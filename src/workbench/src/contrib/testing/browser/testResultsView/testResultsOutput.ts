@@ -348,10 +348,10 @@ export class MarkdownTestMessagePeek
     this._register(toDisposable(() => this.clear()));
   }
 
-  public async update(subject: InspectSubject) {
+  public update(subject: InspectSubject) {
     this.clear();
     if (!(subject instanceof MessageSubject)) {
-      return false;
+      return Promise.resolve(false);
     }
 
     const message = subject.message;
@@ -359,7 +359,7 @@ export class MarkdownTestMessagePeek
       ITestMessage.isDiffable(message) ||
       typeof message.message === "string"
     ) {
-      return false;
+      return Promise.resolve(false);
     }
 
     const rendered = this.rendered.add(
@@ -371,7 +371,7 @@ export class MarkdownTestMessagePeek
     this.element = rendered.element;
     this.rendered.add(toDisposable(() => rendered.element.remove()));
 
-    return true;
+    return Promise.resolve(true);
   }
 
   public layout(dimension: dom.IDimension): number | undefined {
@@ -665,7 +665,7 @@ export class TerminalMessagePeek
   private async updateForTestSubject(
     subject: TestOutputSubject | MessageSubject,
   ) {
-    const that = this;
+    const updateCwd = this.updateCwd.bind(this);
     const testItem =
       subject instanceof TestOutputSubject ? subject.test.item : subject.test;
     const terminal = await this.updateGenerically<ITaskRawOutput>({
@@ -676,7 +676,7 @@ export class TerminalMessagePeek
       ),
       getTarget: (result) => result?.tasks[subject.taskIndex].output,
       *doInitialWrite(output, results) {
-        that.updateCwd(testItem.uri);
+        updateCwd(testItem.uri);
         const state =
           subject instanceof TestOutputSubject
             ? subject.test

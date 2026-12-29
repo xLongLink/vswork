@@ -579,7 +579,7 @@ export class KeybindingsEditor
         localize("clearInput", "Clear Keybindings Search Input"),
         ThemeIcon.asClassName(preferencesClearInputIcon),
         false,
-        async () => this.clearSearchResults(),
+        () => Promise.resolve(this.clearSearchResults()),
       ),
     );
 
@@ -1237,7 +1237,7 @@ export class KeybindingsEditor
         : localize(
             "error",
             "Error '{0}' while editing the keybinding. Please open 'keybindings.json' file and check for errors.",
-            `${error}`,
+            `${String(error)}`,
           ),
     );
   }
@@ -1924,7 +1924,7 @@ registerThemingParticipant(
         .transparent(0.8)
         .makeOpaque(WORKBENCH_BACKGROUND(theme));
       collector.addRule(
-        `.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`,
+        `.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table .monaco-table-tr .monaco-table-td .code { color: ${String(whenForegroundColor)}; }`,
       );
     }
 
@@ -1942,7 +1942,7 @@ registerThemingParticipant(
         .transparent(0.8)
         .makeOpaque(listActiveSelectionBackgroundColor);
       collector.addRule(
-        `.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row.selected .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`,
+        `.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row.selected .monaco-table-tr .monaco-table-td .code { color: ${String(whenForegroundColor)}; }`,
       );
     }
 
@@ -1960,7 +1960,7 @@ registerThemingParticipant(
         .transparent(0.8)
         .makeOpaque(listInactiveSelectionBackgroundColor);
       collector.addRule(
-        `.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table .monaco-list-row.selected .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`,
+        `.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table .monaco-list-row.selected .monaco-table-tr .monaco-table-td .code { color: ${String(whenForegroundColor)}; }`,
       );
     }
 
@@ -1971,7 +1971,7 @@ registerThemingParticipant(
         .transparent(0.8)
         .makeOpaque(listFocusBackgroundColor);
       collector.addRule(
-        `.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row.focused .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`,
+        `.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row.focused .monaco-table-tr .monaco-table-td .code { color: ${String(whenForegroundColor)}; }`,
       );
     }
 
@@ -1982,7 +1982,7 @@ registerThemingParticipant(
         .transparent(0.8)
         .makeOpaque(listHoverBackgroundColor);
       collector.addRule(
-        `.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row:hover:not(.focused):not(.selected) .monaco-table-tr .monaco-table-td .code { color: ${whenForegroundColor}; }`,
+        `.keybindings-editor > .keybindings-body > .keybindings-table-container .monaco-table.focused .monaco-list-row:hover:not(.focused):not(.selected) .monaco-table-tr .monaco-table-td .code { color: ${String(whenForegroundColor)}; }`,
       );
     }
   },

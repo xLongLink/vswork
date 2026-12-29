@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { loadReleaseNotesScript } from "./releaseNotesScript.js";
 import assert from "assert";
 import { SinonStub, stub } from "sinon";
 import { $ } from "@vswork/core/browser/dom.js";
@@ -186,7 +187,7 @@ suite("Release notes Try This", () => {
   });
 
   async function render(
-    markdown = `[Fetched label](${sampleUri})`,
+    markdown = `[Fetched label](${String(sampleUri)})`,
     enabled = true,
   ): Promise<HTMLElement> {
     const html = await renderReleaseNotesMarkdown(
@@ -414,7 +415,7 @@ suite("Release notes Try This", () => {
 
   test("a failing availability provider leaves ordinary content and other examples usable", async () => {
     const service = instantiationService.get(IOnboardingTryoutService);
-    const original = service.getAvailability;
+    const original = service.getAvailability.bind(service);
     const availabilityStub = stub(service, "getAvailability").callsFake(
       (id) => {
         if (id === "sample") {
@@ -431,7 +432,7 @@ suite("Release notes Try This", () => {
       }),
     );
     const container = await render(
-      `# Ordinary content\n[Try](${sampleUri}) [Other](${createOnboardingTryoutUri("other")}) [Settings](command:workbench.action.openSettings)`,
+      `# Ordinary content\n[Try](${String(sampleUri)}) [Other](${String(createOnboardingTryoutUri("other"))}) [Settings](command:workbench.action.openSettings)`,
     );
     attach();
     changes.fire();
@@ -468,7 +469,7 @@ suite("Release notes Try This", () => {
   });
 
   for (const [format, markdown] of [
-    ["legacy", `[Fetched label](${sampleUri})`],
+    ["legacy", `[Fetched label](${String(sampleUri)})`],
     ["shorthand", "`try(sample,Hidden authored label)`"],
   ]) {
     test(`hides ${format} AI affordances and labels without removing their update targets`, async () => {
@@ -564,7 +565,7 @@ suite("Release notes Try This", () => {
   ] as const;
   for (const [name, uri] of invalidLinks) {
     test(`keeps a readable, inert fallback for ${name}`, async () => {
-      const container = await render(`[Readable fallback](${uri})`);
+      const container = await render(`[Readable fallback](${String(uri)})`);
       assert.deepStrictEqual(
         {
           links: container.querySelectorAll("a[href]").length,
@@ -584,7 +585,7 @@ suite("Release notes Try This", () => {
     const id = "a".repeat(128);
     register(id);
     const container = await render(
-      `[Try](${createOnboardingTryoutUri(id)}) [No](${createOnboardingTryoutUri(`${id.slice(0, 127)}b`)})`,
+      `[Try](${String(createOnboardingTryoutUri(id))}) [No](${String(createOnboardingTryoutUri(`${id.slice(0, 127)}b`))})`,
     );
     assert.deepStrictEqual(
       [...container.querySelectorAll("a[href]")].map((link) =>
@@ -595,7 +596,7 @@ suite("Release notes Try This", () => {
   });
 
   test("TRYOUTS is a renderer capability and preserves legacy and quality fallbacks", async () => {
-    const markdown = `Before\n<!-- %IF TRYOUTS %\n[Try](${sampleUri})\n%ENDIF % -->\n<!-- %IF STABLE %\nStable fallback\n%ENDIF % -->\n<!-- %IF INSIDERS %\nInsiders only\n%ENDIF % -->\nAfter`;
+    const markdown = `Before\n<!-- %IF TRYOUTS %\n[Try](${String(sampleUri)})\n%ENDIF % -->\n<!-- %IF STABLE %\nStable fallback\n%ENDIF % -->\n<!-- %IF INSIDERS %\nInsiders only\n%ENDIF % -->\nAfter`;
     const legacy = await render(markdown, false);
     const integrated = await render(markdown);
     assert.deepStrictEqual(
@@ -630,7 +631,7 @@ suite("Release notes Try This", () => {
       },
     });
     const container = await render(
-      `<script>alert(5)</script><a href="${sampleUri}" onclick="alert(6)" data-release-notes-tryout-id="other">Try</a><a href="javascript:alert(7)">Bad</a>`,
+      `<script>alert(5)</script><a href="${String(sampleUri)}" onclick="alert(6)" data-release-notes-tryout-id="other">Try</a><a href="javascript:alert(7)">Bad</a>`,
     );
     assert.deepStrictEqual(
       {
@@ -737,7 +738,7 @@ suite("Release notes Try This", () => {
 
   test("posts only changed occurrences and no compiled commands on availability changes", async () => {
     await render(
-      `[Try](${sampleUri}) [Other](${createOnboardingTryoutUri("other")}) [Again](${sampleUri})`,
+      `[Try](${String(sampleUri)}) [Other](${String(createOnboardingTryoutUri("other"))}) [Again](${String(sampleUri)})`,
     );
     attach();
     changes.fire();
@@ -773,7 +774,7 @@ suite("Release notes Try This", () => {
 
   test("preserves distinct shorthand and legacy labels through availability changes", async () => {
     const container = await render(
-      `\`try(sample,First Example)\` \`try(sample,Second Example)\` [Legacy](${sampleUri})`,
+      `\`try(sample,First Example)\` \`try(sample,Second Example)\` [Legacy](${String(sampleUri)})`,
     );
     mainWindow.document.body.appendChild(container);
     store.add(toDisposable(() => container.remove()));
@@ -1205,20 +1206,22 @@ suite("Release notes Try This", () => {
       action: { label: "Set Up", command: { id: "local.setup" } },
     });
     const container = await render(
-      `\`try(sample,Set Up Example)\` [Ready](${createOnboardingTryoutUri("other")})`,
+      `\`try(sample,Set Up Example)\` [Ready](${String(createOnboardingTryoutUri("other"))})`,
     );
     mainWindow.document.body.appendChild(container);
     store.add(toDisposable(() => container.remove()));
     const clientMessages: object[] = [];
-    const dispose: unknown = new Function(
-      "document",
-      "vscode",
-      `return ${tryouts.getScript()}`,
-    )(mainWindow.document, {
+    const initialize = await loadReleaseNotesScript<
+      (
+        document: Document,
+        vscode: { postMessage(message: object): void },
+      ) => () => void
+    >(`(document, vscode) => {return ${tryouts.getScript()} }`);
+    const dispose = initialize(mainWindow.document, {
       postMessage: (message: object) => clientMessages.push(message),
     });
     assert.ok(typeof dispose === "function");
-    store.add(toDisposable(() => dispose()));
+    store.add(toDisposable(dispose));
     container.querySelector<HTMLButtonElement>("button")!.click();
     container.querySelector<HTMLAnchorElement>("a[href]")!.click();
     assert.deepStrictEqual(clientMessages, [

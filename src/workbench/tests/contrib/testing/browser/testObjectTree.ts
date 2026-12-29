@@ -19,6 +19,8 @@ import {
   TestsDiff,
   TestsDiffOp,
 } from "../../../../src/contrib/testing/common/testTypes.js";
+import { FuzzyScore } from "@vswork/core/common/filters.js";
+import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ITestService } from "../../../../src/contrib/testing/common/testService.js";
 import { testStubs } from "../common/testStubs.js";
 import {
@@ -32,7 +34,7 @@ const element = document.createElement("div");
 element.style.height = "1000px";
 element.style.width = "200px";
 
-class TestObjectTree<T> extends ObjectTree<T, any> {
+class TestObjectTree<T> extends ObjectTree<T, FuzzyScore> {
   constructor(serializer: (node: T) => string, sorter?: ITreeSorter<T>) {
     super(
       "test",
@@ -63,7 +65,7 @@ class TestObjectTree<T> extends ObjectTree<T, any> {
           templateId: "default",
         } satisfies ITreeRenderer<
           T,
-          any,
+          FuzzyScore,
           { store: DisposableStore; container: HTMLElement }
         >,
       ],
@@ -175,15 +177,22 @@ export class TestTreeTestHarness<
     this._register(this.onDiff.event((diff) => collection.apply(diff)));
 
     this.projection = this._register(
-      makeTree({
-        collection,
-        onDidProcessDiff: this.onDiff.event,
-      } as any),
+      makeTree(
+        upcastPartial<ITestService>({
+          collection,
+          onDidProcessDiff: this.onDiff.event,
+        }),
+      ),
     );
     const sorter = new ByLabelTreeSorter();
     this.tree = this._register(
       new TestObjectTree(
-        (t) => ("test" in t ? t.test.item.label : t.message.toString()),
+        (t) =>
+          "test" in t
+            ? t.test.item.label
+            : typeof t.message === "string"
+              ? t.message
+              : t.message.value,
         sorter,
       ),
     );

@@ -79,7 +79,8 @@ function formatActions(
     | undefined,
 ): string[] {
   return (actions ?? []).map(
-    (action) => `${action.label} -> ${action.href ?? action.id}`,
+    (action) =>
+      `${typeof action.label === "string" ? action.label : action.label.textContent} -> ${action.href ?? action.id}`,
   );
 }
 

@@ -308,10 +308,8 @@ function sanitizeString(arg: unknown): string | undefined {
   return isString(arg) ? arg : undefined;
 }
 
-function sanitizeOpenSettingsArgs(args: any): IOpenSettingsActionOptions {
-  if (!isObject(args)) {
-    args = {};
-  }
+function sanitizeOpenSettingsArgs(input: unknown): IOpenSettingsActionOptions {
+  const args = isObject(input) ? (input as Record<string, unknown>) : {};
 
   let sanitizedObject: IOpenSettingsActionOptions = {
     focusSearch: sanitizeBoolean(args?.focusSearch),
@@ -319,12 +317,19 @@ function sanitizeOpenSettingsArgs(args: any): IOpenSettingsActionOptions {
     query: sanitizeString(args?.query),
   };
 
-  if (isString(args?.revealSetting?.key)) {
+  if (
+    isObject(args.revealSetting) &&
+    "key" in args.revealSetting &&
+    isString(args.revealSetting.key)
+  ) {
     sanitizedObject = {
       ...sanitizedObject,
       revealSetting: {
         key: args.revealSetting.key,
-        edit: sanitizeBoolean(args.revealSetting?.edit),
+        edit:
+          "edit" in args.revealSetting
+            ? sanitizeBoolean(args.revealSetting.edit)
+            : undefined,
       },
     };
   }
@@ -465,7 +470,7 @@ class PreferencesActionsContribution
       ),
     );
 
-    const that = this;
+    const { userDataProfilesService } = this;
     this._register(
       registerAction2(
         class extends Action2 {
@@ -478,7 +483,7 @@ class PreferencesActionsContribution
                 id: MenuId.CommandPalette,
                 when: ContextKeyExpr.notEquals(
                   CURRENT_PROFILE_CONTEXT.key,
-                  that.userDataProfilesService.defaultProfile.id,
+                  userDataProfilesService.defaultProfile.id,
                 ),
               },
             });
@@ -1368,7 +1373,7 @@ class PreferencesActionsContribution
   }
 
   private registerKeybindingsActions() {
-    const that = this;
+    const { userDataProfileService } = this;
     const category = nls.localize2("preferences", "Preferences");
     const id = "workbench.action.openGlobalKeybindings";
     this._register(
@@ -1400,7 +1405,7 @@ class PreferencesActionsContribution
                 {
                   id: MenuId.EditorTitle,
                   when: ResourceContextKey.Resource.isEqualTo(
-                    that.userDataProfileService.currentProfile.keybindingsResource.toString(),
+                    userDataProfileService.currentProfile.keybindingsResource.toString(),
                   ),
                   group: "navigation",
                   order: 1,
@@ -1408,7 +1413,7 @@ class PreferencesActionsContribution
                 {
                   id: MenuId.ModalEditorEditorTitle,
                   when: ResourceContextKey.Resource.isEqualTo(
-                    that.userDataProfileService.currentProfile.keybindingsResource.toString(),
+                    userDataProfileService.currentProfile.keybindingsResource.toString(),
                   ),
                   group: "navigation",
                   order: 1,
@@ -1647,7 +1652,7 @@ class PreferencesActionsContribution
   }
 
   private registerKeybindingEditorActions(): void {
-    const that = this;
+    const { userDataProfileService } = this;
 
     KeybindingsRegistry.registerCommandAndKeybindingRule({
       id: KEYBINDINGS_EDITOR_COMMAND_DEFINE,
@@ -1889,7 +1894,7 @@ class PreferencesActionsContribution
         SuggestContext.Visible.toNegated(),
       ),
       primary: KeyCode.Escape,
-      handler: async (accessor, _args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane.rejectWhenExpression(editorPane.activeKeybindingEntry!);
@@ -1906,7 +1911,7 @@ class PreferencesActionsContribution
         SuggestContext.Visible.toNegated(),
       ),
       primary: KeyCode.Enter,
-      handler: async (accessor, _args: unknown) => {
+      handler: (accessor, _args: unknown) => {
         const editorPane = accessor.get(IEditorService).activeEditorPane;
         if (editorPane instanceof KeybindingsEditor) {
           editorPane.acceptWhenExpression(editorPane.activeKeybindingEntry!);
@@ -1924,7 +1929,7 @@ class PreferencesActionsContribution
           class DefineKeybindingAction extends Action2 {
             constructor() {
               const when = ResourceContextKey.Resource.isEqualTo(
-                that.userDataProfileService.currentProfile.keybindingsResource.toString(),
+                userDataProfileService.currentProfile.keybindingsResource.toString(),
               );
               super({
                 id: "editor.action.defineKeybinding",
@@ -1949,7 +1954,7 @@ class PreferencesActionsContribution
               });
             }
 
-            async run(accessor: ServicesAccessor): Promise<void> {
+            run(accessor: ServicesAccessor): Promise<void> {
               const codeEditor =
                 accessor.get(IEditorService).activeTextEditorControl;
               if (isCodeEditor(codeEditor)) {
@@ -1959,6 +1964,7 @@ class PreferencesActionsContribution
                   )
                   ?.showDefineKeybindingWidget();
               }
+              return Promise.resolve();
             }
           },
         ),

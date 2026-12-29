@@ -183,8 +183,8 @@ class VariableResolver {
   ) {}
   async resolve(value: string): Promise<string> {
     const replacers: Promise<string>[] = [];
-    value.replace(VariableResolver._regex, (match, ...args) => {
-      replacers.push(this._replacer(match, args));
+    value.replace(VariableResolver._regex, (match) => {
+      replacers.push(this._replacer(match));
       return match;
     });
     const resolvedReplacers = await Promise.all(replacers);
@@ -193,7 +193,7 @@ class VariableResolver {
     );
   }
 
-  private async _replacer(match: string, _args: string[]): Promise<string> {
+  private async _replacer(match: string): Promise<string> {
     // Strip out the ${} because the map contains them variables without those characters.
     const result = this.values.get(match.substring(2, match.length - 1));
     if (result !== undefined && result !== null) {
@@ -333,13 +333,17 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
   ) {
     super();
 
-    this._activeTasks = Object.create(null);
-    this._busyTasks = Object.create(null);
-    this._taskErrors = Object.create(null);
-    this._taskDependencies = Object.create(null);
-    this._terminals = Object.create(null);
+    this._activeTasks = Object.create(null) as typeof this._activeTasks;
+    this._busyTasks = Object.create(null) as typeof this._busyTasks;
+    this._taskErrors = Object.create(null) as typeof this._taskErrors;
+    this._taskDependencies = Object.create(
+      null,
+    ) as typeof this._taskDependencies;
+    this._terminals = Object.create(null) as typeof this._terminals;
     this._idleTaskTerminals = new LinkedMap<string, string>();
-    this._sameTaskTerminals = Object.create(null);
+    this._sameTaskTerminals = Object.create(
+      null,
+    ) as typeof this._sameTaskTerminals;
     this._onDidStateChange = this._register(new Emitter());
     this._taskSystemInfoResolver = taskSystemInfoResolver;
     this._register(
@@ -443,7 +447,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
           TaskErrors.UnknownError,
         );
       } else {
-        this._log(error.toString());
+        this._log(String(error));
         throw new TaskError(
           Severity.Error,
           nls.localize(
@@ -1250,9 +1254,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
                 resolve(undefined);
               }
             },
-            (reason) => {
-              reject(reason);
-            },
+            reject,
           );
       });
     }
@@ -1285,32 +1287,27 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       alreadyResolved,
     );
 
-    return resolvedVariables.then(
-      (resolvedVariables) => {
-        assertTaskWorkspaceTrust(this._workspaceTrustManagementService);
-        if (resolvedVariables && !this._isTaskEmpty(task)) {
-          this._currentTask.resolvedVariables = resolvedVariables;
-          return this._executeInTerminal(
-            task,
-            trigger,
-            new VariableResolver(
-              workspaceFolder,
-              systemInfo,
-              resolvedVariables.variables,
-              this._configurationResolverService,
-            ),
+    return resolvedVariables.then((resolvedVariables) => {
+      assertTaskWorkspaceTrust(this._workspaceTrustManagementService);
+      if (resolvedVariables && !this._isTaskEmpty(task)) {
+        this._currentTask.resolvedVariables = resolvedVariables;
+        return this._executeInTerminal(
+          task,
+          trigger,
+          new VariableResolver(
             workspaceFolder,
-          );
-        } else {
-          // Allows the taskExecutions array to be updated in the extension host
-          this._fireTaskEvent(TaskEvent.general(TaskEventKind.End, task));
-          return Promise.resolve({ exitCode: 0 });
-        }
-      },
-      (reason) => {
-        return Promise.reject(reason);
-      },
-    );
+            systemInfo,
+            resolvedVariables.variables,
+            this._configurationResolverService,
+          ),
+          workspaceFolder,
+        );
+      } else {
+        // Allows the taskExecutions array to be updated in the extension host
+        this._fireTaskEvent(TaskEvent.general(TaskEventKind.End, task));
+        return Promise.resolve({ exitCode: 0 });
+      }
+    });
   }
 
   private _isTaskEmpty(task: CustomTask | ContributedTask): boolean {
@@ -1359,31 +1356,26 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
         task,
         variables,
         alreadyResolved,
-      ).then(
-        (resolvedVariables) => {
-          assertTaskWorkspaceTrust(this._workspaceTrustManagementService);
-          if (!resolvedVariables) {
-            // Allows the taskExecutions array to be updated in the extension host
-            this._fireTaskEvent(TaskEvent.general(TaskEventKind.End, task));
-            return { exitCode: 0 };
-          }
-          this._currentTask.resolvedVariables = resolvedVariables;
-          return this._executeInTerminal(
-            task,
-            trigger,
-            new VariableResolver(
-              lastTask.getVerifiedTask().workspaceFolder,
-              lastTask.getVerifiedTask().systemInfo,
-              resolvedVariables.variables,
-              this._configurationResolverService,
-            ),
-            workspaceFolder,
-          );
-        },
-        (reason) => {
-          return Promise.reject(reason);
-        },
-      );
+      ).then((resolvedVariables) => {
+        assertTaskWorkspaceTrust(this._workspaceTrustManagementService);
+        if (!resolvedVariables) {
+          // Allows the taskExecutions array to be updated in the extension host
+          this._fireTaskEvent(TaskEvent.general(TaskEventKind.End, task));
+          return { exitCode: 0 };
+        }
+        this._currentTask.resolvedVariables = resolvedVariables;
+        return this._executeInTerminal(
+          task,
+          trigger,
+          new VariableResolver(
+            lastTask.getVerifiedTask().workspaceFolder,
+            lastTask.getVerifiedTask().systemInfo,
+            resolvedVariables.variables,
+            this._configurationResolverService,
+          ),
+          workspaceFolder,
+        );
+      });
     } else {
       this._currentTask.resolvedVariables =
         lastTask.getVerifiedTask().resolvedVariables;
@@ -1409,8 +1401,8 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
   ): Promise<ITaskSummary> {
     assertTaskWorkspaceTrust(this._workspaceTrustManagementService);
     let terminal: ITerminalInstance | undefined = undefined;
-    let error: TaskError | undefined = undefined;
-    let promise: Promise<ITaskSummary> | undefined = undefined;
+    let error: TaskError | undefined;
+    let promise: Promise<ITaskSummary> | undefined;
     if (task.configurationProperties.isBackground) {
       const problemMatchers = await this._resolveMatchers(
         resolver,
@@ -1994,7 +1986,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       ) {
         this._configurationResolverService.contributeVariable(
           `taskVar:${name}`,
-          async () => this._capturedTaskVariables.get(name),
+          () => Promise.resolve(this._capturedTaskVariables.get(name)),
         );
       }
     }
@@ -2372,14 +2364,16 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
     return combinedShellArgs;
   }
 
-  private async _reconnectToTerminal(
+  private _reconnectToTerminal(
     task: Task,
   ): Promise<ITerminalInstance | undefined> {
     const reconnectedInstances = this._terminalService.instances.filter(
       (e) => e.reconnectionProperties?.ownerId === TaskTerminalType,
     );
-    return reconnectedInstances.find(
-      (e) => getReconnectionData(e)?.lastTask === task.getCommonTaskId(),
+    return Promise.resolve(
+      reconnectedInstances.find(
+        (e) => getReconnectionData(e)?.lastTask === task.getCommonTaskId(),
+      ),
     );
   }
 
@@ -2798,13 +2792,13 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
     }
 
     const result: string[] = [];
-    let commandQuoted = false;
+
     let argQuoted = false;
     let value: string;
     let quoted: boolean;
     [value, quoted] = quoteIfNecessary(command);
     result.push(value);
-    commandQuoted = quoted;
+    const commandQuoted = quoted;
     for (const arg of args) {
       [value, quoted] = quoteIfNecessary(arg);
       result.push(value);
@@ -3130,7 +3124,7 @@ export class TerminalTaskSystem extends Disposable implements ITaskSystem {
       ? { cwd: await this._resolveVariable(resolver, options.cwd) }
       : { cwd: await this._resolveVariable(resolver, "${workspaceFolder}") };
     if (options.env) {
-      result.env = Object.create(null);
+      result.env = Object.create(null) as typeof result.env;
       for (const key of Object.keys(options.env)) {
         const value = options.env[key];
         if (Types.isString(value)) {

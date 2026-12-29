@@ -8,31 +8,26 @@ import { RawContextKey } from "@vswork/platform/contextkey/common/contextkey.js"
 import { TestExplorerViewMode, TestExplorerViewSorting } from "./constants.js";
 import { TestRunProfileBitset } from "./testTypes.js";
 
-export namespace TestingContextKeys {
-  export const providerCount = new RawContextKey("testing.providerCount", 0);
-  export const canRefreshTests = new RawContextKey(
-    "testing.canRefresh",
-    false,
-    {
-      type: "boolean",
-      description: localize(
-        "testing.canRefresh",
-        "Indicates whether any test controller has an attached refresh handler.",
-      ),
-    },
-  );
-  export const isRefreshingTests = new RawContextKey(
-    "testing.isRefreshing",
-    false,
-    {
-      type: "boolean",
-      description: localize(
-        "testing.isRefreshing",
-        "Indicates whether any test controller is currently refreshing tests.",
-      ),
-    },
-  );
-  export const isContinuousModeOn = new RawContextKey<boolean>(
+export const TestingContextKeys = (() => {
+  const providerCount = new RawContextKey("testing.providerCount", 0);
+
+  const canRefreshTests = new RawContextKey("testing.canRefresh", false, {
+    type: "boolean",
+    description: localize(
+      "testing.canRefresh",
+      "Indicates whether any test controller has an attached refresh handler.",
+    ),
+  });
+
+  const isRefreshingTests = new RawContextKey("testing.isRefreshing", false, {
+    type: "boolean",
+    description: localize(
+      "testing.isRefreshing",
+      "Indicates whether any test controller is currently refreshing tests.",
+    ),
+  });
+
+  const isContinuousModeOn = new RawContextKey<boolean>(
     "testing.isContinuousModeOn",
     false,
     {
@@ -43,7 +38,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const hasDebuggableTests = new RawContextKey(
+
+  const hasDebuggableTests = new RawContextKey(
     "testing.hasDebuggableTests",
     false,
     {
@@ -54,7 +50,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const hasRunnableTests = new RawContextKey(
+
+  const hasRunnableTests = new RawContextKey(
     "testing.hasRunnableTests",
     false,
     {
@@ -65,7 +62,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const hasCoverableTests = new RawContextKey(
+
+  const hasCoverableTests = new RawContextKey(
     "testing.hasCoverableTests",
     false,
     {
@@ -76,7 +74,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const hasNonDefaultProfile = new RawContextKey(
+
+  const hasNonDefaultProfile = new RawContextKey(
     "testing.hasNonDefaultProfile",
     false,
     {
@@ -87,7 +86,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const hasConfigurableProfile = new RawContextKey(
+
+  const hasConfigurableProfile = new RawContextKey(
     "testing.hasConfigurableProfile",
     false,
     {
@@ -98,7 +98,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const supportsContinuousRun = new RawContextKey(
+
+  const supportsContinuousRun = new RawContextKey(
     "testing.supportsContinuousRun",
     false,
     {
@@ -109,7 +110,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const isParentRunningContinuously = new RawContextKey(
+
+  const isParentRunningContinuously = new RawContextKey(
     "testing.isParentRunningContinuously",
     false,
     {
@@ -120,7 +122,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const activeEditorHasTests = new RawContextKey(
+
+  const activeEditorHasTests = new RawContextKey(
     "testing.activeEditorHasTests",
     false,
     {
@@ -131,7 +134,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const cursorInsideTestRange = new RawContextKey(
+
+  const cursorInsideTestRange = new RawContextKey(
     "testing.cursorInsideTestRange",
     false,
     {
@@ -142,7 +146,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const isTestCoverageOpen = new RawContextKey(
+
+  const isTestCoverageOpen = new RawContextKey(
     "testing.isTestCoverageOpen",
     false,
     {
@@ -153,7 +158,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const hasCoverageInFile = new RawContextKey(
+
+  const hasCoverageInFile = new RawContextKey(
     "testing.hasCoverageInFile",
     false,
     {
@@ -164,7 +170,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const hasPerTestCoverage = new RawContextKey(
+
+  const hasPerTestCoverage = new RawContextKey(
     "testing.hasPerTestCoverage",
     false,
     {
@@ -175,7 +182,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const hasInlineCoverageDetails = new RawContextKey(
+
+  const hasInlineCoverageDetails = new RawContextKey(
     "testing.hasInlineCoverageDetails",
     false,
     {
@@ -186,7 +194,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const isCoverageFilteredToTest = new RawContextKey(
+
+  const isCoverageFilteredToTest = new RawContextKey(
     "testing.isCoverageFilteredToTest",
     false,
     {
@@ -197,7 +206,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const coverageToolbarEnabled = new RawContextKey(
+
+  const coverageToolbarEnabled = new RawContextKey(
     "testing.coverageToolbarEnabled",
     true,
     {
@@ -208,7 +218,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const inlineCoverageEnabled = new RawContextKey(
+
+  const inlineCoverageEnabled = new RawContextKey(
     "testing.inlineCoverageEnabled",
     false,
     {
@@ -219,7 +230,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const canGoToRelatedCode = new RawContextKey(
+
+  const canGoToRelatedCode = new RawContextKey(
     "testing.canGoToRelatedCode",
     false,
     {
@@ -230,7 +242,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const canGoToRelatedTest = new RawContextKey(
+
+  const canGoToRelatedTest = new RawContextKey(
     "testing.canGoToRelatedTest",
     false,
     {
@@ -241,7 +254,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const peekHasStack = new RawContextKey("testing.peekHasStack", false, {
+
+  const peekHasStack = new RawContextKey("testing.peekHasStack", false, {
     type: "boolean",
     description: localize(
       "testing.peekHasStack",
@@ -249,7 +263,7 @@ export namespace TestingContextKeys {
     ),
   });
 
-  export const capabilityToContextKey: {
+  const capabilityToContextKey: {
     [K in TestRunProfileBitset]: RawContextKey<boolean>;
   } = {
     [TestRunProfileBitset.Run]: hasRunnableTests,
@@ -260,29 +274,31 @@ export namespace TestingContextKeys {
     [TestRunProfileBitset.SupportsContinuousRun]: supportsContinuousRun,
   };
 
-  export const hasAnyResults = new RawContextKey<boolean>(
+  const hasAnyResults = new RawContextKey<boolean>(
     "testing.hasAnyResults",
     false,
   );
-  export const viewMode = new RawContextKey<TestExplorerViewMode>(
+
+  const viewMode = new RawContextKey<TestExplorerViewMode>(
     "testing.explorerViewMode",
     TestExplorerViewMode.List,
   );
-  export const viewSorting = new RawContextKey<TestExplorerViewSorting>(
+
+  const viewSorting = new RawContextKey<TestExplorerViewSorting>(
     "testing.explorerViewSorting",
     TestExplorerViewSorting.ByLocation,
   );
-  export const isRunning = new RawContextKey<boolean>(
-    "testing.isRunning",
-    false,
-  );
-  export const isInPeek = new RawContextKey<boolean>("testing.isInPeek", false);
-  export const isPeekVisible = new RawContextKey<boolean>(
+
+  const isRunning = new RawContextKey<boolean>("testing.isRunning", false);
+
+  const isInPeek = new RawContextKey<boolean>("testing.isInPeek", false);
+
+  const isPeekVisible = new RawContextKey<boolean>(
     "testing.isPeekVisible",
     false,
   );
 
-  export const peekItemType = new RawContextKey<string | undefined>(
+  const peekItemType = new RawContextKey<string | undefined>(
     "peekItemType",
     undefined,
     {
@@ -293,7 +309,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const controllerId = new RawContextKey<string | undefined>(
+
+  const controllerId = new RawContextKey<string | undefined>(
     "controllerId",
     undefined,
     {
@@ -304,7 +321,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const testItemExtId = new RawContextKey<string | undefined>(
+
+  const testItemExtId = new RawContextKey<string | undefined>(
     "testId",
     undefined,
     {
@@ -315,7 +333,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const testItemHasUri = new RawContextKey<boolean>(
+
+  const testItemHasUri = new RawContextKey<boolean>(
     "testing.testItemHasUri",
     false,
     {
@@ -326,7 +345,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const testItemIsHidden = new RawContextKey<boolean>(
+
+  const testItemIsHidden = new RawContextKey<boolean>(
     "testing.testItemIsHidden",
     false,
     {
@@ -337,7 +357,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const testMessageContext = new RawContextKey<string>(
+
+  const testMessageContext = new RawContextKey<string>(
     "testMessage",
     undefined,
     {
@@ -348,7 +369,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const testResultOutdated = new RawContextKey<boolean>(
+
+  const testResultOutdated = new RawContextKey<boolean>(
     "testResultOutdated",
     undefined,
     {
@@ -359,7 +381,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const testResultState = new RawContextKey<string>(
+
+  const testResultState = new RawContextKey<string>(
     "testResultState",
     undefined,
     {
@@ -370,7 +393,8 @@ export namespace TestingContextKeys {
       ),
     },
   );
-  export const testProfileContextGroup = new RawContextKey<string>(
+
+  const testProfileContextGroup = new RawContextKey<string>(
     "testing.profile.context.group",
     undefined,
     {
@@ -381,4 +405,45 @@ export namespace TestingContextKeys {
       ),
     },
   );
-}
+  return {
+    providerCount,
+    canRefreshTests,
+    isRefreshingTests,
+    isContinuousModeOn,
+    hasDebuggableTests,
+    hasRunnableTests,
+    hasCoverableTests,
+    hasNonDefaultProfile,
+    hasConfigurableProfile,
+    supportsContinuousRun,
+    isParentRunningContinuously,
+    activeEditorHasTests,
+    cursorInsideTestRange,
+    isTestCoverageOpen,
+    hasCoverageInFile,
+    hasPerTestCoverage,
+    hasInlineCoverageDetails,
+    isCoverageFilteredToTest,
+    coverageToolbarEnabled,
+    inlineCoverageEnabled,
+    canGoToRelatedCode,
+    canGoToRelatedTest,
+    peekHasStack,
+    capabilityToContextKey,
+    hasAnyResults,
+    viewMode,
+    viewSorting,
+    isRunning,
+    isInPeek,
+    isPeekVisible,
+    peekItemType,
+    controllerId,
+    testItemExtId,
+    testItemHasUri,
+    testItemIsHidden,
+    testMessageContext,
+    testResultOutdated,
+    testResultState,
+    testProfileContextGroup,
+  };
+})();

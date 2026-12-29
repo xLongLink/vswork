@@ -322,7 +322,7 @@ export class ExplorerTestCoverageBars
 
     this._register(
       autorun(
-        handleAsync(async (reader) => {
+        handleAsync((reader) => {
           let info: AbstractFileCoverage | undefined;
           const coverage = testCoverageService.selected.read(reader);
           if (coverage && isEnabled.read(reader)) {
@@ -333,6 +333,7 @@ export class ExplorerTestCoverageBars
           }
 
           this.setCoverageInfo(info);
+          return Promise.resolve();
         }),
       ),
     );

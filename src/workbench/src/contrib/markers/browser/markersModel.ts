@@ -97,7 +97,7 @@ export class ResourceMarkers {
     return this._total;
   }
 
-  private static _compareMarkers(a: Marker, b: Marker): number {
+  private static _compareMarkers(this: void, a: Marker, b: Marker): number {
     return (
       MarkerSeverity.compare(a.marker.severity, b.marker.severity) ||
       extUri.compare(a.resource, b.resource) ||

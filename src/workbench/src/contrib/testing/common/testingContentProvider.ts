@@ -48,20 +48,20 @@ export class TestingContentProvider
   /**
    * @inheritdoc
    */
-  public async provideTextContent(resource: URI): Promise<ITextModel | null> {
+  public provideTextContent(resource: URI): Promise<ITextModel | null> {
     const existing = this.modelService.getModel(resource);
     if (existing && !existing.isDisposed()) {
-      return existing;
+      return Promise.resolve(existing);
     }
 
     const parsed = parseTestUri(resource);
     if (!parsed) {
-      return null;
+      return Promise.resolve(null);
     }
 
     const result = this.resultService.getResult(parsed.resultId);
     if (!result) {
-      return null;
+      return Promise.resolve(null);
     }
 
     if (parsed.type === TestUriType.TaskOutput) {
@@ -112,12 +112,12 @@ export class TestingContentProvider
         .catch(onUnexpectedError);
       dispose.add(model.onWillDispose(() => dispose.dispose()));
 
-      return model;
+      return Promise.resolve(model);
     }
 
     const test = result?.getStateById(parsed.testExtId);
     if (!test) {
-      return null;
+      return Promise.resolve(null);
     }
 
     let text: string | undefined;
@@ -174,9 +174,11 @@ export class TestingContentProvider
     }
 
     if (text === undefined) {
-      return null;
+      return Promise.resolve(null);
     }
 
-    return this.modelService.createModel(text, language, resource, false);
+    return Promise.resolve(
+      this.modelService.createModel(text, language, resource, false),
+    );
   }
 }

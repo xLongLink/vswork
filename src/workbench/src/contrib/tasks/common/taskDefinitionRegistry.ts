@@ -61,56 +61,53 @@ const taskDefinitionSchema: IJSONSchema = {
   },
 };
 
-namespace Configuration {
-  export interface ITaskDefinition {
-    type?: string;
-    required?: string[];
-    properties?: IJSONSchemaMap;
-    when?: string;
+interface ITaskDefinitionContribution {
+  type?: string;
+  required?: string[];
+  properties?: IJSONSchemaMap;
+  when?: string;
+}
+function parseTaskDefinition(
+  value: ITaskDefinitionContribution,
+  extensionId: ExtensionIdentifier,
+  messageCollector: ExtensionMessageCollector,
+): Tasks.ITaskDefinition | undefined {
+  if (!value) {
+    return undefined;
   }
-
-  export function from(
-    value: ITaskDefinition,
-    extensionId: ExtensionIdentifier,
-    messageCollector: ExtensionMessageCollector,
-  ): Tasks.ITaskDefinition | undefined {
-    if (!value) {
-      return undefined;
-    }
-    const taskType = Types.isString(value.type) ? value.type : undefined;
-    if (!taskType || taskType.length === 0) {
-      messageCollector.error(
-        nls.localize(
-          "TaskTypeConfiguration.noType",
-          "The task type configuration is missing the required 'taskType' property",
-        ),
-      );
-      return undefined;
-    }
-    const required: string[] = [];
-    if (Array.isArray(value.required)) {
-      for (const element of value.required) {
-        if (Types.isString(element)) {
-          required.push(element);
-        }
+  const taskType = Types.isString(value.type) ? value.type : undefined;
+  if (!taskType || taskType.length === 0) {
+    messageCollector.error(
+      nls.localize(
+        "TaskTypeConfiguration.noType",
+        "The task type configuration is missing the required 'taskType' property",
+      ),
+    );
+    return undefined;
+  }
+  const required: string[] = [];
+  if (Array.isArray(value.required)) {
+    for (const element of value.required) {
+      if (Types.isString(element)) {
+        required.push(element);
       }
     }
-    return {
-      extensionId: extensionId.value,
-      taskType,
-      required: required,
-      properties: value.properties ? Objects.deepClone(value.properties) : {},
-      when: value.when ? ContextKeyExpr.deserialize(value.when) : undefined,
-    };
   }
+  return {
+    extensionId: extensionId.value,
+    taskType,
+    required: required,
+    properties: value.properties ? Objects.deepClone(value.properties) : {},
+    when: value.when ? ContextKeyExpr.deserialize(value.when) : undefined,
+  };
 }
 
 const taskDefinitionsExtPoint = ExtensionsRegistry.registerExtensionPoint<
-  Configuration.ITaskDefinition[]
+  ITaskDefinitionContribution[]
 >({
   extensionPoint: "taskDefinitions",
   activationEventsGenerator: function* (
-    contributions: readonly Configuration.ITaskDefinition[],
+    contributions: readonly ITaskDefinitionContribution[],
   ) {
     for (const task of contributions) {
       if (task.type) {
@@ -145,7 +142,7 @@ class TaskDefinitionRegistryImpl implements ITaskDefinitionRegistry {
   public onDefinitionsChanged: Event<void> = this._onDefinitionsChanged.event;
 
   constructor() {
-    this.taskTypes = Object.create(null);
+    this.taskTypes = Object.create(null) as typeof this.taskTypes;
     this.readyPromise = new Promise<void>((resolve, _reject) => {
       taskDefinitionsExtPoint.setHandler((extensions, delta) => {
         this._schema = undefined;
@@ -165,7 +162,7 @@ class TaskDefinitionRegistryImpl implements ITaskDefinitionRegistry {
           for (const extension of delta.added) {
             const taskTypes = extension.value;
             for (const taskType of taskTypes) {
-              const type = Configuration.from(
+              const type = parseTaskDefinition(
                 taskType,
                 extension.description.identifier,
                 extension.collector,
@@ -178,7 +175,9 @@ class TaskDefinitionRegistryImpl implements ITaskDefinitionRegistry {
           if (delta.removed.length > 0 || delta.added.length > 0) {
             this._onDefinitionsChanged.fire();
           }
-        } catch {}
+        } catch {
+          // Ignore invalid task definitions.
+        }
         resolve(undefined);
       });
     });
@@ -210,7 +209,7 @@ class TaskDefinitionRegistryImpl implements ITaskDefinitionRegistry {
         if (definition.properties !== undefined) {
           schema.properties = Objects.deepClone(definition.properties);
         } else {
-          schema.properties = Object.create(null);
+          schema.properties = Object.create(null) as typeof schema.properties;
         }
         schema.properties!.type = {
           type: "string",

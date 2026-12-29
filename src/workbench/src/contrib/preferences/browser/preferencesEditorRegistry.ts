@@ -11,10 +11,9 @@ import { URI } from "@vswork/core/common/uri.js";
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 
-export namespace Extensions {
-  export const PreferencesEditorPane =
-    "workbench.registry.preferences.editorPanes";
-}
+export const Extensions = {
+  PreferencesEditorPane: "workbench.registry.preferences.editorPanes",
+};
 
 export interface IPreferencesEditorPane extends IDisposable {
   getDomNode(): HTMLElement;

@@ -196,7 +196,7 @@ class OlderResultsElement implements ITreeElement {
 
 class TestCaseElement implements ITreeElement {
   public readonly type = "test";
-  public readonly context: ActionSpreadArgs<[ITestItemContext, ITaskContext]>;
+  public readonly context: ActionSpreadArgs;
   public readonly id: string;
   public readonly description?: string;
 
@@ -722,7 +722,7 @@ export class OutputPeekTree extends Disposable {
     };
 
     this._register(
-      onDidReveal(async ({ subject, preserveFocus = false }) => {
+      onDidReveal(({ subject, preserveFocus = false }) => {
         if (subject instanceof TaskSubject) {
           const resultItem = this.tree.getNode(null).children.find((c) => {
             if (c.element instanceof TaskElement) {
@@ -773,7 +773,7 @@ export class OutputPeekTree extends Disposable {
     );
 
     this._register(
-      this.tree.onDidOpen(async (e) => {
+      this.tree.onDidOpen((e) => {
         if (e.element instanceof TestMessageElement) {
           this.requestReveal.fire(
             new MessageSubject(
@@ -856,7 +856,7 @@ export class OutputPeekTree extends Disposable {
           !e.node.collapsed
         ) {
           telemetryService.publicLog2<
-            {},
+            Record<never, never>,
             {
               owner: "connor4312";
               // we're considering removing or depromoting this feature because we don't think it's used:
@@ -1425,8 +1425,13 @@ const firstLine = (str: string) => {
   return index === -1 ? str : str.slice(0, index);
 };
 
-class ActionSpreadArgs<T extends unknown[]> {
-  constructor(public readonly value: T) {}
+class ActionSpreadArgs {
+  constructor(
+    public readonly value: [
+      ITestItemContext | ReturnType<typeof getMessageArgs>,
+      ITaskContext,
+    ],
+  ) {}
 }
 
 class SpreadableActionRunner extends ActionRunner {

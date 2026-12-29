@@ -659,7 +659,7 @@ export class SettingsEditor2 extends EditorPane {
     this.inputChangeListener = this._register(new MutableDisposable());
   }
 
-  private async whenCurrentProfileChanged(): Promise<void> {
+  private whenCurrentProfileChanged(): Promise<void> {
     this.updatedConfigSchemaDelayer
       .trigger(() => {
         this.dismissedExtensionSettings = this.storageService
@@ -672,6 +672,7 @@ export class SettingsEditor2 extends EditorPane {
         this.onConfigUpdate(undefined, true)?.catch(onUnexpectedError);
       })
       ?.catch(onUnexpectedError);
+    return Promise.resolve();
   }
 
   private canShowAdvancedSettings(): boolean {
@@ -1208,7 +1209,7 @@ export class SettingsEditor2 extends EditorPane {
         localize("clearInput", "Clear Settings Search Input"),
         ThemeIcon.asClassName(preferencesClearInputIcon),
         false,
-        async () => this.clearSearchResults(),
+        () => Promise.resolve(this.clearSearchResults()),
       ),
     );
 
@@ -1225,8 +1226,8 @@ export class SettingsEditor2 extends EditorPane {
       ),
     );
     this._register(
-      this.showAiResultsAction.onDidChange(async () => {
-        await this.onDidToggleAiSearch();
+      this.showAiResultsAction.onDidChange(() => {
+        this.onDidToggleAiSearch();
       }),
     );
 
@@ -1434,7 +1435,7 @@ export class SettingsEditor2 extends EditorPane {
     }
   }
 
-  private async onDidToggleAiSearch(): Promise<void> {
+  private onDidToggleAiSearch(): void {
     if (this.searchResultModel && this.showAiResultsAction) {
       this.searchResultModel.showAiResults =
         this.showAiResultsAction.checked ?? false;
@@ -2395,7 +2396,7 @@ export class SettingsEditor2 extends EditorPane {
         }
 
         // Create the entry. extensionInstalled is false in this case.
-        let manifest: IExtensionManifest | null = null;
+        let manifest: IExtensionManifest | null;
         try {
           manifest =
             (await raceTimeout(
@@ -2415,14 +2416,18 @@ export class SettingsEditor2 extends EditorPane {
           continue;
         }
 
-        const contributesConfiguration = manifest?.contributes?.configuration;
-
-        let groupTitle: string | undefined;
-        if (!Array.isArray(contributesConfiguration)) {
-          groupTitle = contributesConfiguration?.title;
-        } else if (contributesConfiguration.length === 1) {
-          groupTitle = contributesConfiguration[0].title;
-        }
+        const configuration: unknown = manifest.contributes?.configuration;
+        const group: unknown =
+          Array.isArray(configuration) && configuration.length === 1
+            ? configuration[0]
+            : configuration;
+        const groupTitle =
+          group &&
+          typeof group === "object" &&
+          "title" in group &&
+          typeof group.title === "string"
+            ? group.title
+            : undefined;
 
         const recommendationInfo =
           toggleData.settingsEditorRecommendedExtensions[key];
@@ -2813,7 +2818,7 @@ export class SettingsEditor2 extends EditorPane {
       return [];
     }
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       return Array.isArray(parsed)
         ? parsed.filter((entry): entry is string => typeof entry === "string")
         : [];
@@ -3330,7 +3335,7 @@ export class SettingsEditor2 extends EditorPane {
       return await provider.searchModel(model, token);
     } catch (err) {
       if (isCancellationError(err)) {
-        return Promise.reject(err);
+        throw err;
       } else {
         return null;
       }
@@ -3418,7 +3423,7 @@ class SyncControls extends Disposable {
     private readonly userDataSyncService: IUserDataSyncService,
     @IUserDataSyncEnablementService
     private readonly userDataSyncEnablementService: IUserDataSyncEnablementService,
-    @ITelemetryService telemetryService: ITelemetryService,
+    @ITelemetryService _telemetryService: ITelemetryService,
   ) {
     super();
 

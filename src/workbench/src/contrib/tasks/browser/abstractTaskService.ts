@@ -239,13 +239,10 @@ const USE_SLOW_PICKER = "task.quickOpen.showAll";
 
 const TaskTerminalType = "Task";
 
-export namespace ConfigureTaskAction {
-  export const ID = "workbench.action.tasks.configureTaskRunner";
-  export const TEXT = nls.localize2(
-    "ConfigureTaskRunnerAction.label",
-    "Configure Task",
-  );
-}
+export const ConfigureTaskAction = {
+  ID: "workbench.action.tasks.configureTaskRunner",
+  TEXT: nls.localize2("ConfigureTaskRunnerAction.label", "Configure Task"),
+};
 
 export type TaskQuickPickEntryType =
   | (IQuickPickItem & { task: Task })
@@ -635,7 +632,7 @@ export abstract class AbstractTaskService
       }),
     );
     this._register(
-      this.onDidStateChange(async (e) => {
+      this.onDidStateChange((e) => {
         this._log(
           nls.localize("taskEvent", "Task Event kind: {0}", e.kind),
           true,
@@ -946,7 +943,7 @@ export abstract class AbstractTaskService
     return this.inTerminal();
   }
 
-  private async _registerCommands(): Promise<void> {
+  private _registerCommands(): Promise<void> {
     CommandsRegistry.registerCommand({
       id: "workbench.action.tasks.runTask",
       handler: async (accessor, arg?: string | ITaskIdentifier) => {
@@ -1102,23 +1099,26 @@ export abstract class AbstractTaskService
 
     CommandsRegistry.registerCommand(
       "workbench.action.tasks.openUserTasks",
-      async () => {
+      () => {
         const resource = this._getResourceForKind(TaskSourceKind.User);
         if (resource) {
           this._openTaskFile(resource, TaskSourceKind.User);
         }
+        return Promise.resolve();
       },
     );
 
     CommandsRegistry.registerCommand(
       "workbench.action.tasks.openWorkspaceFileTasks",
-      async () => {
+      () => {
         const resource = this._getResourceForKind(TaskSourceKind.WorkspaceFile);
         if (resource) {
           this._openTaskFile(resource, TaskSourceKind.WorkspaceFile);
         }
+        return Promise.resolve();
       },
     );
+    return Promise.resolve();
   }
 
   private get workspaceFolders(): IWorkspaceFolder[] {
@@ -1270,7 +1270,7 @@ export abstract class AbstractTaskService
             if (defaultAgent) {
               actions.push({
                 label: nls.localize("troubleshootWithChat", "Fix with AI"),
-                run: async () => {
+                run: () => {
                   this._commandService
                     .executeCommand(CHAT_OPEN_ACTION_ID, {
                       mode: ChatModeKind.Agent,
@@ -1665,18 +1665,18 @@ export abstract class AbstractTaskService
     );
   }
 
-  public async getActiveTasks(): Promise<Task[]> {
+  public getActiveTasks(): Promise<Task[]> {
     if (!this._taskSystem) {
-      return [];
+      return Promise.resolve([]);
     }
-    return this._taskSystem.getActiveTasks();
+    return Promise.resolve(this._taskSystem.getActiveTasks());
   }
 
-  public async getBusyTasks(): Promise<Task[]> {
+  public getBusyTasks(): Promise<Task[]> {
     if (!this._taskSystem) {
-      return [];
+      return Promise.resolve([]);
     }
-    return this._taskSystem.getBusyTasks();
+    return Promise.resolve(this._taskSystem.getBusyTasks());
   }
 
   public getRecentlyUsedTasksV1(): LRUCache<string, string> {
@@ -1696,8 +1696,8 @@ export abstract class AbstractTaskService
     );
     if (storageValue) {
       try {
-        const values: string[] = JSON.parse(storageValue);
-        if (Array.isArray(values)) {
+        const values: unknown = JSON.parse(storageValue);
+        if (Types.isStringArray(values)) {
           for (const value of values) {
             this._recentlyUsedTasksV1.set(value, value);
           }
@@ -1765,10 +1765,11 @@ export abstract class AbstractTaskService
     );
     if (storageValue) {
       try {
-        const values: [string, string][] = JSON.parse(storageValue);
-        if (Array.isArray(values)) {
-          for (const value of values) {
-            this._recentlyUsedTasks.set(value[0], value[1]);
+        const values: unknown = JSON.parse(storageValue);
+        if (Types.isArrayOf(values, Types.isStringArray)) {
+          for (const [key, task] of values) {
+            if (key !== undefined && task !== undefined)
+              this._recentlyUsedTasks.set(key, task);
           }
         }
       } catch {
@@ -1798,10 +1799,11 @@ export abstract class AbstractTaskService
     );
     if (storageValue) {
       try {
-        const values: [string, string][] = JSON.parse(storageValue);
-        if (Array.isArray(values)) {
-          for (const value of values) {
-            this._persistentTasks.set(value[0], value[1]);
+        const values: unknown = JSON.parse(storageValue);
+        if (Types.isArrayOf(values, Types.isStringArray)) {
+          for (const [key, task] of values) {
+            if (key !== undefined && task !== undefined)
+              this._persistentTasks.set(key, task);
           }
         }
       } catch {
@@ -1815,18 +1817,26 @@ export abstract class AbstractTaskService
     folder: string | undefined;
     isWorkspaceFile: boolean | undefined;
   } {
-    const keyValue: { folder: string | undefined; id: string | undefined } =
-      JSON.parse(key);
+    const keyValue: unknown = JSON.parse(key);
+    if (!Types.isObject(keyValue)) throw new Error("Invalid stored task key");
     return {
-      folder: keyValue.folder,
-      isWorkspaceFile: keyValue.id?.endsWith(TaskSourceKind.WorkspaceFile),
+      folder:
+        "folder" in keyValue && typeof keyValue.folder === "string"
+          ? keyValue.folder
+          : undefined,
+      isWorkspaceFile:
+        "id" in keyValue && typeof keyValue.id === "string"
+          ? keyValue.id.endsWith(TaskSourceKind.WorkspaceFile)
+          : undefined,
     };
   }
 
   public async getSavedTasks(
     type: "persistent" | "historical",
   ): Promise<(Task | ConfiguringTask)[]> {
-    const folderMap: IStringDictionary<IWorkspaceFolder> = Object.create(null);
+    const folderMap = Object.create(
+      null,
+    ) as IStringDictionary<IWorkspaceFolder>;
     this.workspaceFolders.forEach((folder) => {
       folderMap[folder.uri.toString()] = folder;
     });
@@ -1869,14 +1879,15 @@ export abstract class AbstractTaskService
     for (const entry of storedTasks.entries()) {
       try {
         const key = entry[0];
-        const task = JSON.parse(entry[1]);
+        const task: unknown = JSON.parse(entry[1]);
+        if (!Types.isObject(task)) continue;
         const folderInfo = this._getFolderFromTaskKey(key);
         this._log(
           nls.localize(
             "taskService.getSavedTasks.reading",
             "Reading tasks from task storage, {0}, {1}, {2}",
             key,
-            task,
+            entry[1],
             folderInfo.folder,
           ),
           true,
@@ -1891,7 +1902,7 @@ export abstract class AbstractTaskService
           nls.localize(
             "taskService.getSavedTasks.error",
             "Fetching a task from task storage failed: {0}.",
-            error,
+            String(error),
           ),
           true,
         );
@@ -1910,8 +1921,9 @@ export abstract class AbstractTaskService
     ) {
       for (const key of map.keys()) {
         const custom: CustomTask[] = [];
-        const customized: IStringDictionary<ConfiguringTask> =
-          Object.create(null);
+        const customized = Object.create(
+          null,
+        ) as IStringDictionary<ConfiguringTask>;
         const taskConfigSource = folderMap[key]
           ? isWorkspaceFile
             ? TaskConfig.TaskConfigSource.WorkspaceFile
@@ -2005,8 +2017,9 @@ export abstract class AbstractTaskService
       const customizations = this._createCustomizableTask(task);
       if (ContributedTask.is(task) && customizations) {
         const custom: CustomTask[] = [];
-        const customized: IStringDictionary<ConfiguringTask> =
-          Object.create(null);
+        const customized = Object.create(
+          null,
+        ) as IStringDictionary<ConfiguringTask>;
         await this._computeTasksForSingleConfig(
           task._source.workspaceFolder ?? this.workspaceFolders[0],
           {
@@ -2067,8 +2080,9 @@ export abstract class AbstractTaskService
       const customizations = this._createCustomizableTask(task);
       if (ContributedTask.is(task) && customizations) {
         const custom: CustomTask[] = [];
-        const customized: IStringDictionary<ConfiguringTask> =
-          Object.create(null);
+        const customized = Object.create(
+          null,
+        ) as IStringDictionary<ConfiguringTask>;
         await this._computeTasksForSingleConfig(
           task._source.workspaceFolder ?? this.workspaceFolders[0],
           {
@@ -2240,7 +2254,7 @@ export abstract class AbstractTaskService
       );
     } catch (error) {
       this._handleError(error);
-      return Promise.reject(error);
+      throw error;
     }
     return executeTaskResult;
   }
@@ -2289,7 +2303,7 @@ export abstract class AbstractTaskService
       return executeTaskResult;
     } catch (error) {
       this._handleError(error);
-      return Promise.reject(error);
+      throw error;
     }
   }
 
@@ -2378,7 +2392,7 @@ export abstract class AbstractTaskService
     if (current !== false) {
       newValue = current as IStringDictionary<boolean>;
     } else {
-      newValue = Object.create(null);
+      newValue = Object.create(null) as typeof newValue;
     }
     newValue[type] = true;
     return this._configurationService.updateValue(
@@ -2551,7 +2565,7 @@ export abstract class AbstractTaskService
     task: TaskConfig.ICustomTask | TaskConfig.IConfiguringTask,
   ): Promise<string> {
     let reference: IReference<IResolvedTextEditorModel> | undefined;
-    let stringValue: string = "";
+    let stringValue: string;
     try {
       reference =
         await this._textModelResolverService.createModelReference(resource);
@@ -2665,10 +2679,7 @@ export abstract class AbstractTaskService
       toCustomize = { ...taskConfig.element };
     } else if (ContributedTask.is(task)) {
       toCustomize = {};
-      const identifier: TaskConfig.ITaskIdentifier = Object.assign(
-        Object.create(null),
-        task.defines,
-      );
+      const identifier: TaskConfig.ITaskIdentifier = { ...task.defines };
       delete identifier._key;
       Object.keys(identifier).forEach(
         (key) =>
@@ -2772,7 +2783,7 @@ export abstract class AbstractTaskService
       if (editorConfig.editor.insertSpaces) {
         content = content.replace(
           /(\n)(\t+)/g,
-          (_, s1, s2) =>
+          (_, s1: string, s2: string) =>
             s1 + " ".repeat(s2.length * editorConfig.editor.tabSize),
         );
       }
@@ -2960,17 +2971,17 @@ export abstract class AbstractTaskService
       }
     });
     const resolver: ITaskResolver = {
-      resolve: async (uri: URI | string, alias: string) => {
+      resolve: (uri: URI | string, alias: string) => {
         const data = resolverData.get(
           typeof uri === "string" ? uri : uri.toString(),
         );
         if (!data) {
-          return undefined;
+          return Promise.resolve(undefined);
         }
-        return (
+        return Promise.resolve(
           data.id.get(alias) ||
-          data.label.get(alias) ||
-          data.identifier.get(alias)
+            data.label.get(alias) ||
+            data.identifier.get(alias),
         );
       },
     };
@@ -3526,7 +3537,7 @@ export abstract class AbstractTaskService
     if (!waitToActivate) {
       await this._activateTaskProviders(filter?.type);
     }
-    const validTypes: IStringDictionary<boolean> = Object.create(null);
+    const validTypes = Object.create(null) as IStringDictionary<boolean>;
     TaskDefinitionRegistry.all().forEach(
       (definition) => (validTypes[definition.taskType] = true),
     );
@@ -3743,10 +3754,13 @@ export abstract class AbstractTaskService
           if (customTasksToDelete.length > 0) {
             const toDelete = customTasksToDelete.reduce<
               IStringDictionary<boolean>
-            >((map, task) => {
-              map[task._id] = true;
-              return map;
-            }, Object.create(null));
+            >(
+              (map, task) => {
+                map[task._id] = true;
+                return map;
+              },
+              Object.create(null) as IStringDictionary<boolean>,
+            );
             for (const task of folderTasks.set.tasks) {
               if (toDelete[task._id]) {
                 continue;
@@ -3845,7 +3859,7 @@ export abstract class AbstractTaskService
       if (result) {
         return result;
       }
-      result = Object.create(null);
+      result = Object.create(null) as typeof result;
       return result!;
     }
     for (const task of workspaceTasks.tasks) {
@@ -4040,7 +4054,7 @@ export abstract class AbstractTaskService
       { byIdentifier: IStringDictionary<ConfiguringTask> } | undefined;
     if (parseResult.configured && parseResult.configured.length > 0) {
       customizedTasks = {
-        byIdentifier: Object.create(null),
+        byIdentifier: Object.create(null) as IStringDictionary<ConfiguringTask>,
       };
       for (const task of parseResult.configured) {
         customizedTasks.byIdentifier[task.configures._key] = task;
@@ -4137,7 +4151,7 @@ export abstract class AbstractTaskService
     const customizedTasks: {
       byIdentifier: IStringDictionary<ConfiguringTask>;
     } = {
-      byIdentifier: Object.create(null),
+      byIdentifier: Object.create(null) as IStringDictionary<ConfiguringTask>,
     };
 
     const custom: CustomTask[] = [];
@@ -4187,7 +4201,7 @@ export abstract class AbstractTaskService
     const customizedTasks: {
       byIdentifier: IStringDictionary<ConfiguringTask>;
     } = {
-      byIdentifier: Object.create(null),
+      byIdentifier: Object.create(null) as IStringDictionary<ConfiguringTask>,
     };
 
     const custom: CustomTask[] = [];
@@ -4230,7 +4244,7 @@ export abstract class AbstractTaskService
     };
   }
 
-  private async _computeTasksForSingleConfig(
+  private _computeTasksForSingleConfig(
     workspaceFolder: IWorkspaceFolder,
     config: TaskConfig.IExternalTaskRunnerConfiguration | undefined,
     runSource: TaskRunSource,
@@ -4240,13 +4254,13 @@ export abstract class AbstractTaskService
     isRecentTask: boolean = false,
   ): Promise<boolean> {
     if (!config) {
-      return false;
+      return Promise.resolve(false);
     } else if (!workspaceFolder) {
       this._logService.trace(
         "TaskService.computeTasksForSingleConfig: no workspace folder for worskspace",
         this._workspace?.id,
       );
-      return false;
+      return Promise.resolve(false);
     }
     const taskSystemInfo: ITaskSystemInfo | undefined = this._getTaskSystemInfo(
       workspaceFolder.uri.scheme,
@@ -4277,7 +4291,7 @@ export abstract class AbstractTaskService
           "Error: the provided task configuration has validation errors and can't not be used. Please correct the errors first.",
         ),
       );
-      return hasErrors;
+      return Promise.resolve(hasErrors);
     }
     if (parseResult.configured && parseResult.configured.length > 0) {
       for (const task of parseResult.configured) {
@@ -4291,7 +4305,7 @@ export abstract class AbstractTaskService
         custom.push(task);
       }
     }
-    return hasErrors;
+    return Promise.resolve(hasErrors);
   }
 
   private _computeConfiguration(
@@ -4461,7 +4475,7 @@ export abstract class AbstractTaskService
   }
 
   public configureAction(): Action {
-    const thisCapture: AbstractTaskService = this;
+    const configureTasks = () => this._runConfigureTasks();
     return new (class extends Action {
       constructor() {
         super(
@@ -4470,7 +4484,7 @@ export abstract class AbstractTaskService
           undefined,
           true,
           () => {
-            thisCapture._runConfigureTasks()?.catch(onUnexpectedError);
+            configureTasks()?.catch(onUnexpectedError);
             return Promise.resolve(undefined);
           },
         );
@@ -4610,7 +4624,7 @@ export abstract class AbstractTaskService
         const recentSet: Set<string> = new Set();
         let configured: Task[] = [];
         let detected: Task[] = [];
-        const taskMap: IStringDictionary<Task> = Object.create(null);
+        const taskMap = Object.create(null) as IStringDictionary<Task>;
         tasks.forEach((task) => {
           const key = task.getCommonTaskId();
           if (key) {
@@ -4757,7 +4771,7 @@ export abstract class AbstractTaskService
       return;
     }
     const recentlyUsedTasks = this.getRecentlyUsedTasksV1();
-    const taskMap: IStringDictionary<Task> = Object.create(null);
+    const taskMap = Object.create(null) as IStringDictionary<Task>;
     tasks.forEach((task) => {
       const key = task.getKey();
       if (key) {
@@ -5063,7 +5077,7 @@ export abstract class AbstractTaskService
     legacyCommand: () => Promise<ITaskSummary>,
   ): void {
     if (this.schemaVersion === JsonSchemaVersion.V0_1_0) {
-      legacyCommand.call(this).catch(onUnexpectedError);
+      legacyCommand().catch(onUnexpectedError);
       return;
     }
     const options: IProgressOptions = {
@@ -5071,7 +5085,7 @@ export abstract class AbstractTaskService
       title: strings.fetching,
     };
     const promise = (async () => {
-      async function runSingleTask(
+      function runSingleTask(
         task: Task | undefined,
         problemMatcherOptions: IProblemMatcherRunOptions | undefined,
         that: AbstractTaskService,
@@ -5081,6 +5095,7 @@ export abstract class AbstractTaskService
           .then(undefined, (_reason) => {
             // eat the error, it has already been surfaced to the user and we don't care about it here
           });
+        return Promise.resolve();
       }
       const chooseAndRunTask = (tasks: Task[]) => {
         this._showIgnoredFoldersMessage()
@@ -5115,7 +5130,7 @@ export abstract class AbstractTaskService
           })
           .catch(onUnexpectedError);
       };
-      let groupTasks: (Task | ConfiguringTask)[] = [];
+      let groupTasks: (Task | ConfiguringTask)[];
       const { globGroupTasks, globTasksDetected } = await this._getGlobTasks(
         taskGroup._id,
       );
@@ -5267,8 +5282,8 @@ export abstract class AbstractTaskService
           "No build task to run found. Configure Build Task...",
         ),
       },
-      this._runConfigureDefaultBuildTask,
-      this._build,
+      this._runConfigureDefaultBuildTask.bind(this),
+      this._build.bind(this),
     );
   }
 
@@ -5289,8 +5304,8 @@ export abstract class AbstractTaskService
           "No test task to run found. Configure Tasks...",
         ),
       },
-      this._runConfigureDefaultTestTask,
-      this._runTest,
+      this._runConfigureDefaultTestTask.bind(this),
+      this._runTest.bind(this),
     );
   }
 
@@ -5529,7 +5544,7 @@ export abstract class AbstractTaskService
           if (editorConfig.editor.insertSpaces) {
             content = content.replace(
               /(\n)(\t+)/g,
-              (_, s1, s2) =>
+              (_, s1: string, s2: string) =>
                 s1 + " ".repeat(s2.length * editorConfig.editor.tabSize),
             );
           }
@@ -5870,7 +5885,7 @@ export abstract class AbstractTaskService
                   },
                   cancellationToken,
                 )
-                .then(async (entry) => {
+                .then((entry) => {
                   if (cancellationToken.isCancellationRequested) {
                     // canceled when there's only one task
                     const task = entries[0];
@@ -5883,7 +5898,7 @@ export abstract class AbstractTaskService
                       ? (entry as IQuickPickItem & { task: Task }).task
                       : undefined;
                   if (task === undefined || task === null) {
-                    return;
+                    return Promise.resolve();
                   }
                   if (task === selectedTask && CustomTask.is(task)) {
                     this.openConfig(task)?.catch(onUnexpectedError);
@@ -5909,6 +5924,7 @@ export abstract class AbstractTaskService
                       })
                       .catch(onUnexpectedError);
                   }
+                  return Promise.resolve();
                 })
                 .catch(onUnexpectedError);
               this._quickInputService

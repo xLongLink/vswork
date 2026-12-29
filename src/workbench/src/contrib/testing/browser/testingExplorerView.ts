@@ -537,7 +537,6 @@ export class TestingExplorerView extends ViewPane {
   private getTestConfigGroupActions(group: TestRunProfileBitset) {
     const profileActions: IAction[] = [];
 
-    let participatingGroups = 0;
     let participatingProfiles = 0;
     let hasConfigurable = false;
     const defaults = this.testProfileService.getGroupDefaultProfiles(group);
@@ -551,7 +550,6 @@ export class TestingExplorerView extends ViewPane {
 
         if (!hasAdded) {
           hasAdded = true;
-          participatingGroups++;
           profileActions.push(
             toAction({
               id: `${controller.id}.$root`,
@@ -868,7 +866,7 @@ class ResultSummaryView extends Disposable {
     this.badgeType = configurationService.getValue<TestingCountBadge>(
       TestingConfigKeys.CountBadge,
     );
-    this._register(resultService.onResultsChanged(this.render, this));
+    this._register(resultService.onResultsChanged(this.render.bind(this)));
     this._register(
       configurationService.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration(TestingConfigKeys.CountBadge)) {
@@ -1581,8 +1579,9 @@ class TestingExplorerViewModel extends Disposable {
   /**
    * Collapse all items in the tree.
    */
-  public async collapseAll() {
+  public collapseAll() {
     this.tree.collapseAll();
+    return Promise.resolve();
   }
 
   /**
@@ -2459,7 +2458,7 @@ registerThemingParticipant((theme, collector) => {
         ),
       );
       collector.addRule(
-        `.test-explorer .test-explorer-messages { color: ${fgWithOpacity}; }`,
+        `.test-explorer .test-explorer-messages { color: ${String(fgWithOpacity)}; }`,
       );
     }
   }

@@ -121,7 +121,7 @@ export class ReleaseNotesTryouts extends Disposable {
     return `<a class="release-notes-tryout-shorthand" href="${escape(createOnboardingTryoutUri(id).toString())}">${label}</a>`;
   }
 
-  needsRender(content: TrustedHTML): boolean {
+  needsRender(content: TrustedHTML & { toString(): string }): boolean {
     const html = content.toString();
     if (/\bdata-release-notes-tryout-(?:id|index)\s*=/i.test(html)) {
       return true;
@@ -472,7 +472,9 @@ export class ReleaseNotesTryouts extends Disposable {
         !this._store.isDisposed
       ) {
         if (!isCancellationError(error)) {
-          this._notificationService.error(error);
+          this._notificationService.error(
+            error instanceof Error ? error : String(error),
+          );
         }
         this.restoreFocus(index, action);
         this.update();
@@ -626,13 +628,20 @@ export function initializeReleaseNotesTryouts(
   );
   targetDocument.defaultView?.addEventListener(
     "message",
-    (event) => {
+    (
+      event: MessageEvent<
+        { documentId: string } & (
+          | { type: "releaseNotesTryouts"; states: IReleaseNotesTryoutState[] }
+          | { type: "releaseNotesTryoutFocus"; index: number; action: string }
+        )
+      >,
+    ) => {
       const message = event.data;
       if (message?.documentId !== documentId) {
         return;
       }
       if (message.type === "releaseNotesTryouts") {
-        for (const state of message.states as IReleaseNotesTryoutState[]) {
+        for (const state of message.states) {
           const element = elementsByIndex.get(state.index);
           if (element?.dataset.releaseNotesTryoutId === state.id) {
             applyState(element, state);

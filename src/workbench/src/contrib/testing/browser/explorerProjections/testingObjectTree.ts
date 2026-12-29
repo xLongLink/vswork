@@ -52,7 +52,7 @@ export class TestingObjectTree<TFilterData = void> extends WorkbenchObjectTree<
       if (hasAnyNonDefaultValue) {
         parent.children ??= {};
         parent.children[localId] = inTree;
-      } else if (parent.children?.hasOwnProperty(localId)) {
+      } else if (parent.children && Object.hasOwn(parent.children, localId)) {
         delete parent.children[localId];
       }
 

@@ -280,7 +280,7 @@ registerAction2(
                   "fail.createSettings",
                   "Unable to create '{0}' ({1}).",
                   file.toString(),
-                  error,
+                  String(error),
                 ),
               );
             },

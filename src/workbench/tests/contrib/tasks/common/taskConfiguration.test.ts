@@ -472,7 +472,7 @@ class TaskGroupMap {
   private _store: { [key: string]: Tasks.Task[] };
 
   constructor() {
-    this._store = Object.create(null);
+    this._store = Object.create(null) as typeof this._store;
   }
 
   public add(group: string, task: Tasks.Task): void {
@@ -504,7 +504,7 @@ class TaskGroupMap {
         );
         return;
       }
-      const expectedTaskMap: { [key: string]: boolean } = Object.create(null);
+      const expectedTaskMap = Object.create(null) as { [key: string]: boolean };
       expectedTasks.forEach(
         (task) => (expectedTaskMap[task.configurationProperties.name!] = true),
       );
@@ -529,8 +529,8 @@ function assertConfiguration(
 
   // We can't compare Ids since the parser uses UUID which are random
   // So create a new map using the name.
-  const actualTasks: { [key: string]: Tasks.Task } = Object.create(null);
-  const actualId2Name: { [key: string]: string } = Object.create(null);
+  const actualTasks = Object.create(null) as { [key: string]: Tasks.Task };
+  const actualId2Name = Object.create(null) as { [key: string]: string };
   const actualTaskGroups = new TaskGroupMap();
   actual.forEach((task) => {
     assert.ok(!actualTasks[task.configurationProperties.name!]);
@@ -544,7 +544,7 @@ function assertConfiguration(
       actualTaskGroups.add(taskId, task);
     }
   });
-  const expectedTasks: { [key: string]: Tasks.Task } = Object.create(null);
+  const expectedTasks = Object.create(null) as { [key: string]: Tasks.Task };
   const expectedTaskGroup = new TaskGroupMap();
   expected.forEach((task) => {
     assert.ok(!expectedTasks[task.configurationProperties.name!]);

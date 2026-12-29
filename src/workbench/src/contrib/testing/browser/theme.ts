@@ -413,12 +413,12 @@ registerThemingParticipant((theme, collector) => {
 
   collector.addRule(`
 	.coverage-deco-inline.coverage-deco-hit.coverage-deco-hovered {
-		background: ${theme.getColor(testingCoveredBackground)?.transparent(1.3)};
-		outline-color: ${theme.getColor(testingCoveredBorder)?.transparent(2)};
+		background: ${String(theme.getColor(testingCoveredBackground)?.transparent(1.3))};
+		outline-color: ${String(theme.getColor(testingCoveredBorder)?.transparent(2))};
 	}
 	.coverage-deco-inline.coverage-deco-miss.coverage-deco-hovered {
-		background: ${theme.getColor(testingUncoveredBackground)?.transparent(1.3)};
-		outline-color: ${theme.getColor(testingUncoveredBorder)?.transparent(2)};
+		background: ${String(theme.getColor(testingUncoveredBackground)?.transparent(1.3))};
+		outline-color: ${String(theme.getColor(testingUncoveredBorder)?.transparent(2))};
 	}
 		`);
 
@@ -432,14 +432,14 @@ registerThemingParticipant((theme, collector) => {
       ?.makeOpaque(editorBg);
     collector.addRule(`
 			.coverage-deco-branch-miss-indicator::before {
-				border-color: ${missBadgeBackground?.transparent(1.3)};
-				background-color: ${missBadgeBackground};
+				border-color: ${String(missBadgeBackground?.transparent(1.3))};
+				background-color: ${String(missBadgeBackground)};
 			}
 			.monaco-workbench .test-error-content-widget .inner{
-				background: ${errorBadgeBackground};
+				background: ${String(errorBadgeBackground)};
 			}
 			.monaco-workbench .test-error-content-widget .inner .arrow svg {
-				fill: ${errorBadgeBackground};
+				fill: ${String(errorBadgeBackground)};
 			}
 		`);
   }

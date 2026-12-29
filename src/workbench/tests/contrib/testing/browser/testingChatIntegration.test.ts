@@ -609,7 +609,7 @@ suite("Workbench - Testing Chat Integration", () => {
 
     const output = bigResult.tasks[0].output;
     const requestedLengths: number[] = [];
-    const origGetRange = output.getRange;
+    const origGetRange = output.getRange.bind(output);
     output.getRange = (start, length) => {
       requestedLengths.push(length);
       return origGetRange.call(output, start, length);

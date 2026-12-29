@@ -430,7 +430,7 @@ export class TestItemCollection<T extends ITestItemLike> extends Disposable {
         expand: TestItemExpandState.NotExpandable, // updated by `connectItemAndChildren`
       };
 
-      actual.tags.forEach(this.incrementTagRefs, this);
+      actual.tags.forEach(this.incrementTagRefs.bind(this));
       this.tree.set(internal.fullId.toString(), internal);
       this.setItemParent(actual, parent);
       this.pushDiff({
@@ -473,7 +473,7 @@ export class TestItemCollection<T extends ITestItemLike> extends Disposable {
 
     if (update) {
       // tags are handled in a special way
-      if (update.hasOwnProperty("tags")) {
+      if (Object.hasOwn(update, "tags")) {
         this.diffTagRefs(actual.tags, oldActual.tags, fullId.toString());
         delete update.tags;
       }
@@ -532,7 +532,7 @@ export class TestItemCollection<T extends ITestItemLike> extends Disposable {
       },
     });
 
-    toDelete.forEach(this.decrementTagRefs, this);
+    toDelete.forEach(this.decrementTagRefs.bind(this));
   }
 
   private incrementTagRefs(tag: ITestTag) {
@@ -678,7 +678,7 @@ export class TestItemCollection<T extends ITestItemLike> extends Disposable {
     const isCurrent = () =>
       this.tree.get(internal.fullId.toString()) === internal &&
       internal.resolveBarrier === barrier;
-    const applyError = (err: Error) => {
+    const applyError = (err: unknown) => {
       console.error(
         `Unhandled error in resolveHandler of test controller "${this.options.controllerId}"`,
         err,
@@ -819,7 +819,7 @@ export class MixedTestItemController extends Error {
 export const createTestItemChildren = <T extends ITestItemLike>(
   api: ITestItemApi<T>,
   getApi: (item: T) => ITestItemApi<T>,
-  checkCtor: Function,
+  checkCtor: abstract new (...args: never[]) => object,
 ): ITestItemChildren<T> => {
   let mapped = new Map<string, T>();
 

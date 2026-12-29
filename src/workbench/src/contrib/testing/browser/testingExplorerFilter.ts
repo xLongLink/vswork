@@ -100,8 +100,7 @@ export class TestingExplorerFilter extends BaseActionViewItem {
     this.updateFilterActiveState();
     this._register(
       testService.excluded.onTestExclusionsChanged(
-        this.updateFilterActiveState,
-        this,
+        this.updateFilterActiveState.bind(this),
       ),
     );
   }
@@ -337,7 +336,7 @@ class FiltersDropdownMenuActionViewItem extends DropdownMenuActionViewItem {
           "testing.filters.removeTestExclusions",
           "Unhide All Tests",
         ),
-        run: async () => this.testService.excluded.clear(),
+        run: () => this.testService.excluded.clear(),
         tooltip: "",
       },
     ];

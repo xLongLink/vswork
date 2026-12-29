@@ -47,14 +47,14 @@ export interface IProblemCollectorEvent {
   capturedVariables?: ReadonlyMap<string, string>;
 }
 
-namespace IProblemCollectorEvent {
-  export function create(
+const IProblemCollectorEvent = {
+  create(
     kind: ProblemCollectorEventKind,
     capturedVariables?: ReadonlyMap<string, string>,
   ) {
     return Object.freeze({ kind, capturedVariables });
-  }
-}
+  },
+};
 
 export interface IProblemMatcher {
   processLine(line: string): void;
@@ -107,7 +107,7 @@ export abstract class AbstractProblemCollector
     protected readonly logService?: ILogService,
   ) {
     super();
-    this.matchers = Object.create(null);
+    this.matchers = Object.create(null) as typeof this.matchers;
     this.bufferLength = 1;
     problemMatchers
       .map((elem) => createLineMatcher(elem, fileService, logService))
@@ -127,7 +127,7 @@ export abstract class AbstractProblemCollector
     this.activeMatcher = null;
     this._numberOfMatches = 0;
     this._maxMarkerSeverity = undefined;
-    this.openModels = Object.create(null);
+    this.openModels = Object.create(null) as typeof this.openModels;
     this.applyToByOwner = new Map<string, ApplyToKind>();
     for (const problemMatcher of problemMatchers) {
       const current = this.applyToByOwner.get(problemMatcher.owner);
@@ -199,7 +199,7 @@ export abstract class AbstractProblemCollector
   }
 
   protected tryFindMarker(line: string): IProblemMatch | null {
-    let result: IProblemMatch | null = null;
+    let result: IProblemMatch | null;
     if (this.activeMatcher) {
       result = this.activeMatcher.next(line);
       if (result) {
@@ -483,7 +483,7 @@ export class StartStopProblemCollector
       fileService,
       logService,
     );
-    const ownerSet: { [key: string]: boolean } = Object.create(null);
+    const ownerSet = Object.create(null) as { [key: string]: boolean };
     problemMatchers.forEach(
       (description) => (ownerSet[description.owner] = true),
     );

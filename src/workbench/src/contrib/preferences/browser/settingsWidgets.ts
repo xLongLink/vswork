@@ -1159,7 +1159,7 @@ interface IObjectRenderEditWidgetOptions {
   idx: number;
   readonly originalItem: IObjectDataItem;
   readonly changedItem: IObjectDataItem;
-  update(keyOrValue: ObjectKey | ObjectValue): void;
+  update: (keyOrValue: ObjectKey | ObjectValue) => void;
 }
 
 export class ObjectSettingDropdownWidget extends AbstractListSettingWidget<IObjectDataItem> {
@@ -1354,7 +1354,9 @@ export class ObjectSettingDropdownWidget extends AbstractListSettingWidget<IObje
         isKey: true,
         originalItem: item,
         changedItem,
-        update: onKeyChange,
+        update: (key) => {
+          if (key.type !== "boolean") onKeyChange(key);
+        },
       });
       keyWidget = widget;
       keyElement = element;

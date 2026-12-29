@@ -133,7 +133,10 @@ async function showReleaseNotes(accessor: ServicesAccessor, version: string) {
         openLatestReleaseNotesInBrowser,
       );
     } catch (err2) {
-      throw new Error(`${err.message} and ${err2.message}`);
+      throw new Error(
+        `${err instanceof Error ? err.message : String(err)} and ${err2 instanceof Error ? err2.message : String(err2)}`,
+        { cause: err2 },
+      );
     }
   }
 }
@@ -249,7 +252,7 @@ export class ProductContribution implements IWorkbenchContribution {
 
     hostService
       .hadLastFocus()
-      .then(async (hadLastFocus) => {
+      .then((hadLastFocus) => {
         if (!hadLastFocus) {
           return;
         }
@@ -346,7 +349,9 @@ export class UpdateContribution
     this.majorMinorUpdateAvailableContextKey =
       MAJOR_MINOR_UPDATE_AVAILABLE.bindTo(contextKeyService);
 
-    this._register(updateService.onStateChange(this.onUpdateStateChange, this));
+    this._register(
+      updateService.onStateChange(this.onUpdateStateChange.bind(this)),
+    );
 
     const updateGlobalActivityBadgeContextKeys = new Set(
       UpdateGlobalActivityBadgeVisibleContext.keys(),
@@ -717,7 +722,9 @@ export class SwitchProductQualityContribution
                   }
                 }
               } catch (error) {
-                notificationService.error(error);
+                notificationService.error(
+                  error instanceof Error ? error : String(error),
+                );
               }
             }
 

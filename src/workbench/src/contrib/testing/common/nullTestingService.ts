@@ -83,14 +83,14 @@ export class NullTestService extends Disposable implements ITestService {
   async refreshTests(): Promise<void> {}
   cancelRefreshTests(): void {}
   async startContinuousRun(): Promise<void> {}
-  async runTests(): Promise<ITestResult> {
-    throw new Error("Tests are not supported in this window.");
+  runTests(): Promise<ITestResult> {
+    return Promise.reject(new Error("Tests are not supported in this window."));
   }
-  async runResolvedTests(): Promise<ITestResult> {
-    throw new Error("Tests are not supported in this window.");
+  runResolvedTests(): Promise<ITestResult> {
+    return Promise.reject(new Error("Tests are not supported in this window."));
   }
-  async provideTestFollowups(): Promise<ITestFollowups> {
-    return { followups: [], dispose() {} };
+  provideTestFollowups(): Promise<ITestFollowups> {
+    return Promise.resolve({ followups: [], dispose() {} });
   }
   async syncTests(): Promise<void> {}
   cancelTestRun(): void {}

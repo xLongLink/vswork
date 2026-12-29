@@ -40,7 +40,7 @@ import {
 } from "@vswork/core/common/lifecycle.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
 import { deepClone } from "@vswork/core/common/objects.js";
-import { hasKey, isDefined } from "@vswork/core/common/types.js";
+import { isDefined } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize } from "@vswork/core/nls.js";
 import { MenuId } from "@vswork/platform/actions/common/actions.js";
@@ -481,7 +481,8 @@ export class MarkersView extends FilterViewPane implements IMarkersView {
   }
 
   public openFileAtElement(
-    element: any,
+    element:
+      MarkerElement | MarkerTableItem | { marker: Marker } | undefined | null,
     preserveFocus: boolean,
     sideByside: boolean,
     pinned: boolean,
@@ -491,7 +492,7 @@ export class MarkersView extends FilterViewPane implements IMarkersView {
         ? { resource: element.resource, selection: element.range }
         : element instanceof RelatedInformation
           ? { resource: element.raw.resource, selection: element.raw }
-          : hasKey(element, { marker: true })
+          : element && "marker" in element
             ? {
                 resource: element.marker.resource,
                 selection: element.marker.range,
@@ -710,7 +711,7 @@ export class MarkersView extends FilterViewPane implements IMarkersView {
     );
 
     this.widgetDisposables.add(
-      Event.any<any>(
+      Event.any<unknown>(
         this.widget.onDidChangeSelection,
         this.widget.onDidChangeFocus,
       )(() => {
@@ -728,10 +729,10 @@ export class MarkersView extends FilterViewPane implements IMarkersView {
     );
 
     this.widgetDisposables.add(
-      this.widget.onContextMenu(this.onContextMenu, this),
+      this.widget.onContextMenu(this.onContextMenu.bind(this)),
     );
     this.widgetDisposables.add(
-      this.widget.onDidChangeSelection(this.onSelected, this),
+      this.widget.onDidChangeSelection(this.onSelected.bind(this)),
     );
   }
 
@@ -765,7 +766,7 @@ export class MarkersView extends FilterViewPane implements IMarkersView {
 
   private createTree(parent: HTMLElement): IProblemsWidget {
     const onDidChangeRenderNodeCount = this.widgetDisposables.add(
-      new Relay<ITreeNode<any, any>>(),
+      new Relay<ITreeNode<MarkerElement | null, FilterData>>(),
     );
 
     const treeLabels = this.widgetDisposables.add(
@@ -1325,7 +1326,7 @@ class MarkersTree
     user: string,
     private readonly container: HTMLElement,
     delegate: IListVirtualDelegate<MarkerElement>,
-    renderers: ITreeRenderer<MarkerElement, FilterData, any>[],
+    renderers: ITreeRenderer<MarkerElement, FilterData, unknown>[],
     options: IWorkbenchObjectTreeOptions<MarkerElement, FilterData>,
     @IInstantiationService instantiationService: IInstantiationService,
     @IContextKeyService contextKeyService: IContextKeyService,

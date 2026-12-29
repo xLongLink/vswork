@@ -92,7 +92,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     primary: KeyCode.Enter,
     secondary: [KeyMod.CtrlCmd | KeyCode.DownArrow],
   },
-  handler: (accessor, _args: any) => {
+  handler: (accessor) => {
     const markersView = accessor
       .get(IViewsService)
       .getActiveViewWithId<MarkersView>(Markers.MARKERS_VIEW_ID)!;
@@ -113,7 +113,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   mac: {
     primary: KeyMod.WinCtrl | KeyCode.Enter,
   },
-  handler: (accessor, _args: any) => {
+  handler: (accessor) => {
     const markersView = accessor
       .get(IViewsService)
       .getActiveViewWithId<MarkersView>(Markers.MARKERS_VIEW_ID)!;
@@ -131,7 +131,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   weight: KeybindingWeight.WorkbenchContrib,
   when: undefined,
   primary: undefined,
-  handler: async (accessor, _args: any) => {
+  handler: async (accessor) => {
     await accessor.get(IViewsService).openView(Markers.MARKERS_VIEW_ID);
   },
 });
@@ -141,7 +141,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   weight: KeybindingWeight.WorkbenchContrib,
   when: MarkersContextKeys.MarkerFocusContextKey,
   primary: KeyMod.CtrlCmd | KeyCode.Period,
-  handler: (accessor, _args: any) => {
+  handler: (accessor) => {
     const markersView = accessor
       .get(IViewsService)
       .getActiveViewWithId<MarkersView>(Markers.MARKERS_VIEW_ID)!;
@@ -271,11 +271,12 @@ registerAction2(
       });
     }
 
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: IMarkersView,
     ): Promise<void> {
       view.setViewMode(MarkersViewMode.Tree);
+      return Promise.resolve();
     }
   },
 );
@@ -308,11 +309,12 @@ registerAction2(
       });
     }
 
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: IMarkersView,
     ): Promise<void> {
       view.setViewMode(MarkersViewMode.Table);
+      return Promise.resolve();
     }
   },
 );
@@ -341,11 +343,12 @@ registerAction2(
       });
     }
 
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: IMarkersView,
     ): Promise<void> {
       view.filters.showErrors = !view.filters.showErrors;
+      return Promise.resolve();
     }
   },
 );
@@ -374,11 +377,12 @@ registerAction2(
       });
     }
 
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: IMarkersView,
     ): Promise<void> {
       view.filters.showWarnings = !view.filters.showWarnings;
+      return Promise.resolve();
     }
   },
 );
@@ -407,11 +411,12 @@ registerAction2(
       });
     }
 
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: IMarkersView,
     ): Promise<void> {
       view.filters.showInfos = !view.filters.showInfos;
+      return Promise.resolve();
     }
   },
 );
@@ -440,11 +445,12 @@ registerAction2(
       });
     }
 
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: IMarkersView,
     ): Promise<void> {
       view.filters.activeFile = !view.filters.activeFile;
+      return Promise.resolve();
     }
   },
 );
@@ -473,11 +479,12 @@ registerAction2(
       });
     }
 
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: IMarkersView,
     ): Promise<void> {
       view.filters.excludedFiles = !view.filters.excludedFiles;
+      return Promise.resolve();
     }
   },
 );
@@ -551,7 +558,7 @@ registerAction2(
       const clipboardService = serviceAccessor.get(IClipboardService);
       const markers = this.getSelectedMarkers(markersView);
       if (markers.length) {
-        await clipboardService.writeText(`[${markers}]`);
+        await clipboardService.writeText(`[${markers.join(",")}]`);
       }
     }
   },
@@ -628,11 +635,12 @@ registerAction2(
         viewId: Markers.MARKERS_VIEW_ID,
       });
     }
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       markersView: IMarkersView,
     ): Promise<void> {
       markersView.focus();
+      return Promise.resolve();
     }
   },
 );
@@ -651,11 +659,12 @@ registerAction2(
         viewId: Markers.MARKERS_VIEW_ID,
       });
     }
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       markersView: IMarkersView,
     ): Promise<void> {
       markersView.focusFilter();
+      return Promise.resolve();
     }
   },
 );
@@ -676,11 +685,12 @@ registerAction2(
         viewId: Markers.MARKERS_VIEW_ID,
       });
     }
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       markersView: IMarkersView,
     ): Promise<void> {
       markersView.setMultiline(true);
+      return Promise.resolve();
     }
   },
 );
@@ -701,11 +711,12 @@ registerAction2(
         viewId: Markers.MARKERS_VIEW_ID,
       });
     }
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       markersView: IMarkersView,
     ): Promise<void> {
       markersView.setMultiline(false);
+      return Promise.resolve();
     }
   },
 );
@@ -725,11 +736,12 @@ registerAction2(
         viewId: Markers.MARKERS_VIEW_ID,
       });
     }
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       markersView: IMarkersView,
     ): Promise<void> {
       markersView.clearFilterText();
+      return Promise.resolve();
     }
   },
 );
@@ -755,11 +767,11 @@ registerAction2(
         viewId: Markers.MARKERS_VIEW_ID,
       });
     }
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: IMarkersView,
     ): Promise<void> {
-      return view.collapseAll();
+      return Promise.resolve(view.collapseAll());
     }
   },
 );
@@ -772,7 +784,7 @@ registerAction2(
         title: Messages.MARKERS_PANEL_TOGGLE_LABEL,
       });
     }
-    async run(accessor: ServicesAccessor): Promise<void> {
+    run(accessor: ServicesAccessor): Promise<void> {
       const viewsService = accessor.get(IViewsService);
       if (viewsService.isViewVisible(Markers.MARKERS_VIEW_ID)) {
         viewsService.closeView(Markers.MARKERS_VIEW_ID);
@@ -781,6 +793,7 @@ registerAction2(
           .openView(Markers.MARKERS_VIEW_ID, true)
           ?.catch(onUnexpectedError);
       }
+      return Promise.resolve();
     }
   },
 );

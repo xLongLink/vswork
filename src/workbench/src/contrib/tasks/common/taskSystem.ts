@@ -103,23 +103,23 @@ export class VerifiedTask {
   }
 }
 
-export class TaskError {
+export class TaskError extends Error {
   public severity: Severity;
-  public message: string;
+
   public code: TaskErrors;
 
   constructor(severity: Severity, message: string, code: TaskErrors) {
+    super(message);
     this.severity = severity;
-    this.message = message;
     this.code = code;
   }
 }
 
-export namespace Triggers {
-  export const shortcut: string = "shortcut";
-  export const command: string = "command";
-  export const reconnect: string = "reconnect";
-}
+export const Triggers = {
+  shortcut: "shortcut",
+  command: "command",
+  reconnect: "reconnect",
+};
 
 export interface ITaskSummary {
   /**

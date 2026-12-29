@@ -47,7 +47,7 @@ export const TASK_TERMINAL_ACTIVE = new RawContextKey<boolean>(
 );
 export const TASKS_CATEGORY = nls.localize2("tasksCategory", "Tasks");
 
-export enum ShellQuoting {
+enum ShellQuotingValue {
   /**
    * Use character escaping.
    */
@@ -66,23 +66,24 @@ export enum ShellQuoting {
 
 export const CUSTOMIZED_TASK_TYPE = "$customized";
 
-export namespace ShellQuoting {
-  export function from(this: void, value: string): ShellQuoting {
+export type ShellQuoting = ShellQuotingValue;
+export const ShellQuoting = Object.assign(ShellQuotingValue, {
+  from(this: void, value: string): ShellQuoting {
     if (!value) {
-      return ShellQuoting.Strong;
+      return ShellQuotingValue.Strong;
     }
     switch (value.toLowerCase()) {
       case "escape":
-        return ShellQuoting.Escape;
+        return ShellQuotingValue.Escape;
       case "strong":
-        return ShellQuoting.Strong;
+        return ShellQuotingValue.Strong;
       case "weak":
-        return ShellQuoting.Weak;
+        return ShellQuotingValue.Weak;
       default:
-        return ShellQuoting.Strong;
+        return ShellQuotingValue.Strong;
     }
-  }
-}
+  },
+});
 
 export interface IShellQuotingOptions {
   /**
@@ -142,11 +143,11 @@ export interface CommandOptions {
   env?: { [key: string]: string };
 }
 
-export namespace CommandOptions {
-  export const defaults: CommandOptions = { cwd: "${workspaceFolder}" };
-}
+export const CommandOptions: { defaults: CommandOptions } = {
+  defaults: { cwd: "${workspaceFolder}" },
+};
 
-export enum RevealKind {
+enum RevealKindValue {
   /**
    * Always brings the terminal to front if the task is executed.
    */
@@ -166,22 +167,23 @@ export enum RevealKind {
   Never = 3,
 }
 
-export namespace RevealKind {
-  export function fromString(this: void, value: string): RevealKind {
+export type RevealKind = RevealKindValue;
+export const RevealKind = Object.assign(RevealKindValue, {
+  fromString(this: void, value: string): RevealKind {
     switch (value.toLowerCase()) {
       case "always":
-        return RevealKind.Always;
+        return RevealKindValue.Always;
       case "silent":
-        return RevealKind.Silent;
+        return RevealKindValue.Silent;
       case "never":
-        return RevealKind.Never;
+        return RevealKindValue.Never;
       default:
-        return RevealKind.Always;
+        return RevealKindValue.Always;
     }
-  }
-}
+  },
+});
 
-export enum RevealProblemKind {
+enum RevealProblemKindValue {
   /**
    * Never reveals the problems panel when this task is executed.
    */
@@ -198,22 +200,23 @@ export enum RevealProblemKind {
   Always = 3,
 }
 
-export namespace RevealProblemKind {
-  export function fromString(this: void, value: string): RevealProblemKind {
+export type RevealProblemKind = RevealProblemKindValue;
+export const RevealProblemKind = Object.assign(RevealProblemKindValue, {
+  fromString(this: void, value: string): RevealProblemKind {
     switch (value.toLowerCase()) {
       case "always":
-        return RevealProblemKind.Always;
+        return RevealProblemKindValue.Always;
       case "never":
-        return RevealProblemKind.Never;
+        return RevealProblemKindValue.Never;
       case "onproblem":
-        return RevealProblemKind.OnProblem;
+        return RevealProblemKindValue.OnProblem;
       default:
-        return RevealProblemKind.OnProblem;
+        return RevealProblemKindValue.OnProblem;
     }
-  }
-}
+  },
+});
 
-export enum PanelKind {
+enum PanelKindValue {
   /**
    * Shares a panel with other tasks. This is the default.
    */
@@ -231,20 +234,21 @@ export enum PanelKind {
   New = 3,
 }
 
-export namespace PanelKind {
-  export function fromString(value: string): PanelKind {
+export type PanelKind = PanelKindValue;
+export const PanelKind = Object.assign(PanelKindValue, {
+  fromString(value: string): PanelKind {
     switch (value.toLowerCase()) {
       case "shared":
-        return PanelKind.Shared;
+        return PanelKindValue.Shared;
       case "dedicated":
-        return PanelKind.Dedicated;
+        return PanelKindValue.Dedicated;
       case "new":
-        return PanelKind.New;
+        return PanelKindValue.New;
       default:
-        return PanelKind.Shared;
+        return PanelKindValue.Shared;
     }
-  }
-}
+  },
+});
 
 export interface IPresentationOptions {
   /**
@@ -303,8 +307,8 @@ export interface IPresentationOptions {
   preserveTerminalName?: boolean;
 }
 
-export namespace PresentationOptions {
-  export const defaults: IPresentationOptions = {
+export const PresentationOptions: { defaults: IPresentationOptions } = {
+  defaults: {
     echo: true,
     reveal: RevealKind.Always,
     revealProblems: RevealProblemKind.Never,
@@ -313,41 +317,42 @@ export namespace PresentationOptions {
     showReuseMessage: true,
     clear: false,
     preserveTerminalName: false,
-  };
-}
+  },
+};
 
-export enum RuntimeType {
+enum RuntimeTypeValue {
   Shell = 1,
   Process = 2,
   CustomExecution = 3,
 }
 
-export namespace RuntimeType {
-  export function fromString(value: string): RuntimeType {
+export type RuntimeType = RuntimeTypeValue;
+export const RuntimeType = Object.assign(RuntimeTypeValue, {
+  fromString(value: string): RuntimeType {
     switch (value.toLowerCase()) {
       case "shell":
-        return RuntimeType.Shell;
+        return RuntimeTypeValue.Shell;
       case "process":
-        return RuntimeType.Process;
+        return RuntimeTypeValue.Process;
       case "customExecution":
-        return RuntimeType.CustomExecution;
+        return RuntimeTypeValue.CustomExecution;
       default:
-        return RuntimeType.Process;
+        return RuntimeTypeValue.Process;
     }
-  }
-  export function toString(value: RuntimeType): string {
+  },
+  toString(value: RuntimeType): string {
     switch (value) {
-      case RuntimeType.Shell:
+      case RuntimeTypeValue.Shell:
         return "shell";
-      case RuntimeType.Process:
+      case RuntimeTypeValue.Process:
         return "process";
-      case RuntimeType.CustomExecution:
+      case RuntimeTypeValue.CustomExecution:
         return "customExecution";
       default:
         return "process";
     }
-  }
-}
+  },
+});
 
 export interface IQuotedString {
   value: string;
@@ -356,15 +361,15 @@ export interface IQuotedString {
 
 export type CommandString = string | IQuotedString;
 
-export namespace CommandString {
-  export function value(value: CommandString): string {
+export const CommandString = {
+  value(value: CommandString): string {
     if (Types.isString(value)) {
       return value;
     } else {
       return value.value;
     }
-  }
-}
+  },
+};
 
 export interface ICommandConfiguration {
   /**
@@ -404,16 +409,16 @@ export interface ICommandConfiguration {
   presentation?: IPresentationOptions;
 }
 
-export namespace TaskGroup {
-  export const Clean: TaskGroup = { _id: "clean", isDefault: false };
+export const TaskGroup = (() => {
+  const Clean: TaskGroup = { _id: "clean", isDefault: false };
 
-  export const Build: TaskGroup = { _id: "build", isDefault: false };
+  const Build: TaskGroup = { _id: "build", isDefault: false };
 
-  export const Rebuild: TaskGroup = { _id: "rebuild", isDefault: false };
+  const Rebuild: TaskGroup = { _id: "rebuild", isDefault: false };
 
-  export const Test: TaskGroup = { _id: "test", isDefault: false };
+  const Test: TaskGroup = { _id: "test", isDefault: false };
 
-  export function is(value: unknown): value is string {
+  function is(value: unknown): value is string {
     return (
       value === Clean._id ||
       value === Build._id ||
@@ -422,9 +427,7 @@ export namespace TaskGroup {
     );
   }
 
-  export function from(
-    value: string | TaskGroup | undefined,
-  ): TaskGroup | undefined {
+  function from(value: string | TaskGroup | undefined): TaskGroup | undefined {
     if (value === undefined) {
       return undefined;
     } else if (Types.isString(value)) {
@@ -436,7 +439,8 @@ export namespace TaskGroup {
       return value;
     }
   }
-}
+  return { Clean, Build, Rebuild, Test, is, from };
+})();
 
 export interface TaskGroup {
   _id: string;
@@ -449,14 +453,13 @@ export const enum TaskScope {
   Folder = 3,
 }
 
-export namespace TaskSourceKind {
-  export const Workspace: "workspace" = "workspace";
-  export const Extension: "extension" = "extension";
-  export const InMemory: "inMemory" = "inMemory";
-  export const WorkspaceFile: "workspaceFile" = "workspaceFile";
-  export const User: "user" = "user";
-
-  export function toConfigurationTarget(kind: string): ConfigurationTarget {
+export const TaskSourceKind = {
+  Workspace: "workspace",
+  Extension: "extension",
+  InMemory: "inMemory",
+  WorkspaceFile: "workspaceFile",
+  User: "user",
+  toConfigurationTarget(kind: string): ConfigurationTarget {
     switch (kind) {
       case TaskSourceKind.User:
         return ConfigurationTarget.USER;
@@ -465,8 +468,8 @@ export namespace TaskSourceKind {
       default:
         return ConfigurationTarget.WORKSPACE_FOLDER;
     }
-  }
-}
+  },
+} as const;
 
 export interface ITaskSourceConfigElement {
   workspaceFolder?: IWorkspaceFolder;
@@ -647,14 +650,14 @@ export interface IRunOptions {
   instancePolicy?: InstancePolicy;
 }
 
-export namespace RunOptions {
-  export const defaults: IRunOptions = {
+export const RunOptions: { defaults: IRunOptions } = {
+  defaults: {
     reevaluateOnRerun: true,
     runOn: RunOnOptions.default,
     instanceLimit: 1,
     instancePolicy: InstancePolicy.prompt,
-  };
-}
+  },
+};
 
 export abstract class CommonTask {
   /**
@@ -1249,14 +1252,15 @@ export interface ITaskExecution {
   task: Task;
 }
 
-export enum ExecutionEngine {
+enum ExecutionEngineValue {
   Process = 1,
   Terminal = 2,
 }
 
-export namespace ExecutionEngine {
-  export const _default: ExecutionEngine = ExecutionEngine.Terminal;
-}
+export type ExecutionEngine = ExecutionEngineValue;
+export const ExecutionEngine = Object.assign(ExecutionEngineValue, {
+  _default: ExecutionEngineValue.Terminal,
+});
 
 export const enum JsonSchemaVersion {
   V0_1_0 = 1,
@@ -1440,7 +1444,7 @@ export const enum TaskRunSource {
   ChatAgent,
 }
 
-export namespace TaskEvent {
+export const TaskEvent = (() => {
   function common(task: Task): ITaskCommon {
     return {
       taskId: task._id,
@@ -1453,7 +1457,7 @@ export namespace TaskEvent {
     };
   }
 
-  export function start(
+  function start(
     task: Task,
     terminalId: number,
     resolvedVariables: Map<string, string>,
@@ -1466,7 +1470,7 @@ export namespace TaskEvent {
     };
   }
 
-  export function processStarted(
+  function processStarted(
     task: Task,
     terminalId: number,
     processId: number,
@@ -1478,7 +1482,8 @@ export namespace TaskEvent {
       processId,
     };
   }
-  export function processEnded(
+
+  function processEnded(
     task: Task,
     terminalId: number | undefined,
     exitCode: number | undefined,
@@ -1493,7 +1498,7 @@ export namespace TaskEvent {
     };
   }
 
-  export function inactive(
+  function inactive(
     task: Task,
     terminalId?: number,
     durationMs?: number,
@@ -1506,7 +1511,7 @@ export namespace TaskEvent {
     };
   }
 
-  export function terminated(
+  function terminated(
     task: Task,
     terminalId: number,
     exitReason: TerminalExitReason | undefined,
@@ -1519,7 +1524,7 @@ export namespace TaskEvent {
     };
   }
 
-  export function general(
+  function general(
     kind:
       | TaskEventKind.AcquiredInput
       | TaskEventKind.DependsOnStarted
@@ -1540,7 +1545,7 @@ export namespace TaskEvent {
     };
   }
 
-  export function problemMatcherEnded(
+  function problemMatcherEnded(
     task: Task,
     hasErrors: boolean,
     _terminalId?: number,
@@ -1552,12 +1557,22 @@ export namespace TaskEvent {
     };
   }
 
-  export function changed(): ITaskChangedEvent {
+  function changed(): ITaskChangedEvent {
     return { kind: TaskEventKind.Changed };
   }
-}
+  return {
+    start,
+    processStarted,
+    processEnded,
+    inactive,
+    terminated,
+    general,
+    problemMatcherEnded,
+    changed,
+  };
+})();
 
-export namespace KeyedTaskIdentifier {
+export const KeyedTaskIdentifier = (() => {
   function sortedStringify(literal: Record<string, unknown>): string {
     const keys = Object.keys(literal).sort();
     let result: string = "";
@@ -1568,17 +1583,19 @@ export namespace KeyedTaskIdentifier {
       } else if (typeof stringified === "string") {
         stringified = stringified.replace(/,/g, ",,");
       }
-      result += key + "," + stringified + ",";
+      result += key + "," + String(stringified) + ",";
     }
     return result;
   }
-  export function create(value: ITaskIdentifier): KeyedTaskIdentifier {
+
+  function create(value: ITaskIdentifier): KeyedTaskIdentifier {
     const resultKey = sortedStringify(value);
     const result = { _key: resultKey, type: value.taskType as string };
     Object.assign(result, value);
     return result;
   }
-}
+  return { create };
+})();
 
 export const enum TaskSettingId {
   AutoDetect = "task.autoDetect",
@@ -1607,8 +1624,8 @@ export const enum TasksSchemaProperties {
   ServiceTestSetting = "tasks.service.testSetting",
 }
 
-export namespace TaskDefinition {
-  export function createTaskIdentifier(
+export const TaskDefinition = {
+  createTaskIdentifier(
     external: ITaskIdentifier,
     reporter: { error(message: string): void },
   ): KeyedTaskIdentifier | undefined {
@@ -1620,8 +1637,10 @@ export namespace TaskDefinition {
       return KeyedTaskIdentifier.create(copy);
     }
 
-    const literal: { type: string; [name: string]: unknown } =
-      Object.create(null);
+    const literal = Object.create(null) as {
+      type: string;
+      [name: string]: unknown;
+    };
     literal.type = definition.taskType;
     const required: Set<string> = new Set();
     definition.required.forEach((element) => required.add(element));
@@ -1662,8 +1681,8 @@ export namespace TaskDefinition {
       }
     }
     return KeyedTaskIdentifier.create(literal);
-  }
-}
+  },
+};
 
 export const rerunTaskIcon = registerIcon(
   "rerun-task",
