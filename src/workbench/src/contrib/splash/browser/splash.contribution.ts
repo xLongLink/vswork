@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   WorkbenchPhase,
   registerWorkbenchContribution2,
@@ -20,9 +21,11 @@ registerSingleton(
   class SplashStorageService implements ISplashStorageService {
     declare readonly _serviceBrand: undefined;
 
-    async saveWindowSplash(splash: IPartsSplash): Promise<void> {
-      const raw = JSON.stringify(splash);
-      localStorage.setItem("monaco-parts-splash", raw);
+    saveWindowSplash(splash: IPartsSplash): Promise<void> {
+      return asPromise(() => {
+        const raw = JSON.stringify(splash);
+        localStorage.setItem("monaco-parts-splash", raw);
+      });
     }
   },
   InstantiationType.Delayed,

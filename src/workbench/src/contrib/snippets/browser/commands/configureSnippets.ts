@@ -28,10 +28,8 @@ import { IEditorService } from "../../../../services/editor/common/editorService
 import { ITextFileService } from "../../../../services/textfile/common/textfiles.js";
 import { IUserDataProfileService } from "../../../../services/userDataProfile/common/userDataProfile.js";
 
-namespace ISnippetPick {
-  export function is(thing: object | undefined): thing is ISnippetPick {
-    return !!thing && URI.isUri((<ISnippetPick>thing).filepath);
-  }
+function isSnippetPick(thing: object | undefined): thing is ISnippetPick {
+  return !!thing && "filepath" in thing && URI.isUri(thing.filepath);
 }
 
 interface ISnippetPick extends IQuickPickItem {
@@ -340,7 +338,7 @@ export class ConfigureSnippetsAction extends SnippetsAction {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<any> {
+  async run(accessor: ServicesAccessor): Promise<boolean | void> {
     const snippetService = accessor.get(ISnippetsService);
     const quickInputService = accessor.get(IQuickInputService);
     const opener = accessor.get(IOpenerService);
@@ -437,7 +435,7 @@ export class ConfigureSnippetsAction extends SnippetsAction {
         textFileService,
         opener,
       );
-    } else if (ISnippetPick.is(pick)) {
+    } else if (isSnippetPick(pick)) {
       if (pick.hint) {
         await createLanguageSnippetFile(pick, fileService, textFileService);
       }

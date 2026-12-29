@@ -33,7 +33,7 @@ export interface SerializedWebview {
   readonly options: SerializedWebviewOptions;
   readonly extensionLocation: UriComponents | undefined;
   readonly extensionId: string | undefined;
-  readonly state: any;
+  readonly state: unknown;
   readonly iconPath: SerializedIconPath | undefined;
   readonly group?: number;
 }
@@ -46,7 +46,7 @@ export interface DeserializedWebview {
   readonly webviewOptions: WebviewOptions;
   readonly contentOptions: WebviewContentOptions;
   readonly extension: WebviewExtensionDescription | undefined;
-  readonly state: any;
+  readonly state: string | undefined;
   readonly iconPath: WebviewIconPath | undefined;
   readonly group?: number;
 }
@@ -80,7 +80,9 @@ export class WebviewEditorInputSerializer implements IEditorSerializer {
     _instantiationService: IInstantiationService,
     serializedEditorInput: string,
   ): WebviewInput {
-    const data = this.fromJson(JSON.parse(serializedEditorInput));
+    const data = this.fromJson(
+      JSON.parse(serializedEditorInput) as SerializedWebview,
+    );
     return this._webviewWorkbenchService.openRevivedWebview({
       webviewInitInfo: {
         providedViewType: data.providedId,
@@ -184,7 +186,7 @@ function reviveUri(data: string | UriComponents | undefined): URI | undefined {
   }
 }
 
-function reviveState(state: unknown | undefined): undefined | string {
+function reviveState(state: unknown): undefined | string {
   return typeof state === "string" ? state : undefined;
 }
 

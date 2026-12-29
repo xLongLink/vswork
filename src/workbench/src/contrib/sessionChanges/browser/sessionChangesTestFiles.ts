@@ -68,7 +68,7 @@ function getTestFileExpression(value: unknown): IExpression {
   const patterns = isObject(value)
     ? (value as Record<string, unknown>)
     : DEFAULT_SESSIONS_CHANGES_TEST_FILE_PATTERNS;
-  const expression: IExpression = Object.create(null);
+  const expression = Object.create(null) as IExpression;
   for (const [pattern, enabled] of Object.entries(patterns)) {
     if (enabled === true) {
       expression[pattern] = true;

@@ -124,7 +124,7 @@ export function isGuidedTryoutPayload(
     return (
       typeof step.id === "string" &&
       typeof step.kind === "string" &&
-      Object.hasOwn(value, "payload")
+      Object.hasOwn(step, "payload")
     );
   });
 }

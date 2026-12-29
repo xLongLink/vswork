@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/timelinePane.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -476,32 +477,33 @@ export class TimelinePane extends ViewPane {
       "[]",
     );
     this.timelineExcludeSourcesContext.set(excludedSourcesString);
-    this.excludedSources = new Set(JSON.parse(excludedSourcesString));
+    this.excludedSources = new Set(
+      JSON.parse(excludedSourcesString) as string[],
+    );
 
     this._register(
       storageService.onDidChangeValue(
         StorageScope.PROFILE,
         "timeline.excludeSources",
         this._store,
-      )(this.onStorageServiceChanged, this),
+      )(this.onStorageServiceChanged.bind(this)),
     );
     this._register(
       configurationService.onDidChangeConfiguration(
-        this.onConfigurationChanged,
-        this,
+        this.onConfigurationChanged.bind(this),
       ),
     );
     this._register(
-      timelineService.onDidChangeProviders(this.onProvidersChanged, this),
+      timelineService.onDidChangeProviders(this.onProvidersChanged.bind(this)),
     );
     this._register(
-      timelineService.onDidChangeTimeline(this.onTimelineChanged, this),
+      timelineService.onDidChangeTimeline(this.onTimelineChanged.bind(this)),
     );
     this._register(
       timelineService.onDidChangeUri((uri) => this.setUri(uri), this),
     );
     this._register(
-      timelineService.onDidChangeEditable(this.onEditableChanged, this),
+      timelineService.onDidChangeEditable(this.onEditableChanged.bind(this)),
     );
   }
 
@@ -614,7 +616,9 @@ export class TimelinePane extends ViewPane {
       "[]",
     );
     this.timelineExcludeSourcesContext.set(excludedSourcesString);
-    this.excludedSources = new Set(JSON.parse(excludedSourcesString));
+    this.excludedSources = new Set(
+      JSON.parse(excludedSourcesString) as string[],
+    );
 
     const missing = this.timelineService
       .getSources()
@@ -904,54 +908,56 @@ export class TimelinePane extends ViewPane {
     }
   }
 
-  private async loadTimeline(
+  private loadTimeline(
     reset: boolean,
     sources?: string[],
     triggerKind = TimelineTriggerKind.Automatic,
   ) {
-    // If we have no source, we are resetting all sources, so cancel everything in flight and reset caches
-    if (sources === undefined) {
-      if (reset) {
-        this.clear(true);
+    return asPromise(() => {
+      // If we have no source, we are resetting all sources, so cancel everything in flight and reset caches
+      if (sources === undefined) {
+        if (reset) {
+          this.clear(true);
+        }
+
+        if (this._isEmpty && this.hasTarget) {
+          this.setLoadingUriMessage();
+        }
       }
 
-      if (this._isEmpty && this.hasTarget) {
+      if (!this.hasTarget) {
+        this.clear(false);
+        this.refresh();
+
+        return;
+      }
+
+      if (!this.isBodyVisible()) {
+        return;
+      }
+
+      let hasPendingRequests = false;
+
+      for (const source of sources ??
+        this.timelineService.getSources().map((s) => s.id)) {
+        const requested = this.loadTimelineForSource(
+          source,
+          this.uri,
+          reset,
+          undefined,
+          triggerKind,
+        );
+        if (requested) {
+          hasPendingRequests = true;
+        }
+      }
+
+      if (!hasPendingRequests) {
+        this.refresh();
+      } else if (this._isEmpty) {
         this.setLoadingUriMessage();
       }
-    }
-
-    if (!this.hasTarget) {
-      this.clear(false);
-      this.refresh();
-
-      return;
-    }
-
-    if (!this.isBodyVisible()) {
-      return;
-    }
-
-    let hasPendingRequests = false;
-
-    for (const source of sources ??
-      this.timelineService.getSources().map((s) => s.id)) {
-      const requested = this.loadTimelineForSource(
-        source,
-        this.uri,
-        reset,
-        undefined,
-        triggerKind,
-      );
-      if (requested) {
-        hasPendingRequests = true;
-      }
-    }
-
-    if (!hasPendingRequests) {
-      this.refresh();
-    } else if (this._isEmpty) {
-      this.setLoadingUriMessage();
-    }
+    });
   }
 
   /**
@@ -1090,7 +1096,7 @@ export class TimelinePane extends ViewPane {
 
     const source = request.source;
 
-    let updated = false;
+    let updated: boolean;
     const timeline = this.timelinesBySource.get(source);
     if (timeline === undefined) {
       this.timelinesBySource.set(source, new TimelineAggregate(response));
@@ -1362,8 +1368,8 @@ export class TimelinePane extends ViewPane {
       this.visibilityDisposables = new DisposableStore();
 
       this.editorService.onDidActiveEditorChange(
-        this.onActiveEditorChanged,
-        this,
+        this.onActiveEditorChanged.bind(this),
+        undefined,
         this.visibilityDisposables,
       );
       // Refresh the view on focus to update the relative timestamps
@@ -2253,7 +2259,7 @@ export class TimelinePaneCommands extends Disposable {
           StorageScope.PROFILE,
           "[]",
         ),
-      ),
+      ) as string[],
     );
     for (const source of this.timelineService.getSources()) {
       this.sourceDisposables.add(

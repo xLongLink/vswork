@@ -80,7 +80,7 @@ export class OutlineViewState implements IOutlineViewState {
     }
     let data;
     try {
-      data = JSON.parse(raw);
+      data = JSON.parse(raw) as IOutlineViewState;
     } catch {
       return;
     }

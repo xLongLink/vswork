@@ -13,7 +13,7 @@ import {
   MutableDisposable,
   toDisposable,
 } from "@vswork/core/common/lifecycle.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import { toError, isCancellationError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
 import {
@@ -379,7 +379,7 @@ export class CreatePullRequestContextView extends Disposable {
             () => reopenSubmitted?.(),
             (signInError) => {
               if (!isCancellationError(signInError)) {
-                this.notificationService.error(signInError);
+                this.notificationService.error(toError(signInError));
               }
             },
           ),

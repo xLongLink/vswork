@@ -30,7 +30,7 @@ class CreateTransientProfileAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor) {
+  run(accessor: ServicesAccessor) {
     accessor
       .get(IHostService)
       .openWindow({ forceTempProfile: true })

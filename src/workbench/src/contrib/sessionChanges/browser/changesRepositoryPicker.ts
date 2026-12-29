@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -164,7 +165,7 @@ export class ChangesRepositoryPickerActionItem extends ActionWidgetDropdownActio
           enabled: !ofOneRepository,
           // Its own category, which a separator divides from the repositories'
           category: { label: "all", order: 0, showHeader: false },
-          run: async () => select(undefined),
+          run: () => asPromise(() => select(undefined)),
         };
         // A folder in no Git repository is grouped on its own but can't be picked
         return [
@@ -221,7 +222,7 @@ export class ChangesRepositoryPickerActionItem extends ActionWidgetDropdownActio
                   order: 1,
                   showHeader: false,
                 },
-                run: async () => select(repository),
+                run: () => asPromise(() => select(repository)),
               };
             }),
         ];

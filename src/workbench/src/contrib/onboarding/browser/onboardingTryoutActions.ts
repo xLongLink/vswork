@@ -67,11 +67,11 @@ export class CommandTryoutPresentation implements IOnboardingTryoutPresentationD
     return { kind: "ready" };
   }
 
-  async prepare(
+  prepare(
     payload: ICommandTryoutPayload,
     context: IOnboardingTryoutRunContext,
   ): Promise<OnboardingTryoutPreparation> {
-    return {
+    return Promise.resolve({
       kind: "ready",
       run: async () => {
         if (context.token.isCancellationRequested) {
@@ -102,7 +102,7 @@ export class CommandTryoutPresentation implements IOnboardingTryoutPresentationD
         }
         return { kind: "executed", targetScope };
       },
-    };
+    });
   }
 }
 
@@ -149,11 +149,11 @@ export class ViewTryoutPresentation implements IOnboardingTryoutPresentationDefi
         };
   }
 
-  async prepare(
+  prepare(
     payload: IViewTryoutPayload,
     context: IOnboardingTryoutRunContext,
   ): Promise<OnboardingTryoutPreparation> {
-    return {
+    return Promise.resolve({
       kind: "ready",
       run: async () => {
         if (context.token.isCancellationRequested) {
@@ -183,6 +183,6 @@ export class ViewTryoutPresentation implements IOnboardingTryoutPresentationDefi
               ),
             };
       },
-    };
+    });
   }
 }

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   DisposableStore,
@@ -220,7 +220,9 @@ export class UserDataProfilesWorkbenchContribution
     const dndRegistry = Registry.as<IDragAndDropContributionRegistry>(
       DndExtensions.DragAndDropContribution,
     );
-    const that = this;
+
+    const openProfilesEditor = this.openProfilesEditor.bind(this);
+
     this._register(
       dndRegistry.registerDropHandler(
         new (class UserDataProfileDropHandler implements IResourceDropHandler {
@@ -255,7 +257,7 @@ export class UserDataProfilesWorkbenchContribution
                   ?.catch(onUnexpectedError);
                 return true;
               }
-              const editor = await that.openProfilesEditor();
+              const editor = await openProfilesEditor();
               if (editor) {
                 try {
                   await editor.createNewProfile(resource);
@@ -353,7 +355,8 @@ export class UserDataProfilesWorkbenchContribution
   }
 
   private registerProfileEntryAction(profile: IUserDataProfile): IDisposable {
-    const that = this;
+    const { userDataProfileService, userDataProfileManagementService } = this;
+
     return registerAction2(
       class ProfileEntryAction extends Action2 {
         constructor() {
@@ -380,8 +383,8 @@ export class UserDataProfilesWorkbenchContribution
           });
         }
         async run(_accessor: ServicesAccessor) {
-          if (that.userDataProfileService.currentProfile.id !== profile.id) {
-            return that.userDataProfileManagementService.switchProfile(profile);
+          if (userDataProfileService.currentProfile.id !== profile.id) {
+            return userDataProfileManagementService.switchProfile(profile);
           }
         }
       },
@@ -491,7 +494,12 @@ export class UserDataProfilesWorkbenchContribution
   }
 
   private registerSwitchProfileAction(): IDisposable {
-    const that = this;
+    const {
+      userDataProfilesService,
+      userDataProfileService,
+      userDataProfileManagementService,
+    } = this;
+
     return registerAction2(
       class SwitchProfileAction extends Action2 {
         constructor() {
@@ -507,14 +515,14 @@ export class UserDataProfilesWorkbenchContribution
 
           const items: Array<IQuickPickItem & { profile: IUserDataProfile }> =
             [];
-          for (const profile of that.userDataProfilesService.profiles) {
+          for (const profile of userDataProfilesService.profiles) {
             if (profile.isInternal) {
               continue;
             }
             items.push({
               id: profile.id,
               label:
-                profile.id === that.userDataProfileService.currentProfile.id
+                profile.id === userDataProfileService.currentProfile.id
                   ? `$(check) ${profile.name}`
                   : profile.name,
               profile,
@@ -528,7 +536,7 @@ export class UserDataProfilesWorkbenchContribution
             },
           );
           if (result) {
-            await that.userDataProfileManagementService.switchProfile(
+            await userDataProfileManagementService.switchProfile(
               result.profile,
             );
           }
@@ -600,7 +608,9 @@ export class UserDataProfilesWorkbenchContribution
   }
 
   private registerExportCurrentProfileAction(): IDisposable {
-    const that = this;
+    const { userDataProfileService } = this;
+    const openProfilesEditor = this.openProfilesEditor.bind(this);
+
     const disposables = new DisposableStore();
     const id = "workbench.profiles.actions.exportProfile";
     disposables.add(
@@ -616,8 +626,8 @@ export class UserDataProfilesWorkbenchContribution
           }
 
           async run() {
-            const editor = await that.openProfilesEditor();
-            editor?.selectProfile(that.userDataProfileService.currentProfile);
+            const editor = await openProfilesEditor();
+            editor?.selectProfile(userDataProfileService.currentProfile);
           }
         },
       ),
@@ -629,7 +639,7 @@ export class UserDataProfilesWorkbenchContribution
           title: localize2(
             "export profile in share",
             "Export Profile ({0})...",
-            that.userDataProfileService.currentProfile.name,
+            userDataProfileService.currentProfile.name,
           ),
         },
       }),
@@ -638,7 +648,9 @@ export class UserDataProfilesWorkbenchContribution
   }
 
   private registerCreateFromCurrentProfileAction(): void {
-    const that = this;
+    const { userDataProfileService } = this;
+    const openProfilesEditor = this.openProfilesEditor.bind(this);
+
     this._register(
       registerAction2(
         class CreateFromCurrentProfileAction extends Action2 {
@@ -652,9 +664,9 @@ export class UserDataProfilesWorkbenchContribution
           }
 
           async run() {
-            const editor = await that.openProfilesEditor();
+            const editor = await openProfilesEditor();
             await editor?.createNewProfile(
-              that.userDataProfileService.currentProfile,
+              userDataProfileService.currentProfile,
             );
           }
         },
@@ -663,7 +675,8 @@ export class UserDataProfilesWorkbenchContribution
   }
 
   private registerNewProfileAction(): void {
-    const that = this;
+    const openProfilesEditor = this.openProfilesEditor.bind(this);
+
     this._register(
       registerAction2(
         class CreateProfileAction extends Action2 {
@@ -684,7 +697,7 @@ export class UserDataProfilesWorkbenchContribution
           }
 
           async run(_accessor: ServicesAccessor) {
-            const editor = await that.openProfilesEditor();
+            const editor = await openProfilesEditor();
             return editor?.createNewProfile();
           }
         },
@@ -754,7 +767,7 @@ export class UserDataProfilesWorkbenchContribution
                     ),
                   );
                 } catch (error) {
-                  notificationService.error(error);
+                  notificationService.error(toError(error));
                 }
               }
             }

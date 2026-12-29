@@ -230,7 +230,8 @@ export class SyncScroll extends Disposable implements IWorkbenchContribution {
   }
 
   private registerActions() {
-    const $this = this;
+    const toggle = this.toggle.bind(this);
+
     this._register(
       registerAction2(
         class extends Action2 {
@@ -262,7 +263,7 @@ export class SyncScroll extends Disposable implements IWorkbenchContribution {
           }
 
           run(): void {
-            $this.toggle();
+            toggle();
           }
         },
       ),
@@ -294,7 +295,7 @@ export class SyncScroll extends Disposable implements IWorkbenchContribution {
             const keybindingService = accessor.get(IKeybindingService);
 
             // Enable Sync Scrolling while pressed
-            $this.toggle();
+            toggle();
 
             const holdMode = keybindingService.enableKeybindingHoldMode(
               "workbench.action.holdLockedScrolling",
@@ -305,7 +306,7 @@ export class SyncScroll extends Disposable implements IWorkbenchContribution {
 
             holdMode
               .finally(() => {
-                $this.toggle();
+                toggle();
               })
               .catch(onUnexpectedError);
           }

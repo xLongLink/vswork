@@ -152,8 +152,7 @@ export class PerfModelContentProvider implements ITextModelContentProvider {
       );
       this._modelDisposables.push(
         this._extensionService.onDidChangeExtensionsStatus(
-          this._updateModel,
-          this,
+          this._updateModel.bind(this),
         ),
       );
 
@@ -620,7 +619,7 @@ class MarkdownBuilder {
     rows.forEach((row) => {
       row.forEach((cell, ci) => {
         if (typeof cell !== "undefined") {
-          result += `| ${cell + " ".repeat(lengths[ci] - cell.toString().length)} `;
+          result += `| ${cell.toString() + " ".repeat(lengths[ci] - cell.toString().length)} `;
         }
       });
       result += "|\n";

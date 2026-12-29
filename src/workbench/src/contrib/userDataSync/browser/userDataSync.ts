@@ -3,8 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import {
+  toError,
   onUnexpectedError,
   getErrorMessage,
   isCancellationError,
@@ -791,49 +793,57 @@ export class UserDataSyncWorkbenchContribution
     );
   }
 
-  private async updateGlobalActivityBadge(): Promise<void> {
-    this.globalActivityBadgeDisposable.clear();
+  private updateGlobalActivityBadge(): Promise<void> {
+    return asPromise(() => {
+      this.globalActivityBadgeDisposable.clear();
 
-    let badge: IBadge | undefined = undefined;
-    if (
-      this.userDataSyncService.conflicts.length &&
-      this.userDataSyncEnablementService.isEnabled()
-    ) {
-      badge = new NumberBadge(this.getConflictsCount(), () =>
-        localize("has conflicts", "{0}: Conflicts Detected", SYNC_TITLE.value),
-      );
-    } else if (this.turningOnSync) {
-      badge = new ProgressBadge(() =>
-        localize("turning on syncing", "Turning on Settings Sync..."),
-      );
-    }
+      let badge: IBadge | undefined = undefined;
+      if (
+        this.userDataSyncService.conflicts.length &&
+        this.userDataSyncEnablementService.isEnabled()
+      ) {
+        badge = new NumberBadge(this.getConflictsCount(), () =>
+          localize(
+            "has conflicts",
+            "{0}: Conflicts Detected",
+            SYNC_TITLE.value,
+          ),
+        );
+      } else if (this.turningOnSync) {
+        badge = new ProgressBadge(() =>
+          localize("turning on syncing", "Turning on Settings Sync..."),
+        );
+      }
 
-    if (badge) {
-      this.globalActivityBadgeDisposable.value =
-        this.activityService.showGlobalActivity({ badge });
-    }
+      if (badge) {
+        this.globalActivityBadgeDisposable.value =
+          this.activityService.showGlobalActivity({ badge });
+      }
+    });
   }
 
-  private async updateAccountBadge(): Promise<void> {
-    this.accountBadgeDisposable.clear();
+  private updateAccountBadge(): Promise<void> {
+    return asPromise(() => {
+      this.accountBadgeDisposable.clear();
 
-    let badge: IBadge | undefined = undefined;
+      let badge: IBadge | undefined = undefined;
 
-    if (
-      this.userDataSyncService.status !== SyncStatus.Uninitialized &&
-      this.userDataSyncEnablementService.isEnabled() &&
-      this.userDataSyncWorkbenchService.accountStatus ===
-        AccountStatus.Unavailable
-    ) {
-      badge = new NumberBadge(1, () =>
-        localize("sign in to sync", "Sign in to Sync Settings"),
-      );
-    }
+      if (
+        this.userDataSyncService.status !== SyncStatus.Uninitialized &&
+        this.userDataSyncEnablementService.isEnabled() &&
+        this.userDataSyncWorkbenchService.accountStatus ===
+          AccountStatus.Unavailable
+      ) {
+        badge = new NumberBadge(1, () =>
+          localize("sign in to sync", "Sign in to Sync Settings"),
+        );
+      }
 
-    if (badge) {
-      this.accountBadgeDisposable.value =
-        this.activityService.showAccountsActivity({ badge });
-    }
+      if (badge) {
+        this.accountBadgeDisposable.value =
+          this.activityService.showAccountsActivity({ badge });
+      }
+    });
   }
 
   private async turnOn(): Promise<void> {
@@ -1005,7 +1015,7 @@ export class UserDataSyncWorkbenchContribution
             }
             c(accepted);
           } catch (error) {
-            e(error);
+            e(toError(error));
           } finally {
             disposables.dispose();
           }
@@ -1102,7 +1112,7 @@ export class UserDataSyncWorkbenchContribution
         this.userDataSyncEnablementService.isResourceEnabled(item.id),
       );
       disposables.add(
-        quickPick.onDidAccept(async () => {
+        quickPick.onDidAccept(() => {
           if (quickPick.selectedItems.length) {
             this.updateConfiguration(items, quickPick.selectedItems);
             quickPick.hide();
@@ -1245,7 +1255,7 @@ export class UserDataSyncWorkbenchContribution
             );
             c();
           } catch (error) {
-            e(error);
+            e(toError(error));
           } finally {
             quickPick.hide();
           }
@@ -1282,7 +1292,8 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private registerTurnOnSyncAction(): void {
-    const that = this;
+    const turnOn = this.turnOn.bind(this);
+
     const when = ContextKeyExpr.and(
       CONTEXT_SYNC_STATE.notEqualsTo(SyncStatus.Uninitialized),
       CONTEXT_SYNC_ENABLEMENT.toNegated(),
@@ -1324,7 +1335,7 @@ export class UserDataSyncWorkbenchContribution
             });
           }
           async run(): Promise<void> {
-            return that.turnOn();
+            return turnOn();
           }
         },
       ),
@@ -1367,7 +1378,8 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private registerCancelTurnOnSyncAction(): void {
-    const that = this;
+    const { userDataSyncWorkbenchService } = this;
+
     this._register(
       registerAction2(
         class TurningOnSyncAction extends Action2 {
@@ -1391,7 +1403,7 @@ export class UserDataSyncWorkbenchContribution
             });
           }
           async run(): Promise<void> {
-            return that.userDataSyncWorkbenchService.turnoff(false);
+            return userDataSyncWorkbenchService.turnoff(false);
           }
         },
       ),
@@ -1399,7 +1411,8 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private registerSignInAction(): void {
-    const that = this;
+    const { userDataSyncWorkbenchService, notificationService } = this;
+
     const id = "workbench.userData.actions.signin";
     const when = ContextKeyExpr.and(
       CONTEXT_SYNC_STATE.notEqualsTo(SyncStatus.Uninitialized),
@@ -1423,9 +1436,9 @@ export class UserDataSyncWorkbenchContribution
           }
           async run(): Promise<void> {
             try {
-              await that.userDataSyncWorkbenchService.signIn();
+              await userDataSyncWorkbenchService.signIn();
             } catch (e) {
-              that.notificationService.error(e);
+              notificationService.error(toError(e));
             }
           }
         },
@@ -1456,14 +1469,16 @@ export class UserDataSyncWorkbenchContribution
   );
   private registerShowConflictsAction(): void {
     this.conflictsActionDisposable.value = undefined;
-    const that = this;
+    const { userDataSyncWorkbenchService } = this;
+    const getShowConflictsTitle = this.getShowConflictsTitle.bind(this);
+
     this.conflictsActionDisposable.value = registerAction2(
       class TurningOnSyncAction extends Action2 {
         constructor() {
           super({
             id: showConflictsCommandId,
             get title() {
-              return that.getShowConflictsTitle();
+              return getShowConflictsTitle();
             },
             category: SYNC_TITLE,
             f1: true,
@@ -1485,14 +1500,21 @@ export class UserDataSyncWorkbenchContribution
           });
         }
         async run(): Promise<void> {
-          return that.userDataSyncWorkbenchService.showConflicts();
+          return userDataSyncWorkbenchService.showConflicts();
         }
       },
     );
   }
 
   private registerManageSyncAction(): void {
-    const that = this;
+    const {
+      userDataSyncService,
+      userDataSyncEnablementService,
+      userDataSyncWorkbenchService,
+      authenticationService,
+    } = this;
+    const getShowConflictsTitle = this.getShowConflictsTitle.bind(this);
+
     const when = ContextKeyExpr.and(
       CONTEXT_SYNC_ENABLEMENT,
       CONTEXT_ACCOUNT_STATE.notEqualsTo(AccountStatus.Unavailable),
@@ -1537,10 +1559,10 @@ export class UserDataSyncWorkbenchContribution
               });
               disposables.add(quickPick);
               const items: Array<QuickPickItem> = [];
-              if (that.userDataSyncService.conflicts.length) {
+              if (userDataSyncService.conflicts.length) {
                 items.push({
                   id: showConflictsCommandId,
-                  label: `${SYNC_TITLE.value}: ${that.getShowConflictsTitle().original}`,
+                  label: `${SYNC_TITLE.value}: ${getShowConflictsTitle().original}`,
                 });
                 items.push({ type: "separator" });
               }
@@ -1560,17 +1582,15 @@ export class UserDataSyncWorkbenchContribution
               items.push({
                 id: syncNowCommand.id,
                 label: `${SYNC_TITLE.value}: ${syncNowCommand.title.original}`,
-                description: syncNowCommand.description(
-                  that.userDataSyncService,
-                ),
+                description: syncNowCommand.description(userDataSyncService),
               });
-              if (that.userDataSyncEnablementService.canToggleEnablement()) {
-                const account = that.userDataSyncWorkbenchService.current;
+              if (userDataSyncEnablementService.canToggleEnablement()) {
+                const account = userDataSyncWorkbenchService.current;
                 items.push({
                   id: turnOffSyncCommand.id,
                   label: `${SYNC_TITLE.value}: ${turnOffSyncCommand.title.original}`,
                   description: account
-                    ? `${account.accountName} (${that.authenticationService.getProvider(account.authenticationProviderId).label})`
+                    ? `${account.accountName} (${authenticationService.getProvider(account.authenticationProviderId).label})`
                     : undefined,
                 });
               }
@@ -1603,7 +1623,8 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private registerEnableSyncViewsAction(): void {
-    const that = this;
+    const { userDataSyncWorkbenchService } = this;
+
     const when = ContextKeyExpr.and(
       CONTEXT_ACCOUNT_STATE.isEqualTo(AccountStatus.Available),
       CONTEXT_SYNC_STATE.notEqualsTo(SyncStatus.Uninitialized),
@@ -1624,7 +1645,7 @@ export class UserDataSyncWorkbenchContribution
             });
           }
           run(_accessor: ServicesAccessor): Promise<void> {
-            return that.userDataSyncWorkbenchService.showSyncActivity();
+            return userDataSyncWorkbenchService.showSyncActivity();
           }
         },
       ),
@@ -1632,7 +1653,8 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private registerSyncNowAction(): void {
-    const that = this;
+    const { userDataSyncWorkbenchService } = this;
+
     this._register(
       registerAction2(
         class SyncNowAction extends Action2 {
@@ -1652,7 +1674,7 @@ export class UserDataSyncWorkbenchContribution
             });
           }
           run(_accessor: ServicesAccessor): Promise<void> {
-            return that.userDataSyncWorkbenchService.syncNow();
+            return userDataSyncWorkbenchService.syncNow();
           }
         },
       ),
@@ -1660,7 +1682,9 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private registerTurnOffSyncAction(): void {
-    const that = this;
+    const { notificationService } = this;
+    const turnOff = this.turnOff.bind(this);
+
     this._register(
       registerAction2(
         class StopSyncAction extends Action2 {
@@ -1680,10 +1704,10 @@ export class UserDataSyncWorkbenchContribution
           }
           async run(): Promise<void> {
             try {
-              await that.turnOff();
+              await turnOff();
             } catch (e) {
               if (!isCancellationError(e)) {
-                that.notificationService.error(
+                notificationService.error(
                   NotificationText.format(
                     localize(
                       "turn off failed linked",
@@ -1701,7 +1725,8 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private registerConfigureSyncAction(): void {
-    const that = this;
+    const configureSyncOptions = this.configureSyncOptions.bind(this);
+
     const when = ContextKeyExpr.and(
       CONTEXT_SYNC_STATE.notEqualsTo(SyncStatus.Uninitialized),
       CONTEXT_SYNC_ENABLEMENT,
@@ -1737,7 +1762,7 @@ export class UserDataSyncWorkbenchContribution
             });
           }
           run(): unknown {
-            return that.configureSyncOptions();
+            return configureSyncOptions();
           }
         },
       ),
@@ -1745,7 +1770,8 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private registerShowLogAction(): void {
-    const that = this;
+    const showSyncActivity = this.showSyncActivity.bind(this);
+
     this._register(
       registerAction2(
         class ShowSyncActivityAction extends Action2 {
@@ -1779,7 +1805,7 @@ export class UserDataSyncWorkbenchContribution
             });
           }
           run(): unknown {
-            return that.showSyncActivity();
+            return showSyncActivity();
           }
         },
       ),
@@ -1815,7 +1841,8 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private registerHelpAction(): void {
-    const that = this;
+    const { openerService } = this;
+
     this._register(
       registerAction2(
         class HelpAction extends Action2 {
@@ -1835,7 +1862,7 @@ export class UserDataSyncWorkbenchContribution
             });
           }
           run(): unknown {
-            return that.openerService.open(
+            return openerService.open(
               URI.parse("https://aka.ms/vscode-settings-sync-help"),
             );
           }
@@ -1853,7 +1880,8 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private registerAcceptMergesAction(): void {
-    const that = this;
+    const { userDataSyncService } = this;
+
     this._register(
       registerAction2(
         class AcceptMergesAction extends Action2 {
@@ -1883,7 +1911,7 @@ export class UserDataSyncWorkbenchContribution
             const textFileService = accessor.get(ITextFileService);
             await textFileService.save(previewResource);
             const content = await textFileService.read(previewResource);
-            await that.userDataSyncService.accept(
+            await userDataSyncService.accept(
               this.getSyncResource(previewResource),
               previewResource,
               content.value,
@@ -1892,7 +1920,7 @@ export class UserDataSyncWorkbenchContribution
           }
 
           private getSyncResource(previewResource: URI): IUserDataSyncResource {
-            const conflict = that.userDataSyncService.conflicts.find(
+            const conflict = userDataSyncService.conflicts.find(
               ({ conflicts }) =>
                 conflicts.some((conflict) =>
                   isEqual(conflict.previewResource, previewResource),
@@ -1960,7 +1988,8 @@ export class UserDataSyncWorkbenchContribution
   }
 
   private registerResetSyncDataAction(): void {
-    const that = this;
+    const { userDataSyncWorkbenchService } = this;
+
     this._register(
       registerAction2(
         class extends Action2 {
@@ -1984,7 +2013,7 @@ export class UserDataSyncWorkbenchContribution
             });
           }
           run(): unknown {
-            return that.userDataSyncWorkbenchService.resetSyncedData();
+            return userDataSyncWorkbenchService.resetSyncedData();
           }
         },
       ),

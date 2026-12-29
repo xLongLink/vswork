@@ -192,7 +192,9 @@ export class TimelineService extends Disposable implements ITimelineService {
       // throw new Error(`Timeline Provider ${id} already exists.`);
       try {
         existing?.dispose();
-      } catch {}
+      } catch {
+        // A failed disposal must not prevent the provider change.
+      }
     }
 
     this.providers.set(id, provider);
@@ -249,7 +251,9 @@ export class TimelineService extends Disposable implements ITimelineService {
     if (existing) {
       try {
         existing.dispose();
-      } catch {}
+      } catch {
+        // A failed disposal must not prevent the provider change.
+      }
     }
 
     this.workspaceProviders.set(id, provider);

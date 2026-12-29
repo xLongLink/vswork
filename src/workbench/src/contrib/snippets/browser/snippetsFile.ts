@@ -286,7 +286,7 @@ export class SnippetFile {
   load(): Promise<this> {
     if (!this._loadPromise) {
       this._loadPromise = Promise.resolve(this._load()).then((content) => {
-        const data = <JsonSerializedSnippets>jsonParse(content);
+        const data = jsonParse<JsonSerializedSnippets>(content);
         if (getNodeType(data) === "object") {
           for (const [name, scopeOrTemplate] of Object.entries(data)) {
             if (isJsonSerializedSnippet(scopeOrTemplate)) {

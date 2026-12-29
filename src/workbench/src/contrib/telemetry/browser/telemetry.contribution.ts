@@ -430,7 +430,7 @@ export class TelemetryContribution
   }
 
   private async handleTelemetryOutputVisibility(): Promise<void> {
-    const that = this;
+    const { loggerService, outputService } = this;
 
     this._register(
       registerAction2(
@@ -444,13 +444,13 @@ export class TelemetryContribution
             });
           }
           async run(): Promise<void> {
-            for (const logger of that.loggerService.getRegisteredLoggers()) {
+            for (const logger of loggerService.getRegisteredLoggers()) {
               if (logger.group?.id === TelemetryLogGroup.id) {
-                that.loggerService.setLogLevel(logger.resource, LogLevel.Trace);
-                that.loggerService.setVisibility(logger.resource, true);
+                loggerService.setLogLevel(logger.resource, LogLevel.Trace);
+                loggerService.setVisibility(logger.resource, true);
               }
             }
-            await that.outputService.showChannel(TelemetryLogGroup.id);
+            await outputService.showChannel(TelemetryLogGroup.id);
           }
         },
       ),
@@ -483,7 +483,7 @@ export class TelemetryContribution
       const showExtensionTelemetry = (loggers: Iterable<ILoggerResource>) => {
         for (const logger of loggers) {
           if (logger.group?.id === TelemetryLogGroup.id) {
-            that.loggerService.setLogLevel(logger.resource, LogLevel.Trace);
+            loggerService.setLogLevel(logger.resource, LogLevel.Trace);
             this.loggerService.setVisibility(logger.id, true);
           }
         }

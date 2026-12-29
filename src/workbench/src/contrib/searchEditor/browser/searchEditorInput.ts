@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/searchEditor.css";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -30,7 +31,6 @@ import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.j
 import {
   GroupIdentifier,
   IRevertOptions,
-  ISaveOptions,
   EditorResourceAccessor,
   IMoveResult,
   EditorInputCapabilities,
@@ -170,37 +170,25 @@ export class SearchEditorInput extends EditorInput {
       storageService.onWillSaveState(() => this.memento.saveMemento()),
     );
 
-    const input = this;
-    const workingCopyAdapter = new (class implements IWorkingCopy {
-      readonly typeId = SearchEditorWorkingCopyTypeId;
-      readonly resource = input.modelUri;
+    const getName = () => this.getName();
+    const workingCopyAdapter: IWorkingCopy = {
+      typeId: SearchEditorWorkingCopyTypeId,
+      resource: this.modelUri,
       get name() {
-        return input.getName();
-      }
-      readonly capabilities = input.hasCapability(
-        EditorInputCapabilities.Untitled,
-      )
+        return getName();
+      },
+      capabilities: this.hasCapability(EditorInputCapabilities.Untitled)
         ? WorkingCopyCapabilities.Untitled
-        : WorkingCopyCapabilities.None;
-      readonly onDidChangeDirty = input.onDidChangeDirty;
-      readonly onDidChangeContent = input.onDidChangeContent;
-      readonly onDidSave = input.onDidSave;
-      isDirty(): boolean {
-        return input.isDirty();
-      }
-      isModified(): boolean {
-        return input.isDirty();
-      }
-      backup(token: CancellationToken): Promise<IWorkingCopyBackup> {
-        return input.backup(token);
-      }
-      save(options?: ISaveOptions): Promise<boolean> {
-        return input.save(0, options).then((editor) => !!editor);
-      }
-      revert(options?: IRevertOptions): Promise<void> {
-        return input.revert(0, options);
-      }
-    })();
+        : WorkingCopyCapabilities.None,
+      onDidChangeDirty: this.onDidChangeDirty,
+      onDidChangeContent: this.onDidChangeContent,
+      onDidSave: this.onDidSave,
+      isDirty: () => this.isDirty(),
+      isModified: () => this.isDirty(),
+      backup: (token) => this.backup(token),
+      save: (options) => this.save(0, options).then((editor) => !!editor),
+      revert: (options) => this.revert(0, options),
+    };
 
     this._register(
       this.workingCopyService.registerWorkingCopy(workingCopyAdapter),
@@ -286,7 +274,7 @@ export class SearchEditorInput extends EditorInput {
     );
     if (path) {
       this.telemetryService.publicLog2<
-        {},
+        Record<string, never>,
         {
           owner: "roblourens";
           comment: "Fired when a search editor is saved";
@@ -345,20 +333,22 @@ export class SearchEditorInput extends EditorInput {
     return this.dirty;
   }
 
-  override async rename(
+  override rename(
     group: GroupIdentifier,
     target: URI,
   ): Promise<IMoveResult | undefined> {
-    if (extname(target) === SEARCH_EDITOR_EXT) {
-      return {
-        editor: this.instantiationService.invokeFunction(
-          getOrMakeSearchEditorInput,
-          { from: "existingFile", fileUri: target },
-        ),
-      };
-    }
-    // Ignore move if editor was renamed to a different file extension
-    return undefined;
+    return asPromise(() => {
+      if (extname(target) === SEARCH_EDITOR_EXT) {
+        return {
+          editor: this.instantiationService.invokeFunction(
+            getOrMakeSearchEditorInput,
+            { from: "existingFile", fileUri: target },
+          ),
+        };
+      }
+      // Ignore move if editor was renamed to a different file extension
+      return undefined;
+    });
   }
 
   override dispose() {
@@ -485,7 +475,7 @@ export class SearchEditorInput extends EditorInput {
         config,
         resultsContents: results,
         modelUri: newModelUri,
-      } as any, // modelUri is not in the type, but we handle it below
+      },
     );
   }
 }

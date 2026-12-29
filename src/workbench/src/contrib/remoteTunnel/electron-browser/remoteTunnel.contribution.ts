@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -162,32 +163,32 @@ export const RemoteTunnelCommandIds = {
 export type RemoteTunnelStartResult = "completed" | "canceled";
 
 // name shown in nofications
-namespace RemoteTunnelCommandLabels {
-  export const turnOn = localize(
+const RemoteTunnelCommandLabels = {
+  turnOn: localize(
     "remoteTunnel.actions.turnOn",
     "Turn on Remote Tunnel Access...",
-  );
-  export const turnOff = localize(
+  ),
+  turnOff: localize(
     "remoteTunnel.actions.turnOff",
     "Turn off Remote Tunnel Access...",
-  );
-  export const showLog = localize(
+  ),
+  showLog: localize(
     "remoteTunnel.actions.showLog",
     "Show Remote Tunnel Service Log",
-  );
-  export const configure = localize(
+  ),
+  configure: localize(
     "remoteTunnel.actions.configure",
     "Configure Tunnel Name...",
-  );
-  export const copyToClipboard = localize(
+  ),
+  copyToClipboard: localize(
     "remoteTunnel.actions.copyToClipboard",
     "Copy Browser URI to Clipboard",
-  );
-  export const learnMore = localize(
+  ),
+  learnMore: localize(
     "remoteTunnel.actions.learnMore",
     "Get Started with Tunnels",
-  );
-}
+  ),
+};
 
 export function validateRemoteTunnelName(input: string): string | undefined {
   if (input.length === 0) {
@@ -224,7 +225,7 @@ export async function promptToRenameRemoteTunnel(
       "renameTunnel.placeholder",
       "Leave blank to use this machine's host name.",
     ),
-    validateInput: async (input) => validateRemoteTunnelName(input),
+    validateInput: (input) => Promise.resolve(validateRemoteTunnelName(input)),
   });
 
   if (name !== undefined && shouldApply()) {
@@ -357,7 +358,7 @@ export class RemoteTunnelWorkbenchContribution
       }
       let usedTunnelName: string | undefined;
       try {
-        const message = JSON.parse(usedOnHostMessage);
+        const message: unknown = JSON.parse(usedOnHostMessage);
         if (!isObject(message)) {
           return false;
         }
@@ -535,9 +536,8 @@ export class RemoteTunnelWorkbenchContribution
       StorageTarget.MACHINE,
     );
 
-    let tokenProblems = false;
     for (let i = 0; i < INVALID_TOKEN_RETRIES; i++) {
-      tokenProblems = false;
+      let tokenProblems = false;
 
       const authenticationSession = await this.getAuthenticationSession(
         authenticationProviderId,
@@ -817,7 +817,7 @@ export class RemoteTunnelWorkbenchContribution
     };
   }
 
-  private async createQuickpickItems(
+  private createQuickpickItems(
     sessions: ExistingSessionItem[],
     authenticationProviders: readonly IAuthenticationProvider[],
   ): Promise<
@@ -828,45 +828,50 @@ export class RemoteTunnelWorkbenchContribution
       | (IQuickPickItem & { canceledAuthentication: boolean })
     )[]
   > {
-    const options: (
-      | ExistingSessionItem
-      | AuthenticationProviderOption
-      | IQuickPickSeparator
-      | (IQuickPickItem & { canceledAuthentication: boolean })
-    )[] = [];
+    return asPromise(() => {
+      const options: (
+        | ExistingSessionItem
+        | AuthenticationProviderOption
+        | IQuickPickSeparator
+        | (IQuickPickItem & { canceledAuthentication: boolean })
+      )[] = [];
 
-    if (sessions.length) {
-      options.push({
-        type: "separator",
-        label: localize("signed in", "Signed In"),
-      });
-      options.push(...sessions);
-      options.push({ type: "separator", label: localize("others", "Others") });
-    }
-
-    for (const authenticationProvider of authenticationProviders) {
-      const signedInForProvider = sessions.some(
-        (account) => account.providerId === authenticationProvider.id,
-      );
-      const provider = this.authenticationService.getProvider(
-        authenticationProvider.id,
-      );
-      if (!signedInForProvider || provider.supportsMultipleAccounts) {
+      if (sessions.length) {
         options.push({
-          label: localize(
-            {
-              key: "sign in using account",
-              comment: ["{0} will be a auth provider (e.g. Github)"],
-            },
-            "Sign in with {0}",
-            provider.label,
-          ),
-          provider: authenticationProvider,
+          type: "separator",
+          label: localize("signed in", "Signed In"),
+        });
+        options.push(...sessions);
+        options.push({
+          type: "separator",
+          label: localize("others", "Others"),
         });
       }
-    }
 
-    return options;
+      for (const authenticationProvider of authenticationProviders) {
+        const signedInForProvider = sessions.some(
+          (account) => account.providerId === authenticationProvider.id,
+        );
+        const provider = this.authenticationService.getProvider(
+          authenticationProvider.id,
+        );
+        if (!signedInForProvider || provider.supportsMultipleAccounts) {
+          options.push({
+            label: localize(
+              {
+                key: "sign in using account",
+                comment: ["{0} will be a auth provider (e.g. Github)"],
+              },
+              "Sign in with {0}",
+              provider.label,
+            ),
+            provider: authenticationProvider,
+          });
+        }
+      }
+
+      return options;
+    });
   }
 
   /**
@@ -926,30 +931,34 @@ export class RemoteTunnelWorkbenchContribution
    * to the remote storage service, based on product.json configuration
    * and registered authentication providers.
    */
-  private async getAuthenticationProviders(): Promise<
-    IAuthenticationProvider[]
-  > {
-    // Get the list of authentication providers configured in product.json
-    const authenticationProviders =
-      this.serverConfiguration.authenticationProviders;
-    const configuredAuthenticationProviders = Object.keys(
-      authenticationProviders,
-    ).reduce<IAuthenticationProvider[]>((result, id) => {
-      result.push({ id, scopes: authenticationProviders[id].scopes });
-      return result;
-    }, []);
+  private getAuthenticationProviders(): Promise<IAuthenticationProvider[]> {
+    return asPromise(() => {
+      // Get the list of authentication providers configured in product.json
+      const authenticationProviders =
+        this.serverConfiguration.authenticationProviders;
+      const configuredAuthenticationProviders = Object.keys(
+        authenticationProviders,
+      ).reduce<IAuthenticationProvider[]>((result, id) => {
+        result.push({ id, scopes: authenticationProviders[id].scopes });
+        return result;
+      }, []);
 
-    // Filter out anything that isn't currently available through the authenticationService
-    const availableAuthenticationProviders =
-      this.authenticationService.declaredProviders;
+      // Filter out anything that isn't currently available through the authenticationService
+      const availableAuthenticationProviders =
+        this.authenticationService.declaredProviders;
 
-    return configuredAuthenticationProviders.filter(({ id }) =>
-      availableAuthenticationProviders.some((provider) => provider.id === id),
-    );
+      return configuredAuthenticationProviders.filter(({ id }) =>
+        availableAuthenticationProviders.some((provider) => provider.id === id),
+      );
+    });
   }
 
   private registerCommands() {
-    const that = this;
+    const { serverConfiguration, remoteTunnelService, dialogService } = this;
+    const startTunnel = this.startTunnel.bind(this);
+    const getLinkToOpen = this.getLinkToOpen.bind(this);
+    const showManageOptions = this.showManageOptions.bind(this);
+    const getConnectionInfo = () => this.connectionInfo;
 
     this._register(
       registerAction2(
@@ -1077,7 +1086,7 @@ export class RemoteTunnelWorkbenchContribution
               return "canceled";
             }
 
-            const connectionInfo = await that.startTunnel(
+            const connectionInfo = await startTunnel(
               /* installAsService= */ asService,
               options?.authenticationProviderId,
             );
@@ -1087,7 +1096,7 @@ export class RemoteTunnelWorkbenchContribution
 
             if (connectionInfo) {
               if (options?.showSuccessNotification !== false) {
-                const remoteExtension = that.serverConfiguration.extension;
+                const remoteExtension = serverConfiguration.extension;
                 const configureLabel = localize(
                   "progress.turnOn.configureLink",
                   "configure",
@@ -1097,7 +1106,7 @@ export class RemoteTunnelWorkbenchContribution
                   `command:${RemoteTunnelCommandIds.turnOff}`,
                 );
                 if (connectionInfo.link && connectionInfo.domain) {
-                  const linkToOpen = that.getLinkToOpen(connectionInfo.link);
+                  const linkToOpen = getLinkToOpen(connectionInfo.link);
                   notificationService.notify({
                     severity: Severity.Info,
                     message: NotificationText.format(
@@ -1228,7 +1237,7 @@ export class RemoteTunnelWorkbenchContribution
           }
 
           async run() {
-            await that.showManageOptions();
+            await showManageOptions();
           }
         },
       ),
@@ -1258,8 +1267,8 @@ export class RemoteTunnelWorkbenchContribution
             await promptToRenameRemoteTunnel(
               accessor.get(IQuickInputService),
               accessor.get(IConfigurationService),
-              that.connectionInfo?.tunnelName ??
-                (await that.remoteTunnelService.getTunnelName()),
+              getConnectionInfo()?.tunnelName ??
+                (await remoteTunnelService.getTunnelName()),
             );
           }
         },
@@ -1291,7 +1300,7 @@ export class RemoteTunnelWorkbenchContribution
           }
 
           async run() {
-            await that.showManageOptions();
+            await showManageOptions();
           }
         },
       ),
@@ -1322,7 +1331,7 @@ export class RemoteTunnelWorkbenchContribution
           }
 
           async run() {
-            const message = that.connectionInfo?.isAttached
+            const message = getConnectionInfo()?.isAttached
               ? localize(
                   "remoteTunnel.turnOffAttached.confirm",
                   "Do you want to turn off Remote Tunnel Access? This will also stop the service that was started externally.",
@@ -1332,9 +1341,9 @@ export class RemoteTunnelWorkbenchContribution
                   "Do you want to turn off Remote Tunnel Access?",
                 );
 
-            const { confirmed } = await that.dialogService.confirm({ message });
+            const { confirmed } = await dialogService.confirm({ message });
             if (confirmed) {
-              await that.remoteTunnelService.stopTunnel();
+              await remoteTunnelService.stopTunnel();
             }
           }
         },
@@ -1429,14 +1438,17 @@ export class RemoteTunnelWorkbenchContribution
             });
           }
 
-          async run(accessor: ServicesAccessor) {
-            const clipboardService = accessor.get(IClipboardService);
-            if (that.connectionInfo?.link) {
-              const linkToOpen = that.getLinkToOpen(that.connectionInfo.link);
-              clipboardService
-                .writeText(linkToOpen.toString(true))
-                ?.catch(onUnexpectedError);
-            }
+          run(accessor: ServicesAccessor) {
+            return asPromise(() => {
+              const clipboardService = accessor.get(IClipboardService);
+              const link = getConnectionInfo()?.link;
+              if (link) {
+                const linkToOpen = getLinkToOpen(link);
+                clipboardService
+                  .writeText(linkToOpen.toString(true))
+                  ?.catch(onUnexpectedError);
+              }
+            });
           }
         },
       ),

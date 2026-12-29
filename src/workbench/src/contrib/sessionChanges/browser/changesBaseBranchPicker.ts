@@ -9,7 +9,7 @@ import {
   toAction,
 } from "@vswork/core/common/actions.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { isCancellationError } from "@vswork/core/common/errors.js";
+import { toError, isCancellationError } from "@vswork/core/common/errors.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -74,7 +74,7 @@ export function getBaseBranchSubmenuActions(
     }
     selection.setBaseBranch(ref).catch((error) => {
       if (!isCancellationError(error)) {
-        notificationService.error(error);
+        notificationService.error(toError(error));
       }
     });
   };

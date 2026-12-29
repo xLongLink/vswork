@@ -3,7 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { asPromise } from "@vswork/core/common/async.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IJSONSchema } from "@vswork/core/common/jsonSchema.js";
 import {
   combinedDisposable,
@@ -53,124 +54,122 @@ import { ILanguageConfigurationService } from "@vswork/editor/common/languages/l
 import { IUserDataProfileService } from "../../../services/userDataProfile/common/userDataProfile.js";
 import { insertInto } from "@vswork/core/common/arrays.js";
 
-namespace snippetExt {
-  export interface ISnippetsExtensionPoint {
-    language: string;
-    path: string;
+interface ISnippetsExtensionPoint {
+  language: string;
+  path: string;
+}
+
+interface IValidSnippetsExtensionPoint {
+  language: string;
+  location: URI;
+}
+
+function toValidSnippet(
+  extension: IExtensionPointUser<ISnippetsExtensionPoint[]>,
+  snippet: ISnippetsExtensionPoint,
+  languageService: ILanguageService,
+): IValidSnippetsExtensionPoint | null {
+  if (isFalsyOrWhitespace(snippet.path)) {
+    extension.collector.error(
+      localize(
+        "invalid.path.0",
+        "Expected string in `contributes.{0}.path`. Provided value: {1}",
+        extension.description.name,
+        String(snippet.path),
+      ),
+    );
+    return null;
   }
 
-  export interface IValidSnippetsExtensionPoint {
-    language: string;
-    location: URI;
+  if (
+    isFalsyOrWhitespace(snippet.language) &&
+    !snippet.path.endsWith(".code-snippets")
+  ) {
+    extension.collector.error(
+      localize(
+        "invalid.language.0",
+        "When omitting the language, the value of `contributes.{0}.path` must be a `.code-snippets`-file. Provided value: {1}",
+        extension.description.name,
+        String(snippet.path),
+      ),
+    );
+    return null;
   }
 
-  export function toValidSnippet(
-    extension: IExtensionPointUser<ISnippetsExtensionPoint[]>,
-    snippet: ISnippetsExtensionPoint,
-    languageService: ILanguageService,
-  ): IValidSnippetsExtensionPoint | null {
-    if (isFalsyOrWhitespace(snippet.path)) {
-      extension.collector.error(
-        localize(
-          "invalid.path.0",
-          "Expected string in `contributes.{0}.path`. Provided value: {1}",
-          extension.description.name,
-          String(snippet.path),
-        ),
-      );
-      return null;
-    }
-
-    if (
-      isFalsyOrWhitespace(snippet.language) &&
-      !snippet.path.endsWith(".code-snippets")
-    ) {
-      extension.collector.error(
-        localize(
-          "invalid.language.0",
-          "When omitting the language, the value of `contributes.{0}.path` must be a `.code-snippets`-file. Provided value: {1}",
-          extension.description.name,
-          String(snippet.path),
-        ),
-      );
-      return null;
-    }
-
-    if (
-      !isFalsyOrWhitespace(snippet.language) &&
-      !languageService.isRegisteredLanguageId(snippet.language)
-    ) {
-      extension.collector.error(
-        localize(
-          "invalid.language",
-          "Unknown language in `contributes.{0}.language`. Provided value: {1}",
-          extension.description.name,
-          String(snippet.language),
-        ),
-      );
-      return null;
-    }
-
-    const extensionLocation = extension.description.extensionLocation;
-    const snippetLocation = resources.joinPath(extensionLocation, snippet.path);
-    if (!resources.isEqualOrParent(snippetLocation, extensionLocation)) {
-      extension.collector.error(
-        localize(
-          "invalid.path.1",
-          "Expected `contributes.{0}.path` ({1}) to be included inside extension's folder ({2}). This might make the extension non-portable.",
-          extension.description.name,
-          snippetLocation.path,
-          extensionLocation.path,
-        ),
-      );
-      return null;
-    }
-
-    return {
-      language: snippet.language,
-      location: snippetLocation,
-    };
+  if (
+    !isFalsyOrWhitespace(snippet.language) &&
+    !languageService.isRegisteredLanguageId(snippet.language)
+  ) {
+    extension.collector.error(
+      localize(
+        "invalid.language",
+        "Unknown language in `contributes.{0}.language`. Provided value: {1}",
+        extension.description.name,
+        String(snippet.language),
+      ),
+    );
+    return null;
   }
 
-  export const snippetsContribution: IJSONSchema = {
-    description: localize(
-      "vscode.extension.contributes.snippets",
-      "Contributes snippets.",
-    ),
-    type: "array",
-    defaultSnippets: [{ body: [{ language: "", path: "" }] }],
-    items: {
-      type: "object",
-      defaultSnippets: [
-        { body: { language: "${1:id}", path: "./snippets/${2:id}.json." } },
-      ],
-      properties: {
-        language: {
-          description: localize(
-            "vscode.extension.contributes.snippets-language",
-            "Language identifier for which this snippet is contributed to.",
-          ),
-          type: "string",
-        },
-        path: {
-          description: localize(
-            "vscode.extension.contributes.snippets-path",
-            "Path of the snippets file. The path is relative to the extension folder and typically starts with './snippets/'.",
-          ),
-          type: "string",
-        },
+  const extensionLocation = extension.description.extensionLocation;
+  const snippetLocation = resources.joinPath(extensionLocation, snippet.path);
+  if (!resources.isEqualOrParent(snippetLocation, extensionLocation)) {
+    extension.collector.error(
+      localize(
+        "invalid.path.1",
+        "Expected `contributes.{0}.path` ({1}) to be included inside extension's folder ({2}). This might make the extension non-portable.",
+        extension.description.name,
+        snippetLocation.path,
+        extensionLocation.path,
+      ),
+    );
+    return null;
+  }
+
+  return {
+    language: snippet.language,
+    location: snippetLocation,
+  };
+}
+
+const snippetsContribution: IJSONSchema = {
+  description: localize(
+    "vscode.extension.contributes.snippets",
+    "Contributes snippets.",
+  ),
+  type: "array",
+  defaultSnippets: [{ body: [{ language: "", path: "" }] }],
+  items: {
+    type: "object",
+    defaultSnippets: [
+      { body: { language: "${1:id}", path: "./snippets/${2:id}.json." } },
+    ],
+    properties: {
+      language: {
+        description: localize(
+          "vscode.extension.contributes.snippets-language",
+          "Language identifier for which this snippet is contributed to.",
+        ),
+        type: "string",
+      },
+      path: {
+        description: localize(
+          "vscode.extension.contributes.snippets-path",
+          "Path of the snippets file. The path is relative to the extension folder and typically starts with './snippets/'.",
+        ),
+        type: "string",
       },
     },
-  };
+  },
+};
 
-  export const point = ExtensionsRegistry.registerExtensionPoint<
-    snippetExt.ISnippetsExtensionPoint[]
-  >({
-    extensionPoint: "snippets",
-    deps: [languagesExtPoint],
-    jsonSchema: snippetExt.snippetsContribution,
-  });
-}
+const snippetsExtensionPoint = ExtensionsRegistry.registerExtensionPoint<
+  ISnippetsExtensionPoint[]
+>({
+  extensionPoint: "snippets",
+  deps: [languagesExtPoint],
+  jsonSchema: snippetsContribution,
+});
 
 function watch(
   service: IFileService,
@@ -200,10 +199,12 @@ class SnippetEnablement {
       StorageScope.PROFILE,
       "",
     );
-    let data: string[] | undefined;
+    let data: unknown;
     try {
       data = JSON.parse(raw);
-    } catch {}
+    } catch {
+      data = undefined;
+    }
 
     this._ignored = isStringArray(data) ? new Set(data) : new Set();
   }
@@ -247,12 +248,14 @@ class SnippetUsageTimestamps {
     );
     let data: [string, number][] | undefined;
     try {
-      data = JSON.parse(raw);
+      data = JSON.parse(raw) as [string, number][];
     } catch {
       data = [];
     }
 
-    this._usages = Array.isArray(data) ? new Map(data) : new Map();
+    this._usages = Array.isArray(data)
+      ? new Map(data)
+      : new Map<string, number>();
   }
 
   getUsageTimestamp(id: string): number | undefined {
@@ -353,7 +356,7 @@ export class SnippetsService implements ISnippetsService {
       () => this._pendingWork.delete(work),
       (error) => {
         this._pendingWork.delete(work);
-        this._logService.error(error);
+        this._logService.error(toError(error));
       },
     );
   }
@@ -371,7 +374,7 @@ export class SnippetsService implements ISnippetsService {
     await this._joinSnippets();
 
     const result: Snippet[] = [];
-    const promises: Promise<any>[] = [];
+    const promises: Promise<unknown>[] = [];
 
     if (languageId) {
       if (this._languageService.isRegisteredLanguageId(languageId)) {
@@ -381,7 +384,7 @@ export class SnippetsService implements ISnippetsService {
               .load()
               .then((file) => file.select(languageId, result))
               .catch((err) =>
-                this._logService.error(err, file.location.toString()),
+                this._logService.error(toError(err), file.location.toString()),
               ),
           );
         }
@@ -393,7 +396,7 @@ export class SnippetsService implements ISnippetsService {
             .load()
             .then((file) => insertInto(result, result.length, file.data))
             .catch((err) =>
-              this._logService.error(err, file.location.toString()),
+              this._logService.error(toError(err), file.location.toString()),
             ),
         );
       }
@@ -488,7 +491,7 @@ export class SnippetsService implements ISnippetsService {
   // --- loading, watching
 
   private _initExtensionSnippets(): void {
-    snippetExt.point.setHandler((extensions) => {
+    snippetsExtensionPoint.setHandler((extensions) => {
       for (const [key, value] of this._files) {
         if (value.source === SnippetSource.Extension) {
           this._files.delete(key);
@@ -497,7 +500,7 @@ export class SnippetsService implements ISnippetsService {
 
       for (const extension of extensions) {
         for (const contribution of extension.value) {
-          const validContribution = snippetExt.toValidSnippet(
+          const validContribution = toValidSnippet(
             extension,
             contribution,
             this._languageService,
@@ -611,7 +614,7 @@ export class SnippetsService implements ISnippetsService {
     await Promise.all(promises);
   }
 
-  private async _initUserSnippets(): Promise<any> {
+  private async _initUserSnippets(): Promise<void> {
     const disposables = new DisposableStore();
     const updateUserSnippets = async () => {
       disposables.clear();
@@ -627,11 +630,7 @@ export class SnippetsService implements ISnippetsService {
     this._disposables.add(disposables);
     this._disposables.add(
       this._userDataProfileService.onDidChangeCurrentProfile((e) =>
-        e.join(
-          (async () => {
-            this._trackPendingWork(updateUserSnippets());
-          })(),
-        ),
+        e.join(asPromise(() => this._trackPendingWork(updateUserSnippets()))),
       ),
     );
     await updateUserSnippets();
@@ -641,7 +640,7 @@ export class SnippetsService implements ISnippetsService {
     source: SnippetSource,
     folder: URI,
     bucket: DisposableStore,
-  ): Promise<any> {
+  ): Promise<void> {
     const disposables = new DisposableStore();
     const addFolderSnippets = async () => {
       disposables.clear();

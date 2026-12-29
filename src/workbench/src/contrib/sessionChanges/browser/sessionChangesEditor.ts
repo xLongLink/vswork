@@ -255,7 +255,7 @@ export class SessionChangesUIElementFactory implements IWorkbenchUIElementFactor
       return action;
     }
     const { scope, editor } = this;
-    const target: MenuItemAction = Object.create(action);
+    const target = Object.create(action) as MenuItemAction;
     target.run = (...args: unknown[]) =>
       action.run(...args, {
         session: scope.session.get(),

@@ -407,7 +407,7 @@ suite("WorkspaceTrustRequestHandler", () => {
     });
     // The startup prompt warns when the product has no AI-generated workspace trust contents
     const consoleWarn = stub(console, "warn");
-    let warnings: unknown[][] = [];
+    let warnings: unknown[][];
     try {
       startup.fire();
       await prompted.p;

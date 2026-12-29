@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import {
   IViewsRegistry,
@@ -637,14 +638,9 @@ abstract class UserDataSyncActivityViewDataProvider<
         );
       }
       return [];
-    } catch (error) {
-      if (!(error instanceof UserDataSyncError)) {
-        error = UserDataSyncError.toUserDataSyncError(error);
-      }
-      if (
-        error instanceof UserDataSyncError &&
-        error.code === UserDataSyncErrorCode.IncompatibleRemoteContent
-      ) {
+    } catch (cause) {
+      const error = UserDataSyncError.toUserDataSyncError(cause);
+      if (error.code === UserDataSyncErrorCode.IncompatibleRemoteContent) {
         this.notificationService.notify({
           severity: Severity.Error,
           message: error.message,
@@ -804,14 +800,16 @@ class LocalUserDataSyncActivityViewDataProvider extends UserDataSyncActivityView
     );
   }
 
-  protected async getProfiles(): Promise<ISyncUserDataProfile[]> {
-    return this.userDataProfilesService.profiles
-      .filter((p) => !p.isDefault)
-      .map((p) => ({
-        id: p.id,
-        collection: p.id,
-        name: p.name,
-      }));
+  protected getProfiles(): Promise<ISyncUserDataProfile[]> {
+    return Promise.resolve(
+      this.userDataProfilesService.profiles
+        .filter((p) => !p.isDefault)
+        .map((p) => ({
+          id: p.id,
+          collection: p.id,
+          name: p.name,
+        })),
+    );
   }
 }
 
@@ -1044,7 +1042,7 @@ class UserDataSyncMachinesViewDataProvider implements ITreeViewDataProvider {
         contextValue: "sync-machine",
       }));
     } catch (error) {
-      this.notificationService.error(error);
+      this.notificationService.error(toError(error));
       return [];
     }
   }
@@ -1166,7 +1164,7 @@ class UserDataSyncMachinesViewDataProvider implements ITreeViewDataProvider {
               );
               c(true);
             } catch (error) {
-              e(error);
+              e(toError(error));
             }
           } else {
             c(false);

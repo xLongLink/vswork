@@ -67,7 +67,7 @@ export class StartupProfiler implements IWorkbenchContribution {
     const removeArgs: string[] = ["--prof-startup"];
     const markerFile = this._fileService
       .readFile(profileFilenamePrefix)
-      .then((value) => removeArgs.push(...value.toString().split("|")))
+      .then(({ value }) => removeArgs.push(...value.toString().split("|")))
       .then(() =>
         this._fileService.del(profileFilenamePrefix, { recursive: true }),
       ) // (1) delete the file to tell the main process to stop profiling
@@ -132,7 +132,7 @@ export class StartupProfiler implements IWorkbenchContribution {
           })
           .then((res) => {
             if (res.confirmed) {
-              Promise.all<any>([
+              Promise.all([
                 this._nativeHostService.showItemInFolder(files[0].fsPath),
                 this._createPerfIssue(files.map((file) => basename(file))),
               ])

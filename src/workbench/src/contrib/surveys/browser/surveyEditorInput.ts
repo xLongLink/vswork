@@ -61,7 +61,7 @@ export class SurveyEditorInput extends EditorInput {
     return surveyIcon;
   }
 
-  override matches(other: EditorInput | unknown): boolean {
+  override matches(other: unknown): boolean {
     return (
       other instanceof SurveyEditorInput && other.survey.id === this.survey.id
     );

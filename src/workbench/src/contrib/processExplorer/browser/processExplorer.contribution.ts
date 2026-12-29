@@ -194,7 +194,7 @@ class OpenProcessExplorer extends Action2 {
     }
 
     try {
-      return JSON.parse(stateRaw);
+      return JSON.parse(stateRaw) as IProcessExplorerWindowState;
     } catch {
       return OpenProcessExplorer.DEFAULT_STATE;
     }

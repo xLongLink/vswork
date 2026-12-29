@@ -69,7 +69,7 @@ class ThemeDocument {
 
   constructor(theme: IWorkbenchColorTheme) {
     this._theme = theme;
-    this._cache = Object.create(null);
+    this._cache = Object.create(null) as Record<string, ThemeRule>;
     this._defaultColor = "#000000";
     for (let i = 0, len = this._theme.tokenColors.length; i < len; i++) {
       const rule = this._theme.tokenColors[i];
@@ -413,7 +413,9 @@ class Snapper {
           while (
             currentCursor.endIndex <= treeSitterRange.endIndex &&
             (currentCursor.gotoNextSibling() || currentCursor.gotoParent())
-          ) {}
+          ) {
+            // Advance past the injected language range.
+          }
         } else {
           const capture = tokenizationModel.captureAtRangeTree(range);
           tokens.push({

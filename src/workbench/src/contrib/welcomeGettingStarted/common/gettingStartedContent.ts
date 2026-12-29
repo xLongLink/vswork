@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import themePickerContent from "./media/theme_picker.js";
 import themePickerSmallContent from "./media/theme_picker_small.js";
 import notebookProfileContent from "./media/notebookProfile.js";
@@ -38,24 +39,26 @@ class GettingStartedContentProviderRegistry {
 export const gettingStartedContentRegistry =
   new GettingStartedContentProviderRegistry();
 
-export async function moduleToContent(resource: URI): Promise<string> {
-  if (!resource.query) {
-    throw new Error("Getting Started: invalid resource");
-  }
+export function moduleToContent(resource: URI): Promise<string> {
+  return asPromise(() => {
+    if (!resource.query) {
+      throw new Error("Getting Started: invalid resource");
+    }
 
-  const query = JSON.parse(resource.query);
-  if (!query.moduleId) {
-    throw new Error("Getting Started: invalid resource");
-  }
+    const query = JSON.parse(resource.query) as { moduleId?: string };
+    if (!query.moduleId) {
+      throw new Error("Getting Started: invalid resource");
+    }
 
-  const provider = gettingStartedContentRegistry.getProvider(query.moduleId);
-  if (!provider) {
-    throw new Error(
-      `Getting Started: no provider registered for ${query.moduleId}`,
-    );
-  }
+    const provider = gettingStartedContentRegistry.getProvider(query.moduleId);
+    if (!provider) {
+      throw new Error(
+        `Getting Started: no provider registered for ${query.moduleId}`,
+      );
+    }
 
-  return provider();
+    return provider();
+  });
 }
 
 gettingStartedContentRegistry.registerProvider(

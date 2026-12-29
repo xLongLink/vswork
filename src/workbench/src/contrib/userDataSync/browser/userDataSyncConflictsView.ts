@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   ITreeItem,
   TreeItemCollapsibleState,
@@ -114,19 +115,16 @@ export class UserDataSyncConflictsViewPane
   protected override renderTreeView(container: HTMLElement): void {
     super.renderTreeView(DOM.append(container, DOM.$("")));
 
-    const that = this;
     this.treeView.message = localize(
       "explanation",
       "Please go through each entry and merge to resolve conflicts.",
     );
     this.treeView.dataProvider = {
-      getChildren() {
-        return that.getTreeItems();
-      },
+      getChildren: () => asPromise(() => this.getTreeItems()),
     };
   }
 
-  private async getTreeItems(): Promise<readonly ITreeItem[]> {
+  private getTreeItems(): readonly ITreeItem[] {
     const roots: ITreeItem[] = [];
 
     const conflictResources: UserDataSyncConflictResource[] =
@@ -212,7 +210,7 @@ export class UserDataSyncConflictsViewPane
   }
 
   private parseHandle(handle: string): UserDataSyncConflictResource {
-    const parsed: UserDataSyncConflictResource = JSON.parse(handle);
+    const parsed = JSON.parse(handle) as UserDataSyncConflictResource;
     return {
       syncResource: parsed.syncResource,
       profile: reviveProfile(
@@ -231,7 +229,10 @@ export class UserDataSyncConflictsViewPane
   }
 
   private registerActions(): void {
-    const that = this;
+    const { userDataSyncWorkbenchService, userDataSyncEnablementService } =
+      this;
+    const parseHandle = this.parseHandle.bind(this);
+    const open = this.open.bind(this);
 
     this._register(
       registerAction2(
@@ -254,8 +255,8 @@ export class UserDataSyncConflictsViewPane
             accessor: ServicesAccessor,
             handle: TreeViewItemHandleArg,
           ): Promise<void> {
-            const conflict = that.parseHandle(handle.$treeItemHandle);
-            return that.open(conflict);
+            const conflict = parseHandle(handle.$treeItemHandle);
+            return open(conflict);
           }
         },
       ),
@@ -287,15 +288,15 @@ export class UserDataSyncConflictsViewPane
             accessor: ServicesAccessor,
             handle: TreeViewItemHandleArg,
           ): Promise<void> {
-            const conflict = that.parseHandle(handle.$treeItemHandle);
-            await that.userDataSyncWorkbenchService.accept(
+            const conflict = parseHandle(handle.$treeItemHandle);
+            await userDataSyncWorkbenchService.accept(
               {
                 syncResource: conflict.syncResource,
                 profile: conflict.profile,
               },
               conflict.remoteResource,
               undefined,
-              that.userDataSyncEnablementService.isEnabled(),
+              userDataSyncEnablementService.isEnabled(),
             );
           }
         },
@@ -328,15 +329,15 @@ export class UserDataSyncConflictsViewPane
             accessor: ServicesAccessor,
             handle: TreeViewItemHandleArg,
           ): Promise<void> {
-            const conflict = that.parseHandle(handle.$treeItemHandle);
-            await that.userDataSyncWorkbenchService.accept(
+            const conflict = parseHandle(handle.$treeItemHandle);
+            await userDataSyncWorkbenchService.accept(
               {
                 syncResource: conflict.syncResource,
                 profile: conflict.profile,
               },
               conflict.localResource,
               undefined,
-              that.userDataSyncEnablementService.isEnabled(),
+              userDataSyncEnablementService.isEnabled(),
             );
           }
         },

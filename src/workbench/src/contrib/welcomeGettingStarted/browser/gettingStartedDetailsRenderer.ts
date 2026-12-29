@@ -126,7 +126,7 @@ export class GettingStartedDetailsRenderer {
 			</head>
 			<body>
 				<vertically-centered>
-					${content}
+					${content.toString()}
 				</vertically-centered>
 			</body>
 			<script nonce="${nonce}">
@@ -206,14 +206,10 @@ export class GettingStartedDetailsRenderer {
 		</html>`;
   }
 
-  async renderVideo(
-    path: URI,
-    poster?: URI,
-    description?: string,
-  ): Promise<string> {
+  renderVideo(path: URI, poster?: URI, description?: string): Promise<string> {
     const nonce = generateUuid();
 
-    return `<!DOCTYPE html>
+    return Promise.resolve(`<!DOCTYPE html>
 		<html>
 			<head>
 				<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
@@ -231,7 +227,7 @@ export class GettingStartedDetailsRenderer {
 					<source src="${path.toString(true)}" type="video/mp4">
 				</video>
 			</body>
-		</html>`;
+		</html>`);
   }
 
   private async readAndCacheSVGFile(path: URI): Promise<string> {
@@ -245,7 +241,7 @@ export class GettingStartedDetailsRenderer {
   private async readAndCacheStepMarkdown(
     path: URI,
     base: URI,
-  ): Promise<TrustedHTML> {
+  ): Promise<TrustedHTML & { toString(): string }> {
     if (!this.mdCache.has(path)) {
       const contents = await this.readContentsOfPath(path);
       const markdownContents = await renderMarkdownDocument(
@@ -282,19 +278,16 @@ export class GettingStartedDetailsRenderer {
     useModuleId = true,
   ): Promise<string> {
     try {
-      const moduleId = JSON.parse(path.query).moduleId;
+      const { moduleId } = JSON.parse(path.query) as { moduleId?: string };
       if (useModuleId && moduleId) {
-        const contents = await new Promise<string>((resolve, reject) => {
-          const provider = gettingStartedContentRegistry.getProvider(moduleId);
-          if (!provider) {
-            reject(`Getting started: no provider registered for ${moduleId}`);
-          } else {
-            resolve(provider());
-          }
-        });
-        return contents;
+        const provider = gettingStartedContentRegistry.getProvider(moduleId);
+        if (provider) {
+          return provider();
+        }
       }
-    } catch {}
+    } catch {
+      // Fall back to reading the document from disk.
+    }
 
     try {
       const localizedPath = path.with({
@@ -329,7 +322,7 @@ export class GettingStartedDetailsRenderer {
       return bytes.value.toString();
     } catch (e) {
       this.notificationService.error(
-        "Error reading markdown document at `" + path + "`: " + e,
+        `Error reading markdown document at \`${path.toString()}\`: ${String(e)}`,
       );
       return "";
     }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { KeyMod, KeyChord, KeyCode } from "@vswork/core/common/keyCodes.js";
@@ -246,16 +247,15 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
               ),
             });
           }
-          async run(
-            accessor: ServicesAccessor,
-            channelId: string,
-          ): Promise<void> {
-            if (channelId) {
-              accessor
-                .get(IOutputService)
-                .showChannel(channelId, true)
-                ?.catch(onUnexpectedError);
-            }
+          run(accessor: ServicesAccessor, channelId: string): Promise<void> {
+            return asPromise(() => {
+              if (channelId) {
+                accessor
+                  .get(IOutputService)
+                  .showChannel(channelId, true)
+                  ?.catch(onUnexpectedError);
+              }
+            });
           }
         },
       ),
@@ -519,18 +519,20 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
               icon: Codicon.clearAll,
             });
           }
-          async run(accessor: ServicesAccessor): Promise<void> {
-            const outputService = accessor.get(IOutputService);
-            const accessibilitySignalService = accessor.get(
-              IAccessibilitySignalService,
-            );
-            const activeChannel = outputService.getActiveChannel();
-            if (activeChannel) {
-              activeChannel.clear();
-              accessibilitySignalService
-                .playSignal(AccessibilitySignal.clear)
-                ?.catch(onUnexpectedError);
-            }
+          run(accessor: ServicesAccessor): Promise<void> {
+            return asPromise(() => {
+              const outputService = accessor.get(IOutputService);
+              const accessibilitySignalService = accessor.get(
+                IAccessibilitySignalService,
+              );
+              const activeChannel = outputService.getActiveChannel();
+              if (activeChannel) {
+                activeChannel.clear();
+                accessibilitySignalService
+                  .playSignal(AccessibilitySignal.clear)
+                  ?.catch(onUnexpectedError);
+              }
+            });
           }
         },
       ),
@@ -568,11 +570,13 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
               },
             });
           }
-          async run(accessor: ServicesAccessor): Promise<void> {
-            const outputView = accessor
-              .get(IViewsService)
-              .getActiveViewWithId<OutputViewPane>(OUTPUT_VIEW_ID)!;
-            outputView.scrollLock = !outputView.scrollLock;
+          run(accessor: ServicesAccessor): Promise<void> {
+            return asPromise(() => {
+              const outputView = accessor
+                .get(IViewsService)
+                .getActiveViewWithId<OutputViewPane>(OUTPUT_VIEW_ID)!;
+              outputView.scrollLock = !outputView.scrollLock;
+            });
           }
         },
       ),
@@ -580,7 +584,8 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
   }
 
   private registerOpenActiveOutputFileAction(): void {
-    const that = this;
+    const openActiveOutput = this.openActiveOutput.bind(this);
+
     this._register(
       registerAction2(
         class extends Action2 {
@@ -604,7 +609,7 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
             });
           }
           async run(): Promise<void> {
-            await that.openActiveOutput();
+            await openActiveOutput();
           }
         },
       ),
@@ -612,7 +617,8 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
   }
 
   private registerOpenActiveOutputFileInAuxWindowAction(): void {
-    const that = this;
+    const openActiveOutput = this.openActiveOutput.bind(this);
+
     this._register(
       registerAction2(
         class extends Action2 {
@@ -636,7 +642,7 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
             });
           }
           async run(): Promise<void> {
-            await that.openActiveOutput(AUX_WINDOW_GROUP);
+            await openActiveOutput(AUX_WINDOW_GROUP);
           }
         },
       ),
@@ -728,17 +734,19 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
                 },
               });
             }
-            async run(accessor: ServicesAccessor): Promise<void> {
-              const outputService = accessor.get(IOutputService);
-              const channel = outputService.getActiveChannel();
-              if (channel) {
-                const channelDescriptor = outputService.getChannelDescriptor(
-                  channel.id,
-                );
-                if (channelDescriptor) {
-                  outputService.setLogLevel(channelDescriptor, logLevel);
+            run(accessor: ServicesAccessor): Promise<void> {
+              return asPromise(() => {
+                const outputService = accessor.get(IOutputService);
+                const channel = outputService.getActiveChannel();
+                if (channel) {
+                  const channelDescriptor = outputService.getChannelDescriptor(
+                    channel.id,
+                  );
+                  if (channelDescriptor) {
+                    outputService.setLogLevel(channelDescriptor, logLevel);
+                  }
                 }
-              }
+              });
             }
           },
         ),
@@ -970,13 +978,15 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
                 viewId: OUTPUT_VIEW_ID,
               });
             }
-            async runInView(
+            runInView(
               serviceAccessor: ServicesAccessor,
               _view: OutputViewPane,
             ): Promise<void> {
-              this.toggleLogLevelFilter(
-                serviceAccessor.get(IOutputService),
-                logLevel,
+              return asPromise(() =>
+                this.toggleLogLevelFilter(
+                  serviceAccessor.get(IOutputService),
+                  logLevel,
+                ),
               );
             }
             private toggleLogLevelFilter(
@@ -1030,11 +1040,11 @@ class OutputContribution extends Disposable implements IWorkbenchContribution {
               viewId: OUTPUT_VIEW_ID,
             });
           }
-          async runInView(
+          runInView(
             serviceAccessor: ServicesAccessor,
             outputView: OutputViewPane,
           ): Promise<void> {
-            outputView.clearFilterText();
+            return asPromise(() => outputView.clearFilterText());
           }
         },
       ),

@@ -5,7 +5,7 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isFirefox } from "@vswork/core/browser/browser.js";
-import { raceTimeout } from "@vswork/core/common/async.js";
+import { asPromise, raceTimeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { stripIcons } from "@vswork/core/common/iconLabels.js";
@@ -259,10 +259,12 @@ export class ShowAllCommandsAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    accessor
-      .get(IQuickInputService)
-      .quickAccess.show(CommandsQuickAccessProvider.PREFIX);
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() =>
+      accessor
+        .get(IQuickInputService)
+        .quickAccess.show(CommandsQuickAccessProvider.PREFIX),
+    );
   }
 }
 

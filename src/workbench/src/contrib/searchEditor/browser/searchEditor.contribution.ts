@@ -391,7 +391,9 @@ const translateLegacyConfig = (
     useIgnores: "useExcludeSettingsAndIgnoreFiles",
   };
   Object.entries(legacyConfig).forEach(([key, value]) => {
-    (config as any)[(overrides as any)[key] ?? key] = value;
+    Object.assign(config, {
+      [overrides[key as keyof LegacySearchEditorArgs] ?? key]: value,
+    });
   });
   return config;
 };
@@ -448,7 +450,7 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor) {
+    run(accessor: ServicesAccessor) {
       const contextService = accessor
         .get(IContextKeyService)
         .getContext(getActiveElement());
@@ -613,7 +615,7 @@ registerAction2(
         ],
       });
     }
-    async run(accessor: ServicesAccessor) {
+    run(accessor: ServicesAccessor) {
       const editorService = accessor.get(IEditorService);
       const input = editorService.activeEditor;
       if (input instanceof SearchEditorInput) {
@@ -645,7 +647,7 @@ registerAction2(
         },
       });
     }
-    async run(accessor: ServicesAccessor) {
+    run(accessor: ServicesAccessor) {
       const editorService = accessor.get(IEditorService);
       const input = editorService.activeEditor;
       if (input instanceof SearchEditorInput) {
@@ -669,7 +671,7 @@ registerAction2(
         precondition: SearchEditorConstants.InSearchEditor,
       });
     }
-    async run(accessor: ServicesAccessor) {
+    run(accessor: ServicesAccessor) {
       const editorService = accessor.get(IEditorService);
       const input = editorService.activeEditor;
       if (input instanceof SearchEditorInput) {
@@ -695,7 +697,7 @@ registerAction2(
         precondition: SearchEditorConstants.InSearchEditor,
       });
     }
-    async run(accessor: ServicesAccessor) {
+    run(accessor: ServicesAccessor) {
       const editorService = accessor.get(IEditorService);
       const input = editorService.activeEditor;
       if (input instanceof SearchEditorInput) {

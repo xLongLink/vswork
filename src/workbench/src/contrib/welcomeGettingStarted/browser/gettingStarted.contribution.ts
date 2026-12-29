@@ -342,19 +342,21 @@ registerAction2(
       });
     }
 
-    private async getQuickPickItems(
+    private getQuickPickItems(
       contextService: IContextKeyService,
       gettingStartedService: IWalkthroughsService,
     ): Promise<IQuickPickItem[]> {
       const categories = gettingStartedService.getWalkthroughs();
-      return categories
-        .filter((c) => contextService.contextMatchesRules(c.when))
-        .map((x) => ({
-          id: x.id,
-          label: x.title,
-          detail: x.description,
-          description: x.source,
-        }));
+      return Promise.resolve(
+        categories
+          .filter((c) => contextService.contextMatchesRules(c.when))
+          .map((x) => ({
+            id: x.id,
+            label: x.title,
+            detail: x.description,
+            description: x.source,
+          })),
+      );
     }
 
     async run(accessor: ServicesAccessor) {

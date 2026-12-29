@@ -95,7 +95,11 @@ export class SnippetCompletion implements CompletionItem {
     return this;
   }
 
-  static compareByLabel(a: SnippetCompletion, b: SnippetCompletion): number {
+  static compareByLabel(
+    this: void,
+    a: SnippetCompletion,
+    b: SnippetCompletion,
+  ): number {
     return compare(a.label.label, b.label.label);
   }
 }

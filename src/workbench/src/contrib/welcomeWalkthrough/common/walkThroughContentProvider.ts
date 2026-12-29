@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
   ITextModelService,
@@ -48,27 +49,29 @@ class WalkThroughContentProviderRegistry {
 export const walkThroughContentRegistry =
   new WalkThroughContentProviderRegistry();
 
-export async function moduleToContent(
+export function moduleToContent(
   instantiationService: IInstantiationService,
   resource: URI,
 ): Promise<string> {
-  if (!resource.query) {
-    throw new Error("Walkthrough: invalid resource");
-  }
+  return asPromise(() => {
+    if (!resource.query) {
+      throw new Error("Walkthrough: invalid resource");
+    }
 
-  const query = JSON.parse(resource.query);
-  if (!query.moduleId) {
-    throw new Error("Walkthrough: invalid resource");
-  }
+    const query = JSON.parse(resource.query) as { moduleId?: string };
+    if (!query.moduleId) {
+      throw new Error("Walkthrough: invalid resource");
+    }
 
-  const provider = walkThroughContentRegistry.getProvider(query.moduleId);
-  if (!provider) {
-    throw new Error(
-      `Walkthrough: no provider registered for ${query.moduleId}`,
-    );
-  }
+    const provider = walkThroughContentRegistry.getProvider(query.moduleId);
+    if (!provider) {
+      throw new Error(
+        `Walkthrough: no provider registered for ${query.moduleId}`,
+      );
+    }
 
-  return instantiationService.invokeFunction(provider);
+    return instantiationService.invokeFunction(provider);
+  });
 }
 
 export class WalkThroughSnippetContentProvider

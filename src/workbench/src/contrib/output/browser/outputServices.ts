@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import { Schemas } from "@vswork/core/common/network.js";
@@ -724,16 +725,18 @@ export class OutputService
     }
   }
 
-  private async onDidRegisterChannel(channelId: string): Promise<void> {
-    const channel = this.createChannel(channelId);
-    this.channels.set(channelId, channel);
-    if (!this.activeChannel || this.activeChannelIdInStorage === channelId) {
-      this.setActiveChannel(channel);
-      this._onActiveOutputChannel.fire(channelId);
-      const outputView =
-        this.viewsService.getActiveViewWithId<OutputViewPane>(OUTPUT_VIEW_ID);
-      outputView?.showChannel(channel, true);
-    }
+  private onDidRegisterChannel(channelId: string): Promise<void> {
+    return asPromise(() => {
+      const channel = this.createChannel(channelId);
+      this.channels.set(channelId, channel);
+      if (!this.activeChannel || this.activeChannelIdInStorage === channelId) {
+        this.setActiveChannel(channel);
+        this._onActiveOutputChannel.fire(channelId);
+        const outputView =
+          this.viewsService.getActiveViewWithId<OutputViewPane>(OUTPUT_VIEW_ID);
+        outputView?.showChannel(channel, true);
+      }
+    });
   }
 
   private onDidUpdateChannelSources(
@@ -809,22 +812,24 @@ export class OutputService
     );
   }
 
-  private async setLevelIsDefaultContext(): Promise<void> {
-    const descriptor = this.activeChannel?.outputChannelDescriptor;
-    const channelLogLevel = descriptor
-      ? this.getLogLevel(descriptor)
-      : undefined;
-    if (channelLogLevel !== undefined) {
-      const channelDefaultLogLevel =
-        this.defaultLogLevelsService.getDefaultLogLevel(
-          descriptor?.extensionId,
+  private setLevelIsDefaultContext(): Promise<void> {
+    return asPromise(() => {
+      const descriptor = this.activeChannel?.outputChannelDescriptor;
+      const channelLogLevel = descriptor
+        ? this.getLogLevel(descriptor)
+        : undefined;
+      if (channelLogLevel !== undefined) {
+        const channelDefaultLogLevel =
+          this.defaultLogLevelsService.getDefaultLogLevel(
+            descriptor?.extensionId,
+          );
+        this.activeOutputChannelLevelIsDefaultContext.set(
+          channelDefaultLogLevel === channelLogLevel,
         );
-      this.activeOutputChannelLevelIsDefaultContext.set(
-        channelDefaultLogLevel === channelLogLevel,
-      );
-    } else {
-      this.activeOutputChannelLevelIsDefaultContext.set(false);
-    }
+      } else {
+        this.activeOutputChannelLevelIsDefaultContext.set(false);
+      }
+    });
   }
 
   private setActiveChannel(channel: OutputChannel | undefined): void {

@@ -181,7 +181,7 @@ export class WalkThroughPart extends EditorPane {
   >(
     element: E,
     type: K,
-    listener: (this: E, ev: HTMLElementEventMap[K]) => any,
+    listener: (this: E, ev: HTMLElementEventMap[K]) => unknown,
     useCapture?: boolean,
   ): IDisposable;
   private addEventListener<E extends HTMLElement>(
@@ -304,7 +304,9 @@ export class WalkThroughPart extends EditorPane {
     if (uri.scheme !== "command" || !(this.input instanceof WalkThroughInput)) {
       return uri;
     }
-    const query = uri.query ? JSON.parse(uri.query) : {};
+    const query = uri.query
+      ? (JSON.parse(uri.query) as Record<string, unknown>)
+      : {};
     query.from = this.input.getTelemetryFrom();
     return uri.with({ query: JSON.stringify(query) });
   }
@@ -537,7 +539,7 @@ export class WalkThroughPart extends EditorPane {
         this.contentDisposables.push(Gesture.addTarget(innerContent));
         this.contentDisposables.push(
           addDisposableListener(innerContent, TouchEventType.Change, (e) =>
-            this.onTouchChange(e as GestureEvent),
+            this.onTouchChange(e),
           ),
         );
       });
@@ -558,7 +560,7 @@ export class WalkThroughPart extends EditorPane {
       }),
     );
     return {
-      ...(isObject(config) ? config : Object.create(null)),
+      ...(isObject(config) ? config : {}),
       scrollBeyondLastLine: false,
       scrollbar: {
         verticalScrollbarSize: 14,

@@ -17,21 +17,19 @@ import { ISnippetsService } from "../snippets.js";
 import { Snippet, SnippetSource } from "../snippetsFile.js";
 
 class Args {
-  static fromUser(arg: any): Args {
+  static fromUser(arg: unknown): Args {
     if (!arg || typeof arg !== "object") {
       return Args._empty;
     }
-    let { snippet, name, langId } = arg;
-    if (typeof snippet !== "string") {
-      snippet = undefined;
-    }
-    if (typeof name !== "string") {
-      name = undefined;
-    }
-    if (typeof langId !== "string") {
-      langId = undefined;
-    }
-    return new Args(snippet, name, langId);
+    return new Args(
+      "snippet" in arg && typeof arg.snippet === "string"
+        ? arg.snippet
+        : undefined,
+      "name" in arg && typeof arg.name === "string" ? arg.name : undefined,
+      "langId" in arg && typeof arg.langId === "string"
+        ? arg.langId
+        : undefined,
+    );
   }
 
   private static readonly _empty = new Args(undefined, undefined, undefined);
@@ -78,7 +76,7 @@ export class InsertSnippetAction extends SnippetEditorAction {
   async runEditorCommand(
     accessor: ServicesAccessor,
     editor: ICodeEditor,
-    arg: any,
+    arg: unknown,
   ) {
     const languageService = accessor.get(ILanguageService);
     const snippetService = accessor.get(ISnippetsService);

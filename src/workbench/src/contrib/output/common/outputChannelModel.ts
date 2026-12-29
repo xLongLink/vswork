@@ -49,6 +49,7 @@ import {
   OutputChannelUpdateMode,
 } from "../../../services/output/common/output.js";
 import {
+  toError,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -738,7 +739,7 @@ export abstract class AbstractFileOutputChannelModel
         );
         c(this.model);
       } catch (error) {
-        e(error);
+        e(toError(error));
       }
     });
     return this.loadModelPromise;

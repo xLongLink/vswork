@@ -295,31 +295,36 @@ export class WebviewViewPane extends ViewPane {
     this.withProgress(async () => {
       await this.extensionService.activateByEvent(`onView:${this.id}`);
 
-      const self = this;
+      const getTitle = () => this.setTitle;
+      const getDescription = () => this.titleDescription;
+      const getBadge = () => this.badge;
+      const updateTitle = this.updateTitle.bind(this);
+      const updateDescription = this.updateTitleDescription.bind(this);
+      const updateBadge = this.updateBadge.bind(this);
       const webviewView: WebviewView = {
         webview,
         onDidChangeVisibility: this.onDidChangeBodyVisibility,
         onDispose: this.onDispose,
 
         get title(): string | undefined {
-          return self.setTitle;
+          return getTitle();
         },
         set title(value: string | undefined) {
-          self.updateTitle(value);
+          updateTitle(value);
         },
 
         get description(): string | undefined {
-          return self.titleDescription;
+          return getDescription();
         },
         set description(value: string | undefined) {
-          self.updateTitleDescription(value);
+          updateDescription(value);
         },
 
         get badge(): IViewBadge | undefined {
-          return self.badge;
+          return getBadge();
         },
         set badge(badge: IViewBadge | undefined) {
-          self.updateBadge(badge);
+          updateBadge(badge);
         },
 
         dispose: () => {

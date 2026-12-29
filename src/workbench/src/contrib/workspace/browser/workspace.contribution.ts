@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/workspaceTrustEditor.css";
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
@@ -1026,61 +1027,64 @@ export class WorkspaceTrustUXHandler
     );
   }
 
-  private async showModalOnStart(): Promise<void> {
-    if (this.workspaceTrustManagementService.isWorkspaceTrusted()) {
-      this.updateWorkbenchIndicators(true);
-      return;
-    }
+  private showModalOnStart(): Promise<void> {
+    return asPromise(() => {
+      if (this.workspaceTrustManagementService.isWorkspaceTrusted()) {
+        this.updateWorkbenchIndicators(true);
+        return;
+      }
 
-    // Don't show modal prompt if workspace trust cannot be changed
-    if (!this.workspaceTrustManagementService.canSetWorkspaceTrust()) {
-      return;
-    }
+      // Don't show modal prompt if workspace trust cannot be changed
+      if (!this.workspaceTrustManagementService.canSetWorkspaceTrust()) {
+        return;
+      }
 
-    // Don't show modal prompt for virtual workspaces by default
-    const workspace = this.workspaceContextService.getWorkspace();
-    const isNetworkWorkspace =
-      workspace.folders.some((folder) =>
-        matchesSomeScheme(folder.uri, Schemas.http, Schemas.https),
-      ) ||
-      (!!workspace.configuration &&
-        matchesSomeScheme(
-          workspace.configuration,
-          Schemas.http,
-          Schemas.https,
-        ));
-    if (isVirtualWorkspace(workspace) && !isNetworkWorkspace) {
-      this.updateWorkbenchIndicators(false);
-      return;
-    }
+      // Don't show modal prompt for virtual workspaces by default
+      const workspace = this.workspaceContextService.getWorkspace();
+      const isNetworkWorkspace =
+        workspace.folders.some((folder) =>
+          matchesSomeScheme(folder.uri, Schemas.http, Schemas.https),
+        ) ||
+        (!!workspace.configuration &&
+          matchesSomeScheme(
+            workspace.configuration,
+            Schemas.http,
+            Schemas.https,
+          ));
+      if (isVirtualWorkspace(workspace) && !isNetworkWorkspace) {
+        this.updateWorkbenchIndicators(false);
+        return;
+      }
 
-    // Don't show modal prompt for empty workspaces by default
-    if (
-      this.workspaceContextService.getWorkbenchState() === WorkbenchState.EMPTY
-    ) {
-      this.updateWorkbenchIndicators(false);
-      return;
-    }
+      // Don't show modal prompt for empty workspaces by default
+      if (
+        this.workspaceContextService.getWorkbenchState() ===
+        WorkbenchState.EMPTY
+      ) {
+        this.updateWorkbenchIndicators(false);
+        return;
+      }
 
-    if (this.startupPromptSetting === "never") {
-      this.updateWorkbenchIndicators(false);
-      return;
-    }
+      if (this.startupPromptSetting === "never") {
+        this.updateWorkbenchIndicators(false);
+        return;
+      }
 
-    if (
-      this.startupPromptSetting === "once" &&
-      this.storageService.getBoolean(
-        STARTUP_PROMPT_SHOWN_KEY,
-        StorageScope.WORKSPACE,
-        false,
-      )
-    ) {
-      this.updateWorkbenchIndicators(false);
-      return;
-    }
+      if (
+        this.startupPromptSetting === "once" &&
+        this.storageService.getBoolean(
+          STARTUP_PROMPT_SHOWN_KEY,
+          StorageScope.WORKSPACE,
+          false,
+        )
+      ) {
+        this.updateWorkbenchIndicators(false);
+        return;
+      }
 
-    // Use the workspace trust request service to show modal dialog
-    this.workspaceTrustRequestService.requestWorkspaceTrustOnStartup();
+      // Use the workspace trust request service to show modal dialog
+      this.workspaceTrustRequestService.requestWorkspaceTrustOnStartup();
+    });
   }
 
   private get startupPromptSetting(): "always" | "once" | "never" {

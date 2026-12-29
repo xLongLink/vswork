@@ -98,11 +98,11 @@ Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews(
   VIEW_CONTAINER,
 );
 
-namespace OpenTimelineAction {
-  export const ID = "files.openTimeline";
-  export const LABEL = localize("files.openTimeline", "Open Timeline");
+const OpenTimelineAction = {
+  ID: "files.openTimeline",
+  LABEL: localize("files.openTimeline", "Open Timeline"),
 
-  export function handler(): ICommandHandler {
+  handler(): ICommandHandler {
     return async (accessor, arg) => {
       const timelineService = accessor.get(ITimelineService);
       const viewsService = accessor.get(IViewsService);
@@ -119,8 +119,8 @@ namespace OpenTimelineAction {
         await viewsService.openView(TimelinePaneId, true);
       }
     };
-  }
-}
+  },
+};
 
 CommandsRegistry.registerCommand(
   OpenTimelineAction.ID,

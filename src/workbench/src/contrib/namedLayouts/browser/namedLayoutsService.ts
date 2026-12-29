@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Sequencer } from "@vswork/core/common/async.js";
+import { asPromise, Sequencer } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { equals } from "@vswork/core/common/objects.js";
@@ -413,22 +413,24 @@ export class NamedLayoutsService
   }
 
   renameLayout(layout: INamedLayout, name: string): Promise<boolean> {
-    return this.sequencer.queue(async () => {
-      if (!this.isEnabled() || !this.hasStoredLayout(layout.id)) {
-        return false;
-      }
+    return this.sequencer.queue(() => {
+      return asPromise(() => {
+        if (!this.isEnabled() || !this.hasStoredLayout(layout.id)) {
+          return false;
+        }
 
-      this.storageService.store(
-        layoutStorageKey(layout.id, "name"),
-        toLayoutName(name),
-        StorageScope.APPLICATION,
-        StorageTarget.MACHINE,
-      );
-      this.storedLayouts = this.readStoredLayouts();
-      this.applyLayoutSettings();
-      this._onDidChangeLayouts.fire();
+        this.storageService.store(
+          layoutStorageKey(layout.id, "name"),
+          toLayoutName(name),
+          StorageScope.APPLICATION,
+          StorageTarget.MACHINE,
+        );
+        this.storedLayouts = this.readStoredLayouts();
+        this.applyLayoutSettings();
+        this._onDidChangeLayouts.fire();
 
-      return true;
+        return true;
+      });
     });
   }
 

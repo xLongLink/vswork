@@ -174,7 +174,9 @@ export class TrustedDomainsFileSystemProvider
         StorageScope.APPLICATION,
         StorageTarget.USER,
       );
-    } catch {}
+    } catch {
+      // Leave the stored domains unchanged while the document is invalid.
+    }
 
     return Promise.resolve();
   }

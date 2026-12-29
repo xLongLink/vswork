@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  toError,
+  handleAsync,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { joinPath } from "@vswork/core/common/resources.js";
@@ -45,12 +49,12 @@ export class RendererProfiling {
 
     timerService.perfBaseline
       .then((perfBaseline) => {
-        (_environmentService.isBuilt
-          ? _logService.info
-          : _logService.trace
-        ).apply(_logService, [
-          `[perf] Render performance baseline is ${perfBaseline}ms`,
-        ]);
+        const baselineMessage = `[perf] Render performance baseline is ${perfBaseline}ms`;
+        if (_environmentService.isBuilt) {
+          _logService.info(baselineMessage);
+        } else {
+          _logService.trace(baselineMessage);
+        }
 
         if (perfBaseline < 0) {
           // too slow
@@ -112,7 +116,7 @@ export class RendererProfiling {
 
                 timeout(15000)?.catch(onUnexpectedError); // wait 15s
               } catch (err) {
-                _logService.error(err);
+                _logService.error(toError(err));
                 break;
               }
             }
@@ -141,6 +145,9 @@ export class RendererProfiling {
       path,
       VSBuffer.fromString(JSON.stringify(profile)),
     );
-    this._logService.info(`[perf] stored profile to DISK '${path}'`, sessionId);
+    this._logService.info(
+      `[perf] stored profile to DISK '${path.toString()}'`,
+      sessionId,
+    );
   }
 }

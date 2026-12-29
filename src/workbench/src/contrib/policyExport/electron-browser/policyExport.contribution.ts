@@ -157,7 +157,7 @@ export class PolicyExportContribution
             (
               await this.fileService.readFile(URI.file(policyPath))
             ).value.toString(),
-          );
+          ) as { extensionConfigurationPolicy?: unknown };
           const extensionPolicies = product.extensionConfigurationPolicy as
             | Record<
                 string,
@@ -249,7 +249,7 @@ export class PolicyExportContribution
                   !arePolicyReferenceTypesCompatible(policy.type, referenceType)
                 ) {
                   throw new Error(
-                    `Policy '${policy.name}': setting '${referenceKey}' (type '${referenceType}') declares a 'policyReference' to a policy of type '${policy.type}'. A 'policyReference' must match the owning setting's type.`,
+                    `Policy '${policy.name}': setting '${referenceKey}' (type '${String(referenceType)}') declares a 'policyReference' to a policy of type '${String(policy.type)}'. A 'policyReference' must match the owning setting's type.`,
                   );
                 }
               }

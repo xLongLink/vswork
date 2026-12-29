@@ -106,12 +106,12 @@ export class TypeHierarchyModel {
   }
 
   fork(item: TypeHierarchyItem): TypeHierarchyModel {
-    const that = this;
-    return new (class extends TypeHierarchyModel {
-      constructor() {
-        super(that.id, that.provider, [item], that.ref.acquire());
-      }
-    })();
+    return new TypeHierarchyModel(
+      this.id,
+      this.provider,
+      [item],
+      this.ref.acquire(),
+    );
   }
 
   async provideSupertypes(
