@@ -6,7 +6,7 @@
 import { parse as parseUrl, Url } from "url";
 import { isBoolean } from "@vswork/core/common/types.js";
 
-export type Agent = any;
+export type Agent = import("http").Agent | boolean;
 
 function getSystemProxyURI(
   requestURL: Url,
@@ -36,7 +36,7 @@ export async function getProxyAgent(
   rawRequestURL: string,
   env: typeof process.env,
   options: IOptions = {},
-): Promise<Agent> {
+): Promise<Agent | null> {
   const requestURL = parseUrl(rawRequestURL);
   const proxyURL = options.proxyUrl || getSystemProxyURI(requestURL, env);
 

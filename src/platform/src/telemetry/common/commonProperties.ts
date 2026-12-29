@@ -34,7 +34,7 @@ export function resolveCommonProperties(
   releaseDate: string | undefined,
   product?: string,
 ): ICommonProperties {
-  const result: ICommonProperties = Object.create(null);
+  const result = Object.create(null) as ICommonProperties;
 
   // __GDPR__COMMON__ "common.machineId" : { "endPoint": "MacAddressHash", "classification": "EndUserPseudonymizedInformation", "purpose": "FeatureInsight" }
   result["common.machineId"] = machineId;

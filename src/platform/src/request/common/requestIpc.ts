@@ -35,27 +35,35 @@ type RequestResponse = [
 export class RequestChannel implements IServerChannel {
   constructor(private readonly service: IRequestService) {}
 
-  listen(_context: any, _event: string): Event<any> {
+  listen<T>(_context: unknown, _event: string): Event<T> {
     throw new Error("Invalid listen");
   }
 
-  call(
-    context: any,
+  call<T>(
+    context: unknown,
     command: string,
-    args?: any,
-    token: CancellationToken = CancellationToken.None,
-  ): Promise<any> {
+    args?: unknown,
+    token?: CancellationToken,
+  ): Promise<T>;
+  call(
+    context: unknown,
+    ...[command, args, token = CancellationToken.None]:
+      | ["request", [IRequestOptions], CancellationToken?]
+      | ["resolveProxy" | "lookupKerberosAuthorization", [string]]
+      | ["lookupAuthorization", [AuthInfo]]
+      | ["loadCertificates"]
+  ): Promise<unknown> {
     switch (command) {
       case "request":
         return this.service
           .request(args[0], token)
           .then(async ({ res, stream, timings }) => {
             const buffer = await streamToBuffer(stream);
-            return <RequestResponse>[
+            return [
               { statusCode: res.statusCode, headers: res.headers },
               buffer,
               timings,
-            ];
+            ] satisfies RequestResponse;
           });
       case "resolveProxy":
         return this.service.resolveProxy(args[0]);
@@ -65,8 +73,9 @@ export class RequestChannel implements IServerChannel {
         return this.service.lookupKerberosAuthorization(args[0]);
       case "loadCertificates":
         return this.service.loadCertificates();
+      default:
+        throw new Error("Invalid call");
     }
-    throw new Error("Invalid call");
   }
 }
 

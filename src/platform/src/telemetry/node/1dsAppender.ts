@@ -68,7 +68,7 @@ async function makeLegacyTelemetryRequest(
   };
   const responsePromise = new Promise<IResponseData>((resolve, reject) => {
     const req = https.request(options.url ?? "", httpsOptions, (res) => {
-      res.on("data", function (responseData) {
+      res.on("data", function (responseData: Buffer) {
         resolve({
           headers: res.headers as Record<string, string>,
           statusCode: res.statusCode ?? 200,

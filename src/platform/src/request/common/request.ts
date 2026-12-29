@@ -86,9 +86,9 @@ class LoggableHeaders {
 
   constructor(private readonly original: IHeaders) {}
 
-  toJSON(): any {
+  toJSON(): IHeaders {
     if (!this.headers) {
-      const headers = Object.create(null);
+      const headers = Object.create(null) as IHeaders;
       for (const key in this.original) {
         if (
           key.toLowerCase() === "authorization" ||
@@ -337,9 +337,10 @@ export async function asTextOrError(
   return asText(context);
 }
 
-export async function asJson<T = {}>(
+export function asJson<T = NonNullable<unknown>>(
   context: IRequestContext,
-): Promise<T | null> {
+): Promise<T | null>;
+export async function asJson(context: IRequestContext): Promise<unknown> {
   if (!isSuccess(context)) {
     throw new Error("Server returned " + context.res.statusCode);
   }
@@ -349,9 +350,12 @@ export async function asJson<T = {}>(
   const buffer = await streamToBuffer(context.stream);
   const str = buffer.toString();
   try {
-    return JSON.parse(str);
+    const parsed: unknown = JSON.parse(str);
+    return parsed;
   } catch (err) {
-    err.message += ":\n" + str;
+    if (err instanceof Error) {
+      err.message += ":\n" + str;
+    }
     throw err;
   }
 }

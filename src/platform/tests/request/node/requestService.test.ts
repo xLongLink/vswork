@@ -4,6 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
+import { EventEmitter } from "events";
+import { PassThrough } from "stream";
 import type * as http from "http";
 import { streamToBuffer } from "@vswork/core/common/buffer.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
@@ -14,6 +16,7 @@ import {
   lookupKerberosAuthorization,
   NodeRequestOptions,
   nodeRequest,
+  RawRequestFactory,
 } from "../../../src/request/node/requestService.js";
 import { isWindows } from "@vswork/core/common/platform.js";
 import {
@@ -36,399 +39,118 @@ suite("Request Service", () => {
         "requestService.test.ts",
       );
       assert.ok(response);
-    } catch (err) {
+    } catch (err: unknown) {
+      assert.ok(err instanceof Error);
       assert.ok(
-        err?.message?.includes(
+        err.message.includes(
           "No authority could be contacted for authentication",
         ) ||
-          err?.message?.includes("No Kerberos credentials available") ||
-          err?.message?.includes(
+          err.message.includes("No Kerberos credentials available") ||
+          err.message.includes(
             "No credentials are available in the security package",
           ) ||
-          err?.message?.includes("no credential for"),
+          err.message.includes("no credential for"),
         `Unexpected error: ${err}`,
       );
     }
   });
 
+  function transientFailure(code: string, afterFailure?: () => void) {
+    let attempts = 0;
+    const request: RawRequestFactory = (_, callback) => {
+      const attempt = ++attempts;
+      const req = Object.assign(new EventEmitter(), {
+        abort() {},
+        removeHeader() {},
+        write() {},
+        end() {
+          setTimeout(() => {
+            if (attempt < 3) {
+              req.emit("error", Object.assign(new Error(code), { code }));
+              afterFailure?.();
+              return;
+            }
+            const response = Object.assign(new PassThrough(), {
+              statusCode: 200,
+              headers: {},
+            });
+            callback(response);
+            response.end();
+          }, 0);
+        },
+      });
+      return req;
+    };
+    return {
+      request,
+      get attempts() {
+        return attempts;
+      },
+    };
+  }
+
   test("Request cancellation during retry backoff", async () => {
     const cts = store.add(new CancellationTokenSource());
-    let attemptCount = 0;
-    const mockRawRequest = (_opts: any, _callback: Function) => {
-      attemptCount++;
-      const mockReq: unknown = {
-        on: (event: string, handler: Function) => {
-          if (event === "error") {
-            const err = new Error(
-              "Connection refused",
-            ) as NodeJS.ErrnoException;
-            err.code = "ECONNREFUSED";
-            // Fail the first attempt with a transient error, then cancel while the
-            // retry backoff is pending so cancellation is observed during the backoff.
-            setTimeout(() => {
-              handler(err);
-              cts.cancel();
-            }, 0);
-          }
-        },
-        end: () => {},
-        abort: () => {},
-        setTimeout: () => {},
-      };
-      return mockReq;
-    };
-
-    try {
-      await nodeRequest(
+    const mock = transientFailure("ECONNREFUSED", () => cts.cancel());
+    await assert.rejects(
+      nodeRequest(
         {
           url: "http://example.com",
           type: "GET",
-          getRawRequest: () => mockRawRequest as IRawRequestFunction,
+          getRawRequest: () => mock.request,
           callSite: "requestService.test.cancellation",
         },
         cts.token,
-      );
-      assert.fail("Request should have been cancelled");
-    } catch (err) {
-      assert.ok(
-        err instanceof CancellationError,
-        "Error should be a CancellationError",
-      );
-    }
-
+      ),
+      CancellationError,
+    );
     assert.strictEqual(
-      attemptCount,
+      mock.attempts,
       1,
       "Request should be cancelled during backoff without further retries",
     );
   });
 
-  test("should retry GET requests on transient errors", async () => {
-    let attemptCount = 0;
-    const mockRawRequest = (_opts: any, callback: Function) => {
-      attemptCount++;
-      const currentAttempt = attemptCount;
-      const mockReq: any = {
-        on: (event: string, handler: Function) => {
-          if (event === "error" && currentAttempt < 3) {
-            const err = new Error(
-              "Connection refused",
-            ) as NodeJS.ErrnoException;
-            err.code = "ECONNREFUSED";
-            setTimeout(() => handler(err), 0);
-          }
-        },
-        end: () => {
-          if (currentAttempt >= 3) {
-            // Succeed on third attempt by calling the response callback
-            setTimeout(
-              () =>
-                callback({
-                  statusCode: 200,
-                  headers: {},
-                  on: () => {},
-                  pipe: () => ({ on: () => {} }),
-                }),
-              0,
-            );
-          }
-        },
-        abort: () => {},
-        setTimeout: () => {},
-      };
-      return mockReq;
-    };
-
-    try {
-      await nodeRequest(
+  for (const [type, code] of [
+    ["GET", "ECONNREFUSED"],
+    ["HEAD", "EHOSTUNREACH"],
+    ["OPTIONS", "ENETUNREACH"],
+  ]) {
+    test(`should retry ${type} requests on transient errors`, async () => {
+      const mock = transientFailure(code);
+      const context = await nodeRequest(
         {
           url: "http://example.com",
-          type: "GET",
-          getRawRequest: () => mockRawRequest as IRawRequestFunction,
-          callSite: "requestService.test.retryGET",
+          type,
+          getRawRequest: () => mock.request,
+          callSite: `requestService.test.retry${type}`,
         },
         CancellationToken.None,
       );
-    } catch {
-      // Expected to eventually succeed or fail after retries
-    }
+      await streamToBuffer(context.stream);
+      assert.strictEqual(context.res.statusCode, 200);
+      assert.strictEqual(mock.attempts, 3);
+    });
+  }
 
-    assert.ok(attemptCount > 1, "GET request should have been retried");
-  });
-
-  test("should NOT retry POST requests", async () => {
-    let attemptCount = 0;
-    const mockRawRequest = () => {
-      attemptCount++;
-      const mockReq: any = {
-        on: (event: string, handler: Function) => {
-          if (event === "error") {
-            const err = new Error(
-              "Connection refused",
-            ) as NodeJS.ErrnoException;
-            err.code = "ECONNREFUSED";
-            setTimeout(() => handler(err), 0);
-          }
-        },
-        end: () => {},
-        abort: () => {},
-        setTimeout: () => {},
-      };
-      return mockReq;
-    };
-
-    try {
-      await nodeRequest(
-        {
-          url: "http://example.com",
-          type: "POST",
-          getRawRequest: () => mockRawRequest,
-          callSite: "requestService.test.noRetryPOST",
-        },
-        CancellationToken.None,
+  for (const type of ["POST", "DELETE", "PUT", "PATCH"]) {
+    test(`should NOT retry ${type} requests`, async () => {
+      const mock = transientFailure("ECONNREFUSED");
+      await assert.rejects(
+        nodeRequest(
+          {
+            url: "http://example.com",
+            type,
+            getRawRequest: () => mock.request,
+            callSite: `requestService.test.noRetry${type}`,
+          },
+          CancellationToken.None,
+        ),
+        { code: "ECONNREFUSED" },
       );
-      assert.fail("Should have thrown an error");
-    } catch (err) {
-      assert.ok(err instanceof Error);
-    }
-
-    assert.strictEqual(
-      attemptCount,
-      1,
-      "POST request should not have been retried",
-    );
-  });
-
-  test("should retry HEAD requests on transient errors", async () => {
-    let attemptCount = 0;
-    const mockRawRequest = (_opts: any, callback: Function) => {
-      attemptCount++;
-      const currentAttempt = attemptCount;
-      const mockReq: any = {
-        on: (event: string, handler: Function) => {
-          if (event === "error" && currentAttempt < 3) {
-            const err = new Error("Host unreachable") as NodeJS.ErrnoException;
-            err.code = "EHOSTUNREACH";
-            setTimeout(() => handler(err), 0);
-          }
-        },
-        end: () => {
-          if (currentAttempt >= 3) {
-            setTimeout(
-              () =>
-                callback({
-                  statusCode: 200,
-                  headers: {},
-                  on: () => {},
-                  pipe: () => ({ on: () => {} }),
-                }),
-              0,
-            );
-          }
-        },
-        abort: () => {},
-        setTimeout: () => {},
-      };
-      return mockReq;
-    };
-
-    try {
-      await nodeRequest(
-        {
-          url: "http://example.com",
-          type: "HEAD",
-          getRawRequest: () => mockRawRequest as IRawRequestFunction,
-          callSite: "requestService.test.retryHEAD",
-        },
-        CancellationToken.None,
-      );
-    } catch {
-      // Expected to eventually succeed or fail after retries
-    }
-
-    assert.ok(attemptCount > 1, "HEAD request should have been retried");
-  });
-
-  test("should retry OPTIONS requests on transient errors", async () => {
-    let attemptCount = 0;
-    const mockRawRequest = (_opts: any, callback: Function) => {
-      attemptCount++;
-      const currentAttempt = attemptCount;
-      const mockReq: any = {
-        on: (event: string, handler: Function) => {
-          if (event === "error" && currentAttempt < 3) {
-            const err = new Error(
-              "Network unreachable",
-            ) as NodeJS.ErrnoException;
-            err.code = "ENETUNREACH";
-            setTimeout(() => handler(err), 0);
-          }
-        },
-        end: () => {
-          if (currentAttempt >= 3) {
-            setTimeout(
-              () =>
-                callback({
-                  statusCode: 200,
-                  headers: {},
-                  on: () => {},
-                  pipe: () => ({ on: () => {} }),
-                }),
-              0,
-            );
-          }
-        },
-        abort: () => {},
-        setTimeout: () => {},
-      };
-      return mockReq;
-    };
-
-    try {
-      await nodeRequest(
-        {
-          url: "http://example.com",
-          type: "OPTIONS",
-          getRawRequest: () => mockRawRequest as IRawRequestFunction,
-          callSite: "requestService.test.retryOPTIONS",
-        },
-        CancellationToken.None,
-      );
-    } catch {
-      // Expected to eventually succeed or fail after retries
-    }
-
-    assert.ok(attemptCount > 1, "OPTIONS request should have been retried");
-  });
-
-  test("should NOT retry DELETE requests", async () => {
-    let attemptCount = 0;
-    const mockRawRequest = () => {
-      attemptCount++;
-      const mockReq: any = {
-        on: (event: string, handler: Function) => {
-          if (event === "error") {
-            const err = new Error(
-              "Connection refused",
-            ) as NodeJS.ErrnoException;
-            err.code = "ECONNREFUSED";
-            setTimeout(() => handler(err), 0);
-          }
-        },
-        end: () => {},
-        abort: () => {},
-        setTimeout: () => {},
-      };
-      return mockReq;
-    };
-
-    try {
-      await nodeRequest(
-        {
-          url: "http://example.com",
-          type: "DELETE",
-          getRawRequest: () => mockRawRequest,
-          callSite: "requestService.test.noRetryDELETE",
-        },
-        CancellationToken.None,
-      );
-      assert.fail("Should have thrown an error");
-    } catch (err) {
-      assert.ok(err instanceof Error);
-    }
-
-    assert.strictEqual(
-      attemptCount,
-      1,
-      "DELETE request should not have been retried",
-    );
-  });
-
-  test("should NOT retry PUT requests", async () => {
-    let attemptCount = 0;
-    const mockRawRequest = () => {
-      attemptCount++;
-      const mockReq: any = {
-        on: (event: string, handler: Function) => {
-          if (event === "error") {
-            const err = new Error(
-              "Connection refused",
-            ) as NodeJS.ErrnoException;
-            err.code = "ECONNREFUSED";
-            setTimeout(() => handler(err), 0);
-          }
-        },
-        end: () => {},
-        abort: () => {},
-        setTimeout: () => {},
-      };
-      return mockReq;
-    };
-
-    try {
-      await nodeRequest(
-        {
-          url: "http://example.com",
-          type: "PUT",
-          getRawRequest: () => mockRawRequest,
-          callSite: "requestService.test.noRetryPUT",
-        },
-        CancellationToken.None,
-      );
-      assert.fail("Should have thrown an error");
-    } catch (err) {
-      assert.ok(err instanceof Error);
-    }
-
-    assert.strictEqual(
-      attemptCount,
-      1,
-      "PUT request should not have been retried",
-    );
-  });
-
-  test("should NOT retry PATCH requests", async () => {
-    let attemptCount = 0;
-    const mockRawRequest = () => {
-      attemptCount++;
-      const mockReq: any = {
-        on: (event: string, handler: Function) => {
-          if (event === "error") {
-            const err = new Error(
-              "Connection refused",
-            ) as NodeJS.ErrnoException;
-            err.code = "ECONNREFUSED";
-            setTimeout(() => handler(err), 0);
-          }
-        },
-        end: () => {},
-        abort: () => {},
-        setTimeout: () => {},
-      };
-      return mockReq;
-    };
-
-    try {
-      await nodeRequest(
-        {
-          url: "http://example.com",
-          type: "PATCH",
-          getRawRequest: () => mockRawRequest,
-          callSite: "requestService.test.noRetryPATCH",
-        },
-        CancellationToken.None,
-      );
-      assert.fail("Should have thrown an error");
-    } catch (err) {
-      assert.ok(err instanceof Error);
-    }
-
-    assert.strictEqual(
-      attemptCount,
-      1,
-      "PATCH request should not have been retried",
-    );
-  });
+      assert.strictEqual(mock.attempts, 1);
+    });
+  }
 
   suite("redirects", () => {
     const headers = Object.freeze({

@@ -34,9 +34,8 @@ export class BufferLogger extends AbstractMessageLogger {
   set logger(logger: ILogger) {
     this._logger = logger;
     this.setLevel(logger.getLevel());
-    this._logLevelDisposable.value = logger.onDidChangeLogLevel(
-      this.setLevel,
-      this,
+    this._logLevelDisposable.value = logger.onDidChangeLogLevel((level) =>
+      this.setLevel(level),
     );
 
     for (const { level, message } of this.buffer) {

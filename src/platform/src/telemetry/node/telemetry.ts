@@ -11,11 +11,11 @@ export async function buildTelemetryMessage(
   appRoot: string,
   extensionsPath?: string,
 ): Promise<string> {
-  const mergedTelemetry = Object.create(null);
+  const mergedTelemetry = Object.create(null) as Record<string, unknown>;
 
   // Simple function to merge the telemetry into one json object
   const mergeTelemetry = (contents: string, dirName: string) => {
-    const telemetryData = JSON.parse(contents);
+    const telemetryData: unknown = JSON.parse(contents);
     mergedTelemetry[dirName] = telemetryData;
   };
 

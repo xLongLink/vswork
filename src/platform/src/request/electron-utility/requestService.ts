@@ -4,22 +4,46 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { net } from "electron";
+import { Readable } from "stream";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   IRequestContext,
   IRequestOptions,
 } from "@vswork/core/parts/request/common/request.js";
 import {
-  IRawRequestFunction,
+  RawRequestFactory,
   RequestService as NodeRequestService,
 } from "../node/requestService.js";
 import { IConfigurationService } from "../../configuration/common/configuration.js";
 import { INativeEnvironmentService } from "../../environment/common/environment.js";
 import { ILogService } from "../../log/common/log.js";
 
-function getRawRequest(_options: IRequestOptions): IRawRequestFunction {
-  return net.request as any as IRawRequestFunction;
-}
+const rawRequest: RawRequestFactory = (options, callback) => {
+  const { protocol, headers, hostname, path } = options;
+  if (protocol !== "http:" && protocol !== "https:") {
+    throw new Error("Unsupported request protocol");
+  }
+  const requestHeaders = Object.fromEntries(
+    Object.entries(headers ?? {}).filter(
+      (entry): entry is [string, string | string[]] => entry[1] !== undefined,
+    ),
+  );
+  const request = net.request({
+    ...options,
+    protocol,
+    headers: requestHeaders,
+    hostname: hostname ?? undefined,
+    path: path ?? undefined,
+  });
+  request.on("response", (response) => {
+    if (response instanceof Readable) {
+      callback(response);
+    } else {
+      request.emit("error", new Error("Expected a readable response"));
+    }
+  });
+  return request;
+};
 
 export class RequestService extends NodeRequestService {
   constructor(
@@ -35,7 +59,11 @@ export class RequestService extends NodeRequestService {
     token: CancellationToken,
   ): Promise<IRequestContext> {
     return super.request(
-      { ...(options || {}), getRawRequest, isChromiumNetwork: true },
+      {
+        ...(options || {}),
+        getRawRequest: () => rawRequest,
+        isChromiumNetwork: true,
+      },
       token,
     );
   }

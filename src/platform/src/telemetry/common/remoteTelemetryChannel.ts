@@ -7,7 +7,7 @@ import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
-import { TelemetryLevel } from "./telemetry.js";
+import { ITelemetryData, TelemetryLevel } from "./telemetry.js";
 import { ITelemetryAppender } from "./telemetryUtils.js";
 import { IServerTelemetryService } from "./serverTelemetryService.js";
 
@@ -22,7 +22,14 @@ export class ServerTelemetryChannel
     super();
   }
 
-  async call(_: any, command: string, arg?: any): Promise<any> {
+  call<T>(_: unknown, command: string, arg?: unknown): Promise<T>;
+  async call(
+    _: unknown,
+    ...[command, arg]:
+      | ["updateTelemetryLevel", { telemetryLevel: TelemetryLevel }]
+      | ["logTelemetry", { eventName: string; data: ITelemetryData }]
+      | ["flushTelemetry" | "ping"]
+  ): Promise<void> {
     switch (command) {
       case "updateTelemetryLevel": {
         const { telemetryLevel } = arg;
@@ -36,30 +43,22 @@ export class ServerTelemetryChannel
         // Logging is done directly to the appender instead of through the telemetry service
         // as the data sent from the client has already had common properties added to it and
         // has already been sent to the telemetry output channel
-        if (this.telemetryAppender) {
-          return this.telemetryAppender.log(eventName, data);
-        }
-
-        return Promise.resolve();
+        return this.telemetryAppender?.log(eventName, data);
       }
 
       case "flushTelemetry": {
-        if (this.telemetryAppender) {
-          return this.telemetryAppender.flush();
-        }
-
-        return Promise.resolve();
+        return this.telemetryAppender?.flush();
       }
 
       case "ping": {
         return;
       }
+      default:
+        throw new Error(`IPC Command ${String(command)} not found`);
     }
-    // Command we cannot handle so we throw an error
-    throw new Error(`IPC Command ${command} not found`);
   }
 
-  listen(_: any, _event: string, _arg: any): Event<any> {
+  listen<T>(_: unknown, _event: string, _arg?: unknown): Event<T> {
     throw new Error("Not supported");
   }
 

@@ -14,7 +14,7 @@ export class TestExperimentTriggerTelemetryService extends NullTelemetryServiceS
   readonly onDidTrigger = this._onDidTrigger.event;
 
   override publicLog2(eventName?: string, data?: object): void {
-    const treatmentName =
+    const treatmentName: unknown =
       eventName === "experimentTrigger" && data
         ? Object.entries(data).find(([key]) => key === "treatmentName")?.[1]
         : undefined;

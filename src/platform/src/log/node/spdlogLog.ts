@@ -72,7 +72,7 @@ function log(logger: spdlog.Logger, level: LogLevel, message: string): void {
     case LogLevel.Off:
       /* do nothing */ break;
     default:
-      throw new Error(`Invalid log level ${level}`);
+      throw new Error(`Invalid log level ${String(level)}`);
   }
 }
 
@@ -97,7 +97,7 @@ function setLogLevel(logger: spdlog.Logger, level: LogLevel): void {
       logger.setLevel(SpdLogLevel.Off);
       break;
     default:
-      throw new Error(`Invalid log level ${level}`);
+      throw new Error(`Invalid log level ${String(level)}`);
   }
 }
 
