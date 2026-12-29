@@ -103,7 +103,6 @@ export function extractEditor(
         copyFile(file);
     });
 
-    copyFile('typings/css.d.ts');
     copyFile(
         Bun.resolveSync('@vscode/tree-sitter-wasm/wasm/web-tree-sitter.d.ts', options.sourcesRoot),
         '@vscode/tree-sitter-wasm.d.ts'

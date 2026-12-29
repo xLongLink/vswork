@@ -783,7 +783,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
                 get environmentVariableCollection() {
                     return owner._extHostTerminalService.getEnvironmentVariableCollection(extensionDescription);
                 },
-                withLock<R>(task: (token: vscode.CancellationToken) => Thenable<R>): Thenable<R> {
+                withLock<R>(task: (token: vscode.CancellationToken) => PromiseLike<R>): PromiseLike<R> {
                     checkProposedApiEnabled(extensionDescription, 'extensionLock');
                     return lock.withLock(task);
                 },

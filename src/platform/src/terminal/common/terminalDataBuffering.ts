@@ -11,7 +11,7 @@ import { IProcessDataEvent } from './terminal.js';
 
 interface TerminalDataBuffer extends IDisposable {
     data: string[];
-    timeoutId: Timeout;
+    timeoutId: ReturnType<typeof setTimeout>;
 }
 
 export class TerminalDataBufferer implements IDisposable {

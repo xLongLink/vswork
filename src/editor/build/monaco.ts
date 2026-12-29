@@ -70,6 +70,7 @@ async function extractEditorSrc() {
         inlineEntryPoints: [apiusages, extrausages],
         typings: [],
         additionalFilesToCopyOut: [
+            'vs/base/browser/css.d.ts',
             'vs/base/browser/dompurify/dompurify.js',
             'vs/base/browser/dompurify/dompurify.d.ts',
             'vs/base/common/marked/marked.js',

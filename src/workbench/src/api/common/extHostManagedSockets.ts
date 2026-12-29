@@ -13,7 +13,7 @@ import { ExtHostManagedSocketsShape, MainContext, MainThreadManagedSocketsShape 
 import { IExtHostRpcService } from './extHostRpcService.js';
 
 export interface IExtHostManagedSockets extends ExtHostManagedSocketsShape {
-    setFactory(socketFactoryId: number, makeConnection: () => Thenable<vscode.ManagedMessagePassing>): void;
+    setFactory(socketFactoryId: number, makeConnection: () => PromiseLike<vscode.ManagedMessagePassing>): void;
     /**
      * Opens a managed connection in-process using the currently registered
      * factory. Used by consumers that live inside the extension host (e.g. the
@@ -39,7 +39,7 @@ export class ExtHostManagedSockets implements IExtHostManagedSockets {
         this._proxy = extHostRpc.getProxy(MainContext.MainThreadManagedSockets);
     }
 
-    setFactory(socketFactoryId: number, makeConnection: () => Thenable<vscode.ManagedMessagePassing>): void {
+    setFactory(socketFactoryId: number, makeConnection: () => PromiseLike<vscode.ManagedMessagePassing>): void {
         // Terminate all previous sockets
         for (const socket of this._managedRemoteSockets.values()) {
             // calling dispose() will lead to it removing itself from the map
@@ -111,7 +111,7 @@ export class ExtHostManagedSockets implements IExtHostManagedSockets {
 class ManagedSocketFactory {
     constructor(
         public readonly socketFactoryId: number,
-        public readonly makeConnection: () => Thenable<vscode.ManagedMessagePassing>
+        public readonly makeConnection: () => PromiseLike<vscode.ManagedMessagePassing>
     ) {}
 }
 

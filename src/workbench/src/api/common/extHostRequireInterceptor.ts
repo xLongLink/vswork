@@ -225,7 +225,7 @@ interface OpenOptions {
 }
 
 interface IOriginalOpen {
-    (target: string, options?: OpenOptions): Thenable<unknown>;
+    (target: string, options?: OpenOptions): PromiseLike<unknown>;
 }
 
 type IOpenModule = IOriginalOpen;
@@ -275,7 +275,7 @@ class OpenNodeModuleFactory implements INodeModuleFactory {
         return this._impl;
     }
 
-    private callOriginal(target: string, options: OpenOptions | undefined): Thenable<unknown> {
+    private callOriginal(target: string, options: OpenOptions | undefined): PromiseLike<unknown> {
         this.sendNoForwardTelemetry();
         return this._original!(target, options);
     }

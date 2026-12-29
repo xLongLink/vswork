@@ -614,7 +614,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
         const commands: typeof vscode.commands = {
             registerCommand(
                 id: string,
-                command: <T>(...args: unknown[]) => T | Thenable<T>,
+                command: <T>(...args: unknown[]) => T | PromiseLike<T>,
                 thisArgs?: unknown
             ): vscode.Disposable {
                 return extHostCommands.registerCommand(true, id, command, thisArgs, undefined, extension);
@@ -678,10 +678,10 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
                     extension
                 );
             },
-            executeCommand<T>(id: string, ...args: unknown[]): Thenable<T> {
+            executeCommand<T>(id: string, ...args: unknown[]): PromiseLike<T> {
                 return extHostCommands.executeCommand<T>(id, ...args);
             },
-            getCommands(filterInternal: boolean = false): Thenable<string[]> {
+            getCommands(filterInternal: boolean = false): PromiseLike<string[]> {
                 return extHostCommands.getCommands(filterInternal);
             }
         };
@@ -879,7 +879,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             createTestController(
                 provider,
                 label,
-                refreshHandler?: (token: vscode.CancellationToken) => Thenable<void> | void
+                refreshHandler?: (token: vscode.CancellationToken) => PromiseLike<void> | void
             ) {
                 return extHostTesting.createTestController(extension, provider, label, refreshHandler);
             },
@@ -982,10 +982,13 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             getDiagnostics: extHostDiagnostics.getDiagnostics.bind(
                 extHostDiagnostics
             ) as typeof vscode.languages.getDiagnostics,
-            getLanguages(): Thenable<string[]> {
+            getLanguages(): PromiseLike<string[]> {
                 return extHostLanguages.getLanguages();
             },
-            setTextDocumentLanguage(document: vscode.TextDocument, languageId: string): Thenable<vscode.TextDocument> {
+            setTextDocumentLanguage(
+                document: vscode.TextDocument,
+                languageId: string
+            ): PromiseLike<vscode.TextDocument> {
                 return extHostLanguages.changeLanguage(document.uri, languageId);
             },
             match(selector: vscode.DocumentSelector, document: vscode.TextDocument): number {
@@ -1550,7 +1553,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
                 message: string,
                 ...rest: Array<vscode.MessageOptions | string | vscode.MessageItem>
             ) {
-                return <Thenable<unknown>>(
+                return <PromiseLike<unknown>>(
                     extHostMessageService.showMessage(
                         extension,
                         Severity.Info,
@@ -1561,7 +1564,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
                 );
             },
             showWarningMessage(message: string, ...rest: Array<vscode.MessageOptions | string | vscode.MessageItem>) {
-                return <Thenable<unknown>>(
+                return <PromiseLike<unknown>>(
                     extHostMessageService.showMessage(
                         extension,
                         Severity.Warning,
@@ -1572,7 +1575,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
                 );
             },
             showErrorMessage(message: string, ...rest: Array<vscode.MessageOptions | string | vscode.MessageItem>) {
-                return <Thenable<unknown>>(
+                return <PromiseLike<unknown>>(
                     extHostMessageService.showMessage(
                         extension,
                         Severity.Error,
@@ -1584,7 +1587,8 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             },
             showQuickPick: ((
                 items:
-                    readonly (string | vscode.QuickPickItem)[] | Thenable<readonly (string | vscode.QuickPickItem)[]>,
+                    | readonly (string | vscode.QuickPickItem)[]
+                    | PromiseLike<readonly (string | vscode.QuickPickItem)[]>,
                 options?: vscode.QuickPickOptions,
                 token?: vscode.CancellationToken
             ) =>
@@ -1621,10 +1625,10 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
 
                 return extHostStatusBar.createStatusBarEntry(extension, id, alignment, priority);
             },
-            setStatusBarMessage(text: string, timeoutOrThenable?: number | Thenable<unknown>): vscode.Disposable {
+            setStatusBarMessage(text: string, timeoutOrThenable?: number | PromiseLike<unknown>): vscode.Disposable {
                 return extHostStatusBar.setStatusBarMessage(text, timeoutOrThenable);
             },
-            withScmProgress<R>(task: (progress: vscode.Progress<number>) => Thenable<R>) {
+            withScmProgress<R>(task: (progress: vscode.Progress<number>) => PromiseLike<R>) {
                 extHostApiDeprecation.report('window.withScmProgress', extension, `Use 'withProgress' instead.`);
 
                 return extHostProgress.withProgress(
@@ -1643,7 +1647,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
                 task: (
                     progress: vscode.Progress<{ message?: string; worked?: number }>,
                     token: vscode.CancellationToken
-                ) => Thenable<R>
+                ) => PromiseLike<R>
             ) {
                 return extHostProgress.withProgress(extension, options, task);
             },
@@ -2001,7 +2005,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
                 filePattern: vscode.GlobPattern[],
                 options?: vscode.FindFiles2Options,
                 token?: vscode.CancellationToken
-            ): Thenable<vscode.Uri[]> => {
+            ): PromiseLike<vscode.Uri[]> => {
                 checkProposedApiEnabled(extension, 'findFiles2');
                 return extHostWorkspace.findFiles2(filePattern, options, extension.identifier, token);
             },
@@ -2099,10 +2103,10 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             saveAll: (includeUntitled?) => {
                 return extHostWorkspace.saveAll(includeUntitled);
             },
-            applyEdit(edit: vscode.WorkspaceEdit, metadata?: vscode.WorkspaceEditMetadata): Thenable<boolean> {
+            applyEdit(edit: vscode.WorkspaceEdit, metadata?: vscode.WorkspaceEditMetadata): PromiseLike<boolean> {
                 return extHostBulkEdits.applyWorkspaceEdit(edit, extension, metadata);
             },
-            applyEditSequence(steps: readonly vscode.WorkspaceEditUndoStep[]): Thenable<boolean> {
+            applyEditSequence(steps: readonly vscode.WorkspaceEditUndoStep[]): PromiseLike<boolean> {
                 return extHostBulkEdits.applyWorkspaceEditSequence(steps, extension);
             },
             createFileSystemWatcher: (
@@ -2137,7 +2141,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
                     vscode.Uri | string | { language?: string; content?: string; encoding?: string },
                 options?: { encoding?: string }
             ) {
-                let uriPromise: Thenable<URI>;
+                let uriPromise: PromiseLike<URI>;
 
                 options = (options ?? uriOrFileNameOrOptions) as
                     { language?: string; content?: string; encoding?: string } | undefined;
@@ -2609,10 +2613,10 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             registerTaskProvider: (type: string, provider: vscode.TaskProvider) => {
                 return extHostTask.registerTaskProvider(extension, type, provider);
             },
-            fetchTasks: (filter?: vscode.TaskFilter): Thenable<vscode.Task[]> => {
+            fetchTasks: (filter?: vscode.TaskFilter): PromiseLike<vscode.Task[]> => {
                 return extHostTask.fetchTasks(filter);
             },
-            executeTask: (task: vscode.Task): Thenable<vscode.TaskExecution> => {
+            executeTask: (task: vscode.Task): PromiseLike<vscode.TaskExecution> => {
                 return extHostTask.executeTask(extension, task);
             },
             get taskExecutions(): vscode.TaskExecution[] {
@@ -2723,7 +2727,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
 
         // namespace: interactive
         const interactive: typeof vscode.interactive = {
-            transferActiveChat(toWorkspace: vscode.Uri): Thenable<void> {
+            transferActiveChat(toWorkspace: vscode.Uri): PromiseLike<void> {
                 checkProposedApiEnabled(extension, 'interactive');
                 return extHostChatAgents2.transferActiveChat(toWorkspace);
             }
@@ -2734,7 +2738,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             getRelatedInformation(
                 query: string,
                 types: vscode.RelatedInformationType[]
-            ): Thenable<vscode.RelatedInformationResult[]> {
+            ): PromiseLike<vscode.RelatedInformationResult[]> {
                 checkProposedApiEnabled(extension, 'aiRelatedInformation');
                 return extHostAiRelatedInformation.getRelatedInformation(extension, query, types);
             },
@@ -2805,7 +2809,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             },
             createChatSessionItemController: (
                 chatSessionType: string,
-                refreshHandler: (token: vscode.CancellationToken) => Thenable<void>
+                refreshHandler: (token: vscode.CancellationToken) => PromiseLike<void>
             ) => {
                 checkProposedApiEnabled(extension, 'chatSessionsProvider');
                 return extHostChatSessions.createChatSessionItemController(extension, chatSessionType, refreshHandler);

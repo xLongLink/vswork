@@ -170,7 +170,7 @@ export class WebWorkerExtensionHost extends Disposable implements IExtensionHost
         let port!: MessagePort;
         const startup: { error?: Error } = {};
 
-        let startTimeout: Timeout | undefined = undefined;
+        let startTimeout: ReturnType<typeof setTimeout> | undefined = undefined;
 
         const rejectBarrier = (exitCode: number, error: Error) => {
             startup.error = error;

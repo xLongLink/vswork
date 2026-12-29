@@ -40,7 +40,7 @@ class ExtHostNotebookDocumentSaveParticipant implements IStoredFileWorkingCopySa
             return undefined;
         }
 
-        let _warningTimeout: Timeout;
+        let _warningTimeout: ReturnType<typeof setTimeout>;
 
         const p = new Promise<void>((resolve, reject) => {
             _warningTimeout = setTimeout(

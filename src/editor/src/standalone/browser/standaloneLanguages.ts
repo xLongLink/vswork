@@ -381,7 +381,7 @@ function isEncodedTokensProvider(provider: TokensProvider | EncodedTokensProvide
     return 'tokenizeEncoded' in provider;
 }
 
-function isThenable<T>(obj: T | Thenable<T>): obj is Thenable<T> {
+function isThenable<T>(obj: T | PromiseLike<T>): obj is PromiseLike<T> {
     return (
         !!obj &&
         (typeof obj === 'object' || typeof obj === 'function') &&
@@ -456,7 +456,7 @@ export function registerTokensProviderFactory(languageId: string, factory: Token
  */
 export function setTokensProvider(
     languageId: string,
-    provider: TokensProvider | EncodedTokensProvider | Thenable<TokensProvider | EncodedTokensProvider>
+    provider: TokensProvider | EncodedTokensProvider | PromiseLike<TokensProvider | EncodedTokensProvider>
 ): IDisposable {
     const languageService = StandaloneServices.get(ILanguageService);
     if (!languageService.isRegisteredLanguageId(languageId)) {
@@ -476,7 +476,7 @@ export function setTokensProvider(
  */
 export function setMonarchTokensProvider(
     languageId: string,
-    languageDef: IMonarchLanguage | Thenable<IMonarchLanguage>
+    languageDef: IMonarchLanguage | PromiseLike<IMonarchLanguage>
 ): IDisposable {
     const create = (languageDef: IMonarchLanguage) => {
         return new MonarchTokenizer(

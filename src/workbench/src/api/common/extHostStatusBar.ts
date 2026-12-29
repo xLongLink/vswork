@@ -65,7 +65,7 @@ export class ExtHostStatusBarEntry implements vscode.StatusBarItem {
     private readonly _staleCommandRegistrations = new DisposableStore();
     private _command?: { readonly fromApi: string | vscode.Command; readonly internal: ICommandDto };
 
-    private _timeoutHandle: Timeout | undefined;
+    private _timeoutHandle: ReturnType<typeof setTimeout> | undefined;
     private _accessibilityInformation?: vscode.AccessibilityInformation;
 
     constructor(
@@ -488,9 +488,9 @@ export class ExtHostStatusBar implements ExtHostStatusBarShape {
         return entry;
     }
 
-    setStatusBarMessage(text: string, timeoutOrThenable?: number | Thenable<unknown>): Disposable {
+    setStatusBarMessage(text: string, timeoutOrThenable?: number | PromiseLike<unknown>): Disposable {
         const d = this._statusMessage.setMessage(text);
-        let handle: Timeout | undefined;
+        let handle: ReturnType<typeof setTimeout> | undefined;
 
         if (typeof timeoutOrThenable === 'number') {
             handle = setTimeout(() => d.dispose(), timeoutOrThenable);

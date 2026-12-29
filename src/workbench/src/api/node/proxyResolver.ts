@@ -388,7 +388,7 @@ const fetchFeatureUse: FetchFeatureUseEvent = {
     manualRedirect: 0
 };
 
-let timer: Timeout | undefined;
+let timer: ReturnType<typeof setTimeout> | undefined;
 const enableFeatureUseTelemetry = false;
 function recordFetchFeatureUse(mainThreadTelemetry: MainThreadTelemetryShape, feature: keyof typeof fetchFeatureUse) {
     if (enableFeatureUseTelemetry && !fetchFeatureUse[feature]++) {
@@ -401,7 +401,7 @@ function recordFetchFeatureUse(mainThreadTelemetry: MainThreadTelemetryShape, fe
                 fetchFeatureUse
             );
         }, 10000); // collect additional features for 10 seconds
-        (timer as unknown as NodeJS.Timeout).unref?.();
+        timer.unref?.();
     }
 }
 

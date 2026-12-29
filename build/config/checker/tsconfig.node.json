@@ -17,7 +17,6 @@
 		"../../../src/server/src/*.ts",
 		"../../../src/*/src/**/common/**/*.ts",
 		"../../../src/*/src/**/node/**/*.ts",
-		"../../../src/typings/*.d.ts",
 		"../../../src/editor/src/monaco.d.ts",
 		"../../../src/vscode-dts/vscode.proposed.*.d.ts",
 		"../../../src/vscode-dts/vscode.d.ts",
@@ -25,7 +24,6 @@
 	],
 	"exclude": [
 		"../../../src/**/test/**",
-		"../../../src/**/fixtures/**",
-		"../../../src/typings/editContext.d.ts"
+		"../../../src/**/fixtures/**"
 	]
 }

@@ -484,7 +484,7 @@ export class SCMInputWidget {
     private validation: IInputValidation | undefined;
     private validationContextView: IOpenContextView | undefined;
     private validationHasFocus: boolean = false;
-    private _validationTimer: Timeout | undefined;
+    private _validationTimer: ReturnType<typeof setTimeout> | undefined;
 
     // This is due to "Setup height change listener on next tick" above
     // https://github.com/microsoft/vscode/issues/108067

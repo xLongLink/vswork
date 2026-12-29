@@ -148,7 +148,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
             cells: vscode.NotebookCell[],
             notebook: vscode.NotebookDocument,
             controller: vscode.NotebookController
-        ) => void | Thenable<void>,
+        ) => void | PromiseLike<void>,
         preloads?: vscode.NotebookRendererScript[]
     ): vscode.NotebookController {
         for (const data of this._kernelData.values()) {
@@ -183,7 +183,8 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
         //
         let _executeHandler = handler ?? _defaultExecutHandler;
         let _interruptHandler:
-            ((this: vscode.NotebookController, notebook: vscode.NotebookDocument) => void | Thenable<void>) | undefined;
+            | ((this: vscode.NotebookController, notebook: vscode.NotebookDocument) => void | PromiseLike<void>)
+            | undefined;
         let _variableProvider: vscode.NotebookVariableProvider | undefined;
         let _variableProviderDisposable: IDisposable | undefined;
 
@@ -822,7 +823,7 @@ class NotebookCellExecutionTask extends Disposable {
                 );
             },
 
-            clearOutput(cell?: vscode.NotebookCell): Thenable<void> {
+            clearOutput(cell?: vscode.NotebookCell): PromiseLike<void> {
                 owner.verifyStateForOutput();
                 return owner.updateOutputs([], cell, false);
             },

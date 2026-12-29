@@ -35,7 +35,7 @@ export class ExtHostProgress implements ExtHostProgressShape {
     async withProgress<R>(
         extension: IExtensionDescription,
         options: ProgressOptions,
-        task: (progress: Progress<IProgressStepDto>, token: CancellationToken) => Thenable<R>
+        task: (progress: Progress<IProgressStepDto>, token: CancellationToken) => PromiseLike<R>
     ): Promise<R> {
         const handle = this._handles++;
         const { title, location, cancellable, notificationId } = options;
@@ -57,7 +57,7 @@ export class ExtHostProgress implements ExtHostProgressShape {
     async withProgressFromSource<R>(
         source: string | INotificationSource,
         options: ProgressOptions,
-        task: (progress: Progress<IProgressStepDto>, token: CancellationToken) => Thenable<R>,
+        task: (progress: Progress<IProgressStepDto>, token: CancellationToken) => PromiseLike<R>,
         telemetryId?: NotificationTelemetryId
     ): Promise<R> {
         const handle = this._handles++;
@@ -75,9 +75,9 @@ export class ExtHostProgress implements ExtHostProgressShape {
 
     private _withProgress<R>(
         handle: number,
-        task: (progress: Progress<IProgressStepDto>, token: CancellationToken) => Thenable<R>,
+        task: (progress: Progress<IProgressStepDto>, token: CancellationToken) => PromiseLike<R>,
         cancellable: boolean
-    ): Thenable<R> {
+    ): PromiseLike<R> {
         let source: CancellationTokenSource | undefined;
         if (cancellable) {
             source = new CancellationTokenSource();
@@ -90,7 +90,7 @@ export class ExtHostProgress implements ExtHostProgressShape {
             source?.dispose();
         };
 
-        let p: Thenable<R>;
+        let p: PromiseLike<R>;
 
         try {
             p = task(

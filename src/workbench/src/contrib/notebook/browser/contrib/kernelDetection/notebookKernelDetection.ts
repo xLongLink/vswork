@@ -78,7 +78,7 @@ class NotebookKernelDetection extends Disposable implements IWorkbenchContributi
             })
         );
 
-        let timer: Timeout | null = null;
+        let timer: ReturnType<typeof setTimeout> | null = null;
 
         this._localDisposableStore.add(
             this._extensionService.onDidChangeExtensionsStatus(() => {

@@ -472,7 +472,7 @@ export class MonarchTokenizer extends Disposable implements languages.ITokenizat
     }
 
     public getLoadStatus(): ILoadStatus {
-        const promises: Thenable<unknown>[] = [];
+        const promises: PromiseLike<unknown>[] = [];
         for (const nestedLanguageId of this._embeddedLanguages) {
             const tokenizationSupport = languages.TokenizationRegistry.get(nestedLanguageId);
             if (tokenizationSupport) {

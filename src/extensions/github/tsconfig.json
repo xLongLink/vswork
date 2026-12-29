@@ -13,7 +13,7 @@
 	},
 	"include": [
 		"src/**/*",
-		"../../typings/internal-github.d.ts",
+		"../../workbench/src/api/common/internal-github.d.ts",
 		"../../vscode-dts/vscode.d.ts",
 		"../../vscode-dts/vscode.proposed.canonicalUriProvider.d.ts",
 		"../../vscode-dts/vscode.proposed.scmHistoryProvider.d.ts",

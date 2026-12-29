@@ -26,7 +26,12 @@
 			}
 		]
 	},
-	"files": ["../../node_modules/@types/node/index.d.ts"],
+	"files": [
+		"../../node_modules/@types/node/index.d.ts",
+		"../../src/core/src/common/bootstrap.d.ts",
+		"../../src/core/src/browser/css.d.ts",
+		"../../src/core/src/browser/editContext.d.ts"
+	],
 	"include": [
 		"../../src/core/src/**/*.ts",
 		"../../src/platform/src/**/*.ts",
@@ -39,8 +44,7 @@
 		"../../src/web/src/**/*.ts",
 		"../../src/*/tests/**/*.ts",
 		"../../src/vscode-dts/vscode.proposed.*.d.ts",
-		"../../src/vscode-dts/vscode.d.ts",
-		"../../src/typings"
+		"../../src/vscode-dts/vscode.d.ts"
 	],
 	"exclude": [
 		"../../src/workbench/src/contrib/webview/browser/pre/service-worker.js"

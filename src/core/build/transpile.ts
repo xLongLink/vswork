@@ -149,7 +149,7 @@ export function clientFiles(
     const resources: string[] = [];
     const patterns = components.map((name) => `${name}/{src,tests}/**/*`);
     if (includeShared) {
-        patterns.push('typings/**/*', 'vscode-dts/**/*');
+        patterns.push('vscode-dts/**/*');
     }
     for (const entry of fs.globSync(patterns, {
         cwd,

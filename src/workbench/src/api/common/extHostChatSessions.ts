@@ -582,7 +582,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
     createChatSessionItemController(
         extension: IExtensionDescription,
         id: string,
-        refreshHandler: (token: vscode.CancellationToken) => Thenable<void>
+        refreshHandler: (token: vscode.CancellationToken) => PromiseLike<void>
     ): vscode.ChatSessionItemController {
         const controllerHandle = this._itemControllerHandlePool++;
         const disposables = new DisposableStore();

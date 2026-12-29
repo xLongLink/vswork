@@ -2623,7 +2623,7 @@ export class SearchView extends ViewPane {
         shouldKeepAIResults: boolean,
         shouldUpdateAISearch: boolean,
         skipAISearch: boolean
-    ): Thenable<void> {
+    ): PromiseLike<void> {
         let progressComplete: () => void;
         this.progressService
             .withProgress({ location: this.getProgressLocation(), delay: triggeredOnType ? 300 : 0 }, (_progress) => {

@@ -169,7 +169,7 @@ export class ManagedResolvedAuthority {
     }
 
     constructor(
-        public readonly makeConnection: () => Thenable<vscode.ManagedMessagePassing>,
+        public readonly makeConnection: () => PromiseLike<vscode.ManagedMessagePassing>,
         public readonly connectionToken?: string
     ) {
         if (typeof connectionToken !== 'undefined') {
@@ -1311,19 +1311,19 @@ export enum TaskRunOn {
 }
 
 export class CustomExecution implements vscode.CustomExecution {
-    private _callback: (resolvedDefinition: vscode.TaskDefinition) => Thenable<vscode.Pseudoterminal>;
-    constructor(callback: (resolvedDefinition: vscode.TaskDefinition) => Thenable<vscode.Pseudoterminal>) {
+    private _callback: (resolvedDefinition: vscode.TaskDefinition) => PromiseLike<vscode.Pseudoterminal>;
+    constructor(callback: (resolvedDefinition: vscode.TaskDefinition) => PromiseLike<vscode.Pseudoterminal>) {
         this._callback = callback;
     }
     public computeId(): string {
         return 'customExecution' + generateUuid();
     }
 
-    public set callback(value: (resolvedDefinition: vscode.TaskDefinition) => Thenable<vscode.Pseudoterminal>) {
+    public set callback(value: (resolvedDefinition: vscode.TaskDefinition) => PromiseLike<vscode.Pseudoterminal>) {
         this._callback = value;
     }
 
-    public get callback(): (resolvedDefinition: vscode.TaskDefinition) => Thenable<vscode.Pseudoterminal> {
+    public get callback(): (resolvedDefinition: vscode.TaskDefinition) => PromiseLike<vscode.Pseudoterminal> {
         return this._callback;
     }
 }
@@ -3365,12 +3365,12 @@ export class ChatSubagentToolInvocationData {
 }
 
 export class ChatResponseExternalEditPart {
-    applied: Thenable<string>;
+    applied: PromiseLike<string>;
     didGetApplied!: (value: string) => void;
 
     constructor(
         public uris: vscode.Uri[],
-        public callback: () => Thenable<unknown>
+        public callback: () => PromiseLike<unknown>
     ) {
         this.applied = new Promise<string>((resolve) => {
             this.didGetApplied = resolve;
@@ -3383,7 +3383,7 @@ export class ChatResponseAnchorPart implements vscode.ChatResponseAnchorPart {
     title?: string;
 
     value2: vscode.Uri | vscode.Location | vscode.SymbolInformation;
-    resolve?(token: vscode.CancellationToken): Thenable<void>;
+    resolve?(token: vscode.CancellationToken): PromiseLike<void>;
 
     constructor(value: vscode.Uri | vscode.Location | vscode.SymbolInformation, title?: string) {
         this.value = value as vscode.Uri | vscode.Location;
@@ -3401,10 +3401,10 @@ export class ChatResponseProgressPart {
 
 export class ChatResponseProgressPart2 {
     value: string;
-    task?: (progress: vscode.Progress<vscode.ChatResponseWarningPart>) => Thenable<string | void>;
+    task?: (progress: vscode.Progress<vscode.ChatResponseWarningPart>) => PromiseLike<string | void>;
     constructor(
         value: string,
-        task?: (progress: vscode.Progress<vscode.ChatResponseWarningPart>) => Thenable<string | void>
+        task?: (progress: vscode.Progress<vscode.ChatResponseWarningPart>) => PromiseLike<string | void>
     ) {
         this.value = value;
         this.task = task;
@@ -4043,13 +4043,13 @@ export class ChatRequestNotebookData implements vscode.ChatRequestNotebookData {
 
 export class ChatReferenceBinaryData implements vscode.ChatReferenceBinaryData {
     mimeType: string;
-    data: () => Thenable<Uint8Array>;
+    data: () => PromiseLike<Uint8Array>;
     reference?: vscode.Uri;
     isPasted?: boolean;
     isURL?: boolean;
     constructor(
         mimeType: string,
-        data: () => Thenable<Uint8Array>,
+        data: () => PromiseLike<Uint8Array>,
         reference?: vscode.Uri,
         isPasted?: boolean,
         isURL?: boolean
