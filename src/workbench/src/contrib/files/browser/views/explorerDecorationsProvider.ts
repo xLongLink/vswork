@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { URI } from "@vswork/core/common/uri.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import { localize } from "@vswork/core/nls.js";
 import { IWorkspaceContextService } from "@vswork/platform/workspace/common/workspace.js";
@@ -90,12 +91,13 @@ export class ExplorerDecorationsProvider implements IDecorationsProvider {
   }
 
   provideDecorations(resource: URI): Promise<IDecorationData | undefined> {
-    const fileStat = this.explorerService.findClosest(resource);
-    if (!fileStat) {
-      throw new Error("ExplorerItem not found");
-    }
-
-    return Promise.resolve(provideDecorations(fileStat));
+    return asPromise(() => {
+      const fileStat = this.explorerService.findClosest(resource);
+      if (!fileStat) {
+        throw new Error("ExplorerItem not found");
+      }
+      return provideDecorations(fileStat);
+    });
   }
 
   dispose(): void {

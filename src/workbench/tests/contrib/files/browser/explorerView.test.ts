@@ -40,7 +40,10 @@ import {
   DisposableStore,
   toDisposable,
 } from "@vswork/core/common/lifecycle.js";
-import { provideDecorations } from "../../../../src/contrib/files/browser/views/explorerDecorationsProvider.js";
+import {
+  ExplorerDecorationsProvider,
+  provideDecorations,
+} from "../../../../src/contrib/files/browser/views/explorerDecorationsProvider.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import {
   NullFilesConfigurationService,
@@ -1158,6 +1161,19 @@ suite("Files - ExplorerView", () => {
 
       assert.deepStrictEqual(view.getContext(true), [first, second]);
     });
+  });
+
+  test("missing explorer items reject asynchronously during label rendering", async () => {
+    const provider = ds.add(
+      new ExplorerDecorationsProvider(
+        upcastPartial<IExplorerService>({ findClosest: () => null }),
+        new TestContextService(),
+      ),
+    );
+    await assert.rejects(
+      provider.provideDecorations(URI.file("/missing")),
+      /ExplorerItem not found/,
+    );
   });
 
   test("decoration provider", function () {

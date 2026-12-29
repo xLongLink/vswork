@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { compileFunction } from "node:vm";
+import { runWebviewScript as runShell } from "./webviewScript.js";
 import assert from "assert";
 import { readFileSync } from "fs";
 import { createHash } from "crypto";
@@ -12,11 +12,6 @@ import { join, resolve } from "@vswork/core/common/path.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { WebviewMouseActivity } from "../../../../src/contrib/webview/common/webview.js";
-
-function runShell(source: string, bindings: Record<string, unknown>): unknown {
-  const script = compileFunction(source, Object.keys(bindings));
-  return Reflect.apply(script, undefined, Object.values(bindings));
-}
 
 suite("Webview shell messaging", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
