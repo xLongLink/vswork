@@ -299,7 +299,9 @@ suite("Windows State Storing", () => {
 			}
 		}`;
 
-    let windowsState = restoreWindowsState(JSON.parse(v1_32_workspace));
+    let windowsState = restoreWindowsState(
+      JSON.parse(v1_32_workspace) as Parameters<typeof restoreWindowsState>[0],
+    );
     let expected: IWindowsState = {
       openedWindows: [],
       lastActiveWindow: {
@@ -338,7 +340,9 @@ suite("Windows State Storing", () => {
 			}
 		}`;
 
-    windowsState = restoreWindowsState(JSON.parse(v1_32_folder));
+    windowsState = restoreWindowsState(
+      JSON.parse(v1_32_folder) as Parameters<typeof restoreWindowsState>[0],
+    );
     expected = {
       openedWindows: [],
       lastActiveWindow: {
@@ -371,7 +375,11 @@ suite("Windows State Storing", () => {
 			}
 		}`;
 
-    windowsState = restoreWindowsState(JSON.parse(v1_32_empty_window));
+    windowsState = restoreWindowsState(
+      JSON.parse(v1_32_empty_window) as Parameters<
+        typeof restoreWindowsState
+      >[0],
+    );
     expected = {
       openedWindows: [],
       lastActiveWindow: {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorCode, toError } from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import { createHash } from "crypto";
 import { equals } from "@vswork/core/common/arrays.js";
@@ -148,7 +149,7 @@ export class NativeLanguagePackService extends LanguagePackBaseService {
 class LanguagePacksCache extends Disposable {
   private languagePacks: { [language: string]: ILanguagePack } = {};
   private languagePacksFilePath: string;
-  private languagePacksFileLimiter: Queue<any>;
+  private languagePacksFileLimiter: Queue<void>;
   private initializedCache: boolean | undefined;
 
   constructor(
@@ -265,45 +266,35 @@ class LanguagePacksCache extends Disposable {
     }
   }
 
-  private withLanguagePacks<T>(
-    fn: (languagePacks: {
-      [language: string]: ILanguagePack;
-    }) => T | null = () => null,
-  ): Promise<T> {
-    return this.languagePacksFileLimiter.queue(() => {
-      let result: T | null = null;
-      return fs.promises
-        .readFile(this.languagePacksFilePath, "utf8")
-        .then(undefined, (err) =>
-          err.code === "ENOENT" ? Promise.resolve("{}") : Promise.reject(err),
-        )
-        .then<{ [language: string]: ILanguagePack }>((raw) => {
-          try {
-            return JSON.parse(raw);
-          } catch {
-            return {};
-          }
-        })
-        .then((languagePacks) => {
-          result = fn(languagePacks);
-          return languagePacks;
-        })
-        .then((languagePacks) => {
-          for (const language of Object.keys(languagePacks)) {
-            if (!languagePacks[language]) {
-              delete languagePacks[language];
-            }
-          }
-          this.languagePacks = languagePacks;
-          this.initializedCache = true;
-          const raw = JSON.stringify(this.languagePacks);
-          this.logService.debug("Writing language packs", raw);
-          return Promises.writeFile(this.languagePacksFilePath, raw);
-        })
-        .then(
-          () => result,
-          (error) => this.logService.error(error),
-        );
+  private withLanguagePacks(
+    fn?: (languagePacks: Record<string, ILanguagePack>) => void,
+  ): Promise<void> {
+    return this.languagePacksFileLimiter.queue(async () => {
+      try {
+        const raw = await fs.promises
+          .readFile(this.languagePacksFilePath, "utf8")
+          .catch((error: unknown) => {
+            if (getErrorCode(error) === "ENOENT") return "{}";
+            throw error;
+          });
+        let languagePacks: Record<string, ILanguagePack>;
+        try {
+          languagePacks = JSON.parse(raw) as Record<string, ILanguagePack>;
+        } catch {
+          languagePacks = {};
+        }
+        fn?.(languagePacks);
+        for (const language of Object.keys(languagePacks)) {
+          if (!languagePacks[language]) delete languagePacks[language];
+        }
+        this.languagePacks = languagePacks;
+        this.initializedCache = true;
+        const content = JSON.stringify(languagePacks);
+        this.logService.debug("Writing language packs", content);
+        await Promises.writeFile(this.languagePacksFilePath, content);
+      } catch (error) {
+        this.logService.error(toError(error));
+      }
     });
   }
 }

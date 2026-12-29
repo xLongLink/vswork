@@ -109,7 +109,7 @@ export class FileManagedSettingsService
       const content = await this.fileService.readFile(this.file, {
         limits: { size: MANAGED_SETTINGS_MAX_FILE_SIZE },
       });
-      const parsed = JSON.parse(content.value.toString());
+      const parsed: unknown = JSON.parse(content.value.toString());
 
       if (isObject(parsed)) {
         this._rawManagedSettings = parsed as Record<string, unknown>;

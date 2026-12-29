@@ -42,27 +42,25 @@ export interface IV8InspectProfilingService {
   stopProfiling(sessionId: string): Promise<IV8Profile>;
 }
 
-export namespace Utils {
-  export function isValidProfile(
-    profile: IV8Profile,
-  ): profile is Required<IV8Profile> {
-    return Boolean(profile.samples && profile.timeDeltas);
-  }
+export const Utils = { isValidProfile, rewriteAbsolutePaths };
 
-  export function rewriteAbsolutePaths(
-    profile: IV8Profile,
-    replace: string = "noAbsolutePaths",
-  ) {
-    for (const node of profile.nodes) {
-      if (node.callFrame && node.callFrame.url) {
-        if (
-          isAbsolute(node.callFrame.url) ||
-          /^\w[\w\d+.-]*:\/\/\/?/.test(node.callFrame.url)
-        ) {
-          node.callFrame.url = join(replace, basename(node.callFrame.url));
-        }
+function isValidProfile(profile: IV8Profile): profile is Required<IV8Profile> {
+  return Boolean(profile.samples && profile.timeDeltas);
+}
+
+function rewriteAbsolutePaths(
+  profile: IV8Profile,
+  replace: string = "noAbsolutePaths",
+) {
+  for (const node of profile.nodes) {
+    if (node.callFrame && node.callFrame.url) {
+      if (
+        isAbsolute(node.callFrame.url) ||
+        /^\w[\w\d+.-]*:\/\/\/?/.test(node.callFrame.url)
+      ) {
+        node.callFrame.url = join(replace, basename(node.callFrame.url));
       }
     }
-    return profile;
   }
+  return profile;
 }

@@ -23,7 +23,9 @@ export class WindowProfiler {
     await inspector.sendCommand("Profiler.start");
     this._logService.warn("[perf] profiling STARTED", this._sessionId);
     await timeout(duration);
-    const data: ProfileResult = await inspector.sendCommand("Profiler.stop");
+    const data = (await inspector.sendCommand(
+      "Profiler.stop",
+    )) as ProfileResult;
     this._logService.warn("[perf] profiling DONE", this._sessionId);
 
     await this._disconnect();

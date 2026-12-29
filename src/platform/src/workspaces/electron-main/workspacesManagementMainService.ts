@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorCode } from "@vswork/core/common/errors.js";
 import { asPromise } from "@vswork/core/common/async.js";
 import * as fs from "fs";
 import electron from "electron";
@@ -150,9 +151,9 @@ export class WorkspacesManagementMainService
         }
       }
     } catch (error) {
-      if (error.code !== "ENOENT") {
+      if (getErrorCode(error) !== "ENOENT") {
         this.logService.warn(
-          `Unable to read folders in ${this.untitledWorkspacesHome} (${error}).`,
+          `Unable to read folders in ${this.untitledWorkspacesHome.toString()} (${error}).`,
         );
       }
     }
@@ -225,7 +226,7 @@ export class WorkspacesManagementMainService
         transient: workspace.transient,
       };
     } catch (error) {
-      this.logService.warn(error.toString());
+      this.logService.warn(String(error));
     }
 
     return undefined;

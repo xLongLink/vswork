@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorCode } from "@vswork/core/common/errors.js";
 import * as assert from "assert";
 import * as fs from "fs";
 import type { AddressInfo } from "net";
@@ -566,7 +567,7 @@ flakySuite("FoundryLocalRuntime", () => {
         CancellationToken.None,
       ).catch((err) => {
         // Linux hosts with an older glibc refuse to provision before downloading.
-        if (err?.code === "ERR_FOUNDRY_UNSUPPORTED_LIBC") {
+        if (getErrorCode(err) === "ERR_FOUNDRY_UNSUPPORTED_LIBC") {
           this.skip();
         }
         throw err;

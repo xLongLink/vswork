@@ -102,7 +102,7 @@ export class Menubar extends Disposable {
       browserWindow: BaseWindow | undefined,
       event: KeyboardEvent,
     ) => void;
-  } = Object.create(null);
+  } = Object.create(null) as typeof this.fallbackMenuHandlers;
 
   constructor(
     @IUpdateService private readonly updateService: IUpdateService,
@@ -137,8 +137,8 @@ export class Menubar extends Disposable {
       }, 10000),
     );
 
-    this.menubarMenus = Object.create(null);
-    this.keybindings = Object.create(null);
+    this.menubarMenus = Object.create(null) as typeof this.menubarMenus;
+    this.keybindings = Object.create(null) as typeof this.keybindings;
     this.showNativeMenu = hasNativeMenu(configurationService);
 
     if (isMacintosh || this.showNativeMenu) {

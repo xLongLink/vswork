@@ -815,17 +815,18 @@ export class LocalTranscriptionService
     const iterator = session.getStream()[Symbol.asyncIterator]();
     try {
       while (true) {
-        const { value: result, done } = await withTimeout(
+        const next = await withTimeout(
           iterator.next(),
           STREAM_INACTIVITY_TIMEOUT_MS,
           `Foundry Local transcription stream stalled for ${STREAM_INACTIVITY_TIMEOUT_MS}ms.`,
         );
-        if (done) {
+        if (next.done) {
           break;
         }
         if (generation !== this._generation) {
           break;
         }
+        const result = next.value;
         const text = this._resultText(result);
         if (result.is_final) {
           this._accumulator.addFinal(

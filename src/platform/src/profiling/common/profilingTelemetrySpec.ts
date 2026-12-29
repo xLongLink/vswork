@@ -110,8 +110,8 @@ class PerformanceError extends Error {
   constructor(data: SampleData) {
     // Since the stacks are available via the sample
     // we can avoid collecting them when constructing the error.
-    if (Error.hasOwnProperty("stackTraceLimit")) {
-      const Err = Error as any as { stackTraceLimit: number }; // For the monaco editor checks.
+    if (Object.hasOwn(Error, "stackTraceLimit")) {
+      const Err = Error as ErrorConstructor & { stackTraceLimit: number }; // For the monaco editor checks.
       const stackTraceLimit = Err.stackTraceLimit;
       Err.stackTraceLimit = 0;
       super(`PerfSampleError: by ${data.source} in ${data.sample.location}`);

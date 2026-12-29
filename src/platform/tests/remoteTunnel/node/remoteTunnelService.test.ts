@@ -210,7 +210,7 @@ suite("Remote tunnel", () => {
           connectedTelemetry: publicLog2
             .getCalls()
             .filter((call) => call.args[0] === "remoteTunnel.connected")
-            .map((call) => call.args[1]),
+            .map((call): unknown => call.args[1]),
         },
         {
           connectedTelemetry: [

@@ -237,8 +237,11 @@ suite("normalizeManagedSettings", () => {
       { permissions: { disableAssistedPermissionsMode: false } },
     ];
     assert.deepStrictEqual(
-      documents.map((document) =>
-        JSON.parse(JSON.stringify(normalizeManagedSettings(document))),
+      documents.map(
+        (document) =>
+          JSON.parse(
+            JSON.stringify(normalizeManagedSettings(document)),
+          ) as ManagedSettingsData,
       ),
       [
         {},
@@ -257,8 +260,11 @@ suite("normalizeManagedSettings", () => {
       { telemetry: { future: ["value"] } },
     ];
     assert.deepStrictEqual(
-      documents.map((document) =>
-        JSON.parse(JSON.stringify(normalizeManagedSettings(document))),
+      documents.map(
+        (document) =>
+          JSON.parse(
+            JSON.stringify(normalizeManagedSettings(document)),
+          ) as ManagedSettingsData,
       ),
       [{ telemetry: "{}" }, { telemetry: "{}" }, { telemetry: "{}" }],
     );
@@ -271,7 +277,7 @@ suite("normalizeManagedSettings", () => {
       { telemetry: false },
       { telemetry: "{}" },
       { telemetry: [] },
-      Object.create({ telemetry: {} }),
+      Object.create({ telemetry: {} }) as Record<string, unknown>,
     ];
     assert.deepStrictEqual(
       documents.map((document) => normalizeManagedSettings(document)),
@@ -602,7 +608,9 @@ suite("FileManagedSettingsChannelClient", () => {
     const raw = { telemetry: {} };
     channel.resolveInitialRawSnapshot(raw);
     channel.resolveInitialSnapshot(
-      JSON.parse(JSON.stringify(normalizeManagedSettings(raw))),
+      JSON.parse(
+        JSON.stringify(normalizeManagedSettings(raw)),
+      ) as ManagedSettingsData,
     );
     await client.initialize();
     assert.deepStrictEqual(

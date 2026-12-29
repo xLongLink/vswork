@@ -15,6 +15,7 @@ import {
 } from "../../../../src/otel/node/otlp/localOtlpReceiver.js";
 import {
   IOtlpExportTraceServiceRequest,
+  IOtlpExportTraceServiceResponse,
   OtlpSpanKind,
 } from "../../../../src/otel/node/otlp/otlpJsonTypes.js";
 
@@ -176,7 +177,8 @@ suite("platform/otel - localOtlpHttpReceiver", () => {
       body: JSON.stringify(body),
     });
     strictEqual(res.statusCode, 200);
-    const parsed = JSON.parse(res.body);
+    const parsed = JSON.parse(res.body) as IOtlpExportTraceServiceResponse;
+    ok(parsed.partialSuccess);
     strictEqual(parsed.partialSuccess.rejectedSpans, 1);
     ok(typeof parsed.partialSuccess.errorMessage === "string");
   });

@@ -53,7 +53,7 @@ suite("LocalTranscriptionService", () => {
     await streamingService._consume(
       {
         async *getStream() {
-          yield* results;
+          yield* await Promise.resolve(results);
         },
       },
       0,

@@ -296,10 +296,7 @@ suite("platform/otel - outboundForwarder", () => {
     await fs.unlink(path);
     const lines = content.split("\n").filter((l) => l.length > 0);
     strictEqual(lines.length, 3);
-    deepStrictEqual(
-      lines.map((l) => JSON.parse(l).name),
-      ["a", "b", "c"],
-    );
+    deepStrictEqual(lines.map(spanName), ["a", "b", "c"]);
   });
 
   test("FileForwarder creates missing nested parents and appends successive batches in order", async () => {
@@ -324,10 +321,7 @@ suite("platform/otel - outboundForwarder", () => {
       const lines = (await fs.readFile(path, "utf8"))
         .split("\n")
         .filter((l) => l.length > 0);
-      deepStrictEqual(
-        lines.map((line) => JSON.parse(line).name),
-        ["a", "b", "c"],
-      );
+      deepStrictEqual(lines.map(spanName), ["a", "b", "c"]);
     } finally {
       await fs.rm(directory, { recursive: true, force: true });
     }
@@ -389,10 +383,7 @@ suite("platform/otel - outboundForwarder", () => {
       const lines = (await fs.readFile(path, "utf8"))
         .split("\n")
         .filter((l) => l.length > 0);
-      deepStrictEqual(
-        lines.map((line) => JSON.parse(line).name),
-        ["recovered"],
-      );
+      deepStrictEqual(lines.map(spanName), ["recovered"]);
     } finally {
       await fs.rm(directory, { recursive: true, force: true });
     }
@@ -477,10 +468,7 @@ suite("platform/otel - outboundForwarder", () => {
       const lines = (await fs.readFile(path, "utf8"))
         .split("\n")
         .filter((l) => l.length > 0);
-      deepStrictEqual(
-        lines.map((line) => JSON.parse(line).name),
-        ["existing", "appended"],
-      );
+      deepStrictEqual(lines.map(spanName), ["existing", "appended"]);
     } finally {
       await fs.rm(directory, { recursive: true, force: true });
     }
@@ -557,3 +545,7 @@ suite("platform/otel - outboundForwarder", () => {
     // dispose happens via store teardown
   });
 });
+
+function spanName(line: string): string {
+  return (JSON.parse(line) as { name: string }).name;
+}

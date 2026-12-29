@@ -114,7 +114,7 @@ export function isOpenedAuxiliaryWindow(
   return typeof (candidate as IOpenedAuxiliaryWindow).parentId === "number";
 }
 
-export interface IOpenEmptyWindowOptions extends IBaseOpenWindowsOptions {}
+export type IOpenEmptyWindowOptions = IBaseOpenWindowsOptions;
 
 /** A multi-root workspace of an editor window. */
 export interface IAgentsWindowWorkspace {
@@ -446,8 +446,7 @@ export interface IWindowSettings {
   readonly clickThroughInactive: boolean;
   readonly newWindowProfile: string;
   readonly density: IDensitySettings;
-  readonly border:
-    "off" | "default" | "system" | string /* color in RGB or other formats */;
+  readonly border: string; // "off", "default", "system", or a color
 }
 
 export interface IDensitySettings {

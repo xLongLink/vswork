@@ -6,6 +6,9 @@
 import { createDecorator } from "../../instantiation/common/instantiation.js";
 import { Event } from "@vswork/core/common/event.js";
 import { localize } from "@vswork/core/nls.js";
+import * as TunnelStates from "./tunnelStates.js";
+
+export { TunnelStates };
 
 export interface IRemoteTunnelSession {
   readonly providerId: string;
@@ -80,37 +83,6 @@ export type TunnelStatus =
   | TunnelStates.Disconnected
   | TunnelStates.Connecting
   | TunnelStates.Uninitialized;
-
-export namespace TunnelStates {
-  export interface Uninitialized {
-    readonly type: "uninitialized";
-  }
-  export interface Connecting {
-    readonly type: "connecting";
-    readonly progress?: string;
-  }
-  export interface Connected {
-    readonly type: "connected";
-    readonly info: ConnectionInfo;
-    readonly serviceInstallFailed: boolean;
-  }
-  export interface Disconnected {
-    readonly type: "disconnected";
-    readonly onTokenFailed?: IRemoteTunnelSession;
-  }
-  export const disconnected = (
-    onTokenFailed?: IRemoteTunnelSession,
-  ): Disconnected => ({ type: "disconnected", onTokenFailed });
-  export const connected = (
-    info: ConnectionInfo,
-    serviceInstallFailed: boolean,
-  ): Connected => ({ type: "connected", info, serviceInstallFailed });
-  export const connecting = (progress?: string): Connecting => ({
-    type: "connecting",
-    progress,
-  });
-  export const uninitialized: Uninitialized = { type: "uninitialized" };
-}
 
 export interface ConnectionInfo {
   link?: string;

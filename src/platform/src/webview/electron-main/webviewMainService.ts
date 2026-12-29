@@ -176,10 +176,13 @@ export class WebviewMainService
 
       type WebFrameMainWithFindSupport = WebFrameMain & {
         findInFrame?(text: string, findOptions: FindInFrameOptions): void;
-        on(event: "found-in-frame", listener: Function): WebFrameMain;
+        on(
+          event: "found-in-frame",
+          listener: (event: unknown, result: FoundInFrameResult) => void,
+        ): WebFrameMain;
         removeListener(
           event: "found-in-frame",
-          listener: Function,
+          listener: (event: unknown, result: FoundInFrameResult) => void,
         ): WebFrameMain;
       };
       const frame = initialFrame as unknown as WebFrameMainWithFindSupport;

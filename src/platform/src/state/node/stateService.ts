@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ThrottledDelayer } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -26,7 +26,7 @@ export const enum SaveStrategy {
 }
 
 export class FileStorage extends Disposable {
-  private storage: StorageDatabase = Object.create(null);
+  private storage: StorageDatabase = Object.create(null) as StorageDatabase;
   private lastSavedStorageContents = "";
 
   private readonly flushDelayer: ThrottledDelayer<void>;
@@ -64,13 +64,15 @@ export class FileStorage extends Disposable {
       this.lastSavedStorageContents = (
         await this.fileService.readFile(this.storagePath)
       ).value.toString();
-      this.storage = JSON.parse(this.lastSavedStorageContents);
+      this.storage = JSON.parse(
+        this.lastSavedStorageContents,
+      ) as StorageDatabase;
     } catch (error) {
       if (
         (<FileOperationError>error).fileOperationResult !==
         FileOperationResult.FILE_NOT_FOUND
       ) {
-        this.logService.error(error);
+        this.logService.error(toError(error));
       }
     }
   }
@@ -163,7 +165,7 @@ export class FileStorage extends Disposable {
       );
       this.lastSavedStorageContents = serializedDatabase;
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(toError(error));
     }
   }
 

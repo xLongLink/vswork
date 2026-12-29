@@ -135,7 +135,7 @@ function mergeAdditionalSandboxConfigProperties(
 
     const existingValue = target[key];
     if (Array.isArray(existingValue) && Array.isArray(value)) {
-      target[key] = [...new Set([...existingValue, ...value])];
+      target[key] = [...new Set(existingValue.concat(value))];
       continue;
     }
     if (

@@ -186,7 +186,7 @@ function toAllowCommandsOption(
   }
 
   if (isTrusted && Array.isArray(isTrusted.enabledCommands)) {
-    return isTrusted.enabledCommands; // Allow subset of commands
+    return isTrusted.enabledCommands as readonly string[];
   }
 
   return false; // Block commands

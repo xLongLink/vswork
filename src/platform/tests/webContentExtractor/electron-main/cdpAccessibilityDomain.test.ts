@@ -19,13 +19,13 @@ suite("CDP Accessibility Domain", () => {
 
   const testUri = URI.parse("https://example.com/test");
 
-  function createAXValue(type: AXValueType, value: any) {
+  function createAXValue(type: AXValueType, value: unknown) {
     return { type, value };
   }
 
   function createAXProperty(
     name: AXPropertyName,
-    value: any,
+    value: unknown,
     type: AXValueType = "string",
   ): AXProperty {
     return {

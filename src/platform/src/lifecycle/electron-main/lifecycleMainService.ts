@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import electron from "electron";
 import { validatedIpcMain } from "@vswork/core/parts/ipc/electron-main/ipcMain.js";
 import { Barrier, Promises, timeout } from "@vswork/core/common/async.js";
@@ -415,7 +415,7 @@ export class LifecycleMainService
       try {
         await Promises.settled(joiners);
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(toError(error));
       }
 
       // Then, always make sure at the end
@@ -423,7 +423,7 @@ export class LifecycleMainService
       try {
         await this.stateService.close();
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(toError(error));
       }
     })();
 
@@ -735,7 +735,7 @@ export class LifecycleMainService
             }
           }
         } catch (err) {
-          this.logService.error(err);
+          this.logService.error(toError(err));
         }
       }
 

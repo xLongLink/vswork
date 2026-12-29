@@ -390,7 +390,7 @@ export class WorkspacesHistoryMainService
     );
     if (typeof storedRecentlyOpenedRaw === "string") {
       try {
-        storedRecentlyOpened = JSON.parse(storedRecentlyOpenedRaw);
+        storedRecentlyOpened = JSON.parse(storedRecentlyOpenedRaw) as object;
       } catch (error) {
         this.logService.error(
           "Unexpected error parsing opened paths list",

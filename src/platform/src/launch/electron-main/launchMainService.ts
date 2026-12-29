@@ -184,7 +184,7 @@ export class LaunchMainService implements ILaunchMainService {
 
     // Start without file/folder arguments
     else if (!args._.length && !args["folder-uri"] && !args["file-uri"]) {
-      let openNewWindow = false;
+      let openNewWindow: boolean;
 
       // Force new window
       if (
