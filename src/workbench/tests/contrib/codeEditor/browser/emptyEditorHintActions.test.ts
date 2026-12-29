@@ -23,15 +23,12 @@ import { TestConfigurationService } from '@vswork/platform/tests/configuration/c
 
 import { IVisibleEditorPane } from '../../../../src/common/editor.js';
 import { EditorInput } from '../../../../src/common/editor/editorInput.js';
-import { ChatContextKeys } from '../../../../src/contrib/chat/common/actions/chatContextKeys.js';
-import { IChatAgentService } from '../../../../src/contrib/chat/common/participants/chatAgents.js';
 import { EmptyEditorHintActionsWidget } from '../../../../src/contrib/codeEditor/browser/emptyTextEditorHint/emptyEditorHintActions.js';
 import {
     emptyEditorHintOpenInMarkdownEditorSetting,
     EmptyTextEditorHintContentWidget,
     EmptyTextEditorHintContribution
 } from '../../../../src/contrib/codeEditor/browser/emptyTextEditorHint/emptyTextEditorHintController.js';
-import { IInlineChatSessionService } from '../../../../src/contrib/inlineChat/browser/inlineChatSessionService.js';
 import { IEditorGroup } from '../../../../src/services/editor/common/editorGroupsService.js';
 import {
     IEditorResolverService,
@@ -64,10 +61,6 @@ suite('EmptyEditorHintActionsWidget', () => {
             upcastPartial<IUntitledDocumentTelemetryService>({ getUntitledDocumentId: () => 'doc-1' })
         );
         instantiationService.stub(
-            IChatAgentService,
-            upcastPartial<IChatAgentService>({ getActivatedAgents: () => [], onDidChangeAgents: Event.None })
-        );
-        instantiationService.stub(
             IEditorResolverService,
             upcastPartial<IEditorResolverService>({
                 getEditors: () => [
@@ -91,7 +84,6 @@ suite('EmptyEditorHintActionsWidget', () => {
             })
         );
         const contextKeyService = store.add(new ContextKeyService(instantiationService.get(IConfigurationService)));
-        contextKeyService.createKey(ChatContextKeys.enabled.key, true);
         instantiationService.stub(IContextKeyService, contextKeyService);
         // The editor last chosen from the hint is offered first
         instantiationService
@@ -164,7 +156,7 @@ suite('EmptyEditorHintActionsWidget', () => {
                 events
             },
             {
-                rowLabels: ['Select a Language', '---', 'Open in Hex Editor', 'New Chat Editor'],
+                rowLabels: ['Select a Language', '---', 'Open in Hex Editor'],
                 hasCloseButton: false,
                 footerText: `Start typing to dismiss\u00b7Don't Show Again`,
                 footerLinks: ['dismiss', `Don't Show Again`],
@@ -244,22 +236,6 @@ suite('EmptyTextEditorHint', () => {
         instantiationService.stub(
             IUntitledDocumentTelemetryService,
             upcastPartial<IUntitledDocumentTelemetryService>({ getUntitledDocumentId: () => 'doc-1' })
-        );
-        instantiationService.stub(
-            IChatAgentService,
-            upcastPartial<IChatAgentService>({
-                getActivatedAgents: () => [],
-                getDefaultAgent: () => undefined,
-                onDidChangeAgents: Event.None
-            })
-        );
-        instantiationService.stub(
-            IInlineChatSessionService,
-            upcastPartial<IInlineChatSessionService>({
-                getSessionByTextModel: () => undefined,
-                onWillStartSession: Event.None,
-                onDidChangeSessions: Event.None
-            })
         );
         instantiationService.stub(
             IEditorResolverService,

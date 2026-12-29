@@ -8,7 +8,6 @@ import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { Mimes } from '@vswork/core/common/mime.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
-import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { Selection } from '@vswork/editor/common/core/selection.js';
 import { CommandExecutor } from '@vswork/editor/common/cursor/cursor.js';
 import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
@@ -30,8 +29,6 @@ import { IQuickInputService, IQuickPickItem, QuickPickInput } from '@vswork/plat
 
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { ILanguageDetectionService } from '../../../../services/languageDetection/common/languageDetectionWorkerService.js';
-import { InlineChatController } from '../../../inlineChat/browser/inlineChatController.js';
-import { CTX_INLINE_CHAT_FOCUSED } from '../../../inlineChat/common/inlineChat.js';
 import {
     CellEditType,
     CellKind,
@@ -72,7 +69,6 @@ import {
     CELL_TITLE_OUTPUT_GROUP_ID,
     CellToolbarOrder,
     executeNotebookCondition,
-    findTargetCellEditor,
     INotebookActionContext,
     INotebookCellActionContext,
     INotebookCommandContext,
@@ -134,26 +130,11 @@ registerAction2(
             }
 
             await context.notebookEditor.focusNotebookCell(context.cell, 'editor');
-            const foundEditor: ICodeEditor | undefined = context.cell
-                ? findTargetCellEditor(context, context.cell)
-                : undefined;
-            if (
-                foundEditor &&
-                foundEditor.hasTextFocus() &&
-                InlineChatController.get(foundEditor)?.getWidgetPosition()?.lineNumber ===
-                    foundEditor.getPosition()?.lineNumber
-            ) {
-                InlineChatController.get(foundEditor)?.focus();
-            }
         }
     }
 );
 
-const quitEditCondition = ContextKeyExpr.and(
-    NOTEBOOK_EDITOR_FOCUSED,
-    InputFocusedContext,
-    CTX_INLINE_CHAT_FOCUSED.toNegated()
-);
+const quitEditCondition = ContextKeyExpr.and(NOTEBOOK_EDITOR_FOCUSED, InputFocusedContext);
 registerAction2(
     class QuitEditCellAction extends NotebookCellAction {
         constructor() {

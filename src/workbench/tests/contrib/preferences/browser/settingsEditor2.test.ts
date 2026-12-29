@@ -75,7 +75,6 @@ import {
     IPreferencesSearchService,
     POLICY_SETTING_TAG
 } from '../../../../src/contrib/preferences/common/preferences.js';
-import { terminalChatAgentToolsConfiguration } from '../../../../src/contrib/terminal/terminalContribExports.js';
 import { ILayoutSettings } from '../../../../src/services/configuration/common/configuration.js';
 import {
     ExperimentalSettingsService,
@@ -96,6 +95,7 @@ import {
 import { Settings2EditorModel } from '../../../../src/services/preferences/common/preferencesModels.js';
 import { IUserDataSyncWorkbenchService } from '../../../../src/services/userDataSync/common/userDataSync.js';
 import { workbenchInstantiationService } from '../../../browser/workbenchTestServices.js';
+import { sandboxSettings } from './sandboxSettings.js';
 
 suite('SettingsTargetsWidget Agents mode', () => {
     const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -203,9 +203,7 @@ suite('SettingsEditor2', () => {
         id: 'managedEditorPresentationTest',
         properties: {
             ...Object.fromEntries(
-                Object.entries(terminalChatAgentToolsConfiguration).filter(
-                    ([, property]) => property.managedSettingsPresentation
-                )
+                Object.entries(sandboxSettings).filter(([, property]) => property.managedSettingsPresentation)
             ),
             'test.managedGeneric': {
                 type: 'boolean',

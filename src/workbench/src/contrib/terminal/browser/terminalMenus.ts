@@ -19,13 +19,11 @@ import {
 
 import { LayoutModeContext, ResourceContextKey } from '../../../common/contextkeys.js';
 import { ACTIVE_GROUP, AUX_WINDOW_GROUP, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
-import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { HasSpeechProvider } from '../../speech/common/speechService.js';
 import { TaskExecutionSupportedContext } from '../../tasks/common/taskService.js';
 import { TERMINAL_VIEW_ID, TerminalCommandId } from '../common/terminal.js';
 import { TerminalContextKeys, TerminalContextKeyStrings } from '../common/terminalContextKey.js';
 import { terminalStrings } from '../common/terminalStrings.js';
-import { TerminalContribContextKeyStrings } from '../terminalContribExports.js';
 import { ICreateTerminalOptions, ITerminalLocationOptions, ITerminalService } from './terminal.js';
 
 export const enum TerminalContextMenuGroup {
@@ -50,10 +48,7 @@ export const enum TerminalMenuBarGroup {
  * extension's provider. Used to gate the "Start Dictation" context menu entry
  * so it only shows when dictation can actually be started.
  */
-const TerminalDictationAvailable = ContextKeyExpr.or(
-    HasSpeechProvider,
-    ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.speechToTextConfigured)
-);
+const TerminalDictationAvailable = HasSpeechProvider;
 
 /**
  * Where the context menu of a terminal editor's tab offers to move it into the panel: not in a window with layout modes,
@@ -422,7 +417,6 @@ export function setupTerminalMenus(): void {
                 group: 'navigation',
                 order: 0,
                 when: ContextKeyExpr.and(
-                    ContextKeyExpr.not(TerminalContribContextKeyStrings.ChatHasHiddenTerminals),
                     ContextKeyExpr.equals('view', TERMINAL_VIEW_ID),
                     ContextKeyExpr.has(`config.${TerminalSettingId.TabsEnabled}`),
                     ContextKeyExpr.or(

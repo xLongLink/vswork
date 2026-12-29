@@ -64,7 +64,7 @@ jobs:
         run: |
           bun run transpile-client
           failed=0
-          for name in core platform agents editor workbench sessions desktop server; do
+          for name in core platform agents editor workbench desktop server; do
             mkdir -p "$RUNNER_TEMP/reports/$name"
             VSWORK_ELECTRON_REPORT="$RUNNER_TEMP/reports/$name" \
               xvfb-run -a bun run --cwd "src/$name" test:electron --workers 4 || failed=1
@@ -100,9 +100,6 @@ jobs:
   workbench:
     uses: ./.github/workflows/workbench.yml
 
-  sessions:
-    uses: ./.github/workflows/sessions.yml
-
   desktop:
     uses: ./.github/workflows/desktop.yml
 
@@ -120,7 +117,7 @@ jobs:
 
   checks:
     name: VSWork PR tests
-    needs: [validate, quality, electron, distributions, core, platform, agents, artcraft, editor, workbench, sessions, desktop, server, web, extensions, cli]
+    needs: [validate, quality, electron, distributions, core, platform, agents, artcraft, editor, workbench, desktop, server, web, extensions, cli]
     if: always()
     runs-on: ubuntu-24.04
     steps:

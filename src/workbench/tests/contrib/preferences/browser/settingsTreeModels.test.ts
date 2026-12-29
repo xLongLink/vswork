@@ -47,8 +47,6 @@ import { TestInstantiationService } from '@vswork/platform/tests/instantiation/c
 import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { stub } from 'sinon';
 
-import { chatNetworkDomainConfigurationProperties } from '../../../../src/contrib/chat/browser/chatNetworkConfiguration.js';
-import { getDefaultModelPolicyDescription } from '../../../../src/contrib/chat/common/modelSelection.js';
 import { SettingMatches } from '../../../../src/contrib/preferences/browser/preferencesSearch.js';
 import { SettingsTarget } from '../../../../src/contrib/preferences/browser/preferencesWidgets.js';
 import { getIndicatorsLabelAriaLabel } from '../../../../src/contrib/preferences/browser/settingsEditorSettingIndicators.js';
@@ -68,7 +66,6 @@ import {
     EXP_ASSIGNMENT_SETTING_TAG,
     POLICY_SETTING_TAG
 } from '../../../../src/contrib/preferences/common/preferences.js';
-import { terminalChatAgentToolsConfiguration } from '../../../../src/contrib/terminal/terminalContribExports.js';
 import { IWorkbenchConfigurationService } from '../../../../src/services/configuration/common/configuration.js';
 import {
     ExperimentalSettingsService,
@@ -83,6 +80,8 @@ import { LayoutSettings, ModernUIDensity } from '../../../../src/services/layout
 import { ISetting, SettingMatchType } from '../../../../src/services/preferences/common/preferences.js';
 import { IUserDataProfileService } from '../../../../src/services/userDataProfile/common/userDataProfile.js';
 import { TestProductService, TestUserDataProfileService } from '../../../common/workbenchTestServices.js';
+import { networkSettings } from './networkSettings.js';
+import { sandboxSettings } from './sandboxSettings.js';
 
 suite('SettingsTree managed default descriptions', () => {
     const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -95,7 +94,7 @@ suite('SettingsTree managed default descriptions', () => {
             [key]: {
                 type: 'string',
                 default: '',
-                policyValueDescription: (policyValue) => getDefaultModelPolicyDescription(policyValue)
+                policyValueDescription: (policyValue) => `Managed value: ${String(policyValue)}`
             },
             [editableKey]: {
                 type: 'string',
@@ -287,14 +286,14 @@ suite('SettingsTree managed default descriptions', () => {
                     managed: {
                         value: 'opus',
                         managed: true,
-                        description: getDefaultModelPolicyDescription('opus'),
-                        accessible: getDefaultModelPolicyDescription('opus')
+                        description: 'Managed value: opus',
+                        accessible: 'Managed value: opus'
                     },
                     changed: {
                         value: 'auto',
                         managed: true,
-                        description: getDefaultModelPolicyDescription('auto'),
-                        accessible: getDefaultModelPolicyDescription('auto')
+                        description: 'Managed value: auto',
+                        accessible: 'Managed value: auto'
                     },
                     removed: { value: saved, managed: false, description: undefined },
                     savedUser: 'gemini',
@@ -592,10 +591,9 @@ suite('SettingsTree managed sandbox', () => {
     const configurationNode = {
         id: 'sandboxPresentationTest',
         properties: Object.fromEntries(
-            Object.entries({
-                ...terminalChatAgentToolsConfiguration,
-                ...chatNetworkDomainConfigurationProperties
-            }).filter(([, property]) => property.managedSettingsPresentation)
+            Object.entries({ ...sandboxSettings, ...networkSettings }).filter(
+                ([, property]) => property.managedSettingsPresentation
+            )
         )
     };
     suiteSetup(() => registry.registerConfiguration(configurationNode));

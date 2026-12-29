@@ -7,7 +7,6 @@ import assert from 'assert';
 
 import { asPromise, DeferredPromise } from '@vswork/core/common/async.js';
 import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
-import { Emitter, Event } from '@vswork/core/common/event.js';
 import { toDisposable } from '@vswork/core/common/lifecycle.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { isUUID } from '@vswork/core/common/uuid.js';
@@ -47,11 +46,6 @@ import {
     registerOnboardingTryoutPresentation,
     RUN_ONBOARDING_TRYOUT_COMMAND_ID
 } from '../../../../src/contrib/onboarding/common/onboardingTryout.js';
-import {
-    ChatEntitlement,
-    IChatEntitlementService,
-    IChatSentiment
-} from '../../../../src/services/chat/common/chatEntitlementService.js';
 import { IWorkbenchEnvironmentService } from '../../../../src/services/environment/common/environmentService.js';
 
 class CapturingTelemetryService extends TestTelemetryService<ITelemetryData | undefined> {
@@ -80,27 +74,15 @@ suite('OnboardingTryoutService', () => {
     function createService(agents = true, telemetryService?: ITelemetryService) {
         const config = new TestConfigurationService();
         const context = store.add(new ContextKeyService(upcastPartial<IConfigurationService>(config)));
-        const sentiment: IChatSentiment = { completed: true, installed: true };
-        const changed = store.add(new Emitter<void>());
-        const chat = upcastPartial<IChatEntitlementService>({
-            sentiment,
-            entitlement: ChatEntitlement.Pro,
-            anonymous: false,
-            hasByokModels: false,
-            onDidChangeSentiment: changed.event,
-            onDidChangeEntitlement: Event.None,
-            onDidChangeAnonymous: Event.None
-        });
         const telemetry = new CapturingTelemetryService();
         const service = store.add(
             new OnboardingTryoutService(
                 context,
-                chat,
                 upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: agents }),
                 telemetryService ?? telemetry
             )
         );
-        return { service, context, sentiment, changed, telemetry };
+        return { service, context, telemetry };
     }
 
     function registerTryout(overrides: Partial<IOnboardingTryout<undefined>> = {}) {
@@ -708,9 +690,8 @@ suite('OnboardingTryoutService', () => {
         assert.deepStrictEqual(result, { kind: 'cancelled' });
     });
 
-    test('hidden AI cannot prepare or route and changes are announced', async () => {
-        const { service, sentiment, changed } = createService(false);
-        let notifications = 0;
+    test('AI examples stay hidden and cannot prepare or route', async () => {
+        const { service } = createService(false);
         let routed = false;
         registerTryout({ isAI: true, targetWindow: 'agents' });
         registerWindowOpener(() =>
@@ -718,15 +699,12 @@ suite('OnboardingTryoutService', () => {
                 routed = true;
             })
         );
-        store.add(service.onDidChange(() => notifications++));
-        sentiment.hidden = true;
-        changed.fire();
 
         const availability = service.getAvailability('test.tryout');
         const result = await service.run('test.tryout');
         assert.deepStrictEqual(
-            { availability, kind: result.kind, routed, notifications },
-            { availability: { kind: 'hidden' }, kind: 'unavailable', routed: false, notifications: 1 }
+            { availability, kind: result.kind, routed },
+            { availability: { kind: 'hidden' }, kind: 'unavailable', routed: false }
         );
     });
 

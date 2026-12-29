@@ -9,7 +9,6 @@
 	"scripts": {
 		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun ../sessions/build/checkMobileBoundary.ts",
 		"lint": "bun run --cwd ../.. lint src/web",
 		"clean": "bun ../core/build/clean.ts",
 		"dev": "bun build/index.ts assemble && bun build/dev.mts",
@@ -19,8 +18,7 @@
 	"dependencies": {
 		"@vswork/core": "workspace:*",
 		"@vswork/platform": "workspace:*",
-		"@vswork/workbench": "workspace:*",
-		"@vswork/sessions": "workspace:*"
+		"@vswork/workbench": "workspace:*"
 	},
 	"devDependencies": {
 		"@vscode/test-web": "^0.0.81",

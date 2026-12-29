@@ -28,7 +28,6 @@ import { TelemetryTrustedValue } from '@vswork/platform/telemetry/common/telemet
 import { EditSessionIdentityMatch } from '@vswork/platform/workspace/common/editSessions.js';
 import type * as vscode from 'vscode';
 
-import { PromptsType } from '../../contrib/chat/common/promptSyntax/promptTypes.js';
 import { DebugConfigurationProviderTriggerKind } from '../../contrib/debug/common/debug.js';
 import { ExtensionDescriptionRegistry } from '../../services/extensions/common/extensionDescriptionRegistry.js';
 import { UIKind } from '../../services/extensions/common/extensionHostProtocol.js';
@@ -57,18 +56,9 @@ import { IExtHostAuthentication } from './extHostAuthentication.js';
 import { ExtHostBrowsers } from './extHostBrowsers.js';
 import { IExtHostBrowserTunnelProxy } from './extHostBrowserTunnelProxy.js';
 import { ExtHostBulkEdits } from './extHostBulkEdits.js';
-import { ExtHostChatAgents2 } from './extHostChatAgents2.js';
 import { ExtHostChatArtifactIntegrations } from './extHostChatArtifactIntegrations.js';
-import { ExtHostChatContext } from './extHostChatContext.js';
-import { ExtHostChatDebug } from './extHostChatDebug.js';
-import { ExtHostChatInputNotification } from './extHostChatInputNotification.js';
-import { ExtHostChatOutputRenderer } from './extHostChatOutputRenderer.js';
-import { ExtHostChatQuota } from './extHostChatQuota.js';
-import { ExtHostChatSessions } from './extHostChatSessions.js';
-import { ExtHostChatStatus } from './extHostChatStatus.js';
 import { ExtHostClipboard } from './extHostClipboard.js';
 import { ExtHostEditorInsets } from './extHostCodeInsets.js';
-import { ExtHostCodeMapper } from './extHostCodeMapper.js';
 import { IExtHostCommands } from './extHostCommands.js';
 import { createExtHostComments } from './extHostComments.js';
 import { ExtHostConfigProvider, IExtHostConfiguration } from './extHostConfiguration.js';
@@ -95,8 +85,6 @@ import { IExtHostInitDataService } from './extHostInitDataService.js';
 import { ExtHostInteractive } from './extHostInteractive.js';
 import { ExtHostLabelService } from './extHostLabelService.js';
 import { ExtHostLanguageFeatures } from './extHostLanguageFeatures.js';
-import { IExtHostLanguageModels } from './extHostLanguageModels.js';
-import { ExtHostLanguageModelTools } from './extHostLanguageModelTools.js';
 import { ExtHostLanguages } from './extHostLanguages.js';
 import { IExtHostLocalizationService } from './extHostLocalizationService.js';
 import { IExtHostManagedSockets } from './extHostManagedSockets.js';
@@ -151,12 +139,30 @@ export interface IExtensionRegistries {
     all: ExtensionDescriptionRegistry;
 }
 
+type ExtensionApi = Omit<typeof vscode, 'window' | 'chat' | 'lm' | 'interactive'> & {
+    window: Omit<
+        typeof vscode.window,
+        'createChatStatusItem' | 'activeChatPanelSessionResource' | 'onDidChangeActiveChatPanelSessionResource'
+    >;
+    chat: Pick<typeof vscode.chat, 'registerRemoteAgentHost' | 'registerArtifactIntegrationProvider'>;
+    lm: Pick<
+        typeof vscode.lm,
+        | 'embeddingModels'
+        | 'onDidChangeEmbeddingModels'
+        | 'registerEmbeddingsProvider'
+        | 'computeEmbeddings'
+        | 'registerMcpServerDefinitionProvider'
+        | 'onDidChangeMcpServerDefinitions'
+        | 'mcpServerDefinitions'
+    >;
+};
+
 export interface IExtensionApiFactory {
     (
         extension: IExtensionDescription,
         extensionInfo: IExtensionRegistries,
         configProvider: ExtHostConfigProvider
-    ): typeof vscode;
+    ): ExtensionApi;
 }
 
 export function getTerminalInternalOptions(
@@ -199,7 +205,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
     const extHostBrowserTunnelProxy = accessor.get(IExtHostBrowserTunnelProxy);
     const extHostProgress = accessor.get(IExtHostProgress);
     const extHostAuthentication = accessor.get(IExtHostAuthentication);
-    const extHostLanguageModels = accessor.get(IExtHostLanguageModels);
     const extHostMcp = accessor.get(IExtHostMpcService);
     const extHostDataChannels = accessor.get(IExtHostDataChannels);
     const extHostMeteredConnection = accessor.get(IExtHostMeteredConnection);
@@ -226,7 +231,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
     rpcProtocol.set(ExtHostContext.ExtHostBrowserTunnelProxy, extHostBrowserTunnelProxy);
     rpcProtocol.set(ExtHostContext.ExtHostProgress, extHostProgress);
     rpcProtocol.set(ExtHostContext.ExtHostAuthentication, extHostAuthentication);
-    rpcProtocol.set(ExtHostContext.ExtHostChatProvider, extHostLanguageModels);
     rpcProtocol.set(ExtHostContext.ExtHostDataChannels, extHostDataChannels);
     rpcProtocol.set(ExtHostContext.ExtHostMeteredConnection, extHostMeteredConnection);
     rpcProtocol.set(ExtHostContext.ExtHostGitExtension, extHostGitExtensionService);
@@ -348,7 +352,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             extHostTelemetry
         )
     );
-    const extHostCodeMapper = rpcProtocol.set(ExtHostContext.ExtHostCodeMapper, new ExtHostCodeMapper(rpcProtocol));
     const extHostFileSystem = rpcProtocol.set(
         ExtHostContext.ExtHostFileSystem,
         new ExtHostFileSystem(rpcProtocol, extHostLanguageFeatures)
@@ -419,10 +422,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
         ExtHostContext.ExtHostProfileContentHandlers,
         new ExtHostProfileContentHandlers(rpcProtocol)
     );
-    const extHostChatOutputRenderer = rpcProtocol.set(
-        ExtHostContext.ExtHostChatOutputRenderer,
-        new ExtHostChatOutputRenderer(rpcProtocol, extHostWebviews)
-    );
     rpcProtocol.set(
         ExtHostContext.ExtHostInteractive,
         new ExtHostInteractive(
@@ -433,33 +432,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             extHostLogService
         )
     );
-    const extHostLanguageModelTools = rpcProtocol.set(
-        ExtHostContext.ExtHostLanguageModelTools,
-        new ExtHostLanguageModelTools(rpcProtocol, extHostLanguageModels)
-    );
-    const extHostChatSessions = rpcProtocol.set(
-        ExtHostContext.ExtHostChatSessions,
-        new ExtHostChatSessions(extHostCommands, extHostLanguageModels, rpcProtocol, extHostLogService)
-    );
-    const extHostChatAgents2 = rpcProtocol.set(
-        ExtHostContext.ExtHostChatAgents2,
-        new ExtHostChatAgents2(
-            rpcProtocol,
-            extHostLogService,
-            extHostCommands,
-            extHostDocuments,
-            extHostDocumentsAndEditors,
-            extHostLanguageModels,
-            extHostDiagnostics,
-            extHostLanguageModelTools,
-            extHostChatSessions
-        )
-    );
-    const extHostChatContext = rpcProtocol.set(
-        ExtHostContext.ExtHostChatContext,
-        new ExtHostChatContext(rpcProtocol, extHostCommands, extHostEditorTabs)
-    );
-    const extHostChatDebug = rpcProtocol.set(ExtHostContext.ExtHostChatDebug, new ExtHostChatDebug(rpcProtocol));
     const extHostRemoteAgentHosts = new ExtHostRemoteAgentHosts(rpcProtocol);
     const extHostAiRelatedInformation = rpcProtocol.set(
         ExtHostContext.ExtHostAiRelatedInformation,
@@ -480,7 +452,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
     const extHostSpeech = rpcProtocol.set(ExtHostContext.ExtHostSpeech, new ExtHostSpeech(rpcProtocol));
     const extHostEmbeddings = rpcProtocol.set(ExtHostContext.ExtHostEmbeddings, new ExtHostEmbeddings(rpcProtocol));
     const extHostBrowsers = rpcProtocol.set(ExtHostContext.ExtHostBrowsers, new ExtHostBrowsers(rpcProtocol));
-    const extHostChatQuota = rpcProtocol.set(ExtHostContext.ExtHostChatQuota, new ExtHostChatQuota(rpcProtocol));
 
     rpcProtocol.set(ExtHostContext.ExtHostMcp, accessor.get(IExtHostMpcService));
 
@@ -493,8 +464,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
     const extHostClipboard = new ExtHostClipboard(rpcProtocol);
     const extHostMessageService = new ExtHostMessageService(rpcProtocol, extHostLogService);
     const extHostDialogs = new ExtHostDialogs(rpcProtocol);
-    const extHostChatStatus = new ExtHostChatStatus(rpcProtocol);
-    const extHostChatInputNotification = new ExtHostChatInputNotification(rpcProtocol);
 
     // Register API-ish commands
     ExtHostApiCommands.register(extHostCommands);
@@ -503,7 +472,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
         extension: IExtensionDescription,
         extensionInfo: IExtensionRegistries,
         configProvider: ExtHostConfigProvider
-    ): typeof vscode {
+    ): ExtensionApi {
         // Wraps an event with error handling and telemetry so that we know what extension fails
         // handling events. This will prevent us from reporting this as "our" error-telemetry and
         // allows for better blaming
@@ -1394,7 +1363,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
         };
 
         // namespace: window
-        const window: typeof vscode.window = {
+        const window: ExtensionApi['window'] = {
             get activeTextEditor() {
                 return extHostEditors.getActiveTextEditor();
             },
@@ -1880,22 +1849,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             get nativeHandle(): Uint8Array | undefined {
                 checkProposedApiEnabled(extension, 'nativeWindowHandle');
                 return extHostWindow.nativeHandle;
-            },
-            createChatStatusItem: (id: string) => {
-                checkProposedApiEnabled(extension, 'chatStatusItem');
-                return extHostChatStatus.createChatStatusItem(extension, id);
-            },
-            get activeChatPanelSessionResource() {
-                checkProposedApiEnabled(extension, 'chatParticipantPrivate');
-                return extHostChatAgents2.activeChatPanelSessionResource;
-            },
-            onDidChangeActiveChatPanelSessionResource: (listeners, thisArgs?, disposables?) => {
-                checkProposedApiEnabled(extension, 'chatParticipantPrivate');
-                return _asExtensionEvent(extHostChatAgents2.onDidChangeActiveChatPanelSessionResource)(
-                    listeners,
-                    thisArgs,
-                    disposables
-                );
             },
             get browserTabs() {
                 checkProposedApiEnabled(extension, 'browser');
@@ -2725,14 +2678,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             }
         };
 
-        // namespace: interactive
-        const interactive: typeof vscode.interactive = {
-            transferActiveChat(toWorkspace: vscode.Uri): PromiseLike<void> {
-                checkProposedApiEnabled(extension, 'interactive');
-                return extHostChatAgents2.transferActiveChat(toWorkspace);
-            }
-        };
-
         // namespace: ai
         const ai: typeof vscode.ai = {
             getRelatedInformation(
@@ -2759,243 +2704,20 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             }
         };
 
-        // namespace: chatregisterMcpServerDefinitionProvider
-        const chat: typeof vscode.chat = {
-            registerArtifactIntegrationProvider(id: string, provider: vscode.ChatArtifactIntegrationProvider) {
-                checkProposedApiEnabled(extension, 'chatArtifactIntegrations');
-                return extHostChatArtifactIntegrations.registerProvider(extension, id, provider);
-            },
-            registerMappedEditsProvider(_selector: vscode.DocumentSelector, _provider: vscode.MappedEditsProvider) {
-                checkProposedApiEnabled(extension, 'mappedEditsProvider');
-                // no longer supported
-                return { dispose() {} };
-            },
-            registerMappedEditsProvider2(provider: vscode.MappedEditsProvider2) {
-                checkProposedApiEnabled(extension, 'mappedEditsProvider');
-                return extHostCodeMapper.registerMappedEditsProvider(extension, provider);
-            },
-            createChatParticipant(id: string, handler: vscode.ChatExtendedRequestHandler) {
-                return extHostChatAgents2.createChatAgent(extension, id, handler);
-            },
-            createDynamicChatParticipant(
-                id: string,
-                dynamicProps: vscode.DynamicChatParticipantProps,
-                handler: vscode.ChatExtendedRequestHandler
-            ): vscode.ChatParticipant {
-                checkProposedApiEnabled(extension, 'chatParticipantPrivate');
-                return extHostChatAgents2.createDynamicChatAgent(extension, id, dynamicProps, handler);
-            },
-            registerChatParticipantDetectionProvider(provider: vscode.ChatParticipantDetectionProvider) {
-                checkProposedApiEnabled(extension, 'chatParticipantPrivate');
-                return extHostChatAgents2.registerChatParticipantDetectionProvider(extension, provider);
-            },
-            onDidDisposeChatSession: (listeners, thisArgs?, disposables?) => {
-                checkProposedApiEnabled(extension, 'chatParticipantPrivate');
-                return _asExtensionEvent(extHostChatAgents2.onDidDisposeChatSession)(listeners, thisArgs, disposables);
-            },
-            updateQuotas: (quotas: vscode.ChatQuotaSnapshots) => {
-                checkProposedApiEnabled(extension, 'chatParticipantPrivate');
-                extHostChatQuota.updateQuotas(quotas);
-            },
-            registerChatSessionItemProvider: (chatSessionType: string, provider: vscode.ChatSessionItemProvider) => {
-                checkProposedApiEnabled(extension, 'chatSessionsProvider');
-                extHostApiDeprecation.report(
-                    'chat.registerChatSessionItemProvider',
-                    extension,
-                    `Please migrate to the new chat session controller API`,
-                    { usageId: chatSessionType }
-                );
-                return extHostChatSessions.registerChatSessionItemProvider(extension, chatSessionType, provider);
-            },
-            createChatSessionItemController: (
-                chatSessionType: string,
-                refreshHandler: (token: vscode.CancellationToken) => PromiseLike<void>
-            ) => {
-                checkProposedApiEnabled(extension, 'chatSessionsProvider');
-                return extHostChatSessions.createChatSessionItemController(extension, chatSessionType, refreshHandler);
-            },
-            registerChatSessionContentProvider(
-                scheme: string,
-                provider: vscode.ChatSessionContentProvider,
-                chatParticipant: vscode.ChatParticipant,
-                capabilities?: vscode.ChatSessionCapabilities
-            ) {
-                checkProposedApiEnabled(extension, 'chatSessionsProvider');
-                return extHostChatSessions.registerChatSessionContentProvider(
-                    extension,
-                    scheme,
-                    chatParticipant,
-                    provider,
-                    capabilities
-                );
-            },
-            registerChatOutputRenderer: (viewType: string, renderer: vscode.ChatOutputRenderer) => {
-                checkProposedApiEnabled(extension, 'chatOutputRenderer');
-                return extHostChatOutputRenderer.registerChatOutputRenderer(extension, viewType, renderer);
-            },
+        // namespace: chat
+        const chat: ExtensionApi['chat'] = {
             registerRemoteAgentHost(host: vscode.RemoteAgentHost): vscode.Disposable {
                 checkProposedApiEnabled(extension, 'remoteAgentHost');
                 return extHostRemoteAgentHosts.registerRemoteAgentHost(extension, host);
             },
-            registerChatWorkspaceContextProvider(
-                id: string,
-                provider: vscode.ChatWorkspaceContextProvider
-            ): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatContextProvider');
-                return extHostChatContext.registerChatWorkspaceContextProvider(`${extension.id}-${id}`, provider);
-            },
-            registerChatAttachContextProvider(
-                id: string,
-                provider: vscode.ChatAttachContextProvider
-            ): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatContextProvider');
-                return extHostChatContext.registerChatAttachContextProvider(`${extension.id}-${id}`, provider);
-            },
-            registerChatTabContextProvider(
-                selector: vscode.TabSelector,
-                id: string,
-                provider: vscode.ChatTabContextProvider
-            ): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatContextProvider');
-                return extHostChatContext.registerChatTabContextProvider(selector, `${extension.id}-${id}`, provider);
-            },
-            registerChatExplicitContextProvider(
-                _id: string,
-                _provider: vscode.ChatAttachContextProvider
-            ): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatContextProvider');
-                return { dispose: () => {} };
-            },
-            registerChatResourceContextProvider(
-                _selector: vscode.DocumentSelector,
-                _id: string,
-                _provider: vscode.ChatTabContextProvider
-            ): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatContextProvider');
-                return { dispose: () => {} };
-            },
-            registerCustomAgentProvider(provider: vscode.ChatCustomAgentProvider): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.registerPromptFileProvider(extension, PromptsType.agent, provider);
-            },
-            registerInstructionsProvider(provider: vscode.ChatInstructionsProvider): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.registerPromptFileProvider(extension, PromptsType.instructions, provider);
-            },
-            registerPromptFileProvider(provider: vscode.ChatPromptFileProvider): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.registerPromptFileProvider(extension, PromptsType.prompt, provider);
-            },
-            registerSkillProvider(provider: vscode.ChatSkillProvider): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.registerPromptFileProvider(extension, PromptsType.skill, provider);
-            },
-            registerHookProvider(provider: vscode.ChatHookProvider): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.registerPromptFileProvider(extension, PromptsType.hook, provider);
-            },
-            registerChatDebugLogProvider(provider: vscode.ChatDebugLogProvider): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatDebug');
-                return extHostChatDebug.registerChatDebugLogProvider(provider);
-            },
-            onDidReceiveChatDebugEvent: (listener, thisArgs?, disposables?) => {
-                checkProposedApiEnabled(extension, 'chatDebug');
-                return extHostChatDebug.onDidAddCoreEvent(listener, thisArgs, disposables);
-            },
-            getCustomAgents(token: vscode.CancellationToken) {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.provideCustomAgents(token);
-            },
-            onDidChangeCustomAgents: (listener, thisArgs?, disposables?) => {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.onDidChangeCustomAgents(listener, thisArgs, disposables);
-            },
-            getInstructions(token: vscode.CancellationToken) {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.provideInstructions(token);
-            },
-            onDidChangeInstructions: (listener, thisArgs?, disposables?) => {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.onDidChangeInstructions(listener, thisArgs, disposables);
-            },
-            getSkills(token: vscode.CancellationToken) {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.provideSkills(token);
-            },
-            onDidChangeSkills: (listener, thisArgs?, disposables?) => {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.onDidChangeSkills(listener, thisArgs, disposables);
-            },
-            getSlashCommands(token: vscode.CancellationToken) {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.provideSlashCommands(token);
-            },
-            onDidChangeSlashCommands: (listener, thisArgs?, disposables?) => {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.onDidChangeSlashCommands(listener, thisArgs, disposables);
-            },
-            getHooks(token: vscode.CancellationToken) {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.provideHooks(token);
-            },
-            onDidChangeHooks: (listener, thisArgs?, disposables?) => {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.onDidChangeHooks(listener, thisArgs, disposables);
-            },
-            getPlugins(token: vscode.CancellationToken) {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.providePlugins(token);
-            },
-            onDidChangePlugins: (listener, thisArgs?, disposables?) => {
-                checkProposedApiEnabled(extension, 'chatPromptFiles');
-                return extHostChatAgents2.onDidChangePlugins(listener, thisArgs, disposables);
-            },
-            registerChatSessionCustomizationProvider(
-                chatSessionType: string,
-                metadata: vscode.ChatSessionCustomizationProviderMetadata,
-                provider: vscode.ChatSessionCustomizationProvider
-            ): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'chatSessionCustomizationProvider');
-                return extHostChatAgents2.registerChatSessionCustomizationProvider(
-                    extension,
-                    chatSessionType,
-                    metadata,
-                    provider
-                );
-            },
-            createInputNotification(id: string): vscode.ChatInputNotification {
-                checkProposedApiEnabled(extension, 'chatInputNotification');
-                return extHostChatInputNotification.createInputNotification(extension, id);
+            registerArtifactIntegrationProvider(id: string, provider: vscode.ChatArtifactIntegrationProvider) {
+                checkProposedApiEnabled(extension, 'chatArtifactIntegrations');
+                return extHostChatArtifactIntegrations.registerProvider(extension, id, provider);
             }
         };
 
         // namespace: lm
-        const lm: typeof vscode.lm = {
-            selectChatModels: (selector) => {
-                return extHostLanguageModels.selectLanguageModels(extension, selector ?? {});
-            },
-            onDidChangeChatModels: (listener, thisArgs?, disposables?) => {
-                return extHostLanguageModels.onDidChangeProviders(listener, thisArgs, disposables);
-            },
-            registerLanguageModelChatProvider: (vendor, provider) => {
-                return extHostLanguageModels.registerLanguageModelChatProvider(extension, vendor, provider);
-            },
-            get isModelProxyAvailable() {
-                checkProposedApiEnabled(extension, 'languageModelProxy');
-                return extHostLanguageModels.isModelProxyAvailable;
-            },
-            onDidChangeModelProxyAvailability: (listener, thisArgs?, disposables?) => {
-                checkProposedApiEnabled(extension, 'languageModelProxy');
-                return extHostLanguageModels.onDidChangeModelProxyAvailability(listener, thisArgs, disposables);
-            },
-            getModelProxy: () => {
-                checkProposedApiEnabled(extension, 'languageModelProxy');
-                return extHostLanguageModels.getModelProxy(extension);
-            },
-            registerLanguageModelProxyProvider: (provider) => {
-                checkProposedApiEnabled(extension, 'chatParticipantPrivate');
-                return extHostLanguageModels.registerLanguageModelProxyProvider(extension, provider);
-            },
+        const lm: ExtensionApi['lm'] = {
             // --- embeddings
             get embeddingModels() {
                 checkProposedApiEnabled(extension, 'embeddings');
@@ -3019,34 +2741,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
                     ? extHostEmbeddings.computeEmbeddings(embeddingsModel, input, token)
                     : extHostEmbeddings.computeEmbeddings(embeddingsModel, input, token);
             }) as typeof vscode.lm.computeEmbeddings,
-            registerTool<T>(name: string, tool: vscode.LanguageModelTool<T>) {
-                return extHostLanguageModelTools.registerTool(extension, name, tool);
-            },
-            registerToolDefinition<T>(
-                definition: vscode.LanguageModelToolDefinition,
-                tool: vscode.LanguageModelTool<T>
-            ) {
-                return extHostLanguageModelTools.registerToolDefinition(extension, definition, tool);
-            },
-            invokeTool<T>(
-                nameOrInfo: string | vscode.LanguageModelToolInformation,
-                parameters: vscode.LanguageModelToolInvocationOptions<T>,
-                token?: vscode.CancellationToken
-            ) {
-                if (typeof nameOrInfo !== 'string') {
-                    checkProposedApiEnabled(extension, 'chatParticipantAdditions');
-                }
-                return extHostLanguageModelTools.invokeTool(extension, nameOrInfo, parameters, token);
-            },
-            get tools() {
-                return extHostLanguageModelTools.getTools(extension);
-            },
-            fileIsIgnored(uri: vscode.Uri, token?: vscode.CancellationToken) {
-                return extHostLanguageModels.fileIsIgnored(extension, uri, token);
-            },
-            registerIgnoredFileProvider(provider: vscode.LanguageModelIgnoredFileProvider) {
-                return extHostLanguageModels.registerIgnoredFileProvider(extension, provider);
-            },
             registerMcpServerDefinitionProvider(id, provider) {
                 return extHostMcp.registerMcpConfigurationProvider(extension, id, provider);
             },
@@ -3057,10 +2751,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             get mcpServerDefinitions() {
                 checkProposedApiEnabled(extension, 'mcpServerDefinitions');
                 return extHostMcp.mcpServerDefinitions;
-            },
-            onDidChangeChatRequestTools(...args) {
-                checkProposedApiEnabled(extension, 'chatParticipantAdditions');
-                return _asExtensionEvent(extHostChatAgents2.onDidChangeChatRequestTools)(...args);
             }
         };
 
@@ -3076,7 +2766,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             }
         };
 
-        return <typeof vscode>{
+        return <ExtensionApi>{
             version: initData.version,
             // namespaces
             ai,
@@ -3087,7 +2777,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             debug,
             env,
             extensions,
-            interactive,
             l10n,
             languages,
             lm,

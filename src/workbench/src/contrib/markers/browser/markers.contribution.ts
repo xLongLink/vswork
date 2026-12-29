@@ -52,7 +52,6 @@ import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { Markers, MarkersContextKeys, MarkersViewMode } from '../common/markers.js';
 import { IMarkersView } from './markers.js';
 import { ProblemsAccessibilityHelp } from './markersAccessibilityHelp.js';
-import { MarkerChatContextContribution } from './markersChatContext.js';
 import { Marker, RelatedInformation, ResourceMarkers } from './markersModel.js';
 import { MarkersView } from './markersView.js';
 import Messages from './messages.js';
@@ -791,12 +790,6 @@ class MarkersStatusBarContributions extends Disposable implements IWorkbenchCont
 registerWorkbenchContribution2(
     MarkersStatusBarContributions.ID,
     MarkersStatusBarContributions,
-    WorkbenchPhase.AfterRestored
-);
-
-registerWorkbenchContribution2(
-    MarkerChatContextContribution.ID,
-    MarkerChatContextContribution,
     WorkbenchPhase.AfterRestored
 );
 

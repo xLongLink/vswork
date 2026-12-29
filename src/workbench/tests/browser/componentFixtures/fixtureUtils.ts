@@ -34,7 +34,6 @@ import '../../../src/browser/parts/auxiliarybar/media/auxiliaryBarPart.css';
 
 // Test service implementations
 import { Emitter, Event } from '@vswork/core/common/event.js';
-import { constObservable } from '@vswork/core/common/observable.js';
 import { mock } from '@vswork/core/tests/common/mock.js';
 import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
 import {
@@ -145,39 +144,12 @@ import {
     IWorkspaceTrustRequestService
 } from '@vswork/platform/workspace/common/workspaceTrust.js';
 
-import {
-    AgentHostModelRouterStatusService,
-    IAgentHostModelRouterStatusService
-} from '../../../src/contrib/chat/browser/agentSessions/agentHost/agentHostModelRouterStatusService.js';
-import {
-    AgentHostModelSourceStatusService,
-    IAgentHostModelSourceStatusService
-} from '../../../src/contrib/chat/browser/agentSessions/agentHost/agentHostModelSourceStatusService.js';
-import { ChatPasteTargetService } from '../../../src/contrib/chat/browser/attachments/chatPasteTargetService.js';
-import { IChatPasteTargetService } from '../../../src/contrib/chat/browser/chat.js';
-import { IChatPhoneInputPresenter } from '../../../src/contrib/chat/browser/widget/input/chatPhoneInputPresenter.js';
-import { IChatEditingService } from '../../../src/contrib/chat/common/editing/chatEditingService.js';
-import { IChatWindowService } from '../../../src/contrib/chatWindow/browser/chatWindow.js';
-import {
-    AGENT_FEEDBACK_NEW_SESSION_RESOURCE,
-    IAgentFeedbackService
-} from '../../../src/contrib/sessions/browser/agentFeedback.js';
-import { ICodeReviewService, PRReviewStateKind } from '../../../src/contrib/sessions/browser/codeReviewService.js';
-import { ISessionsService } from '../../../src/contrib/sessions/browser/sessionsService.js';
-import { ISessionsManagementService } from '../../../src/contrib/sessions/common/sessionsManagement.js';
 import { IActivityService } from '../../../src/services/activity/common/activity.js';
-import { IWorkbenchLayoutService } from '../../../src/services/layout/browser/layoutService.js';
 import {
     AccountPolicyGateState,
     IAccountPolicyGateService
 } from '../../../src/services/policies/common/accountPolicyService.js';
 import { IPreferencesService } from '../../../src/services/preferences/common/preferences.js';
-import { SessionHost, SessionHostKind } from '../../../src/services/sessions/browser/sessionHost.js';
-import { ISessionsHostLayoutService } from '../../../src/services/sessions/browser/sessionsHostLayoutService.js';
-import {
-    ISessionChangesStatsCache,
-    SessionChangesStatsCache
-} from '../../../src/services/sessions/common/sessionChangesStatsCache.js';
 import { FileIconThemeData, FileIconThemeLoader } from '../../../src/services/themes/browser/fileIconThemeData.js';
 import { ColorThemeData } from '../../../src/services/themes/common/colorThemeData.js';
 import { ExtensionData } from '../../../src/services/themes/common/workbenchThemeService.js';
@@ -383,8 +355,6 @@ class NullStorageService implements IStorageService {
 // ============================================================================
 // Themes
 // ============================================================================
-
-import { mainWindow } from '@vswork/core/browser/window.js';
 
 import abyss from '../../../../extensions/theme-abyss/themes/abyss-color-theme.json' with { type: 'json' };
 // Bundle themes as text so the product JSONC parser handles comments and trailing commas.
@@ -1029,87 +999,6 @@ export function createEditorServices(
 
     define(ITextModelService, FixtureTextModelService);
 
-    defineInstance(IAgentFeedbackService, {
-        _serviceBrand: undefined,
-        onDidChangeFeedback: Event.None,
-        onDidChangeFeedbackVisibility: Event.None,
-        onDidChangeNavigation: Event.None,
-        onDidChangeFeedbackScope: Event.None,
-        activeFeedbackSessionResource: constObservable(AGENT_FEEDBACK_NEW_SESSION_RESOURCE),
-        onDidAddFeedback: Event.None,
-        onDidConvertFeedback: Event.None,
-        onDidAddReply: Event.None,
-        onDidSubmitFeedback: Event.None,
-        onDidRevealSessionComment: Event.None,
-        addFeedback: () => undefined!,
-        removeFeedback: () => {},
-        updateFeedback: () => {},
-        updateFeedbackSourcePullRequest: () => {},
-        acceptFeedback: () => {},
-        addReply: () => {},
-        getFeedback: () => [],
-        isAgentHostSession: () => false,
-        showFeedbackInEditor: () => {},
-        hideFeedbackInEditor: () => {},
-        getVisibleResolvedFeedbackIds: () => new Set(),
-        hasLoadedFeedback: () => true,
-        getSessionForFile: () => undefined,
-        getChatChanges: () => [],
-        getFeedbackSessionResource: () => undefined,
-        registerFeedbackResourceScope: () => toDisposable(() => {}),
-        getMostRecentSessionForResource: () => undefined,
-        revealFeedback: async () => {},
-        revealSessionComment: async () => {},
-        getNextFeedback: () => undefined,
-        getNextNavigableItem: () => undefined,
-        setNavigationAnchor: () => {},
-        getNavigationBearing: () => ({ activeIdx: -1, totalCount: 0 }),
-        clearFeedback: () => {},
-        markFeedbackSubmitted: () => {},
-        submitFeedback: () => Promise.resolve(false),
-        addFeedbackAndSubmit: async () => {},
-        setFeedbackResolved: () => {}
-    });
-
-    definePartialInstance(IChatEditingService, {
-        _serviceBrand: undefined,
-        editingSessionsObs: constObservable([]),
-        startOrContinueGlobalEditingSession: () => undefined!,
-        getEditingSession: () => undefined
-    });
-
-    definePartialInstance(ISessionsManagementService, {
-        _serviceBrand: undefined,
-        getSession: () => undefined,
-        getSessions: () => []
-    });
-
-    definePartialInstance(ISessionsService, {
-        _serviceBrand: undefined,
-        // The main window's host, which shows no session.
-        gridHost: new SessionHost({
-            kind: SessionHostKind.MainWindow,
-            parent: undefined,
-            session: constObservable(undefined),
-            chat: constObservable(undefined),
-            contextKeyService: () => {
-                throw new Error('The fixture grid host binds no context keys');
-            },
-            windowId: constObservable(mainWindow.vscodeWindowId)
-        })
-    });
-
-    // The real cache: it only reads and writes the (null) storage service, and
-    // the changes pill it feeds reads it directly.
-    define(ISessionChangesStatsCache, SessionChangesStatsCache);
-
-    definePartialInstance(ICodeReviewService, {
-        _serviceBrand: undefined,
-        getPRReviewState: () => constObservable({ kind: PRReviewStateKind.None }),
-        resolvePRReviewThread: async () => {},
-        markPRReviewCommentConverted: () => {}
-    });
-
     definePartialInstance(IPreferencesService, {
         _serviceBrand: undefined,
         openSettings: () => Promise.resolve(undefined)
@@ -1130,23 +1019,6 @@ export function createEditorServices(
             serviceIdentifiers.push(id);
         }
     });
-
-    // The Agents workbench is its own session host layout, with itself as the docked side pane. Unless a fixture defines
-    // one, resolve the host layout to the fixture's workbench layout service the same way, when it is first used.
-    if (!services.has(ISessionsHostLayoutService)) {
-        services.set(
-            ISessionsHostLayoutService,
-            new Proxy(
-                {},
-                {
-                    get: (_target, property) => {
-                        const layout = instantiationService.get(IWorkbenchLayoutService);
-                        return property === 'sidePane' ? layout : (Reflect.get(layout, property) as unknown);
-                    }
-                }
-            ) as ISessionsHostLayoutService
-        );
-    }
 
     // Pass `_properDispose: true` so the underlying `InstantiationService`'s
     // dispose runs, which disposes services it instantiated lazily from
@@ -1184,8 +1056,6 @@ export function createEditorServices(
  */
 export function registerWorkbenchServices(registration: ServiceRegistration): void {
     registration.defineInstance(IManagedSettingsService, new NullManagedSettingsService());
-    registration.define(IAgentHostModelSourceStatusService, AgentHostModelSourceStatusService);
-    registration.define(IAgentHostModelRouterStatusService, AgentHostModelRouterStatusService);
     const accountPolicyGateService = {
         _serviceBrand: undefined,
         gateInfo: { state: AccountPolicyGateState.Inactive },
@@ -1193,8 +1063,6 @@ export function registerWorkbenchServices(registration: ServiceRegistration): vo
         async whenInitialized(): Promise<void> {}
     };
     registration.defineInstance(IAccountPolicyGateService, accountPolicyGateService);
-    // No chat windows: the command center's session widget asks for one only as the user picks a session
-    registration.definePartialInstance(IChatWindowService, { getWindow: () => undefined });
     registration.definePartialInstance(IUserDataProfileService, {
         currentProfile: toUserDataProfile(
             'default',
@@ -1246,21 +1114,6 @@ export function registerWorkbenchServices(registration: ServiceRegistration): vo
     // View panes render their title badge from the activity service; fixtures show none
     registration.defineInstance(IActivityService, new TestActivityService());
 
-    // No-op phone presenter so chat-input fixtures don't crash on
-    // `chatPhoneInputPresenter.enabled.get()`. The real impl is in
-    // `vs/sessions` and only attaches in the agents window — desktop
-    // fixtures see the no-op (`enabled === false`, sheet calls resolve
-    // immediately) which matches desktop runtime behavior.
-    registration.defineInstance(IChatPhoneInputPresenter, {
-        _serviceBrand: undefined,
-        enabled: constObservable(false),
-        registerSessionModelPicker: () => ({ dispose: () => {} }),
-        getSessionModelPicker: () => undefined,
-        showCombinedModeAndModelSheet: () => Promise.resolve(),
-        setImpl: () => ({ dispose: () => {} })
-    });
-
-    // Chat-input fixtures use trusted workspace and folder state.
     registration.defineInstance(
         IWorkspaceTrustManagementService,
         new (class extends mock<IWorkspaceTrustManagementService>() {
@@ -1283,10 +1136,6 @@ export function registerWorkbenchServices(registration: ServiceRegistration): vo
             }
         })()
     );
-
-    // Chat inputs register themselves as paste targets while rendering; the real
-    // service is a plain registry with no dependencies, so use it directly.
-    registration.defineInstance(IChatPasteTargetService, new ChatPasteTargetService());
 }
 
 // ============================================================================

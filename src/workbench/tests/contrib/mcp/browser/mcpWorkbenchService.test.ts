@@ -23,7 +23,6 @@ import { mock, upcastPartial } from '@vswork/core/tests/common/mock.js';
 import { runWithFakedTimers } from '@vswork/core/tests/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
-import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
     ConfigurationTarget,
     IConfigurationService,
@@ -40,7 +39,6 @@ import {
     IMcpGalleryManifestService,
     McpGalleryManifestStatus
 } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
-import { McpGalleryServerUrlError } from '@vswork/platform/mcp/common/mcpGalleryService.js';
 import {
     GalleryMcpServerStatus,
     IAllowedMcpServersService,
@@ -84,16 +82,11 @@ import {
 } from '@vswork/platform/workspace/common/workspace.js';
 import * as sinon from 'sinon';
 
-import {
-    AICustomizationManagementCommands,
-    AICustomizationManagementSection,
-    IAICustomizationMarketplaceOpenTarget
-} from '../../../../src/contrib/chat/common/aiCustomizationWorkspaceService.js';
-import { ContributionEnablementState } from '../../../../src/contrib/chat/common/enablement.js';
 import { IExtensionsWorkbenchService } from '../../../../src/contrib/extensions/common/extensions.js';
 import { McpServerEditorInput } from '../../../../src/contrib/mcp/browser/mcpServerEditorInput.js';
 import { McpWorkbenchService } from '../../../../src/contrib/mcp/browser/mcpWorkbenchService.js';
 import { InstalledMcpServersDiscovery } from '../../../../src/contrib/mcp/common/discovery/installedMcpServersDiscovery.js';
+import { ContributionEnablementState } from '../../../../src/contrib/mcp/common/enablement.js';
 import { McpRegistry } from '../../../../src/contrib/mcp/common/mcpRegistry.js';
 import { IMcpRegistry } from '../../../../src/contrib/mcp/common/mcpRegistryTypes.js';
 import { McpService } from '../../../../src/contrib/mcp/common/mcpService.js';
@@ -461,7 +454,7 @@ suite('McpWorkbenchService', () => {
         store.add(configurationService.onDidChangeConfigurationEmitter);
         const allowedMcpServersService = store.add(new AllowedMcpServersService(configurationService));
         const openedEditors: McpServerEditorInput[] = [];
-        const marketplaceTargets: IAICustomizationMarketplaceOpenTarget[] = [];
+        const marketplaceTargets: unknown[] = [];
         const extensionSearches: { searchValue: string; preserveFocus?: boolean }[] = [];
         const warnings: string[] = [];
         const errors: Parameters<INotificationService['error']>[0][] = [];
@@ -510,21 +503,6 @@ suite('McpWorkbenchService', () => {
             [IConfigurationService, configurationService],
             [ITelemetryService, telemetryService],
             [ILogService, logService],
-            [
-                ICommandService,
-                new (class extends mock<ICommandService>() {
-                    override executeCommand<T>(
-                        id: string,
-                        target: IAICustomizationMarketplaceOpenTarget
-                    ): Promise<T | undefined> {
-                        return asPromise(() => {
-                            assert.strictEqual(id, AICustomizationManagementCommands.OpenMarketplace);
-                            marketplaceTargets.push(target);
-                            return undefined;
-                        });
-                    }
-                })()
-            ],
             [
                 IExtensionsWorkbenchService,
                 upcastPartial<IExtensionsWorkbenchService>({
@@ -1955,100 +1933,6 @@ suite('McpWorkbenchService', () => {
         );
     });
 
-    test('by-name link resolves while the gallery manifest is initializing', async () => {
-        const { service, galleryService, openedEditors, marketplaceTargets } = await createFixture([]);
-        const initialized = new DeferredPromise<void>();
-        const enabled = sinon.stub(galleryService, 'isEnabled').returns(false);
-        const lookup = sinon.stub(galleryService, 'resolveMcpServersFromGallery').callsFake(async () => {
-            await initialized.p;
-            enabled.returns(true);
-            return new Map([['startup', found(createGallery('startup'))]]);
-        });
-        const opening = service.handleURL(URI.parse('vscode:mcp/by-name/startup'));
-        await initialized.complete();
-        await opening;
-        assert.deepStrictEqual(
-            { lookups: lookup.callCount, opened: openedEditors.length, targets: marketplaceTargets },
-            {
-                lookups: 1,
-                opened: 0,
-                targets: [
-                    {
-                        section: AICustomizationManagementSection.McpServers,
-                        mcpServer: { name: 'startup', registryUrl: undefined },
-                        preserveFocus: undefined
-                    }
-                ]
-            }
-        );
-    });
-
-    test('missing gallery names still redirect to current marketplace sources', async () => {
-        const { service, galleryService, openedEditors, marketplaceTargets } = await createFixture([]);
-        galleryService.autoResolve = true;
-        const handled = await service.handleURL(URI.parse('vscode:mcp/by-name/com.figma.mcp/mcp'));
-        assert.deepStrictEqual(
-            { handled, opened: openedEditors.length, targets: marketplaceTargets },
-            {
-                handled: true,
-                opened: 0,
-                targets: [
-                    {
-                        section: AICustomizationManagementSection.McpServers,
-                        mcpServer: { name: 'com.figma.mcp/mcp', registryUrl: 'https://api.mcp.github.com' }
-                    }
-                ]
-            }
-        );
-    });
-
-    test('Agents window Netdata Insiders link opens Customizations instead of the legacy editor (#344496)', async () => {
-        const { service, galleryService, openedEditors, marketplaceTargets } = await createFixture([]);
-        galleryService.queryItems = [
-            {
-                ...createGallery('io.github.netdata/mcp-server'),
-                displayName: 'Netdata',
-                galleryUrl: 'https://api.mcp.github.com'
-            }
-        ];
-        galleryService.autoResolve = true;
-
-        const handled = await service.handleURL(URI.parse('vscode-insiders:mcp/by-name/io.github.netdata/mcp-server'));
-
-        assert.deepStrictEqual(
-            { handled, opened: openedEditors.length, targets: marketplaceTargets },
-            {
-                handled: true,
-                opened: 0,
-                targets: [
-                    {
-                        section: AICustomizationManagementSection.McpServers,
-                        mcpServer: { name: 'io.github.netdata/mcp-server', registryUrl: 'https://api.mcp.github.com' },
-                        preserveFocus: undefined
-                    }
-                ]
-            }
-        );
-    });
-
-    test('MCP search redirects to Customizations without opening an editor', async () => {
-        const { service, openedEditors, marketplaceTargets } = await createFixture([]);
-        await service.openSearch('figma');
-        assert.deepStrictEqual(
-            { opened: openedEditors.length, targets: marketplaceTargets },
-            {
-                opened: 0,
-                targets: [
-                    {
-                        section: AICustomizationManagementSection.McpServers,
-                        searchQuery: '@type:mcp figma',
-                        preserveFocus: undefined
-                    }
-                ]
-            }
-        );
-    });
-
     for (const enabled of [false, undefined]) {
         test(`MCP search preserves Extensions search and focus when Browse is ${enabled}`, async () => {
             const { service, configurationService, marketplaceTargets, extensionSearches } = await createFixture([]);
@@ -2063,35 +1947,6 @@ suite('McpWorkbenchService', () => {
             );
         });
     }
-
-    test('opening gallery details respects changes to Browse enablement', async () => {
-        const { service, configurationService, galleryService, openedEditors, marketplaceTargets } =
-            await createFixture([]);
-        const gallery = createGallery('com.figma.mcp/mcp');
-        galleryService.queryItems = [gallery];
-        const server = await service.getMcpServerFromGallery(gallery.name);
-        assert.ok(server);
-        await configurationService.setUserConfiguration(
-            CustomizationMarketplaceConfiguration.MarketplaceEnabled,
-            false
-        );
-        await service.open(server);
-        await configurationService.setUserConfiguration(CustomizationMarketplaceConfiguration.MarketplaceEnabled, true);
-        await service.open(server, { preserveFocus: true });
-        assert.deepStrictEqual(
-            { editors: openedEditors.map((editor) => editor.mcpServer.gallery), targets: marketplaceTargets },
-            {
-                editors: [gallery],
-                targets: [
-                    {
-                        section: AICustomizationManagementSection.McpServers,
-                        mcpServer: { name: gallery.name, registryUrl: undefined },
-                        preserveFocus: true
-                    }
-                ]
-            }
-        );
-    });
 
     test('disabling Browse during a link lookup preserves the legacy editor', async () => {
         const { service, configurationService, galleryService, openedEditors, marketplaceTargets } =
@@ -2195,31 +2050,6 @@ suite('McpWorkbenchService', () => {
         );
     });
 
-    test('obsolete gallery URLs and empty name links open Browse with a warning', async () => {
-        const { service, galleryService, openedEditors, marketplaceTargets, warnings, errors } = await createFixture(
-            []
-        );
-        galleryService.getMcpServerError = new McpGalleryServerUrlError();
-        const handled = await Promise.all([
-            service.handleURL(URI.parse('vscode:mcp/registry.example.test/obsolete')),
-            service.handleURL(URI.parse('vscode:mcp/by-name/'))
-        ]);
-        assert.deepStrictEqual(
-            { handled, opened: openedEditors.length, targets: marketplaceTargets, warnings: warnings.length, errors },
-            {
-                handled: [true, true],
-                opened: 0,
-                targets: Array.from({ length: 2 }, () => ({
-                    section: AICustomizationManagementSection.McpServers,
-                    searchQuery: '@type:mcp',
-                    preserveFocus: undefined
-                })),
-                warnings: 2,
-                errors: []
-            }
-        );
-    });
-
     test('gallery URL transport failures do not redirect to Browse', async () => {
         const { service, galleryService, marketplaceTargets, warnings, errors } = await createFixture([]);
         const error = new Error('registry unavailable');
@@ -2228,45 +2058,6 @@ suite('McpWorkbenchService', () => {
         assert.deepStrictEqual(
             { targets: marketplaceTargets, warnings, errors },
             { targets: [], warnings: [], errors: [error] }
-        );
-    });
-
-    test('by-name link skips gallery resolution when no gallery is configured', async () => {
-        const { service, galleryService, manifestService, marketplaceTargets, warnings } = await createFixture([]);
-        galleryService.enabled = false;
-        manifestService.manifest = null;
-        await service.handleURL(URI.parse('vscode:mcp/by-name/com.figma.mcp/mcp'));
-        assert.deepStrictEqual(
-            { requests: galleryService.requestCount, targets: marketplaceTargets, warnings },
-            {
-                requests: 0,
-                targets: [
-                    { section: AICustomizationManagementSection.McpServers, mcpServer: { name: 'com.figma.mcp/mcp' } }
-                ],
-                warnings: []
-            }
-        );
-    });
-
-    test('gallery lookup failures do not block a by-name redirect', async () => {
-        const { service, galleryService, manifestService, marketplaceTargets, warnings, logService } =
-            await createFixture([]);
-        manifestService.manifest = { version: '1', url: 'https://custom.registry.test', resources: [] };
-        const opening = service.handleURL(URI.parse('vscode:mcp/by-name/com.figma.mcp/mcp'));
-        await complete(await galleryService.nextRequest(), new Map([['com.figma.mcp/mcp', failed()]]));
-        await opening;
-        assert.deepStrictEqual(
-            { targets: marketplaceTargets, warnings: warnings.length, errors: logService.errors },
-            {
-                targets: [
-                    {
-                        section: AICustomizationManagementSection.McpServers,
-                        mcpServer: { name: 'com.figma.mcp/mcp', registryUrl: 'https://custom.registry.test' }
-                    }
-                ],
-                warnings: 1,
-                errors: []
-            }
         );
     });
 
@@ -2334,91 +2125,6 @@ suite('McpWorkbenchService', () => {
                 );
             });
         }
-
-        test(`gallery ${source} link does not reuse an installed server's retired details`, async () => {
-            const local = createLocal('same');
-            const { service, galleryService, openedEditors, marketplaceTargets } = await createFixture([local]);
-            const gallery = { ...createGallery(local.name), galleryUrl: 'https://registry.example.test/servers/same' };
-            galleryService.queryItems = [gallery];
-            galleryService.autoResolve = source === 'name';
-            const link =
-                source === 'name'
-                    ? 'vscode:mcp/by-name/same'
-                    : source === 'url'
-                      ? 'vscode:mcp/registry.example.test/servers/same'
-                      : `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: local.name, command: 'node', gallery: true }))}`;
-            await service.handleURL(URI.parse(link));
-            assert.deepStrictEqual(
-                { opened: openedEditors.length, targets: marketplaceTargets },
-                {
-                    opened: 0,
-                    targets: [
-                        {
-                            section: AICustomizationManagementSection.McpServers,
-                            mcpServer: { name: gallery.name, registryUrl: gallery.galleryUrl },
-                            preserveFocus: undefined
-                        }
-                    ]
-                }
-            );
-        });
-
-        test(`gallery ${source} link can install alongside a same-name root server`, async () => {
-            const legacy = {
-                ...createLocal('same', LocalMcpServerScope.Workspace),
-                id: 'mcp.config.ws0.same',
-                mcpResource: URI.file('/workspace/.vscode/mcp.json')
-            };
-            const root = {
-                ...legacy,
-                id: 'workspace-dot-mcp.0.same',
-                mcpResource: URI.file('/workspace/.mcp.json'),
-                format: McpResourceFormat.WorkspaceRoot
-            };
-            const { service, galleryService, managementService, openedEditors, marketplaceTargets } =
-                await createFixture([root], McpAccessValue.All);
-            const gallery = { ...createGallery(root.name), galleryUrl: 'https://registry.example.test/servers/same' };
-            galleryService.queryItems = [gallery];
-            galleryService.autoResolve = source === 'name';
-            managementService.installFromGalleryResult = legacy;
-            const link =
-                source === 'name'
-                    ? 'vscode:mcp/by-name/same'
-                    : source === 'url'
-                      ? 'vscode:mcp/registry.example.test/servers/same'
-                      : `vscode:mcp/install?${encodeURIComponent(JSON.stringify({ name: root.name, command: 'node', gallery: true }))}`;
-            await service.handleURL(URI.parse(link));
-            assert.deepStrictEqual(
-                { opened: openedEditors.length, targets: marketplaceTargets },
-                {
-                    opened: 0,
-                    targets: [
-                        {
-                            section: AICustomizationManagementSection.McpServers,
-                            mcpServer: { name: gallery.name, registryUrl: gallery.galleryUrl },
-                            preserveFocus: undefined
-                        }
-                    ]
-                }
-            );
-            const candidate = (await service.getMcpServerFromGallery(gallery.name))!;
-            const before = { resource: candidate.local?.mcpResource.toString(), state: candidate.installState };
-            const installed = await service.install(candidate);
-            assert.deepStrictEqual(
-                {
-                    before,
-                    sameEditor: candidate === installed,
-                    installedResource: installed.local?.mcpResource.toString(),
-                    resources: service.local.map((server) => server.local?.mcpResource.toString()).sort()
-                },
-                {
-                    before: { resource: undefined, state: McpServerInstallState.Uninstalled },
-                    sameEditor: true,
-                    installedResource: legacy.mcpResource.toString(),
-                    resources: [root.mcpResource.toString(), legacy.mcpResource.toString()].sort()
-                }
-            );
-        });
     }
 
     test('excludes roots before installed precedence under all and registry-only access', async () => {

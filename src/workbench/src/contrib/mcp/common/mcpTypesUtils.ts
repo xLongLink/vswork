@@ -7,10 +7,9 @@ import { disposableTimeout, timeout } from '@vswork/core/common/async.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { CancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
 import { DisposableStore } from '@vswork/core/common/lifecycle.js';
-import { autorun, autorunSelfDisposable, IReader } from '@vswork/core/common/observable.js';
+import { autorun, autorunSelfDisposable } from '@vswork/core/common/observable.js';
 import { ILogger } from '@vswork/platform/log/common/log.js';
 
-import { ToolDataSource } from '../../chat/common/tools/languageModelToolsService.js';
 import {
     IMcpServer,
     IMcpServerStartOpts,
@@ -110,18 +109,6 @@ export async function startServerAndWaitForLiveTools(
     }
 
     return ok;
-}
-
-export function mcpServerToSourceData(server: IMcpServer, reader?: IReader): ToolDataSource {
-    const metadata = server.serverMetadata.read(reader);
-    return {
-        type: 'mcp',
-        serverLabel: metadata?.serverName,
-        instructions: metadata?.serverInstructions,
-        label: server.definition.label,
-        collectionId: server.collection.id,
-        definitionId: server.definition.id
-    };
 }
 
 /**

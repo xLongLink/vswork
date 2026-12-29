@@ -9,9 +9,8 @@ import { isLinux, isMacintosh, isWeb, language } from '@vswork/core/common/platf
 import { URI } from '@vswork/core/common/uri.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
 import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { ICommandService } from '@vswork/platform/commands/common/commands.js';
-import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
@@ -327,44 +326,6 @@ class GetStartedWithAccessibilityFeatures extends Action2 {
     }
 }
 
-class AskVSCodeCopilot extends Action2 {
-    static readonly ID = 'workbench.action.askVScode';
-
-    constructor() {
-        super({
-            id: AskVSCodeCopilot.ID,
-            title: localize2('askVScode', 'Ask @vscode'),
-            category: Categories.Help,
-            f1: true,
-            precondition: ContextKeyExpr.and(
-                ContextKeyExpr.equals('chatSetupHidden', false),
-                ContextKeyExpr.equals('chatSetupDisabledInWorkspace', false),
-                IsSessionsWindowContext.negate()
-            )
-        });
-    }
-
-    async run(accessor: ServicesAccessor): Promise<void> {
-        const commandService = accessor.get(ICommandService);
-        await commandService.executeCommand('workbench.action.chat.open', {
-            mode: 'agent',
-            query: '@vscode ',
-            isPartialQuery: true
-        });
-    }
-}
-
-MenuRegistry.appendMenuItem(MenuId.MenubarHelpMenu, {
-    command: { id: AskVSCodeCopilot.ID, title: localize2('askVScode', 'Ask @vscode') },
-    order: 7,
-    group: '1_welcome',
-    when: ContextKeyExpr.and(
-        ContextKeyExpr.equals('chatSetupHidden', false),
-        ContextKeyExpr.equals('chatSetupDisabledInWorkspace', false),
-        IsSessionsWindowContext.negate()
-    )
-});
-
 // --- Actions Registration
 
 if (KeybindingsReferenceAction.AVAILABLE) {
@@ -404,5 +365,3 @@ if (OpenPrivacyStatementUrlAction.AVAILABLE) {
 }
 
 registerAction2(GetStartedWithAccessibilityFeatures);
-
-registerAction2(AskVSCodeCopilot);

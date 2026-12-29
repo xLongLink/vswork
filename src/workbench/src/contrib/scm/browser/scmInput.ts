@@ -67,27 +67,16 @@ import {
     IMenuWorkbenchToolBarOptions,
     WorkbenchToolBar
 } from '@vswork/platform/actions/browser/toolbar.js';
-import {
-    Action2,
-    IMenuService,
-    MenuId,
-    MenuItemAction,
-    registerAction2
-} from '@vswork/platform/actions/common/actions.js';
+import { IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import {
-    ContextKeyExpr,
-    IContextKey,
-    IContextKeyService,
-    RawContextKey
-} from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
     IContextMenuService,
     IContextViewService,
     IOpenContextView
 } from '@vswork/platform/contextview/browser/contextView.js';
-import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { IMarkdownRendererService, openLinkFromMarkdown } from '@vswork/platform/markdown/browser/markdownRenderer.js';
@@ -99,9 +88,6 @@ import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.j
 
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
 import { AccessibilityCommandId } from '../../accessibility/common/accessibilityCommands.js';
-import { CHAT_SETUP_SUPPORT_ANONYMOUS_ACTION_ID } from '../../chat/browser/actions/chatActions.js';
-import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
-import { EditorDictation } from '../../codeEditor/browser/dictation/editorDictation.js';
 import { MenuPreventer } from '../../codeEditor/browser/menuPreventer.js';
 import { SelectionClipboardContributionID } from '../../codeEditor/browser/selectionClipboard.js';
 import {
@@ -760,7 +746,6 @@ export class SCMInputWidget {
                 CopyPasteController.ID,
                 DragAndDropController.ID,
                 DropIntoEditorController.ID,
-                EditorDictation.ID,
                 FormatOnType.ID,
                 ContentHoverController.ID,
                 GlyphHoverController.ID,
@@ -1056,45 +1041,5 @@ export class SCMInputWidget {
         this.disposables.dispose();
     }
 }
-
-registerAction2(
-    class extends Action2 {
-        constructor() {
-            super({
-                id: SCMInputWidgetCommandId.SetupAction,
-                title: localize('scmInputGenerateCommitMessage', 'Generate Commit Message'),
-                icon: Codicon.sparkle,
-                f1: false,
-                menu: {
-                    id: MenuId.SCMInputBox,
-                    when: ContextKeyExpr.and(
-                        ChatContextKeys.Setup.hidden.negate(),
-                        ChatContextKeys.Setup.disabledInWorkspace.negate(),
-                        ChatContextKeys.Setup.completed.negate(),
-                        ContextKeyExpr.equals('scmProvider', 'git')
-                    )
-                }
-            });
-        }
-
-        override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-            const commandService = accessor.get(ICommandService);
-
-            const result = await commandService.executeCommand(CHAT_SETUP_SUPPORT_ANONYMOUS_ACTION_ID, {
-                telemetrySource: 'scm'
-            });
-            if (!result) {
-                return;
-            }
-
-            const command = product.defaultChatAgent?.generateCommitMessageCommand;
-            if (!command) {
-                return;
-            }
-
-            await commandService.executeCommand(command, ...args);
-        }
-    }
-);
 
 setupSimpleEditorSelectionStyling('.scm-view .scm-editor-container');

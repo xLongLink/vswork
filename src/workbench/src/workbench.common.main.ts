@@ -137,6 +137,11 @@ import './services/dataChannel/browser/dataChannelService.js';
 import './services/github/browser/githubService.js';
 import './services/inlineCompletions/common/inlineCompletionsUnification.js';
 import './services/chat/common/chatEntitlementService.js';
+import {
+    AgentNetworkFilterService,
+    IAgentNetworkFilterService
+} from '@vswork/platform/networkFilter/common/networkFilterService.js';
+registerSingleton(IAgentNetworkFilterService, AgentNetworkFilterService, InstantiationType.Delayed);
 import './services/agentHost/common/agentHostResourceService.js';
 import './services/log/common/defaultLogLevels.js';
 
@@ -237,11 +242,8 @@ import './contrib/notebook/browser/notebook.contribution.js';
 import './contrib/speech/browser/speech.contribution.js';
 
 // Services used by the workbench and extension host
-import './contrib/chat/browser/chatServices.js';
-import './contrib/inlineChat/browser/inlineChat.contribution.js';
 
 import './contrib/mcp/browser/mcpServices.js';
-import './contrib/chat/browser/chatSessions/chatSessions.contribution.js';
 import './contrib/imageCarousel/browser/imageCarousel.contribution.js';
 
 // Screenshot Tool

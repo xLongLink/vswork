@@ -21,10 +21,6 @@ test('hover link colors preserve interaction fallbacks and apply overrides', asy
 			<div class="monaco-hover workbench-hover" style="position: relative">
 				<a data-testid="workbench" href="#">Workbench</a>
 			</div>
-			<div class="monaco-hover workbench-hover chat-customizations-hover" style="position: relative">
-				<table><tbody><tr><td><a data-testid="customizations" href="#">Customizations</a></td></tr></tbody></table>
-				<div class="hover-contents"><hr><p><a href="#">Browse</a><a data-testid="settings" href="#">Settings</a></p></div>
-			</div>
 		</div>
 	`);
     for (const css of [
@@ -32,8 +28,7 @@ test('hover link colors preserve interaction fallbacks and apply overrides', asy
         'src/editor/src/contrib/hover/browser/hover.css',
         'src/editor/src/contrib/parameterHints/browser/parameterHints.css',
         'src/editor/src/contrib/message/browser/messageController.css',
-        'src/platform/src/hover/browser/hover.css',
-        'src/workbench/src/contrib/chat/browser/aiCustomization/media/chatCustomizations.css'
+        'src/platform/src/hover/browser/hover.css'
     ]) {
         await page.addStyleTag({ path: fileURLToPath(new URL(`../../../../${css}`, import.meta.url)) });
     }
@@ -47,22 +42,17 @@ test('hover link colors preserve interaction fallbacks and apply overrides', asy
             );
         }, custom);
 
-        for (const name of ['editor', 'code', 'parameter', 'message', 'workbench', 'customizations', 'settings']) {
+        for (const name of ['editor', 'code', 'parameter', 'message', 'workbench']) {
             const link = page.getByTestId(name);
             await page.mouse.move(0, 0);
-            const fallback =
-                name === 'customizations'
-                    ? 'rgb(52, 86, 120)'
-                    : name === 'settings'
-                      ? 'rgb(120, 154, 188)'
-                      : 'rgb(18, 52, 86)';
+            const fallback = 'rgb(18, 52, 86)';
             await expect(link).toHaveCSS('color', custom ? 'rgb(171, 205, 239)' : fallback);
             await link.hover();
             await expect(link).toHaveCSS('color', custom ? 'rgb(171, 205, 239)' : 'rgb(101, 67, 33)');
             await page.mouse.down();
             expect(await link.evaluate((element) => element.closest('a')?.matches(':active'))).toBe(true);
             await expect(link).toHaveCSS('color', custom ? 'rgb(171, 205, 239)' : 'rgb(101, 67, 33)');
-            if (name === 'workbench' || name === 'customizations') {
+            if (name === 'workbench') {
                 await page.mouse.move(0, 0);
                 expect(
                     await link.evaluate((element) => ({

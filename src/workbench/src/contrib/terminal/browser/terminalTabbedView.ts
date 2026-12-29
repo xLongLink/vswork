@@ -24,9 +24,7 @@ import type { IProcessDetails } from '@vswork/platform/terminal/common/terminalP
 
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
 import { TerminalStorageKeys } from '../common/terminalStorageKeys.js';
-import { TerminalContribContextKeyStrings } from '../terminalContribExports.js';
 import {
-    ITerminalChatService,
     ITerminalConfigurationService,
     ITerminalGroupService,
     ITerminalInstance,
@@ -36,7 +34,6 @@ import {
 } from './terminal.js';
 import { ITerminalAppearanceCustomization } from './terminalActions.js';
 import { openContextMenu } from './terminalContextMenu.js';
-import { TerminalTabsChatEntry } from './terminalTabsChatEntry.js';
 import { TerminalTabList, TerminalTabsListSizes } from './terminalTabsList.js';
 import { getInstanceHoverInfo } from './terminalTooltip.js';
 import { getTerminalResourcesFromDragEvent, parseTerminalUri } from './terminalUri.js';
@@ -62,7 +59,6 @@ export class TerminalTabbedView extends Disposable {
     private _sashDisposables: IDisposable[] | undefined;
 
     private _plusButton: HTMLElement | undefined;
-    private _chatEntry: TerminalTabsChatEntry | undefined;
 
     private _tabTreeIndex: number;
     private _terminalContainerIndex: number;
@@ -85,8 +81,6 @@ export class TerminalTabbedView extends Disposable {
     constructor(
         parentElement: HTMLElement,
         @ITerminalService private readonly _terminalService: ITerminalService,
-        @ITerminalChatService
-        private readonly _terminalChatService: ITerminalChatService,
         @ITerminalConfigurationService
         private readonly _terminalConfigurationService: ITerminalConfigurationService,
         @ITerminalGroupService
@@ -123,9 +117,6 @@ export class TerminalTabbedView extends Disposable {
             this._instantiationService.createInstance(TerminalTabList, this._tabListElement)
         );
         this._tabListDomElement = this._tabList.getHTMLElement();
-        this._chatEntry = this._register(
-            this._instantiationService.createInstance(TerminalTabsChatEntry, tabListContainer, this._tabContainer)
-        );
         const listResizeObserver = this._register(
             new dom.DisposableResizeObserver(
                 'TerminalTabbedView.tabsList',
@@ -176,29 +167,20 @@ export class TerminalTabbedView extends Disposable {
                 this._terminalGroupService.onDidChangeGroups
             )(() => {
                 this._refreshShowTabs();
-                this._updateChatTerminalsEntry();
+                this._tabList.layout();
             })
         );
 
         this._register(
             Event.any(
-                this._terminalChatService.onDidRegisterTerminalInstanceWithToolSession,
                 this._terminalService.onDidChangeInstances,
                 this._terminalService.onDidDisposeInstance
             )(() => {
                 this._refreshShowTabs();
-                this._updateChatTerminalsEntry();
+                this._tabList.layout();
             })
         );
 
-        this._register(
-            contextKeyService.onDidChangeContext((e) => {
-                if (e.affectsSome(new Set([TerminalContribContextKeyStrings.ChatHasHiddenTerminals]))) {
-                    this._refreshShowTabs();
-                    this._updateChatTerminalsEntry();
-                }
-            })
-        );
         this._attachEventListeners(parentElement, this._terminalContainer);
 
         this._register(
@@ -217,18 +199,14 @@ export class TerminalTabbedView extends Disposable {
             proportionalLayout: false
         });
         this._setupSplitView(terminalOuterContainer);
-        this._updateChatTerminalsEntry();
+        this._tabList.layout();
     }
 
     private _shouldShowTabs(): boolean {
         const enabled = this._terminalConfigurationService.config.tabs.enabled;
         const hide = this._terminalConfigurationService.config.tabs.hideCondition;
-        const hiddenChatTerminals = this._terminalChatService.getToolSessionTerminalInstances(true);
         if (!enabled) {
             return false;
-        }
-        if (hiddenChatTerminals.length > 0) {
-            return true;
         }
 
         switch (hide) {
@@ -263,11 +241,6 @@ export class TerminalTabbedView extends Disposable {
                 this._removeSashListener();
             }
         }
-    }
-
-    private _updateChatTerminalsEntry(): void {
-        this._chatEntry?.update();
-        this._tabList.layout();
     }
 
     private _getLastListWidth(): number {
@@ -428,13 +401,11 @@ export class TerminalTabbedView extends Disposable {
         const hasText = this._tabListElement.clientWidth > TerminalTabsListSizes.MidpointViewWidth;
         this._tabContainer.classList.toggle('has-text', hasText);
         this._terminalIsTabsNarrowContextKey.set(!hasText);
-        this._updateChatTerminalsEntry();
+        this._tabList.layout();
     }
 
     layout(width: number, height: number): void {
-        const chatItemHeight =
-            this._chatEntry?.element.style.display === 'none' ? 0 : this._chatEntry?.element.clientHeight;
-        this._height = height - (chatItemHeight ?? 0);
+        this._height = height;
         this._width = width;
         this._splitView.layout(width);
         if (this._shouldShowTabs()) {
@@ -665,7 +636,6 @@ export class TerminalTabbedView extends Disposable {
     private _setEmptyAreaDropState(active: boolean): void {
         this._tabListContainer.classList.toggle('drop-target', active);
         this._tabContainer.classList.toggle('drop-target', active);
-        this._chatEntry?.element.classList.toggle('drop-target', active);
     }
 
     private _resetEmptyAreaDropState(): void {

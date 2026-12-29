@@ -8,7 +8,6 @@ import { IInstantiationService } from '@vswork/platform/instantiation/common/ins
 
 import { extHostCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import * as extHostProtocol from '../common/extHost.protocol.js';
-import { MainThreadChatOutputRenderer } from './mainThreadChatOutputRenderer.js';
 import { MainThreadCustomEditors } from './mainThreadCustomEditors.js';
 import { MainThreadWebviewPanels } from './mainThreadWebviewPanels.js';
 import { MainThreadWebviews } from './mainThreadWebviews.js';
@@ -36,10 +35,5 @@ export class MainThreadWebviewManager extends Disposable {
             instantiationService.createInstance(MainThreadWebviewsViews, context, webviews)
         );
         context.set(extHostProtocol.MainContext.MainThreadWebviewViews, webviewViews);
-
-        const chatOutputRenderers = this._register(
-            instantiationService.createInstance(MainThreadChatOutputRenderer, context, webviews)
-        );
-        context.set(extHostProtocol.MainContext.MainThreadChatOutputRenderer, chatOutputRenderers);
     }
 }

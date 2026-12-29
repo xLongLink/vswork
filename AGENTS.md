@@ -44,7 +44,6 @@ vswork/                # Repository root
 │   ├── platform/      # Platform services and shared Agent Host contracts
 │   ├── server/        # Remote server and server CLI
 │   │   └── resources/ # Server launchers and CLI helpers
-│   ├── sessions/      # Sessions window and mobile application
 │   ├── web/           # Browser entry points
 │   │   └── resources/ # Web manifest and icons
 │   └── workbench/     # Workspace UI, contributions and extension host
@@ -83,7 +82,6 @@ launchers use the assembled tree.
 | `desktop`, `web`, `server` | `bun run dev`, `bun run bundle`, `bun run package` |
 | `server` | `bun run bundle:web`, `bun run package:web` |
 | `editor` | `bun run package` builds Monaco |
-| `sessions` | `bun run dev --mobile` serves the phone UI; `bun run bundle` builds it |
 | `extensions` | `bun run dev` watches extensions; `bun run build:web` builds browser extensions |
 | `cli` | `bun run dev` watches the Rust sources |
 

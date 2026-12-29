@@ -29,7 +29,6 @@ import { IRemoteAgentService } from '../../../services/remote/common/remoteAgent
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
 import { McpCommandIds } from '../common/mcpCommandIds.js';
 import { mcpConfigurationSection } from '../common/mcpConfiguration.js';
-import type { IOpenUserMcpConfigurationOptions } from './mcpCommands.js';
 
 interface IMcpConfiguration {
     inputs?: IMcpServerVariable[];
@@ -154,9 +153,7 @@ export class McpConfigMigrationContribution extends Disposable implements IWorkb
                         await this.commandService.executeCommand(commandId);
                     } else {
                         // Servers are migrated into VS Code's user mcp.json, so open it rather than offering other user configurations.
-                        await this.commandService.executeCommand(commandId, {
-                            legacy: true
-                        } satisfies IOpenUserMcpConfigurationOptions);
+                        await this.commandService.executeCommand(commandId, { legacy: true });
                     }
                 }
             },

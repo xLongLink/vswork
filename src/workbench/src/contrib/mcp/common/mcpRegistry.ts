@@ -43,10 +43,7 @@ import {
     IResolvedValue
 } from '../../../services/configurationResolver/common/configurationResolverExpression.js';
 import { AUX_WINDOW_GROUP, IEditorService } from '../../../services/editor/common/editorService.js';
-import {
-    isStrictPluginOnlyCustomizationEnabled,
-    StrictPluginOnlyCustomization
-} from '../../chat/common/customizationLockdown.js';
+import { isStrictPluginOnlyCustomizationEnabled, StrictPluginOnlyCustomization } from './customizationLockdown.js';
 import { IMcpDevModeDebugging } from './mcpDevMode.js';
 import { launchHasEnvironmentVariableReferences } from './mcpEnvironmentVariableExpansion.js';
 import { McpRegistryInputStorage } from './mcpRegistryInputStorage.js';

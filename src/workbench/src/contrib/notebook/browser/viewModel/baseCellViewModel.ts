@@ -24,7 +24,6 @@ import {
     readTransientState,
     writeTransientState
 } from '../../../codeEditor/browser/toggleWordWrap.js';
-import { IInlineChatSessionService } from '../../../inlineChat/browser/inlineChatSessionService.js';
 import { NotebookCellTextModel } from '../../common/model/notebookCellTextModel.js';
 import { CellKind, INotebookCellStatusBarItem, INotebookFindOptions } from '../../common/notebookCommon.js';
 import {
@@ -203,8 +202,7 @@ export abstract class BaseCellViewModel extends Disposable {
         private readonly _configurationService: IConfigurationService,
         private readonly _modelService: ITextModelService,
         private readonly _undoRedoService: IUndoRedoService,
-        private readonly _codeEditorService: ICodeEditorService,
-        private readonly _inlineChatSessionService: IInlineChatSessionService
+        private readonly _codeEditorService: ICodeEditorService
         // private readonly _keymapService: INotebookKeymapService
     ) {
         super();
@@ -348,13 +346,6 @@ export abstract class BaseCellViewModel extends Disposable {
         this._editorListeners.push(
             editor.onDidChangeCursorSelection(() => {
                 this._onDidChangeState.fire({ selectionChanged: true });
-            })
-        );
-        this._editorListeners.push(
-            this._inlineChatSessionService.onWillStartSession((e) => {
-                if (e === this._textEditor && this.textBuffer.getLength() === 0) {
-                    this.enableAutoLanguageDetection();
-                }
             })
         );
 

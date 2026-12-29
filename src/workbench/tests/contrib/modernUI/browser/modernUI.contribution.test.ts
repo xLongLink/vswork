@@ -148,7 +148,6 @@ import '../../../../src/browser/parts/auxiliarybar/media/auxiliaryBarPart.css';
 import '../../../../src/contrib/chat/browser/widget/media/chatViewWelcome.css';
 import '../../../../src/contrib/chat/browser/widget/media/chat.css';
 import '../../../../src/contrib/chat/browser/widget/input/media/chatInputStack.css';
-import '../../../../src/contrib/sessions/browser/chat/media/chatView.css';
 import '../../../../src/contrib/modernUI/browser/media/sidebarColors.css';
 import '../../../../src/browser/parts/statusbar/media/statusbarpart.css';
 import '../../../../src/browser/parts/titlebar/media/menubarControl.css';

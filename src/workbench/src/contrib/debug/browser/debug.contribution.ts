@@ -186,7 +186,6 @@ import { DisassemblyView, DisassemblyViewContribution } from './disassemblyView.
 import { LoadedScriptsView } from './loadedScriptsView.js';
 import './media/debug.contribution.css';
 import './media/debugHover.css';
-import { DebugChatContextContribution } from './debugChatIntegration.js';
 import { Repl } from './repl.js';
 import { ReplAccessibilityHelp } from './replAccessibilityHelp.js';
 import { ReplAccessibleView } from './replAccessibleView.js';
@@ -222,11 +221,6 @@ registerWorkbenchContribution2(DebugLifecycle.ID, DebugLifecycle, WorkbenchPhase
 registerWorkbenchContribution2(
     DebugUnattendedRestartParticipant.ID,
     DebugUnattendedRestartParticipant,
-    WorkbenchPhase.AfterRestored
-);
-registerWorkbenchContribution2(
-    DebugChatContextContribution.ID,
-    DebugChatContextContribution,
     WorkbenchPhase.AfterRestored
 );
 

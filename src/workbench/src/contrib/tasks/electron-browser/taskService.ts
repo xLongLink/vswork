@@ -46,8 +46,6 @@ import { IRemoteAgentService } from '../../../services/remote/common/remoteAgent
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { IWorkspaceEditingService } from '../../../services/workspaces/common/workspaceEditing.js';
-import { IChatService } from '../../chat/common/chatService/chatService.js';
-import { IChatAgentService } from '../../chat/common/participants/chatAgents.js';
 import { ITerminalGroupService, ITerminalService } from '../../terminal/browser/terminal.js';
 import { ITerminalProfileResolverService } from '../../terminal/common/terminal.js';
 import { AbstractTaskService } from '../browser/abstractTaskService.js';
@@ -108,8 +106,6 @@ export class TaskService extends AbstractTaskService {
         @IRemoteAgentService remoteAgentService: IRemoteAgentService,
         @IAccessibilitySignalService
         accessibilitySignalService: IAccessibilitySignalService,
-        @IChatService _chatService: IChatService,
-        @IChatAgentService _chatAgentService: IChatAgentService,
         @IHostService _hostService: IHostService,
         @IWorkspaceEditingService workspaceEditingService: IWorkspaceEditingService
     ) {
@@ -150,8 +146,6 @@ export class TaskService extends AbstractTaskService {
             lifecycleService,
             remoteAgentService,
             instantiationService,
-            _chatService,
-            _chatAgentService,
             _hostService,
             workspaceEditingService
         );

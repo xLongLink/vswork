@@ -18,7 +18,6 @@ import {
 } from '@vswork/platform/onboarding/common/onboardingTryoutHandoff.js';
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 
-import { chatRequiresSetup, IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { onboardingScenarioRegistry } from '../common/onboardingRegistry.js';
 import { IOnboardingRunResult, IOnboardingScenario } from '../common/onboardingScenario.js';
@@ -126,8 +125,6 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
 
     constructor(
         @IContextKeyService private readonly contextKeyService: IContextKeyService,
-        @IChatEntitlementService
-        private readonly chatEntitlementService: IChatEntitlementService,
         @IWorkbenchEnvironmentService
         private readonly environmentService: IWorkbenchEnvironmentService,
         @ITelemetryService private readonly telemetryService: ITelemetryService
@@ -143,9 +140,6 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
                 }
             })
         );
-        this._register(chatEntitlementService.onDidChangeSentiment(() => this._onDidChange.fire()));
-        this._register(chatEntitlementService.onDidChangeEntitlement(() => this._onDidChange.fire()));
-        this._register(chatEntitlementService.onDidChangeAnonymous(() => this._onDidChange.fire()));
         this._register(toDisposable(() => this.activeRun?.store.dispose()));
         this.refreshContributions();
     }
@@ -184,7 +178,7 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
             return this.unavailable();
         }
 
-        if (scenario.tryout.isAI && this.chatEntitlementService.sentiment.hidden) {
+        if (scenario.tryout.isAI) {
             return { kind: 'hidden' };
         }
 
@@ -199,38 +193,6 @@ export class OnboardingTryoutService extends Disposable implements IOnboardingTr
                           'This example requires the desktop Agents window.'
                       )
                   };
-        }
-
-        if (scenario.tryout.isAI) {
-            const sentiment = this.chatEntitlementService.sentiment;
-            if (sentiment.disabledInWorkspace) {
-                return {
-                    kind: 'unavailable',
-                    message: localize(
-                        'onboarding.tryout.chatDisabledInWorkspace',
-                        'Chat is disabled in this workspace.'
-                    )
-                };
-            }
-            if (
-                chatRequiresSetup({
-                    completed: !!sentiment.completed,
-                    disabled: !!sentiment.disabled,
-                    untrusted: !!sentiment.untrusted,
-                    entitlement: this.chatEntitlementService.entitlement,
-                    anonymous: this.chatEntitlementService.anonymous,
-                    hasByokModels: this.chatEntitlementService.hasByokModels
-                })
-            ) {
-                return {
-                    kind: 'unavailable',
-                    message: localize('onboarding.tryout.chatSetupRequired', 'Set up Chat before trying this example.'),
-                    action: {
-                        label: localize('onboarding.tryout.setUpChat', 'Set Up Chat'),
-                        command: { id: 'workbench.action.chat.triggerSetup' }
-                    }
-                };
-            }
         }
 
         if (scenario.when && !this.contextKeyService.contextMatchesRules(scenario.when)) {

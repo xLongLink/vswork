@@ -32,7 +32,6 @@ import {
 import { SemanticSearchBehavior, VIEW_ID, VIEWLET_ID, ViewMode } from '../../../services/search/common/search.js';
 import * as Constants from '../common/constants.js';
 import { getWorkspaceSymbols, IWorkspaceSymbol, searchConfigurationNode } from '../common/search.js';
-import { SearchChatContextContribution } from './searchChatContext.js';
 import { searchViewIcon } from './searchIcons.js';
 import { SearchViewModelWorkbenchService } from './searchTreeModel/searchModel.js';
 import { ISearchViewModelWorkbenchService } from './searchTreeModel/searchViewModelWorkbenchService.js';
@@ -50,19 +49,12 @@ import './search.common.contribution.js';
 import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
 
 import { Extensions, IConfigurationMigrationRegistry } from '../../../common/configuration.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { TEXT_SEARCH_QUICK_ACCESS_PREFIX, TextSearchQuickAccess } from './quickTextSearch/textSearchQuickAccess.js';
 import { SearchAccessibilityHelp } from './searchAccessibilityHelp.js';
 
 registerSingleton(ISearchViewModelWorkbenchService, SearchViewModelWorkbenchService, InstantiationType.Delayed);
 
 searchWidgetContributions();
-
-registerWorkbenchContribution2(
-    SearchChatContextContribution.ID,
-    SearchChatContextContribution,
-    WorkbenchPhase.AfterRestored
-);
 
 AccessibleViewRegistry.register(new SearchAccessibilityHelp());
 

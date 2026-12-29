@@ -17,18 +17,15 @@ import Severity from '@vswork/core/common/severity.js';
 import { isBoolean, isNumber, isObject, isString, isStringArray } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
-import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { parseConfigurationVariable } from '@vswork/platform/configuration/common/configurationVariables.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
-import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { parseCopilotGlobalMcpConfiguration } from '@vswork/platform/mcp/common/mcpCopilotGlobalConfiguration.js';
 import { IMcpGalleryManifest, IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
-import { McpGalleryServerUrlError } from '@vswork/platform/mcp/common/mcpGalleryService.js';
 import {
     IAllowedMcpServersService,
     IGalleryMcpServer,
@@ -86,13 +83,8 @@ import {
     WORKSPACE_FOLDER_CONFIG_ID_PREFIX
 } from '../../../services/mcp/common/mcpWorkbenchManagementService.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
-import {
-    AICustomizationManagementCommands,
-    AICustomizationManagementSection,
-    IAICustomizationMarketplaceOpenTarget
-} from '../../chat/common/aiCustomizationWorkspaceService.js';
-import { ContributionEnablementState } from '../../chat/common/enablement.js';
 import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
+import { ContributionEnablementState } from '../common/enablement.js';
 import { mcpConfigurationSection } from '../common/mcpConfiguration.js';
 import { IMcpCopilotGlobalConfigurationService } from '../common/mcpCopilotGlobalConfigurationService.js';
 import {
@@ -111,7 +103,6 @@ import {
     IWorkbenchMcpServer,
     McpCollectionProvenance,
     McpCollectionSortOrder,
-    McpServerEditorTab,
     McpServerEnablementState,
     McpServerEnablementStatus,
     McpServerInstallState,
@@ -548,7 +539,6 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
         private readonly instantiationService: IInstantiationService,
         @ITelemetryService private readonly telemetryService: ITelemetryService,
         @ILogService private readonly logService: ILogService,
-        @ICommandService private readonly commandService: ICommandService,
         @IExtensionsWorkbenchService
         private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
         @INotificationService
@@ -1431,17 +1421,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
             await this.openGallery(gallery);
         } catch (e) {
             this.logService.error(e instanceof Error ? e : String(e));
-            if (e instanceof McpGalleryServerUrlError && this.isMarketplaceEnabled) {
-                this.notificationService.warn(
-                    localize(
-                        'mcpLinkOutsideGallery',
-                        'This MCP link is not part of the configured registry. Browse MCP servers to find an available server.'
-                    )
-                );
-                await this.openSearch('');
-            } else {
-                this.notificationService.error(e instanceof Error ? e : String(e));
-            }
+            this.notificationService.error(e instanceof Error ? e : String(e));
         }
         return true;
     }
@@ -1450,20 +1430,13 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
         const registryGeneration = this.registryGeneration;
         const manifest = await this.mcpGalleryManifestService.getMcpGalleryManifest();
         if (!manifest) {
-            if (this.isMarketplaceEnabled) {
-                await this.openMarketplace({
-                    section: AICustomizationManagementSection.McpServers,
-                    mcpServer: { name }
-                });
-            } else {
-                this.logService.info(`Cannot open MCP server '${name}': no MCP gallery configured`);
-                this.notificationService.warn(
-                    localize(
-                        'mcpLinkGalleryNotConfigured',
-                        "The MCP gallery is not configured. Configure 'chat.mcp.gallery.serviceUrl' to open MCP server details."
-                    )
-                );
-            }
+            this.logService.info(`Cannot open MCP server '${name}': no MCP gallery configured`);
+            this.notificationService.warn(
+                localize(
+                    'mcpLinkGalleryNotConfigured',
+                    "The MCP gallery is not configured. Configure 'chat.mcp.gallery.serviceUrl' to open MCP server details."
+                )
+            );
             return true;
         }
 
@@ -1472,7 +1445,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
             const gallery = result.server;
             this.rememberGallerySource(gallery, registryGeneration);
             await this.openGallery(gallery);
-        } else if (result?.status === McpGalleryResolveStatus.Failed && !this.isMarketplaceEnabled) {
+        } else if (result?.status === McpGalleryResolveStatus.Failed) {
             this.logService.info(
                 `Cannot determine whether MCP server '${name}' is available: the configured registry could not be reached`
             );
@@ -1482,19 +1455,6 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
                     'The MCP registry could not be reached. Check your connection or sign-in, then try this link again.'
                 )
             );
-        } else if (this.isMarketplaceEnabled) {
-            if (result?.status === McpGalleryResolveStatus.Failed) {
-                this.notificationService.warn(
-                    localize(
-                        'mcpLegacyGalleryUnavailable',
-                        'The MCP registry could not be reached. Looking for this server in Customizations.'
-                    )
-                );
-            }
-            await this.openMarketplace({
-                section: AICustomizationManagementSection.McpServers,
-                mcpServer: { name, registryUrl: manifest?.url }
-            });
         } else {
             this.logService.info(`MCP server '${name}' not found`);
             this.notificationService.warn(
@@ -1505,55 +1465,24 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
     }
 
     async openSearch(searchValue: string, preserveFocus?: boolean): Promise<void> {
-        if (this.isMarketplaceEnabled) {
-            await this.openMarketplace({
-                section: AICustomizationManagementSection.McpServers,
-                searchQuery: searchValue ? `@type:mcp ${searchValue}` : '@type:mcp',
-                preserveFocus
-            });
-        } else {
-            await this.extensionsWorkbenchService.openSearch(`@mcp ${searchValue}`, preserveFocus);
-        }
-    }
-
-    private get isMarketplaceEnabled(): boolean {
-        return (
-            this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.MarketplaceEnabled) ===
-            true
-        );
-    }
-
-    private async openMarketplace(target: IAICustomizationMarketplaceOpenTarget): Promise<void> {
-        await this.commandService.executeCommand(AICustomizationManagementCommands.OpenMarketplace, target);
+        await this.extensionsWorkbenchService.openSearch(`@mcp ${searchValue}`, preserveFocus);
     }
 
     private async openGallery(gallery: IGalleryMcpServer, options?: IMcpServerEditorOptions): Promise<void> {
-        if (!this.isMarketplaceEnabled) {
-            const server =
-                this.getInstalledGalleryServer(gallery.name) ??
-                this.instantiationService.createInstance(
-                    McpWorkbenchServer,
-                    (e) => this.getInstallState(e),
-                    (e) => this.getRuntimeStatus(e),
-                    undefined,
-                    gallery,
-                    undefined
-                );
-            await this.open(server, options);
-            return;
-        }
-        await this.openMarketplace({
-            section: AICustomizationManagementSection.McpServers,
-            mcpServer: { name: gallery.name, registryUrl: gallery.galleryUrl },
-            preserveFocus: options?.preserveFocus
-        });
+        const server =
+            this.getInstalledGalleryServer(gallery.name) ??
+            this.instantiationService.createInstance(
+                McpWorkbenchServer,
+                (e) => this.getInstallState(e),
+                (e) => this.getRuntimeStatus(e),
+                undefined,
+                gallery,
+                undefined
+            );
+        await this.open(server, options);
     }
 
     async open(extension: IWorkbenchMcpServer, options?: IMcpServerEditorOptions): Promise<void> {
-        if (this.isMarketplaceEnabled && extension.gallery && options?.tab !== McpServerEditorTab.Configuration) {
-            await this.openGallery(extension.gallery, options);
-            return;
-        }
         const useModal = this.configurationService.getValue<boolean>('extensions.allowOpenInModalEditor');
         await this.editorService.openEditor(
             this.instantiationService.createInstance(McpServerEditorInput, extension),

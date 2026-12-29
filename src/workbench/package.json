@@ -55,7 +55,6 @@
 	"devDependencies": {
 		"@types/svgo": "2.6.4",
 		"@vscode/component-explorer": "^0.2.1-161",
-		"@vswork/sessions": "workspace:*",
 		"electron": "43.8.13",
 		"events": "^3.3.0",
 		"jsonc-parser": "3.3.1",

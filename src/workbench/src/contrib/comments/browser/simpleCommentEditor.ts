@@ -41,7 +41,6 @@ import { INotificationService } from '@vswork/platform/notification/common/notif
 import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IUserInteractionService } from '@vswork/platform/userInteraction/browser/userInteractionService.js';
 
-import { EditorDictation } from '../../codeEditor/browser/dictation/editorDictation.js';
 // Allowed Editor Contributions:
 import { MenuPreventer } from '../../codeEditor/browser/menuPreventer.js';
 import { SelectionClipboardContributionID } from '../../codeEditor/browser/selectionClipboard.js';
@@ -105,7 +104,6 @@ export class SimpleCommentEditor extends CodeEditorWidget {
                     ctor: TabCompletionController,
                     instantiation: EditorContributionInstantiation.Eager
                 }, // eager because it needs to define a context key
-                { id: EditorDictation.ID, ctor: EditorDictation, instantiation: EditorContributionInstantiation.Lazy },
                 ...EditorExtensionsRegistry.getSomeEditorContributions([
                     CopyPasteController.ID,
                     DropIntoEditorController.ID,

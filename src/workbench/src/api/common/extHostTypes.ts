@@ -25,7 +25,6 @@ import { FileSystemProviderErrorCode, markAsFileSystemProviderError } from '@vsw
 import { RemoteAuthorityResolverErrorCode } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import type * as vscode from 'vscode';
 
-import { HookTypeValue } from '../../contrib/chat/common/promptSyntax/hookTypes.js';
 import { IRelativePatternDto } from './extHost.protocol.js';
 import { CodeActionKind } from './extHostTypes/codeActionKind.js';
 import { Diagnostic } from './extHostTypes/diagnostic.js';
@@ -3423,12 +3422,12 @@ export class ChatResponseThinkingProgressPart {
 }
 
 export class ChatResponseHookPart {
-    hookType: HookTypeValue;
+    hookType: string;
     stopReason?: string;
     systemMessage?: string;
     metadata?: { readonly [key: string]: unknown };
     constructor(
-        hookType: HookTypeValue,
+        hookType: string,
         stopReason?: string,
         systemMessage?: string,
         metadata?: { readonly [key: string]: unknown }

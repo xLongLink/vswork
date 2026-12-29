@@ -11,12 +11,7 @@ import {
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
 
-import { TerminalChatAgentToolsSettingId } from '../../chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
-
 const terminalProfileSettings = [
-    { settingId: TerminalChatAgentToolsSettingId.TerminalProfileLinux, profileType: 'chat', os: 'linux' },
-    { settingId: TerminalChatAgentToolsSettingId.TerminalProfileMacOs, profileType: 'chat', os: 'osx' },
-    { settingId: TerminalChatAgentToolsSettingId.TerminalProfileWindows, profileType: 'chat', os: 'windows' },
     { settingId: TerminalSettingId.AutomationProfileLinux, profileType: 'automation', os: 'linux' },
     { settingId: TerminalSettingId.AutomationProfileMacOs, profileType: 'automation', os: 'osx' },
     { settingId: TerminalSettingId.AutomationProfileWindows, profileType: 'automation', os: 'windows' },

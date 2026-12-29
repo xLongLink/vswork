@@ -5,31 +5,17 @@
 
 import { Action } from '@vswork/core/common/actions.js';
 import { assertNever, softAssertNever } from '@vswork/core/common/assert.js';
-import { asPromise } from '@vswork/core/common/async.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
-import { CancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
-import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { CancellationError } from '@vswork/core/common/errors.js';
 import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { autorun } from '@vswork/core/common/observable.js';
 import { isDefined } from '@vswork/core/common/types.js';
-import { URI } from '@vswork/core/common/uri.js';
-import { generateUuid } from '@vswork/core/common/uuid.js';
 import { localize } from '@vswork/core/nls.js';
 import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IQuickInputService, IQuickPick, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 
-import {
-    ElicitationState,
-    IChatQuestion,
-    IChatQuestionAnswers,
-    IChatQuestionValidation,
-    IChatService
-} from '../../chat/common/chatService/chatService.js';
-import { ChatModel } from '../../chat/common/model/chatModel.js';
-import { ChatElicitationRequestPart } from '../../chat/common/model/chatProgressTypes/chatElicitationRequestPart.js';
-import { ChatQuestionCarouselData } from '../../chat/common/model/chatProgressTypes/chatQuestionCarouselData.js';
 import {
     ElicitationKind,
     ElicitResult,
@@ -41,7 +27,6 @@ import {
     McpConnectionState,
     MpcResponseError
 } from '../common/mcpTypes.js';
-import { mcpServerToSourceData } from '../common/mcpTypesUtils.js';
 import { MCP } from '../common/modelContextProtocol.js';
 
 const noneItem: IQuickPickItem = {
@@ -102,7 +87,6 @@ export class McpElicitationService implements IMcpElicitationService {
         @INotificationService
         private readonly _notificationService: INotificationService,
         @IQuickInputService private readonly _quickInputService: IQuickInputService,
-        @IChatService private readonly _chatService: IChatService,
         @IOpenerService private readonly _openerService: IOpenerService
     ) {}
 
@@ -140,82 +124,6 @@ export class McpElicitationService implements IMcpElicitationService {
 
         const store = new DisposableStore();
         const value = await new Promise<MCP.ElicitResult>((resolve) => {
-            const chatModel = context?.chatSessionResource && this._chatService.getSession(context.chatSessionResource);
-            if (chatModel instanceof ChatModel) {
-                const request = chatModel.getRequests().at(-1);
-                if (request) {
-                    const { questions, idToPropertyMap } = this._convertSchemaToQuestions(elicitation);
-                    if (questions.length === 0) {
-                        const part = new ChatElicitationRequestPart(
-                            localize('mcp.elicit.form.title', 'Confirmation Required'),
-                            new MarkdownString(elicitation.message),
-                            localize('msg.subtitle', '{0} (MCP Server)', server.definition.label),
-                            localize('mcp.elicit.accept', 'Accept'),
-                            localize('mcp.elicit.decline', 'Decline'),
-                            () => {
-                                return asPromise(() => {
-                                    if (token.isCancellationRequested) {
-                                        return ElicitationState.Rejected;
-                                    }
-                                    resolve({ action: 'accept', content: {} });
-                                    return ElicitationState.Accepted;
-                                });
-                            },
-                            () => {
-                                return asPromise(() => {
-                                    resolve({ action: 'decline' });
-                                    return ElicitationState.Rejected;
-                                });
-                            },
-                            mcpServerToSourceData(server)
-                        );
-                        store.add(
-                            token.onCancellationRequested(() => {
-                                part.hide();
-                                resolve({ action: 'cancel' });
-                            })
-                        );
-                        chatModel.acceptResponseProgress(request, part);
-                        return;
-                    }
-
-                    const carousel = new ChatQuestionCarouselData(
-                        questions,
-                        /* allowSkip */ true,
-                        /* resolveId */ undefined,
-                        /* data */ undefined,
-                        /* isUsed */ undefined,
-                        /* message */ new MarkdownString(elicitation.message),
-                        /* source */ mcpServerToSourceData(server)
-                    );
-
-                    chatModel.acceptResponseProgress(request, carousel);
-
-                    store.add(
-                        token.onCancellationRequested(() => {
-                            void carousel.completion.complete({ answers: undefined });
-                        })
-                    );
-
-                    carousel.completion.p
-                        .then((result) => {
-                            if (!result.answers) {
-                                resolve({ action: 'cancel' });
-                            } else {
-                                const content = this._convertCarouselAnswersToElicitResult(
-                                    result.answers,
-                                    idToPropertyMap,
-                                    elicitation.requestedSchema.properties
-                                );
-                                resolve({ action: 'accept', content });
-                            }
-                        })
-                        .catch(onUnexpectedError);
-                    return;
-                }
-            }
-
-            // Fallback: no chat session → notification + quickpick
             const handle = this._notificationService.notify({
                 message: NotificationText.concat(elicitation.message),
                 source: localize('mcp.elicit.source', 'MCP Server ({0})', server.definition.label),
@@ -280,34 +188,7 @@ export class McpElicitationService implements IMcpElicitationService {
 
         const store = new DisposableStore();
         const value = await new Promise<MCP.ElicitResult>((resolve) => {
-            const chatModel = context?.chatSessionResource && this._chatService.getSession(context.chatSessionResource);
-            if (chatModel instanceof ChatModel) {
-                const request = chatModel.getRequests().at(-1);
-                if (request) {
-                    const part = new ChatElicitationRequestPart(
-                        localize('mcp.elicit.url.title', 'Authorization Required'),
-                        new MarkdownString()
-                            .appendText(elicitation.message)
-                            .appendMarkdown('\n\n' + localize('mcp.elicit.url.instruction', 'Open this URL?'))
-                            .appendCodeblock('', elicitation.url),
-                        localize('msg.subtitle', '{0} (MCP Server)', server.definition.label),
-                        localize('mcp.elicit.url.open', 'Open {0}', URI.parse(elicitation.url).authority),
-                        localize('mcp.elicit.reject', 'Cancel'),
-                        async () => {
-                            const result = await this._doElicitUrl(elicitation, token);
-                            resolve(result);
-                            completePromise.then(() => part.hide()).catch(onUnexpectedError);
-                            return result.action === 'accept' ? ElicitationState.Accepted : ElicitationState.Rejected;
-                        },
-                        () => {
-                            resolve({ action: 'decline' });
-                            return Promise.resolve(ElicitationState.Rejected);
-                        },
-                        mcpServerToSourceData(server)
-                    );
-                    chatModel.acceptResponseProgress(request, part);
-                }
-            } else {
+            {
                 const handle = this._notificationService.notify({
                     message: NotificationText.concat(
                         elicitation.message,
@@ -775,205 +656,5 @@ export class McpElicitationService implements IMcpElicitationService {
             };
         }
         return { isValid: true, parsedValue: parsed };
-    }
-
-    /**
-     * Converts an MCP elicitation schema into IChatQuestion[] for the carousel UI.
-     * Returns the questions and a map from question ID to schema property name.
-     */
-    private _convertSchemaToQuestions(elicitation: MCP.ElicitRequestFormParams | Pre20251125ElicitationParams): {
-        questions: IChatQuestion[];
-        idToPropertyMap: Map<string, string>;
-    } {
-        const properties = Object.entries(elicitation.requestedSchema.properties);
-        const requiredFields = new Set(elicitation.requestedSchema.required || []);
-        const questions: IChatQuestion[] = [];
-        const idToPropertyMap = new Map<string, string>();
-
-        for (const [propertyName, schema] of properties) {
-            const id = generateUuid();
-            idToPropertyMap.set(id, propertyName);
-
-            const title = schema.title || propertyName;
-            const description = schema.description;
-            const isRequired = requiredFields.has(propertyName);
-
-            if (schema.type === 'boolean') {
-                questions.push({
-                    id,
-                    type: 'singleSelect',
-                    title,
-                    description,
-                    required: isRequired,
-                    allowFreeformInput: false,
-                    options: [
-                        { id: 'true', label: localize('mcp.elicit.true', 'True'), value: 'true' },
-                        { id: 'false', label: localize('mcp.elicit.false', 'False'), value: 'false' }
-                    ],
-                    defaultValue: schema.default !== undefined ? String(schema.default) : undefined
-                });
-            } else if (isLegacyTitledEnumSchema(schema)) {
-                questions.push({
-                    id,
-                    type: 'singleSelect',
-                    title,
-                    description,
-                    required: isRequired,
-                    allowFreeformInput: false,
-                    options: schema.enum.map((v, i) => ({
-                        id: v,
-                        label: schema.enumNames[i] ? `${v} - ${schema.enumNames[i]}` : v,
-                        value: v
-                    })),
-                    defaultValue: schema.default
-                });
-            } else if (isTitledSingleEnumSchema(schema)) {
-                questions.push({
-                    id,
-                    type: 'singleSelect',
-                    title,
-                    description,
-                    required: isRequired,
-                    allowFreeformInput: false,
-                    options: schema.oneOf.map(({ const: value, title: optTitle }) => ({
-                        id: value,
-                        label: optTitle ? `${value} - ${optTitle}` : value,
-                        value
-                    })),
-                    defaultValue: schema.default
-                });
-            } else if (isUntitledEnumSchema(schema)) {
-                questions.push({
-                    id,
-                    type: 'singleSelect',
-                    title,
-                    description,
-                    required: isRequired,
-                    allowFreeformInput: false,
-                    options: schema.enum.map((v) => ({ id: v, label: v, value: v })),
-                    defaultValue: schema.default
-                });
-            } else if (isTitledMultiEnumSchema(schema)) {
-                questions.push({
-                    id,
-                    type: 'multiSelect',
-                    title,
-                    description,
-                    required: isRequired,
-                    allowFreeformInput: false,
-                    options: schema.items.anyOf.map(({ const: value, title: optTitle }) => ({
-                        id: value,
-                        label: optTitle ? `${value} - ${optTitle}` : value,
-                        value
-                    })),
-                    defaultValue: schema.default
-                });
-            } else if (isUntitledMultiEnumSchema(schema)) {
-                questions.push({
-                    id,
-                    type: 'multiSelect',
-                    title,
-                    description,
-                    required: isRequired,
-                    allowFreeformInput: false,
-                    options: schema.items.enum.map((v) => ({ id: v, label: v, value: v })),
-                    defaultValue: schema.default
-                });
-            } else {
-                // String, number, integer → text input with validation
-                const validation: IChatQuestionValidation = {};
-                if (schema.type === 'string') {
-                    if (schema.minLength !== undefined) {
-                        validation.minLength = schema.minLength;
-                    }
-                    if (schema.maxLength !== undefined) {
-                        validation.maxLength = schema.maxLength;
-                    }
-                    if (schema.format) {
-                        validation.format = schema.format;
-                    }
-                } else if (schema.type === 'number' || schema.type === 'integer') {
-                    if (schema.minimum !== undefined) {
-                        validation.minimum = schema.minimum;
-                    }
-                    if (schema.maximum !== undefined) {
-                        validation.maximum = schema.maximum;
-                    }
-                    if (schema.type === 'integer') {
-                        validation.isInteger = true;
-                    }
-                }
-
-                questions.push({
-                    id,
-                    type: 'text',
-                    title,
-                    description,
-                    required: isRequired,
-                    defaultValue: schema.default !== undefined ? String(schema.default) : undefined,
-                    validation: Object.keys(validation).length > 0 ? validation : undefined
-                });
-            }
-        }
-
-        return { questions, idToPropertyMap };
-    }
-
-    /**
-     * Converts carousel answers (keyed by question ID) back into the
-     * MCP ElicitResult content format (keyed by schema property names),
-     * coercing types as needed.
-     */
-    private _convertCarouselAnswersToElicitResult(
-        answers: IChatQuestionAnswers,
-        idToPropertyMap: Map<string, string>,
-        schemaProperties: Record<string, MCP.PrimitiveSchemaDefinition>
-    ): Record<string, string | number | boolean | string[]> {
-        const content: Record<string, string | number | boolean | string[]> = {};
-
-        for (const [questionId, answer] of Object.entries(answers)) {
-            const propertyName = idToPropertyMap.get(questionId);
-            if (!propertyName) {
-                continue;
-            }
-
-            const schema = schemaProperties[propertyName];
-            if (!schema) {
-                continue;
-            }
-
-            // Extract the raw value from structured answers
-            let rawValue: string | string[] | undefined;
-            if (typeof answer !== 'object' || answer === null) {
-                rawValue = answer;
-            } else if ('selectedValue' in answer) {
-                rawValue = answer.selectedValue;
-            } else if ('selectedValues' in answer) {
-                rawValue = answer.selectedValues;
-            } else {
-                rawValue = answer.freeformValue || Object.prototype.toString.call(answer);
-            }
-            if (rawValue == null) {
-                continue;
-            }
-
-            // Type coercion based on schema
-            if (schema.type === 'boolean') {
-                content[propertyName] = rawValue === 'true' || (typeof rawValue === 'boolean' && rawValue);
-            } else if (schema.type === 'number' || schema.type === 'integer') {
-                const num = Number(rawValue);
-                if (!isNaN(num)) {
-                    content[propertyName] = num;
-                }
-            } else if (schema.type === 'array') {
-                if (Array.isArray(rawValue)) {
-                    content[propertyName] = rawValue.map(String);
-                }
-            } else {
-                content[propertyName] = String(rawValue);
-            }
-        }
-
-        return content;
     }
 }

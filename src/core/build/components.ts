@@ -158,12 +158,7 @@ export async function buildComponents(
 }
 
 export async function assembleBundle(target: string, repoRoot = path.resolve(import.meta.dirname, '../../..')) {
-    const components: Record<string, string[]> = {
-        'server-web': ['server', 'web'],
-        mobile: ['sessions'],
-        'mobile-check': ['sessions'],
-        monaco: ['editor']
-    };
+    const components: Record<string, string[]> = { 'server-web': ['server', 'web'], monaco: ['editor'] };
     if (!moduleRoots.has(target) && !Object.hasOwn(components, target))
         throw new Error(`Invalid build target: ${target}`);
     const tmp = path.join(repoRoot, '.build/tmp');

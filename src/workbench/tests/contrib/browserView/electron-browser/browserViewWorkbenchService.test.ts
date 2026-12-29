@@ -50,7 +50,6 @@ import {
 } from '../../../../src/contrib/browserView/common/browserView.js';
 import { IBrowserZoomService } from '../../../../src/contrib/browserView/common/browserZoomService.js';
 import { BrowserViewWorkbenchService } from '../../../../src/contrib/browserView/electron-browser/browserViewWorkbenchService.js';
-import { IChatWidget, IChatWidgetService } from '../../../../src/contrib/chat/browser/chat.js';
 import {
     IEditorGroup,
     IEditorGroupsService,
@@ -476,9 +475,6 @@ suite('BrowserViewWorkbenchService', () => {
             );
             await configurationService.setUserConfiguration(USE_MODAL_EDITOR_SETTING, modalMode);
             events.fire([{ type: 'snapshot', windowId: 1, views: [] }, []]);
-            instantiationService.stub(IChatWidgetService, 'getWidgetBySessionResource', () =>
-                upcastPartial<IChatWidget>({ domNode: mainWindow.document.body })
-            );
             const opened = new DeferredPromise<PreferredGroup | undefined>();
             instantiationService.stub(
                 IEditorService,

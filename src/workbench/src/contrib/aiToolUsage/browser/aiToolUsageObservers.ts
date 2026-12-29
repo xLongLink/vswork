@@ -15,7 +15,6 @@ import { IWorkspaceContextService } from '@vswork/platform/workspace/common/work
 import { DiffEditorInput } from '../../../common/editor/diffEditorInput.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { IChatService } from '../../chat/common/chatService/chatService.js';
 import { MultiDiffEditorInput } from '../../multiDiffEditor/browser/multiDiffEditorInput.js';
 import { ISCMRepository, ISCMService } from '../../scm/common/scm.js';
 import { ITerminalInstance, ITerminalService } from '../../terminal/browser/terminal.js';
@@ -102,7 +101,6 @@ export class ExternalChangeObserver extends Disposable {
         @IWorkspaceContextService
         private readonly _contextService: IWorkspaceContextService,
         @ISCMService private readonly _scmService: ISCMService,
-        @IChatService private readonly _chatService: IChatService,
         @IHostService private readonly _hostService: IHostService
     ) {
         super();
@@ -165,10 +163,6 @@ export class ExternalChangeObserver extends Disposable {
     }
 
     private _onDidChangeFiles(resources: readonly URI[]): void {
-        if (this._chatService.requestInProgressObs.get()) {
-            // VS Code's own agents are writing.
-            return;
-        }
         const now = Date.now();
         for (const resource of resources) {
             if (!this._isExternalWorkspaceChange(resource, now)) {

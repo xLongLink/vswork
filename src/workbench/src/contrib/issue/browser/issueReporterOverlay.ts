@@ -28,8 +28,7 @@ import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
 import { ISelectOptionItem, SelectBox } from '@vswork/core/browser/ui/selectBox/selectBox.js';
 import { Checkbox } from '@vswork/core/browser/ui/toggle/toggle.js';
 import { Action, Separator } from '@vswork/core/common/actions.js';
-import { DeferredPromise, raceTimeout } from '@vswork/core/common/async.js';
-import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
@@ -103,14 +102,6 @@ export interface IIssueReporterScreenshotRequest {
     readonly delayed: boolean;
 }
 
-/** A request for a title generated from the report's description. */
-export interface IIssueReporterTitleRequest {
-    /** The description to generate a title from. */
-    readonly description: string;
-    /** Cancelled when the reporter stops waiting for the title, which must then not be set. */
-    readonly token: CancellationToken;
-}
-
 type PendingAttachment = {
     readonly id: string;
     readonly kind: 'pending';
@@ -126,7 +117,6 @@ type DiagnosticOption =
     | 'includeExtensionData';
 
 /** How long a preview waits for a generated title before it takes the description's first line. */
-const TITLE_GENERATION_TIMEOUT = 10_000;
 const MAX_FALLBACK_TITLE_LENGTH = 80;
 
 /** A title from the first line of the description, for when none can be generated. */
@@ -232,13 +222,6 @@ export class IssueReporterOverlay {
     private descriptionError!: HTMLElement;
     private titleInput!: InputBox;
     private titleError!: HTMLElement;
-    private generateTitleBtn!: Button;
-    private titleGeneration:
-        | { readonly title: DeferredPromise<string | undefined>; readonly cancellation: CancellationTokenSource }
-        | undefined;
-    private generatingTitleForPreview = false;
-    private readonly _onDidRequestGenerateTitle = new Emitter<IIssueReporterTitleRequest>();
-    readonly onDidRequestGenerateTitle: Event<IIssueReporterTitleRequest> = this._onDidRequestGenerateTitle.event;
 
     private screenshotContainer!: HTMLElement;
     private addFilesCard: HTMLElement | undefined;
@@ -383,7 +366,7 @@ export class IssueReporterOverlay {
         const actions = append(this.formContent, $('div.wizard-actions'));
         this.previewButton = this.disposables.add(new Button(actions, { ...defaultButtonStyles, supportIcons: true }));
         this.previewButton.element.classList.add('wizard-preview');
-        this.disposables.add(this.previewButton.onDidClick(() => void this.submit()));
+        this.disposables.add(this.previewButton.onDidClick(() => this.submit()));
         this.previewConsent = append(this.formContent, $('p.wizard-subtitle.wizard-preview-consent'));
 
         this.registerAttachmentInput();
@@ -971,23 +954,6 @@ export class IssueReporterOverlay {
             this.appendRequiredMarker(titleLabel);
         }
 
-        const aiBtn = this.disposables.add(
-            new Button(titleLabelRow, { ...defaultButtonStyles, secondary: true, supportIcons: true })
-        );
-        aiBtn.label = `$(sparkle) ${localize('generateTitleBtn', 'Generate from description')}`;
-        aiBtn.element.classList.add('wizard-ai-title-btn');
-        aiBtn.element.title = localize('generateTitle', 'Generate title from description');
-        aiBtn.enabled = !!this.data.issueBody?.trim();
-        this.generateTitleBtn = aiBtn;
-        this.disposables.add(
-            aiBtn.onDidClick(() => {
-                const desc = this.descriptionInput.value.trim();
-                if (desc && !aiBtn.element.classList.contains('loading')) {
-                    void this.requestGeneratedTitle(desc);
-                }
-            })
-        );
-
         this.titleInput = this.disposables.add(
             new InputBox(titleGroup, undefined, {
                 ariaLabel: localize('issueTitle', 'Title'),
@@ -1093,7 +1059,6 @@ export class IssueReporterOverlay {
                 if (this.hasDescriptionContent()) {
                     this.setFieldError(this.descriptionContainer, this.descriptionError, false);
                 }
-                this.updateGenerateTitleButtonState();
                 this.updatePreviewButton();
                 if (this.previewingDescription) {
                     this.renderDescriptionPreview();
@@ -1652,13 +1617,6 @@ export class IssueReporterOverlay {
         return !!this.descriptionInput.value.trim();
     }
 
-    private updateGenerateTitleButtonState(): void {
-        if (!this.generateTitleBtn || this.generateTitleBtn.element.classList.contains('loading')) {
-            return;
-        }
-        this.generateTitleBtn.enabled = this.hasDescriptionContent();
-    }
-
     private createFieldError(parent: HTMLElement, message: string): HTMLElement {
         const error = append(parent, $('div.wizard-field-error.hidden'));
         error.textContent = message;
@@ -1682,7 +1640,6 @@ export class IssueReporterOverlay {
     private canSubmit(): boolean {
         return (
             !this.hasPendingOperations() &&
-            !this.generatingTitleForPreview &&
             (this.selectedIssueType !== IssueType.PerformanceIssue ||
                 (this.performanceInfoLoaded && !this.performanceInfoRefreshing))
         );
@@ -1701,11 +1658,9 @@ export class IssueReporterOverlay {
             ? localize('uploading', 'Uploading...')
             : waitingForData
               ? `$(loading~spin) ${localize('loadingDiagnostics', 'Loading diagnostics...')}`
-              : this.generatingTitleForPreview
-                ? `$(loading~spin) ${localize('generatingPreviewTitle', 'Generating title...')}`
-                : external
-                  ? localize('openExternalIssueReporter', 'Open External Issue Reporter')
-                  : localize('previewOnGitHub', 'Preview on GitHub');
+              : external
+                ? localize('openExternalIssueReporter', 'Open External Issue Reporter')
+                : localize('previewOnGitHub', 'Preview on GitHub');
         // The simple layout leaves out what a preview on GitHub does, but still says that an external reporter does not get this report.
         const consent = external
             ? localize(
@@ -1725,9 +1680,7 @@ export class IssueReporterOverlay {
             ? this.previewButton.label
             : waitingForData
               ? localize('waitingForDiagnostics', 'Waiting for performance diagnostics to finish loading')
-              : this.generatingTitleForPreview
-                ? localize('waitingForTitle', 'Waiting for a title to be generated from the description')
-                : localize('waitingForAttachments', 'Wait for attachments and captures to finish.');
+              : localize('waitingForAttachments', 'Wait for attachments and captures to finish.');
         if (this.closeButton) {
             this.closeButton.element.style.display =
                 this.previewOpened && this.previewedDraftKey === this.getDraftKey() && this.canSubmit() ? '' : 'none';
@@ -2146,7 +2099,7 @@ export class IssueReporterOverlay {
         }
     }
 
-    private async submit(): Promise<void> {
+    private submit(): void {
         if (!this.canSubmit()) {
             return;
         }
@@ -2169,13 +2122,9 @@ export class IssueReporterOverlay {
         }
 
         let title = this.titleInput.value.trim();
-        // The simple layout generates a missing title, except for an external reporter, which opens without it.
         if (!title && !external) {
-            title = await this.generateTitleForPreview(this.descriptionInput.value.trim());
-            // The form can change while the title is generated, so it is checked again.
-            if (this.disposed || !this.canSubmit() || !this.validateReport()) {
-                return;
-            }
+            title = getFallbackIssueTitle(this.descriptionInput.value.trim());
+            this.titleInput.value = title;
         }
         const description = this.descriptionInput.value.trim();
         this.updateIssueSourceFlags();
@@ -2226,53 +2175,6 @@ export class IssueReporterOverlay {
             this.issueTypeButtons[0]?.element.focus();
         }
         return false;
-    }
-
-    /** Generates a title from the description, or takes its first line when none is generated in time. */
-    private async generateTitleForPreview(description: string): Promise<string> {
-        this.generatingTitleForPreview = true;
-        this.updatePreviewButton();
-        try {
-            // A title that comes too late is cancelled, so that it doesn't replace the previewed title and a title can be generated again.
-            const generated = await raceTimeout(this.requestGeneratedTitle(description), TITLE_GENERATION_TIMEOUT, () =>
-                this.cancelTitleGeneration()
-            );
-            const title = generated?.trim() || getFallbackIssueTitle(description);
-            if (!this.disposed) {
-                this.titleInput.value = title;
-            }
-            return title;
-        } finally {
-            this.generatingTitleForPreview = false;
-            if (!this.disposed) {
-                this.updatePreviewButton();
-            }
-        }
-    }
-
-    /** Asks for a title generated from the description, unless one is already being generated. */
-    private requestGeneratedTitle(description: string): Promise<string | undefined> {
-        let generation = this.titleGeneration;
-        if (!generation) {
-            generation = this.titleGeneration = {
-                title: new DeferredPromise<string | undefined>(),
-                cancellation: new CancellationTokenSource()
-            };
-            const button = this.generateTitleBtn;
-            // Lock width to prevent layout shift during loading
-            button.element.style.minWidth = `${button.element.offsetWidth}px`;
-            button.enabled = false;
-            button.label = `$(loading~spin) ${localize('generatingTitle', 'Generating...')}`;
-            button.element.classList.add('loading');
-            this._onDidRequestGenerateTitle.fire({ description, token: generation.cancellation.token });
-        }
-        return generation.title.p;
-    }
-
-    /** Stops waiting for a generated title, which must then not be set. */
-    private cancelTitleGeneration(): void {
-        this.titleGeneration?.cancellation.cancel();
-        this.resetGenerateButton();
     }
 
     show(): void {
@@ -3268,27 +3170,6 @@ ${rows.map((row) => row.map((value) => this.escapeMarkdownTableCell(value ?? '')
         });
     }
 
-    /** Set the title input value (e.g., from AI generation) */
-    setGeneratedTitle(title: string): void {
-        this.titleInput.value = title;
-        if (title.trim()) {
-            this.setFieldError(this.titleInput.element, this.titleError, false);
-        }
-        this.resetGenerateButton(title);
-    }
-
-    /** Ends a title generation, with the title when one was generated. */
-    resetGenerateButton(title?: string): void {
-        this.generateTitleBtn.label = `$(sparkle) ${localize('generateTitleBtn', 'Generate from description')}`;
-        this.generateTitleBtn.element.classList.remove('loading');
-        this.generateTitleBtn.element.style.minWidth = '';
-        this.generateTitleBtn.enabled = this.hasDescriptionContent();
-        const generation = this.titleGeneration;
-        this.titleGeneration = undefined;
-        generation?.cancellation.dispose();
-        void generation?.title.complete(title);
-    }
-
     /** Show a "Close" button next to the submit button after successful submission */
     showCloseButton(): void {
         // Add close button next to the existing preview button
@@ -3433,8 +3314,6 @@ ${rows.map((row) => row.map((value) => this.escapeMarkdownTableCell(value ?? '')
 
     dispose(): void {
         this.disposed = true;
-        this.titleGeneration?.cancellation.dispose(true);
-        void this.titleGeneration?.title.complete(undefined);
         this.input.saveDescriptionScrollPosition(this.descriptionContainer);
         this.attachments.splice(0, this.attachments.length, ...this.getAttachments());
         this.attachmentCards.clear();
@@ -3451,6 +3330,5 @@ ${rows.map((row) => row.map((value) => this.escapeMarkdownTableCell(value ?? '')
         this._onDidRequestStopRecording.dispose();
         this._onDidRequestOpenFile.dispose();
         this._onDidChangeAttachments.dispose();
-        this._onDidRequestGenerateTitle.dispose();
     }
 }

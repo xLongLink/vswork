@@ -24,4 +24,3 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - run: bun run --cwd src/web check
       - run: bun run --cwd src/web build
-      - run: bun run --cwd src/web test

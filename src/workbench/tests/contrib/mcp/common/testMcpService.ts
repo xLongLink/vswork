@@ -5,7 +5,7 @@
 
 import { observableValue } from '@vswork/core/common/observable.js';
 
-import { ContributionEnablementState, IEnablementModel } from '../../../../src/contrib/chat/common/enablement.js';
+import { ContributionEnablementState, IEnablementModel } from '../../../../src/contrib/mcp/common/enablement.js';
 import {
     IAutostartResult,
     IMcpServer,

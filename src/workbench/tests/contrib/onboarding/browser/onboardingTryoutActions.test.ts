@@ -45,7 +45,6 @@ import {
     registerOnboardingTryoutPresentation
 } from '../../../../src/contrib/onboarding/common/onboardingTryout.js';
 import { EditorSampleTryoutPayload } from '../../../../src/contrib/onboarding/common/onboardingTryoutActions.js';
-import { IChatEntitlementService } from '../../../../src/services/chat/common/chatEntitlementService.js';
 import { IEditorService } from '../../../../src/services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../../src/services/environment/common/environmentService.js';
 import { IViewsService } from '../../../../src/services/views/common/viewsService.js';
@@ -370,11 +369,6 @@ suite('Onboarding tryout presentations', () => {
             const service = store.add(
                 new OnboardingTryoutService(
                     createContextKeys(),
-                    upcastPartial<IChatEntitlementService>({
-                        onDidChangeSentiment: Event.None,
-                        onDidChangeEntitlement: Event.None,
-                        onDidChangeAnonymous: Event.None
-                    }),
                     upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }),
                     NullTelemetryService
                 )
