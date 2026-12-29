@@ -1303,7 +1303,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
       Event.fromNodeEventEmitter(
         this._win.webContents,
         "render-process-gone",
-        (event, details) => details,
+        (event, details: Electron.RenderProcessGoneDetails) => details,
       )((details) =>
         this.onWindowError(WindowError.PROCESS_GONE, { ...details }),
       ),

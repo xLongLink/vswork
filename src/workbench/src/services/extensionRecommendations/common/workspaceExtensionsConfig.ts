@@ -504,9 +504,9 @@ export class WorkspaceExtensionsConfigService
       const content = await this.fileService.readFile(
         workspaceConfigurationResource,
       );
-      const extensionsConfigContent = <IExtensionsConfigContent | undefined>(
-        parse(content.value.toString()).extensions
-      );
+      const extensionsConfigContent = parse<{
+        extensions?: IExtensionsConfigContent;
+      }>(content.value.toString()).extensions;
       return extensionsConfigContent
         ? this.parseExtensionConfig(extensionsConfigContent)
         : undefined;

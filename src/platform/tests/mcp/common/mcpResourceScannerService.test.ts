@@ -736,7 +736,7 @@ suite("McpResourceScannerService", () => {
 
     assert.deepStrictEqual(
       {
-        document: parse(await read()).mcpServers,
+        document: parse<{ mcpServers: unknown }>(await read()).mcpServers,
         reloadedTransports: Object.values(reloaded).map((server) =>
           server.type === McpServerType.REMOTE ? server.transport : undefined,
         ),

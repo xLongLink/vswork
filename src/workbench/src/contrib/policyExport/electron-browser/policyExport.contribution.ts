@@ -138,7 +138,7 @@ export class PolicyExportContribution
                 },
                 type: schema.type,
                 default: schema.default,
-                enum: schema.enum,
+                enum: schema.enum?.map(String),
                 included: schema.included !== false,
               });
             }

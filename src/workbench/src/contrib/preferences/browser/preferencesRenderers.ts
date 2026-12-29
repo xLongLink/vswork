@@ -717,7 +717,7 @@ class EditSettingRenderer extends Disposable {
     if (jsonSchema.enum) {
       return jsonSchema.enum.map((value) => {
         return {
-          id: value,
+          id: String(value),
           label: JSON.stringify(value),
           tooltip: JSON.stringify(value),
           enabled: true,

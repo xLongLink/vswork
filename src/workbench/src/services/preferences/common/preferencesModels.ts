@@ -929,7 +929,7 @@ export class DefaultSettings extends Disposable {
       objectPatternProperties,
       objectAdditionalProperties,
       propertyNames,
-      enum: enumToUse,
+      enum: enumToUse?.map(String),
       enumDescriptions: enumDescriptions,
       enumDescriptionsAreMarkdown: enumDescriptionsAreMarkdown,
       enumItemLabels: prop.enumItemLabels,

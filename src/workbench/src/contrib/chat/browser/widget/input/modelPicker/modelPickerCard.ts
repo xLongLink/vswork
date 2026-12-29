@@ -873,6 +873,8 @@ export class ModelCard extends DisposableStore {
       );
     }
     for (const choice of addable) {
+      const value = choice.value;
+      if (!isComparisonConfigurationValue(value)) continue;
       const chip = dom.append(
         chips,
         dom.$("button.chat-model-card-comparison-variant-chip.addable", {
@@ -890,7 +892,7 @@ export class ModelCard extends DisposableStore {
       this._contentDisposables.add(
         dom.addDisposableListener(chip, dom.EventType.CLICK, () =>
           variants.onAdd(
-            { [effort.key]: choice.value },
+            { [effort.key]: value },
             choice.label,
             baseConfiguration,
           ),

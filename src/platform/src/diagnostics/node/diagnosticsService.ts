@@ -6,7 +6,7 @@
 import * as fs from "fs";
 import * as osLib from "os";
 import { Promises } from "@vswork/core/common/async.js";
-import { getNodeType, parse, ParseError } from "@vswork/core/common/json.js";
+import { parse, ParseError } from "@vswork/core/common/json.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { basename, join } from "@vswork/core/common/path.js";
 import { isLinux, isWindows } from "@vswork/core/common/platform.js";
@@ -318,10 +318,17 @@ export async function collectLaunchConfigs(
       return [];
     }
 
-    if (getNodeType(json) === "object" && json.configurations) {
-      for (const each of json.configurations) {
+    if (
+      json &&
+      typeof json === "object" &&
+      "configurations" in json &&
+      Array.isArray(json.configurations)
+    ) {
+      const configurations: unknown[] = json.configurations;
+      for (const each of configurations) {
+        if (!each || typeof each !== "object" || !("type" in each)) continue;
         const type = each.type;
-        if (type) {
+        if (typeof type === "string" && type) {
           if (launchConfigs.has(type)) {
             launchConfigs.set(type, launchConfigs.get(type)! + 1);
           } else {

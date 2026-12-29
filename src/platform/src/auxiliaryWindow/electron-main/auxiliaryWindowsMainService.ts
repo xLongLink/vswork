@@ -115,7 +115,10 @@ export class AuxiliaryWindowsMainService
           Event.fromNodeEventEmitter(
             browserWindow.webContents,
             "did-create-window",
-            (browserWindow, details) => ({ browserWindow, details }),
+            (
+              browserWindow: BrowserWindow,
+              details: Electron.DidCreateWindowDetails,
+            ) => ({ browserWindow, details }),
           )(({ browserWindow, details }) => {
             const auxiliaryWindow = this.getWindowByWebContents(
               browserWindow.webContents,

@@ -244,7 +244,7 @@ function getEnumOptionsFromSchema(schema: IJSONSchema): IObjectEnumOption[] {
     const description =
       idx < enumDescriptions.length ? enumDescriptions[idx] : undefined;
 
-    return { value, description };
+    return { value: String(value), description };
   });
 }
 
@@ -554,16 +554,22 @@ function createObjectValueSuggester(
       const type = getObjectValueType(suggestedSchema);
 
       if (type === "boolean") {
-        return { type, data: suggestedSchema.default ?? true };
+        return {
+          type,
+          data:
+            typeof suggestedSchema.default === "boolean"
+              ? suggestedSchema.default
+              : true,
+        };
       } else if (type === "enum") {
         const options = getEnumOptionsFromSchema(suggestedSchema);
         return {
           type,
-          data: suggestedSchema.default ?? options[0].value,
+          data: String(suggestedSchema.default ?? options[0].value),
           options,
         };
       } else {
-        return { type, data: suggestedSchema.default ?? "" };
+        return { type, data: String(suggestedSchema.default ?? "") };
       }
     }
 

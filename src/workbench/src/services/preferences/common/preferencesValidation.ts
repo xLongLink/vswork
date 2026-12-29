@@ -464,7 +464,11 @@ function getArrayValidator(
                   "validations.stringArrayItemEnum",
                   "Value {0} is not one of {1}",
                   withQuotes(v),
-                  "[" + propItemsEnum.map(withQuotes).join(", ") + "]",
+                  "[" +
+                    propItemsEnum
+                      .map((value) => withQuotes(String(value)))
+                      .join(", ") +
+                    "]",
                 );
                 message += "\n";
               }

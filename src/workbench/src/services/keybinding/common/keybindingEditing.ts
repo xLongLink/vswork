@@ -505,10 +505,14 @@ export class KeybindingsEditingService
     parseErrors: json.ParseError[];
   } {
     const parseErrors: json.ParseError[] = [];
-    const result = json.parse(model.getValue(), parseErrors, {
-      allowTrailingComma: true,
-      allowEmptyContent: true,
-    });
+    const result = json.parse<IUserFriendlyKeybinding[]>(
+      model.getValue(),
+      parseErrors,
+      {
+        allowTrailingComma: true,
+        allowEmptyContent: true,
+      },
+    );
     return { result, parseErrors };
   }
 

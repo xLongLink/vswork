@@ -649,7 +649,10 @@ class UserKeyboardLayout extends Disposable {
       const content = await this.fileService.readFile(
         this.keyboardLayoutResource,
       );
-      const value = parse(content.value.toString());
+      const value = parse<{
+        layout: IKeyboardLayoutInfo;
+        rawMapping: IRawMixedKeyboardMapping;
+      }>(content.value.toString());
       if (getNodeType(value) === "object") {
         const layoutInfo = value.layout;
         const mappings = value.rawMapping;
