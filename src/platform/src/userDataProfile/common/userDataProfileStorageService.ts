@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
@@ -123,9 +124,8 @@ export abstract class AbstractUserDataProfileStorageService
   async readStorageData(
     profile: IUserDataProfile,
   ): Promise<Map<string, IStorageValue>> {
-    return this.withProfileScopedStorageService(
-      profile,
-      async (storageService) => this.getItems(storageService, profile),
+    return this.withProfileScopedStorageService(profile, (storageService) =>
+      asPromise(() => this.getItems(storageService, profile)),
     );
   }
 
@@ -135,10 +135,8 @@ export abstract class AbstractUserDataProfileStorageService
     target: StorageTarget,
     scope = StorageScope.PROFILE,
   ): Promise<void> {
-    return this.withProfileScopedStorageService(
-      profile,
-      async (storageService) =>
-        this.writeItems(storageService, data, target, scope),
+    return this.withProfileScopedStorageService(profile, (storageService) =>
+      asPromise(() => this.writeItems(storageService, data, target, scope)),
     );
   }
 
@@ -272,13 +270,15 @@ export class RemoteUserDataProfileStorageService
     this.onDidChange = this._onDidChange.event;
   }
 
-  protected async createStorageDatabase(
+  protected createStorageDatabase(
     profile: IUserDataProfile,
   ): Promise<IStorageDatabase> {
-    const storageChannel = this.remoteService.getChannel("storage");
-    return isProfileUsingDefaultStorage(profile)
-      ? new ApplicationStorageDatabaseClient(storageChannel)
-      : new ProfileStorageDatabaseClient(storageChannel, profile);
+    return asPromise(() => {
+      const storageChannel = this.remoteService.getChannel("storage");
+      return isProfileUsingDefaultStorage(profile)
+        ? new ApplicationStorageDatabaseClient(storageChannel)
+        : new ProfileStorageDatabaseClient(storageChannel, profile);
+    });
   }
 }
 

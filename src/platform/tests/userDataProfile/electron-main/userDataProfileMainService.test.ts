@@ -34,7 +34,7 @@ class TestEnvironmentService extends AbstractNativeEnvironmentService {
       homeDir: userDataDir,
       tmpDir: userDataDir,
     };
-    super(Object.create(null), paths, { _serviceBrand: undefined, ...product });
+    super({ _: [] }, paths, { _serviceBrand: undefined, ...product });
   }
   override get userHome() {
     return this._appSettingsHome;

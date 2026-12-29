@@ -21,7 +21,6 @@ import {
   StorageScope,
   TARGET_KEY,
 } from "../../storage/common/storage.js";
-import { IBaseSerializableStorageRequest } from "../../storage/common/storageIpc.js";
 import { IStorageMain } from "../../storage/electron-main/storageMain.js";
 import { IStorageMainService } from "../../storage/electron-main/storageMainService.js";
 import {
@@ -182,11 +181,8 @@ export class ProfileStorageChangesListenerChannel
     }
   }
 
-  listen(
-    _: unknown,
-    event: string,
-    _arg: IBaseSerializableStorageRequest,
-  ): Event<any> {
+  listen<T>(_: unknown, event: string): Event<T>;
+  listen(_: unknown, event: string): Event<unknown> {
     switch (event) {
       case "onDidChange":
         return this._onDidChange.event;
@@ -196,7 +192,7 @@ export class ProfileStorageChangesListenerChannel
     );
   }
 
-  async call(_: unknown, command: string): Promise<any> {
-    throw new Error(`Call not found: ${command}`);
+  call(_: unknown, command: string): Promise<never> {
+    return Promise.reject(new Error(`Call not found: ${command}`));
   }
 }

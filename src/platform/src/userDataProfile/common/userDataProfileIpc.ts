@@ -22,15 +22,18 @@ import {
 } from "@vswork/core/common/uriIpc.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 
-export class RemoteUserDataProfilesServiceChannel implements IServerChannel {
+export class RemoteUserDataProfilesServiceChannel<
+  TContext,
+> implements IServerChannel<TContext> {
   constructor(
     private readonly service: IUserDataProfilesService,
     private readonly getUriTransformer: (
-      requestContext: any,
+      requestContext: TContext,
     ) => IURITransformer,
   ) {}
 
-  listen(context: any, event: string): Event<any> {
+  listen<T>(context: TContext, event: string): Event<T>;
+  listen(context: TContext, event: string): Event<DidChangeProfilesEvent> {
     const uriTransformer = this.getUriTransformer(context);
     switch (event) {
       case "onDidChangeProfiles":
@@ -57,7 +60,20 @@ export class RemoteUserDataProfilesServiceChannel implements IServerChannel {
     throw new Error(`Invalid listen ${event}`);
   }
 
-  async call(context: any, command: string, args?: any): Promise<any> {
+  call<T>(context: TContext, command: string, args?: unknown): Promise<T>;
+  async call(
+    context: TContext,
+    ...[command, args]:
+      | [
+          "createProfile",
+          [string, string, IUserDataProfileOptions?, IAnyWorkspaceIdentifier?],
+        ]
+      | [
+          "updateProfile",
+          [UriDto<IUserDataProfile>, IUserDataProfileUpdateOptions],
+        ]
+      | ["removeProfile", [UriDto<IUserDataProfile>]]
+  ): Promise<unknown> {
     const uriTransformer = this.getUriTransformer(context);
     switch (command) {
       case "createProfile": {
@@ -83,8 +99,9 @@ export class RemoteUserDataProfilesServiceChannel implements IServerChannel {
         );
         return this.service.removeProfile(profile);
       }
+      default:
+        throw new Error(`Invalid call ${String(command)}`);
     }
-    throw new Error(`Invalid call ${command}`);
   }
 }
 

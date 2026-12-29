@@ -25,7 +25,7 @@ import {
 } from "../../workspace/common/workspace.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { IUriIdentityService } from "../../uriIdentity/common/uriIdentity.js";
-import { Promises } from "@vswork/core/common/async.js";
+import { asPromise, Promises } from "@vswork/core/common/async.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { escapeRegExpCharacters } from "@vswork/core/common/strings.js";
 import { isString, Mutable } from "@vswork/core/common/types.js";
@@ -416,7 +416,7 @@ export class UserDataProfilesService
           );
         }
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(error instanceof Error ? error : String(error));
       }
       const emptyWindows = new Map<string, IUserDataProfile>();
       if (profiles.length) {
@@ -448,7 +448,7 @@ export class UserDataProfilesService
             }
           }
         } catch (error) {
-          this.logService.error(error);
+          this.logService.error(error instanceof Error ? error : String(error));
         }
       }
       this._profilesObject = { profiles, emptyWindows };
@@ -613,74 +613,76 @@ export class UserDataProfilesService
     return profileCreationPromise;
   }
 
-  async updateProfile(
+  updateProfile(
     profile: IUserDataProfile,
     options: IUserDataProfileUpdateOptions,
   ): Promise<IUserDataProfile> {
-    if (profile.isAgentsWindowProfile) {
-      throw new Error("Cannot update agents window profile");
-    }
+    return asPromise(() => {
+      if (profile.isAgentsWindowProfile) {
+        throw new Error("Cannot update agents window profile");
+      }
 
-    const profilesToUpdate: IUserDataProfile[] = [];
-    for (const existing of this.profiles) {
-      let profileToUpdate: Mutable<IUserDataProfile> | undefined;
+      const profilesToUpdate: IUserDataProfile[] = [];
+      for (const existing of this.profiles) {
+        let profileToUpdate: Mutable<IUserDataProfile> | undefined;
 
-      if (profile.id === existing.id) {
-        if (!existing.isDefault) {
-          profileToUpdate = toUserDataProfile(
-            existing.id,
-            options.name ?? existing.name,
-            existing.location,
-            this.profilesCacheHome,
-            {
-              icon:
-                options.icon === null
-                  ? undefined
-                  : (options.icon ?? existing.icon),
-              transient: options.transient ?? existing.isTransient,
-              useDefaultFlags:
-                options.useDefaultFlags ?? existing.useDefaultFlags,
-              workspaces: options.workspaces ?? existing.workspaces,
-            },
-            this.defaultProfile,
-          );
+        if (profile.id === existing.id) {
+          if (!existing.isDefault) {
+            profileToUpdate = toUserDataProfile(
+              existing.id,
+              options.name ?? existing.name,
+              existing.location,
+              this.profilesCacheHome,
+              {
+                icon:
+                  options.icon === null
+                    ? undefined
+                    : (options.icon ?? existing.icon),
+                transient: options.transient ?? existing.isTransient,
+                useDefaultFlags:
+                  options.useDefaultFlags ?? existing.useDefaultFlags,
+                workspaces: options.workspaces ?? existing.workspaces,
+              },
+              this.defaultProfile,
+            );
+          } else if (options.workspaces) {
+            profileToUpdate = existing;
+            profileToUpdate.workspaces = options.workspaces;
+          }
         } else if (options.workspaces) {
-          profileToUpdate = existing;
-          profileToUpdate.workspaces = options.workspaces;
+          const workspaces = existing.workspaces?.filter(
+            (w1) =>
+              !options.workspaces?.some((w2) =>
+                this.uriIdentityService.extUri.isEqual(w1, w2),
+              ),
+          );
+          if (existing.workspaces?.length !== workspaces?.length) {
+            profileToUpdate = existing;
+            profileToUpdate.workspaces = workspaces;
+          }
         }
-      } else if (options.workspaces) {
-        const workspaces = existing.workspaces?.filter(
-          (w1) =>
-            !options.workspaces?.some((w2) =>
-              this.uriIdentityService.extUri.isEqual(w1, w2),
-            ),
-        );
-        if (existing.workspaces?.length !== workspaces?.length) {
-          profileToUpdate = existing;
-          profileToUpdate.workspaces = workspaces;
+
+        if (profileToUpdate) {
+          profilesToUpdate.push(profileToUpdate);
         }
       }
 
-      if (profileToUpdate) {
-        profilesToUpdate.push(profileToUpdate);
+      if (!profilesToUpdate.length) {
+        if (profile.isDefault) {
+          throw new Error("Cannot update default profile");
+        }
+        throw new Error(`Profile '${profile.name}' does not exist`);
       }
-    }
 
-    if (!profilesToUpdate.length) {
-      if (profile.isDefault) {
-        throw new Error("Cannot update default profile");
+      this.updateProfiles([], [], profilesToUpdate);
+
+      const updatedProfile = this.profiles.find((p) => p.id === profile.id);
+      if (!updatedProfile) {
+        throw new Error(`Profile '${profile.name}' was not updated`);
       }
-      throw new Error(`Profile '${profile.name}' does not exist`);
-    }
 
-    this.updateProfiles([], [], profilesToUpdate);
-
-    const updatedProfile = this.profiles.find((p) => p.id === profile.id);
-    if (!updatedProfile) {
-      throw new Error(`Profile '${profile.name}' was not updated`);
-    }
-
-    return updatedProfile;
+      return updatedProfile;
+    });
   }
 
   async removeProfile(profileToRemove: IUserDataProfile): Promise<void> {
@@ -703,7 +705,7 @@ export class UserDataProfilesService
     try {
       await Promise.allSettled(joiners);
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error instanceof Error ? error : String(error));
     }
 
     this.updateProfiles([], [profile], []);
@@ -712,7 +714,7 @@ export class UserDataProfilesService
       await this.fileService.del(profile.cacheHome, { recursive: true });
     } catch (error) {
       if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
-        this.logService.error(error);
+        this.logService.error(error instanceof Error ? error : String(error));
       }
     }
   }
@@ -764,14 +766,16 @@ export class UserDataProfilesService
     }
   }
 
-  async resetWorkspaces(): Promise<void> {
-    this.transientProfilesObject.emptyWindows.clear();
-    this.profilesObject.emptyWindows.clear();
-    for (const profile of this.profiles) {
-      (<Mutable<IUserDataProfile>>profile).workspaces = undefined;
-    }
-    this.updateProfiles([], [], this.profiles);
-    this._onDidResetWorkspaces.fire();
+  resetWorkspaces(): Promise<void> {
+    return asPromise(() => {
+      this.transientProfilesObject.emptyWindows.clear();
+      this.profilesObject.emptyWindows.clear();
+      for (const profile of this.profiles) {
+        (<Mutable<IUserDataProfile>>profile).workspaces = undefined;
+      }
+      this.updateProfiles([], [], this.profiles);
+      this._onDidResetWorkspaces.fire();
+    });
   }
 
   async cleanUp(): Promise<void> {

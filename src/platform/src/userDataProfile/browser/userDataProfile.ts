@@ -102,8 +102,7 @@ export class BrowserUserDataProfilesService
         return revive(JSON.parse(value));
       }
     } catch (error) {
-      /* ignore */
-      this.logService.error(error);
+      this.logService.error(error instanceof Error ? error : String(error));
     }
     return [];
   }
@@ -132,11 +131,17 @@ export class BrowserUserDataProfilesService
         UserDataProfilesService.PROFILE_ASSOCIATIONS_KEY,
       );
       if (value) {
-        return JSON.parse(value);
+        const data: unknown = JSON.parse(value);
+        if (data && typeof data === "object") {
+          const workspaces = "workspaces" in data ? data.workspaces : undefined;
+          const emptyWindows =
+            "emptyWindows" in data ? data.emptyWindows : undefined;
+          if (isAssociationMap(workspaces) && isAssociationMap(emptyWindows))
+            return { workspaces, emptyWindows };
+        }
       }
     } catch (error) {
-      /* ignore */
-      this.logService.error(error);
+      this.logService.error(error instanceof Error ? error : String(error));
     }
     return {};
   }
@@ -149,4 +154,16 @@ export class BrowserUserDataProfilesService
       JSON.stringify(storedProfileAssociations),
     );
   }
+}
+
+function isAssociationMap(
+  value: unknown,
+): value is Record<string, string> | undefined {
+  return (
+    value === undefined ||
+    (!!value &&
+      typeof value === "object" &&
+      !Array.isArray(value) &&
+      Object.values(value).every((item) => typeof item === "string"))
+  );
 }
