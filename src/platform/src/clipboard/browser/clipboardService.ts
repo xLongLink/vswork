@@ -14,7 +14,7 @@ import {
   onDidRegisterWindow,
 } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { hash } from "@vswork/core/common/hash.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -163,15 +163,17 @@ export class BrowserClipboardService
             "text/plain": currentWritePromise.p,
           }),
         ])
-        .catch(async (err) => {
-          if (
-            !(err instanceof Error) ||
-            err.name !== "NotAllowedError" ||
-            !currentWritePromise.isRejected
-          ) {
-            this.logService.error(err);
-          }
-        });
+        .catch((err) =>
+          asPromise(() => {
+            if (
+              !(err instanceof Error) ||
+              err.name !== "NotAllowedError" ||
+              !currentWritePromise.isRejected
+            ) {
+              this.logService.error(err);
+            }
+          }),
+        );
     };
 
     this._register(
@@ -288,12 +290,16 @@ export class BrowserClipboardService
 
   private findText = ""; // unsupported in web (only in-memory)
 
-  async readFindText(): Promise<string> {
-    return this.findText;
+  readFindText(): Promise<string> {
+    return asPromise(() => {
+      return this.findText;
+    });
   }
 
-  async writeFindText(text: string): Promise<void> {
-    this.findText = text;
+  writeFindText(text: string): Promise<void> {
+    return asPromise(() => {
+      this.findText = text;
+    });
   }
 
   private resources: URI[] = []; // unsupported in web (only in-memory)

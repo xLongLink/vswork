@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -43,33 +44,37 @@ export function showWithPinnedItems(
   );
   const disposables = new DisposableStore();
   disposables.add(
-    quickPick.onDidTriggerItemButton(async (buttonEvent) => {
-      const expectedButton =
-        buttonEvent.button.iconClass &&
-        buttonClasses.includes(buttonEvent.button.iconClass);
-      if (expectedButton) {
-        quickPick.items = itemsWithoutPinned;
-        itemsWithPinned = _formatPinnedItems(
-          storageKey,
-          quickPick,
-          storageService,
-          buttonEvent.item,
-          filterDuplicates,
-        );
-        quickPick.items = quickPick.value
-          ? itemsWithoutPinned
-          : itemsWithPinned;
-      }
-    }),
+    quickPick.onDidTriggerItemButton((buttonEvent) =>
+      asPromise(() => {
+        const expectedButton =
+          buttonEvent.button.iconClass &&
+          buttonClasses.includes(buttonEvent.button.iconClass);
+        if (expectedButton) {
+          quickPick.items = itemsWithoutPinned;
+          itemsWithPinned = _formatPinnedItems(
+            storageKey,
+            quickPick,
+            storageService,
+            buttonEvent.item,
+            filterDuplicates,
+          );
+          quickPick.items = quickPick.value
+            ? itemsWithoutPinned
+            : itemsWithPinned;
+        }
+      }),
+    ),
   );
   disposables.add(
-    quickPick.onDidChangeValue(async (value) => {
-      if (quickPick.items === itemsWithPinned && value) {
-        quickPick.items = itemsWithoutPinned;
-      } else if (quickPick.items === itemsWithoutPinned && !value) {
-        quickPick.items = itemsWithPinned;
-      }
-    }),
+    quickPick.onDidChangeValue((value) =>
+      asPromise(() => {
+        if (quickPick.items === itemsWithPinned && value) {
+          quickPick.items = itemsWithoutPinned;
+        } else if (quickPick.items === itemsWithoutPinned && !value) {
+          quickPick.items = itemsWithPinned;
+        }
+      }),
+    ),
   );
 
   quickPick.items = quickPick.value ? itemsWithoutPinned : itemsWithPinned;

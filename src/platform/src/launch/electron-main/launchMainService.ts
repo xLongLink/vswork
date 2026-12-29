@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { app } from "electron";
 import { coalesce } from "@vswork/core/common/arrays.js";
@@ -274,11 +275,13 @@ export class LaunchMainService implements ILaunchMainService {
     }
   }
 
-  async getMainProcessId(): Promise<number> {
-    this.logService.trace(
-      "Received request for process ID from other instance.",
-    );
+  getMainProcessId(): Promise<number> {
+    return asPromise(() => {
+      this.logService.trace(
+        "Received request for process ID from other instance.",
+      );
 
-    return process.pid;
+      return process.pid;
+    });
   }
 }

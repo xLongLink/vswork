@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { SetMap } from "@vswork/core/common/map.js";
 import { createDecorator } from "../../instantiation/common/instantiation.js";
@@ -86,14 +87,16 @@ export class ExtensionLockMainService
     );
   }
 
-  async release(windowId: number, requestId: string): Promise<void> {
-    if (this.requestsByWindow.get(windowId).has(requestId)) {
-      this.logService.trace(
-        `[ExtensionLock] window ${windowId} releases ${requestId}`,
-      );
-      this.requestsByWindow.delete(windowId, requestId);
-      this.queue.release(requestId);
-    }
+  release(windowId: number, requestId: string): Promise<void> {
+    return asPromise(() => {
+      if (this.requestsByWindow.get(windowId).has(requestId)) {
+        this.logService.trace(
+          `[ExtensionLock] window ${windowId} releases ${requestId}`,
+        );
+        this.requestsByWindow.delete(windowId, requestId);
+        this.queue.release(requestId);
+      }
+    });
   }
 
   private releaseWindow(windowId: number): void {

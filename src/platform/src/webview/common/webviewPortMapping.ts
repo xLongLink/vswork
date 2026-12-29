@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IAddress } from "../../remote/common/remoteAgentConnection.js";
@@ -97,7 +98,7 @@ export class WebviewPortMappingManager {
       return existing;
     }
     const tunnelOrError = await this.tunnelService.openTunnel(
-      { getAddress: async () => remoteAuthority },
+      { getAddress: () => asPromise(() => remoteAuthority) },
       undefined,
       remotePort,
     );

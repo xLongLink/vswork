@@ -30,7 +30,7 @@ import {
   TriStateCheckbox,
 } from "@vswork/core/browser/ui/toggle/toggle.js";
 import { equals } from "@vswork/core/common/arrays.js";
-import { TimeoutTimer } from "@vswork/core/common/async.js";
+import { asPromise, TimeoutTimer } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter, Event, EventBufferer } from "@vswork/core/common/event.js";
 import { KeyCode } from "@vswork/core/common/keyCodes.js";
@@ -541,8 +541,8 @@ export abstract class QuickInput extends Disposable implements IQuickInput {
       this.ui.countContainer.style.right =
         inputButtonOffset > 0 ? `${4 + inputButtonOffset}px` : "4px";
       this.ui.inputBox.actions = this._inputButtons.map((button, index) =>
-        quickInputButtonToAction(button, `id-${index}`, async () =>
-          this.onDidTriggerButtonEmitter.fire(button),
+        quickInputButtonToAction(button, `id-${index}`, () =>
+          asPromise(() => this.onDidTriggerButtonEmitter.fire(button)),
         ),
       );
     }

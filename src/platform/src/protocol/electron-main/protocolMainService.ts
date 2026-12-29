@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { session } from "electron";
 import {
   Disposable,
@@ -263,7 +264,7 @@ export class ProtocolMainService
 
     // Install IPC handler
     const channel = resource.toString();
-    const handler = async (): Promise<T | undefined> => obj;
+    const handler = (): Promise<T | undefined> => asPromise(() => obj);
     validatedIpcMain.handle(channel, handler);
 
     this.logService.trace(`IPC Object URL: Registered new channel ${channel}.`);

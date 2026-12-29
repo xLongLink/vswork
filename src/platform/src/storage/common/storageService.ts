@@ -268,7 +268,7 @@ export class RemoteStorageService extends AbstractStorageService {
     _preserveData: boolean,
   ): Promise<void> {
     const oldWorkspaceStorage = this.workspaceStorage;
-    const oldItems = oldWorkspaceStorage?.items ?? new Map();
+    const oldItems = oldWorkspaceStorage?.items ?? new Map<string, string>();
 
     // Close old workspace storage
     await oldWorkspaceStorage?.close();

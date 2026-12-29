@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IApplicationStorageMainService } from "../../storage/electron-main/storageMainService.js";
 import { StorageScope, StorageTarget } from "../../storage/common/storage.js";
 import {
@@ -173,14 +174,16 @@ export class BrowserSessionTrust implements IBrowserSessionTrust {
   /**
    * Trust a certificate identified by host and SHA-256 fingerprint.
    */
-  async trustCertificate(host: string, fingerprint: string): Promise<void> {
-    let entries = this._trustedCertificates.get(host);
-    if (!entries) {
-      entries = new Map();
-      this._trustedCertificates.set(host, entries);
-    }
-    entries.set(fingerprint, Date.now() + TRUST_DURATION_MS);
-    this.writeStorage();
+  trustCertificate(host: string, fingerprint: string): Promise<void> {
+    return asPromise(() => {
+      let entries = this._trustedCertificates.get(host);
+      if (!entries) {
+        entries = new Map();
+        this._trustedCertificates.set(host, entries);
+      }
+      entries.set(fingerprint, Date.now() + TRUST_DURATION_MS);
+      this.writeStorage();
+    });
   }
 
   /**

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as nativeKeymap from "native-keymap";
 import * as platform from "@vswork/core/common/platform.js";
@@ -134,8 +135,10 @@ export class KeyboardLayoutMainService
     return this._keyboardLayoutData!;
   }
 
-  public async setWaylandKeymapDefault(enabled: boolean): Promise<void> {
-    this._stateService.setItem(WAYLAND_KEYMAP_STATE_KEY, enabled);
+  public setWaylandKeymapDefault(enabled: boolean): Promise<void> {
+    return asPromise(() => {
+      this._stateService.setItem(WAYLAND_KEYMAP_STATE_KEY, enabled);
+    });
   }
 
   private _isWaylandKeymapEnabled(): boolean {

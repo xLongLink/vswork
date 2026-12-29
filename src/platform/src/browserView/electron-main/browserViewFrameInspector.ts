@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -378,11 +379,12 @@ export class BrowserViewFrameInspector extends Disposable {
       };
     } else {
       this.frame.postMessage("vscode:browserView:startElementPicker", options);
-      const stop = async () => {
-        if (!this.frame.isDestroyed()) {
-          this.frame.postMessage("vscode:browserView:stopElementPicker", {});
-        }
-      };
+      const stop = () =>
+        asPromise(() => {
+          if (!this.frame.isDestroyed()) {
+            this.frame.postMessage("vscode:browserView:stopElementPicker", {});
+          }
+        });
       this._activeInspection.value = {
         mode,
         stop,
@@ -491,14 +493,16 @@ export class BrowserViewFrameInspector extends Disposable {
           elementId,
         });
       },
-      highlight: async () => {
-        this.frame.postMessage("vscode:browserView:highlightElement", {
-          elementId,
-        });
-      },
-      hideHighlight: async () => {
-        this.frame.postMessage("vscode:browserView:hideHighlight", {});
-      },
+      highlight: () =>
+        asPromise(() => {
+          this.frame.postMessage("vscode:browserView:highlightElement", {
+            elementId,
+          });
+        }),
+      hideHighlight: () =>
+        asPromise(() => {
+          this.frame.postMessage("vscode:browserView:hideHighlight", {});
+        }),
       dispose: () => {
         if (disposed) {
           return;

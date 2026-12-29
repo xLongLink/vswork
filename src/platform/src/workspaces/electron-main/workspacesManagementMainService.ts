@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as fs from "fs";
 import electron from "electron";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -306,8 +307,10 @@ export class WorkspacesManagementMainService
     };
   }
 
-  async getWorkspaceIdentifier(configPath: URI): Promise<IWorkspaceIdentifier> {
-    return getWorkspaceIdentifier(configPath);
+  getWorkspaceIdentifier(configPath: URI): Promise<IWorkspaceIdentifier> {
+    return asPromise(() => {
+      return getWorkspaceIdentifier(configPath);
+    });
   }
 
   isUntitledWorkspace(workspace: IWorkspaceIdentifier): boolean {

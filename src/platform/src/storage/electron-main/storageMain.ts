@@ -6,7 +6,7 @@
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import { top } from "@vswork/core/common/arrays.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { join } from "@vswork/core/common/path.js";
@@ -362,16 +362,18 @@ class BaseProfileAwareStorageMain extends BaseStorageMain {
     super(logService, fileService);
   }
 
-  protected async doCreate(): Promise<Storage> {
-    return new Storage(
-      new SQLiteStorageDatabase(
-        this.path ?? SQLiteStorageDatabase.IN_MEMORY_PATH,
-        {
-          logging: this.createLoggingOptions(),
-        },
-      ),
-      !this.path ? { hint: StorageHint.STORAGE_IN_MEMORY } : undefined,
-    );
+  protected doCreate(): Promise<Storage> {
+    return asPromise(() => {
+      return new Storage(
+        new SQLiteStorageDatabase(
+          this.path ?? SQLiteStorageDatabase.IN_MEMORY_PATH,
+          {
+            logging: this.createLoggingOptions(),
+          },
+        ),
+        !this.path ? { hint: StorageHint.STORAGE_IN_MEMORY } : undefined,
+      );
+    });
   }
 }
 
@@ -635,9 +637,11 @@ export class InMemoryStorageMain extends BaseStorageMain {
     return undefined; // in-memory has no path
   }
 
-  protected async doCreate(): Promise<Storage> {
-    return new Storage(new InMemoryStorageDatabase(), {
-      hint: StorageHint.STORAGE_IN_MEMORY,
+  protected doCreate(): Promise<Storage> {
+    return asPromise(() => {
+      return new Storage(new InMemoryStorageDatabase(), {
+        hint: StorageHint.STORAGE_IN_MEMORY,
+      });
     });
   }
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
@@ -285,18 +286,22 @@ export class BrowserViewGroup
    * Disposes the associated {@link BrowserViewCDPTarget}, which first disposes
    * the sub-targets it owns (each with its sessions), then its own sessions.
    */
-  async removeView(viewId: string): Promise<void> {
-    const view = this.views.get(viewId);
-    if (view && this.views.delete(viewId)) {
-      // If no remaining views belong to the view's context, and we don't own the context, remove it from known contexts
-      if (
-        !this.ownedContextIds.has(view.session.id) &&
-        ![...this.views.values()].some((v) => v.session.id === view.session.id)
-      ) {
-        this.knownContextIds.delete(view.session.id);
+  removeView(viewId: string): Promise<void> {
+    return asPromise(() => {
+      const view = this.views.get(viewId);
+      if (view && this.views.delete(viewId)) {
+        // If no remaining views belong to the view's context, and we don't own the context, remove it from known contexts
+        if (
+          !this.ownedContextIds.has(view.session.id) &&
+          ![...this.views.values()].some(
+            (v) => v.session.id === view.session.id,
+          )
+        ) {
+          this.knownContextIds.delete(view.session.id);
+        }
+        this.viewTargets.deleteAndDispose(viewId);
       }
-      this.viewTargets.deleteAndDispose(viewId);
-    }
+    });
   }
 
   // #endregion
@@ -340,8 +345,10 @@ export class BrowserViewGroup
     };
   }
 
-  async attach(): Promise<ICDPConnection> {
-    return new CDPBrowserProxy(this);
+  attach(): Promise<ICDPConnection> {
+    return asPromise(() => {
+      return new CDPBrowserProxy(this);
+    });
   }
 
   /** Browser target sessions are managed by the CDPBrowserProxy, not tracked here. */
@@ -390,11 +397,13 @@ export class BrowserViewGroup
     return target;
   }
 
-  async activateTarget(target: ICDPTarget): Promise<void> {
-    if (!this._isPageTarget(target)) {
-      throw new Error("Can only activate BrowserView page targets");
-    }
-    // TODO@kycutler
+  activateTarget(target: ICDPTarget): Promise<void> {
+    return asPromise(() => {
+      if (!this._isPageTarget(target)) {
+        throw new Error("Can only activate BrowserView page targets");
+      }
+      // TODO@kycutler
+    });
   }
 
   async closeTarget(target: ICDPTarget): Promise<boolean> {
@@ -424,40 +433,42 @@ export class BrowserViewGroup
     return [...this.knownContextIds];
   }
 
-  async createBrowserContext(): Promise<string> {
-    this._validateAgentGroupStorageScope();
-    const contextId = generateUuid();
-    const sessionSelector = this.targetContext.session;
-    const parentSession =
-      typeof sessionSelector === "string"
-        ? BrowserSession.get(sessionSelector)
-        : undefined;
-    const usesAgentStorage =
-      typeof sessionSelector === "string"
-        ? parentSession?.storageScope === BrowserViewStorageScope.Agent
-        : sessionSelector.scope === BrowserViewStorageScope.Agent;
-    // New contexts keep the group's network; they never fall back to the local network.
-    const network =
-      typeof sessionSelector === "string"
-        ? parentSession?.network
-        : getBrowserViewSessionNetwork(sessionSelector);
-    const browserSession = usesAgentStorage
-      ? BrowserSession.getOrCreateAgent(
-          this.instantiationService,
-          undefined,
-          contextId,
-          undefined,
-          network,
-        )
-      : BrowserSession.getOrCreateEphemeral(
-          this.instantiationService,
-          contextId,
-          "cdp-created",
-          network,
-        );
-    this.knownContextIds.add(browserSession.id);
-    this.ownedContextIds.add(browserSession.id);
-    return browserSession.id;
+  createBrowserContext(): Promise<string> {
+    return asPromise(() => {
+      this._validateAgentGroupStorageScope();
+      const contextId = generateUuid();
+      const sessionSelector = this.targetContext.session;
+      const parentSession =
+        typeof sessionSelector === "string"
+          ? BrowserSession.get(sessionSelector)
+          : undefined;
+      const usesAgentStorage =
+        typeof sessionSelector === "string"
+          ? parentSession?.storageScope === BrowserViewStorageScope.Agent
+          : sessionSelector.scope === BrowserViewStorageScope.Agent;
+      // New contexts keep the group's network; they never fall back to the local network.
+      const network =
+        typeof sessionSelector === "string"
+          ? parentSession?.network
+          : getBrowserViewSessionNetwork(sessionSelector);
+      const browserSession = usesAgentStorage
+        ? BrowserSession.getOrCreateAgent(
+            this.instantiationService,
+            undefined,
+            contextId,
+            undefined,
+            network,
+          )
+        : BrowserSession.getOrCreateEphemeral(
+            this.instantiationService,
+            contextId,
+            "cdp-created",
+            network,
+          );
+      this.knownContextIds.add(browserSession.id);
+      this.ownedContextIds.add(browserSession.id);
+      return browserSession.id;
+    });
   }
 
   private _validateAgentGroupStorageScope(): void {

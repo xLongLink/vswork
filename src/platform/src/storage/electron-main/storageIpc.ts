@@ -115,11 +115,16 @@ export class StorageDatabaseChannel
     };
   }
 
+  listen<T>(
+    _: unknown,
+    event: string,
+    arg: IBaseSerializableStorageRequest,
+  ): Event<T>;
   listen(
     _: unknown,
     event: string,
     arg: IBaseSerializableStorageRequest,
-  ): Event<any> {
+  ): Event<ISerializableItemsChangeEvent> {
     switch (event) {
       case "onDidChangeStorage": {
         const profile = arg.profile
@@ -161,11 +166,16 @@ export class StorageDatabaseChannel
 
   //#endregion
 
+  call<T>(
+    _: unknown,
+    command: string,
+    arg: IBaseSerializableStorageRequest,
+  ): Promise<T>;
   async call(
     _: unknown,
     command: string,
     arg: IBaseSerializableStorageRequest,
-  ): Promise<any> {
+  ): Promise<unknown> {
     const profile = arg.profile
       ? revive<IUserDataProfile>(arg.profile)
       : undefined;
@@ -212,8 +222,7 @@ export class StorageDatabaseChannel
           writes.push(Promise.resolve(storage.delete(key)));
         }
         await Promise.all(writes);
-
-        break;
+        return undefined;
       }
 
       case "compareAndSwap": {

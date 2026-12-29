@@ -29,35 +29,37 @@ export class BrowserRemoteTunnelService implements IRemoteTunnelService {
   readonly onDidChangeMode = Event.None;
   readonly onDidTokenFailed = Event.None;
 
-  async getTunnelStatus(): Promise<TunnelStatus> {
-    return TunnelStates.uninitialized;
+  getTunnelStatus(): Promise<TunnelStatus> {
+    return Promise.resolve(TunnelStates.uninitialized);
   }
 
-  async getMode(): Promise<TunnelMode> {
-    return INACTIVE_TUNNEL_MODE;
+  getMode(): Promise<TunnelMode> {
+    return Promise.resolve(INACTIVE_TUNNEL_MODE);
   }
 
-  async initialize(_mode: TunnelMode): Promise<TunnelStatus> {
-    return TunnelStates.uninitialized;
+  initialize(_mode: TunnelMode): Promise<TunnelStatus> {
+    return Promise.resolve(TunnelStates.uninitialized);
   }
 
-  async startTunnel(_mode: ActiveTunnelMode): Promise<TunnelStatus> {
-    return TunnelStates.uninitialized;
+  startTunnel(_mode: ActiveTunnelMode): Promise<TunnelStatus> {
+    return Promise.resolve(TunnelStates.uninitialized);
   }
 
-  async startSecondaryTunnel(
-    _session: IRemoteTunnelSession,
-  ): Promise<TunnelStatus> {
-    return TunnelStates.uninitialized;
+  startSecondaryTunnel(_session: IRemoteTunnelSession): Promise<TunnelStatus> {
+    return Promise.resolve(TunnelStates.uninitialized);
   }
 
-  async stopTunnel(): Promise<void> {}
-
-  async promoteSecondaryTunnel(): Promise<TunnelMode> {
-    return INACTIVE_TUNNEL_MODE;
+  stopTunnel(): Promise<void> {
+    return Promise.resolve();
   }
 
-  async stopSecondaryTunnel(): Promise<void> {}
+  promoteSecondaryTunnel(): Promise<TunnelMode> {
+    return Promise.resolve(INACTIVE_TUNNEL_MODE);
+  }
+
+  stopSecondaryTunnel(): Promise<void> {
+    return Promise.resolve();
+  }
 
   getTunnelName(): Promise<string | undefined> {
     return Promise.resolve(undefined);

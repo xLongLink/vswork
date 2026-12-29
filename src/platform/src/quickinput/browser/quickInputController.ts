@@ -10,7 +10,11 @@ import { ToolBar } from "@vswork/core/browser/ui/toolbar/toolbar.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { CountBadge } from "@vswork/core/browser/ui/countBadge/countBadge.js";
 import { ProgressBar } from "@vswork/core/browser/ui/progressbar/progressbar.js";
-import { disposableTimeout, Sequencer } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  disposableTimeout,
+  Sequencer,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -1417,26 +1421,30 @@ export class QuickInputController extends Disposable {
     }
   }
 
-  async accept(
-    keyMods: IKeyMods = { alt: false, ctrlCmd: false, shift: false },
-  ) {
-    // When accepting the item programmatically, it is important that
-    // we update `keyMods` either from the provided set or unset it
-    // because the accept did not happen from mouse or keyboard
-    // interaction on the list itself
-    this.keyMods.alt = keyMods.alt;
-    this.keyMods.ctrlCmd = keyMods.ctrlCmd;
-    this.keyMods.shift = keyMods.shift;
+  accept(keyMods: IKeyMods = { alt: false, ctrlCmd: false, shift: false }) {
+    return asPromise(() => {
+      // When accepting the item programmatically, it is important that
+      // we update `keyMods` either from the provided set or unset it
+      // because the accept did not happen from mouse or keyboard
+      // interaction on the list itself
+      this.keyMods.alt = keyMods.alt;
+      this.keyMods.ctrlCmd = keyMods.ctrlCmd;
+      this.keyMods.shift = keyMods.shift;
 
-    this.onDidAcceptEmitter.fire();
+      this.onDidAcceptEmitter.fire();
+    });
   }
 
-  async back() {
-    this.onDidTriggerButtonEmitter.fire(this.backButton);
+  back() {
+    return asPromise(() => {
+      this.onDidTriggerButtonEmitter.fire(this.backButton);
+    });
   }
 
-  async cancel(reason?: QuickInputHideReason) {
-    this.hide(reason);
+  cancel(reason?: QuickInputHideReason) {
+    return asPromise(() => {
+      this.hide(reason);
+    });
   }
 
   layout(dimension: dom.IDimension, titleBarOffset: number): void {

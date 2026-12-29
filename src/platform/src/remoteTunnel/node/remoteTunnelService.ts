@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { Delayer } from "@vswork/core/common/async.js";
+import { asPromise, Delayer } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { joinPath } from "@vswork/core/common/resources.js";
@@ -271,12 +271,14 @@ export class RemoteTunnelService
     this.setTunnelStatus(TunnelStates.disconnected());
   }
 
-  async promoteSecondaryTunnel(): Promise<TunnelMode> {
-    // Decided on the current mode, so a promotion that arrives after the tunnel stopped can't start it again.
-    if (this._mode.active && this._mode.secondary) {
-      this.setMode({ ...this._mode, secondary: false });
-    }
-    return this._mode;
+  promoteSecondaryTunnel(): Promise<TunnelMode> {
+    return asPromise(() => {
+      // Decided on the current mode, so a promotion that arrives after the tunnel stopped can't start it again.
+      if (this._mode.active && this._mode.secondary) {
+        this.setMode({ ...this._mode, secondary: false });
+      }
+      return this._mode;
+    });
   }
 
   async stopSecondaryTunnel(options?: {

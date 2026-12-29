@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { safeStorage as safeStorageElectron, app } from "electron";
 import { isMacintosh, isWindows } from "@vswork/core/common/platform.js";
 import {
@@ -41,37 +42,41 @@ export class EncryptionMainService implements IEncryptionMainService {
     }
   }
 
-  async encrypt(value: string): Promise<string> {
-    this.logService.trace("[EncryptionMainService] Encrypting value...");
-    try {
-      const result = JSON.stringify(safeStorage.encryptString(value));
-      this.logService.trace("[EncryptionMainService] Encrypted value.");
-      return result;
-    } catch (e) {
-      this.logService.error(e);
-      throw e;
-    }
+  encrypt(value: string): Promise<string> {
+    return asPromise(() => {
+      this.logService.trace("[EncryptionMainService] Encrypting value...");
+      try {
+        const result = JSON.stringify(safeStorage.encryptString(value));
+        this.logService.trace("[EncryptionMainService] Encrypted value.");
+        return result;
+      } catch (e) {
+        this.logService.error(e);
+        throw e;
+      }
+    });
   }
 
-  async decrypt(value: string): Promise<string> {
-    let parsedValue: { data: string };
-    try {
-      parsedValue = JSON.parse(value);
-      if (!parsedValue.data) {
-        throw new Error(
-          `[EncryptionMainService] Invalid encrypted value: ${value}`,
-        );
-      }
-      const bufferToDecrypt = Buffer.from(parsedValue.data);
+  decrypt(value: string): Promise<string> {
+    return asPromise(() => {
+      let parsedValue: { data: string };
+      try {
+        parsedValue = JSON.parse(value);
+        if (!parsedValue.data) {
+          throw new Error(
+            `[EncryptionMainService] Invalid encrypted value: ${value}`,
+          );
+        }
+        const bufferToDecrypt = Buffer.from(parsedValue.data);
 
-      this.logService.trace("[EncryptionMainService] Decrypting value...");
-      const result = safeStorage.decryptString(bufferToDecrypt);
-      this.logService.trace("[EncryptionMainService] Decrypted value.");
-      return result;
-    } catch (e) {
-      this.logService.error(e);
-      throw e;
-    }
+        this.logService.trace("[EncryptionMainService] Decrypting value...");
+        const result = safeStorage.decryptString(bufferToDecrypt);
+        this.logService.trace("[EncryptionMainService] Decrypted value.");
+        return result;
+      } catch (e) {
+        this.logService.error(e);
+        throw e;
+      }
+    });
   }
 
   isEncryptionAvailable(): Promise<boolean> {
@@ -112,29 +117,31 @@ export class EncryptionMainService implements IEncryptionMainService {
     return Promise.resolve(KnownStorageProvider.unknown);
   }
 
-  async setUsePlainTextEncryption(): Promise<void> {
-    if (isWindows) {
-      throw new Error(
-        "Setting plain text encryption is not supported on Windows.",
+  setUsePlainTextEncryption(): Promise<void> {
+    return asPromise(() => {
+      if (isWindows) {
+        throw new Error(
+          "Setting plain text encryption is not supported on Windows.",
+        );
+      }
+
+      if (isMacintosh) {
+        throw new Error(
+          "Setting plain text encryption is not supported on macOS.",
+        );
+      }
+
+      if (!safeStorage.setUsePlainTextEncryption) {
+        throw new Error("Setting plain text encryption is not supported.");
+      }
+
+      this.logService.trace(
+        "[EncryptionMainService] Setting usePlainTextEncryption to true...",
       );
-    }
-
-    if (isMacintosh) {
-      throw new Error(
-        "Setting plain text encryption is not supported on macOS.",
+      safeStorage.setUsePlainTextEncryption(true);
+      this.logService.trace(
+        "[EncryptionMainService] Set usePlainTextEncryption to true",
       );
-    }
-
-    if (!safeStorage.setUsePlainTextEncryption) {
-      throw new Error("Setting plain text encryption is not supported.");
-    }
-
-    this.logService.trace(
-      "[EncryptionMainService] Setting usePlainTextEncryption to true...",
-    );
-    safeStorage.setUsePlainTextEncryption(true);
-    this.logService.trace(
-      "[EncryptionMainService] Set usePlainTextEncryption to true",
-    );
+    });
   }
 }

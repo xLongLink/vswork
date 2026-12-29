@@ -38,6 +38,7 @@ import {
 } from "@vswork/core/browser/ui/tree/tree.js";
 import { equals } from "@vswork/core/common/arrays.js";
 import {
+  asPromise,
   disposableTimeout,
   ThrottledDelayer,
 } from "@vswork/core/common/async.js";
@@ -1265,11 +1266,13 @@ export class QuickInputList extends Disposable {
           return;
         }
         try {
-          await delayer.trigger(async () => {
-            if (e.element instanceof QuickPickItemElement) {
-              this.showHover(e.element);
-            }
-          });
+          await delayer.trigger(() =>
+            asPromise(() => {
+              if (e.element instanceof QuickPickItemElement) {
+                this.showHover(e.element);
+              }
+            }),
+          );
         } catch (e) {
           // Ignore cancellation errors due to mouse out
           if (!isCancellationError(e)) {

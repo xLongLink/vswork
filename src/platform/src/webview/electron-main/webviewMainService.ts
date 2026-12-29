@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import electron, { WebContents, WebFrameMain } from "electron";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
@@ -115,37 +116,39 @@ export class WebviewMainService
     );
   }
 
-  public async setIgnoreMenuShortcuts(
+  public setIgnoreMenuShortcuts(
     id: WebviewWebContentsId | WebviewWindowId,
     enabled: boolean,
   ): Promise<void> {
-    const contents = this.getWebContents(id);
-    if (!contents) {
-      throw new Error(
-        hasKey(id, { windowId: true })
-          ? `Invalid windowId: ${id.windowId}`
-          : `Invalid webContentsId: ${id.webContentsId}`,
-      );
-    }
-    if (contents.isDestroyed()) {
-      return;
-    }
+    return asPromise(() => {
+      const contents = this.getWebContents(id);
+      if (!contents) {
+        throw new Error(
+          hasKey(id, { windowId: true })
+            ? `Invalid windowId: ${id.windowId}`
+            : `Invalid webContentsId: ${id.webContentsId}`,
+        );
+      }
+      if (contents.isDestroyed()) {
+        return;
+      }
 
-    if (!isMacintosh) {
-      contents.setIgnoreMenuShortcuts(enabled);
-      return;
-    }
+      if (!isMacintosh) {
+        contents.setIgnoreMenuShortcuts(enabled);
+        return;
+      }
 
-    let menuShortcuts = this._menuShortcuts.get(contents.id);
-    if (!menuShortcuts) {
-      const id = contents.id;
-      menuShortcuts = new WebviewMenuShortcuts(contents);
-      this._menuShortcuts.set(id, menuShortcuts);
-      contents.once("destroyed", () =>
-        this._menuShortcuts.deleteAndDispose(id),
-      );
-    }
-    menuShortcuts.setIgnore(enabled);
+      let menuShortcuts = this._menuShortcuts.get(contents.id);
+      if (!menuShortcuts) {
+        const id = contents.id;
+        menuShortcuts = new WebviewMenuShortcuts(contents);
+        this._menuShortcuts.set(id, menuShortcuts);
+        contents.once("destroyed", () =>
+          this._menuShortcuts.deleteAndDispose(id),
+        );
+      }
+      menuShortcuts.setIgnore(enabled);
+    });
   }
 
   private getWebContents(
@@ -159,58 +162,68 @@ export class WebviewMainService
     return electron.webContents.fromId(id.webContentsId);
   }
 
-  public async findInFrame(
+  public findInFrame(
     id: WebviewWebContentsId | WebviewWindowId,
     frameName: string,
     text: string,
     options: { findNext?: boolean; forward?: boolean },
   ): Promise<void> {
-    const initialFrame = this.getFrameByName(id, frameName);
-    if (!initialFrame) {
-      return;
-    }
+    return asPromise(() => {
+      const initialFrame = this.getFrameByName(id, frameName);
+      if (!initialFrame) {
+        return;
+      }
 
-    type WebFrameMainWithFindSupport = WebFrameMain & {
-      findInFrame?(text: string, findOptions: FindInFrameOptions): void;
-      on(event: "found-in-frame", listener: Function): WebFrameMain;
-      removeListener(event: "found-in-frame", listener: Function): WebFrameMain;
-    };
-    const frame = initialFrame as unknown as WebFrameMainWithFindSupport;
-    if (typeof frame.findInFrame === "function") {
-      frame.findInFrame(text, {
-        findNext: options.findNext,
-        forward: options.forward,
-      });
-      const foundInFrameHandler = (_: unknown, result: FoundInFrameResult) => {
-        if (result.finalUpdate) {
-          this._onFoundInFrame.fire(result);
-          frame.removeListener("found-in-frame", foundInFrameHandler);
-        }
+      type WebFrameMainWithFindSupport = WebFrameMain & {
+        findInFrame?(text: string, findOptions: FindInFrameOptions): void;
+        on(event: "found-in-frame", listener: Function): WebFrameMain;
+        removeListener(
+          event: "found-in-frame",
+          listener: Function,
+        ): WebFrameMain;
       };
-      frame.on("found-in-frame", foundInFrameHandler);
-    }
+      const frame = initialFrame as unknown as WebFrameMainWithFindSupport;
+      if (typeof frame.findInFrame === "function") {
+        frame.findInFrame(text, {
+          findNext: options.findNext,
+          forward: options.forward,
+        });
+        const foundInFrameHandler = (
+          _: unknown,
+          result: FoundInFrameResult,
+        ) => {
+          if (result.finalUpdate) {
+            this._onFoundInFrame.fire(result);
+            frame.removeListener("found-in-frame", foundInFrameHandler);
+          }
+        };
+        frame.on("found-in-frame", foundInFrameHandler);
+      }
+    });
   }
 
-  public async stopFindInFrame(
+  public stopFindInFrame(
     id: WebviewWebContentsId | WebviewWindowId,
     frameName: string,
     options: { keepSelection?: boolean },
   ): Promise<void> {
-    const initialFrame = this.getFrameByName(id, frameName);
-    if (!initialFrame) {
-      return;
-    }
+    return asPromise(() => {
+      const initialFrame = this.getFrameByName(id, frameName);
+      if (!initialFrame) {
+        return;
+      }
 
-    type WebFrameMainWithFindSupport = WebFrameMain & {
-      stopFindInFrame?(stopOption: "keepSelection" | "clearSelection"): void;
-    };
+      type WebFrameMainWithFindSupport = WebFrameMain & {
+        stopFindInFrame?(stopOption: "keepSelection" | "clearSelection"): void;
+      };
 
-    const frame = initialFrame as unknown as WebFrameMainWithFindSupport;
-    if (typeof frame.stopFindInFrame === "function") {
-      frame.stopFindInFrame(
-        options.keepSelection ? "keepSelection" : "clearSelection",
-      );
-    }
+      const frame = initialFrame as unknown as WebFrameMainWithFindSupport;
+      if (typeof frame.stopFindInFrame === "function") {
+        frame.stopFindInFrame(
+          options.keepSelection ? "keepSelection" : "clearSelection",
+        );
+      }
+    });
   }
 
   private getFrameByName(

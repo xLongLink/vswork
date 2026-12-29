@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { disposableTimeout } from "@vswork/core/common/async.js";
+import { asPromise, disposableTimeout } from "@vswork/core/common/async.js";
 import {
   Disposable,
   DisposableMap,
@@ -594,54 +594,56 @@ export class BrowserViewInspector extends Disposable {
    * The picker reports the literal user-drawn rectangle (or `undefined` on cancellation)
    * via {@link onDidPickArea}; no DOM elements are inspected.
    */
-  async toggleAreaSelection(enabled?: boolean): Promise<void> {
-    const newEnabled = enabled ?? !this._areaSelectionActive;
-    if (newEnabled === this._areaSelectionActive) {
-      return;
-    }
+  toggleAreaSelection(enabled?: boolean): Promise<void> {
+    return asPromise(() => {
+      const newEnabled = enabled ?? !this._areaSelectionActive;
+      if (newEnabled === this._areaSelectionActive) {
+        return;
+      }
 
-    if (!newEnabled) {
-      this._activeAreaSelection.clear();
-      return;
-    }
+      if (!newEnabled) {
+        this._activeAreaSelection.clear();
+        return;
+      }
 
-    // Element and area selection are mutually exclusive — enabling one
-    // cancels the other so both pickers never overlay the page at once.
-    this._activeSelection.clear();
+      // Element and area selection are mutually exclusive — enabling one
+      // cancels the other so both pickers never overlay the page at once.
+      this._activeSelection.clear();
 
-    const mainFrame = this.browser.webContents.mainFrame;
-    const start = () => {
-      mainFrame.postMessage("vscode:browserView:startAreaPicker", undefined);
-    };
-    const stop = () => {
+      const mainFrame = this.browser.webContents.mainFrame;
+      const start = () => {
+        mainFrame.postMessage("vscode:browserView:startAreaPicker", undefined);
+      };
+      const stop = () => {
+        try {
+          mainFrame.postMessage("vscode:browserView:stopAreaPicker", undefined);
+        } catch {
+          /* frame may be gone */
+        }
+      };
+
+      const selection: IActiveAreaSelection = {
+        dispose: () => {
+          // External cancellation (toggleAreaSelection(false), navigation, element
+          // selection takeover). The IPC-driven termination paths use clearAndLeak
+          // inside `_finishAreaPick`, so reaching here means the picker is still
+          // running in the page and we need to tell it to stop.
+          stop();
+          this._finishAreaPick(undefined);
+        },
+      };
+      this._activeAreaSelection.value = selection;
+
       try {
-        mainFrame.postMessage("vscode:browserView:stopAreaPicker", undefined);
+        start();
+        if (this._activeAreaSelection.value === selection) {
+          this._areaSelectionActive = true;
+          this._onDidChangeAreaSelectionActive.fire(true);
+        }
       } catch {
-        /* frame may be gone */
+        this._activeAreaSelection.clear();
       }
-    };
-
-    const selection: IActiveAreaSelection = {
-      dispose: () => {
-        // External cancellation (toggleAreaSelection(false), navigation, element
-        // selection takeover). The IPC-driven termination paths use clearAndLeak
-        // inside `_finishAreaPick`, so reaching here means the picker is still
-        // running in the page and we need to tell it to stop.
-        stop();
-        this._finishAreaPick(undefined);
-      },
-    };
-    this._activeAreaSelection.value = selection;
-
-    try {
-      start();
-      if (this._activeAreaSelection.value === selection) {
-        this._areaSelectionActive = true;
-        this._onDidChangeAreaSelectionActive.fire(true);
-      }
-    } catch {
-      this._activeAreaSelection.clear();
-    }
+    });
   }
 
   /**
@@ -684,12 +686,14 @@ export class BrowserViewInspector extends Disposable {
         setTimeout(() => {
           this._activeAreaSelection.clear();
           this._activeSelection.clear();
-          void this._queueInspectionOperation(async () => {
-            if (!this.browser.webContents.isDestroyed()) {
-              this.browser.webContents.focus();
-              handle.addComment();
-            }
-          });
+          void this._queueInspectionOperation(() =>
+            asPromise(() => {
+              if (!this.browser.webContents.isDestroyed()) {
+                this.browser.webContents.focus();
+                handle.addComment();
+              }
+            }),
+          );
         }, 0);
       },
       highlight: () => handle.highlight(),

@@ -74,7 +74,7 @@ import { BrowserViewReportedFocus } from "../common/browserViewFocus.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { BrowserViewFavicon } from "./browserViewFavicon.js";
 import { BrowserViewDialogs } from "./browserViewDialogs.js";
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { asPromise, RunOnceScheduler } from "@vswork/core/common/async.js";
 import { getPermissionOrigin } from "./browserSessionPermissions.js";
 
 enum NewPageLocation {
@@ -1566,39 +1566,45 @@ export class BrowserView extends Disposable {
   /**
    * Focus this view
    */
-  async focus(force?: boolean): Promise<void> {
-    // By default, only focus the view if its window is already focused.
-    if (!force && !this._currentWindow?.win?.isFocused()) {
-      return;
-    }
-    this._view.webContents.focus();
+  focus(force?: boolean): Promise<void> {
+    return asPromise(() => {
+      // By default, only focus the view if its window is already focused.
+      if (!force && !this._currentWindow?.win?.isFocused()) {
+        return;
+      }
+      this._view.webContents.focus();
+    });
   }
 
   /**
    * Find text in the page
    */
-  async findInPage(
+  findInPage(
     text: string,
     options?: IBrowserViewFindInPageOptions,
   ): Promise<void> {
-    this._view.webContents.findInPage(text, {
-      matchCase: options?.matchCase ?? false,
-      forward: options?.forward ?? true,
+    return asPromise(() => {
+      this._view.webContents.findInPage(text, {
+        matchCase: options?.matchCase ?? false,
+        forward: options?.forward ?? true,
 
-      // `findNext` is not very clearly named. From Electron docs: `Whether to begin a new text finding session with this request`.
-      // It needs to be set to `true` if we want a new search to be performed, such as when the text changes.
-      // We name it `recompute` in our internal options to better reflect its purpose / behavior.
-      findNext: options?.recompute ?? false,
+        // `findNext` is not very clearly named. From Electron docs: `Whether to begin a new text finding session with this request`.
+        // It needs to be set to `true` if we want a new search to be performed, such as when the text changes.
+        // We name it `recompute` in our internal options to better reflect its purpose / behavior.
+        findNext: options?.recompute ?? false,
+      });
     });
   }
 
   /**
    * Stop finding in page
    */
-  async stopFindInPage(keepSelection?: boolean): Promise<void> {
-    this._view.webContents.stopFindInPage(
-      keepSelection ? "keepSelection" : "clearSelection",
-    );
+  stopFindInPage(keepSelection?: boolean): Promise<void> {
+    return asPromise(() => {
+      this._view.webContents.stopFindInPage(
+        keepSelection ? "keepSelection" : "clearSelection",
+      );
+    });
   }
 
   /**

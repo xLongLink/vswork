@@ -5,7 +5,7 @@
 
 import * as fs from "fs";
 import * as osLib from "os";
-import { Promises } from "@vswork/core/common/async.js";
+import { asPromise, Promises } from "@vswork/core/common/async.js";
 import { parse, ParseError } from "@vswork/core/common/json.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { basename, join } from "@vswork/core/common/path.js";
@@ -413,43 +413,45 @@ export class DiagnosticsService implements IDiagnosticsService {
     return Promise.all([
       listProcesses(info.mainPID),
       this.formatWorkspaceMetadata(info, options),
-    ]).then(async (result) => {
-      const [rootProcess, initialWorkspaceInfo] = result;
-      let workspaceInfo = initialWorkspaceInfo;
-      let processInfo = this.formatProcessList(info, rootProcess);
+    ]).then((result) =>
+      asPromise(() => {
+        const [rootProcess, initialWorkspaceInfo] = result;
+        let workspaceInfo = initialWorkspaceInfo;
+        let processInfo = this.formatProcessList(info, rootProcess);
 
-      remoteData.forEach((diagnostics) => {
-        if (isRemoteDiagnosticError(diagnostics)) {
-          processInfo += `\n${diagnostics.errorMessage}`;
-          workspaceInfo += `\n${diagnostics.errorMessage}`;
-        } else {
-          processInfo += `\n\nRemote: ${diagnostics.hostName}`;
-          if (diagnostics.processes) {
-            processInfo += `\n${this.formatProcessList(info, diagnostics.processes)}`;
-          }
+        remoteData.forEach((diagnostics) => {
+          if (isRemoteDiagnosticError(diagnostics)) {
+            processInfo += `\n${diagnostics.errorMessage}`;
+            workspaceInfo += `\n${diagnostics.errorMessage}`;
+          } else {
+            processInfo += `\n\nRemote: ${diagnostics.hostName}`;
+            if (diagnostics.processes) {
+              processInfo += `\n${this.formatProcessList(info, diagnostics.processes)}`;
+            }
 
-          if (diagnostics.workspaceMetadata) {
-            workspaceInfo += `\n|  Remote: ${diagnostics.hostName}`;
-            for (const folder of Object.keys(diagnostics.workspaceMetadata)) {
-              const metadata = diagnostics.workspaceMetadata[folder];
+            if (diagnostics.workspaceMetadata) {
+              workspaceInfo += `\n|  Remote: ${diagnostics.hostName}`;
+              for (const folder of Object.keys(diagnostics.workspaceMetadata)) {
+                const metadata = diagnostics.workspaceMetadata[folder];
 
-              let countMessage = `${metadata.fileCount} files`;
-              if (metadata.maxFilesReached) {
-                countMessage = `more than ${countMessage}`;
+                let countMessage = `${metadata.fileCount} files`;
+                if (metadata.maxFilesReached) {
+                  countMessage = `more than ${countMessage}`;
+                }
+
+                workspaceInfo += `|    Folder (${folder}): ${countMessage}`;
+                workspaceInfo += this.formatWorkspaceStats(metadata);
               }
-
-              workspaceInfo += `|    Folder (${folder}): ${countMessage}`;
-              workspaceInfo += this.formatWorkspaceStats(metadata);
             }
           }
-        }
-      });
+        });
 
-      return {
-        processInfo,
-        workspaceInfo,
-      };
-    });
+        return {
+          processInfo,
+          workspaceInfo,
+        };
+      }),
+    );
   }
 
   public async getSystemInfo(

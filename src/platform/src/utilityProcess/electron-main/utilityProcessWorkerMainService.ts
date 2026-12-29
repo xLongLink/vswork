@@ -19,7 +19,7 @@ import { WindowUtilityProcess } from "./utilityProcess.js";
 import { ITelemetryService } from "../../telemetry/common/telemetry.js";
 import { hash } from "@vswork/core/common/hash.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { ILifecycleMainService } from "../../lifecycle/electron-main/lifecycleMainService.js";
 
 export const IUtilityProcessWorkerMainService =
@@ -114,19 +114,21 @@ export class UtilityProcessWorkerMainService
     });
   }
 
-  async disposeWorker(
+  disposeWorker(
     configuration: IUtilityProcessWorkerConfiguration,
   ): Promise<void> {
-    const workerId = this.hash(configuration);
-    const worker = this.workers.get(workerId);
-    if (!worker) {
-      return;
-    }
+    return asPromise(() => {
+      const workerId = this.hash(configuration);
+      const worker = this.workers.get(workerId);
+      if (!worker) {
+        return;
+      }
 
-    this.logService.trace(
-      `[UtilityProcessWorker]: disposeWorker(window: ${configuration.reply.windowId}, moduleId: ${configuration.process.moduleId})`,
-    );
-    worker.kill();
+      this.logService.trace(
+        `[UtilityProcessWorker]: disposeWorker(window: ${configuration.reply.windowId}, moduleId: ${configuration.process.moduleId})`,
+      );
+      worker.kill();
+    });
   }
 }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { UriDto } from "@vswork/core/common/uri.js";
@@ -138,7 +139,10 @@ abstract class BaseStorageDatabaseClient
     return this.channel.call("optimize", serializableRequest);
   }
 
-  abstract close(): Promise<void>;
+  close(): Promise<void> {
+    // The main process owns the database. Only release the client listeners.
+    return asPromise(() => this.dispose());
+  }
 }
 
 abstract class BaseProfileAwareStorageDatabaseClient extends BaseStorageDatabaseClient {
@@ -179,14 +183,6 @@ export class ApplicationStorageDatabaseClient extends BaseProfileAwareStorageDat
   constructor(channel: IChannel) {
     super(channel, undefined);
   }
-
-  async close(): Promise<void> {
-    // The application storage database is shared across all instances so
-    // we do not close it from the window. However we dispose the
-    // listener for external changes because we no longer interested in it.
-
-    this.dispose();
-  }
 }
 
 export class ApplicationSharedStorageDatabaseClient extends BaseProfileAwareStorageDatabaseClient {
@@ -197,26 +193,9 @@ export class ApplicationSharedStorageDatabaseClient extends BaseProfileAwareStor
   protected override get applicationShared(): boolean {
     return true;
   }
-
-  async close(): Promise<void> {
-    // The application shared storage database is shared across all instances so
-    // we do not close it from the window. However we dispose the
-    // listener for external changes because we no longer interested in it.
-
-    this.dispose();
-  }
 }
 
-export class ProfileStorageDatabaseClient extends BaseProfileAwareStorageDatabaseClient {
-  async close(): Promise<void> {
-    // The profile storage database is shared across all instances of
-    // the same profile so we do not close it from the window.
-    // However we dispose the listener for external changes because
-    // we no longer interested in it.
-
-    this.dispose();
-  }
-}
+export class ProfileStorageDatabaseClient extends BaseProfileAwareStorageDatabaseClient {}
 
 export class WorkspaceStorageDatabaseClient
   extends BaseStorageDatabaseClient
@@ -226,14 +205,6 @@ export class WorkspaceStorageDatabaseClient
 
   constructor(channel: IChannel, workspace: IAnyWorkspaceIdentifier) {
     super(channel, undefined, workspace);
-  }
-
-  async close(): Promise<void> {
-    // The workspace storage database is only used in this instance
-    // but we do not need to close it from here, the main process
-    // can take care of that.
-
-    this.dispose();
   }
 }
 

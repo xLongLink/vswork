@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   BrowserWindow,
   BrowserWindowConstructorOptions,
@@ -143,18 +144,19 @@ export class AuxiliaryWindowsMainService
 
     validatedIpcMain.handle(
       "vscode:registerAuxiliaryWindow",
-      async (event, mainWindowId: number) => {
-        const auxiliaryWindow = this.getWindowByWebContents(event.sender);
-        if (auxiliaryWindow) {
-          this.logService.trace(
-            "[aux window] vscode:registerAuxiliaryWindow: Registering auxiliary window to main window",
-          );
+      (event, mainWindowId: number) =>
+        asPromise(() => {
+          const auxiliaryWindow = this.getWindowByWebContents(event.sender);
+          if (auxiliaryWindow) {
+            this.logService.trace(
+              "[aux window] vscode:registerAuxiliaryWindow: Registering auxiliary window to main window",
+            );
 
-          auxiliaryWindow.parentId = mainWindowId;
-        }
+            auxiliaryWindow.parentId = mainWindowId;
+          }
 
-        return event.sender.id;
-      },
+          return event.sender.id;
+        }),
     );
   }
 

@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
+  asPromise,
   raceCancellationError,
   Sequencer,
   SequencerByKey,
@@ -1132,37 +1133,42 @@ class ArtifactModel extends Disposable implements IArtifactModel {
     return state.runs.filter((run) => bindings.has(run.bindingId));
   }
 
-  async getRuns(before?: string, limit = 50) {
-    if (!Number.isSafeInteger(limit) || limit < 1 || limit > 200) {
-      throw new Error("Invalid artifact history page size");
-    }
-    const runs = this.runs().reverse();
-    const index =
-      before === undefined ? -1 : runs.findIndex((run) => run.id === before);
-    if (before !== undefined && index < 0) {
-      throw new Error("Invalid artifact history cursor");
-    }
-    const page = runs.slice(index + 1, index + 1 + limit);
-    return {
-      runs: page,
-      next: index + 1 + page.length < runs.length ? page.at(-1)?.id : undefined,
-    };
+  getRuns(before?: string, limit = 50) {
+    return asPromise(() => {
+      if (!Number.isSafeInteger(limit) || limit < 1 || limit > 200) {
+        throw new Error("Invalid artifact history page size");
+      }
+      const runs = this.runs().reverse();
+      const index =
+        before === undefined ? -1 : runs.findIndex((run) => run.id === before);
+      if (before !== undefined && index < 0) {
+        throw new Error("Invalid artifact history cursor");
+      }
+      const page = runs.slice(index + 1, index + 1 + limit);
+      return {
+        runs: page,
+        next:
+          index + 1 + page.length < runs.length ? page.at(-1)?.id : undefined,
+      };
+    });
   }
 
-  async acquireDetails(
+  acquireDetails(
     integrationId: string,
     detailsId: string,
   ): Promise<IArtifactDetailsModel> {
-    const binding = this.bindings.get(integrationId);
-    if (!binding) {
-      throw new Error(
-        localize(
-          "artifactDetailsUnavailable",
-          "The artifact details are unavailable.",
-        ),
-      );
-    }
-    return binding.acquireDetails(detailsId);
+    return asPromise(() => {
+      const binding = this.bindings.get(integrationId);
+      if (!binding) {
+        throw new Error(
+          localize(
+            "artifactDetailsUnavailable",
+            "The artifact details are unavailable.",
+          ),
+        );
+      }
+      return binding.acquireDetails(detailsId);
+    });
   }
 
   override dispose(): void {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { $ } from "@vswork/core/browser/dom.js";
 import {
   ButtonBar,
@@ -332,15 +333,17 @@ export class WorkbenchButtonBar extends ButtonBar {
         ),
       );
       this._updateStore.add(
-        btn.onDidClick(async () => {
-          this._contextMenuService.showContextMenu({
-            getAnchor: () => btn.element,
-            getActions: () => secondary,
-            actionRunner: this._actionRunner,
-            onHide: () => btn.element.setAttribute("aria-expanded", "false"),
-          });
-          btn.element.setAttribute("aria-expanded", "true");
-        }),
+        btn.onDidClick(() =>
+          asPromise(() => {
+            this._contextMenuService.showContextMenu({
+              getAnchor: () => btn.element,
+              getActions: () => secondary,
+              actionRunner: this._actionRunner,
+              onHide: () => btn.element.setAttribute("aria-expanded", "false"),
+            });
+            btn.element.setAttribute("aria-expanded", "true");
+          }),
+        ),
       );
     }
     this._onDidChange.fire(this);

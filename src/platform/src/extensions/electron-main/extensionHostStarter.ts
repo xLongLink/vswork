@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Promises } from "@vswork/core/common/async.js";
+import { asPromise, Promises } from "@vswork/core/common/async.js";
 import { canceled } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -80,46 +80,48 @@ export class ExtensionHostStarter
     return this._getExtHost(id).onExit;
   }
 
-  async createExtensionHost(): Promise<{ id: string }> {
-    if (this._shutdown) {
-      throw canceled();
-    }
-    const id = String(++ExtensionHostStarter._lastId);
-    const extHost = new WindowUtilityProcess(
-      this._logService,
-      this._windowsMainService,
-      this._telemetryService,
-      this._lifecycleMainService,
-    );
-    this._extHosts.set(id, extHost);
-    const disposable = extHost.onExit(({ pid, code, signal }) => {
-      disposable.dispose();
-      this._logService.info(
-        `Extension host with pid ${pid} exited with code: ${code}, signal: ${signal}.`,
+  createExtensionHost(): Promise<{ id: string }> {
+    return asPromise(() => {
+      if (this._shutdown) {
+        throw canceled();
+      }
+      const id = String(++ExtensionHostStarter._lastId);
+      const extHost = new WindowUtilityProcess(
+        this._logService,
+        this._windowsMainService,
+        this._telemetryService,
+        this._lifecycleMainService,
       );
-      setTimeout(() => {
-        extHost.dispose();
-        this._extHosts.delete(id);
-      });
+      this._extHosts.set(id, extHost);
+      const disposable = extHost.onExit(({ pid, code, signal }) => {
+        disposable.dispose();
+        this._logService.info(
+          `Extension host with pid ${pid} exited with code: ${code}, signal: ${signal}.`,
+        );
+        setTimeout(() => {
+          extHost.dispose();
+          this._extHosts.delete(id);
+        });
 
-      // See https://github.com/microsoft/vscode/issues/194477
-      // We have observed that sometimes the process sends an exit
-      // event, but does not really exit and is stuck in an endless
-      // loop. In these cases we kill the process forcefully after
-      // a certain timeout.
-      setTimeout(() => {
-        try {
-          process.kill(pid, 0); // will throw if the process doesn't exist anymore.
-          this._logService.error(
-            `Extension host with pid ${pid} still exists, forcefully killing it...`,
-          );
-          process.kill(pid);
-        } catch {
-          // ignore, as the process is already gone
-        }
-      }, 1000);
+        // See https://github.com/microsoft/vscode/issues/194477
+        // We have observed that sometimes the process sends an exit
+        // event, but does not really exit and is stuck in an endless
+        // loop. In these cases we kill the process forcefully after
+        // a certain timeout.
+        setTimeout(() => {
+          try {
+            process.kill(pid, 0); // will throw if the process doesn't exist anymore.
+            this._logService.error(
+              `Extension host with pid ${pid} still exists, forcefully killing it...`,
+            );
+            process.kill(pid);
+          } catch {
+            // ignore, as the process is already gone
+          }
+        }, 1000);
+      });
+      return { id };
     });
-    return { id };
   }
 
   async start(
@@ -155,27 +157,31 @@ export class ExtensionHostStarter
     return { pid };
   }
 
-  async enableInspectPort(id: string): Promise<boolean> {
-    if (this._shutdown) {
-      throw canceled();
-    }
-    const extHostProcess = this._extHosts.get(id);
-    if (!extHostProcess) {
-      return false;
-    }
-    return extHostProcess.enableInspectPort();
+  enableInspectPort(id: string): Promise<boolean> {
+    return asPromise(() => {
+      if (this._shutdown) {
+        throw canceled();
+      }
+      const extHostProcess = this._extHosts.get(id);
+      if (!extHostProcess) {
+        return false;
+      }
+      return extHostProcess.enableInspectPort();
+    });
   }
 
-  async kill(id: string): Promise<void> {
-    if (this._shutdown) {
-      throw canceled();
-    }
-    const extHostProcess = this._extHosts.get(id);
-    if (!extHostProcess) {
-      // already gone!
-      return;
-    }
-    extHostProcess.kill();
+  kill(id: string): Promise<void> {
+    return asPromise(() => {
+      if (this._shutdown) {
+        throw canceled();
+      }
+      const extHostProcess = this._extHosts.get(id);
+      if (!extHostProcess) {
+        // already gone!
+        return;
+      }
+      extHostProcess.kill();
+    });
   }
 
   async waitForExit(id: string, maxWaitTimeMs: number): Promise<void> {
@@ -189,10 +195,12 @@ export class ExtensionHostStarter
     await extHostProcess.waitForExit(maxWaitTimeMs);
   }
 
-  async _killAllNow(): Promise<void> {
-    for (const [, extHost] of this._extHosts) {
-      extHost.kill();
-    }
+  _killAllNow(): Promise<void> {
+    return asPromise(() => {
+      for (const [, extHost] of this._extHosts) {
+        extHost.kill();
+      }
+    });
   }
 
   async _waitForAllExit(maxWaitTimeMs: number): Promise<void> {

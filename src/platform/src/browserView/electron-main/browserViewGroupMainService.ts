@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Disposable, DisposableMap } from "@vswork/core/common/lifecycle.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -88,8 +89,10 @@ export class BrowserViewGroupMainService
     );
   }
 
-  async destroyGroup(groupId: string): Promise<void> {
-    this.groups.deleteAndDispose(groupId);
+  destroyGroup(groupId: string): Promise<void> {
+    return asPromise(() => {
+      this.groups.deleteAndDispose(groupId);
+    });
   }
 
   async sendCDPMessage(groupId: string, message: CDPRequest): Promise<void> {

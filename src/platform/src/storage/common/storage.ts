@@ -5,6 +5,7 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
+  asPromise,
   Promises,
   RunOnceScheduler,
   runWhenGlobalIdle,
@@ -385,13 +386,23 @@ export function loadKeyTargets(storage: IStorage): IKeyTargets {
   const keysRaw = storage.get(TARGET_KEY);
   if (keysRaw) {
     try {
-      return JSON.parse(keysRaw);
+      const parsed: unknown = JSON.parse(keysRaw);
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const entries: [string, unknown][] = Object.entries(parsed);
+        return Object.fromEntries(
+          entries.filter(
+            (entry): entry is [string, StorageTarget] =>
+              entry[1] === StorageTarget.USER ||
+              entry[1] === StorageTarget.MACHINE,
+          ),
+        );
+      }
     } catch {
       // Fail gracefully
     }
   }
 
-  return Object.create(null);
+  return Object.create(null) as IKeyTargets;
 }
 
 export abstract class AbstractStorageService
@@ -465,26 +476,30 @@ export abstract class AbstractStorageService
     );
   }
 
-  async readApplicationSharedValue(key: string): Promise<string | undefined> {
-    return this.get(key, StorageScope.APPLICATION_SHARED);
+  readApplicationSharedValue(key: string): Promise<string | undefined> {
+    return asPromise(() => {
+      return this.get(key, StorageScope.APPLICATION_SHARED);
+    });
   }
 
-  async compareAndSwapApplicationSharedValue(
+  compareAndSwapApplicationSharedValue(
     key: string,
     expectedValue: string | undefined,
     newValue: string,
   ): Promise<{ swapped: boolean; currentValue: string | undefined }> {
-    const currentValue = this.get(key, StorageScope.APPLICATION_SHARED);
-    if (currentValue !== expectedValue) {
-      return { swapped: false, currentValue };
-    }
-    this.store(
-      key,
-      newValue,
-      StorageScope.APPLICATION_SHARED,
-      StorageTarget.MACHINE,
-    );
-    return { swapped: true, currentValue: newValue };
+    return asPromise(() => {
+      const currentValue = this.get(key, StorageScope.APPLICATION_SHARED);
+      if (currentValue !== expectedValue) {
+        return { swapped: false, currentValue };
+      }
+      this.store(
+        key,
+        newValue,
+        StorageScope.APPLICATION_SHARED,
+        StorageTarget.MACHINE,
+      );
+      return { swapped: true, currentValue: newValue };
+    });
   }
 
   private doFlushWhenIdle(): void {
@@ -667,7 +682,7 @@ export abstract class AbstractStorageService
     });
   }
 
-  private withPausedEmitters(fn: Function): void {
+  private withPausedEmitters(fn: () => void): void {
     // Pause emitters
     this._onDidChangeValue.pause();
     this._onDidChangeTarget.pause();
@@ -784,7 +799,9 @@ export abstract class AbstractStorageService
   } {
     const storage = this.getStorage(scope);
 
-    return storage ? loadKeyTargets(storage) : Object.create(null);
+    return storage
+      ? loadKeyTargets(storage)
+      : (Object.create(null) as IKeyTargets);
   }
 
   isNew(scope: StorageScope): boolean {
@@ -1034,7 +1051,7 @@ export class InMemoryStorageService extends AbstractStorageService {
   }
 }
 
-export async function logStorage(
+export function logStorage(
   application: Map<string, string>,
   applicationShared: Map<string, string>,
   profile: Map<string, string>,
@@ -1044,87 +1061,34 @@ export async function logStorage(
   profilePath: string,
   workspacePath: string,
 ): Promise<void> {
-  const safeParse = (value: string) => {
-    try {
-      return JSON.parse(value);
-    } catch {
-      return value;
+  return asPromise(() => {
+    function logItems(title: string, items: Map<string, string>) {
+      const parsed = new Map<string, unknown>();
+      const rows = Array.from(items, ([key, value]) => {
+        try {
+          parsed.set(key, JSON.parse(value));
+        } catch {
+          parsed.set(key, value);
+        }
+        return { key, value };
+      });
+      console.group(`Storage: ${title}`);
+      console.table(rows);
+      console.groupEnd();
+      console.log(parsed);
     }
-  };
-
-  const applicationItems = new Map<string, string>();
-  const applicationItemsParsed = new Map<string, string>();
-  application.forEach((value, key) => {
-    applicationItems.set(key, value);
-    applicationItemsParsed.set(key, safeParse(value));
-  });
-
-  const applicationSharedItems = new Map<string, string>();
-  const applicationSharedItemsParsed = new Map<string, string>();
-  applicationShared.forEach((value, key) => {
-    applicationSharedItems.set(key, value);
-    applicationSharedItemsParsed.set(key, safeParse(value));
-  });
-
-  const profileItems = new Map<string, string>();
-  const profileItemsParsed = new Map<string, string>();
-  profile.forEach((value, key) => {
-    profileItems.set(key, value);
-    profileItemsParsed.set(key, safeParse(value));
-  });
-
-  const workspaceItems = new Map<string, string>();
-  const workspaceItemsParsed = new Map<string, string>();
-  workspace.forEach((value, key) => {
-    workspaceItems.set(key, value);
-    workspaceItemsParsed.set(key, safeParse(value));
-  });
-
-  if (applicationPath !== profilePath) {
-    console.group(`Storage: Application (path: ${applicationPath})`);
-  } else {
-    console.group(
-      `Storage: Application & Profile (path: ${applicationPath}, default profile)`,
+    logItems(
+      applicationPath !== profilePath
+        ? `Application (path: ${applicationPath})`
+        : `Application & Profile (path: ${applicationPath}, default profile)`,
+      application,
     );
-  }
-  const applicationValues: { key: string; value: string }[] = [];
-  applicationItems.forEach((value, key) => {
-    applicationValues.push({ key, value });
+    logItems(
+      `Application Shared (path: ${applicationSharedPath})`,
+      applicationShared,
+    );
+    if (applicationPath !== profilePath)
+      logItems(`Profile (path: ${profilePath}, profile specific)`, profile);
+    logItems(`Workspace (path: ${workspacePath})`, workspace);
   });
-  console.table(applicationValues);
-  console.groupEnd();
-
-  console.log(applicationItemsParsed);
-
-  console.group(`Storage: Application Shared (path: ${applicationSharedPath})`);
-  const applicationSharedValues: { key: string; value: string }[] = [];
-  applicationSharedItems.forEach((value, key) => {
-    applicationSharedValues.push({ key, value });
-  });
-  console.table(applicationSharedValues);
-  console.groupEnd();
-
-  console.log(applicationSharedItemsParsed);
-
-  if (applicationPath !== profilePath) {
-    console.group(`Storage: Profile (path: ${profilePath}, profile specific)`);
-    const profileValues: { key: string; value: string }[] = [];
-    profileItems.forEach((value, key) => {
-      profileValues.push({ key, value });
-    });
-    console.table(profileValues);
-    console.groupEnd();
-
-    console.log(profileItemsParsed);
-  }
-
-  console.group(`Storage: Workspace (path: ${workspacePath})`);
-  const workspaceValues: { key: string; value: string }[] = [];
-  workspaceItems.forEach((value, key) => {
-    workspaceValues.push({ key, value });
-  });
-  console.table(workspaceValues);
-  console.groupEnd();
-
-  console.log(workspaceItemsParsed);
 }

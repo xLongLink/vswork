@@ -381,7 +381,7 @@ export function createSuite<T extends IStorageService>(params: {
   }
 
   test("Keys (in-memory)", () => {
-    let storageTargetEvent: IStorageTargetChangeEvent | undefined = undefined;
+    let storageTargetEvent: Partial<IStorageTargetChangeEvent> | undefined;
     storageService.onDidChangeTarget(
       (e) => (storageTargetEvent = e),
       undefined,
@@ -399,8 +399,7 @@ export function createSuite<T extends IStorageService>(params: {
       }
     }
 
-    let storageValueChangeEvent: IStorageValueChangeEvent | undefined =
-      undefined;
+    let storageValueChangeEvent: Partial<IStorageValueChangeEvent>;
 
     // Add values
     for (const scope of [
@@ -415,8 +414,8 @@ export function createSuite<T extends IStorageService>(params: {
       );
 
       for (const target of [StorageTarget.MACHINE, StorageTarget.USER]) {
-        storageTargetEvent = Object.create(null);
-        storageValueChangeEvent = Object.create(null);
+        storageTargetEvent = {};
+        storageValueChangeEvent = {};
 
         storageService.store("test.target1", "value1", scope, target);
         strictEqual(storageService.keys(scope, target).length, 1);
@@ -426,7 +425,7 @@ export function createSuite<T extends IStorageService>(params: {
         strictEqual(storageValueChangeEvent?.target, target);
 
         storageTargetEvent = undefined;
-        storageValueChangeEvent = Object.create(null);
+        storageValueChangeEvent = {};
 
         storageService.store("test.target1", "otherValue1", scope, target);
         strictEqual(storageService.keys(scope, target).length, 1);
@@ -454,8 +453,8 @@ export function createSuite<T extends IStorageService>(params: {
         storageService.store("test.target4", "value1", scope, target);
         strictEqual(storageService.keys(scope, target).length, keysLength + 1);
 
-        storageTargetEvent = Object.create(null);
-        storageValueChangeEvent = Object.create(null);
+        storageTargetEvent = {};
+        storageValueChangeEvent = {};
 
         storageService.remove("test.target4", scope);
         strictEqual(storageService.keys(scope, target).length, keysLength);
@@ -492,7 +491,7 @@ export function createSuite<T extends IStorageService>(params: {
         storageService.store("test.target1", "value1", scope, target);
         strictEqual(storageService.keys(scope, target).length, 1);
 
-        storageTargetEvent = Object.create(null);
+        storageTargetEvent = {};
 
         storageService.store("test.target1", undefined, scope, target);
         strictEqual(storageService.keys(scope, target).length, 0);

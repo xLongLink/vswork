@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as cp from "child_process";
 import { rm } from "fs/promises";
 import { CancellationError } from "@vswork/core/common/errors.js";
@@ -489,11 +490,13 @@ export class LocalGitService implements ILocalGitService {
     return Number(result.trim()) || 0;
   }
 
-  async cancel(operationId: string): Promise<void> {
-    const proc = this._runningProcesses.get(operationId);
-    if (proc) {
-      this._runningProcesses.delete(operationId);
-      proc.kill();
-    }
+  cancel(operationId: string): Promise<void> {
+    return asPromise(() => {
+      const proc = this._runningProcesses.get(operationId);
+      if (proc) {
+        this._runningProcesses.delete(operationId);
+        proc.kill();
+      }
+    });
   }
 }

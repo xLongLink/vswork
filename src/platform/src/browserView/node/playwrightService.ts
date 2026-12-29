@@ -10,6 +10,7 @@ import {
   IDisposable,
 } from "@vswork/core/common/lifecycle.js";
 import {
+  asPromise,
   DeferredPromise,
   disposableTimeout,
   raceTimeout,
@@ -120,16 +121,18 @@ export class PlaywrightService
     sessionId: string,
     network: IBrowserViewNetwork | undefined,
   ): Promise<void> {
-    return this._updateSession(sessionId, async () => {
-      if (this._networks.get(sessionId)?.authority !== network?.authority) {
-        this._closeConnection(sessionId);
-        if (network) {
-          this._networks.set(sessionId, network);
-        } else {
-          this._networks.delete(sessionId);
+    return this._updateSession(sessionId, () =>
+      asPromise(() => {
+        if (this._networks.get(sessionId)?.authority !== network?.authority) {
+          this._closeConnection(sessionId);
+          if (network) {
+            this._networks.set(sessionId, network);
+          } else {
+            this._networks.delete(sessionId);
+          }
         }
-      }
-    });
+      }),
+    );
   }
 
   /** Apply a change to a session's configuration once its pending initialization and earlier changes finish. */
@@ -410,10 +413,12 @@ export class PlaywrightService
 
   // --- Session lifecycle ---
 
-  async disposeSession(sessionId: string): Promise<void> {
-    this._networkRestrictions.delete(sessionId);
-    this._networks.delete(sessionId);
-    this._closeConnection(sessionId);
+  disposeSession(sessionId: string): Promise<void> {
+    return asPromise(() => {
+      this._networkRestrictions.delete(sessionId);
+      this._networks.delete(sessionId);
+      this._closeConnection(sessionId);
+    });
   }
 
   /** Close a session's Playwright connection, keeping its configuration for the next one. */
@@ -581,8 +586,10 @@ class PlaywrightSession extends Disposable {
         summary,
       };
     }
-    const wrappedCallback = async (page: Page) =>
-      fn(createPageApiProxy(page, logCtx.pageMethodsCalled), args);
+    const wrappedCallback = (page: Page) =>
+      asPromise(() =>
+        fn(createPageApiProxy(page, logCtx.pageMethodsCalled), args),
+      );
 
     if (timeoutMs !== undefined) {
       return this._runWithDeferral(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as domStylesheetsJs from "@vswork/core/browser/domStylesheets.js";
 import * as cssJs from "@vswork/core/browser/cssValue.js";
@@ -136,7 +137,7 @@ export function quickInputButtonsToActionArrays(
     const action = quickInputButtonToAction(
       button,
       `${idPrefix}-${index}`,
-      async () => onTrigger(button),
+      () => asPromise(() => onTrigger(button)),
     );
 
     if (button.label) {

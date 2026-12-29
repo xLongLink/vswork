@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IMessage, ISignService } from "./sign.js";
 
 export interface IVsdaSigner {
@@ -41,24 +42,26 @@ export abstract class AbstractSignService implements ISignService {
     return { id: "", data: value };
   }
 
-  async validate(message: IMessage, value: string): Promise<boolean> {
-    if (!message.id) {
-      return true;
-    }
+  validate(message: IMessage, value: string): Promise<boolean> {
+    return asPromise(() => {
+      if (!message.id) {
+        return true;
+      }
 
-    const validator = this.validators.get(message.id);
-    if (!validator) {
-      return false;
-    }
-    this.validators.delete(message.id);
-    try {
-      return validator.validate(value) === "ok";
-    } catch {
-      // ignore errors silently
-      return false;
-    } finally {
-      validator.dispose?.();
-    }
+      const validator = this.validators.get(message.id);
+      if (!validator) {
+        return false;
+      }
+      this.validators.delete(message.id);
+      try {
+        return validator.validate(value) === "ok";
+      } catch {
+        // ignore errors silently
+        return false;
+      } finally {
+        validator.dispose?.();
+      }
+    });
   }
 
   async sign(value: string): Promise<string> {

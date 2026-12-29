@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -43,23 +44,25 @@ export class DefaultConfiguration extends Disposable {
 
   private listening = false;
 
-  async initialize(): Promise<ConfigurationModel> {
-    this.resetConfigurationModel();
-    // Initialized again as the window's workspace changes in place: listen only once
-    if (!this.listening) {
-      this.listening = true;
-      this._register(
-        Registry.as<IConfigurationRegistry>(
-          Extensions.Configuration,
-        ).onDidUpdateConfiguration(({ properties, defaultsOverrides }) =>
-          this.onDidUpdateConfiguration(
-            Array.from(properties),
-            defaultsOverrides,
+  initialize(): Promise<ConfigurationModel> {
+    return asPromise(() => {
+      this.resetConfigurationModel();
+      // Initialized again as the window's workspace changes in place: listen only once
+      if (!this.listening) {
+        this.listening = true;
+        this._register(
+          Registry.as<IConfigurationRegistry>(
+            Extensions.Configuration,
+          ).onDidUpdateConfiguration(({ properties, defaultsOverrides }) =>
+            this.onDidUpdateConfiguration(
+              Array.from(properties),
+              defaultsOverrides,
+            ),
           ),
-        ),
-      );
-    }
-    return this.configurationModel;
+        );
+      }
+      return this.configurationModel;
+    });
   }
 
   reload(): ConfigurationModel {
@@ -151,8 +154,10 @@ export class NullPolicyConfiguration implements IPolicyConfiguration {
   readonly configurationModel = ConfigurationModel.createEmptyModel(
     new NullLogService(),
   );
-  async initialize() {
-    return this.configurationModel;
+  initialize() {
+    return asPromise(() => {
+      return this.configurationModel;
+    });
   }
 }
 

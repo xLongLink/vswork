@@ -8,7 +8,7 @@ import { DataTransfers } from "@vswork/core/browser/dnd.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { DragMouseEvent } from "@vswork/core/browser/mouseEvent.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
@@ -318,22 +318,23 @@ export async function extractFileListData(
       reader.onerror = () => result.complete(undefined);
       reader.onabort = () => result.complete(undefined);
 
-      reader.onload = async (event) => {
-        const name = file.name;
-        const loadResult = event.target?.result ?? undefined;
-        if (typeof name !== "string" || typeof loadResult === "undefined") {
-          void result.complete(undefined);
-          return;
-        }
+      reader.onload = (event) =>
+        asPromise(() => {
+          const name = file.name;
+          const loadResult = event.target?.result ?? undefined;
+          if (typeof name !== "string" || typeof loadResult === "undefined") {
+            void result.complete(undefined);
+            return;
+          }
 
-        void result.complete({
-          resource: URI.from({ scheme: Schemas.untitled, path: name }),
-          contents:
-            typeof loadResult === "string"
-              ? VSBuffer.fromString(loadResult)
-              : VSBuffer.wrap(new Uint8Array(loadResult)),
+          void result.complete({
+            resource: URI.from({ scheme: Schemas.untitled, path: name }),
+            contents:
+              typeof loadResult === "string"
+                ? VSBuffer.fromString(loadResult)
+                : VSBuffer.wrap(new Uint8Array(loadResult)),
+          });
         });
-      };
 
       // Start reading
       reader.readAsArrayBuffer(file);

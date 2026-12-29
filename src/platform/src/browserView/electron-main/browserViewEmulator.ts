@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IBrowserDeviceProfile } from "../common/browserView.js";
@@ -93,26 +94,28 @@ export class BrowserViewEmulator extends Disposable {
     }
   }
 
-  async setDevice(device: IBrowserDeviceProfile | undefined): Promise<void> {
-    const prev = this._device;
-    this._device = device;
+  setDevice(device: IBrowserDeviceProfile | undefined): Promise<void> {
+    return asPromise(() => {
+      const prev = this._device;
+      this._device = device;
 
-    const nextUA = device?.userAgent;
-    if (prev?.userAgent !== nextUA) {
-      this.browser.webContents.setUserAgent(nextUA ?? this._baseUserAgent);
-    }
+      const nextUA = device?.userAgent;
+      if (prev?.userAgent !== nextUA) {
+        this.browser.webContents.setUserAgent(nextUA ?? this._baseUserAgent);
+      }
 
-    if (prev && !device && this.isSafeToApplyEmulation()) {
-      this.browser.webContents.disableDeviceEmulation();
-      void this._applyTouchAndMedia();
-    }
+      if (prev && !device && this.isSafeToApplyEmulation()) {
+        this.browser.webContents.disableDeviceEmulation();
+        void this._applyTouchAndMedia();
+      }
 
-    this._lastApplied = undefined;
-    if (device && this.isSafeToApplyEmulation()) {
-      this._reapply();
-    }
+      this._lastApplied = undefined;
+      if (device && this.isSafeToApplyEmulation()) {
+        this._reapply();
+      }
 
-    this._onDidChange.fire(device);
+      this._onDidChange.fire(device);
+    });
   }
 
   async setElementSelectionActive(active: boolean): Promise<void> {

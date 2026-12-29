@@ -8,6 +8,7 @@ import type * as playwright from "playwright-core";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
+  asPromise,
   createCancelablePromise,
   raceCancellablePromises,
   timeout,
@@ -141,11 +142,13 @@ export class PlaywrightTab {
     );
   }
 
-  private async _handleDownload(download: playwright.Download) {
-    this._logs.push({
-      type: "download",
-      time: Date.now(),
-      description: `${download.suggestedFilename()}`,
+  private _handleDownload(download: playwright.Download) {
+    return asPromise(() => {
+      this._logs.push({
+        type: "download",
+        time: Date.now(),
+        description: `${download.suggestedFilename()}`,
+      });
     });
   }
 

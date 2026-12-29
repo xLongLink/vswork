@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { IPolicyData } from "@vswork/core/common/defaultAccount.js";
 import {
@@ -868,11 +869,15 @@ export class NullNativeManagedSettingsService implements INativeManagedSettingsS
   readonly managedSettings: ManagedSettingsData = {};
   readonly onDidChangeManagedSettings = Event.None;
 
-  async initialize(): Promise<ManagedSettingsData> {
-    return this.managedSettings;
+  initialize(): Promise<ManagedSettingsData> {
+    return asPromise(() => {
+      return this.managedSettings;
+    });
   }
-  async updatePolicyDefinitions(): Promise<ManagedSettingsData> {
-    return this.managedSettings;
+  updatePolicyDefinitions(): Promise<ManagedSettingsData> {
+    return asPromise(() => {
+      return this.managedSettings;
+    });
   }
 }
 
@@ -1567,7 +1572,9 @@ export class NullFileManagedSettingsService implements IFileManagedSettingsServi
   readonly onDidChangeRawManagedSettings = Event.None;
   readonly onDidChangeManagedSettings = Event.None;
 
-  async initialize(): Promise<ManagedSettingsData> {
-    return this.managedSettings;
+  initialize(): Promise<ManagedSettingsData> {
+    return asPromise(() => {
+      return this.managedSettings;
+    });
   }
 }

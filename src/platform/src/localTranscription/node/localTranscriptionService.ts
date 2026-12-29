@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
@@ -421,8 +422,10 @@ export class LocalTranscriptionService
     );
   }
 
-  async getModelStatus(): Promise<ILocalTranscriptionModelStatus> {
-    return this._status;
+  getModelStatus(): Promise<ILocalTranscriptionModelStatus> {
+    return asPromise(() => {
+      return this._status;
+    });
   }
 
   importModel(options: {

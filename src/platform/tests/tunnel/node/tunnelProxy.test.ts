@@ -225,26 +225,31 @@ function pullByteStream(socket: import("net").Socket): ITunnelByteStream {
   };
 }
 
+function openProxySocket(port: number): Promise<TLSSocket> {
+  return new Promise((resolve, reject) => {
+    const socket: TLSSocket = connectTls({
+      host: "127.0.0.1",
+      port,
+      rejectUnauthorized: false,
+    });
+    socket.once("secureConnect", () => resolve(socket));
+    socket.on("error", reject);
+  });
+}
+
 /** Sends a CONNECT to the proxy and returns the socket without waiting for the response. */
-function proxyConnectSocket(
+async function proxyConnectSocket(
   info: ITunnelProxyInfo,
   target: string,
   auth: boolean,
 ): Promise<TLSSocket> {
-  return new Promise((resolve, reject) => {
-    const socket: TLSSocket = connectTls(
-      { host: "127.0.0.1", port: info.port, rejectUnauthorized: false },
-      () => {
-        let request = `CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n`;
-        if (auth) {
-          request += `Proxy-Authorization: Basic ${Buffer.from(`${info.credentials.username}:${info.credentials.password}`).toString("base64")}\r\n`;
-        }
-        socket.write(request + "\r\n");
-        resolve(socket);
-      },
-    );
-    socket.on("error", reject);
-  });
+  const socket = await openProxySocket(info.port);
+  let request = `CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n`;
+  if (auth) {
+    request += `Proxy-Authorization: Basic ${Buffer.from(`${info.credentials.username}:${info.credentials.password}`).toString("base64")}\r\n`;
+  }
+  socket.write(request + "\r\n");
+  return socket;
 }
 
 /**
@@ -378,17 +383,7 @@ suite("TunnelProxy", () => {
   // --- TLS ---
 
   test("server uses TLS", async () => {
-    const socket = await new Promise<TLSSocket>((resolve, reject) => {
-      const s: TLSSocket = connectTls(
-        {
-          host: "127.0.0.1",
-          port: proxyInfo.port,
-          rejectUnauthorized: false,
-        },
-        () => resolve(s),
-      );
-      s.on("error", reject);
-    });
+    const socket = await openProxySocket(proxyInfo.port);
     assert.ok(socket.encrypted);
     const cert = socket.getPeerCertificate();
     assert.strictEqual(cert.subject?.CN, "TunnelProxy");
@@ -1165,27 +1160,11 @@ suite("TunnelProxy", () => {
     const p = ds.add(new TunnelProxy(hangingConnect, new NullLogService()));
     const info = await p.start();
 
-    const clientSocket = await new Promise<TLSSocket>((resolve, reject) => {
-      const s: TLSSocket = connectTls(
-        {
-          host: "127.0.0.1",
-          port: info.port,
-          rejectUnauthorized: false,
-        },
-        () => {
-          const authHeader =
-            "Basic " +
-            Buffer.from(
-              `${info.credentials.username}:${info.credentials.password}`,
-            ).toString("base64");
-          s.write(
-            `CONNECT 127.0.0.1:${targetPort} HTTP/1.1\r\nHost: 127.0.0.1:${targetPort}\r\nProxy-Authorization: ${authHeader}\r\n\r\n`,
-          );
-          resolve(s);
-        },
-      );
-      s.on("error", reject);
-    });
+    const clientSocket = await proxyConnectSocket(
+      info,
+      `127.0.0.1:${targetPort}`,
+      true,
+    );
 
     // Wait until the proxy has entered the hanging upstream call so
     // the socket is registered in _connectSockets.

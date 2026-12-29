@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -206,8 +207,10 @@ export class NullTerminalSandboxService implements ITerminalSandboxService {
     return Promise.resolve(false);
   }
 
-  async getOS(): Promise<OperatingSystem> {
-    return OS;
+  getOS(): Promise<OperatingSystem> {
+    return asPromise(() => {
+      return OS;
+    });
   }
 
   checkForSandboxingPrereqs(): Promise<ITerminalSandboxPrerequisiteCheckResult> {
@@ -218,8 +221,10 @@ export class NullTerminalSandboxService implements ITerminalSandboxService {
     });
   }
 
-  async wrapCommand(command: string): Promise<ITerminalSandboxWrapResult> {
-    return { command, isSandboxWrapped: false };
+  wrapCommand(command: string): Promise<ITerminalSandboxWrapResult> {
+    return asPromise(() => {
+      return { command, isSandboxWrapped: false };
+    });
   }
 
   checkFileAccess(): Promise<ITerminalSandboxFileAccessCheckResult> {

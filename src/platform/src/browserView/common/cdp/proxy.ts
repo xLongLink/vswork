@@ -618,7 +618,7 @@ export class CDPBrowserProxy extends Disposable implements ICDPConnection {
     return attachment;
   }
 
-  private async handleTargetSetDiscoverTargets(
+  private handleTargetSetDiscoverTargets(
     { discover = false }: { discover?: boolean },
     sessionId?: string,
   ) {
@@ -647,7 +647,7 @@ export class CDPBrowserProxy extends Disposable implements ICDPConnection {
     return {};
   }
 
-  private async handleTargetGetTargets() {
+  private handleTargetGetTargets() {
     return {
       targetInfos: Array.from(this._targets.values()).map(
         (target) => target.targetInfo,
@@ -655,7 +655,7 @@ export class CDPBrowserProxy extends Disposable implements ICDPConnection {
     };
   }
 
-  private async handleTargetGetTargetInfo(
+  private handleTargetGetTargetInfo(
     { targetId }: { targetId?: string } = {},
     sessionId?: string,
   ) {
