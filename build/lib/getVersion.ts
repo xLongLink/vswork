@@ -3,21 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 export function getVersion(root: string): string | undefined {
-  const version = process.env.BUILD_SOURCEVERSION?.trim();
-  if (version && /^[0-9a-f]{40}$/i.test(version)) {
-    return version;
-  }
-  if (!existsSync(join(root, ".git"))) {
-    return undefined;
-  }
-  const result = spawnSync("git", ["rev-parse", "--verify", "HEAD"], {
-    cwd: root,
-    encoding: "utf8",
-  });
-  return result.status === 0 ? result.stdout.trim() : undefined;
+    const version = process.env.BUILD_SOURCEVERSION?.trim();
+    if (version && /^[0-9a-f]{40}$/i.test(version)) {
+        return version;
+    }
+    if (!existsSync(join(root, '.git'))) {
+        return undefined;
+    }
+    const result = spawnSync('git', ['rev-parse', '--verify', 'HEAD'], { cwd: root, encoding: 'utf8' });
+    return result.status === 0 ? result.stdout.trim() : undefined;
 }

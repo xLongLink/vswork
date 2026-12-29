@@ -102,9 +102,7 @@ ignorePatterns = [
 [[fmt.overrides]]
 files = [
 	"src/{agents,artcraft,core,desktop,editor,extensions,platform,sessions,vscode-dts,workbench}/**/*",
-	"build/{bundle,config,lib,setup,scripts}/**/*", "build/*.ts", "build/docker/sanity.ts",
-	"build/shared/{compile,incremental,launch,startServer,watchClient}.*",
-	"build/shared/test/{build-fast,transpile}.test.ts", "test/**/*", "tools/**/*",
+	"test/**/*", "tools/**/*",
 ]
 options = { printWidth = 80, tabWidth = 2, singleQuote = false, sortImports = false, trailingComma = "all", objectWrap = "preserve" }
 
@@ -113,11 +111,7 @@ files = ["src/extensions/{debug-auto-launch,tunnel-forwarding}/**/*"]
 options = { printWidth = 100, singleQuote = true }
 
 [[fmt.overrides]]
-files = [
-	"src/desktop/build/index.ts", "src/extensions/build/index.mts",
-	"build/bundle/{index,resources}.ts", "build/lib/{dependencies,extractExtensionPoints,licenses,node}.ts",
-	"build/lib/test/cloudSandbox.test.ts", "build/setup/{browserLibraries,postinstall,preinstall}.ts",
-]
+files = ["src/*/build/**/*"]
 options = { printWidth = 120, tabWidth = 4, singleQuote = true, sortImports = true, trailingComma = "none", objectWrap = "collapse" }
 
 [install]

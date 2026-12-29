@@ -3,77 +3,62 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type {
-  NlsString,
-  LanguageTranslations,
-  Category,
-  Policy,
-  Translations,
-  ProductJson,
-} from "./types.ts";
+import type { Category, LanguageTranslations, NlsString, Policy, ProductJson, Translations } from './types.ts';
 
 export function escapeXml(value: string): string {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+    return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 export function renderADMLString(
-  prefix: string,
-  moduleName: string,
-  nlsString: NlsString,
-  translations?: LanguageTranslations,
+    prefix: string,
+    moduleName: string,
+    nlsString: NlsString,
+    translations?: LanguageTranslations
 ): string {
-  let value: string | undefined;
+    let value: string | undefined;
 
-  if (translations) {
-    const moduleTranslations = translations[moduleName];
+    if (translations) {
+        const moduleTranslations = translations[moduleName];
 
-    if (moduleTranslations) {
-      value = moduleTranslations[nlsString.nlsKey];
+        if (moduleTranslations) {
+            value = moduleTranslations[nlsString.nlsKey];
+        }
     }
-  }
 
-  if (!value) {
-    value = nlsString.value;
-  }
+    if (!value) {
+        value = nlsString.value;
+    }
 
-  return `<string id="${prefix}_${nlsString.nlsKey.replace(/\./g, "_")}">${escapeXml(value)}</string>`;
+    return `<string id="${prefix}_${nlsString.nlsKey.replace(/\./g, '_')}">${escapeXml(value)}</string>`;
 }
 
 export function renderProfileString(
-  _prefix: string,
-  moduleName: string,
-  nlsString: NlsString,
-  translations?: LanguageTranslations,
+    _prefix: string,
+    moduleName: string,
+    nlsString: NlsString,
+    translations?: LanguageTranslations
 ): string {
-  let value: string | undefined;
+    let value: string | undefined;
 
-  if (translations) {
-    const moduleTranslations = translations[moduleName];
+    if (translations) {
+        const moduleTranslations = translations[moduleName];
 
-    if (moduleTranslations) {
-      value = moduleTranslations[nlsString.nlsKey];
+        if (moduleTranslations) {
+            value = moduleTranslations[nlsString.nlsKey];
+        }
     }
-  }
 
-  if (!value) {
-    value = nlsString.value;
-  }
+    if (!value) {
+        value = nlsString.value;
+    }
 
-  return escapeXml(value);
+    return escapeXml(value);
 }
 
-export function renderADMX(
-  regKey: string,
-  versions: string[],
-  categories: Category[],
-  policies: Policy[],
-) {
-  versions = versions.map((v) => v.replace(/\./g, "_"));
+export function renderADMX(regKey: string, versions: string[], categories: Category[], policies: Policy[]) {
+    versions = versions.map((v) => v.replace(/\./g, '_'));
 
-  return `<?xml version="1.0" encoding="utf-8"?>
+    return `<?xml version="1.0" encoding="utf-8"?>
 <policyDefinitions revision="1.1" schemaVersion="1.0">
 	<policyNamespaces>
 		<target prefix="${regKey}" namespace="Microsoft.Policies.${regKey}" />
@@ -90,34 +75,34 @@ export function renderADMX(
 	</categories>
 	<policies>
 		${policies
-      .map((p) => p.renderADMX(regKey))
-      .flat()
-      .join(`\n		`)}
+            .map((p) => p.renderADMX(regKey))
+            .flat()
+            .join(`\n		`)}
 	</policies>
 </policyDefinitions>
 `;
 }
 
 export function renderADML(
-  appName: string,
-  versions: string[],
-  categories: Category[],
-  policies: Policy[],
-  translations?: LanguageTranslations,
+    appName: string,
+    versions: string[],
+    categories: Category[],
+    policies: Policy[],
+    translations?: LanguageTranslations
 ) {
-  return `<?xml version="1.0" encoding="utf-8"?>
+    return `<?xml version="1.0" encoding="utf-8"?>
 <policyDefinitionResources revision="1.0" schemaVersion="1.0">
 	<displayName />
 	<description />
 	<resources>
 		<stringTable>
 			<string id="Application">${appName}</string>
-			${versions.map((v) => `<string id="Supported_${v.replace(/\./g, "_")}">${appName} &gt;= ${v}</string>`).join(`\n			`)}
-			${categories.map((c) => renderADMLString("Category", c.moduleName, c.name, translations)).join(`\n			`)}
+			${versions.map((v) => `<string id="Supported_${v.replace(/\./g, '_')}">${appName} &gt;= ${v}</string>`).join(`\n			`)}
+			${categories.map((c) => renderADMLString('Category', c.moduleName, c.name, translations)).join(`\n			`)}
 			${policies
-        .map((p) => p.renderADMLStrings(translations))
-        .flat()
-        .join(`\n			`)}
+                .map((p) => p.renderADMLStrings(translations))
+                .flat()
+                .join(`\n			`)}
 		</stringTable>
 		<presentationTable>
 			${policies.map((p) => p.renderADMLPresentation()).join(`\n			`)}
@@ -128,14 +113,14 @@ export function renderADML(
 }
 
 export function renderProfileManifest(
-  appName: string,
-  bundleIdentifier: string,
-  _versions: string[],
-  _categories: Category[],
-  policies: Policy[],
-  translations?: LanguageTranslations,
+    appName: string,
+    bundleIdentifier: string,
+    _versions: string[],
+    _categories: Category[],
+    policies: Policy[],
+    translations?: LanguageTranslations
 ) {
-  const requiredPayloadFields = `
+    const requiredPayloadFields = `
 		<dict>
 			<key>pfm_default</key>
 			<string>Configure ${appName}</string>
@@ -221,13 +206,13 @@ export function renderProfileManifest(
 			<string>string</string>
 		</dict>`;
 
-  const profileManifestSubkeys = policies
-    .map((policy) => {
-      return policy.renderProfileManifest(translations);
-    })
-    .join("");
+    const profileManifestSubkeys = policies
+        .map((policy) => {
+            return policy.renderProfileManifest(translations);
+        })
+        .join('');
 
-  return `<?xml version="1.0" encoding="UTF-8"?>
+    return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -244,7 +229,7 @@ export function renderProfileManifest(
     <key>pfm_interaction</key>
     <string>combined</string>
     <key>pfm_last_modified</key>
-    <date>${new Date().toISOString().replace(/\.\d+Z$/, "Z")}</date>
+    <date>${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</date>
     <key>pfm_platforms</key>
     <array>
         <string>macOS</string>
@@ -264,29 +249,23 @@ export function renderProfileManifest(
 </plist>`;
 }
 
-export function renderMacOSPolicy(
-  product: ProductJson,
-  policies: Policy[],
-  translations: Translations,
-) {
-  const appName = product.nameLong;
-  const bundleIdentifier = product.darwinBundleIdentifier;
-  const payloadUUID = product.darwinProfilePayloadUUID;
-  const UUID = product.darwinProfileUUID;
+export function renderMacOSPolicy(product: ProductJson, policies: Policy[], translations: Translations) {
+    const appName = product.nameLong;
+    const bundleIdentifier = product.darwinBundleIdentifier;
+    const payloadUUID = product.darwinProfilePayloadUUID;
+    const UUID = product.darwinProfileUUID;
 
-  const versions = [
-    ...new Set(policies.map((p) => p.minimumVersion)).values(),
-  ].sort();
-  const categories = [...new Set(policies.map((p) => p.category))];
+    const versions = [...new Set(policies.map((p) => p.minimumVersion)).values()].sort();
+    const categories = [...new Set(policies.map((p) => p.category))];
 
-  const policyEntries = policies
-    .map((policy) => policy.renderProfile())
-    .flat()
-    .map((entry) => `\t\t\t\t${entry}`)
-    .join("\n");
+    const policyEntries = policies
+        .map((policy) => policy.renderProfile())
+        .flat()
+        .map((entry) => `\t\t\t\t${entry}`)
+        .join('\n');
 
-  return {
-    profile: `<?xml version="1.0" encoding="UTF-8"?>
+    return {
+        profile: `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 	<dict>
@@ -324,79 +303,51 @@ ${policyEntries}
 		<integer>5</integer>
 	</dict>
 </plist>`,
-    manifests: [
-      {
-        languageId: "en-us",
-        contents: renderProfileManifest(
-          appName,
-          bundleIdentifier,
-          versions,
-          categories,
-          policies,
-        ),
-      },
-      ...translations.map(({ languageId, languageTranslations }) => ({
-        languageId,
-        contents: renderProfileManifest(
-          appName,
-          bundleIdentifier,
-          versions,
-          categories,
-          policies,
-          languageTranslations,
-        ),
-      })),
-    ],
-  };
+        manifests: [
+            {
+                languageId: 'en-us',
+                contents: renderProfileManifest(appName, bundleIdentifier, versions, categories, policies)
+            },
+            ...translations.map(({ languageId, languageTranslations }) => ({
+                languageId,
+                contents: renderProfileManifest(
+                    appName,
+                    bundleIdentifier,
+                    versions,
+                    categories,
+                    policies,
+                    languageTranslations
+                )
+            }))
+        ]
+    };
 }
 
-export function renderGP(
-  product: ProductJson,
-  policies: Policy[],
-  translations: Translations,
-) {
-  const appName = product.nameLong;
-  const regKey = product.win32RegValueName;
+export function renderGP(product: ProductJson, policies: Policy[], translations: Translations) {
+    const appName = product.nameLong;
+    const regKey = product.win32RegValueName;
 
-  const versions = [
-    ...new Set(policies.map((p) => p.minimumVersion)).values(),
-  ].sort();
-  const categories = [
-    ...Object.values(
-      policies.reduce(
-        (acc, p) => ({ ...acc, [p.category.name.nlsKey]: p.category }),
-        {},
-      ),
-    ),
-  ] as Category[];
+    const versions = [...new Set(policies.map((p) => p.minimumVersion)).values()].sort();
+    const categories = [
+        ...Object.values(policies.reduce((acc, p) => ({ ...acc, [p.category.name.nlsKey]: p.category }), {}))
+    ] as Category[];
 
-  return {
-    admx: renderADMX(regKey, versions, categories, policies),
-    adml: [
-      {
-        languageId: "en-us",
-        contents: renderADML(appName, versions, categories, policies),
-      },
-      ...translations.map(({ languageId, languageTranslations }) => ({
-        languageId,
-        contents: renderADML(
-          appName,
-          versions,
-          categories,
-          policies,
-          languageTranslations,
-        ),
-      })),
-    ],
-  };
+    return {
+        admx: renderADMX(regKey, versions, categories, policies),
+        adml: [
+            { languageId: 'en-us', contents: renderADML(appName, versions, categories, policies) },
+            ...translations.map(({ languageId, languageTranslations }) => ({
+                languageId,
+                contents: renderADML(appName, versions, categories, policies, languageTranslations)
+            }))
+        ]
+    };
 }
 
 export function renderJsonPolicies(policies: Policy[]) {
-  const policyObject: {
-    [key: string]: string | number | boolean | object | null;
-  } = {};
-  for (const policy of policies) {
-    policyObject[policy.name] = policy.renderJsonValue();
-  }
-  return policyObject;
+    const policyObject: { [key: string]: string | number | boolean | object | null } = {};
+    for (const policy of policies) {
+        policyObject[policy.name] = policy.renderJsonValue();
+    }
+    return policyObject;
 }

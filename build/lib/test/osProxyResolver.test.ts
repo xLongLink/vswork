@@ -3,140 +3,111 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import * as fs from "fs";
-import * as os from "os";
-import * as path from "path";
-import { suite, test } from "node:test";
+import assert from 'assert';
+import * as fs from 'fs';
+import { suite, test } from 'node:test';
+import * as os from 'os';
+import * as path from 'path';
+
+import { readBunLockfile } from '../bunLock.ts';
 import {
-  ensureOSProxyResolverPlatformPackage,
-  getOSProxyResolverExcludeFilter,
-  getOSProxyResolverPlatformFiles,
-  osProxyResolverPlatforms,
-} from "../osProxyResolver.ts";
-import { writeBunLockfile } from "./bunLockfileFixture.ts";
-import { readBunLockfile } from "../bunLock.ts";
+    ensureOSProxyResolverPlatformPackage,
+    getOSProxyResolverExcludeFilter,
+    getOSProxyResolverPlatformFiles,
+    osProxyResolverPlatforms
+} from '../osProxyResolver.ts';
+import { writeBunLockfile } from './bunLockfileFixture.ts';
 
-suite("osProxyResolver", () => {
-  test("selects the target platform package", () => {
-    assert.deepStrictEqual(getOSProxyResolverPlatformFiles("darwin", "x64"), [
-      "node_modules/@vscode/os-proxy-resolver-darwin-x64/**",
-    ]);
-    assert.deepStrictEqual(getOSProxyResolverPlatformFiles("linux", "armhf"), [
-      "node_modules/@vscode/os-proxy-resolver-linux-arm-gnueabihf/**",
-    ]);
-    assert.deepStrictEqual(getOSProxyResolverPlatformFiles("win32", "arm64"), [
-      "node_modules/@vscode/os-proxy-resolver-win32-arm64-msvc/**",
-    ]);
-    assert.deepStrictEqual(
-      getOSProxyResolverPlatformFiles("alpine", "arm64"),
-      [],
-    );
-  });
+suite('osProxyResolver', () => {
+    test('selects the target platform package', () => {
+        assert.deepStrictEqual(getOSProxyResolverPlatformFiles('darwin', 'x64'), [
+            'node_modules/@vscode/os-proxy-resolver-darwin-x64/**'
+        ]);
+        assert.deepStrictEqual(getOSProxyResolverPlatformFiles('linux', 'armhf'), [
+            'node_modules/@vscode/os-proxy-resolver-linux-arm-gnueabihf/**'
+        ]);
+        assert.deepStrictEqual(getOSProxyResolverPlatformFiles('win32', 'arm64'), [
+            'node_modules/@vscode/os-proxy-resolver-win32-arm64-msvc/**'
+        ]);
+        assert.deepStrictEqual(getOSProxyResolverPlatformFiles('alpine', 'arm64'), []);
+    });
 
-  test("excludes non-target platform packages", () => {
-    assert.deepStrictEqual(getOSProxyResolverExcludeFilter("darwin", "x64"), [
-      "**",
-      ...osProxyResolverPlatforms
-        .filter((platform) => platform !== "darwin-x64")
-        .map(
-          (platform) =>
-            `!**/node_modules/@vscode/os-proxy-resolver-${platform}/**`,
-        ),
-    ]);
-    assert.deepStrictEqual(getOSProxyResolverExcludeFilter("alpine", "arm64"), [
-      "**",
-      ...osProxyResolverPlatforms.map(
-        (platform) =>
-          `!**/node_modules/@vscode/os-proxy-resolver-${platform}/**`,
-      ),
-    ]);
-  });
+    test('excludes non-target platform packages', () => {
+        assert.deepStrictEqual(getOSProxyResolverExcludeFilter('darwin', 'x64'), [
+            '**',
+            ...osProxyResolverPlatforms
+                .filter((platform) => platform !== 'darwin-x64')
+                .map((platform) => `!**/node_modules/@vscode/os-proxy-resolver-${platform}/**`)
+        ]);
+        assert.deepStrictEqual(getOSProxyResolverExcludeFilter('alpine', 'arm64'), [
+            '**',
+            ...osProxyResolverPlatforms.map((platform) => `!**/node_modules/@vscode/os-proxy-resolver-${platform}/**`)
+        ]);
+    });
 
-  test("excludes the musl packages from the glibc linux targets", () => {
-    assert.deepStrictEqual(getOSProxyResolverExcludeFilter("linux", "x64"), [
-      "**",
-      "!**/node_modules/@vscode/os-proxy-resolver-darwin-arm64/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-darwin-x64/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-linux-arm-gnueabihf/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-linux-arm64-gnu/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-linux-arm64-musl/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-linux-x64-musl/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-win32-arm64-msvc/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-win32-x64-msvc/**",
-    ]);
-    assert.deepStrictEqual(getOSProxyResolverExcludeFilter("linux", "arm64"), [
-      "**",
-      "!**/node_modules/@vscode/os-proxy-resolver-darwin-arm64/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-darwin-x64/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-linux-arm-gnueabihf/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-linux-arm64-musl/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-linux-x64-gnu/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-linux-x64-musl/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-win32-arm64-msvc/**",
-      "!**/node_modules/@vscode/os-proxy-resolver-win32-x64-msvc/**",
-    ]);
-  });
+    test('excludes the musl packages from the glibc linux targets', () => {
+        assert.deepStrictEqual(getOSProxyResolverExcludeFilter('linux', 'x64'), [
+            '**',
+            '!**/node_modules/@vscode/os-proxy-resolver-darwin-arm64/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-darwin-x64/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-linux-arm-gnueabihf/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-linux-arm64-gnu/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-linux-arm64-musl/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-linux-x64-musl/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-win32-arm64-msvc/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-win32-x64-msvc/**'
+        ]);
+        assert.deepStrictEqual(getOSProxyResolverExcludeFilter('linux', 'arm64'), [
+            '**',
+            '!**/node_modules/@vscode/os-proxy-resolver-darwin-arm64/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-darwin-x64/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-linux-arm-gnueabihf/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-linux-arm64-musl/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-linux-x64-gnu/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-linux-x64-musl/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-win32-arm64-msvc/**',
+            '!**/node_modules/@vscode/os-proxy-resolver-win32-x64-msvc/**'
+        ]);
+    });
 
-  // Fails when a version bump adds a platform package, which is how the musl binaries first leaked into the RPM.
-  test("accounts for every platform package in the lockfile", () => {
-    const lockFile = readBunLockfile(
-      path.join(import.meta.dirname, "..", "..", "..", "bun.lock"),
-    );
-    const lockedPlatforms = Object.values(lockFile.packages)
-      .map(
-        ([id]) =>
-          /^@vscode\/os-proxy-resolver-(?<platform>.+)@/.exec(id)?.groups
-            ?.platform,
-      )
-      .filter((platform) => platform !== undefined)
-      .sort();
+    // Fails when a version bump adds a platform package, which is how the musl binaries first leaked into the RPM.
+    test('accounts for every platform package in the lockfile', () => {
+        const lockFile = readBunLockfile(path.join(import.meta.dirname, '..', '..', '..', 'bun.lock'));
+        const lockedPlatforms = Object.values(lockFile.packages)
+            .map(([id]) => /^@vscode\/os-proxy-resolver-(?<platform>.+)@/.exec(id)?.groups?.platform)
+            .filter((platform) => platform !== undefined)
+            .sort();
 
-    assert.deepStrictEqual(
-      lockedPlatforms,
-      [...osProxyResolverPlatforms].sort(),
-    );
-  });
+        assert.deepStrictEqual(lockedPlatforms, [...osProxyResolverPlatforms].sort());
+    });
 
-  test("materializes a missing target platform package", async () => {
-    const repoRoot = fs.mkdtempSync(
-      path.join(os.tmpdir(), "vscode-os-proxy-resolver-platform-test-"),
-    );
-    const nodeModulesRoot = path.join(repoRoot, "node_modules");
-    try {
-      fs.mkdirSync(nodeModulesRoot, { recursive: true });
-      const name = "@vscode/os-proxy-resolver-darwin-x64";
-      const version = "0.2.0";
-      const archive = await new Bun.Archive(
-        {
-          "package/package.json": JSON.stringify({ name, version }),
-          "package/os_proxy_resolver.node": "native",
-        },
-        { compress: "gzip" },
-      ).bytes();
-      const integrity = `sha512-${Bun.CryptoHasher.hash("sha512", archive, "base64")}`;
-      writeBunLockfile(path.join(repoRoot, "bun.lock"), {
-        [name]: { version, integrity },
-      });
-      await ensureOSProxyResolverPlatformPackage(
-        "darwin",
-        "x64",
-        nodeModulesRoot,
-        { fetch: () => Promise.resolve(new Response(archive)) },
-      );
+    test('materializes a missing target platform package', async () => {
+        const repoRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-os-proxy-resolver-platform-test-'));
+        const nodeModulesRoot = path.join(repoRoot, 'node_modules');
+        try {
+            fs.mkdirSync(nodeModulesRoot, { recursive: true });
+            const name = '@vscode/os-proxy-resolver-darwin-x64';
+            const version = '0.2.0';
+            const archive = await new Bun.Archive(
+                {
+                    'package/package.json': JSON.stringify({ name, version }),
+                    'package/os_proxy_resolver.node': 'native'
+                },
+                { compress: 'gzip' }
+            ).bytes();
+            const integrity = `sha512-${Bun.CryptoHasher.hash('sha512', archive, 'base64')}`;
+            writeBunLockfile(path.join(repoRoot, 'bun.lock'), { [name]: { version, integrity } });
+            await ensureOSProxyResolverPlatformPackage('darwin', 'x64', nodeModulesRoot, {
+                fetch: () => Promise.resolve(new Response(archive))
+            });
 
-      assert(
-        fs.existsSync(
-          path.join(
-            nodeModulesRoot,
-            "@vscode",
-            "os-proxy-resolver-darwin-x64",
-            "os_proxy_resolver.node",
-          ),
-        ),
-      );
-    } finally {
-      fs.rmSync(repoRoot, { recursive: true, force: true });
-    }
-  });
+            assert(
+                fs.existsSync(
+                    path.join(nodeModulesRoot, '@vscode', 'os-proxy-resolver-darwin-x64', 'os_proxy_resolver.node')
+                )
+            );
+        } finally {
+            fs.rmSync(repoRoot, { recursive: true, force: true });
+        }
+    });
 });

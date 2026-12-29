@@ -3,12 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from "bun";
-import { watchBuild } from "./lib/watchBuild.ts";
+import { $ } from 'bun';
 
-const project = process.argv[2] ?? "tsconfig.json";
+import { watchBuild } from './lib/watchBuild.ts';
+
+const project = process.argv[2] ?? 'tsconfig.json';
 await watchBuild(
-  process.cwd(),
-  () => $`bun check --no-script -p ${project} --incremental`.nothrow(),
-  (file) => /\.(?:[mc]?ts|json)$/.test(file),
+    process.cwd(),
+    () => $`bun check --no-script -p ${project} --incremental`.nothrow(),
+    (file) => /\.(?:[mc]?ts|json)$/.test(file)
 );

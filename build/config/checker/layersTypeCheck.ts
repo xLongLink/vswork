@@ -3,9 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from "bun";
-import { availableParallelism, freemem } from "os";
-import { join } from "path";
+import { availableParallelism, freemem } from 'os';
+import { join } from 'path';
+
+import { $ } from 'bun';
 
 //
 // Type checks the sources of every target environment against the lib and type
@@ -15,14 +16,7 @@ import { join } from "path";
 // NOTE: The type based layer checks live in build/config/checker/layersChecker.ts.
 //
 
-const PROJECTS = [
-  "browser",
-  "worker",
-  "node",
-  "electron-browser",
-  "electron-main",
-  "electron-utility",
-];
+const PROJECTS = ['browser', 'worker', 'node', 'electron-browser', 'electron-main', 'electron-utility'];
 
 /**
  * Memory to budget for a single type check. The largest of the projects peaks at
@@ -41,54 +35,40 @@ const MEMORY_HEADROOM = 0.25;
  * at a time.
  */
 function getConcurrency(): number {
-  const affordableChecks = Math.floor(
-    (freemem() * (1 - MEMORY_HEADROOM)) / MEMORY_PER_CHECK,
-  );
+    const affordableChecks = Math.floor((freemem() * (1 - MEMORY_HEADROOM)) / MEMORY_PER_CHECK);
 
-  return Math.max(
-    1,
-    Math.min(PROJECTS.length, availableParallelism(), affordableChecks),
-  );
+    return Math.max(1, Math.min(PROJECTS.length, availableParallelism(), affordableChecks));
 }
 
 async function typeCheck(project: string): Promise<string> {
-  const config = join(import.meta.dirname, `tsconfig.${project}.json`);
-  const result =
-    await $`bun check --no-script --no-pretty --incremental -p ${config}`
-      .quiet()
-      .nothrow();
-  return result.exitCode === 0
-    ? ""
-    : result.text() + result.stderr.toString() ||
-        `bun check failed for ${project}`;
+    const config = join(import.meta.dirname, `tsconfig.${project}.json`);
+    const result = await $`bun check --no-script --no-pretty --incremental -p ${config}`.quiet().nothrow();
+    return result.exitCode === 0 ? '' : result.text() + result.stderr.toString() || `bun check failed for ${project}`;
 }
 
-async function typeCheckAll(
-  projects: readonly string[],
-  concurrency: number,
-): Promise<string[]> {
-  const results: string[] = [];
-  let next = 0;
+async function typeCheckAll(projects: readonly string[], concurrency: number): Promise<string[]> {
+    const results: string[] = [];
+    let next = 0;
 
-  async function runNext(): Promise<void> {
-    while (next < projects.length) {
-      const index = next++;
-      results[index] = await typeCheck(projects[index]);
+    async function runNext(): Promise<void> {
+        while (next < projects.length) {
+            const index = next++;
+            results[index] = await typeCheck(projects[index]);
+        }
     }
-  }
 
-  await Promise.all(Array.from({ length: concurrency }, runNext));
+    await Promise.all(Array.from({ length: concurrency }, runNext));
 
-  return results;
+    return results;
 }
 
 // Report the output in a stable order once all checks are done.
 const results = await typeCheckAll(PROJECTS, getConcurrency());
 
 for (const result of results) {
-  if (result) {
-    console.log(result);
-  }
+    if (result) {
+        console.log(result);
+    }
 }
 
 process.exitCode = results.some((result) => result) ? 1 : 0;
