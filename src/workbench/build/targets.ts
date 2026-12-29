@@ -3,14 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mobileEntryPoint } from '@vswork/sessions/build/mobile.ts';
-
 import { desktopWorkbenchEntryPoint } from './startup.ts';
 
 const bundleTargets = ['desktop', 'server', 'server-web', 'web'] as const;
 
 export type BundleTarget = (typeof bundleTargets)[number];
-export type BuildTarget = BundleTarget | 'mobile';
+export type BuildTarget = BundleTarget;
 
 export function isBundleTarget(name: string): name is BundleTarget {
     return bundleTargets.some((target) => target === name);
@@ -28,7 +26,6 @@ export function getBootstrapEntryPointsForTarget(target: BuildTarget): string[] 
         case 'server-web':
             return ['server-main', 'server-cli', 'bootstrap-fork'];
         case 'web':
-        case 'mobile':
             return [];
         default:
             throw new Error(`Unknown target: ${String(target)}`);
@@ -89,6 +86,5 @@ export const entryPoints = {
     },
     server: { scripts: serverScripts, workbenches: [] },
     'server-web': { scripts: [...serverScripts, ...webScripts], workbenches: ['vs/code/browser/workbench/workbench'] },
-    web: { scripts: webScripts, workbenches: ['vs/workbench/workbench.web.main.internal'] },
-    mobile: { scripts: webScripts, workbenches: [mobileEntryPoint] }
+    web: { scripts: webScripts, workbenches: ['vs/workbench/workbench.web.main.internal'] }
 } satisfies Record<BuildTarget, { scripts: string[]; workbenches: string[] }>;

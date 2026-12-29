@@ -71,7 +71,7 @@ import { IResourceNode, ResourceTree } from '@vswork/core/common/resourceTree.js
 import { compare } from '@vswork/core/common/strings.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { Mutable } from '@vswork/core/common/types.js';
-import { URI } from '@vswork/core/common/uri.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
 import {
     getActionBarActions,
@@ -159,7 +159,6 @@ import {
     toHistoryItemHoverContent,
     toISCMHistoryItemViewModelArray
 } from './scmHistory.js';
-import { SCMHistoryItemTransferData } from './scmHistoryChatContext.js';
 import { openStructuralDiff, SCMStructuralDiffRenderer } from './scmStructuralDiffRenderer.js';
 import { ContextKeys, shouldAlignSCMTreeIconsAndTwisties } from './scmViewPane.js';
 import {
@@ -186,6 +185,12 @@ type TreeElement =
 
 function isHistoryItemStructuralChange(element: unknown): element is HistoryItemStructuralChange {
     return isSCMStructuralDiffElement(element);
+}
+
+interface SCMHistoryItemTransferData {
+    readonly name: string;
+    readonly resource: UriComponents;
+    readonly historyItem: ISCMHistoryItem;
 }
 
 function getHistoryItemId(repository: ISCMRepository, historyItem: ISCMHistoryItem): string {

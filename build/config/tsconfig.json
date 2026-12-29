@@ -38,7 +38,6 @@
 		"../../src/agents/src/**/*.ts",
 		"../../src/editor/src/**/*.ts",
 		"../../src/workbench/src/**/*.ts",
-		"../../src/sessions/src/**/*.ts",
 		"../../src/server/src/**/*.ts",
 		"../../src/desktop/src/**/*.ts",
 		"../../src/web/src/**/*.ts",

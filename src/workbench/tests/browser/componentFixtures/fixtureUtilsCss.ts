@@ -21,7 +21,6 @@ import { ColorThemeData } from '../../../src/services/themes/common/colorThemeDa
 // Register shared product tokens before generating and caching any fixture theme CSS.
 import '../../../src/common/agentsColors.js';
 import '../../../src/common/agentsSizes.js';
-import '../../../src/contrib/chat/browser/widget/input/modelPicker/modelPickerColors.js';
 import '../../../src/contrib/welcomeGettingStarted/browser/gettingStartedColors.js';
 
 // Production registers the terminal ANSI palette from the terminal contribution, which fixtures don't load.

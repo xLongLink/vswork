@@ -29,8 +29,6 @@ import {
     accessibleViewIsShown
 } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { AccessibilityCommandId } from '../../../accessibility/common/accessibilityCommands.js';
-import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
-import { HasSpeechProvider } from '../../../speech/common/speechService.js';
 import { ITerminalInstance, IXtermTerminal } from '../../../terminal/browser/terminal.js';
 import { TerminalCommandId } from '../../../terminal/common/terminal.js';
 import { TerminalHistoryCommandId } from '../../history/common/terminal.history.js';
@@ -177,20 +175,6 @@ export class TerminalAccessibilityHelpProvider extends Disposable implements IAc
                 localize(
                     'commandPromptMigration',
                     'Consider using powershell instead of command prompt for an improved experience'
-                )
-            );
-        }
-
-        if (
-            HasSpeechProvider.getValue(this._contextKeyService) ||
-            (ChatContextKeys.enabled.getValue(this._contextKeyService) &&
-                ChatContextKeys.speechToTextConfigured.getValue(this._contextKeyService))
-        ) {
-            content.push(
-                localize(
-                    'terminalDictation',
-                    'Start or stop dictation in the terminal<keybinding:{0}>.',
-                    TerminalCommandId.StartVoice
                 )
             );
         }

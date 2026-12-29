@@ -13,7 +13,7 @@ const {
     values: { mermaid, port }
 } = parseArgs({ options: { mermaid: { type: 'boolean' }, port: { type: 'string' } } });
 copyCodicons(root);
-const directory = mermaid ? 'src/extensions/mermaid-markdown-features/preview-src' : 'src/{workbench,sessions}/tests';
+const directory = mermaid ? 'src/extensions/mermaid-markdown-features/preview-src' : 'src/workbench/tests';
 const files = Array.from(new Bun.Glob(`${directory}/**/*.fixture.ts`).scanSync(root), (file) =>
     JSON.stringify(`./${file.replaceAll('\\', '/')}`)
 ).sort();
@@ -23,9 +23,6 @@ const bundle = await Bun.build({
     root,
     entrypoints: [path.join(root, 'fixtures.js')],
     files: {
-        [path.join(root, 'src/sessions/workbench/browser/media/code-icon.svg')]: await Bun.file(
-            path.join(root, 'src/workbench/src/browser/media/code-icon.svg')
-        ).text(),
         [path.join(root, 'fixtures.js')]: `
 			import { ExplorerApp } from '@vscode/component-explorer/viewer';
 			${imports.join('\n')}

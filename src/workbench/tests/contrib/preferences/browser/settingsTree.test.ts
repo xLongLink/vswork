@@ -42,7 +42,6 @@ import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.
 import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
 import { IUserDataSyncEnablementService } from '@vswork/platform/userDataSync/common/userDataSync.js';
 
-import { chatNetworkDomainConfigurationProperties } from '../../../../src/contrib/chat/browser/chatNetworkConfiguration.js';
 import { SettingsTarget } from '../../../../src/contrib/preferences/browser/preferencesWidgets.js';
 import {
     AbstractSettingRenderer,
@@ -55,7 +54,6 @@ import {
     SettingsTreeModel,
     SettingsTreeSettingElement
 } from '../../../../src/contrib/preferences/browser/settingsTreeModels.js';
-import { terminalChatAgentToolsConfiguration } from '../../../../src/contrib/terminal/terminalContribExports.js';
 import { APPLY_ALL_PROFILES_SETTING } from '../../../../src/services/configuration/common/configuration.js';
 import {
     ExperimentalSettingsService,
@@ -68,6 +66,8 @@ import {
 import { IWorkbenchEnvironmentService } from '../../../../src/services/environment/common/environmentService.js';
 import { ISetting } from '../../../../src/services/preferences/common/preferences.js';
 import { TestContextMenuService, workbenchInstantiationService } from '../../../browser/workbenchTestServices.js';
+import { networkSettings } from './networkSettings.js';
+import { sandboxSettings } from './sandboxSettings.js';
 
 class TestSettingRenderer extends AbstractSettingRenderer {
     readonly templateId = 'test';
@@ -162,10 +162,9 @@ suite('SettingsTree renderer', () => {
     const configurationNode = {
         id: 'sandboxRendererPresentationTest',
         properties: Object.fromEntries(
-            Object.entries({
-                ...terminalChatAgentToolsConfiguration,
-                ...chatNetworkDomainConfigurationProperties
-            }).filter(([, property]) => property.managedSettingsPresentation)
+            Object.entries({ ...sandboxSettings, ...networkSettings }).filter(
+                ([, property]) => property.managedSettingsPresentation
+            )
         )
     };
     suiteSetup(() => registry.registerConfiguration(configurationNode));
@@ -559,8 +558,7 @@ suite('SettingsTree renderer', () => {
         const template = renderer.renderTemplate(document.createElement('div'));
         const element = store.add(createSettingElement('warning'));
         store.add(element.parent!);
-        const setting =
-            terminalChatAgentToolsConfiguration[AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests];
+        const setting = sandboxSettings[AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests];
         assert.ok(setting);
         element.setting.deprecationMessage = setting.markdownDeprecationMessage;
         element.setting.deprecationMessageShowInSettings = setting.deprecationMessageShowInSettings;

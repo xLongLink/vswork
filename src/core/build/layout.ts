@@ -16,7 +16,6 @@ export const moduleRoots = new Map([
     ['agents', 'vs/platform/agentHost'],
     ['editor', 'vs/editor'],
     ['workbench', 'vs/workbench'],
-    ['sessions', 'vs/sessions'],
     ['desktop', 'vs/code'],
     ['web', 'vs/code/browser'],
     ['server', 'vs/server']

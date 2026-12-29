@@ -12,7 +12,7 @@ import { ModesRegistry } from '@vswork/editor/common/languages/modesRegistry.js'
 import { InlineCompletionContextKeys } from '@vswork/editor/contrib/inlineCompletions/browser/controller/inlineCompletionContextKeys.js';
 import { Context as SuggestContext } from '@vswork/editor/contrib/suggest/browser/suggest.js';
 import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
-import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
     ConfigurationScope,
@@ -24,11 +24,10 @@ import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptor
 import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { KeybindingsRegistry, KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { IListService, WorkbenchList } from '@vswork/platform/list/browser/listService.js';
-import product from '@vswork/platform/product/common/product.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 
-import { RemoteNameContext, ResourceContextKey } from '../../../common/contextkeys.js';
+import { RemoteNameContext } from '../../../common/contextkeys.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import {
     Extensions as ViewContainerExtensions,
@@ -37,8 +36,6 @@ import {
     ViewContainerLocation
 } from '../../../common/views.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { CHAT_SETUP_SUPPORT_ANONYMOUS_ACTION_ID } from '../../chat/browser/actions/chatActions.js';
-import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { MANAGE_TRUST_COMMAND_ID, WorkspaceTrustContext } from '../../workspace/common/workspace.js';
 import {
     HISTORY_VIEW_PANE_ID,
@@ -51,7 +48,6 @@ import {
 } from '../common/scm.js';
 import { SCMActiveRepositoryController, SCMActiveResourceContextKeyController } from './activity.js';
 import { SCMAccessibilityHelp } from './scmAccessibilityHelp.js';
-import { SCMHistoryItemContextContribution } from './scmHistoryChatContext.js';
 import { SCMHistoryViewPane } from './scmHistoryViewPane.js';
 import { SCMInputContextKeys } from './scmInput.js';
 import { SCMRepositoriesViewPane } from './scmRepositoriesViewPane.js';
@@ -216,12 +212,6 @@ registerWorkbenchContribution2(
 );
 
 registerWorkbenchContribution2(SCMWorkingSetController.ID, SCMWorkingSetController, WorkbenchPhase.AfterRestored);
-
-registerWorkbenchContribution2(
-    SCMHistoryItemContextContribution.ID,
-    SCMHistoryItemContextContribution,
-    WorkbenchPhase.AfterRestored
-);
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
     id: 'scm',
@@ -887,46 +877,5 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         }
     }
 });
-
-registerAction2(
-    class extends Action2 {
-        constructor() {
-            super({
-                id: 'scm.editor.triggerSetup',
-                title: localize('scmEditorResolveMergeConflict', 'Resolve Conflicts with AI'),
-                icon: Codicon.chatSparkle,
-                f1: false,
-                menu: {
-                    id: MenuId.EditorContent,
-                    when: ContextKeyExpr.and(
-                        ChatContextKeys.Setup.hidden.negate(),
-                        ChatContextKeys.Setup.disabledInWorkspace.negate(),
-                        ChatContextKeys.Setup.completed.negate(),
-                        ContextKeyExpr.in(ResourceContextKey.Resource.key, 'git.mergeChanges'),
-                        ContextKeyExpr.equals('git.activeResourceHasMergeConflicts', true)
-                    )
-                }
-            });
-        }
-
-        override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-            const commandService = accessor.get(ICommandService);
-
-            const result = await commandService.executeCommand(CHAT_SETUP_SUPPORT_ANONYMOUS_ACTION_ID, {
-                telemetrySource: 'scm'
-            });
-            if (!result) {
-                return;
-            }
-
-            const command = product.defaultChatAgent?.resolveMergeConflictsCommand;
-            if (!command) {
-                return;
-            }
-
-            await commandService.executeCommand(command, ...args);
-        }
-    }
-);
 
 AccessibleViewRegistry.register(new SCMAccessibilityHelp());

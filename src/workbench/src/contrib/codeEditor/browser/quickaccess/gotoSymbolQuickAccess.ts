@@ -3,13 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isAncestorOfActiveElement } from '@vswork/core/browser/dom.js';
 import { timeout } from '@vswork/core/common/async.js';
 import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Event } from '@vswork/core/common/event.js';
 import { fuzzyScore } from '@vswork/core/common/filters.js';
-import { IPreparedQuery, prepareQuery } from '@vswork/core/common/fuzzyScorer.js';
+import { prepareQuery } from '@vswork/core/common/fuzzyScorer.js';
 import { matchesFuzzyIconAware, parseLabelWithIcons } from '@vswork/core/common/iconLabels.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import {
@@ -22,7 +21,7 @@ import {
 import { localize, localize2 } from '@vswork/core/nls.js';
 import { isCompositeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { IRange } from '@vswork/editor/common/core/range.js';
-import { DocumentSymbol, SymbolKind } from '@vswork/editor/common/languages.js';
+import { SymbolKind } from '@vswork/editor/common/languages.js';
 import { ITextModel } from '@vswork/editor/common/model.js';
 import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { IOutlineModelService } from '@vswork/editor/contrib/documentSymbols/browser/outlineModel.js';
@@ -39,14 +38,12 @@ import { ServicesAccessor } from '@vswork/platform/instantiation/common/instanti
 import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import {
     Extensions as QuickaccessExtensions,
-    IQuickAccessProviderRunOptions,
     IQuickAccessRegistry
 } from '@vswork/platform/quickinput/common/quickAccess.js';
 import {
     IKeyMods,
     IQuickInputService,
     IQuickPick,
-    IQuickPickItem,
     IQuickPickSeparator,
     ItemActivation
 } from '@vswork/platform/quickinput/common/quickInput.js';
@@ -60,9 +57,6 @@ import {
     accessibilityHelpIsShown,
     accessibleViewIsShown
 } from '../../../accessibility/browser/accessibilityConfiguration.js';
-import { ChatOutline, IChatWidget, IChatWidgetService } from '../../../chat/browser/chat.js';
-import { ISymbolVariableEntry } from '../../../chat/common/attachments/chatVariableEntries.js';
-import { isRequestVM } from '../../../chat/common/model/chatViewModel.js';
 
 /**
  * A single navigable entry backing the "no text editor" symbol picks (chat
@@ -88,7 +82,6 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
         @ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService,
         @IOutlineService private readonly outlineService: IOutlineService,
         @IOutlineModelService outlineModelService: IOutlineModelService,
-        @IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
         @IEditorGroupsService
         private readonly editorGroupService: IEditorGroupsService
     ) {
@@ -188,60 +181,7 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
         );
     }
 
-    protected override async doGetSymbolPicks(
-        symbolsPromise: Promise<DocumentSymbol[]>,
-        query: IPreparedQuery,
-        options: { extraContainerLabel?: string } | undefined,
-        token: CancellationToken,
-        model: ITextModel
-    ): Promise<Array<IGotoSymbolQuickPickItem | IQuickPickSeparator>> {
-        const picks = await super.doGetSymbolPicks(symbolsPromise, query, options, token, model);
-        const modelUri = model.uri;
-        for (const pick of picks) {
-            const symbolPick = pick as IGotoSymbolQuickPickItem;
-            if (symbolPick.range && !symbolPick.attach) {
-                symbolPick.attach = () => {
-                    const widget = this.chatWidgetService.lastFocusedWidget;
-                    if (!widget) {
-                        return;
-                    }
-                    const entry: ISymbolVariableEntry = {
-                        kind: 'symbol',
-                        id: JSON.stringify({ uri: modelUri.toString(), range: symbolPick.range!.decoration }),
-                        name: symbolPick.symbolName ?? symbolPick.label,
-                        value: { uri: modelUri, range: symbolPick.range!.decoration },
-                        symbolKind: symbolPick.kind
-                    };
-                    widget.attachmentModel.addContext(entry);
-                };
-            }
-        }
-        return picks;
-    }
-
     //#endregion
-
-    override provide(
-        picker: IQuickPick<IQuickPickItem, { useSeparators: true }>,
-        token: CancellationToken,
-        runOptions?: IQuickAccessProviderRunOptions
-    ): IDisposable {
-        // A focused chat is the navigable resource, even when a regular file
-        // editor is also open side by side. The base `provide()` would otherwise
-        // route to the active text editor's symbols whenever one exists, so the
-        // chat case must be handled here before that decision is made.
-        const chatWidget = this.getActiveChatWidget();
-        if (chatWidget) {
-            picker.canAcceptInBackground = !!this.options?.canAcceptInBackground;
-            picker.matchOnLabel = picker.matchOnDescription = picker.matchOnDetail = picker.sortByLabel = false;
-            return this.doGetChatWidgetPicks(
-                picker as IQuickPick<IGotoSymbolQuickPickItem, { useSeparators: true }>,
-                chatWidget
-            );
-        }
-
-        return super.provide(picker, token, runOptions);
-    }
 
     protected override provideWithoutTextEditor(
         picker: IQuickPick<IGotoSymbolQuickPickItem, { useSeparators: true }>
@@ -257,29 +197,6 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
         return this.editorService.activeEditorPane
             ? this.outlineService.canCreateOutline(this.editorService.activeEditorPane)
             : false;
-    }
-
-    private getActiveChatWidget(): IChatWidget | undefined {
-        // Treat the chat as the navigable resource only when it actually has DOM
-        // focus. This is checked before the quick input steals focus (the picker
-        // is shown after `provide()` runs), works across windows via the focused
-        // document, and avoids hijacking Go to Symbol when a non-chat surface is
-        // focused. Only offer the chat when it has requests to navigate to.
-        const widget = this.chatWidgetService.lastFocusedWidget;
-        if (!widget || !isAncestorOfActiveElement(widget.domNode)) {
-            return undefined;
-        }
-        return widget.viewModel?.getItems().some(isRequestVM) ? widget : undefined;
-    }
-
-    private doGetChatWidgetPicks(
-        picker: IQuickPick<IGotoSymbolQuickPickItem, { useSeparators: true }>,
-        widget: IChatWidget
-    ): IDisposable {
-        const disposables = new DisposableStore();
-        const outline = disposables.add(new ChatOutline(widget, OutlineTarget.QuickPick));
-        this.installNavigablePicks(picker, disposables, this.outlineToNavigableEntries(outline));
-        return disposables;
     }
 
     private doGetOutlinePicks(picker: IQuickPick<IGotoSymbolQuickPickItem, { useSeparators: true }>): IDisposable {

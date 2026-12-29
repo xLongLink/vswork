@@ -40,7 +40,6 @@ import { TestCommandId, Testing } from '../common/constants.js';
 import { ITestCoverageService, TestCoverageService } from '../common/testCoverageService.js';
 import { ITestExplorerFilterState, TestExplorerFilterState } from '../common/testExplorerFilterState.js';
 import { TestId, TestPosition } from '../common/testId.js';
-import { TestingChatAgentToolContribution } from '../common/testingChatAgentTool.js';
 import { TestingContentProvider } from '../common/testingContentProvider.js';
 import { TestingContextKeys } from '../common/testingContextKeys.js';
 import { ITestingContinuousRunService, TestingContinuousRunService } from '../common/testingContinuousRunService.js';
@@ -56,7 +55,6 @@ import { CodeCoverageDecorations } from './codeCoverageDecorations.js';
 import { testingResultsIcon, testingViewIcon } from './icons.js';
 import { TestCoverageView } from './testCoverageView.js';
 import { allTestActions, discoverAndRunTests } from './testExplorerActions.js';
-import { TestingChatContextContribution } from './testingChatIntegration.js';
 import './testingConfigurationUi.js';
 import { TestingDecorations, TestingDecorationService } from './testingDecorations.js';
 import { TestingExplorerView } from './testingExplorerView.js';
@@ -198,16 +196,6 @@ registerWorkbenchContribution2(
 );
 registerWorkbenchContribution2(TestingPeekOpener.ID, TestingPeekOpener, WorkbenchPhase.Eventually);
 registerWorkbenchContribution2(TestingProgressTrigger.ID, TestingProgressTrigger, WorkbenchPhase.Eventually);
-registerWorkbenchContribution2(
-    TestingChatAgentToolContribution.ID,
-    TestingChatAgentToolContribution,
-    WorkbenchPhase.Eventually
-);
-registerWorkbenchContribution2(
-    TestingChatContextContribution.ID,
-    TestingChatContextContribution,
-    WorkbenchPhase.Eventually
-);
 
 registerEditorContribution(
     Testing.OutputPeekContributionId,

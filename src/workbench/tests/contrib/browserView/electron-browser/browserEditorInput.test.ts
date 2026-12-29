@@ -44,14 +44,10 @@ import {
     IBrowserViewWorkbenchService
 } from '../../../../src/contrib/browserView/common/browserView.js';
 import {
-    formatBrowserEditorList,
-    getBrowserPageResourceNavigationError
-} from '../../../../src/contrib/browserView/electron-browser/tools/browserToolHelpers.js';
-import {
     IEditorResolverService,
     RegisteredEditorPriority
 } from '../../../../src/services/editor/common/editorResolverService.js';
-import { IEditorService, type PreferredGroup } from '../../../../src/services/editor/common/editorService.js';
+import { type PreferredGroup } from '../../../../src/services/editor/common/editorService.js';
 import { workbenchInstantiationService } from '../../../browser/workbenchTestServices.js';
 
 class TestBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
@@ -412,45 +408,6 @@ suite('BrowserEditorInput', () => {
         );
     });
 
-    test('describes and restricts resource-backed pages for browser tools', () => {
-        const associatedResource = URI.file('/workspace/index.html');
-        const input = createInput({
-            id: 'resource-browser',
-            associatedResource,
-            url: associatedResource.toString(),
-            title: 'Resource editor'
-        });
-        const regularInput = createInput({ id: 'regular-browser' });
-
-        assert.deepStrictEqual(
-            {
-                context: formatBrowserEditorList(instantiationService.get(IEditorService), [input]),
-                query: getBrowserPageResourceNavigationError(
-                    input,
-                    associatedResource.with({ query: 'view=preview' }).toString()
-                ),
-                fragment: getBrowserPageResourceNavigationError(
-                    input,
-                    associatedResource.with({ fragment: 'content' }).toString()
-                ),
-                otherResource: getBrowserPageResourceNavigationError(
-                    input,
-                    URI.file('/workspace/other.html').toString()
-                ),
-                regularPage: getBrowserPageResourceNavigationError(regularInput, 'https://example.com')
-            },
-            {
-                context:
-                    '- [resource-browser] Resource editor (file:///workspace/index.html) (resource-backed; navigation is limited to this resource) (not visible)',
-                query: undefined,
-                fragment: undefined,
-                otherResource:
-                    'This browser page is associated with a resource and cannot be navigated to a different resource. Only query and fragment changes are allowed. Use a different page or open a new one with the open_browser_page tool.',
-                regularPage: undefined
-            }
-        );
-    });
-
     test('retries a failed model resolution', async () => {
         const model = new (class extends mock<IBrowserViewModel>() {
             override dispose() {}
@@ -571,8 +528,7 @@ suite('BrowserEditorInput', () => {
         assert.deepStrictEqual(
             {
                 renamed: (before?.editor as IUntypedEditorInput).options?.viewState,
-                localModelNetwork: input.activeNetwork,
-                localModelNavigation: getBrowserPageResourceNavigationError(input, 'file:///repo/index.html?x=1')
+                localModelNetwork: input.activeNetwork
             },
             {
                 renamed: {
@@ -581,9 +537,7 @@ suite('BrowserEditorInput', () => {
                     favicon: undefined,
                     session
                 },
-                localModelNetwork: undefined,
-                localModelNavigation:
-                    'This browser page is associated with a resource and cannot be navigated to a different resource. Only query and fragment changes are allowed. Use a different page or open a new one with the open_browser_page tool.'
+                localModelNetwork: undefined
             }
         );
     });

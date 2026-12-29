@@ -30,8 +30,6 @@ import { IKeyMods, IQuickPickItemWithResource } from '@vswork/platform/quickinpu
 import { IWorkbenchEditorConfiguration } from '../../../common/editor.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { ACTIVE_GROUP, IEditorService, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
-import { IChatWidgetService } from '../../chat/browser/chat.js';
-import { ISymbolVariableEntry } from '../../chat/common/attachments/chatVariableEntries.js';
 import { getWorkspaceSymbols, IWorkspaceSymbol, IWorkspaceSymbolProvider } from '../common/search.js';
 
 export interface ISymbolQuickPickItem extends IPickerQuickAccessItem, IQuickPickItemWithResource {
@@ -75,7 +73,6 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
         @IConfigurationService
         private readonly configurationService: IConfigurationService,
         @ICodeEditorService private readonly codeEditorService: ICodeEditorService,
-        @IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
         @IEditorGroupsService
         private readonly editorGroupService: IEditorGroupsService
     ) {
@@ -251,31 +248,7 @@ export class SymbolsQuickAccessProvider extends PickerQuickAccessProvider<ISymbo
                         keyMods,
                         preserveFocus: event.inBackground,
                         forcePinned: event.inBackground
-                    }),
-                attach: (keyMods, event) => {
-                    // Only support adding context to chat when shift is pressed
-                    if (keyMods.shift) {
-                        const widget = this.chatWidgetService.lastFocusedWidget;
-                        if (widget) {
-                            const entry: ISymbolVariableEntry = {
-                                kind: 'symbol',
-                                id: JSON.stringify({ uri: symbolUri.toString(), range: symbol.location.range }),
-                                name: symbol.name,
-                                value: symbol.location,
-                                symbolKind: symbol.kind
-                            };
-                            widget.attachmentModel.addContext(entry);
-                        }
-                        return;
-                    }
-
-                    // Fallback to accept behavior.
-                    this.openSymbol(provider, symbol, token, {
-                        keyMods,
-                        preserveFocus: event.inBackground,
-                        forcePinned: event.inBackground
-                    })?.catch(onUnexpectedError);
-                }
+                    })
             });
         }
 

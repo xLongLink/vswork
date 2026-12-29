@@ -9,15 +9,12 @@ import { matchesSomeScheme, Schemas } from '@vswork/core/common/network.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { IPosition } from '@vswork/editor/common/core/position.js';
 import { IRange } from '@vswork/editor/common/core/range.js';
-import { ISelection } from '@vswork/editor/common/core/selection.js';
 import * as languages from '@vswork/editor/common/languages.js';
 import { decodeSemanticTokensDto } from '@vswork/editor/common/services/semanticTokensDto.js';
 import { validateWhenClauses } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import type * as vscode from 'vscode';
 
-import type { IExtensionPromptFileResult } from '../../contrib/chat/common/promptSyntax/chatPromptFilesContribution.js';
-import { PromptsType } from '../../contrib/chat/common/promptSyntax/promptTypes.js';
 import { TransientCellMetadata, TransientDocumentMetadata } from '../../contrib/notebook/common/notebookCommon.js';
 import * as search from '../../contrib/search/common/search.js';
 import {
@@ -940,75 +937,8 @@ const newCommands: ApiCommand[] = [
             )
         ],
         ApiCommandResult.Void
-    ),
-    // --- inline chat
-    new ApiCommand(
-        'vscode.editorChat.start',
-        'inlineChat.start',
-        'Invoke a new editor chat session',
-        [
-            new ApiCommandArgument<InlineChatEditorApiArg | undefined, InlineChatRunOptions | undefined>(
-                'Run arguments',
-                '',
-                (_v) => true,
-                (v) => {
-                    if (!v) {
-                        return undefined;
-                    }
-
-                    return {
-                        initialRange: v.initialRange ? typeConverters.Range.from(v.initialRange) : undefined,
-                        initialSelection: types.Selection.isSelection(v.initialSelection)
-                            ? typeConverters.Selection.from(v.initialSelection)
-                            : undefined,
-                        message: v.message,
-                        attachments: v.attachments,
-                        autoSend: v.autoSend,
-                        position: v.position ? typeConverters.Position.from(v.position) : undefined,
-                        resolveOnResponse: v.resolveOnResponse
-                    };
-                }
-            )
-        ],
-        ApiCommandResult.Void
-    ),
-    // --- extension prompt files
-    new ApiCommand(
-        'vscode.extensionPromptFileProvider',
-        '_listExtensionPromptFiles',
-        'Get all extension-contributed prompt files (custom agents, instructions, and prompt files).',
-        [],
-        new ApiCommandResult<
-            IExtensionPromptFileResult[],
-            { uri: vscode.Uri; type: PromptsType; extensionId: string }[]
-        >('A promise that resolves to an array of objects containing uri, type, and extensionId.', (value) => {
-            if (!value) {
-                return [];
-            }
-            return value.map((item) => ({ uri: URI.revive(item.uri), type: item.type, extensionId: item.extensionId }));
-        })
     )
 ];
-
-type InlineChatEditorApiArg = {
-    initialRange?: vscode.Range;
-    initialSelection?: vscode.Selection;
-    message?: string;
-    attachments?: vscode.Uri[];
-    autoSend?: boolean;
-    position?: vscode.Position;
-    resolveOnResponse?: boolean;
-};
-
-type InlineChatRunOptions = {
-    initialRange?: IRange;
-    initialSelection?: ISelection;
-    message?: string;
-    attachments?: URI[];
-    autoSend?: boolean;
-    position?: IPosition;
-    resolveOnResponse?: boolean;
-};
 
 //#endregion
 

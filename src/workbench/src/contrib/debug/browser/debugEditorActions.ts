@@ -27,7 +27,6 @@ import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIden
 import { PanelFocusContext } from '../../../common/contextkeys.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import {
     BREAKPOINT_EDITOR_CONTRIBUTION_ID,
     BreakpointWidgetContext,
@@ -380,8 +379,7 @@ export class RunToCursorAction extends EditorAction {
             precondition: ContextKeyExpr.and(
                 CONTEXT_DEBUGGERS_AVAILABLE,
                 PanelFocusContext.toNegated(),
-                ContextKeyExpr.or(EditorContextKeys.editorTextFocus, CONTEXT_DISASSEMBLY_VIEW_FOCUS),
-                ChatContextKeys.inChatSession.negate()
+                ContextKeyExpr.or(EditorContextKeys.editorTextFocus, CONTEXT_DISASSEMBLY_VIEW_FOCUS)
             ),
             contextMenuOpts: { group: 'debug', order: 2, when: CONTEXT_IN_DEBUG_MODE }
         });
@@ -425,11 +423,7 @@ export class SelectionToReplAction extends EditorAction {
             id: SelectionToReplAction.ID,
             label: SelectionToReplAction.LABEL.value,
             alias: 'Debug: Evaluate in Console',
-            precondition: ContextKeyExpr.and(
-                CONTEXT_IN_DEBUG_MODE,
-                EditorContextKeys.editorTextFocus,
-                ChatContextKeys.inChatSession.negate()
-            ),
+            precondition: ContextKeyExpr.and(CONTEXT_IN_DEBUG_MODE, EditorContextKeys.editorTextFocus),
             contextMenuOpts: { group: 'debug', order: 0 }
         });
     }
@@ -465,11 +459,7 @@ export class SelectionToWatchExpressionsAction extends EditorAction {
             id: SelectionToWatchExpressionsAction.ID,
             label: SelectionToWatchExpressionsAction.LABEL.value,
             alias: 'Debug: Add to Watch',
-            precondition: ContextKeyExpr.and(
-                CONTEXT_IN_DEBUG_MODE,
-                EditorContextKeys.editorTextFocus,
-                ChatContextKeys.inChatSession.negate()
-            ),
+            precondition: ContextKeyExpr.and(CONTEXT_IN_DEBUG_MODE, EditorContextKeys.editorTextFocus),
             contextMenuOpts: { group: 'debug', order: 1 }
         });
     }

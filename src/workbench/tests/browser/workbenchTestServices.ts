@@ -324,25 +324,6 @@ import { SideBySideEditorInput } from '../../src/common/editor/sideBySideEditorI
 import { TextResourceEditorInput } from '../../src/common/editor/textResourceEditorInput.js';
 import { IPaneComposite } from '../../src/common/panecomposite.js';
 import { IView, IViewDescriptor, ViewContainer, ViewContainerLocation } from '../../src/common/views.js';
-import { IChatWidget, IChatWidgetRevealer, IChatWidgetService } from '../../src/contrib/chat/browser/chat.js';
-import { ChatSuggestedRequestService } from '../../src/contrib/chat/browser/sessionObserver/chatSuggestedRequestService.js';
-import { IChatEditorOptions } from '../../src/contrib/chat/browser/widgetHosts/editor/chatEditor.js';
-import {
-    ChatRequestOriginService,
-    IChatRequestOriginService
-} from '../../src/contrib/chat/common/chatRequestOrigin.js';
-import { ChatSideChatService, IChatSideChatService } from '../../src/contrib/chat/common/chatSideChatService.js';
-import { IChatThinkingTitleService } from '../../src/contrib/chat/common/chatThinkingTitleService.js';
-import { ChatAgentLocation } from '../../src/contrib/chat/common/constants.js';
-import {
-    ILocalChatAvailabilityService,
-    LocalChatAvailabilityService
-} from '../../src/contrib/chat/common/localChatAvailability.js';
-import {
-    IChatInputSuggestionService,
-    IChatSessionAttentionService,
-    IChatSuggestedRequestService
-} from '../../src/contrib/chat/common/sessionObserver/chatSessionObserver.js';
 import { FileEditorInput } from '../../src/contrib/files/browser/editors/fileEditorInput.js';
 import { TextFileEditor } from '../../src/contrib/files/browser/editors/textFileEditor.js';
 import { FILE_EDITOR_INPUT_ID } from '../../src/contrib/files/common/files.js';
@@ -540,7 +521,6 @@ import {
     TestWorkspaceTrustManagementService,
     TestWorkspaceTrustRequestService
 } from '../common/workbenchTestServices.js';
-import { stubChatViewSessionsListService } from '../contrib/chat/common/chatViewSessionsListServiceTestUtils.js';
 
 // Backcompat export
 export { TestFileService, TestLifecycleService };
@@ -876,32 +856,6 @@ export function workbenchInstantiationService(
     );
     instantiationService.stub(IHoverService, NullHoverService);
     instantiationService.stub(IChatEntitlementService, new TestChatEntitlementService());
-    instantiationService.stub(IChatSideChatService, disposables.add(new ChatSideChatService()));
-    instantiationService.stub(ILocalChatAvailabilityService, disposables.add(new LocalChatAvailabilityService()));
-    stubChatViewSessionsListService(instantiationService);
-    instantiationService.stub(IChatThinkingTitleService, {
-        getCachedTitle: () => undefined,
-        generateTitle: () => Promise.resolve(undefined)
-    });
-    instantiationService.stub(IChatSessionAttentionService, {
-        onDidChangeAttention: Event.None,
-        getAttention: () => undefined
-    });
-    instantiationService.stub(IChatSuggestedRequestService, disposables.add(new ChatSuggestedRequestService()));
-    instantiationService.stub(IChatInputSuggestionService, {
-        claimAnswerSurface: () => ({
-            answer: undefined,
-            onDidChangeAnswer: Event.None,
-            reportInteraction: () => {},
-            submit: () => {},
-            bindAnswerBox: () => Disposable.None,
-            focusAnswer: () => {},
-            dispose: () => {}
-        }),
-        getFocusedAnswer: () => undefined,
-        onDidChangeFocusedAnswer: Event.None
-    });
-    instantiationService.stub(IChatRequestOriginService, disposables.add(new ChatRequestOriginService()));
     instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
     instantiationService.stub(IAccountPolicyGateService, {
         _serviceBrand: undefined,
@@ -910,7 +864,6 @@ export function workbenchInstantiationService(
         whenInitialized: async () => {}
     });
     instantiationService.stub(IMarkdownRendererService, instantiationService.createInstance(MarkdownRendererService));
-    instantiationService.stub(IChatWidgetService, instantiationService.createInstance(TestChatWidgetService));
     instantiationService.stub(IDefaultAccountService, DefaultAccountService);
 
     return instantiationService;
@@ -3662,56 +3615,5 @@ export class TestContextMenuService implements IContextMenuService {
 
     showContextMenu(_delegate: IContextMenuDelegate | IContextMenuMenuDelegate): void {
         throw new Error('Method not implemented.');
-    }
-}
-
-export class TestChatWidgetService implements IChatWidgetService {
-    _serviceBrand: undefined;
-
-    lastFocusedWidget: IChatWidget | undefined;
-
-    onDidAddWidget: IChatWidgetService['onDidAddWidget'] = Event.None;
-    onDidRemoveWidget = Event.None;
-    onDidChangeWidgetVisibility = Event.None;
-    onDidBackgroundSession = Event.None;
-    onDidChangeFocusedWidget = Event.None;
-    onDidChangeFocusedSession = Event.None;
-
-    reveal(_widget: IChatWidget, _preserveFocus?: boolean): Promise<boolean> {
-        return Promise.resolve(false);
-    }
-    revealRequest(): void {}
-    revealWidget(_preserveFocus?: boolean): Promise<IChatWidget | undefined> {
-        return Promise.resolve(undefined);
-    }
-    registerWidgetRevealer(_revealer: IChatWidgetRevealer): IDisposable {
-        return Disposable.None;
-    }
-    revealChatView(_preserveFocus?: boolean): Promise<IChatWidget | undefined> {
-        return Promise.resolve(undefined);
-    }
-    getAllWidgets(): ReadonlyArray<IChatWidget> {
-        return [];
-    }
-    getWidgetByInputUri(_uri: URI): IChatWidget | undefined {
-        return undefined;
-    }
-    openSession(sessionResource: URI): Promise<IChatWidget | undefined>;
-    openSession(
-        sessionResource: URI,
-        target?: PreferredGroup,
-        options?: IChatEditorOptions
-    ): Promise<IChatWidget | undefined>;
-    openSession(_sessionResource: unknown, _target?: unknown, _options?: unknown): Promise<IChatWidget | undefined> {
-        return Promise.resolve(undefined);
-    }
-    getWidgetBySessionResource(_sessionResource: URI): IChatWidget | undefined {
-        return undefined;
-    }
-    getWidgetsByLocations(_location: ChatAgentLocation): ReadonlyArray<IChatWidget> {
-        return [];
-    }
-    register(_newWidget: IChatWidget): IDisposable {
-        return Disposable.None;
     }
 }

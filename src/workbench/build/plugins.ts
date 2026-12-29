@@ -6,7 +6,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { mobileDirectory } from '@vswork/sessions/build/mobile.ts';
 import { isJsonObject } from 'vscode-extensions/build/json.mts';
 
 import product from '../../../product.json' with { type: 'json' };
@@ -18,14 +17,11 @@ const REPO_ROOT = path.resolve(import.meta.dirname, '../../..');
  * Scan for built-in extensions in the given directory.
  * Returns an array of extension entries for the builtinExtensionsScannerService.
  */
-async function scanBuiltinExtensions(extensionsRoot: string, required = false) {
+async function scanBuiltinExtensions(extensionsRoot: string) {
     const { isWebExtension } = await import('vscode-extensions/build/extensions.mts');
     const extensionsPath = path.join(REPO_ROOT, extensionsRoot);
 
     if (!fs.existsSync(extensionsPath)) {
-        if (required) {
-            throw new Error(`Missing local extension sources: ${extensionsPath}`);
-        }
         return [];
     }
 
@@ -55,10 +51,7 @@ async function scanBuiltinExtensions(extensionsRoot: string, required = false) {
                 readmePath: readme ? path.join(extensionFolder, readme) : undefined,
                 changelogPath: changelog ? path.join(extensionFolder, changelog) : undefined
             });
-        } catch (e) {
-            if (required) {
-                throw new Error(`Unable to scan local extension ${extensionFolder}`, { cause: e });
-            }
+        } catch {
             // Skip invalid extensions
         }
     }
@@ -123,16 +116,10 @@ export function fileContentMapperPlugin(
                 // Inject built-in extensions list
                 if (contents.includes('/*BUILD->INSERT_BUILTIN_EXTENSIONS*/')) {
                     if (builtinExtensionsReplacement === undefined) {
-                        if (target === 'web' || target === 'server-web' || target === 'mobile') {
+                        if (target === 'web' || target === 'server-web') {
                             const extensionsRoot =
-                                target === 'mobile'
-                                    ? `${mobileDirectory}/extensions`
-                                    : target === 'server-web'
-                                      ? '.build/extensions'
-                                      : '.build/web/extensions';
-                            const builtinExtensions = JSON.stringify(
-                                await scanBuiltinExtensions(extensionsRoot, target === 'mobile')
-                            );
+                                target === 'server-web' ? '.build/extensions' : '.build/web/extensions';
+                            const builtinExtensions = JSON.stringify(await scanBuiltinExtensions(extensionsRoot));
                             // Remove the outer brackets since the placeholder is inside an array literal
                             builtinExtensionsReplacement = builtinExtensions.substring(1, builtinExtensions.length - 1);
                         } else {

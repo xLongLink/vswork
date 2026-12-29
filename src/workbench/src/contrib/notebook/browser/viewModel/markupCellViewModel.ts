@@ -11,7 +11,6 @@ import { ITextModelService } from '@vswork/editor/common/services/resolverServic
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IUndoRedoService } from '@vswork/platform/undoRedo/common/undoRedo.js';
 
-import { IInlineChatSessionService } from '../../../inlineChat/browser/inlineChatSessionService.js';
 import { NotebookCellTextModel } from '../../common/model/notebookCellTextModel.js';
 import { CellKind, INotebookFindOptions } from '../../common/notebookCommon.js';
 import {
@@ -134,9 +133,7 @@ export class MarkupCellViewModel extends BaseCellViewModel implements ICellViewM
         @IConfigurationService configurationService: IConfigurationService,
         @ITextModelService textModelService: ITextModelService,
         @IUndoRedoService undoRedoService: IUndoRedoService,
-        @ICodeEditorService codeEditorService: ICodeEditorService,
-        @IInlineChatSessionService
-        inlineChatSessionService: IInlineChatSessionService
+        @ICodeEditorService codeEditorService: ICodeEditorService
     ) {
         super(
             viewType,
@@ -146,8 +143,7 @@ export class MarkupCellViewModel extends BaseCellViewModel implements ICellViewM
             configurationService,
             textModelService,
             undoRedoService,
-            codeEditorService,
-            inlineChatSessionService
+            codeEditorService
         );
 
         const { bottomToolbarGap } = this.viewContext.notebookOptions.computeBottomToolbarDimensions(this.viewType);

@@ -55,12 +55,12 @@ import {
 import { IUserDataProfileService } from '../../../../src/services/userDataProfile/common/userDataProfile.js';
 import { IViewsService } from '../../../../src/services/views/common/viewsService.js';
 import { TestContextService } from '../../../common/workbenchTestServices.js';
-import { TestSessionWorkspacesService } from '../../../contrib/sessions/browser/testSessionWorkspacesService.js';
 import {
     TestEnvironmentService,
     TestViewsService,
     workbenchInstantiationService
 } from '../../workbenchTestServices.js';
+import { TestSessionWorkspacesService } from './testSessionWorkspacesService.js';
 
 suite('Folder Location in Window Title and Command Center', () => {
     const disposables = ensureNoDisposablesAreLeakedInTestSuite();

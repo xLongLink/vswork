@@ -419,14 +419,9 @@ const workbenchProject: string = 'vscode-workbench';
 const extensionsProject: string = 'vscode-extensions';
 const setupProject: string = 'vscode-setup';
 const serverProject: string = 'vscode-server';
-const sessionsProject: string = 'vscode-sessions';
 
 export function getResource(sourceFile: string): Resource {
     let resource: string;
-    const sessionsHome =
-        /^(?<home>vs\/workbench\/(?:contrib\/sessions|contrib\/sessionChanges|services\/sessions|browser\/parts\/sessions))\//.exec(
-            sourceFile
-        )?.groups?.home;
 
     if (/^vs\/platform/.test(sourceFile)) {
         return { name: 'vs/platform', project: editorProject };
@@ -440,9 +435,6 @@ export function getResource(sourceFile: string): Resource {
         return { name: 'vs/code', project: workbenchProject };
     } else if (/^vs\/server/.test(sourceFile)) {
         return { name: 'vs/server', project: serverProject };
-    } else if (sessionsHome) {
-        // The shared sessions code moved here from vs/sessions; its strings stay in the Agents window's project.
-        return { name: sessionsHome, project: sessionsProject };
     } else if (/^vs\/workbench\/contrib/.test(sourceFile)) {
         resource = sourceFile.split('/', 4).join('/');
         return { name: resource, project: workbenchProject };
@@ -451,11 +443,6 @@ export function getResource(sourceFile: string): Resource {
         return { name: resource, project: workbenchProject };
     } else if (/^vs\/workbench/.test(sourceFile)) {
         return { name: 'vs/workbench', project: workbenchProject };
-    } else if (/^vs\/sessions\/contrib/.test(sourceFile)) {
-        resource = sourceFile.split('/', 4).join('/');
-        return { name: resource, project: sessionsProject };
-    } else if (/^vs\/sessions/.test(sourceFile)) {
-        return { name: 'vs/sessions', project: sessionsProject };
     }
 
     throw new Error(`Could not identify the XLF bundle for ${sourceFile}`);

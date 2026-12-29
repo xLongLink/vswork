@@ -27,8 +27,8 @@ import { IUserDataProfileService } from '../../../services/userDataProfile/commo
 import {
     MCP_ENABLEMENT_STORAGE_KEY,
     migrateCustomizationEnablementToApplicationStorage
-} from '../../chat/common/customizationEnablementStorage.js';
-import { CollisionEnablementModel, EnablementModel, isContributionEnabled } from '../../chat/common/enablement.js';
+} from './customizationEnablementStorage.js';
+import { CollisionEnablementModel, EnablementModel, isContributionEnabled } from './enablement.js';
 import { McpCollisionBehavior, mcpServerCollisionBehaviorSection } from './mcpConfiguration.js';
 import { IMcpRegistry } from './mcpRegistryTypes.js';
 import { McpPrefixGenerator, McpServer, McpServerMetadataCache } from './mcpServer.js';

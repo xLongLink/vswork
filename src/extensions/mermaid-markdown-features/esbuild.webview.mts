@@ -18,7 +18,6 @@ const files = {
     [path.join(src, 'markdown-preview.js')]: `import './markdown/index.ts';`,
     [path.join(src, 'notebook.js')]: `export { activate } from './notebook/index.ts';`,
     [path.join(src, 'markdown-editor.js')]: `import './markdownEditor/index.ts';`,
-    [path.join(src, 'chat.js')]: `import './chat/index.ts';`,
     [path.join(src, 'diagram-editor.js')]: `import './chat/index-editor.ts';`
 };
 

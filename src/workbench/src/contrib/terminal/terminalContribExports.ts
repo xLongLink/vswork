@@ -12,8 +12,6 @@ import {
 } from '../terminalContrib/accessibility/common/terminal.accessibility.js';
 import { terminalAccessibilityConfiguration } from '../terminalContrib/accessibility/common/terminalAccessibilityConfiguration.js';
 import { terminalAutoRepliesConfiguration } from '../terminalContrib/autoReplies/common/terminalAutoRepliesConfiguration.js';
-import { TerminalChatCommandId, TerminalChatContextKeyStrings } from '../terminalContrib/chat/browser/terminalChat.js';
-import { TerminalChatAgentToolsSettingId } from '../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
 import { terminalCommandGuideConfiguration } from '../terminalContrib/commandGuide/common/terminalCommandGuideConfiguration.js';
 import { TerminalDeveloperCommandId } from '../terminalContrib/developer/common/terminal.developer.js';
 import { defaultTerminalFindCommandToSkipShell } from '../terminalContrib/find/common/terminal.find.js';
@@ -36,21 +34,12 @@ import {
 import { terminalTypeAheadConfiguration } from '../terminalContrib/typeAhead/common/terminalTypeAheadConfiguration.js';
 import { terminalZoomConfiguration } from '../terminalContrib/zoom/common/terminal.zoom.js';
 
-export { terminalChatAgentToolsConfiguration } from '../terminalContrib/chatAgentTools/common/terminalChatAgentToolsConfiguration.js';
-
 // HACK: Export some commands from `terminalContrib/` that are depended upon elsewhere. These are
 // soft layer breakers between `terminal/` and `terminalContrib/` but there are difficulties in
 // removing the dependency. These are explicitly defined here to avoid an eslint line override.
 export const TerminalContribCommandId = {
     A11yFocusAccessibleBuffer: TerminalAccessibilityCommandId.FocusAccessibleBuffer,
-    DeveloperRestartPtyHost: TerminalDeveloperCommandId.RestartPtyHost,
-    OpenTerminalSettingsLink: TerminalChatCommandId.OpenTerminalSettingsLink,
-    DisableSessionAutoApproval: TerminalChatCommandId.DisableSessionAutoApproval,
-    FocusMostRecentChatTerminalOutput: TerminalChatCommandId.FocusMostRecentChatTerminalOutput,
-    FocusMostRecentChatTerminal: TerminalChatCommandId.FocusMostRecentChatTerminal,
-    ToggleChatTerminalOutput: TerminalChatCommandId.ToggleChatTerminalOutput,
-    FocusChatInstanceAction: TerminalChatCommandId.FocusChatInstanceAction,
-    ContinueInBackground: TerminalChatCommandId.ContinueInBackground
+    DeveloperRestartPtyHost: TerminalDeveloperCommandId.RestartPtyHost
 } as const;
 export type TerminalContribCommandId = (typeof TerminalContribCommandId)[keyof typeof TerminalContribCommandId];
 
@@ -60,19 +49,10 @@ export type TerminalContribCommandId = (typeof TerminalContribCommandId)[keyof t
 export const TerminalContribSettingId = {
     StickyScrollEnabled: TerminalStickyScrollSettingId.Enabled,
     SuggestEnabled: TerminalSuggestSettingId.Enabled,
-    AutoApprove: TerminalChatAgentToolsSettingId.AutoApprove,
-    EnableAutoApprove: TerminalChatAgentToolsSettingId.EnableAutoApprove,
-    AutoApproveWorkspaceNpmScripts: TerminalChatAgentToolsSettingId.AutoApproveWorkspaceNpmScripts,
-    IgnoreDefaultAutoApproveRules: TerminalChatAgentToolsSettingId.IgnoreDefaultAutoApproveRules,
-    BlockDetectedFileWrites: TerminalChatAgentToolsSettingId.BlockDetectedFileWrites,
-    ShellIntegrationTimeout: TerminalChatAgentToolsSettingId.ShellIntegrationTimeout,
-    OutputLocation: TerminalChatAgentToolsSettingId.OutputLocation,
     AgentSandboxEnabled: AgentSandboxSettingId.AgentSandboxEnabled,
     AgentSandboxAllowNetwork: AgentSandboxSettingId.AgentSandboxAllowNetwork,
     AgentSandboxAllowUnsandboxedCommands: AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
-    AgentSandboxRetryWithAllowNetworkRequests: AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests,
-    AgentSandboxLinuxFileSystem: TerminalChatAgentToolsSettingId.AgentSandboxLinuxFileSystem,
-    AgentSandboxMacFileSystem: TerminalChatAgentToolsSettingId.AgentSandboxMacFileSystem
+    AgentSandboxRetryWithAllowNetworkRequests: AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests
 } as const;
 export type TerminalContribSettingId = (typeof TerminalContribSettingId)[keyof typeof TerminalContribSettingId];
 
@@ -80,10 +60,7 @@ export type TerminalContribSettingId = (typeof TerminalContribSettingId)[keyof t
 // These are soft layer breakers between `terminal/` and `terminalContrib/` but there are
 // difficulties in removing the dependency. These are explicitly defined here to avoid an eslint
 // line override.
-export const enum TerminalContribContextKeyStrings {
-    ChatHasTerminals = TerminalChatContextKeyStrings.ChatHasTerminals,
-    ChatHasHiddenTerminals = TerminalChatContextKeyStrings.ChatHasHiddenTerminals
-}
+export const enum TerminalContribContextKeyStrings {}
 
 // Export configuration schemes from terminalContrib - this is an exception to the eslint rule since
 // they need to be declared at part of the rest of the terminal configuration

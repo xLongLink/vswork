@@ -81,7 +81,6 @@ import {
 } from './extHostExtensionActivator.js';
 import { IExtHostExtensionLocks } from './extHostExtensionLock.js';
 import { IExtHostInitDataService } from './extHostInitDataService.js';
-import { IExtHostLanguageModels } from './extHostLanguageModels.js';
 import { IExtHostLocalizationService } from './extHostLocalizationService.js';
 import { IExtHostManagedSockets } from './extHostManagedSockets.js';
 import { ExtensionGlobalMemento, ExtensionMemento } from './extHostMemento.js';
@@ -221,8 +220,6 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
         extHostLocalizationService: IExtHostLocalizationService,
         @IExtHostManagedSockets
         private readonly _extHostManagedSockets: IExtHostManagedSockets,
-        @IExtHostLanguageModels
-        private readonly _extHostLanguageModels: IExtHostLanguageModels,
         @IExtHostExtensionLocks
         private readonly _extensionLocks: IExtHostExtensionLocks
     ) {
@@ -701,8 +698,6 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
         extensionDescription: IExtensionDescription,
         extensionInternalStore: DisposableStore
     ): Promise<vscode.ExtensionContext> {
-        const languageModelAccessInformation =
-            this._extHostLanguageModels.createLanguageModelAccessInformation(extensionDescription);
         const globalState = extensionInternalStore.add(new ExtensionGlobalMemento(extensionDescription, this._storage));
         const workspaceState = extensionInternalStore.add(
             new ExtensionMemento(extensionDescription.identifier.value, false, this._storage)
@@ -732,7 +727,7 @@ export abstract class AbstractExtHostExtensionService extends Disposable impleme
                 secrets,
                 subscriptions: [],
                 get languageModelAccessInformation() {
-                    return languageModelAccessInformation;
+                    return { onDidChange: Event.None, canSendRequest: () => false };
                 },
                 get extensionUri() {
                     return extensionDescription.extensionLocation;

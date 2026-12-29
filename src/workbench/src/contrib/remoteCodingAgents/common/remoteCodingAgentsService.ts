@@ -9,8 +9,6 @@ import { ContextKeyExpr, IContextKey, IContextKeyService } from '@vswork/platfor
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
-import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
-
 export interface IRemoteCodingAgent {
     id: string;
     command: string;
@@ -37,7 +35,7 @@ export class RemoteCodingAgentsService extends Disposable implements IRemoteCodi
 
     constructor(@IContextKeyService private readonly contextKeyService: IContextKeyService) {
         super();
-        this._ctxHasRemoteCodingAgent = ChatContextKeys.hasRemoteCodingAgent.bindTo(this.contextKeyService);
+        this._ctxHasRemoteCodingAgent = this.contextKeyService.createKey('hasRemoteCodingAgent', false);
 
         // Listen for context changes and re-evaluate agent availability
         this._register(

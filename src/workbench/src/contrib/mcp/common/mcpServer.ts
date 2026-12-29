@@ -60,9 +60,7 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IOutputService } from '../../../services/output/common/output.js';
-import { ContributionEnablementState, IEnablementModel } from '../../chat/common/enablement.js';
-import { chatSessionResourceToId } from '../../chat/common/model/chatUri.js';
-import { ToolProgress } from '../../chat/common/tools/languageModelToolsService.js';
+import { ContributionEnablementState, IEnablementModel } from './enablement.js';
 import { mcpActivationEvent } from './mcpConfiguration.js';
 import { McpDevModeServerAttache } from './mcpDevMode.js';
 import { McpIcons, parseAndValidateMcpIcon, StoredMcpIcons } from './mcpIcons.js';
@@ -87,7 +85,6 @@ import {
     IMcpPromptMessage,
     IMcpResource,
     IMcpResourceTemplate,
-    IMcpSamplingService,
     IMcpServer,
     IMcpServerConnection,
     IMcpServerStartOpts,
@@ -109,6 +106,7 @@ import {
     McpToolName,
     McpToolVisibility,
     MpcResponseError,
+    ToolProgress,
     UserInteractionRequiredError
 } from './mcpTypes.js';
 import { MCP } from './modelContextProtocol.js';
@@ -563,7 +561,6 @@ export class McpServer extends Disposable implements IMcpServer {
         @INotificationService
         private readonly _notificationService: INotificationService,
         @IOpenerService private readonly _openerService: IOpenerService,
-        @IMcpSamplingService private readonly _samplingService: IMcpSamplingService,
         @IMcpElicitationService
         private readonly _elicitationService: IMcpElicitationService,
         @IMcpSandboxService private readonly _mcpSandboxService: IMcpSandboxService,
@@ -973,13 +970,6 @@ export class McpServer extends Disposable implements IMcpServer {
                 const start = Date.now();
                 let state = await connection.start(
                     {
-                        createMessageRequestHandler: (params, token) =>
-                            this._samplingService
-                                .sample(
-                                    { isDuringToolCall: this.runningToolCalls.size > 0, server: this, params },
-                                    token
-                                )
-                                .then((r) => r.sample),
                         elicitationRequestHandler: async (req, token) => {
                             const serverInfo = connection.handler.get()?.serverInfo;
                             if (serverInfo) {
@@ -1708,12 +1698,6 @@ export class McpTool implements IMcpTool {
                 const meta: MCP.RequestMetaObject = { ...requestMeta };
                 if (progressToken) {
                     meta.progressToken = progressToken;
-                }
-                if (context?.chatSessionResource) {
-                    meta['vscode.conversationId'] = chatSessionResourceToId(context.chatSessionResource);
-                }
-                if (context?.chatRequestId) {
-                    meta['vscode.requestId'] = context.chatRequestId;
                 }
                 // Propagate W3C trace context to the MCP server (MCP SEP-414) so server-side
                 // spans can be correlated with the client trace.

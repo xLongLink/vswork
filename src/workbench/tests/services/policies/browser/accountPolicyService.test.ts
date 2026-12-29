@@ -69,12 +69,6 @@ import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
 import { MockContextKeyService } from '@vswork/platform/tests/keybinding/common/mockKeybindingService.js';
 
-import { localChatSessionType, SessionType } from '../../../../src/contrib/chat/common/chatSessionsService.js';
-import { storeUserSelectedSessionType } from '../../../../src/contrib/chat/common/chatSessionTypePreference.js';
-import {
-    getComputedDefaultSessionType,
-    getDefaultNewChatSessionType
-} from '../../../../src/contrib/chat/common/constants.js';
 import { DefaultAccountService } from '../../../../src/services/accounts/browser/defaultAccount.js';
 import { adaptManagedSettings } from '../../../../src/services/accounts/browser/managedSettings.js';
 import {
@@ -86,7 +80,7 @@ import {
     whenAccountPolicySettled
 } from '../../../../src/services/policies/common/accountPolicyService.js';
 import { testChatAgent } from '../../../common/testChatAgent.js';
-import { TestContextService, TestProductService, TestStorageService } from '../../../common/workbenchTestServices.js';
+import { TestProductService } from '../../../common/workbenchTestServices.js';
 
 const BASE_DEFAULT_ACCOUNT: IDefaultAccount = {
     authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false },
@@ -707,35 +701,9 @@ suite('AccountPolicyService', () => {
         const enablementService = disposables.add(
             new AgentHostEnablementService(true, configurationService, contextKeyService, policyService)
         );
-        const storageService = disposables.add(new TestStorageService());
-        storeUserSelectedSessionType(storageService, localChatSessionType);
-        const workspace = new TestContextService().getWorkspace();
-        const chatSessionsService = {
-            getChatSessionContribution: () => undefined,
-            getAllChatSessionContributions: () => []
-        };
         const snapshot = () => {
-            const enabled = enablementService.enabled.get();
             const managedSandboxEnforced = enablementService.managedSandboxEnforced.get();
-            return {
-                managedSandboxEnforced,
-                computed: getComputedDefaultSessionType(
-                    configurationService,
-                    chatSessionsService,
-                    workspace,
-                    enabled,
-                    managedSandboxEnforced
-                ),
-                remembered: getDefaultNewChatSessionType(
-                    configurationService,
-                    chatSessionsService,
-                    storageService,
-                    workspace,
-                    enabled,
-                    { currentSessionType: localChatSessionType },
-                    managedSandboxEnforced
-                )
-            };
+            return { managedSandboxEnforced };
         };
 
         const before = snapshot();
@@ -753,21 +721,9 @@ suite('AccountPolicyService', () => {
         assert.deepStrictEqual(
             { before, after, removed: snapshot() },
             {
-                before: {
-                    managedSandboxEnforced: false,
-                    computed: localChatSessionType,
-                    remembered: localChatSessionType
-                },
-                after: {
-                    managedSandboxEnforced: true,
-                    computed: SessionType.AgentHostCopilot,
-                    remembered: SessionType.AgentHostCopilot
-                },
-                removed: {
-                    managedSandboxEnforced: false,
-                    computed: localChatSessionType,
-                    remembered: localChatSessionType
-                }
+                before: { managedSandboxEnforced: false },
+                after: { managedSandboxEnforced: true },
+                removed: { managedSandboxEnforced: false }
             }
         );
     });

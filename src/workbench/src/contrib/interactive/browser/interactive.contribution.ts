@@ -75,7 +75,6 @@ import {
     IWorkingCopyEditorService
 } from '../../../services/workingCopy/common/workingCopyEditorService.js';
 import { ResourceNotebookCellEdit } from '../../bulkEdit/browser/bulkCellEdits.js';
-import { InlineChatController } from '../../inlineChat/browser/inlineChatController.js';
 import { NOTEBOOK_EDITOR_WIDGET_ACTION_WEIGHT } from '../../notebook/browser/controller/coreActions.js';
 import { INotebookEditorOptions } from '../../notebook/browser/notebookBrowser.js';
 import * as icons from '../../notebook/browser/notebookIcons.js';
@@ -568,11 +567,6 @@ registerAction2(
 
                     if (isFalsyOrWhitespace(value)) {
                         return;
-                    }
-
-                    const ctrl = InlineChatController.get(editorControl.activeCodeEditor);
-                    if (ctrl) {
-                        ctrl.acceptSession()?.catch(onUnexpectedError);
                     }
 
                     historyService.replaceLast(notebookDocument.uri, value);

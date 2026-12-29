@@ -47,9 +47,8 @@ import {
     IWorkbencMcpServerInstallOptions,
     WORKSPACE_FOLDER_CONFIG_ID_PREFIX
 } from '../../../services/mcp/common/mcpWorkbenchManagementService.js';
-import { ContributionEnablementState, IEnablementModel } from '../../chat/common/enablement.js';
-import { ToolProgress } from '../../chat/common/tools/languageModelToolsService.js';
-import { ExternalDiscoverySource, IMcpServerSamplingConfiguration } from './mcpConfiguration.js';
+import { ContributionEnablementState, IEnablementModel } from './enablement.js';
+import { ExternalDiscoverySource } from './mcpConfiguration.js';
 import { McpServerRequestHandler } from './mcpServerRequestHandler.js';
 import * as McpServerTrust from './mcpServerTrust.js';
 import { MCP } from './modelContextProtocol.js';
@@ -649,8 +648,6 @@ export const mcpPromptPrefix = (definition: McpDefinitionReference) =>
 export type IMcpPromptMessage = MCP.PromptMessage;
 
 export interface IMcpToolCallContext {
-    chatSessionResource: URI | undefined;
-    chatRequestId?: string;
     /**
      * Optional W3C trace context `traceparent` value to forward to the MCP server
      * via `_meta.traceparent` on the JSON-RPC `tools/call` request (MCP SEP-414).
@@ -1299,34 +1296,9 @@ export const enum McpCapability {
     ToolsListChanged = 1 << 8
 }
 
-export interface ISamplingOptions {
-    server: IMcpServer;
-    isDuringToolCall: boolean;
-    params: MCP.CreateMessageRequest['params'];
+export interface ToolProgress {
+    report(step: { message?: string; progress?: number; total?: number }): void;
 }
-
-export interface ISamplingResult {
-    sample: MCP.CreateMessageResult;
-}
-
-export interface IMcpSamplingService {
-    _serviceBrand: undefined;
-
-    sample(opts: ISamplingOptions, token?: CancellationToken): Promise<ISamplingResult>;
-
-    /** Whether MCP sampling logs are available for this server */
-    hasLogs(server: IMcpServer): boolean;
-    /** Gets a text report of the MCP server's sampling usage */
-    getLogText(server: IMcpServer): string;
-
-    getConfig(server: IMcpServer): IMcpServerSamplingConfiguration;
-    updateConfig(
-        server: IMcpServer,
-        mutate: (r: IMcpServerSamplingConfiguration) => unknown
-    ): Promise<IMcpServerSamplingConfiguration>;
-}
-
-export const IMcpSamplingService = createDecorator<IMcpSamplingService>('IMcpServerSampling');
 
 export class McpError extends Error {
     public static methodNotFound(method: string) {

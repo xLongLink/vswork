@@ -14,7 +14,6 @@ import {
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { AnchorAlignment } from '@vswork/core/common/layout.js';
 import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
-import { autorun } from '@vswork/core/common/observable.js';
 import { isWeb } from '@vswork/core/common/platform.js';
 import { localize } from '@vswork/core/nls.js';
 import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
@@ -35,12 +34,7 @@ import { DisablementReason, IUpdateService, State, StateType } from '@vswork/pla
 
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { IChatService } from '../../chat/common/chatService/chatService.js';
-import {
-    UpdateTitleBarChatInProgressContext,
-    UpdateTitleBarContext,
-    UpdateTitleBarEditorVisibleContext
-} from '../common/update.js';
+import { UpdateTitleBarContext, UpdateTitleBarEditorVisibleContext } from '../common/update.js';
 import { computeProgressPercent } from '../common/updateUtils.js';
 import './media/updateTitleBarEntry.css';
 import { UpdateTooltip } from './updateTooltip.js';
@@ -109,7 +103,6 @@ export class UpdateTitleBarContribution extends Disposable implements IWorkbench
 
     constructor(
         @IActionViewItemService actionViewItemService: IActionViewItemService,
-        @IChatService chatService: IChatService,
         @IConfigurationService
         private readonly configurationService: IConfigurationService,
         @IContextKeyService contextKeyService: IContextKeyService,
@@ -126,13 +119,6 @@ export class UpdateTitleBarContribution extends Disposable implements IWorkbench
 
         this.context = UpdateTitleBarContext.bindTo(contextKeyService);
         this.tooltip = this._register(instantiationService.createInstance(UpdateTooltip));
-
-        const chatInProgressContext = UpdateTitleBarChatInProgressContext.bindTo(contextKeyService);
-        this._register(
-            autorun((reader) => {
-                chatInProgressContext.set(chatService.requestInProgressObs.read(reader));
-            })
-        );
 
         this.state = updateService.state;
         this._register(

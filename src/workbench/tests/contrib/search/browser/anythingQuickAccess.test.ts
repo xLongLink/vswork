@@ -27,7 +27,6 @@ import { NullCommandService } from '@vswork/platform/tests/commands/common/nullC
 import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
 import { TestInstantiationService } from '@vswork/platform/tests/instantiation/common/instantiationServiceMock.js';
 
-import { IQuickChatService } from '../../../../src/contrib/chat/browser/chat.js';
 import {
     IExternalUriOpenerService,
     ILinkHandler
@@ -127,7 +126,6 @@ suite('AnythingQuickAccess - links', () => {
             fileSearch: () => Promise.resolve({ results: [], messages: [] }),
             clearCache: async () => {}
         });
-        instantiationService.stub(IQuickChatService, {});
         instantiationService.stub(IOutlineService, {});
         instantiationService.stub(IOutlineModelService, {});
         configurationService = new TestConfigurationService({
