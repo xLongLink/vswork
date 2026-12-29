@@ -991,14 +991,14 @@ suite("ChatViewHostService", () => {
         }),
     });
     const accessor = upcastPartial<ServicesAccessor>({
-      get: (<T>(id: unknown) =>
+      get: <T>(id: unknown) =>
         (id === IInstantiationService
           ? {
               invokeFunction: () => {
                 steps.push("chat widget New Chat");
               },
             }
-          : service) as T) as ServicesAccessor["get"],
+          : service) as T,
     });
     const elsewhere = service.register({ chatsOpenElsewhere: true });
 

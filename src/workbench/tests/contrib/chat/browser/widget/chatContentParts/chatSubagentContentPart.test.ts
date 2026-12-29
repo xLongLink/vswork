@@ -7044,12 +7044,7 @@ suite("ChatSubagentContentPart", () => {
       markdownDomNode.className = "chat-codeblock-button";
       markdownDomNode.textContent = "file.ts";
 
-      let disposeCallCount = 0;
-      const mockDisposable = {
-        dispose: () => {
-          disposeCallCount++;
-        },
-      };
+      const mockDisposable = { dispose: () => {} };
 
       // Append markdown item
       part.appendEditItem(

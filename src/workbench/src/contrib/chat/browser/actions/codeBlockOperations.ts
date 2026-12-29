@@ -2,7 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { AsyncIterableProducer } from "@vswork/core/common/async.js";
+import { asPromise, AsyncIterableProducer } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   CancellationToken,
@@ -163,32 +163,34 @@ export class InsertCodeBlockOperation {
     }
   }
 
-  private async handleNotebookEditor(
+  private handleNotebookEditor(
     notebookEditor: IActiveNotebookEditor,
     codeBlockContext: ICodeBlockActionContext,
   ): Promise<boolean> {
-    if (notebookEditor.isReadOnly) {
-      this.notify(
-        localize(
-          "insertCodeBlock.readonlyNotebook",
-          "Cannot insert the code block to read-only notebook editor.",
-        ),
+    return asPromise(() => {
+      if (notebookEditor.isReadOnly) {
+        this.notify(
+          localize(
+            "insertCodeBlock.readonlyNotebook",
+            "Cannot insert the code block to read-only notebook editor.",
+          ),
+        );
+        return false;
+      }
+      const focusRange = notebookEditor.getFocus();
+      const next = Math.max(focusRange.end - 1, 0);
+      return (
+        insertCell(
+          this.languageService,
+          notebookEditor,
+          next,
+          CellKind.Code,
+          "below",
+          codeBlockContext.code,
+          true,
+        ) !== null
       );
-      return false;
-    }
-    const focusRange = notebookEditor.getFocus();
-    const next = Math.max(focusRange.end - 1, 0);
-    return (
-      insertCell(
-        this.languageService,
-        notebookEditor,
-        next,
-        CellKind.Code,
-        "below",
-        codeBlockContext.code,
-        true,
-      ) !== null
-    );
+    });
   }
 
   private async handleTextEditor(
@@ -428,7 +430,7 @@ export class ApplyCodeBlockOperation {
                 localize(
                   "applyCodeBlock.fileWriteError",
                   "Failed to create file: {0}",
-                  error.message,
+                  (error as Error).message,
                 ),
               );
               return URI.from({ scheme: "untitled", path: resource.path });
@@ -510,7 +512,7 @@ export class ApplyCodeBlockOperation {
           localize(
             "applyCodeBlock.error",
             "Failed to apply code block: {0}",
-            e.message,
+            (e as Error).message,
           ),
         );
       }
@@ -596,7 +598,7 @@ export class ApplyCodeBlockOperation {
           localize(
             "applyCodeBlock.error",
             "Failed to apply code block: {0}",
-            e.message,
+            (e as Error).message,
           ),
         );
       }

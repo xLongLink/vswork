@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { format } from "@vswork/core/common/strings.js";
 import assert from "assert";
 import {
   CancellationToken,
@@ -293,11 +294,14 @@ suite("ChatViewPane sessions refresh", () => {
       lastDimensions: { width: 400, height: 600 },
       layoutBody: () =>
         events.push(`layout, chat ${widget.visible ? "shown" : "hidden"}`),
-      relayout: Reflect.get(ChatViewPane.prototype, "relayout"),
+      relayout: Reflect.get(
+        ChatViewPane.prototype,
+        "relayout",
+      ) as ChatViewPane["relayout"],
       updateWidgetVisibility: Reflect.get(
         ChatViewPane.prototype,
         "updateWidgetVisibility",
-      ),
+      ) as ChatViewPane["updateWidgetVisibility"],
       _widget: undefined as typeof widget | undefined,
     };
     // As the Chat view creates them: its sessions control, then its chat widget
@@ -834,7 +838,7 @@ suite("ChatViewPane sessions refresh", () => {
         dispose: () => {},
         setVisible: () => {},
       },
-    );
+    ) as AgentSessionsControl;
     const toolbar = Object.assign(
       toDisposable(() => {}),
       { context: control },
@@ -897,50 +901,47 @@ suite("ChatViewPane title actions", () => {
     const container = {};
     let location = ViewContainerLocation.AuxiliaryBar;
     const rendered: string[] = [];
-    const host: ChatViewPane & { updateActions(): void } = Object.assign(
-      Object.create(ChatViewPane.prototype),
-      {
-        id: "chat",
-        _headerVisible: false,
-        element: document.createElement("div"),
-        updateHeader: () => {},
-        _onDidChange: { fire: () => {} },
-        _register: <T extends IDisposable>(disposable: T) =>
-          store.add(disposable),
-        chatAgentService: { onDidChangeAgents: Event.None },
-        chatSessionsService: { onDidCommitSession: Event.None },
-        configurationService: { onDidChangeConfiguration: Event.None },
-        layoutService: {
-          onDidChangePanelPosition: Event.None,
-          onDidChangePartVisibility: Event.None,
-        },
-        viewDescriptorService: {
-          onDidChangeContainerLocation: containerLocationChanged.event,
-          getViewContainerByViewId: () => container,
-          getViewLocationById: () => location,
-        },
-        updateContextKeys: () => {},
-        updateViewPaneClasses: () => {},
-        registerSessionsListTitle: () => {},
-        sessionsControl: {
-          createActionViewItem: (
-            _action: IAction,
-            _options: unknown,
-            titleFitsWidths: boolean,
-          ) => ({ titleFitsWidths }),
-        },
-        updateActions: () =>
-          rendered.push(
-            (
-              host.createActionViewItem(
-                toAction({ id: "newChat", label: "New", run: () => {} }),
-              ) as unknown as { titleFitsWidths: boolean }
-            ).titleFitsWidths
-              ? "split"
-              : "stock",
-          ),
+    const host = Object.assign(Object.create(ChatViewPane.prototype), {
+      id: "chat",
+      _headerVisible: false,
+      element: document.createElement("div"),
+      updateHeader: () => {},
+      _onDidChange: { fire: () => {} },
+      _register: <T extends IDisposable>(disposable: T) =>
+        store.add(disposable),
+      chatAgentService: { onDidChangeAgents: Event.None },
+      chatSessionsService: { onDidCommitSession: Event.None },
+      configurationService: { onDidChangeConfiguration: Event.None },
+      layoutService: {
+        onDidChangePanelPosition: Event.None,
+        onDidChangePartVisibility: Event.None,
       },
-    );
+      viewDescriptorService: {
+        onDidChangeContainerLocation: containerLocationChanged.event,
+        getViewContainerByViewId: () => container,
+        getViewLocationById: () => location,
+      },
+      updateContextKeys: () => {},
+      updateViewPaneClasses: () => {},
+      registerSessionsListTitle: () => {},
+      sessionsControl: {
+        createActionViewItem: (
+          _action: IAction,
+          _options: unknown,
+          titleFitsWidths: boolean,
+        ) => ({ titleFitsWidths }),
+      },
+      updateActions: () =>
+        rendered.push(
+          (
+            host.createActionViewItem(
+              toAction({ id: "newChat", label: "New", run: () => {} }),
+            ) as unknown as { titleFitsWidths: boolean }
+          ).titleFitsWidths
+            ? "split"
+            : "stock",
+        ),
+    }) as ChatViewPane & { updateActions(): void };
     const setHeaderVisible = (visible: boolean) =>
       (host.headerVisible = visible);
     const move = (to: ViewContainerLocation) => {
@@ -1059,22 +1060,7 @@ suite("ChatViewPane session transitions", () => {
     };
     modelRef.value = createReference(previousModel);
     const nextRef = createReference(nextModel);
-    const pane: {
-      showModel(
-        token: CancellationToken,
-        ref: IChatModelReference,
-      ): Promise<IChatModel | undefined>;
-      loadSession(
-        resource: URI,
-        sessionTypeSelectionReason?: undefined,
-        showReason?: "open" | "restore",
-      ): Promise<IChatModel | undefined>;
-      applyModel(): void;
-      restoringSession: Promise<void> | undefined;
-      readonly shownSession: IObservable<IChatViewHostShownSession | undefined>;
-      reportOpened(sessionResource: URI): void;
-      reportRestored(sessionResource: URI): void;
-    } = Object.assign(Object.create(ChatViewPane.prototype), {
+    const pane = Object.assign(Object.create(ChatViewPane.prototype), {
       _store: paneStore,
       _showReason: "open",
       _shownReports: 0,
@@ -1111,7 +1097,22 @@ suite("ChatViewPane session transitions", () => {
       },
       agentSessionsService: { model: { getSession: () => undefined } },
       updateActions: () => {},
-    });
+    }) as {
+      showModel(
+        token: CancellationToken,
+        ref: IChatModelReference,
+      ): Promise<IChatModel | undefined>;
+      loadSession(
+        resource: URI,
+        sessionTypeSelectionReason?: undefined,
+        showReason?: "open" | "restore",
+      ): Promise<IChatModel | undefined>;
+      applyModel(): void;
+      restoringSession: Promise<void> | undefined;
+      readonly shownSession: IObservable<IChatViewHostShownSession | undefined>;
+      reportOpened(sessionResource: URI): void;
+      reportRestored(sessionResource: URI): void;
+    };
     didChangeViewModel = (committed) =>
       (
         Reflect.get(pane, "onDidChangeShownModel") as (
@@ -2039,7 +2040,7 @@ suite("ChatViewPane persisted session restore", () => {
             throw error;
           }),
       },
-    });
+    }) as ReturnType<typeof createPane>;
   }
 
   test("starts a new session when the persisted session fails to load", async () => {
@@ -2084,11 +2085,7 @@ suite("ChatViewPane managed permission rules", () => {
           dispose: () => {},
         };
         let localStarts = 0;
-        const pane: {
-          acquireDefaultNewSession(
-            token: CancellationToken,
-          ): Promise<{ modelRef?: IChatModelReference }>;
-        } = Object.assign(Object.create(ChatViewPane.prototype), {
+        const pane = Object.assign(Object.create(ChatViewPane.prototype), {
           accountPolicyGateService: {
             gateInfo: { state: AccountPolicyGateState.Inactive },
             onDidChangeGateInfo: Event.None,
@@ -2132,7 +2129,11 @@ suite("ChatViewPane managed permission rules", () => {
                 return undefined;
               }),
           },
-        });
+        }) as {
+          acquireDefaultNewSession(
+            token: CancellationToken,
+          ): Promise<{ modelRef?: IChatModelReference }>;
+        };
         const pending = pane.acquireDefaultNewSession(CancellationToken.None);
         const before = [...selected];
         rules = policyValue;
@@ -2174,11 +2175,7 @@ suite("ChatViewPane managed permission rules", () => {
           dispose: () => {},
         };
         let localStarts = 0;
-        const pane: {
-          acquireDefaultNewSession(
-            token: CancellationToken,
-          ): Promise<{ modelRef?: IChatModelReference }>;
-        } = Object.assign(Object.create(ChatViewPane.prototype), {
+        const pane = Object.assign(Object.create(ChatViewPane.prototype), {
           accountPolicyGateService: {
             gateInfo: { state: AccountPolicyGateState.Inactive },
             onDidChangeGateInfo: Event.None,
@@ -2218,7 +2215,11 @@ suite("ChatViewPane managed permission rules", () => {
                 return undefined;
               }),
           },
-        });
+        }) as {
+          acquireDefaultNewSession(
+            token: CancellationToken,
+          ): Promise<{ modelRef?: IChatModelReference }>;
+        };
         const pending = pane.acquireDefaultNewSession(CancellationToken.None);
         const rejected = await pending.then(
           () => false,
@@ -2258,10 +2259,7 @@ suite("ChatViewPane chat open diagnostics", () => {
     acquiring?: Promise<void>;
   }) {
     const events: string[] = [];
-    const pane: {
-      loadSession(resource: URI): Promise<IChatModel | undefined>;
-      loadSessionCts: { value: CancellationTokenSource | undefined };
-    } = Object.assign(Object.create(ChatViewPane.prototype), {
+    const pane = Object.assign(Object.create(ChatViewPane.prototype), {
       _openDiagnostics: store.add(new MutableDisposable()),
       logService: new NullLogService(),
       chatOpenDiagnosticsService: store.add(
@@ -2311,7 +2309,10 @@ suite("ChatViewPane chat open diagnostics", () => {
         _token: CancellationToken,
         modelRef: { object: IChatModel } | undefined,
       ) => asPromise(() => modelRef?.object),
-    });
+    }) as {
+      loadSession(resource: URI): Promise<IChatModel | undefined>;
+      loadSessionCts: { value: CancellationTokenSource | undefined };
+    };
     return { pane, events };
   }
 
@@ -2390,12 +2391,7 @@ suite("ChatViewPane restored chat with a harness disabled by policy", () => {
         : value;
     };
     let disposed = false;
-    const pane: {
-      acquireTransferredOrPersistedSession(
-        token: CancellationToken,
-        debugOwner: string,
-      ): Promise<{ modelRef?: IChatModelReference }>;
-    } = Object.assign(Object.create(ChatViewPane.prototype), {
+    const pane = Object.assign(Object.create(ChatViewPane.prototype), {
       viewState: { sessionResource },
       managedSettingsService: new NullManagedSettingsService(),
       configurationService,
@@ -2420,7 +2416,12 @@ suite("ChatViewPane restored chat with a harness disabled by policy", () => {
             },
           })),
       },
-    });
+    }) as {
+      acquireTransferredOrPersistedSession(
+        token: CancellationToken,
+        debugOwner: string,
+      ): Promise<{ modelRef?: IChatModelReference }>;
+    };
     const { modelRef } = await pane.acquireTransferredOrPersistedSession(
       CancellationToken.None,
       "test",
@@ -2529,7 +2530,7 @@ suite("ChatViewPane widget readiness", () => {
         steps.push(
           created === widget
             ? "resolved to the widget"
-            : `resolved to ${created}`,
+            : format("resolved to {0}", created),
         ),
       )
       .catch(onUnexpectedError);

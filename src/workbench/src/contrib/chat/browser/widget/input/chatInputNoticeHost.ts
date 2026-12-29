@@ -107,7 +107,7 @@ export interface IChatInputNoticeClaimOptions {
   readonly onDidChangeLeading?: (leading: boolean) => void;
 }
 
-interface IClaim extends IChatInputNoticeClaimOptions {}
+type IClaim = IChatInputNoticeClaimOptions;
 
 /**
  * Tracks which kinds of notice occupy the area above a single chat input so

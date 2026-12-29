@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ChatContextKeys } from "../../../common/actions/chatContextKeys.js";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -228,10 +229,12 @@ export function createSessionTypePickerAction(
         : (ariaDescription ?? ariaHoverDescription),
     tooltip: "",
     hover: { content: hoverDescription },
-    run: async () => {
-      if (!unavailable && enabled) {
-        run();
-      }
+    run: () => {
+      return asPromise(() => {
+        if (!unavailable && enabled) {
+          run();
+        }
+      });
     },
   };
 }

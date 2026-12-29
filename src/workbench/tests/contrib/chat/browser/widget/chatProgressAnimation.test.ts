@@ -24,7 +24,10 @@ class AnimationWindow extends mock<Window>() {
       throw new Error("Expected a timer callback");
     }
     const id = ++this.nextId;
-    this.timeouts.set(id, { run: () => handler(), delay });
+    this.timeouts.set(id, {
+      run: handler as () => void,
+      delay,
+    });
     return id;
   }
 

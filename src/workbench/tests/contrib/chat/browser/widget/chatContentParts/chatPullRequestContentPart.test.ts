@@ -99,7 +99,7 @@ suite("ChatPullRequestContentPart", () => {
           true,
           JSON.parse(
             '{"scheme":"https","authority":"github.com","path":"/microsoft/vscode/pull/1","query":"","fragment":""}',
-          ),
+          ) as IChatPullRequestContent["uri"],
         ),
       },
       {

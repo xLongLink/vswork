@@ -502,7 +502,7 @@ suite("LocalModelCard", () => {
       model,
       configurationAccess,
       onDidChangeConfiguration: (group, key, from, to) =>
-        changes.push(`${group}:${key}:${from}->${to}`),
+        changes.push(`${group}:${key}:${String(from)}->${String(to)}`),
     };
     return { directModel, values, changes };
   }
@@ -1217,62 +1217,64 @@ suite("LocalModelCard", () => {
       );
     }));
   test(`a load retried without speculative decoding says so and why in Status through both of its steps, with a short state and the load's progress`, () =>
-    runWithFakedTimers({}, async () => {
-      const retrying = (step: "loading" | "warmingUp", expectedMs?: number) =>
-        createStatus(createFamily({ install, offer }), {
-          active: active({
-            server: "starting",
-            load: {
-              step,
-              startedAt: Date.now() - 5_000,
-              expectedMs,
-              retry: "withoutSpeculativeDecoding",
-            },
-          }),
+    runWithFakedTimers({}, () => {
+      return asPromise(() => {
+        const retrying = (step: "loading" | "warmingUp", expectedMs?: number) =>
+          createStatus(createFamily({ install, offer }), {
+            active: active({
+              server: "starting",
+              load: {
+                step,
+                startedAt: Date.now() - 5_000,
+                expectedMs,
+                retry: "withoutSpeculativeDecoding",
+              },
+            }),
+          });
+        const view = (result: ReturnType<typeof createCard>) => ({
+          state: result.read().state,
+          text: result.read().text,
+          value:
+            result.card.element
+              .querySelector('[role="progressbar"]')
+              ?.getAttribute("aria-valuenow") ?? null,
+          notes: result.notes(),
         });
-      const view = (result: ReturnType<typeof createCard>) => ({
-        state: result.read().state,
-        text: result.read().text,
-        value:
-          result.card.element
-            .querySelector('[role="progressbar"]')
-            ?.getAttribute("aria-valuenow") ?? null,
-        notes: result.notes(),
+        const result = createCard(retrying("loading"));
+        const loading = view(result);
+        result.update(retrying("warmingUp"));
+        const warmingUp = view(result);
+        const withEstimate = createCard(retrying("loading", 20_000));
+        const estimated = view(withEstimate);
+        result.card.dispose();
+        withEstimate.card.dispose();
+        const reason =
+          "This llama.cpp build crashed with speculative decoding, so Example Flash 1.0 loads without it.";
+        const auto = [USE_IN_AUTO, DISCLOSURE];
+        assert.deepStrictEqual(
+          { loading, warmingUp, estimated },
+          {
+            loading: {
+              state: "Retrying…",
+              text: ["Retrying without speculative decoding…"],
+              value: null,
+              notes: [reason, ...auto],
+            },
+            warmingUp: {
+              state: "Retrying…",
+              text: ["Retrying without speculative decoding…"],
+              value: null,
+              notes: [reason, ...auto],
+            },
+            estimated: {
+              state: "Retrying…",
+              text: ["Retrying without speculative decoding…"],
+              value: "25",
+              notes: ["About 15 s remaining", reason, ...auto],
+            },
+          },
+        );
       });
-      const result = createCard(retrying("loading"));
-      const loading = view(result);
-      result.update(retrying("warmingUp"));
-      const warmingUp = view(result);
-      const withEstimate = createCard(retrying("loading", 20_000));
-      const estimated = view(withEstimate);
-      result.card.dispose();
-      withEstimate.card.dispose();
-      const reason =
-        "This llama.cpp build crashed with speculative decoding, so Example Flash 1.0 loads without it.";
-      const auto = [USE_IN_AUTO, DISCLOSURE];
-      assert.deepStrictEqual(
-        { loading, warmingUp, estimated },
-        {
-          loading: {
-            state: "Retrying…",
-            text: ["Retrying without speculative decoding…"],
-            value: null,
-            notes: [reason, ...auto],
-          },
-          warmingUp: {
-            state: "Retrying…",
-            text: ["Retrying without speculative decoding…"],
-            value: null,
-            notes: [reason, ...auto],
-          },
-          estimated: {
-            state: "Retrying…",
-            text: ["Retrying without speculative decoding…"],
-            value: "25",
-            notes: ["About 15 s remaining", reason, ...auto],
-          },
-        },
-      );
     }));
 
   test(`a Pause or Stop that was sent reads as in progress at once on its header icon, which can't be chosen again until the status changes; focus stays on the icon as it follows the state`, () => {

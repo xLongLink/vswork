@@ -564,7 +564,7 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 
       if (!editorModel) {
         throw new Error(
-          `Failed to get model for chat editor. resource: ${input.sessionResource}`,
+          `Failed to get model for chat editor. resource: ${String(input.sessionResource)}`,
         );
       }
 

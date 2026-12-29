@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -345,24 +346,26 @@ export class ImplicitContextAttachmentWidget extends Disposable {
       dom.addDisposableListener(
         contextNode,
         dom.EventType.CONTEXT_MENU,
-        handleAsync(async (domEvent) => {
-          const event = new StandardMouseEvent(
-            dom.getWindow(domEvent),
-            domEvent,
-          );
-          dom.EventHelper.stop(domEvent, true);
+        handleAsync((domEvent) => {
+          return asPromise(() => {
+            const event = new StandardMouseEvent(
+              dom.getWindow(domEvent),
+              domEvent,
+            );
+            dom.EventHelper.stop(domEvent, true);
 
-          this.contextMenuService.showContextMenu({
-            contextKeyService: scopedContextKeyService,
-            getAnchor: () => event,
-            getActions: () => {
-              const menu = this.menuService.getMenuActions(
-                MenuId.ChatInputResourceAttachmentContext,
-                scopedContextKeyService,
-                { arg: file },
-              );
-              return getFlatContextMenuActions(menu);
-            },
+            this.contextMenuService.showContextMenu({
+              contextKeyService: scopedContextKeyService,
+              getAnchor: () => event,
+              getActions: () => {
+                const menu = this.menuService.getMenuActions(
+                  MenuId.ChatInputResourceAttachmentContext,
+                  scopedContextKeyService,
+                  { arg: file },
+                );
+                return getFlatContextMenuActions(menu);
+              },
+            });
           });
         }),
       ),
@@ -441,7 +444,7 @@ export class ImplicitContextAttachmentWidget extends Disposable {
 
     const fileBasename = basename(file);
     const fileDirname = dirname(file);
-    const friendlyName = `${fileBasename} ${fileDirname}`;
+    const friendlyName = `${fileBasename} ${String(fileDirname)}`;
     const ariaLabel = range
       ? localize(
           "chat.implicitFileContextWithRange",
@@ -552,22 +555,24 @@ export class ImplicitContextAttachmentWidget extends Disposable {
     this.widgetRef()?.focusInput();
   }
 
-  private async pinSelection(): Promise<void> {
-    for (const attachment of this.attachment.values) {
-      if (!attachment.value || !attachment.isSelection) {
-        continue;
-      }
+  private pinSelection(): Promise<void> {
+    return asPromise(() => {
+      for (const attachment of this.attachment.values) {
+        if (!attachment.value || !attachment.isSelection) {
+          continue;
+        }
 
-      if (
-        !URI.isUri(attachment.value) &&
-        !isStringImplicitContextValue(attachment.value)
-      ) {
-        const location = attachment.value;
-        this.attachmentModel
-          .addFile(location.uri, location.range)
-          ?.catch(onUnexpectedError);
+        if (
+          !URI.isUri(attachment.value) &&
+          !isStringImplicitContextValue(attachment.value)
+        ) {
+          const location = attachment.value;
+          this.attachmentModel
+            .addFile(location.uri, location.range)
+            ?.catch(onUnexpectedError);
+        }
       }
-    }
-    this.widgetRef()?.focusInput();
+      this.widgetRef()?.focusInput();
+    });
   }
 }

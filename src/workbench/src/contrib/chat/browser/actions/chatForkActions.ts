@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -639,62 +640,64 @@ export class ForkConversationAction extends Action2 {
     }
   }
 
-  private async _handleForkPromptError(
+  private _handleForkPromptError(
     error: unknown,
     sourceSessionResource: URI,
     instantiationService: IInstantiationService,
     options: IForkConversationOptions | undefined,
   ): Promise<void> {
-    if (!options?.initialMessage || isCancellationError(error)) {
-      return;
-    }
-    if (error instanceof ChatSessionForkError) {
-      instantiationService.invokeFunction((accessor) => {
-        const notificationService = accessor.get(INotificationService);
-        notificationService.prompt(
-          Severity.Warning,
-          localize(
-            "chat.forkInitialMessageUnknown",
-            "The fork request outcome is unknown: {0}. Inspect the target before sending the prompt again.",
-            toErrorMessage(error.cause),
-          ),
-          [
-            {
-              label: localize("chat.fork.inspectTarget", "Inspect Target"),
-              run: async () => {
-                try {
-                  await this._openForkedSession(
-                    instantiationService,
-                    sourceSessionResource,
-                    error.target,
-                    options,
-                  );
-                } catch (openError) {
-                  notificationService.error(
-                    localize(
-                      "chat.fork.inspectTargetFailed",
-                      "The forked chat could not be opened: {0}.",
-                      toErrorMessage(openError),
-                    ),
-                  );
-                }
+    return asPromise(() => {
+      if (!options?.initialMessage || isCancellationError(error)) {
+        return;
+      }
+      if (error instanceof ChatSessionForkError) {
+        instantiationService.invokeFunction((accessor) => {
+          const notificationService = accessor.get(INotificationService);
+          notificationService.prompt(
+            Severity.Warning,
+            localize(
+              "chat.forkInitialMessageUnknown",
+              "The fork request outcome is unknown: {0}. Inspect the target before sending the prompt again.",
+              toErrorMessage(error.cause),
+            ),
+            [
+              {
+                label: localize("chat.fork.inspectTarget", "Inspect Target"),
+                run: async () => {
+                  try {
+                    await this._openForkedSession(
+                      instantiationService,
+                      sourceSessionResource,
+                      error.target,
+                      options,
+                    );
+                  } catch (openError) {
+                    notificationService.error(
+                      localize(
+                        "chat.fork.inspectTargetFailed",
+                        "The forked chat could not be opened: {0}.",
+                        toErrorMessage(openError),
+                      ),
+                    );
+                  }
+                },
               },
-            },
-          ],
-        );
+            ],
+          );
+        });
+        return;
+      }
+      instantiationService.invokeFunction((accessor) => {
+        accessor
+          .get(INotificationService)
+          .error(
+            localize(
+              "chat.forkInitialMessageFailed",
+              "The fork could not be created: {0}.",
+              toErrorMessage(error),
+            ),
+          );
       });
-      return;
-    }
-    instantiationService.invokeFunction((accessor) => {
-      accessor
-        .get(INotificationService)
-        .error(
-          localize(
-            "chat.forkInitialMessageFailed",
-            "The fork could not be created: {0}.",
-            toErrorMessage(error),
-          ),
-        );
     });
   }
 }

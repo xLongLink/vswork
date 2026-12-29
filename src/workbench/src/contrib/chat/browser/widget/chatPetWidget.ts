@@ -4289,7 +4289,7 @@ export class ChatPetWidget extends Disposable {
       this._showContextMenu();
       return;
     }
-    let direction = 0;
+    let direction: number;
     let throwRequested = false;
     if (keyboardEvent.equals(KeyMod.Shift | KeyCode.LeftArrow)) {
       direction = -1;

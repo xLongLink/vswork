@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { format } from "@vswork/core/common/strings.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { basename, isEqual } from "@vswork/core/common/resources.js";
@@ -229,7 +230,7 @@ export class ChatAttachmentModel extends Disposable {
     return {
       kind: "file",
       value: range ? { uri, range } : uri,
-      id: uri.toString() + (range?.toString() ?? ""),
+      id: format("{0}{1}", uri, range ?? ""),
       name: basename(uri),
     };
   }

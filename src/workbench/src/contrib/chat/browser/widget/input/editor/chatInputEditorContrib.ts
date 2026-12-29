@@ -70,7 +70,7 @@ import { registerChatInputReferenceDecorationType } from "./chatInputReferenceDe
 import { NativeEditContextRegistry } from "@vswork/editor/browser/controller/editContext/native/nativeEditContextRegistry.js";
 import { TextAreaEditContextRegistry } from "@vswork/editor/browser/controller/editContext/textArea/textAreaEditContextRegistry.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { ThrottledDelayer } from "@vswork/core/common/async.js";
+import { asPromise, ThrottledDelayer } from "@vswork/core/common/async.js";
 import {
   onUnexpectedError,
   isCancellationError,
@@ -132,7 +132,7 @@ function getSkillResource(
   return URI.parse(variable.id, true);
 }
 
-class InputEditorDecorations extends Disposable {
+export class InputEditorDecorations extends Disposable {
   private static readonly UPDATE_DELAY = 200;
 
   static readonly ID = "inputEditorDecorations";
@@ -888,29 +888,31 @@ class InputEditorSlashCommandMode extends Disposable {
     );
   }
 
-  private async repopulateAgentCommand(
+  private repopulateAgentCommand(
     agent: IChatAgentData,
     slashCommand: IChatAgentCommand | undefined,
   ) {
-    // Make sure we don't repopulate if the user already has something in the input
-    if (this.widget.inputEditor.getValue().trim()) {
-      return;
-    }
+    return asPromise(() => {
+      // Make sure we don't repopulate if the user already has something in the input
+      if (this.widget.inputEditor.getValue().trim()) {
+        return;
+      }
 
-    let value: string | undefined;
-    if (slashCommand && slashCommand.isSticky) {
-      value = `${chatAgentLeader}${agent.name} ${chatSubcommandLeader}${slashCommand.name} `;
-    } else if (agent.metadata.isSticky) {
-      value = `${chatAgentLeader}${agent.name} `;
-    }
+      let value: string | undefined;
+      if (slashCommand && slashCommand.isSticky) {
+        value = `${chatAgentLeader}${agent.name} ${chatSubcommandLeader}${slashCommand.name} `;
+      } else if (agent.metadata.isSticky) {
+        value = `${chatAgentLeader}${agent.name} `;
+      }
 
-    if (value) {
-      this.widget.inputEditor.setValue(value);
-      this.widget.inputEditor.setPosition({
-        lineNumber: 1,
-        column: value.length + 1,
-      });
-    }
+      if (value) {
+        this.widget.inputEditor.setValue(value);
+        this.widget.inputEditor.setPosition({
+          lineNumber: 1,
+          column: value.length + 1,
+        });
+      }
+    });
   }
 }
 

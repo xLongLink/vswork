@@ -1059,7 +1059,8 @@ suite("ChatInlineAttachments", () => {
           input.controller
             .getPillReferences()
             .map(
-              (reference) => `${reference.id} ${Range.lift(reference.range)}`,
+              (reference) =>
+                `${reference.id} ${String(Range.lift(reference.range))}`,
             ),
         );
       }),
@@ -1808,7 +1809,7 @@ suite("ChatInlineAttachments", () => {
         .getPillReferences()
         .map(
           (reference) =>
-            `${reference.id} ${Range.lift(reference.range)}${reference.isAttachmentReference ? " attachment" : ""}`,
+            `${reference.id} ${String(Range.lift(reference.range))}${reference.isAttachmentReference ? " attachment" : ""}`,
         );
     // The input's references change while the pills replace their text, before the pills exist.
     const whileReplaced: string[][] = [];

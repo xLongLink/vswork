@@ -700,7 +700,9 @@ function isKeptSessionChanges(value: unknown): value is KeptChanges[number] {
     value.length === 2 &&
     typeof value[0] === "string" &&
     isObject(value[1]) &&
-    Object.values(value[1]).every((change) => typeof change === "string")
+    Object.values(value[1] as Record<string, unknown>).every(
+      (change) => typeof change === "string",
+    )
   );
 }
 

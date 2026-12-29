@@ -259,10 +259,11 @@ export function getModelConfigValueLabel(
   }
   const index = schema.enum?.indexOf(value) ?? -1;
   const label = index >= 0 ? schema.enumItemLabels?.[index] : undefined;
-  return (
-    label ??
-    (typeof value === "number" ? formatTokenCount(value) : String(value))
-  );
+  return label ?? formatConfigValue(value);
+}
+
+function formatConfigValue(value: unknown): string {
+  return typeof value === "number" ? formatTokenCount(value) : String(value);
 }
 
 /** Named tiers use their wire value; other context enums retain the producer's smallest-to-largest ordering. */

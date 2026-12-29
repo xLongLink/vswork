@@ -805,7 +805,7 @@ suite("ChatSystemNotificationContentPart", () => {
           ".chat-model-router-decision-request-text",
         )?.textContent,
         // The request is copied as it was sent: each question's instructions whole, and the routes as the options of the question that picks one.
-        copied: copied.map((text) => JSON.parse(text)),
+        copied: copied.map((text) => JSON.parse(text) as unknown),
       },
       {
         cardFolds: ["Request to the decision model"],

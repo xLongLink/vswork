@@ -598,7 +598,7 @@ export function readDismissedNotificationIds(
 ): Set<string> {
   const raw = storageService.get(key, StorageScope.APPLICATION);
   try {
-    const parsed = raw ? JSON.parse(raw) : undefined;
+    const parsed: unknown = raw ? JSON.parse(raw) : undefined;
     return new Set(
       Array.isArray(parsed)
         ? parsed.filter((value): value is string => typeof value === "string")

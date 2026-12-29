@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -71,8 +72,10 @@ export class ChatToolAuthenticationSubPart extends BaseChatToolInvocationSubPart
             },
             {
               label: localize("chat.toolAuthentication.cancel", "Cancel"),
-              data: async () => {
-                state.cancel();
+              data: () => {
+                return asPromise(() => {
+                  state.cancel();
+                });
               },
               isSecondary: true,
             },
@@ -83,9 +86,11 @@ export class ChatToolAuthenticationSubPart extends BaseChatToolInvocationSubPart
                       "chat.toolAuthentication.disableForSession",
                       "Disable for This Session",
                     ),
-                    data: async () => {
-                      mcpServer.setEnabled(false)?.catch(onUnexpectedError);
-                      state.cancel();
+                    data: () => {
+                      return asPromise(() => {
+                        mcpServer.setEnabled(false)?.catch(onUnexpectedError);
+                        state.cancel();
+                      });
                     },
                     isSecondary: true,
                   },

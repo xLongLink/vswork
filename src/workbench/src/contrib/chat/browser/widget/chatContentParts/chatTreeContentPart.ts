@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -307,9 +308,11 @@ class ChatListTreeDataSource implements IAsyncDataSource<
     return !!element.children;
   }
 
-  async getChildren(
+  getChildren(
     element: IChatResponseProgressFileTreeData,
   ): Promise<Iterable<IChatResponseProgressFileTreeData>> {
-    return element.children ?? [];
+    return asPromise(() => {
+      return element.children ?? [];
+    });
   }
 }

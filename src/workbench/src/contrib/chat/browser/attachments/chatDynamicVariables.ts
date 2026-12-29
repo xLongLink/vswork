@@ -430,10 +430,12 @@ export class ChatDynamicVariableModel
 /**
  * Loose check to filter objects that are obviously missing data
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-function isDynamicVariable(obj: any): obj is IDynamicVariable {
+function isDynamicVariable(obj: unknown): obj is IDynamicVariable {
   return (
-    obj &&
+    typeof obj === "object" &&
+    obj !== null &&
+    "id" in obj &&
+    "range" in obj &&
     typeof obj.id === "string" &&
     Range.isIRange(obj.range) &&
     isValidEditorRange(obj.range) &&
@@ -474,9 +476,15 @@ export interface IAddDynamicVariableContext {
 }
 
 function isAddDynamicVariableContext(
-  context: any,
+  context: unknown,
 ): context is IAddDynamicVariableContext {
-  return "widget" in context && "range" in context && "variableData" in context;
+  return (
+    typeof context === "object" &&
+    context !== null &&
+    "widget" in context &&
+    "range" in context &&
+    "variableData" in context
+  );
 }
 
 export class AddDynamicVariableAction extends Action2 {

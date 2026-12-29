@@ -12,6 +12,7 @@ import {
 } from "@vswork/core/common/actions.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import {
+  asPromise,
   disposableTimeout,
   raceTimeout,
   timeout,
@@ -418,7 +419,7 @@ export interface IChatViewOpenOptions {
   /**
    * The mode ID or name to open the chat in.
    */
-  mode?: ChatModeKind | string;
+  mode?: string;
 
   /**
    * The language model selector to use for the chat.
@@ -809,28 +810,30 @@ abstract class OpenChatGlobalAction extends Action2 {
           ChatConfiguration.AutoReply,
         );
         await new Promise<void>((resolve) => {
-          const d = response.onDidChange(async () => {
-            if (response.isComplete) {
-              d.dispose();
-              resolve();
-              return;
-            }
-
-            const pendingConfirmation = response.isPendingConfirmation.get();
-            if (pendingConfirmation) {
-              // Check if the pending confirmation is a question carousel that will be auto-replied.
-              // Only question carousels are auto-replied; other confirmation types (tool approvals,
-              // elicitations, etc.) should cause us to resolve immediately.
-              const hasPendingQuestionCarousel = response.response.value.some(
-                (part) => part.kind === "questionCarousel" && !part.isUsed,
-              );
-              if (autoReplyEnabled && hasPendingQuestionCarousel) {
-                // Auto-reply will handle this question carousel, keep waiting
+          const d = response.onDidChange(() => {
+            return asPromise(() => {
+              if (response.isComplete) {
+                d.dispose();
+                resolve();
                 return;
               }
-              d.dispose();
-              resolve();
-            }
+
+              const pendingConfirmation = response.isPendingConfirmation.get();
+              if (pendingConfirmation) {
+                // Check if the pending confirmation is a question carousel that will be auto-replied.
+                // Only question carousels are auto-replied; other confirmation types (tool approvals,
+                // elicitations, etc.) should cause us to resolve immediately.
+                const hasPendingQuestionCarousel = response.response.value.some(
+                  (part) => part.kind === "questionCarousel" && !part.isUsed,
+                );
+                if (autoReplyEnabled && hasPendingQuestionCarousel) {
+                  // Auto-reply will handle this question carousel, keep waiting
+                  return;
+                }
+                d.dispose();
+                resolve();
+              }
+            });
           });
         });
 
@@ -1489,9 +1492,11 @@ export function registerChatActions() {
           f1: true,
         });
       }
-      async run(accessor: ServicesAccessor, ..._args: unknown[]) {
-        const historyService = accessor.get(IChatWidgetHistoryService);
-        historyService.clearHistory();
+      run(accessor: ServicesAccessor, ..._args: unknown[]) {
+        return asPromise(() => {
+          const historyService = accessor.get(IChatWidgetHistoryService);
+          historyService.clearHistory();
+        });
       }
     },
   );
@@ -2851,7 +2856,7 @@ registerAction2(
     async run(accessor: ServicesAccessor) {
       const configurationService = accessor.get(IConfigurationService);
 
-      const currentValue = configurationService.getValue<"hidden" | unknown>(
+      const currentValue = configurationService.getValue<unknown>(
         "workbench.secondarySideBar.defaultVisibility",
       );
       await configurationService.updateValue(

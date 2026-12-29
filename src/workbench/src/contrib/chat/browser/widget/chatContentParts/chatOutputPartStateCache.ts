@@ -82,7 +82,7 @@ export class ChatOutputPartStateCache implements IChatOutputPartStateCache {
   }
 
   private _serialize(): string {
-    const data: Record<string, IOutputPartState> = Object.create(null);
+    const data = Object.create(null) as Record<string, IOutputPartState>;
     for (const [key, value] of this._cache) {
       data[key] = value;
     }
@@ -91,7 +91,7 @@ export class ChatOutputPartStateCache implements IChatOutputPartStateCache {
 
   private _deserialize(raw: string): void {
     try {
-      const data: Record<string, Partial<IOutputPartState>> = JSON.parse(raw);
+      const data = JSON.parse(raw) as Record<string, Partial<IOutputPartState>>;
       for (const key in data) {
         const state = data[key];
         if (typeof state.height === "number") {

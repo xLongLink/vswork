@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { alert, status } from "@vswork/core/browser/ui/aria/aria.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -316,63 +317,70 @@ export class CopyTextProvider implements DocumentPasteEditProvider {
     private readonly outlineModelService: IOutlineModelService,
   ) {}
 
-  async prepareDocumentPaste(
+  prepareDocumentPaste(
     model: ITextModel,
     ranges: readonly IRange[],
     dataTransfer: IReadonlyVSDataTransfer,
     token: CancellationToken,
   ): Promise<undefined | IReadonlyVSDataTransfer> {
-    if (isChatInputModel(model.uri)) {
-      return;
-    }
+    return asPromise(() => {
+      if (isChatInputModel(model.uri)) {
+        return;
+      }
 
-    const customDataTransfer = new VSDataTransfer();
-    const data: SerializedCopyData = {
-      range: ranges[0],
-      uri: model.uri.toJSON(),
-    };
-    customDataTransfer.append(
-      COPY_MIME_TYPES,
-      createStringDataTransferItem(JSON.stringify(data)),
-    );
+      const customDataTransfer = new VSDataTransfer();
+      const data: SerializedCopyData = {
+        range: ranges[0],
+        uri: model.uri.toJSON(),
+      };
+      customDataTransfer.append(
+        COPY_MIME_TYPES,
+        createStringDataTransferItem(JSON.stringify(data)),
+      );
 
-    const text = dataTransfer.get(Mimes.text);
-    if (text && ranges.length) {
-      void this.primeSymbolReferenceCache(model, ranges[0], text, token);
-    }
+      const text = dataTransfer.get(Mimes.text);
+      if (text && ranges.length) {
+        void this.primeSymbolReferenceCache(model, ranges[0], text, token);
+      }
 
-    return customDataTransfer;
+      return customDataTransfer;
+    });
   }
 
-  private async primeSymbolReferenceCache(
+  private primeSymbolReferenceCache(
     model: ITextModel,
     range: IRange,
     textItem: IDataTransferItem,
     token: CancellationToken,
   ): Promise<void> {
-    const copiedText = model.getValueInRange(range);
-    if (range.startLineNumber !== range.endLineNumber) {
-      return;
-    }
+    return asPromise(() => {
+      const copiedText = model.getValueInRange(range);
+      if (range.startLineNumber !== range.endLineNumber) {
+        return;
+      }
 
-    if (token.isCancellationRequested || !identifierPattern.test(copiedText)) {
-      return;
-    }
+      if (
+        token.isCancellationRequested ||
+        !identifierPattern.test(copiedText)
+      ) {
+        return;
+      }
 
-    cacheSymbolReference(
-      model.uri,
-      range,
-      copiedText,
-      resolveSymbolReference(
-        this.modelService,
-        this.languageFeaturesService,
-        this.outlineModelService,
+      cacheSymbolReference(
         model.uri,
         range,
         copiedText,
-        token,
-      ),
-    );
+        resolveSymbolReference(
+          this.modelService,
+          this.languageFeaturesService,
+          this.outlineModelService,
+          model.uri,
+          range,
+          copiedText,
+          token,
+        ),
+      );
+    });
   }
 }
 
@@ -388,55 +396,57 @@ class CopyAttachmentsProvider implements DocumentPasteEditProvider {
     private readonly pasteTargetService: IChatPasteTargetService,
   ) {}
 
-  async prepareDocumentPaste(
+  prepareDocumentPaste(
     model: ITextModel,
     _ranges: readonly IRange[],
     _dataTransfer: IReadonlyVSDataTransfer,
     _token: CancellationToken,
   ): Promise<undefined | IReadonlyVSDataTransfer> {
-    const target = this.pasteTargetService.getTarget(model.uri);
-    if (!target) {
-      return undefined;
-    }
+    return asPromise(() => {
+      const target = this.pasteTargetService.getTarget(model.uri);
+      if (!target) {
+        return undefined;
+      }
 
-    // A copy with inline attachment pills carries references relative to the copied
-    // prompt text, which is what the clipboard receives, so they apply wherever it is pasted.
-    const copiedInlinePrompt = target.getCopiedInlinePrompt?.(_ranges);
-    const dynamicVariables =
-      copiedInlinePrompt?.references ?? target.inlineReferences;
-    const referencedIds = new Set(
-      dynamicVariables.map((variable) => variable.id),
-    );
-    // A ranged attachment whose reference is not carried along would be pruned
-    // as an orphan by the receiving input, so send it as a plain attachment.
-    // Attachments shown inline only go along with their pills.
-    const attachments = target.attachments
-      .filter(
-        (attachment) =>
-          !copiedInlinePrompt?.excludedAttachmentIds.has(attachment.id),
-      )
-      .map((attachment) =>
-        attachment.range && !referencedIds.has(attachment.id)
-          ? { ...attachment, range: undefined }
-          : attachment,
+      // A copy with inline attachment pills carries references relative to the copied
+      // prompt text, which is what the clipboard receives, so they apply wherever it is pasted.
+      const copiedInlinePrompt = target.getCopiedInlinePrompt?.(_ranges);
+      const dynamicVariables =
+        copiedInlinePrompt?.references ?? target.inlineReferences;
+      const referencedIds = new Set(
+        dynamicVariables.map((variable) => variable.id),
       );
+      // A ranged attachment whose reference is not carried along would be pruned
+      // as an orphan by the receiving input, so send it as a plain attachment.
+      // Attachments shown inline only go along with their pills.
+      const attachments = target.attachments
+        .filter(
+          (attachment) =>
+            !copiedInlinePrompt?.excludedAttachmentIds.has(attachment.id),
+        )
+        .map((attachment) =>
+          attachment.range && !referencedIds.has(attachment.id)
+            ? { ...attachment, range: undefined }
+            : attachment,
+        );
 
-    if (attachments.length === 0 && dynamicVariables.length === 0) {
-      return undefined;
-    }
+      if (attachments.length === 0 && dynamicVariables.length === 0) {
+        return undefined;
+      }
 
-    const result = new VSDataTransfer();
-    result.append(
-      CHAT_ATTACHMENT_MIME_TYPE,
-      createStringDataTransferItem(
-        JSON.stringify(
-          copiedInlinePrompt
-            ? { attachments, dynamicVariables, relativeReferences: true }
-            : { attachments, dynamicVariables },
+      const result = new VSDataTransfer();
+      result.append(
+        CHAT_ATTACHMENT_MIME_TYPE,
+        createStringDataTransferItem(
+          JSON.stringify(
+            copiedInlinePrompt
+              ? { attachments, dynamicVariables, relativeReferences: true }
+              : { attachments, dynamicVariables },
+          ),
         ),
-      ),
-    );
-    return result;
+      );
+      return result;
+    });
   }
 
   async provideDocumentPasteEdits(
@@ -645,10 +655,12 @@ export class PasteTextProvider implements DocumentPasteEditProvider {
     let copiedContext: IChatRequestPasteVariableEntry | undefined;
     if (editorData && additionalEditorData) {
       try {
-        const metadata = JSON.parse(await editorData.asString());
-        const additionalData: SerializedCopyData = JSON.parse(
+        const metadata = JSON.parse(await editorData.asString()) as {
+          mode: string;
+        };
+        const additionalData = JSON.parse(
           await additionalEditorData.asString(),
-        );
+        ) as SerializedCopyData;
         const start = additionalData.range.startLineNumber;
         const end = additionalData.range.endLineNumber;
         let isWholeLine = true;
@@ -1123,7 +1135,9 @@ class PasteSymbolProvider implements DocumentPasteEditProvider {
 
     let additionalData: SerializedCopyData;
     try {
-      additionalData = JSON.parse(await additionalEditorData.asString());
+      additionalData = JSON.parse(
+        await additionalEditorData.asString(),
+      ) as SerializedCopyData;
     } catch {
       return;
     }

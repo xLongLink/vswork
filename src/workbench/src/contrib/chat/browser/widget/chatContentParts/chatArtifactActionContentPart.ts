@@ -285,7 +285,7 @@ export class ChatArtifactActionContentPart extends Disposable {
         allowCommands: false,
       });
     } catch (error) {
-      this.notificationService.error(error);
+      this.notificationService.error(error as Error);
     }
   }
 }

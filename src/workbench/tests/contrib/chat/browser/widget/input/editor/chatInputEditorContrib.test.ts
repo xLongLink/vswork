@@ -56,7 +56,7 @@ import {
   IChatWidgetService,
 } from "../../../../../../../src/contrib/chat/browser/chat.js";
 import { ChatWidget } from "../../../../../../../src/contrib/chat/browser/widget/chatWidget.js";
-import "../../../../../../../src/contrib/chat/browser/widget/input/editor/chatInputEditorContrib.js";
+import { InputEditorDecorations } from "../../../../../../../src/contrib/chat/browser/widget/input/editor/chatInputEditorContrib.js";
 import { ChatContextKeys } from "../../../../../../../src/contrib/chat/common/actions/chatContextKeys.js";
 import {
   AgentHostCompletionReferenceKind,
@@ -256,7 +256,8 @@ suite("InputEditorDecorations", () => {
     editorPlaceholder?: string,
   ) {
     const ctor = ChatWidget.CONTRIBS.find(
-      (contrib) => contrib.name === "InputEditorDecorations",
+      (contrib): contrib is typeof InputEditorDecorations =>
+        contrib === InputEditorDecorations,
     );
     assert.ok(
       ctor,

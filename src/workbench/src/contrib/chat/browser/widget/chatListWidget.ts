@@ -11,10 +11,7 @@ import {
   IPixelRatioMonitor,
   PixelRatio,
 } from "@vswork/core/browser/pixelRatio.js";
-import {
-  EventType as TouchEventType,
-  GestureEvent,
-} from "@vswork/core/browser/touch.js";
+import { EventType as TouchEventType } from "@vswork/core/browser/touch.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import {
@@ -1105,7 +1102,7 @@ export class ChatListWidget extends Disposable {
         this._tree.getHTMLElement(),
         TouchEventType.Change,
         (e) => {
-          if ((e as GestureEvent).translationY > 0) {
+          if (e.translationY > 0) {
             this.scheduleOlderHistory();
           }
         },

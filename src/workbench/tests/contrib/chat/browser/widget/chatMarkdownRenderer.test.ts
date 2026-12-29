@@ -377,7 +377,9 @@ suite("ChatMarkdownRenderer", () => {
     >;
 
     setup(() => {
-      setupManagedHover = sinon.spy(NullHoverService.setupManagedHover);
+      setupManagedHover = sinon.spy(
+        NullHoverService.setupManagedHover.bind(NullHoverService),
+      );
       instantiationService.stub(IHoverService, {
         ...NullHoverService,
         setupManagedHover,
@@ -465,7 +467,7 @@ suite("ChatMarkdownRenderer", () => {
       ).toString();
       const file = URI.file("/my project/file.ts").with({ fragment: "L7" });
       const markdown = new MarkdownString(
-        `[custom](${target} "Custom title") [file](${file}) [web](https://example.com/) [command](command:example)`,
+        `[custom](${target} "Custom title") [file](${String(file)}) [web](https://example.com/) [command](command:example)`,
         {
           isTrusted: true,
         },

@@ -246,7 +246,7 @@ suite("wrapTablesWithScrollable", () => {
           configurable: true,
           get: () => {
             log.push("read");
-            return descriptor.get!.call(tableContainer);
+            return descriptor.get!.call(tableContainer) as number;
           },
           set:
             descriptor.set &&

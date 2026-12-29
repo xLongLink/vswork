@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IWorkbenchContribution } from "../../../../common/contributions.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -55,52 +56,62 @@ export class ChatGettingStartedContribution
 
   private registerListeners(defaultChatAgent: IDefaultChatAgent): void {
     this._register(
-      this.extensionManagementService.onDidInstallExtensions(async (result) => {
-        for (const e of result) {
-          if (
-            ExtensionIdentifier.equals(
-              defaultChatAgent.extensionId,
-              e.identifier.id,
-            ) &&
-            e.operation === InstallOperation.Install
-          ) {
-            this.recentlyInstalled = true;
-            return;
+      this.extensionManagementService.onDidInstallExtensions((result) => {
+        return asPromise(() => {
+          for (const e of result) {
+            if (
+              ExtensionIdentifier.equals(
+                defaultChatAgent.extensionId,
+                e.identifier.id,
+              ) &&
+              e.operation === InstallOperation.Install
+            ) {
+              this.recentlyInstalled = true;
+              return;
+            }
           }
-        }
+        });
       }),
     );
 
     this._register(
-      this.extensionService.onDidChangeExtensionsStatus(async (event) => {
-        for (const ext of event) {
-          if (
-            ExtensionIdentifier.equals(defaultChatAgent.extensionId, ext.value)
-          ) {
-            const extensionStatus = this.extensionService.getExtensionsStatus();
+      this.extensionService.onDidChangeExtensionsStatus((event) => {
+        return asPromise(() => {
+          for (const ext of event) {
             if (
-              extensionStatus[ext.value].activationTimes &&
-              this.recentlyInstalled
+              ExtensionIdentifier.equals(
+                defaultChatAgent.extensionId,
+                ext.value,
+              )
             ) {
-              this.onDidInstallChat()?.catch(onUnexpectedError);
-              return;
+              const extensionStatus =
+                this.extensionService.getExtensionsStatus();
+              if (
+                extensionStatus[ext.value].activationTimes &&
+                this.recentlyInstalled
+              ) {
+                this.onDidInstallChat()?.catch(onUnexpectedError);
+                return;
+              }
             }
           }
-        }
+        });
       }),
     );
   }
 
-  private async onDidInstallChat() {
-    this.chatWidgetService.revealWidget()?.catch(onUnexpectedError);
+  private onDidInstallChat() {
+    return asPromise(() => {
+      this.chatWidgetService.revealWidget()?.catch(onUnexpectedError);
 
-    // Only do this once
-    this.storageService.store(
-      ChatGettingStartedContribution.hideWelcomeView,
-      true,
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
-    this.recentlyInstalled = false;
+      // Only do this once
+      this.storageService.store(
+        ChatGettingStartedContribution.hideWelcomeView,
+        true,
+        StorageScope.APPLICATION,
+        StorageTarget.MACHINE,
+      );
+      this.recentlyInstalled = false;
+    });
   }
 }

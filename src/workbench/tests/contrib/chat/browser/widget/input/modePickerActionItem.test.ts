@@ -231,9 +231,7 @@ suite("ModePickerActionItem Add Context", () => {
       setChatMode2: (value: IChatMode) => mode.set(value, undefined),
     }) as ChatInputPart;
     store.add(
-      Reflect.get(ChatInputPart.prototype, "bindAgentPickerPlacement").call(
-        inputPart,
-      ),
+      ChatInputPart.prototype["bindAgentPickerPlacement"].call(inputPart),
     );
     const compactStates = new Map([
       [OpenModePickerAction.ID, observableValue("modeCompact", false)],

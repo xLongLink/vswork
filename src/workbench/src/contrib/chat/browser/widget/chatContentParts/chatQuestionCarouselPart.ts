@@ -2217,7 +2217,7 @@ export class ChatQuestionCarouselPart
     const savedAnswer = this._answers.get(question.id);
     const previousAnswer =
       savedAnswer !== undefined
-        ? this.typedWords(question, String(savedAnswer))
+        ? this.typedWords(question, answerText(savedAnswer))
         : undefined;
     const initialValue =
       previousAnswer !== undefined
@@ -3366,7 +3366,9 @@ export class ChatQuestionCarouselPart
 
     switch (question.type) {
       case "text":
-        return question.password ? CHAT_QUESTION_PASSWORD_MASK : String(answer);
+        return question.password
+          ? CHAT_QUESTION_PASSWORD_MASK
+          : answerText(answer);
 
       case "singleSelect": {
         const booleanValue =
@@ -3398,7 +3400,7 @@ export class ChatQuestionCarouselPart
         const label = question.options?.find(
           (opt) => opt.value === answer,
         )?.label;
-        return label ?? String(answer);
+        return label ?? answerText(answer);
       }
 
       case "multiSelect": {
@@ -3420,11 +3422,11 @@ export class ChatQuestionCarouselPart
             localize("chat.questionCarousel.listSeparator", ", "),
           );
         }
-        return String(answer);
+        return answerText(answer);
       }
 
       default:
-        return String(answer);
+        return answerText(answer);
     }
   }
 
@@ -3621,4 +3623,8 @@ export class ChatQuestionCarouselPart
 
     super.dispose();
   }
+}
+
+function answerText(answer: unknown): string {
+  return String(answer);
 }

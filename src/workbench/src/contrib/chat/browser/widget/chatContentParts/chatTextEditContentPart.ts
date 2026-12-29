@@ -219,7 +219,7 @@ class CodeCompareModelService implements ICodeCompareModelService {
           continue;
         }
         for (const group of item.edits) {
-          const edits = group.map(TextEdit.asEditOperation);
+          const edits = group.map((edit) => TextEdit.asEditOperation(edit));
           editGroups.push(edits);
         }
       }

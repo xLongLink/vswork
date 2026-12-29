@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { format } from "@vswork/core/common/strings.js";
 import {
   IMarkdownString,
   isMarkdownString,
@@ -86,7 +87,7 @@ export class ChatElicitationContentPart
         moreActions: elicitation.moreActions?.map((action: IAction) => ({
           label: action.label,
           data: action,
-          run: action.run,
+          run: action.run.bind(action),
         })),
       });
       if (elicitation.rejectButtonLabel && elicitation.reject) {
@@ -192,12 +193,13 @@ export class ChatElicitationContentPart
     this.domNode = confirmationWidget.domNode;
     this.domNode.tabIndex = 0;
     const messageToRender = this.getMessageToRender(elicitation);
-    this.domNode.ariaLabel =
-      elicitation.title +
-      " " +
-      (typeof messageToRender === "string"
+    this.domNode.ariaLabel = format(
+      "{0} {1}",
+      elicitation.title,
+      typeof messageToRender === "string"
         ? messageToRender
-        : messageToRender.value || "");
+        : messageToRender.value || "",
+    );
   }
 
   private getMessageToRender(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { renderLabelWithIcons } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -295,11 +296,13 @@ export class PermissionPickerActionItem extends ChatInputPickerActionViewItem {
                 hover: item.description
                   ? { content: item.description }
                   : undefined,
-                run: async () => {
-                  delegate.setExtensionPermission?.(ext.groupId, item);
-                  if (this.element) {
-                    this.renderLabel(this.element);
-                  }
+                run: () => {
+                  return asPromise(() => {
+                    delegate.setExtensionPermission?.(ext.groupId, item);
+                    if (this.element) {
+                      this.renderLabel(this.element);
+                    }
+                  });
                 },
               }) satisfies IActionWidgetDropdownAction,
           );

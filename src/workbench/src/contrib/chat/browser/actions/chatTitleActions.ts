@@ -519,8 +519,8 @@ function splitMarkdownAndCodeBlocks(markdown: string): Content[] {
       }
       splitContent.push({
         type: "code",
-        language: token.lang || "",
-        content: token.text,
+        language: (token.lang as string | undefined) || "",
+        content: token.text as string,
       });
     } else {
       markdownPart += token.raw;

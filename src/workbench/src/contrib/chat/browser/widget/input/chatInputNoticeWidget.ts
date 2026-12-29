@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   $,
   addDisposableListener,
@@ -266,7 +267,7 @@ export class ChatInputNoticeWidget
           options.ariaLabel,
           cssClass,
           true,
-          async () => options.onActivate(),
+          () => asPromise(() => options.onActivate()),
         ),
       ),
       {

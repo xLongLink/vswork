@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getActiveWindow, getWindow } from "@vswork/core/browser/dom.js";
 import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
@@ -289,10 +290,12 @@ export class ChatSpeechToTextPreparingAction extends Action2 {
     });
   }
 
-  async run(): Promise<void> {
-    if (isDictating()) {
-      cancelDictation();
-    }
+  run(): Promise<void> {
+    return asPromise(() => {
+      if (isDictating()) {
+        cancelDictation();
+      }
+    });
   }
 }
 
@@ -329,10 +332,12 @@ export class ChatSpeechToTextConnectingAction extends Action2 {
     });
   }
 
-  async run(): Promise<void> {
-    if (isDictating()) {
-      cancelDictation();
-    }
+  run(): Promise<void> {
+    return asPromise(() => {
+      if (isDictating()) {
+        cancelDictation();
+      }
+    });
   }
 }
 
@@ -497,22 +502,24 @@ class ShowChatSpeechToTextIntroductionAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const onboardingService = accessor.get(IDictationOnboardingService);
-    if (onboardingService.show()) {
-      return;
-    }
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const onboardingService = accessor.get(IDictationOnboardingService);
+      if (onboardingService.show()) {
+        return;
+      }
 
-    // The card docks to a chat input, so there is nothing to show it in when
-    // no chat is open. Say so rather than appearing to do nothing.
-    accessor
-      .get(INotificationService)
-      .info(
-        localize(
-          "chatStt.introductionNeedsChat",
-          "Open a chat to see the dictation introduction.",
-        ),
-      );
+      // The card docks to a chat input, so there is nothing to show it in when
+      // no chat is open. Say so rather than appearing to do nothing.
+      accessor
+        .get(INotificationService)
+        .info(
+          localize(
+            "chatStt.introductionNeedsChat",
+            "Open a chat to see the dictation introduction.",
+          ),
+        );
+    });
   }
 }
 
@@ -561,10 +568,12 @@ class CancelChatSpeechToTextAction extends Action2 {
     });
   }
 
-  async run(): Promise<void> {
-    if (isDictating()) {
-      cancelDictation();
-    }
+  run(): Promise<void> {
+    return asPromise(() => {
+      if (isDictating()) {
+        cancelDictation();
+      }
+    });
   }
 }
 

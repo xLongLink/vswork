@@ -172,7 +172,7 @@ suite("ChatEditorInput", () => {
             resolutions++;
             return disposables.add(new ChatEditorModel(freshModel));
           }),
-      });
+      }) as ChatEditorInput;
       const pending = disposables.add(new MutableDisposable<DisposableStore>());
       const container = document.createElement("div");
       const editor = Object.assign(Object.create(ChatEditor.prototype), {
@@ -508,16 +508,13 @@ suite("ChatEditorInput", () => {
           agentHostProviderId: "copilotcli",
         },
       ]);
-      const editor: ChatEditor = Object.assign(
-        Object.create(ChatEditor.prototype),
-        {
-          _widget: widget,
-          chatSessionsService: sessions,
-          loadEditorViewState: () => undefined,
-          layoutService: { isRestored: () => false },
-          _openDiagnostics: disposables.add(new MutableDisposable()),
-        },
-      );
+      const editor = Object.assign(Object.create(ChatEditor.prototype), {
+        _widget: widget,
+        chatSessionsService: sessions,
+        loadEditorViewState: () => undefined,
+        layoutService: { isRestored: () => false },
+        _openDiagnostics: disposables.add(new MutableDisposable()),
+      }) as ChatEditor;
       await editor.setInput(input, undefined, {}, CancellationToken.None);
       assert.deepStrictEqual(
         events,
@@ -1761,7 +1758,7 @@ suite("ChatEditor chat open diagnostics", () => {
       layoutService: { isRestored: () => options.restored ?? true },
       chatSessionsService: new MockChatSessionsService(),
       loadEditorViewState: () => undefined,
-    });
+    }) as ChatEditor;
   }
 
   function createInput(options: {

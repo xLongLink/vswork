@@ -562,6 +562,7 @@ export class ChatThinkingContentPart
   implements IChatContentPart
 {
   private static _codeBlockRendererSync(
+    this: void,
     _languageId: string,
     text: string,
     _raw?: string,

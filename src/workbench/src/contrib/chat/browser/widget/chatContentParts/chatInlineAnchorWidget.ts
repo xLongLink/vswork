@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatInlineAnchorWidget.css";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -373,42 +374,44 @@ export class InlineAnchorWidget extends Disposable {
         dom.addDisposableListener(
           element,
           dom.EventType.CONTEXT_MENU,
-          handleAsync(async (domEvent) => {
-            const event = new StandardMouseEvent(
-              dom.getWindow(domEvent),
-              domEvent,
-            );
-            dom.EventHelper.stop(domEvent, true);
-
-            const cks = ensureContextKeyService();
-
-            if (!contextMenuInitialized) {
-              contextMenuInitialized = true;
-              const resourceContextKey = new StaticResourceContextKey(
-                cks,
-                fileService,
-                languageService,
-                modelService,
+          handleAsync((domEvent) => {
+            return asPromise(() => {
+              const event = new StandardMouseEvent(
+                dom.getWindow(domEvent),
+                domEvent,
               );
-              resourceContextKey.set(location.uri);
-            }
-            isFolderContext!.set(isDirectory);
+              dom.EventHelper.stop(domEvent, true);
 
-            if (this._store.isDisposed) {
-              return;
-            }
+              const cks = ensureContextKeyService();
 
-            contextMenuService.showContextMenu({
-              contextKeyService: cks,
-              getAnchor: () => event,
-              getActions: () => {
-                const menu = menuService.getMenuActions(
-                  MenuId.ChatInlineResourceAnchorContext,
+              if (!contextMenuInitialized) {
+                contextMenuInitialized = true;
+                const resourceContextKey = new StaticResourceContextKey(
                   cks,
-                  { arg: location.uri },
+                  fileService,
+                  languageService,
+                  modelService,
                 );
-                return getFlatContextMenuActions(menu);
-              },
+                resourceContextKey.set(location.uri);
+              }
+              isFolderContext!.set(isDirectory);
+
+              if (this._store.isDisposed) {
+                return;
+              }
+
+              contextMenuService.showContextMenu({
+                contextKeyService: cks,
+                getAnchor: () => event,
+                getActions: () => {
+                  const menu = menuService.getMenuActions(
+                    MenuId.ChatInlineResourceAnchorContext,
+                    cks,
+                    { arg: location.uri },
+                  );
+                  return getFlatContextMenuActions(menu);
+                },
+              });
             });
           }),
         ),
@@ -622,16 +625,15 @@ registerAction2(
       });
     }
 
-    override async run(
-      accessor: ServicesAccessor,
-      resource: URI,
-    ): Promise<void> {
-      const chatWidgetService = accessor.get(IChatWidgetService);
+    override run(accessor: ServicesAccessor, resource: URI): Promise<void> {
+      return asPromise(() => {
+        const chatWidgetService = accessor.get(IChatWidgetService);
 
-      const widget = chatWidgetService.lastFocusedWidget;
-      if (widget) {
-        widget.attachmentModel.addFile(resource)?.catch(onUnexpectedError);
-      }
+        const widget = chatWidgetService.lastFocusedWidget;
+        if (widget) {
+          widget.attachmentModel.addFile(resource)?.catch(onUnexpectedError);
+        }
+      });
     }
   },
 );

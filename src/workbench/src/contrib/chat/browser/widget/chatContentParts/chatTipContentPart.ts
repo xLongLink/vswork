@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "./media/chatTipContent.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -296,9 +297,11 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<void> {
-      const chatTipService = accessor.get(IChatTipService);
-      chatTipService.navigateToPreviousTip();
+    override run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const chatTipService = accessor.get(IChatTipService);
+        chatTipService.navigateToPreviousTip();
+      });
     }
   },
 );
@@ -322,9 +325,11 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<void> {
-      const chatTipService = accessor.get(IChatTipService);
-      chatTipService.navigateToNextTip();
+    override run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const chatTipService = accessor.get(IChatTipService);
+        chatTipService.navigateToNextTip();
+      });
     }
   },
 );
@@ -347,8 +352,10 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<void> {
-      accessor.get(IChatTipService).dismissTipForSession();
+    override run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        accessor.get(IChatTipService).dismissTipForSession();
+      });
     }
   },
 );
@@ -374,8 +381,10 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<void> {
-      accessor.get(IChatTipService).dismissTipForSession();
+    override run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        accessor.get(IChatTipService).dismissTipForSession();
+      });
     }
   },
 );
@@ -427,8 +436,10 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<void> {
-      accessor.get(IChatTipService).clearDismissedTips();
+    override run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        accessor.get(IChatTipService).clearDismissedTips();
+      });
     }
   },
 );

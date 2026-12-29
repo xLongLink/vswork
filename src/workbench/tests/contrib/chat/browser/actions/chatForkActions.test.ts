@@ -1116,7 +1116,7 @@ suite("ForkConversationAction", () => {
     assert.deepStrictEqual(
       {
         errors: results.map((result) =>
-          result.status === "rejected" ? result.reason : undefined,
+          result.status === "rejected" ? (result.reason as unknown) : undefined,
         ),
         creations,
         openings,

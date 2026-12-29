@@ -151,7 +151,7 @@ export class QuickChatService extends Disposable implements IQuickChatService {
   open(options?: IQuickChatOpenOptions): void {
     this.doOpen(options).catch((error) => {
       if (!isCancellationError(error)) {
-        this.notificationService.error(error);
+        this.notificationService.error(error as Error);
       }
     });
   }

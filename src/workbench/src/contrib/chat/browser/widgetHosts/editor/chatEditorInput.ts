@@ -133,7 +133,7 @@ export class ChatEditorInput
   }
 
   static getNewEditorUri(): URI {
-    return ChatEditorUri.getNewEditorUri();
+    return getNewEditorUri();
   }
 
   constructor(
@@ -163,7 +163,7 @@ export class ChatEditorInput
     super();
 
     if (resource.scheme === Schemas.vscodeChatEditor) {
-      const parsed = ChatEditorUri.parse(resource);
+      const parsed = parseEditorUri(resource);
       if (!parsed || typeof parsed !== "number") {
         throw new Error("Invalid chat URI");
       }
@@ -793,8 +793,9 @@ export class ChatEditorModel extends Disposable {
     super();
   }
 
-  async resolve(): Promise<void> {
+  resolve(): Promise<void> {
     this._isResolved = true;
+    return Promise.resolve();
   }
 
   isResolved(): boolean {
@@ -806,32 +807,30 @@ export class ChatEditorModel extends Disposable {
   }
 }
 
-namespace ChatEditorUri {
-  const scheme = Schemas.vscodeChatEditor;
+const scheme = Schemas.vscodeChatEditor;
 
-  export function getNewEditorUri(): URI {
-    const handle = Math.floor(Math.random() * 1e9);
-    return URI.from({ scheme, path: `chat-${handle}` });
+function getNewEditorUri(): URI {
+  const handle = Math.floor(Math.random() * 1e9);
+  return URI.from({ scheme, path: `chat-${handle}` });
+}
+
+function parseEditorUri(resource: URI): number | undefined {
+  if (resource.scheme !== scheme) {
+    return undefined;
   }
 
-  export function parse(resource: URI): number | undefined {
-    if (resource.scheme !== scheme) {
-      return undefined;
-    }
-
-    const match = resource.path.match(/chat-(\d+)/);
-    const handleStr = match?.[1];
-    if (typeof handleStr !== "string") {
-      return undefined;
-    }
-
-    const handle = parseInt(handleStr);
-    if (isNaN(handle)) {
-      return undefined;
-    }
-
-    return handle;
+  const match = resource.path.match(/chat-(\d+)/);
+  const handleStr = match?.[1];
+  if (typeof handleStr !== "string") {
+    return undefined;
   }
+
+  const handle = parseInt(handleStr);
+  if (isNaN(handle)) {
+    return undefined;
+  }
+
+  return handle;
 }
 
 interface ISerializedChatEditorInput {

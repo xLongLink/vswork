@@ -25,6 +25,7 @@ import { IHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegate.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import { equals as arraysEqual } from "@vswork/core/common/arrays.js";
 import {
+  asPromise,
   DeferredPromise,
   RunOnceScheduler,
 } from "@vswork/core/common/async.js";
@@ -2116,24 +2117,26 @@ export class ChatInputPart
     ) {
       this._register(
         this.options.sessionTypePickerDelegate.onDidChangeActiveSessionProvider(
-          async (newSessionType) => {
-            // Seed the destination type before the welcome widget asynchronously replaces its outgoing view model.
-            this._currentSessionType = newSessionType;
-            this.getVisibleOptionGroupsModeAndUpdateContextKeys(
-              this.getCurrentSessionResource(),
-            );
-            this.agentSessionTypeKey.set(newSessionType);
-            this.chatSessionSupportsDelegationKey.set(
-              this.chatSessionsService.supportsDelegationForSessionType(
-                newSessionType,
-              ),
-            );
-            this.updateWidgetLockStateFromSessionType(newSessionType);
-            this.checkModeInSessionPool(newSessionType);
-            this._modelSelectionController.revalidateForSessionType(() =>
-              this.initSelectedModel(),
-            );
-            this.refreshChatSessionPickers();
+          (newSessionType) => {
+            return asPromise(() => {
+              // Seed the destination type before the welcome widget asynchronously replaces its outgoing view model.
+              this._currentSessionType = newSessionType;
+              this.getVisibleOptionGroupsModeAndUpdateContextKeys(
+                this.getCurrentSessionResource(),
+              );
+              this.agentSessionTypeKey.set(newSessionType);
+              this.chatSessionSupportsDelegationKey.set(
+                this.chatSessionsService.supportsDelegationForSessionType(
+                  newSessionType,
+                ),
+              );
+              this.updateWidgetLockStateFromSessionType(newSessionType);
+              this.checkModeInSessionPool(newSessionType);
+              this._modelSelectionController.revalidateForSessionType(() =>
+                this.initSelectedModel(),
+              );
+              this.refreshChatSessionPickers();
+            });
           },
         ),
       );
@@ -2429,7 +2432,9 @@ export class ChatInputPart
           }
           const sessionResource =
             this._widget?.viewModel?.model.sessionResource;
-          messageparts.push(`current session resource = ${sessionResource}`);
+          messageparts.push(
+            `current session resource = ${String(sessionResource)}`,
+          );
         }
 
         logChangesToStateModel(
@@ -3073,7 +3078,7 @@ export class ChatInputPart
 
   public openChatSessionPicker(): void {
     // Open the first available picker widget
-    const firstWidget = this.chatSessionPickerWidgets?.values()?.next().value;
+    const firstWidget = Iterable.first(this.chatSessionPickerWidgets.values());
     firstWidget?.show();
   }
 
@@ -3644,7 +3649,7 @@ export class ChatInputPart
    * By ID- prefer this method
    */
   setChatMode(
-    mode: ChatModeKind | string,
+    mode: string,
     storeSelection = true,
     isUserInitiated = false,
   ): void {
@@ -4181,7 +4186,7 @@ export class ChatInputPart
       ? localize("chatInput.model", ", {0}. ", modelName)
       : "";
 
-    let modeLabel = "";
+    let modeLabel: string;
     if (!mode.isBuiltin && mode.kind !== ChatModeKind.Ask) {
       const mode = this.currentModeObs.get();
       modeLabel = localize(
@@ -4414,28 +4419,32 @@ export class ChatInputPart
     return this.container;
   }
 
-  async showPreviousValue(): Promise<void> {
-    if (this.history.isAtStart()) {
-      return;
-    }
+  showPreviousValue(): Promise<void> {
+    return asPromise(() => {
+      if (this.history.isAtStart()) {
+        return;
+      }
 
-    const state = this.getCurrentInputState();
-    if (state.inputText || state.attachments.length) {
-      this.history.overlay(state);
-    }
-    this.navigateHistory(true)?.catch(onUnexpectedError);
+      const state = this.getCurrentInputState();
+      if (state.inputText || state.attachments.length) {
+        this.history.overlay(state);
+      }
+      this.navigateHistory(true)?.catch(onUnexpectedError);
+    });
   }
 
-  async showNextValue(): Promise<void> {
-    if (this.history.isAtEnd()) {
-      return;
-    }
+  showNextValue(): Promise<void> {
+    return asPromise(() => {
+      if (this.history.isAtEnd()) {
+        return;
+      }
 
-    const state = this.getCurrentInputState();
-    if (state.inputText || state.attachments.length) {
-      this.history.overlay(state);
-    }
-    this.navigateHistory(false)?.catch(onUnexpectedError);
+      const state = this.getCurrentInputState();
+      if (state.inputText || state.attachments.length) {
+        this.history.overlay(state);
+      }
+      this.navigateHistory(false)?.catch(onUnexpectedError);
+    });
   }
 
   /**
@@ -4584,60 +4593,62 @@ export class ChatInputPart
    * Reset the input and update history.
    * @param userQuery If provided, this will be added to the history. Followups and programmatic queries should not be passed.
    */
-  async acceptInput(
+  acceptInput(
     isUserQuery?: boolean,
     preserveFocus?: boolean,
     preserveInput?: boolean,
   ): Promise<void> {
-    if (isUserQuery) {
-      const userQuery = this.getCurrentInputState();
-      this.history.append(this._getFilteredEntry(userQuery));
-    }
-
-    this.resetScrollbarVisibilityAfterAccept();
-
-    // Auto-dismiss notifications that requested it. Scope to this input's
-    // session so a message here doesn't hide notifications for other sessions.
-    this.chatInputNotificationService.handleMessageSent(
-      this.getNotificationContext(),
-    );
-
-    if (this._chatSessionIsEmpty) {
-      this._chatSessionIsEmpty = false;
-      this._emptyInputState.set(undefined, undefined);
-      this._emptyInputAttachments.set([], undefined);
-    }
-
-    if (preserveInput) {
-      // The editor holds an unrelated user draft: keep it, and leave any pending
-      // dictation un-finalized since the draft is neither sent nor cleared.
-      if (!preserveFocus) {
-        this._inputEditor.focus();
+    return asPromise(() => {
+      if (isUserQuery) {
+        const userQuery = this.getCurrentInputState();
+        this.history.append(this._getFilteredEntry(userQuery));
       }
-      return;
-    }
 
-    // Clear attached context, fire event to clear input state, and clear the input editor
-    // Measure any pending dictation accuracy against the text actually being
-    // sent, before the editor is cleared below.
-    notifyDictationSubmitted(this._inputEditor);
-    logChangesToStateModel(
-      this._inputModel,
-      `[ACCEPT] acceptInput -> attachmentModel.clear() in ${this._currentSessionKey}`,
-      undefined,
-      this._inputModel?.state.get(),
-      this.logService,
-    );
-    this.attachmentModel.clear();
-    this._onDidLoadInputState.fire();
-    if (this.accessibilityService.isScreenReaderOptimized() && isMacintosh) {
-      this._acceptInputForVoiceover();
-    } else if (preserveFocus) {
-      this._inputEditor.setValue("");
-    } else {
-      this._inputEditor.focus();
-      this._inputEditor.setValue("");
-    }
+      this.resetScrollbarVisibilityAfterAccept();
+
+      // Auto-dismiss notifications that requested it. Scope to this input's
+      // session so a message here doesn't hide notifications for other sessions.
+      this.chatInputNotificationService.handleMessageSent(
+        this.getNotificationContext(),
+      );
+
+      if (this._chatSessionIsEmpty) {
+        this._chatSessionIsEmpty = false;
+        this._emptyInputState.set(undefined, undefined);
+        this._emptyInputAttachments.set([], undefined);
+      }
+
+      if (preserveInput) {
+        // The editor holds an unrelated user draft: keep it, and leave any pending
+        // dictation un-finalized since the draft is neither sent nor cleared.
+        if (!preserveFocus) {
+          this._inputEditor.focus();
+        }
+        return;
+      }
+
+      // Clear attached context, fire event to clear input state, and clear the input editor
+      // Measure any pending dictation accuracy against the text actually being
+      // sent, before the editor is cleared below.
+      notifyDictationSubmitted(this._inputEditor);
+      logChangesToStateModel(
+        this._inputModel,
+        `[ACCEPT] acceptInput -> attachmentModel.clear() in ${this._currentSessionKey}`,
+        undefined,
+        this._inputModel?.state.get(),
+        this.logService,
+      );
+      this.attachmentModel.clear();
+      this._onDidLoadInputState.fire();
+      if (this.accessibilityService.isScreenReaderOptimized() && isMacintosh) {
+        this._acceptInputForVoiceover();
+      } else if (preserveFocus) {
+        this._inputEditor.setValue("");
+      } else {
+        this._inputEditor.focus();
+        this._inputEditor.setValue("");
+      }
+    });
   }
 
   validateAgentMode(): void {
@@ -7971,7 +7982,7 @@ export class ChatInputPart
   }
 
   private handleAttachmentDeletion(
-    e: KeyboardEvent | unknown,
+    e: unknown,
     index: number,
     attachment: IChatRequestVariableEntry,
   ) {
@@ -8105,26 +8116,28 @@ export class ChatInputPart
     }
   }
 
-  async renderChatTodoListWidget(chatSessionResource: URI) {
-    const isTodoWidgetEnabled =
-      this.configurationService.getValue<boolean>(
-        ChatConfiguration.TodosShowWidget,
-      ) !== false;
-    if (!isTodoWidgetEnabled) {
-      return;
-    }
+  renderChatTodoListWidget(chatSessionResource: URI) {
+    return asPromise(() => {
+      const isTodoWidgetEnabled =
+        this.configurationService.getValue<boolean>(
+          ChatConfiguration.TodosShowWidget,
+        ) !== false;
+      if (!isTodoWidgetEnabled) {
+        return;
+      }
 
-    if (!this._chatInputTodoListWidget.value) {
-      const widget = this._chatEditingTodosDisposables.add(
-        this.instantiationService.createInstance(ChatTodoListWidget),
-      );
-      this._chatInputTodoListWidget.value = widget;
+      if (!this._chatInputTodoListWidget.value) {
+        const widget = this._chatEditingTodosDisposables.add(
+          this.instantiationService.createInstance(ChatTodoListWidget),
+        );
+        this._chatInputTodoListWidget.value = widget;
 
-      dom.clearNode(this.chatInputTodoListWidgetContainer);
-      widget.attachTo(this.chatInputTodoListWidgetContainer);
-    }
+        dom.clearNode(this.chatInputTodoListWidgetContainer);
+        widget.attachTo(this.chatInputTodoListWidgetContainer);
+      }
 
-    this._chatInputTodoListWidget.value.render(chatSessionResource);
+      this._chatInputTodoListWidget.value.render(chatSessionResource);
+    });
   }
 
   clearTodoListWidget(sessionResource: URI | undefined, force: boolean): void {
@@ -8250,9 +8263,7 @@ export class ChatInputPart
         return part;
       }
     }
-    return this._chatQuestionCarouselWidgets.size > 0
-      ? this._chatQuestionCarouselWidgets.values().next().value
-      : undefined;
+    return Iterable.first(this._chatQuestionCarouselWidgets.values());
   }
 
   focusQuestionCarousel(): boolean {
@@ -8357,9 +8368,7 @@ export class ChatInputPart
   }
 
   get planReview(): ChatPlanReviewPart | undefined {
-    return this._chatPlanReviewWidgets.size > 0
-      ? this._chatPlanReviewWidgets.values().next().value
-      : undefined;
+    return Iterable.first(this._chatPlanReviewWidgets.values());
   }
 
   // --- Tool Confirmation Carousel ---
@@ -8691,7 +8700,7 @@ export class ChatInputPart
 
     const editSessionEntries = derived((reader): IChatCollapsibleListItem[] => {
       const seenEntries = new ResourceSet();
-      const entries: IChatCollapsibleListItem[] = [];
+      const entries: (IChatCollapsibleListItem & { reference: URI })[] = [];
       for (const entry of modifiedEntries.read(reader)) {
         if (entry.state.read(reader) !== ModifiedFileEntryState.Modified) {
           continue;
@@ -9282,31 +9291,34 @@ export class ChatInputPart
     );
   }
 
-  async renderFollowups(
+  renderFollowups(
     items: IChatFollowup[] | undefined,
     response: IChatResponseViewModel | undefined,
   ): Promise<void> {
-    if (!this.options.renderFollowups) {
-      return;
-    }
-    this.followupsDisposables.clear();
-    dom.clearNode(this.followupsContainer);
+    return asPromise(() => {
+      if (!this.options.renderFollowups) {
+        return;
+      }
+      this.followupsDisposables.clear();
+      dom.clearNode(this.followupsContainer);
 
-    if (items && items.length > 0) {
-      this.followupsDisposables.add(
-        this.instantiationService.createInstance<
-          typeof ChatFollowups<IChatFollowup>,
-          ChatFollowups<IChatFollowup>
-        >(
-          ChatFollowups,
-          this.followupsContainer,
-          items,
-          this.location,
-          undefined,
-          (followup) => this._onDidAcceptFollowup.fire({ followup, response }),
-        ),
-      );
-    }
+      if (items && items.length > 0) {
+        this.followupsDisposables.add(
+          this.instantiationService.createInstance<
+            typeof ChatFollowups<IChatFollowup>,
+            ChatFollowups<IChatFollowup>
+          >(
+            ChatFollowups,
+            this.followupsContainer,
+            items,
+            this.location,
+            undefined,
+            (followup) =>
+              this._onDidAcceptFollowup.fire({ followup, response }),
+          ),
+        );
+      }
+    });
   }
 
   /**

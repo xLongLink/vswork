@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { renderFormattedText } from "@vswork/core/browser/formattedTextRenderer.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -623,7 +624,8 @@ function isEditOnlyMarkdown(part: IChatRendererContent): boolean {
       .every(
         (token) =>
           token.type === "space" ||
-          (token.type === "code" && hasEditCodeblockUriTag(token.text)),
+          (token.type === "code" &&
+            hasEditCodeblockUriTag(token.text as string)),
       )
   );
 }
@@ -1320,7 +1322,7 @@ export interface IChatRendererDelegate {
   refreshStickyScroll(): void;
   readonly stickyScrollTopPadding: number;
   getEditingValue?(): string | undefined;
-  preserveScrollPosition?(target: HTMLElement): void;
+  preserveScrollPosition?: (target: HTMLElement) => void;
   onDidFinishProgressCollapse?(): void;
   /** The widget whose list this renders, which shows the input requests, such as questions, of the chats it renders. */
   readonly getWidget?: () => IChatWidget | undefined;
@@ -4166,7 +4168,7 @@ export class ChatListItemRenderer
           } catch (err) {
             // Kill the timer if anything went wrong, avoid getting stuck in a nasty rendering loop.
             timer.cancel();
-            this.logService.error(err);
+            this.logService.error(err as Error);
           }
         };
         timer.cancelAndSet(
@@ -10561,49 +10563,51 @@ export class ChatListItemRenderer
     const carouselKey =
       carousel.resolveId ?? `${responseId ?? ""}_${context.contentIndex}`;
 
-    const handleSubmit = async (
+    const handleSubmit = (
       answers: Map<string, IChatQuestionAnswerValue> | undefined,
       part: ChatQuestionCarouselPart,
       byUser?: boolean,
     ) => {
-      if (carousel.isUsed) {
-        // Voice can answer the same form, so a queued click may land after it
-        // has been submitted. Applying it would replace the spoken answer and
-        // notify the extension twice.
-        return;
-      }
-      // Mark the carousel as used and store the answers
-      const answersRecord: IChatQuestionAnswers | undefined = answers
-        ? Object.fromEntries(answers)
-        : undefined;
-      const storedAnswers = maskPasswordAnswers(
-        carousel.questions,
-        answersRecord,
-      );
-      carousel.data = storedAnswers ?? {};
-      carousel.isUsed = true;
-      if (carousel instanceof ChatQuestionCarouselData) {
-        carousel.draftAnswers = undefined;
-        carousel.draftCurrentIndex = undefined;
-        carousel.submittedByUser = byUser === true;
-        void carousel.completion.complete({ answers: answersRecord });
-      }
-
-      // Notify the extension about the carousel answers to resolve the deferred promise
-      if (isResponseVM(context.element) && carousel.resolveId) {
-        this.chatService.notifyQuestionCarouselAnswer(
-          context.element.requestId,
-          carousel.resolveId,
-          storedAnswers,
+      return asPromise(() => {
+        if (carousel.isUsed) {
+          // Voice can answer the same form, so a queued click may land after it
+          // has been submitted. Applying it would replace the spoken answer and
+          // notify the extension twice.
+          return;
+        }
+        // Mark the carousel as used and store the answers
+        const answersRecord: IChatQuestionAnswers | undefined = answers
+          ? Object.fromEntries(answers)
+          : undefined;
+        const storedAnswers = maskPasswordAnswers(
+          carousel.questions,
+          answersRecord,
         );
-      }
+        carousel.data = storedAnswers ?? {};
+        carousel.isUsed = true;
+        if (carousel instanceof ChatQuestionCarouselData) {
+          carousel.draftAnswers = undefined;
+          carousel.draftCurrentIndex = undefined;
+          carousel.submittedByUser = byUser === true;
+          void carousel.completion.complete({ answers: answersRecord });
+        }
 
-      // Remove from pending carousels
-      this.removeCarouselFromTracking(context, part);
+        // Notify the extension about the carousel answers to resolve the deferred promise
+        if (isResponseVM(context.element) && carousel.resolveId) {
+          this.chatService.notifyQuestionCarouselAnswer(
+            context.element.requestId,
+            carousel.resolveId,
+            storedAnswers,
+          );
+        }
 
-      // Clear from input part (clear only the submitted carousel by its key)
-      widget?.input.clearQuestionCarousel(undefined, carouselKey);
-      this.refreshProgressAfterInteraction(context, templateData);
+        // Remove from pending carousels
+        this.removeCarouselFromTracking(context, part);
+
+        // Clear from input part (clear only the submitted carousel by its key)
+        widget?.input.clearQuestionCarousel(undefined, carouselKey);
+        this.refreshProgressAfterInteraction(context, templateData);
+      });
     };
 
     // If carousel is already used or response is complete/canceled, render summary inline in the list

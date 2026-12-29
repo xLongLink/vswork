@@ -423,7 +423,7 @@ suite("ChatTurnPillsContentPart", () => {
         get: (target, property) =>
           property === "onModelAdded"
             ? onModelAdded
-            : Reflect.get(target, property),
+            : (Reflect.get(target, property) as unknown),
       }),
     );
 

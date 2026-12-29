@@ -77,7 +77,7 @@ export class ChatCodeCitationContentPart
           })
           ?.catch(onUnexpectedError);
         this.telemetryService.publicLog2<
-          {},
+          Record<string, never>,
           ChatCodeCitationOpenedClassification
         >("openedChatCodeCitations");
       }),

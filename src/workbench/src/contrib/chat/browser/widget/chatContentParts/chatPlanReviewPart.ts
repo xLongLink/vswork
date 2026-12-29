@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -1419,20 +1420,22 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
     this._onDidChangeHeight.fire();
   }
 
-  private async exitFeedbackMode(): Promise<void> {
-    if (!this._isFeedbackMode) {
-      return;
-    }
+  private exitFeedbackMode(): Promise<void> {
+    return asPromise(() => {
+      if (!this._isFeedbackMode) {
+        return;
+      }
 
-    this._isFeedbackMode = false;
-    if (this._feedbackSection) {
-      dom.hide(this._feedbackSection);
-    }
-    this.domNode.classList.remove("chat-plan-review-feedback-mode");
-    // `updateCollapsedPresentation` re-renders the action buttons.
-    this.updateCollapsedPresentation();
-    this._messageScrollable.scanDomNode();
-    this._onDidChangeHeight.fire();
+      this._isFeedbackMode = false;
+      if (this._feedbackSection) {
+        dom.hide(this._feedbackSection);
+      }
+      this.domNode.classList.remove("chat-plan-review-feedback-mode");
+      // `updateCollapsedPresentation` re-renders the action buttons.
+      this.updateCollapsedPresentation();
+      this._messageScrollable.scanDomNode();
+      this._onDidChangeHeight.fire();
+    });
   }
 
   private focusFeedbackInput(): void {
@@ -1579,17 +1582,19 @@ export class ChatPlanReviewPart extends Disposable implements IChatContentPart {
     return result.result === true;
   }
 
-  private async markUsed(): Promise<void> {
-    this._answerClaim.clear();
-    this.domNode.classList.add("chat-plan-review-used");
-    this._buttonStore.clear();
-    this._submitButton = undefined;
-    this._approveButton = undefined;
-    this._renderedSubmitInlineCount = -1;
-    // Hide the editor contribution even if the plan file is still open.
-    this._planReviewRegistration.clear();
-    if (this._feedbackTextarea) {
-      this._feedbackTextarea.disabled = true;
-    }
+  private markUsed(): Promise<void> {
+    return asPromise(() => {
+      this._answerClaim.clear();
+      this.domNode.classList.add("chat-plan-review-used");
+      this._buttonStore.clear();
+      this._submitButton = undefined;
+      this._approveButton = undefined;
+      this._renderedSubmitInlineCount = -1;
+      // Hide the editor contribution even if the plan file is still open.
+      this._planReviewRegistration.clear();
+      if (this._feedbackTextarea) {
+        this._feedbackTextarea.disabled = true;
+      }
+    });
   }
 }

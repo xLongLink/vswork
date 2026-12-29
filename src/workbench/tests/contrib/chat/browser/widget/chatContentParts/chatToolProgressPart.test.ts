@@ -523,7 +523,7 @@ suite("ChatToolProgressSubPart", () => {
     const createInstanceStub = sinon
       .stub(instantiationService, "createInstance")
       .callsFake((_ctor, ...args) => {
-        return new TestToolInvocationSubPart(args[0] as IChatToolInvocation, {
+        return new TestToolInvocationSubPart(args[0], {
           kind: "terminal",
           commandLine: { original: "" },
           language: "shellscript",
@@ -581,7 +581,7 @@ suite("ChatToolProgressSubPart", () => {
       {
         title: link?.querySelector(".chat-rich-link-title")?.textContent,
         href: link?.getAttribute("href"),
-        hoverTitle: updateHover.lastCall.args[0],
+        hoverTitle: updateHover.lastCall.args[0] as unknown,
         kind: link?.dataset.chatRichLinkKind,
         hasRichLink: link?.classList.contains("chat-rich-link"),
       },
@@ -605,7 +605,7 @@ suite("ChatToolProgressSubPart", () => {
     assert.deepStrictEqual(
       {
         title: link?.querySelector(".chat-rich-link-title")?.textContent,
-        hoverTitle: updateHover.lastCall.args[0],
+        hoverTitle: updateHover.lastCall.args[0] as unknown,
       },
       {
         title: "Finished weather session",
@@ -832,10 +832,7 @@ suite("ChatToolProgressSubPart", () => {
     const createInstanceStub = sinon
       .stub(instantiationService, "createInstance")
       .callsFake((_ctor, ...args) => {
-        return new TestToolInvocationSubPart(
-          args[0] as IChatToolInvocation,
-          args[1] as IChatTerminalToolInvocationData,
-        );
+        return new TestToolInvocationSubPart(args[0], args[1]);
       });
     disposables.add(toDisposable(() => createInstanceStub.restore()));
     const part = disposables.add(

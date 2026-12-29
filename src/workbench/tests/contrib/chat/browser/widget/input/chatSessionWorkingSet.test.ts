@@ -123,7 +123,7 @@ suite("ChatSessionWorkingSet", () => {
     let inputFocusCalls = 0;
     instantiationService.stub(IContextMenuService, {
       showContextMenu: (delegate) => {
-        assert.ok(delegate.getActions);
+        assert.ok(typeof delegate.getActions === "function");
         menuActions = delegate.getActions();
         closeMenu = () => delegate.onHide?.(false);
       },
@@ -741,7 +741,7 @@ suite("ChatSessionWorkingSet", () => {
                 label: input.label,
                 resources: input.resources?.map(
                   (resource) =>
-                    `${resource.original.resource} -> ${resource.modified.resource}`,
+                    `${String(resource.original.resource)} -> ${String(resource.modified.resource)}`,
                 ),
               }
             : undefined,

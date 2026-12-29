@@ -47,7 +47,7 @@ import "../media/chatTerminalToolProgressPart.css";
 import type { ICodeBlockRenderOptions } from "../codeBlockPart.js";
 import { Action, IAction } from "@vswork/core/common/actions.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   IAhpTerminalCommandSource,
   IChatTerminalOutputPosition,
@@ -173,8 +173,10 @@ CommandsRegistry.registerCommand(
 
 CommandsRegistry.registerCommand(
   TerminalContribCommandId.ContinueInBackground,
-  async (_accessor: unknown, progressPart?: IChatTerminalToolProgressPart) => {
-    progressPart?.continueInBackground();
+  (_accessor: unknown, progressPart?: IChatTerminalToolProgressPart) => {
+    return asPromise(() => {
+      progressPart?.continueInBackground();
+    });
   },
 );
 
@@ -852,7 +854,9 @@ export class ChatTerminalToolProgressPart
         isRunningInBackground,
         this._terminalData.isPty === false
           ? undefined
-          : () => this.focusTerminal(),
+          : () => {
+              void this.focusTerminal();
+            },
         this._isInThinkingContainer,
       ),
     );
@@ -910,23 +914,25 @@ export class ChatTerminalToolProgressPart
       return;
     }
 
-    const attachInstance = async (instance: ITerminalInstance | undefined) => {
-      if (this._store.isDisposed) {
-        return;
-      }
-      if (!instance) {
-        if (this._isSerializedInvocation) {
-          this._clearCommandAssociation();
+    const attachInstance = (instance: ITerminalInstance | undefined) => {
+      return asPromise(() => {
+        if (this._store.isDisposed) {
+          return;
         }
-        this._updateToolbarContextKeys(undefined, terminalToolSessionId);
-        return;
-      }
-      const isNewInstance = this._terminalInstance !== instance;
-      if (isNewInstance) {
-        this._terminalInstance = instance;
-        this._registerInstanceListener(instance);
-      }
-      this._updateToolbarContextKeys(instance, terminalToolSessionId);
+        if (!instance) {
+          if (this._isSerializedInvocation) {
+            this._clearCommandAssociation();
+          }
+          this._updateToolbarContextKeys(undefined, terminalToolSessionId);
+          return;
+        }
+        const isNewInstance = this._terminalInstance !== instance;
+        if (isNewInstance) {
+          this._terminalInstance = instance;
+          this._registerInstanceListener(instance);
+        }
+        this._updateToolbarContextKeys(instance, terminalToolSessionId);
+      });
     };
 
     const initialInstance =
@@ -1200,15 +1206,15 @@ export class ChatTerminalToolProgressPart
     const commandDetectionListener = this._register(
       new MutableDisposable<IDisposable>(),
     );
-    const tryResolveCommand = async (): Promise<
-      ITerminalCommand | undefined
-    > => {
-      const resolvedCommand = this._resolveCommand(terminalInstance);
-      this._updateToolbarContextKeys(
-        terminalInstance,
-        this._terminalData.terminalToolSessionId,
-      );
-      return resolvedCommand;
+    const tryResolveCommand = (): Promise<ITerminalCommand | undefined> => {
+      return asPromise(() => {
+        const resolvedCommand = this._resolveCommand(terminalInstance);
+        this._updateToolbarContextKeys(
+          terminalInstance,
+          this._terminalData.terminalToolSessionId,
+        );
+        return resolvedCommand;
+      });
     };
 
     const attachCommandDetection = async (
@@ -2185,75 +2191,85 @@ export class ChatTerminalToolOutputSection extends Disposable {
     this.domNode.classList.toggle("collapsed", !expanded);
   }
 
-  private async _createScrollableContainer(): Promise<void> {
-    this._scrollableContainer = this._register(
-      new DomScrollableElement(this._outputBody, {
-        vertical: ScrollbarVisibility.Hidden,
-        horizontal: ScrollbarVisibility.Hidden,
-        handleMouseWheel: true,
-      }),
-    );
-    const scrollableDomNode = this._scrollableContainer.getDomNode();
-    scrollableDomNode.tabIndex = 0;
-    this.domNode.insertBefore(scrollableDomNode, this._truncationElement);
-    this.updateAriaLabel();
-    this._register(
-      dom.addDisposableListener(
-        scrollableDomNode,
-        dom.EventType.KEY_DOWN,
-        (event) => {
-          if (
-            event.target === scrollableDomNode &&
-            new StandardKeyboardEvent(event).equals(KeyCode.Enter) &&
-            this._canOpenFullOutput()
-          ) {
-            event.preventDefault();
-            event.stopPropagation();
-            this._openFullOutput();
+  private _createScrollableContainer(): Promise<void> {
+    return asPromise(() => {
+      this._scrollableContainer = this._register(
+        new DomScrollableElement(this._outputBody, {
+          vertical: ScrollbarVisibility.Hidden,
+          horizontal: ScrollbarVisibility.Hidden,
+          handleMouseWheel: true,
+        }),
+      );
+      const scrollableDomNode = this._scrollableContainer.getDomNode();
+      scrollableDomNode.tabIndex = 0;
+      this.domNode.insertBefore(scrollableDomNode, this._truncationElement);
+      this.updateAriaLabel();
+      this._register(
+        dom.addDisposableListener(
+          scrollableDomNode,
+          dom.EventType.KEY_DOWN,
+          (event) => {
+            if (
+              event.target === scrollableDomNode &&
+              new StandardKeyboardEvent(event).equals(KeyCode.Enter) &&
+              this._canOpenFullOutput()
+            ) {
+              event.preventDefault();
+              event.stopPropagation();
+              this._openFullOutput();
+            }
+          },
+        ),
+      );
+
+      // Show horizontal scrollbar on hover/focus, hide otherwise to prevent flickering during streaming
+      this._register(
+        dom.addDisposableListener(
+          this.domNode,
+          dom.EventType.MOUSE_ENTER,
+          () => {
+            this._scrollableContainer?.updateOptions({
+              horizontal: ScrollbarVisibility.Auto,
+            });
+          },
+        ),
+      );
+      this._register(
+        dom.addDisposableListener(
+          this.domNode,
+          dom.EventType.MOUSE_LEAVE,
+          () => {
+            this._scrollableContainer?.updateOptions({
+              horizontal: ScrollbarVisibility.Hidden,
+            });
+          },
+        ),
+      );
+      this._register(
+        dom.addDisposableListener(this.domNode, dom.EventType.FOCUS_IN, () => {
+          this._scrollableContainer?.updateOptions({
+            horizontal: ScrollbarVisibility.Auto,
+          });
+        }),
+      );
+      this._register(
+        dom.addDisposableListener(this.domNode, dom.EventType.FOCUS_OUT, () => {
+          this._scrollableContainer?.updateOptions({
+            horizontal: ScrollbarVisibility.Hidden,
+          });
+        }),
+      );
+
+      // Track scroll state to enable scroll lock behavior (only for user scrolls)
+      this._register(
+        this._scrollableContainer.onScroll(() => {
+          if (this._isProgrammaticScroll) {
+            return;
           }
-        },
-      ),
-    );
-
-    // Show horizontal scrollbar on hover/focus, hide otherwise to prevent flickering during streaming
-    this._register(
-      dom.addDisposableListener(this.domNode, dom.EventType.MOUSE_ENTER, () => {
-        this._scrollableContainer?.updateOptions({
-          horizontal: ScrollbarVisibility.Auto,
-        });
-      }),
-    );
-    this._register(
-      dom.addDisposableListener(this.domNode, dom.EventType.MOUSE_LEAVE, () => {
-        this._scrollableContainer?.updateOptions({
-          horizontal: ScrollbarVisibility.Hidden,
-        });
-      }),
-    );
-    this._register(
-      dom.addDisposableListener(this.domNode, dom.EventType.FOCUS_IN, () => {
-        this._scrollableContainer?.updateOptions({
-          horizontal: ScrollbarVisibility.Auto,
-        });
-      }),
-    );
-    this._register(
-      dom.addDisposableListener(this.domNode, dom.EventType.FOCUS_OUT, () => {
-        this._scrollableContainer?.updateOptions({
-          horizontal: ScrollbarVisibility.Hidden,
-        });
-      }),
-    );
-
-    // Track scroll state to enable scroll lock behavior (only for user scrolls)
-    this._register(
-      this._scrollableContainer.onScroll(() => {
-        if (this._isProgrammaticScroll) {
-          return;
-        }
-        this._isAtBottom = this._computeIsAtBottom();
-      }),
-    );
+          this._isAtBottom = this._computeIsAtBottom();
+        }),
+      );
+    });
   }
 
   private async _updateTerminalContent(): Promise<void> {

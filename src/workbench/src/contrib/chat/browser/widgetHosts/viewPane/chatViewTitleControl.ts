@@ -130,7 +130,7 @@ export class ChatViewTitleControl extends Disposable {
   }
 
   private registerActions(): void {
-    const that = this;
+    const { titleLabel } = this;
 
     this._register(
       registerAction2(
@@ -155,7 +155,7 @@ export class ChatViewTitleControl extends Disposable {
 
             const agentSessionsPicker = instantiationService.createInstance(
               AgentSessionsPicker,
-              that.titleLabel.value?.element,
+              titleLabel.value?.element,
               undefined,
             );
             await agentSessionsPicker.pickAgentSession();

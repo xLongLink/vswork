@@ -966,7 +966,7 @@ suite("ChatThinkingContentPart", () => {
           ["First.ts", "Second.ts"]
             .map(
               (name) =>
-                `<vscode_codeblock_uri isEdit>${URI.file(`/workspace/${name}`)}</vscode_codeblock_uri>\n\`\`\`ts\ncode\n\`\`\``,
+                `<vscode_codeblock_uri isEdit>${String(URI.file(`/workspace/${name}`))}</vscode_codeblock_uri>\n\`\`\`ts\ncode\n\`\`\``,
             )
             .join("\n"),
         ),
@@ -3222,7 +3222,9 @@ suite("ChatThinkingContentPart", () => {
           );
         }
         const part = createPersistentReasoning(content);
-        content.value +=
+        assert.strictEqual(typeof content.value, "string");
+        content.value =
+          String(content.value) +
           "\n\n**Reviewing build processes**\n\nCheck the build.";
         part.updateThinking(content);
         const streaming = snapshot(part);

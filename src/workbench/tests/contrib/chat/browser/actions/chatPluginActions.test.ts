@@ -689,7 +689,13 @@ suite("ManagePluginMarketplacesAction", () => {
     readonly inputBox = this.createTestInputBox();
 
     private createTestInputBox() {
-      const quickInputService = this;
+      const {
+        validationEmitter,
+        acceptEmitter,
+        changeEmitter,
+        hideEmitter,
+        showEmitter,
+      } = this;
       return new (class extends mock<IInputBox>() {
         override value = "";
         override severity = Severity.Ignore;
@@ -704,20 +710,19 @@ suite("ManagePluginMarketplacesAction", () => {
         override set validationMessage(value: string | undefined) {
           this.message = value;
           if (value) {
-            quickInputService.validationEmitter.fire();
+            validationEmitter.fire();
           }
         }
-        override readonly onDidAccept = quickInputService.acceptEmitter.event;
-        override readonly onDidChangeValue =
-          quickInputService.changeEmitter.event;
-        override readonly onDidHide = quickInputService.hideEmitter.event;
+        override readonly onDidAccept = acceptEmitter.event;
+        override readonly onDidChangeValue = changeEmitter.event;
+        override readonly onDidHide = hideEmitter.event;
         override show() {
           this.visible = true;
-          quickInputService.showEmitter.fire();
+          showEmitter.fire();
         }
         override hide() {
           this.visible = false;
-          quickInputService.hideEmitter.fire({
+          hideEmitter.fire({
             reason: QuickInputHideReason.Other,
           });
         }
@@ -735,8 +740,10 @@ suite("ManagePluginMarketplacesAction", () => {
       const acceptEmitter = disposables.add(new Emitter<void>());
       const changeValueEmitter = disposables.add(new Emitter<string>());
       const hideEmitter = disposables.add(new Emitter<IQuickInputHideEvent>());
-      const service = this;
       return new (class extends mock<IInputBox>() {
+        constructor(private readonly service: TestQuickInputService) {
+          super();
+        }
         override title: string | undefined;
         override placeholder: string | undefined;
         override prompt: string | undefined;
@@ -750,6 +757,7 @@ suite("ManagePluginMarketplacesAction", () => {
         override readonly onDidHide = hideEmitter.event;
 
         override show(): void {
+          const { service } = this;
           service.inputBoxSnapshots.push({
             title: this.title,
             placeholder: this.placeholder,
@@ -792,7 +800,7 @@ suite("ManagePluginMarketplacesAction", () => {
         override dispose(): void {
           disposables.dispose();
         }
-      })();
+      })(this);
     }
   }
 

@@ -5,7 +5,7 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getActiveElement, isHTMLElement } from "@vswork/core/browser/dom.js";
-import { AsyncIterableProducer } from "@vswork/core/common/async.js";
+import { asPromise, AsyncIterableProducer } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -145,7 +145,7 @@ abstract class ChatCodeBlockAction extends Action2 {
   abstract runWithContext(
     accessor: ServicesAccessor,
     context: ICodeBlockActionContext,
-  ): any;
+  ): unknown;
 }
 
 const APPLY_IN_EDITOR_ID = "workbench.action.chat.applyInEditor";
@@ -962,7 +962,7 @@ export function registerChatCodeCompareBlockActions() {
     abstract runWithContext(
       accessor: ServicesAccessor,
       context: ICodeCompareBlockActionContext,
-    ): any;
+    ): unknown;
   }
 
   registerAction2(
@@ -991,7 +991,7 @@ export function registerChatCodeCompareBlockActions() {
       async runWithContext(
         accessor: ServicesAccessor,
         context: ICodeCompareBlockActionContext,
-      ): Promise<any> {
+      ): Promise<unknown> {
         const instaService = accessor.get(IInstantiationService);
         const editorService = accessor.get(ICodeEditorService);
 
@@ -1062,13 +1062,15 @@ export function registerChatCodeCompareBlockActions() {
         });
       }
 
-      async runWithContext(
+      runWithContext(
         accessor: ServicesAccessor,
         context: ICodeCompareBlockActionContext,
-      ): Promise<any> {
-        const instaService = accessor.get(IInstantiationService);
-        const editor = instaService.createInstance(DefaultChatTextEditor);
-        editor.discard(context.element, context.edit);
+      ): Promise<unknown> {
+        return asPromise(() => {
+          const instaService = accessor.get(IInstantiationService);
+          const editor = instaService.createInstance(DefaultChatTextEditor);
+          editor.discard(context.element, context.edit);
+        });
       }
     },
   );

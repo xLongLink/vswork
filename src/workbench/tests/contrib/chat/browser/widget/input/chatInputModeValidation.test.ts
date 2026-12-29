@@ -195,45 +195,39 @@ suite("ChatInputPart mode validation", () => {
         persistedModes.push(persistedState.get().mode.id);
       },
     });
-    const input: ChatInputPart = Object.assign(
-      Object.create(ChatInputPart.prototype),
-      {
-        _store: inputStore,
-        options: { supportsChangingModes: true },
-        accountPolicyGateService,
-        configurationService,
-        agentService: {
-          get hasToolsAgent() {
-            return configurationService.getValue<boolean>(
-              ChatConfiguration.AgentEnabled,
-            );
-          },
+    const input = Object.assign(Object.create(ChatInputPart.prototype), {
+      _store: inputStore,
+      options: { supportsChangingModes: true },
+      accountPolicyGateService,
+      configurationService,
+      agentService: {
+        get hasToolsAgent() {
+          return configurationService.getValue<boolean>(
+            ChatConfiguration.AgentEnabled,
+          );
         },
-        chatSessionsService: {
-          getCustomAgentTargetForSessionType: () => Target.GitHubCopilot,
-        },
-        _currentModeObservable: currentMode,
-        _currentLanguageModel: observableValue(
-          "currentLanguageModel",
-          undefined,
-        ),
-        _currentChatModesObservable: observableValue("currentChatModes", modes),
-        _onDidChangeCurrentChatMode: store.add(
-          new Emitter<IChatModeChangeEvent>(),
-        ),
-        _inputModel: inputModel,
-        _chatSessionIsEmpty: true,
-        _emptyInputState: observableValue<IChatModelInputState | undefined>(
-          "emptyInputState",
-          undefined,
-        ),
-        logService: new NullLogService(),
-        getCurrentInputState: () => ({
-          ...persistedState.get(),
-          mode: { id: currentMode.get().id, kind: currentMode.get().kind },
-        }),
       },
-    );
+      chatSessionsService: {
+        getCustomAgentTargetForSessionType: () => Target.GitHubCopilot,
+      },
+      _currentModeObservable: currentMode,
+      _currentLanguageModel: observableValue("currentLanguageModel", undefined),
+      _currentChatModesObservable: observableValue("currentChatModes", modes),
+      _onDidChangeCurrentChatMode: store.add(
+        new Emitter<IChatModeChangeEvent>(),
+      ),
+      _inputModel: inputModel,
+      _chatSessionIsEmpty: true,
+      _emptyInputState: observableValue<IChatModelInputState | undefined>(
+        "emptyInputState",
+        undefined,
+      ),
+      logService: new NullLogService(),
+      getCurrentInputState: () => ({
+        ...persistedState.get(),
+        mode: { id: currentMode.get().id, kind: currentMode.get().kind },
+      }),
+    }) as ChatInputPart;
     const registerValidation = Reflect.get(
       ChatInputPart.prototype,
       "registerChatModeValidation",

@@ -567,9 +567,12 @@ export class ChatMarkdownContentPart
                 return chatExtensions.domNode;
               }
               const globalIndex = globalCodeBlockIndexStart++;
-              let codeBlockText = text;
+
               const extractedVulns = extractVulnerabilitiesFromText(text);
-              codeBlockText = fixCodeText(extractedVulns.newText, languageId);
+              let codeBlockText = fixCodeText(
+                extractedVulns.newText,
+                languageId,
+              );
               const vulns = extractedVulns.vulnerabilities;
 
               let codemapperUri: URI | undefined;
@@ -1554,7 +1557,7 @@ class ChatOutputCodeBlockPart extends Disposable {
           }
 
           console.error("Error rendering chat code block:", error);
-          progressPart.domNode.replaceWith(this.renderError(error));
+          progressPart.domNode.replaceWith(this.renderError(error as Error));
           parent.style.minHeight = "";
           this.onDidChangeHeight();
         },
