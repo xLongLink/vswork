@@ -118,12 +118,12 @@ export class CallHierarchyModel {
   }
 
   fork(item: CallHierarchyItem): CallHierarchyModel {
-    const that = this;
-    return new (class extends CallHierarchyModel {
-      constructor() {
-        super(that.id, that.provider, [item], that.ref.acquire());
-      }
-    })();
+    return new CallHierarchyModel(
+      this.id,
+      this.provider,
+      [item],
+      this.ref.acquire(),
+    );
   }
 
   async resolveIncomingCalls(
@@ -202,7 +202,7 @@ CommandsRegistry.registerCommand(
   },
 );
 
-function isCallHierarchyItemDto(obj: unknown): obj is CallHierarchyItem {
+function isCallHierarchyItemDto(_obj: unknown): _obj is CallHierarchyItem {
   return true;
 }
 

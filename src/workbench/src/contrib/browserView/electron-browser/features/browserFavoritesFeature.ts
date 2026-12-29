@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { $ } from "@vswork/core/browser/dom.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -185,31 +186,33 @@ export class BrowserFavoritesFeature extends BrowserEditorContribution {
       order: 50,
       actions: [],
       onDidChange: this._onDidChangeState.event,
-      getSuggestions: async ({ input }) => {
-        const suggestions: IBrowserUrlSuggestion[] = [];
-        const current = input.url;
-        for (const url of this._urls) {
-          if (url === current) {
-            continue;
+      getSuggestions: ({ input }) => {
+        return asPromise(() => {
+          const suggestions: IBrowserUrlSuggestion[] = [];
+          const current = input.url;
+          for (const url of this._urls) {
+            if (url === current) {
+              continue;
+            }
+            const deleteAction: IBrowserUrlSuggestionAction = {
+              id: "browser.favorites.delete",
+              iconClass: ThemeIcon.asClassName(Codicon.trash),
+              tooltip: localize(
+                "browser.removeFavorite",
+                "Remove from Favorites",
+              ),
+              run: () => this._remove(url),
+            };
+            suggestions.push({
+              id: "favorite:" + url,
+              label: url,
+              icon: Codicon.star,
+              apply: (target) => target.navigate(url),
+              actions: [deleteAction],
+            });
           }
-          const deleteAction: IBrowserUrlSuggestionAction = {
-            id: "browser.favorites.delete",
-            iconClass: ThemeIcon.asClassName(Codicon.trash),
-            tooltip: localize(
-              "browser.removeFavorite",
-              "Remove from Favorites",
-            ),
-            run: () => this._remove(url),
-          };
-          suggestions.push({
-            id: "favorite:" + url,
-            label: url,
-            icon: Codicon.star,
-            apply: (target) => target.navigate(url),
-            actions: [deleteAction],
-          });
-        }
-        return suggestions;
+          return suggestions;
+        });
       },
     };
 
@@ -394,13 +397,15 @@ class ToggleFavoriteAction extends Action2 {
     });
   }
 
-  async run(
+  run(
     accessor: ServicesAccessor,
     browserEditor = accessor.get(IEditorService).activeEditorPane,
   ): Promise<void> {
-    if (browserEditor instanceof BrowserEditor) {
-      browserEditor.getContribution(BrowserFavoritesFeature)?.toggleCurrent();
-    }
+    return asPromise(() => {
+      if (browserEditor instanceof BrowserEditor) {
+        browserEditor.getContribution(BrowserFavoritesFeature)?.toggleCurrent();
+      }
+    });
   }
 }
 

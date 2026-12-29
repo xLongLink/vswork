@@ -380,15 +380,16 @@ class TestBrowserViewModel extends Disposable {
   constructor(url: string, network?: { authority: string }) {
     super();
     this._url = url;
-    const thisTest = this;
+    const getUrl = () => this._url;
+    const isVisible = () => this._visible;
     this.model = {
       id: url,
       network: network,
       get url() {
-        return thisTest._url;
+        return getUrl();
       },
       get visible() {
-        return thisTest._visible;
+        return isVisible();
       },
       onDidNavigate: this._onDidNavigate.event,
       onDidChangeVisibility: this._onDidChangeVisibility.event,

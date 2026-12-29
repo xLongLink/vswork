@@ -243,7 +243,7 @@ export class McpConfigMigrationContribution
     } catch (error) {
       if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
         this.logService.warn(
-          `MCP migration: Failed to parse MCP config from ${settingsFile}:`,
+          `MCP migration: Failed to parse MCP config from ${settingsFile.toString()}:`,
           error,
         );
       }
@@ -265,7 +265,7 @@ export class McpConfigMigrationContribution
       );
     } catch (error) {
       this.logService.warn(
-        `MCP migration: Failed to remove MCP config from ${settingsFile}:`,
+        `MCP migration: Failed to remove MCP config from ${settingsFile.toString()}:`,
         error,
       );
     }

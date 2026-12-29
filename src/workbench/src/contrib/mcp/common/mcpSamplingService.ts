@@ -6,7 +6,7 @@
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asArray } from "@vswork/core/common/arrays.js";
 import { mapFindFirst } from "@vswork/core/common/arraysFind.js";
-import { Sequencer } from "@vswork/core/common/async.js";
+import { asPromise, Sequencer } from "@vswork/core/common/async.js";
 import { decodeBase64 } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -169,7 +169,9 @@ export class McpSamplingService
         },
       };
     } catch (err) {
-      throw McpError.unknown(err);
+      throw McpError.unknown(
+        err instanceof Error ? err : new Error(String(err)),
+      );
     }
   }
 
@@ -282,18 +284,20 @@ export class McpSamplingService
     key: "allowedDuringChat" | "allowedOutsideChat",
   ) {
     return {
-      [localize("mcp.sampling.allow.inSession", "Allow in this Session")]:
-        async () => {
+      [localize("mcp.sampling.allow.inSession", "Allow in this Session")]: () =>
+        asPromise(() => {
           this._sessionSets[key].set(server.definition.id, true);
           return true;
-        },
+        }),
       [localize("mcp.sampling.allow.always", "Always")]: async () => {
         await this.updateConfig(server, (c) => (c[key] = true));
         return true;
       },
-      [localize("mcp.sampling.allow.notNow", "Not Now")]: async () => {
-        this._sessionSets[key].set(server.definition.id, false);
-        return false;
+      [localize("mcp.sampling.allow.notNow", "Not Now")]: () => {
+        return asPromise(() => {
+          this._sessionSets[key].set(server.definition.id, false);
+          return false;
+        });
       },
       [localize("mcp.sampling.allow.never", "Never")]: async () => {
         await this.updateConfig(server, (c) => (c[key] = false));
@@ -345,53 +349,55 @@ export class McpSamplingService
    * Gets the matching model for the MCP server in this context, or
    * a reason why no model could be selected.
    */
-  private async _getMatchingModelInner(
+  private _getMatchingModelInner(
     server: IMcpServer,
     isDuringToolCall: boolean,
     preferences: MCP.ModelPreferences | undefined,
   ): Promise<ModelMatch | string> {
-    const config = this.getConfig(server);
-    // 1. Ensure the server is allowed to sample in this context
-    if (
-      isDuringToolCall &&
-      !config.allowedDuringChat &&
-      !this._sessionSets.allowedDuringChat.has(server.definition.id)
-    ) {
-      return config.allowedDuringChat === undefined
-        ? ModelMatch.UnsureAllowedDuringChat
-        : ModelMatch.NotAllowed;
-    } else if (
-      !isDuringToolCall &&
-      !config.allowedOutsideChat &&
-      !this._sessionSets.allowedOutsideChat.has(server.definition.id)
-    ) {
-      return config.allowedOutsideChat === undefined
-        ? ModelMatch.UnsureAllowedOutsideChat
-        : ModelMatch.NotAllowed;
-    }
-
-    // 2. Get the configured models, or the default free model(s)
-    const foundModelIds =
-      config.allowedModels?.filter(
-        (m) => !!this._languageModelsService.lookupLanguageModel(m),
-      ) || this._getDefaultModels();
-    if (!foundModelIds.length) {
-      return ModelMatch.NoMatchingModel;
-    }
-
-    // 3. If preferences are provided, try to match them from the allowed models
-    if (preferences?.hints) {
-      const found = mapFindFirst(preferences.hints, (hint) =>
-        foundModelIds.find((model) =>
-          model.toLowerCase().includes(hint.name!.toLowerCase()),
-        ),
-      );
-      if (found) {
-        return found;
+    return asPromise(() => {
+      const config = this.getConfig(server);
+      // 1. Ensure the server is allowed to sample in this context
+      if (
+        isDuringToolCall &&
+        !config.allowedDuringChat &&
+        !this._sessionSets.allowedDuringChat.has(server.definition.id)
+      ) {
+        return config.allowedDuringChat === undefined
+          ? ModelMatch.UnsureAllowedDuringChat
+          : ModelMatch.NotAllowed;
+      } else if (
+        !isDuringToolCall &&
+        !config.allowedOutsideChat &&
+        !this._sessionSets.allowedOutsideChat.has(server.definition.id)
+      ) {
+        return config.allowedOutsideChat === undefined
+          ? ModelMatch.UnsureAllowedOutsideChat
+          : ModelMatch.NotAllowed;
       }
-    }
 
-    return foundModelIds[0]; // Return the first matching model
+      // 2. Get the configured models, or the default free model(s)
+      const foundModelIds =
+        config.allowedModels?.filter(
+          (m) => !!this._languageModelsService.lookupLanguageModel(m),
+        ) || this._getDefaultModels();
+      if (!foundModelIds.length) {
+        return ModelMatch.NoMatchingModel;
+      }
+
+      // 3. If preferences are provided, try to match them from the allowed models
+      if (preferences?.hints) {
+        const found = mapFindFirst(preferences.hints, (hint) =>
+          foundModelIds.find((model) =>
+            model.toLowerCase().includes(hint.name!.toLowerCase()),
+          ),
+        );
+        if (found) {
+          return found;
+        }
+      }
+
+      return foundModelIds[0]; // Return the first matching model
+    });
   }
 
   private _getDefaultModels() {

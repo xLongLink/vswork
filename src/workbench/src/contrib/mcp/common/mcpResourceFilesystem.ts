@@ -146,7 +146,7 @@ export class McpResourceFilesystem
 
         stream.end(data);
       },
-      (err) => stream.error(err),
+      (err: Error) => stream.error(err),
     );
 
     return stream;

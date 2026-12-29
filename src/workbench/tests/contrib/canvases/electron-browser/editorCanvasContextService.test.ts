@@ -192,7 +192,7 @@ suite("EditorCanvasContextService", () => {
         );
         const chatEditor: ChatEditor = Object.create(ChatEditor.prototype, {
           widget: { value: widget },
-        });
+        }) as ChatEditor;
         Object.assign(group, {
           activeEditor: chatInput,
           activeEditorPane: chatEditor,
@@ -298,7 +298,7 @@ suite("EditorCanvasContextService", () => {
     URI.from({ scheme: Schemas.vscodeChatEditor, path: "/chat-1" }),
     URI.parse("agent-host-copilotcli:/untitled-1"),
   ]) {
-    test(`recognizes a materialized owner whose editor still uses ${editorResource}`, () => {
+    test(`recognizes a materialized owner whose editor still uses ${editorResource.toString()}`, () => {
       const harness = createHarness();
       const owner = harness.createOwner(
         "materialized",

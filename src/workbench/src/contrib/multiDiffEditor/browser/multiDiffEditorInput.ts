@@ -295,8 +295,8 @@ export class MultiDiffEditorInput
       // to figure out if the editors this input wraps
       // around are opened or not
 
-      async confirm() {
-        return ConfirmResult.DONT_SAVE;
+      confirm() {
+        return Promise.resolve(ConfirmResult.DONT_SAVE);
       },
       showConfirm() {
         return false;
@@ -855,7 +855,7 @@ export class MultiDiffEditorSerializer implements IEditorSerializer {
     serializedEditor: string,
   ): EditorInput | undefined {
     try {
-      const data = parse(serializedEditor) as ISerializedMultiDiffEditorInput;
+      const data = parse<ISerializedMultiDiffEditorInput>(serializedEditor);
       return MultiDiffEditorInput.fromSerialized(data, instantiationService);
     } catch (err) {
       onUnexpectedError(err);

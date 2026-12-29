@@ -80,23 +80,27 @@ export class IssueReporterModel extends Disposable {
       : defaultData;
 
     this._register(
-      addDisposableListener(mainWindow, "message", (event) => {
-        if (
-          event.data &&
-          event.data.sendChannel === "vscode:triggerIssueData"
-        ) {
-          mainWindow.postMessage(
-            {
-              data: {
-                issueBody: this._data.issueDescription,
-                issueTitle: this._data.issueTitle,
+      addDisposableListener(
+        mainWindow,
+        "message",
+        (event: MessageEvent<{ sendChannel?: string }>) => {
+          if (
+            event.data &&
+            event.data.sendChannel === "vscode:triggerIssueData"
+          ) {
+            mainWindow.postMessage(
+              {
+                data: {
+                  issueBody: this._data.issueDescription,
+                  issueTitle: this._data.issueTitle,
+                },
+                replyChannel: "vscode:triggerIssueDataResponse",
               },
-              replyChannel: "vscode:triggerIssueDataResponse",
-            },
-            "*",
-          );
-        }
-      }),
+              "*",
+            );
+          }
+        },
+      ),
     );
   }
 
@@ -222,8 +226,10 @@ ${this.getInfos()}
 
     if (this._data.systemInfo) {
       md += `|CPUs|${this._data.systemInfo.cpus}|
-|GPU Status|${Object.keys(this._data.systemInfo.gpuStatus)
-        .map((key) => `${key}: ${this._data.systemInfo!.gpuStatus[key]}`)
+|GPU Status|${Object.entries(
+        this._data.systemInfo.gpuStatus as Record<string, unknown>,
+      )
+        .map(([key, value]) => `${key}: ${String(value)}`)
         .join("<br>")}|
 |Load (avg)|${this._data.systemInfo.load}|
 |Memory (System)|${this._data.systemInfo.memory}|

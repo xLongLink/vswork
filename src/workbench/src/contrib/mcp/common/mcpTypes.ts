@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import * as McpServerTrust from "./mcpServerTrust.js";
 import { distinct, equals as arraysEqual } from "@vswork/core/common/arrays.js";
 import { assertNever } from "@vswork/core/common/assert.js";
 import { decodeHex, encodeHex, VSBuffer } from "@vswork/core/common/buffer.js";
@@ -187,7 +188,7 @@ export const enum McpCollectionSortOrder {
   RemoteBoost = -50,
 }
 
-export namespace McpCollectionDefinition {
+export declare namespace McpCollectionDefinition {
   export interface FromExtHost {
     readonly id: string;
     readonly label: string;
@@ -197,8 +198,10 @@ export namespace McpCollectionDefinition {
     readonly extensionId: string;
     readonly configTarget: ConfigurationTarget;
   }
-
-  export function equals(
+}
+export const McpCollectionDefinition = {
+  equals(
+    this: void,
     a: McpCollectionDefinition,
     b: McpCollectionDefinition,
   ): boolean {
@@ -211,7 +214,7 @@ export namespace McpCollectionDefinition {
       a.trustBehavior === b.trustBehavior &&
       objectsEqual(a.sandbox, b.sandbox)
     );
-  }
+  },
 
   /**
    * Returns `true` when the collection was discovered from the workspace (its
@@ -220,28 +223,27 @@ export namespace McpCollectionDefinition {
    * extension-contributed collections use a workspace storage scope but are
    * configured at the user level, so they are not workspace-discovered.
    */
-  export function isWorkspaceDiscovered(
+  isWorkspaceDiscovered(
+    this: void,
     collection: McpCollectionDefinition,
   ): boolean {
     return (
       collection.configTarget === ConfigurationTarget.WORKSPACE ||
       collection.configTarget === ConfigurationTarget.WORKSPACE_FOLDER
     );
-  }
+  },
 
   /**
    * Returns `true` when the collection originates from a `.vscode/mcp.json`
    * workspace-folder config, identified by its collection id prefix (the
    * shared `mcp.config.` prefix plus the workspace-folder config id).
    */
-  export function isVscodeMcpJson(
-    collection: McpCollectionDefinition,
-  ): boolean {
+  isVscodeMcpJson(this: void, collection: McpCollectionDefinition): boolean {
     return collection.id.startsWith(
       `${MCP_CONFIGURATION_COLLECTION_ID_PREFIX}${WORKSPACE_FOLDER_CONFIG_ID_PREFIX}`,
     );
-  }
-}
+  },
+} as const;
 
 export interface McpServerDefinition {
   /** Globally-unique, stable ID for this definition */
@@ -352,7 +354,7 @@ function objectsEqualWithUris(one: unknown, other: unknown): boolean {
   return true;
 }
 
-export namespace McpServerDefinition {
+export declare namespace McpServerDefinition {
   export interface Serialized {
     readonly id: string;
     readonly label: string;
@@ -366,14 +368,17 @@ export namespace McpServerDefinition {
     readonly version?: string;
     readonly gallery?: boolean | string;
   }
-
-  export function toSerialized(
+}
+export const McpServerDefinition = {
+  toSerialized(
+    this: void,
     def: McpServerDefinition,
   ): McpServerDefinition.Serialized {
     return def;
-  }
+  },
 
-  export function fromSerialized(
+  fromSerialized(
+    this: void,
     def: McpServerDefinition.Serialized,
   ): McpServerDefinition {
     return {
@@ -393,12 +398,9 @@ export namespace McpServerDefinition {
         : undefined,
       environmentVariableExpansion: def.environmentVariableExpansion,
     };
-  }
+  },
 
-  export function equals(
-    a: McpServerDefinition,
-    b: McpServerDefinition,
-  ): boolean {
+  equals(this: void, a: McpServerDefinition, b: McpServerDefinition): boolean {
     return (
       a.id === b.id &&
       a.label === b.label &&
@@ -417,8 +419,8 @@ export namespace McpServerDefinition {
       a.gallery === b.gallery &&
       a.sandboxEnabled === b.sandboxEnabled
     );
-  }
-}
+  },
+} as const;
 
 /**
  * Expands `${VAR}` and `${VAR:-default}` references with the Copilot CLI's rules, for
@@ -440,20 +442,23 @@ export interface McpServerDefinitionVariableReplacement {
   target: ConfigurationTarget;
 }
 
-export namespace McpServerDefinitionVariableReplacement {
+export declare namespace McpServerDefinitionVariableReplacement {
   export interface Serialized {
     target: ConfigurationTarget;
     section?: string;
     folder?: { name: string; index: number; uri: UriComponents };
   }
-
-  export function toSerialized(
+}
+export const McpServerDefinitionVariableReplacement = {
+  toSerialized(
+    this: void,
     def: McpServerDefinitionVariableReplacement,
   ): McpServerDefinitionVariableReplacement.Serialized {
     return def;
-  }
+  },
 
-  export function fromSerialized(
+  fromSerialized(
+    this: void,
     def: McpServerDefinitionVariableReplacement.Serialized,
   ): McpServerDefinitionVariableReplacement {
     return {
@@ -463,8 +468,8 @@ export namespace McpServerDefinitionVariableReplacement {
         : undefined,
       target: def.target,
     };
-  }
-}
+  },
+} as const;
 
 /** An observable of the auto-starting servers. When 'starting' is empty, the operation is complete. */
 export interface IAutostartResult {
@@ -475,13 +480,13 @@ export interface IAutostartResult {
   >;
 }
 
-export namespace IAutostartResult {
-  export const Empty: IAutostartResult = {
+export const IAutostartResult: { readonly Empty: IAutostartResult } = {
+  Empty: {
     working: false,
     starting: [],
     serversRequiringInteraction: [],
-  };
-}
+  },
+};
 
 export interface IMcpService {
   _serviceBrand: undefined;
@@ -570,18 +575,7 @@ export interface IMcpServerStartOpts {
   errorOnUserInteraction?: boolean;
 }
 
-export namespace McpServerTrust {
-  export const enum Kind {
-    /** The server is trusted */
-    Trusted,
-    /** The server is trusted as long as its nonce matches */
-    TrustedOnNonce,
-    /** The server trust was denied. */
-    Untrusted,
-    /** The server is not yet trusted or untrusted. */
-    Unknown,
-  }
-}
+export { McpServerTrust };
 
 export interface IMcpServer extends IDisposable {
   readonly collection: McpCollectionReference;
@@ -723,7 +717,7 @@ export const mcpPromptReplaceSpecialChars = (s: string) =>
 export const mcpPromptPrefix = (definition: McpDefinitionReference) =>
   `/mcp.` + mcpPromptReplaceSpecialChars(definition.label);
 
-export interface IMcpPromptMessage extends MCP.PromptMessage {}
+export type IMcpPromptMessage = MCP.PromptMessage;
 
 export interface IMcpToolCallContext {
   chatSessionResource: URI | undefined;
@@ -909,7 +903,7 @@ export interface McpServerTransportHTTP {
 
 export type McpServerLaunch = McpServerTransportStdio | McpServerTransportHTTP;
 
-export namespace McpServerLaunch {
+export declare namespace McpServerLaunch {
   export type Serialized =
     | {
         type: McpServerTransportType.HTTP;
@@ -928,14 +922,17 @@ export namespace McpServerLaunch {
         envFile: string | undefined;
         sandbox: IMcpSandboxConfiguration | undefined;
       };
-
-  export function toSerialized(
+}
+export const McpServerLaunch = {
+  toSerialized(
+    this: void,
     launch: McpServerLaunch,
   ): McpServerLaunch.Serialized {
     return launch;
-  }
+  },
 
-  export function fromSerialized(
+  fromSerialized(
+    this: void,
     launch: McpServerLaunch.Serialized,
   ): McpServerLaunch {
     switch (launch.type) {
@@ -959,10 +956,11 @@ export namespace McpServerLaunch {
           sandbox: launch.sandbox,
         };
     }
-  }
+  },
 
   /** Converts an MCP server configuration into the shared launch representation. */
-  export function fromServerConfiguration(
+  fromServerConfiguration(
+    this: void,
     configuration: IMcpServerConfiguration,
     sandbox?: IMcpSandboxConfiguration,
   ): McpServerLaunch | undefined {
@@ -991,44 +989,43 @@ export namespace McpServerLaunch {
     } catch {
       return undefined;
     }
-  }
+  },
 
-  export async function hash(launch: McpServerLaunch): Promise<string> {
+  async hash(launch: McpServerLaunch): Promise<string> {
     const nonce = await crypto.subtle.digest(
       "SHA-256",
       new TextEncoder().encode(JSON.stringify(launch)),
     );
     return encodeHex(VSBuffer.wrap(new Uint8Array(nonce)));
+  },
+} as const;
+function mergeSandboxConfiguration(
+  root: IMcpSandboxConfiguration | undefined,
+  server: IMcpSandboxConfiguration | undefined,
+): IMcpSandboxConfiguration | undefined {
+  if (!root) {
+    return server;
   }
-
-  function mergeSandboxConfiguration(
-    root: IMcpSandboxConfiguration | undefined,
-    server: IMcpSandboxConfiguration | undefined,
-  ): IMcpSandboxConfiguration | undefined {
-    if (!root) {
-      return server;
-    }
-    return {
-      network: {
-        allowedDomains: distinct(server?.network?.allowedDomains ?? []),
-        deniedDomains: distinct([
-          ...(root.network?.deniedDomains ?? []),
-          ...(server?.network?.deniedDomains ?? []),
-        ]),
-      },
-      filesystem: {
-        allowWrite: distinct(server?.filesystem?.allowWrite ?? []),
-        denyRead: distinct([
-          ...(root.filesystem?.denyRead ?? []),
-          ...(server?.filesystem?.denyRead ?? []),
-        ]),
-        denyWrite: distinct([
-          ...(root.filesystem?.denyWrite ?? []),
-          ...(server?.filesystem?.denyWrite ?? []),
-        ]),
-      },
-    };
-  }
+  return {
+    network: {
+      allowedDomains: distinct(server?.network?.allowedDomains ?? []),
+      deniedDomains: distinct([
+        ...(root.network?.deniedDomains ?? []),
+        ...(server?.network?.deniedDomains ?? []),
+      ]),
+    },
+    filesystem: {
+      allowWrite: distinct(server?.filesystem?.allowWrite ?? []),
+      denyRead: distinct([
+        ...(root.filesystem?.denyRead ?? []),
+        ...(server?.filesystem?.denyRead ?? []),
+      ]),
+      denyWrite: distinct([
+        ...(root.filesystem?.denyWrite ?? []),
+        ...(server?.filesystem?.denyWrite ?? []),
+      ]),
+    },
+  };
 }
 
 /**
@@ -1078,11 +1075,13 @@ export interface IMcpServerConnection extends IDisposable {
 export interface IMcpClientMethods {
   /** Handler for `sampling/createMessage` */
   createMessageRequestHandler?(
+    this: void,
     req: MCP.CreateMessageRequest["params"],
     token?: CancellationToken,
   ): Promise<MCP.CreateMessageResult>;
   /** Handler for `elicitation/create` */
   elicitationRequestHandler?(
+    this: void,
     req: MCP.ElicitRequest["params"],
     token?: CancellationToken,
   ): Promise<MCP.ElicitResult>;
@@ -1092,50 +1091,20 @@ export interface IMcpClientMethods {
  * McpConnectionState is the state of the underlying connection and is
  * communicated e.g. from the extension host to the renderer.
  */
-export namespace McpConnectionState {
-  export const enum Kind {
-    Stopped,
-    Starting,
-    Running,
-    Error,
+enum McpConnectionStateKind {
+  Stopped,
+  Starting,
+  Running,
+  Error,
+}
+export declare namespace McpConnectionState {
+  export type Kind = McpConnectionStateKind;
+  export namespace Kind {
+    export type Stopped = McpConnectionStateKind.Stopped;
+    export type Starting = McpConnectionStateKind.Starting;
+    export type Running = McpConnectionStateKind.Running;
+    export type Error = McpConnectionStateKind.Error;
   }
-
-  export const toString = (s: McpConnectionState): string => {
-    switch (s.state) {
-      case Kind.Stopped:
-        return localize("mcpstate.stopped", "Stopped");
-      case Kind.Starting:
-        return localize("mcpstate.starting", "Starting");
-      case Kind.Running:
-        return localize("mcpstate.running", "Running");
-      case Kind.Error:
-        return localize("mcpstate.error", "Error {0}", s.message);
-      default:
-        assertNever(s);
-    }
-  };
-
-  export const toKindString = (s: McpConnectionState.Kind): string => {
-    switch (s) {
-      case Kind.Stopped:
-        return "stopped";
-      case Kind.Starting:
-        return "starting";
-      case Kind.Running:
-        return "running";
-      case Kind.Error:
-        return "error";
-      default:
-        assertNever(s);
-    }
-  };
-
-  /** Returns if the MCP state is one where starting a new server is valid */
-  export const canBeStarted = (s: Kind) =>
-    s === Kind.Error || s === Kind.Stopped;
-
-  /** Gets whether the state is a running state. */
-  export const isRunning = (s: McpConnectionState) => !canBeStarted(s.state);
 
   export interface Stopped {
     readonly state: Kind.Stopped;
@@ -1158,6 +1127,47 @@ export namespace McpConnectionState {
   }
 }
 
+export const McpConnectionState = {
+  Kind: McpConnectionStateKind,
+  toString: (s: McpConnectionState): string => {
+    switch (s.state) {
+      case McpConnectionState.Kind.Stopped:
+        return localize("mcpstate.stopped", "Stopped");
+      case McpConnectionState.Kind.Starting:
+        return localize("mcpstate.starting", "Starting");
+      case McpConnectionState.Kind.Running:
+        return localize("mcpstate.running", "Running");
+      case McpConnectionState.Kind.Error:
+        return localize("mcpstate.error", "Error {0}", s.message);
+      default:
+        assertNever(s);
+    }
+  },
+
+  toKindString: (s: McpConnectionState.Kind): string => {
+    switch (s) {
+      case McpConnectionState.Kind.Stopped:
+        return "stopped";
+      case McpConnectionState.Kind.Starting:
+        return "starting";
+      case McpConnectionState.Kind.Running:
+        return "running";
+      case McpConnectionState.Kind.Error:
+        return "error";
+      default:
+        assertNever(s);
+    }
+  },
+
+  /** Returns if the MCP state is one where starting a new server is valid */
+  canBeStarted: (s: McpConnectionState.Kind) =>
+    s === McpConnectionState.Kind.Error ||
+    s === McpConnectionState.Kind.Stopped,
+
+  /** Gets whether the state is a running state. */
+  isRunning: (s: McpConnectionState) =>
+    !McpConnectionState.canBeStarted(s.state),
+} as const;
 export type McpConnectionState =
   | McpConnectionState.Stopped
   | McpConnectionState.Starting
@@ -1341,7 +1351,7 @@ export class McpServerContainers extends Disposable {
     @IMcpWorkbenchService mcpWorkbenchService: IMcpWorkbenchService,
   ) {
     super();
-    this._register(mcpWorkbenchService.onChange(this.update, this));
+    this._register(mcpWorkbenchService.onChange(this.update.bind(this)));
   }
 
   set mcpServer(extension: IWorkbenchMcpServer | null) {
@@ -1371,62 +1381,61 @@ export const HasInstalledMcpServersContext = new RawContextKey<boolean>(
 );
 export const InstalledMcpServersViewId = "workbench.views.mcp.installed";
 
-export namespace McpResourceURI {
-  export const scheme = "mcp-resource";
+const scheme = "mcp-resource";
 
-  // Random placeholder for empty authorities, otherwise they're represente as
-  // `scheme//path/here` in the URI which would get normalized to `scheme/path/here`.
-  const emptyAuthorityPlaceholder = "dylo78gyp"; // chosen by a fair dice roll. Guaranteed to be random.
+// Random placeholder for empty authorities, otherwise they're represente as
+// `scheme//path/here` in the URI which would get normalized to `scheme/path/here`.
+const emptyAuthorityPlaceholder = "dylo78gyp"; // chosen by a fair dice roll. Guaranteed to be random.
 
-  export function fromServer(
-    def: McpDefinitionReference,
-    resourceURI: URI | string,
-  ): URI {
-    if (typeof resourceURI === "string") {
-      resourceURI = URI.parse(resourceURI);
-    }
-    return resourceURI.with({
-      scheme,
-      authority: encodeHex(VSBuffer.fromString(def.id)),
-      path:
-        [
-          "",
-          resourceURI.scheme,
-          resourceURI.authority || emptyAuthorityPlaceholder,
-        ].join("/") + resourceURI.path,
-    });
+function fromServer(
+  def: McpDefinitionReference,
+  resourceURI: URI | string,
+): URI {
+  if (typeof resourceURI === "string") {
+    resourceURI = URI.parse(resourceURI);
   }
-
-  export function toServer(uri: URI | string): {
-    definitionId: string;
-    resourceURL: URL;
-  } {
-    if (typeof uri === "string") {
-      uri = URI.parse(uri);
-    }
-    if (uri.scheme !== scheme) {
-      throw new Error(`Invalid MCP resource URI: ${uri.toString()}`);
-    }
-    const parts = uri.path.split("/");
-    if (parts.length < 3) {
-      throw new Error(`Invalid MCP resource URI: ${uri.toString()}`);
-    }
-    const [, serverScheme, authority, ...path] = parts;
-
-    // URI cannot correctly stringify empty authorities (#250905) so we use URL instead to construct
-    const url = new URL(
-      `${serverScheme}://${authority.toLowerCase() === emptyAuthorityPlaceholder ? "" : authority}`,
-    );
-    url.pathname = path.length ? "/" + path.join("/") : "";
-    url.search = uri.query;
-    url.hash = uri.fragment;
-
-    return {
-      definitionId: decodeHex(uri.authority).toString(),
-      resourceURL: url,
-    };
-  }
+  return resourceURI.with({
+    scheme,
+    authority: encodeHex(VSBuffer.fromString(def.id)),
+    path:
+      [
+        "",
+        resourceURI.scheme,
+        resourceURI.authority || emptyAuthorityPlaceholder,
+      ].join("/") + resourceURI.path,
+  });
 }
+
+function toServer(uri: URI | string): {
+  definitionId: string;
+  resourceURL: URL;
+} {
+  if (typeof uri === "string") {
+    uri = URI.parse(uri);
+  }
+  if (uri.scheme !== scheme) {
+    throw new Error(`Invalid MCP resource URI: ${uri.toString()}`);
+  }
+  const parts = uri.path.split("/");
+  if (parts.length < 3) {
+    throw new Error(`Invalid MCP resource URI: ${uri.toString()}`);
+  }
+  const [, serverScheme, authority, ...path] = parts;
+
+  // URI cannot correctly stringify empty authorities (#250905) so we use URL instead to construct
+  const url = new URL(
+    `${serverScheme}://${authority.toLowerCase() === emptyAuthorityPlaceholder ? "" : authority}`,
+  );
+  url.pathname = path.length ? "/" + path.join("/") : "";
+  url.search = uri.query;
+  url.hash = uri.fragment;
+
+  return {
+    definitionId: decodeHex(uri.authority).toString(),
+    resourceURL: url,
+  };
+}
+export const McpResourceURI = { scheme, fromServer, toServer } as const;
 
 /** Warning: this enum is cached in `mcpServer.ts` and all changes MUST only be additive. */
 export const enum McpCapability {

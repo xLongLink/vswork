@@ -14,7 +14,7 @@ registerThemingParticipant((theme, collector) => {
   const background = getModernSideBarBackground(theme);
   if (background) {
     collector.addRule(
-      `.monaco-workbench.modern-ui { --modern-ui-opaque-sidebar-background: ${background}; }`,
+      `.monaco-workbench.modern-ui { --modern-ui-opaque-sidebar-background: ${background.toString()}; }`,
     );
   }
 

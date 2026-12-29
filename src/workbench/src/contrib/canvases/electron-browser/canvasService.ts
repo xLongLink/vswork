@@ -358,7 +358,7 @@ export class CanvasService extends Disposable implements ICanvasService {
             ) {
               if (presentation || existingInput) {
                 this.logService.trace(
-                  `[Canvas] Reconcile keeps ${key} closed: visible=${visible} workingSetPresented=${workingSetPresented} (applying=${applyingWorkingSet} restoring=${restoring} owner=${workingSetOwner}) source=${canvas.source !== undefined} dismissed=${!!dismissed} opened=${presentation?.opened} hasInput=${!!existingInput}`,
+                  `[Canvas] Reconcile keeps ${key} closed: visible=${visible} workingSetPresented=${workingSetPresented} (applying=${applyingWorkingSet} restoring=${restoring} owner=${workingSetOwner?.sessionResource.toString()}) source=${canvas.source !== undefined} dismissed=${!!dismissed} opened=${presentation?.opened} hasInput=${!!existingInput}`,
                 );
               }
               continue;
@@ -402,7 +402,10 @@ export class CanvasService extends Disposable implements ICanvasService {
                 ((modalActive || context.background === true) && !freshRequest),
               context.background === true,
             ).catch((error) =>
-              this.reportError("Failed to reveal canvas", error),
+              this.reportError(
+                "Failed to reveal canvas",
+                error instanceof Error ? error : new Error(String(error)),
+              ),
             );
           }
         }
@@ -454,7 +457,10 @@ export class CanvasService extends Disposable implements ICanvasService {
               `[Canvas] Closing ${key}: enabled=${enabled} followsVisibleOwner=${followsVisibleOwner} ownerGone=${knownOwners.has(canvasOwnerKey(input.reference)) && !liveKeys.has(key)}`,
             );
             void this.closeInput(key, input).catch((error) =>
-              this.reportError("Failed to close canvas", error),
+              this.reportError(
+                "Failed to close canvas",
+                error instanceof Error ? error : new Error(String(error)),
+              ),
             );
           }
         }
@@ -502,7 +508,10 @@ export class CanvasService extends Disposable implements ICanvasService {
             });
           if (!presentable) {
             void this.closeInput(key, input, false, true).catch((error) =>
-              this.reportError("Failed to close canvas", error),
+              this.reportError(
+                "Failed to close canvas",
+                error instanceof Error ? error : new Error(String(error)),
+              ),
             );
           }
         }
@@ -1289,7 +1298,10 @@ export class CanvasService extends Disposable implements ICanvasService {
     for (const [key, input] of this.inputs) {
       if (isCanvasOwner(input.reference, owner)) {
         void this.closeInput(key, input).catch((error) =>
-          this.reportError("Failed to close canvas", error),
+          this.reportError(
+            "Failed to close canvas",
+            error instanceof Error ? error : new Error(String(error)),
+          ),
         );
       }
     }
@@ -1401,7 +1413,10 @@ export class CanvasService extends Disposable implements ICanvasService {
     this.deleteDismissed(key);
     if (input) {
       void this.closeInput(key, input).catch((error) =>
-        this.reportError("Failed to close canvas", error),
+        this.reportError(
+          "Failed to close canvas",
+          error instanceof Error ? error : new Error(String(error)),
+        ),
       );
     } else {
       this.deletePresentation(key);

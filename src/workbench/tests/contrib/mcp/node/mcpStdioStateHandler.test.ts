@@ -36,11 +36,11 @@ suite("McpStdioStateHandler", () => {
       ),
       output: new Promise<string>((resolve, reject) => {
         let output = "";
-        child.stderr.setEncoding("utf-8").on("data", (data) => {
-          output += data.toString();
+        child.stderr.setEncoding("utf-8").on("data", (data: string) => {
+          output += data;
         });
-        child.stdout.setEncoding("utf-8").on("data", (data) => {
-          output += data.toString();
+        child.stdout.setEncoding("utf-8").on("data", (data: string) => {
+          output += data;
         });
         child.on("error", reject);
         child.on("close", () => resolve(output));

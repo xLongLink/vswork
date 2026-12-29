@@ -353,7 +353,9 @@ suite("BrowserEditorInput", () => {
             network: "host",
           },
         }),
-        roundTrip: restore(JSON.parse(serializer.serialize(current)!)),
+        roundTrip: restore(
+          JSON.parse(serializer.serialize(current)!) as object,
+        ),
       },
       {
         missing: undefined,

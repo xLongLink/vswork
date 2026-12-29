@@ -308,9 +308,7 @@ suite("NativeIssueFormService reporter windows", () => {
   function createService(location?: "editor" | "window", wizard = true) {
     const instantiation = workbenchInstantiationService(undefined, store);
     for (const ctor of [NativeIssueFormService, IssueReporterController]) {
-      for (const dependency of _util.getServiceDependencies(
-        ctor as typeof ctor & _util.DI_TARGET_OBJ,
-      )) {
+      for (const dependency of _util.getServiceDependencies(ctor)) {
         if (
           dependency.id !== IInstantiationService &&
           dependency.id !== IKeybindingService &&

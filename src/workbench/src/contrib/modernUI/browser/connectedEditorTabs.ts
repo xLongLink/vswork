@@ -21,7 +21,7 @@ registerThemingParticipant((theme, collector) => {
   const background = theme.getColor(editorBackground);
   if (background) {
     collector.addRule(
-      `${connectedTabsSelector} { --modern-ui-connected-tab-surface: ${background}; }`,
+      `${connectedTabsSelector} { --modern-ui-connected-tab-surface: ${background.toString()}; }`,
     );
   }
 
@@ -33,7 +33,7 @@ registerThemingParticipant((theme, collector) => {
       : defaultStripColor;
   if (defaultStripBackground) {
     collector.addRule(
-      `${connectedTabsSelector} { --modern-ui-connected-tab-strip-background: ${defaultStripBackground}; }`,
+      `${connectedTabsSelector} { --modern-ui-connected-tab-strip-background: ${defaultStripBackground.toString()}; }`,
     );
   }
 
@@ -41,7 +41,7 @@ registerThemingParticipant((theme, collector) => {
   if (defaultStripBackground && hoverBackground) {
     // Flatten against the strip, not the document, so the action mask and pill paint one surface.
     collector.addRule(
-      `${connectedTabsSelector} { --modern-ui-connected-tab-upper-hover-background: ${hoverBackground.makeOpaque(defaultStripBackground)}; }`,
+      `${connectedTabsSelector} { --modern-ui-connected-tab-upper-hover-background: ${hoverBackground.makeOpaque(defaultStripBackground).toString()}; }`,
     );
   }
 
@@ -55,15 +55,15 @@ registerThemingParticipant((theme, collector) => {
   const sharedEditorTabStripsSelector = `${connectedTabsSelector} .modern-ui-editor-tab-strip, ${connectedTabsSelector}.agent-sessions-workbench .part.panel.bottom.panel-labels`;
   if (editorStripBackground) {
     collector.addRule(
-      `${connectedEditorTabsSelector} { --modern-ui-connected-tab-strip-background: ${editorStripBackground}; }`,
+      `${connectedEditorTabsSelector} { --modern-ui-connected-tab-strip-background: ${editorStripBackground.toString()}; }`,
     );
     collector.addRule(
-      `${sharedEditorTabStripsSelector} { --modern-ui-connected-tab-strip-background: ${editorStripBackground}; }`,
+      `${sharedEditorTabStripsSelector} { --modern-ui-connected-tab-strip-background: ${editorStripBackground.toString()}; }`,
     );
   }
   if (editorStripBackground && hoverBackground) {
     collector.addRule(
-      `${connectedEditorTabsSelector} { --modern-ui-connected-tab-upper-hover-background: ${hoverBackground.makeOpaque(editorStripBackground)}; }`,
+      `${connectedEditorTabsSelector} { --modern-ui-connected-tab-upper-hover-background: ${hoverBackground.makeOpaque(editorStripBackground).toString()}; }`,
     );
   }
 
@@ -81,14 +81,14 @@ registerThemingParticipant((theme, collector) => {
   if (customizedStripBackground) {
     const editorSelector = `${connectedEditorTabsSelector} .part.editor`;
     collector.addRule(
-      `${editorSelector} { --modern-ui-connected-tab-strip-background: ${customizedStripBackground}; }`,
+      `${editorSelector} { --modern-ui-connected-tab-strip-background: ${customizedStripBackground.toString()}; }`,
     );
     collector.addRule(
-      `${sharedEditorTabStripsSelector} { --modern-ui-connected-tab-strip-background: ${customizedStripBackground}; }`,
+      `${sharedEditorTabStripsSelector} { --modern-ui-connected-tab-strip-background: ${customizedStripBackground.toString()}; }`,
     );
     if (hoverBackground) {
       collector.addRule(
-        `${editorSelector} { --modern-ui-connected-tab-upper-hover-background: ${hoverBackground.makeOpaque(customizedStripBackground)}; }`,
+        `${editorSelector} { --modern-ui-connected-tab-upper-hover-background: ${hoverBackground.makeOpaque(customizedStripBackground).toString()}; }`,
       );
     }
   }

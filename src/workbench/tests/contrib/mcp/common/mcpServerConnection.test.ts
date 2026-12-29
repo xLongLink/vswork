@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from "assert";
-import { raceTimeout, timeout } from "@vswork/core/common/async.js";
+import { asPromise, raceTimeout, timeout } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
   autorun,
@@ -56,7 +56,7 @@ class TestMcpHostDelegate extends Disposable implements IMcpHostDelegate {
   private _canStartValue = true;
 
   priority = 0;
-  resolvePolicyVariables = async () => ({});
+  resolvePolicyVariables = () => asPromise(() => ({}));
 
   constructor() {
     super();

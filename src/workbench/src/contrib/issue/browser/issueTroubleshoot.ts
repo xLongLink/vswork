@@ -87,8 +87,7 @@ class TroubleShootState {
       return undefined;
     }
     try {
-      interface Raw extends TroubleShootState {}
-      const data: Raw = JSON.parse(raw);
+      const data = JSON.parse(raw) as TroubleShootState;
       if (
         (data.stage === TroubleshootStage.EXTENSIONS ||
           data.stage === TroubleshootStage.WORKBENCH) &&

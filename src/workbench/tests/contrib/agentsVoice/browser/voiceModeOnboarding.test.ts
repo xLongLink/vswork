@@ -673,7 +673,7 @@ suite("Voice Mode onboarding", () => {
                 }
                 store(key, value, scope, target2);
               }
-            : Reflect.get(target, property, receiver),
+            : (Reflect.get(target, property, receiver) as unknown),
       }),
     );
 

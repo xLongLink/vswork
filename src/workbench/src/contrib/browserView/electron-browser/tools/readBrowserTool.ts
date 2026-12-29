@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -60,19 +61,23 @@ export class ReadBrowserTool implements IToolImpl {
     @IPlaywrightService private readonly playwrightService: IPlaywrightService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const link = createBrowserPageLink(_context.parameters.pageId);
-    return {
-      invocationMessage: new MarkdownString(
-        localize("browser.read.invocation", "Reading {0}", link),
-      ),
-      pastTenseMessage: new MarkdownString(
-        localize("browser.read.past", "Read {0}", link),
-      ),
-    };
+    return asPromise(() => {
+      const link = createBrowserPageLink(
+        (_context.parameters as IReadBrowserToolParams).pageId,
+      );
+      return {
+        invocationMessage: new MarkdownString(
+          localize("browser.read.invocation", "Reading {0}", link),
+        ),
+        pastTenseMessage: new MarkdownString(
+          localize("browser.read.past", "Read {0}", link),
+        ),
+      };
+    });
   }
 
   async invoke(

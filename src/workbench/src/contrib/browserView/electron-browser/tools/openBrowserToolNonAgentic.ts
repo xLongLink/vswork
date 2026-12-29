@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { localize } from "@vswork/core/nls.js";
 import { logBrowserOpen } from "@vswork/platform/browserView/common/browserViewTelemetry.js";
@@ -51,44 +52,46 @@ export class OpenBrowserToolNonAgentic implements IToolImpl {
     private readonly browserViewService: IBrowserViewWorkbenchService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const params = context.parameters as IOpenBrowserToolParams;
+    return asPromise(() => {
+      const params = context.parameters as IOpenBrowserToolParams;
 
-    if (!params.url) {
-      throw new Error('The "url" parameter is required.');
-    }
-    const parsed = URL.parse(params.url);
-    if (!parsed) {
-      throw new Error("You must provide a complete, valid URL.");
-    }
+      if (!params.url) {
+        throw new Error('The "url" parameter is required.');
+      }
+      const parsed = URL.parse(params.url);
+      if (!parsed) {
+        throw new Error("You must provide a complete, valid URL.");
+      }
 
-    return {
-      invocationMessage: localize(
-        "browser.open.nonAgentic.invocation",
-        "Opening browser page at {0}",
-        parsed.href,
-      ),
-      pastTenseMessage: localize(
-        "browser.open.nonAgentic.past",
-        "Opened browser page at {0}",
-        parsed.href,
-      ),
-      confirmationMessages: {
-        title: localize(
-          "browser.open.nonAgentic.confirmTitle",
-          "Open Browser Page?",
-        ),
-        message: localize(
-          "browser.open.nonAgentic.confirmMessage",
-          "This will open {0} in the integrated browser. The agent will not be able to read its contents.",
+      return {
+        invocationMessage: localize(
+          "browser.open.nonAgentic.invocation",
+          "Opening browser page at {0}",
           parsed.href,
         ),
-        allowAutoConfirm: true,
-      },
-    };
+        pastTenseMessage: localize(
+          "browser.open.nonAgentic.past",
+          "Opened browser page at {0}",
+          parsed.href,
+        ),
+        confirmationMessages: {
+          title: localize(
+            "browser.open.nonAgentic.confirmTitle",
+            "Open Browser Page?",
+          ),
+          message: localize(
+            "browser.open.nonAgentic.confirmMessage",
+            "This will open {0} in the integrated browser. The agent will not be able to read its contents.",
+            parsed.href,
+          ),
+          allowAutoConfirm: true,
+        },
+      };
+    });
   }
 
   async invoke(

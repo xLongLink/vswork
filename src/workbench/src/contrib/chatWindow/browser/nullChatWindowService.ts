@@ -35,25 +35,25 @@ export class NullChatWindowService implements IChatWindowService {
     throw new Error(unavailableMessage);
   }
 
-  async open(
+  open(
     _chat: URI,
     _options?: IChatWindowOpenOptions,
   ): Promise<IChatWindow | undefined> {
-    throw new Error(unavailableMessage);
+    return Promise.reject(new Error(unavailableMessage));
   }
 
   getWindow(_windowId: number): IChatWindow | undefined {
     return undefined;
   }
 
-  async moveToMainWindow(_window: IChatWindow): Promise<void> {
-    throw new Error(unavailableMessage);
+  moveToMainWindow(_window: IChatWindow): Promise<void> {
+    return Promise.reject(new Error(unavailableMessage));
   }
 
-  async openNewChat(
+  openNewChat(
     _window: IChatWindow,
     _options?: IChatWindowNewChatOptions,
   ): Promise<void> {
-    throw new Error(unavailableMessage);
+    return Promise.reject(new Error(unavailableMessage));
   }
 }

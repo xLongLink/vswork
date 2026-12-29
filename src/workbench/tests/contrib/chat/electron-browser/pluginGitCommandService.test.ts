@@ -286,7 +286,9 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
     const sessionLookups: string[][] = [];
     const authenticationService: Partial<IAuthenticationService> = {
       getSessions: async (_providerId, scopes) => {
-        sessionLookups.push(Array.isArray(scopes) ? [...scopes] : []);
+        sessionLookups.push(
+          Array.isArray(scopes) ? [...(scopes as readonly string[])] : [],
+        );
         return createAuthenticationService("github-token").getSessions(
           "github",
           ["repo"],

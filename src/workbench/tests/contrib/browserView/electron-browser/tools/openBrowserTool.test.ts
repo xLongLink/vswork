@@ -445,7 +445,7 @@ suite("OpenBrowserTool", () => {
             sharingState: BrowserViewSharingState.Shared,
           }),
         },
-      });
+      }) as BrowserEditorInput;
     const pages = [
       page("local-page", undefined),
       page("remote-page", { authority: "remote" }),
@@ -518,7 +518,7 @@ suite("OpenBrowserTool", () => {
         model: { value: model },
         resolve: { value: () => Promise.resolve(model) },
       },
-    );
+    ) as BrowserEditorInput;
     const sessionResource = URI.parse("chat:session");
     const request = upcastPartial<IChatRequestModel>({ id: "request" });
     const result: { appended: number; created: number } = {

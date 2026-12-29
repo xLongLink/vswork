@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   $,
   addDisposableListener,
@@ -179,7 +180,7 @@ class BrowserEmulationToolbar extends Disposable {
         swapDimensionsLabel,
         ThemeIcon.asClassName(Codicon.arrowSwap),
         false,
-        async () => this._feature.swapDimensions(),
+        () => asPromise(() => this._feature.swapDimensions()),
       ),
     );
     const swapDimensionsBar = this._register(

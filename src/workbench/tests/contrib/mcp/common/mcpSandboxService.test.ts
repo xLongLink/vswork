@@ -147,7 +147,7 @@ suite("MCP Sandbox Service", () => {
     ): Promise<IMcpSandboxConfiguration> => {
       const configFile = await launchServer(cwd, configTarget, sandbox, label);
       const contents = await fileService.readFile(configFile);
-      return JSON.parse(contents.value.toString());
+      return JSON.parse(contents.value.toString()) as IMcpSandboxConfiguration;
     };
 
     return {
@@ -492,9 +492,9 @@ suite("MCP Sandbox Service", () => {
     const persisted = await Promise.all(
       configFiles.map(async (file) => {
         const contents = await fileService.readFile(file);
-        const config: IMcpSandboxConfiguration = JSON.parse(
+        const config = JSON.parse(
           contents.value.toString(),
-        );
+        ) as IMcpSandboxConfiguration;
         return config.filesystem?.allowWrite;
       }),
     );

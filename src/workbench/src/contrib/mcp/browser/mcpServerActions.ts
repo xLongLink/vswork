@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ActionViewItem,
@@ -747,14 +748,16 @@ export class EnableMcpServerGloballyAction extends McpServerAction {
     this.enabled = isContributionDisabled(enablement);
   }
 
-  override async run(): Promise<void> {
-    if (!this.mcpServer) {
-      return;
-    }
-    this.mcpService.enablementModel.setEnabled(
-      this.mcpServer.id,
-      ContributionEnablementState.EnabledProfile,
-    );
+  override run(): Promise<void> {
+    return asPromise(() => {
+      if (!this.mcpServer) {
+        return;
+      }
+      this.mcpService.enablementModel.setEnabled(
+        this.mcpServer.id,
+        ContributionEnablementState.EnabledProfile,
+      );
+    });
   }
 }
 
@@ -796,14 +799,16 @@ export class EnableMcpServerForWorkspaceAction extends McpServerAction {
     this.enabled = isContributionDisabled(enablement);
   }
 
-  override async run(): Promise<void> {
-    if (!this.mcpServer) {
-      return;
-    }
-    this.mcpService.enablementModel.setEnabled(
-      this.mcpServer.id,
-      ContributionEnablementState.EnabledWorkspace,
-    );
+  override run(): Promise<void> {
+    return asPromise(() => {
+      if (!this.mcpServer) {
+        return;
+      }
+      this.mcpService.enablementModel.setEnabled(
+        this.mcpServer.id,
+        ContributionEnablementState.EnabledWorkspace,
+      );
+    });
   }
 }
 
@@ -838,14 +843,16 @@ export class DisableMcpServerGloballyAction extends McpServerAction {
     this.enabled = isContributionEnabled(enablement);
   }
 
-  override async run(): Promise<void> {
-    if (!this.mcpServer) {
-      return;
-    }
-    this.mcpService.enablementModel.setEnabled(
-      this.mcpServer.id,
-      ContributionEnablementState.DisabledProfile,
-    );
+  override run(): Promise<void> {
+    return asPromise(() => {
+      if (!this.mcpServer) {
+        return;
+      }
+      this.mcpService.enablementModel.setEnabled(
+        this.mcpServer.id,
+        ContributionEnablementState.DisabledProfile,
+      );
+    });
   }
 }
 
@@ -887,14 +894,16 @@ export class DisableMcpServerForWorkspaceAction extends McpServerAction {
     this.enabled = isContributionEnabled(enablement);
   }
 
-  override async run(): Promise<void> {
-    if (!this.mcpServer) {
-      return;
-    }
-    this.mcpService.enablementModel.setEnabled(
-      this.mcpServer.id,
-      ContributionEnablementState.DisabledWorkspace,
-    );
+  override run(): Promise<void> {
+    return asPromise(() => {
+      if (!this.mcpServer) {
+        return;
+      }
+      this.mcpService.enablementModel.setEnabled(
+        this.mcpServer.id,
+        ContributionEnablementState.DisabledWorkspace,
+      );
+    });
   }
 }
 

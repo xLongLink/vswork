@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { focusWebContentsViewContainer } from "./webContentsViewHost.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/browser.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -76,12 +77,6 @@ export enum BrowserActionGroup {
   Data = "4_data",
   Settings = "5_settings",
 }
-
-/**
- * Get the original implementation of HTMLElement focus (without window auto-focusing)
- * before it gets overridden by the workbench.
- */
-const originalHtmlElementFocus = HTMLElement.prototype.focus;
 
 /**
  * Base class for browser editor services that track the model lifecycle.
@@ -763,8 +758,7 @@ export class BrowserEditor extends EditorPane {
    * Make the browser container the active element without moving focus from the browser view.
    */
   ensureBrowserFocus(): void {
-    originalHtmlElementFocus.call(this._browserContainer);
-    this.window.document.getSelection()?.removeAllRanges();
+    focusWebContentsViewContainer(this._browserContainer);
   }
 
   /**

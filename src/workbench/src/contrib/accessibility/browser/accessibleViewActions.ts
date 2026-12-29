@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import {
@@ -363,8 +364,10 @@ class AccessibilityHelpConfigureKeybindingsAction extends Action2 {
       ),
     });
   }
-  async run(accessor: ServicesAccessor): Promise<void> {
-    accessor.get(IAccessibleViewService).configureKeybindings(true);
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      accessor.get(IAccessibleViewService).configureKeybindings(true);
+    });
   }
 }
 registerAction2(AccessibilityHelpConfigureKeybindingsAction);
@@ -396,8 +399,10 @@ class AccessibilityHelpConfigureAssignedKeybindingsAction extends Action2 {
       ),
     });
   }
-  async run(accessor: ServicesAccessor): Promise<void> {
-    accessor.get(IAccessibleViewService).configureKeybindings(false);
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      accessor.get(IAccessibleViewService).configureKeybindings(false);
+    });
   }
 }
 registerAction2(AccessibilityHelpConfigureAssignedKeybindingsAction);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -93,89 +94,91 @@ export class ClickBrowserTool implements IToolImpl {
     @IPlaywrightService private readonly playwrightService: IPlaywrightService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const params = _context.parameters as IClickBrowserToolParams;
-    const link = createBrowserPageLink(params.pageId);
-    const element = escapeMarkdownSyntaxTokens(
-      params.element ?? DEFAULT_ELEMENT_LABEL,
-    );
-    return {
-      invocationMessage:
-        params.button === "right"
-          ? new MarkdownString(
-              localize(
-                "browser.click.invocation.right",
-                "Right-clicking {0} in {1}",
-                element,
-                link,
-              ),
-            )
-          : params.button === "middle"
+    return asPromise(() => {
+      const params = _context.parameters as IClickBrowserToolParams;
+      const link = createBrowserPageLink(params.pageId);
+      const element = escapeMarkdownSyntaxTokens(
+        params.element ?? DEFAULT_ELEMENT_LABEL,
+      );
+      return {
+        invocationMessage:
+          params.button === "right"
             ? new MarkdownString(
                 localize(
-                  "browser.click.invocation.middle",
-                  "Middle-clicking {0} in {1}",
+                  "browser.click.invocation.right",
+                  "Right-clicking {0} in {1}",
                   element,
                   link,
                 ),
               )
-            : params.dblClick
+            : params.button === "middle"
               ? new MarkdownString(
                   localize(
-                    "browser.dblClick.invocation",
-                    "Double-clicking {0} in {1}",
+                    "browser.click.invocation.middle",
+                    "Middle-clicking {0} in {1}",
                     element,
                     link,
                   ),
                 )
-              : new MarkdownString(
-                  localize(
-                    "browser.click.invocation",
-                    "Clicking {0} in {1}",
-                    element,
-                    link,
+              : params.dblClick
+                ? new MarkdownString(
+                    localize(
+                      "browser.dblClick.invocation",
+                      "Double-clicking {0} in {1}",
+                      element,
+                      link,
+                    ),
+                  )
+                : new MarkdownString(
+                    localize(
+                      "browser.click.invocation",
+                      "Clicking {0} in {1}",
+                      element,
+                      link,
+                    ),
                   ),
-                ),
-      pastTenseMessage:
-        params.button === "right"
-          ? new MarkdownString(
-              localize(
-                "browser.click.past.right",
-                "Right-clicked {0} in {1}",
-                element,
-                link,
-              ),
-            )
-          : params.button === "middle"
+        pastTenseMessage:
+          params.button === "right"
             ? new MarkdownString(
                 localize(
-                  "browser.click.past.middle",
-                  "Middle-clicked {0} in {1}",
+                  "browser.click.past.right",
+                  "Right-clicked {0} in {1}",
                   element,
                   link,
                 ),
               )
-            : params.dblClick
+            : params.button === "middle"
               ? new MarkdownString(
                   localize(
-                    "browser.dblClick.past",
-                    "Double-clicked {0} in {1}",
+                    "browser.click.past.middle",
+                    "Middle-clicked {0} in {1}",
                     element,
                     link,
                   ),
                 )
-              : new MarkdownString(
-                  localize(
-                    "browser.click.past",
-                    "Clicked {0} in {1}",
-                    element,
-                    link,
+              : params.dblClick
+                ? new MarkdownString(
+                    localize(
+                      "browser.dblClick.past",
+                      "Double-clicked {0} in {1}",
+                      element,
+                      link,
+                    ),
+                  )
+                : new MarkdownString(
+                    localize(
+                      "browser.click.past",
+                      "Clicked {0} in {1}",
+                      element,
+                      link,
+                    ),
                   ),
-                ),
-    };
+      };
+    });
   }
 
   async invoke(

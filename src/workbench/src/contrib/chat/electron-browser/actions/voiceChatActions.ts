@@ -6,6 +6,7 @@
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import {
+  asPromise,
   RunOnceScheduler,
   disposableTimeout,
   raceCancellation,
@@ -905,8 +906,10 @@ export class StopListeningAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    VoiceChatSessions.getInstance(accessor.get(IInstantiationService)).stop();
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      VoiceChatSessions.getInstance(accessor.get(IInstantiationService)).stop();
+    });
   }
 }
 
@@ -1100,7 +1103,7 @@ class ChatSynthesizerSessions {
     };
 
     let totalOffset = 0;
-    let complete = false;
+    let complete: boolean;
     do {
       const responseLength = response.response.toString().length;
       const { chunk, offset } = this.parseNextChatResponseChunk(
@@ -1130,7 +1133,7 @@ class ChatSynthesizerSessions {
     offset: number,
     context: IChatSynthesizerContext,
   ): { readonly chunk: string | undefined; readonly offset: number } {
-    let chunk: string | undefined = undefined;
+    let chunk: string | undefined;
 
     const text = response.response.toString();
 
@@ -1313,10 +1316,12 @@ export class StopReadAloud extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor) {
-    ChatSynthesizerSessions.getInstance(
-      accessor.get(IInstantiationService),
-    ).stop();
+  run(accessor: ServicesAccessor) {
+    return asPromise(() => {
+      ChatSynthesizerSessions.getInstance(
+        accessor.get(IInstantiationService),
+      ).stop();
+    });
   }
 }
 
@@ -1361,10 +1366,12 @@ export class StopReadChatItemAloud extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor, ..._args: unknown[]) {
-    ChatSynthesizerSessions.getInstance(
-      accessor.get(IInstantiationService),
-    ).stop();
+  run(accessor: ServicesAccessor, ..._args: unknown[]) {
+    return asPromise(() => {
+      ChatSynthesizerSessions.getInstance(
+        accessor.get(IInstantiationService),
+      ).stop();
+    });
   }
 }
 
@@ -1739,8 +1746,8 @@ registerThemingParticipant((theme, collector) => {
   collector.addRule(`
 		.monaco-workbench.monaco-enable-motion .interactive-input-part .monaco-action-bar .action-label.codicon-sync.codicon-modifier-spin:not(.disabled),
 		.monaco-workbench.monaco-enable-motion .interactive-input-part .monaco-action-bar .action-label.codicon-loading.codicon-modifier-spin:not(.disabled) {
-			color: ${activeRecordingColor};
-			outline: 1px solid ${activeRecordingColor};
+			color: ${activeRecordingColor?.toString()};
+			outline: 1px solid ${activeRecordingColor?.toString()};
 			outline-offset: -1px;
 			animation: pulseAnimation 1s infinite;
 			border-radius: 50%;
@@ -1749,7 +1756,7 @@ registerThemingParticipant((theme, collector) => {
 		.monaco-workbench.monaco-enable-motion .interactive-input-part .monaco-action-bar .action-label.codicon-sync.codicon-modifier-spin:not(.disabled)::before,
 		.monaco-workbench.monaco-enable-motion .interactive-input-part .monaco-action-bar .action-label.codicon-loading.codicon-modifier-spin:not(.disabled)::before {
 			position: absolute;
-			outline: 1px solid ${activeRecordingColor};
+			outline: 1px solid ${activeRecordingColor?.toString()};
 			outline-offset: 2px;
 			border-radius: 50%;
 			width: 16px;
@@ -1758,7 +1765,7 @@ registerThemingParticipant((theme, collector) => {
 
 		.monaco-workbench.monaco-enable-motion .interactive-input-part .monaco-action-bar .action-label.codicon-sync.codicon-modifier-spin:not(.disabled)::after,
 		.monaco-workbench.monaco-enable-motion .interactive-input-part .monaco-action-bar .action-label.codicon-loading.codicon-modifier-spin:not(.disabled)::after {
-			outline: 2px solid ${activeRecordingColor};
+			outline: 2px solid ${activeRecordingColor?.toString()};
 			outline-offset: -1px;
 			animation: pulseAnimation 1500ms cubic-bezier(0.75, 0, 0.25, 1) infinite;
 		}
@@ -1769,7 +1776,7 @@ registerThemingParticipant((theme, collector) => {
 			}
 			62% {
 				outline-width: 5px;
-				outline-color: ${activeRecordingDimmedColor};
+				outline-color: ${activeRecordingDimmedColor?.toString()};
 			}
 			100% {
 				outline-width: 2px;

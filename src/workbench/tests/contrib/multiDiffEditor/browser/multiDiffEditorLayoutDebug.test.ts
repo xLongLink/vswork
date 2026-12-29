@@ -41,7 +41,7 @@ suite("MultiDiffEditorLayoutDebug", () => {
             JSON.stringify(previous, undefined, "\t"),
             operations,
           ),
-        ),
+        ) as unknown,
       },
       {
         operations: [
@@ -87,7 +87,7 @@ suite("MultiDiffEditorLayoutDebug", () => {
         operations,
         result: JSON.parse(
           applyJsonPatchToText(JSON.stringify(previous), operations),
-        ),
+        ) as unknown,
       },
       {
         operations: [
@@ -96,7 +96,7 @@ suite("MultiDiffEditorLayoutDebug", () => {
           { op: "remove", path: "/nested/removed" },
           { op: "add", path: "/nested/added", value: { value: 4 } },
         ],
-        result: JSON.parse(JSON.stringify(next)),
+        result: JSON.parse(JSON.stringify(next)) as unknown,
       },
     );
   });

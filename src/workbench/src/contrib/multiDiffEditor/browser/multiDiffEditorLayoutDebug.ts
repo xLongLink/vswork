@@ -82,7 +82,7 @@ export function createJsonPatch(
   if (Object.is(previous, next)) {
     return [];
   }
-  if (Array.isArray(previous) && Array.isArray(next)) {
+  if (isJsonArray(previous) && isJsonArray(next)) {
     if (previous.length !== next.length) {
       return [{ op: "replace", path: toJsonPointer(path), value: next }];
     }
@@ -167,7 +167,7 @@ function forEachJsonPatchOperation(
 function isJsonPatch(
   value: JsonPatchOperation | JsonPatch,
 ): value is JsonPatch {
-  return Array.isArray(value);
+  return isJsonArray(value);
 }
 
 function appendJsonLines(
@@ -188,10 +188,13 @@ function appendJsonLines(
   ]);
 }
 
+function isJsonArray(value: JsonValue): value is JsonValue[] {
+  return Array.isArray(value);
+}
 function isJsonObject(
   value: JsonValue,
 ): value is { readonly [key: string]: JsonValue | undefined } {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return typeof value === "object" && value !== null && !isJsonArray(value);
 }
 
 function toJsonPointer(path: JSONPath): string {
@@ -208,10 +211,10 @@ function fromJsonPointer(pointer: string, text: string): JSONPath {
     return [];
   }
   const result: JSONPath = [];
-  let value: JsonValue = JSON.parse(text);
+  let value = JSON.parse(text) as JsonValue;
   for (const encodedSegment of pointer.slice(1).split("/")) {
     const segment = encodedSegment.replaceAll("~1", "/").replaceAll("~0", "~");
-    if (Array.isArray(value)) {
+    if (isJsonArray(value)) {
       const index = Number(segment);
       result.push(index);
       value = value[index];

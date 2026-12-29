@@ -454,7 +454,7 @@ suite("MultiDiffEditorWithFileListWidget", () => {
           .querySelector(".monaco-tl-twistie")!
           .dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })),
       /** Waits for the list to show a number of rows: structural changes load asynchronously, through the documents, the text diff and the provider. */
-      async waitForRows(count: number) {
+      waitForRows: async (count: number) => {
         for (let attempt = 0; listRows().length !== count; attempt++) {
           assert.ok(attempt < 50, "The structural changes did not load");
           await timeout(0);
@@ -575,7 +575,8 @@ suite("MultiDiffEditorWithFileListWidget", () => {
       );
       return {
         opened: input.showFileList,
-        serializedFlag: JSON.parse(serialized).showFileList,
+        serializedFlag: (JSON.parse(serialized) as { showFileList?: boolean })
+          .showFileList,
         restored: restored.showFileList,
       };
     };

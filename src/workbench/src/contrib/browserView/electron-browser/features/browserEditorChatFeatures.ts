@@ -1818,7 +1818,7 @@ Registry.as<IConfigurationMigrationRegistry>(
   {
     key: "chat.sendElementsToChat.attachImages",
     migrateFn: (value) => {
-      const result: [string, { value: unknown | undefined }][] = [
+      const result: [string, { value: unknown }][] = [
         ["chat.sendElementsToChat.attachImages", { value: undefined }],
       ];
       if (typeof value === "boolean") {

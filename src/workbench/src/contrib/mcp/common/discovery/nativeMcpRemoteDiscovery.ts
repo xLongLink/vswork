@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { ProxyChannel } from "@vswork/core/parts/ipc/common/ipc.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { IFileService } from "@vswork/platform/files/common/files.js";
@@ -48,20 +49,22 @@ export class RemoteNativeMpcDiscovery extends NativeFilesystemMcpDiscovery {
 
     await connection.withChannel(
       NativeMcpDiscoveryHelperChannelName,
-      async (channel) => {
-        const service =
-          ProxyChannel.toService<INativeMcpDiscoveryHelperService>(channel);
+      (channel) => {
+        return asPromise(() => {
+          const service =
+            ProxyChannel.toService<INativeMcpDiscoveryHelperService>(channel);
 
-        service.load().then(
-          (data) => this.setDetails(data),
-          (err) => {
-            this.logService.warn(
-              "Error getting remote process MCP environment",
-              err,
-            );
-            this.setDetails(undefined);
-          },
-        );
+          service.load().then(
+            (data) => this.setDetails(data),
+            (err) => {
+              this.logService.warn(
+                "Error getting remote process MCP environment",
+                err,
+              );
+              this.setDetails(undefined);
+            },
+          );
+        });
       },
     );
   }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   $,
   addDisposableListener,
@@ -1015,29 +1016,37 @@ export class McpConfirmationServerOptionsCommand extends Action2 {
     });
   }
 
-  override async run(
+  override run(
     accessor: ServicesAccessor,
     arg: IChatToolInvocation | IChatElicitationRequest,
   ): Promise<void> {
-    const toolsService = accessor.get(ILanguageModelToolsService);
-    if (arg.kind === "toolInvocation") {
-      const tool = toolsService.getTool(arg.toolId);
-      if (tool?.source.type === "mcp") {
-        accessor
-          .get(ICommandService)
-          .executeCommand(McpCommandIds.ServerOptions, tool.source.definitionId)
-          ?.catch(onUnexpectedError);
+    return asPromise(() => {
+      const toolsService = accessor.get(ILanguageModelToolsService);
+      if (arg.kind === "toolInvocation") {
+        const tool = toolsService.getTool(arg.toolId);
+        if (tool?.source.type === "mcp") {
+          accessor
+            .get(ICommandService)
+            .executeCommand(
+              McpCommandIds.ServerOptions,
+              tool.source.definitionId,
+            )
+            ?.catch(onUnexpectedError);
+        }
+      } else if (arg.kind === "elicitation2") {
+        if (arg.source?.type === "mcp") {
+          accessor
+            .get(ICommandService)
+            .executeCommand(
+              McpCommandIds.ServerOptions,
+              arg.source.definitionId,
+            )
+            ?.catch(onUnexpectedError);
+        }
+      } else {
+        assertNever(arg);
       }
-    } else if (arg.kind === "elicitation2") {
-      if (arg.source?.type === "mcp") {
-        accessor
-          .get(ICommandService)
-          .executeCommand(McpCommandIds.ServerOptions, arg.source.definitionId)
-          ?.catch(onUnexpectedError);
-      }
-    } else {
-      assertNever(arg);
-    }
+    });
   }
 }
 
@@ -1360,7 +1369,7 @@ export class MCPServerActionRendering
       const servers = mcpService.servers.read(reader);
       const serversPerState: (IMcpServer | McpCollectionDefinition)[][] = [];
       for (const server of servers) {
-        let thisState = DisplayedState.None;
+        let thisState: DisplayedState;
         switch (server.cacheState.read(reader)) {
           case McpServerCacheState.Unknown:
           case McpServerCacheState.Outdated:
@@ -1803,7 +1812,9 @@ export class AddConfigurationAction extends Action2 {
         .run();
     } catch (error) {
       if (!isCancellationError(error)) {
-        notificationService.error(error);
+        notificationService.error(
+          error instanceof Error ? error : String(error),
+        );
       }
     }
   }
@@ -2809,7 +2820,9 @@ export class McpSkipCurrentAutostartCommand extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    accessor.get(IMcpService).cancelAutostart();
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      accessor.get(IMcpService).cancelAutostart();
+    });
   }
 }

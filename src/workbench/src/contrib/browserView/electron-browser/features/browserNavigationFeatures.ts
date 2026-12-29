@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { $ } from "@vswork/core/browser/dom.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -606,13 +607,17 @@ class FocusUrlInputAction extends Action2 {
     });
   }
 
-  async run(
+  run(
     accessor: ServicesAccessor,
     browserEditor = accessor.get(IEditorService).activeEditorPane,
   ): Promise<void> {
-    if (browserEditor instanceof BrowserEditor) {
-      browserEditor.getContribution(BrowserNavigationFeatures)?.openUrlPicker();
-    }
+    return asPromise(() => {
+      if (browserEditor instanceof BrowserEditor) {
+        browserEditor
+          .getContribution(BrowserNavigationFeatures)
+          ?.openUrlPicker();
+      }
+    });
   }
 }
 

@@ -35,10 +35,10 @@ export interface IGitHubUploadService {
 export class BrowserGitHubUploadService implements IGitHubUploadService {
   readonly _serviceBrand: undefined;
 
-  async resolveRepositoryId(): Promise<string> {
-    throw new Error("Not supported in browser");
+  resolveRepositoryId(): Promise<string> {
+    return Promise.reject(new Error("Not supported in browser"));
   }
-  async uploadViaMobileApi(): Promise<IGitHubUploadResult[]> {
-    throw new Error("Not supported in browser");
+  uploadViaMobileApi(): Promise<IGitHubUploadResult[]> {
+    return Promise.reject(new Error("Not supported in browser"));
   }
 }

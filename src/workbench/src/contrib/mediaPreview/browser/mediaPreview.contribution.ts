@@ -143,7 +143,7 @@ class ImagePreviewEditorInputSerializer implements IEditorSerializer {
     instantiationService: IInstantiationService,
     serializedEditor: string,
   ): ImagePreviewEditorInput {
-    const data: ISerializedImagePreviewInput = JSON.parse(serializedEditor);
+    const data = JSON.parse(serializedEditor) as ISerializedImagePreviewInput;
     return instantiationService.createInstance(
       ImagePreviewEditorInput,
       URI.revive(data.resource),
@@ -168,7 +168,7 @@ class MediaPlayerEditorInputSerializer implements IEditorSerializer {
     instantiationService: IInstantiationService,
     serializedEditor: string,
   ): MediaPlayerEditorInput | undefined {
-    const data: ISerializedMediaPlayerInput = JSON.parse(serializedEditor);
+    const data = JSON.parse(serializedEditor) as ISerializedMediaPlayerInput;
     if (!isMediaPlayerKind(data.kind)) {
       return undefined;
     }

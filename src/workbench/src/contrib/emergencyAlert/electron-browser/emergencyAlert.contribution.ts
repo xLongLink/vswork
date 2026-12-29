@@ -78,7 +78,7 @@ export class EmergencyAlert
     try {
       await this.doFetchAlerts(url);
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(e instanceof Error ? e : String(e));
     }
   }
 

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { getWindow } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import { FileAccess } from "@vswork/core/common/network.js";
@@ -30,7 +31,7 @@ type Module = {
   | (DocumentModule & { start?(input: string | Uint8Array): Promise<void> })
 );
 
-let idleMaterial: DocumentModule | undefined;
+let idleMaterial: (Module & DocumentModule) | undefined;
 let materialExpiry: number | undefined;
 const starting = new Map<AppId, Promise<void>>();
 const compiled = new Map<AppId, Promise<WebAssembly.Module>>();
@@ -56,7 +57,10 @@ function compile(app: AppId) {
   return binary;
 }
 
-function documentApi(module: DocumentModule, canvas: HTMLCanvasElement): Api {
+function documentApi(
+  module: Module & DocumentModule,
+  canvas: HTMLCanvasElement,
+): Api {
   let dirty = false;
   function sync() {
     const next = module.document_dirty();
@@ -88,15 +92,17 @@ function documentApi(module: DocumentModule, canvas: HTMLCanvasElement): Api {
     { once: true },
   );
   return {
-    open: module.document_open,
+    open: module.document_open.bind(module),
     media: module.document_media,
-    async execute(command, { path }) {
-      if (command !== "file.save" || !path) {
-        throw new Error("Invalid save request");
-      }
-      const bytes = module.document_save(path);
-      sync();
-      return bytes;
+    execute(command, { path }) {
+      return asPromise(() => {
+        if (command !== "file.save" || !path) {
+          throw new Error("Invalid save request");
+        }
+        const bytes = module.document_save(path);
+        sync();
+        return bytes;
+      });
     },
   };
 }
@@ -150,7 +156,7 @@ export function setVisible(
 async function start(app: AppId, host: HTMLElement) {
   const label = apps[app].name;
   const [bindings, binary] = await Promise.all([
-    import(asset(`${app}/${app}.js`)),
+    import(asset(`${app}/${app}.js`)) as Promise<{ default(): Module }>,
     compile(app),
   ]);
   const reuse = app === "materialcraft" ? idleMaterial : undefined;
@@ -173,7 +179,10 @@ async function start(app: AppId, host: HTMLElement) {
   }
   canvas.addEventListener(
     app + ":failed",
-    (event) => ready.reject(new Error((event as CustomEvent).detail.error)),
+    (event) =>
+      ready.reject(
+        new Error((event as CustomEvent<{ error: string }>).detail.error),
+      ),
     {
       once: true,
     },

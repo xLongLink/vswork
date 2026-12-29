@@ -1182,7 +1182,7 @@ suite("Chat window grid", () => {
     };
     const renamed = JSON.parse(
       JSON.stringify(arrangement).replace('"main"', '"other"'),
-    );
+    ) as typeof arrangement;
 
     assert.deepStrictEqual(
       {
@@ -4791,7 +4791,7 @@ suite("Chat window grid", () => {
       }
     }
     const results = Object.fromEntries(
-      Object.entries(cases).map(([name, row]) => {
+      Object.entries(cases).map(([name, row]): [string, unknown] => {
         try {
           return [name, run(row)];
         } catch (error) {

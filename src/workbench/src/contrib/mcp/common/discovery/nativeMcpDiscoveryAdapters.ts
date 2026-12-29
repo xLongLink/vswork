@@ -55,7 +55,7 @@ export async function claudeConfigToServerDefinition(
   };
 
   try {
-    parsed = JSON.parse(contents.toString());
+    parsed = JSON.parse(contents.toString()) as typeof parsed;
   } catch {
     return;
   }

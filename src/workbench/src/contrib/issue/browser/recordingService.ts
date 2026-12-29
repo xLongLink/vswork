@@ -115,8 +115,10 @@ export class BrowserRecordingService implements IRecordingService {
     return [];
   }
 
-  async startRecording(_mimeType?: string): Promise<void> {
-    throw new Error("Recording is not supported in web browsers.");
+  startRecording(_mimeType?: string): Promise<void> {
+    return Promise.reject(
+      new Error("Recording is not supported in web browsers."),
+    );
   }
 
   stopRecording(): Promise<IRecordingData | undefined> {

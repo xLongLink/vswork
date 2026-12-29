@@ -67,7 +67,7 @@ export interface CustomDocumentBackupData extends IWorkingCopyBackupMeta {
   readonly webview: {
     readonly origin: string | undefined;
     readonly options: SerializedWebviewOptions;
-    readonly state: any;
+    readonly state: string | undefined;
   };
 }
 
@@ -125,7 +125,9 @@ export class CustomEditorInputSerializer extends WebviewEditorInputSerializer {
     _instantiationService: IInstantiationService,
     serializedEditorInput: string,
   ): CustomEditorInput {
-    const data = this.fromJson(JSON.parse(serializedEditorInput));
+    const data = this.fromJson(
+      JSON.parse(serializedEditorInput) as SerializedCustomEditor,
+    );
 
     const webview = reviveWebview(this._webviewService, data);
     const customInput = this._instantiationService.createInstance(
@@ -188,7 +190,9 @@ export class CustomEditorDiffInputSerializer implements IEditorSerializer {
     _instantiationService: IInstantiationService,
     serializedEditorInput: string,
   ): EditorInput {
-    const data: SerializedCustomEditorDiff = JSON.parse(serializedEditorInput);
+    const data = JSON.parse(
+      serializedEditorInput,
+    ) as SerializedCustomEditorDiff;
     return CustomEditorDiffInput.create(
       this._instantiationService,
       {
@@ -243,9 +247,9 @@ export class CustomEditorSideBySideDiffInputSerializer implements IEditorSeriali
     _instantiationService: IInstantiationService,
     serializedEditorInput: string,
   ): EditorInput {
-    const data: SerializedCustomEditorSideBySideDiff = JSON.parse(
+    const data = JSON.parse(
       serializedEditorInput,
-    );
+    ) as SerializedCustomEditorSideBySideDiff;
     return CustomEditorSideBySideDiffInput.create(
       this._instantiationService,
       {
@@ -268,7 +272,7 @@ function reviveWebview(
   data: {
     origin: string | undefined;
     viewType: string;
-    state: any;
+    state: string | undefined;
     webviewOptions: WebviewOptions;
     contentOptions: WebviewContentOptions;
     extension?: WebviewExtensionDescription;
@@ -326,7 +330,7 @@ export class ComplexCustomWorkingCopyEditorHandler
       editor instanceof NotebookEditorInput
     ) {
       try {
-        const data = JSON.parse(workingCopy.resource.query);
+        const data = JSON.parse(workingCopy.resource.query) as UriComponents;
         const workingCopyResource = URI.from(data);
         return isEqual(workingCopyResource, editor.resource);
       } catch {
@@ -347,7 +351,7 @@ export class ComplexCustomWorkingCopyEditorHandler
 
     // The working copy stores the uri of the original resource as its query param
     try {
-      const data = JSON.parse(workingCopy.resource.query);
+      const data = JSON.parse(workingCopy.resource.query) as UriComponents;
       const workingCopyResource = URI.from(data);
       return isEqual(workingCopyResource, editor.resource);
     } catch {
@@ -364,7 +368,7 @@ export class ComplexCustomWorkingCopyEditorHandler
       );
     if (!backup?.meta) {
       throw new Error(
-        `No backup found for custom editor: ${workingCopy.resource}`,
+        `No backup found for custom editor: ${workingCopy.resource.toString()}`,
       );
     }
 

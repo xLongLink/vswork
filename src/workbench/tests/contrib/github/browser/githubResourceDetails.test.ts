@@ -674,7 +674,8 @@ suite("GitHubResourceDetails", () => {
     const transport = store.add(
       new GitHubTransport(
         async (input) => {
-          const path = new URL(String(input)).pathname;
+          const path = new URL(input instanceof Request ? input.url : input)
+            .pathname;
           paths.push(path);
           if (path === "/busy") {
             void started.complete();

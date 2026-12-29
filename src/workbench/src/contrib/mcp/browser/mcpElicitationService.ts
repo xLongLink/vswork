@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Action } from "@vswork/core/common/actions.js";
 import { assertNever, softAssertNever } from "@vswork/core/common/assert.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -198,16 +199,20 @@ export class McpElicitationService implements IMcpElicitationService {
               ),
               localize("mcp.elicit.accept", "Accept"),
               localize("mcp.elicit.decline", "Decline"),
-              async () => {
-                if (token.isCancellationRequested) {
-                  return ElicitationState.Rejected;
-                }
-                resolve({ action: "accept", content: {} });
-                return ElicitationState.Accepted;
+              () => {
+                return asPromise(() => {
+                  if (token.isCancellationRequested) {
+                    return ElicitationState.Rejected;
+                  }
+                  resolve({ action: "accept", content: {} });
+                  return ElicitationState.Accepted;
+                });
               },
-              async () => {
-                resolve({ action: "decline" });
-                return ElicitationState.Rejected;
+              () => {
+                return asPromise(() => {
+                  resolve({ action: "decline" });
+                  return ElicitationState.Rejected;
+                });
               },
               mcpServerToSourceData(server),
             );
@@ -1142,25 +1147,25 @@ export class McpElicitationService implements IMcpElicitationService {
       }
 
       // Extract the raw value from structured answers
-      let rawValue: unknown = answer;
-      if (typeof answer === "object" && answer !== null) {
-        const obj = answer as Record<string, unknown>;
-        if ("selectedValue" in obj) {
-          rawValue = obj.selectedValue;
-        } else if ("selectedValues" in obj) {
-          rawValue = obj.selectedValues;
-        } else if ("freeformValue" in obj && obj.freeformValue) {
-          rawValue = obj.freeformValue;
-        }
+      let rawValue: string | string[] | undefined;
+      if (typeof answer !== "object" || answer === null) {
+        rawValue = answer;
+      } else if ("selectedValue" in answer) {
+        rawValue = answer.selectedValue;
+      } else if ("selectedValues" in answer) {
+        rawValue = answer.selectedValues;
+      } else {
+        rawValue =
+          answer.freeformValue || Object.prototype.toString.call(answer);
       }
-
-      if (rawValue === undefined || rawValue === null) {
+      if (rawValue == null) {
         continue;
       }
 
       // Type coercion based on schema
       if (schema.type === "boolean") {
-        content[propertyName] = rawValue === "true" || rawValue === true;
+        content[propertyName] =
+          rawValue === "true" || (typeof rawValue === "boolean" && rawValue);
       } else if (schema.type === "number" || schema.type === "integer") {
         const num = Number(rawValue);
         if (!isNaN(num)) {
@@ -1168,7 +1173,7 @@ export class McpElicitationService implements IMcpElicitationService {
         }
       } else if (schema.type === "array") {
         if (Array.isArray(rawValue)) {
-          content[propertyName] = rawValue.map((v) => String(v));
+          content[propertyName] = rawValue.map(String);
         }
       } else {
         content[propertyName] = String(rawValue);

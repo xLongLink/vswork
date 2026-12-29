@@ -56,6 +56,14 @@ class TestStorageService extends InMemoryStorageService {
   }
 }
 
+function readWindows(raw: string) {
+  return JSON.parse(raw) as {
+    chat: string;
+    chats?: string[];
+    activeChat?: string;
+    layoutChat?: string;
+  }[];
+}
 suite("ChatWindowsRestoration", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -219,13 +227,11 @@ suite("ChatWindowsRestoration", () => {
           chat: window.chat,
           chats: window.options.chats?.map((chat) => chat.toString()),
         })),
-        stored: JSON.parse(read()!).map(
-          (entry: { chat: string; chats?: string[]; activeChat?: string }) => ({
-            chat: entry.chat,
-            chats: entry.chats,
-            activeChat: entry.activeChat,
-          }),
-        ),
+        stored: readWindows(read()!).map((entry) => ({
+          chat: entry.chat,
+          chats: entry.chats,
+          activeChat: entry.activeChat,
+        })),
       },
       {
         opened: [
@@ -251,10 +257,7 @@ suite("ChatWindowsRestoration", () => {
     storageService.willSave();
 
     assert.deepStrictEqual(
-      JSON.parse(read()!).map((entry: { chat: string; chats?: string[] }) => [
-        entry.chat,
-        ...(entry.chats ?? []),
-      ]),
+      readWindows(read()!).map((entry) => [entry.chat, ...(entry.chats ?? [])]),
       [["test:/a", "test:/c", "test:/b"]],
     );
   });
@@ -268,12 +271,10 @@ suite("ChatWindowsRestoration", () => {
       await flush();
       windows.set([createWindow("test:/a", ["test:/b"])], undefined);
       storageService.willSave();
-      return JSON.parse(read()!).map(
-        (entry: { chat: string; layoutChat?: string }) => [
-          entry.chat,
-          entry.layoutChat,
-        ],
-      );
+      return readWindows(read()!).map((entry) => [
+        entry.chat,
+        entry.layoutChat,
+      ]);
     };
 
     assert.deepStrictEqual(
@@ -390,20 +391,16 @@ suite("ChatWindowsRestoration", () => {
     await flush();
     windows.set([createWindow("test:/a")], undefined);
     storageService.willSave();
-    const stored = JSON.parse(read()!).map(
-      (entry: { chat: string; chats?: string[] }) => [
-        entry.chat,
-        ...(entry.chats ?? []),
-      ],
-    );
+    const stored = readWindows(read()!).map((entry) => [
+      entry.chat,
+      ...(entry.chats ?? []),
+    ]);
     onDidRemoveChats.fire([URI.parse("test:/b")]);
     storageService.willSave();
-    const afterRemoval = JSON.parse(read()!).map(
-      (entry: { chat: string; chats?: string[] }) => [
-        entry.chat,
-        ...(entry.chats ?? []),
-      ],
-    );
+    const afterRemoval = readWindows(read()!).map((entry) => [
+      entry.chat,
+      ...(entry.chats ?? []),
+    ]);
     const nothingStored = createRestoration({});
     await flush();
 
@@ -431,8 +428,7 @@ suite("ChatWindowsRestoration", () => {
       failOpen: ["test:/a", "test:/b"],
     });
     await flush();
-    const chatsOf = () =>
-      JSON.parse(read()!).map((entry: { chat: string }) => entry.chat);
+    const chatsOf = () => readWindows(read()!).map((entry) => entry.chat);
     windows.set([createWindow("test:/a")], undefined);
     storageService.willSave();
     const whileOpen = chatsOf();
@@ -447,12 +443,10 @@ suite("ChatWindowsRestoration", () => {
 
   test("each chat of a window that failed to open is retired once it opens in a window, and its other chats stay stored, also when one of those opens first; after a reload, the window restores with the chats that remain", async () => {
     const stored = (restoration: ReturnType<typeof createRestoration>) =>
-      JSON.parse(restoration.read()!).map(
-        (entry: { chat: string; chats?: string[] }) => [
-          entry.chat,
-          ...(entry.chats ?? []),
-        ],
-      );
+      readWindows(restoration.read()!).map((entry) => [
+        entry.chat,
+        ...(entry.chats ?? []),
+      ]);
     const primaryOpens = createRestoration({
       stored: [{ chat: "test:/a", chats: ["test:/b", "test:/c"] }],
       failOpen: ["test:/a"],
@@ -465,7 +459,7 @@ suite("ChatWindowsRestoration", () => {
     primaryOpens.storageService.willSave();
     const afterClose = stored(primaryOpens);
     const reloaded = createRestoration({
-      stored: JSON.parse(primaryOpens.read()!),
+      stored: readWindows(primaryOpens.read()!),
     });
     await flush();
 
@@ -515,7 +509,7 @@ suite("ChatWindowsRestoration", () => {
     failed.storageService.willSave();
     const stored = failed.read();
     const reloaded = createRestoration({
-      stored: stored ? JSON.parse(stored) : undefined,
+      stored: stored ? readWindows(stored) : undefined,
       canonicalChatOf,
     });
     await flush();
@@ -529,12 +523,10 @@ suite("ChatWindowsRestoration", () => {
   test("of a stored window, the chats that came up in any window, as themselves or as the chat they open as, are restored; those that did not stay stored, in their order, whether its opening returned or threw", async () => {
     const stored = (restoration: ReturnType<typeof createRestoration>) => {
       restoration.storageService.willSave();
-      return JSON.parse(restoration.read()!).map(
-        (entry: { chat: string; chats?: string[] }) => [
-          entry.chat,
-          ...(entry.chats ?? []),
-        ],
-      );
+      return readWindows(restoration.read()!).map((entry) => [
+        entry.chat,
+        ...(entry.chats ?? []),
+      ]);
     };
     // Its chat and the one beside it show as chats that other windows show already: both came up, in those windows.
     const elsewhere = createRestoration({
@@ -609,7 +601,7 @@ suite("ChatWindowsRestoration", () => {
     });
 
     onDidRemoveChats.fire([URI.parse("test:/chat")]);
-    const afterFirst = JSON.parse(read()!);
+    const afterFirst = readWindows(read()!);
     onDidRemoveChats.fire([URI.parse("test:/session")]);
 
     assert.deepStrictEqual(
@@ -676,7 +668,7 @@ suite("ChatWindowsRestoration", () => {
     );
 
     storageService.willSave();
-    const stored = JSON.parse(read()!);
+    const stored = readWindows(read()!);
     windows.set([], undefined);
     storageService.willSave();
 
@@ -752,7 +744,7 @@ suite("ChatWindowsRestoration", () => {
       undefined,
     );
     saving.storageService.willSave();
-    const stored = JSON.parse(saving.read()!);
+    const stored = readWindows(saving.read()!);
     saving.windows.set([], undefined);
 
     const { opened } = createRestoration({ stored });
@@ -816,7 +808,7 @@ suite("ChatWindowsRestoration", () => {
       undefined,
     );
     saving.storageService.willSave();
-    const stored = JSON.parse(saving.read()!);
+    const stored = readWindows(saving.read()!);
     saving.windows.set([], undefined);
 
     const { opened } = createRestoration({

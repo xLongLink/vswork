@@ -197,13 +197,13 @@ export class McpServerConnection
                 !store.isDisposed &&
                 McpConnectionState.isRunning(this._state.read(undefined))
               ) {
-                let message = err.message;
+                let message = err instanceof Error ? err.message : String(err);
                 if (err instanceof CancellationError) {
                   message =
                     "Server exited before responding to `initialize` request.";
                   this._logger.error(message);
                 } else {
-                  this._logger.error(err);
+                  this._logger.error(err instanceof Error ? err : message);
                 }
                 this._state.set(
                   { state: McpConnectionState.Kind.Error, message },

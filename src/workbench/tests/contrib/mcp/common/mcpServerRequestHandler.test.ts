@@ -40,7 +40,7 @@ class TestMcpHostDelegate extends Disposable implements IMcpHostDelegate {
   private readonly _transport: TestMcpMessageTransport;
 
   priority = 0;
-  resolvePolicyVariables = async () => ({});
+  resolvePolicyVariables = () => asPromise(() => ({}));
 
   constructor() {
     super();
@@ -426,6 +426,7 @@ suite("Workbench - MCP - ServerRequestHandler", () => {
       await requestPromise;
       assert.fail("Promise should have been cancelled");
     } catch (e) {
+      assert.ok(e instanceof Error);
       assert.strictEqual(e.name, "Canceled");
     }
   });
@@ -456,6 +457,7 @@ suite("Workbench - MCP - ServerRequestHandler", () => {
       await requestPromise;
       assert.fail("Promise should have been cancelled");
     } catch (e) {
+      assert.ok(e instanceof Error);
       assert.strictEqual(e.name, "Canceled");
     }
   });
@@ -473,6 +475,7 @@ suite("Workbench - MCP - ServerRequestHandler", () => {
       await request1;
       assert.fail("Promise 1 should have been cancelled");
     } catch (e) {
+      assert.ok(e instanceof Error);
       assert.strictEqual(e.name, "Canceled");
     }
 
@@ -480,6 +483,7 @@ suite("Workbench - MCP - ServerRequestHandler", () => {
       await request2;
       assert.fail("Promise 2 should have been cancelled");
     } catch (e) {
+      assert.ok(e instanceof Error);
       assert.strictEqual(e.name, "Canceled");
     }
   });
@@ -499,6 +503,7 @@ suite("Workbench - MCP - ServerRequestHandler", () => {
       await requestPromise;
       assert.fail("Promise should have been cancelled");
     } catch (e) {
+      assert.ok(e instanceof Error);
       assert.strictEqual(e.name, "Canceled");
     }
   });

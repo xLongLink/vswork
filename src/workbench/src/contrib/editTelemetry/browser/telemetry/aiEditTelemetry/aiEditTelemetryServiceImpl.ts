@@ -71,12 +71,7 @@ export class AiEditTelemetryServiceImpl
           | "inlineCompletion"
           | "nextEditSuggestion"
           | undefined;
-        feature:
-          | "sideBarChat"
-          | "inlineChat"
-          | "inlineSuggestion"
-          | string
-          | undefined;
+        feature: string | undefined;
 
         sourceExtensionId: string | undefined;
         sourceExtensionVersion: string | undefined;
@@ -243,12 +238,7 @@ export class AiEditTelemetryServiceImpl
           | "inlineCompletion"
           | "nextEditSuggestion"
           | undefined;
-        feature:
-          | "sideBarChat"
-          | "inlineChat"
-          | "inlineSuggestion"
-          | string
-          | undefined;
+        feature: string | undefined;
 
         sourceExtensionId: string | undefined;
         sourceExtensionVersion: string | undefined;
@@ -442,12 +432,7 @@ export class AiEditTelemetryServiceImpl
           | "inlineCompletion"
           | "nextEditSuggestion"
           | undefined;
-        feature:
-          | "sideBarChat"
-          | "inlineChat"
-          | "inlineSuggestion"
-          | string
-          | undefined;
+        feature: string | undefined;
 
         sourceExtensionId: string | undefined;
         sourceExtensionVersion: string | undefined;

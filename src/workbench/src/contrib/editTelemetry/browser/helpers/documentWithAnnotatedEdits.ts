@@ -243,7 +243,7 @@ class AgentHostEditSource extends EditSourceBase {
 
 class IdeEditSource extends EditSourceBase {
   public readonly category = "ide";
-  constructor(public readonly feature: "suggest" | "format" | string) {
+  constructor(public readonly feature: string) {
     super();
   }
 
@@ -351,8 +351,8 @@ export class CombineStreamedChanges<
         prevValue: StringText;
         change: { edit: AnnotatedStringEdit<TEditData> }[];
       },
-      any,
-      any
+      unknown,
+      unknown
     >,
   ) {
     const reader = new AsyncReader(iterator);
@@ -363,7 +363,7 @@ export class CombineStreamedChanges<
       } else if (isChatEdit(peeked)) {
         const first = peeked;
 
-        let last = first;
+        let last: typeof first;
         let chatEdit =
           AnnotatedStringEdit.empty as AnnotatedStringEdit<TEditData>;
 

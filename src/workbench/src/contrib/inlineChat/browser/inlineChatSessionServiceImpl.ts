@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   CancellationError,
@@ -494,48 +495,50 @@ export class InlineChatEscapeToolContribution extends Disposable {
 
     this._store.add(
       lmTools.registerTool(InlineChatEscapeToolContribution.#data, {
-        invoke: async (invocation, _tokenCountFn, _progress, _token) => {
-          const sessionResource = invocation.context?.sessionResource;
+        invoke: (invocation, _tokenCountFn, _progress, _token) => {
+          return asPromise(() => {
+            const sessionResource = invocation.context?.sessionResource;
 
-          if (!sessionResource) {
-            logService.warn(
-              "InlineChatEscapeToolContribution: no sessionId in tool invocation context",
-            );
-            return { content: [{ kind: "text", value: "Cancel" }] };
-          }
+            if (!sessionResource) {
+              logService.warn(
+                "InlineChatEscapeToolContribution: no sessionId in tool invocation context",
+              );
+              return { content: [{ kind: "text", value: "Cancel" }] };
+            }
 
-          const session =
-            inlineChatSessionService.getSessionBySessionUri(sessionResource);
+            const session =
+              inlineChatSessionService.getSessionBySessionUri(sessionResource);
 
-          if (!session) {
-            logService.warn(
-              `InlineChatEscapeToolContribution: no session found for id ${sessionResource}`,
-            );
-            return { content: [{ kind: "text", value: "Cancel" }] };
-          }
+            if (!session) {
+              logService.warn(
+                `InlineChatEscapeToolContribution: no session found for id ${sessionResource.toString()}`,
+              );
+              return { content: [{ kind: "text", value: "Cancel" }] };
+            }
 
-          const lastRequest = session.chatModel.getRequests().at(-1);
-          if (!lastRequest) {
-            logService.warn(
-              `InlineChatEscapeToolContribution: no request found for id ${sessionResource}`,
-            );
-            return {
-              content: [{ kind: "text", value: "Cancel" }],
-              toolResultMessage: localize("tool.cancel", "Cancel"),
-            };
-          }
+            const lastRequest = session.chatModel.getRequests().at(-1);
+            if (!lastRequest) {
+              logService.warn(
+                `InlineChatEscapeToolContribution: no request found for id ${sessionResource.toString()}`,
+              );
+              return {
+                content: [{ kind: "text", value: "Cancel" }],
+                toolResultMessage: localize("tool.cancel", "Cancel"),
+              };
+            }
 
-          const response =
-            typeof invocation.parameters?.response === "string" &&
-            invocation.parameters.response.trim().length > 0
-              ? invocation.parameters.response.trim()
-              : localize(
-                  "terminated.message",
-                  "Inline chat is designed for making single-file code changes. Continue your request in the Chat view or rephrase it for inline chat.",
-                );
+            const response =
+              typeof invocation.parameters?.response === "string" &&
+              invocation.parameters.response.trim().length > 0
+                ? invocation.parameters.response.trim()
+                : localize(
+                    "terminated.message",
+                    "Inline chat is designed for making single-file code changes. Continue your request in the Chat view or rephrase it for inline chat.",
+                  );
 
-          session.setTerminationState(response);
-          return { content: [{ kind: "text", value: "Success" }] };
+            session.setTerminationState(response);
+            return { content: [{ kind: "text", value: "Success" }] };
+          });
         },
       }),
     );

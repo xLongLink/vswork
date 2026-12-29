@@ -222,7 +222,7 @@ export function parseMcpServerArgs(value: string): {
     }
     if (
       !Array.isArray(parsed) ||
-      parsed.some((arg) => typeof arg !== "string")
+      !parsed.every((arg: unknown) => typeof arg === "string")
     ) {
       return {
         args: [],

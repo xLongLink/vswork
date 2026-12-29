@@ -240,7 +240,7 @@ export class IssueReporterEditorInput extends EditorInput {
     return issueReporterIcon;
   }
 
-  override matches(other: EditorInput | unknown): boolean {
+  override matches(other: unknown): boolean {
     return other instanceof IssueReporterEditorInput;
   }
 

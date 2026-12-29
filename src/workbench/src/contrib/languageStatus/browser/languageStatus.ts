@@ -160,17 +160,21 @@ class LanguageStatus {
       StorageScope.PROFILE,
       LanguageStatus._keyDedicatedItems,
       this._disposables,
-    )(this._handleStorageChange, this, this._disposables);
+    )(this._handleStorageChange.bind(this), undefined, this._disposables);
     this._restoreState();
     this._interactionCounter = new StoredCounter(
       _storageService,
       "languageStatus.interactCount",
     );
 
-    _languageStatusService.onDidChange(this._update, this, this._disposables);
+    _languageStatusService.onDidChange(
+      this._update.bind(this),
+      undefined,
+      this._disposables,
+    );
     _editorService.onDidActiveEditorChange(
-      this._update,
-      this,
+      this._update.bind(this),
+      undefined,
       this._disposables,
     );
     this._update();
@@ -268,8 +272,8 @@ class LanguageStatus {
 
     // update when editor language changes
     editor?.onDidChangeModelLanguage(
-      this._update,
-      this,
+      this._update.bind(this),
+      undefined,
       this._renderDisposables,
     );
 

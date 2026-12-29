@@ -99,7 +99,7 @@ export class McpResourcePickHelper extends Disposable {
     server: IMcpServer,
     resources: (IMcpResource | IMcpResourceTemplate)[],
   ): void {
-    let isValidPush: boolean = false;
+    let isValidPush: boolean;
     isValidPush = this._pickItemsStack.isEmpty();
     if (!isValidPush) {
       const stackedItem = this._pickItemsStack.peek();
@@ -205,7 +205,7 @@ export class McpResourcePickHelper extends Disposable {
     }
 
     const uri = resource.uri;
-    let stat: IFileStat | undefined = undefined;
+    let stat: IFileStat | undefined;
     try {
       stat = await this._fileService.resolve(uri, { resolveMetadata: false });
     } catch {
@@ -404,7 +404,7 @@ export class McpResourcePickHelper extends Disposable {
     for (const variable of rt.template.components.flatMap((c) =>
       typeof c === "object" ? c.variables : [],
     )) {
-      if (!variablesWithPlaceholders.hasOwnProperty(variable.name)) {
+      if (!Object.hasOwn(variablesWithPlaceholders, variable.name)) {
         variablesWithPlaceholders[variable.name] =
           `$${variable.name.toUpperCase()}`;
       }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/customEditor.css";
 import { coalesce } from "@vswork/core/common/arrays.js";
@@ -135,7 +136,7 @@ export class CustomEditorService
   extends Disposable
   implements ICustomEditorService
 {
-  _serviceBrand: any;
+  _serviceBrand: undefined;
 
   private readonly _editorCapabilities = new Map<
     string,
@@ -750,86 +751,90 @@ export class CustomEditorResolverContribution
     ]);
   }
 
-  private async handleMovedFileInOpenedFileEditors(
+  private handleMovedFileInOpenedFileEditors(
     oldResource: URI,
     newResource: URI,
   ): Promise<void> {
-    if (
-      extname(oldResource).toLowerCase() === extname(newResource).toLowerCase()
-    ) {
-      return;
-    }
+    return asPromise(() => {
+      if (
+        extname(oldResource).toLowerCase() ===
+        extname(newResource).toLowerCase()
+      ) {
+        return;
+      }
 
-    const possibleEditors = this.getAllCustomEditors(newResource);
+      const possibleEditors = this.getAllCustomEditors(newResource);
 
-    // See if we have any non-optional custom editor for this resource
-    if (
-      !possibleEditors.allEditors.some(
-        (editor) => editor.priority.editor !== RegisteredEditorPriority.option,
-      )
-    ) {
-      return;
-    }
+      // See if we have any non-optional custom editor for this resource
+      if (
+        !possibleEditors.allEditors.some(
+          (editor) =>
+            editor.priority.editor !== RegisteredEditorPriority.option,
+        )
+      ) {
+        return;
+      }
 
-    // If so, check all editors to see if there are any file editors open for the new resource
-    const editorsToReplace = new Map<GroupIdentifier, EditorInput[]>();
-    for (const group of this.editorGroupService.groups) {
-      for (const editor of group.editors) {
-        if (
-          this._fileEditorFactory.isFileEditor(editor) &&
-          !(editor instanceof CustomEditorInput) &&
-          isEqual(editor.resource, newResource)
-        ) {
-          let entry = editorsToReplace.get(group.id);
-          if (!entry) {
-            entry = [];
-            editorsToReplace.set(group.id, entry);
+      // If so, check all editors to see if there are any file editors open for the new resource
+      const editorsToReplace = new Map<GroupIdentifier, EditorInput[]>();
+      for (const group of this.editorGroupService.groups) {
+        for (const editor of group.editors) {
+          if (
+            this._fileEditorFactory.isFileEditor(editor) &&
+            !(editor instanceof CustomEditorInput) &&
+            isEqual(editor.resource, newResource)
+          ) {
+            let entry = editorsToReplace.get(group.id);
+            if (!entry) {
+              entry = [];
+              editorsToReplace.set(group.id, entry);
+            }
+            entry.push(editor);
           }
-          entry.push(editor);
         }
       }
-    }
 
-    if (!editorsToReplace.size) {
-      return;
-    }
+      if (!editorsToReplace.size) {
+        return;
+      }
 
-    for (const [group, entries] of editorsToReplace) {
-      this.editorService
-        .replaceEditors(
-          entries.map((editor) => {
-            let replacement: EditorInput | IResourceEditorInput;
-            if (possibleEditors.defaultEditor) {
-              const viewType = possibleEditors.defaultEditor.id;
-              replacement = CustomEditorInput.create(
-                this.instantiationService,
-                {
+      for (const [group, entries] of editorsToReplace) {
+        this.editorService
+          .replaceEditors(
+            entries.map((editor) => {
+              let replacement: EditorInput | IResourceEditorInput;
+              if (possibleEditors.defaultEditor) {
+                const viewType = possibleEditors.defaultEditor.id;
+                replacement = CustomEditorInput.create(
+                  this.instantiationService,
+                  {
+                    resource: newResource,
+                    viewType,
+                    webviewTitle: undefined,
+                    preferredName: undefined,
+                    iconPath: undefined,
+                  },
+                  group,
+                );
+              } else {
+                replacement = {
                   resource: newResource,
-                  viewType,
-                  webviewTitle: undefined,
-                  preferredName: undefined,
-                  iconPath: undefined,
-                },
-                group,
-              );
-            } else {
-              replacement = {
-                resource: newResource,
-                options: { override: DEFAULT_EDITOR_ASSOCIATION.id },
-              };
-            }
+                  options: { override: DEFAULT_EDITOR_ASSOCIATION.id },
+                };
+              }
 
-            return {
-              editor,
-              replacement,
-              options: {
-                preserveFocus: true,
-              },
-            };
-          }),
-          group,
-        )
-        ?.catch(onUnexpectedError);
-    }
+              return {
+                editor,
+                replacement,
+                options: {
+                  preserveFocus: true,
+                },
+              };
+            }),
+            group,
+          )
+          ?.catch(onUnexpectedError);
+      }
+    });
   }
 }

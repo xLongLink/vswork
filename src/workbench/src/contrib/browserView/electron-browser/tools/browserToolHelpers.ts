@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize } from "@vswork/core/nls.js";
@@ -82,7 +83,9 @@ export function formatBrowserEditorList(
       if (filterService && url !== "about:blank") {
         try {
           blocked = !filterService.isUriAllowed(URI.parse(url));
-        } catch {}
+        } catch {
+          /* Keep unparseable URLs visible. */
+        }
       }
 
       const title = blocked
@@ -493,33 +496,35 @@ export function findExistingPagesByHost(
  * Builds the "already open" tool result returned when an existing page with the
  * same host is found by {@link findExistingPagesByHost}.
  */
-export async function getExistingPagesResult(
+export function getExistingPagesResult(
   editorService: IEditorService,
   existing: BrowserEditorInput[],
   formatOptions?: FormatBrowserEditorLinesOptions,
 ): Promise<IToolResult | undefined> {
-  if (existing.length === 0) {
-    return undefined;
-  }
+  return asPromise(() => {
+    if (existing.length === 0) {
+      return undefined;
+    }
 
-  const list = formatBrowserEditorList(editorService, existing, {
-    indent: "  ",
-    ...formatOptions,
-  });
-  const links = existing.map((e) => createBrowserPageLink(e.id));
-  return {
-    content: [
-      {
-        kind: "text",
-        value: `At least one similar page is already open:\n${list}\n\nUse an existing page or pass \`forceNew: true\` to open a new one.`,
-      },
-    ],
-    toolResultMessage: new MarkdownString(
-      localize(
-        "browser.open.alreadyOpen",
-        "Already open: {0}",
-        links.join(", "),
+    const list = formatBrowserEditorList(editorService, existing, {
+      indent: "  ",
+      ...formatOptions,
+    });
+    const links = existing.map((e) => createBrowserPageLink(e.id));
+    return {
+      content: [
+        {
+          kind: "text",
+          value: `At least one similar page is already open:\n${list}\n\nUse an existing page or pass \`forceNew: true\` to open a new one.`,
+        },
+      ],
+      toolResultMessage: new MarkdownString(
+        localize(
+          "browser.open.alreadyOpen",
+          "Already open: {0}",
+          links.join(", "),
+        ),
       ),
-    ),
-  };
+    };
+  });
 }

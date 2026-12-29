@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellation } from "@vswork/core/common/async.js";
+import { asPromise, raceCancellation } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
@@ -124,69 +124,71 @@ export class OpenBrowserTool implements IToolImpl {
     private readonly environmentService: IWorkbenchEnvironmentService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const params = context.parameters as IOpenBrowserToolParams;
+    return asPromise(() => {
+      const params = context.parameters as IOpenBrowserToolParams;
 
-    if (!params.url) {
-      if (context.sandboxNetworkRestrictions?.sandboxEnabled) {
-        throw new Error(
-          localize(
-            "browser.sandbox.requiresUrl",
-            "Sandboxed Copilot sessions must open a URL in an isolated browser page instead of sharing a user-owned page.",
+      if (!params.url) {
+        if (context.sandboxNetworkRestrictions?.sandboxEnabled) {
+          throw new Error(
+            localize(
+              "browser.sandbox.requiresUrl",
+              "Sandboxed Copilot sessions must open a URL in an isolated browser page instead of sharing a user-owned page.",
+            ),
+          );
+        }
+        return {
+          invocationMessage: localize(
+            "browser.open.prompt.invocation",
+            "Prompting user to share a browser tab",
           ),
-        );
+          pastTenseMessage: localize(
+            "browser.open.prompt.past",
+            "Prompted user to share a browser tab",
+          ),
+        };
       }
+
+      const parsed = URL.parse(params.url);
+      if (!parsed) {
+        throw new Error("You must provide a complete, valid URL.");
+      }
+
+      params.url = parsed.href; // Ensure URL is in a normalized format
+
+      const networkPolicyError = getBrowserNetworkPolicyError(
+        params.url,
+        this.agentNetworkFilterService,
+      );
+      if (networkPolicyError) {
+        throw new Error(networkPolicyError);
+      }
+
       return {
         invocationMessage: localize(
-          "browser.open.prompt.invocation",
-          "Prompting user to share a browser tab",
-        ),
-        pastTenseMessage: localize(
-          "browser.open.prompt.past",
-          "Prompted user to share a browser tab",
-        ),
-      };
-    }
-
-    const parsed = URL.parse(params.url);
-    if (!parsed) {
-      throw new Error("You must provide a complete, valid URL.");
-    }
-
-    params.url = parsed.href; // Ensure URL is in a normalized format
-
-    const networkPolicyError = getBrowserNetworkPolicyError(
-      params.url,
-      this.agentNetworkFilterService,
-    );
-    if (networkPolicyError) {
-      throw new Error(networkPolicyError);
-    }
-
-    return {
-      invocationMessage: localize(
-        "browser.open.invocation",
-        "Opening browser page at {0}",
-        parsed.href,
-      ),
-      pastTenseMessage: localize(
-        "browser.open.past",
-        "Opened browser page at {0}",
-        parsed.href,
-      ),
-      confirmationMessages: {
-        title: localize("browser.open.confirmTitle", "Open Browser Page?"),
-        message: localize(
-          "browser.open.confirmMessage",
-          "This will open {0} in the integrated browser. The agent will be able to read and interact with its contents.",
+          "browser.open.invocation",
+          "Opening browser page at {0}",
           parsed.href,
         ),
-        allowAutoConfirm: true,
-      },
-    };
+        pastTenseMessage: localize(
+          "browser.open.past",
+          "Opened browser page at {0}",
+          parsed.href,
+        ),
+        confirmationMessages: {
+          title: localize("browser.open.confirmTitle", "Open Browser Page?"),
+          message: localize(
+            "browser.open.confirmMessage",
+            "This will open {0} in the integrated browser. The agent will be able to read and interact with its contents.",
+            parsed.href,
+          ),
+          allowAutoConfirm: true,
+        },
+      };
+    });
   }
 
   async invoke(

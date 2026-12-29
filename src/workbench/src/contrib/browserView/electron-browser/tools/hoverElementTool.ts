@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -83,33 +84,35 @@ export class HoverElementTool implements IToolImpl {
     @IPlaywrightService private readonly playwrightService: IPlaywrightService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const params = _context.parameters as IHoverElementToolParams;
-    const link = createBrowserPageLink(params.pageId);
-    const element = escapeMarkdownSyntaxTokens(
-      params.element ?? DEFAULT_ELEMENT_LABEL,
-    );
-    return {
-      invocationMessage: new MarkdownString(
-        localize(
-          "browser.hover.invocation",
-          "Hovering over {0} in {1}",
-          element,
-          link,
+    return asPromise(() => {
+      const params = _context.parameters as IHoverElementToolParams;
+      const link = createBrowserPageLink(params.pageId);
+      const element = escapeMarkdownSyntaxTokens(
+        params.element ?? DEFAULT_ELEMENT_LABEL,
+      );
+      return {
+        invocationMessage: new MarkdownString(
+          localize(
+            "browser.hover.invocation",
+            "Hovering over {0} in {1}",
+            element,
+            link,
+          ),
         ),
-      ),
-      pastTenseMessage: new MarkdownString(
-        localize(
-          "browser.hover.past",
-          "Hovered over {0} in {1}",
-          element,
-          link,
+        pastTenseMessage: new MarkdownString(
+          localize(
+            "browser.hover.past",
+            "Hovered over {0} in {1}",
+            element,
+            link,
+          ),
         ),
-      ),
-    };
+      };
+    });
   }
 
   async invoke(

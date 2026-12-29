@@ -16,7 +16,11 @@ import {
 } from "@vswork/core/browser/ui/button/button.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { Action } from "@vswork/core/common/actions.js";
-import { Delayer, RunOnceScheduler } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  Delayer,
+  RunOnceScheduler,
+} from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   CancellationToken,
@@ -205,7 +209,7 @@ export class BaseIssueReporterService extends Disposable {
         localize("create", "Create on GitHub"),
         undefined,
         true,
-        async () => {
+        () => {
           this.delayedSubmit
             .trigger(async () => {
               this.setSubmittingState(true);
@@ -225,7 +229,7 @@ export class BaseIssueReporterService extends Disposable {
         localize("preview", "Preview on GitHub"),
         undefined,
         true,
-        async () => {
+        () => {
           this.delayedSubmit
             .trigger(async () => {
               this.setSubmittingState(true);
@@ -245,7 +249,7 @@ export class BaseIssueReporterService extends Disposable {
         localize("privateCreate", "Create Internally"),
         undefined,
         true,
-        async () => {
+        () => {
           this.delayedSubmit
             .trigger(async () => {
               this.setSubmittingState(true);
@@ -599,17 +603,19 @@ export class BaseIssueReporterService extends Disposable {
     }
   }
 
-  private async updateIssueReporterUri(
+  private updateIssueReporterUri(
     extension: IssueReporterExtensionData,
   ): Promise<void> {
-    try {
-      if (extension.uri) {
-        const uri = URI.revive(extension.uri);
-        extension.bugsUrl = uri.toString();
+    return asPromise(() => {
+      try {
+        if (extension.uri) {
+          const uri = URI.revive(extension.uri);
+          extension.bugsUrl = uri.toString();
+        }
+      } catch {
+        this.renderBlocks()?.catch(onUnexpectedError);
       }
-    } catch {
-      this.renderBlocks()?.catch(onUnexpectedError);
-    }
+    });
   }
 
   private handleExtensionData(extensions: IssueReporterExtensionData[]) {
@@ -989,7 +995,7 @@ export class BaseIssueReporterService extends Disposable {
       }
     });
 
-    this.window.document.onkeydown = async (e: KeyboardEvent) => {
+    this.window.document.onkeydown = (e: KeyboardEvent) => {
       const cmdOrCtrlKey = isMacintosh ? e.metaKey : e.ctrlKey;
       // Cmd/Ctrl+Enter previews issue and closes window
       if (cmdOrCtrlKey && e.key === "Enter") {
@@ -1259,8 +1265,9 @@ export class BaseIssueReporterService extends Disposable {
 
     void createCancellableFetch(this.fetcher)(url, init, token, lifetime)
       .then(async (response) => {
-        const result: { candidates?: readonly ISimilarIssue[] } | null =
-          await response.json();
+        const result = (await response.json()) as {
+          candidates?: readonly ISimilarIssue[];
+        } | null;
         if (token.isCancellationRequested) {
           return;
         }
@@ -1452,203 +1459,209 @@ export class BaseIssueReporterService extends Disposable {
     }
   }
 
-  public async renderBlocks(): Promise<void> {
-    // Depending on Issue Type, we render different blocks and text
-    const { issueType, fileOnExtension, fileOnMarketplace, selectedExtension } =
-      this.issueReporterModel.getData();
-    const blockContainer = this.getElementById("block-container");
-    const systemBlock = this.window.document.querySelector(".block-system");
-    const processBlock = this.window.document.querySelector(".block-process");
-    const workspaceBlock =
-      this.window.document.querySelector(".block-workspace");
-    const extensionsBlock =
-      this.window.document.querySelector(".block-extensions");
-    const experimentsBlock =
-      this.window.document.querySelector(".block-experiments");
-    const extensionDataBlock = this.window.document.querySelector(
-      ".block-extension-data",
-    );
-
-    const problemSource = this.getElementById("problem-source")!;
-    const descriptionTitle = this.getElementById("issue-description-label")!;
-    const descriptionSubtitle = this.getElementById(
-      "issue-description-subtitle",
-    )!;
-    const extensionSelector = this.getElementById("extension-selection")!;
-    const downloadExtensionDataLink = this.getElementById<HTMLAnchorElement>(
-      "extension-data-download",
-    )!;
-
-    const titleTextArea = this.getElementById("issue-title-container")!;
-    const descriptionTextArea = this.getElementById("description")!;
-    const extensionDataTextArea = this.getElementById("extension-data")!;
-
-    // Hide all by default
-    hide(blockContainer);
-    hide(systemBlock);
-    hide(processBlock);
-    hide(workspaceBlock);
-    hide(extensionsBlock);
-    hide(experimentsBlock);
-    hide(extensionSelector);
-    hide(extensionDataTextArea);
-    hide(extensionDataBlock);
-    hide(downloadExtensionDataLink);
-
-    show(problemSource);
-    show(titleTextArea);
-    show(descriptionTextArea);
-
-    if (fileOnExtension) {
-      show(extensionSelector);
-    }
-
-    const extensionData = this.issueReporterModel.getData().extensionData;
-    if (extensionData && extensionData.length > MAX_EXTENSION_DATA_LENGTH) {
-      show(downloadExtensionDataLink);
-      const date = new Date();
-      const formattedDate = date.toISOString().split("T")[0]; // YYYY-MM-DD
-      const formattedTime = date
-        .toTimeString()
-        .split(" ")[0]
-        .replace(/:/g, "-"); // HH-MM-SS
-      const fileName = `extensionData_${formattedDate}_${formattedTime}.md`;
-      const handleLinkClick = handleAsync(async () => {
-        const downloadPath = await this.fileDialogService.showSaveDialog({
-          title: localize("saveExtensionData", "Save Extension Data"),
-          availableFileSystems: [Schemas.file],
-          defaultUri: joinPath(
-            await this.fileDialogService.defaultFilePath(Schemas.file),
-            fileName,
-          ),
-        });
-
-        if (downloadPath) {
-          await this.fileService.writeFile(
-            downloadPath,
-            VSBuffer.fromString(extensionData),
-          );
-        }
-      });
-
-      downloadExtensionDataLink.addEventListener("click", handleLinkClick);
-
-      this._register({
-        dispose: () =>
-          downloadExtensionDataLink.removeEventListener(
-            "click",
-            handleLinkClick,
-          ),
-      });
-    }
-
-    if (selectedExtension && this.nonGitHubIssueUrl) {
-      hide(titleTextArea);
-      hide(descriptionTextArea);
-      reset(
-        descriptionTitle,
-        localize(
-          "handlesIssuesElsewhere",
-          "This extension handles issues outside of VS Code",
-        ),
+  public renderBlocks(): Promise<void> {
+    return asPromise(() => {
+      // Depending on Issue Type, we render different blocks and text
+      const {
+        issueType,
+        fileOnExtension,
+        fileOnMarketplace,
+        selectedExtension,
+      } = this.issueReporterModel.getData();
+      const blockContainer = this.getElementById("block-container");
+      const systemBlock = this.window.document.querySelector(".block-system");
+      const processBlock = this.window.document.querySelector(".block-process");
+      const workspaceBlock =
+        this.window.document.querySelector(".block-workspace");
+      const extensionsBlock =
+        this.window.document.querySelector(".block-extensions");
+      const experimentsBlock =
+        this.window.document.querySelector(".block-experiments");
+      const extensionDataBlock = this.window.document.querySelector(
+        ".block-extension-data",
       );
-      reset(
-        descriptionSubtitle,
-        localize(
-          "elsewhereDescription",
-          "The '{0}' extension prefers to use an external issue reporter. To be taken to that issue reporting experience, click the button below.",
-          selectedExtension.displayName,
-        ),
-      );
-      this.publicGithubButton.label = localize(
-        "openIssueReporter",
-        "Open External Issue Reporter",
-      );
-      return;
-    }
 
-    if (fileOnExtension && selectedExtension?.data) {
-      const data = selectedExtension?.data;
-      extensionDataTextArea.innerText = data.toString();
-      (extensionDataTextArea as HTMLTextAreaElement).readOnly = true;
-      show(extensionDataBlock);
-    }
+      const problemSource = this.getElementById("problem-source")!;
+      const descriptionTitle = this.getElementById("issue-description-label")!;
+      const descriptionSubtitle = this.getElementById(
+        "issue-description-subtitle",
+      )!;
+      const extensionSelector = this.getElementById("extension-selection")!;
+      const downloadExtensionDataLink = this.getElementById<HTMLAnchorElement>(
+        "extension-data-download",
+      )!;
 
-    // only if we know comes from the open reporter command
-    if (fileOnExtension && this.openReporter) {
-      (extensionDataTextArea as HTMLTextAreaElement).readOnly = true;
-      setTimeout(() => {
-        // delay to make sure from command or not
-        if (this.openReporter) {
-          show(extensionDataBlock);
-        }
-      }, 100);
-      show(extensionDataBlock);
-    }
+      const titleTextArea = this.getElementById("issue-title-container")!;
+      const descriptionTextArea = this.getElementById("description")!;
+      const extensionDataTextArea = this.getElementById("extension-data")!;
 
-    if (issueType === IssueType.Bug) {
-      if (!fileOnMarketplace) {
-        show(blockContainer);
-        show(systemBlock);
-        show(experimentsBlock);
-        if (!fileOnExtension) {
-          show(extensionsBlock);
-        }
-      }
+      // Hide all by default
+      hide(blockContainer);
+      hide(systemBlock);
+      hide(processBlock);
+      hide(workspaceBlock);
+      hide(extensionsBlock);
+      hide(experimentsBlock);
+      hide(extensionSelector);
+      hide(extensionDataTextArea);
+      hide(extensionDataBlock);
+      hide(downloadExtensionDataLink);
 
-      reset(
-        descriptionTitle,
-        localize("stepsToReproduce", "Steps to Reproduce") + " ",
-        $("span.required-input", undefined, "*"),
-      );
-      reset(
-        descriptionSubtitle,
-        localize(
-          "bugDescription",
-          "Share the steps needed to reliably reproduce the problem. Please include actual and expected results. We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub.",
-        ),
-      );
-    } else if (issueType === IssueType.PerformanceIssue) {
-      if (!fileOnMarketplace) {
-        show(blockContainer);
-        show(systemBlock);
-        show(processBlock);
-        show(workspaceBlock);
-        show(experimentsBlock);
-      }
+      show(problemSource);
+      show(titleTextArea);
+      show(descriptionTextArea);
 
       if (fileOnExtension) {
         show(extensionSelector);
-      } else if (!fileOnMarketplace) {
-        show(extensionsBlock);
       }
 
-      reset(
-        descriptionTitle,
-        localize("stepsToReproduce", "Steps to Reproduce") + " ",
-        $("span.required-input", undefined, "*"),
-      );
-      reset(
-        descriptionSubtitle,
-        localize(
-          "performanceIssueDesciption",
-          "When did this performance issue happen? Does it occur on startup or after a specific series of actions? We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub.",
-        ),
-      );
-    } else if (issueType === IssueType.FeatureRequest) {
-      reset(
-        descriptionTitle,
-        localize("description", "Description") + " ",
-        $("span.required-input", undefined, "*"),
-      );
-      reset(
-        descriptionSubtitle,
-        localize(
-          "featureRequestDescription",
-          "Please describe the feature you would like to see. We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub.",
-        ),
-      );
-    }
+      const extensionData = this.issueReporterModel.getData().extensionData;
+      if (extensionData && extensionData.length > MAX_EXTENSION_DATA_LENGTH) {
+        show(downloadExtensionDataLink);
+        const date = new Date();
+        const formattedDate = date.toISOString().split("T")[0]; // YYYY-MM-DD
+        const formattedTime = date
+          .toTimeString()
+          .split(" ")[0]
+          .replace(/:/g, "-"); // HH-MM-SS
+        const fileName = `extensionData_${formattedDate}_${formattedTime}.md`;
+        const handleLinkClick = handleAsync(async () => {
+          const downloadPath = await this.fileDialogService.showSaveDialog({
+            title: localize("saveExtensionData", "Save Extension Data"),
+            availableFileSystems: [Schemas.file],
+            defaultUri: joinPath(
+              await this.fileDialogService.defaultFilePath(Schemas.file),
+              fileName,
+            ),
+          });
+
+          if (downloadPath) {
+            await this.fileService.writeFile(
+              downloadPath,
+              VSBuffer.fromString(extensionData),
+            );
+          }
+        });
+
+        downloadExtensionDataLink.addEventListener("click", handleLinkClick);
+
+        this._register({
+          dispose: () =>
+            downloadExtensionDataLink.removeEventListener(
+              "click",
+              handleLinkClick,
+            ),
+        });
+      }
+
+      if (selectedExtension && this.nonGitHubIssueUrl) {
+        hide(titleTextArea);
+        hide(descriptionTextArea);
+        reset(
+          descriptionTitle,
+          localize(
+            "handlesIssuesElsewhere",
+            "This extension handles issues outside of VS Code",
+          ),
+        );
+        reset(
+          descriptionSubtitle,
+          localize(
+            "elsewhereDescription",
+            "The '{0}' extension prefers to use an external issue reporter. To be taken to that issue reporting experience, click the button below.",
+            selectedExtension.displayName,
+          ),
+        );
+        this.publicGithubButton.label = localize(
+          "openIssueReporter",
+          "Open External Issue Reporter",
+        );
+        return;
+      }
+
+      if (fileOnExtension && selectedExtension?.data) {
+        const data = selectedExtension?.data;
+        extensionDataTextArea.innerText = data.toString();
+        (extensionDataTextArea as HTMLTextAreaElement).readOnly = true;
+        show(extensionDataBlock);
+      }
+
+      // only if we know comes from the open reporter command
+      if (fileOnExtension && this.openReporter) {
+        (extensionDataTextArea as HTMLTextAreaElement).readOnly = true;
+        setTimeout(() => {
+          // delay to make sure from command or not
+          if (this.openReporter) {
+            show(extensionDataBlock);
+          }
+        }, 100);
+        show(extensionDataBlock);
+      }
+
+      if (issueType === IssueType.Bug) {
+        if (!fileOnMarketplace) {
+          show(blockContainer);
+          show(systemBlock);
+          show(experimentsBlock);
+          if (!fileOnExtension) {
+            show(extensionsBlock);
+          }
+        }
+
+        reset(
+          descriptionTitle,
+          localize("stepsToReproduce", "Steps to Reproduce") + " ",
+          $("span.required-input", undefined, "*"),
+        );
+        reset(
+          descriptionSubtitle,
+          localize(
+            "bugDescription",
+            "Share the steps needed to reliably reproduce the problem. Please include actual and expected results. We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub.",
+          ),
+        );
+      } else if (issueType === IssueType.PerformanceIssue) {
+        if (!fileOnMarketplace) {
+          show(blockContainer);
+          show(systemBlock);
+          show(processBlock);
+          show(workspaceBlock);
+          show(experimentsBlock);
+        }
+
+        if (fileOnExtension) {
+          show(extensionSelector);
+        } else if (!fileOnMarketplace) {
+          show(extensionsBlock);
+        }
+
+        reset(
+          descriptionTitle,
+          localize("stepsToReproduce", "Steps to Reproduce") + " ",
+          $("span.required-input", undefined, "*"),
+        );
+        reset(
+          descriptionSubtitle,
+          localize(
+            "performanceIssueDesciption",
+            "When did this performance issue happen? Does it occur on startup or after a specific series of actions? We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub.",
+          ),
+        );
+      } else if (issueType === IssueType.FeatureRequest) {
+        reset(
+          descriptionTitle,
+          localize("description", "Description") + " ",
+          $("span.required-input", undefined, "*"),
+        );
+        reset(
+          descriptionSubtitle,
+          localize(
+            "featureRequestDescription",
+            "Please describe the feature you would like to see. We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub.",
+          ),
+        );
+      }
+    });
   }
 
   public validateInput(inputId: string): boolean {
@@ -1933,7 +1946,7 @@ export class BaseIssueReporterService extends Disposable {
   }
 
   private getExtensionGitHubUrl(): string {
-    let repositoryUrl = "";
+    let repositoryUrl: string;
     const bugsUrl = this.getExtensionBugsUrl();
     const extensionUrl = this.getExtensionRepositoryUrl();
     // If given, try to match the extension's bug url
@@ -1978,51 +1991,54 @@ export class BaseIssueReporterService extends Disposable {
     this.data.privateUri = undefined;
   }
 
-  public async updateExtensionStatus(extension: IssueReporterExtensionData) {
-    this.issueReporterModel.update({ selectedExtension: extension });
+  public updateExtensionStatus(extension: IssueReporterExtensionData) {
+    return asPromise(() => {
+      this.issueReporterModel.update({ selectedExtension: extension });
 
-    // uses this.configuuration.data to ensure that data is coming from `openReporter` command.
-    const template = this.data.issueBody;
-    if (template) {
-      const descriptionTextArea = this.getElementById("description")!;
-      const descriptionText = (descriptionTextArea as HTMLTextAreaElement)
-        .value;
-      if (
-        descriptionText === "" ||
-        !descriptionText.includes(template.toString())
-      ) {
-        const fullTextArea =
-          descriptionText +
-          (descriptionText === "" ? "" : "\n") +
-          template.toString();
-        (descriptionTextArea as HTMLTextAreaElement).value = fullTextArea;
-        this.issueReporterModel.update({ issueDescription: fullTextArea });
+      // uses this.configuuration.data to ensure that data is coming from `openReporter` command.
+      const template = this.data.issueBody;
+      if (template) {
+        const descriptionTextArea = this.getElementById("description")!;
+        const descriptionText = (descriptionTextArea as HTMLTextAreaElement)
+          .value;
+        if (
+          descriptionText === "" ||
+          !descriptionText.includes(template.toString())
+        ) {
+          const fullTextArea =
+            descriptionText +
+            (descriptionText === "" ? "" : "\n") +
+            template.toString();
+          (descriptionTextArea as HTMLTextAreaElement).value = fullTextArea;
+          this.issueReporterModel.update({ issueDescription: fullTextArea });
+        }
       }
-    }
 
-    const data = this.data.data;
-    if (data) {
-      this.issueReporterModel.update({ extensionData: data });
-      extension.data = data;
-      const extensionDataBlock = this.window.document.querySelector(
-        ".block-extension-data",
-      )!;
-      show(extensionDataBlock);
+      const data = this.data.data;
+      if (data) {
+        this.issueReporterModel.update({ extensionData: data });
+        extension.data = data;
+        const extensionDataBlock = this.window.document.querySelector(
+          ".block-extension-data",
+        )!;
+        show(extensionDataBlock);
+        this.renderBlocks()?.catch(onUnexpectedError);
+      }
+
+      const uri = this.data.uri;
+      if (uri) {
+        extension.uri = uri;
+        this.updateIssueReporterUri(extension)?.catch(onUnexpectedError);
+      }
+
+      this.validateSelectedExtension();
+      const title = (<HTMLInputElement>this.getElementById("issue-title"))
+        .value;
+      this.searchExtensionIssues(title);
+
+      this.updateButtonStates();
       this.renderBlocks()?.catch(onUnexpectedError);
-    }
-
-    const uri = this.data.uri;
-    if (uri) {
-      extension.uri = uri;
-      this.updateIssueReporterUri(extension)?.catch(onUnexpectedError);
-    }
-
-    this.validateSelectedExtension();
-    const title = (<HTMLInputElement>this.getElementById("issue-title")).value;
-    this.searchExtensionIssues(title);
-
-    this.updateButtonStates();
-    this.renderBlocks()?.catch(onUnexpectedError);
+    });
   }
 
   public validateSelectedExtension(): void {

@@ -294,13 +294,12 @@ export class PublisherWidget extends McpServerWidget {
         );
       }
 
-      if (this.mcpServer.gallery?.publisherUrl) {
+      const publisherUrl = this.mcpServer.gallery?.publisherUrl;
+      if (publisherUrl) {
         this.disposables.add(
           onClick(
             this.element,
-            handleAsync(() =>
-              this.openerService.open(this.mcpServer?.gallery?.publisherUrl!),
-            ),
+            handleAsync(() => this.openerService.open(publisherUrl)),
           ),
         );
       }
@@ -652,10 +651,10 @@ registerThemingParticipant((theme, collector) => {
   const mcpStarredIconColorValue = theme.getColor(mcpStarredIconColor);
   if (mcpStarredIconColorValue) {
     collector.addRule(
-      `.extension-ratings .codicon-mcp-server-starred { color: ${mcpStarredIconColorValue}; }`,
+      `.extension-ratings .codicon-mcp-server-starred { color: ${mcpStarredIconColorValue.toString()}; }`,
     );
     collector.addRule(
-      `.monaco-hover.extension-hover .markdown-hover .hover-contents ${ThemeIcon.asCSSSelector(mcpStarredIcon)} { color: ${mcpStarredIconColorValue}; }`,
+      `.monaco-hover.extension-hover .markdown-hover .hover-contents ${ThemeIcon.asCSSSelector(mcpStarredIcon)} { color: ${mcpStarredIconColorValue.toString()}; }`,
     );
   }
 });

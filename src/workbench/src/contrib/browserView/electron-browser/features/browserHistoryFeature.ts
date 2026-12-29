@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -80,16 +81,16 @@ export class BrowserHistoryFeature extends BrowserEditorContribution {
     label: localize("browser.recents", "Recents"),
     order: 5,
     onDidChange: this._onDidChange.event,
-    getSuggestions: async ({ input, text }) =>
-      this._buildRecents(input.url, text),
+    getSuggestions: ({ input, text }) =>
+      asPromise(() => this._buildRecents(input.url, text)),
   };
 
   private readonly _historyProvider: IBrowserUrlSuggestionProvider = {
     label: localize("browser.history", "History"),
     order: 10,
     onDidChange: this._onDidChange.event,
-    getSuggestions: async ({ input, text }) =>
-      this._buildHistory(input.url, text),
+    getSuggestions: ({ input, text }) =>
+      asPromise(() => this._buildHistory(input.url, text)),
   };
 
   override get urlSuggestionProviders(): readonly IBrowserUrlSuggestionProvider[] {
@@ -469,15 +470,17 @@ class ShowBrowserHistoryAction extends Action2 {
     });
   }
 
-  async run(
+  run(
     accessor: ServicesAccessor,
     browserEditor = accessor.get(IEditorService).activeEditorPane,
   ): Promise<void> {
-    if (browserEditor instanceof BrowserEditor) {
-      browserEditor
-        .getContribution(BrowserHistoryFeature)
-        ?.showManagementPicker();
-    }
+    return asPromise(() => {
+      if (browserEditor instanceof BrowserEditor) {
+        browserEditor
+          .getContribution(BrowserHistoryFeature)
+          ?.showManagementPicker();
+      }
+    });
   }
 }
 

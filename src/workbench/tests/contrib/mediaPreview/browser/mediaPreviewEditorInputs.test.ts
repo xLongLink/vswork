@@ -496,25 +496,47 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
       );
       const messages: { type: string; error?: string }[] = [];
       let onMessage: ((event: MessageEvent) => Promise<void>) | undefined;
-      new Function(
-        "acquireVsCodeApi",
-        "document",
-        "window",
-        document.querySelector("script")!.textContent,
-      )(
-        () => ({
-          postMessage: (message: (typeof messages)[number]) =>
-            messages.push(message),
-        }),
-        document,
-        {
-          addEventListener: (type: string, handler: typeof onMessage) => {
-            if (type === "message") {
-              onMessage = handler;
-            }
-          },
-        },
+      const source = document.querySelector("script")!.textContent;
+      const url = URL.createObjectURL(
+        new Blob(
+          [
+            `export default function(acquireVsCodeApi,document,window){
+${source}
+}`,
+          ],
+          { type: "text/javascript" },
+        ),
       );
+      try {
+        const { default: run } = (await import(url)) as {
+          default(
+            this: void,
+            api: () => {
+              postMessage(message: (typeof messages)[number]): void;
+            },
+            document: Document,
+            window: {
+              addEventListener(type: string, handler: typeof onMessage): void;
+            },
+          ): void;
+        };
+        run(
+          () => ({
+            postMessage: (message: (typeof messages)[number]) =>
+              messages.push(message),
+          }),
+          document,
+          {
+            addEventListener: (type: string, handler: typeof onMessage) => {
+              if (type === "message") {
+                onMessage = handler;
+              }
+            },
+          },
+        );
+      } finally {
+        URL.revokeObjectURL(url);
+      }
       messages.length = 0;
       assert.ok(onMessage);
       await onMessage(
@@ -562,6 +584,9 @@ suite("Media Preview - MediaPlayerEditorInput", () => {
     webview.message = new DeferredPromise<unknown>();
     webview.onMessage.fire({ message: { type: "cancel-fullscreen" } });
     const layout = await webview.message.p;
+    webview.onMessage.fire({
+      message: { type: "video-layout", id: 1, width: "0", height: 0 },
+    });
     const awaitingLayout = webview.container.classList.contains(
       "media-player-transition",
     );

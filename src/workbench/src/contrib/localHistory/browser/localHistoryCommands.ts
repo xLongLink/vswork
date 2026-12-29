@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -710,11 +711,13 @@ registerAction2(
           timelineService.setEditable(timelineItem, {
             validationMessage: () => null,
             startingValue: SaveSourceRegistry.getSourceLabel(entry.source),
-            onFinish: async (value, success) => {
-              timelineService.setEditable(timelineItem, null);
-              if (success) {
-                rename(value);
-              }
+            onFinish: (value, success) => {
+              return asPromise(() => {
+                timelineService.setEditable(timelineItem, null);
+                if (success) {
+                  rename(value);
+                }
+              });
             },
           });
           return;
@@ -896,52 +899,54 @@ registerAction2(
         ),
       });
     }
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const workingCopyHistoryService = accessor.get(
-        IWorkingCopyHistoryService,
-      );
-      const quickInputService = accessor.get(IQuickInputService);
-      const editorService = accessor.get(IEditorService);
-      const labelService = accessor.get(ILabelService);
-      const pathService = accessor.get(IPathService);
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const workingCopyHistoryService = accessor.get(
+          IWorkingCopyHistoryService,
+        );
+        const quickInputService = accessor.get(IQuickInputService);
+        const editorService = accessor.get(IEditorService);
+        const labelService = accessor.get(ILabelService);
+        const pathService = accessor.get(IPathService);
 
-      const resource = EditorResourceAccessor.getOriginalUri(
-        editorService.activeEditor,
-        { supportSideBySide: SideBySideEditor.PRIMARY },
-      );
-      if (
-        resource?.scheme !== pathService.defaultUriScheme &&
-        resource?.scheme !== Schemas.vscodeUserData
-      ) {
-        return; // only enable for selected schemes
-      }
+        const resource = EditorResourceAccessor.getOriginalUri(
+          editorService.activeEditor,
+          { supportSideBySide: SideBySideEditor.PRIMARY },
+        );
+        if (
+          resource?.scheme !== pathService.defaultUriScheme &&
+          resource?.scheme !== Schemas.vscodeUserData
+        ) {
+          return; // only enable for selected schemes
+        }
 
-      const disposables = new DisposableStore();
-      const inputBox = disposables.add(quickInputService.createInputBox());
-      inputBox.title = localize(
-        "createLocalHistoryEntryTitle",
-        "Create Local History Entry",
-      );
-      inputBox.ignoreFocusOut = true;
-      inputBox.placeholder = localize(
-        "createLocalHistoryPlaceholder",
-        "Enter the new name of the local history entry for '{0}'",
-        labelService.getUriBasenameLabel(resource),
-      );
-      inputBox.show();
-      disposables.add(
-        inputBox.onDidAccept(async () => {
-          const entrySource = inputBox.value;
-          disposables.dispose();
+        const disposables = new DisposableStore();
+        const inputBox = disposables.add(quickInputService.createInputBox());
+        inputBox.title = localize(
+          "createLocalHistoryEntryTitle",
+          "Create Local History Entry",
+        );
+        inputBox.ignoreFocusOut = true;
+        inputBox.placeholder = localize(
+          "createLocalHistoryPlaceholder",
+          "Enter the new name of the local history entry for '{0}'",
+          labelService.getUriBasenameLabel(resource),
+        );
+        inputBox.show();
+        disposables.add(
+          inputBox.onDidAccept(async () => {
+            const entrySource = inputBox.value;
+            disposables.dispose();
 
-          if (entrySource) {
-            await workingCopyHistoryService.addEntry(
-              { resource, source: inputBox.value },
-              CancellationToken.None,
-            );
-          }
-        }),
-      );
+            if (entrySource) {
+              await workingCopyHistoryService.addEntry(
+                { resource, source: inputBox.value },
+                CancellationToken.None,
+              );
+            }
+          }),
+        );
+      });
     }
   },
 );

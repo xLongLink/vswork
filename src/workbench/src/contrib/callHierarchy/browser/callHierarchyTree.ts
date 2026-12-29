@@ -100,7 +100,7 @@ export class Sorter implements ITreeSorter<Call> {
 export class IdentityProvider implements IIdentityProvider<Call> {
   constructor(public getDirection: () => CallHierarchyDirection) {}
 
-  getId(element: Call): { toString(): string } {
+  getId(element: Call): string {
     let res =
       this.getDirection() +
       JSON.stringify(element.item.uri) +

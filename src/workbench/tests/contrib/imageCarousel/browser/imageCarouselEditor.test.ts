@@ -75,7 +75,9 @@ suite("ImageCarouselEditor", () => {
         const resource = URI.parse("vscode-agent-host://remote/image.gif");
         const bytes = VSBuffer.wrap(new Uint8Array([1, 2, 3]));
         const saveResult = new DeferredPromise<URI | undefined>();
-        const showSaveDialog = sandbox.stub().returns(saveResult.p);
+        const showSaveDialog = sandbox
+          .stub<[{ defaultUri: URI }], Promise<URI | undefined>>()
+          .returns(saveResult.p);
         const readFile = sandbox.stub().resolves({ value: bytes });
         const writeFile = sandbox.stub().resolves();
         const error = sandbox.stub();
@@ -149,7 +151,9 @@ suite("ImageCarouselEditor", () => {
         ["photo.jpg", "image/jpeg"],
         ["photo.jpg", "image/png"],
       ]) {
-        const showSaveDialog = sandbox.stub().resolves(undefined);
+        const showSaveDialog = sandbox
+          .stub<[{ defaultUri: URI }], Promise<URI | undefined>>()
+          .resolves(undefined);
         const editor = Object.assign(
           Object.create(ImageCarouselEditor.prototype),
           {
@@ -225,7 +229,7 @@ suite("ImageCarouselEditor", () => {
         const original = VSBuffer.fromString("original JPEG bytes");
         const readFile = sandbox.stub().rejects(new Error("ENOPRO"));
         const readImage = sandbox
-          .stub()
+          .stub<[URI], Promise<VSBuffer | undefined>>()
           .resolves(available ? original : undefined);
         const writeFile = sandbox.stub().resolves();
         const error = sandbox.stub();

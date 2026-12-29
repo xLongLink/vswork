@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { basename, isEqual } from "@vswork/core/common/resources.js";
 import { truncate } from "@vswork/core/common/strings.js";
@@ -514,38 +515,40 @@ export class BrowserEditorInput extends EditorInput {
     };
   }
 
-  override async rename(
+  override rename(
     _group: GroupIdentifier,
     target: URI,
   ): Promise<IMoveResult | undefined> {
-    if (!this._associatedResource) {
-      return undefined;
-    }
+    return asPromise(() => {
+      if (!this._associatedResource) {
+        return undefined;
+      }
 
-    const currentUrl = this.url;
-    let renamedUrl = currentUrl;
-    if (currentUrl && this.isAssociatedResourceNavigation(currentUrl)) {
-      // Map the target to the URL the page displays first, then carry over the page's query and fragment as written.
-      const { query, fragment } = splitUrlSuffix(currentUrl);
-      renamedUrl =
-        splitUrlSuffix(
-          remoteUrlToFileUrl(this.activeNetwork, target.toString()),
-        ).base +
-        query +
-        fragment;
-    }
-    return {
-      editor: {
-        resource: target,
-        options: {
-          override: BrowserEditorInput.EDITOR_ID,
-          viewState: {
-            ...this.getViewState(),
-            url: renamedUrl,
+      const currentUrl = this.url;
+      let renamedUrl = currentUrl;
+      if (currentUrl && this.isAssociatedResourceNavigation(currentUrl)) {
+        // Map the target to the URL the page displays first, then carry over the page's query and fragment as written.
+        const { query, fragment } = splitUrlSuffix(currentUrl);
+        renamedUrl =
+          splitUrlSuffix(
+            remoteUrlToFileUrl(this.activeNetwork, target.toString()),
+          ).base +
+          query +
+          fragment;
+      }
+      return {
+        editor: {
+          resource: target,
+          options: {
+            override: BrowserEditorInput.EDITOR_ID,
+            viewState: {
+              ...this.getViewState(),
+              url: renamedUrl,
+            },
           },
         },
-      },
-    };
+      };
+    });
   }
 
   override dispose(force?: boolean): void {
@@ -612,7 +615,7 @@ export class BrowserEditorSerializer implements IEditorSerializer {
     serializedEditor: string,
   ): EditorInput | undefined {
     try {
-      const data: IBrowserEditorInputData = JSON.parse(serializedEditor);
+      const data = JSON.parse(serializedEditor) as IBrowserEditorInputData;
       const { url, title, favicon, session } =
         reviveBrowserEditorViewState(data);
       return instantiationService.invokeFunction((accessor) => {

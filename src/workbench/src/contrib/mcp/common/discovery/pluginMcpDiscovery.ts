@@ -101,7 +101,7 @@ export class PluginMcpDiscovery extends Disposable implements IMcpDiscovery {
   }
 
   private createCollectionState(plugin: IAgentPlugin, manifestURI: URI) {
-    const collectionId = `${MCP_PLUGIN_COLLECTION_ID_PREFIX}${plugin.uri}`;
+    const collectionId = `${MCP_PLUGIN_COLLECTION_ID_PREFIX}${plugin.uri.toString()}`;
     const registration = this._mcpRegistry.registerCollection({
       id: collectionId,
       provenance: McpCollectionProvenance.Plugin,

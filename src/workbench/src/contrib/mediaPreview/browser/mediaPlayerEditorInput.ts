@@ -218,30 +218,34 @@ export class MediaPlayerEditorInput
 
     this._register(
       webview.onMessage((e) => {
-        if (e.message?.type === "reopen-as-text") {
+        const message: unknown = e.message;
+        if (!message || typeof message !== "object" || !("type" in message)) {
+          return;
+        }
+        if (message.type === "reopen-as-text") {
           void reopenInTextEditor(this, this._editorService);
-        } else if (e.message?.type === "open-externally") {
+        } else if (message.type === "open-externally") {
           this._openExternally();
-        } else if (e.message?.type === "get-codecs") {
+        } else if (message.type === "get-codecs") {
           void this._postCodecs();
-        } else if (e.message?.type === "get-webm-type") {
+        } else if (message.type === "get-webm-type") {
           void this._postWebmType();
-        } else if (e.message?.type === "prepare-fullscreen") {
+        } else if (message.type === "prepare-fullscreen") {
           webview.container.classList.remove("media-player-fullscreen-error");
           webview.container.classList.add("media-player-transition");
           void webview.postMessage({ type: "exit-native-fullscreen" });
-        } else if (e.message?.type === "toggle-fullscreen") {
+        } else if (message.type === "toggle-fullscreen") {
           void this._toggleFullscreen().catch(onUnexpectedError);
-        } else if (e.message?.type === "cancel-fullscreen") {
-          if (typeof e.message.error === "string") {
+        } else if (message.type === "cancel-fullscreen") {
+          if ("error" in message && typeof message.error === "string") {
             ++this._videoLayoutRequest;
             webview.container.classList.add("media-player-fullscreen-error");
             webview.container.classList.remove("media-player-transition");
-            onUnexpectedError(new Error(e.message.error));
+            onUnexpectedError(new Error(message.error));
           } else {
             this._layoutVideo();
           }
-        } else if (e.message?.type === "get-fullscreen") {
+        } else if (message.type === "get-fullscreen") {
           void webview.postMessage({
             type: "fullscreen",
             expanded:
@@ -254,12 +258,17 @@ export class MediaPlayerEditorInput
             this._layoutVideo();
           }
         } else if (
-          e.message?.type === "video-layout" &&
-          e.message.id === this._videoLayoutRequest
+          message.type === "video-layout" &&
+          "id" in message &&
+          message.id === this._videoLayoutRequest &&
+          "width" in message &&
+          typeof message.width === "number" &&
+          "height" in message &&
+          typeof message.height === "number"
         ) {
           if (
-            e.message.width === webview.container.clientWidth &&
-            e.message.height === webview.container.clientHeight
+            message.width === webview.container.clientWidth &&
+            message.height === webview.container.clientHeight
           ) {
             webview.container.classList.remove("media-player-transition");
           } else {
@@ -528,12 +537,9 @@ export class MediaPlayerEditorInput
     );
   }
 
-  override async rename(
-    _group: GroupIdentifier,
-    target: URI,
-  ): Promise<IMoveResult> {
+  override rename(_group: GroupIdentifier, target: URI): Promise<IMoveResult> {
     // Let the resolver pick the editor for the new name, which may no longer be a media file
-    return { editor: { resource: target } };
+    return Promise.resolve({ editor: { resource: target } });
   }
 
   override async saveAs(

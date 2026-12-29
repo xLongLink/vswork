@@ -140,8 +140,7 @@ suite("Issue reporter recording recovery", () => {
     })();
     const instantiationService = store.add(new TestInstantiationService());
     for (const dependency of _util.getServiceDependencies(
-      IssueReporterController as typeof IssueReporterController &
-        _util.DI_TARGET_OBJ,
+      IssueReporterController,
     )) {
       instantiationService.stub(dependency.id, {});
     }

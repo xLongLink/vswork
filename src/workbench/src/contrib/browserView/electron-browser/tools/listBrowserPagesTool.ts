@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { localize } from "@vswork/core/nls.js";
 import { IAgentNetworkFilterService } from "@vswork/platform/networkFilter/common/networkFilterService.js";
@@ -52,35 +53,37 @@ export class ListBrowserPagesTool implements IToolImpl {
     private readonly agentNetworkFilterService: IAgentNetworkFilterService,
   ) {}
 
-  async invoke(
+  invoke(
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    const activeSessionId = invocation.context?.sessionResource.toString();
-    const value = getBrowserPagesContext(
-      this.editorService,
-      this.browserViewService,
-      this.agentNetworkFilterService,
-      {
-        activeSessionId,
-        sandboxSessionId: invocation.context?.sandboxNetworkRestrictions
-          ?.sandboxEnabled
-          ? activeSessionId
-          : undefined,
-        canPromptUser:
-          activeSessionId !== undefined &&
-          !invocation.context?.sandboxNetworkRestrictions?.sandboxEnabled,
-      },
-    );
-    return {
-      content: [
+    return asPromise(() => {
+      const activeSessionId = invocation.context?.sessionResource.toString();
+      const value = getBrowserPagesContext(
+        this.editorService,
+        this.browserViewService,
+        this.agentNetworkFilterService,
         {
-          kind: "text",
-          value: value ?? "No browser pages are currently open.",
+          activeSessionId,
+          sandboxSessionId: invocation.context?.sandboxNetworkRestrictions
+            ?.sandboxEnabled
+            ? activeSessionId
+            : undefined,
+          canPromptUser:
+            activeSessionId !== undefined &&
+            !invocation.context?.sandboxNetworkRestrictions?.sandboxEnabled,
         },
-      ],
-    };
+      );
+      return {
+        content: [
+          {
+            kind: "text",
+            value: value ?? "No browser pages are currently open.",
+          },
+        ],
+      };
+    });
   }
 }

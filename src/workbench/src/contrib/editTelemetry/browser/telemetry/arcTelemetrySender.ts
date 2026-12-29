@@ -278,7 +278,8 @@ export class CreateSuggestionIdForChatOrInlineChatCaller extends Disposable {
           feature,
           source: providerId,
           modelId: data.props.$modelId,
-          modeId: data.props.$$mode as any,
+          modeId: data.props
+            .$$mode as import("./aiEditTelemetry/aiEditTelemetryService.js").IEditTelemetryBaseData["modeId"],
           editDeltaInfo: EditDeltaInfo.fromEdit(edit, _prev),
           sourceRequestId: undefined,
         });
