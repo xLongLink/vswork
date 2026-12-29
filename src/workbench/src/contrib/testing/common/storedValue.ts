@@ -17,11 +17,6 @@ export interface IStoredValueSerialization<T> {
   serialize(data: T): string;
 }
 
-const defaultSerialization: IStoredValueSerialization<any> = {
-  deserialize: (d) => JSON.parse(d),
-  serialize: (d) => JSON.stringify(d),
-};
-
 interface IStoredValueOptions<T> {
   key: string;
   scope: StorageScope;
@@ -53,7 +48,10 @@ export class StoredValue<T> extends Disposable {
     this.key = options.key;
     this.scope = options.scope;
     this.target = options.target;
-    this.serialization = options.serialization ?? defaultSerialization;
+    this.serialization = options.serialization ?? {
+      deserialize: (data) => JSON.parse(data) as T,
+      serialize: (data) => JSON.stringify(data),
+    };
     this.onDidChange = this.storage.onDidChangeValue(
       this.scope,
       this.key,

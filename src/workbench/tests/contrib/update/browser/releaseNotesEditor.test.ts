@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { loadReleaseNotesScript } from "./releaseNotesScript.js";
 import assert from "assert";
 import { SinonStub, spy, stub } from "sinon";
 import {
@@ -125,7 +126,7 @@ suite("Release notes editor Try This integration", () => {
   let open: SinonStub<Parameters<IOpenerService["open"]>, Promise<boolean>>;
 
   setup(() => {
-    markdown = `# Release Notes\n[Try](${uri})`;
+    markdown = `# Release Notes\n[Try](${String(uri)})`;
     html = [];
     messages = [];
     focused = true;
@@ -1113,8 +1114,14 @@ suite("Release notes navigation", () => {
       let links: HTMLAnchorElement[];
       let frames: Map<number, FrameRequestCallback>;
       let resizeObservers: Set<() => void>;
+      let initializer: typeof initializeReleaseNotesNavigation;
 
       setup(async () => {
+        initializer = serialized
+          ? await loadReleaseNotesScript<
+              typeof initializeReleaseNotesNavigation
+            >(initializeReleaseNotesNavigation.toString())
+          : initializeReleaseNotesNavigation;
         // WebKit replaces about:blank documents when following fragment links.
         const url = mainWindow.URL.createObjectURL(
           new Blob(["<!DOCTYPE html><html><head></head><body></body></html>"], {
@@ -1195,11 +1202,6 @@ suite("Release notes navigation", () => {
       });
 
       function initialize(): void {
-        const initializer: typeof initializeReleaseNotesNavigation = serialized
-          ? new Function(
-              `return (${initializeReleaseNotesNavigation.toString()});`,
-            )()
-          : initializeReleaseNotesNavigation;
         store.add(toDisposable(initializer(targetDocument, navigationWindow)));
       }
 

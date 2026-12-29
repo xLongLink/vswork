@@ -111,7 +111,7 @@ function fixReferences(literal: Record<string, unknown> | unknown[]) {
     });
   } else if (typeof literal === "object") {
     if (literal.$ref) {
-      literal.$ref = literal.$ref + "1";
+      if (typeof literal.$ref === "string") literal.$ref = literal.$ref + "1";
     }
     Object.getOwnPropertyNames(literal).forEach((property) => {
       const value = literal[property];

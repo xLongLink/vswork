@@ -329,11 +329,12 @@ suite("MarkersModel Test", () => {
         },
       ],
     );
-    const testObject = new Marker("5", marker, null!);
-
-    // hack
-    (testObject as any).relatedInformation = marker.relatedInformation!.map(
-      (r) => new RelatedInformation("6", marker, r),
+    const testObject = new Marker(
+      "5",
+      marker,
+      marker.relatedInformation!.map(
+        (r) => new RelatedInformation("6", marker, r),
+      ),
     );
     assert.strictEqual(
       JSON.stringify(

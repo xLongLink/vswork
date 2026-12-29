@@ -50,11 +50,9 @@ class MarkerChatContextPick implements IChatContextPickerItem {
         "chatContext.diagnstic.placeholder",
         "Select a problem to attach",
       ),
-      picks: picksWithPromiseFn(
-        async (query: string, _token: CancellationToken) => {
-          return this.getPicksForQuery(query);
-        },
-      ),
+      picks: picksWithPromiseFn((query: string, _token: CancellationToken) => {
+        return Promise.resolve(this.getPicksForQuery(query));
+      }),
     };
   }
 
@@ -102,7 +100,6 @@ class MarkerChatContextPick implements IChatContextPickerItem {
     const severities = new Set<MarkerSeverity>();
     const items: (IChatContextPickerPickItem | IQuickPickSeparator)[] = [];
 
-    let pickCount = 0;
     for (const group of sortedGroups) {
       const resource = group[0].resource;
       const isActiveFile =
@@ -116,7 +113,6 @@ class MarkerChatContextPick implements IChatContextPickerItem {
 
       items.push({ type: "separator", label: separatorLabel });
       for (const marker of group) {
-        pickCount++;
         severities.add(marker.severity);
 
         items.push({

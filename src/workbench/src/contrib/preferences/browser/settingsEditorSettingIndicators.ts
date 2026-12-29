@@ -767,7 +767,7 @@ export class SettingsTreeIndicatorsLabel implements IDisposable {
           "A default values has been set by {0}",
           sourceToDisplay.slice(0, -1).join(", ") +
             " & " +
-            sourceToDisplay.slice(-1),
+            (sourceToDisplay.at(-1) ?? ""),
         );
       }
 
@@ -962,7 +962,7 @@ export function getIndicatorsLabelAriaLabel(
         "{0} override the default value",
         sourceToDisplay.slice(0, -1).join(", ") +
           " & " +
-          sourceToDisplay.slice(-1),
+          (sourceToDisplay.at(-1) ?? ""),
       );
     }
     ariaLabelSections.push(overriddenDetailsText);
@@ -988,17 +988,17 @@ export function getIndicatorsLabelAriaLabel(
 /**
  * Internal links used to open a specific scope in the settings editor
  */
-namespace SettingScopeLink {
-  export function create(scope: string): URI {
+const SettingScopeLink = {
+  create(scope: string): URI {
     return URI.from({
       scheme: Schemas.internal,
       path: "/",
       query: encodeURIComponent(scope),
     });
-  }
+  },
 
-  export function parse(link: string): string {
+  parse(link: string): string {
     const uri = URI.parse(link);
     return decodeURIComponent(uri.query);
-  }
-}
+  },
+};

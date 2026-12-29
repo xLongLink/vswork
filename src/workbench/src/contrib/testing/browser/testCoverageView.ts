@@ -1066,7 +1066,9 @@ registerAction2(
         return;
       }
 
-      const tests = [...coverage.allPerTestIDs()].map(TestId.fromString);
+      const tests = [...coverage.allPerTestIDs()].map((id) =>
+        TestId.fromString(id),
+      );
       const commonPrefix = TestId.getLengthOfCommonPrefix(
         tests.length,
         (i) => tests[i],

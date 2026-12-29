@@ -243,16 +243,16 @@ export class ReleaseNotesManager extends Disposable {
     });
   }
 
-  private async getBase(useCurrentFile: boolean) {
+  private getBase(useCurrentFile: boolean) {
     if (useCurrentFile) {
       const currentFileUri = this._codeEditorService
         .getActiveCodeEditor()
         ?.getModel()?.uri;
       if (currentFileUri) {
-        return dirname(currentFileUri);
+        return Promise.resolve(dirname(currentFileUri));
       }
     }
-    return URI.parse("https://code.visualstudio.com/raw");
+    return Promise.resolve(URI.parse("https://code.visualstudio.com/raw"));
   }
 
   public async show(
@@ -403,53 +403,63 @@ export class ReleaseNotesManager extends Disposable {
 
       disposables.add(
         input.webview.onMessage((e) => {
+          const message: unknown = e.message;
+          if (!isMessageRecord(message)) return;
           if (
             this._currentReleaseNotes !== input ||
-            e.message?.documentId !== this._currentDocument.value?.documentId
+            message.documentId !== this._currentDocument.value?.documentId
           ) {
             return;
           }
-          if (e.message.type === "releaseNotesReady") {
+          if (message.type === "releaseNotesReady") {
             this._telemetryDocument.value?.tracker.waitForPresentation();
             if (this._telemetryDocument.value) {
               void input.webview.postMessage({
                 type: "releaseNotesTelemetryMeasure",
-                documentId: e.message.documentId,
+                documentId: message.documentId,
               });
             }
             this.updateCheckboxWebview();
             this.updateTokenization().catch(onUnexpectedError);
-          } else if (e.message.type === "showReleaseNotes") {
-            if (typeof e.message.value === "boolean") {
-              this._telemetryDocument.value?.tracker.checkbox(e.message.value);
+          } else if (message.type === "showReleaseNotes") {
+            if (typeof message.value === "boolean") {
+              this._telemetryDocument.value?.tracker.checkbox(message.value);
               this._configurationService
-                .updateValue("update.showReleaseNotes", e.message.value)
+                .updateValue("update.showReleaseNotes", message.value)
                 ?.catch(onUnexpectedError);
             }
-          } else if (e.message.type === "clickSetting") {
+          } else if (message.type === "clickSetting") {
+            const value = message.value;
+            if (
+              !isMessageRecord(value) ||
+              typeof value.uri !== "string" ||
+              typeof value.x !== "number" ||
+              typeof value.y !== "number"
+            )
+              return;
             if (
               this._telemetryDocument.value &&
               !this._telemetryDocument.value.tracker.setting(
-                e.message.value.uri,
-                e.message.value.index,
+                value.uri,
+                value.index,
               )
             ) {
               this._logService.warn(
                 "[ReleaseNotes] Rejected invalid setting engagement occurrence",
               );
             }
-            const x = input.webview.container.offsetLeft + e.message.value.x;
-            const y = input.webview.container.offsetTop + e.message.value.y;
+            const x = input.webview.container.offsetLeft + value.x;
+            const y = input.webview.container.offsetTop + value.y;
             this._simpleSettingRenderer
-              .updateSetting(URI.parse(e.message.value.uri), x, y)
+              .updateSetting(URI.parse(value.uri), x, y)
               ?.catch(onUnexpectedError);
           } else if (
-            typeof e.message.type === "string" &&
-            e.message.type.startsWith("releaseNotesTelemetry")
+            typeof message.type === "string" &&
+            message.type.startsWith("releaseNotesTelemetry")
           ) {
             if (
               this._telemetryDocument.value &&
-              !this._telemetryDocument.value.tracker.receive(e.message)
+              !this._telemetryDocument.value.tracker.receive(message)
             ) {
               this._logService.warn(
                 "[ReleaseNotes] Rejected invalid engagement message",
@@ -667,10 +677,10 @@ export class ReleaseNotesManager extends Disposable {
       return text
         .replace(/`kb\(([a-z.\d-]+)\)`/gi, kbCode)
         .replace(/`kbstyle\(([^)]+)\)`/gi, kbstyleCode)
-        .replace(/kb\(([a-z.\d-]+)\)/gi, (match, binding) =>
+        .replace(/kb\(([a-z.\d-]+)\)/gi, (match, binding: string) =>
           escapeMarkdownSyntaxTokens(kb(match, binding)),
         )
-        .replace(/kbstyle\(([^)]+)\)/gi, (match, binding) =>
+        .replace(/kbstyle\(([^)]+)\)/gi, (match, binding: string) =>
           escapeMarkdownSyntaxTokens(kbstyle(match, binding)),
         );
     };
@@ -757,7 +767,7 @@ export class ReleaseNotesManager extends Disposable {
     }
   }
 
-  private async addGAParameters(
+  private addGAParameters(
     uri: URI,
     origin: string,
     experiment = "1",
@@ -767,12 +777,14 @@ export class ReleaseNotesManager extends Disposable {
       getTelemetryLevel(this._configurationService) === TelemetryLevel.USAGE
     ) {
       if (uri.scheme === "https" && uri.authority === "code.visualstudio.com") {
-        return uri.with({
-          query: `${uri.query ? uri.query + "&" : ""}utm_source=VsCode&utm_medium=${encodeURIComponent(origin)}&utm_content=${encodeURIComponent(experiment)}`,
-        });
+        return Promise.resolve(
+          uri.with({
+            query: `${uri.query ? uri.query + "&" : ""}utm_source=VsCode&utm_medium=${encodeURIComponent(origin)}&utm_content=${encodeURIComponent(experiment)}`,
+          }),
+        );
       }
     }
-    return uri;
+    return Promise.resolve(uri);
   }
 
   private async renderBody(
@@ -1302,7 +1314,7 @@ export class ReleaseNotesManager extends Disposable {
 				<style id="release-notes-tokenization" nonce="${nonce}">${css}</style>
 			</head>
 			<body>
-				${processedContent}
+				${processedContent.toString()}
 				<script nonce="${nonce}">
 					const vscode = acquireVsCodeApi();
 					const documentId = ${JSON.stringify(tryouts.documentId)};
@@ -1464,6 +1476,9 @@ export function processConditionalBlocks(
 }
 
 /** Renders release notes, optionally resolving images/ media paths against mediaBaseUrl without changing links. */
+function isMessageRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object";
+}
 export async function renderReleaseNotesMarkdown(
   text: string,
   extensionService: IExtensionService,
@@ -1475,7 +1490,7 @@ export async function renderReleaseNotesMarkdown(
   telemetry?: ReleaseNotesTelemetry,
   mediaBaseUrl?: string,
   highlightsVideo?: IHighlightsVideoOptions,
-): Promise<TrustedHTML> {
+): Promise<TrustedHTML & { toString(): string }> {
   // Remove HTML comment markers around table of contents navigation
   text = text
     .toString()
@@ -1654,11 +1669,8 @@ export async function renderReleaseNotesMarkdown(
   const tryoutCodeSpans = new WeakSet<marked.Tokens.Codespan>();
   const renderCodeSpan = simpleSettingRenderer.getCodeSpanRenderer();
   const renderer = new marked.Renderer();
-  const content = await renderMarkdownDocument(
-    text,
-    extensionService,
-    languageService,
-    {
+  const content: TrustedHTML & { toString(): string } =
+    await renderMarkdownDocument(text, extensionService, languageService, {
       sanitizerConfig,
       markedExtensions: [
         {
@@ -1679,10 +1691,19 @@ export async function renderReleaseNotesMarkdown(
             },
           },
           walkTokens: (token) => {
-            if (codeBlocks && token.type === "code") {
+            if (
+              codeBlocks &&
+              token.type === "code" &&
+              typeof token.text === "string"
+            ) {
               const id = `release-notes-code-${generateUuid()}`;
               codeBlockIds.set(token, id);
-              codeBlocks.push({ id, text: token.text, language: token.lang });
+              codeBlocks.push({
+                id,
+                text: token.text,
+                language:
+                  typeof token.lang === "string" ? token.lang : undefined,
+              });
             }
           },
           renderer: {
@@ -1700,8 +1721,7 @@ export async function renderReleaseNotesMarkdown(
           },
         },
       ],
-    },
-  );
+    });
   const hasHighlightsVideo =
     videoAvailable && highlightsVideo?.enabled === true;
   if (

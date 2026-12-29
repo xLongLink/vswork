@@ -16,7 +16,7 @@ import { CodeEditorWidget } from "@vswork/editor/browser/widget/codeEditor/codeE
 import { Position } from "@vswork/editor/common/core/position.js";
 import { Range } from "@vswork/editor/common/core/range.js";
 
-const colorAttrRe = /^\x1b\[([0-9]+)m$/;
+const colorAttrRe = /^\[([0-9]+)m$/;
 
 const prefix = "tstm-ansidec-";
 const Classes = {
@@ -53,7 +53,9 @@ export const colorizeTestMessageInEditor = (
     let cls: string[] = [];
     for (const part of forAnsiStringParts(message)) {
       if (part.isCode) {
-        const colorAttr = colorAttrRe.exec(part.str)?.[1];
+        const colorAttr = part.str.startsWith("\x1b")
+          ? colorAttrRe.exec(part.str.slice(1))?.[1]
+          : undefined;
         if (!colorAttr) {
           continue;
         }

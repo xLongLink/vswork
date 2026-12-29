@@ -176,14 +176,14 @@ export interface ITaskIdentifier {
   [name: string]: unknown;
 }
 
-export namespace ITaskIdentifier {
-  export function is(value: unknown): value is ITaskIdentifier {
+export const ITaskIdentifier = {
+  is(value: unknown): value is ITaskIdentifier {
     const candidate: ITaskIdentifier = value as ITaskIdentifier;
     return (
       candidate !== undefined && Types.isString((value as ITaskIdentifier).type)
     );
-  }
-}
+  },
+};
 
 export interface ILegacyTaskProperties {
   /**
@@ -259,8 +259,8 @@ export type CommandString =
       quoting: "escape" | "strong" | "weak";
     };
 
-export namespace CommandString {
-  export function value(value: CommandString): string {
+export const CommandString = {
+  value(value: CommandString): string {
     if (Types.isString(value)) {
       return value;
     } else if (Types.isStringArray(value)) {
@@ -272,8 +272,8 @@ export namespace CommandString {
         return value.value.join(" ");
       }
     }
-  }
-}
+  },
+};
 
 export interface IBaseCommandProperties {
   /**
@@ -624,7 +624,7 @@ interface IMetaData<T, U> {
 function _isEmpty<T>(
   this: void,
   value: T | undefined,
-  properties: IMetaData<T, any>[] | undefined,
+  properties: IMetaData<T, T[keyof T]>[] | undefined,
   allowEmptyArray: boolean = false,
 ): boolean {
   if (value === undefined || value === null || properties === undefined) {
@@ -651,7 +651,7 @@ function _assignProperties<T>(
   this: void,
   target: T | undefined,
   source: T | undefined,
-  properties: IMetaData<T, any>[],
+  properties: IMetaData<T, T[keyof T]>[],
 ): T | undefined {
   if (!source || _isEmpty(source, properties)) {
     return target;
@@ -678,8 +678,8 @@ function _fillProperties<T>(
   this: void,
   target: T | undefined,
   source: T | undefined,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- IMetaData array holds heterogeneous parser types
-  properties: IMetaData<T, any>[] | undefined,
+
+  properties: IMetaData<T, T[keyof T]>[] | undefined,
   allowEmptyArray: boolean = false,
 ): T | undefined {
   if (!source || _isEmpty(source, properties)) {
@@ -707,7 +707,7 @@ function _fillDefaults<T>(
   this: void,
   target: T | undefined,
   defaults: T | undefined,
-  properties: IMetaData<T, any>[],
+  properties: IMetaData<T, T[keyof T]>[],
   context: IParseContext,
 ): T | undefined {
   if (target && Object.isFrozen(target)) {
@@ -747,7 +747,7 @@ function _fillDefaults<T>(
 function _freeze<T>(
   this: void,
   target: T,
-  properties: IMetaData<T, any>[],
+  properties: IMetaData<T, T[keyof T]>[],
 ): Readonly<T> | undefined {
   if (target === undefined || target === null) {
     return undefined;
@@ -767,8 +767,8 @@ function _freeze<T>(
   return target;
 }
 
-export namespace RunOnOptions {
-  export function fromString(value: string | undefined): Tasks.RunOnOptions {
+export const RunOnOptions = {
+  fromString(value: string | undefined): Tasks.RunOnOptions {
     if (!value) {
       return Tasks.RunOnOptions.default;
     }
@@ -781,17 +781,21 @@ export namespace RunOnOptions {
       default:
         return Tasks.RunOnOptions.default;
     }
-  }
-}
+  },
+};
 
-export namespace RunOptions {
-  const properties: IMetaData<Tasks.IRunOptions, void>[] = [
+export const RunOptions = (() => {
+  const properties: IMetaData<
+    Tasks.IRunOptions,
+    Tasks.IRunOptions[keyof Tasks.IRunOptions]
+  >[] = [
     { property: "reevaluateOnRerun" },
     { property: "runOn" },
     { property: "instanceLimit" },
     { property: "instancePolicy" },
   ];
-  export function fromConfiguration(
+
+  function fromConfiguration(
     value: IRunOptionsConfig | undefined,
   ): Tasks.IRunOptions {
     return {
@@ -808,23 +812,24 @@ export namespace RunOptions {
     };
   }
 
-  export function assignProperties(
+  function assignProperties(
     target: Tasks.IRunOptions,
     source: Tasks.IRunOptions | undefined,
   ): Tasks.IRunOptions {
     return _assignProperties(target, source, properties)!;
   }
 
-  export function fillProperties(
+  function fillProperties(
     target: Tasks.IRunOptions,
     source: Tasks.IRunOptions | undefined,
   ): Tasks.IRunOptions {
     return _fillProperties(target, source, properties)!;
   }
-}
+  return { fromConfiguration, assignProperties, fillProperties };
+})();
 
-export namespace InstancePolicy {
-  export function fromString(value: string | undefined): Tasks.InstancePolicy {
+export const InstancePolicy = {
+  fromString(value: string | undefined): Tasks.InstancePolicy {
     if (!value) {
       return Tasks.InstancePolicy.prompt;
     }
@@ -841,8 +846,8 @@ export namespace InstancePolicy {
       default:
         return Tasks.InstancePolicy.prompt;
     }
-  }
-}
+  },
+};
 
 export interface IParseContext {
   workspaceFolder: IWorkspaceFolder;
@@ -857,14 +862,17 @@ export interface IParseContext {
   contextKeyService: IContextKeyService;
 }
 
-namespace ShellConfiguration {
-  const properties: IMetaData<Tasks.IShellConfiguration, void>[] = [
+const ShellConfiguration = (() => {
+  const properties: IMetaData<
+    Tasks.IShellConfiguration,
+    Tasks.IShellConfiguration[keyof Tasks.IShellConfiguration]
+  >[] = [
     { property: "executable" },
     { property: "args" },
     { property: "quoting" },
   ];
 
-  export function is(value: unknown): value is IShellConfiguration {
+  function is(value: unknown): value is IShellConfiguration {
     const candidate: IShellConfiguration = value as IShellConfiguration;
     return (
       candidate &&
@@ -873,7 +881,7 @@ namespace ShellConfiguration {
     );
   }
 
-  export function from(
+  function from(
     this: void,
     config: IShellConfiguration | undefined,
     _context: IParseContext,
@@ -895,14 +903,11 @@ namespace ShellConfiguration {
     return result;
   }
 
-  export function isEmpty(
-    this: void,
-    value: Tasks.IShellConfiguration,
-  ): boolean {
+  function isEmpty(this: void, value: Tasks.IShellConfiguration): boolean {
     return _isEmpty(value, properties, true);
   }
 
-  export function assignProperties(
+  function assignProperties(
     this: void,
     target: Tasks.IShellConfiguration | undefined,
     source: Tasks.IShellConfiguration | undefined,
@@ -910,7 +915,7 @@ namespace ShellConfiguration {
     return _assignProperties(target, source, properties);
   }
 
-  export function fillProperties(
+  function fillProperties(
     this: void,
     target: Tasks.IShellConfiguration,
     source: Tasks.IShellConfiguration,
@@ -918,7 +923,7 @@ namespace ShellConfiguration {
     return _fillProperties(target, source, properties, true);
   }
 
-  export function fillDefaults(
+  function fillDefaults(
     this: void,
     value: Tasks.IShellConfiguration,
     _context: IParseContext,
@@ -926,7 +931,7 @@ namespace ShellConfiguration {
     return value;
   }
 
-  export function freeze(
+  function freeze(
     this: void,
     value: Tasks.IShellConfiguration,
   ): Readonly<Tasks.IShellConfiguration> | undefined {
@@ -935,9 +940,18 @@ namespace ShellConfiguration {
     }
     return Object.freeze(value);
   }
-}
+  return {
+    is,
+    from,
+    isEmpty,
+    assignProperties,
+    fillProperties,
+    fillDefaults,
+    freeze,
+  };
+})();
 
-namespace CommandOptions {
+const CommandOptions = (() => {
   const properties: IMetaData<
     Tasks.CommandOptions,
     Tasks.IShellConfiguration
@@ -946,9 +960,10 @@ namespace CommandOptions {
     { property: "env" },
     { property: "shell", type: ShellConfiguration },
   ];
+
   const defaults: ICommandOptionsConfig = { cwd: "${workspaceFolder}" };
 
-  export function from(
+  function from(
     this: void,
     options: ICommandOptionsConfig,
     context: IParseContext,
@@ -974,11 +989,11 @@ namespace CommandOptions {
     return isEmpty(result) ? undefined : result;
   }
 
-  export function isEmpty(value: Tasks.CommandOptions | undefined): boolean {
+  function isEmpty(value: Tasks.CommandOptions | undefined): boolean {
     return _isEmpty(value, properties);
   }
 
-  export function assignProperties(
+  function assignProperties(
     target: Tasks.CommandOptions | undefined,
     source: Tasks.CommandOptions | undefined,
   ): Tasks.CommandOptions | undefined {
@@ -992,7 +1007,7 @@ namespace CommandOptions {
     if (target.env === undefined) {
       target.env = source.env;
     } else if (source.env !== undefined) {
-      const env: { [key: string]: string } = Object.create(null);
+      const env = Object.create(null) as { [key: string]: string };
       if (target.env !== undefined) {
         Object.keys(target.env).forEach((key) => (env[key] = target.env![key]));
       }
@@ -1008,30 +1023,41 @@ namespace CommandOptions {
     return target;
   }
 
-  export function fillProperties(
+  function fillProperties(
     target: Tasks.CommandOptions | undefined,
     source: Tasks.CommandOptions | undefined,
   ): Tasks.CommandOptions | undefined {
     return _fillProperties(target, source, properties);
   }
 
-  export function fillDefaults(
+  function fillDefaults(
     value: Tasks.CommandOptions | undefined,
     context: IParseContext,
   ): Tasks.CommandOptions | undefined {
     return _fillDefaults(value, defaults, properties, context);
   }
 
-  export function freeze(
+  function freeze(
     value: Tasks.CommandOptions,
   ): Readonly<Tasks.CommandOptions> | undefined {
     return _freeze(value, properties);
   }
-}
+  return {
+    from,
+    isEmpty,
+    assignProperties,
+    fillProperties,
+    fillDefaults,
+    freeze,
+  };
+})();
 
-namespace CommandConfiguration {
-  export namespace PresentationOptions {
-    const properties: IMetaData<Tasks.IPresentationOptions, void>[] = [
+const CommandConfiguration = (() => {
+  const PresentationOptions = (() => {
+    const properties: IMetaData<
+      Tasks.IPresentationOptions,
+      Tasks.IPresentationOptions[keyof Tasks.IPresentationOptions]
+    >[] = [
       { property: "echo" },
       { property: "reveal" },
       { property: "revealProblems" },
@@ -1048,7 +1074,7 @@ namespace CommandConfiguration {
       presentation?: IPresentationOptionsConfig;
     }
 
-    export function from(
+    function from(
       this: void,
       config: IPresentationOptionsShape,
       _context: IParseContext,
@@ -1125,21 +1151,21 @@ namespace CommandConfiguration {
       };
     }
 
-    export function assignProperties(
+    function assignProperties(
       target: Tasks.IPresentationOptions,
       source: Tasks.IPresentationOptions | undefined,
     ): Tasks.IPresentationOptions | undefined {
       return _assignProperties(target, source, properties);
     }
 
-    export function fillProperties(
+    function fillProperties(
       target: Tasks.IPresentationOptions,
       source: Tasks.IPresentationOptions | undefined,
     ): Tasks.IPresentationOptions | undefined {
       return _fillProperties(target, source, properties);
     }
 
-    export function fillDefaults(
+    function fillDefaults(
       value: Tasks.IPresentationOptions,
       context: IParseContext,
     ): Tasks.IPresentationOptions | undefined {
@@ -1161,22 +1187,26 @@ namespace CommandConfiguration {
       );
     }
 
-    export function freeze(
+    function freeze(
       value: Tasks.IPresentationOptions,
     ): Readonly<Tasks.IPresentationOptions> | undefined {
       return _freeze(value, properties);
     }
 
-    export function isEmpty(
-      this: void,
-      value: Tasks.IPresentationOptions,
-    ): boolean {
+    function isEmpty(this: void, value: Tasks.IPresentationOptions): boolean {
       return _isEmpty(value, properties);
     }
-  }
-
-  namespace ShellString {
-    export function from(
+    return {
+      from,
+      assignProperties,
+      fillProperties,
+      fillDefaults,
+      freeze,
+      isEmpty,
+    };
+  })();
+  const ShellString = {
+    from(
       this: void,
       value: CommandString | undefined,
     ): Tasks.CommandString | undefined {
@@ -1203,8 +1233,8 @@ namespace CommandConfiguration {
           return undefined;
         }
       }
-    }
-  }
+    },
+  };
 
   interface IBaseCommandConfigurationShape
     extends IBaseCommandProperties, ILegacyCommandProperties {}
@@ -1215,8 +1245,10 @@ namespace CommandConfiguration {
     linux?: IBaseCommandConfigurationShape;
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- IMetaData array holds heterogeneous parser types
-  const properties: IMetaData<Tasks.ICommandConfiguration, any>[] = [
+  const properties: IMetaData<
+    Tasks.ICommandConfiguration,
+    Tasks.ICommandConfiguration[keyof Tasks.ICommandConfiguration]
+  >[] = [
     { property: "runtime" },
     { property: "name" },
     { property: "options", type: CommandOptions },
@@ -1226,7 +1258,7 @@ namespace CommandConfiguration {
     { property: "presentation", type: PresentationOptions },
   ];
 
-  export function from(
+  function from(
     this: void,
     config: ICommandConfigurationShape,
     context: IParseContext,
@@ -1331,17 +1363,15 @@ namespace CommandConfiguration {
     return isEmpty(result) ? undefined : result;
   }
 
-  export function hasCommand(value: Tasks.ICommandConfiguration): boolean {
+  function hasCommand(value: Tasks.ICommandConfiguration): boolean {
     return value && !!value.name;
   }
 
-  export function isEmpty(
-    value: Tasks.ICommandConfiguration | undefined,
-  ): boolean {
+  function isEmpty(value: Tasks.ICommandConfiguration | undefined): boolean {
     return _isEmpty(value, properties);
   }
 
-  export function assignProperties(
+  function assignProperties(
     target: Tasks.ICommandConfiguration,
     source: Tasks.ICommandConfiguration,
     overwriteArgs: boolean,
@@ -1374,14 +1404,14 @@ namespace CommandConfiguration {
     return target;
   }
 
-  export function fillProperties(
+  function fillProperties(
     target: Tasks.ICommandConfiguration,
     source: Tasks.ICommandConfiguration,
   ): Tasks.ICommandConfiguration | undefined {
     return _fillProperties(target, source, properties);
   }
 
-  export function fillGlobals(
+  function fillGlobals(
     target: Tasks.ICommandConfiguration,
     source: Tasks.ICommandConfiguration | undefined,
     taskName: string | undefined,
@@ -1425,7 +1455,7 @@ namespace CommandConfiguration {
     return target;
   }
 
-  export function fillDefaults(
+  function fillDefaults(
     value: Tasks.ICommandConfiguration | undefined,
     context: IParseContext,
   ): void {
@@ -1451,20 +1481,33 @@ namespace CommandConfiguration {
     }
   }
 
-  export function freeze(
+  function freeze(
     value: Tasks.ICommandConfiguration,
   ): Readonly<Tasks.ICommandConfiguration> | undefined {
     return _freeze(value, properties);
   }
-}
+  return {
+    PresentationOptions,
+    from,
+    hasCommand,
+    isEmpty,
+    assignProperties,
+    fillProperties,
+    fillGlobals,
+    fillDefaults,
+    freeze,
+  };
+})();
 
-export namespace ProblemMatcherConverter {
-  export function namedFrom(
+export const ProblemMatcherConverter = (() => {
+  function namedFrom(
     this: void,
     declares: ProblemMatcherConfig.INamedProblemMatcher[] | undefined,
     context: IParseContext,
   ): IStringDictionary<INamedProblemMatcher> {
-    const result: IStringDictionary<INamedProblemMatcher> = Object.create(null);
+    const result = Object.create(
+      null,
+    ) as IStringDictionary<INamedProblemMatcher>;
 
     if (!Array.isArray(declares)) {
       return result;
@@ -1488,7 +1531,7 @@ export namespace ProblemMatcherConverter {
     return result;
   }
 
-  export function fromWithOsConfig(
+  function fromWithOsConfig(
     this: void,
     external: IConfigurationProperties & { [key: string]: unknown },
     context: IParseContext,
@@ -1520,7 +1563,7 @@ export namespace ProblemMatcherConverter {
     return result;
   }
 
-  export function from(
+  function from(
     this: void,
     config: ProblemMatcherConfig.ProblemMatcherType | undefined,
     context: IParseContext,
@@ -1623,10 +1666,11 @@ export namespace ProblemMatcherConverter {
       };
     }
   }
-}
+  return { namedFrom, fromWithOsConfig, from };
+})();
 
-export namespace GroupKind {
-  export function from(
+export const GroupKind = {
+  from(
     this: void,
     external: string | IGroupKind | undefined,
   ): Tasks.TaskGroup | undefined {
@@ -1646,9 +1690,9 @@ export namespace GroupKind {
       return { _id: group, isDefault };
     }
     return undefined;
-  }
+  },
 
-  export function to(group: Tasks.TaskGroup | string): IGroupKind | string {
+  to(group: Tasks.TaskGroup | string): IGroupKind | string {
     if (Types.isString(group)) {
       return group;
     } else if (!group.isDefault) {
@@ -1658,10 +1702,10 @@ export namespace GroupKind {
       kind: group._id,
       isDefault: group.isDefault,
     };
-  }
-}
+  },
+};
 
-namespace TaskDependency {
+const TaskDependency = (() => {
   function uriFromSource(
     context: IParseContext,
     source: TaskConfigSource,
@@ -1678,7 +1722,7 @@ namespace TaskDependency {
     }
   }
 
-  export function from(
+  function from(
     this: void,
     external: string | ITaskIdentifier,
     context: IParseContext,
@@ -1698,10 +1742,11 @@ namespace TaskDependency {
       return undefined;
     }
   }
-}
+  return { from };
+})();
 
-namespace DependsOrder {
-  export function from(order: string | undefined): Tasks.DependsOrder {
+const DependsOrder = {
+  from(order: string | undefined): Tasks.DependsOrder {
     switch (order) {
       case Tasks.DependsOrder.sequence:
         return Tasks.DependsOrder.sequence;
@@ -1709,12 +1754,14 @@ namespace DependsOrder {
       default:
         return Tasks.DependsOrder.parallel;
     }
-  }
-}
+  },
+};
 
-namespace ConfigurationProperties {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- IMetaData array holds heterogeneous parser types
-  const properties: IMetaData<Tasks.IConfigurationProperties, any>[] = [
+const ConfigurationProperties = (() => {
+  const properties: IMetaData<
+    Tasks.IConfigurationProperties,
+    Tasks.IConfigurationProperties[keyof Tasks.IConfigurationProperties]
+  >[] = [
     { property: "name" },
     { property: "identifier" },
     { property: "group" },
@@ -1732,7 +1779,7 @@ namespace ConfigurationProperties {
     { property: "inAgents" },
   ];
 
-  export function from(
+  function from(
     this: void,
     external: IConfigurationProperties & { [key: string]: unknown },
     context: IParseContext,
@@ -1829,27 +1876,29 @@ namespace ConfigurationProperties {
       : { value: result, errors: configProblemMatcher.errors };
   }
 
-  export function isEmpty(
-    this: void,
-    value: Tasks.IConfigurationProperties,
-  ): boolean {
+  function isEmpty(this: void, value: Tasks.IConfigurationProperties): boolean {
     return _isEmpty(value, properties);
   }
-}
+  return { from, isEmpty };
+})();
 const label = "Workspace";
 
-namespace ConfiguringTask {
+const ConfiguringTask = (() => {
   const grunt = "grunt.";
+
   const jake = "jake.";
+
   const gulp = "gulp.";
+
   const npm = "vscode.npm.";
+
   const typescript = "vscode.typescript.";
 
   interface ICustomizeShape {
     customize: string;
   }
 
-  export function from(
+  function from(
     this: void,
     external: IConfiguringTask,
     context: IParseContext,
@@ -1996,7 +2045,15 @@ namespace ConfiguringTask {
           for (const required of typeDeclaration.required) {
             const value = result.configures[required];
             if (value) {
-              label = label + ": " + value;
+              label +=
+                ": " +
+                (Array.isArray(value)
+                  ? value.join(",")
+                  : typeof value === "string" ||
+                      typeof value === "number" ||
+                      typeof value === "boolean"
+                    ? String(value)
+                    : Object.prototype.toString.call(value));
               break;
             }
           }
@@ -2009,10 +2066,11 @@ namespace ConfiguringTask {
     }
     return result;
   }
-}
+  return { from };
+})();
 
-namespace CustomTask {
-  export function from(
+const CustomTask = {
+  from(
     this: void,
     external: ICustomTask,
     context: IParseContext,
@@ -2158,9 +2216,9 @@ namespace CustomTask {
       command.suppressTaskName = true;
     }
     return result;
-  }
+  },
 
-  export function fillGlobals(task: Tasks.CustomTask, globals: IGlobals): void {
+  fillGlobals(task: Tasks.CustomTask, globals: IGlobals): void {
     // We only merge a command from a global definition if there is no dependsOn
     // or there is a dependsOn and a defined command.
     if (
@@ -2190,12 +2248,9 @@ namespace CustomTask {
     ) {
       task.configurationProperties.promptOnClose = globals.promptOnClose;
     }
-  }
+  },
 
-  export function fillDefaults(
-    task: Tasks.CustomTask,
-    context: IParseContext,
-  ): void {
+  fillDefaults(task: Tasks.CustomTask, context: IParseContext): void {
     CommandConfiguration.fillDefaults(task.command, context);
     if (task.configurationProperties.promptOnClose === undefined) {
       task.configurationProperties.promptOnClose =
@@ -2209,9 +2264,9 @@ namespace CustomTask {
     if (task.configurationProperties.problemMatchers === undefined) {
       task.configurationProperties.problemMatchers = EMPTY_ARRAY;
     }
-  }
+  },
 
-  export function createCustomTask(
+  createCustomTask(
     contributedTask: Tasks.ContributedTask,
     configuredProps: Tasks.ConfiguringTask | Tasks.CustomTask,
   ): Tasks.CustomTask {
@@ -2312,15 +2367,15 @@ namespace CustomTask {
     }
 
     return result;
-  }
-}
+  },
+};
 
 export interface ITaskParseResult {
   custom: Tasks.CustomTask[];
   configured: Tasks.ConfiguringTask[];
 }
 
-export namespace TaskParser {
+export const TaskParser = (() => {
   function isCustomTask(
     value: ICustomTask | IConfiguringTask,
   ): value is ICustomTask {
@@ -2341,7 +2396,7 @@ export namespace TaskParser {
     process: ProcessExecutionSupportedContext,
   };
 
-  export function from(
+  function from(
     this: void,
     externals: Array<ICustomTask | IConfiguringTask> | undefined,
     globals: IGlobals,
@@ -2514,7 +2569,7 @@ export namespace TaskParser {
     return result;
   }
 
-  export function assignTasks(
+  function assignTasks(
     target: Tasks.CustomTask[],
     source: Tasks.CustomTask[],
   ): Tasks.CustomTask[] {
@@ -2527,7 +2582,7 @@ export namespace TaskParser {
 
     if (source) {
       // Tasks are keyed by ID but we need to merge by name
-      const map: IStringDictionary<Tasks.CustomTask> = Object.create(null);
+      const map = Object.create(null) as IStringDictionary<Tasks.CustomTask>;
       target.forEach((task) => {
         map[task.configurationProperties.name!] = task;
       });
@@ -2545,7 +2600,8 @@ export namespace TaskParser {
     }
     return target;
   }
-}
+  return { from, assignTasks };
+})();
 
 export interface IGlobals {
   command?: Tasks.ICommandConfiguration;
@@ -2554,19 +2610,19 @@ export interface IGlobals {
   suppressTaskName?: boolean;
 }
 
-namespace Globals {
-  export function from(
+const Globals = {
+  from(
     config: IExternalTaskRunnerConfiguration,
     context: IParseContext,
   ): IGlobals {
-    let result = fromBase(config, context);
+    let result = Globals.fromBase(config, context);
     let osGlobals: IGlobals | undefined = undefined;
     if (config.windows && context.platform === Platform.Windows) {
-      osGlobals = fromBase(config.windows, context);
+      osGlobals = Globals.fromBase(config.windows, context);
     } else if (config.osx && context.platform === Platform.Mac) {
-      osGlobals = fromBase(config.osx, context);
+      osGlobals = Globals.fromBase(config.osx, context);
     } else if (config.linux && context.platform === Platform.Linux) {
-      osGlobals = fromBase(config.linux, context);
+      osGlobals = Globals.fromBase(config.linux, context);
     }
     if (osGlobals) {
       result = Globals.assignProperties(result, osGlobals);
@@ -2578,9 +2634,9 @@ namespace Globals {
     Globals.fillDefaults(result, context);
     Globals.freeze(result);
     return result;
-  }
+  },
 
-  export function fromBase(
+  fromBase(
     this: void,
     config: IBaseTaskRunnerConfiguration,
     context: IParseContext,
@@ -2599,33 +2655,30 @@ namespace Globals {
       ).value;
     }
     return result;
-  }
+  },
 
-  export function isEmpty(value: IGlobals): boolean {
+  isEmpty(value: IGlobals): boolean {
     return (
       !value ||
       (value.command === undefined &&
         value.promptOnClose === undefined &&
         value.suppressTaskName === undefined)
     );
-  }
+  },
 
-  export function assignProperties(
-    target: IGlobals,
-    source: IGlobals,
-  ): IGlobals {
-    if (isEmpty(source)) {
+  assignProperties(target: IGlobals, source: IGlobals): IGlobals {
+    if (Globals.isEmpty(source)) {
       return target;
     }
-    if (isEmpty(target)) {
+    if (Globals.isEmpty(target)) {
       return source;
     }
     assignProperty(target, source, "promptOnClose");
     assignProperty(target, source, "suppressTaskName");
     return target;
-  }
+  },
 
-  export function fillDefaults(value: IGlobals, context: IParseContext): void {
+  fillDefaults(value: IGlobals, context: IParseContext): void {
     if (!value) {
       return;
     }
@@ -2637,20 +2690,18 @@ namespace Globals {
     if (value.promptOnClose === undefined) {
       value.promptOnClose = true;
     }
-  }
+  },
 
-  export function freeze(value: IGlobals): void {
+  freeze(value: IGlobals): void {
     Object.freeze(value);
     if (value.command) {
       CommandConfiguration.freeze(value.command);
     }
-  }
-}
+  },
+};
 
-export namespace ExecutionEngine {
-  export function from(
-    config: IExternalTaskRunnerConfiguration,
-  ): Tasks.ExecutionEngine {
+export const ExecutionEngine = {
+  from(config: IExternalTaskRunnerConfiguration): Tasks.ExecutionEngine {
     const runner = config.runner || config._runner;
     let result: Tasks.ExecutionEngine | undefined;
     if (runner) {
@@ -2671,13 +2722,13 @@ export namespace ExecutionEngine {
     } else {
       throw new Error(`Shouldn't happen.`);
     }
-  }
-}
+  },
+};
 
-export namespace JsonSchemaVersion {
+export const JsonSchemaVersion = (() => {
   const _default: Tasks.JsonSchemaVersion = Tasks.JsonSchemaVersion.V2_0_0;
 
-  export function from(
+  function from(
     config: IExternalTaskRunnerConfiguration,
   ): Tasks.JsonSchemaVersion {
     const version = config.version;
@@ -2693,7 +2744,8 @@ export namespace JsonSchemaVersion {
         return _default;
     }
   }
-}
+  return { from };
+})();
 
 export interface IParseResult {
   validationStatus: ValidationStatus;
@@ -2702,14 +2754,14 @@ export interface IParseResult {
   engine: Tasks.ExecutionEngine;
 }
 
-export interface IProblemReporter extends IProblemReporterBase {}
+export type IProblemReporter = IProblemReporterBase;
 
 export class UUIDMap {
   private last: IStringDictionary<Types.SingleOrMany<string>> | undefined;
   private current: IStringDictionary<Types.SingleOrMany<string>>;
 
   constructor(other?: UUIDMap) {
-    this.current = Object.create(null);
+    this.current = Object.create(null) as typeof this.current;
     if (other) {
       for (const key of Object.keys(other.current)) {
         const value = other.current[key];
@@ -2724,7 +2776,7 @@ export class UUIDMap {
 
   public start(): void {
     this.last = this.current;
-    this.current = Object.create(null);
+    this.current = Object.create(null) as typeof this.current;
   }
 
   public getUUID(identifier: string): string {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isArrayOf, isNumber } from "@vswork/core/common/types.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as arrays from "@vswork/core/common/arrays.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
@@ -158,7 +159,10 @@ export class TestingContinuousRunService
           scope: StorageScope.WORKSPACE,
           target: StorageTarget.MACHINE,
           serialization: {
-            deserialize: (v) => new Set(JSON.parse(v)),
+            deserialize: (v) => {
+              const values: unknown = JSON.parse(v);
+              return new Set(isArrayOf(values, isNumber) ? values : []);
+            },
             serialize: (v) => JSON.stringify([...v]),
           },
         },

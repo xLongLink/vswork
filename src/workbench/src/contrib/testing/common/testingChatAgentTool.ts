@@ -23,7 +23,7 @@ import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { basename, isAbsolute } from "@vswork/core/common/path.js";
-import { hasKey } from "@vswork/core/common/types.js";
+import { hasKey, isObject, isStringArray } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -1139,9 +1139,12 @@ export class RunTestTool implements IToolImpl {
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const params: IRunTestToolParams = context.parameters;
+    const params: unknown = context.parameters;
     const title = localize("runTestTool.confirm.title", "Allow test run?");
-    const inFiles = params.files?.map((f: string) => "`" + basename(f) + "`");
+    const inFiles =
+      isObject(params) && "files" in params && isStringArray(params.files)
+        ? params.files.map((f) => "`" + basename(f) + "`")
+        : undefined;
 
     return Promise.resolve({
       invocationMessage: localize(
@@ -1515,13 +1518,15 @@ export function formatTestFailureDetails(
 }
 
 /** Formats failure details from a test result into an XML-like string. */
-export async function getFailureDetails(result: ITestResult): Promise<string> {
-  return formatTestFailureDetails(
-    result.tests,
-    () =>
-      result.tasks
-        .map((t) => t.output.getRange(0, t.output.length).toString().trim())
-        .join("\n"),
-    (uri) => uri.fsPath,
+export function getFailureDetails(result: ITestResult): Promise<string> {
+  return Promise.resolve(
+    formatTestFailureDetails(
+      result.tests,
+      () =>
+        result.tasks
+          .map((t) => t.output.getRange(0, t.output.length).toString().trim())
+          .join("\n"),
+      (uri) => uri.fsPath,
+    ),
   );
 }

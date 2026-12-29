@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { loadReleaseNotesScript } from "./releaseNotesScript.js";
 import assert from "assert";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import {
@@ -195,9 +196,9 @@ suite("Release notes highlights video telemetry", () => {
       const video = document.querySelector("video")!;
       const messages: object[] = [];
       const initialize: typeof initializeReleaseNotesTelemetry = serialized
-        ? new Function(
-            `return (${initializeReleaseNotesTelemetry.toString()});`,
-          )()
+        ? await loadReleaseNotesScript<typeof initializeReleaseNotesTelemetry>(
+            initializeReleaseNotesTelemetry.toString(),
+          )
         : initializeReleaseNotesTelemetry;
       const dispose = initialize(
         document,

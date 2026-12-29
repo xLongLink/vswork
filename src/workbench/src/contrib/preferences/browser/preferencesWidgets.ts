@@ -447,19 +447,14 @@ export class SettingsTargetsWidget extends Widget {
     );
 
     this.folderSettingsAction = this._register(
-      new Action(
-        "folderSettings",
-        "",
-        ".settings-tab",
-        false,
-        async (folder) => {
-          this.updateTarget(
-            isWorkspaceFolder(folder)
-              ? folder.uri
-              : ConfigurationTarget.USER_LOCAL,
-          )?.catch(onUnexpectedError);
-        },
-      ),
+      new Action("folderSettings", "", ".settings-tab", false, (folder) => {
+        this.updateTarget(
+          isWorkspaceFolder(folder)
+            ? folder.uri
+            : ConfigurationTarget.USER_LOCAL,
+        )?.catch(onUnexpectedError);
+        return Promise.resolve();
+      }),
     );
     this.folderSettings = this._register(
       this.instantiationService.createInstance(
@@ -633,7 +628,7 @@ export class SettingsTargetsWidget extends Widget {
     );
   }
 
-  private async update(): Promise<void> {
+  private update(): Promise<void> {
     this.settingsSwitcherBar.domNode.classList.toggle(
       "empty-workbench",
       !this.hasWorkspaceSettings(),
@@ -654,6 +649,7 @@ export class SettingsTargetsWidget extends Widget {
       "Settings of the active layout {0}. They take precedence over user and workspace settings in this window.",
       this.configurationService.layoutSettings?.name ?? "",
     );
+    return Promise.resolve();
   }
 }
 

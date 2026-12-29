@@ -206,7 +206,7 @@ export class KeybindingEditorDecorationsRenderer extends Disposable {
         continue;
       }
       const value = prop.children[1];
-      if (value.type !== "string") {
+      if (value.type !== "string" || typeof value.value !== "string") {
         continue;
       }
 

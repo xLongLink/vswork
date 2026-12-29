@@ -412,7 +412,7 @@ export class ContinuousRunTestAction extends Action2 {
     });
   }
 
-  public override async run(
+  public override run(
     accessor: ServicesAccessor,
     ...elements: TestItemTreeElement[]
   ): Promise<void> {
@@ -426,6 +426,7 @@ export class ContinuousRunTestAction extends Action2 {
 
       crService.start(TestRunProfileBitset.Run, id);
     }
+    return Promise.resolve();
   }
 }
 
@@ -982,11 +983,7 @@ export class CancelTestRunAction extends Action2 {
   /**
    * @override
    */
-  public async run(
-    accessor: ServicesAccessor,
-    resultId?: string,
-    taskId?: string,
-  ) {
+  public run(accessor: ServicesAccessor, resultId?: string, taskId?: string) {
     const resultService = accessor.get(ITestResultService);
     const testService = accessor.get(ITestService);
     if (resultId) {
@@ -998,6 +995,7 @@ export class CancelTestRunAction extends Action2 {
         }
       }
     }
+    return Promise.resolve();
   }
 }
 
@@ -1250,7 +1248,7 @@ export class GoToTest extends Action2 {
     });
   }
 
-  public override async run(
+  public override run(
     accessor: ServicesAccessor,
     element?: TestExplorerTreeElement,
     preserveFocus?: boolean,
@@ -1272,6 +1270,7 @@ export class GoToTest extends Action2 {
         )
         ?.catch(onUnexpectedError);
     }
+    return Promise.resolve();
   }
 }
 
@@ -2158,10 +2157,11 @@ export class OpenOutputPeek extends Action2 {
     });
   }
 
-  public async run(accessor: ServicesAccessor) {
+  public run(accessor: ServicesAccessor) {
     Promise.resolve(accessor.get(ITestingPeekOpener).open()).catch(
       onUnexpectedError,
     );
+    return Promise.resolve();
   }
 }
 
@@ -2188,9 +2188,10 @@ export class ToggleInlineTestOutput extends Action2 {
     });
   }
 
-  public async run(accessor: ServicesAccessor) {
+  public run(accessor: ServicesAccessor) {
     const testService = accessor.get(ITestService);
     testService.showInlineOutput.value = !testService.showInlineOutput.value;
+    return Promise.resolve();
   }
 }
 
@@ -2275,8 +2276,9 @@ export class CancelTestRefreshAction extends Action2 {
     });
   }
 
-  public async run(accessor: ServicesAccessor) {
+  public run(accessor: ServicesAccessor) {
     accessor.get(ITestService).cancelRefreshTests();
+    return Promise.resolve();
   }
 }
 

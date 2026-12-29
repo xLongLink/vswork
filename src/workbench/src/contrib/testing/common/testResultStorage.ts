@@ -300,7 +300,7 @@ export class TestResultStorage extends BaseTestResultStorage {
     const contents = await this.fileService.readFile(
       this.getResultJsonPath(id),
     );
-    return JSON.parse(contents.value.toString());
+    return JSON.parse(contents.value.toString()) as ISerializedTestResults;
   }
 
   protected storeForResultId(id: string, contents: ISerializedTestResults) {

@@ -146,7 +146,7 @@ suite("WorkspaceSettingsAvailabilityContribution", () => {
       .openWorkspaceSettings({ jsonEditor: false })
       .then(
         () => "opened",
-        (error) => ({ rejectedWith: error }),
+        (error: unknown) => ({ rejectedWith: error }),
       );
 
     // Showing a workspace file brings its settings

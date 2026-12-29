@@ -114,22 +114,22 @@ export function getLabelForItem(
   };
 }
 
-export namespace labels {
-  export const showingFilterFor = (label: string) =>
-    localize("testing.coverageForTest", 'Showing "{0}"', label);
-  export const clickToChangeFiltering = localize(
+export const labels = {
+  showingFilterFor: (label: string) =>
+    localize("testing.coverageForTest", 'Showing "{0}"', label),
+  clickToChangeFiltering: localize(
     "changePerTestFilter",
     "Click to view coverage for a single test",
-  );
-  export const percentCoverage = (percent: number, precision?: number) =>
+  ),
+  percentCoverage: (percent: number, precision?: number) =>
     localize(
       "testing.percentCoverage",
       "{0} Coverage",
       displayPercent(percent, precision),
-    );
-  export const allTests = localize("testing.allTests", "Entire run");
-  export const pickShowCoverage = localize(
+    ),
+  allTests: localize("testing.allTests", "Entire run"),
+  pickShowCoverage: localize(
     "testing.pickTest",
     "Pick a test to show coverage for",
-  );
-}
+  ),
+};

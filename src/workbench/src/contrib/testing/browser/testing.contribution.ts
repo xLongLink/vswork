@@ -316,7 +316,7 @@ registerEditorContribution(
 
 CommandsRegistry.registerCommand({
   id: "_revealTestInExplorer",
-  handler: async (
+  handler: (
     accessor: ServicesAccessor,
     testId: string | ITestItem,
     focus?: boolean,
@@ -335,7 +335,7 @@ CommandsRegistry.registerCommand({
 });
 CommandsRegistry.registerCommand({
   id: TestCommandId.StartContinousRunFromExtension,
-  handler: async (
+  handler: (
     accessor: ServicesAccessor,
     profileRef: ITestRunProfileReference,
     tests: readonly ITestItem[],
@@ -360,7 +360,7 @@ CommandsRegistry.registerCommand({
 });
 CommandsRegistry.registerCommand({
   id: TestCommandId.StopContinousRunFromExtension,
-  handler: async (accessor: ServicesAccessor, tests: readonly ITestItem[]) => {
+  handler: (accessor: ServicesAccessor, tests: readonly ITestItem[]) => {
     const crService = accessor.get(ITestingContinuousRunService);
     for (const test of tests) {
       crService.stop(test.extId);
@@ -370,7 +370,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: "vscode.peekTestError",
-  handler: async (accessor: ServicesAccessor, extId: string) => {
+  handler: (accessor: ServicesAccessor, extId: string) => {
     const lookup = accessor.get(ITestResultService).getStateById(extId);
     if (!lookup) {
       return false;
@@ -474,7 +474,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: "vscode.testing.getControllersWithTests",
-  handler: async (accessor: ServicesAccessor) => {
+  handler: (accessor: ServicesAccessor) => {
     const testService = accessor.get(ITestService);
     return [...testService.collection.rootItems]
       .filter((r) => r.children.size > 0)
@@ -484,7 +484,7 @@ CommandsRegistry.registerCommand({
 
 CommandsRegistry.registerCommand({
   id: "vscode.testing.getTestsInFile",
-  handler: async (accessor: ServicesAccessor, uri: URI) => {
+  handler: (accessor: ServicesAccessor, uri: URI) => {
     const testService = accessor.get(ITestService);
     return [...testService.collection.getNodeByUrl(uri)].map((t) =>
       TestId.split(t.item.extId),

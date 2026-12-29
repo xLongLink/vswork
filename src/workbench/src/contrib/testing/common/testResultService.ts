@@ -258,7 +258,9 @@ export class TestResultService
       ds.add(result);
       ds.add(result.onComplete(() => this.onComplete(result)));
       ds.add(
-        result.onChange(this.testChangeEmitter.fire, this.testChangeEmitter),
+        result.onChange(
+          this.testChangeEmitter.fire.bind(this.testChangeEmitter),
+        ),
       );
     }
 

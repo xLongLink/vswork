@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isStringArray } from "@vswork/core/common/types.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -30,7 +31,10 @@ export class TestExclusions extends Disposable {
             scope: StorageScope.WORKSPACE,
             target: StorageTarget.MACHINE,
             serialization: {
-              deserialize: (v) => new Set(JSON.parse(v)),
+              deserialize: (v) => {
+                const values: unknown = JSON.parse(v);
+                return new Set(isStringArray(values) ? values : []);
+              },
               serialize: (v) => JSON.stringify([...v]),
             },
           },

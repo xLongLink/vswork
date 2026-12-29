@@ -1393,7 +1393,7 @@ export function initializeReleaseNotesTelemetry(
   }
   targetWindow.addEventListener(
     "message",
-    (event) => {
+    (event: MessageEvent<{ type: string; documentId: string }>) => {
       if (
         event.data?.type === "releaseNotesTelemetryMeasure" &&
         event.data.documentId === documentId

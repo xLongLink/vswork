@@ -214,13 +214,11 @@ export class ResourceMarkersRenderer implements ITreeRenderer<
   constructor(
     private labels: ResourceLabels,
     onDidChangeRenderNodeCount: Event<
-      ITreeNode<ResourceMarkers, ResourceMarkersFilterData>
+      ITreeNode<MarkerElement | null, FilterData>
     >,
   ) {
-    onDidChangeRenderNodeCount(
-      this.onDidChangeRenderNodeCount,
-      this,
-      this.disposables,
+    this.disposables.add(
+      onDidChangeRenderNodeCount(this.onDidChangeRenderNodeCount.bind(this)),
     );
   }
 
@@ -285,8 +283,9 @@ export class ResourceMarkersRenderer implements ITreeRenderer<
   }
 
   private onDidChangeRenderNodeCount(
-    node: ITreeNode<ResourceMarkers, ResourceMarkersFilterData>,
+    node: ITreeNode<MarkerElement | null, FilterData>,
   ): void {
+    if (!(node.element instanceof ResourceMarkers)) return;
     const nodeRenders = this.renderedNodes.get(node.element);
 
     if (!nodeRenders) {
@@ -297,7 +296,7 @@ export class ResourceMarkersRenderer implements ITreeRenderer<
   }
 
   private updateCount(
-    node: ITreeNode<ResourceMarkers, ResourceMarkersFilterData>,
+    node: ITreeNode<MarkerElement | null, FilterData>,
     templateData: IResourceMarkersTemplateData,
   ): void {
     templateData.count.setCount(
@@ -328,15 +327,15 @@ export class MarkerRenderer implements ITreeRenderer<
   templateId = TemplateId.Marker;
 
   renderTemplate(container: HTMLElement): IMarkerTemplateData {
-    const data: IMarkerTemplateData = Object.create(null);
-    data.markerWidget = new MarkerWidget(
-      container,
-      this.markersViewState,
-      this.hoverService,
-      this.openerService,
-      this.instantiationService,
-    );
-    return data;
+    return {
+      markerWidget: new MarkerWidget(
+        container,
+        this.markersViewState,
+        this.hoverService,
+        this.openerService,
+        this.instantiationService,
+      ),
+    };
   }
 
   renderElement(
@@ -619,15 +618,13 @@ export class RelatedInformationRenderer implements ITreeRenderer<
   templateId = TemplateId.RelatedInformation;
 
   renderTemplate(container: HTMLElement): IRelatedInformationTemplateData {
-    const data: IRelatedInformationTemplateData = Object.create(null);
-
     dom.append(container, dom.$(".actions"));
     dom.append(container, dom.$(".icon"));
 
-    data.resourceLabel = new HighlightedLabel(
+    const resourceLabel = new HighlightedLabel(
       dom.append(container, dom.$(".related-info-resource")),
     );
-    data.lnCol = dom.append(container, dom.$("span.marker-line"));
+    const lnCol = dom.append(container, dom.$("span.marker-line"));
 
     const separator = dom.append(
       container,
@@ -636,10 +633,10 @@ export class RelatedInformationRenderer implements ITreeRenderer<
     separator.textContent = ":";
     separator.style.paddingRight = "4px";
 
-    data.description = new HighlightedLabel(
+    const description = new HighlightedLabel(
       dom.append(container, dom.$(".marker-description")),
     );
-    return data;
+    return { resourceLabel, lnCol, description };
   }
 
   renderElement(

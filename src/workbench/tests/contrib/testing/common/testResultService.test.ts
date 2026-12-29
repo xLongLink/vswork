@@ -366,13 +366,17 @@ suite("Workbench - Test Results Service", () => {
       assert.strictEqual(1, results.results.length);
 
       const [rehydrated, actual] = results.getStateById(tests.root.id)!;
-      const expected: any = { ...r.getStateById(tests.root.id)! };
-      expected.item.uri = actual.item.uri;
-      expected.item.children = undefined;
+      const original = r.getStateById(tests.root.id)!;
+      const expected: Record<string, unknown> = { ...original };
+      expected.item = {
+        ...original.item,
+        uri: actual.item.uri,
+        children: undefined,
+      };
       expected.retired = true;
       delete expected.children;
       delete expected.computedStateCache;
-      assert.deepStrictEqual(actual, { ...expected });
+      assert.deepStrictEqual(actual, expected);
       assert.deepStrictEqual(rehydrated.counts, r.counts);
       assert.strictEqual(typeof rehydrated.completedAt, "number");
     });

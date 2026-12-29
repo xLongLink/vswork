@@ -23,7 +23,7 @@ export function isCollapsedInSerializedTestTree(
 
   let node = serialized;
   for (const part of id.path) {
-    if (!node.children?.hasOwnProperty(part)) {
+    if (!node.children || !Object.hasOwn(node.children, part)) {
       return undefined;
     }
 

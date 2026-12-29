@@ -159,12 +159,12 @@ export class TestCoverageService
   }
 
   /** @inheritdoc */
-  public async openCoverage(task: ITestRunTaskResults, focus = true) {
+  public openCoverage(task: ITestRunTaskResults, focus = true) {
     this.lastOpenCts.value?.cancel();
     const cts = (this.lastOpenCts.value = new CancellationTokenSource());
     const coverage = task.coverage.get();
     if (!coverage) {
-      return;
+      return Promise.resolve();
     }
 
     transaction((tx) => {
@@ -178,6 +178,7 @@ export class TestCoverageService
         .openView(Testing.CoverageViewId, true)
         ?.catch(onUnexpectedError);
     }
+    return Promise.resolve();
   }
 
   /** @inheritdoc */

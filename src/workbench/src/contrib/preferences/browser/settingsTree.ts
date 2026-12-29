@@ -177,16 +177,19 @@ const multiGroupTocSettings = new Set([
   "accessibility.signals.chatResponseReceived",
 ]);
 
+function settingRecord(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
 function getIncludeExcludeDisplayValue(
   element: SettingsTreeSettingElement,
 ): IIncludeExcludeDataItem[] {
-  const elementDefaultValue: Record<string, unknown> =
-    typeof element.defaultValue === "object"
-      ? (element.defaultValue ?? {})
-      : {};
+  const elementDefaultValue = settingRecord(element.defaultValue);
 
   const data = element.isConfigured
-    ? { ...elementDefaultValue, ...element.scopeValue }
+    ? { ...elementDefaultValue, ...settingRecord(element.scopeValue) }
     : elementDefaultValue;
 
   return Object.keys(data)
@@ -211,7 +214,8 @@ function getIncludeExcludeDisplayValue(
       }
 
       const value = data[key];
-      const sibling = typeof value === "boolean" ? undefined : value.when;
+      const when = settingRecord(value).when;
+      const sibling = typeof when === "string" ? when : undefined;
       return {
         value: {
           type: "string",
@@ -278,27 +282,23 @@ function getObjectEntryValueDisplayValue(
   if (type === "boolean") {
     return { type, data: !!data };
   } else if (type === "enum") {
-    return { type, data: "" + data, options };
+    return { type, data: String(data), options };
   } else {
-    return { type, data: "" + data };
+    return { type, data: String(data) };
   }
 }
 
 function getObjectDisplayValue(
   element: SettingsTreeSettingElement,
 ): IObjectDataItem[] {
-  const elementDefaultValue: Record<string, unknown> =
-    typeof element.defaultValue === "object"
-      ? (element.defaultValue ?? {})
-      : {};
+  const elementDefaultValue = settingRecord(element.defaultValue);
 
-  const elementScopeValue: Record<string, unknown> =
-    typeof element.scopeValue === "object" ? (element.scopeValue ?? {}) : {};
+  const elementScopeValue = settingRecord(element.scopeValue);
 
   const data = element.isConfigured
     ? { ...elementDefaultValue, ...elementScopeValue }
     : element.hasPolicyValue || element.isAgentsReadOnly
-      ? element.scopeValue
+      ? elementScopeValue
       : elementDefaultValue;
 
   const {
@@ -414,13 +414,9 @@ function getObjectDisplayValue(
 function getBoolObjectDisplayValue(
   element: SettingsTreeSettingElement,
 ): IBoolObjectDataItem[] {
-  const elementDefaultValue: Record<string, unknown> =
-    typeof element.defaultValue === "object"
-      ? (element.defaultValue ?? {})
-      : {};
+  const elementDefaultValue = settingRecord(element.defaultValue);
 
-  const elementScopeValue: Record<string, unknown> =
-    typeof element.scopeValue === "object" ? (element.scopeValue ?? {}) : {};
+  const elementScopeValue = settingRecord(element.scopeValue);
 
   const data = element.isConfigured
     ? { ...elementDefaultValue, ...elementScopeValue }
@@ -563,13 +559,17 @@ function createObjectValueSuggester(
         };
       } else if (type === "enum") {
         const options = getEnumOptionsFromSchema(suggestedSchema);
-        return {
+        return getObjectEntryValueDisplayValue(
           type,
-          data: String(suggestedSchema.default ?? options[0].value),
+          suggestedSchema.default ?? options[0].value,
           options,
-        };
+        );
       } else {
-        return { type, data: String(suggestedSchema.default ?? "") };
+        return getObjectEntryValueDisplayValue(
+          type,
+          suggestedSchema.default ?? "",
+          [],
+        );
       }
     }
 
@@ -889,7 +889,7 @@ function getMatchingSettings(
   const result: ISetting[] = [];
 
   allSettings.forEach((setting) => {
-    let shouldInclude = false;
+    let shouldInclude: boolean;
     let shouldExclude = false;
 
     // Check include filters
@@ -980,8 +980,8 @@ interface IDisposableTemplate {
   readonly toDispose: DisposableStore;
 }
 
-interface ISettingItemTemplate<T = any> extends IDisposableTemplate {
-  onChange?: (value: T) => void;
+interface ISettingItemTemplate<T = never> extends IDisposableTemplate {
+  onChange?(value: T): void;
 
   context?: SettingsTreeSettingElement;
   containerElement: HTMLElement;
@@ -1123,7 +1123,7 @@ export interface HeightChangeParams {
 
 export abstract class AbstractSettingRenderer
   extends Disposable
-  implements ITreeRenderer<SettingsTreeElement, never, any>
+  implements ITreeRenderer<SettingsTreeElement, never, IDisposableTemplate>
 {
   /** To override */
   abstract get templateId(): string;
@@ -1226,7 +1226,7 @@ export abstract class AbstractSettingRenderer
     );
   }
 
-  abstract renderTemplate(container: HTMLElement): any;
+  abstract renderTemplate(container: HTMLElement): IDisposableTemplate;
 
   abstract renderElement(
     element: ITreeNode<SettingsTreeSettingElement, never>,
@@ -1504,7 +1504,7 @@ export abstract class AbstractSettingRenderer
       !!deprecationText && isInformationalDeprecation,
     );
 
-    this.renderValue(element, <ISettingItemTemplate>template, onChange);
+    this.renderValue(element, template, onChange);
 
     template.indicatorsLabel.updateWorkspaceTrust(element);
     template.indicatorsLabel.updateSyncIgnored(element, this.ignoredSettings);
@@ -1945,9 +1945,9 @@ class SettingArrayRenderer
     if (template.context) {
       let newValue: string[] = [];
       if (Array.isArray(template.context.scopeValue)) {
-        newValue = [...template.context.scopeValue];
+        newValue = template.context.scopeValue.map(String);
       } else if (Array.isArray(template.context.value)) {
-        newValue = [...template.context.value];
+        newValue = template.context.value.map(String);
       }
 
       if (e.type === "move") {
@@ -2048,6 +2048,9 @@ abstract class AbstractSettingObjectRenderer
   implements
     ITreeRenderer<SettingsTreeSettingElement, never, ISettingObjectItemTemplate>
 {
+  abstract override renderTemplate(
+    container: HTMLElement,
+  ): ISettingObjectItemTemplate;
   protected renderTemplateWithWidget(
     common: ISettingItemTemplate,
     widget: ObjectSettingCheckboxWidget | ObjectSettingDropdownWidget,
@@ -2114,18 +2117,12 @@ class SettingObjectRenderer
     if (template.context) {
       const settingSupportsRemoveDefault =
         objectSettingSupportsRemoveDefaultValue(template.context.setting.key);
-      const defaultValue: Record<string, unknown> =
-        typeof template.context.defaultValue === "object"
-          ? (template.context.defaultValue ?? {})
-          : {};
+      const defaultValue = settingRecord(template.context.defaultValue);
 
-      const scopeValue: Record<string, unknown> =
-        typeof template.context.scopeValue === "object"
-          ? (template.context.scopeValue ?? {})
-          : {};
+      const scopeValue = settingRecord(template.context.scopeValue);
 
       const newValue: Record<string, unknown> = {
-        ...template.context.scopeValue,
+        ...scopeValue,
       }; // Initialize with scoped values as removed default values are not rendered
       const newItems: IObjectDataItem[] = [];
 
@@ -2289,18 +2286,12 @@ class SettingBoolObjectRenderer
   ): void {
     if (template.context) {
       const widget = template.objectCheckboxWidget!;
-      const defaultValue: Record<string, unknown> =
-        typeof template.context.defaultValue === "object"
-          ? (template.context.defaultValue ?? {})
-          : {};
+      const defaultValue = settingRecord(template.context.defaultValue);
 
-      const scopeValue: Record<string, unknown> =
-        typeof template.context.scopeValue === "object"
-          ? (template.context.scopeValue ?? {})
-          : {};
+      const scopeValue = settingRecord(template.context.scopeValue);
 
       const newValue: Record<string, unknown> = {
-        ...template.context.scopeValue,
+        ...scopeValue,
       }; // Initialize with scoped values as removed default values are not rendered
       const newItems: IBoolObjectDataItem[] = [];
 
@@ -2410,13 +2401,12 @@ abstract class SettingIncludeExcludeRenderer
     e: SettingListEvent<IListDataItem>,
   ): void {
     if (template.context) {
-      const newValue = { ...template.context.scopeValue };
+      const newValue = { ...settingRecord(template.context.scopeValue) };
+      const defaults = settingRecord(template.context.defaultValue);
 
       // first delete the existing entry, if present
       if (e.type !== "add") {
-        if (
-          e.originalItem.value.data.toString() in template.context.defaultValue
-        ) {
+        if (e.originalItem.value.data.toString() in defaults) {
           // delete a default by overriding it
           newValue[e.originalItem.value.data.toString()] = false;
         } else {
@@ -2426,10 +2416,7 @@ abstract class SettingIncludeExcludeRenderer
 
       // then add the new or updated entry, if present
       if (e.type === "change" || e.type === "add" || e.type === "move") {
-        if (
-          e.newItem.value.data.toString() in template.context.defaultValue &&
-          !e.newItem.sibling
-        ) {
+        if (e.newItem.value.data.toString() in defaults && !e.newItem.sibling) {
           // add a default by deleting its override
           delete newValue[e.newItem.value.data.toString()];
         } else {
@@ -2573,7 +2560,8 @@ abstract class AbstractSettingTextRenderer
     onChange: (value: string) => void,
   ): void {
     template.onChange = undefined;
-    template.inputBox.value = dataElement.value;
+    template.inputBox.value =
+      typeof dataElement.value === "string" ? dataElement.value : "";
     template.inputBox.setEnabled(
       !dataElement.hasPolicyValue && !dataElement.isAgentsReadOnly,
     );
@@ -2720,7 +2708,7 @@ class SettingEnumRenderer
   protected renderValue(
     dataElement: SettingsTreeSettingElement,
     template: ISettingEnumItemTemplate,
-    onChange: (value: string) => void,
+    onChange: (value: unknown) => void,
   ): void {
     // Make shallow copies here so that we don't modify the actual dataElement later
     const enumItemLabels = dataElement.setting.enumItemLabels
@@ -2729,7 +2717,7 @@ class SettingEnumRenderer
     const enumDescriptions = dataElement.setting.enumDescriptions
       ? [...dataElement.setting.enumDescriptions]
       : [];
-    const settingEnum = [...dataElement.setting.enum!];
+    const settingEnum: unknown[] = [...dataElement.setting.enum!];
     const enumDescriptionsAreMarkdown =
       dataElement.setting.enumDescriptionsAreMarkdown;
 
@@ -3031,7 +3019,7 @@ class SettingBoolRenderer
     onChange: (value: boolean) => void,
   ): void {
     template.onChange = undefined;
-    template.checkbox.checked = dataElement.value;
+    template.checkbox.checked = Boolean(dataElement.value);
     if (dataElement.hasPolicyValue || dataElement.isAgentsReadOnly) {
       template.checkbox.disable();
       template.descriptionElement.classList.add("disabled");
@@ -3143,7 +3131,7 @@ class SettingsExtensionToggleRenderer
 
     const extensionId = dataElement.setting.displayExtensionId!;
     template.elementDisposables.add(
-      template.actionButton.onDidClick(async () => {
+      template.actionButton.onDidClick(() => {
         this._telemetryService.publicLog2<
           { extensionId: string },
           ManageExtensionClickTelemetryClassification
@@ -3157,7 +3145,7 @@ class SettingsExtensionToggleRenderer
     );
 
     template.elementDisposables.add(
-      template.dismissButton.onDidClick(async () => {
+      template.dismissButton.onDidClick(() => {
         this._telemetryService.publicLog2<
           { extensionId: string },
           ManageExtensionClickTelemetryClassification
@@ -3190,7 +3178,11 @@ export class SettingTreeRenderers extends Disposable {
 
   readonly onApplyFilter: Event<string>;
 
-  readonly allRenderers: ITreeRenderer<SettingsTreeElement, never, any>[];
+  readonly allRenderers: ITreeRenderer<
+    SettingsTreeElement,
+    never,
+    IDisposableTemplate
+  >[];
 
   private readonly settingActions: IAction[];
 
@@ -3211,7 +3203,7 @@ export class SettingTreeRenderers extends Disposable {
         localize("resetSettingLabel", "Reset Setting"),
         undefined,
         undefined,
-        async (context) => {
+        (context) => {
           if (context instanceof SettingsTreeSettingElement) {
             if (!context.isUntrusted && !context.isAgentsReadOnly) {
               this._onDidChangeSetting.fire({
@@ -3223,6 +3215,7 @@ export class SettingTreeRenderers extends Disposable {
               });
             }
           }
+          return Promise.resolve();
         },
       ),
       new Separator(),
@@ -3475,7 +3468,7 @@ function renderValidations(
 function renderArrayValidations(
   dataElement: SettingsTreeSettingElement,
   template: ISettingListItemTemplate | ISettingObjectItemTemplate,
-  value: string[] | Record<string, unknown> | undefined,
+  value: unknown,
   calledOnStartup: boolean,
 ): boolean {
   template.containerElement.classList.add("invalid-input");
@@ -3521,7 +3514,7 @@ function cleanRenderedMarkdown(element: Node): void {
 function fixSettingLinks(text: string, linkify = true): string {
   return text.replace(
     /`#([^#\s`]+)#`|'#([^#\s']+)#'/g,
-    (match, backticksGroup, quotesGroup) => {
+    (match, backticksGroup: string, quotesGroup: string) => {
       const settingKey: string = backticksGroup ?? quotesGroup;
       const targetDisplayFormat = settingKeyToDisplayFormat(settingKey);
       const targetName = `${targetDisplayFormat.category}: ${targetDisplayFormat.label}`;
@@ -3738,7 +3731,7 @@ class SettingsTreeDelegate extends CachedListVirtualDelegate<SettingsTreeGroupCh
       return SETTINGS_NEW_EXTENSIONS_TEMPLATE_ID;
     }
 
-    throw new Error("unknown element type: " + element);
+    throw new Error("unknown element type: " + String(element));
   }
 
   hasDynamicHeight(
@@ -3828,7 +3821,7 @@ export class SettingsTree extends WorkbenchObjectTree<SettingsTreeElement> {
   constructor(
     container: HTMLElement,
     viewState: ISettingsEditorViewState,
-    renderers: ITreeRenderer<any, void, any>[],
+    renderers: ITreeRenderer<SettingsTreeElement, void, IDisposableTemplate>[],
     @IContextKeyService contextKeyService: IContextKeyService,
     @IListService listService: IListService,
     @IWorkbenchConfigurationService
@@ -4025,12 +4018,13 @@ class SyncSettingAction extends Action {
     this.update()?.catch(onUnexpectedError);
   }
 
-  async update() {
+  update() {
     const ignoredSettings = getIgnoredSettings(
       getDefaultIgnoredSettings(),
       this.configService,
     );
     this.checked = !ignoredSettings.includes(this.setting.key);
+    return Promise.resolve();
   }
 
   override async run(): Promise<void> {

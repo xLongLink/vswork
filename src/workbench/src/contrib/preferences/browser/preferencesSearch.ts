@@ -612,7 +612,7 @@ class TfIdfSearchProvider implements IRemoteSearchProvider {
   settingItemToEmbeddingString(item: ISetting): string {
     let result = `Setting Id: ${item.key}\n`;
     result += `Label: ${this.keyToLabel(item.key)}\n`;
-    result += `Description: ${item.description}\n`;
+    result += `Description: ${String(item.description)}\n`;
     return result;
   }
 
@@ -652,9 +652,7 @@ class TfIdfSearchProvider implements IRemoteSearchProvider {
     };
   }
 
-  private async getTfIdfItems(
-    token: CancellationToken,
-  ): Promise<ISettingMatch[]> {
+  private getTfIdfItems(token: CancellationToken): Promise<ISettingMatch[]> {
     const filterMatches: ISettingMatch[] = [];
     const tfIdfRankings = this._tfIdfCalculator.calculateScores(
       this._filter,
@@ -665,7 +663,7 @@ class TfIdfSearchProvider implements IRemoteSearchProvider {
 
     if (maxScore < TfIdfSearchProvider.TF_IDF_PRE_NORMALIZE_THRESHOLD) {
       // Reject all the matches.
-      return [];
+      return Promise.resolve([]);
     }
 
     for (const info of tfIdfRankings) {
@@ -687,7 +685,7 @@ class TfIdfSearchProvider implements IRemoteSearchProvider {
       });
     }
 
-    return filterMatches;
+    return Promise.resolve(filterMatches);
   }
 }
 

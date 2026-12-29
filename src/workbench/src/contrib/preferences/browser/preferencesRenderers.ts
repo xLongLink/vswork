@@ -878,7 +878,7 @@ class UnsupportedSettingsRenderer
     }
   }
 
-  async provideCodeActions(
+  provideCodeActions(
     model: ITextModel,
     range: Range | Selection,
     _context: languages.CodeActionContext,
@@ -893,10 +893,10 @@ class UnsupportedSettingsRenderer
         }
       }
     }
-    return {
+    return Promise.resolve({
       actions,
       dispose: () => {},
-    };
+    });
   }
 
   private generateMarkerData(): IMarkerData[] {
@@ -1399,7 +1399,7 @@ class McpSettingsRenderer
     }
   }
 
-  async provideCodeActions(
+  provideCodeActions(
     model: ITextModel,
     range: Range | Selection,
     _context: languages.CodeActionContext,
@@ -1414,10 +1414,10 @@ class McpSettingsRenderer
         }
       }
     }
-    return {
+    return Promise.resolve({
       actions,
       dispose: () => {},
-    };
+    });
   }
 
   private generateMarkerData(): IMarkerData[] {

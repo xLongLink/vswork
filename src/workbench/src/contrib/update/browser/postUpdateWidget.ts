@@ -173,7 +173,9 @@ export class PostUpdateWidgetContribution
           CancellationToken.None,
         );
         input = await asTextOrError(context);
-      } catch {}
+      } catch {
+        return undefined;
+      }
     }
 
     if (!input) {
@@ -381,7 +383,9 @@ export class PostUpdateWidgetContribution
         LAST_KNOWN_VERSION_KEY,
         StorageScope.APPLICATION,
       );
-    } catch {}
+    } catch {
+      // Treat unreadable storage as a first launch.
+    }
 
     const to: ILastKnownVersion = {
       version: this.productService.version,

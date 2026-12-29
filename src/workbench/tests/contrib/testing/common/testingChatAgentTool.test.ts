@@ -1608,7 +1608,7 @@ suite("Workbench - RunTestTool", () => {
               TestResultState.Passed,
             );
           };
-          testService.runTests = async () => {
+          testService.runTests = () => {
             results.fire({ started: initial });
             void (async () => {
               await timeout(10);
@@ -1622,7 +1622,7 @@ suite("Workbench - RunTestTool", () => {
               }
               detached.markComplete();
             })();
-            return initial;
+            return Promise.resolve(initial);
           };
           const start = Date.now();
           const result = await invoke({ files: ["/workspace/a.ts"] });

@@ -234,7 +234,7 @@ registerThemingParticipant((theme, collector) => {
       continue;
     }
     collector.addRule(`.monaco-workbench ${ThemeIcon.asCSSSelector(icon)} {
-			color: ${theme.getColor(color)} !important;
+			color: ${String(theme.getColor(color))} !important;
 		}`);
     if (!retiredColor) {
       continue;
@@ -242,7 +242,7 @@ registerThemingParticipant((theme, collector) => {
     collector.addRule(`
 			.test-explorer .computed-state.retired${ThemeIcon.asCSSSelector(icon)},
 			.testing-run-glyph.retired${ThemeIcon.asCSSSelector(icon)}{
-				color: ${theme.getColor(retiredColor)} !important;
+				color: ${String(theme.getColor(retiredColor))} !important;
 			}
 		`);
   }
@@ -252,7 +252,7 @@ registerThemingParticipant((theme, collector) => {
 		.monaco-editor .glyph-margin-widgets ${ThemeIcon.asCSSSelector(testingRunAllIcon)},
 		.monaco-editor .glyph-margin-widgets ${ThemeIcon.asCSSSelector(testingDebugIcon)},
 		.monaco-editor .glyph-margin-widgets ${ThemeIcon.asCSSSelector(testingDebugAllIcon)} {
-			color: ${theme.getColor(testingColorRunAction)};
+			color: ${String(theme.getColor(testingColorRunAction))};
 		}
 	`);
 });

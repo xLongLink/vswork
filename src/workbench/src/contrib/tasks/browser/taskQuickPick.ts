@@ -129,7 +129,7 @@ export class TaskQuickPick extends Disposable {
       delete configures._key;
       delete configures.type;
       Object.keys(configures).forEach(
-        (key) => (label += `: ${configures[key]}`),
+        (key) => (label += `: ${String(configures[key])}`),
       );
       return label;
     }
@@ -236,7 +236,7 @@ export class TaskQuickPick extends Disposable {
     result: Map<string, IWorkspaceFolderTaskResult>,
   ): (Task | ConfiguringTask)[] {
     const tasks: (Task | ConfiguringTask)[] = [];
-    Array.from(result).forEach(([key, folderTasks]) => {
+    Array.from(result).forEach(([, folderTasks]) => {
       if (folderTasks.set) {
         tasks.push(...folderTasks.set.tasks);
       }
@@ -532,7 +532,7 @@ export class TaskQuickPick extends Disposable {
       ITaskTwoLevelQuickPickEntry | undefined | null
     >((resolve) => {
       disposables.add(
-        Event.once(picker.onDidAccept)(async () => {
+        Event.once(picker.onDidAccept)(() => {
           resolve(picker.selectedItems ? picker.selectedItems[0] : undefined);
         }),
       );
@@ -566,7 +566,7 @@ export class TaskQuickPick extends Disposable {
       ITaskTwoLevelQuickPickEntry | undefined | null
     >((resolve) => {
       disposables.add(
-        Event.once(picker.onDidAccept)(async () => {
+        Event.once(picker.onDidAccept)(() => {
           resolve(picker.selectedItems ? picker.selectedItems[0] : undefined);
         }),
       );

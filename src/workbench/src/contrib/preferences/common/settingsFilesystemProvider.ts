@@ -12,6 +12,7 @@ import {
   FilePermission,
   FileSystemProviderCapabilities,
   FileSystemProviderErrorCode,
+  createFileSystemProviderError,
   FileType,
   IFileChange,
   IFileDeleteOptions,
@@ -84,9 +85,9 @@ export class SettingsFileSystemProvider
     FileSystemProviderCapabilities.Readonly +
     FileSystemProviderCapabilities.FileReadWrite;
 
-  async readFile(uri: URI): Promise<Uint8Array> {
+  readFile(uri: URI): Promise<Uint8Array> {
     if (uri.scheme !== SettingsFileSystemProvider.SCHEMA) {
-      throw new NotSupportedError();
+      return Promise.reject(new NotSupportedError());
     }
     let content: string | undefined;
     if (uri.authority === "schemas") {
@@ -102,36 +103,46 @@ export class SettingsFileSystemProvider
       content = this.preferencesService.getDefaultSettingsContent(uri);
     }
     if (content) {
-      return VSBuffer.fromString(content).buffer;
+      return Promise.resolve(VSBuffer.fromString(content).buffer);
     }
-    throw FileSystemProviderErrorCode.FileNotFound;
+    return Promise.reject(
+      createFileSystemProviderError(
+        uri.toString(),
+        FileSystemProviderErrorCode.FileNotFound,
+      ),
+    );
   }
 
-  async stat(uri: URI): Promise<IStat> {
+  stat(uri: URI): Promise<IStat> {
     if (
       schemaRegistry.hasSchemaContent(uri.toString()) ||
       this.preferencesService.hasDefaultSettingsContent(uri)
     ) {
       const currentTime = Date.now();
-      return {
+      return Promise.resolve({
         type: FileType.File,
         permissions: FilePermission.Readonly,
         mtime: currentTime,
         ctime: currentTime,
         size: 0,
-      };
+      });
     }
     if (isEqual(uri, SettingsFileSystemProvider.SCHEMA_ASSOCIATIONS)) {
       const currentTime = Date.now();
-      return {
+      return Promise.resolve({
         type: FileType.File,
         permissions: FilePermission.Readonly,
         mtime: currentTime,
         ctime: currentTime,
         size: 0,
-      };
+      });
     }
-    throw FileSystemProviderErrorCode.FileNotFound;
+    return Promise.reject(
+      createFileSystemProviderError(
+        uri.toString(),
+        FileSystemProviderErrorCode.FileNotFound,
+      ),
+    );
   }
 
   readonly onDidChangeCapabilities = Event.None;
@@ -152,8 +163,8 @@ export class SettingsFileSystemProvider
   ): Promise<void> {}
   async delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {}
 
-  async writeFile() {
-    throw new NotSupportedError();
+  writeFile() {
+    return Promise.reject(new NotSupportedError());
   }
 
   private getSchemaContent(uri: URI): string {

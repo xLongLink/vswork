@@ -177,17 +177,17 @@ export class SettingsTreeSettingElement extends SettingsTreeElement {
   /**
    * The displayed value, including inherited values in the Agents Window scope.
    */
-  value: any;
+  value: unknown;
 
   /**
    * The value in the current settings scope.
    */
-  scopeValue: any;
+  scopeValue: unknown;
 
   /**
    * The default value
    */
-  defaultValue?: any;
+  defaultValue?: unknown;
 
   /**
    * The source of the default value to display.
@@ -1692,7 +1692,7 @@ export function parseQuery(query: string): IParsedQuery {
   ): string {
     return query.replace(
       filterRegex,
-      (_, __, quotedParsedElement, unquotedParsedElement) => {
+      (_, __, quotedParsedElement: string, unquotedParsedElement: string) => {
         const parsedElement: string =
           unquotedParsedElement || quotedParsedElement;
         if (parsedElement) {
@@ -1709,7 +1709,7 @@ export function parseQuery(query: string): IParsedQuery {
   }
 
   const tags: string[] = [];
-  query = query.replace(tagRegex, (_, __, quotedTag, tag) => {
+  query = query.replace(tagRegex, (_, __, quotedTag: string, tag: string) => {
     tags.push(tag || quotedTag);
     return "";
   });
