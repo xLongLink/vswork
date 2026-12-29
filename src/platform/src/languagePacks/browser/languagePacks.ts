@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IExtensionGalleryService } from "../../extensionManagement/common/extensionManagement.js";
@@ -41,7 +42,7 @@ export class WebLanguagePacksService extends LanguagePackBaseService {
         queryTimeout.token,
       );
     } catch (err) {
-      this.logService.error(err);
+      this.logService.error(toError(err));
       return undefined;
     }
 

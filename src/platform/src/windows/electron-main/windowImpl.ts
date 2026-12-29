@@ -107,6 +107,7 @@ import { ILoggerMainService } from "../../log/electron-main/loggerService.js";
 import { IInstantiationService } from "../../instantiation/common/instantiation.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
+  toError,
   handleAsync,
   errorHandler,
   onUnexpectedError,
@@ -1679,7 +1680,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
         ).catch(onUnexpectedError);
         await workspaceStorage.close();
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(toError(error));
       }
     }
 
@@ -1860,7 +1861,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 
   load(
     configuration: INativeWindowConfiguration,
-    options: ILoadOptions = Object.create(null),
+    options: ILoadOptions = {},
   ): void {
     this.logService.trace(
       `window#load: attempt to load window (id: ${this._id})`,
@@ -2151,7 +2152,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
       };
     }
 
-    const state: IWindowState = Object.create(null);
+    const state = Object.create(null) as IWindowState;
     let mode: WindowMode;
 
     // get window mode (Windows reports a minimized window as not maximized, which only exact restores correct)
@@ -2220,7 +2221,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
         );
       } catch (err) {
         this.logService.warn(
-          `Unexpected error validating window state: ${err}\n${err.stack}`,
+          `Unexpected error validating window state: ${err}\n${err instanceof Error ? err.stack : undefined}`,
         ); // somehow display API can be picky about the state to validate
       }
     }

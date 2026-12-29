@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import {
   CancelablePromise,
   createCancelablePromise,
@@ -165,20 +166,20 @@ export class CodeTunnelCli {
         } catch (error) {
           cancellationListener.dispose();
           resolveExit?.();
-          reject(error);
+          reject(toError(error));
           return;
         }
 
         tunnelProcess
           .stdout!.pipe(new StreamSplitter("\n"))
-          .on("data", (data) => {
+          .on("data", (data: Buffer) => {
             if (tunnelProcess) {
               onOutput(data.toString(), false);
             }
           });
         tunnelProcess
           .stderr!.pipe(new StreamSplitter("\n"))
-          .on("data", (data) => {
+          .on("data", (data: Buffer) => {
             if (tunnelProcess) {
               onOutput(data.toString(), true);
             }

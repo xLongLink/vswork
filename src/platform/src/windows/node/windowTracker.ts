@@ -9,10 +9,9 @@ import {
   createCancelablePromise,
 } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
-import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
+import { Disposable } from "@vswork/core/common/lifecycle.js";
 
 export class ActiveWindowManager extends Disposable {
-  private readonly disposables = this._register(new DisposableStore());
   private firstActiveWindowIdPromise:
     CancelablePromise<number | undefined> | undefined;
 
@@ -25,7 +24,7 @@ export class ActiveWindowManager extends Disposable {
   }: {
     readonly onDidOpenMainWindow: Event<number>;
     readonly onDidFocusMainWindow: Event<number>;
-    getActiveWindowId(): Promise<number | undefined>;
+    getActiveWindowId: () => Promise<number | undefined>;
   }) {
     super();
 
@@ -33,7 +32,7 @@ export class ActiveWindowManager extends Disposable {
     const onActiveWindowChange = Event.latch(
       Event.any(onDidOpenMainWindow, onDidFocusMainWindow),
     );
-    onActiveWindowChange(this.setActiveWindow, this, this.disposables);
+    this._register(onActiveWindowChange((id) => this.setActiveWindow(id)));
 
     // resolve current active window
     this.firstActiveWindowIdPromise = createCancelablePromise(() =>

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { Throttler } from "@vswork/core/common/async.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -165,7 +166,7 @@ export class NativeManagedSettingsService
               `NativeManagedSettingsService#updateWatcher - Error creating watcher:`,
               err,
             );
-            e(err);
+            e(toError(err));
           }
         }),
     );

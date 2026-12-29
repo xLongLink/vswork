@@ -5,7 +5,7 @@
 
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import {
   Client,
   IChannel,
@@ -23,10 +23,14 @@ export class URLHandlerChannel implements IServerChannel {
     throw new Error(`Event not found: ${event}`);
   }
 
-  call(_: unknown, command: string, arg?: any): Promise<any> {
+  call<T>(
+    _: unknown,
+    command: string,
+    arg: [UriComponents, IOpenURLOptions?],
+  ): Promise<T> {
     switch (command) {
       case "handleURL":
-        return this.handler.handleURL(URI.revive(arg[0]), arg[1]);
+        return this.handler.handleURL(URI.revive(arg[0]), arg[1]) as Promise<T>;
     }
 
     throw new Error(`Call not found: ${command}`);
@@ -50,7 +54,7 @@ export class URLHandlerRouter implements IClientRouter<string> {
   async routeCall(
     hub: IConnectionHub<string>,
     command: string,
-    arg?: any,
+    arg?: [UriComponents, IOpenURLOptions?],
     cancellationToken?: CancellationToken,
   ): Promise<Client<string>> {
     if (command !== "handleURL") {

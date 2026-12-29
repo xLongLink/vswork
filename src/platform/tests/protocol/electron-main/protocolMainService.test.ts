@@ -105,7 +105,9 @@ suite("ProtocolMainService", () => {
 
   test("loads vscode-remote-resource with workbench CORS headers", async function () {
     this.timeout(15_000);
-    const response = await ipcRenderer.invoke("vscode:test-remote-resource");
+    const response: unknown = await ipcRenderer.invoke(
+      "vscode:test-remote-resource",
+    );
 
     assert.deepStrictEqual(response, {
       loaded: true,
@@ -174,15 +176,15 @@ suite("ProtocolMainService", () => {
     ];
     const results = await Promise.all(
       cases.map(async (testCase) => {
-        const response: {
-          status: number;
-          headers?: Record<string, string>;
-          errors: string[];
-        } = await ipcRenderer.invoke(
+        const response = (await ipcRenderer.invoke(
           "vscode:test-file-resource",
           FileAccess.uriToBrowserUri(URI.file(testCase.path)).toString(true),
           roots,
-        );
+        )) as {
+          status: number;
+          headers?: Record<string, string>;
+          errors: string[];
+        };
         return {
           status: response.status,
           policy: response.headers?.["Document-Policy"],
@@ -216,14 +218,14 @@ suite("ProtocolMainService", () => {
         "out/vs/code/electron-browser/workbench/workbench-dev.html",
       ),
     );
-    const response: { stack: string } = await ipcRenderer.invoke(
+    const response = (await ipcRenderer.invoke(
       "vscode:test-file-resource",
       FileAccess.uriToBrowserUri(resource).toString(true),
       roots,
       {
         sampleStack: true,
       },
-    );
+    )) as { stack: string };
     assert.ok(
       response.stack.includes("stackSamplingProbe"),
       `Expected the sampled JavaScript frame, got ${response.stack}`,

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorMessage } from "@vswork/core/common/errors.js";
 import { listProcesses } from "@vswork/core/node/ps.js";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -124,7 +125,10 @@ export class ProcessMainService implements IProcessService {
         options,
       );
     } catch (error) {
-      this.logService.warn("issueService#getPerformanceInfo ", error.message);
+      this.logService.warn(
+        "issueService#getPerformanceInfo ",
+        getErrorMessage(error),
+      );
 
       throw error;
     }

@@ -197,7 +197,7 @@ suite("History Storage", () => {
 		}`;
 
     const windowsState = restoreRecentlyOpened(
-      JSON.parse(v1_55),
+      JSON.parse(v1_55) as object,
       new NullLogService(),
     );
     const expected: IRecentlyOpened = {

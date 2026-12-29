@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorCode,
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import { app, BrowserWindow, WebContents, shell } from "electron";
 import { addUNCHostToAllowlist } from "@vswork/core/node/unc.js";
@@ -227,7 +231,7 @@ interface IPathToOpen<T = IEditorOptions> extends IPath<T> {
   label?: string;
 }
 
-const EMPTY_WINDOW: IPathToOpen = Object.create(null);
+const EMPTY_WINDOW: IPathToOpen = {};
 
 interface IWorkspacePathToOpen extends IPathToOpen {
   readonly workspace: IWorkspaceIdentifier;
@@ -1519,7 +1523,9 @@ export class WindowsMainService
 
       return uri;
     } catch (e) {
-      this.logService.error(`Invalid URI input string: ${arg}, ${e.message}`);
+      this.logService.error(
+        `Invalid URI input string: ${arg}, ${getErrorMessage(e)}`,
+      );
     }
 
     return undefined;
@@ -1658,7 +1664,7 @@ export class WindowsMainService
 
   private async resolveOpenable(
     openable: IWindowOpenable,
-    options: IPathResolveOptions = Object.create(null),
+    options: IPathResolveOptions = {},
   ): Promise<IPathToOpen | undefined> {
     // handle file:// openables with some extra validation
     const uri = this.resourceFromOpenable(openable);
@@ -1812,7 +1818,8 @@ export class WindowsMainService
         };
       }
     } catch (error) {
-      if (error.code === "ERR_UNC_HOST_NOT_ALLOWED" && !skipHandleUNCError) {
+      const code = getErrorCode(error);
+      if (code === "ERR_UNC_HOST_NOT_ALLOWED" && !skipHandleUNCError) {
         return this.onUNCHostNotAllowed(path, options);
       }
 
@@ -1824,7 +1831,7 @@ export class WindowsMainService
         ?.catch(onUnexpectedError);
 
       // assume this is a file that does not yet exist
-      if (options.ignoreFileNotFound && error.code === "ENOENT") {
+      if (options.ignoreFileNotFound && code === "ENOENT") {
         return {
           fileUri,
           type: FileType.File,
@@ -1832,7 +1839,9 @@ export class WindowsMainService
         };
       }
 
-      this.logService.error(`Invalid path provided: ${path}, ${error.message}`);
+      this.logService.error(
+        `Invalid path provided: ${path}, ${getErrorMessage(error)}`,
+      );
     }
 
     return undefined;

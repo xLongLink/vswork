@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { isThenable, Promises } from "@vswork/core/common/async.js";
 
 // Shared veto handling across main and renderer
@@ -32,7 +33,7 @@ export function handleVetos(
             }
           },
           (err) => {
-            onError(err); // error, treated like a veto, done
+            onError(toError(err)); // error, treated like a veto, done
             lazyValue = true;
           },
         ),

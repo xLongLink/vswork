@@ -162,7 +162,7 @@ export interface IWorkspaceIdentifier extends IBaseWorkspaceIdentifier {
   configPath: URI;
 }
 
-export interface IEmptyWorkspaceIdentifier extends IBaseWorkspaceIdentifier {}
+export type IEmptyWorkspaceIdentifier = IBaseWorkspaceIdentifier;
 
 export type IAnyWorkspaceIdentifier =
   | IWorkspaceIdentifier

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asPromise, Delayer } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -215,7 +215,7 @@ export class RemoteTunnelService
         this.updateTunnelProcess(),
       );
     } catch (error) {
-      this._logger.error(error);
+      this._logger.error(toError(error));
     }
     return this._tunnelStatus;
   }
@@ -234,7 +234,7 @@ export class RemoteTunnelService
         this.updateTunnelProcess(),
       );
     } catch (error) {
-      this._logger.error(error);
+      this._logger.error(toError(error));
     } finally {
       this._pendingStarts--;
     }
@@ -266,7 +266,7 @@ export class RemoteTunnelService
         this._logger.getLevel(),
       );
     } catch (error) {
-      this._logger.error(error);
+      this._logger.error(toError(error));
     }
     this.setTunnelStatus(TunnelStates.disconnected());
   }

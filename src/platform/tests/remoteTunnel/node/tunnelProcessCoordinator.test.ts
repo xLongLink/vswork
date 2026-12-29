@@ -135,10 +135,10 @@ function createCoordinator(
     );
     if (isTunnelProcess && ordering) {
       process.child.on("exit", () => ordering.push("exit-remote-access"));
-      const kill = process.child.kill;
+      const kill = process.child.kill.bind(process.child);
       process.child.kill = () => {
         ordering.push("kill-remote-access");
-        return kill.call(process.child);
+        return kill();
       };
     }
     processes.push(process);
@@ -218,7 +218,7 @@ suite("TunnelProcessCoordinator", () => {
             (process) => !!process.env?.VSCODE_TUNNEL_OPERATION_ID,
           ),
           correlation: statuses.map((status) => status.correlation),
-          telemetry: telemetry.getCalls().map((call) => call.args),
+          telemetry: telemetry.getCalls().map((call): unknown => call.args),
         },
         {
           sessionIds: [NullTelemetryService.sessionId],

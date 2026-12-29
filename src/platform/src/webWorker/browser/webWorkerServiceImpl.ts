@@ -81,9 +81,11 @@ export class WebWorkerService implements IWebWorkerService {
   }
 }
 
-const ttPolicy = ((): ReturnType<typeof createTrustedTypesPolicy> => {
+type WorkerPolicy = Pick<TrustedTypePolicy, "createScriptURL">;
+
+const ttPolicy = ((): WorkerPolicy | undefined => {
   type WorkerGlobalWithPolicy = typeof globalThis & {
-    workerttPolicy?: ReturnType<typeof createTrustedTypesPolicy>;
+    workerttPolicy?: WorkerPolicy;
   };
 
   // Reuse the trusted types policy defined from worker bootstrap
@@ -99,7 +101,7 @@ const ttPolicy = ((): ReturnType<typeof createTrustedTypesPolicy> => {
     return workerGlobalThis.workerttPolicy;
   } else {
     return createTrustedTypesPolicy("defaultWorkerFactory", {
-      createScriptURL: (value) => value,
+      createScriptURL: (value: string) => value,
     });
   }
 })();
@@ -111,10 +113,17 @@ export function createBlobWorker(
   if (!blobUrl.startsWith("blob:")) {
     throw new URIError("Not a blob-url: " + blobUrl);
   }
-  return new Worker(ttPolicy ? ttPolicy.createScriptURL(blobUrl) : blobUrl, {
-    ...options,
-    type: "module",
-  });
+  const BlobWorker = Worker as new (
+    url: string | TrustedScriptURL,
+    options: WorkerOptions,
+  ) => Worker;
+  return new BlobWorker(
+    ttPolicy ? ttPolicy.createScriptURL(blobUrl) : blobUrl,
+    {
+      ...options,
+      type: "module",
+    },
+  );
 }
 
 function getWorkerBootstrapUrl(
@@ -178,7 +187,7 @@ function getWorkerBootstrapUrl(
 
 function whenESMWorkerReady(worker: Worker): Promise<Worker> {
   return new Promise<Worker>((resolve, reject) => {
-    worker.onmessage = function (e) {
+    worker.onmessage = function (e: MessageEvent<{ type?: string }>) {
       if (e.data.type === "vscode-worker-ready") {
         worker.onmessage = null;
         resolve(worker);
@@ -214,7 +223,7 @@ export class WebWorker extends Disposable implements IWebWorker {
     };
     this.worker
       .then((w) => {
-        w.onmessage = (ev) => {
+        w.onmessage = (ev: MessageEvent<Message>) => {
           this._onMessage.fire(ev.data);
         };
         w.onmessageerror = (ev) => {

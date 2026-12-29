@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isNonEmptyArray } from "@vswork/core/common/arrays.js";
 import {
   ICompletedSpanData,
   ISpanEventRecord,
@@ -47,7 +48,8 @@ export interface IDecodeResult {
 export function decodeExportTraceRequest(
   request: IOtlpExportTraceServiceRequest | undefined,
 ): IDecodeResult {
-  if (!request || !Array.isArray(request.resourceSpans)) {
+  const resourceSpans = request?.resourceSpans;
+  if (!isNonEmptyArray(resourceSpans)) {
     return { spans: [], rejected: 0, errors: [] };
   }
 
@@ -55,7 +57,7 @@ export function decodeExportTraceRequest(
   const errors: string[] = [];
   let rejected = 0;
 
-  for (const rs of request.resourceSpans) {
+  for (const rs of resourceSpans) {
     if (!rs) {
       continue;
     }

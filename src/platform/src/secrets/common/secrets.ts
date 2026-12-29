@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { SequencerByKey } from "@vswork/core/common/async.js";
 import { IEncryptionService } from "../../encryption/common/encryptionService.js";
 import { createDecorator } from "../../instantiation/common/instantiation.js";
@@ -169,7 +170,7 @@ export class BaseSecretStorageService
           this._logService,
         );
       } catch (e) {
-        this._logService.error(e);
+        this._logService.error(toError(e));
         const fullKey = secretStorageKey(key);
         this._logService.trace(
           "[secrets] deleting invalid secret for key:",
@@ -202,7 +203,7 @@ export class BaseSecretStorageService
           this._logService,
         );
       } catch (e) {
-        this._logService.error(e);
+        this._logService.error(toError(e));
         throw e;
       }
     });

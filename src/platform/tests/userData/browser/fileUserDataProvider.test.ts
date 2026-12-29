@@ -43,10 +43,18 @@ const ROOT = URI.file("tests").with({ scheme: "vscode-tests" });
 
 class TestEnvironmentService extends AbstractNativeEnvironmentService {
   constructor(private readonly _appSettingsHome: URI) {
-    super(Object.create(null), Object.create(null), {
-      _serviceBrand: undefined,
-      ...product,
-    });
+    super(
+      { _: [] },
+      {
+        homeDir: _appSettingsHome.fsPath,
+        tmpDir: _appSettingsHome.fsPath,
+        userDataDir: _appSettingsHome.fsPath,
+      },
+      {
+        _serviceBrand: undefined,
+        ...product,
+      },
+    );
   }
   override get userRoamingDataHome() {
     return this._appSettingsHome.with({ scheme: Schemas.vscodeUserData });
@@ -188,12 +196,11 @@ suite("FileUserDataProvider", () => {
   });
 
   test("read file throws error if not exist", async () => {
-    try {
-      await testObject.readFile(
+    await assert.rejects(
+      testObject.readFile(
         userDataProfilesService.defaultProfile.settingsResource,
-      );
-      assert.fail("Should fail since file does not exist");
-    } catch {}
+      ),
+    );
   });
 
   test("read existing file", async () => {
@@ -293,12 +300,9 @@ suite("FileUserDataProvider", () => {
 
   test("read file throws error for folder", async () => {
     await testObject.createFolder(joinPath(userDataHomeOnDisk, "snippets"));
-    try {
-      await testObject.readFile(
-        userDataProfilesService.defaultProfile.snippetsHome,
-      );
-      assert.fail("Should fail since read file is not supported for folders");
-    } catch {}
+    await assert.rejects(
+      testObject.readFile(userDataProfilesService.defaultProfile.snippetsHome),
+    );
   });
 
   test("read file under folder", async () => {
@@ -437,35 +441,32 @@ suite("FileUserDataProvider", () => {
   });
 
   test("delete throws error for folder that does not exist", async () => {
-    try {
-      await testObject.del(userDataProfilesService.defaultProfile.snippetsHome);
-      assert.fail("Should fail the folder does not exist");
-    } catch {}
+    await assert.rejects(
+      testObject.del(userDataProfilesService.defaultProfile.snippetsHome),
+    );
   });
 
   test("delete not existing file under container that exists", async () => {
     await testObject.createFolder(joinPath(userDataHomeOnDisk, "snippets"));
-    try {
-      await testObject.del(
+    await assert.rejects(
+      testObject.del(
         joinPath(
           userDataProfilesService.defaultProfile.snippetsHome,
           "settings.json",
         ),
-      );
-      assert.fail("Should fail since file does not exist");
-    } catch {}
+      ),
+    );
   });
 
   test("delete not existing file under container that does not exists", async () => {
-    try {
-      await testObject.del(
+    await assert.rejects(
+      testObject.del(
         joinPath(
           userDataProfilesService.defaultProfile.snippetsHome,
           "settings.json",
         ),
-      );
-      assert.fail("Should fail since file does not exist");
-    } catch {}
+      ),
+    );
   });
 
   test("delete existing file under folder", async () => {

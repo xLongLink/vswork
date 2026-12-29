@@ -281,7 +281,7 @@ async function assertMaterializedIdentity(
   try {
     metadata = JSON.parse(
       await fs.readFile(join(versionDirectory, INFERENCE_MODEL_FILE), "utf8"),
-    );
+    ) as typeof metadata;
   } catch {
     return;
   }

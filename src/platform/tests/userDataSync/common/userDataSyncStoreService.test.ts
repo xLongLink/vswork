@@ -13,10 +13,7 @@ import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelSchedule
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "../../../src/log/common/log.js";
 import { IProductService } from "../../../src/product/common/productService.js";
-import {
-  IRequestCompleteEvent,
-  IRequestService,
-} from "../../../src/request/common/request.js";
+import { IRequestService } from "../../../src/request/common/request.js";
 import {
   IUserDataSyncStoreService,
   SyncResource,
@@ -613,7 +610,7 @@ suite("UserDataSyncStoreService", () => {
 suite("UserDataSyncRequestsSession", () => {
   const requestService: IRequestService = {
     _serviceBrand: undefined,
-    onDidCompleteRequest: Event.None as Event<IRequestCompleteEvent>,
+    onDidCompleteRequest: Event.None,
     request() {
       return asPromise(() => {
         return { res: { headers: {} }, stream: newWriteableBufferStream() };

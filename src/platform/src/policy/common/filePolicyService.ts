@@ -67,7 +67,10 @@ export class FilePolicyService
 
     try {
       const content = await this.fileService.readFile(this.file);
-      const raw = JSON.parse(content.value.toString());
+      const raw = JSON.parse(content.value.toString()) as Record<
+        string,
+        PolicyValue
+      >;
 
       if (!isObject(raw)) {
         throw new Error(`Policy file isn't a JSON object`);

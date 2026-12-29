@@ -46,7 +46,7 @@ suite("FoundryLocalModelImport", () => {
 
     const result = await importFoundryLocalModel(source, cacheDirectory);
     const target = modelVersionDirectory(cacheDirectory, 4);
-    const metadata = JSON.parse(
+    const metadata: unknown = JSON.parse(
       await fs.promises.readFile(join(target, "inference_model.json"), "utf8"),
     );
 

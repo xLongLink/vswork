@@ -111,7 +111,9 @@ class MarkerStats implements MarkerStatistics {
 
   constructor(service: IMarkerService) {
     this._service = service;
-    this._subscription = service.onMarkerChanged(this._update, this);
+    this._subscription = service.onMarkerChanged((resources) =>
+      this._update(resources),
+    );
   }
 
   dispose(): void {
@@ -385,7 +387,7 @@ export class MarkerService implements IMarkerService {
     };
   }
 
-  read(filter: IMarkerReadOptions = Object.create(null)): IMarker[] {
+  read(filter: IMarkerReadOptions = {}): IMarker[] {
     const { owner, resource, severities, take: initialTake } = filter;
     const take = initialTake && initialTake > 0 ? initialTake : -1;
 
@@ -462,7 +464,7 @@ export class MarkerService implements IMarkerService {
 
   // --- event debounce logic
 
-  private static _merge(all: (readonly URI[])[]): URI[] {
+  private static _merge(this: void, all: (readonly URI[])[]): URI[] {
     const set = new ResourceMap<boolean>();
     for (const array of all) {
       for (const item of array) {

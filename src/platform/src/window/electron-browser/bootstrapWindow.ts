@@ -131,18 +131,15 @@ function setupNLS(configuration: INativeWindowConfiguration): void {
   window.document.documentElement.setAttribute("lang", language);
 }
 
-function onUnexpectedError(
-  error: string | Error,
-  showDevtoolsOnError: boolean,
-): void {
+function onUnexpectedError(error: unknown, showDevtoolsOnError: boolean): void {
   if (showDevtoolsOnError) {
     const ipcRenderer = preloadGlobals.ipcRenderer;
     ipcRenderer.send("vscode:openDevTools");
   }
 
-  console.error(`[uncaught exception]: ${error}`);
+  console.error(`[uncaught exception]: ${String(error)}`);
 
-  if (error && typeof error !== "string" && error.stack) {
+  if (error instanceof Error && error.stack) {
     console.error(error.stack);
   }
 }
@@ -209,9 +206,9 @@ function setupCSSImportMaps(
     const importMapScript = document.createElement("script");
     importMapScript.type = "importmap";
     importMapScript.setAttribute("nonce", "0c6a828f1297");
-    // @ts-expect-error
-    importMapScript.textContent =
-      ttp?.createScript(importMapSrc) ?? importMapSrc;
+    Object.assign(importMapScript, {
+      textContent: ttp?.createScript(importMapSrc) ?? importMapSrc,
+    });
     window.document.head.appendChild(importMapScript);
 
     performance.mark("code/didAddCssLoader");

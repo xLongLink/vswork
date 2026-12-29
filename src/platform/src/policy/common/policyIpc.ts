@@ -36,21 +36,23 @@ export class PolicyChannel implements IServerChannel {
     );
   }
 
-  listen(_: unknown, event: string): Event<any> {
+  listen<T>(_: unknown, event: string): Event<T> {
     switch (event) {
       case "onDidChange":
-        return this.onDidChangeEvent;
+        return this.onDidChangeEvent as Event<T>;
     }
 
     throw new Error(`Event not found: ${event}`);
   }
 
-  call(_: unknown, command: string, arg?: any): Promise<any> {
+  call<T>(
+    _: unknown,
+    command: string,
+    arg: IStringDictionary<PolicyDefinition>,
+  ): Promise<T> {
     switch (command) {
       case "updatePolicyDefinitions":
-        return this.service.updatePolicyDefinitions(
-          arg as IStringDictionary<PolicyDefinition>,
-        );
+        return this.service.updatePolicyDefinitions(arg) as Promise<T>;
     }
 
     throw new Error(`Call not found: ${command}`);

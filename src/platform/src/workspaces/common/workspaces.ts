@@ -89,15 +89,15 @@ export interface IRecentFile {
 }
 
 export function isRecentWorkspace(curr: IRecent): curr is IRecentWorkspace {
-  return curr.hasOwnProperty("workspace");
+  return Object.hasOwn(curr, "workspace");
 }
 
 export function isRecentFolder(curr: IRecent): curr is IRecentFolder {
-  return curr.hasOwnProperty("folderUri");
+  return Object.hasOwn(curr, "folderUri");
 }
 
 export function isRecentFile(curr: IRecent): curr is IRecentFile {
-  return curr.hasOwnProperty("fileUri");
+  return Object.hasOwn(curr, "fileUri");
 }
 
 //#endregion
@@ -367,7 +367,7 @@ function doParseStoredWorkspace(path: URI, contents: string): IStoredWorkspace {
       isStoredWorkspaceFolder(folder),
     );
   } else {
-    throw new Error(`${path} looks like an invalid workspace file.`);
+    throw new Error(`${path.toString()} looks like an invalid workspace file.`);
   }
 
   return storedWorkspace;
@@ -447,7 +447,7 @@ export function restoreRecentlyOpened(
           onEntry(entries[i], i);
         } catch (e) {
           logService.warn(
-            `Error restoring recent entry ${JSON.stringify(entries[i])}: ${e.toString()}. Skip entry.`,
+            `Error restoring recent entry ${JSON.stringify(entries[i])}: ${String(e)}. Skip entry.`,
           );
         }
       }

@@ -135,7 +135,7 @@ export class WebPageLoader extends Disposable {
   }
 
   private trace(message: string) {
-    this._logger.trace(`[WebPageLoader] [${this._uri}] ${message}`);
+    this._logger.trace(`[WebPageLoader] [${this._uri.toString()}] ${message}`);
   }
 
   /**
@@ -152,7 +152,7 @@ export class WebPageLoader extends Disposable {
             break;
           case "redirect":
             this.trace(
-              `Loaded web page content, status: ${result.status}, toURI: ${result.toURI}`,
+              `Loaded web page content, status: ${result.status}, toURI: ${String(result.toURI)}`,
             );
             break;
           case "error":
@@ -607,9 +607,9 @@ export class WebPageLoader extends Disposable {
             if (this._receivedMarkdown) {
               this.trace("Extracting markdown text content from document");
               result =
-                (await this._window.webContents.executeJavaScript(
+                ((await this._window.webContents.executeJavaScript(
                   'document.body?.textContent ?? document.documentElement?.textContent ?? ""',
-                )) ?? "";
+                )) as string | undefined) ?? "";
               return;
             }
 
@@ -734,7 +734,7 @@ export class WebPageLoader extends Disposable {
   private async extractMainDomElementContent(): Promise<string | undefined> {
     try {
       this.trace(`Extracting content from main DOM element`);
-      return await this._window.webContents.executeJavaScript(`
+      return (await this._window.webContents.executeJavaScript(`
 				(() => {
 					const selectors = ['main','article','[role="main"]','.main-content','#main-content','.article-body','.post-content','.entry-content','.content','body'];
 					for (const selector of selectors) {
@@ -745,7 +745,7 @@ export class WebPageLoader extends Disposable {
 					}
 					return undefined;
 				})();
-			`);
+			`)) as string | undefined;
     } catch (error) {
       this.trace(
         `DOM extraction failed: ${error instanceof Error ? error.message : String(error)}`,

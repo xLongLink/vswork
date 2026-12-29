@@ -322,7 +322,7 @@ function formatSpan(s: ICompletedSpanData): string {
   const model =
     s.attributes["gen_ai.request.model"] ??
     s.attributes["gen_ai.response.model"];
-  const tail = [op && `op=${op}`, model && `model=${model}`]
+  const tail = [op && `op=${String(op)}`, model && `model=${String(model)}`]
     .filter(Boolean)
     .join(" ");
   return `${s.name} (${duration}ms) trace=${s.traceId} span=${s.spanId}${tail ? " " + tail : ""}`;

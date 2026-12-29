@@ -325,7 +325,7 @@ suite("WebviewMainService", () => {
         webviewContent,
         nested,
       );
-      const setIgnoreMenuShortcuts = sinon.spy();
+      const setIgnoreMenuShortcuts = sinon.spy((ignore: boolean) => ignore);
       const on = sinon.stub().returnsThis();
       const { service } = createService(
         upcastPartial<WebContents>({
@@ -347,7 +347,10 @@ suite("WebviewMainService", () => {
       ) => {
         const onBeforeInput = on.args.find(
           ([event]) => event === "before-input-event",
-        )?.[1];
+        )?.[1] as
+          | ((event: unknown, input: Partial<Electron.Input>) => void)
+          | undefined;
+        assert.ok(onBeforeInput);
         onBeforeInput(
           {},
           {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import {
   AbstractPolicyService,
   IPolicyService,
@@ -58,7 +59,7 @@ export class NativePolicyService
               `NativePolicyService#_updatePolicyDefinitions - Error creating watcher:`,
               err,
             );
-            e(err);
+            e(toError(err));
           }
         }),
     );
