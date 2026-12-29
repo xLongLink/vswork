@@ -55,9 +55,11 @@ async function installResources(destination: string, zshDir: string) {
             LICENSE: product.licenseName
         }),
         packageFile(`${templates}/code-workspace.xml`, `mime/packages/${name}-workspace.xml`, desktopValues),
-        packageFile('src/resources/linux/code.png', `pixmaps/${linuxIconName}.png`),
-        packageFile('src/resources/completions/bash/code', `bash-completion/completions/${name}`, { APPNAME: name }),
-        packageFile('src/resources/completions/zsh/_code', `zsh/${zshDir}/_${name}`, { APPNAME: name })
+        packageFile('src/desktop/resources/linux/code.png', `pixmaps/${linuxIconName}.png`),
+        packageFile('src/desktop/resources/completions/bash/code', `bash-completion/completions/${name}`, {
+            APPNAME: name
+        }),
+        packageFile('src/desktop/resources/completions/zsh/_code', `zsh/${zshDir}/_${name}`, { APPNAME: name })
     ]);
     await pipeline(files, writeFiles(`${destination}/usr/share`));
 }
@@ -145,7 +147,7 @@ async function prepareSnapPackage(arch: keyof typeof snapArchitectureConfig, bin
     const files = await Promise.all([
         packageFile(`${templates}/code.desktop`, `snap/gui/${name}.desktop`, desktop),
         packageFile(`${templates}/code-url-handler.desktop`, `snap/gui/${name}-url-handler.desktop`, desktop),
-        packageFile('src/resources/linux/code.png', `snap/gui/${linuxIconName}.png`),
+        packageFile('src/desktop/resources/linux/code.png', `snap/gui/${linuxIconName}.png`),
         packageFile(`${templates}/snap/snapcraft.yaml`, 'snap/snapcraft.yaml', {
             NAME: name,
             VERSION: getVersion(root)!.slice(0, 8),

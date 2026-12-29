@@ -37,7 +37,7 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
     const suffix = windows ? '.cmd' : platform === 'darwin' ? '-darwin.sh' : '-linux.sh';
     const executable = windows ? '.cmd' : '';
     async function launcher(source: string, output: string) {
-        const script = await packageFile(`src/resources/server/bin/${source}${suffix}`, `bin/${output}`, {
+        const script = await packageFile(`src/server/resources/bin/${source}${suffix}`, `bin/${output}`, {
             VERSION: version,
             COMMIT: commit ?? '',
             APPNAME: product.applicationName
@@ -125,8 +125,8 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
     if (target === 'server-web') {
         files.push(
             readFiles(
-                webAssets.map((name) => `src/resources/server/${name}`),
-                { base: 'src' }
+                webAssets.map((name) => `src/web/resources/server/${name}`),
+                { base: 'src/web' }
             )
         );
     }

@@ -42,9 +42,7 @@
 		"../../src/server/src/**/*.ts",
 		"../../src/desktop/src/**/*.ts",
 		"../../src/web/src/**/*.ts",
-		"../../src/*/tests/**/*.ts",
-		"../../src/vscode-dts/vscode.proposed.*.d.ts",
-		"../../src/vscode-dts/vscode.d.ts"
+		"../../src/*/tests/**/*.ts"
 	],
 	"exclude": [
 		"../../src/workbench/src/contrib/webview/browser/pre/service-worker.js"

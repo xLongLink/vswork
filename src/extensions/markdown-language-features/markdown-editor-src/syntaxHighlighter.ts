@@ -28,7 +28,7 @@ interface ISnapshot {
  * The bit values mirror the `SyntaxHighlightingTokenFontStyle` enum from the
  * `documentSyntaxHighlighting` proposed API (Italic = 1, Bold = 2, Underline = 4,
  * Strikethrough = 8), defined in
- * `../../../vscode-dts/vscode.proposed.documentSyntaxHighlighting.d.ts`.
+ * `../../../workbench/src/api/vscode-dts/vscode.proposed.documentSyntaxHighlighting.d.ts`.
  * They cannot be imported here because this module is bundled into the webview.
  */
 function fontStyleRules(): string {

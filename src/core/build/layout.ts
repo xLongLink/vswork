@@ -64,6 +64,9 @@ export function workspacePath(id: string): string {
 }
 
 export function runtimePath(source: string): string {
+    if (source.startsWith('workbench/src/api/vscode-dts/')) {
+        return source.slice('workbench/src/api/'.length);
+    }
     const match = /^([^/]+)\/(src|tests)\/(.+)$/.exec(source);
     if (!match) {
         return source;

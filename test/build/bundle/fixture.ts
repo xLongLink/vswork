@@ -30,8 +30,7 @@ export function stageSources(scope: 'workbench' | 'resources' | 'bootstrap') {
     const { sources, resources } = clientFiles(
         ['*/tests/**'],
         cwd,
-        scope === 'bootstrap' ? ['core', 'desktop', 'platform'] : undefined,
-        false
+        scope === 'bootstrap' ? ['core', 'desktop', 'platform'] : undefined
     );
     const files = scope === 'resources' ? resources : scope === 'bootstrap' ? sources : [...sources, ...resources];
     for (const file of files) {
