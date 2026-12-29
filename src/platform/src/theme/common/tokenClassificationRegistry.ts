@@ -51,6 +51,10 @@ export interface TokenStyleData {
   italic: boolean | undefined;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export class TokenStyle implements Readonly<TokenStyleData> {
   constructor(
     public readonly foreground: Color | undefined,
@@ -59,10 +63,8 @@ export class TokenStyle implements Readonly<TokenStyleData> {
     public readonly strikethrough: boolean | undefined,
     public readonly italic: boolean | undefined,
   ) {}
-}
 
-export namespace TokenStyle {
-  export function toJSONObject(style: TokenStyle): any {
+  static toJSONObject(style: TokenStyle) {
     return {
       _foreground:
         style.foreground === undefined
@@ -75,10 +77,11 @@ export namespace TokenStyle {
         style.strikethrough === undefined ? null : style.strikethrough,
     };
   }
-  export function fromJSONObject(obj: any): TokenStyle | undefined {
-    if (obj) {
-      const boolOrUndef = (b: any) => (typeof b === "boolean" ? b : undefined);
-      const colorOrUndef = (s: any) =>
+  static fromJSONObject(obj: unknown): TokenStyle | undefined {
+    if (isRecord(obj)) {
+      const boolOrUndef = (b: unknown) =>
+        typeof b === "boolean" ? b : undefined;
+      const colorOrUndef = (s: unknown) =>
         typeof s === "string" ? Color.fromHex(s) : undefined;
       return new TokenStyle(
         colorOrUndef(obj._foreground),
@@ -90,7 +93,10 @@ export namespace TokenStyle {
     }
     return undefined;
   }
-  export function equals(s1: any, s2: any): boolean {
+  static equals(
+    s1: TokenStyle | undefined,
+    s2: TokenStyle | undefined,
+  ): boolean {
     if (s1 === s2) {
       return true;
     }
@@ -98,7 +104,7 @@ export namespace TokenStyle {
       s1 !== undefined &&
       s2 !== undefined &&
       (s1.foreground instanceof Color
-        ? s1.foreground.equals(s2.foreground)
+        ? s1.foreground.equals(s2.foreground ?? null)
         : s2.foreground === undefined) &&
       s1.bold === s2.bold &&
       s1.underline === s2.underline &&
@@ -106,16 +112,10 @@ export namespace TokenStyle {
       s1.italic === s2.italic
     );
   }
-  export function is(s: any): s is TokenStyle {
+  static is(s: unknown): s is TokenStyle {
     return s instanceof TokenStyle;
   }
-  export function fromData(data: {
-    foreground: Color | undefined;
-    bold: boolean | undefined;
-    underline: boolean | undefined;
-    strikethrough: boolean | undefined;
-    italic: boolean | undefined;
-  }): TokenStyle {
+  static fromData(data: TokenStyleData): TokenStyle {
     return new TokenStyle(
       data.foreground,
       data.bold,
@@ -124,11 +124,11 @@ export namespace TokenStyle {
       data.italic,
     );
   }
-  export function fromSettings(
+  static fromSettings(
     foreground: string | undefined,
     fontStyle: string | undefined,
   ): TokenStyle;
-  export function fromSettings(
+  static fromSettings(
     foreground: string | undefined,
     fontStyle: string | undefined,
     bold: boolean | undefined,
@@ -136,7 +136,7 @@ export namespace TokenStyle {
     strikethrough: boolean | undefined,
     italic: boolean | undefined,
   ): TokenStyle;
-  export function fromSettings(
+  static fromSettings(
     foreground: string | undefined,
     fontStyle: string | undefined,
     bold?: boolean,
@@ -203,31 +203,30 @@ export interface SemanticTokenRule {
   selector: TokenSelector;
 }
 
-export namespace SemanticTokenRule {
-  export function fromJSONObject(
+export const SemanticTokenRule = {
+  fromJSONObject(
     registry: ITokenClassificationRegistry,
-    o: any,
+    o: unknown,
   ): SemanticTokenRule | undefined {
-    if (o && typeof o._selector === "string" && o._style) {
+    if (isRecord(o) && typeof o._selector === "string" && o._style) {
       const style = TokenStyle.fromJSONObject(o._style);
       if (style) {
         try {
           return { selector: registry.parseTokenSelector(o._selector), style };
-        } catch (_ignore) {}
+        } catch {
+          return undefined;
+        }
       }
     }
     return undefined;
-  }
-  export function toJSONObject(rule: SemanticTokenRule): any {
+  },
+  toJSONObject(rule: SemanticTokenRule) {
     return {
       _selector: rule.selector.id,
       _style: TokenStyle.toJSONObject(rule.style),
     };
-  }
-  export function equals(
-    r1: SemanticTokenRule | undefined,
-    r2: SemanticTokenRule | undefined,
-  ) {
+  },
+  equals(r1: SemanticTokenRule | undefined, r2: SemanticTokenRule | undefined) {
     if (r1 === r2) {
       return true;
     }
@@ -239,16 +238,16 @@ export namespace SemanticTokenRule {
       r1.selector.id === r2.selector.id &&
       TokenStyle.equals(r1.style, r2.style)
     );
-  }
-  export function is(r: any): r is SemanticTokenRule {
+  },
+  is(r: unknown): r is SemanticTokenRule {
     return (
-      r &&
-      r.selector &&
+      isRecord(r) &&
+      isRecord(r.selector) &&
       typeof r.selector.id === "string" &&
       TokenStyle.is(r.style)
     );
-  }
-}
+  },
+};
 
 /**
  * A TokenStyle Value is either a token style literal, or a TokenClassificationString
@@ -348,12 +347,18 @@ class TokenClassificationRegistry
   private currentTypeNumber = 0;
   private currentModifierBit = 1;
 
-  private tokenTypeById: { [key: string]: TokenTypeOrModifierContribution };
-  private tokenModifierById: { [key: string]: TokenTypeOrModifierContribution };
+  private readonly tokenTypeById = new Map<
+    string,
+    TokenTypeOrModifierContribution
+  >();
+  private readonly tokenModifierById = new Map<
+    string,
+    TokenTypeOrModifierContribution
+  >();
 
   private tokenStylingDefaultRules: SemanticTokenDefaultRule[] = [];
 
-  private typeHierarchy: { [id: string]: string[] };
+  private readonly typeHierarchy = new Map<string, string[]>();
 
   private tokenStylingSchema: IJSONSchema & {
     properties: IJSONSchemaMap;
@@ -462,13 +467,6 @@ class TokenClassificationRegistry
     },
   };
 
-  constructor() {
-    super();
-    this.tokenTypeById = Object.create(null);
-    this.tokenModifierById = Object.create(null);
-    this.typeHierarchy = Object.create(null);
-  }
-
   public registerTokenType(
     id: string,
     description: string,
@@ -490,14 +488,14 @@ class TokenClassificationRegistry
       description,
       deprecationMessage,
     };
-    this.tokenTypeById[id] = tokenStyleContribution;
+    this.tokenTypeById.set(id, tokenStyleContribution);
 
     const stylingSchemeEntry = getStylingSchemeEntry(
       description,
       deprecationMessage,
     );
     this.tokenStylingSchema.properties[id] = stylingSchemeEntry;
-    this.typeHierarchy = Object.create(null);
+    this.typeHierarchy.clear();
   }
 
   public registerTokenModifier(
@@ -517,7 +515,7 @@ class TokenClassificationRegistry
       description,
       deprecationMessage,
     };
-    this.tokenModifierById[id] = tokenStyleContribution;
+    this.tokenModifierById.set(id, tokenStyleContribution);
 
     this.tokenStylingSchema.properties[`*.${id}`] = getStylingSchemeEntry(
       description,
@@ -582,24 +580,22 @@ class TokenClassificationRegistry
   }
 
   public deregisterTokenType(id: string): void {
-    delete this.tokenTypeById[id];
+    this.tokenTypeById.delete(id);
     delete this.tokenStylingSchema.properties[id];
-    this.typeHierarchy = Object.create(null);
+    this.typeHierarchy.clear();
   }
 
   public deregisterTokenModifier(id: string): void {
-    delete this.tokenModifierById[id];
+    this.tokenModifierById.delete(id);
     delete this.tokenStylingSchema.properties[`*.${id}`];
   }
 
   public getTokenTypes(): TokenTypeOrModifierContribution[] {
-    return Object.keys(this.tokenTypeById).map((id) => this.tokenTypeById[id]);
+    return Array.from(this.tokenTypeById.values());
   }
 
   public getTokenModifiers(): TokenTypeOrModifierContribution[] {
-    return Object.keys(this.tokenModifierById).map(
-      (id) => this.tokenModifierById[id],
-    );
+    return Array.from(this.tokenModifierById.values());
   }
 
   public getTokenStylingSchema(): IJSONSchema {
@@ -611,13 +607,14 @@ class TokenClassificationRegistry
   }
 
   private getTypeHierarchy(typeId: string): string[] {
-    let hierarchy = this.typeHierarchy[typeId];
+    let hierarchy = this.typeHierarchy.get(typeId);
     if (!hierarchy) {
-      this.typeHierarchy[typeId] = hierarchy = [typeId];
-      let type = this.tokenTypeById[typeId];
+      hierarchy = [typeId];
+      this.typeHierarchy.set(typeId, hierarchy);
+      let type = this.tokenTypeById.get(typeId);
       while (type && type.superType) {
         hierarchy.push(type.superType);
-        type = this.tokenTypeById[type.superType];
+        type = this.tokenTypeById.get(type.superType);
       }
     }
     return hierarchy;
@@ -633,9 +630,9 @@ class TokenClassificationRegistry
       return a.localeCompare(b);
     };
 
-    return Object.keys(this.tokenTypeById)
+    return Array.from(this.tokenTypeById.keys())
       .sort(sorter)
-      .map((k) => `- \`${k}\`: ${this.tokenTypeById[k].description}`)
+      .map((k) => `- \`${k}\`: ${this.tokenTypeById.get(k)!.description}`)
       .join("\n");
   }
 }

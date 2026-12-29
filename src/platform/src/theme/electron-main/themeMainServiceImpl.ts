@@ -49,26 +49,23 @@ class Setting<T> {
 }
 
 // in the main process, defaults are not known to the configuration service, so we need to define them here
-namespace Setting {
-  export const DETECT_COLOR_SCHEME = new Setting<boolean>(
-    "window.autoDetectColorScheme",
-    false,
-  );
-  export const DETECT_HC = new Setting<boolean>(
-    "window.autoDetectHighContrast",
-    true,
-  );
-  export const SYSTEM_COLOR_THEME = new Setting<
-    "default" | "auto" | "light" | "dark"
-  >("window.systemColorTheme", "default");
-  export const AUXILIARYBAR_DEFAULT_VISIBILITY = new Setting<
-    | "hidden"
-    | "visibleInWorkspace"
-    | "visible"
-    | "maximizedInWorkspace"
-    | "maximized"
-  >("workbench.secondarySideBar.defaultVisibility", "visibleInWorkspace");
-}
+
+const DETECT_COLOR_SCHEME = new Setting<boolean>(
+  "window.autoDetectColorScheme",
+  false,
+);
+const DETECT_HC = new Setting<boolean>("window.autoDetectHighContrast", true);
+const SYSTEM_COLOR_THEME = new Setting<"default" | "auto" | "light" | "dark">(
+  "window.systemColorTheme",
+  "default",
+);
+const AUXILIARYBAR_DEFAULT_VISIBILITY = new Setting<
+  | "hidden"
+  | "visibleInWorkspace"
+  | "visible"
+  | "maximizedInWorkspace"
+  | "maximized"
+>("workbench.secondarySideBar.defaultVisibility", "visibleInWorkspace");
 
 interface IPartSplashOverrideWorkspaces {
   [workspaceId: string]: {
@@ -110,8 +107,8 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
       this._register(
         this.configurationService.onDidChangeConfiguration((e) => {
           if (
-            e.affectsConfiguration(Setting.SYSTEM_COLOR_THEME.key) ||
-            e.affectsConfiguration(Setting.DETECT_COLOR_SCHEME.key)
+            e.affectsConfiguration(SYSTEM_COLOR_THEME.key) ||
+            e.affectsConfiguration(DETECT_COLOR_SCHEME.key)
           ) {
             this.updateSystemColorTheme();
             this.logThemeSettings();
@@ -139,13 +136,21 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
       const logSetting = (setting: Setting<string | boolean>) =>
         `${setting.key}=${setting.getValue(this.configurationService)}`;
       this.logService.debug(
-        `[theme main service] ${logSetting(Setting.DETECT_COLOR_SCHEME)}, ${logSetting(Setting.DETECT_HC)}, ${logSetting(Setting.SYSTEM_COLOR_THEME)}`,
+        `[theme main service] ${logSetting(DETECT_COLOR_SCHEME)}, ${logSetting(DETECT_HC)}, ${logSetting(SYSTEM_COLOR_THEME)}`,
       );
 
-      const logProperty = (property: keyof Electron.NativeTheme) =>
-        `${String(property)}=${electron.nativeTheme[property]}`;
+      const properties = [
+        "themeSource",
+        "shouldUseDarkColors",
+        "shouldUseHighContrastColors",
+        "shouldUseInvertedColorScheme",
+        "shouldUseDarkColorsForSystemIntegratedUI",
+      ] as const;
+      const values = properties.map(
+        (property) => `${property}=${electron.nativeTheme[property]}`,
+      );
       this.logService.debug(
-        `[theme main service] electron.nativeTheme: ${logProperty("themeSource")}, ${logProperty("shouldUseDarkColors")}, ${logProperty("shouldUseHighContrastColors")}, ${logProperty("shouldUseInvertedColorScheme")}, ${logProperty("shouldUseDarkColorsForSystemIntegratedUI")}	`,
+        `[theme main service] electron.nativeTheme: ${values.join(", ")}`,
       );
       this.logService.debug(
         `[theme main service] New color scheme: ${JSON.stringify(this.getColorScheme())}`,
@@ -157,7 +162,7 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
     if (isLinux || this.isAutoDetectColorScheme()) {
       electron.nativeTheme.themeSource = "system"; // only with `system` we can detect the system color scheme
     } else {
-      switch (Setting.SYSTEM_COLOR_THEME.getValue(this.configurationService)) {
+      switch (SYSTEM_COLOR_THEME.getValue(this.configurationService)) {
         case "dark":
           electron.nativeTheme.themeSource = "dark";
           break;
@@ -225,7 +230,7 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
   getPreferredBaseTheme(): ThemeTypeSelector | undefined {
     const colorScheme = this.getColorScheme();
     if (
-      Setting.DETECT_HC.getValue(this.configurationService) &&
+      DETECT_HC.getValue(this.configurationService) &&
       colorScheme.highContrast
     ) {
       return colorScheme.dark
@@ -243,7 +248,7 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
   }
 
   isAutoDetectColorScheme(): boolean {
-    if (Setting.DETECT_COLOR_SCHEME.getValue(this.configurationService)) {
+    if (DETECT_COLOR_SCHEME.getValue(this.configurationService)) {
       return true;
     }
     return false;
@@ -386,7 +391,6 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
         workspaceEntries.length >= ThemeMainService.WORKSPACE_OVERRIDE_LIMIT
       ) {
         delete splashOverride.layoutInfo.workspaces[workspaceEntries[0]];
-        changed = true;
       }
 
       workspaceOverride = { sideBarVisible: false, auxiliaryBarVisible: false };
@@ -497,9 +501,7 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
 
     // Figure out auxiliary bar width based on workspace, configuration and overrides
     const auxiliaryBarDefaultVisibility =
-      Setting.AUXILIARYBAR_DEFAULT_VISIBILITY.getValue(
-        this.configurationService,
-      );
+      AUXILIARYBAR_DEFAULT_VISIBILITY.getValue(this.configurationService);
     let auxiliaryBarWidth: number;
     if (workspace) {
       const auxiliaryBarVisible =

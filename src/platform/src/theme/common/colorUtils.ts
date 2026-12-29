@@ -444,7 +444,7 @@ export function executeTransform(
           ).transparent(transform.transparency);
     }
     default:
-      throw assertNever(transform);
+      return assertNever(transform);
   }
 }
 

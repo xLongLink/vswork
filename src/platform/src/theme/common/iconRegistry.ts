@@ -40,8 +40,8 @@ export interface IconContribution {
   readonly defaults: IconDefaults;
 }
 
-export namespace IconContribution {
-  export function getDefinition(
+export const IconContribution = {
+  getDefinition(
     contribution: IconContribution,
     registry: IIconRegistry,
   ): IconDefinition | undefined {
@@ -59,8 +59,8 @@ export namespace IconContribution {
       definition = c.defaults;
     }
     return definition;
-  }
-}
+  },
+};
 
 export interface IconFontContribution {
   readonly id: string;
@@ -73,8 +73,8 @@ export interface IconFontDefinition {
   readonly src: IconFontSource[];
 }
 
-export namespace IconFontDefinition {
-  export function toJSONObject(iconFont: IconFontDefinition): any {
+export const IconFontDefinition = {
+  toJSONObject(iconFont: IconFontDefinition) {
     return {
       weight: iconFont.weight,
       style: iconFont.style,
@@ -83,26 +83,39 @@ export namespace IconFontDefinition {
         location: s.location.toString(),
       })),
     };
-  }
-  export function fromJSONObject(json: any): IconFontDefinition | undefined {
-    const stringOrUndef = (s: any) => (isString(s) ? s : undefined);
+  },
+  fromJSONObject(json: unknown): IconFontDefinition | undefined {
     if (
-      json &&
-      Array.isArray(json.src) &&
-      json.src.every((s: any) => isString(s.format) && isString(s.location))
-    ) {
-      return {
-        weight: stringOrUndef(json.weight),
-        style: stringOrUndef(json.style),
-        src: json.src.map((s: any) => ({
-          format: s.format,
-          location: URI.parse(s.location),
-        })),
-      };
-    }
-    return undefined;
-  }
-}
+      !json ||
+      typeof json !== "object" ||
+      !("src" in json) ||
+      !Array.isArray(json.src)
+    )
+      return undefined;
+    const sources: unknown[] = json.src;
+    if (
+      !sources.every(
+        (source): source is { format: string; location: string } =>
+          !!source &&
+          typeof source === "object" &&
+          "format" in source &&
+          isString(source.format) &&
+          "location" in source &&
+          isString(source.location),
+      )
+    )
+      return undefined;
+    return {
+      weight:
+        "weight" in json && isString(json.weight) ? json.weight : undefined,
+      style: "style" in json && isString(json.style) ? json.style : undefined,
+      src: sources.map(({ format, location }) => ({
+        format,
+        location: URI.parse(location),
+      })),
+    };
+  },
+};
 
 export interface IconFontSource {
   readonly location: URI;
