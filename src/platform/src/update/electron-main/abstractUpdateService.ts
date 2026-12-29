@@ -5,6 +5,7 @@
 
 import * as os from "os";
 import {
+  asPromise,
   CancelablePromise,
   IntervalTimer,
   Throttler,
@@ -350,7 +351,7 @@ export abstract class AbstractUpdateService
     this._register(
       this.configurationService.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration("update.mode")) {
-          this.reconfigure().catch((err) =>
+          this.reconfigure().catch((err: unknown) =>
             this.logService.error(
               "update#reconfigure - failed to apply update mode change",
               err,
@@ -564,7 +565,24 @@ export abstract class AbstractUpdateService
     );
     if (typeof raw === "string") {
       try {
-        from = JSON.parse(raw);
+        const parsed: unknown = JSON.parse(raw);
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          "version" in parsed &&
+          typeof parsed.version === "string" &&
+          "timestamp" in parsed &&
+          typeof parsed.timestamp === "number"
+        ) {
+          const commit = "commit" in parsed ? parsed.commit : undefined;
+          if (commit === undefined || typeof commit === "string") {
+            from = {
+              version: parsed.version,
+              commit,
+              timestamp: parsed.timestamp,
+            };
+          }
+        }
       } catch {
         // ignore
       }
@@ -672,30 +690,35 @@ export abstract class AbstractUpdateService
           this.scheduleCheckForUpdates(60 * 60 * 1000, true);
         }
       })
-      .catch((err) => {
+      .catch((err: unknown) => {
         if (!isCancellationError(err)) {
-          this.logService.error(err);
+          this.logService.error(err instanceof Error ? err : String(err));
         }
       });
   }
 
-  async checkForUpdates(explicit: boolean): Promise<void> {
-    this.logService.trace("update#checkForUpdates, state = ", this.state.type);
-
-    if (this.state.type !== StateType.Idle) {
-      return;
-    }
-
-    if (!explicit && this.meteredConnectionService.isConnectionMetered) {
-      this.setDeferred(true);
-      this.logService.info(
-        "update#checkForUpdates - skipping automatic check because connection is metered",
+  checkForUpdates(explicit: boolean): Promise<void> {
+    return asPromise(() => {
+      this.logService.trace(
+        "update#checkForUpdates, state = ",
+        this.state.type,
       );
-      return;
-    }
 
-    this.setDeferred(false);
-    this.doCheckForUpdates(explicit);
+      if (this.state.type !== StateType.Idle) {
+        return;
+      }
+
+      if (!explicit && this.meteredConnectionService.isConnectionMetered) {
+        this.setDeferred(true);
+        this.logService.info(
+          "update#checkForUpdates - skipping automatic check because connection is metered",
+        );
+        return;
+      }
+
+      this.setDeferred(false);
+      this.doCheckForUpdates(explicit);
+    });
   }
 
   async downloadUpdate(explicit: boolean): Promise<void> {
@@ -848,7 +871,7 @@ export abstract class AbstractUpdateService
       this.logService.warn(
         "update#checkForOverwriteUpdates(): failed to check for updates, proceeding with restart",
       );
-      this.logService.warn(error);
+      this.logService.warn(String(error));
       return false;
     } finally {
       cts.dispose(true);
@@ -869,7 +892,7 @@ export abstract class AbstractUpdateService
         this.logService.error(
           "update#checkForOverwriteUpdates(): failed to cancel pending update, aborting overwrite",
         );
-        this.logService.error(error);
+        this.logService.error(error instanceof Error ? error : String(error));
         return false;
       }
 
@@ -959,7 +982,7 @@ export abstract class AbstractUpdateService
       this.logService.error(
         "update#isLatestVersion(): failed to check for updates",
       );
-      this.logService.error(error);
+      this.logService.error(error instanceof Error ? error : String(error));
       return undefined;
     }
   }
@@ -968,13 +991,15 @@ export abstract class AbstractUpdateService
     // noop
   }
 
-  async setInternalOrg(internalOrg: string | undefined): Promise<void> {
-    if (this._internalOrg === internalOrg) {
-      return;
-    }
+  setInternalOrg(internalOrg: string | undefined): Promise<void> {
+    return asPromise(() => {
+      if (this._internalOrg === internalOrg) {
+        return;
+      }
 
-    this.logService.info("update#setInternalOrg", internalOrg);
-    this._internalOrg = internalOrg;
+      this.logService.info("update#setInternalOrg", internalOrg);
+      this._internalOrg = internalOrg;
+    });
   }
 
   protected getInternalOrg(): string | undefined {

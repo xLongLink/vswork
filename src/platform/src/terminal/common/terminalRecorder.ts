@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IPtyHostProcessReplayEvent } from "./capabilities/capabilities.js";
 import { ReplayEntry } from "./terminalProcess.js";
 
@@ -102,7 +103,9 @@ export class TerminalRecorder {
     };
   }
 
-  async generateReplayEvent(): Promise<IPtyHostProcessReplayEvent> {
-    return this.generateReplayEventSync();
+  generateReplayEvent(): Promise<IPtyHostProcessReplayEvent> {
+    return asPromise(() => {
+      return this.generateReplayEventSync();
+    });
   }
 }

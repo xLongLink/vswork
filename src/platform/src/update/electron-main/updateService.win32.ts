@@ -9,6 +9,7 @@ import { unlinkSync, writeFileSync } from "fs";
 import { mkdir, readFile, unlink } from "fs/promises";
 import { release, tmpdir } from "os";
 import {
+  asPromise,
   Delayer,
   ProcessTimeRunOnceScheduler,
   timeout,
@@ -19,6 +20,7 @@ import { memoize } from "@vswork/core/common/decorators.js";
 import {
   onUnexpectedError,
   isCancellationError,
+  getErrorMessage,
 } from "@vswork/core/common/errors.js";
 import { hash } from "@vswork/core/common/hash.js";
 import * as path from "@vswork/core/common/path.js";
@@ -287,7 +289,7 @@ export class Win32UpdateService
         },
       );
       // Resolve on 'error' too (missing inno_updater / permission denied) so the awaited promise always settles.
-      child.once("error", (err) => {
+      child.once("error", (err: unknown) => {
         this.logService.error(
           "update#collectGarbage - failed to spawn inno_updater",
           err,
@@ -503,7 +505,7 @@ export class Win32UpdateService
             });
         });
       })
-      .then(undefined, (err) => {
+      .then(undefined, (err: unknown) => {
         // The chain was cancelled because updates are being disabled; leave state to the disable flow.
         if (token.isCancellationRequested || isCancellationError(err)) {
           return;
@@ -513,11 +515,11 @@ export class Win32UpdateService
           UpdateErrorEvent,
           UpdateErrorClassification
         >("update:error", { messageHash: String(hash(String(err))) });
-        this.logService.error(err);
+        this.logService.error(err instanceof Error ? err : String(err));
 
         // only show message when explicitly checking for updates
         const message: string | undefined = explicit
-          ? err.message || err
+          ? getErrorMessage(err)
           : undefined;
 
         // If we were checking for an overwrite update and it failed,
@@ -547,15 +549,17 @@ export class Win32UpdateService
       .catch(onUnexpectedError);
   }
 
-  protected override async doDownloadUpdate(
+  protected override doDownloadUpdate(
     state: AvailableForDownload,
   ): Promise<void> {
-    if (state.update.url) {
-      this.nativeHostMainService
-        .openExternal(undefined, state.update.url)
-        ?.catch(onUnexpectedError);
-    }
-    this.setState(State.Idle(this.getUpdateType()));
+    return asPromise(() => {
+      if (state.update.url) {
+        this.nativeHostMainService
+          .openExternal(undefined, state.update.url)
+          ?.catch(onUnexpectedError);
+      }
+      this.setState(State.Idle(this.getUpdateType()));
+    });
   }
 
   protected override resumeDeferredDownload(): void {
@@ -776,7 +780,7 @@ export class Win32UpdateService
 
     // Reclaim a partial versioned-resource folder a cancelled update may leave; only after real teardown.
     if (hadInFlightCheck || hadPendingUpdate) {
-      this.collectGarbage().catch((err) =>
+      this.collectGarbage().catch((err: unknown) =>
         this.logService.error(
           "update#collectGarbage - failed to collect garbage",
           err,
@@ -982,7 +986,8 @@ export class Win32UpdateService
       const metadataPath = path.join(cachePath, "update-metadata.json");
       if (await pfs.Promises.exists(metadataPath)) {
         const content = await readFile(metadataPath, "utf8");
-        return JSON.parse(content);
+        const data: unknown = JSON.parse(content);
+        if (isUpdateMetadata(data)) return data;
       }
     } catch (e) {
       this.logService.error("update#loadUpdateMetadata: failed to load", e);
@@ -1047,4 +1052,17 @@ export class Win32UpdateService
       }
     }
   }
+}
+
+function isUpdateMetadata(data: unknown): data is IUpdate {
+  return (
+    typeof data === "object" &&
+    data !== null &&
+    "version" in data &&
+    typeof data.version === "string" &&
+    (!("productVersion" in data) || typeof data.productVersion === "string") &&
+    (!("url" in data) || typeof data.url === "string") &&
+    (!("timestamp" in data) || typeof data.timestamp === "number") &&
+    (!("sha256hash" in data) || typeof data.sha256hash === "string")
+  );
 }

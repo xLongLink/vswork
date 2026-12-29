@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import type { IPty } from "node-pty";
 import { DeferredPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { isWindows } from "@vswork/core/common/platform.js";
@@ -16,7 +15,6 @@ import {
   IShellLaunchConfig,
   ITerminalProcessOptions,
 } from "../../../src/terminal/common/terminal.js";
-import { ChildProcessMonitor } from "../../../src/terminal/node/childProcessMonitor.js";
 import { TerminalProcess } from "../../../src/terminal/node/terminalProcess.js";
 
 suite("TerminalProcess startup disposal", () => {
@@ -69,27 +67,22 @@ suite("TerminalProcess startup disposal", () => {
       terminal,
       observe: () => ({
         spawnAttempts,
-        nativePtyPresent: Reflect.get(terminal, "_ptyProcess") !== undefined,
-        titlePolling: Reflect.get(terminal, "_titleInterval") !== undefined,
+        nativePtyPresent: terminal["_ptyProcess"] !== undefined,
+        titlePolling: terminal["_titleInterval"] !== undefined,
       }),
       cleanup: () => {
         // Clean this test's handles if a regression recreates resources after disposal.
-        const interval: ReturnType<typeof setInterval> | undefined =
-          Reflect.get(terminal, "_titleInterval");
+        const interval = terminal["_titleInterval"];
         if (interval) {
           clearInterval(interval);
         }
-        const pty: IPty | undefined = Reflect.get(terminal, "_ptyProcess");
+        const pty = terminal["_ptyProcess"];
         try {
           pty?.kill();
         } catch {
           // The short-lived child may already have exited.
         }
-        const monitor: ChildProcessMonitor | undefined = Reflect.get(
-          terminal,
-          "_childProcessMonitor",
-        );
-        monitor?.dispose();
+        terminal["_childProcessMonitor"]?.dispose();
         terminal.dispose();
       },
     };

@@ -9,7 +9,7 @@ import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { getMediaOrTextMime } from "@vswork/core/common/mime.js";
 import { Schemas } from "@vswork/core/common/network.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { URI, isUriComponents } from "@vswork/core/common/uri.js";
 import {
   AGENT_HOST_SCHEME,
   toAgentHostUri,
@@ -39,19 +39,27 @@ export class ElectronRemoteResourceLoader extends Disposable {
   ) {
     super();
 
+    const request = (uri: URI) => this.doRequest(uri);
+    function call<T>(_: unknown, command: string, arg?: unknown): Promise<T>;
+    function call(
+      _: unknown,
+      command: string,
+      arg?: unknown,
+    ): Promise<unknown> {
+      if (command !== NODE_REMOTE_RESOURCE_IPC_METHOD_NAME) {
+        throw new Error(`Call not found: ${command}`);
+      }
+      if (!Array.isArray(arg) || !isUriComponents(arg[0])) {
+        throw new Error("Expected a resource URI");
+      }
+      return request(URI.revive(arg[0]));
+    }
     const channel: IServerChannel = {
       listen<T>(_: unknown, event: string): Event<T> {
         throw new Error(`Event not found: ${event}`);
       },
 
-      call: (_: unknown, command: string, arg?: any): Promise<any> => {
-        switch (command) {
-          case NODE_REMOTE_RESOURCE_IPC_METHOD_NAME:
-            return this.doRequest(URI.revive(arg[0]));
-        }
-
-        throw new Error(`Call not found: ${command}`);
-      },
+      call,
     };
 
     mainProcessService.registerChannel(
@@ -110,7 +118,7 @@ export class ElectronRemoteResourceLoader extends Disposable {
             });
       content = await this.fileService.readFile(actual);
     } catch (e) {
-      const str = encodeBase64(VSBuffer.fromString(e.message));
+      const str = encodeBase64(VSBuffer.fromString(toErrorMessage(e)));
       if (
         e instanceof FileOperationError &&
         e.fileOperationResult === FileOperationResult.FILE_NOT_FOUND

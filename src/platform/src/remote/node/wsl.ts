@@ -42,7 +42,9 @@ async function testWSLFeatureInstalled(): Promise<boolean> {
         if ((await fs.promises.stat(dllPath)).isFile()) {
           return true;
         }
-      } catch {}
+      } catch {
+        return false;
+      }
     }
   }
   return false;
@@ -51,7 +53,8 @@ async function testWSLFeatureInstalled(): Promise<boolean> {
 function getSystem32Path(subPath: string): string | undefined {
   const systemRoot = process.env["SystemRoot"];
   if (systemRoot) {
-    const is32ProcessOn64Windows = process.env.hasOwnProperty(
+    const is32ProcessOn64Windows = Object.hasOwn(
+      process.env,
       "PROCESSOR_ARCHITEW6432",
     );
     return join(

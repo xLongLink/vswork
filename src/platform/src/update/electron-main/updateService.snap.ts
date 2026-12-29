@@ -3,10 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { spawn } from "child_process";
 import { realpath, watch } from "fs";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import * as path from "@vswork/core/common/path.js";
 import { IEnvironmentMainService } from "../../environment/electron-main/environmentMainService.js";
@@ -61,8 +64,8 @@ abstract class AbstractUpdateService implements IUpdateService {
     this.setState(State.Idle(this.getUpdateType()));
 
     // Start checking for updates after 30 seconds
-    this.scheduleCheckForUpdates(30 * 1000).then(undefined, (err) =>
-      this.logService.error(err),
+    this.scheduleCheckForUpdates(30 * 1000).then(undefined, (err: unknown) =>
+      this.logService.error(err instanceof Error ? err : String(err)),
     );
   }
 
@@ -75,14 +78,19 @@ abstract class AbstractUpdateService implements IUpdateService {
       });
   }
 
-  async checkForUpdates(explicit: boolean): Promise<void> {
-    this.logService.trace("update#checkForUpdates, state = ", this.state.type);
+  checkForUpdates(explicit: boolean): Promise<void> {
+    return asPromise(() => {
+      this.logService.trace(
+        "update#checkForUpdates, state = ",
+        this.state.type,
+      );
 
-    if (this.state.type !== StateType.Idle) {
-      return;
-    }
+      if (this.state.type !== StateType.Idle) {
+        return;
+      }
 
-    this.doCheckForUpdates(explicit);
+      this.doCheckForUpdates(explicit);
+    });
   }
 
   async downloadUpdate(explicit: boolean): Promise<void> {
@@ -179,7 +187,7 @@ abstract class AbstractUpdateService implements IUpdateService {
     // noop
   }
 
-  protected abstract doCheckForUpdates(context: any): void;
+  protected abstract doCheckForUpdates(explicit: boolean): void;
 }
 
 export class SnapUpdateService extends AbstractUpdateService {
@@ -231,9 +239,9 @@ export class SnapUpdateService extends AbstractUpdateService {
           this.setState(State.Idle(UpdateType.Snap, undefined, undefined));
         }
       },
-      (err) => {
-        this.logService.error(err);
-        this.setState(State.Idle(UpdateType.Snap, err.message || err));
+      (err: unknown) => {
+        this.logService.error(err instanceof Error ? err : String(err));
+        this.setState(State.Idle(UpdateType.Snap, getErrorMessage(err)));
       },
     );
   }

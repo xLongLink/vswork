@@ -76,11 +76,11 @@ suite("selfSignedCert", () => {
     const now = new Date();
     assert.ok(
       notBefore <= now,
-      `Certificate not yet valid: notBefore=${notBefore}`,
+      `Certificate not yet valid: notBefore=${notBefore.toString()}`,
     );
     assert.ok(
       notAfter > now,
-      `Certificate already expired: notAfter=${notAfter}`,
+      `Certificate already expired: notAfter=${notAfter.toString()}`,
     );
   });
 

@@ -54,8 +54,13 @@ export class ElectronPtyHostStarter
       ),
     );
     // Listen for new windows to establish connection directly to pty host
-    validatedIpcMain.on("vscode:createPtyHostMessageChannel", (e, nonce) =>
-      this._onWindowConnection(e, nonce),
+    validatedIpcMain.on(
+      "vscode:createPtyHostMessageChannel",
+      (e, nonce: unknown) => {
+        if (typeof nonce === "string") {
+          this._onWindowConnection(e, nonce);
+        }
+      },
     );
     this._register(
       toDisposable(() => {

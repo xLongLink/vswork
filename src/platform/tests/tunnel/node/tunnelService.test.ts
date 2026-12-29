@@ -45,7 +45,7 @@ suite("TunnelService connections", () => {
     );
     const exited = once(child, "exit");
     let stderr = "";
-    child.stderr?.on("data", (data) => (stderr += data.toString()));
+    child.stderr?.on("data", (data: Buffer) => (stderr += data.toString()));
     try {
       const result: boolean[][] | undefined = await raceTimeout(
         Promise.race([

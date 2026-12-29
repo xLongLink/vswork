@@ -94,10 +94,10 @@ export class WindowsShellHelper
       );
     }
 
-    this._startMonitoringShell()?.catch(onUnexpectedError);
+    this._startMonitoringShell();
   }
 
-  private async _startMonitoringShell(): Promise<void> {
+  private _startMonitoringShell(): void {
     if (this._store.isDisposed) {
       return;
     }

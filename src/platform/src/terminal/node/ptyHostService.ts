@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -103,7 +104,9 @@ export class PtyHostService extends Disposable implements IPtyHostService {
   private _heartbeatFirstTimeout?: Timeout;
   private _heartbeatSecondTimeout?: Timeout;
 
-  private readonly _onPtyHostExit = this._register(new Emitter<number>());
+  private readonly _onPtyHostExit = this._register(
+    new Emitter<number | null>(),
+  );
   readonly onPtyHostExit = this._onPtyHostExit.event;
   private readonly _onPtyHostStart = this._register(new Emitter<void>());
   readonly onPtyHostStart = this._onPtyHostStart.event;
@@ -172,9 +175,8 @@ export class PtyHostService extends Disposable implements IPtyHostService {
       new RequestStore(undefined, this._logService),
     );
     this._register(
-      this._resolveVariablesRequestStore.onCreateRequest(
-        this._onPtyHostRequestResolveVariables.fire,
-        this._onPtyHostRequestResolveVariables,
+      this._resolveVariablesRequestStore.onCreateRequest((event) =>
+        this._onPtyHostRequestResolveVariables.fire(event),
       ),
     );
 
@@ -257,15 +259,19 @@ export class PtyHostService extends Disposable implements IPtyHostService {
       connection.onDidProcessExit((e) => {
         this._onPtyHostExit.fire(e.code);
         if (!this._wasQuitRequested && !this._store.isDisposed) {
+          const reason =
+            e.code === null
+              ? `signal ${e.signal ?? "unknown"}`
+              : `code ${e.code}`;
           if (this._restartCount <= Constants.MaxRestarts) {
             this._logService.error(
-              `ptyHost terminated unexpectedly with code ${e.code}`,
+              `ptyHost terminated unexpectedly with ${reason}`,
             );
             this._restartCount++;
             this.restartPtyHost()?.catch(onUnexpectedError);
           } else {
             this._logService.error(
-              `ptyHost terminated unexpectedly with code ${e.code}, giving up`,
+              `ptyHost terminated unexpectedly with ${reason}, giving up`,
             );
           }
         }
@@ -572,10 +578,12 @@ export class PtyHostService extends Disposable implements IPtyHostService {
     return this._proxy.updateProperty(id, property, value);
   }
 
-  async restartPtyHost(): Promise<void> {
-    this._disposePtyHost();
-    this._isResponsive = true;
-    this._startPtyHost();
+  restartPtyHost(): Promise<void> {
+    return asPromise(() => {
+      this._disposePtyHost();
+      this._isResponsive = true;
+      this._startPtyHost();
+    });
   }
 
   private _disposePtyHost(): void {
@@ -658,7 +666,9 @@ export class PtyHostService extends Disposable implements IPtyHostService {
       originalText: text,
     });
   }
-  async acceptPtyHostResolvedVariables(requestId: number, resolved: string[]) {
-    this._resolveVariablesRequestStore.acceptReply(requestId, resolved);
+  acceptPtyHostResolvedVariables(requestId: number, resolved: string[]) {
+    return asPromise(() => {
+      this._resolveVariablesRequestStore.acceptReply(requestId, resolved);
+    });
   }
 }

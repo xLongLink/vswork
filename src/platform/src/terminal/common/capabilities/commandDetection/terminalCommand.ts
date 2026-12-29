@@ -584,7 +584,7 @@ function getPromptRowCount(
   if (!marker || !command.promptStartMarker) {
     return 1;
   }
-  let promptRowCount = 1;
+
   let promptStartLine = command.promptStartMarker.line;
   // Trim any leading whitespace-only lines to retain vertical space
   while (
@@ -594,8 +594,7 @@ function getPromptRowCount(
   ) {
     promptStartLine++;
   }
-  promptRowCount = marker.line - promptStartLine + 1;
-  return promptRowCount;
+  return marker.line - promptStartLine + 1;
 }
 
 function getCommandRowCount(

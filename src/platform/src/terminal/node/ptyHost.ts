@@ -10,7 +10,10 @@ import { IChannelClient } from "@vswork/core/parts/ipc/common/ipc.js";
 export interface IPtyHostConnection {
   readonly client: IChannelClient;
   readonly store: DisposableStore;
-  readonly onDidProcessExit: Event<{ code: number; signal: string }>;
+  readonly onDidProcessExit: Event<{
+    code: number | null;
+    signal: string | null;
+  }>;
 }
 
 export interface IPtyHostStarter extends IDisposable {

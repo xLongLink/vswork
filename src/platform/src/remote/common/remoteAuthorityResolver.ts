@@ -100,14 +100,14 @@ export enum RemoteAuthorityResolverErrorCode {
 }
 
 export class RemoteAuthorityResolverError extends ErrorNoTelemetry {
-  public static isNotAvailable(err: any): boolean {
+  public static isNotAvailable(err: unknown): boolean {
     return (
       err instanceof RemoteAuthorityResolverError &&
       err._code === RemoteAuthorityResolverErrorCode.NotAvailable
     );
   }
 
-  public static isTemporarilyNotAvailable(err: any): boolean {
+  public static isTemporarilyNotAvailable(err: unknown): boolean {
     return (
       err instanceof RemoteAuthorityResolverError &&
       err._code === RemoteAuthorityResolverErrorCode.TemporarilyNotAvailable
@@ -115,7 +115,7 @@ export class RemoteAuthorityResolverError extends ErrorNoTelemetry {
   }
 
   public static isNoResolverFound(
-    err: any,
+    err: unknown,
   ): err is RemoteAuthorityResolverError {
     return (
       err instanceof RemoteAuthorityResolverError &&
@@ -123,14 +123,14 @@ export class RemoteAuthorityResolverError extends ErrorNoTelemetry {
     );
   }
 
-  public static isInvalidAuthority(err: any): boolean {
+  public static isInvalidAuthority(err: unknown): boolean {
     return (
       err instanceof RemoteAuthorityResolverError &&
       err._code === RemoteAuthorityResolverErrorCode.InvalidAuthority
     );
   }
 
-  public static isHandled(err: any): boolean {
+  public static isHandled(err: unknown): boolean {
     return err instanceof RemoteAuthorityResolverError && err.isHandled;
   }
 
@@ -181,7 +181,7 @@ export interface IRemoteAuthorityResolverService {
     resolvedAuthority: ResolvedAuthority,
     resolvedOptions?: ResolvedOptions,
   ): void;
-  _setResolvedAuthorityError(authority: string, err: any): void;
+  _setResolvedAuthorityError(authority: string, err: Error): void;
   _setAuthorityConnectionToken(
     authority: string,
     connectionToken: string,

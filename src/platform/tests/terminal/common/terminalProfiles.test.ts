@@ -51,7 +51,7 @@ suite("terminalProfiles", () => {
         values: [null, "name"],
         markdownDescriptions: [
           "Automatically detect the default",
-          `$(zap) name\n- path: path\n- args: ['a','b']\n- overrideName: true\n- color: terminal.ansiRed\n- env: {\"c\":\"d\",\"e\":\"f\"}`,
+          `$(zap) name\n- path: path\n- args: ['a','b']\n- overrideName: true\n- color: terminal.ansiRed\n- env: {"c":"d","e":"f"}`,
         ],
       });
     });

@@ -332,7 +332,7 @@ export async function getShellIntegrationInjection(
         try {
           await chmod(zdotdir, 0o1700);
         } catch (err) {
-          if (!err.message.includes("ENOENT")) {
+          if (!(err instanceof Error && err.message.includes("ENOENT"))) {
             logService.error(`Failed to set sticky bit on ${zdotdir}: ${err}`);
             return {
               type: "failure",

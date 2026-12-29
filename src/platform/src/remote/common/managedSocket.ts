@@ -90,7 +90,13 @@ export async function connectManagedSocket<T extends ManagedSocket>(
         }),
       );
 
-      d.add(socket.onClose((err) => reject(err ?? new Error("socket closed"))));
+      d.add(
+        socket.onClose((event) =>
+          reject(
+            Object.assign(new Error("socket closed", { cause: event }), event),
+          ),
+        ),
+      );
       d.add(socket.onEnd(() => reject(new Error("socket ended"))));
     });
   } catch (e) {
@@ -154,10 +160,7 @@ export abstract class ManagedSocket extends Disposable implements ISocket {
   public abstract write(buffer: VSBuffer): void;
   protected abstract closeRemote(): void;
 
-  traceSocketEvent(
-    type: SocketDiagnosticsEventType,
-    data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | unknown,
-  ): void {
+  traceSocketEvent(type: SocketDiagnosticsEventType, data?: unknown): void {
     SocketDiagnostics.traceSocketEvent(this, this.debugLabel, type, data);
   }
 

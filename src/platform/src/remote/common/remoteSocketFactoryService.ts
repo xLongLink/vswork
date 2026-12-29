@@ -83,7 +83,7 @@ export class RemoteSocketFactoryService implements IRemoteSocketFactoryService {
   ): Promise<ISocket> {
     const socketFactory = this.getSocketFactory(connectTo);
     if (!socketFactory) {
-      throw new Error(`No socket factory found for ${connectTo}`);
+      throw new Error(`No socket factory found for ${connectTo.toString()}`);
     }
     return socketFactory.connect(connectTo, path, query, debugLabel);
   }

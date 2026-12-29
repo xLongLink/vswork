@@ -508,7 +508,7 @@ export interface IPtyServiceContribution {
 }
 
 export interface IPtyHostController {
-  readonly onPtyHostExit: Event<number>;
+  readonly onPtyHostExit: Event<number | null>;
   readonly onPtyHostStart: Event<void>;
   readonly onPtyHostUnresponsive: Event<void>;
   readonly onPtyHostResponsive: Event<void>;
@@ -596,7 +596,7 @@ export enum HeartbeatConstants {
    * process. This short circuits the standard wait timeouts to tell the user sooner and only
    * create process is handled to avoid additional perf overhead.
    */
-  CreateProcessTimeout = 5000,
+  CreateProcessTimeout = BeatInterval,
 }
 
 export interface IHeartbeatService {
@@ -1466,7 +1466,7 @@ export const ILocalPtyService =
  *
  * **This service should only be used within the terminal component.**
  */
-export interface ILocalPtyService extends IPtyHostService {}
+export type ILocalPtyService = IPtyHostService;
 
 export const ITerminalLogService =
   createDecorator<ITerminalLogService>("terminalLogService");
