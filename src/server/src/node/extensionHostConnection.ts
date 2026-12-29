@@ -5,7 +5,6 @@
 
 import * as cp from 'child_process';
 import * as net from 'net';
-import type { Duplex } from 'node:stream';
 
 import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
@@ -95,7 +94,7 @@ export async function buildUserEnvironment(
 
 class ConnectionData {
     constructor(
-        public readonly socket: NodeSocket<Duplex>,
+        public readonly socket: NodeSocket,
         public readonly initialDataChunk: VSBuffer
     ) {}
 }
@@ -113,7 +112,7 @@ export class ExtensionHostConnection extends Disposable {
     constructor(
         private readonly _reconnectionToken: string,
         remoteAddress: string,
-        socket: NodeSocket<Duplex>,
+        socket: NodeSocket,
         initialDataChunk: VSBuffer,
         @IServerEnvironmentService
         private readonly _environmentService: IServerEnvironmentService,
@@ -203,7 +202,7 @@ export class ExtensionHostConnection extends Disposable {
         this._extensionHostProcess.send(msg);
     }
 
-    public acceptReconnection(remoteAddress: string, _socket: NodeSocket<Duplex>, initialDataChunk: VSBuffer): void {
+    public acceptReconnection(remoteAddress: string, _socket: NodeSocket, initialDataChunk: VSBuffer): void {
         this._remoteAddress = remoteAddress;
         this._log(`The client has reconnected.`);
         const connectionData = new ConnectionData(_socket, initialDataChunk);

@@ -6,6 +6,7 @@
 import { VSBuffer } from '../../../common/buffer.js';
 import { Emitter, Event } from '../../../common/event.js';
 import { Disposable, DisposableStore, IDisposable } from '../../../common/lifecycle.js';
+import { isFunction, isObject } from '../../../common/types.js';
 import { IIPCLogger, IMessagePassingProtocol, IPCClient } from './ipc.js';
 
 export const enum SocketDiagnosticsEventType {
@@ -770,14 +771,14 @@ export class LoadEstimator {
         for (let i = 0; i < LoadEstimator._HISTORY_LENGTH; i++) {
             this.lastRuns[i] = now - 1000 * i;
         }
-        const timer = setInterval(() => {
+        const timer: unknown = setInterval(() => {
             for (let i = LoadEstimator._HISTORY_LENGTH; i >= 1; i--) {
                 this.lastRuns[i] = this.lastRuns[i - 1];
             }
             this.lastRuns[0] = Date.now();
         }, 1000);
         // Sampling must not keep a Node client alive after its last tunnel closes.
-        if (typeof timer === 'object' && 'unref' in timer && typeof timer.unref === 'function') {
+        if (isObject(timer) && 'unref' in timer && isFunction(timer.unref)) {
             timer.unref();
         }
     }

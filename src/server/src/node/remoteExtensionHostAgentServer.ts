@@ -7,7 +7,6 @@ import * as fs from 'fs';
 import type * as http from 'http';
 import * as net from 'net';
 import { createRequire } from 'node:module';
-import type { Duplex } from 'node:stream';
 import { performance } from 'perf_hooks';
 
 import { VSBuffer } from '@vswork/core/common/buffer.js';
@@ -294,7 +293,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
      * This can lead to some bytes being received and interpreted and a control message being emitted before the next listener has a chance to be registered.
      */
     private _handleWebSocketConnection(
-        socket: NodeSocket<Duplex>,
+        socket: NodeSocket,
         isReconnection: boolean,
         reconnectionToken: string,
         remoteAddress: string
@@ -437,7 +436,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
         remoteAddress: string,
         _logPrefix: string,
         protocol: PersistentProtocol,
-        socket: NodeSocket<Duplex>,
+        socket: NodeSocket,
         isReconnection: boolean,
         reconnectionToken: string,
         msg: ConnectionTypeRequest
@@ -559,7 +558,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
         const okMessage: OKMessage = { type: 'ok' };
         protocol.sendControl(VSBuffer.fromString(JSON.stringify(okMessage)));
 
-        const remoteNodeSocket = <NodeSocket<Duplex>>protocol.getSocket();
+        const remoteNodeSocket = <NodeSocket>protocol.getSocket();
         const remoteSocket = remoteNodeSocket.socket;
         const dataChunk = protocol.readEntireBuffer();
         protocol.dispose();

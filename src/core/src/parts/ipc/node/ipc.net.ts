@@ -42,7 +42,7 @@ export function upgradeToISocket(
         skipWebSocketFrames = false,
         disableWebSocketCompression = false
     }: { debugLabel: string; skipWebSocketFrames?: boolean; disableWebSocketCompression?: boolean },
-    accept: (socket: NodeSocket<Duplex>) => void
+    accept: (socket: NodeSocket) => void
 ): void {
     if (!skipWebSocketFrames) {
         const server = disableWebSocketCompression ? uncompressedWebSockets : webSockets;
@@ -92,9 +92,9 @@ export function upgradeToISocket(
  */
 const socketEndTimeoutMs = 30_000;
 
-export class NodeSocket<T extends Duplex = Socket> implements ISocket {
+export class NodeSocket implements ISocket {
     public readonly debugLabel: string;
-    public readonly socket: T;
+    public readonly socket: Duplex;
     private readonly _errorListener: (err: NodeJS.ErrnoException) => void;
     private readonly _closeListener: (hadError: boolean) => void;
     private readonly _endListener: () => void;
@@ -105,7 +105,7 @@ export class NodeSocket<T extends Duplex = Socket> implements ISocket {
         SocketDiagnostics.traceSocketEvent(this.socket, this.debugLabel, type, data);
     }
 
-    constructor(socket: T, debugLabel = '') {
+    constructor(socket: Duplex, debugLabel = '') {
         this.debugLabel = debugLabel;
         this.socket = socket;
         this.traceSocketEvent(SocketDiagnosticsEventType.Created, { type: 'NodeSocket' });
