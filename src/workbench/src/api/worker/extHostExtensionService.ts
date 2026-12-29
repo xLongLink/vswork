@@ -13,6 +13,23 @@ import { ExtensionRuntime } from "../common/extHostTypes.js";
 import { timeout } from "@vswork/core/common/async.js";
 import { ExtHostConsoleForwarder } from "./extHostConsoleForwarder.js";
 import { extname } from "@vswork/core/common/path.js";
+import { toError } from "@vswork/core/common/errors.js";
+
+type CommonJSInitializer = (
+  module: { exports: object },
+  exports: object,
+  require: (request: string) => unknown,
+) => void;
+
+// CommonJS extensions can use sloppy mode, so an ES module wrapper would change their semantics.
+interface CommonJSFunctionConstructor extends FunctionConstructor {
+  new (
+    module: "module",
+    exports: "exports",
+    require: "require",
+    source: string,
+  ): CommonJSInitializer;
+}
 
 class WorkerRequireInterceptor extends RequireInterceptor {
   protected _installInterceptor() {}
@@ -95,22 +112,33 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
     const source = await response.text();
     // Here we append #vscode-extension to serve as a marker, such that source maps
     // can be adjusted for the extra wrapping function.
-    const sourceURL = `${module.toString(true)}#vscode-extension`;
+    const sourceURL = `${module.toString(true).replace(/[\r\n\u2028\u2029]/g, encodeURIComponent)}#vscode-extension`;
     const fullSource = `${source}\n//# sourceURL=${sourceURL}`;
-    let initFn: Function;
+    let initFn: CommonJSInitializer;
     try {
-      initFn = new Function("module", "exports", "require", fullSource); // CodeQL [SM01632] js/eval-call there is no alternative until we move to ESM
-    } catch (err) {
+      initFn = new (Function as CommonJSFunctionConstructor)(
+        "module",
+        "exports",
+        "require",
+        fullSource,
+      );
+    } catch (err: unknown) {
+      const error = toError(err);
       if (extensionId) {
         console.error(
-          `Loading code for extension ${extensionId} failed: ${err.message}`,
+          `Loading code for extension ${extensionId} failed: ${error.message}`,
         );
       } else {
-        console.error(`Loading code failed: ${err.message}`);
+        console.error(`Loading code failed: ${error.message}`);
       }
-      console.error(
-        `${module.toString(true)}${typeof err.line === "number" ? ` line ${err.line}` : ""}${typeof err.column === "number" ? ` column ${err.column}` : ""}`,
-      );
+      let location = module.toString(true);
+      if ("line" in error && typeof error.line === "number") {
+        location += ` line ${error.line}`;
+      }
+      if ("column" in error && typeof error.column === "number") {
+        location += ` column ${error.column}`;
+      }
+      console.error(location);
       console.error(err);
       throw err;
     }

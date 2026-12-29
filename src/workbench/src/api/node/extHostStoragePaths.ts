@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  handleAsync,
+  onUnexpectedError,
+  toError,
+} from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import * as path from "@vswork/core/common/path.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -81,7 +85,9 @@ async function mkdir(dir: string): Promise<void> {
 
   try {
     await fs.promises.mkdir(dir, { recursive: true });
-  } catch {}
+  } catch {
+    // Storage creation is best effort.
+  }
 }
 
 const MTIME_UPDATE_TIME = 1000; // 1s
@@ -109,8 +115,8 @@ class Lock extends Disposable {
         }
         try {
           await fs.promises.utimes(filename, new Date(), new Date());
-        } catch (err) {
-          logService.error(err);
+        } catch (err: unknown) {
+          logService.error(toError(err));
           logService.info(`Lock '${filename}': Could not update mtime.`);
         }
       }),
@@ -122,7 +128,9 @@ class Lock extends Disposable {
     super.dispose();
     try {
       fs.unlinkSync(this.filename);
-    } catch {}
+    } catch {
+      // The lock may already be gone.
+    }
   }
 
   public async setWillRelease(timeUntilReleaseMs: number): Promise<void> {
@@ -137,8 +145,8 @@ class Lock extends Disposable {
       await Promises.writeFile(this.filename, JSON.stringify(contents), {
         flag: "w",
       });
-    } catch (err) {
-      this.logService.error(err);
+    } catch (err: unknown) {
+      this.logService.error(toError(err));
     }
   }
 }
@@ -161,8 +169,8 @@ async function tryAcquireLock(
     await Promises.writeFile(filename, JSON.stringify(contents), {
       flag: "wx",
     });
-  } catch (err) {
-    logService.error(err);
+  } catch (err: unknown) {
+    logService.error(toError(err));
   }
 
   // let's see if we got the lock
@@ -189,9 +197,6 @@ interface ILockfileContents {
   willReleaseAt: number | undefined;
 }
 
-/**
- * @returns 0 if the pid cannot be read
- */
 async function readLockfileContents(
   logService: ILogService,
   filename: string,
@@ -199,17 +204,32 @@ async function readLockfileContents(
   let contents: Buffer;
   try {
     contents = await fs.promises.readFile(filename);
-  } catch (err) {
+  } catch (err: unknown) {
     // cannot read the file
-    logService.error(err);
+    logService.error(toError(err));
     return null;
   }
 
   try {
-    return JSON.parse(String(contents));
-  } catch (err) {
+    const lock: unknown = JSON.parse(String(contents));
+    if (
+      !lock ||
+      typeof lock !== "object" ||
+      !("pid" in lock) ||
+      typeof lock.pid !== "number"
+    ) {
+      return null;
+    }
+    return {
+      pid: lock.pid,
+      willReleaseAt:
+        "willReleaseAt" in lock && typeof lock.willReleaseAt === "number"
+          ? lock.willReleaseAt
+          : undefined,
+    };
+  } catch (err: unknown) {
     // cannot parse the file
-    logService.error(err);
+    logService.error(toError(err));
     return null;
   }
 }
@@ -224,9 +244,9 @@ async function readmtime(
   let stats: fs.Stats;
   try {
     stats = await fs.promises.stat(filename);
-  } catch (err) {
+  } catch (err: unknown) {
     // cannot read the file stats to check if it is stale or not
-    logService.error(err);
+    logService.error(toError(err));
     return 0;
   }
   return stats.mtime.getTime();

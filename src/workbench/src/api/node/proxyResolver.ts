@@ -33,16 +33,24 @@ import {
 import { systemCertificatesNodeDefault } from "@vswork/platform/request/common/request.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { createRequire } from "node:module";
+import { nodeModuleHooks } from "./nodeModuleHooks.js";
 import type * as undiciType from "undici";
-import type * as tlsType from "tls";
+import http from "node:http";
+import https from "node:https";
+import tls from "node:tls";
+import net from "node:net";
 import { lookupKerberosAuthorization } from "@vswork/platform/request/node/requestService.js";
 import * as proxyAgent from "@vscode/proxy-agent";
 
 const require = createRequire(import.meta.url);
-const http = require("http");
-const https = require("https");
-const tls: typeof tlsType = require("tls");
-const net = require("net");
+const host: typeof globalThis & {
+  __vscodeOriginalFetch?: typeof fetch;
+  __vscodePatchedFetch?: typeof fetch;
+  __vscodeCreateFetchPatch?: (
+    options?: proxyAgent.CreateFetchPatchOptions,
+  ) => typeof fetch;
+  __vscodeOriginalWebSocket?: typeof WebSocket;
+} = globalThis;
 
 const systemCertificatesV2Default = false;
 const useElectronFetchDefault = false;
@@ -242,9 +250,10 @@ export function connectProxyResolver(
   };
   const { resolveProxyWithRequest, resolveProxyURL, resolveProxyByURL } =
     createProxyResolver(params);
-  const target = (proxyAgent as any).default || proxyAgent;
-  target.resolveProxyURL = resolveProxyURL;
-  target.resolveProxyByURL = resolveProxyByURL;
+  Object.assign(proxyAgent.default || proxyAgent, {
+    resolveProxyURL,
+    resolveProxyByURL,
+  });
 
   patchGlobalFetch(
     params,
@@ -280,9 +289,9 @@ function patchGlobalFetch(
   resolveProxyURL: (url: string) => Promise<string | undefined>,
   disposables: DisposableStore,
 ) {
-  if (!(globalThis as any).__vscodeOriginalFetch) {
+  if (!host.__vscodeOriginalFetch) {
     const originalFetch = globalThis.fetch;
-    (globalThis as any).__vscodeOriginalFetch = originalFetch;
+    host.__vscodeOriginalFetch = originalFetch;
     const createPatchedFetch = (options?: proxyAgent.CreateFetchPatchOptions) =>
       proxyAgent.createFetchPatch(
         params,
@@ -291,8 +300,8 @@ function patchGlobalFetch(
         options,
       );
     const patchedFetch = createPatchedFetch();
-    (globalThis as any).__vscodePatchedFetch = patchedFetch;
-    (globalThis as any).__vscodeCreateFetchPatch = createPatchedFetch;
+    host.__vscodePatchedFetch = patchedFetch;
+    host.__vscodeCreateFetchPatch = createPatchedFetch;
     let useElectronFetch = false;
     if (!initData.remote.isRemote) {
       useElectronFetch = configProvider
@@ -365,7 +374,7 @@ function patchGlobalFetch(
       }
       // Support for URL: https://github.com/electron/electron/issues/43712
       const electronInput = input instanceof URL ? input.toString() : input;
-      const electron = require("electron");
+      const electron = require("electron") as typeof import("electron");
       const response = await electron.net.fetch(electronInput, init);
       monitorResponseProperties(mainThreadTelemetry, response, urlString);
       return response;
@@ -377,9 +386,9 @@ function patchGlobalWebSocket(
   params: ProxyAgentParams,
   resolveProxyURL: (url: string) => Promise<string | undefined>,
 ) {
-  if (!(globalThis as any).__vscodeOriginalWebSocket) {
+  if (!host.__vscodeOriginalWebSocket) {
     const originalWebSocket = globalThis.WebSocket;
-    (globalThis as any).__vscodeOriginalWebSocket = originalWebSocket;
+    host.__vscodeOriginalWebSocket = originalWebSocket;
     globalThis.WebSocket = proxyAgent.createWebSocketPatch(
       params,
       originalWebSocket,
@@ -650,10 +659,11 @@ function createPatchedModules(
   params: ProxyAgentParams,
   resolveProxy: ResolveProxyWithRequest,
 ) {
-  function mergeModules(module: any, patch: any) {
-    const target = module.default || module;
-    target.__vscodeOriginal = Object.assign({}, target);
-    return Object.assign(target, patch);
+  function mergeModules<T extends object, P extends object>(
+    target: T,
+    patch: P,
+  ) {
+    return Object.assign(target, { __vscodeOriginal: { ...target } }, patch);
   }
 
   return {
@@ -711,13 +721,9 @@ function configureModuleLoading(
   lookup: ReturnType<typeof createPatchedModules>,
 ): Promise<void> {
   return extensionService.getExtensionPathIndex().then((extensionPaths) => {
-    const node_module = require("module");
-    const original = node_module._load;
-    node_module._load = function load(
-      request: string,
-      parent: { filename: string },
-      _isMain: boolean,
-    ) {
+    const original = nodeModuleHooks._load;
+    nodeModuleHooks._load = function load(...args) {
+      const [request, parent] = args;
       if (request === "net") {
         return lookup.net;
       }
@@ -727,7 +733,7 @@ function configureModuleLoading(
       }
 
       if (request !== "http" && request !== "https" && request !== "undici") {
-        return original.apply(this, arguments);
+        return original.apply(this, args);
       }
 
       const ext = extensionPaths.findSubstr(URI.file(parent.filename));
@@ -737,12 +743,16 @@ function configureModuleLoading(
       }
       if (!cache[request]) {
         if (request === "undici") {
-          const undici = original.apply(this, arguments);
+          const undici = original.apply(this, args) as typeof undiciType;
           proxyAgent.patchUndici(undici);
           cache[request] = undici;
         } else {
-          const mod = lookup[request];
-          cache[request] = { ...mod }; // Copy to work around #93167.
+          // Copy to work around #93167.
+          if (request === "http") {
+            cache.http = { ...lookup.http };
+          } else {
+            cache.https = { ...lookup.https };
+          }
         }
       }
       return cache[request];

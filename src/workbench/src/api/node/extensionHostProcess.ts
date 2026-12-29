@@ -11,6 +11,7 @@ import { ProcessTimeRunOnceScheduler } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   PendingMigrationError,
+  toError,
   isCancellationError,
   isSigPipeError,
   onUnexpectedError,
@@ -57,6 +58,7 @@ import { IDisposable } from "@vswork/core/common/lifecycle.js";
 import "../common/extHost.common.services.js";
 import "./extHost.node.services.js";
 import { createRequire } from "node:module";
+import { nodeModuleHooks } from "./nodeModuleHooks.js";
 const require = createRequire(import.meta.url);
 
 interface ParsedExtHostArgs {
@@ -70,7 +72,7 @@ interface ParsedExtHostArgs {
 if (process.env.VSCODE_DEV) {
   const warningListeners = process.listeners("warning");
   process.removeAllListeners("warning");
-  process.on("warning", (warning: any) => {
+  process.on("warning", (warning: NodeJS.ErrnoException) => {
     if (
       warning.code === "ExperimentalWarning" ||
       warning.name === "ExperimentalWarning" ||
@@ -112,17 +114,16 @@ const args = minimist(process.argv.slice(2), {
 // happening we essentially blocklist this module from getting loaded in any
 // extension by patching the node require() function.
 (function () {
-  const Module = require("module");
-  const originalLoad = Module._load;
+  const originalLoad = nodeModuleHooks._load;
 
-  Module._load = function (request: string) {
-    if (request === "natives") {
+  nodeModuleHooks._load = function (...args) {
+    if (args[0] === "natives") {
       throw new Error(
         'Either the extension or an NPM dependency is using the [unsupported "natives" node module](https://go.microsoft.com/fwlink/?linkid=871887).',
       );
     }
 
-    return originalLoad.apply(this, arguments);
+    return originalLoad.apply(this, args);
   };
 })();
 
@@ -142,7 +143,7 @@ function patchProcess(allowExit: boolean) {
   } as (code?: number) => never;
 
   // override Electron's process.crash() method
-  (process as any) /* bypass layer checker */.crash = function () {
+  process.crash = function () {
     const err = new Error(
       "An extension called process.crash() and this was prevented.",
     );
@@ -155,24 +156,25 @@ function patchProcess(allowExit: boolean) {
   // Refs https://github.com/microsoft/vscode/issues/151012#issuecomment-1156593228
   process.env["ELECTRON_RUN_AS_NODE"] = "1";
 
-  process.on = <any>(
-    function (event: string, listener: (...args: unknown[]) => void) {
-      if (event === "uncaughtException") {
-        const actualListener = listener;
-        listener = function (...args: unknown[]) {
-          try {
-            return actualListener.apply(undefined, args);
-          } catch {
-            // DO NOT HANDLE NOR PRINT the error here because this can and will lead to
-            // more errors which will cause error handling to be reentrant and eventually
-            // overflowing the stack. Do not be sad, we do handle and annotate uncaught
-            // errors properly in 'extensionHostMain'
-          }
-        };
-      }
-      nativeOn(event, listener);
+  process.on = function <T extends unknown[]>(
+    event: string | symbol,
+    listener: (...args: T) => void,
+  ) {
+    if (event === "uncaughtException") {
+      const actualListener = listener;
+      listener = function (...args: T) {
+        try {
+          return actualListener(...args);
+        } catch {
+          // DO NOT HANDLE NOR PRINT the error here because this can and will lead to
+          // more errors which will cause error handling to be reentrant and eventually
+          // overflowing the stack. Do not be sad, we do handle and annotate uncaught
+          // errors properly in 'extensionHostMain'
+        }
+      };
     }
-  );
+    return nativeOn(event, listener);
+  };
 }
 
 // NodeJS since v21 defines navigator as a global object. This will likely surprise many extensions and potentially break them
@@ -410,7 +412,7 @@ async function createExtHostProtocol(): Promise<IMessagePassingProtocol> {
       });
     }
 
-    send(msg: any): void {
+    send(msg: VSBuffer): void {
       if (!this._terminating) {
         protocol.send(msg);
       }
@@ -451,20 +453,21 @@ function connectToRenderer(
           try {
             process.kill(initData.parentPid, 0); // throws an exception if the main process doesn't exist anymore.
             epermErrors = 0;
-          } catch (e) {
-            if (e && e.code === "EPERM") {
+          } catch (error: unknown) {
+            const e: NodeJS.ErrnoException = toError(error);
+            if (e.code === "EPERM") {
               // Even if the parent process is still alive,
               // some antivirus software can lead to an EPERM error to be thrown here.
               // Let's terminate only if we get 3 consecutive EPERM errors.
               epermErrors++;
               if (epermErrors >= 3) {
                 onTerminate(
-                  `parent process ${initData.parentPid} does not exist anymore (3 x EPERM): ${e.message} (code: ${e.code}) (errno: ${e.errno})`,
+                  `parent process ${initData.parentPid} does not exist anymore (3 x EPERM): ${e.message} (code: ${String(e.code)}) (errno: ${String(e.errno)})`,
                 );
               }
             } else {
               onTerminate(
-                `parent process ${initData.parentPid} does not exist anymore: ${e.message} (code: ${e.code}) (errno: ${e.errno})`,
+                `parent process ${initData.parentPid} does not exist anymore: ${e.message} (code: ${String(e.code)}) (errno: ${String(e.errno)})`,
               );
             }
           }
@@ -492,7 +495,8 @@ function connectToRenderer(
             );
             worker.unref();
           } else {
-            const watchdog: typeof nativeWatchdog = require("@vscode/native-watchdog");
+            const watchdog =
+              require("@vscode/native-watchdog") as typeof nativeWatchdog;
             watchdog.start(initData.parentPid);
           }
         } catch (err) {
@@ -516,29 +520,34 @@ async function startExtensionHostProcess(): Promise<void> {
   // Print a console message when rejection isn't handled within N seconds. For details:
   // see https://nodejs.org/api/process.html#process_event_unhandledrejection
   // and https://nodejs.org/api/process.html#process_event_rejectionhandled
-  const unhandledPromises: Promise<any>[] = [];
-  process.on("unhandledRejection", (reason: any, promise: Promise<any>) => {
-    unhandledPromises.push(promise);
-    setTimeout(() => {
-      const idx = unhandledPromises.indexOf(promise);
-      if (idx >= 0) {
-        promise.catch((e) => {
-          void unhandledPromises.splice(idx, 1);
-          if (!isCancellationError(e)) {
-            console.warn(`rejected promise not handled within 1 second: ${e}`);
-            if (e && e.stack) {
-              console.warn(`stack trace: ${e.stack}`);
+  const unhandledPromises: Promise<unknown>[] = [];
+  process.on(
+    "unhandledRejection",
+    (reason: unknown, promise: Promise<unknown>) => {
+      unhandledPromises.push(promise);
+      setTimeout(() => {
+        const idx = unhandledPromises.indexOf(promise);
+        if (idx >= 0) {
+          promise.catch((e: unknown) => {
+            void unhandledPromises.splice(idx, 1);
+            if (!isCancellationError(e)) {
+              console.warn(
+                `rejected promise not handled within 1 second: ${String(e)}`,
+              );
+              if (e instanceof Error && e.stack) {
+                console.warn(`stack trace: ${e.stack}`);
+              }
+              if (reason) {
+                onUnexpectedError(reason);
+              }
             }
-            if (reason) {
-              onUnexpectedError(reason);
-            }
-          }
-        });
-      }
-    }, 1000);
-  });
+          });
+        }
+      }, 1000);
+    },
+  );
 
-  process.on("rejectionHandled", (promise: Promise<any>) => {
+  process.on("rejectionHandled", (promise: Promise<unknown>) => {
     const idx = unhandledPromises.indexOf(promise);
     if (idx >= 0) {
       void unhandledPromises.splice(idx, 1);

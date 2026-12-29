@@ -23,6 +23,8 @@ import { realpathSync } from "@vswork/core/node/pfs.js";
 import { ExtHostConsoleForwarder } from "./extHostConsoleForwarder.js";
 import { ExtHostDiskFileSystemProvider } from "./extHostDiskFileSystemProvider.js";
 import nodeModule from "node:module";
+import { nodeModuleHooks } from "./nodeModuleHooks.js";
+import { asPromise } from "@vswork/core/common/async.js";
 import { assertType } from "@vswork/core/common/types.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { BidirectionalMap } from "@vswork/core/common/map.js";
@@ -48,32 +50,32 @@ class NodeModuleRequireInterceptor extends RequireInterceptor {
   }
 
   protected _installInterceptor(): void {
-    const that = this;
-    const node_module = require("module");
-    const originalLoad = node_module._load;
-    node_module._load = function load(
-      request: string,
-      parent: { filename: string },
-      isMain: boolean,
-    ) {
-      request = applyAlternatives(request);
-      if (!that._factories.has(request)) {
-        return originalLoad.apply(this, arguments);
+    const factories = this._factories;
+    const originalLoad = nodeModuleHooks._load;
+    nodeModuleHooks._load = function load(...args) {
+      const [originalRequest, parent, isMain] = args;
+      const request = applyAlternatives(originalRequest);
+      const factory = factories.get(request);
+      if (!factory) {
+        return originalLoad.apply(this, args);
       }
-      return that._factories
-        .get(request)!
-        .load(request, URI.file(realpathSync(parent.filename)), (request) =>
-          originalLoad.apply(this, [request, parent, isMain]),
-        );
+      return factory.load(
+        request,
+        URI.file(realpathSync(parent.filename)),
+        (request) => originalLoad.apply(this, [request, parent, isMain]),
+      );
     };
 
-    const originalLookup = node_module._resolveLookupPaths;
-    node_module._resolveLookupPaths = (request: string, parent: unknown) => {
+    const originalLookup = nodeModuleHooks._resolveLookupPaths;
+    nodeModuleHooks._resolveLookupPaths = (
+      request: string,
+      parent: unknown,
+    ) => {
       return originalLookup.call(this, applyAlternatives(request), parent);
     };
 
-    const originalResolveFilename = node_module._resolveFilename;
-    node_module._resolveFilename = function resolveFilename(
+    const originalResolveFilename = nodeModuleHooks._resolveFilename;
+    nodeModuleHooks._resolveFilename = function resolveFilename(
       request: string,
       parent: unknown,
       isMain: boolean,
@@ -88,7 +90,7 @@ class NodeModuleRequireInterceptor extends RequireInterceptor {
         // Some extensions have been using `require.resolve('vsda', { paths: require.main.paths })`
         // to find the `vsda` module in our app root. To be backwards compatible with this pattern,
         // we help by filling in the `paths` array with the node modules paths of the current module.
-        options.paths = node_module._nodeModulePaths(import.meta.dirname);
+        options.paths = nodeModuleHooks._nodeModulePaths(import.meta.dirname);
       }
       return originalResolveFilename.call(
         this,
@@ -100,7 +102,7 @@ class NodeModuleRequireInterceptor extends RequireInterceptor {
     };
 
     const applyAlternatives = (request: string) => {
-      for (const alternativeModuleName of that._alternatives) {
+      for (const alternativeModuleName of this._alternatives) {
         const alternative = alternativeModuleName(request);
         if (alternative) {
           request = alternative;
@@ -128,7 +130,13 @@ class NodeModuleRequireInterceptor extends RequireInterceptor {
     );
 
     if (process.versions.bun) {
-      const bun = require("bun");
+      const bun = require("bun") as {
+        plugin(plugin: {
+          name: string;
+          setup: (build: IBunPluginBuilder) => void;
+        }): void;
+        resolveSync(path: string, from: string): string;
+      };
       const namespace = "vswork-extension-api";
       let active = true;
       this._store.add(
@@ -297,9 +305,10 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
     mode: "esm" | "cjs",
   ): Promise<T> {
     if (module.scheme !== Schemas.file) {
-      throw new Error(`Cannot load URI: '${module}', must be of file-scheme`);
+      throw new Error(
+        `Cannot load URI: '${module.toString()}', must be of file-scheme`,
+      );
     }
-    let r: T | null = null;
     activationTimesBuilder.codeLoadingStart();
     this._logService.trace(
       `ExtensionService#loadModule [${mode}] -> ${module.toString(true)}`,
@@ -316,17 +325,15 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
         performance.mark(`code/extHost/willLoadExtensionCode/${extensionId}`);
       }
       if (mode === "esm") {
-        r = <T>await import(module.toString(true));
-      } else {
-        r = <T>require(module.fsPath);
+        return <T>await import(module.toString(true));
       }
+      return <T>require(module.fsPath);
     } finally {
       if (extensionId) {
         performance.mark(`code/extHost/didLoadExtensionCode/${extensionId}`);
       }
       activationTimesBuilder.codeLoadingStop();
     }
-    return r;
   }
 
   protected async _loadCommonJSModule<T>(
@@ -355,21 +362,23 @@ export class ExtHostExtensionService extends AbstractExtHostExtensionService {
     );
   }
 
-  public async $setRemoteEnvironment(env: {
+  public $setRemoteEnvironment(env: {
     [key: string]: string | null;
   }): Promise<void> {
-    if (!this._initData.remote.isRemote) {
-      return;
-    }
-
-    for (const key in env) {
-      const value = env[key];
-      if (value === null) {
-        delete process.env[key];
-      } else {
-        process.env[key] = value;
+    return asPromise(() => {
+      if (!this._initData.remote.isRemote) {
+        return;
       }
-    }
+
+      for (const key in env) {
+        const value = env[key];
+        if (value === null) {
+          delete process.env[key];
+        } else {
+          process.env[key] = value;
+        }
+      }
+    });
   }
 
   protected override _onEagerExtensionsActivated(): void {

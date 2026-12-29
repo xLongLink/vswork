@@ -14,7 +14,10 @@ import {
 import { DisposableStore, IDisposable } from "@vswork/core/common/lifecycle.js";
 import * as platform from "@vswork/core/common/platform.js";
 import * as nls from "@vswork/core/nls.js";
-import { IExternalTerminalService } from "@vswork/platform/externalTerminal/common/externalTerminal.js";
+import {
+  IExternalTerminalService,
+  IExternalTerminalSettings,
+} from "@vswork/platform/externalTerminal/common/externalTerminal.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import {
   LinuxExternalTerminalService,
@@ -325,7 +328,7 @@ function runInExternalTerminal(
     args.cwd,
     args.args,
     args.env || {},
-    config.external || {},
+    config.get<IExternalTerminalSettings>("external") || {},
   );
 }
 

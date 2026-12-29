@@ -3,7 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { asPromise } from "@vswork/core/common/async.js";
+import {
+  getErrorCode,
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { ChildProcessWithoutNullStreams, spawn } from "child_process";
 import { readFile } from "fs/promises";
 import { homedir } from "os";
@@ -65,18 +70,20 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
     }
   }
 
-  override async $expandEnvironmentVariables(
+  override $expandEnvironmentVariables(
     launch: McpServerLaunch.Serialized,
     expansion: McpServerEnvironmentVariableExpansion,
   ): Promise<McpServerLaunch.Serialized> {
-    return McpServerLaunch.toSerialized(
-      expandEnvironmentVariablesInLaunch(
-        McpServerLaunch.fromSerialized(launch),
-        expansion,
-        {
-          env: process.env,
-          caseInsensitive: isWindows,
-        },
+    return asPromise(() =>
+      McpServerLaunch.toSerialized(
+        expandEnvironmentVariablesInLaunch(
+          McpServerLaunch.fromSerialized(launch),
+          expansion,
+          {
+            env: process.env,
+            caseInsensitive: isWindows,
+          },
+        ),
       ),
     );
   }
@@ -90,11 +97,13 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
     }
   }
 
-  override async $resolveMcpPolicyVariables(
+  override $resolveMcpPolicyVariables(
     values: readonly string[],
   ): Promise<McpServerPolicyValues> {
-    const resolve = createEnvVarResolver(process.env, isWindows);
-    return Object.fromEntries(values.map((value) => [value, resolve(value)]));
+    return asPromise(() => {
+      const resolve = createEnvVarResolver(process.env, isWindows);
+      return Object.fromEntries(values.map((value) => [value, resolve(value)]));
+    });
   }
 
   override $sendMessage(id: number, message: string): void {
@@ -111,13 +120,11 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
     launch: McpServerTransportStdio,
     defaultCwd?: URI,
   ): Promise<void> {
-    const onError = (err: Error | string) =>
+    const onError = (err: unknown) =>
       this._proxy.$onDidChangeState(id, {
         state: McpConnectionState.Kind.Error,
-        code: err.hasOwnProperty("code")
-          ? String((err as any).code)
-          : undefined,
-        message: typeof err === "string" ? err : err.message,
+        code: getErrorCode(err),
+        message: getErrorMessage(err),
       });
 
     // MCP servers are run on the same authority where they are defined, so
@@ -130,8 +137,10 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
         )) {
           env[key] = value;
         }
-      } catch (e) {
-        onError(`Failed to read envFile '${launch.envFile}': ${e.message}`);
+      } catch (e: unknown) {
+        onError(
+          `Failed to read envFile '${launch.envFile}': ${getErrorMessage(e)}`,
+        );
         return;
       }
     }
@@ -176,7 +185,7 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
         env,
         shell,
       });
-    } catch (e) {
+    } catch (e: unknown) {
       onError(e);
       return;
     }
@@ -192,7 +201,7 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
 
     child.stdout
       .pipe(new StreamSplitter("\n"))
-      .on("data", (line) =>
+      .on("data", (line: Buffer) =>
         this._proxy.$onDidReceiveMessage(id, line.toString()),
       );
 
@@ -203,7 +212,7 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
     // Just treat it as generic log data for now
     child.stderr
       .pipe(new StreamSplitter("\n"))
-      .on("data", (line) =>
+      .on("data", (line: Buffer) =>
         this._proxy.$onDidPublishLog(
           id,
           LogLevel.Warning,
@@ -251,7 +260,7 @@ class McpHTTPHandleNode extends McpHTTPHandle {
 
     const undiciInit: UndiciRequestInit = { ...init };
 
-    let httpUrl = url;
+    let httpUrl: string;
     const uri = URI.parse(url);
 
     if (uri.scheme === "unix" || uri.scheme === "pipe") {

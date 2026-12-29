@@ -57,9 +57,7 @@ export class NativeExtHostSearch extends ExtHostSearch implements IDisposable {
   ) {
     super(extHostRpc, _uriTransformer, _logService);
     this.getNumThreads = this.getNumThreads.bind(this);
-    this.getNumThreadsCached = this.getNumThreadsCached.bind(this);
-    this.handleConfigurationChanged =
-      this.handleConfigurationChanged.bind(this);
+
     const outputChannel = new OutputChannel(
       "RipgrepSearchUD",
       this._logService,
@@ -87,12 +85,14 @@ export class NativeExtHostSearch extends ExtHostSearch implements IDisposable {
       .catch(onUnexpectedError);
   }
 
-  private handleConfigurationChanged(event: vscode.ConfigurationChangeEvent) {
+  private readonly handleConfigurationChanged = (
+    event: vscode.ConfigurationChangeEvent,
+  ) => {
     if (!event.affectsConfiguration("search")) {
       return;
     }
     this._numThreadsPromise = undefined;
-  }
+  };
 
   async getNumThreads(): Promise<number | undefined> {
     const configProvider = await this.configurationService.getConfigProvider();
@@ -102,12 +102,12 @@ export class NativeExtHostSearch extends ExtHostSearch implements IDisposable {
     return numThreads;
   }
 
-  async getNumThreadsCached(): Promise<number | undefined> {
+  readonly getNumThreadsCached = async (): Promise<number | undefined> => {
     if (!this._numThreadsPromise) {
       this._numThreadsPromise = this.getNumThreads();
     }
     return this._numThreadsPromise;
-  }
+  };
 
   dispose(): void {
     this.isDisposed = true;
