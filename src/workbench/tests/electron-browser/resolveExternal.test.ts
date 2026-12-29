@@ -107,7 +107,7 @@ suite.skip("NativeWindow:resolveExternal", () => {
     assert.strictEqual(
       !expectedUri,
       !res,
-      `Expected URI ${expectedUri} but got ${res}`,
+      `Expected URI ${expectedUri} but got ${res?.resolved.toString()}`,
     );
     if (expectedUri && res) {
       assert.strictEqual(

@@ -179,8 +179,8 @@ export class NativeMenubarControl extends MenubarControl {
           }
         } else {
           if (menuItem.id === OpenRecentAction.ID) {
-            const actions = this.getOpenRecentActions().map(
-              this.transformOpenRecentAction,
+            const actions = this.getOpenRecentActions().map((action) =>
+              this.transformOpenRecentAction(action),
             );
             menuToPopulate.items.push(...actions);
           }

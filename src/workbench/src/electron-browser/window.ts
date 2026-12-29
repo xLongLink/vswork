@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  handleAsync,
+  onUnexpectedError,
+  toError,
+} from "@vswork/core/common/errors.js";
 import "./media/window.css";
 import { localize } from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -359,7 +363,7 @@ export class NativeWindow extends BaseWindow {
             from: request.from,
           });
         } catch (error) {
-          this.notificationService.error(error);
+          this.notificationService.error(toError(error));
         }
       }),
     );
@@ -907,7 +911,8 @@ export class NativeWindow extends BaseWindow {
 
   //#region Window Lifecycle
 
-  private onBeforeShutdown({ veto, reason }: BeforeShutdownEvent): void {
+  private onBeforeShutdown(event: BeforeShutdownEvent): void {
+    const { reason } = event;
     if (reason === ShutdownReason.CLOSE) {
       const confirmBeforeCloseSetting = this.configurationService.getValue<
         "always" | "never" | "keyboardOnly"
@@ -922,7 +927,7 @@ export class NativeWindow extends BaseWindow {
         // with a long running promise to figure out whether shutdown
         // can proceed or not.
 
-        return veto(
+        return event.veto(
           (async () => {
             let actualReason: ShutdownReason = reason;
             if (reason === ShutdownReason.CLOSE && !isMacintosh) {
@@ -989,10 +994,11 @@ export class NativeWindow extends BaseWindow {
       ?.catch(onUnexpectedError);
   }
 
-  private onWillShutdown({ reason, force, joiners }: WillShutdownEvent): void {
+  private onWillShutdown(event: WillShutdownEvent): void {
+    const { reason } = event;
     // Delay so that the dialog only appears after timeout
     const shutdownDialogScheduler = new RunOnceScheduler(() => {
-      const pendingJoiners = joiners();
+      const pendingJoiners = event.joiners();
 
       this.progressService
         .withProgress(
@@ -1017,7 +1023,7 @@ export class NativeWindow extends BaseWindow {
             return Event.toPromise(this.lifecycleService.onDidShutdown); // dismiss this dialog when we actually shutdown
           },
           () => {
-            force();
+            event.force();
           },
         )
         ?.catch(onUnexpectedError);

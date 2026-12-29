@@ -213,7 +213,7 @@ export class DesktopMain extends Disposable {
   }
 
   private applyWindowZoomLevel(configurationService: IConfigurationService) {
-    let zoomLevel: number | undefined = undefined;
+    let zoomLevel: number;
     if (
       this.configuration.isCustomZoomLevel &&
       typeof this.configuration.zoomLevel === "number"

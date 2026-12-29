@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { onUnexpectedError, toError } from "@vswork/core/common/errors.js";
 import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import {
@@ -132,7 +132,7 @@ export class DialogHandlerContribution
           );
         }
       } catch (error) {
-        result = error;
+        result = toError(error);
       }
 
       this.currentDialog.close(result);

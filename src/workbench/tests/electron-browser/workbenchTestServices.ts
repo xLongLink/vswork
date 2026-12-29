@@ -94,7 +94,13 @@ import { IPathService } from "../../src/services/path/common/pathService.js";
 import { ITextEditorService } from "../../src/services/textfile/common/textEditorService.js";
 import { ITextFileService } from "../../src/services/textfile/common/textfiles.js";
 import { NativeTextFileService } from "../../src/services/textfile/electron-browser/nativeTextFileService.js";
-import { IWorkingCopyIdentifier } from "../../src/services/workingCopy/common/workingCopy.js";
+import {
+  IWorkingCopyIdentifier,
+  IWorkingCopyBackupMeta,
+} from "../../src/services/workingCopy/common/workingCopy.js";
+import { INativeWorkbenchEnvironmentService } from "../../src/services/environment/electron-browser/environmentService.js";
+import { IChannel } from "@vswork/core/parts/ipc/common/ipc.js";
+import { mock } from "@vswork/core/tests/common/mock.js";
 import { IWorkingCopyBackupService } from "../../src/services/workingCopy/common/workingCopyBackup.js";
 import { IWorkingCopyService } from "../../src/services/workingCopy/common/workingCopyService.js";
 import { NativeWorkingCopyBackupService } from "../../src/services/workingCopy/electron-browser/workingCopyBackupService.js";
@@ -120,10 +126,13 @@ export class TestSharedProcessService implements ISharedProcessService {
   createRawConnection(): never {
     throw new Error("Not Implemented");
   }
-  getChannel(_channelName: string): any {
-    return undefined;
+  getChannel(_channelName: string): IChannel {
+    return {
+      listen: () => Event.None,
+      call: () => Promise.reject(new Error("Not implemented")),
+    };
   }
-  registerChannel(_channelName: string, _channel: any): void {}
+  registerChannel(_channelName: string, _channel: unknown): void {}
   notifyRestored(): void {}
 }
 
@@ -287,14 +296,16 @@ export class TestNativeHostService implements INativeHostService {
     return Promise.resolve(false);
   }
   getOSProperties(): Promise<IOSProperties> {
-    return asPromise(() => {
-      return Object.create(null);
+    return Promise.resolve({
+      type: "",
+      release: "",
+      arch: "",
+      platform: "",
+      cpus: [],
     });
   }
   getOSStatistics(): Promise<IOSStatistics> {
-    return asPromise(() => {
-      return Object.create(null);
-    });
+    return Promise.resolve({ totalmem: 0, freemem: 0, loadavg: [] });
   }
   getFreeDiskSpace(): Promise<number> {
     return Promise.reject(new Error("Method not implemented."));
@@ -460,7 +471,7 @@ export class TestNativeHostService implements INativeHostService {
   }
   readonly onDidProgressZipFile = Event.None;
   async cancelZipFile(_operationId: string): Promise<void> {}
-  profileRenderer(): Promise<any> {
+  profileRenderer(): Promise<never> {
     return Promise.reject(new Error());
   }
   startTracing(): Promise<void> {
@@ -608,18 +619,23 @@ export class TestNativeWorkingCopyBackupService
   extends NativeWorkingCopyBackupService
   implements IDisposable
 {
-  private backupResourceJoiners: Function[];
-  private discardBackupJoiners: Function[];
+  private backupResourceJoiners: (() => void)[];
+  private discardBackupJoiners: (() => void)[];
   discardedBackups: IWorkingCopyIdentifier[];
   discardedAllBackups: boolean;
   private pendingBackupsArr: Promise<void>[];
 
   constructor() {
-    const environmentService = TestEnvironmentService;
+    const nativeEnvironment =
+      new (class extends mock<INativeWorkbenchEnvironmentService>() {
+        override readonly backupPath = undefined;
+        override readonly userRoamingDataHome =
+          TestEnvironmentService.userRoamingDataHome;
+      })();
     const logService = new NullLogService();
     const fileService = new FileService(logService);
     const lifecycleService = new TestLifecycleService();
-    super(environmentService as any, fileService, logService, lifecycleService);
+    super(nativeEnvironment, fileService, logService, lifecycleService);
 
     const inMemoryFileSystemProvider = this._register(
       new InMemoryFileSystemProvider(),
@@ -635,7 +651,7 @@ export class TestNativeWorkingCopyBackupService
     );
     const userDataProfilesService = this._register(
       new UserDataProfilesService(
-        environmentService,
+        TestEnvironmentService,
         fileService,
         uriIdentityService,
         logService,
@@ -685,7 +701,7 @@ export class TestNativeWorkingCopyBackupService
     identifier: IWorkingCopyIdentifier,
     content?: VSBufferReadableStream | VSBufferReadable,
     versionId?: number,
-    meta?: any,
+    meta?: IWorkingCopyBackupMeta,
     token?: CancellationToken,
   ): Promise<void> {
     const p = super.backup(identifier, content, versionId, meta, token);
@@ -748,8 +764,18 @@ export class TestIPCFileSystemProvider implements IFileSystemProvider {
   readonly onDidChangeFile = Event.None;
 
   async stat(resource: URI): Promise<IStat> {
-    const { ipcRenderer } = require("electron");
-    const stats = await ipcRenderer.invoke("vscode:statFile", resource.fsPath);
+    const { ipcRenderer } = require("electron") as typeof import("electron");
+    const stats = (await ipcRenderer.invoke(
+      "vscode:statFile",
+      resource.fsPath,
+    )) as {
+      isDirectory: boolean;
+      isFile: boolean;
+      ctimeMs: number;
+      mtimeMs: number;
+      size: number;
+      isReadonly: boolean;
+    };
     return {
       type: stats.isDirectory
         ? FileType.Directory
@@ -766,9 +792,13 @@ export class TestIPCFileSystemProvider implements IFileSystemProvider {
   }
 
   async readFile(resource: URI): Promise<Uint8Array> {
-    const { ipcRenderer } = require("electron");
-    const result = await ipcRenderer.invoke("vscode:readFile", resource.fsPath);
-    return VSBuffer.wrap(result).buffer;
+    const { ipcRenderer } = require("electron") as typeof import("electron");
+    const result: unknown = await ipcRenderer.invoke(
+      "vscode:readFile",
+      resource.fsPath,
+    );
+    if (!(result instanceof Uint8Array)) throw new Error("Invalid file data");
+    return result;
   }
 
   watch(_resource: URI, _opts: IWatchOptions): IDisposable {
