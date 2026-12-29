@@ -7,9 +7,9 @@ import { ServiceIdentifier } from "./instantiation.js";
 import { SyncDescriptor } from "./descriptors.js";
 
 export class ServiceCollection {
-  private _entries = new Map<ServiceIdentifier<any>, any>();
+  private _entries = new Map<ServiceIdentifier<unknown>, unknown>();
 
-  constructor(...entries: [ServiceIdentifier<any>, any][]) {
+  constructor(...entries: [ServiceIdentifier<unknown>, unknown][]) {
     for (const [id, service] of entries) {
       this.set(id, service);
     }
@@ -19,16 +19,17 @@ export class ServiceCollection {
     id: ServiceIdentifier<T>,
     instanceOrDescriptor: T | SyncDescriptor<T>,
   ): T | SyncDescriptor<T> {
-    const result = this._entries.get(id);
+    const result = this.get(id);
     this._entries.set(id, instanceOrDescriptor);
     return result;
   }
 
-  has(id: ServiceIdentifier<any>): boolean {
+  has(id: ServiceIdentifier<unknown>): boolean {
     return this._entries.has(id);
   }
 
-  get<T>(id: ServiceIdentifier<T>): T | SyncDescriptor<T> {
+  get<T>(id: ServiceIdentifier<T>): T | SyncDescriptor<T>;
+  get(id: ServiceIdentifier<unknown>): unknown {
     return this._entries.get(id);
   }
 

@@ -30,7 +30,7 @@ const _enableAllTracing = false;
 
 // || "TRUE" // DO NOT CHECK IN!
 class CyclicDependencyError extends Error {
-  constructor(graph: Graph<any>) {
+  constructor(graph: Pick<Graph<unknown>, "findCycleSlow" | "toString">) {
     super("cyclic dependency between services");
     this.message =
       graph.findCycleSlow() ??
@@ -45,7 +45,7 @@ export class InstantiationService implements IInstantiationService {
   private _globalGraphImplicitDependency?: string;
 
   private _isDisposed = false;
-  private readonly _servicesToMaybeDispose = new Set<any>();
+  private readonly _servicesToMaybeDispose = new Set<unknown>();
   private readonly _children = new Set<InstantiationService>();
 
   constructor(
@@ -89,10 +89,10 @@ export class InstantiationService implements IInstantiationService {
   ): IInstantiationService {
     this._throwIfDisposed();
 
-    const that = this;
+    const children = this._children;
     const result = new (class extends InstantiationService {
       override dispose(): void {
-        that._children.delete(result);
+        children.delete(result);
         super.dispose();
       }
     })(services, this._strict, this, this._enableTracing);
@@ -102,7 +102,7 @@ export class InstantiationService implements IInstantiationService {
     return result;
   }
 
-  invokeFunction<R, TS extends any[] = []>(
+  invokeFunction<R, TS extends unknown[] = []>(
     fn: (accessor: ServicesAccessor, ...args: TS) => R,
     ...args: TS
   ): R {
@@ -122,7 +122,7 @@ export class InstantiationService implements IInstantiationService {
           const result = this._getOrCreateServiceInstance(id, _trace);
           if (!result) {
             this._throwIfStrict(
-              `[invokeFunction] unknown service '${id}'`,
+              `[invokeFunction] unknown service '${String(id)}'`,
               false,
             );
           }
@@ -138,40 +138,38 @@ export class InstantiationService implements IInstantiationService {
 
   createInstance<T>(descriptor: SyncDescriptor0<T>): T;
   createInstance<
-    Ctor extends new (...args: any[]) => unknown,
+    Ctor extends new (...args: never[]) => unknown,
     R extends InstanceType<Ctor>,
   >(
     ctor: Ctor,
     ...args: GetLeadingNonServiceArgs<ConstructorParameters<Ctor>>
   ): R;
   createInstance(
-    ctorOrDescriptor: any | SyncDescriptor<any>,
+    ctorOrDescriptor:
+      SyncDescriptor0<unknown> | SyncDescriptor<unknown>["ctor"],
     ...rest: unknown[]
   ): unknown {
     this._throwIfDisposed();
 
-    let _trace: Trace;
-    let result: unknown;
-    if (ctorOrDescriptor instanceof SyncDescriptor) {
-      _trace = Trace.traceCreation(this._enableTracing, ctorOrDescriptor.ctor);
-      result = this._createInstance(
-        ctorOrDescriptor.ctor,
-        ctorOrDescriptor.staticArguments.concat(rest),
-        _trace,
-      );
-    } else {
-      _trace = Trace.traceCreation(this._enableTracing, ctorOrDescriptor);
-      result = this._createInstance(ctorOrDescriptor, rest, _trace);
-    }
+    const ctor =
+      typeof ctorOrDescriptor === "function"
+        ? ctorOrDescriptor
+        : ctorOrDescriptor.ctor;
+    const args =
+      ctorOrDescriptor instanceof SyncDescriptor
+        ? ctorOrDescriptor.staticArguments.concat(rest)
+        : rest;
+    const _trace = Trace.traceCreation(this._enableTracing, ctor);
+    const result = this._createInstance(ctor, args, _trace);
     _trace.stop();
     return result;
   }
 
-  private _createInstance<T>(
-    ctor: any,
+  private _createInstance(
+    ctor: SyncDescriptor<unknown>["ctor"],
     args: unknown[] = [],
     _trace: Trace,
-  ): T {
+  ): unknown {
     // arguments defined by service decorators
     const serviceDependencies = _util
       .getServiceDependencies(ctor)
@@ -181,7 +179,7 @@ export class InstantiationService implements IInstantiationService {
       const service = this._getOrCreateServiceInstance(dependency.id, _trace);
       if (!service) {
         this._throwIfStrict(
-          `[createInstance] ${ctor.name} depends on UNKNOWN service ${dependency.id}.`,
+          `[createInstance] ${ctor.name} depends on UNKNOWN service ${String(dependency.id)}.`,
           false,
         );
       }
@@ -208,7 +206,7 @@ export class InstantiationService implements IInstantiationService {
     }
 
     // now create the instance
-    return Reflect.construct<any, T>(ctor, args.concat(serviceArgs));
+    return Reflect.construct(ctor, args.concat(serviceArgs));
   }
 
   private _setCreatedServiceInstance<T>(
@@ -258,7 +256,9 @@ export class InstantiationService implements IInstantiationService {
     }
   }
 
-  private readonly _activeInstantiations = new Set<ServiceIdentifier<any>>();
+  private readonly _activeInstantiations = new Set<
+    ServiceIdentifier<unknown>
+  >();
 
   private _safeCreateAndCacheServiceInstance<T>(
     id: ServiceIdentifier<T>,
@@ -267,7 +267,7 @@ export class InstantiationService implements IInstantiationService {
   ): T {
     if (this._activeInstantiations.has(id)) {
       throw new Error(
-        `illegal state - RECURSIVELY instantiating service '${id}'`,
+        `illegal state - RECURSIVELY instantiating service '${String(id)}'`,
       );
     }
     this._activeInstantiations.add(id);
@@ -284,14 +284,14 @@ export class InstantiationService implements IInstantiationService {
     _trace: Trace,
   ): T {
     type Triple = {
-      id: ServiceIdentifier<any>;
-      desc: SyncDescriptor<any>;
+      id: ServiceIdentifier<unknown>;
+      desc: SyncDescriptor<unknown>;
       _trace: Trace;
     };
     const graph = new Graph<Triple>((data) => data.id.toString());
 
     let cycleCount = 0;
-    const stack = [{ id, desc, _trace }];
+    const stack: Triple[] = [{ id, desc, _trace }];
     const seen = new Set<string>();
     while (stack.length) {
       const item = stack.pop()!;
@@ -315,7 +315,7 @@ export class InstantiationService implements IInstantiationService {
         );
         if (!instanceOrDesc) {
           this._throwIfStrict(
-            `[createInstance] ${id} depends on ${dependency.id} which is NOT registered.`,
+            `[createInstance] ${String(id)} depends on ${String(dependency.id)} which is NOT registered.`,
             true,
           );
         }
@@ -366,16 +366,20 @@ export class InstantiationService implements IInstantiationService {
         graph.removeNode(data);
       }
     }
-    return <T>this._getServiceInstanceOrDescriptor(id);
+    const instance = this._getServiceInstanceOrDescriptor(id);
+    if (instance instanceof SyncDescriptor) {
+      throw new Error(`Service ${String(id)} was not instantiated`);
+    }
+    return instance;
   }
 
-  private _createServiceInstanceWithOwner<T>(
-    id: ServiceIdentifier<T>,
-    ctor: any,
+  private _createServiceInstanceWithOwner(
+    id: ServiceIdentifier<unknown>,
+    ctor: SyncDescriptor<unknown>["ctor"],
     args: unknown[] = [],
     supportsDelayedInstantiation: boolean,
     _trace: Trace,
-  ): T {
+  ): unknown {
     if (this._services.get(id) instanceof SyncDescriptor) {
       return this._createServiceInstance(
         id,
@@ -400,17 +404,17 @@ export class InstantiationService implements IInstantiationService {
     }
   }
 
-  private _createServiceInstance<T>(
-    id: ServiceIdentifier<T>,
-    ctor: any,
-    args: unknown[] = [],
+  private _createServiceInstance(
+    id: ServiceIdentifier<unknown>,
+    ctor: SyncDescriptor<unknown>["ctor"],
+    args: unknown[],
     supportsDelayedInstantiation: boolean,
     _trace: Trace,
-    disposeBucket: Set<any>,
-  ): T {
+    disposeBucket: Set<unknown>,
+  ): unknown {
     if (!supportsDelayedInstantiation) {
       // eager instantiation
-      const result = this._createInstance<T>(ctor, args, _trace);
+      const result = this._createInstance(ctor, args, _trace);
       disposeBucket.add(result);
       return result;
     } else {
@@ -422,8 +426,8 @@ export class InstantiationService implements IInstantiationService {
       );
       child._globalGraphImplicitDependency = String(id);
 
-      type EaryListenerData = {
-        listener: Parameters<Event<any>>;
+      type EarlyListenerData = {
+        listener: Parameters<Event<unknown>>;
         disposable?: IDisposable;
       };
 
@@ -432,16 +436,25 @@ export class InstantiationService implements IInstantiationService {
       // needed but not when injected into a consumer
 
       // return "empty events" when the service isn't instantiated yet
-      const earlyListeners = new Map<string, LinkedList<EaryListenerData>>();
+      const earlyListeners = new Map<string, LinkedList<EarlyListenerData>>();
 
-      const idle = new GlobalIdleValue<any>(() => {
-        const result = child._createInstance<T>(ctor, args, _trace);
+      function isEvent(value: unknown): value is Event<unknown> {
+        return typeof value === "function";
+      }
+      const idle = new GlobalIdleValue(() => {
+        const result = child._createInstance(ctor, args, _trace);
+        if (
+          (typeof result !== "object" || result === null) &&
+          typeof result !== "function"
+        ) {
+          throw new TypeError("Expected a service object");
+        }
 
         // early listeners that we kept are now being subscribed to
         // the real service
         for (const [key, values] of earlyListeners) {
-          const candidate = <Event<any>>(<any>result)[key];
-          if (typeof candidate === "function") {
+          const candidate: unknown = Reflect.get(result, key);
+          if (isEvent(candidate)) {
             for (const value of values) {
               value.disposable = candidate.apply(result, value.listener);
             }
@@ -451,8 +464,9 @@ export class InstantiationService implements IInstantiationService {
         disposeBucket.add(result);
         return result;
       });
-      return <T>new Proxy(Object.create(null), {
-        get(target: any, key: PropertyKey): unknown {
+      const target: Record<PropertyKey, unknown> = { __proto__: null };
+      return new Proxy(target, {
+        get(target, key): unknown {
           if (!idle.isInitialized) {
             // looks like an event
             if (
@@ -464,11 +478,25 @@ export class InstantiationService implements IInstantiationService {
                 list = new LinkedList();
                 earlyListeners.set(key, list);
               }
-              const event: Event<any> = (callback, thisArg, disposables) => {
+              const event: Event<unknown> = (
+                callback,
+                thisArg,
+                disposables,
+              ) => {
                 if (idle.isInitialized) {
-                  return idle.value[key](callback, thisArg, disposables);
+                  const service = idle.value;
+                  const candidate: unknown = Reflect.get(service, key);
+                  if (!isEvent(candidate)) {
+                    throw new TypeError(`Expected event ${key}`);
+                  }
+                  return candidate.call(
+                    service,
+                    callback,
+                    thisArg,
+                    disposables,
+                  );
                 } else {
-                  const entry: EaryListenerData = {
+                  const entry: EarlyListenerData = {
                     listener: [callback, thisArg, disposables],
                     disposable: undefined,
                   };
@@ -491,20 +519,26 @@ export class InstantiationService implements IInstantiationService {
 
           // create value
           const obj = idle.value;
-          let prop = obj[key];
+          const prop: unknown = Reflect.get(obj, key);
           if (typeof prop !== "function") {
             return prop;
           }
-          prop = prop.bind(obj);
-          target[key] = prop;
-          return prop;
+          const bound: unknown = prop.bind(obj);
+          target[key] = bound;
+          return bound;
         },
-        set(_target: T, p: PropertyKey, value: any): boolean {
-          idle.value[p] = value;
-          return true;
+        set(_target, p, value: unknown): boolean {
+          return Reflect.set(idle.value, p, value);
         },
-        getPrototypeOf(_target: T) {
-          return ctor.prototype;
+        getPrototypeOf(): object | null {
+          const prototype: unknown = Reflect.get(ctor, "prototype");
+          if (
+            typeof prototype === "object" ||
+            typeof prototype === "function"
+          ) {
+            return prototype;
+          }
+          throw new TypeError("Invalid service prototype");
         },
       });
     }
@@ -542,7 +576,10 @@ export class Trace {
     }
   })();
 
-  static traceInvocation(_enableTracing: boolean, ctor: any): Trace {
+  static traceInvocation(
+    _enableTracing: boolean,
+    ctor: { readonly name: string },
+  ): Trace {
     return !_enableTracing
       ? Trace._None
       : new Trace(
@@ -551,7 +588,10 @@ export class Trace {
         );
   }
 
-  static traceCreation(_enableTracing: boolean, ctor: any): Trace {
+  static traceCreation(
+    _enableTracing: boolean,
+    ctor: { readonly name: string },
+  ): Trace {
     return !_enableTracing
       ? Trace._None
       : new Trace(TraceType.Creation, ctor.name);
@@ -559,14 +599,14 @@ export class Trace {
 
   private static _totals: number = 0;
   private readonly _start: number = Date.now();
-  private readonly _dep: [ServiceIdentifier<any>, boolean, Trace?][] = [];
+  private readonly _dep: [ServiceIdentifier<unknown>, boolean, Trace?][] = [];
 
   private constructor(
     readonly type: TraceType,
     readonly name: string | null,
   ) {}
 
-  branch(id: ServiceIdentifier<any>, first: boolean): Trace {
+  branch(id: ServiceIdentifier<unknown>, first: boolean): Trace {
     const child = new Trace(TraceType.Branch, id.toString());
     this._dep.push([id, first, child]);
     return child;
@@ -584,13 +624,13 @@ export class Trace {
       for (const [id, first, child] of trace._dep) {
         if (first && child) {
           causedCreation = true;
-          res.push(`${prefix}CREATES -> ${id}`);
+          res.push(`${prefix}CREATES -> ${String(id)}`);
           const nested = printChild(n + 1, child);
           if (nested) {
             res.push(nested);
           }
         } else {
-          res.push(`${prefix}uses -> ${id}`);
+          res.push(`${prefix}uses -> ${String(id)}`);
         }
       }
       return res.join("\n");

@@ -24,7 +24,7 @@ import {
 } from "../../../src/instantiation/common/instantiationService.js";
 import { ServiceCollection } from "../../../src/instantiation/common/serviceCollection.js";
 
-type Constructor<T> = ConstructorParameters<typeof SyncDescriptor<T>>[0];
+type Constructor<T> = new (...args: never[]) => T;
 type Method = (...args: never[]) => unknown;
 type StubResult<V> = V extends Method | Constructor<unknown>
   ? sinon.SinonSpy

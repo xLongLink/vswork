@@ -5,33 +5,14 @@
 
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import * as descriptors from "./descriptors.js";
+import * as _util from "./instantiationUtil.js";
 import { ServiceCollection } from "./serviceCollection.js";
 
-// ------ internal util
-
-export namespace _util {
-  export const serviceIds = new Map<string, ServiceIdentifier<any>>();
-
-  export const DI_TARGET = "$di$target";
-  export const DI_DEPENDENCIES = "$di$dependencies";
-
-  export function getServiceDependencies(
-    ctor: DI_TARGET_OBJ,
-  ): { id: ServiceIdentifier<any>; index: number }[] {
-    return ctor[DI_DEPENDENCIES] || [];
-  }
-
-  export interface DI_TARGET_OBJ extends Function {
-    [DI_TARGET]: Function;
-    [DI_DEPENDENCIES]: { id: ServiceIdentifier<any>; index: number }[];
-  }
-}
-
-// --- interfaces ------
+export { _util };
 
 export type BrandedService = { _serviceBrand: undefined };
 
-export interface IConstructorSignature<T, Args extends any[] = []> {
+export interface IConstructorSignature<T, Args extends unknown[] = []> {
   new <Services extends BrandedService[]>(...args: [...Args, ...Services]): T;
 }
 
@@ -47,7 +28,7 @@ export const IInstantiationService = createDecorator<IInstantiationService>(
  * Given a list of arguments as a tuple, attempt to extract the leading, non-service arguments
  * to their own tuple.
  */
-export type GetLeadingNonServiceArgs<TArgs extends any[]> = TArgs extends []
+export type GetLeadingNonServiceArgs<TArgs extends unknown[]> = TArgs extends []
   ? []
   : TArgs extends [...infer TFirst, BrandedService]
     ? GetLeadingNonServiceArgs<TFirst>
@@ -61,7 +42,7 @@ export interface IInstantiationService {
    */
   createInstance<T>(descriptor: descriptors.SyncDescriptor0<T>): T;
   createInstance<
-    Ctor extends new (...args: any[]) => unknown,
+    Ctor extends new (...args: never[]) => unknown,
     R extends InstanceType<Ctor>,
   >(
     ctor: Ctor,
@@ -71,7 +52,7 @@ export interface IInstantiationService {
   /**
    * Calls a function with a service accessor.
    */
-  invokeFunction<R, TS extends any[] = []>(
+  invokeFunction<R, TS extends unknown[] = []>(
     fn: (accessor: ServicesAccessor, ...args: TS) => R,
     ...args: TS
   ): R;
@@ -103,39 +84,51 @@ export interface IInstantiationService {
  * Identifies a service of type `T`.
  */
 export interface ServiceIdentifier<T> {
-  (...args: any[]): void;
+  (
+    target: _util.DI_TARGET_OBJ,
+    key: string | symbol | undefined,
+    index: number,
+  ): void;
   type: T;
 }
 
 function storeServiceDependency(
   id: ServiceIdentifier<unknown>,
-  target: Function,
+  target: _util.DI_TARGET_OBJ,
   index: number,
 ): void {
-  if ((target as _util.DI_TARGET_OBJ)[_util.DI_TARGET] === target) {
-    (target as _util.DI_TARGET_OBJ)[_util.DI_DEPENDENCIES].push({ id, index });
+  const dependencies = target[_util.DI_DEPENDENCIES];
+  if (target[_util.DI_TARGET] === target && dependencies) {
+    dependencies.push({ id, index });
   } else {
-    (target as _util.DI_TARGET_OBJ)[_util.DI_DEPENDENCIES] = [{ id, index }];
-    (target as _util.DI_TARGET_OBJ)[_util.DI_TARGET] = target;
+    target[_util.DI_DEPENDENCIES] = [{ id, index }];
+    target[_util.DI_TARGET] = target;
   }
 }
 
 /**
  * The *only* valid way to create a {{ServiceIdentifier}}.
  */
-export function createDecorator<T>(serviceId: string): ServiceIdentifier<T> {
-  if (_util.serviceIds.has(serviceId)) {
-    return _util.serviceIds.get(serviceId)!;
+export function createDecorator<T>(serviceId: string): ServiceIdentifier<T>;
+export function createDecorator(serviceId: string): ServiceIdentifier<unknown> {
+  const existing = _util.serviceIds.get(serviceId);
+  if (existing) {
+    return existing;
   }
 
-  const id = function (target: Function, key: string, index: number) {
+  function id(
+    target: _util.DI_TARGET_OBJ,
+    _key: string | symbol | undefined,
+    index: number,
+  ) {
     if (arguments.length !== 3) {
       throw new Error(
         "@IServiceName-decorator can only be used to decorate a parameter",
       );
     }
     storeServiceDependency(id, target, index);
-  } as ServiceIdentifier<T>;
+  }
+  id.type = undefined;
 
   id.toString = () => serviceId;
 
