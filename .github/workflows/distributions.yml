@@ -51,11 +51,14 @@ jobs:
       - run: |
           bun run build:client
           test -s dist/client/index.html
+          cmp LICENSE dist/client/LICENSE
           bun run build:server
+          cmp LICENSE dist/server/LICENSE
           dist/server/bin/work-server --version
           test ! -e dist/server/out/vs/code/browser
       - if: github.ref_type != 'tag'
         run: |
           bun run build:server:web
+          cmp LICENSE dist/server-web/LICENSE
           bun run build:docker --reuse --tag vswork:test
           bash build/docker/test.sh

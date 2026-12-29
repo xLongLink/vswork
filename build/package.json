@@ -6,8 +6,7 @@
     "@types/node": "24.x",
     "@typescript/native": "npm:typescript@7.1.0-dev.20261105.1",
     "jsonc-parser": "3.3.1",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "yaml": "2.9.0"
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "type": "module",
   "scripts": {

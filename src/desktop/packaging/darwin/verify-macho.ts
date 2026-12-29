@@ -8,6 +8,7 @@ import { readdir, realpath, stat } from 'fs/promises';
 import path from 'path';
 
 import { createGlobFilter } from '@vswork/core/build/glob.ts';
+import { $, file as bunFile } from 'bun';
 
 const MACHO_PREFIX = 'Mach-O ';
 const MACHO_64_MAGIC_LE = 0xfeedfacf;
@@ -34,7 +35,7 @@ const isFileSkipped = createGlobFilter(
 async function validArchitecture(file: string, arch: string): Promise<boolean> {
     const entrySize = 20;
     const header = Buffer.from(
-        await Bun.file(file)
+        await bunFile(file)
             .slice(0, 8 + 2 * entrySize)
             .bytes()
     );
@@ -52,7 +53,7 @@ async function validArchitecture(file: string, arch: string): Promise<boolean> {
         return true;
     }
     // Java class files share the universal binary magic number.
-    const kind = await Bun.$`file --brief --no-pad ${file}`.text();
+    const kind = await $`file --brief --no-pad ${file}`.text();
     if (!kind.startsWith(MACHO_PREFIX)) {
         return true;
     }
