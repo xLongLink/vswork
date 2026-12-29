@@ -653,7 +653,7 @@ export class FindWidget extends Widget implements IOverlayWidget, IVerticalSashL
         this._toggleReplaceBtn.setEnabled(this._isVisible && canReplace);
     }
 
-    private _revealTimeouts: Timeout[] = [];
+    private _revealTimeouts: ReturnType<typeof setTimeout>[] = [];
 
     private _reveal(): void {
         this._revealTimeouts.forEach((e) => {

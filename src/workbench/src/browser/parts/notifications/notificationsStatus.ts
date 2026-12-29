@@ -289,7 +289,7 @@ export class NotificationsStatus extends Disposable {
 
         // Create new
         let statusMessageEntry: IStatusbarEntryAccessor;
-        let showHandle: Timeout | undefined = setTimeout(() => {
+        let showHandle: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
             statusMessageEntry = this.statusbarService.addEntry(
                 { name: localize('status.message', 'Status Message'), text: message, ariaLabel: message },
                 'status.message',
@@ -300,7 +300,7 @@ export class NotificationsStatus extends Disposable {
         }, showAfter);
 
         // Dispose function takes care of timeouts and actual entry
-        let hideHandle: Timeout | undefined;
+        let hideHandle: ReturnType<typeof setTimeout> | undefined;
         const statusMessageDispose = {
             dispose: () => {
                 if (showHandle) {

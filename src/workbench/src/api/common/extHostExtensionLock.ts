@@ -73,7 +73,7 @@ export class ExtensionLock {
         this._extensionId = extensionId.value;
     }
 
-    async withLock<R>(task: (token: vscode.CancellationToken) => Thenable<R>): Promise<R> {
+    async withLock<R>(task: (token: vscode.CancellationToken) => PromiseLike<R>): Promise<R> {
         const callId = await this._acquire();
 
         const cancellation = new CancellationTokenSource();

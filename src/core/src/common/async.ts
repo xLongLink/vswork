@@ -203,7 +203,7 @@ export function raceTimeout<T>(promise: Promise<T>, timeout: number, onTimeout?:
     ]);
 }
 
-export function asPromise<T>(callback: () => T | Thenable<T>): Promise<T> {
+export function asPromise<T>(callback: () => T | PromiseLike<T>): Promise<T> {
     return new Promise<T>((resolve, reject) => {
         const item = callback();
         if (isThenable<T>(item)) {
@@ -580,7 +580,7 @@ export class Barrier {
  * time or when open is called explicitly
  */
 export class AutoOpenBarrier extends Barrier {
-    private readonly _timeout: Timeout;
+    private readonly _timeout: ReturnType<typeof setTimeout>;
 
     constructor(autoOpenTimeMs: number) {
         super();
@@ -667,7 +667,7 @@ export const MAX_TIMEOUT_DELAY = 2 ** 31 - 1; // ~24.8 days
  */
 export function disposableLongTimeout(handler: () => void, timeout: number, store?: DisposableStore): IDisposable {
     const target = Date.now() + timeout;
-    let timer: Timeout;
+    let timer: ReturnType<typeof setTimeout>;
 
     const arm = () => {
         const remaining = target - Date.now();
@@ -1115,7 +1115,7 @@ export class TaskQueue {
 }
 
 export class TimeoutTimer implements IDisposable {
-    private _token: Timeout | undefined;
+    private _token: ReturnType<typeof setTimeout> | undefined;
     private _isDisposed = false;
 
     constructor();
@@ -1202,7 +1202,7 @@ export class IntervalTimer implements IDisposable {
 export class RunOnceScheduler<Runner extends (...args: never[]) => unknown = () => unknown> implements IDisposable {
     protected runner: Runner | null;
 
-    private timeoutToken: Timeout | undefined;
+    private timeoutToken: ReturnType<typeof setTimeout> | undefined;
     private timeout: number;
     private timeoutHandler: () => void;
 
@@ -1286,7 +1286,7 @@ export class ProcessTimeRunOnceScheduler {
     private timeout: number;
 
     private counter: number;
-    private intervalToken: Timeout | undefined;
+    private intervalToken: ReturnType<typeof setInterval> | undefined;
     private intervalHandler: () => void;
 
     constructor(runner: () => void, delay: number) {
@@ -1519,7 +1519,12 @@ export interface IdleDeadline {
     timeRemaining(): number;
 }
 
-type IdleApi = Pick<typeof globalThis, 'requestIdleCallback' | 'cancelIdleCallback'>;
+interface IdleApi {
+    requestIdleCallback(callback: (idle: IdleDeadline) => void, options?: { timeout: number }): number;
+    cancelIdleCallback(handle: number): void;
+}
+
+const idleTarget: typeof globalThis & Partial<IdleApi> = globalThis;
 
 /**
  * Execute the callback the next time the browser is idle, returning an
@@ -1542,69 +1547,53 @@ type IdleApi = Pick<typeof globalThis, 'requestIdleCallback' | 'cancelIdleCallba
  * **Note** that there is `dom.ts#runWhenWindowIdle` which is better suited when running inside a browser
  * context
  */
-export let runWhenGlobalIdle: (callback: (idle: IdleDeadline) => void, timeout?: number) => IDisposable;
+export function runWhenGlobalIdle(callback: (idle: IdleDeadline) => void, timeout?: number): IDisposable {
+    return _runWhenIdle(idleTarget, callback, timeout);
+}
 
-export let _runWhenIdle: (
-    targetWindow: IdleApi,
+export let _runWhenIdle = (
+    targetWindow: Partial<IdleApi>,
     callback: (idle: IdleDeadline) => void,
     timeout?: number
-) => IDisposable;
-
-(function () {
-    if (typeof globalThis.requestIdleCallback !== 'function' || typeof globalThis.cancelIdleCallback !== 'function') {
-        _runWhenIdle = (_targetWindow, runner, _timeout?) => {
-            setTimeout0(() => {
-                if (disposed) {
-                    return;
-                }
-                const end = Date.now() + 15; // one frame at 64fps
-                const deadline: IdleDeadline = {
-                    didTimeout: true,
-                    timeRemaining() {
-                        return Math.max(0, end - Date.now());
-                    }
-                };
-                runner(Object.freeze(deadline));
-            });
-            let disposed = false;
-            return {
-                dispose() {
-                    if (disposed) {
-                        return;
-                    }
+): IDisposable => {
+    const { requestIdleCallback, cancelIdleCallback } = targetWindow;
+    if (typeof requestIdleCallback === 'function' && typeof cancelIdleCallback === 'function') {
+        const handle = requestIdleCallback.call(
+            targetWindow,
+            callback,
+            typeof timeout === 'number' ? { timeout } : undefined
+        );
+        let disposed = false;
+        return {
+            dispose() {
+                if (!disposed) {
                     disposed = true;
+                    cancelIdleCallback.call(targetWindow, handle);
                 }
-            };
-        };
-    } else {
-        _runWhenIdle = (targetWindow, runner, timeout) => {
-            const handle: number = targetWindow.requestIdleCallback(
-                runner,
-                typeof timeout === 'number' ? { timeout } : undefined
-            );
-            let disposed = false;
-            return {
-                dispose() {
-                    if (disposed) {
-                        return;
-                    }
-                    disposed = true;
-                    targetWindow.cancelIdleCallback(handle);
-                }
-            };
+            }
         };
     }
-    runWhenGlobalIdle = (runner, timeout) => _runWhenIdle(globalThis, runner, timeout);
-})();
+
+    let disposed = false;
+    setTimeout0(() => {
+        if (disposed) {
+            return;
+        }
+        const end = Date.now() + 15; // one frame at 64fps
+        callback(Object.freeze({ didTimeout: true, timeRemaining: () => Math.max(0, end - Date.now()) }));
+    });
+    return {
+        dispose() {
+            disposed = true;
+        }
+    };
+};
 
 export function installFakeRunWhenIdle(fakeImpl: typeof _runWhenIdle): IDisposable {
     const origRunWhenIdle = _runWhenIdle;
-    const origRunWhenGlobalIdle = runWhenGlobalIdle;
     _runWhenIdle = fakeImpl;
-    runWhenGlobalIdle = (runner, timeout) => fakeImpl(globalThis, runner, timeout);
     return toDisposable(() => {
         _runWhenIdle = origRunWhenIdle;
-        runWhenGlobalIdle = origRunWhenGlobalIdle;
     });
 }
 
@@ -1616,7 +1605,7 @@ export abstract class AbstractIdleValue<T> {
     private _value?: T;
     private _error: unknown;
 
-    constructor(targetWindow: IdleApi, executor: () => T) {
+    constructor(targetWindow: Partial<IdleApi>, executor: () => T) {
         this._executor = () => {
             try {
                 this._value = executor();
@@ -1657,7 +1646,7 @@ export abstract class AbstractIdleValue<T> {
  */
 export class GlobalIdleValue<T> extends AbstractIdleValue<T> {
     constructor(executor: () => T) {
-        super(globalThis, executor);
+        super(idleTarget, executor);
     }
 }
 

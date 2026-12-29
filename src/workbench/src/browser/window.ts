@@ -205,7 +205,7 @@ export abstract class BaseWindow extends Disposable {
                 let didClear = false;
 
                 const handle = (
-                    window as { vscodeOriginalSetTimeout?: typeof window.setTimeout }
+                    window as { vscodeOriginalSetTimeout?: typeof originalSetTimeout }
                 ).vscodeOriginalSetTimeout?.apply(this, [
                     (...args: unknown[]) => {
                         if (didClear) {
@@ -220,7 +220,7 @@ export abstract class BaseWindow extends Disposable {
                 const timeoutDisposable = toDisposable(() => {
                     didClear = true;
                     (
-                        window as { vscodeOriginalClearTimeout?: typeof window.clearTimeout }
+                        window as { vscodeOriginalClearTimeout?: typeof originalClearTimeout }
                     ).vscodeOriginalClearTimeout?.apply(this, [handle]);
                     timeoutDisposables.delete(timeoutDisposable);
                     // Remove from the window's DisposableStore without re-disposing (we're already inside dispose)

@@ -87,8 +87,8 @@ export class PtyHostService extends Disposable implements IPtyHostService {
     private _wasQuitRequested = false;
     private _restartCount = 0;
     private _isResponsive = true;
-    private _heartbeatFirstTimeout?: Timeout;
-    private _heartbeatSecondTimeout?: Timeout;
+    private _heartbeatFirstTimeout?: ReturnType<typeof setTimeout>;
+    private _heartbeatSecondTimeout?: ReturnType<typeof setTimeout>;
 
     private readonly _onPtyHostExit = this._register(new Emitter<number | null>());
     readonly onPtyHostExit = this._onPtyHostExit.event;

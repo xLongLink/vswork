@@ -124,7 +124,7 @@ export class NodeSocket implements ISocket {
     private readonly _errorListener: (err: NodeJS.ErrnoException) => void;
     private readonly _closeListener: (hadError: boolean) => void;
     private readonly _endListener: () => void;
-    private _endTimeoutHandle: Timeout | undefined;
+    private _endTimeoutHandle: ReturnType<typeof setTimeout> | undefined;
     private _canWrite = true;
 
     public traceSocketEvent(type: SocketDiagnosticsEventType, data?: unknown): void {

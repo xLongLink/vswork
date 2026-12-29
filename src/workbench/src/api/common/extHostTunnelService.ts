@@ -93,9 +93,9 @@ export class ExtHostTunnelService extends Disposable implements IExtHostTunnelSe
               tunnelOptions: TunnelOptions,
               tunnelCreationOptions: TunnelCreationOptions,
               token?: vscode.CancellationToken
-          ) => Thenable<vscode.Tunnel | undefined> | undefined)
+          ) => PromiseLike<vscode.Tunnel | undefined> | undefined)
         | undefined;
-    private _showCandidatePort: (host: string, port: number, detail: string) => Thenable<boolean> = () => {
+    private _showCandidatePort: (host: string, port: number, detail: string) => PromiseLike<boolean> = () => {
         return Promise.resolve(true);
     };
     private _extensionTunnels: Map<string, Map<number, { tunnel: vscode.Tunnel; disposeListener: IDisposable }>> =

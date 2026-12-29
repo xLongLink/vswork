@@ -90,7 +90,7 @@ export class ExtensionsLifecycle extends Disposable {
     ): Promise<void> {
         return new Promise<void>((c, e) => {
             const extensionLifecycleProcess = this.start(lifecycleHook, lifecycleType, args, extension);
-            let timeoutHandler: Timeout | null;
+            let timeoutHandler: ReturnType<typeof setTimeout> | null;
 
             const onexit = (error?: string) => {
                 if (timeoutHandler) {

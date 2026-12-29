@@ -98,7 +98,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
     private readonly _proxy: MainThreadLanguageModelToolsShape;
     private readonly _tokenCountFuncs = new Map<
         /* call ID */ string,
-        (text: string, token?: vscode.CancellationToken) => Thenable<number>
+        (text: string, token?: vscode.CancellationToken) => PromiseLike<number>
     >();
 
     /** A map of all known tools, from other EHs or registered in vscode core */

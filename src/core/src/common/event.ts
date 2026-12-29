@@ -359,7 +359,7 @@ export const Event = (() => {
     ): Event<O> {
         let subscription: IDisposable = Disposable.None;
         let output: O | undefined = undefined;
-        let handle: Timeout | undefined | null = undefined;
+        let handle: ReturnType<typeof setTimeout> | undefined | null = undefined;
         let numDebouncedCalls = 0;
         let doFire: (() => void) | undefined;
 
@@ -502,7 +502,7 @@ export const Event = (() => {
     ): Event<O> {
         let subscription: IDisposable;
         let output: O | undefined = undefined;
-        let handle: Timeout | undefined = undefined;
+        let throttling = false;
         let numThrottledCalls = 0;
 
         const options: EmitterOptions | undefined = {
@@ -513,36 +513,26 @@ export const Event = (() => {
                     output = merge(output, cur);
 
                     // If not currently throttling, fire immediately if leading is enabled
-                    if (handle === undefined) {
+                    if (!throttling) {
                         if (leading) {
                             emitter.fire(output);
                             output = undefined;
                             numThrottledCalls = 0;
                         }
 
-                        // Set up the throttle period
+                        throttling = true;
+                        const finish = () => {
+                            if (trailing && numThrottledCalls > 0) {
+                                emitter.fire(output!);
+                            }
+                            output = undefined;
+                            throttling = false;
+                            numThrottledCalls = 0;
+                        };
                         if (typeof delay === 'number') {
-                            handle = setTimeout(() => {
-                                // Fire on trailing edge if there were calls during throttle period
-                                if (trailing && numThrottledCalls > 0) {
-                                    emitter.fire(output!);
-                                }
-                                output = undefined;
-                                handle = undefined;
-                                numThrottledCalls = 0;
-                            }, delay);
+                            setTimeout(finish, delay);
                         } else {
-                            // Use a special marker to indicate microtask is pending
-                            handle = 0 as unknown as Timeout;
-                            queueMicrotask(() => {
-                                // Fire on trailing edge if there were calls during throttle period
-                                if (trailing && numThrottledCalls > 0) {
-                                    emitter.fire(output!);
-                                }
-                                output = undefined;
-                                handle = undefined;
-                                numThrottledCalls = 0;
-                            });
+                            queueMicrotask(finish);
                         }
                     }
                     // If already throttling, just accumulate the value for trailing edge
@@ -1810,7 +1800,7 @@ export class PauseableEmitter<T> extends Emitter<T> {
 
 export class DebounceEmitter<T> extends PauseableEmitter<T> {
     private readonly _delay: number;
-    private _handle: Timeout | undefined;
+    private _handle: ReturnType<typeof setTimeout> | undefined;
 
     constructor(options: EmitterOptions & { merge: (input: T[]) => T; delay?: number }) {
         super(options);

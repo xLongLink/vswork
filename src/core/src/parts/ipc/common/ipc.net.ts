@@ -530,7 +530,7 @@ class ProtocolWriter {
         }
     }
 
-    private _writeNowTimeout: Timeout | null = null;
+    private _writeNowTimeout: ReturnType<typeof setTimeout> | null = null;
     private _scheduleWriting(): void {
         if (this._writeNowTimeout) {
             return;
@@ -851,14 +851,14 @@ export class PersistentProtocol implements IMessagePassingProtocol {
     private _outgoingUnackMsg: Queue<ProtocolMessage>;
     private _outgoingMsgId: number;
     private _outgoingAckId: number;
-    private _outgoingAckTimeout: Timeout | null;
+    private _outgoingAckTimeout: ReturnType<typeof setTimeout> | null;
 
     private _incomingMsgId: number;
     private _incomingAckId: number;
     private _incomingMsgLastTime: number;
-    private _incomingAckTimeout: Timeout | null;
+    private _incomingAckTimeout: ReturnType<typeof setTimeout> | null;
 
-    private _keepAliveInterval: Timeout | null;
+    private _keepAliveInterval: ReturnType<typeof setInterval> | null;
 
     private _lastReplayRequestTime: number;
     private _lastSocketTimeoutTime: number;

@@ -171,7 +171,7 @@ suite('DynamicAuthProvider', () => {
             override async withProgressFromSource<R>(
                 _source: string | INotificationSource,
                 _options: ProgressOptions,
-                task: (progress: Progress<IProgressStepDto>, token: CancellationToken) => Thenable<R>
+                task: (progress: Progress<IProgressStepDto>, token: CancellationToken) => PromiseLike<R>
             ): Promise<R> {
                 return task(new Progress<IProgressStepDto>(() => {}), CancellationToken.None);
             }

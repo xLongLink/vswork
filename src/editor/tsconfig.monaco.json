@@ -17,12 +17,9 @@
 		"skipLibCheck": true
 	},
 	"include": [
-		"../../src/typings/css.d.ts",
-		"../../src/typings/thenable.d.ts",
-		"../../src/typings/vscode-globals-product.d.ts",
-		"../../src/typings/vscode-globals-nls.d.ts",
-		"../../src/typings/editContext.d.ts",
-		"../../src/typings/base-common.d.ts",
+		"../../src/core/src/browser/css.d.ts",
+		"../../src/core/src/common/bootstrap.d.ts",
+		"../../src/core/src/browser/editContext.d.ts",
 		"../../src/editor/src/monaco.d.ts",
 		"../../src/editor/src/*",
 		"../../src/core/src/common/*",

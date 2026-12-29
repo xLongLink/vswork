@@ -611,7 +611,7 @@ export class TestItemCollection<T extends ITestItemLike> extends Disposable {
             }
         };
 
-        let r: Thenable<void> | undefined | void;
+        let r: PromiseLike<void> | undefined | void;
         try {
             r = this._resolveHandler(internal.actual === this.root ? undefined : internal.actual);
         } catch (err) {

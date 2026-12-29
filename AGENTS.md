@@ -44,7 +44,6 @@ vswork/                # Repository root
 │   ├── resources/     # Icons, launchers, completions, and README images
 │   ├── server/        # Remote server and server CLI
 │   ├── sessions/      # Sessions window and mobile application
-│   ├── typings/       # Shared ambient declarations
 │   ├── vscode-dts/    # Stable and proposed extension APIs
 │   ├── web/           # Browser entry points
 │   └── workbench/     # Workspace UI, contributions and extension host

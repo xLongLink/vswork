@@ -132,7 +132,7 @@ export class ExtHostDocumentSaveParticipant implements ExtHostDocumentSavePartic
         const event = Object.freeze<vscode.TextDocumentWillSaveEvent>({
             document,
             reason,
-            waitUntil(p: Thenable<unknown>) {
+            waitUntil(p: PromiseLike<unknown>) {
                 if (Object.isFrozen(promises)) {
                     throw illegalState('waitUntil can not be called async');
                 }

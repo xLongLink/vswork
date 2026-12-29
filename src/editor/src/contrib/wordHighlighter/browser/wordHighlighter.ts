@@ -361,7 +361,7 @@ class WordHighlighter {
     private workerRequestValue: ResourceMap<DocumentHighlight[]> = new ResourceMap();
 
     private lastCursorPositionChangeTime: number = 0;
-    private renderDecorationsTimer: Timeout | undefined = undefined;
+    private renderDecorationsTimer: ReturnType<typeof setTimeout> | undefined = undefined;
 
     private readonly _hasWordHighlights: IContextKey<boolean>;
     private _ignorePositionChangeEvent: boolean;

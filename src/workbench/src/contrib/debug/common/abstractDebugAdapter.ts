@@ -17,7 +17,7 @@ import { IDebugAdapter } from './debug.js';
 export abstract class AbstractDebugAdapter implements IDebugAdapter {
     private sequence: number;
     private pendingRequests = new Map<number, (e: DebugProtocol.Response) => void>();
-    private pendingRequestTimers = new Map<number, Timeout>();
+    private pendingRequestTimers = new Map<number, ReturnType<typeof setTimeout>>();
     private requestCallback: ((request: DebugProtocol.Request) => void) | undefined;
     private eventCallback: ((request: DebugProtocol.Event) => void) | undefined;
     private messageCallback: ((message: DebugProtocol.ProtocolMessage) => void) | undefined;

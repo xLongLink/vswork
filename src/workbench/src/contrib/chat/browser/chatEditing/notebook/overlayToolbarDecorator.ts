@@ -23,7 +23,7 @@ import { IModifiedFileEntryChangeHunk } from '../../../common/editing/chatEditin
 import { ICellDiffInfo } from './notebookCellChanges.js';
 
 export class OverlayToolbarDecorator extends Disposable {
-    private _timeout: Timeout | undefined = undefined;
+    private _timeout: ReturnType<typeof setTimeout> | undefined = undefined;
     private readonly overlayDisposables = this._register(new DisposableStore());
 
     constructor(

@@ -193,7 +193,7 @@ export class ExtHostCustomEditors implements extHostProtocol.ExtHostCustomEditor
         extHostProtocol.WebviewHandle,
         {
             readonly viewType: string;
-            readonly reveal: (version: number, id: number, preserveFocus: boolean) => Thenable<void> | void;
+            readonly reveal: (version: number, id: number, preserveFocus: boolean) => PromiseLike<void> | void;
             readonly disposables: DisposableStore;
         }
     >();

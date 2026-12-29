@@ -3,9 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// AMD2ESM migration relevant
-
 declare global {
+	// Bootstrap supplies translated messages before loading the application.
+	var _VSCODE_NLS_MESSAGES: string[];
+	var _VSCODE_NLS_LANGUAGE: string | undefined;
 
 	/**
 	 * Holds the file root for resources.
@@ -43,5 +44,4 @@ declare global {
 	var _VSCODE_USE_RELATIVE_IMPORTS: boolean | undefined;
 }
 
-// fake export to make global work
 export { };

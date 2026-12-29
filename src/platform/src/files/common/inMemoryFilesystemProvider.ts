@@ -388,7 +388,7 @@ export class InMemoryFileSystemProvider
     readonly onDidChangeFile: Event<readonly IFileChange[]> = this._onDidChangeFile.event;
 
     private _bufferedChanges: IFileChange[] = [];
-    private _fireSoonHandle?: Timeout;
+    private _fireSoonHandle?: ReturnType<typeof setTimeout>;
 
     watch(_resource: URI, _opts: IWatchOptions): IDisposable {
         // ignore, fires for all changes...

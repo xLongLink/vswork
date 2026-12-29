@@ -425,7 +425,7 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
         }
 
         // Help in case we fail to start it
-        let startupTimeoutHandle: Timeout | undefined;
+        let startupTimeoutHandle: ReturnType<typeof setTimeout> | undefined;
         if (
             (!this._environmentService.isBuilt && !this._environmentService.remoteAuthority) ||
             this._isExtensionDevHost
@@ -567,7 +567,7 @@ export class NativeLocalProcessExtensionHost extends Disposable implements IExte
         // 1) wait for the incoming `ready` event and send the initialization data.
         // 2) wait for the incoming `initialized` event.
         return new Promise<void>((resolve, reject) => {
-            let timeoutHandle: Timeout;
+            let timeoutHandle: ReturnType<typeof setTimeout>;
             const installTimeoutCheck = () => {
                 timeoutHandle = setTimeout(
                     reject,

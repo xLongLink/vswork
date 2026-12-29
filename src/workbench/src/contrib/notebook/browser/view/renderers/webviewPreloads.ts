@@ -503,7 +503,7 @@ function webviewPreloads(ctx: PreloadContext) {
         private readonly _observer: ResizeObserver;
 
         private readonly _observedElements = new WeakMap<Element, IObservedElement>();
-        private _outputResizeTimer: Timeout | undefined;
+        private _outputResizeTimer: ReturnType<typeof setTimeout> | undefined;
 
         constructor() {
             this._observer = new ResizeObserver((entries) => {
@@ -596,7 +596,13 @@ function webviewPreloads(ctx: PreloadContext) {
     const SUBPIXEL_SCROLL_TOLERANCE = 2;
 
     let recentScroll:
-        { element: Element; lastScrolledAt: number; previousDelta: number | undefined; timeout: Timeout } | undefined;
+        | {
+              element: Element;
+              lastScrolledAt: number;
+              previousDelta: number | undefined;
+              timeout: ReturnType<typeof setTimeout>;
+          }
+        | undefined;
 
     function clearRecentScroll(): void {
         if (recentScroll) {

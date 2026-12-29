@@ -24,7 +24,7 @@ export class LogsDataCleaner extends Disposable {
     }
 
     private cleanUpOldLogsSoon(): void {
-        let handle: Timeout | undefined = setTimeout(
+        let handle: ReturnType<typeof setTimeout> | undefined = setTimeout(
             handleAsync(async () => {
                 handle = undefined;
                 const stat = await this.fileService.resolve(dirname(this.environmentService.logsHome));

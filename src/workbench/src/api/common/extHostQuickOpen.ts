@@ -65,7 +65,7 @@ export interface ExtHostQuickOpen extends IDisposable {
     ): Promise<QuickPickItem | undefined>;
     showQuickPick(
         extension: IExtensionDescription,
-        itemsOrItemsPromise: readonly Item[] | Thenable<readonly Item[]>,
+        itemsOrItemsPromise: readonly Item[] | PromiseLike<readonly Item[]>,
         options?: QuickPickOptions,
         token?: CancellationToken
     ): Promise<Item | Item[] | undefined>;
@@ -101,7 +101,7 @@ export function createExtHostQuickOpen(
             | InputBoxValidationMessage
             | undefined
             | null
-            | Thenable<string | InputBoxValidationMessage | undefined | null>;
+            | PromiseLike<string | InputBoxValidationMessage | undefined | null>;
 
         private readonly _sessions = this._register(new DisposableMap<number, ExtHostQuickInput>());
 
@@ -133,7 +133,7 @@ export function createExtHostQuickOpen(
         ): Promise<QuickPickItem | undefined>;
         showQuickPick(
             extension: IExtensionDescription,
-            itemsOrItemsPromise: readonly Item[] | Thenable<readonly Item[]>,
+            itemsOrItemsPromise: readonly Item[] | PromiseLike<readonly Item[]>,
             options?: QuickPickOptions,
             token: CancellationToken = CancellationToken.None
         ): Promise<Item | Item[] | undefined> {
@@ -392,7 +392,7 @@ export function createExtHostQuickOpen(
         private readonly _onDidTriggerButtonEmitter = this._register(new Emitter<QuickInputButton>());
         private readonly _onDidHideEmitter = this._register(new Emitter<void>());
         private readonly _onDidDisposeEmitter = this._register(new Emitter<void>());
-        private _updateTimeout: Timeout | undefined;
+        private _updateTimeout: ReturnType<typeof setTimeout> | undefined;
         private _pendingUpdate: TransferQuickInput = { id: this._id };
 
         private _disposed = false;

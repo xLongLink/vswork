@@ -109,8 +109,8 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
     private readonly proxy: MainThreadOutputServiceShape;
 
     private readonly outputsLocation: URI;
-    private outputDirectoryPromise: Thenable<URI> | undefined;
-    private readonly extensionLogDirectoryCreationPromise = new ResourceMap<Thenable<void>>();
+    private outputDirectoryPromise: PromiseLike<URI> | undefined;
+    private readonly extensionLogDirectoryCreationPromise = new ResourceMap<PromiseLike<void>>();
     private readonly logOutputChannels = new ResourceMap<vscode.OutputChannel>();
     private namePool: number = 1;
 
@@ -265,7 +265,7 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
         return new ExtHostLogOutputChannel(id, name, logger, this.proxy, extension);
     }
 
-    private createExtensionLogDirectory(file: URI): Thenable<void> {
+    private createExtensionLogDirectory(file: URI): PromiseLike<void> {
         const extensionLogDirectory = this.extHostFileSystemInfo.extUri.dirname(file);
         let extensionLogDirectoryPromise = this.extensionLogDirectoryCreationPromise.get(extensionLogDirectory);
         if (!extensionLogDirectoryPromise) {

@@ -93,7 +93,7 @@ function extension(id = 'vscode.configuration-editing', isBuiltin = true): IExte
 }
 
 async function rejection(
-    promise: Thenable<unknown>
+    promise: PromiseLike<unknown>
 ): Promise<{ type: string; code?: string; status?: number; message: string }> {
     try {
         await promise;

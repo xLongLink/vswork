@@ -64,7 +64,6 @@ test('editor extraction copies runtime and type-only assets without modifying ex
     fs.mkdirSync(path.dirname(typings), { recursive: true });
     fs.writeFileSync(typings, 'export interface Parser {}');
     fs.mkdirSync(path.join(sourcesRoot, 'typings'), { recursive: true });
-    fs.writeFileSync(path.join(sourcesRoot, 'typings/css.d.ts'), '');
     fs.writeFileSync(
         path.join(sourcesRoot, 'typings/assets.d.ts'),
         `declare module '*.data' { export interface Payload { value: number } }`

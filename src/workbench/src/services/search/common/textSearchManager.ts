@@ -413,7 +413,7 @@ export class BatchedCollector<T> {
     private totalNumberCompleted = 0;
     private batch: T[] = [];
     private batchSize = 0;
-    private timeoutHandle: Timeout | undefined;
+    private timeoutHandle: ReturnType<typeof setTimeout> | undefined;
 
     constructor(
         private maxBatchSize: number,

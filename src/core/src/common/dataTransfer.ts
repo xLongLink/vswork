@@ -17,7 +17,7 @@ export interface IDataTransferFile {
 
 export interface IDataTransferItem {
     id?: string;
-    asString(): Thenable<string>;
+    asString(): PromiseLike<string>;
     asFile(): IDataTransferFile | undefined;
     value: unknown;
 }

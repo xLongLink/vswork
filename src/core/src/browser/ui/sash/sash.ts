@@ -498,7 +498,7 @@ export class Sash extends Disposable {
             )
         );
 
-        let doubleTapTimeout: Timeout | undefined = undefined;
+        let doubleTapTimeout: ReturnType<typeof setTimeout> | undefined = undefined;
         this._register(
             addDisposableListener(this.el, EventType.Tap, (event) => {
                 if (doubleTapTimeout) {

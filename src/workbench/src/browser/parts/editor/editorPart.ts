@@ -1642,8 +1642,8 @@ export class EditorPart extends Part<IEditorPartMemento> implements IEditorPart,
             })
         );
 
-        let horizontalOpenerTimeout: Timeout | undefined;
-        let verticalOpenerTimeout: Timeout | undefined;
+        let horizontalOpenerTimeout: ReturnType<typeof setTimeout> | undefined;
+        let verticalOpenerTimeout: ReturnType<typeof setTimeout> | undefined;
         let lastOpenHorizontalPosition: Position | undefined;
         let lastOpenVerticalPosition: Position | undefined;
         const openPartAtPosition = (position: Position) => {

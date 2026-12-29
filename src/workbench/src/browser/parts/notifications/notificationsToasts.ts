@@ -464,7 +464,7 @@ export class NotificationsToasts extends Themable implements INotificationsToast
         );
 
         // Install Timers to Purge Notification
-        let purgeTimeoutHandle: Timeout;
+        let purgeTimeoutHandle: ReturnType<typeof setTimeout>;
         let listener: IDisposable;
 
         const hideAfterTimeout = () => {

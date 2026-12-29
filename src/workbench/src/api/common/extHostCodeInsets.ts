@@ -104,7 +104,7 @@ export class ExtHostEditorInsets implements ExtHostEditorInsetsShape {
                 return onDidReceiveMessage.event;
             }
 
-            postMessage(message: unknown): Thenable<boolean> {
+            postMessage(message: unknown): PromiseLike<boolean> {
                 return proxy.$postMessage(handle, message);
             }
         })();

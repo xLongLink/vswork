@@ -12,6 +12,6 @@
 		"src/**/*",
 		"../../vscode-dts/vscode.d.ts",
 		"../../vscode-dts/vscode.proposed.profileContentHandlers.d.ts",
-		"../../typings/internal-github.d.ts",
+		"../../workbench/src/api/common/internal-github.d.ts",
 	]
 }

@@ -125,14 +125,14 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
     private static _lastKillOrStart = 0;
     private _exitCode: number | undefined;
     private _exitMessage: string | undefined;
-    private _closeTimeout: Timeout | undefined;
+    private _closeTimeout: ReturnType<typeof setTimeout> | undefined;
     private _ptyProcess: IPty | undefined;
     private _parentWindow: VSBuffer | undefined;
     private _currentTitle: string = '';
     private _processStartupComplete: Promise<void> | undefined;
     private _windowsShellHelper: WindowsShellHelper | undefined;
     private _childProcessMonitor: ChildProcessMonitor | undefined;
-    private _titleInterval: Timeout | undefined;
+    private _titleInterval: ReturnType<typeof setInterval> | undefined;
     private _delayedResizer: DelayedResizer | undefined;
     private readonly _initialCwd: string;
     private readonly _ptyOptions: IPtyForkOptions | IWindowsPtyForkOptions;
@@ -811,7 +811,7 @@ export class TerminalProcess extends Disposable implements ITerminalChildProcess
 class DelayedResizer extends Disposable {
     rows: number | undefined;
     cols: number | undefined;
-    private _timeout: Timeout;
+    private _timeout: ReturnType<typeof setTimeout>;
 
     private readonly _onTrigger = this._register(new Emitter<{ rows?: number; cols?: number }>());
     get onTrigger(): Event<{ rows?: number; cols?: number }> {

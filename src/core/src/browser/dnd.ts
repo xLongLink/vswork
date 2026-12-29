@@ -12,7 +12,7 @@ import { addDisposableListener } from './dom.js';
  *  dragover event for 800ms. If the drag is aborted before, the callback will not be triggered.
  */
 export class DelayedDragHandler extends Disposable {
-    private timeout: Timeout | undefined = undefined;
+    private timeout: ReturnType<typeof setTimeout> | undefined = undefined;
 
     constructor(container: HTMLElement, callback: () => void) {
         super();

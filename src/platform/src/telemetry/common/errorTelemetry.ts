@@ -125,7 +125,7 @@ export default abstract class BaseErrorTelemetry {
 
     private _telemetryService: ITelemetryService;
     private _flushDelay: number;
-    private _flushHandle: Timeout | undefined = undefined;
+    private _flushHandle: ReturnType<typeof setTimeout> | undefined = undefined;
     private _buffer: ErrorEvent[] = [];
     protected readonly _disposables = new DisposableStore();
 

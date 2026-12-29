@@ -173,7 +173,7 @@ export class ChatAgentResponseStream {
                 progress: IChatProgressDto,
                 task?: (
                     progress: vscode.Progress<vscode.ChatResponseWarningPart | vscode.ChatResponseReferencePart>
-                ) => Thenable<string | void>
+                ) => PromiseLike<string | void>
             ) => {
                 // Measure the time to the first progress update with real markdown content
                 if (
@@ -276,7 +276,7 @@ export class ChatAgentResponseStream {
                 },
                 progress(
                     value,
-                    task?: (progress: vscode.Progress<vscode.ChatResponseWarningPart>) => Thenable<string | void>
+                    task?: (progress: vscode.Progress<vscode.ChatResponseWarningPart>) => PromiseLike<string | void>
                 ) {
                     throwIfDone(this, 'progress');
                     const part = new extHostTypes.ChatResponseProgressPart2(value, task);
@@ -771,27 +771,27 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
         return Object.freeze({ uri: URI.revive(dto.uri) });
     }
 
-    provideCustomAgents(token: vscode.CancellationToken): Thenable<readonly vscode.ChatCustomAgent[]> {
+    provideCustomAgents(token: vscode.CancellationToken): PromiseLike<readonly vscode.ChatCustomAgent[]> {
         return this._customAgents.get(token);
     }
 
-    provideInstructions(token: vscode.CancellationToken): Thenable<readonly vscode.ChatInstruction[]> {
+    provideInstructions(token: vscode.CancellationToken): PromiseLike<readonly vscode.ChatInstruction[]> {
         return this._instructions.get(token);
     }
 
-    provideSkills(token: vscode.CancellationToken): Thenable<readonly vscode.ChatSkill[]> {
+    provideSkills(token: vscode.CancellationToken): PromiseLike<readonly vscode.ChatSkill[]> {
         return this._skills.get(token);
     }
 
-    provideSlashCommands(token: vscode.CancellationToken): Thenable<readonly vscode.ChatSlashCommand[]> {
+    provideSlashCommands(token: vscode.CancellationToken): PromiseLike<readonly vscode.ChatSlashCommand[]> {
         return this._slashCommands.get(token);
     }
 
-    provideHooks(token: vscode.CancellationToken): Thenable<readonly vscode.ChatHook[]> {
+    provideHooks(token: vscode.CancellationToken): PromiseLike<readonly vscode.ChatHook[]> {
         return this._hooks.get(token);
     }
 
-    providePlugins(token: vscode.CancellationToken): Thenable<readonly vscode.ChatPlugin[]> {
+    providePlugins(token: vscode.CancellationToken): PromiseLike<readonly vscode.ChatPlugin[]> {
         return this._plugins.get(token);
     }
 

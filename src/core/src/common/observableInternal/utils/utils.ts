@@ -42,7 +42,7 @@ export function debouncedObservable<T>(
     let hasValue = false;
     let lastValue: T | undefined;
 
-    let timeout: Timeout | undefined = undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined = undefined;
 
     return observableFromEvent<T, void>(
         undefined,
@@ -105,7 +105,7 @@ export function throttledObservable<T>(
     let hasValue = false;
     let lastValue: T | undefined;
 
-    let timeout: Timeout | undefined = undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined = undefined;
 
     return observableFromEvent<T, void>(
         undefined,
@@ -159,7 +159,7 @@ export function debouncedObservable2<T>(
     const s = observableSignal('handleTimeout');
 
     let currentValue: T | undefined = undefined;
-    let timeout: Timeout | undefined = undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined = undefined;
 
     const d = derivedOpts(
         {
@@ -204,7 +204,7 @@ export function wasEventTriggeredRecently(
 ): IObservable<boolean> {
     const observable = observableValue('triggeredRecently', false);
 
-    let timeout: Timeout | undefined = undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined = undefined;
 
     disposableStore.add(
         event(() => {

@@ -6,7 +6,7 @@
 import { IDisposable } from '../../../lifecycle.js';
 
 export class Debouncer implements IDisposable {
-    private _timeout: Timeout | undefined = undefined;
+    private _timeout: ReturnType<typeof setTimeout> | undefined = undefined;
 
     public debounce(fn: () => void, timeoutMs: number): void {
         if (this._timeout !== undefined) {
@@ -26,7 +26,7 @@ export class Debouncer implements IDisposable {
 }
 
 export class Throttler implements IDisposable {
-    private _timeout: Timeout | undefined = undefined;
+    private _timeout: ReturnType<typeof setTimeout> | undefined = undefined;
 
     public throttle(fn: () => void, timeoutMs: number): void {
         if (this._timeout === undefined) {

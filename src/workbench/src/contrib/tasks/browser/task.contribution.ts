@@ -90,7 +90,7 @@ export class TaskStatusBarContributions extends Disposable implements IWorkbench
 
     private _registerListeners(): void {
         let promise: Promise<void> | undefined = undefined;
-        let resolve: (value?: void | Thenable<void>) => void;
+        let resolve: (value?: void | PromiseLike<void>) => void;
         this._register(
             this._taskService.onDidStateChange((event) => {
                 if (event.kind === TaskEventKind.Changed) {

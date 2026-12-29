@@ -192,7 +192,7 @@ export class ProgressService extends Disposable implements IProgressService {
 
         const promise = callback(task[1]);
 
-        let delayHandle: Timeout | undefined = setTimeout(() => {
+        let delayHandle: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
             delayHandle = undefined;
             this.windowProgressStack.unshift(task);
             this.updateWindowProgress();
@@ -479,7 +479,7 @@ export class ProgressService extends Disposable implements IProgressService {
         };
 
         let notificationHandle: INotificationHandle | undefined;
-        let notificationTimeout: Timeout | undefined;
+        let notificationTimeout: ReturnType<typeof setTimeout> | undefined;
         let titleAndMessage: string | NotificationText | undefined; // hoisted to make sure a delayed notification shows the most recent message
 
         const updateNotification = (step?: IProgressStep): void => {
@@ -601,7 +601,7 @@ export class ProgressService extends Disposable implements IProgressService {
         promise: P
     ): void {
         let activityProgress: IDisposable;
-        let delayHandle: Timeout | undefined = setTimeout(() => {
+        let delayHandle: ReturnType<typeof setTimeout> | undefined = setTimeout(() => {
             delayHandle = undefined;
             const handle = this.activityService.showViewContainerActivity(viewletId, {
                 badge: new ProgressBadge(() => '')

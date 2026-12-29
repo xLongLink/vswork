@@ -374,7 +374,7 @@ function isErrorResponse(value: unknown): value is IRawPromiseErrorResponse['dat
 
 interface PendingRequest {
     request: IRawPromiseRequest | IRawEventListenRequest;
-    timeoutTimer: Timeout;
+    timeoutTimer: ReturnType<typeof setTimeout>;
 }
 
 export class ChannelServer<TContext = string> implements IChannelServer<TContext>, IDisposable {
