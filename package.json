@@ -173,6 +173,7 @@
     "@vscode/component-explorer": "^0.2.1-161",
     "@vscode/component-explorer-cli": "^0.2.1-163",
     "@vscode/test-cli": "^0.0.6",
+    "@vscode/test-electron": "^2.4.0",
     "@webgpu/types": "^0.1.66",
     "asar": "^3.0.3",
     "buffer": "^5.7.1",
