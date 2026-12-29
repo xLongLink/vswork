@@ -7,10 +7,9 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
-import { parseServerArgs, startServer } from '@vswork/build/startServer';
+import { parseServerArgs, startServer } from '@vswork/server/build/startServer.mts';
 import open from 'open';
-
-import { getBuiltInExtensions } from '../../extensions/build/builtInExtensions.mts';
+import { getBuiltInExtensions } from 'vscode-extensions/build/builtInExtensions.mts';
 
 const testWebLocation = createRequire(import.meta.url).resolve('@vscode/test-web');
 

@@ -37,7 +37,7 @@ export async function installRuntimes() {
         return;
     }
 
-    const { bunImage } = await import('../../../build/docker/bunImage.ts');
+    const { bunImage } = await import('../../../tools/install/bunImage.ts');
     const containerPlatform = process.env.VSCODE_REMOTE_DEPENDENCIES_CONTAINER_PLATFORM;
     const platform = containerPlatform ? ['--platform', containerPlatform] : [];
     const image = await bunImage(container, platform, true);

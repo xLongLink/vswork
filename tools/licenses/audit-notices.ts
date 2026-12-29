@@ -20,7 +20,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import { readBunLockfileImporters } from '../../build/lib/bunLock.ts';
+import { readBunLockfileImporters } from '../../src/core/build/bunLock.ts';
 import { type NoticeEntry, parseNoticeFile } from './parse-notices.ts';
 import { isRecord, parseArgs, readJsonObject, readRegistrations } from './utils.ts';
 

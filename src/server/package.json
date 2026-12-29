@@ -6,22 +6,23 @@
 		"./tests/*.js": "./tests/*.ts",
 		"./tests/*": "./tests/*",
 		"./*.js": "./src/*.ts",
-		"./*": "./src/*"
+		"./*": "./src/*",
+		"./build/startServer.mts": "./build/startServer.mts"
 	},
 	"scripts": {
-		"build": "bun build/index.ts build",
+		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun build/index.ts test",
+		"test": "bun ../../test/unit/component.mts node",
 		"lint": "bun run --cwd ../.. lint src/server",
 		"ci": "bun run check && bun run test",
-		"ci:electron": "bun build/index.ts ci:electron",
-		"clean": "bun build/index.ts clean",
+		"ci:electron": "bun ../../test/unit/component.mts electron",
+		"clean": "bun ../core/build/clean.ts",
 		"dev": "bun build/dev.mts",
-		"bundle": "bun run --cwd ../.. build/bundle/index.ts server",
-		"bundle:web": "bun run --cwd ../.. build/bundle/index.ts server-web",
-		"package": "bun ../../build/server/index.ts",
-		"package:web": "bun ../../build/server/index.ts --web",
-		"node": "bun ../../build/server/node.ts"
+		"bundle": "bun run --cwd ../.. src/workbench/build/bundle.ts server",
+		"bundle:web": "bun run --cwd ../.. src/workbench/build/bundle.ts server-web",
+		"package": "bun run --cwd ../.. build:server",
+		"package:web": "bun run --cwd ../.. build:server:web",
+		"node": "bun build/node.ts"
 	},
 	"dependencies": {
 		"@vswork/core": "workspace:*",
@@ -30,7 +31,7 @@
 		"minimist": "^1.2.8"
 	},
 	"devDependencies": {
-		"@vswork/build": "workspace:*",
+		"@vswork/desktop": "workspace:*",
 		"@vswork/web": "workspace:*",
 		"cookie": "^0.7.2",
 		"open": "^10.1.2"

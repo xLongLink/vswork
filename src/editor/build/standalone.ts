@@ -6,8 +6,8 @@
 import fs from 'fs';
 import path from 'path';
 
-import { scanDependencies } from '../../../build/lib/scanDependencies.ts';
 import { isObject, isStringArray, parseObject } from './json.ts';
+import { scanDependencies } from './scanDependencies.ts';
 import * as tss from './treeshaking.ts';
 
 export function extractEditor(

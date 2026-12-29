@@ -8,7 +8,7 @@ import { constants, mkdtempSync, statSync } from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
 
-import { downloadChromiumFile } from '../../../../../build/lib/chromiumSource.ts';
+import { downloadChromiumFile } from '../../../build/chromiumSource.ts';
 import { additionalDeps } from './dep-lists.ts';
 import type { DebianArchString } from './types.ts';
 

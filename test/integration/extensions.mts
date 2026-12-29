@@ -25,7 +25,7 @@ export const baseArgs = [
 ];
 const fromPath =
     process.env.INTEGRATION_TEST_ELECTRON_PATH ||
-    join(root, 'build/scripts', process.platform === 'win32' ? 'code.bat' : 'code.sh');
+    join(root, 'src/desktop/build', process.platform === 'win32' ? 'code.bat' : 'code.sh');
 
 function mocha(label: string) {
     const timeout = label === 'vscode-colorize-perf-tests' ? 6_000_000 : 60_000;

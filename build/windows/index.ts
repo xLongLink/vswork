@@ -2,8 +2,8 @@
 
 import { copyFile } from 'node:fs/promises';
 
-import { prepareInstaller } from '../shared/desktop.ts';
-import { buildWin32Setup, installUpdater } from './setup.ts';
+import { prepareInstaller } from '../../src/desktop/build/package.ts';
+import { buildWin32Setup, installUpdater } from '../../src/desktop/build/windows.ts';
 
 const { arch, destination } = await prepareInstaller('win32');
 await installUpdater(arch, destination);

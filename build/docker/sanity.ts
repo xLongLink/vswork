@@ -8,7 +8,7 @@ import path from 'node:path';
 
 import { $ } from 'bun';
 
-import { bunImage } from './bunImage.ts';
+import { bunImage } from '../../tools/install/bunImage.ts';
 
 const args = process.argv.slice(2);
 function option(name: string) {

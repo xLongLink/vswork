@@ -4,7 +4,7 @@ import { mkdtemp, rm, symlink } from 'node:fs/promises';
 
 import { $ } from 'bun';
 
-import { prepareInstaller } from '../shared/desktop.ts';
+import { prepareInstaller } from '../../src/desktop/build/package.ts';
 
 const { arch, destination } = await prepareInstaller('darwin');
 const image = `dist/VSWork-mac-${arch}.dmg`;

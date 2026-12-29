@@ -5,8 +5,8 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { electronExecutable } from '../../build/lib/electronVersion.ts';
-import { prepareLaunch } from '../../build/shared/launch.ts';
+import { electronExecutable } from '../../src/desktop/build/electronVersion.ts';
+import { prepareLaunch } from '../../src/desktop/build/launch.ts';
 import { ensureElectron } from '../unit/electron/run.mts';
 import { baseArgs, runExtensions } from './extensions.mts';
 

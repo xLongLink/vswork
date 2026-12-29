@@ -10,7 +10,6 @@ import * as os from 'node:os';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 
-import { getPinnedBunVersion } from '../../build/lib/toolchain.ts';
 import {
     isCloudSandbox,
     prepareCloudSandbox,
@@ -19,6 +18,7 @@ import {
 } from './cloudSandbox.ts';
 import { headerOverlayDir, readNativeBuildConfig } from './nativeBuildEnv.ts';
 import { getNodeGypHeadersDirectory } from './nodeGypHeaders.ts';
+import { getPinnedBunVersion } from './toolchain.ts';
 
 const root = fs.realpathSync.native(path.dirname(path.dirname(import.meta.dirname)));
 
@@ -83,7 +83,7 @@ function setupFingerprint(): string {
         JSON.stringify([process.env.GITHUB_ENVIRONMENT_ID, process.arch, getPinnedBunVersion(root)])
     );
     for (const file of [
-        'build/lib/toolchain.ts',
+        'tools/install/toolchain.ts',
         'tools/install/cloudSandbox.ts',
         'tools/install/cloudSandboxSetup.ts',
         'tools/install/nativeBuildEnv.ts',

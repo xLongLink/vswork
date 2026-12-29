@@ -65,7 +65,7 @@ Setup uses the frozen lockfiles and runs dependency scripts through Bun.
 
 [Development builds](build/index.ts) report file discovery, preparation, client, and extension times.
 Client and extension builds can run in parallel. Use the total for elapsed time.
-[Production bundles](build/bundle/index.ts) report entry points, localization, post-processing, source maps, and assets separately.
+[Production bundles](src/workbench/build/bundle.ts) report entry points, localization, post-processing, source maps, and assets separately.
 
 ### Build a distribution
 
@@ -103,8 +103,8 @@ For a same-origin reverse proxy, leave `remote-authority` empty and add `?remote
 
 Run `bun run --cwd src/editor test` to test the editor.
 Replace `editor` with the workspace name and `test` with `build`, `check`, `lint`, `clean`, or `ci`.
-The [workspace resolver](build/shared/layout.ts) follows production dependencies when staging bundles.
-The [CI selector](build/shared/affected.ts) follows dependencies in reverse to test affected consumers.
+The [workspace resolver](src/core/build/layout.ts) follows production dependencies when staging bundles.
+The [CI selector](.github/scripts/affected.ts) follows dependencies in reverse to test affected consumers.
 Shared changes trigger all component workflows.
 
 For Node and Electron workspaces, `ci` checks types and runs isolated Node tests.

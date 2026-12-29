@@ -20,7 +20,7 @@ export interface IAgentHostPolicySupport {
 
 /**
  * Agent Host enforcement status for every enterprise policy in
- * `build/lib/policies/policyData.jsonc`, keyed by policy name.
+ * `src/workbench/build/policies/policyData.jsonc`, keyed by policy name.
  *
  * Status describes the Copilot agent on a local Agent Host, which is the
  * candidate default replacement for Local. Differences for Claude, Codex, and

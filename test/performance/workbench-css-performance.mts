@@ -20,7 +20,7 @@ import { setTimeout as timeout } from 'node:timers/promises';
 
 import { type Browser, type CDPSession, chromium, type Page } from 'playwright-core';
 
-import { electronExecutable } from '../../build/lib/electronVersion.ts';
+import { electronExecutable } from '../../src/desktop/build/electronVersion.ts';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
 const options = parseArgs(process.argv.slice(2));

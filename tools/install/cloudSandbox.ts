@@ -9,8 +9,8 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import path from 'node:path';
 
-import { isExpectedElectronInstalled } from '../../build/lib/electronVersion.ts';
-import { getPinnedBunVersion } from '../../build/lib/toolchain.ts';
+import { isExpectedElectronInstalled } from '../../src/desktop/build/electronVersion.ts';
+import { getPinnedBunVersion } from './toolchain.ts';
 
 interface SandboxSetupOptions {
     env: NodeJS.ProcessEnv;

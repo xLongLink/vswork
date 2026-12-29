@@ -47,7 +47,7 @@ interface ExtensionConfigurationPolicyReferenceEntry {
 
 export class PolicyExportContribution extends Disposable implements IWorkbenchContribution {
     static readonly ID = 'workbench.contrib.policyExport';
-    static readonly DEFAULT_POLICY_EXPORT_PATH = 'build/lib/policies/policyData.jsonc';
+    static readonly DEFAULT_POLICY_EXPORT_PATH = 'src/workbench/build/policies/policyData.jsonc';
 
     constructor(
         @INativeEnvironmentService
@@ -128,7 +128,10 @@ export class PolicyExportContribution extends Disposable implements IWorkbenchCo
 
                     const policyPath =
                         process.env['DISTRO_PRODUCT_JSON'] ||
-                        join(this.nativeEnvironmentService.appRoot, 'build/lib/policies/extensionPolicies.json');
+                        join(
+                            this.nativeEnvironmentService.appRoot,
+                            'src/workbench/build/policies/extensionPolicies.json'
+                        );
                     const product = JSON.parse(
                         (await this.fileService.readFile(URI.file(policyPath))).value.toString()
                     ) as { extensionConfigurationPolicy?: unknown };

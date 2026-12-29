@@ -3,27 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as fs from 'fs';
-import * as path from 'path';
-import { Readable } from 'stream';
+import * as fs from 'node:fs';
+import path from 'node:path';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 
 import { $ } from 'bun';
 
 import product from '../../product.json' with { type: 'json' };
-import { prepareDistribution, webAssets } from '../bundle/distribution.ts';
-import { getBootstrapEntryPointsForTarget } from '../bundle/targets.ts';
-import { nodeModuleGlobs } from '../config/nodeModules.ts';
-import { readFiles, writeFiles } from '../lib/buildFiles.ts';
-import { readISODate } from '../lib/date.ts';
-import { getProductionDependencies, toPackagedLayout } from '../lib/dependencies.ts';
-import { filter, readManifest, rename, replace } from '../lib/fileTransforms.ts';
-import { inlineMeta } from '../lib/inlineMeta.ts';
-import { computeNLSMetadataHash } from '../lib/nlsMetadata.ts';
-import { getRipgrepExcludeFilter } from '../lib/ripgrep.ts';
-import { merge } from '../lib/streams.ts';
-import * as util from '../lib/util.ts';
-import { patchWin32Dependencies } from '../lib/win32Resources.ts';
-import { ensureNode } from './node.ts';
+import { type BuildFile, readFiles, removeOutput, writeFiles } from '../../src/core/build/buildFiles.ts';
+import { readISODate } from '../../src/core/build/date.ts';
+import { getProductionDependencies, toPackagedLayout } from '../../src/core/build/dependencies.ts';
+import { filter, packageFile, readManifest, updateDependencySourceMaps } from '../../src/core/build/fileTransforms.ts';
+import { computeNLSMetadataHash } from '../../src/core/build/nls/nlsMetadata.ts';
+import { nodeModuleGlobs } from '../../src/core/build/nodeModules.ts';
+import { merge } from '../../src/core/build/streams.ts';
+import { patchWin32Dependencies } from '../../src/desktop/build/win32Resources.ts';
+import { ensureNode } from '../../src/server/build/node.ts';
+import { prepareDistribution, webAssets } from '../../src/web/build/distribution.ts';
+import { inlineMeta } from '../../src/workbench/build/inlineMeta.ts';
+import { getRipgrepExcludeFilter } from '../../src/workbench/build/ripgrep.ts';
+import { getBootstrapEntryPointsForTarget } from '../../src/workbench/build/targets.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 const REMOTE_FOLDER = path.join(REPO_ROOT, 'build/runtimes/server');
@@ -31,15 +31,33 @@ const { platform, arch } = process;
 
 async function packageServer(target: 'server' | 'server-web', nodePath: string, destination: string) {
     const { commit, version, bundle: sourceFolderName } = await prepareDistribution(target);
-    await util.rimraf(destination);
+    await removeOutput(destination);
 
-    const src = readFiles(sourceFolderName + '/**', { base: '.' })
-        .pipe(
-            rename(function (path) {
-                path.dirname = path.dirname.replace(new RegExp('^' + sourceFolderName), 'out');
-            })
-        )
-        .pipe(util.setExecutableBit(['**/*.sh']));
+    const windows = platform === 'win32';
+    const suffix = windows ? '.cmd' : platform === 'darwin' ? '-darwin.sh' : '-linux.sh';
+    const executable = windows ? '.cmd' : '';
+    async function launcher(source: string, output: string) {
+        const script = await packageFile(`src/resources/server/bin/${source}${suffix}`, `bin/${output}`, {
+            VERSION: version,
+            COMMIT: commit ?? '',
+            APPNAME: product.applicationName
+        });
+        if (!windows) script.mode = 0o755;
+        return script;
+    }
+    const launchers = await Promise.all([
+        launcher('remote-cli/code', `remote-cli/${product.applicationName}${executable}`),
+        launcher('helpers/browser', windows ? 'helpers/browser.cmd' : 'helpers/browser.sh'),
+        launcher('code-server', `${product.serverApplicationName}${executable}`)
+    ]);
+    if (platform === 'linux')
+        launchers.push(await launcher('helpers/check-requirements', 'helpers/check-requirements.sh'));
+
+    const src = readFiles(sourceFolderName + '/**', { base: sourceFolderName }).map((file: BuildFile) => {
+        file.path = path.join(file.base, 'out', file.relative);
+        if (file.path.endsWith('.sh')) file.mode = 0o755;
+        return file;
+    });
 
     const localWorkspaceExtensions = fs
         .globSync('src/extensions/*/package.json', { cwd: REPO_ROOT })
@@ -90,43 +108,21 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
     const license = readFiles(['build/runtimes/server/LICENSE'], { base: 'build/runtimes/server', allowEmpty: true });
 
     const productionDependencies = getProductionDependencies(REMOTE_FOLDER);
-    const dependenciesSrc = productionDependencies
-        .map((d) => path.relative(REPO_ROOT, d.source))
-        .map((d) => [`${d}/**`, `!${d}/**/{test,tests}/**`, `!${d}/.bin/**`])
-        .flat();
-    const cleanedDeps = readFiles(dependenciesSrc, { base: 'build/runtimes/server', dot: true })
+    const dependenciesSrc = productionDependencies.flatMap(({ source }) => {
+        const dir = path.relative(REPO_ROOT, source);
+        return [`${dir}/**`, `!${dir}/**/{test,tests}/**`, `!${dir}/.bin/**`];
+    });
+    const deps = readFiles(dependenciesSrc, { base: 'build/runtimes/server', dot: true })
         .pipe(toPackagedLayout(productionDependencies))
         // filter out unnecessary files, no source maps in server build
         .pipe(filter(['**', '!**/package-lock.json', '!**/*.{js,css}.map']))
-        .pipe(filter(nodeModuleGlobs()));
-    const deps = cleanedDeps
+        .pipe(filter(nodeModuleGlobs()))
         .pipe(filter(getRipgrepExcludeFilter(platform, arch)))
-        .pipe(util.updateDependencySourceMaps());
+        .pipe(updateDependencySourceMaps());
 
     const node = readFiles(`${nodePath}/**`, { base: nodePath, dot: true });
 
-    const windows = platform === 'win32';
-    const suffix = windows ? '.cmd' : platform === 'darwin' ? '-darwin.sh' : '-linux.sh';
-    const executable = windows ? '.cmd' : '';
-    function launcher(source: string, output: string) {
-        const script = readFiles(`src/resources/server/bin/${source}${suffix}`, { base: '.' })
-            .pipe(replace('@@VERSION@@', version))
-            .pipe(replace('@@COMMIT@@', commit ?? ''))
-            .pipe(replace('@@APPNAME@@', product.applicationName))
-            .pipe(rename(`bin/${output}`));
-        return windows ? script : script.pipe(util.setExecutableBit());
-    }
-    const files = [
-        Readable.from([manifest, productFile]),
-        license,
-        sources,
-        deps,
-        node,
-        launcher('remote-cli/code', `remote-cli/${product.applicationName}${executable}`),
-        launcher('helpers/browser', windows ? 'helpers/browser.cmd' : 'helpers/browser.sh'),
-        launcher('code-server', `${product.serverApplicationName}${executable}`)
-    ];
-    if (platform === 'linux') files.push(launcher('helpers/check-requirements', 'helpers/check-requirements.sh'));
+    const files = [Readable.from([manifest, productFile, ...launchers]), license, sources, deps, node];
     if (target === 'server-web') {
         files.push(
             readFiles(
@@ -140,7 +136,7 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
         packageJson: manifest.contents.toString()
     });
 
-    await util.streamToPromise(result.pipe(writeFiles(destination)));
+    await pipeline(result, writeFiles(destination));
 }
 
 if (import.meta.main) {

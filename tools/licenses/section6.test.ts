@@ -22,7 +22,7 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-import { readBunSkippedPackages } from '../../build/lib/bunLock.ts';
+import { readBunSkippedPackages } from '../../src/core/build/bunLock.ts';
 import { getSection6SeedReason, isOsGatedShippedElsewhere, NPM_SHIPPED_OS, osAllows } from './scan-licenses.ts';
 
 let passed = 0;

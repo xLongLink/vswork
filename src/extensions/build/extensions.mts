@@ -7,17 +7,17 @@ import fs from 'fs';
 import { createRequire } from 'module';
 import path from 'path';
 
+import { getProductionDependencies } from '@vswork/core/build/dependencies.ts';
+import { createGlobFilter } from '@vswork/core/build/glob.ts';
+import { nodeModuleGlobs } from '@vswork/core/build/nodeModules.ts';
+import { runTypeScript } from '@vswork/core/build/typescript.ts';
 import * as jsoncParser from 'jsonc-parser';
 
-import { nodeModuleGlobs } from '../../../build/config/nodeModules.ts';
-import { getProductionDependencies } from '../../../build/lib/dependencies.ts';
-import { createGlobFilter } from '../../../build/lib/glob.ts';
-import { licenseSections } from '../../../build/lib/licenses.ts';
-import { runTypeScript } from '../../../build/lib/typescript.ts';
-import { listExtensionFiles } from '../../../build/lib/vsce.ts';
+import { licenseSections } from '../../../tools/licenses/licenses.ts';
 import { builtInExtensions, ensureBuiltInExtension, webBuiltInExtensions } from './builtInExtensions.mts';
 import { bundleExtensions, getBuildRootsForExtension } from './extensionMedia.mts';
 import { isJsonObject } from './json.mts';
+import { listExtensionFiles } from './vsce.mts';
 const require = createRequire(import.meta.url);
 
 const root = path.resolve(import.meta.dirname, '../../..');

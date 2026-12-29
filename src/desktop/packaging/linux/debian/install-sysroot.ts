@@ -8,8 +8,9 @@ import fs from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
 
-import { getElectronVersion } from '../../../../../build/lib/electronVersion.ts';
-import { fetchGithub, fetchUrl } from '../../../../../build/lib/fetch.ts';
+import { fetchGithub, fetchUrl } from '@vswork/core/build/fetch.ts';
+
+import { getElectronVersion } from '../../../build/electronVersion.ts';
 import type { DebianArchString } from './types.ts';
 
 // Based on https://source.chromium.org/chromium/chromium/src/+/main:build/linux/sysroot_scripts/install-sysroot.py.

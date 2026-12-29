@@ -6,7 +6,8 @@
 import fs from 'fs';
 import path from 'path';
 
-import log, { style } from '../../../build/lib/log.ts';
+import log, { style } from '@vswork/core/build/log.ts';
+
 import * as monacodts from './monaco-api.ts';
 
 const REPO_SRC_FOLDER = path.resolve(import.meta.dirname, '../..');

@@ -5,9 +5,10 @@
 
 import path from 'node:path';
 
-import { prepareLaunch } from '@vswork/build/launch';
-import { parseServerArgs, startServer } from '@vswork/build/startServer';
+import { prepareLaunch } from '@vswork/desktop/build/launch.ts';
 import open from 'open';
+
+import { parseServerArgs, startServer } from './startServer.mts';
 
 const entryPoint = path.join(import.meta.dirname, '../../../out/server-main.js');
 

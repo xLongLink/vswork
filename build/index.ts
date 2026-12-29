@@ -9,16 +9,10 @@ import { parseArgs } from 'node:util';
 
 import { spawn } from 'bun';
 
-import { getGitCommitDate } from './lib/date.ts';
-import {
-    collectSnapshot,
-    createBuildFastState,
-    createBuildPlan,
-    discoverChanges,
-    readState
-} from './shared/incremental.ts';
-import { moduleRoots } from './shared/layout.ts';
-import { applyIncrementalClientChanges } from './shared/transpile.ts';
+import { getGitCommitDate } from '../src/core/build/date.ts';
+import { moduleRoots } from '../src/core/build/layout.ts';
+import { applyIncrementalClientChanges } from '../src/core/build/transpile.ts';
+import { collectSnapshot, createBuildFastState, createBuildPlan, discoverChanges, readState } from './incremental.ts';
 
 const API_PROPOSALS_OUTPUT = 'src/platform/src/extensions/common/extensionsApiProposals.ts';
 const EXTENSION_POINTS_OUTPUT = 'src/workbench/src/services/extensions/common/extensionPoints.json';
@@ -66,7 +60,7 @@ async function build(root: string, statePath: string, force: boolean, clientOnly
         plan.changedPaths
     );
     if (tasks.length) {
-        await runCommand(root, ['build/lib/prepareClient.ts', ...tasks], 'prerequisites');
+        await runCommand(root, ['build/prepareClient.ts', ...tasks], 'prerequisites');
         if (snapshot && generatedFiles.length) {
             const generated = await collectSnapshot(root, generatedFiles);
             for (const file of generatedFiles) delete snapshot.dirty[file];
@@ -76,7 +70,7 @@ async function build(root: string, statePath: string, force: boolean, clientOnly
 
     const builds: Promise<void>[] = [];
     if (plan.client === 'full') {
-        builds.push(runCommand(root, ['build/shared/index.ts'], 'client'));
+        builds.push(runCommand(root, ['src/core/build/components.ts'], 'client'));
     } else if (plan.client === 'incremental') {
         builds.push(runTimed('client', () => applyIncrementalClientChanges(root, 'out', clientChangedPaths)));
     }

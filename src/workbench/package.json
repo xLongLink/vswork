@@ -5,16 +5,21 @@
 	"exports": {
 		"./tests/*.js": "./tests/*.ts",
 		"./*.js": "./src/*.ts",
-		"./*.css": "./src/*.css"
+		"./*.css": "./src/*.css",
+		"./build/runBundle.ts": "./build/runBundle.ts",
+		"./build/targets.ts": "./build/targets.ts",
+		"./build/inlineMeta.ts": "./build/inlineMeta.ts",
+		"./build/ripgrep.ts": "./build/ripgrep.ts",
+		"./build/standalone.ts": "./build/standalone.ts"
 	},
 	"scripts": {
-		"build": "bun build/index.ts build",
+		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun build/index.ts test",
+		"test": "bun ../../test/unit/component.mts node",
 		"lint": "bun run --cwd ../.. lint src/workbench",
 		"ci": "bun run check && bun run test",
-		"ci:electron": "bun build/index.ts ci:electron",
-		"clean": "bun build/index.ts clean"
+		"ci:electron": "bun ../../test/unit/component.mts electron",
+		"clean": "bun ../core/build/clean.ts"
 	},
 	"dependencies": {
 		"@vscode/iconv-lite-umd": "0.7.1",
@@ -49,12 +54,17 @@
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
+		"@types/svgo": "2.6.4",
 		"@vscode/component-explorer": "^0.2.1-161",
-		"@vswork/build": "workspace:*",
 		"@vswork/sessions": "workspace:*",
 		"electron": "43.8.13",
 		"events": "^3.3.0",
+		"jsonc-parser": "3.3.1",
 		"sinon": "^12.0.1",
-		"source-map-support": "^0.5.21"
+		"source-map": "0.6.1",
+		"source-map-support": "^0.5.21",
+		"svgo": "2.8.4",
+		"typescript": "npm:@typescript/typescript6@^6.0.2",
+		"vscode-extensions": "workspace:*"
 	}
 }

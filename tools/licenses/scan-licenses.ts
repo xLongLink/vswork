@@ -32,7 +32,7 @@ import {
     type BunLockfilePackageEntry,
     readBunLockfileImporters,
     readBunSkippedPackages
-} from '../../build/lib/bunLock.ts';
+} from '../../src/core/build/bunLock.ts';
 import { fetchUriText } from './apply-overrides.ts';
 import { parseNoticeFile } from './parse-notices.ts';
 import { isRecord, parseArgs, readJsonObject, readRegistrations, stringValue } from './utils.ts';

@@ -5,12 +5,12 @@
 
 import path from 'node:path';
 
-import { getPinnedBunVersion } from '../../build/lib/toolchain.ts';
 import { buildBrowserLibraries } from '../../src/core/build/browserLibraries.ts';
 import { installRuntimes } from '../../src/server/build/install.ts';
 import { finishCloudSandbox } from './cloudSandbox.ts';
 import { buildNativeModules } from './native.ts';
 import { installHeaders } from './preinstall.ts';
+import { getPinnedBunVersion } from './toolchain.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const pinned = getPinnedBunVersion(root);

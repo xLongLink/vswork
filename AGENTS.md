@@ -10,7 +10,9 @@ for multiple AI agents.
 
 - DO keep product code and assets in `src/`.
 - DO keep standalone test suites and automation in `test/`.
-- DO keep shared build tools and development scripts in `build/`.
+- DO keep distribution assembly in `build/`.
+- DO keep build logic with the component that owns it.
+- DON'T import root distribution scripts from components.
 - DO keep distribution entry points in `build/<target>/index.ts`.
 - DO keep component build and test tasks in `src/<component>/build/`.
 - DO preserve `extensions/` and `resources/` at the application root in packaged builds.
@@ -19,7 +21,6 @@ for multiple AI agents.
 vswork/                # Repository root
 ├── .github/           # GitHub workflows, actions, and issue templates
 ├── build/             # Compilation, bundling, and release tooling
-│   ├── shared/        # Workspace builds, CI selection and runtime module paths
 │   ├── linux/         # Linux desktop packages
 │   ├── windows/       # Windows installers
 │   ├── macos/         # macOS disk images
@@ -27,13 +28,13 @@ vswork/                # Repository root
 │   ├── server/        # Headless and combined server packages
 │   ├── config/        # Shared TypeScript and security checks
 │   ├── docker/        # Container image for VSWork Server
-│   ├── runtimes/      # Server and web dependency manifests
-│   └── scripts/       # Commands to launch, test, and maintain VSWork
+│   └── runtimes/      # Server and web dependency manifests
 ├── src/               # Product source and assets
 │   ├── agents/        # Agent Host services and provider integration
 │   ├── artcraft/      # Rust editing engines and browser bindings
 │   ├── cli/           # Rust command-line client and remote tunnels
 │   ├── core/          # Shared utilities, bootstrap and localization
+│   │   └── build/     # Workspace compilation and runtime module paths
 │   ├── desktop/       # Electron entry points and native windows
 │   │   ├── build/     # Desktop development and launcher tasks
 │   │   └── packaging/ # Linux and Windows installer inputs
@@ -96,7 +97,7 @@ tests. `bun run test-node` runs application tests after a build.
 
 - DON'T edit generated `dist/`, `out/` or `out-src-*` trees.
 - DO keep packaged entry points and `vs/` runtime module IDs stable.
-- DO update `build/shared/layout.ts` when moving module roots.
+- DO update `src/core/build/layout.ts` when moving module roots.
 - DO verify affected bundles when changing module paths, worker entry points or localization.
 
 ## Modernize the codebase

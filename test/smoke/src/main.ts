@@ -211,7 +211,7 @@ if (!opts.web) {
 
     if (!fs.existsSync(electronPath || '')) {
         fail(
-            `Cannot find VSCode at ${electronPath}. Please run VSCode once first (build/scripts/code.sh, build\\scripts\\code.bat) and try again.`
+            `Cannot find VSCode at ${electronPath}. Please run VSCode once first (src/desktop/build/code.sh, src\\desktop\\build\\code.bat) and try again.`
         );
     }
 

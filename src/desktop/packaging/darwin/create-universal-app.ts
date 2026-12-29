@@ -6,9 +6,9 @@
 import fs from 'fs';
 import path from 'path';
 
+import { createGlobFilter } from '@vswork/core/build/glob.ts';
 import { makeUniversalApp } from 'vscode-universal-bundler';
 
-import { createGlobFilter } from '../../../../build/lib/glob.ts';
 import product from '../../../../product.json' with { type: 'json' };
 
 const nodeModulesBases = [

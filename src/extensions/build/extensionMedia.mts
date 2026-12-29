@@ -6,11 +6,10 @@
 import { globSync } from 'node:fs';
 import path from 'path';
 
+import log, { style } from '@vswork/core/build/log.ts';
+import { runTypeScript } from '@vswork/core/build/typescript.ts';
+import { watchBuild } from '@vswork/core/build/watchBuild.ts';
 import { spawn } from 'bun';
-
-import log, { style } from '../../../build/lib/log.ts';
-import { runTypeScript } from '../../../build/lib/typescript.ts';
-import { watchBuild } from '../../../build/lib/watchBuild.ts';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const extensionsPath = path.resolve(import.meta.dirname, '..');

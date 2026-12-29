@@ -3,9 +3,9 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { BuildFile } from '@vswork/core/build/buildFiles.ts';
 import ts from 'typescript';
 
-import { BuildFile } from '../../../build/lib/buildFiles.ts';
 import { isObject, isStringArray } from './json.ts';
 
 // TypeScript emits a numeric version, while source-map 0.6 declares a string.

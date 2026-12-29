@@ -4,7 +4,7 @@
 		"lib": [
 			"ES2024"
 		],
-		"types": [],
+		"types": ["bun", "node"],
 		"module": "nodenext",
 		"noEmit": true,
 		"tsBuildInfoFile": "../.build/build.tsbuildinfo",
@@ -24,6 +24,12 @@
 		"**/*.mts",
 		"../src/*/build/*.ts",
 		"../src/*/build/*.mts",
+		"../src/core/build/nls/*.ts",
+		"../src/workbench/build/policies/*.ts",
+		"../.github/scripts/affected.ts",
+		"../test/build/**/*.ts",
+		"../test/unit/component.mts",
+		"../tools/install/**/*.ts",
 		"../tools/licenses/**/*.ts",
 		"../test/componentFixtures/server.mts",
 		"../test/integration/extensions.mts",

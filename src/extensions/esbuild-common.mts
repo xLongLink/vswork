@@ -5,10 +5,10 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
+import { watchBuild } from '@vswork/core/build/watchBuild.ts';
 import type { BuildConfig } from 'bun';
 
-import { BuildLifecycle } from '../../build/lib/buildEvents.ts';
-import { watchBuild } from '../../build/lib/watchBuild.ts';
+import { BuildLifecycle } from './build/buildEvents.mts';
 
 export interface RunConfig {
     readonly srcDir: string;

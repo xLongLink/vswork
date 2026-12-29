@@ -6,8 +6,8 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { electronExecutable } from '../../../build/lib/electronVersion.ts';
-import { prepareLaunch } from '../../../build/shared/launch.ts';
+import { electronExecutable } from './electronVersion.ts';
+import { prepareLaunch } from './launch.ts';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 
