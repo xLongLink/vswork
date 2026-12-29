@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as net from "net";
 import * as os from "os";
@@ -115,13 +116,15 @@ export class NodeRemoteTunnel implements RemoteTunnel {
     this.tunnelRemoteHost = tunnelRemoteHost;
   }
 
-  public async dispose(): Promise<void> {
-    this._server.removeListener("connection", this._connectionListener);
-    this._server.removeListener("error", this._errorListener);
-    this._server.close();
-    const disposers = Array.from(this._socketsDispose.values());
-    disposers.forEach((disposer) => {
-      disposer();
+  public dispose(): Promise<void> {
+    return asPromise(() => {
+      this._server.removeListener("connection", this._connectionListener);
+      this._server.removeListener("error", this._errorListener);
+      this._server.close();
+      const disposers = Array.from(this._socketsDispose.values());
+      disposers.forEach((disposer) => {
+        disposer();
+      });
     });
   }
 

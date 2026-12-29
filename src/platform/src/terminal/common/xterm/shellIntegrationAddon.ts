@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { isObject } from "@vswork/core/common/types.js";
 import { IShellIntegration, ShellIntegrationStatus } from "../terminal.js";
 import {
   Disposable,
@@ -428,7 +428,7 @@ export class ShellIntegrationAddon
         (data) => this._doHandleSetWindowsFriendlyCwd(data),
       ),
     );
-    this._ensureCapabilitiesOrAddFailureTelemetry()?.catch(onUnexpectedError);
+    this._ensureCapabilitiesOrAddFailureTelemetry();
   }
 
   getMarkerId(terminal: Terminal, vscodeMarkerId: string) {
@@ -505,7 +505,7 @@ export class ShellIntegrationAddon
     const didHandle = this._doHandleVSCodeSequence(data);
     if (!this._hasUpdatedTelemetry && didHandle) {
       this._telemetryService?.publicLog2<
-        {},
+        Record<never, never>,
         {
           owner: "meganrogge";
           comment: "Indicates shell integration was activated";
@@ -521,7 +521,7 @@ export class ShellIntegrationAddon
     return didHandle;
   }
 
-  private async _ensureCapabilitiesOrAddFailureTelemetry(): Promise<void> {
+  private _ensureCapabilitiesOrAddFailureTelemetry(): void {
     if (!this._telemetryService || this._disableTelemetry) {
       return;
     }
@@ -531,7 +531,7 @@ export class ShellIntegrationAddon
         !this.capabilities.get(TerminalCapability.CwdDetection)
       ) {
         this._telemetryService?.publicLog2<
-          {},
+          Record<never, never>,
           {
             owner: "meganrogge";
             comment: "Indicates shell integration activation timeout";
@@ -619,7 +619,10 @@ export class ShellIntegrationAddon
         const arg1 = args[1];
         if (arg0 !== undefined) {
           try {
-            const env = JSON.parse(deserializeVSCodeOscMessage(arg0));
+            const env: unknown = JSON.parse(deserializeVSCodeOscMessage(arg0));
+            if (!isShellEnvironment(env)) {
+              throw new Error("Invalid shell environment");
+            }
             this._createOrGetShellEnvDetection().setEnvironment(
               env,
               arg1 === this._nonce,
@@ -728,7 +731,7 @@ export class ShellIntegrationAddon
           }
           case "Prompt": {
             // Remove escape sequences from the user's prompt
-            const sanitizedValue = value.replace(/\x1b\[[0-9;]*m/g, "");
+            const sanitizedValue = value.replace(sgrPattern, "");
             this._updatePromptTerminator(sanitizedValue);
             return true;
           }
@@ -994,10 +997,17 @@ export function deserializeVSCodeOscMessage(message: string): string {
   );
 }
 
+function isShellEnvironment(env: unknown): env is Record<string, string> {
+  return (
+    isObject(env) &&
+    Object.values(env).every((value) => typeof value === "string")
+  );
+}
+
 export function serializeVSCodeOscMessage(message: string): string {
   return message.replace(
     // Match backslash ('\'), semicolon (';'), or characters 0x20 and below
-    /[\\;\x00-\x20]/g,
+    /[\\;]|[^\x21-\uFFFF]/g,
     (char: string) => {
       // Escape backslash as '\\'
       if (char === "\\") {
@@ -1044,3 +1054,5 @@ export function parseMarkSequence(sequence: (string | undefined)[]): {
   }
   return { id, hidden };
 }
+
+const sgrPattern = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");

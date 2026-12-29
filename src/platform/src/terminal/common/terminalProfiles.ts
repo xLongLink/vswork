@@ -58,8 +58,21 @@ export function createProfileSchemaEnums(
   };
 }
 
+function profileIconId(icon: TerminalIcon | string | undefined): string {
+  if (ThemeIcon.isThemeIcon(icon)) {
+    return icon.id;
+  }
+  if (URI.isUri(icon)) {
+    return icon.toString();
+  }
+  if (isString(icon)) {
+    return icon || Codicon.terminal.id;
+  }
+  return icon ? Object.prototype.toString.call(icon) : Codicon.terminal.id;
+}
+
 function createProfileDescription(profile: ITerminalProfile): string {
-  let description = `$(${ThemeIcon.isThemeIcon(profile.icon) ? profile.icon.id : profile.icon ? profile.icon : Codicon.terminal.id}) ${profile.profileName}\n- path: ${profile.path}`;
+  let description = `$(${profileIconId(profile.icon)}) ${profile.profileName}\n- path: ${profile.path}`;
   if (profile.args) {
     if (isString(profile.args)) {
       description += `\n- args: "${profile.args}"`;
@@ -82,7 +95,7 @@ function createProfileDescription(profile: ITerminalProfile): string {
 function createExtensionProfileDescription(
   profile: IExtensionTerminalProfile,
 ): string {
-  const description = `$(${ThemeIcon.isThemeIcon(profile.icon) ? profile.icon.id : profile.icon ? profile.icon : Codicon.terminal.id}) ${profile.title}\n- extensionIdentifier: ${profile.extensionIdentifier}`;
+  const description = `$(${profileIconId(profile.icon)}) ${profile.title}\n- extensionIdentifier: ${profile.extensionIdentifier}`;
   return description;
 }
 

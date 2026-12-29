@@ -15,7 +15,7 @@ import {
 } from "../../remote/common/remoteAgentConnection.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { canceled } from "@vswork/core/common/errors.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 
 class TunnelData extends Disposable implements IAddressProvider {
   private _address: IAddress | null;
@@ -78,9 +78,9 @@ export class SharedProcessTunnelService
     this._tunnels.forEach((tunnel) => tunnel.dispose());
   }
 
-  async createTunnel(): Promise<{ id: string }> {
+  createTunnel(): Promise<{ id: string }> {
     const id = String(++SharedProcessTunnelService._lastId);
-    return { id };
+    return Promise.resolve({ id });
   }
 
   async startTunnel(
@@ -135,26 +135,26 @@ export class SharedProcessTunnelService
     return result;
   }
 
-  async setAddress(id: string, address: IAddress): Promise<void> {
-    const tunnel = this._tunnels.get(id);
-    if (!tunnel) {
-      return;
-    }
-    tunnel.setAddress(address);
+  setAddress(id: string, address: IAddress): Promise<void> {
+    return asPromise(() => {
+      this._tunnels.get(id)?.setAddress(address);
+    });
   }
 
-  async destroyTunnel(id: string): Promise<void> {
-    const tunnel = this._tunnels.get(id);
-    if (tunnel) {
-      this._logService.info(
-        `[SharedProcessTunnelService] Disposing tunnel ${id}.`,
-      );
-      this._tunnels.delete(id);
-      tunnel.dispose();
-      return;
-    }
+  destroyTunnel(id: string): Promise<void> {
+    return asPromise(() => {
+      const tunnel = this._tunnels.get(id);
+      if (tunnel) {
+        this._logService.info(
+          `[SharedProcessTunnelService] Disposing tunnel ${id}.`,
+        );
+        this._tunnels.delete(id);
+        tunnel.dispose();
+        return;
+      }
 
-    // Looks like this tunnel is still starting, mark the id as disposed
-    this._disposedTunnels.add(id);
+      // Looks like this tunnel is still starting, mark the id as disposed
+      this._disposedTunnels.add(id);
+    });
   }
 }

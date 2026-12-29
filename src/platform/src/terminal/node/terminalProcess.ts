@@ -3,10 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import {
+  getErrorCode,
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import * as fs from "fs";
 import { exec } from "child_process";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import { encodeHex, VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -349,13 +353,13 @@ export class TerminalProcess
         return { injectedArgs: injectionConfig.newArgs };
       }
       return undefined;
-    } catch (err) {
+    } catch (err: unknown) {
       this._logService.trace(
         "node-pty.node-pty.IPty#spawn native exception",
         err,
       );
-      const errorMessage = err.message;
-      if (errorMessage?.includes("Cannot launch conpty")) {
+      const errorMessage = getErrorMessage(err);
+      if (errorMessage.includes("Cannot launch conpty")) {
         return {
           message: localize(
             "conptyLaunchFailed",
@@ -383,8 +387,8 @@ export class TerminalProcess
           ),
         };
       }
-    } catch (err) {
-      if (err?.code === "ENOENT") {
+    } catch (err: unknown) {
+      if (getErrorCode(err) === "ENOENT") {
         return {
           message: localize(
             "launchFail.cwdDoesNotExist",
@@ -442,8 +446,8 @@ export class TerminalProcess
       // Set the executable explicitly here so that node-pty doesn't need to search the
       // $PATH too.
       slc.executable = executable;
-    } catch (err) {
-      if (err?.code === "EACCES") {
+    } catch (err: unknown) {
+      if (getErrorCode(err) === "EACCES") {
         // Swallow
       } else {
         throw err;
@@ -714,8 +718,10 @@ export class TerminalProcess
     this._ptyProcess.kill(signal);
   }
 
-  async processBinary(data: string): Promise<void> {
-    this.input(data, true);
+  processBinary(data: string): Promise<void> {
+    return asPromise(() => {
+      this.input(data, true);
+    });
   }
 
   async refreshProperty<T extends ProcessPropertyType>(
@@ -751,7 +757,7 @@ export class TerminalProcess
     }
   }
 
-  async updateProperty<T extends ProcessPropertyType>(
+  updateProperty<T extends ProcessPropertyType>(
     type: T,
     value: IProcessPropertyMap[T],
   ): Promise<void> {
@@ -759,6 +765,7 @@ export class TerminalProcess
       this._properties.fixedDimensions =
         value as IProcessPropertyMap[ProcessPropertyType.FixedDimensions];
     }
+    return Promise.resolve();
   }
 
   resize(
@@ -795,11 +802,12 @@ export class TerminalProcess
         this._ptyProcess.resize(cols, rows, pixelSize);
       } catch (e) {
         // Swallow error if the pty has already exited
-        this._logService.trace("node-pty.IPty#resize exception " + e.message);
+        const message = getErrorMessage(e);
+        this._logService.trace("node-pty.IPty#resize exception " + message);
         if (
           this._exitCode !== undefined &&
-          e.message !== "ioctl(2) failed, EBADF" &&
-          e.message !== "Cannot resize a pty that has already exited"
+          message !== "ioctl(2) failed, EBADF" &&
+          message !== "Cannot resize a pty that has already exited"
         ) {
           throw e;
         }

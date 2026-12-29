@@ -12,7 +12,8 @@ import { IUpdateService, State } from "./update.js";
 export class UpdateChannel implements IServerChannel {
   constructor(private service: IUpdateService) {}
 
-  listen(_: unknown, event: string): Event<any> {
+  listen<T>(_: unknown, event: string): Event<T>;
+  listen(_: unknown, event: string): Event<unknown> {
     switch (event) {
       case "onStateChange":
         return this.service.onStateChange;
@@ -21,12 +22,16 @@ export class UpdateChannel implements IServerChannel {
     throw new Error(`Event not found: ${event}`);
   }
 
-  call(_: unknown, command: string, arg?: any): Promise<any> {
+  call<T>(_: unknown, command: string, arg?: unknown): Promise<T>;
+  call(_: unknown, command: string, arg?: unknown): Promise<unknown> {
     switch (command) {
       case "checkForUpdates":
-        return this.service.checkForUpdates(arg);
       case "downloadUpdate":
-        return this.service.downloadUpdate(arg);
+      case "setEarlyStagingDefault":
+        if (typeof arg !== "boolean") {
+          throw new TypeError(`Expected a boolean for ${command}`);
+        }
+        return this.service[command](arg);
       case "applyUpdate":
         return this.service.applyUpdate();
       case "quitAndInstall":
@@ -36,11 +41,15 @@ export class UpdateChannel implements IServerChannel {
       case "isLatestVersion":
         return this.service.isLatestVersion();
       case "_applySpecificUpdate":
+        if (typeof arg !== "string") {
+          throw new TypeError("Expected an update path");
+        }
         return this.service._applySpecificUpdate(arg);
       case "setInternalOrg":
+        if (arg !== undefined && typeof arg !== "string") {
+          throw new TypeError("Expected an organization name");
+        }
         return this.service.setInternalOrg(arg);
-      case "setEarlyStagingDefault":
-        return this.service.setEarlyStagingDefault(arg);
     }
 
     throw new Error(`Call not found: ${command}`);

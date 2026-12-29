@@ -48,7 +48,7 @@ export interface IWebSocketCloseEvent {
   /**
    * Underlying event.
    */
-  readonly event: unknown | undefined;
+  readonly event: unknown;
 }
 
 export interface IWebSocket {
@@ -57,10 +57,7 @@ export interface IWebSocket {
   readonly onClose: Event<IWebSocketCloseEvent | void>;
   readonly onError: Event<unknown>;
 
-  traceSocketEvent?(
-    type: SocketDiagnosticsEventType,
-    data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | unknown,
-  ): void;
+  traceSocketEvent?(type: SocketDiagnosticsEventType, data?: unknown): void;
   send(data: ArrayBuffer | ArrayBufferView<ArrayBuffer>): void;
   close(): void;
 }
@@ -91,7 +88,7 @@ class BrowserWebSocket extends Disposable implements IWebSocket {
 
   public traceSocketEvent(
     type: SocketDiagnosticsEventType,
-    data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | any,
+    data?: unknown,
   ): void {
     SocketDiagnostics.traceSocketEvent(
       this._socket,
@@ -114,9 +111,12 @@ class BrowserWebSocket extends Disposable implements IWebSocket {
     this._isReading = false;
     this._isClosed = false;
 
-    this._fileReader.onload = (event) => {
+    this._fileReader.onload = () => {
       this._isReading = false;
-      const buff = <ArrayBuffer>(<any>event.target).result;
+      const buff = this._fileReader.result;
+      if (!(buff instanceof ArrayBuffer)) {
+        throw new Error("Expected binary socket data");
+      }
 
       this.traceSocketEvent(SocketDiagnosticsEventType.Read, buff);
       this._onData.fire(buff);
@@ -162,7 +162,7 @@ class BrowserWebSocket extends Disposable implements IWebSocket {
     // delay the error event processing in the hope of receiving a close event
     // with more information
 
-    let pendingErrorEvent: unknown | null = null;
+    let pendingErrorEvent: unknown = null;
 
     const sendPendingErrorNow = () => {
       const err = pendingErrorEvent;
@@ -275,7 +275,7 @@ class BrowserSocket implements ISocket {
 
   public traceSocketEvent(
     type: SocketDiagnosticsEventType,
-    data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | any,
+    data?: unknown,
   ): void {
     if (typeof this.socket.traceSocketEvent === "function") {
       this.socket.traceSocketEvent(type, data);

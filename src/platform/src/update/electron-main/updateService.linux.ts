@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { asPromise } from "@vswork/core/common/async.js";
+import {
+  onUnexpectedError,
+  getErrorMessage,
+} from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IConfigurationService } from "../../configuration/common/configuration.js";
 import { IEnvironmentMainService } from "../../environment/electron-main/environmentMainService.js";
@@ -114,38 +118,40 @@ export class LinuxUpdateService extends AbstractUpdateService {
           this.setState(State.AvailableForDownload(update));
         }
       })
-      .then(undefined, (err) => {
+      .then(undefined, (err: unknown) => {
         if (this.state.type !== StateType.CheckingForUpdates) {
           return;
         }
 
-        this.logService.error(err);
+        this.logService.error(err instanceof Error ? err : String(err));
         // only show message when explicitly checking for updates
         const message: string | undefined = explicit
-          ? err.message || err
+          ? getErrorMessage(err)
           : undefined;
         this.setState(State.Idle(UpdateType.Archive, message));
       });
   }
 
-  protected override async doDownloadUpdate(
+  protected override doDownloadUpdate(
     state: AvailableForDownload,
   ): Promise<void> {
-    // Use the download URL if available as we don't currently detect the package type that was
-    // installed and the website download page is more useful than the tarball generally.
-    if (
-      this.productService.downloadUrl &&
-      this.productService.downloadUrl.length > 0
-    ) {
-      this.nativeHostMainService
-        .openExternal(undefined, this.productService.downloadUrl)
-        ?.catch(onUnexpectedError);
-    } else if (state.update.url) {
-      this.nativeHostMainService
-        .openExternal(undefined, state.update.url)
-        ?.catch(onUnexpectedError);
-    }
+    return asPromise(() => {
+      // Use the download URL if available as we don't currently detect the package type that was
+      // installed and the website download page is more useful than the tarball generally.
+      if (
+        this.productService.downloadUrl &&
+        this.productService.downloadUrl.length > 0
+      ) {
+        this.nativeHostMainService
+          .openExternal(undefined, this.productService.downloadUrl)
+          ?.catch(onUnexpectedError);
+      } else if (state.update.url) {
+        this.nativeHostMainService
+          .openExternal(undefined, state.update.url)
+          ?.catch(onUnexpectedError);
+      }
 
-    this.setState(State.Idle(UpdateType.Archive));
+      this.setState(State.Idle(UpdateType.Archive));
+    });
   }
 }

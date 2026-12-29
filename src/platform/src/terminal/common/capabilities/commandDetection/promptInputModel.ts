@@ -363,7 +363,7 @@ export class PromptInputModel extends Disposable implements IPromptInputModel {
     }
 
     let value = commandLine;
-    let ghostTextIndex = -1;
+
     if (cursorIndex === undefined) {
       if (absoluteCursorY === commandStartY) {
         cursorIndex = Math.min(
@@ -557,7 +557,7 @@ export class PromptInputModel extends Disposable implements IPromptInputModel {
         " ".repeat(trailingWhitespace);
     }
 
-    ghostTextIndex = this._scanForGhostText(buffer, line, cursorIndex);
+    const ghostTextIndex = this._scanForGhostText(buffer, line, cursorIndex);
 
     if (
       this._value !== value ||

@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { asPromise } from "@vswork/core/common/async.js";
+import {
+  getErrorMessage,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import { execFile } from "child_process";
 import { createHash } from "crypto";
 import * as electron from "electron";
@@ -396,6 +400,10 @@ export function extractShipItLogErrorCode(
   return deepestCode;
 }
 
+function isRecord(data: unknown): data is Record<string, unknown> {
+  return typeof data === "object" && data !== null && !Array.isArray(data);
+}
+
 interface IParsedShipItRequest {
   readonly updateBundleURL?: unknown;
   readonly targetBundleURL?: unknown;
@@ -503,10 +511,8 @@ async function readJsonFileStatus(
     return code === "ENOENT" ? undefined : null;
   }
   try {
-    const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object"
-      ? (parsed as IParsedShipItRequest)
-      : null;
+    const parsed: unknown = JSON.parse(raw);
+    return isRecord(parsed) ? parsed : null;
   } catch {
     return null;
   }
@@ -912,14 +918,22 @@ function createElectronHost(): IDarwinUpdateHost {
     onError: Event.fromNodeEventEmitter(
       electron.autoUpdater,
       "error",
-      (error: IDarwinUpdateError | undefined, message: string | undefined) => ({
-        message:
-          typeof message === "string"
-            ? message
-            : String(error?.message ?? error ?? ""),
-        domain: typeof error?.domain === "string" ? error.domain : undefined,
-        code: typeof error?.code === "number" ? error.code : undefined,
-      }),
+      (error: unknown, message: string | undefined) => {
+        const details = isRecord(error) ? error : undefined;
+        return {
+          message:
+            typeof message === "string"
+              ? message
+              : typeof details?.message === "string"
+                ? details.message
+                : error
+                  ? getErrorMessage(error)
+                  : "",
+          domain:
+            typeof details?.domain === "string" ? details.domain : undefined,
+          code: typeof details?.code === "number" ? details.code : undefined,
+        };
+      },
     ),
     onCheckingForUpdate: Event.fromNodeEventEmitter<void>(
       electron.autoUpdater,
@@ -1112,14 +1126,22 @@ export class DarwinUpdateService
       /* ignore */
     }
 
-    let pending: Partial<IPendingRestartBreadcrumb>;
+    let pending: unknown;
     try {
       pending = JSON.parse(raw);
     } catch {
       return;
     }
     if (
-      !pending ||
+      !isRecord(pending) ||
+      (pending.fromCommit !== undefined &&
+        typeof pending.fromCommit !== "string") ||
+      (pending.expectedCommit !== undefined &&
+        typeof pending.expectedCommit !== "string") ||
+      (pending.quitBootSessionId !== undefined &&
+        typeof pending.quitBootSessionId !== "string") ||
+      (pending.hostError !== undefined &&
+        typeof pending.hostError !== "boolean") ||
       typeof pending.restartId !== "string" ||
       pending.installRoot !== this.environmentMainService.appRoot ||
       typeof pending.quitWallMs !== "number" ||
@@ -1308,20 +1330,24 @@ export class DarwinUpdateService
 
     await super.initialize();
 
-    this.host.onError(this.onError, this, this._store);
-    this.host.onCheckingForUpdate(this.onCheckingForUpdate, this, this._store);
-    this.host.onUpdateAvailable(this.onUpdateAvailable, this, this._store);
-    this.host.onUpdateDownloaded(this.onUpdateDownloaded, this, this._store);
-    this.host.onUpdateNotAvailable(
-      this.onUpdateNotAvailable,
-      this,
-      this._store,
+    this._register(this.host.onError((error) => this.onError(error)));
+    this._register(
+      this.host.onCheckingForUpdate(() => this.onCheckingForUpdate()),
+    );
+    this._register(this.host.onUpdateAvailable(() => this.onUpdateAvailable()));
+    this._register(
+      this.host.onUpdateDownloaded((update) => this.onUpdateDownloaded(update)),
+    );
+    this._register(
+      this.host.onUpdateNotAvailable(() => this.onUpdateNotAvailable()),
     );
   }
 
-  override async setEarlyStagingDefault(enabled: boolean): Promise<void> {
-    this.logService.trace("update#setEarlyStagingDefault", { enabled });
-    this.earlyStagingDefault = enabled;
+  override setEarlyStagingDefault(enabled: boolean): Promise<void> {
+    return asPromise(() => {
+      this.logService.trace("update#setEarlyStagingDefault", { enabled });
+      this.earlyStagingDefault = enabled;
+    });
   }
 
   private isEarlyStagingEnabled(): boolean {
@@ -1425,12 +1451,11 @@ export class DarwinUpdateService
     durationMs: number,
     attemptInSession: number,
   ): Promise<void> {
-    const collect = this.host.collectEarlyStagingDiagnostic;
-    if (!collect) {
+    if (!this.host.collectEarlyStagingDiagnostic) {
       return;
     }
     try {
-      const snapshot = await collect(
+      const snapshot = await this.host.collectEarlyStagingDiagnostic(
         this.productService.darwinBundleIdentifier,
         this.environmentMainService.appRoot,
         download.startWallMs,
@@ -1692,19 +1717,21 @@ export class DarwinUpdateService
     );
   }
 
-  protected override async doDownloadUpdate(
+  protected override doDownloadUpdate(
     state: AvailableForDownload,
   ): Promise<void> {
-    // Rebuild feed URL and trigger download via Electron's auto-updater
-    const url = this.buildUpdateFeedUrl(this.quality!, state.update.version, {
-      internalOrg: this.getInternalOrg(),
+    return asPromise(() => {
+      // Rebuild feed URL and trigger download via Electron's auto-updater
+      const url = this.buildUpdateFeedUrl(this.quality!, state.update.version, {
+        internalOrg: this.getInternalOrg(),
+      });
+      if (!url) {
+        this.setState(State.Idle(UpdateType.Archive));
+        return;
+      }
+      this.setState(State.CheckingForUpdates(true));
+      this.host.checkForUpdates();
     });
-    if (!url) {
-      this.setState(State.Idle(UpdateType.Archive));
-      return;
-    }
-    this.setState(State.CheckingForUpdates(true));
-    this.host.checkForUpdates();
   }
 
   protected override doQuitAndInstall(options?: IQuitAndInstallOptions): void {

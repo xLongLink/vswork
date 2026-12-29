@@ -5,7 +5,7 @@
 
 import { deepStrictEqual } from "assert";
 import { timeout } from "@vswork/core/common/async.js";
-import { Event } from "@vswork/core/common/event.js";
+import { Emitter, Event } from "@vswork/core/common/event.js";
 import { DisposableStore, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { IChannel, IChannelClient } from "@vswork/core/parts/ipc/common/ipc.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -52,11 +52,14 @@ suite("PtyHostService", () => {
       },
     };
 
+    const exits = store.add(
+      new Emitter<{ code: number | null; signal: NodeJS.Signals | null }>(),
+    );
     const starter: IPtyHostStarter = {
       start: (): IPtyHostConnection => ({
         client,
         store: new DisposableStore(),
-        onDidProcessExit: Event.None,
+        onDidProcessExit: exits.event,
       }),
       dispose: () => {},
     };
@@ -93,6 +96,12 @@ suite("PtyHostService", () => {
       { listeners: [...baseline.entries()].sort(), starts: 6 },
       "restarts should notify the local channel without accumulating startup listeners",
     );
+
+    const codes: (number | null)[] = [];
+    store.add(service.onPtyHostExit((code) => codes.push(code)));
+    exits.fire({ code: null, signal: "SIGTERM" });
+    exits.fire({ code: 1, signal: null });
+    deepStrictEqual({ codes, starts }, { codes: [null, 1], starts: 8 });
   });
 
   test("forwards auto reply ownership through the local pty channel", async () => {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { ILogService } from "../../../../log/common/log.js";
 import type {
   IPtyServiceContribution,
@@ -23,37 +24,41 @@ export class AutoRepliesPtyServiceContribution implements IPtyServiceContributio
 
   constructor(@ILogService private readonly _logService: ILogService) {}
 
-  async installAutoReply(match: string, reply: string, ownerId: string) {
-    let owners = this._autoReplies.get(match);
-    if (!owners) {
-      owners = new Map();
-      this._autoReplies.set(match, owners);
-    }
-    // Move this owner to the end to preserve the last installed reply's precedence.
-    owners.delete(ownerId);
-    owners.set(ownerId, reply);
-    this._installAutoReplyOnProcesses(match, reply);
+  installAutoReply(match: string, reply: string, ownerId: string) {
+    return asPromise(() => {
+      let owners = this._autoReplies.get(match);
+      if (!owners) {
+        owners = new Map();
+        this._autoReplies.set(match, owners);
+      }
+      // Move this owner to the end to preserve the last installed reply's precedence.
+      owners.delete(ownerId);
+      owners.set(ownerId, reply);
+      this._installAutoReplyOnProcesses(match, reply);
+    });
   }
 
-  async uninstallAllAutoReplies(ownerId: string) {
-    for (const [match, owners] of this._autoReplies) {
-      const previousReply = Array.from(owners.values()).at(-1);
-      if (!owners.delete(ownerId)) {
-        continue;
-      }
-      const reply = Array.from(owners.values()).at(-1);
-      if (reply !== undefined) {
-        if (reply !== previousReply) {
-          this._installAutoReplyOnProcesses(match, reply);
+  uninstallAllAutoReplies(ownerId: string) {
+    return asPromise(() => {
+      for (const [match, owners] of this._autoReplies) {
+        const previousReply = Array.from(owners.values()).at(-1);
+        if (!owners.delete(ownerId)) {
+          continue;
         }
-      } else {
-        this._autoReplies.delete(match);
-        for (const processAutoResponders of this._autoResponders.values()) {
-          processAutoResponders.get(match)?.dispose();
-          processAutoResponders.delete(match);
+        const reply = Array.from(owners.values()).at(-1);
+        if (reply !== undefined) {
+          if (reply !== previousReply) {
+            this._installAutoReplyOnProcesses(match, reply);
+          }
+        } else {
+          this._autoReplies.delete(match);
+          for (const processAutoResponders of this._autoResponders.values()) {
+            processAutoResponders.get(match)?.dispose();
+            processAutoResponders.delete(match);
+          }
         }
       }
-    }
+    });
   }
 
   handleProcessReady(

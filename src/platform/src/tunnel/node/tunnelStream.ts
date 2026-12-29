@@ -142,7 +142,8 @@ class RemoteSocketStream extends TunnelSocketStream {
     // exec-server transport.
     this._socket.drain().then(
       () => callback(),
-      (err) => callback(err),
+      (error: unknown) =>
+        callback(error instanceof Error ? error : new Error(String(error))),
     );
   }
 
@@ -205,14 +206,16 @@ class PullTunnelStream extends TunnelSocketStream {
   ): void {
     this._connection.write(VSBuffer.wrap(chunk)).then(
       () => callback(),
-      (error) => callback(error),
+      (error: unknown) =>
+        callback(error instanceof Error ? error : new Error(String(error))),
     );
   }
 
   override _final(callback: (error?: Error | null) => void): void {
     this._connection.end().then(
       () => callback(),
-      (error) => callback(error),
+      (error: unknown) =>
+        callback(error instanceof Error ? error : new Error(String(error))),
     );
   }
 

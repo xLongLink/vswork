@@ -21,13 +21,13 @@ export type NodeRemoteResourceResponse = {
 };
 
 export class NodeRemoteResourceRouter implements IClientRouter<string> {
-  async routeCall(
+  routeCall(
     hub: IConnectionHub<string>,
     command: string,
     arg?: unknown,
   ): Promise<Client<string>> {
     if (command !== NODE_REMOTE_RESOURCE_IPC_METHOD_NAME) {
-      throw new Error(`Call not found: ${command}`);
+      return Promise.reject(new Error(`Call not found: ${command}`));
     }
 
     const uri = Array.isArray(arg)
@@ -36,11 +36,11 @@ export class NodeRemoteResourceRouter implements IClientRouter<string> {
     if (uri?.authority) {
       const connection = hub.connections.find((c) => c.ctx === uri.authority);
       if (connection) {
-        return connection;
+        return Promise.resolve(connection);
       }
     }
 
-    throw new Error(`Caller not found`);
+    return Promise.reject(new Error(`Caller not found`));
   }
 
   routeEvent(

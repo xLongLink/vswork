@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { mock } from "@vswork/core/tests/common/mock.js";
+import { ElectronRemoteResourceLoader } from "../../../src/remote/electron-browser/electronRemoteResourceLoader.js";
 import assert from "assert";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import product from "../../../src/product/common/product.js";
@@ -24,7 +26,7 @@ suite("RemoteAuthorityResolverService", () => {
     };
     const service = new RemoteAuthorityResolverService(
       productService,
-      undefined as any,
+      new (mock<ElectronRemoteResourceLoader>())(),
     );
     const result = service.resolveAuthority("test+x");
     service._setResolvedAuthorityError(
@@ -53,7 +55,7 @@ suite("RemoteAuthorityResolverService", () => {
     };
     const service = new RemoteAuthorityResolverService(
       productService,
-      undefined as any,
+      new (mock<ElectronRemoteResourceLoader>())(),
     );
     const result = service.resolveAuthority("test+x");
     service._setResolvedAuthority({

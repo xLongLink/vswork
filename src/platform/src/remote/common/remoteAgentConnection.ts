@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isObject } from "@vswork/core/common/types.js";
 import {
   CancelablePromise,
   createCancelablePromise,
@@ -15,6 +16,8 @@ import {
 } from "@vswork/core/common/cancellation.js";
 import {
   handleAsync,
+  getErrorCode,
+  getErrorMessage,
   isCancellationError,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -82,7 +85,7 @@ export interface ConnectionTypeRequest {
   commit?: string;
   signedData: string;
   desiredConnectionType?: ConnectionType;
-  args?: any;
+  args?: IRemoteExtensionHostStartParams | ITunnelConnectionStartParams;
 }
 
 export interface ErrorMessage {
@@ -135,7 +138,7 @@ class PromiseWithTimeout<T> {
   private readonly _disposables: DisposableStore;
   public readonly promise: Promise<T>;
   private readonly _resolvePromise: (value: T) => void;
-  private readonly _rejectPromise: (err: any) => void;
+  private readonly _rejectPromise: (err: unknown) => void;
 
   public get didTimeout(): boolean {
     return this._state === "timedout";
@@ -178,10 +181,10 @@ class PromiseWithTimeout<T> {
   }
 
   private _createTimeoutError(): Error {
-    const err: any = new Error("Time limit reached");
-    err.code = "ETIMEDOUT";
-    err.syscall = "connect";
-    return err;
+    return Object.assign(new Error("Time limit reached"), {
+      code: "ETIMEDOUT",
+      syscall: "connect",
+    });
   }
 
   public resolve(value: T): void {
@@ -193,7 +196,7 @@ class PromiseWithTimeout<T> {
     this._resolvePromise(value);
   }
 
-  public reject(err: any): void {
+  public reject(err: unknown): void {
     if (this._state !== "pending") {
       return;
     }
@@ -203,14 +206,14 @@ class PromiseWithTimeout<T> {
   }
 }
 
-function readOneControlMessage<T>(
+function readOneControlMessage(
   protocol: PersistentProtocol,
   timeoutCancellationToken: CancellationToken,
-): Promise<T> {
-  const result = new PromiseWithTimeout<T>(timeoutCancellationToken);
+): Promise<unknown> {
+  const result = new PromiseWithTimeout<unknown>(timeoutCancellationToken);
   result.registerDisposable(
     protocol.onControlMessage((raw) => {
-      const msg: T = JSON.parse(raw.toString());
+      const msg: unknown = JSON.parse(raw.toString());
       const error = getErrorFromMessage(msg);
       if (error) {
         result.reject(error);
@@ -253,12 +256,12 @@ function createSocket<T extends RemoteConnection>(
         result.resolve(socket);
       }
     },
-    (err) => {
+    (err: unknown) => {
       performance.mark(`code/didCreateSocketError/${debugConnectionType}`);
       logService.info(
         `Creating a socket (${debugLabel}) returned an error after ${sw.elapsed()} ms.`,
       );
-      logService.error(err);
+      logService.error(errorForLog(err));
       result.reject(err);
     },
   );
@@ -289,7 +292,7 @@ function raceWithTimeoutCancellation<T>(
 async function connectToRemoteExtensionHostAgent<T extends RemoteConnection>(
   options: ISimpleConnectionOptions<T>,
   connectionType: ConnectionType,
-  args: any | undefined,
+  args: ConnectionTypeRequest["args"],
   timeoutCancellationToken: CancellationToken,
 ): Promise<{ protocol: PersistentProtocol; ownsProtocol: boolean }> {
   const logPrefix = connectLogPrefix(options, connectionType);
@@ -310,11 +313,11 @@ async function connectToRemoteExtensionHostAgent<T extends RemoteConnection>(
       `renderer-${connectionTypeToString(connectionType)}-${options.reconnectionToken}`,
       timeoutCancellationToken,
     );
-  } catch (error) {
+  } catch (error: unknown) {
     options.logService.error(
       `${logPrefix} socketFactory.connect() failed or timed out. Error:`,
     );
-    options.logService.error(error);
+    options.logService.error(errorForLog(error));
     throw error;
   }
 
@@ -349,7 +352,7 @@ async function connectToRemoteExtensionHostAgent<T extends RemoteConnection>(
   protocol.sendControl(VSBuffer.fromString(JSON.stringify(authRequest)));
 
   try {
-    const msg = await readOneControlMessage<HandshakeMessage>(
+    const msg = await readOneControlMessage(
       protocol,
       combineTimeoutCancellation(
         timeoutCancellationToken,
@@ -357,10 +360,16 @@ async function connectToRemoteExtensionHostAgent<T extends RemoteConnection>(
       ),
     );
 
-    if (msg.type !== "sign" || typeof msg.data !== "string") {
-      const error: any = new Error("Unexpected handshake message");
-      error.code = "VSCODE_CONNECTION_ERROR";
-      throw error;
+    if (
+      !isObject(msg) ||
+      !("type" in msg) ||
+      msg.type !== "sign" ||
+      !("data" in msg) ||
+      typeof msg.data !== "string" ||
+      !("signedData" in msg) ||
+      typeof msg.signedData !== "string"
+    ) {
+      throw connectionError("Unexpected handshake message");
     }
 
     options.logService.trace(
@@ -372,9 +381,7 @@ async function connectToRemoteExtensionHostAgent<T extends RemoteConnection>(
       timeoutCancellationToken,
     );
     if (!isValid) {
-      const error: any = new Error("Refused to connect to unsupported server");
-      error.code = "VSCODE_CONNECTION_ERROR";
-      throw error;
+      throw connectionError("Refused to connect to unsupported server");
     }
 
     const signed = await raceWithTimeoutCancellation(
@@ -397,16 +404,17 @@ async function connectToRemoteExtensionHostAgent<T extends RemoteConnection>(
     protocol.sendControl(VSBuffer.fromString(JSON.stringify(connTypeRequest)));
 
     return { protocol, ownsProtocol };
-  } catch (error) {
-    if (error && error.code === "ETIMEDOUT") {
+  } catch (error: unknown) {
+    const code = getErrorCode(error);
+    if (code === "ETIMEDOUT") {
       options.logService.error(`${logPrefix} the handshake timed out. Error:`);
-      options.logService.error(error);
+      options.logService.error(errorForLog(error));
     }
-    if (error && error.code === "VSCODE_CONNECTION_ERROR") {
+    if (code === "VSCODE_CONNECTION_ERROR") {
       options.logService.error(
         `${logPrefix} received error control message when negotiating connection. Error:`,
       );
-      options.logService.error(error);
+      options.logService.error(errorForLog(error));
     }
     if (ownsProtocol) {
       safeDisposeProtocolAndSocket(protocol);
@@ -419,12 +427,12 @@ interface IManagementConnectionResult {
   protocol: PersistentProtocol;
 }
 
-async function connectToRemoteExtensionHostAgentAndReadOneMessage<T>(
+async function connectToRemoteExtensionHostAgentAndReadOneMessage(
   options: ISimpleConnectionOptions,
   connectionType: ConnectionType,
-  args: any | undefined,
+  args: ConnectionTypeRequest["args"],
   timeoutCancellationToken: CancellationToken,
-): Promise<{ protocol: PersistentProtocol; firstMessage: T }> {
+): Promise<{ protocol: PersistentProtocol; firstMessage: unknown }> {
   const startTime = Date.now();
   const logPrefix = connectLogPrefix(options, connectionType);
   const { protocol, ownsProtocol } = await connectToRemoteExtensionHostAgent(
@@ -435,11 +443,11 @@ async function connectToRemoteExtensionHostAgentAndReadOneMessage<T>(
   );
   const result = new PromiseWithTimeout<{
     protocol: PersistentProtocol;
-    firstMessage: T;
+    firstMessage: unknown;
   }>(timeoutCancellationToken);
   result.registerDisposable(
     protocol.onControlMessage((raw) => {
-      const msg: T = JSON.parse(raw.toString());
+      const msg: unknown = JSON.parse(raw.toString());
       const error = getErrorFromMessage(msg);
       if (error) {
         options.logService.error(
@@ -494,15 +502,18 @@ async function doConnectRemoteAgentExtensionHost(
   timeoutCancellationToken: CancellationToken,
 ): Promise<IExtensionHostConnectionResult> {
   const { protocol, firstMessage } =
-    await connectToRemoteExtensionHostAgentAndReadOneMessage<{
-      debugPort?: number;
-    }>(
+    await connectToRemoteExtensionHostAgentAndReadOneMessage(
       options,
       ConnectionType.ExtensionHost,
       startArguments,
       timeoutCancellationToken,
     );
-  const debugPort = firstMessage && firstMessage.debugPort;
+  const debugPort =
+    isObject(firstMessage) &&
+    "debugPort" in firstMessage &&
+    typeof firstMessage.debugPort === "number"
+      ? firstMessage.debugPort
+      : undefined;
   return { protocol, debugPort };
 }
 
@@ -635,17 +646,17 @@ async function createInitialConnection<
       );
       const result = await connectionFactory(simpleOptions);
       return result;
-    } catch (err) {
+    } catch (err: unknown) {
       if (attempt < MAX_ATTEMPTS) {
         options.logService.error(
           `[remote-connection][attempt ${attempt}] An error occurred in initial connection! Will retry... Error:`,
         );
-        options.logService.error(err);
+        options.logService.error(errorForLog(err));
       } else {
         options.logService.error(
           `[remote-connection][attempt ${attempt}]  An error occurred in initial connection! It will be treated as a permanent error. Error:`,
         );
-        options.logService.error(err);
+        options.logService.error(errorForLog(err));
         PersistentConnection.triggerPermanentFailure(
           0,
           0,
@@ -849,7 +860,10 @@ export abstract class PersistentConnection extends Disposable {
             `${logPrefix} received socket close event (wasClean: ${e.wasClean}, code: ${e.code}, reason: ${e.reason}).`,
           );
           if (e.event) {
-            this._options.logService.error(e.event);
+            this._options.logService.error(
+              `${logPrefix} WebSocket close event`,
+              e.event,
+            );
           }
         }
         this._beginReconnecting()?.catch(onUnexpectedError);
@@ -985,7 +999,9 @@ export abstract class PersistentConnection extends Disposable {
           );
           try {
             await sleepPromise;
-          } catch {} // User canceled timer
+          } catch {
+            // User canceled timer
+          }
         }
 
         if (this._isPermanentFailure) {
@@ -1010,7 +1026,7 @@ export abstract class PersistentConnection extends Disposable {
           this.protocol,
         );
         this._options.logService.info(
-          `${logPrefix} connecting to ${simpleOptions.connectTo}...`,
+          `${logPrefix} connecting to ${simpleOptions.connectTo.toString()}...`,
         );
         await this._reconnect(
           simpleOptions,
@@ -1026,12 +1042,13 @@ export abstract class PersistentConnection extends Disposable {
         );
 
         break;
-      } catch (err) {
-        if (err.code === "VSCODE_CONNECTION_ERROR") {
+      } catch (err: unknown) {
+        const code = getErrorCode(err);
+        if (code === "VSCODE_CONNECTION_ERROR") {
           this._options.logService.error(
             `${logPrefix} A permanent error occurred in the reconnecting loop! Will give up now! Error:`,
           );
-          this._options.logService.error(err);
+          this._options.logService.error(errorForLog(err));
           this._onReconnectionPermanentFailure(
             this.protocol.getMillisSinceLastIncomingData(),
             attempt + 1,
@@ -1044,7 +1061,7 @@ export abstract class PersistentConnection extends Disposable {
           this._options.logService.error(
             `${logPrefix} An error occurred while reconnecting, but it will be treated as a permanent error because the reconnection grace time (${graceSeconds}s) has expired! Will give up now! Error:`,
           );
-          this._options.logService.error(err);
+          this._options.logService.error(errorForLog(err));
           this._onReconnectionPermanentFailure(
             this.protocol.getMillisSinceLastIncomingData(),
             attempt + 1,
@@ -1056,21 +1073,23 @@ export abstract class PersistentConnection extends Disposable {
           this._options.logService.info(
             `${logPrefix} A temporarily not available error occurred while trying to reconnect, will try again...`,
           );
-          this._options.logService.trace(err);
+          this._options.logService.trace(getErrorMessage(err));
           // try again!
           continue;
         }
         if (
-          (err.code === "ETIMEDOUT" ||
-            err.code === "ENETUNREACH" ||
-            err.code === "ECONNREFUSED" ||
-            err.code === "ECONNRESET") &&
+          (code === "ETIMEDOUT" ||
+            code === "ENETUNREACH" ||
+            code === "ECONNREFUSED" ||
+            code === "ECONNRESET") &&
+          isObject(err) &&
+          "syscall" in err &&
           err.syscall === "connect"
         ) {
           this._options.logService.info(
             `${logPrefix} A network error occurred while trying to reconnect, will try again...`,
           );
-          this._options.logService.trace(err);
+          this._options.logService.trace(getErrorMessage(err));
           // try again!
           continue;
         }
@@ -1078,7 +1097,7 @@ export abstract class PersistentConnection extends Disposable {
           this._options.logService.info(
             `${logPrefix} A promise cancelation error occurred while trying to reconnect, will try again...`,
           );
-          this._options.logService.trace(err);
+          this._options.logService.trace(getErrorMessage(err));
           // try again!
           continue;
         }
@@ -1097,7 +1116,7 @@ export abstract class PersistentConnection extends Disposable {
         this._options.logService.error(
           `${logPrefix} An unknown error occurred while trying to reconnect, since this is an unknown case, it will be treated as a permanent error! Will give up now! Error:`,
         );
-        this._options.logService.error(err);
+        this._options.logService.error(errorForLog(err));
         this._onReconnectionPermanentFailure(
           this.protocol.getMillisSinceLastIncomingData(),
           attempt + 1,
@@ -1228,16 +1247,24 @@ function safeDisposeProtocolAndSocket(protocol: PersistentProtocol): void {
     const socket = protocol.getSocket();
     protocol.dispose();
     socket.dispose();
-  } catch (err) {
+  } catch (err: unknown) {
     onUnexpectedError(err);
   }
 }
 
-function getErrorFromMessage(msg: any): Error | null {
-  if (msg && msg.type === "error") {
-    const error = new Error(`Connection error: ${msg.reason}`);
-    (<any>error).code = "VSCODE_CONNECTION_ERROR";
-    return error;
+function errorForLog(error: unknown): Error | string {
+  return error instanceof Error ? error : getErrorMessage(error);
+}
+
+function connectionError(message: string): Error {
+  return Object.assign(new Error(message), { code: "VSCODE_CONNECTION_ERROR" });
+}
+
+function getErrorFromMessage(msg: unknown): Error | null {
+  if (isObject(msg) && "type" in msg && msg.type === "error") {
+    return connectionError(
+      `Connection error: ${"reason" in msg ? String(msg.reason) : undefined}`,
+    );
   }
   return null;
 }
@@ -1278,7 +1305,7 @@ function connectLogPrefix(
   options: ISimpleConnectionOptions,
   connectionType: ConnectionType,
 ): string {
-  return `${commonLogPrefix(connectionType, options.reconnectionToken, !!options.reconnectionProtocol)}[${options.connectTo}]`;
+  return `${commonLogPrefix(connectionType, options.reconnectionToken, !!options.reconnectionProtocol)}[${options.connectTo.toString()}]`;
 }
 
 function logElapsed(startTime: number): string {

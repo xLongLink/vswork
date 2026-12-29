@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { asPromise } from "@vswork/core/common/async.js";
-import { deepStrictEqual, rejects, strictEqual } from "assert";
+import { ok, deepStrictEqual, rejects, strictEqual } from "assert";
 import { SerializeAddon } from "@xterm/addon-serialize";
 import pkg from "@xterm/headless";
 import { createSandbox } from "sinon";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
 import { isLinux } from "@vswork/core/common/platform.js";
 import { findExecutable } from "@vswork/core/node/processes.js";
-import { upcastPartial } from "@vswork/core/tests/common/mock.js";
+import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "../../../src/log/common/log.js";
 import { IProductService } from "../../../src/product/common/productService.js";
@@ -38,7 +38,8 @@ suite("XtermSerializer", () => {
       rawReviveBuffer,
       new NullLogService(),
     );
-    const terminal: pkg.Terminal = loadAddon.firstCall.thisValue;
+    const terminal: unknown = loadAddon.firstCall.thisValue;
+    ok(terminal instanceof pkg.Terminal);
     store.add(toDisposable(() => terminal.dispose()));
     return { serializer, terminal };
   }
@@ -126,18 +127,21 @@ suite("PtyService", () => {
     );
     let attachCount = 0;
     // Stand in for a running persistent process to avoid spawning a pty
-    const ptys: Map<
-      number,
-      { pid: number; attach(): Promise<void>; shutdown(): void }
-    > = Reflect.get(service, "_ptys");
-    ptys.set(1, {
-      pid: 1234,
-      attach: () =>
-        asPromise(() => {
-          attachCount++;
-        }),
-      shutdown: () => {},
-    });
+    type Pty = ReturnType<PtyService["_throwIfNoPty"]>;
+    service["_ptys"].set(
+      1,
+      new (class extends mock<Pty>() {
+        override get pid() {
+          return 1234;
+        }
+        override attach() {
+          return asPromise(() => {
+            attachCount++;
+          });
+        }
+        override shutdown() {}
+      })(),
+    );
 
     async function attach(pid?: number): Promise<string> {
       try {

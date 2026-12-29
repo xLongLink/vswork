@@ -235,7 +235,12 @@ export class TunnelProxy extends Disposable {
           socket.once("end", () => socket.destroy());
           oncreate?.(null, socket);
         })
-        .catch((err) => oncreate?.(err, null!));
+        .catch((err: unknown) =>
+          oncreate?.(
+            err instanceof Error ? err : new Error(String(err)),
+            null!,
+          ),
+        );
     };
     return agent;
   }

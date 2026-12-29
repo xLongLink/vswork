@@ -81,9 +81,9 @@ export class RemoteAuthorityResolverService
     return result.p;
   }
 
-  async getCanonicalURI(uri: URI): Promise<URI> {
+  getCanonicalURI(uri: URI): Promise<URI> {
     // todo@connor4312 make this work for web
-    return uri;
+    return Promise.resolve(uri);
   }
 
   getConnectionData(authority: string): IRemoteConnectionData | null {
@@ -170,7 +170,7 @@ export class RemoteAuthorityResolverService
     }
   }
 
-  _setResolvedAuthorityError(authority: string, err: any): void {
+  _setResolvedAuthorityError(authority: string, err: Error): void {
     if (this._resolveAuthorityRequests.has(authority)) {
       const request = this._resolveAuthorityRequests.get(authority)!;
       // Avoid that this error makes it to telemetry

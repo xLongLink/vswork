@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync } from "@vswork/core/common/errors.js";
 import { deepStrictEqual, ok, strictEqual } from "assert";
 import { realpathSync, rmSync } from "fs";
 import { homedir, tmpdir, userInfo } from "os";
@@ -104,27 +103,50 @@ suite("platform - terminalEnvironment", () => {
     });
 
     // These tests are only expected to work on Windows 10 build 18309 and above
-    (getWindowsBuildNumberSync() < 18309 ? suite.skip : suite)(
-      "pwsh",
-      handleAsync(async () => {
-        const expectedPs1 =
-          process.platform === "win32"
-            ? `try { . "${shellIntegrationScriptRoot}\\shellIntegration.ps1" } catch {}`
-            : `. "${shellIntegrationScriptRoot}/shellIntegration.ps1"`;
-        suite("should override args", () => {
-          const enabledExpectedResult =
-            Object.freeze<IShellIntegrationConfigInjection>({
-              type: "injection",
-              newArgs: ["-noexit", "-command", expectedPs1],
-              envMixin: {
-                VSCODE_A11Y_MODE: "0",
-                VSCODE_INJECTION: "1",
-              },
-            });
-          test("when undefined, []", async () => {
+    (getWindowsBuildNumberSync() < 18309 ? suite.skip : suite)("pwsh", () => {
+      const expectedPs1 =
+        process.platform === "win32"
+          ? `try { . "${shellIntegrationScriptRoot}\\shellIntegration.ps1" } catch {}`
+          : `. "${shellIntegrationScriptRoot}/shellIntegration.ps1"`;
+      suite("should override args", () => {
+        const enabledExpectedResult =
+          Object.freeze<IShellIntegrationConfigInjection>({
+            type: "injection",
+            newArgs: ["-noexit", "-command", expectedPs1],
+            envMixin: {
+              VSCODE_A11Y_MODE: "0",
+              VSCODE_INJECTION: "1",
+            },
+          });
+        test("when undefined, []", async () => {
+          deepStrictEqualIgnoreStableVar(
+            await getShellIntegrationInjection(
+              { executable: pwshExe, args: [] },
+              enabledProcessOptions,
+              defaultEnvironment,
+              logService,
+              productService,
+              true,
+            ),
+            enabledExpectedResult,
+          );
+          deepStrictEqualIgnoreStableVar(
+            await getShellIntegrationInjection(
+              { executable: pwshExe, args: undefined },
+              enabledProcessOptions,
+              defaultEnvironment,
+              logService,
+              productService,
+              true,
+            ),
+            enabledExpectedResult,
+          );
+        });
+        suite("when no logo", () => {
+          test("array - case insensitive", async () => {
             deepStrictEqualIgnoreStableVar(
               await getShellIntegrationInjection(
-                { executable: pwshExe, args: [] },
+                { executable: pwshExe, args: ["-NoLogo"] },
                 enabledProcessOptions,
                 defaultEnvironment,
                 logService,
@@ -135,7 +157,29 @@ suite("platform - terminalEnvironment", () => {
             );
             deepStrictEqualIgnoreStableVar(
               await getShellIntegrationInjection(
-                { executable: pwshExe, args: undefined },
+                { executable: pwshExe, args: ["-NOLOGO"] },
+                enabledProcessOptions,
+                defaultEnvironment,
+                logService,
+                productService,
+                true,
+              ),
+              enabledExpectedResult,
+            );
+            deepStrictEqualIgnoreStableVar(
+              await getShellIntegrationInjection(
+                { executable: pwshExe, args: ["-nol"] },
+                enabledProcessOptions,
+                defaultEnvironment,
+                logService,
+                productService,
+                true,
+              ),
+              enabledExpectedResult,
+            );
+            deepStrictEqualIgnoreStableVar(
+              await getShellIntegrationInjection(
+                { executable: pwshExe, args: ["-NOL"] },
                 enabledProcessOptions,
                 defaultEnvironment,
                 logService,
@@ -145,219 +189,171 @@ suite("platform - terminalEnvironment", () => {
               enabledExpectedResult,
             );
           });
-          suite("when no logo", () => {
-            test("array - case insensitive", async () => {
-              deepStrictEqualIgnoreStableVar(
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: ["-NoLogo"] },
-                  enabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                ),
-                enabledExpectedResult,
-              );
-              deepStrictEqualIgnoreStableVar(
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: ["-NOLOGO"] },
-                  enabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                ),
-                enabledExpectedResult,
-              );
-              deepStrictEqualIgnoreStableVar(
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: ["-nol"] },
-                  enabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                ),
-                enabledExpectedResult,
-              );
-              deepStrictEqualIgnoreStableVar(
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: ["-NOL"] },
-                  enabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                ),
-                enabledExpectedResult,
-              );
-            });
-            test("string - case insensitive", async () => {
-              deepStrictEqualIgnoreStableVar(
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: "-NoLogo" },
-                  enabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                ),
-                enabledExpectedResult,
-              );
-              deepStrictEqualIgnoreStableVar(
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: "-NOLOGO" },
-                  enabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                ),
-                enabledExpectedResult,
-              );
-              deepStrictEqualIgnoreStableVar(
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: "-nol" },
-                  enabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                ),
-                enabledExpectedResult,
-              );
-              deepStrictEqualIgnoreStableVar(
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: "-NOL" },
-                  enabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                ),
-                enabledExpectedResult,
-              );
-            });
+          test("string - case insensitive", async () => {
+            deepStrictEqualIgnoreStableVar(
+              await getShellIntegrationInjection(
+                { executable: pwshExe, args: "-NoLogo" },
+                enabledProcessOptions,
+                defaultEnvironment,
+                logService,
+                productService,
+                true,
+              ),
+              enabledExpectedResult,
+            );
+            deepStrictEqualIgnoreStableVar(
+              await getShellIntegrationInjection(
+                { executable: pwshExe, args: "-NOLOGO" },
+                enabledProcessOptions,
+                defaultEnvironment,
+                logService,
+                productService,
+                true,
+              ),
+              enabledExpectedResult,
+            );
+            deepStrictEqualIgnoreStableVar(
+              await getShellIntegrationInjection(
+                { executable: pwshExe, args: "-nol" },
+                enabledProcessOptions,
+                defaultEnvironment,
+                logService,
+                productService,
+                true,
+              ),
+              enabledExpectedResult,
+            );
+            deepStrictEqualIgnoreStableVar(
+              await getShellIntegrationInjection(
+                { executable: pwshExe, args: "-NOL" },
+                enabledProcessOptions,
+                defaultEnvironment,
+                logService,
+                productService,
+                true,
+              ),
+              enabledExpectedResult,
+            );
           });
         });
-        suite("should incorporate login arg", () => {
-          const enabledExpectedResult =
-            Object.freeze<IShellIntegrationConfigInjection>({
-              type: "injection",
-              newArgs: ["-l", "-noexit", "-command", expectedPs1],
-              envMixin: {
-                VSCODE_A11Y_MODE: "0",
-                VSCODE_INJECTION: "1",
-              },
-            });
-          test("when array contains no logo and login", async () => {
-            deepStrictEqualIgnoreStableVar(
+      });
+      suite("should incorporate login arg", () => {
+        const enabledExpectedResult =
+          Object.freeze<IShellIntegrationConfigInjection>({
+            type: "injection",
+            newArgs: ["-l", "-noexit", "-command", expectedPs1],
+            envMixin: {
+              VSCODE_A11Y_MODE: "0",
+              VSCODE_INJECTION: "1",
+            },
+          });
+        test("when array contains no logo and login", async () => {
+          deepStrictEqualIgnoreStableVar(
+            await getShellIntegrationInjection(
+              { executable: pwshExe, args: ["-l", "-NoLogo"] },
+              enabledProcessOptions,
+              defaultEnvironment,
+              logService,
+              productService,
+              true,
+            ),
+            enabledExpectedResult,
+          );
+        });
+        test("when string", async () => {
+          deepStrictEqualIgnoreStableVar(
+            await getShellIntegrationInjection(
+              { executable: pwshExe, args: "-l" },
+              enabledProcessOptions,
+              defaultEnvironment,
+              logService,
+              productService,
+              true,
+            ),
+            enabledExpectedResult,
+          );
+        });
+      });
+      suite("should not modify args", () => {
+        test("when shell integration is disabled", async () => {
+          strictEqual(
+            (
               await getShellIntegrationInjection(
-                { executable: pwshExe, args: ["-l", "-NoLogo"] },
-                enabledProcessOptions,
+                { executable: pwshExe, args: ["-l"] },
+                disabledProcessOptions,
                 defaultEnvironment,
                 logService,
                 productService,
                 true,
-              ),
-              enabledExpectedResult,
-            );
-          });
-          test("when string", async () => {
-            deepStrictEqualIgnoreStableVar(
+              )
+            ).type,
+            "failure",
+          );
+          strictEqual(
+            (
               await getShellIntegrationInjection(
                 { executable: pwshExe, args: "-l" },
-                enabledProcessOptions,
+                disabledProcessOptions,
                 defaultEnvironment,
                 logService,
                 productService,
                 true,
-              ),
-              enabledExpectedResult,
-            );
-          });
+              )
+            ).type,
+            "failure",
+          );
+          strictEqual(
+            (
+              await getShellIntegrationInjection(
+                { executable: pwshExe, args: undefined },
+                disabledProcessOptions,
+                defaultEnvironment,
+                logService,
+                productService,
+                true,
+              )
+            ).type,
+            "failure",
+          );
         });
-        suite("should not modify args", () => {
-          test("when shell integration is disabled", async () => {
-            strictEqual(
-              (
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: ["-l"] },
-                  disabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                )
-              ).type,
-              "failure",
-            );
-            strictEqual(
-              (
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: "-l" },
-                  disabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                )
-              ).type,
-              "failure",
-            );
-            strictEqual(
-              (
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: undefined },
-                  disabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                )
-              ).type,
-              "failure",
-            );
-          });
-          test("when using unrecognized arg", async () => {
-            strictEqual(
-              (
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: ["-l", "-NoLogo", "-i"] },
-                  disabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                )
-              ).type,
-              "failure",
-            );
-          });
-          test("when using unrecognized arg (string)", async () => {
-            strictEqual(
-              (
-                await getShellIntegrationInjection(
-                  { executable: pwshExe, args: "-i" },
-                  disabledProcessOptions,
-                  defaultEnvironment,
-                  logService,
-                  productService,
-                  true,
-                )
-              ).type,
-              "failure",
-            );
-          });
+        test("when using unrecognized arg", async () => {
+          strictEqual(
+            (
+              await getShellIntegrationInjection(
+                { executable: pwshExe, args: ["-l", "-NoLogo", "-i"] },
+                disabledProcessOptions,
+                defaultEnvironment,
+                logService,
+                productService,
+                true,
+              )
+            ).type,
+            "failure",
+          );
         });
-      }),
-    );
+        test("when using unrecognized arg (string)", async () => {
+          strictEqual(
+            (
+              await getShellIntegrationInjection(
+                { executable: pwshExe, args: "-i" },
+                disabledProcessOptions,
+                defaultEnvironment,
+                logService,
+                productService,
+                true,
+              )
+            ).type,
+            "failure",
+          );
+        });
+      });
+    });
 
     if (process.platform !== "win32") {
       suite("zsh", () => {
         suite("should override args", () => {
           const username = userInfo().username;
-          const expectedDir = new RegExp(`.+\/${username}-vscode-zsh`);
+          const expectedDir = new RegExp(`.+/${username}-vscode-zsh`);
           const customZdotdir = "/custom/zsh/dotdir";
           const expectedDests = [
             new RegExp(`.+\\/${username}-vscode-zsh\\/\\.zshrc`),

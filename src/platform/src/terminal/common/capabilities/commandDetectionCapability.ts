@@ -57,8 +57,6 @@ export class CommandDetectionCapability
   private _cwd: string | undefined;
   private _promptTerminator: string | undefined;
   private _currentCommand: PartialTerminalCommand;
-  private _commandMarkers: IMarker[] = [];
-  private _dimensions: ITerminalDimensions;
   private __isCommandStorageDisabled: boolean = false;
   private _handleCommandStartOptions?: IHandleCommandOptions;
   private _hasRichCommandDetection: boolean = false;
@@ -69,7 +67,7 @@ export class CommandDetectionCapability
     { command: string; commandId: string | undefined } | undefined;
   private _isCurrentCommandInterrupted = false;
 
-  private _ptyHeuristicsHooks: ICommandDetectionHeuristicsHooks;
+  private readonly _ptyHeuristicsHooks: ICommandDetectionHeuristicsHooks;
   private readonly _ptyHeuristics: MandatoryMutableDisposable<IPtyHeuristics>;
 
   get commands(): readonly TerminalCommand[] {
@@ -222,34 +220,14 @@ export class CommandDetectionCapability
     );
 
     // Set up platform-specific behaviors
-    const that = this;
-    this._ptyHeuristicsHooks =
-      new (class implements ICommandDetectionHeuristicsHooks {
-        get onCurrentCommandInvalidatedEmitter() {
-          return that._onCurrentCommandInvalidated;
-        }
-        get onCommandStartedEmitter() {
-          return that._onCommandStarted;
-        }
-        get onCommandExecutedEmitter() {
-          return that._onCommandExecuted;
-        }
-        get dimensions() {
-          return that._dimensions;
-        }
-        get isCommandStorageDisabled() {
-          return that.__isCommandStorageDisabled;
-        }
-        get commandMarkers() {
-          return that._commandMarkers;
-        }
-        set commandMarkers(value) {
-          that._commandMarkers = value;
-        }
-        get clearCommandsInViewport() {
-          return that._clearCommandsInViewport.bind(that);
-        }
-      })();
+    this._ptyHeuristicsHooks = {
+      onCurrentCommandInvalidatedEmitter: this._onCurrentCommandInvalidated,
+      onCommandStartedEmitter: this._onCommandStarted,
+      onCommandExecutedEmitter: this._onCommandExecuted,
+      dimensions: { cols: this._terminal.cols, rows: this._terminal.rows },
+      commandMarkers: [],
+      clearCommandsInViewport: () => this._clearCommandsInViewport(),
+    };
     this._ptyHeuristics = this._register(
       new MandatoryMutableDisposable(
         new UnixPtyHeuristics(
@@ -261,18 +239,14 @@ export class CommandDetectionCapability
       ),
     );
 
-    this._dimensions = {
-      cols: this._terminal.cols,
-      rows: this._terminal.rows,
-    };
     this._register(this._terminal.onResize((e) => this._handleResize(e)));
     this._register(this._terminal.onCursorMove(() => this._handleCursorMove()));
   }
 
   private _handleResize(e: { cols: number; rows: number }) {
     this._ptyHeuristics.value.preHandleResize?.(e);
-    this._dimensions.cols = e.cols;
-    this._dimensions.rows = e.rows;
+    this._ptyHeuristicsHooks.dimensions.cols = e.cols;
+    this._ptyHeuristicsHooks.dimensions.rows = e.rows;
   }
 
   @debounce(500)
@@ -352,36 +326,10 @@ export class CommandDetectionCapability
 
   setIsWindowsPty(value: boolean) {
     if (value && !(this._ptyHeuristics.value instanceof WindowsPtyHeuristics)) {
-      const that = this;
       this._ptyHeuristics.value = new WindowsPtyHeuristics(
         this._terminal,
         this,
-        new (class {
-          get onCurrentCommandInvalidatedEmitter() {
-            return that._onCurrentCommandInvalidated;
-          }
-          get onCommandStartedEmitter() {
-            return that._onCommandStarted;
-          }
-          get onCommandExecutedEmitter() {
-            return that._onCommandExecuted;
-          }
-          get dimensions() {
-            return that._dimensions;
-          }
-          get isCommandStorageDisabled() {
-            return that.__isCommandStorageDisabled;
-          }
-          get commandMarkers() {
-            return that._commandMarkers;
-          }
-          set commandMarkers(value) {
-            that._commandMarkers = value;
-          }
-          get clearCommandsInViewport() {
-            return that._clearCommandsInViewport.bind(that);
-          }
-        })(),
+        this._ptyHeuristicsHooks,
         this._logService,
       );
     } else if (
@@ -779,9 +727,8 @@ interface ICommandDetectionHeuristicsHooks {
   readonly onCommandStartedEmitter: Emitter<ITerminalCommand>;
   readonly onCommandExecutedEmitter: Emitter<ITerminalCommand>;
   readonly dimensions: ITerminalDimensions;
-  readonly isCommandStorageDisabled: boolean;
 
-  commandMarkers: IMarker[];
+  readonly commandMarkers: IMarker[];
 
   clearCommandsInViewport(): void;
 }
@@ -1275,9 +1222,7 @@ class WindowsPtyHeuristics extends Disposable {
     if (this._hooks.commandMarkers.length === 0) {
       return;
     }
-    this._hooks.commandMarkers = this._hooks.commandMarkers.sort(
-      (a, b) => a.line - b.line,
-    );
+    this._hooks.commandMarkers.sort((a, b) => a.line - b.line);
     this._capability.currentCommand.commandStartMarker =
       this._hooks.commandMarkers[0];
     if (this._capability.currentCommand.commandStartMarker) {

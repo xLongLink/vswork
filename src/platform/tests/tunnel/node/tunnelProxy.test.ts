@@ -284,7 +284,7 @@ async function proxyRequest(
       },
       (res) => {
         const chunks: Buffer[] = [];
-        res.on("data", (c) => chunks.push(c));
+        res.on("data", (c: Buffer) => chunks.push(c));
         res.on("end", () =>
           resolve({
             statusCode: res.statusCode!,
@@ -488,20 +488,26 @@ suite("TunnelProxy", () => {
         },
       });
       assert.strictEqual(res.statusCode, 200);
-      const forwarded = JSON.parse(res.body);
+      const forwarded: unknown = JSON.parse(res.body);
+      assert.ok(
+        typeof forwarded === "object" &&
+          forwarded !== null &&
+          !Array.isArray(forwarded),
+      );
+      const headers = new Map(Object.entries(forwarded));
       // All hop-by-hop headers MUST/SHOULD be removed
-      assert.strictEqual(forwarded["proxy-authorization"], undefined);
-      assert.strictEqual(forwarded["proxy-connection"], undefined);
-      assert.strictEqual(forwarded["keep-alive"], undefined);
-      assert.strictEqual(forwarded.te, undefined);
-      assert.strictEqual(forwarded.upgrade, undefined);
+      assert.strictEqual(headers.get("proxy-authorization"), undefined);
+      assert.strictEqual(headers.get("proxy-connection"), undefined);
+      assert.strictEqual(headers.get("keep-alive"), undefined);
+      assert.strictEqual(headers.get("te"), undefined);
+      assert.strictEqual(headers.get("upgrade"), undefined);
       // Headers named in Connection must also be removed
-      assert.strictEqual(forwarded["x-custom-hop"], undefined);
+      assert.strictEqual(headers.get("x-custom-hop"), undefined);
       // Note: connection itself is replaced by Node's http.Agent with
       // its own value (e.g. "keep-alive"), which is correct per RFC 9110
       // — the proxy replaces it with its own connection options.
       // End-to-end headers must survive
-      assert.strictEqual(forwarded["x-end-to-end"], "should-survive");
+      assert.strictEqual(headers.get("x-end-to-end"), "should-survive");
       proxy2.dispose();
     } finally {
       headerServer.close();
@@ -656,7 +662,7 @@ suite("TunnelProxy", () => {
     );
     const body = await new Promise<string>((resolve, reject) => {
       const chunks: Buffer[] = [];
-      socket.on("data", (c) => chunks.push(c));
+      socket.on("data", (c: Buffer) => chunks.push(c));
       socket.on("end", () => resolve(Buffer.concat(chunks).toString()));
       socket.on("error", reject);
     });
@@ -697,7 +703,7 @@ suite("TunnelProxy", () => {
     );
     const tunneled = await new Promise<string>((resolve, reject) => {
       const chunks: Buffer[] = [];
-      socket.on("data", (c) => chunks.push(c));
+      socket.on("data", (c: Buffer) => chunks.push(c));
       socket.on("end", () => resolve(Buffer.concat(chunks).toString()));
       socket.on("error", reject);
     });
@@ -1298,7 +1304,7 @@ suite("TunnelProxy", () => {
       );
       const body = await new Promise<string>((resolve, reject) => {
         const chunks: Buffer[] = [];
-        socket.on("data", (c) => chunks.push(c));
+        socket.on("data", (c: Buffer) => chunks.push(c));
         socket.on("end", () => resolve(Buffer.concat(chunks).toString()));
         socket.on("error", reject);
       });
