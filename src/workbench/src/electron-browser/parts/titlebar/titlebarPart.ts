@@ -15,13 +15,16 @@ import {
     show
 } from '@vswork/core/browser/dom.js';
 import { CodeWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { handleAsync, onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Event } from '@vswork/core/common/event.js';
 import { isLinux, isMacintosh, isTahoeOrNewer, isWindows } from '@vswork/core/common/platform.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
 import { IActionViewItemService } from '@vswork/platform/actions/browser/actionViewItemService.js';
 import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
     IConfigurationChangeEvent,
     IConfigurationService
@@ -171,7 +174,7 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
 
     private onUpdateAppIconDragBehavior(): void {
         const setting = this.configurationService.getValue('window.doubleClickIconToClose');
-        if (setting && this.appIcon) {
+        if (this.appIcon && (setting || getWindow(this.appIcon) === mainWindow)) {
             (this.appIcon.style as CSSStyleDeclaration & { '-webkit-app-region': string })['-webkit-app-region'] =
                 'no-drag';
         } else if (this.appIcon) {
@@ -216,9 +219,42 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
         if (this.appIcon) {
             this.onUpdateAppIconDragBehavior();
 
+            let pending: RunOnceScheduler | undefined;
+            if (targetWindow === mainWindow) {
+                const commands = this.instantiationService.invokeFunction((accessor) => accessor.get(ICommandService));
+                const showProjects = () =>
+                    commands.executeCommand('workbench.action.showProjects').catch(onUnexpectedError);
+                pending = this._register(new RunOnceScheduler(showProjects, 350));
+                this.appIcon.title = localize('showProjects', 'Show Projects');
+                this.appIcon.setAttribute('aria-label', this.appIcon.title);
+                this.appIcon.setAttribute('aria-haspopup', 'dialog');
+                this.appIcon.setAttribute('role', 'button');
+                this.appIcon.tabIndex = 0;
+                this.appIcon.style.cursor = 'pointer';
+                this._register(
+                    addDisposableListener(this.appIcon, EventType.CLICK, (event) => {
+                        if (this.configurationService.getValue('window.doubleClickIconToClose') && event.detail > 0) {
+                            pending?.schedule();
+                        } else {
+                            showProjects();
+                        }
+                    })
+                );
+                this._register(
+                    addDisposableListener(this.appIcon, EventType.KEY_DOWN, (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            showProjects();
+                        }
+                    })
+                );
+            }
             this._register(
                 addDisposableListener(this.appIcon, EventType.DBLCLICK, () => {
-                    this.nativeHostService.closeWindow({ targetWindowId })?.catch(onUnexpectedError);
+                    pending?.cancel();
+                    if (this.configurationService.getValue('window.doubleClickIconToClose')) {
+                        this.nativeHostService.closeWindow({ targetWindowId })?.catch(onUnexpectedError);
+                    }
                 })
             );
         }

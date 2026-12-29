@@ -38,11 +38,17 @@ async function launch(info, restore = false) {
     });
 }
 
+function projectLauncher(page) {
+    return process.platform === 'darwin'
+        ? page.getByLabel('Switch Project', { exact: true })
+        : page.locator('.titlebar-left .window-appicon');
+}
+
 async function openSecond(app, main, bravo) {
     await app.evaluate(({ dialog }, folder) => {
         dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] });
     }, bravo);
-    await main.getByLabel('Switch Project', { exact: true }).click();
+    await projectLauncher(main).click();
     await main.locator('.project-grid').getByText('Open Folder').click();
     const child = () =>
         app
@@ -77,7 +83,7 @@ test('switching folders preserves live workbenches and closing releases only the
             await expect.poll(() => readFile(resolve(bravo, 'terminal-pid'), 'utf8').catch(() => '')).toMatch(/^\d+/);
         }
         const active = () => app.evaluate(({ webContents }) => webContents.getFocusedWebContents()?.getTitle());
-        await second.getByLabel('Switch Project', { exact: true }).click();
+        await projectLauncher(second).click();
         await second.locator('.project-tile.running:not(.active)').click();
         await expect.poll(active).toMatch(/alpha/);
         await expect(main.locator('.view-lines')).toContainText('unsaved text');
