@@ -74,7 +74,7 @@ export class DropdownMenuActionViewItem extends BaseActionViewItem {
     action: IAction,
     menuActionsOrProvider: readonly IAction[] | IActionProvider,
     contextMenuProvider: IContextMenuProvider,
-    options: IDropdownMenuActionViewItemOptions = Object.create(null),
+    options: IDropdownMenuActionViewItemOptions = {},
   ) {
     super(null, action, options);
 
@@ -132,13 +132,14 @@ export class DropdownMenuActionViewItem extends BaseActionViewItem {
       context: this._context,
     };
 
-    if (this.options.anchorAlignmentProvider) {
-      const that = this;
-
+    const anchorAlignmentProvider = this.options.anchorAlignmentProvider?.bind(
+      this.options,
+    );
+    if (anchorAlignmentProvider) {
       this.dropdownMenu.menuOptions = {
         ...this.dropdownMenu.menuOptions,
         get anchorAlignment(): AnchorAlignment {
-          return that.options.anchorAlignmentProvider!();
+          return anchorAlignmentProvider();
         },
       };
     }

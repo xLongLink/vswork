@@ -33,7 +33,7 @@ export class SelectBoxNative extends Disposable implements ISelectBoxDelegate {
     selectBoxOptions?: ISelectBoxOptions,
   ) {
     super();
-    this.selectBoxOptions = selectBoxOptions || Object.create(null);
+    this.selectBoxOptions = selectBoxOptions || {};
 
     this.options = [];
 

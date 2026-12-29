@@ -54,9 +54,6 @@ import {
 import { ISpliceable } from "../../../common/sequence.js";
 import "./table.css";
 
-// TODO@joao
-type TCell = any;
-
 interface RowTemplateData {
   readonly container: HTMLElement;
   readonly cellContainers: HTMLElement[];
@@ -66,12 +63,12 @@ interface RowTemplateData {
 class TableListRenderer<TRow> implements IListRenderer<TRow, RowTemplateData> {
   static TemplateId = "row";
   readonly templateId = TableListRenderer.TemplateId;
-  private renderers: ITableRenderer<TCell, unknown>[];
+  private renderers: ITableRenderer<unknown, unknown>[];
   private renderedTemplates = new Set<RowTemplateData>();
 
   constructor(
-    private columns: ITableColumn<TRow, TCell>[],
-    renderers: ITableRenderer<TCell, unknown>[],
+    private columns: ITableColumn<TRow, unknown>[],
+    renderers: ITableRenderer<unknown, unknown>[],
     private getColumnSize: (index: number) => number,
   ) {
     const rendererMap = new Map(renderers.map((r) => [r.templateId, r]));
@@ -230,9 +227,9 @@ class ColumnHeader<TRow, TCell> extends Disposable implements IView {
   }
 }
 
-export interface ITableOptions<TRow> extends IListOptions<TRow> {}
-export interface ITableOptionsUpdate extends IListOptionsUpdate {}
-export interface ITableStyles extends IListStyles {}
+export type ITableOptions<TRow> = IListOptions<TRow>;
+export type ITableOptionsUpdate = IListOptionsUpdate;
+export type ITableStyles = IListStyles;
 
 export class Table<TRow> implements ISpliceable<TRow>, IDisposable {
   private static InstanceCount = 0;
@@ -327,8 +324,8 @@ export class Table<TRow> implements ISpliceable<TRow>, IDisposable {
     user: string,
     container: HTMLElement,
     private virtualDelegate: ITableVirtualDelegate<TRow>,
-    private columns: ITableColumn<TRow, TCell>[],
-    renderers: ITableRenderer<TCell, unknown>[],
+    private columns: ITableColumn<TRow, unknown>[],
+    renderers: ITableRenderer<unknown, unknown>[],
     _options?: ITableOptions<TRow>,
   ) {
     this.domNode = append(container, $(`.monaco-table.${this.domId}`));

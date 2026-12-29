@@ -44,7 +44,7 @@ import "./button.css";
 import { localize } from "../../../nls.js";
 import type { IManagedHover } from "../hover/hover.js";
 import { getBaseLayerHoverDelegate } from "../hover/hoverDelegate2.js";
-import { IActionProvider } from "../dropdown/dropdown.js";
+import { IActionProvider, isActionProvider } from "../dropdown/dropdown.js";
 import { safeSetInnerHtml, DomSanitizerConfig } from "../../domSanitize.js";
 
 export interface IButtonOptions extends Partial<IButtonStyles> {
@@ -233,7 +233,7 @@ export class Button extends Disposable implements IButton {
     );
 
     this._register(
-      addDisposableListener(this._element, EventType.MOUSE_OVER, (e) => {
+      addDisposableListener(this._element, EventType.MOUSE_OVER, () => {
         if (!this._element.classList.contains("disabled")) {
           this.updateStyles(true);
         }
@@ -521,7 +521,7 @@ export class ButtonWithDropdown extends Disposable implements IButton {
     this.action = toAction({
       id: "primaryAction",
       label: renderAsPlaintext(this.primaryButton.label),
-      run: async () => this._onDidClick.fire(undefined),
+      run: () => this._onDidClick.fire(undefined),
     });
 
     this.separatorContainer = document.createElement("div");
@@ -559,9 +559,9 @@ export class ButtonWithDropdown extends Disposable implements IButton {
     this.dropdownButton.icon = Codicon.dropDownButton;
     this._register(
       this.dropdownButton.onDidClick((_e) => {
-        const actions = Array.isArray(options.actions)
-          ? options.actions
-          : (options.actions as IActionProvider).getActions();
+        const actions = isActionProvider(options.actions)
+          ? options.actions.getActions()
+          : options.actions;
         options.contextMenuProvider.showContextMenu({
           getAnchor: () => this.dropdownButton.element,
           getActions: () =>

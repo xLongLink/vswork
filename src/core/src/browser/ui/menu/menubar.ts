@@ -156,8 +156,7 @@ export class MenuBar extends Disposable {
 
     this._register(
       DOM.ModifierKeyEmitter.getInstance().event(
-        this.onModifierKeyToggled,
-        this,
+        this.onModifierKeyToggled.bind(this),
       ),
     );
 

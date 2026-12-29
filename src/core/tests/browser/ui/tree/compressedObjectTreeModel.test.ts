@@ -25,18 +25,12 @@ interface IResolvedCompressedTreeElement<T> extends ICompressedTreeElement<T> {
 function resolve<T>(
   treeElement: ICompressedTreeElement<T>,
 ): IResolvedCompressedTreeElement<T> {
-  const result: any = { element: treeElement.element };
-  const children = Array.from(Iterable.from(treeElement.children), resolve);
-
-  if (treeElement.incompressible) {
-    result.incompressible = true;
-  }
-
-  if (children.length > 0) {
-    result.children = children;
-  }
-
-  return result;
+  const children = Array.from(Iterable.from(treeElement.children), resolve<T>);
+  return {
+    element: treeElement.element,
+    ...(treeElement.incompressible && { incompressible: true }),
+    ...(children.length > 0 && { children }),
+  };
 }
 
 suite("CompressedObjectTree", function () {
@@ -320,9 +314,9 @@ suite("CompressedObjectTree", function () {
     });
   });
 
-  function bindListToModel<T>(
+  function bindListToModel<T, TRef>(
     list: ITreeNode<T>[],
-    model: ITreeModel<T, any, any>,
+    model: ITreeModel<T, void, TRef>,
   ): IDisposable {
     return model.onDidSpliceRenderedNodes(
       ({ start, deleteCount, elements }) => {
@@ -341,7 +335,7 @@ suite("CompressedObjectTree", function () {
      * once with `diffIdentityProvider`.
      */
     function withSmartSplice(
-      fn: (options: IObjectTreeModelSetChildrenOptions<number, any>) => void,
+      fn: (options: IObjectTreeModelSetChildrenOptions<number, void>) => void,
     ) {
       fn({});
       fn({ diffIdentityProvider: { getId: (n) => String(n) } });

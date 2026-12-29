@@ -73,13 +73,12 @@ class SelectListRenderer implements IListRenderer<
   }
 
   renderTemplate(container: HTMLElement): ISelectListTemplateData {
-    const data: ISelectListTemplateData = Object.create(null);
-    data.root = container;
-    data.text = dom.append(container, $(".option-text"));
-    data.detail = dom.append(container, $(".option-detail"));
-    data.decoratorRight = dom.append(container, $(".option-decorator-right"));
-
-    return data;
+    return {
+      root: container,
+      text: dom.append(container, $(".option-text")),
+      detail: dom.append(container, $(".option-detail")),
+      decoratorRight: dom.append(container, $(".option-decorator-right")),
+    };
   }
 
   renderElement(
@@ -183,7 +182,7 @@ export class SelectBoxList
     this._isVisible = false;
     this.styles = styles;
 
-    this.selectBoxOptions = selectBoxOptions || Object.create(null);
+    this.selectBoxOptions = selectBoxOptions || {};
 
     if (typeof this.selectBoxOptions.minBottomMargin !== "number") {
       this.selectBoxOptions.minBottomMargin =
@@ -1079,47 +1078,47 @@ export class SelectBoxList
     this._register(
       Event.chain(onSelectDropDownKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.Enter),
-      )(this.onEnter, this),
+      )(this.onEnter.bind(this)),
     );
     this._register(
       Event.chain(onSelectDropDownKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.Tab),
-      )(this.onEnter, this),
+      )(this.onEnter.bind(this)),
     ); // Tab should behave the same as enter, #79339
     this._register(
       Event.chain(onSelectDropDownKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.Escape),
-      )(this.onEscape, this),
+      )(this.onEscape.bind(this)),
     );
     this._register(
       Event.chain(onSelectDropDownKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.UpArrow),
-      )(this.onUpArrow, this),
+      )(this.onUpArrow.bind(this)),
     );
     this._register(
       Event.chain(onSelectDropDownKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.DownArrow),
-      )(this.onDownArrow, this),
+      )(this.onDownArrow.bind(this)),
     );
     this._register(
       Event.chain(onSelectDropDownKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.PageDown),
-      )(this.onPageDown, this),
+      )(this.onPageDown.bind(this)),
     );
     this._register(
       Event.chain(onSelectDropDownKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.PageUp),
-      )(this.onPageUp, this),
+      )(this.onPageUp.bind(this)),
     );
     this._register(
       Event.chain(onSelectDropDownKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.Home),
-      )(this.onHome, this),
+      )(this.onHome.bind(this)),
     );
     this._register(
       Event.chain(onSelectDropDownKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.End),
-      )(this.onEnd, this),
+      )(this.onEnd.bind(this)),
     );
     this._register(
       Event.chain(onSelectDropDownKeyDown, ($) =>
@@ -1129,7 +1128,7 @@ export class SelectBoxList
             (e.keyCode >= KeyCode.Semicolon &&
               e.keyCode <= KeyCode.NumpadDivide),
         ),
-      )(this.onCharacter, this),
+      )(this.onCharacter.bind(this)),
     );
 
     // SetUp list mouse controller - control navigation, disabled items, focus
@@ -1516,10 +1515,9 @@ export class SelectBoxList
   // Mimic option first character navigation of native select
   private onCharacter(e: StandardKeyboardEvent): void {
     const ch = KeyCodeUtils.toString(e.keyCode);
-    let optionIndex = -1;
 
     for (let i = 0; i < this.options.length - 1; i++) {
-      optionIndex = (i + this.selected + 1) % this.options.length;
+      const optionIndex = (i + this.selected + 1) % this.options.length;
       if (
         this.options[optionIndex].text.charAt(0).toUpperCase() === ch &&
         !this.options[optionIndex].isDisabled

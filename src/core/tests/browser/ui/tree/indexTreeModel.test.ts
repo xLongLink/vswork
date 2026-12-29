@@ -35,7 +35,7 @@ function toArray<T>(list: ITreeNode<T>[]): T[] {
   return list.map((i) => i.element);
 }
 
-function toElements<T>(node: ITreeNode<T>): any {
+function toElements<T>(node: ITreeNode<T>): unknown {
   return node.children?.length
     ? { e: node.element, children: node.children.map(toElements) }
     : node.element;
@@ -48,7 +48,7 @@ const diffIdentityProvider = { getId: (n: number) => String(n) };
  * once with `diffIdentityProvider`.
  */
 function withSmartSplice(
-  fn: (options: IIndexTreeModelSpliceOptions<number, any>) => void,
+  fn: (options: IIndexTreeModelSpliceOptions<number, void>) => void,
 ) {
   fn({});
   fn({ diffIdentityProvider });

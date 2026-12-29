@@ -84,7 +84,13 @@ import {
   TreeVisibility,
 } from "./tree.js";
 import { Action } from "../../../common/actions.js";
-import { distinct, equals, insertInto, range } from "../../../common/arrays.js";
+import {
+  asArray,
+  distinct,
+  equals,
+  insertInto,
+  range,
+} from "../../../common/arrays.js";
 import { Delayer, disposableTimeout, timeout } from "../../../common/async.js";
 import { Codicon } from "../../../common/codicons.js";
 import { ThemeIcon } from "../../../common/themables.js";
@@ -110,34 +116,35 @@ import { alert } from "../aria/aria.js";
 import { IMouseWheelEvent } from "../../mouseEvent.js";
 import { type IHoverLifecycleOptions } from "../hover/hover.js";
 
-class TreeElementsDragAndDropData<
-  T,
-  TFilterData,
-  TContext,
-> extends ElementsDragAndDropData<T, TContext> {
-  override set context(context: TContext | undefined) {
+class TreeElementsDragAndDropData extends ElementsDragAndDropData<
+  unknown,
+  unknown
+> {
+  override set context(context: unknown) {
     this.data.context = context;
   }
 
-  override get context(): TContext | undefined {
+  override get context(): unknown {
     return this.data.context;
   }
 
-  constructor(
-    private data: ElementsDragAndDropData<ITreeNode<T, TFilterData>, TContext>,
-  ) {
-    super(data.elements.map((node) => node.element));
+  constructor(private data: ElementsDragAndDropData<unknown, unknown>) {
+    super(
+      data.elements.map((node) =>
+        typeof node === "object" && node && "element" in node
+          ? node.element
+          : undefined,
+      ),
+    );
   }
 }
 
-function asTreeDragAndDropData<T, TFilterData>(
+export function asTreeDragAndDropData(
   data: IDragAndDropData,
 ): IDragAndDropData {
-  if (data instanceof ElementsDragAndDropData) {
-    return new TreeElementsDragAndDropData(data);
-  }
-
-  return data;
+  return data instanceof ElementsDragAndDropData
+    ? new TreeElementsDragAndDropData(data)
+    : data;
 }
 
 class TreeNodeListDragAndDrop<T, TFilterData, TRef> implements IListDragAndDrop<
@@ -459,11 +466,17 @@ export class AbstractTreeViewState implements IAbstractTreeViewState {
       : new AbstractTreeViewState(state);
   }
 
+  private static emptyExpanded(): IAbstractTreeViewState["expanded"] {
+    const expanded = {};
+    Object.setPrototypeOf(expanded, null);
+    return expanded;
+  }
+
   public static empty(scrollTop = 0) {
     return new AbstractTreeViewState({
       focus: [],
       selection: [],
-      expanded: Object.create(null),
+      expanded: AbstractTreeViewState.emptyExpanded(),
       scrollTop,
     });
   }
@@ -473,7 +486,7 @@ export class AbstractTreeViewState implements IAbstractTreeViewState {
     this.selection = new Set(state.selection);
     if (state.expanded instanceof Array) {
       // old format
-      this.expanded = Object.create(null);
+      this.expanded = AbstractTreeViewState.emptyExpanded();
       for (const id of state.expanded as string[]) {
         this.expanded[id] = 1;
       }
@@ -588,13 +601,13 @@ export class TreeRenderer<
     this.updateOptions(options);
 
     Event.map(onDidChangeCollapseState, (e) => e.node)(
-      this.onDidChangeNodeTwistieState,
-      this,
+      this.onDidChangeNodeTwistieState.bind(this),
+      undefined,
       this.disposables,
     );
     renderer.onDidChangeTwistieState?.(
-      this.onDidChangeTwistieState,
-      this,
+      this.onDidChangeTwistieState.bind(this),
+      undefined,
       this.disposables,
     );
   }
@@ -642,8 +655,8 @@ export class TreeRenderer<
         if (shouldRenderIndentGuides) {
           const disposables = new DisposableStore();
           this.activeNodes.onDidChange(
-            this._onDidChangeActiveNodes,
-            this,
+            this._onDidChangeActiveNodes.bind(this),
+            undefined,
             disposables,
           );
           this.indentGuidesDisposable = disposables;
@@ -1044,10 +1057,9 @@ export class FindFilter<T> implements IFindFilter<T>, IDisposable {
 
     const label =
       this._keyboardNavigationLabelProvider.getKeyboardNavigationLabel(element);
-    const labels = Array.isArray(label) ? label : [label];
-
+    const labels = asArray(label);
     for (const l of labels) {
-      const labelStr: string = l && l.toString();
+      const labelStr = l?.toString();
       if (typeof labelStr === "undefined") {
         return { data: FuzzyScore.Default, visibility };
       }
@@ -1495,14 +1507,18 @@ export abstract class AbstractFindController<
     this.enabledDisposables.add(this.widget);
 
     this.widget.onDidChangeValue(
-      this.onDidChangeValue,
-      this,
+      this.onDidChangeValue.bind(this),
+      undefined,
       this.enabledDisposables,
     );
-    this.widget.onDidDisable(this.close, this, this.enabledDisposables);
+    this.widget.onDidDisable(
+      this.close.bind(this),
+      undefined,
+      this.enabledDisposables,
+    );
     this.widget.onDidToggleChange(
-      this.onDidToggleChange,
-      this,
+      this.onDidToggleChange.bind(this),
+      undefined,
       this.enabledDisposables,
     );
 
@@ -2574,7 +2590,7 @@ class StickyScrollWidget<T, TFilterData, TRef> implements IDisposable {
   private renderState(state: StickyScrollState<T, TFilterData, TRef>): void {
     this._previousStateDisposables.clear();
 
-    const elements = Array(state.count);
+    const elements = Array<HTMLElement>(state.count);
     for (let stickyIndex = state.count - 1; stickyIndex >= 0; stickyIndex--) {
       const stickyNode = state.stickyNodes[stickyIndex];
 
@@ -2833,8 +2849,7 @@ class StickyScrollWidget<T, TFilterData, TRef> implements IDisposable {
       }
     });
 
-    if (typeof ariaLabel === "string") {
-    } else if (ariaLabel) {
+    if (ariaLabel && typeof ariaLabel !== "string") {
       container.setAttribute("aria-label", ariaLabel.get());
     }
 
@@ -3336,10 +3351,10 @@ class Trait<T> {
     this._nodeSet = undefined;
 
     if (!silent) {
-      const that = this;
+      const getElements = () => this.get();
       this._onDidChange.fire({
         get elements() {
-          return that.get();
+          return getElements();
         },
         browserEvent,
       });
@@ -3496,7 +3511,7 @@ class TreeNodeListMouseController<T, TFilterData, TRef> extends MouseController<
       e.browserEvent.target as HTMLElement,
     );
 
-    let expandOnlyOnTwistieClick = false;
+    let expandOnlyOnTwistieClick: boolean;
 
     if (isStickyElement) {
       expandOnlyOnTwistieClick = true;
@@ -4006,13 +4021,13 @@ export abstract class AbstractTree<
 
       Event.chain(onKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.LeftArrow),
-      )(this.onLeftArrow, this, this.disposables);
+      )(this.onLeftArrow.bind(this), undefined, this.disposables);
       Event.chain(onKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.RightArrow),
-      )(this.onRightArrow, this, this.disposables);
+      )(this.onRightArrow.bind(this), undefined, this.disposables);
       Event.chain(onKeyDown, ($) =>
         $.filter((e) => e.keyCode === KeyCode.Space),
-      )(this.onSpace, this, this.disposables);
+      )(this.onSpace.bind(this), undefined, this.disposables);
     }
 
     if (

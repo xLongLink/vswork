@@ -628,19 +628,22 @@ export class Sash extends Disposable {
   }
 
   private onPointerStart(
-    event: PointerEvent,
+    event: PointerEvent & {
+      __linkedSashEvent?: boolean;
+      __orthogonalSashEvent?: boolean;
+    },
     pointerEventFactory: IPointerEventFactory,
   ): void {
     EventHelper.stop(event);
 
     let isMultisashResize = false;
 
-    if (!(event as any).__orthogonalSashEvent) {
+    if (!event.__orthogonalSashEvent) {
       const orthogonalSash = this.getOrthogonalSash(event);
 
       if (orthogonalSash) {
         isMultisashResize = true;
-        (event as any).__orthogonalSashEvent = true;
+        event.__orthogonalSashEvent = true;
         orthogonalSash.onPointerStart(
           event,
           new OrthogonalPointerEventFactory(pointerEventFactory),
@@ -648,8 +651,8 @@ export class Sash extends Disposable {
       }
     }
 
-    if (this.linkedSash && !(event as any).__linkedSashEvent) {
-      (event as any).__linkedSashEvent = true;
+    if (this.linkedSash && !event.__linkedSashEvent) {
+      event.__linkedSashEvent = true;
       this.linkedSash.onPointerStart(
         event,
         new OrthogonalPointerEventFactory(pointerEventFactory),
@@ -682,7 +685,7 @@ export class Sash extends Disposable {
     // fix https://github.com/microsoft/vscode/issues/21675
     const style = createStyleSheet(this.el);
     const updateStyle = () => {
-      let cursor = "";
+      let cursor: string;
 
       if (isMultisashResize) {
         cursor = "all-scroll";

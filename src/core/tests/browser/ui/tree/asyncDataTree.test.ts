@@ -592,7 +592,7 @@ suite("AsyncDataTree", function () {
   test("issue #80098 - concurrent refresh and expand", async () => {
     const container = document.createElement("div");
 
-    const calls: Function[] = [];
+    const calls: (() => void)[] = [];
     const dataSource = new (class implements IAsyncDataSource<
       Element,
       Element
@@ -665,7 +665,7 @@ suite("AsyncDataTree", function () {
     return runWithFakedTimers({ useFakeTimers: true }, async () => {
       const container = document.createElement("div");
 
-      const calls: Function[] = [];
+      const calls: (() => void)[] = [];
       const dataSource = new (class implements IAsyncDataSource<
         Element,
         Element

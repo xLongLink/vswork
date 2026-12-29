@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "../../../common/errors.js";
+import { onUnexpectedError } from "../../../common/errors.js";
 import { getZoomFactor, isChrome } from "../../browser.js";
 import * as dom from "../../dom.js";
 import { FastDomNode, createFastDomNode } from "../../fastDomNode.js";
@@ -491,42 +491,46 @@ export abstract class AbstractScrollableElement extends Widget {
     this._onMouseWheel(new StandardWheelEvent(browserEvent));
   }
 
-  private async _periodicSync(): Promise<void> {
-    let scheduleAgain = false;
+  private _periodicSync(): void {
+    try {
+      let scheduleAgain = false;
 
-    if (this._inertialSpeed.X !== 0 || this._inertialSpeed.Y !== 0) {
-      this._scrollable.setScrollPositionNow({
-        scrollTop:
-          this._scrollable.getCurrentScrollPosition().scrollTop -
-          this._inertialSpeed.Y * 100,
-        scrollLeft:
-          this._scrollable.getCurrentScrollPosition().scrollLeft -
-          this._inertialSpeed.X * 100,
-      });
-      this._inertialSpeed.X *= 0.9;
-      this._inertialSpeed.Y *= 0.9;
-      if (Math.abs(this._inertialSpeed.X) < 0.01) {
-        this._inertialSpeed.X = 0;
-      }
-      if (Math.abs(this._inertialSpeed.Y) < 0.01) {
-        this._inertialSpeed.Y = 0;
+      if (this._inertialSpeed.X !== 0 || this._inertialSpeed.Y !== 0) {
+        this._scrollable.setScrollPositionNow({
+          scrollTop:
+            this._scrollable.getCurrentScrollPosition().scrollTop -
+            this._inertialSpeed.Y * 100,
+          scrollLeft:
+            this._scrollable.getCurrentScrollPosition().scrollLeft -
+            this._inertialSpeed.X * 100,
+        });
+        this._inertialSpeed.X *= 0.9;
+        this._inertialSpeed.Y *= 0.9;
+        if (Math.abs(this._inertialSpeed.X) < 0.01) {
+          this._inertialSpeed.X = 0;
+        }
+        if (Math.abs(this._inertialSpeed.Y) < 0.01) {
+          this._inertialSpeed.Y = 0;
+        }
+
+        scheduleAgain =
+          this._inertialSpeed.X !== 0 || this._inertialSpeed.Y !== 0;
       }
 
-      scheduleAgain =
-        this._inertialSpeed.X !== 0 || this._inertialSpeed.Y !== 0;
-    }
-
-    if (scheduleAgain) {
-      if (!this._inertialTimeout) {
-        this._inertialTimeout = new TimeoutTimer();
+      if (scheduleAgain) {
+        if (!this._inertialTimeout) {
+          this._inertialTimeout = new TimeoutTimer();
+        }
+        this._inertialTimeout.cancelAndSet(
+          () => this._periodicSync(),
+          1000 / 60,
+        );
+      } else {
+        this._inertialTimeout?.dispose();
+        this._inertialTimeout = null;
       }
-      this._inertialTimeout.cancelAndSet(
-        handleAsync(() => this._periodicSync()),
-        1000 / 60,
-      );
-    } else {
-      this._inertialTimeout?.dispose();
-      this._inertialTimeout = null;
+    } catch (error) {
+      onUnexpectedError(error);
     }
   }
 
@@ -662,7 +666,7 @@ export abstract class AbstractScrollableElement extends Widget {
         this._inertialSpeed.X =
           (deltaX < 0 ? -1 : 1) * Math.abs(deltaX) ** 1.02;
         if (startPeriodic) {
-          this._periodicSync()?.catch(onUnexpectedError);
+          this._periodicSync();
         }
       }
 

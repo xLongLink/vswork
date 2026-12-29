@@ -10,7 +10,7 @@ import { IListRenderer } from "./list.js";
 export interface IRow {
   domNode: HTMLElement;
   templateId: string;
-  templateData: any;
+  templateData: unknown;
 }
 
 export class RowCache<T> implements IDisposable {
@@ -19,7 +19,7 @@ export class RowCache<T> implements IDisposable {
   private readonly transactionNodesPendingRemoval = new Set<HTMLElement>();
   private inTransaction = false;
 
-  constructor(private renderers: Map<string, IListRenderer<T, any>>) {}
+  constructor(private renderers: Map<string, IListRenderer<T, unknown>>) {}
 
   /**
    * Returns a row either by creating a new one or reusing
@@ -119,7 +119,7 @@ export class RowCache<T> implements IDisposable {
     this.transactionNodesPendingRemoval.clear();
   }
 
-  private getRenderer(templateId: string): IListRenderer<T, any> {
+  private getRenderer(templateId: string): IListRenderer<T, unknown> {
     const renderer = this.renderers.get(templateId);
     if (!renderer) {
       throw new Error(`No renderer found for ${templateId}`);

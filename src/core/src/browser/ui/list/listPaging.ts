@@ -178,12 +178,12 @@ export class PagedList<T> implements IDisposable {
     user: string,
     container: HTMLElement,
     virtualDelegate: IListVirtualDelegate<number>,
-    renderers: IPagedRenderer<T, any>[],
+    renderers: IPagedRenderer<T, unknown>[],
     options: IPagedListOptions<T> = {},
   ) {
     const modelProvider = () => this.model;
     const pagedRenderers = renderers.map(
-      (r) => new PagedRenderer<T, ITemplateData<T>>(r, modelProvider),
+      (r) => new PagedRenderer(r, modelProvider),
     );
     this.list = new List(
       user,

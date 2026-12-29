@@ -18,13 +18,12 @@ export function renderLabelWithIcons(
   let match: RegExpExecArray | null;
 
   let textStart = 0;
-  let textStop = 0;
   while ((match = labelWithIconsRegex.exec(text)) !== null) {
-    textStop = match.index || 0;
+    const textStop = match.index;
     if (textStart < textStop) {
       elements.push(text.substring(textStart, textStop));
     }
-    textStart = (match.index || 0) + match[0].length;
+    textStart = textStop + match[0].length;
 
     const [, escaped, codicon] = match;
     elements.push(

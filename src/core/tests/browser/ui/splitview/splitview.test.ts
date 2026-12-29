@@ -7,7 +7,6 @@ import assert from "assert";
 import { getWindow } from "../../../../src/browser/dom.js";
 import {
   Orientation,
-  Sash,
   SashState,
 } from "../../../../src/browser/ui/sash/sash.js";
 import {
@@ -117,10 +116,6 @@ class TestView implements IView<number> {
 
 class PathIndependentTestView extends TestView {
   readonly pathIndependentLayout = true;
-}
-
-function getSashes(splitview: SplitView): Sash[] {
-  return splitview.sashItems.map((i: any) => i.sash) as Sash[];
 }
 
 suite("Splitview", () => {
@@ -381,7 +376,7 @@ suite("Splitview", () => {
     splitview.addView(view2, Sizing.Distribute);
     splitview.addView(view3, Sizing.Distribute);
 
-    const sashes = getSashes(splitview);
+    const sashes = splitview.sashes;
     assert.strictEqual(sashes.length, 2, "there are two sashes");
     assert.strictEqual(
       sashes[0].state,

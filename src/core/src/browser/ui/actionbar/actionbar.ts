@@ -733,13 +733,13 @@ export class ActionBar extends Disposable implements IActionRunner {
     if (actionViewItem) {
       let focusItem = true;
 
-      if (!types.isFunction(actionViewItem.focus)) {
+      if (typeof actionViewItem.focus !== "function") {
         focusItem = false;
       }
 
       if (
         this.options.focusOnlyEnabledItems &&
-        types.isFunction(actionViewItem.isEnabled) &&
+        typeof actionViewItem.isEnabled === "function" &&
         !actionViewItem.isEnabled()
       ) {
         focusItem = false;

@@ -476,7 +476,10 @@ export class CompressedObjectTreeModel<
     const node = this.nodes.get(element);
 
     if (!node) {
-      throw new TreeError(this.user, `Tree element not found: ${element}`);
+      throw new TreeError(
+        this.user,
+        `Tree element not found: ${String(element)}`,
+      );
     }
 
     return node;

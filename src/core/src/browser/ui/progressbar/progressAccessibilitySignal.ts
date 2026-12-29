@@ -5,7 +5,7 @@
 
 import { IDisposable } from "../../../common/lifecycle.js";
 
-export interface IScopedAccessibilityProgressSignalDelegate extends IDisposable {}
+export type IScopedAccessibilityProgressSignalDelegate = IDisposable;
 
 const nullScopedAccessibilityProgressSignalFactory = () => ({
   msLoopTime: -1,
