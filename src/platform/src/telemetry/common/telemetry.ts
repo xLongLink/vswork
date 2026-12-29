@@ -17,7 +17,7 @@ export const ITelemetryService =
 export interface ITelemetryData {
   from?: string;
   target?: string;
-  [key: string]: string | unknown | undefined;
+  [key: string]: unknown;
 }
 
 export interface ITelemetryService {

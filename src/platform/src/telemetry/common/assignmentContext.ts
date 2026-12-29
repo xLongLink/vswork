@@ -42,8 +42,7 @@ export function readAssignmentContextTelemetry(
 }
 
 const MAX_ASSIGNMENT_CONTEXT_LENGTH = 8 * 1024;
-const ASSIGNMENT_CONTEXT_ENTRY_PATTERN =
-  /^[^:;\s\x00-\x1F\x7F]+:[^;\x00-\x1F\x7F]+$/;
+const ASSIGNMENT_CONTEXT_ENTRY_PATTERN = /^[^:;\s]+:[^;]+$/;
 
 /**
  * Validates an experiment assignment context before it is trusted onto telemetry events.
@@ -51,6 +50,13 @@ const ASSIGNMENT_CONTEXT_ENTRY_PATTERN =
 export function isValidAssignmentContext(value: string): boolean {
   if (value.length === 0 || value.length > MAX_ASSIGNMENT_CONTEXT_LENGTH) {
     return false;
+  }
+
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code < 32 || code === 127) {
+      return false;
+    }
   }
 
   const entries = value.endsWith(";")

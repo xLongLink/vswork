@@ -38,7 +38,7 @@ export class CustomEndpointTelemetryService implements ICustomEndpointTelemetryS
     endpoint: ITelemetryEndpoint,
   ): ITelemetryService {
     if (!this.customTelemetryServices.has(endpoint.id)) {
-      const telemetryInfo: { [key: string]: string } = Object.create(null);
+      const telemetryInfo = Object.create(null) as Record<string, string>;
       telemetryInfo["common.vscodemachineid"] = this.telemetryService.machineId;
       telemetryInfo["common.vscodesessionid"] = this.telemetryService.sessionId;
       const args = [endpoint.id, JSON.stringify(telemetryInfo), endpoint.aiKey];

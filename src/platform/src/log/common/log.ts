@@ -86,7 +86,7 @@ export function log(logger: ILogger, level: LogLevel, message: string): void {
     case LogLevel.Off:
       /* do nothing */ break;
     default:
-      throw new Error(`Invalid log level ${level}`);
+      throw new Error(`Invalid log level ${String(level)}`);
   }
 }
 
@@ -242,7 +242,10 @@ export function registerDevConsoleLogForwarder(
   });
 }
 
-export function format(args: any, verbose: boolean = false): string {
+export function format(
+  args: ArrayLike<unknown>,
+  verbose: boolean = false,
+): string {
   let result = "";
 
   for (let i = 0; i < args.length; i++) {
@@ -255,10 +258,12 @@ export function format(args: any, verbose: boolean = false): string {
     if (typeof a === "object") {
       try {
         a = JSON.stringify(a);
-      } catch {}
+      } catch {
+        // Fall back to the default representation for cyclic objects.
+      }
     }
 
-    result += (i > 0 ? " " : "") + a;
+    result += (i > 0 ? " " : "") + String(a);
   }
 
   return result;
@@ -497,13 +502,10 @@ export abstract class AbstractMessageLogger
 
   error(message: string | Error, ...args: unknown[]): void {
     if (this.canLog(LogLevel.Error)) {
-      if (message instanceof Error) {
-        const array = Array.prototype.slice.call(arguments);
-        array[0] = message.stack;
-        this.log(LogLevel.Error, format(array));
-      } else {
-        this.log(LogLevel.Error, format([message, ...args]));
-      }
+      this.log(
+        LogLevel.Error,
+        format([message instanceof Error ? message.stack : message, ...args]),
+      );
     }
   }
 
@@ -659,7 +661,7 @@ export class ConsoleLogger extends AbstractLogger implements ILogger {
 export class AdapterLogger extends AbstractLogger implements ILogger {
   constructor(
     private readonly adapter: {
-      log: (logLevel: LogLevel, args: any[]) => void;
+      log: (logLevel: LogLevel, args: unknown[]) => void;
     },
     logLevel: LogLevel = DEFAULT_LOG_LEVEL,
   ) {
@@ -877,10 +879,9 @@ export abstract class AbstractLoggerService
 
   setLogLevel(logLevel: LogLevel): void;
   setLogLevel(resource: URI, logLevel: LogLevel): void;
-  setLogLevel(arg1: any, arg2?: any): void {
-    if (URI.isUri(arg1)) {
-      const resource = arg1;
-      const logLevel = arg2;
+  setLogLevel(...args: [LogLevel] | [URI, LogLevel]): void {
+    if (args.length === 2) {
+      const [resource, logLevel] = args;
       const logger = this._loggers.get(resource);
       if (logger && logLevel !== logger.info.logLevel) {
         logger.info.logLevel =
@@ -890,7 +891,7 @@ export abstract class AbstractLoggerService
         this._onDidChangeLogLevel.fire([resource, logLevel]);
       }
     } else {
-      this.logLevel = arg1;
+      this.logLevel = args[0];
       for (const [resource, logger] of this._loggers.entries()) {
         if (this._loggers.get(resource)?.info.logLevel === undefined) {
           logger.logger?.setLevel(this.logLevel);

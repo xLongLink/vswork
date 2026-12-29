@@ -11,16 +11,15 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 import { OneDataSystemWebAppender } from "../../../src/telemetry/browser/1dsAppender.js";
 import {
   applyEnvelopeDefaults,
+  AppInsightsEvent,
   IAppInsightsCore,
 } from "../../../src/telemetry/common/1dsAppender.js";
 
 class AppInsightsCoreMock implements IAppInsightsCore {
   pluginVersionString: string = "Test Runner";
-  public events: any[] = [];
-  public IsTrackingPageView: boolean = false;
-  public exceptions: any[] = [];
+  public events: AppInsightsEvent["baseData"][] = [];
 
-  public track(event: ITelemetryItem) {
+  public track(event: AppInsightsEvent) {
     this.events.push(event.baseData);
   }
 
@@ -48,7 +47,7 @@ suite("AIAdapter", () => {
     adapter = new OneDataSystemWebAppender(
       false,
       prefix,
-      undefined!,
+      null,
       () => appInsightsMock,
     );
   });
@@ -72,9 +71,9 @@ suite("AIAdapter", () => {
     assert.strictEqual(appInsightsMock.events.length, 1);
     const [first] = appInsightsMock.events;
     assert.strictEqual(first.name, `${prefix}/testEvent`);
-    assert.strictEqual(first.properties!.first, "1st");
-    assert.strictEqual(first.measurements!.second, 2);
-    assert.strictEqual(first.measurements!.third, 1);
+    assert.strictEqual(first.properties.first, "1st");
+    assert.strictEqual(first.measurements.second, 2);
+    assert.strictEqual(first.measurements.third, 1);
   });
 
   test("property limits", () => {
@@ -92,16 +91,16 @@ suite("AIAdapter", () => {
     }
     assert(reallyLongPropertyValue.length > 8192);
 
-    const data = Object.create(null);
+    const data = Object.create(null) as Record<string, string>;
     data[reallyLongPropertyName] = "1234";
     data.reallyLongPropertyValue = reallyLongPropertyValue;
     adapter.log("testEvent", data);
 
     assert.strictEqual(appInsightsMock.events.length, 1);
 
-    for (const prop in appInsightsMock.events[0].properties!) {
+    for (const prop in appInsightsMock.events[0].properties) {
       assert(prop.length < 150);
-      assert(appInsightsMock.events[0].properties![prop].length < 8192);
+      assert(appInsightsMock.events[0].properties[prop].length < 8192);
     }
   });
 
@@ -119,21 +118,21 @@ suite("AIAdapter", () => {
     assert.strictEqual(appInsightsMock.events.length, 1);
     assert.strictEqual(appInsightsMock.events[0].name, `${prefix}/testEvent`);
     assert.strictEqual(
-      appInsightsMock.events[0].properties!.favoriteColor,
+      appInsightsMock.events[0].properties.favoriteColor,
       "blue",
     );
-    assert.strictEqual(appInsightsMock.events[0].measurements!.likeRed, 0);
-    assert.strictEqual(appInsightsMock.events[0].measurements!.likeBlue, 1);
+    assert.strictEqual(appInsightsMock.events[0].measurements.likeRed, 0);
+    assert.strictEqual(appInsightsMock.events[0].measurements.likeBlue, 1);
     assert.strictEqual(
-      appInsightsMock.events[0].properties!.favoriteDate,
+      appInsightsMock.events[0].properties.favoriteDate,
       date.toISOString(),
     );
     assert.strictEqual(
-      appInsightsMock.events[0].properties!.favoriteCars,
+      appInsightsMock.events[0].properties.favoriteCars,
       JSON.stringify(["bmw", "audi", "ford"]),
     );
     assert.strictEqual(
-      appInsightsMock.events[0].measurements!.favoriteNumber,
+      appInsightsMock.events[0].measurements.favoriteNumber,
       1,
     );
   });
@@ -161,24 +160,24 @@ suite("AIAdapter", () => {
     assert.strictEqual(appInsightsMock.events[0].name, `${prefix}/testEvent`);
 
     assert.strictEqual(
-      appInsightsMock.events[0].properties!["window.title"],
+      appInsightsMock.events[0].properties["window.title"],
       "some title",
     );
     assert.strictEqual(
-      appInsightsMock.events[0].measurements!["window.measurements.width"],
+      appInsightsMock.events[0].measurements["window.measurements.width"],
       100,
     );
     assert.strictEqual(
-      appInsightsMock.events[0].measurements!["window.measurements.height"],
+      appInsightsMock.events[0].measurements["window.measurements.height"],
       200,
     );
 
     assert.strictEqual(
-      appInsightsMock.events[0].properties!["nestedObj.nestedObj2.nestedObj3"],
+      appInsightsMock.events[0].properties["nestedObj.nestedObj2.nestedObj3"],
       JSON.stringify({ testProperty: "test" }),
     );
     assert.strictEqual(
-      appInsightsMock.events[0].measurements!["nestedObj.testMeasurement"],
+      appInsightsMock.events[0].measurements["nestedObj.testMeasurement"],
       1,
     );
   });
@@ -189,12 +188,13 @@ suite("AIAdapter", () => {
       data?: unknown,
     ): number | undefined => {
       adapter.log("testEvent", data);
-      const envelope = {
+      const envelope: ITelemetryItem = {
         name: "testEvent",
         baseData: appInsightsMock.events.pop(),
-      } as ITelemetryItem;
+      };
       applyEnvelopeDefaults(envelope, isInternalMachine);
-      return envelope.ext?.utc?.flags;
+      const ext: { utc?: { flags?: number } } | undefined = envelope.ext;
+      return ext?.utc?.flags;
     };
 
     assert.deepStrictEqual(

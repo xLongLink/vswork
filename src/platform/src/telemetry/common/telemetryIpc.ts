@@ -20,9 +20,14 @@ export class TelemetryAppenderChannel implements IServerChannel {
     throw new Error(`Event not found: ${event}`);
   }
 
-  call<T>(_: unknown, command: string, { eventName, data }: ITelemetryLog) {
+  call<T>(_: unknown, command: string, arg: ITelemetryLog): Promise<T>;
+  call(
+    _: unknown,
+    command: string,
+    { eventName, data }: ITelemetryLog,
+  ): Promise<unknown> {
     this.appenders.forEach((a) => a.log(eventName, data ?? {}));
-    return Promise.resolve(null as unknown as T);
+    return Promise.resolve(null);
   }
 }
 
@@ -32,10 +37,7 @@ export class TelemetryAppenderClient implements ITelemetryAppender {
   log(eventName: string, data?: unknown): unknown {
     this.channel
       .call("log", { eventName, data })
-      .then(
-        undefined,
-        (err) => `Failed to log telemetry: ${console.warn(err)}`,
-      );
+      .catch((err) => console.warn(err));
 
     return Promise.resolve(null);
   }

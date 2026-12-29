@@ -106,33 +106,39 @@ export interface ErrorEvent {
   count?: number;
 }
 
-export namespace ErrorEvent {
-  export function compare(a: ErrorEvent, b: ErrorEvent) {
+export const ErrorEvent = {
+  compare(this: void, a: ErrorEvent, b: ErrorEvent) {
     if (a.callstack < b.callstack) {
       return -1;
     } else if (a.callstack > b.callstack) {
       return 1;
     }
     return 0;
-  }
-}
+  },
+};
 
 /**
  * Extracts a callstack and message from an error object for telemetry.
  * Handles the `Array.isArray(err.stack)` workaround from workerServer.ts
  * and falls back to {@link safeStringify} when no message is available.
  */
-export function packErrorForTelemetry(err: any): {
+export function packErrorForTelemetry(err: unknown): {
   callstack: string | undefined;
   msg: string;
 } {
   if (!err || typeof err !== "object") {
     return { callstack: undefined, msg: safeStringify(err) };
   }
-  const callstack: string | undefined = Array.isArray(err.stack)
-    ? err.stack.join("\n")
-    : err.stack;
-  const msg = err.message ? err.message : safeStringify(err);
+  const stack = "stack" in err ? err.stack : undefined;
+  const callstack = Array.isArray(stack)
+    ? stack.join("\n")
+    : typeof stack === "string"
+      ? stack
+      : undefined;
+  const msg =
+    "message" in err && typeof err.message === "string" && err.message
+      ? err.message
+      : safeStringify(err);
   return { callstack, msg };
 }
 
@@ -170,15 +176,21 @@ export default abstract class BaseErrorTelemetry {
     // to override
   }
 
-  private _onErrorEvent(err: any): void {
-    if (!err || err.code) {
+  private _onErrorEvent(error: unknown): void {
+    if (
+      !error ||
+      typeof error !== "object" ||
+      ("code" in error && error.code)
+    ) {
       return;
     }
 
     // unwrap nested errors from loader
-    if (err.detail && err.detail.stack) {
-      err = err.detail;
-    }
+    const detail = "detail" in error ? error.detail : undefined;
+    const err =
+      detail && typeof detail === "object" && "stack" in detail && detail.stack
+        ? detail
+        : error;
 
     // If it's the no telemetry error it doesn't get logged
     // TOOD @lramos15 hacking in FileOperation error because it's too messy to adopt ErrorNoTelemetry. A better solution should be found
@@ -187,10 +199,13 @@ export default abstract class BaseErrorTelemetry {
     // We don't inherit from ErrorNoTelemetry to preserve the name used in reporting for exthostdeprecatedapiusage event.
     // TODO(deepak1556): remove when PendingMigrationError is no longer needed.
     if (
-      ErrorNoTelemetry.isErrorNoTelemetry(err) ||
+      ("name" in err &&
+        typeof err.name === "string" &&
+        ErrorNoTelemetry.isErrorNoTelemetry({ name: err.name, message: "" })) ||
       err instanceof FileOperationError ||
       PendingMigrationError.is(err) ||
-      (typeof err?.message === "string" &&
+      ("message" in err &&
+        typeof err.message === "string" &&
         err.message.includes("Unable to read file"))
     ) {
       return;
@@ -204,12 +219,12 @@ export default abstract class BaseErrorTelemetry {
       return;
     }
 
-    const errorEvent: ErrorEvent = { msg, callstack };
+    const errorEvent: UnhandledErrorEvent = { msg, callstack };
 
     // enrich with listener leak diagnostic fields
     if (ListenerLeakError.is(err)) {
-      (errorEvent as UnhandledErrorEvent).kind = err.kind;
-      (errorEvent as UnhandledErrorEvent).listenerCount = err.listenerCount;
+      errorEvent.kind = err.kind;
+      errorEvent.listenerCount = err.listenerCount;
     }
 
     this._enqueue(errorEvent);

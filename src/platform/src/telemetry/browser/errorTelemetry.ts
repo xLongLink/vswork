@@ -12,7 +12,7 @@ import BaseErrorTelemetry, { ErrorEvent } from "../common/errorTelemetry.js";
 export default class ErrorTelemetry extends BaseErrorTelemetry {
   protected override installErrorListeners(): void {
     let oldOnError: OnErrorEventHandler;
-    const that = this;
+    const onUncaughtError = this._onUncaughtError.bind(this);
     if (typeof mainWindow.onerror === "function") {
       oldOnError = mainWindow.onerror;
     }
@@ -23,10 +23,10 @@ export default class ErrorTelemetry extends BaseErrorTelemetry {
       column?: number,
       error?: Error,
     ) {
-      that._onUncaughtError(
-        message as string,
-        filename as string,
-        line as number,
+      onUncaughtError(
+        typeof message === "string" ? message : message.type,
+        filename,
+        line,
         column,
         error,
       );
@@ -43,10 +43,10 @@ export default class ErrorTelemetry extends BaseErrorTelemetry {
 
   private _onUncaughtError(
     msg: string,
-    file: string,
-    line: number,
+    file?: string,
+    line?: number,
     column?: number,
-    err?: any,
+    err?: Error,
   ): void {
     const data: ErrorEvent = {
       callstack: msg,
@@ -58,19 +58,21 @@ export default class ErrorTelemetry extends BaseErrorTelemetry {
 
     if (err) {
       // If it's the no telemetry error it doesn't get logged
-      if (ErrorNoTelemetry.isErrorNoTelemetry(err)) {
+      const skipTelemetry: boolean = ErrorNoTelemetry.isErrorNoTelemetry(err);
+      if (skipTelemetry) {
         return;
       }
 
-      const { name, message, stack } = err;
+      const { name, message } = err;
+      const stack: unknown = err.stack;
       data.uncaught_error_name = name;
       if (message) {
         data.uncaught_error_msg = message;
       }
-      if (stack) {
-        data.callstack = Array.isArray(err.stack)
-          ? (err.stack = err.stack.join("\n"))
-          : err.stack;
+      if (Array.isArray(stack)) {
+        data.callstack = err.stack = stack.join("\n");
+      } else if (typeof stack === "string" && stack) {
+        data.callstack = stack;
       }
     }
 

@@ -26,13 +26,19 @@ export default class ErrorTelemetry extends BaseErrorTelemetry {
         setTimeout(() => {
           const idx = unhandledPromises.indexOf(promise);
           if (idx >= 0) {
-            promise.catch((e) => {
+            promise.catch((e: unknown) => {
               void unhandledPromises.splice(idx, 1);
               if (!isCancellationError(e)) {
                 console.warn(
-                  `rejected promise not handled within 1 second: ${e}`,
+                  `rejected promise not handled within 1 second: ${String(e)}`,
                 );
-                if (e.stack) {
+                if (
+                  e &&
+                  typeof e === "object" &&
+                  "stack" in e &&
+                  typeof e.stack === "string" &&
+                  e.stack
+                ) {
                   console.warn(`stack trace: ${e.stack}`);
                 }
                 if (reason) {

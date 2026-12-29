@@ -139,7 +139,8 @@ export class TelemetryService implements ITelemetryService {
     @IProductService private _productService: IProductService,
   ) {
     this._appenders = config.appenders;
-    this._commonProperties = config.commonProperties ?? Object.create(null);
+    this._commonProperties =
+      config.commonProperties ?? (Object.create(null) as ICommonProperties);
 
     this.sessionId = this._commonProperties.sessionID as string;
     this.machineId = this._commonProperties["common.machineId"] as string;

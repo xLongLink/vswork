@@ -16,7 +16,7 @@ import {
 } from "../common/log.js";
 
 export interface IAutomatedWindow {
-  codeAutomationLog(type: string, args: any[]): void;
+  codeAutomationLog(type: string, args: unknown[]): void;
   codeAutomationExit(code: number, logs: Array<ILogFile>): void;
 }
 
@@ -94,8 +94,6 @@ export class ConsoleLogInAutomationLogger
   extends AdapterLogger
   implements ILogger
 {
-  declare codeAutomationLog: any;
-
   constructor(logLevel: LogLevel = DEFAULT_LOG_LEVEL) {
     super(
       { log: (level, args) => this.consoleLog(logLevelToString(level), args) },
@@ -103,8 +101,8 @@ export class ConsoleLogInAutomationLogger
     );
   }
 
-  private consoleLog(type: string, args: any[]): void {
-    const automatedWindow = mainWindow as unknown as IAutomatedWindow;
+  private consoleLog(type: string, args: unknown[]): void {
+    const automatedWindow: Window & Partial<IAutomatedWindow> = mainWindow;
     if (typeof automatedWindow.codeAutomationLog === "function") {
       try {
         automatedWindow.codeAutomationLog(type, args);

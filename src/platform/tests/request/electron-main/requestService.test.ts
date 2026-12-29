@@ -38,7 +38,7 @@ suite("Request Service - Electron redirects", () => {
     const listen = async () => {
       const server = http.createServer((req, res) => {
         const chunks: Buffer[] = [];
-        req.on("data", (chunk) => chunks.push(chunk));
+        req.on("data", (chunk: Buffer) => chunks.push(chunk));
         req.on("end", () => {
           captured.push({
             path: req.url,

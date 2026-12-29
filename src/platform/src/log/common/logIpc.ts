@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { Event } from "@vswork/core/common/event.js";
 import { IChannel, IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
 import {
@@ -74,7 +74,7 @@ export class LoggerChannelClient
 
   createConsoleMainLogger(): ILogger {
     return new AdapterLogger({
-      log: (level: LogLevel, args: any[]) => {
+      log: (level: LogLevel, args: unknown[]) => {
         this.channel
           .call("consoleLog", [level, args])
           ?.catch(onUnexpectedError);
@@ -99,9 +99,15 @@ export class LoggerChannelClient
 
   override setLogLevel(logLevel: LogLevel): void;
   override setLogLevel(resource: URI, logLevel: LogLevel): void;
-  override setLogLevel(arg1: any, arg2?: any): void {
-    super.setLogLevel(arg1, arg2);
-    this.channel.call("setLogLevel", [arg1, arg2])?.catch(onUnexpectedError);
+  override setLogLevel(...args: [LogLevel] | [URI, LogLevel]): void {
+    if (args.length === 1) {
+      super.setLogLevel(args[0]);
+    } else {
+      super.setLogLevel(...args);
+    }
+    this.channel
+      .call("setLogLevel", [args[0], args[1]])
+      ?.catch(onUnexpectedError);
   }
 
   override setVisibility(
@@ -130,8 +136,8 @@ export class LoggerChannelClient
   ): Promise<void>;
   public static setLogLevel(
     channel: IChannel,
-    arg1: any,
-    arg2?: any,
+    arg1: URI | LogLevel,
+    arg2?: LogLevel,
   ): Promise<void> {
     return channel.call("setLogLevel", [arg1, arg2]);
   }
@@ -173,13 +179,16 @@ class Logger extends AbstractMessageLogger {
   }
 }
 
-export class LoggerChannel implements IServerChannel {
+export class LoggerChannel<
+  TContext = string,
+> implements IServerChannel<TContext> {
   constructor(
     private readonly loggerService: ILoggerService,
-    private getUriTransformer: (requestContext: any) => IURITransformer,
+    private getUriTransformer: (requestContext: TContext) => IURITransformer,
   ) {}
 
-  listen(context: any, event: string): Event<any> {
+  listen<T>(context: TContext, event: string): Event<T>;
+  listen(context: TContext, event: string): Event<unknown> {
     const uriTransformer = this.getUriTransformer(context);
     switch (event) {
       case "onDidChangeLoggers":
@@ -210,7 +219,13 @@ export class LoggerChannel implements IServerChannel {
     throw new Error(`Event not found: ${event}`);
   }
 
-  async call(context: any, command: string, arg?: any): Promise<any> {
+  call<T>(context: TContext, command: string, arg?: unknown): Promise<T>;
+  async call(
+    context: TContext,
+    ...[command, arg]:
+      | ["setLogLevel", [LogLevel | [UriComponents, LogLevel]]]
+      | ["getRegisteredLoggers"]
+  ): Promise<unknown> {
     const uriTransformer: IURITransformer | null =
       this.getUriTransformer(context);
     switch (command) {
@@ -227,9 +242,9 @@ export class LoggerChannel implements IServerChannel {
             this.transformLogger(logger, uriTransformer),
           ),
         );
+      default:
+        throw new Error(`Call not found: ${String(command)}`);
     }
-
-    throw new Error(`Call not found: ${command}`);
   }
 
   private transformLogger(

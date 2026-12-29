@@ -5,7 +5,6 @@
 
 import type {
   IExtendedConfiguration,
-  IExtendedTelemetryItem,
   ITelemetryItem,
   ITelemetryUnloadState,
 } from "@microsoft/1ds-core-js";
@@ -20,11 +19,15 @@ import { mixin } from "@vswork/core/common/objects.js";
 import { isWeb } from "@vswork/core/common/platform.js";
 import { ITelemetryAppender, validateTelemetryData } from "./telemetryUtils.js";
 
+export interface AppInsightsEvent extends ITelemetryItem {
+  baseData: { name: string } & ReturnType<typeof validateTelemetryData>;
+}
+
 // Interface type which is a subset of @microsoft/1ds-core-js AppInsightsCore.
 // Allows us to more easily build mock objects for testing as the interface is quite large and we only need a few properties.
 export interface IAppInsightsCore {
   pluginVersionString: string;
-  track(item: ITelemetryItem | IExtendedTelemetryItem): void;
+  track(item: AppInsightsEvent): void;
   unload(
     isAsync: boolean,
     unloadComplete: (unloadState: ITelemetryUnloadState) => void,
@@ -40,21 +43,22 @@ export function applyEnvelopeDefaults(
   isInternalMachine: boolean | undefined,
 ): void {
   // Opt the user out of 1DS data sharing
-  envelope.ext = envelope.ext ?? {};
-  envelope.ext.web = envelope.ext.web ?? {};
-  envelope.ext.web.consentDetails = '{"GPC_DataSharingOptIn":false}';
+  const ext: { web?: { consentDetails?: string }; utc?: { flags?: number } } =
+    (envelope.ext ??= {});
+  ext.web ??= {};
+  ext.web.consentDetails = '{"GPC_DataSharingOptIn":false}';
 
   // An internal account is only known after sign-in, so check each event and not just the machine.
   // `validateTelemetryData` turns the boolean common property into the measurement `1`.
-  const baseData = envelope.baseData as
-    { measurements?: Record<string, unknown> } | undefined;
+  const baseData: { measurements?: Record<string, unknown> } | undefined =
+    envelope.baseData;
   if (
     isInternalMachine ||
     baseData?.measurements?.["common.msftInternal"] === 1
   ) {
-    envelope.ext.utc = envelope.ext.utc ?? {};
+    ext.utc ??= {};
     // Sets it to be internal only based on Windows UTC flagging
-    envelope.ext.utc.flags = 0x0000811ecd;
+    ext.utc.flags = 0x0000811ecd;
   }
 }
 
@@ -187,7 +191,9 @@ export abstract class AbstractOneDataSystemAppender implements ITelemetryAppende
           },
         });
       });
-    } catch {}
+    } catch {
+      // A tracking failure must not interrupt the caller.
+    }
   }
 
   flush(): Promise<void> {

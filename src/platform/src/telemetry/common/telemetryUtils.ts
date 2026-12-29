@@ -230,7 +230,12 @@ export function validateTelemetryData(data?: unknown): {
       //enforce property value to be less than 8192 char, take the first 8192 char
       // https://docs.microsoft.com/en-us/azure/azure-monitor/app/api-custom-events-metrics#limits
       properties[prop] = value.substring(0, 8191);
-    } else if (typeof value !== "undefined" && value !== null) {
+    } else if (
+      value instanceof RegExp ||
+      typeof value === "function" ||
+      typeof value === "bigint" ||
+      typeof value === "symbol"
+    ) {
       properties[prop] = String(value);
     }
   }
@@ -379,8 +384,6 @@ function anonymizeFilePaths(
     return stack;
   }
 
-  let updatedStack = stack;
-
   const cleanUpIndexes = getMatchRanges(stack, relativePathRootPatterns);
   const userContentIndexes = getMatchRanges(stack, userContentRootPatterns);
 
@@ -396,7 +399,7 @@ function anonymizeFilePaths(
   const fileRegex =
     /(file:\/\/)?([a-zA-Z]:(\\\\|\\|\/)|(\\\\|\\|\/))?([\w\-._@]+(\\\\|\\|\/))+[\w\-._@]*/g;
   let lastIndex = 0;
-  updatedStack = "";
+  let updatedStack = "";
 
   while (true) {
     const result = fileRegex.exec(stack);
@@ -591,11 +594,13 @@ export function cleanData(
   if (!data) {
     return {};
   }
-  return cloneAndChange(data, (value) => {
+  const cleaned: unknown = cloneAndChange(data, (value: unknown): unknown => {
     // If it's a trusted value it means it's okay to skip cleaning so we don't clean it
     if (
-      value instanceof TelemetryTrustedValue ||
-      Object.hasOwnProperty.call(value, "isTrustedTelemetryValue")
+      isTelemetryData(value) &&
+      (value instanceof TelemetryTrustedValue ||
+        Object.hasOwn(value, "isTrustedTelemetryValue")) &&
+      "value" in value
     ) {
       return value.value;
     }
@@ -630,6 +635,11 @@ export function cleanData(
     }
     return undefined;
   });
+  return isTelemetryData(cleaned) ? cleaned : {};
+}
+
+function isTelemetryData(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
 
 //#endregion

@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type * as http from "http";
-import type * as https from "https";
 import { pipeline, type Readable } from "stream";
 import { parse as parseUrl } from "url";
 import { Promises, timeout } from "@vswork/core/common/async.js";
@@ -67,11 +66,39 @@ export interface IRawRequestFunction {
   ): http.ClientRequest;
 }
 
-export interface NodeRequestOptions extends IRequestOptions {
+interface RawRequest extends Pick<NodeJS.EventEmitter, "on"> {
+  abort(): void;
+  end(): void;
+  write(data: string): void;
+  removeHeader(name: string): void;
+  setTimeout?(timeout: number): void;
+}
+
+interface RawRequestOptions {
+  hostname: string | null;
+  port: number;
+  protocol: string | null;
+  path: string | null;
+  method: string;
+  headers?: IHeaders;
   agent?: Agent;
+  rejectUnauthorized: boolean;
+  auth?: string;
+  redirect?: "manual";
+  url?: string;
+  cache?: "no-store";
+}
+
+export type RawRequestFactory = (
+  options: RawRequestOptions,
+  callback: (res: Readable & IRequestContext["res"]) => void,
+) => RawRequest;
+
+export interface NodeRequestOptions extends IRequestOptions {
+  agent?: Agent | null;
   strictSSL?: boolean;
   isChromiumNetwork?: boolean;
-  getRawRequest?(options: IRequestOptions): IRawRequestFunction;
+  getRawRequest?(options: IRequestOptions): RawRequestFactory;
 }
 
 /**
@@ -301,16 +328,14 @@ export async function nodeRequest(
   token: CancellationToken,
 ): Promise<IRequestContext> {
   const maxRetries = 3;
-  let lastError: Error | undefined;
   const isIdempotent = IDEMPOTENT_HTTP_METHODS_REGEX.test(
     options.type || "GET",
   );
 
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+  for (let attempt = 1; ; attempt++) {
     try {
       return await nodeRequestAttempt(options, token);
     } catch (error) {
-      lastError = error as Error;
       if (error instanceof CancellationError) {
         throw error;
       }
@@ -322,8 +347,6 @@ export async function nodeRequest(
       await timeout(100 * attempt, token);
     }
   }
-
-  throw lastError;
 }
 
 async function nodeRequestAttempt(
@@ -348,21 +371,11 @@ async function nodeRequestAttempt(
       : options.isChromiumNetwork
         ? 20
         : 3;
-    const rawRequest = options.getRawRequest
+    const rawRequest: RawRequestFactory = options.getRawRequest
       ? options.getRawRequest(options)
       : await getNodeRequest(options);
 
-    const opts: https.RequestOptions & {
-      cache?:
-        | "default"
-        | "no-store"
-        | "reload"
-        | "no-cache"
-        | "force-cache"
-        | "only-if-cached";
-      redirect?: "manual";
-      url?: string;
-    } = {
+    const opts: RawRequestOptions = {
       hostname: endpoint.hostname,
       port: endpoint.port
         ? parseInt(endpoint.port)
@@ -373,7 +386,7 @@ async function nodeRequestAttempt(
       path: endpoint.path,
       method: options.type || "GET",
       headers: options.headers,
-      agent: options.agent,
+      agent: options.agent ?? undefined,
       rejectUnauthorized: isBoolean(options.strictSSL)
         ? options.strictSSL
         : true,
@@ -435,11 +448,16 @@ async function nodeRequestAttempt(
     };
 
     let body: Readable | undefined;
-    const req = rawRequest(opts, (res: http.IncomingMessage) => {
+    const req = rawRequest(opts, (res) => {
       let stream: Readable = res;
       if (
         !options.isChromiumNetwork &&
-        followRedirect(res.statusCode, res.headers.location)
+        followRedirect(
+          res.statusCode,
+          typeof res.headers.location === "string"
+            ? res.headers.location
+            : undefined,
+        )
       ) {
         res.resume();
       } else {
@@ -505,6 +523,9 @@ async function nodeRequestAttempt(
         req.on("error", () => clearTimeout(timeout));
         req.on("abort", () => clearTimeout(timeout));
       } else {
+        if (!req.setTimeout) {
+          throw new Error("Request does not support timeouts");
+        }
         req.setTimeout(options.timeout);
       }
     }
