@@ -166,7 +166,7 @@ export class WindowsExternalTerminalService
 
   public static getDefaultTerminalWindows(): string {
     if (!WindowsExternalTerminalService._DEFAULT_TERMINAL_WINDOWS) {
-      const isWoW64 = !!process.env.hasOwnProperty("PROCESSOR_ARCHITEW6432");
+      const isWoW64 = Object.hasOwn(process.env, "PROCESSOR_ARCHITEW6432");
       WindowsExternalTerminalService._DEFAULT_TERMINAL_WINDOWS = `${process.env.windir ? process.env.windir : "C:\\Windows"}\\${isWoW64 ? "Sysnative" : "System32"}\\cmd.exe`;
     }
     return WindowsExternalTerminalService._DEFAULT_TERMINAL_WINDOWS;
@@ -495,7 +495,7 @@ function setupSpawnErrorHandling(
     reject(improveError(err));
   });
   cmd.stderr?.on("data", (data) => {
-    stderr += data.toString();
+    stderr += String(data);
   });
   cmd.on("exit", (code: number) => {
     if (code === 0) {

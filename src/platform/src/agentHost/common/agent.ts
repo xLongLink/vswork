@@ -947,42 +947,42 @@ export interface IAgentModelInfo {
 
 // ---- Session URI helpers ----------------------------------------------------
 
-export namespace AgentSession {
+export const AgentSession = {
   /**
    * Creates a session URI from a provider name and raw session ID.
    * The URI scheme is the provider name (e.g., `copilot:/<rawId>`).
    */
-  export function uri(provider: AgentProvider, rawSessionId: string): URI {
+  uri(provider: AgentProvider, rawSessionId: string): URI {
     return URI.from({ scheme: provider, path: `/${rawSessionId}` });
-  }
+  },
 
   /**
    * Extracts the raw session ID from a session URI (the path without leading slash).
    * Accepts both a URI object and a URI string.
    */
-  export function id(session: URI | string): string {
+  id(session: URI | string): string {
     const parsed = typeof session === "string" ? URI.parse(session) : session;
     return parsed.path.substring(1);
-  }
+  },
 
   /**
    * Legacy provider-scheme fallback; standard sessions require explicit provider metadata.
    */
-  export function provider(session: URI | string): AgentProvider | undefined {
+  provider(session: URI | string): AgentProvider | undefined {
     const parsed = typeof session === "string" ? URI.parse(session) : session;
     return parsed.scheme === "ahp-session"
       ? undefined
       : parsed.scheme || undefined;
-  }
+  },
 
   /**
    * Whether a session URI has the shape {@link uri} mints: no authority, query or fragment.
    * Session storage is keyed by {@link id} alone, so any other shape must not be resolved to it.
    */
-  export function isCanonical(session: URI): boolean {
+  isCanonical(session: URI): boolean {
     return !session.authority && !session.query && !session.fragment;
-  }
-}
+  },
+};
 
 // ---- Agent provider interface -----------------------------------------------
 

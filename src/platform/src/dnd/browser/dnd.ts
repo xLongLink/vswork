@@ -114,7 +114,7 @@ export function extractEditorsDropData(
     const rawCodeFiles = e.dataTransfer.getData(CodeDataTransfers.FILES);
     if (rawCodeFiles) {
       try {
-        const codeFiles: string[] = JSON.parse(rawCodeFiles);
+        const codeFiles = JSON.parse(rawCodeFiles) as string[];
         for (const codeFile of codeFiles) {
           editors.push({
             resource: URI.file(codeFile),
@@ -195,7 +195,7 @@ export function createDraggedEditorInputFromRawResourcesData(
   const editors: IDraggedResourceEditorInput[] = [];
 
   if (rawResourcesData) {
-    const resourcesRaw: string[] = JSON.parse(rawResourcesData);
+    const resourcesRaw = JSON.parse(rawResourcesData) as string[];
     for (const resourceRaw of resourcesRaw) {
       if (resourceRaw.indexOf(":") > 0) {
         // mitigate https://github.com/microsoft/vscode/issues/124946
@@ -538,7 +538,7 @@ function getDataAsJSON<T>(e: DragEvent, kind: string, defaultValue: T): T {
   const rawSymbolsData = e.dataTransfer?.getData(kind);
   if (rawSymbolsData) {
     try {
-      return JSON.parse(rawSymbolsData);
+      return JSON.parse(rawSymbolsData) as T;
     } catch {
       // Invalid transfer
     }

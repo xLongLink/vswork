@@ -124,18 +124,23 @@ export class ContextMenuHandler {
             this,
             menuDisposables,
           );
-          actionRunner.onDidRun(this.onDidActionRun, this, menuDisposables);
+          actionRunner.onDidRun(
+            (event) => this.onDidActionRun(event),
+            this,
+            menuDisposables,
+          );
           menu = new Menu(
             container,
             actions,
             {
-              actionViewItemProvider: delegate.getActionViewItem,
+              actionViewItemProvider:
+                delegate.getActionViewItem?.bind(delegate),
               context: delegate.getActionsContext
                 ? delegate.getActionsContext()
                 : null,
               actionRunner,
               getKeyBinding: delegate.getKeyBinding
-                ? delegate.getKeyBinding
+                ? delegate.getKeyBinding.bind(delegate)
                 : (action) =>
                     this.keybindingService.lookupKeybinding(action.id),
               getGroupTitle: getMenuActionGroupTitle,

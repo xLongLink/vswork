@@ -662,7 +662,7 @@ export class DiagnosticsService implements IDiagnosticsService {
               })
               .catch((error) => {
                 output.push(
-                  `|      Error: Unable to collect workspace stats for folder ${folder} (${error.toString()})`,
+                  `|      Error: Unable to collect workspace stats for folder ${folder} (${String(error)})`,
                 );
               }),
           );
@@ -775,7 +775,9 @@ export class DiagnosticsService implements IDiagnosticsService {
             items.add(item.name);
           }
         });
-      } catch {}
+      } catch {
+        continue;
+      }
     }
     return { extensions: [...items] };
   }

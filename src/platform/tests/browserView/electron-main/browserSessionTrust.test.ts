@@ -55,6 +55,19 @@ class TestBrowserSession {
 }
 
 class TestApplicationStorageMainService {
+  readTrustedCerts() {
+    const data = JSON.parse(this.read(STORAGE_KEY)!) as Record<
+      string,
+      {
+        trustedCerts: {
+          host: string;
+          fingerprint: string;
+          expiresAt: number;
+        }[];
+      }
+    >;
+    return data["test-session"].trustedCerts;
+  }
   private readonly data = new Map<string, string>();
   readonly store = sinon
     .stub<
@@ -67,7 +80,12 @@ class TestApplicationStorageMainService {
       void
     >()
     .callsFake((key, value) => {
-      this.data.set(key, String(value));
+      this.data.set(
+        key,
+        typeof value === "object" && value !== null
+          ? JSON.stringify(value)
+          : String(value),
+      );
     });
   readonly remove = sinon
     .stub<[string, StorageScope], void>()
@@ -217,14 +235,11 @@ suite("BrowserSessionTrust", () => {
       StorageTarget.MACHINE,
     ]);
 
-    const persisted = JSON.parse(storage.read(STORAGE_KEY)!);
     assert.deepStrictEqual(
-      persisted["test-session"].trustedCerts.map(
-        (entry: { host: string; fingerprint: string }) => ({
-          host: entry.host,
-          fingerprint: entry.fingerprint,
-        }),
-      ),
+      storage.readTrustedCerts().map((entry) => ({
+        host: entry.host,
+        fingerprint: entry.fingerprint,
+      })),
       [{ host: "example.com", fingerprint: "abc123" }],
     );
   });
@@ -238,12 +253,7 @@ suite("BrowserSessionTrust", () => {
 
     await trust.trustCertificate("example.com", "abc123");
 
-    const persisted = JSON.parse(storage.read(STORAGE_KEY)!);
-    const [entry] = persisted["test-session"].trustedCerts as {
-      host: string;
-      fingerprint: string;
-      expiresAt: number;
-    }[];
+    const [entry] = storage.readTrustedCerts();
     assert.strictEqual(entry.host, "example.com");
     assert.strictEqual(entry.fingerprint, "abc123");
     assert.strictEqual(entry.expiresAt, Date.now() + TRUST_DURATION_MS);
@@ -297,7 +307,7 @@ suite("BrowserSessionTrust", () => {
   });
 
   test("connectStorage restores valid trust entries and prunes expired ones", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
+    runWithFakedTimers({ useFakeTimers: true }, () => {
       const { trust, storage } = createTrust();
       const webContents = new TestWebContents();
       trust.installCertErrorHandler(webContents.asWebContents());
@@ -350,16 +360,14 @@ suite("BrowserSessionTrust", () => {
       );
       assert.strictEqual(callbackResult, false);
 
-      const persisted = JSON.parse(storage.read(STORAGE_KEY)!);
       assert.deepStrictEqual(
-        persisted["test-session"].trustedCerts.map(
-          (entry: { host: string; fingerprint: string }) => ({
-            host: entry.host,
-            fingerprint: entry.fingerprint,
-          }),
-        ),
+        storage.readTrustedCerts().map((entry) => ({
+          host: entry.host,
+          fingerprint: entry.fingerprint,
+        })),
         [{ host: "valid.example.com", fingerprint: "valid" }],
       );
+      return Promise.resolve();
     }));
 
   test("connectStorage ignores in-memory sessions", async () => {

@@ -15,7 +15,7 @@ export interface IEncryptionService extends ICommonEncryptionService {
 export const IEncryptionMainService = createDecorator<IEncryptionMainService>(
   "encryptionMainService",
 );
-export interface IEncryptionMainService extends IEncryptionService {}
+export type IEncryptionMainService = IEncryptionService;
 
 export interface ICommonEncryptionService {
   readonly _serviceBrand: undefined;

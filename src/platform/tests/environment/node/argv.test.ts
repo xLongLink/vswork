@@ -9,30 +9,19 @@ import {
   formatOptions,
   Option,
   OptionDescriptions,
-  Subcommand,
   parseArgs,
   ErrorReporter,
 } from "../../../src/environment/node/argv.js";
 import { addArg } from "../../../src/environment/node/argvHelper.js";
 
-function o(
-  description: string,
-  type: "boolean" | "string" | "string[]" = "string",
-): Option<any> {
-  return {
-    description,
-    type,
-  };
+function o(description: string): Option<"string"> {
+  return { description, type: "string" };
 }
-function c(
+function c<T extends Record<string, Option<"string" | "string[]">>>(
   description: string,
-  options: OptionDescriptions<any>,
-): Subcommand<any> {
-  return {
-    description,
-    type: "subcommand",
-    options,
-  };
+  options: T,
+) {
+  return { description, type: "subcommand" as const, options };
 }
 
 suite("formatOptions", () => {
@@ -63,7 +52,7 @@ suite("formatOptions", () => {
     assert.deepStrictEqual(
       formatOptions(
         {
-          add: o((<any>"bar ").repeat(9)),
+          add: o("bar ".repeat(9)),
         },
         40,
       ),
@@ -75,7 +64,7 @@ suite("formatOptions", () => {
     assert.deepStrictEqual(
       formatOptions(
         {
-          add: o((<any>"bar ").repeat(9)),
+          add: o("bar ".repeat(9)),
         },
         30,
       ),

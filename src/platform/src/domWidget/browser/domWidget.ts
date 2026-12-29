@@ -91,8 +91,8 @@ export abstract class DomWidget extends Disposable {
     }
 
     return derived((reader) => {
-      const Ctor = observable.read(reader);
-      return new Ctor(...params) as T;
+      const Ctor = observable.read(reader) as new (...args: unknown[]) => T;
+      return new Ctor(...params);
     });
   }
 
@@ -191,7 +191,7 @@ export abstract class DomWidget extends Disposable {
     }
 
     return derived((reader) => {
-      const Ctor = observable.read(reader);
+      const Ctor = observable.read(reader) as new (...args: unknown[]) => T;
       return instantiationService.createInstance(Ctor, ...params);
     });
   }
@@ -200,7 +200,7 @@ export abstract class DomWidget extends Disposable {
    * @deprecated Do not call manually! Only for use by the hot reload system (a vite plugin will inject calls to this method in dev mode).
    */
   public static registerWidgetHotReplacement(
-    this: new (...args: any[]) => DomWidget,
+    this: new (...args: never[]) => DomWidget,
     id: string,
   ): void {
     if (!isHotReloadEnabled()) {
@@ -223,7 +223,7 @@ export abstract class DomWidget extends Disposable {
 const _hotReloadId = Symbol("DomWidgetHotReloadId");
 const hotReloadedWidgets = new Map<
   string,
-  ISettableObservable<new (...args: any[]) => DomWidget>
+  ISettableObservable<new (...args: never[]) => DomWidget>
 >();
 
 interface HotReloadable {

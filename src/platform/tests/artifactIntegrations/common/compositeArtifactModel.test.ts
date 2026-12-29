@@ -84,18 +84,18 @@ suite("Composite artifact model", () => {
         asPromise(() => {
           calls.push(`reconcile:${id}`);
         }),
-      getRuns: async (before, limit = 50) => {
+      getRuns: (before, limit = 50) => {
         const start = before
           ? runs.findIndex((run) => run.id === before) + 1
           : 0;
         if (before && start === 0) {
-          throw new Error("Invalid source cursor");
+          return Promise.reject(new Error("Invalid source cursor"));
         }
         const page = runs.slice(start, start + limit);
-        return {
+        return Promise.resolve({
           runs: page,
           next: start + page.length < runs.length ? page.at(-1)?.id : undefined,
-        };
+        });
       },
     });
     return { model, snapshot, calls };

@@ -1140,7 +1140,11 @@ function createPageApiProxy<T extends object>(
         const name = prefix + prop;
         const wrapper = function (this: unknown, ...args: unknown[]) {
           methodCalls.set(name, (methodCalls.get(name) ?? 0) + 1);
-          return Reflect.apply(value as Function, t, args);
+          return Reflect.apply(
+            value as (...args: unknown[]) => unknown,
+            t,
+            args,
+          );
         };
         cache.set(prop, wrapper);
         return wrapper;

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorCode } from "@vswork/core/common/errors.js";
 import { session } from "electron";
 import { createHash } from "crypto";
 import { normalize } from "@vswork/core/common/path.js";
@@ -253,7 +254,7 @@ export class BrowserSession {
     try {
       partitions = await Promises.readdir(affinityHome.fsPath);
     } catch (error) {
-      if (error.code !== "ENOENT") {
+      if (getErrorCode(error) !== "ENOENT") {
         throw error;
       }
     }

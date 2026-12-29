@@ -294,7 +294,9 @@ suite("TabbedActionListWidget", () => {
   });
 
   test("tab bar actions use managed hovers", () => {
-    const setupManagedHover = sinon.spy(NullHoverService.setupManagedHover);
+    const setupManagedHover = sinon.spy(
+      NullHoverService.setupManagedHover.bind(NullHoverService),
+    );
     const hoverService: IHoverService = {
       ...NullHoverService,
       setupManagedHover,
@@ -382,7 +384,9 @@ suite("TabbedActionListWidget", () => {
   });
 
   test("a disabled tab bar action explains why and does not run", () => {
-    const setupManagedHover = sinon.spy(NullHoverService.setupManagedHover);
+    const setupManagedHover = sinon.spy(
+      NullHoverService.setupManagedHover.bind(NullHoverService),
+    );
     const hoverService: IHoverService = {
       ...NullHoverService,
       setupManagedHover,

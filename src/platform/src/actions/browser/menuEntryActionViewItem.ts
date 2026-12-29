@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { asCSSUrl } from "@vswork/core/browser/cssValue.js";
 import {
   $,
@@ -357,7 +358,7 @@ export class MenuEntryActionViewItem<
         this._options?.onDidTriggerClickAnimation?.();
       }
     } catch (err) {
-      this._notificationService.error(err);
+      this._notificationService.error(toError(err));
     } finally {
       actionRunnerListener.dispose();
     }

@@ -100,7 +100,7 @@ class ActionViewItemService implements IActionViewItemService {
     const id = this._makeKey(menu, commandOrSubmenuId);
     if (this._providers.has(id)) {
       throw new Error(
-        `A provider for the command ${commandOrSubmenuId} and menu ${menu} is already registered.`,
+        `A provider for the command ${commandOrSubmenuId instanceof MenuId ? commandOrSubmenuId.id : commandOrSubmenuId} and menu ${menu.id} is already registered.`,
       );
     }
     this._providers.set(id, provider);

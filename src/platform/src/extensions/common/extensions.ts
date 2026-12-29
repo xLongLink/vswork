@@ -279,10 +279,15 @@ export interface IChatFileContribution {
   readonly sessionTypes?: readonly string[];
 }
 
+interface IExtensionConfiguration {
+  title?: string;
+  [key: string]: unknown;
+}
+
 export interface IExtensionContributions {
   commands?: ICommand[];
-  configuration?: any;
-  configurationDefaults?: any;
+  configuration?: IExtensionConfiguration | IExtensionConfiguration[];
+  configurationDefaults?: unknown;
   debuggers?: IDebugger[];
   grammars?: IGrammar[];
   jsonValidation?: IJSONValidation[];

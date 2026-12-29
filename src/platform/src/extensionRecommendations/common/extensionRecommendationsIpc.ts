@@ -40,18 +40,20 @@ export class ExtensionRecommendationNotificationServiceChannelClient implements 
 export class ExtensionRecommendationNotificationServiceChannel implements IServerChannel {
   constructor(private service: IExtensionRecommendationNotificationService) {}
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  listen(_: unknown, event: string): Event<any> {
+  listen<T>(_: unknown, event: string): Event<T> {
     throw new Error(`Event not found: ${event}`);
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  call(_: unknown, command: string, args?: any): Promise<any> {
+  call<T>(
+    _: unknown,
+    command: string,
+    args: [IExtensionRecommendations],
+  ): Promise<T> {
     switch (command) {
       case "promptImportantExtensionsInstallNotification":
         return this.service.promptImportantExtensionsInstallNotification(
           args[0],
-        );
+        ) as Promise<T>;
     }
 
     throw new Error(`Call not found: ${command}`);

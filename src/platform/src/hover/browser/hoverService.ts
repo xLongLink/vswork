@@ -518,12 +518,12 @@ export class HoverService extends Disposable implements IHoverService {
         );
         hoverDisposables.add(
           addDisposableListener(focusedElement, EventType.KEY_UP, (e) =>
-            this._keyUp(e, hover),
+            this._keyUp(e),
           ),
         );
         hoverDisposables.add(
           addDisposableListener(focusedElementDocument, EventType.KEY_UP, (e) =>
-            this._keyUp(e, hover),
+            this._keyUp(e),
           ),
         );
       }
@@ -628,7 +628,7 @@ export class HoverService extends Disposable implements IHoverService {
     }
 
     if (options.onDidHide) {
-      const onDidHide = options.onDidHide;
+      const onDidHide = options.onDidHide.bind(options);
       store.add(toDisposable(() => onDidHide()));
     }
     options.onDidShow?.();
@@ -790,7 +790,7 @@ export class HoverService extends Disposable implements IHoverService {
     }
   }
 
-  private _keyUp(e: KeyboardEvent, hover: HoverWidget) {
+  private _keyUp(e: KeyboardEvent) {
     if (e.key === "Alt") {
       // Unlock all hovers in the stack when Alt is released
       for (const entry of this._hoverStack) {
@@ -1190,10 +1190,10 @@ registerThemingParticipant((theme, collector) => {
   const hoverBorder = theme.getColor(editorHoverBorder);
   if (hoverBorder) {
     collector.addRule(
-      `.monaco-hover.workbench-hover .hover-row:not(:first-child):not(:empty) { border-top: 1px solid ${hoverBorder.transparent(0.5)}; }`,
+      `.monaco-hover.workbench-hover .hover-row:not(:first-child):not(:empty) { border-top: 1px solid ${hoverBorder.transparent(0.5).toString()}; }`,
     );
     collector.addRule(
-      `.monaco-hover.workbench-hover hr { border-top: 1px solid ${hoverBorder.transparent(0.5)}; }`,
+      `.monaco-hover.workbench-hover hr { border-top: 1px solid ${hoverBorder.transparent(0.5).toString()}; }`,
     );
   }
 });

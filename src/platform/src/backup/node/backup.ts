@@ -74,7 +74,7 @@ export function deserializeFolderInfos(
   return folderBackupInfos;
 }
 
-export interface ISerializedEmptyWindowBackupInfo extends IEmptyWindowBackupInfo {}
+export type ISerializedEmptyWindowBackupInfo = IEmptyWindowBackupInfo;
 
 export interface ISerializedBackupWorkspaces {
   readonly workspaces: ISerializedWorkspaceBackupInfo[];

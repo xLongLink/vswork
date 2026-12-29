@@ -2635,7 +2635,10 @@ export class ActionListWidget<T> extends Disposable {
     return this._options?.closeAnimation;
   }
 
-  private focusCondition(element: IActionListItem<unknown>): boolean {
+  private focusCondition(
+    this: void,
+    element: IActionListItem<unknown>,
+  ): boolean {
     return (
       element.kind === ActionListItemKind.Action &&
       (!element.disabled || element.focusableWhenDisabled === true)

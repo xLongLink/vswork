@@ -47,7 +47,7 @@ async function createStdInFile(targetPath: string) {
 export async function readFromStdin(
   targetPath: string,
   verbose: boolean,
-  onEnd?: Function,
+  onEnd?: () => void,
 ): Promise<void> {
   const [initialEncoding, iconv] = await Promise.all([
     resolveTerminalEncoding(verbose), // respect terminal encoding when piping into file

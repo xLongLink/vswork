@@ -224,7 +224,7 @@ export class ActionWidgetService
             listOptions,
           );
         },
-        onHide: (didCancel) => {
+        onHide: (didCancel?: boolean) => {
           visibleContext.reset();
           this._onWidgetClosed(didCancel);
         },

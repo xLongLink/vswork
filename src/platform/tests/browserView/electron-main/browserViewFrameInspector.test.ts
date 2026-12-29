@@ -219,10 +219,10 @@ suite("BrowserViewFrameInspector element data", () => {
       };
       const connection = new (class extends mock<ICDPConnection>() {
         override readonly onEvent = events.event;
-        override async sendCommand(method: string): Promise<object> {
+        override sendCommand(method: string): Promise<object> {
           switch (method) {
             case "DOM.getDocument":
-              return {
+              return Promise.resolve({
                 root: {
                   nodeId: 1,
                   backendNodeId: 10,
@@ -244,9 +244,9 @@ suite("BrowserViewFrameInspector element data", () => {
                     },
                   ],
                 },
-              };
+              });
             case "DOM.describeNode":
-              return { node: { ...target, nodeId: 0 } };
+              return Promise.resolve({ node: { ...target, nodeId: 0 } });
             case "DOM.pushNodesByBackendIdsToFrontend":
               events.fire({
                 method: "DOM.setChildNodes",
@@ -256,18 +256,20 @@ suite("BrowserViewFrameInspector element data", () => {
                 method: "DOM.setChildNodes",
                 params: { parentId: shadow ? 6 : 5, nodes: [target] },
               });
-              return { nodeIds: [target.nodeId] };
+              return Promise.resolve({ nodeIds: [target.nodeId] });
             case "DOM.getBoxModel":
-              return {
+              return Promise.resolve({
                 model: {
                   content: [0, 0, 10, 0, 10, 10, 0, 10],
                   margin: [0, 0, 10, 0, 10, 10, 0, 10],
                 },
-              };
+              });
             case "DOM.getOuterHTML":
-              return { outerHTML: '<button id="target">Pick me</button>' };
+              return Promise.resolve({
+                outerHTML: '<button id="target">Pick me</button>',
+              });
             default:
-              return {};
+              return Promise.resolve({});
           }
         }
       })();

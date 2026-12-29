@@ -738,7 +738,7 @@ suite("Artifact Integrations", () => {
       const saving = new DeferredPromise<void>();
       const saved = new DeferredPromise<void>();
       f.storage.beforeWrite = async (value) => {
-        const state: ArtifactIntegrationState = JSON.parse(value);
+        const state = JSON.parse(value) as ArtifactIntegrationState;
         if (state.runs.some((run) => run.state === "queued")) {
           void saving.complete();
           await saved.p;
@@ -934,20 +934,21 @@ suite("Artifact Integrations", () => {
       const gate = new DeferredPromise<void>();
       const f = fixture(store, {
         ...codeAction,
-        prepare: async (context) => ({
-          kind: "ready",
-          value: {
-            run: async () => {
-              if (context.run.requestId === "uncertain") {
-                throw new Error("Connection lost after effect");
-              }
-              if (context.run.requestId === "running") {
-                await gate.p;
-              }
-              return { kind: "completed", summary: "Done" };
+        prepare: (context) =>
+          Promise.resolve({
+            kind: "ready",
+            value: {
+              run: async () => {
+                if (context.run.requestId === "uncertain") {
+                  throw new Error("Connection lost after effect");
+                }
+                if (context.run.requestId === "running") {
+                  await gate.p;
+                }
+                return { kind: "completed", summary: "Done" };
+              },
             },
-          },
-        }),
+          }),
       });
       const invoke = async (session: string, requestId: string) => {
         const reference = store.add(
@@ -1558,7 +1559,7 @@ suite("Artifact Integrations", () => {
           configuration:
             reference.object.snapshot.get().contributions[0].configuration
               .values,
-          stored: JSON.parse(storage.value!),
+          stored: JSON.parse(storage.value!) as unknown,
           runs: reference.object.snapshot.get().runs,
         },
         {
@@ -1745,7 +1746,7 @@ suite("Artifact Integrations", () => {
         const resume = new DeferredPromise<void>();
         let calls = 0;
         if (phase === "match") {
-          const match = f.integration.match;
+          const match = f.integration.match.bind(f.integration);
           f.integration.match = async (...args) => {
             if (++calls === 1) {
               void started.complete();
@@ -1754,7 +1755,9 @@ suite("Artifact Integrations", () => {
             return match(...args);
           };
         } else {
-          const createResource = f.integration.createResource;
+          const createResource = f.integration.createResource.bind(
+            f.integration,
+          );
           f.integration.createResource = async (...args) => {
             if (++calls === 1) {
               void started.complete();
@@ -3152,7 +3155,7 @@ suite("Artifact Integrations", () => {
           Promise.resolve({ kind: "ready", value: { text: "Analyse" } }),
       };
       const f = fixture(store, action);
-      const submit = f.runtime.chat.submit;
+      const submit = f.runtime.chat.submit.bind(f.runtime.chat);
       let persistedBeforeSend = false;
       f.runtime.chat.submit = async (request, token, isCurrent) => {
         const persisted = f.service.ledger.state
@@ -3291,14 +3294,16 @@ suite("Artifact Integrations", () => {
           {
             prompt: f.submitted[0].prompt,
             presentation: f.submitted[0].presentation,
-            persisted: JSON.parse(f.storage.value!).runs[0].presentation,
+            persisted: (
+              JSON.parse(f.storage.value!) as ArtifactIntegrationState
+            ).runs[0].presentation,
             acquired,
             released,
           },
           {
             prompt: { text: "Model-facing instructions" },
             presentation: expected,
-            persisted: JSON.parse(JSON.stringify(expected)),
+            persisted: JSON.parse(JSON.stringify(expected)) as unknown,
             acquired: ["main", "scorecard", "unrelated"],
             released: ["main", "scorecard", "unrelated"],
           },
@@ -3854,7 +3859,7 @@ suite("Artifact Integrations", () => {
       const f = fixture(store, action);
       const sent = new DeferredPromise<void>();
       const acknowledged = new DeferredPromise<void>();
-      const submit = f.runtime.chat.submit;
+      const submit = f.runtime.chat.submit.bind(f.runtime.chat);
       f.runtime.chat.submit = async (request, token, isCurrent) => {
         const result = await submit(request, token, isCurrent);
         void sent.complete();
@@ -3903,7 +3908,7 @@ suite("Artifact Integrations", () => {
         const queued = new DeferredPromise<void>();
         const persist = new DeferredPromise<void>();
         f.storage.beforeWrite = async (value) => {
-          const state: ArtifactIntegrationState = JSON.parse(value);
+          const state = JSON.parse(value) as ArtifactIntegrationState;
           if (
             phase === "queue persistence" &&
             state.runs.some((run) => run.state === "queued" && run.prompt)
@@ -4137,7 +4142,7 @@ suite("Artifact Integrations", () => {
 
     const writtenStates: string[] = [];
     first.storage.beforeWrite = async (value) => {
-      const state: ArtifactIntegrationState = JSON.parse(value);
+      const state = JSON.parse(value) as ArtifactIntegrationState;
       writtenStates.push(state.runs[0].state);
       await beforeWrite?.(state);
     };
@@ -4645,16 +4650,17 @@ suite("Artifact Integrations", () => {
       const release = new DeferredPromise<void>();
       const action: ArtifactAction = {
         ...codeAction,
-        prepare: async () => ({
-          kind: "ready",
-          value: {
-            run: async () => {
-              void started.complete();
-              await release.p;
-              return { kind: "completed", summary: "Done" };
+        prepare: () =>
+          Promise.resolve({
+            kind: "ready",
+            value: {
+              run: async () => {
+                void started.complete();
+                await release.p;
+                return { kind: "completed", summary: "Done" };
+              },
             },
-          },
-        }),
+          }),
       };
       const f = fixture(store, action, new MemoryStorage(), {
         ...artifact,

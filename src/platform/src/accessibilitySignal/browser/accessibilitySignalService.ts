@@ -339,6 +339,7 @@ export class AccessibilitySignalService
       }
     } catch (e) {
       if (
+        !(e instanceof Error) ||
         !e.message.includes("play() can only be initiated by a user gesture")
       ) {
         // tracking this issue in #178642, no need to spam the console
@@ -494,10 +495,7 @@ function doPlayAudio(
         );
       }),
     );
-    audio.play().catch((e) => {
-      // When play fails, the error event is not fired.
-      reject(e);
-    });
+    audio.play().catch(reject);
   });
 }
 

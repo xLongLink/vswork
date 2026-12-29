@@ -57,8 +57,6 @@ interface IActiveSelection extends IDisposable {
   options: IBrowserElementSelectionOptions;
 }
 
-interface IActiveAreaSelection extends IDisposable {}
-
 export interface IElementHandle extends IDisposable {
   addToChat(): Promise<void>;
   addComment(): void;
@@ -148,7 +146,7 @@ export class BrowserViewInspector extends Disposable {
   }
 
   private readonly _activeAreaSelection = this._register(
-    new MutableDisposable<IActiveAreaSelection>(),
+    new MutableDisposable<IDisposable>(),
   );
 
   private readonly _registry = this._register(new FrameInspectorRegistry());
@@ -622,7 +620,7 @@ export class BrowserViewInspector extends Disposable {
         }
       };
 
-      const selection: IActiveAreaSelection = {
+      const selection: IDisposable = {
         dispose: () => {
           // External cancellation (toggleAreaSelection(false), navigation, element
           // selection takeover). The IPC-driven termination paths use clearAndLeak

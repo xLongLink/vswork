@@ -31,7 +31,7 @@ const WAYLAND_KEYMAP_STATE_KEY = "keyboardLayout.waylandKeymap";
 export const IKeyboardLayoutMainService =
   createDecorator<IKeyboardLayoutMainService>("keyboardLayoutMainService");
 
-export interface IKeyboardLayoutMainService extends INativeKeyboardLayoutService {}
+export type IKeyboardLayoutMainService = INativeKeyboardLayoutService;
 
 export class KeyboardLayoutMainService
   extends Disposable

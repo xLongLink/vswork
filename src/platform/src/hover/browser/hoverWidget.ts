@@ -54,11 +54,11 @@ type TargetRect = {
   center: { x: number; y: number };
 };
 
-const enum Constants {
-  PointerSize = 3,
-  HoverBorderWidth = 2,
-  HoverWindowEdgeMargin = 2,
-}
+const Constants = {
+  PointerSize: 3,
+  HoverBorderWidth: 2,
+  HoverWindowEdgeMargin: 2,
+} as const;
 
 export class HoverWidget extends Widget implements IHoverWidget {
   private readonly _messageListeners = new DisposableStore();
@@ -165,7 +165,7 @@ export class HoverWidget extends Widget implements IHoverWidget {
   ) {
     super();
 
-    this._linkHandler = options.linkHandler;
+    this._linkHandler = options.linkHandler?.bind(options);
 
     this._target = hasKey(options.target, { targetElements: true })
       ? options.target

@@ -147,8 +147,12 @@ export function readChatSensitiveEditLocations(
 ): readonly IChatSensitiveEditLocation[] {
   return Array.isArray(value)
     ? value.filter(
-        (location): location is IChatSensitiveEditLocation =>
-          typeof location?.path === "string" &&
+        (location: unknown): location is IChatSensitiveEditLocation =>
+          location !== null &&
+          typeof location === "object" &&
+          "path" in location &&
+          "isDirectory" in location &&
+          typeof location.path === "string" &&
           typeof location.isDirectory === "boolean",
       )
     : [];

@@ -554,7 +554,7 @@ export function parseArgs<T>(
     (a, _i) =>
       a.length > 0 &&
       a[0] !== "-" &&
-      options.hasOwnProperty(a) &&
+      Object.hasOwn(options, a) &&
       options[a as T].type === "subcommand",
   );
 
@@ -670,7 +670,7 @@ export function parseArgs<T>(
     let val = remainingArgs[optionId];
     if (o.deprecates) {
       for (const deprecatedId of o.deprecates) {
-        if (remainingArgs.hasOwnProperty(deprecatedId)) {
+        if (Object.hasOwn(remainingArgs, deprecatedId)) {
           if (!val) {
             val = remainingArgs[deprecatedId];
             if (val) {

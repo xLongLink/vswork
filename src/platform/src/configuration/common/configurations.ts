@@ -251,7 +251,7 @@ export class PolicyConfiguration
     );
     if (supportedTypes.length === 0) {
       this.logService.warn(
-        `PolicyConfiguration#updatePolicyDefinitions - policy '${policyName}' has unsupported type '${configType}'`,
+        `PolicyConfiguration#updatePolicyDefinitions - policy '${policyName}' has unsupported type '${String(configType)}'`,
       );
       return undefined;
     }
