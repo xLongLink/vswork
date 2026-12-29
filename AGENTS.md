@@ -89,7 +89,8 @@ launchers use the assembled tree.
 At the root, `bun run build` updates changed outputs. Use `--force` to
 rebuild all workspaces and extensions.
 `bun run compile` includes type checks. `bun run test` runs build tooling
-tests. `bun run test-node` runs application tests after a build.
+and Node tests. `bun run test:build` runs only build tooling tests.
+`bun run test:all` also runs Electron and integration tests.
 `bun run package` packages the current desktop platform.
 
 - DO run `bun run transpile-client` once before running workspace `test:electron` suites.

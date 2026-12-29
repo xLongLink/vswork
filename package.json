@@ -34,7 +34,9 @@
   "private": true,
   "scripts": {
     "dev": "bun run --cwd src/desktop dev",
-    "test": "bun run --cwd build test",
+    "test": "bun run test:build && bun run build --client-only && bun run test-node --workers 4",
+    "test:build": "bun run --cwd build test",
+    "test:all": "bun run test:build && bun run build && bun run test-node --workers 4 && bun run test:electron --workers 4 && bun run test:integration",
     "test-browser": "bun run playwright-install && bun run test-browser-no-install",
     "test-browser-no-install": "bun test/unit/browser/index.ts",
     "test-node": "bun test/unit/node/index.ts",

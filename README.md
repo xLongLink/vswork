@@ -66,9 +66,16 @@ Setup uses the frozen lockfiles and runs dependency scripts through Bun.
 | `bun run build` | Update the client and built-in extensions. Use `--client-only` to skip extensions or `--force` to rebuild. |
 | `bun run watch` | Rebuild and type-check as you edit. |
 | `bun run check` | Type-check the client without emitting files. |
+| `bun run test` | Run build tooling tests, update the client, then run Node tests. Requires `bun run setup` once. |
+| `bun run test:build` | Run only the build tooling tests. |
+| `bun run test:all` | Run build tooling, Node, Electron and integration tests. Requires setup and a display. |
 | `bun run bundle desktop --minify` | Bundle `desktop`, `server`, `server-web`, or `web` from source. |
 | `bun run package` | Build and package the desktop app for the current platform. |
 | `bun run clean` | Remove client and bundle outputs and their incremental state. |
+
+For a focused Node test, use a repository-relative path:
+`bun run --cwd src/core test --run src/core/tests/common/network.test.ts`.
+Omit `--run` and the path to test the whole component.
 
 [Development builds](build/index.ts) report file discovery, preparation, client, and extension times.
 Client and extension builds can run in parallel. Use the total for elapsed time.

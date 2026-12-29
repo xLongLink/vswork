@@ -76,6 +76,17 @@ test('workspace builds isolate dependencies and keep assembled modules in sync',
         assert.equal(entry.value, 1);
     }
     assert.equal(fs.statSync(dist).mtimeMs, 1000);
+    const helper = path.join(root, '.build/out/vs/base/test/common/helper.js');
+    const prepare = () => buildComponents(['editor'], { outDir: '.build/out', tests: true, repoRoot: root });
+    await fs.promises.utimes(helper, 1, 1);
+    await prepare();
+    assert.equal(fs.statSync(helper).mtimeMs, 1000);
+    await write(root, 'src/core/tests/common/helper.ts', 'export const value = 42;');
+    await prepare();
+    assert.match(await Bun.file(helper).text(), /value = 42/);
+    await fs.promises.unlink(helper);
+    await prepare();
+    assert.match(await Bun.file(helper).text(), /value = 42/);
     await fs.promises.unlink(dist);
     await buildComponents(['editor'], { repoRoot: root });
     assert.equal(await Bun.file(dist).text(), await Bun.file(assembled).text());
