@@ -35,6 +35,14 @@ files = ["src/platform/src/agentHost/common/state/protocol/{channels-*,common}/*
 "@typescript-eslint/no-unused-vars" = "off"
 "@typescript-eslint/no-empty-object-type" = "off"
 
+# Keep the two upstream MCP schemas compatible with their published declarations.
+[[lint.overrides]]
+files = ["src/platform/src/mcp/common/modelContextProtocol{,Apps}.ts"]
+[lint.overrides.rules]
+"@typescript-eslint/no-namespace" = "off"
+"@typescript-eslint/no-empty-object-type" = "off"
+"@typescript-eslint/no-redundant-type-constituents" = "off"
+
 [[lint.overrides]]
 files = ["src/extensions/**/*"]
 [lint.overrides.rules]
