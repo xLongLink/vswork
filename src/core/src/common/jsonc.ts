@@ -15,7 +15,7 @@ export function stripComments(content: string): string {
 
 export function parse<T>(content: string): T {
   const errors: ParseError[] = [];
-  const value = parseJson(content, errors);
+  const value = parseJson<T>(content, errors);
   if (errors.length) {
     throw new SyntaxError(`Invalid JSON at offset ${errors[0].offset}`);
   }

@@ -38,7 +38,8 @@ suiteTeardown(async () => {
           doAssert(counts[i]);
         } catch (e) {
           throw new Error(
-            `Unexpected number of ${name} instances (${counts[i]}) after "${snap.test}":\n\n${e.message}\n\nSnapshot saved at: ${snap.file}`,
+            `Unexpected number of ${name} instances (${counts[i]}) after "${snap.test}":\n\n${e instanceof Error ? e.message : String(e)}\n\nSnapshot saved at: ${snap.file}`,
+            { cause: e },
           );
         }
       }

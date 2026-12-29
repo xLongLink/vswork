@@ -134,7 +134,7 @@ function getRelativePathLabel(
     return undefined;
   }
 
-  let relativePathLabel: string | undefined = undefined;
+  let relativePathLabel: string | undefined;
   if (extUriLib.isEqual(folder.uri, resource)) {
     relativePathLabel = ""; // no label if paths are identical
   } else {
@@ -170,15 +170,15 @@ export function normalizeDriveLetter(
   return path;
 }
 
-let normalizedUserHomeCached: { original: string; normalized: string } =
-  Object.create(null);
+let normalizedUserHomeCached:
+  { original: string; normalized: string } | undefined;
 export function tildify(path: string, userHome: string, os = OS): string {
   if (os === OperatingSystem.Windows || !path || !userHome) {
     return path; // unsupported on Windows
   }
 
   let normalizedUserHome =
-    normalizedUserHomeCached.original === userHome
+    normalizedUserHomeCached?.original === userHome
       ? normalizedUserHomeCached.normalized
       : undefined;
   if (!normalizedUserHome) {
@@ -254,7 +254,7 @@ export function shorten(
   const shortenedPaths = new Array<string>(paths.length);
 
   // for every path
-  let match = false;
+  let match: boolean;
   for (let pathIndex = 0; pathIndex < paths.length; pathIndex++) {
     let pathSeparator = defaultPathSeparator;
     const originalPath = paths[pathIndex];
@@ -417,7 +417,10 @@ export function template(
   template: string,
   values: {
     [key: string]: string | ISeparator | undefined | null;
-  } = Object.create(null),
+  } = Object.create(null) as Record<
+    string,
+    string | ISeparator | undefined | null
+  >,
 ): string {
   const segments: ISegment[] = [];
 

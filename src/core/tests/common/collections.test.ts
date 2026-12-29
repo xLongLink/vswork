@@ -112,13 +112,13 @@ suite("Collections", () => {
     });
 
     test("forEach", () => {
-      const values: any[] = [];
+      const values: unknown[] = [];
       setWithKey.forEach((value) => values.push(value));
       assert.deepStrictEqual(values, initialValues);
     });
 
     test("iterator", () => {
-      const values: any[] = [];
+      const values: unknown[] = [];
       for (const value of setWithKey) {
         values.push(value);
       }

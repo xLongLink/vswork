@@ -13,20 +13,20 @@ import { join } from "../../src/common/path.js";
 import { isWindows } from "../../src/common/platform.js";
 import { URI } from "../../src/common/uri.js";
 
-export type ValueCallback<T = any> = (value: T | Promise<T>) => void;
+export type ValueCallback<T = unknown> = (value: T | Promise<T>) => void;
 
-export function toResource(this: any, path: string): URI {
+export function toResource(this: Mocha.Context, path: string): URI {
   if (isWindows) {
-    return URI.file(join("C:\\", btoa(this.test.fullTitle()), path));
+    return URI.file(join("C:\\", btoa(this.test!.fullTitle()), path));
   }
 
-  return URI.file(join("/", btoa(this.test.fullTitle()), path));
+  return URI.file(join("/", btoa(this.test!.fullTitle()), path));
 }
 
 export function suiteRepeat(
   n: number,
   description: string,
-  callback: (this: any) => void,
+  callback: (this: Mocha.Suite) => void,
 ): void {
   for (let i = 0; i < n; i++) {
     suite(`${description} (iteration ${i})`, callback);
@@ -36,7 +36,7 @@ export function suiteRepeat(
 export function testRepeat(
   n: number,
   description: string,
-  callback: (this: any) => any,
+  callback: (this: Mocha.Context) => void | Promise<unknown>,
 ): void {
   for (let i = 0; i < n; i++) {
     test(`${description} (iteration ${i})`, callback);
@@ -44,7 +44,7 @@ export function testRepeat(
 }
 
 export async function assertThrowsAsync(
-  block: () => any,
+  block: () => unknown,
   message: string | Error = "Missing expected exception",
 ): Promise<void> {
   try {

@@ -107,7 +107,7 @@ type AcceptNewExportsFn = (newExports: Record<string, unknown>) => boolean;
 
 if (isHotReloadEnabled()) {
   // This code does not run in production.
-  registerHotReloadHandler(({ oldExports, newSrc, config }) => {
+  registerHotReloadHandler(({ oldExports, config }) => {
     if (config.mode !== "patch-prototype") {
       return undefined;
     }
@@ -120,7 +120,10 @@ if (isHotReloadEnabled()) {
         });
         if (typeof exportedItem === "function" && exportedItem.prototype) {
           const oldExportedItem = oldExports[key];
-          if (oldExportedItem) {
+          if (
+            typeof oldExportedItem === "function" &&
+            oldExportedItem.prototype
+          ) {
             for (const prop of Object.getOwnPropertyNames(
               exportedItem.prototype,
             )) {
@@ -129,21 +132,18 @@ if (isHotReloadEnabled()) {
                 prop,
               )!;
               const oldDescriptor = Object.getOwnPropertyDescriptor(
-                (oldExportedItem as any).prototype,
+                oldExportedItem.prototype,
                 prop,
               );
 
-              if (
-                descriptor?.value?.toString() !==
-                oldDescriptor?.value?.toString()
-              ) {
+              if (String(descriptor?.value) !== String(oldDescriptor?.value)) {
                 console.log(
                   `[hot-reload] Patching prototype method '${key}.${prop}'`,
                 );
               }
 
               Object.defineProperty(
-                (oldExportedItem as any).prototype,
+                oldExportedItem.prototype,
                 prop,
                 descriptor,
               );

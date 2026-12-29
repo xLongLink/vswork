@@ -27,11 +27,11 @@ interface FontData {
 
 export const getFonts = async (): Promise<string[]> => {
   try {
-    // @ts-ignore
-    const fonts = (await mainWindow.queryLocalFonts()) as FontData[];
-    const fontsArray = [...fonts];
-    const families = fontsArray.map((font) => font.family);
-    return families;
+    const windowWithFonts = mainWindow as typeof mainWindow & {
+      queryLocalFonts(): Promise<FontData[]>;
+    };
+    const fonts = await windowWithFonts.queryLocalFonts();
+    return fonts.map((font) => font.family);
   } catch (error) {
     console.error(`Failed to query fonts: ${error}`);
     return [];

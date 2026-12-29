@@ -6,31 +6,35 @@
 /**
  * Given a function, returns a function that is only calling that function once.
  */
-export function createSingleCallFunction<T extends Function>(
+export function createSingleCallFunction<A extends unknown[], R>(
   this: unknown,
-  fn: T,
+  fn: (...args: A) => R,
   fnDidRunCallback?: () => void,
-): T {
-  const _this = this;
+): (...args: A) => R;
+export function createSingleCallFunction(
+  this: unknown,
+  fn: { apply(thisArg: unknown, args: unknown[]): unknown },
+  fnDidRunCallback?: () => void,
+): (...args: unknown[]) => unknown;
+export function createSingleCallFunction(
+  this: unknown,
+  fn: { apply(thisArg: unknown, args: unknown[]): unknown },
+  fnDidRunCallback?: () => void,
+): (...args: unknown[]) => unknown {
   let didCall = false;
   let result: unknown;
 
-  return function () {
+  return (...args) => {
     if (didCall) {
       return result;
     }
 
     didCall = true;
-    if (fnDidRunCallback) {
-      try {
-        result = fn.apply(_this, arguments);
-      } finally {
-        fnDidRunCallback();
-      }
-    } else {
-      result = fn.apply(_this, arguments);
+    try {
+      result = fn.apply(this, args);
+      return result;
+    } finally {
+      fnDidRunCallback?.();
     }
-
-    return result;
-  } as unknown as T;
+  };
 }

@@ -41,32 +41,29 @@ import { runWithFakedTimers } from "./timeTravelScheduler.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "./utils.js";
 import { tail } from "../../src/common/arrays.js";
 
-namespace Samples {
-  export class EventCounter {
-    count = 0;
+class EventCounter {
+  count = 0;
 
-    reset() {
-      this.count = 0;
-    }
+  reset() {
+    this.count = 0;
+  }
+}
+function countEvent(this: EventCounter) {
+  this.count += 1;
+}
 
-    onEvent() {
-      this.count += 1;
-    }
+class Document3 {
+  private readonly _onDidChange = new Emitter<string>();
+
+  readonly onDidChange: Event<string> = this._onDidChange.event;
+
+  setText(value: string) {
+    //...
+    this._onDidChange.fire(value);
   }
 
-  export class Document3 {
-    private readonly _onDidChange = new Emitter<string>();
-
-    readonly onDidChange: Event<string> = this._onDidChange.event;
-
-    setText(value: string) {
-      //...
-      this._onDidChange.fire(value);
-    }
-
-    dispose() {
-      this._onDidChange.dispose();
-    }
+  dispose() {
+    this._onDidChange.dispose();
   }
 }
 
@@ -159,14 +156,14 @@ suite("Event utils dispose", function () {
 suite("Event", function () {
   const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
-  const counter = new Samples.EventCounter();
+  const counter = new EventCounter();
 
   setup(() => counter.reset());
 
   test("Emitter plain", function () {
-    const doc = ds.add(new Samples.Document3());
+    const doc = ds.add(new Document3());
 
-    const subscription = doc.onDidChange(counter.onEvent, counter);
+    const subscription = doc.onDidChange(countEvent, counter);
 
     doc.setText("far");
     doc.setText("boo");
@@ -312,8 +309,8 @@ suite("Event", function () {
 
   test("Emitter, bucket", function () {
     const bucket: IDisposable[] = [];
-    const doc = ds.add(new Samples.Document3());
-    const subscription = doc.onDidChange(counter.onEvent, counter, bucket);
+    const doc = ds.add(new Document3());
+    const subscription = doc.onDidChange(countEvent, counter, bucket);
 
     doc.setText("far");
     doc.setText("boo");
@@ -333,8 +330,8 @@ suite("Event", function () {
 
   test("Emitter, store", function () {
     const bucket = ds.add(new DisposableStore());
-    const doc = ds.add(new Samples.Document3());
-    const subscription = doc.onDidChange(counter.onEvent, counter, bucket);
+    const doc = ds.add(new Document3());
+    const subscription = doc.onDidChange(countEvent, counter, bucket);
 
     doc.setText("far");
     doc.setText("boo");
@@ -367,7 +364,7 @@ suite("Event", function () {
     assert.strictEqual(firstCount, 0);
     assert.strictEqual(lastCount, 0);
 
-    let subscription1 = ds.add(a.event(function () {}));
+    const subscription1 = ds.add(a.event(function () {}));
     const subscription2 = ds.add(a.event(function () {}));
     assert.strictEqual(firstCount, 1);
     assert.strictEqual(lastCount, 0);
@@ -380,7 +377,7 @@ suite("Event", function () {
     assert.strictEqual(firstCount, 1);
     assert.strictEqual(lastCount, 1);
 
-    subscription1 = ds.add(a.event(function () {}));
+    ds.add(a.event(function () {}));
     assert.strictEqual(firstCount, 2);
     assert.strictEqual(lastCount, 1);
   });
@@ -422,13 +419,13 @@ suite("Event", function () {
 
     assert.strictEqual(count, 0);
 
-    let subscription = ds.add(a.event(function () {}));
+    const subscription = ds.add(a.event(function () {}));
     assert.strictEqual(count, 0);
 
     subscription.dispose();
     assert.strictEqual(count, 1);
 
-    subscription = ds.add(a.event(function () {}));
+    ds.add(a.event(function () {}));
     assert.strictEqual(count, 1);
   });
 
@@ -458,7 +455,7 @@ suite("Event", function () {
   });
 
   test("throwingListener (custom handler)", () => {
-    const allError: any[] = [];
+    const allError: unknown[] = [];
 
     const a = ds.add(
       new Emitter<undefined>({
@@ -486,7 +483,7 @@ suite("Event", function () {
 
   test("throw ListenerLeakError", () => {
     const store = new DisposableStore();
-    const allError: any[] = [];
+    const allError: unknown[] = [];
 
     const a = ds.add(
       new Emitter<undefined>({
@@ -524,7 +521,10 @@ suite("Event", function () {
       new TestEmitter({
         leakWarningThreshold: 3,
         leakWarningName: "test",
-        onListenerError: (error) => errors.push(error),
+        onListenerError: (error) => {
+          assert.ok(error instanceof Error);
+          errors.push(error);
+        },
       }),
     );
 
@@ -594,10 +594,20 @@ suite("Event", function () {
       setGlobalLeakWarningThreshold(3);
     try {
       const first = ds.add(
-        new Emitter<void>({ onListenerError: (error) => errors.push(error) }),
+        new Emitter<void>({
+          onListenerError: (error) => {
+            assert.ok(error instanceof Error);
+            errors.push(error);
+          },
+        }),
       );
       const second = ds.add(
-        new Emitter<void>({ onListenerError: (error) => errors.push(error) }),
+        new Emitter<void>({
+          onListenerError: (error) => {
+            assert.ok(error instanceof Error);
+            errors.push(error);
+          },
+        }),
       );
       assert.deepStrictEqual(
         [
@@ -655,7 +665,10 @@ suite("Event", function () {
       const monitoredEmitter = ds.add(
         new Emitter<void>({
           leakWarningName: "captured",
-          onListenerError: (error) => errors.push(error),
+          onListenerError: (error) => {
+            assert.ok(error instanceof Error);
+            errors.push(error);
+          },
         }),
       );
       restoreThreshold.dispose();
@@ -663,7 +676,10 @@ suite("Event", function () {
 
       const unmonitoredEmitter = ds.add(
         new Emitter<void>({
-          onListenerError: (error) => errors.push(error),
+          onListenerError: (error) => {
+            assert.ok(error instanceof Error);
+            errors.push(error);
+          },
         }),
       );
       restoreThreshold = setGlobalLeakWarningThreshold(3);
@@ -1259,10 +1275,10 @@ suite("Event utils", () => {
   suite("EventBufferer", () => {
     test("should not buffer when not wrapped", () => {
       const bufferer = new EventBufferer();
-      const counter = new Samples.EventCounter();
+      const counter = new EventCounter();
       const emitter = ds.add(new Emitter<void>());
       const event = bufferer.wrapEvent(emitter.event);
-      const listener = event(counter.onEvent, counter);
+      const listener = event(countEvent, counter);
 
       assert.strictEqual(counter.count, 0);
       emitter.fire();
@@ -1277,10 +1293,10 @@ suite("Event utils", () => {
 
     test("should buffer when wrapped", () => {
       const bufferer = new EventBufferer();
-      const counter = new Samples.EventCounter();
+      const counter = new EventCounter();
       const emitter = ds.add(new Emitter<void>());
       const event = bufferer.wrapEvent(emitter.event);
-      const listener = event(counter.onEvent, counter);
+      const listener = event(countEvent, counter);
 
       assert.strictEqual(counter.count, 0);
       emitter.fire();
@@ -1781,7 +1797,7 @@ suite("Event utils", () => {
 
   suite("debounce", () => {
     test("simple", function (done: () => void) {
-      const doc = ds.add(new Samples.Document3());
+      const doc = ds.add(new Document3());
 
       const onDocDidChange = Event.debounce(
         doc.onDidChange,
@@ -1818,7 +1834,7 @@ suite("Event utils", () => {
     });
 
     test("microtask", function (done: () => void) {
-      const doc = ds.add(new Samples.Document3());
+      const doc = ds.add(new Document3());
 
       const onDocDidChange = Event.debounce(
         doc.onDidChange,

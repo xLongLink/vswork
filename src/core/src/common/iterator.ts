@@ -5,8 +5,8 @@
 
 import { isIterable } from "./types.js";
 
-export namespace Iterable {
-  export function is<T = unknown>(thing: unknown): thing is Iterable<T> {
+export const Iterable = (() => {
+  function is<T = unknown>(thing: unknown): thing is Iterable<T> {
     return (
       !!thing &&
       typeof thing === "object" &&
@@ -14,16 +14,16 @@ export namespace Iterable {
     );
   }
 
-  const _empty: Iterable<never> = Object.freeze([]);
-  export function empty<T = never>(): readonly never[] {
-    return _empty as readonly never[];
+  const _empty: readonly never[] = Object.freeze([]);
+  function empty<T = never>(): readonly T[] {
+    return _empty;
   }
 
-  export function* single<T>(element: T): Iterable<T> {
+  function* single<T>(element: T): Iterable<T> {
     yield element;
   }
 
-  export function wrap<T>(iterableOrElement: Iterable<T> | T): Iterable<T> {
+  function wrap<T>(iterableOrElement: Iterable<T> | T): Iterable<T> {
     if (is(iterableOrElement)) {
       return iterableOrElement;
     } else {
@@ -31,29 +31,26 @@ export namespace Iterable {
     }
   }
 
-  export function from<T>(
-    iterable: Iterable<T> | undefined | null,
-  ): Iterable<T> {
+  function from<T>(iterable: Iterable<T> | undefined | null): Iterable<T> {
     return iterable ?? (_empty as Iterable<T>);
   }
 
-  export function* reverse<T>(array: ReadonlyArray<T>): Iterable<T> {
+  function* reverse<T>(array: ReadonlyArray<T>): Iterable<T> {
     for (let i = array.length - 1; i >= 0; i--) {
       yield array[i];
     }
   }
 
-  export function isEmpty<T>(
-    iterable: Iterable<T> | undefined | null,
-  ): boolean {
+  function isEmpty<T>(iterable: Iterable<T> | undefined | null): boolean {
     return !iterable || iterable[Symbol.iterator]().next().done === true;
   }
 
-  export function first<T>(iterable: Iterable<T>): T | undefined {
-    return iterable[Symbol.iterator]().next().value;
+  function first<T>(iterable: Iterable<T>): T | undefined {
+    const first = iterable[Symbol.iterator]().next();
+    return first.done ? undefined : first.value;
   }
 
-  export function some<T>(
+  function some<T>(
     iterable: Iterable<T>,
     predicate: (t: T, i: number) => unknown,
   ): boolean {
@@ -66,7 +63,7 @@ export namespace Iterable {
     return false;
   }
 
-  export function every<T>(
+  function every<T>(
     iterable: Iterable<T>,
     predicate: (t: T, i: number) => unknown,
   ): boolean {
@@ -79,15 +76,15 @@ export namespace Iterable {
     return true;
   }
 
-  export function find<T, R extends T>(
+  function find<T, R extends T>(
     iterable: Iterable<T>,
     predicate: (t: T) => t is R,
   ): R | undefined;
-  export function find<T>(
+  function find<T>(
     iterable: Iterable<T>,
     predicate: (t: T) => boolean,
   ): T | undefined;
-  export function find<T>(
+  function find<T>(
     iterable: Iterable<T>,
     predicate: (t: T) => boolean,
   ): T | undefined {
@@ -100,15 +97,15 @@ export namespace Iterable {
     return undefined;
   }
 
-  export function filter<T, R extends T>(
+  function filter<T, R extends T>(
     iterable: Iterable<T>,
     predicate: (t: T) => t is R,
   ): Iterable<R>;
-  export function filter<T>(
+  function filter<T>(
     iterable: Iterable<T>,
     predicate: (t: T) => boolean,
   ): Iterable<T>;
-  export function* filter<T>(
+  function* filter<T>(
     iterable: Iterable<T>,
     predicate: (t: T) => boolean,
   ): Iterable<T> {
@@ -119,7 +116,7 @@ export namespace Iterable {
     }
   }
 
-  export function* map<T, R>(
+  function* map<T, R>(
     iterable: Iterable<T>,
     fn: (t: T, index: number) => R,
   ): Iterable<R> {
@@ -129,7 +126,7 @@ export namespace Iterable {
     }
   }
 
-  export function* flatMap<T, R>(
+  function* flatMap<T, R>(
     iterable: Iterable<T>,
     fn: (t: T, index: number) => Iterable<R>,
   ): Iterable<R> {
@@ -139,7 +136,7 @@ export namespace Iterable {
     }
   }
 
-  export function* concat<T>(...iterables: (Iterable<T> | T)[]): Iterable<T> {
+  function* concat<T>(...iterables: (Iterable<T> | T)[]): Iterable<T> {
     for (const item of iterables) {
       if (isIterable(item)) {
         yield* item;
@@ -149,7 +146,7 @@ export namespace Iterable {
     }
   }
 
-  export function reduce<T, R>(
+  function reduce<T, R>(
     iterable: Iterable<T>,
     reducer: (previousValue: R, currentValue: T) => R,
     initialValue: R,
@@ -161,7 +158,7 @@ export namespace Iterable {
     return value;
   }
 
-  export function length<T>(iterable: Iterable<T>): number {
+  function length<T>(iterable: Iterable<T>): number {
     let count = 0;
     for (const _ of iterable) {
       count++;
@@ -172,7 +169,7 @@ export namespace Iterable {
   /**
    * Returns an iterable slice of the array, with the same semantics as `array.slice()`.
    */
-  export function* slice<T>(
+  function* slice<T>(
     arr: ReadonlyArray<T>,
     from: number,
     to = arr.length,
@@ -199,7 +196,7 @@ export namespace Iterable {
    * Consumes `atMost` elements from iterable and returns the consumed elements,
    * and an iterable for the rest of the elements.
    */
-  export function consume<T>(
+  function consume<T>(
     iterable: Iterable<T>,
     atMost: number = Number.POSITIVE_INFINITY,
   ): [T[], Iterable<T>] {
@@ -231,9 +228,7 @@ export namespace Iterable {
     ];
   }
 
-  export async function asyncToArray<T>(
-    iterable: AsyncIterable<T>,
-  ): Promise<T[]> {
+  async function asyncToArray<T>(iterable: AsyncIterable<T>): Promise<T[]> {
     const result: T[] = [];
     for await (const item of iterable) {
       result.push(item);
@@ -241,7 +236,7 @@ export namespace Iterable {
     return result;
   }
 
-  export async function asyncToArrayFlat<T>(
+  async function asyncToArrayFlat<T>(
     iterable: AsyncIterable<T[]>,
   ): Promise<T[]> {
     let result: T[] = [];
@@ -250,4 +245,27 @@ export namespace Iterable {
     }
     return result;
   }
-}
+  return {
+    is,
+    empty,
+    single,
+    wrap,
+    from,
+    reverse,
+    isEmpty,
+    first,
+    some,
+    every,
+    find,
+    filter,
+    map,
+    flatMap,
+    concat,
+    reduce,
+    length,
+    slice,
+    consume,
+    asyncToArray,
+    asyncToArrayFlat,
+  } as const;
+})();

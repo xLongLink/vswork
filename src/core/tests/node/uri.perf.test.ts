@@ -24,7 +24,7 @@ suite.skip("URI - perf", function () {
     }
   });
 
-  function perfTest(name: string, callback: Function) {
+  function perfTest(name: string, callback: () => void) {
     test(name, (_done) => {
       const t1 = Date.now();
       callback();

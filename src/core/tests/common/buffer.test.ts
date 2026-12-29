@@ -555,7 +555,7 @@ suite("Buffer", () => {
 
     // Test invalid input
     assert.throws(() => {
-      buff.set({} as any);
+      Reflect.apply(buff.set.bind(buff), buff, [{}]);
     });
   });
 

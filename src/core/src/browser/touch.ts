@@ -15,13 +15,13 @@ import {
 } from "../common/lifecycle.js";
 import { LinkedList } from "../common/linkedList.js";
 
-export namespace EventType {
-  export const Tap = "-monaco-gesturetap";
-  export const Change = "-monaco-gesturechange";
-  export const Start = "-monaco-gesturestart";
-  export const End = "-monaco-gesturesend";
-  export const Contextmenu = "-monaco-gesturecontextmenu";
-}
+export const EventType = {
+  Tap: "-monaco-gesturetap",
+  Change: "-monaco-gesturechange",
+  Start: "-monaco-gesturestart",
+  End: "-monaco-gesturesend",
+  Contextmenu: "-monaco-gesturecontextmenu",
+} as const;
 
 interface TouchData {
   id: number;
@@ -221,7 +221,7 @@ export class Gesture extends Disposable {
     for (let i = 0, len = e.changedTouches.length; i < len; i++) {
       const touch = e.changedTouches.item(i);
 
-      if (!this.activeTouches.hasOwnProperty(String(touch.identifier))) {
+      if (!Object.hasOwn(this.activeTouches, String(touch.identifier))) {
         console.warn("move of an UNKNOWN touch", touch);
         continue;
       }
@@ -308,7 +308,7 @@ export class Gesture extends Disposable {
   private dispatchEvent(event: GestureEvent): void {
     if (event.type === EventType.Tap) {
       const currentTime = new Date().getTime();
-      let setTapCount = 0;
+      let setTapCount: number;
       if (
         currentTime - this._lastSetTapCountTime >
         Gesture.CLEAR_TAP_COUNT_TIME
@@ -418,7 +418,7 @@ export class Gesture extends Disposable {
     for (let i = 0, len = e.changedTouches.length; i < len; i++) {
       const touch = e.changedTouches.item(i);
 
-      if (!this.activeTouches.hasOwnProperty(String(touch.identifier))) {
+      if (!Object.hasOwn(this.activeTouches, String(touch.identifier))) {
         console.warn("end of an UNKNOWN touch", touch);
         continue;
       }

@@ -566,7 +566,7 @@ suite("virtualScheduling - createVirtualTimeApi without processor", () => {
     const api = createVirtualTimeApi(clock, {
       fakeRequestAnimationFrame: true,
     });
-    const originalPerformanceNow = performance.now;
+    const originalPerformanceNow = Reflect.get(performance, "now");
     // WebKit's native timeOrigin getter can return slightly different values on successive reads.
     const originalPerformanceTimeOriginDescriptor =
       Object.getOwnPropertyDescriptor(performance, "timeOrigin");

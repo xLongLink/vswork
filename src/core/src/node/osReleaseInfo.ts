@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "../common/errors.js";
 import { constants as FSConstants, promises as FSPromises } from "fs";
 import { createInterface as readLines } from "readline";
 import * as Platform from "../common/platform.js";
@@ -32,7 +33,9 @@ export async function getOSReleaseInfo(
     try {
       handle = await FSPromises.open(filePath, FSConstants.R_OK);
       break;
-    } catch {}
+    } catch {
+      continue;
+    }
   }
 
   if (!handle) {
@@ -76,7 +79,7 @@ export async function getOSReleaseInfo(
 
     return releaseInfo;
   } catch (err) {
-    errorLogger(err);
+    errorLogger(toError(err));
   } finally {
     await handle.close();
   }

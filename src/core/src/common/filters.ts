@@ -148,7 +148,7 @@ function _matchesSubString(
     return null;
   } else {
     if (word[i] === wordToMatchAgainst[j]) {
-      let result: IMatch[] | null = null;
+      let result: IMatch[] | null;
       if (
         (result = _matchesSubString(word, wordToMatchAgainst, i + 1, j + 1))
       ) {
@@ -269,7 +269,7 @@ function _matchesCamelCase(
   } else if (word[i] !== camelCaseWord[j].toLowerCase()) {
     return null;
   } else {
-    let result: IMatch[] | null = null;
+    let result: IMatch[] | null;
     let nextUpperIndex = j + 1;
     result = _matchesCamelCase(word, camelCaseWord, i + 1, j + 1);
     while (
@@ -298,7 +298,7 @@ function analyzeCamelCaseWord(word: string): ICamelCaseAnalysis {
   let lower = 0;
   let alpha = 0;
   let numeric = 0;
-  let code = 0;
+  let code: number;
 
   for (let i = 0; i < word.length; i++) {
     code = word.charCodeAt(i);
@@ -345,7 +345,7 @@ function isCamelCaseWord(analysis: ICamelCaseAnalysis): boolean {
 function isCamelCasePattern(word: string): boolean {
   let upper = 0;
   let lower = 0;
-  let code = 0;
+  let code: number;
   let whitespace = 0;
 
   for (let i = 0; i < word.length; i++) {
@@ -558,7 +558,7 @@ function _matchesWordsCompute(
     targetIndexOffset += altChars.length - 1;
   }
 
-  let result: IMatch[] | null = null;
+  let result: IMatch[] | null;
   let nextWordIndex = targetIndex + targetIndexOffset + 1;
   result = _matchesWords(
     word,
@@ -901,18 +901,19 @@ export type FuzzyScore = [
   ...matches: number[],
 ];
 
-export namespace FuzzyScore {
+export const FuzzyScore = (() => {
   /**
    * No matches and value `-100`
    */
-  export const Default: FuzzyScore = [-100, 0];
+  const Default: FuzzyScore = [-100, 0];
 
-  export function isDefault(score?: FuzzyScore): score is [-100, 0] {
+  function isDefault(score?: FuzzyScore): score is [-100, 0] {
     return (
       !score || (score.length === 2 && score[0] === -100 && score[1] === 0)
     );
   }
-}
+  return { Default, isDefault } as const;
+})();
 
 export abstract class FuzzyScoreOptions {
   static default = { boostFullMatch: true, firstMatchCanBeWeak: false };
@@ -983,10 +984,10 @@ export function fuzzyScore(
     wordLow,
   );
 
-  let row: number = 1;
+  let row: number;
   let column: number = 1;
-  let patternPos = patternStart;
-  let wordPos = wordStart;
+  let patternPos: number;
+  let wordPos: number;
 
   const hasStrongFirstMatch = [false];
 

@@ -6,6 +6,7 @@
 import {
   onUnexpectedError,
   SerializedError,
+  toError,
   transformErrorForSerialization,
 } from "../errors.js";
 import { Emitter, Event } from "../event.js";
@@ -61,7 +62,7 @@ class ReplyMessage {
     public readonly vsWorker: number,
     public readonly seq: string,
     public readonly res: unknown,
-    public readonly err: unknown | SerializedError,
+    public readonly err: unknown,
   ) {}
 }
 class SubscribeEventMessage {
@@ -123,7 +124,7 @@ class WebWorkerProtocol {
     this._workerId = -1;
     this._handler = handler;
     this._lastSentReq = 0;
-    this._pendingReplies = Object.create(null);
+    this._pendingReplies = Object.create(null) as Record<string, IMessageReply>;
     this._pendingEmitters = new Map<string, Emitter<unknown>>();
     this._pendingEvents = new Map<string, IDisposable>();
   }
@@ -217,7 +218,10 @@ class WebWorkerProtocol {
         return target[name];
       },
     };
-    return new Proxy(Object.create(null), handler);
+    return new Proxy(
+      Object.create(null) as Record<PropertyKey, unknown>,
+      handler,
+    ) as T;
   }
 
   private _handleMessage(msg: Message): void {
@@ -271,8 +275,13 @@ class WebWorkerProtocol {
       (r) => {
         this._send(new ReplyMessage(this._workerId, req, r, undefined));
       },
-      (e) => {
-        if (e.detail instanceof Error) {
+      (e: unknown) => {
+        if (
+          e &&
+          typeof e === "object" &&
+          "detail" in e &&
+          e.detail instanceof Error
+        ) {
           // Loading errors have a detail property that points to the actual error
           e.detail = transformErrorForSerialization(e.detail);
         }
@@ -450,7 +459,7 @@ export class WebWorkerClient<W extends object>
     try {
       return Promise.resolve(fn.apply(channel, args));
     } catch (e) {
-      return Promise.reject(e);
+      return Promise.reject(toError(e));
     }
   }
 
@@ -470,13 +479,13 @@ export class WebWorkerClient<W extends object>
           `Missing dynamic event ${eventName} on main thread channel ${channelName}.`,
         );
       }
-      const event = fn.call(channel, arg);
+      const event: unknown = fn.call(channel, arg);
       if (typeof event !== "function") {
         throw new Error(
           `Missing dynamic event ${eventName} on main thread channel ${channelName}.`,
         );
       }
-      return event;
+      return event as Event<unknown>;
     }
     if (propertyIsEvent(eventName)) {
       const event = (channel as Record<string, unknown>)[eventName];
@@ -607,7 +616,7 @@ export class WebWorkerServer<
     try {
       return Promise.resolve(fn.apply(requestHandler, args));
     } catch (e) {
-      return Promise.reject(e);
+      return Promise.reject(toError(e));
     }
   }
 
@@ -631,13 +640,13 @@ export class WebWorkerServer<
         );
       }
 
-      const event = fn.call(requestHandler, arg);
+      const event: unknown = fn.call(requestHandler, arg);
       if (typeof event !== "function") {
         throw new Error(
           `Missing dynamic event ${eventName} on request handler.`,
         );
       }
-      return event;
+      return event as Event<unknown>;
     }
     if (propertyIsEvent(eventName)) {
       const event = (requestHandler as Record<string, unknown>)[eventName];
@@ -662,7 +671,8 @@ export class WebWorkerServer<
     return inst as Proxied<T>;
   }
 
-  private async initialize(workerId: number): Promise<void> {
+  private initialize(workerId: number): Promise<void> {
     this._protocol.setWorkerId(workerId);
+    return Promise.resolve();
   }
 }

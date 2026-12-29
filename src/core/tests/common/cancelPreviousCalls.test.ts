@@ -109,7 +109,7 @@ suite("cancelPreviousCalls decorator", () => {
 
     assert(
       CancellationToken.isCancellationToken(arg3),
-      `The last argument of the 'doSomethingAsync' method must be a 'CancellationToken', got '${arg3}'.`,
+      `The last argument of the 'doSomethingAsync' method must be a 'CancellationToken'.`,
     );
 
     assert(

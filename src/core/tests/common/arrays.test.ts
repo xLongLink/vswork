@@ -285,7 +285,10 @@ suite("Arrays", () => {
     return testTopAsync(cmp, 2);
   });
 
-  async function testTopAsync(cmp: any, m: number) {
+  async function testTopAsync(
+    cmp: (a: number, b: number) => number,
+    m: number,
+  ) {
     {
       const result = await arrays.topAsync([], cmp, 1, m);
       assert.deepStrictEqual(result, []);

@@ -11,11 +11,11 @@ import * as platform from "../../../src/common/platform.js";
 import * as processes from "../../../src/node/processes.js";
 
 function fork(id: string): cp.ChildProcess {
-  const opts: any = {
+  const opts: cp.ForkOptions = {
     env: objects.mixin(objects.deepClone(process.env), {
       VSCODE_ESM_ENTRYPOINT: id,
       VSCODE_PIPE_LOGGING: "true",
-      VSCODE_VERBOSE_LOGGING: true,
+      VSCODE_VERBOSE_LOGGING: "true",
     }),
   };
 
@@ -70,7 +70,7 @@ suite("Processes", () => {
       const child = fork("vs/base/test/node/processes/fixtures/fork_large");
       const sender = processes.createQueuedSender(child);
 
-      const largeObj = Object.create(null);
+      const largeObj = Object.create(null) as Record<number, string>;
       for (let i = 0; i < 10000; i++) {
         largeObj[i] = "some data";
       }

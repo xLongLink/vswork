@@ -407,7 +407,7 @@ suite("Types", () => {
       const errorMessage = "Oops something happened.";
       const error = new TestError(errorMessage);
 
-      let thrownError;
+      let thrownError: unknown;
       try {
         assertDefined(null, error);
       } catch (e) {
@@ -561,10 +561,10 @@ suite("Types", () => {
         });
       });
 
-      suite("any", () => {
+      suite("unrestricted strings", () => {
         test("item", () => {
           assert.doesNotThrow(() => {
-            const item: any = "1";
+            const item: string = "1";
             const list: ("1" | "2")[] = ["2", "1"];
 
             assert(isOneOf(item, list), "1 must be one of: 2, 1");
@@ -575,8 +575,8 @@ suite("Types", () => {
 
         test("list", () => {
           assert.doesNotThrow(() => {
-            const item: "5" = "5";
-            const list: any[] = ["3", "5", "2.5"];
+            const item = "5";
+            const list: string[] = ["3", "5", "2.5"];
 
             assert(isOneOf(item, list), "5 must be one of: 3, 5, 2.5");
 
@@ -586,12 +586,12 @@ suite("Types", () => {
 
         test("both", () => {
           assert.doesNotThrow(() => {
-            const item: any = "12";
-            const list: any[] = ["14.25", "7", "12"];
+            const item: string = "12";
+            const list: string[] = ["14.25", "7", "12"];
 
             assert(isOneOf(item, list), "12 must be one of: 14.25, 7, 12");
 
-            typeCheck<any>(item);
+            typeCheck<string>(item);
           });
         });
       });
@@ -770,10 +770,10 @@ suite("Types", () => {
         });
       });
 
-      suite("any", () => {
+      suite("unrestricted strings", () => {
         test("item", () => {
           assert.throws(() => {
-            const item: any = "1";
+            const item: string = "1";
             const list: ("1" | "2" | "3" | "4")[] = ["3", "4"];
 
             assert(isOneOf(item, list), "1 must not be one of: 3, 4");
@@ -782,8 +782,8 @@ suite("Types", () => {
 
         test("list", () => {
           assert.throws(() => {
-            const item: "5" = "5";
-            const list: any[] = ["3", "6", "2.5"];
+            const item = "5";
+            const list: string[] = ["3", "6", "2.5"];
 
             assert(isOneOf(item, list), "5 must not be one of: 3, 6, 2.5");
           });
@@ -791,8 +791,8 @@ suite("Types", () => {
 
         test("both", () => {
           assert.throws(() => {
-            const item: any = "12";
-            const list: any[] = ["14.25", "7", "15"];
+            const item: string = "12";
+            const list: string[] = ["14.25", "7", "15"];
 
             assert(isOneOf(item, list), "12 must not be one of: 14.25, 7, 15");
           });
@@ -800,8 +800,8 @@ suite("Types", () => {
 
         test("empty", () => {
           assert.throws(() => {
-            const item: any = "25";
-            const list: any[] = [];
+            const item: string = "25";
+            const list: string[] = [];
 
             assert(isOneOf(item, list), "25 must not be one of: empty");
           });
@@ -843,10 +843,10 @@ suite("Types", () => {
     class Foo {}
     types.validateConstraints([new Foo()], [Foo]);
 
-    function isFoo(_f: any) {}
+    function isFoo(_f: unknown) {}
     assert.throws(() => types.validateConstraints([new Foo()], [isFoo]));
 
-    function isFoo2(_f: any) {
+    function isFoo2(_f: unknown) {
       return true;
     }
     types.validateConstraints([new Foo()], [isFoo2]);
@@ -876,8 +876,7 @@ suite("Types", () => {
       type B = { b: number };
       const obj: A | B = { b: 42 };
 
-      // @ts-expect-error
-      assert(!types.hasKey(obj, { a: true }));
+      assert(!types.hasKey<A | B, { a: true }>(obj, { a: true }));
     });
 
     test("should work with multiple keys", () => {
@@ -916,18 +915,37 @@ suite("Types", () => {
       const objA: TypeA | TypeB | TypeC = { kind: "a", value: "hello" };
       const objB: TypeA | TypeB | TypeC = { kind: "b", count: 5 };
 
-      assert(types.hasKey(objA, { value: true }));
-      // @ts-expect-error
-      assert(!types.hasKey(objA, { count: true }));
-      // @ts-expect-error
-      assert(!types.hasKey(objA, { items: true }));
+      assert(
+        types.hasKey<TypeA | TypeB | TypeC, { value: true }>(objA, {
+          value: true,
+        }),
+      );
+      assert(
+        !types.hasKey<TypeA | TypeB | TypeC, { count: true }>(objA, {
+          count: true,
+        }),
+      );
+      assert(
+        !types.hasKey<TypeA | TypeB | TypeC, { items: true }>(objA, {
+          items: true,
+        }),
+      );
 
-      // @ts-expect-error
-      assert(!types.hasKey(objB, { value: true }));
-      // @ts-expect-error
-      assert(types.hasKey(objB, { count: true }));
-      // @ts-expect-error
-      assert(!types.hasKey(objB, { items: true }));
+      assert(
+        !types.hasKey<TypeA | TypeB | TypeC, { value: true }>(objB, {
+          value: true,
+        }),
+      );
+      assert(
+        types.hasKey<TypeA | TypeB | TypeC, { count: true }>(objB, {
+          count: true,
+        }),
+      );
+      assert(
+        !types.hasKey<TypeA | TypeB | TypeC, { items: true }>(objB, {
+          items: true,
+        }),
+      );
     });
 
     test("should handle objects with optional properties", () => {
@@ -949,8 +967,7 @@ suite("Types", () => {
       const obj: A | B = { data: { nested: "test" } };
 
       assert(types.hasKey(obj, { data: true }));
-      // @ts-expect-error
-      assert(!types.hasKey(obj, { value: true }));
+      assert(!types.hasKey<A | B, { value: true }>(obj, { value: true }));
     });
   });
 });

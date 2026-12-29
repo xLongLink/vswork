@@ -5,7 +5,21 @@
 
 import { observableValue } from "../common/observable.js";
 
-export namespace inputLatency {
+export declare namespace inputLatency {
+  export interface IInputLatencyMeasurements {
+    keydown: IInputLatencySingleMeasurement;
+    input: IInputLatencySingleMeasurement;
+    render: IInputLatencySingleMeasurement;
+    total: IInputLatencySingleMeasurement;
+    sampleCount: number;
+  }
+  export interface IInputLatencySingleMeasurement {
+    average: number;
+    min: number;
+    max: number;
+  }
+}
+export const inputLatency = (() => {
   // Measurements are recorded as totals, the average is calculated when the final measurements
   // are created.
   interface ICumulativeMeasurement {
@@ -27,7 +41,7 @@ export namespace inputLatency {
    * Observable that increments each time a new input latency sample is recorded.
    * Consumers can use `debouncedObservable` to batch-report after a period of inactivity.
    */
-  export const sampleCount = observableValue("inputLatency.sampleCount", 0);
+  const sampleCount = observableValue("inputLatency.sampleCount", 0);
 
   // The state of each event, this helps ensure the integrity of the measurement and that
   // something unexpected didn't happen that could skew the measurement.
@@ -45,7 +59,7 @@ export namespace inputLatency {
   /**
    * Record the start of the keydown event.
    */
-  export function onKeyDown() {
+  function onKeyDown() {
     /** Direct Check C. See explanation in {@link recordIfFinished} */
     recordIfFinished();
     performance.mark("inputlatency/start");
@@ -67,7 +81,7 @@ export namespace inputLatency {
   /**
    * Record the start of the beforeinput event.
    */
-  export function onBeforeInput() {
+  function onBeforeInput() {
     performance.mark("input/start");
     state.input = EventPhase.InProgress;
     /** Schedule Task A. See explanation in {@link recordIfFinished} */
@@ -77,7 +91,7 @@ export namespace inputLatency {
   /**
    * Record the start of the input event.
    */
-  export function onInput() {
+  function onInput() {
     if (state.input === EventPhase.Before) {
       // it looks like we didn't receive a `beforeinput`
       onBeforeInput();
@@ -95,7 +109,7 @@ export namespace inputLatency {
   /**
    * Record the start of the keyup event.
    */
-  export function onKeyUp() {
+  function onKeyUp() {
     /** Direct Check D. See explanation in {@link recordIfFinished} */
     recordIfFinished();
   }
@@ -103,7 +117,7 @@ export namespace inputLatency {
   /**
    * Record the start of the selectionchange event.
    */
-  export function onSelectionChange() {
+  function onSelectionChange() {
     /** Direct Check E. See explanation in {@link recordIfFinished} */
     recordIfFinished();
   }
@@ -111,7 +125,7 @@ export namespace inputLatency {
   /**
    * Record the start of the animation frame performing the rendering.
    */
-  export function onRenderStart() {
+  function onRenderStart() {
     // Render may be triggered during input, but we only measure the following animation frame
     if (
       state.keydown === EventPhase.Finished &&
@@ -238,26 +252,12 @@ export namespace inputLatency {
     state.render = EventPhase.Before;
   }
 
-  export interface IInputLatencyMeasurements {
-    keydown: IInputLatencySingleMeasurement;
-    input: IInputLatencySingleMeasurement;
-    render: IInputLatencySingleMeasurement;
-    total: IInputLatencySingleMeasurement;
-    sampleCount: number;
-  }
-
-  export interface IInputLatencySingleMeasurement {
-    average: number;
-    min: number;
-    max: number;
-  }
-
   /**
    * Gets all input latency samples and clears the internal buffers to start recording a new set
    * of samples.
    */
-  export function getAndClearMeasurements():
-    IInputLatencyMeasurements | undefined {
+  function getAndClearMeasurements():
+    inputLatency.IInputLatencyMeasurements | undefined {
     if (measurementsCount === 0) {
       return undefined;
     }
@@ -283,7 +283,7 @@ export namespace inputLatency {
 
   function cumulativeToFinalMeasurement(
     cumulative: ICumulativeMeasurement,
-  ): IInputLatencySingleMeasurement {
+  ): inputLatency.IInputLatencySingleMeasurement {
     return {
       average: cumulative.total / measurementsCount,
       max: cumulative.max,
@@ -298,4 +298,14 @@ export namespace inputLatency {
     cumulative.min = Number.MAX_VALUE;
     cumulative.max = 0;
   }
-}
+  return {
+    sampleCount,
+    onKeyDown,
+    onBeforeInput,
+    onInput,
+    onKeyUp,
+    onSelectionChange,
+    onRenderStart,
+    getAndClearMeasurements,
+  } as const;
+})();

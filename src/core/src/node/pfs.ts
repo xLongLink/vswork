@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorCode } from "../common/errors.js";
 import * as fs from "fs";
 import { tmpdir } from "os";
 import { promisify } from "util";
@@ -89,7 +90,7 @@ async function rimrafMove(
     try {
       await fs.promises.rename(path, moveToPath);
     } catch (error) {
-      if (error.code === "ENOENT") {
+      if (getErrorCode(error) === "ENOENT") {
         return; // ignore - path to delete did not exist
       }
 
@@ -101,7 +102,7 @@ async function rimrafMove(
       /* ignore */
     });
   } catch (error) {
-    if (error.code !== "ENOENT") {
+    if (getErrorCode(error) !== "ENOENT") {
       throw error;
     }
   }
@@ -143,7 +144,11 @@ async function readdir(
     // Workaround for #252361 that should be removed once the upstream issue
     // in node.js is resolved. Adds a trailing dot to a root drive letter path
     // (G:\ => G:\.) as a workaround.
-    if (error.code === "ENOENT" && isWindows && isRootOrDriveLetter(path)) {
+    if (
+      getErrorCode(error) === "ENOENT" &&
+      isWindows &&
+      isRootOrDriveLetter(path)
+    ) {
       try {
         return await doReaddir(`${path}.`, options);
       } catch {
@@ -169,7 +174,7 @@ async function safeReaddirWithFileTypes(path: string): Promise<IDirent[]> {
   try {
     return await fs.promises.readdir(path, { withFileTypes: true });
   } catch (error) {
-    if (error.code !== "ENOENT") {
+    if (getErrorCode(error) !== "ENOENT") {
       console.warn(
         "[node.js fs] readdir with filetypes failed with error: ",
         error,
@@ -197,7 +202,7 @@ async function safeReaddirWithFileTypes(path: string): Promise<IDirent[]> {
       isDirectory = lstat.isDirectory();
       isSymbolicLink = lstat.isSymbolicLink();
     } catch (error) {
-      if (error.code !== "ENOENT") {
+      if (getErrorCode(error) !== "ENOENT") {
         console.warn(
           "[node.js fs] unexpected error from lstat after readdir: ",
           error,
@@ -286,7 +291,7 @@ export function whenDeleted(path: string, intervalMs = 1000): Promise<void> {
 
 //#region Methods with symbolic links support
 
-export namespace SymlinkSupport {
+export declare namespace SymlinkSupport {
   export interface IStats {
     // The stats of the file. If the file is a symbolic
     // link, the stats will be of that target file and
@@ -301,14 +306,15 @@ export namespace SymlinkSupport {
     // points to a resource that does not exist on disk.
     symbolicLink?: { dangling: boolean };
   }
-
+}
+export const SymlinkSupport = (() => {
   /**
    * Resolves the `fs.Stats` of the provided path. If the path is a
    * symbolic link, the `fs.Stats` will be from the target it points
    * to. If the target does not exist, `dangling: true` will be returned
    * as `symbolicLink` value.
    */
-  export async function stat(path: string): Promise<IStats> {
+  async function stat(path: string): Promise<SymlinkSupport.IStats> {
     // First stat the link
     let lstats: fs.Stats | undefined;
     try {
@@ -336,13 +342,13 @@ export namespace SymlinkSupport {
     } catch (error) {
       // If the link points to a nonexistent file we still want
       // to return it as result while setting dangling: true flag
-      if (error.code === "ENOENT" && lstats) {
+      if (getErrorCode(error) === "ENOENT" && lstats) {
         return { stat: lstats, symbolicLink: { dangling: true } };
       }
 
       // Windows: workaround a node.js bug where reparse points
       // are not supported (https://github.com/nodejs/node/issues/36790)
-      if (isWindows && error.code === "EACCES") {
+      if (isWindows && getErrorCode(error) === "EACCES") {
         try {
           const stats = await fs.promises.stat(
             await fs.promises.readlink(path),
@@ -352,7 +358,7 @@ export namespace SymlinkSupport {
         } catch (error) {
           // If the link points to a nonexistent file we still want
           // to return it as result while setting dangling: true flag
-          if (error.code === "ENOENT" && lstats) {
+          if (getErrorCode(error) === "ENOENT" && lstats) {
             return { stat: lstats, symbolicLink: { dangling: true } };
           }
 
@@ -374,7 +380,7 @@ export namespace SymlinkSupport {
    * Use `exists` if you only care about the path existing on disk
    * or not without support for symbolic links.
    */
-  export async function existsFile(path: string): Promise<boolean> {
+  async function existsFile(path: string): Promise<boolean> {
     try {
       const { stat, symbolicLink } = await SymlinkSupport.stat(path);
 
@@ -396,7 +402,7 @@ export namespace SymlinkSupport {
    * Use `exists` if you only care about the path existing on disk
    * or not without support for symbolic links.
    */
-  export async function existsDirectory(path: string): Promise<boolean> {
+  async function existsDirectory(path: string): Promise<boolean> {
     try {
       const { stat, symbolicLink } = await SymlinkSupport.stat(path);
 
@@ -407,7 +413,8 @@ export namespace SymlinkSupport {
 
     return false;
   }
-}
+  return { stat, existsFile, existsDirectory } as const;
+})();
 
 //#endregion
 
@@ -621,7 +628,7 @@ async function rename(
     // really possible to move then, at least on UNC devices.
     if (
       (source.toLowerCase() !== target.toLowerCase() &&
-        error.code === "EXDEV") ||
+        getErrorCode(error) === "EXDEV") ||
       source.endsWith(".")
     ) {
       await copy(source, target, {
@@ -670,9 +677,9 @@ async function renameWithRetry(
     return await renameFn(source, target);
   } catch (error) {
     if (
-      error.code !== "EACCES" &&
-      error.code !== "EPERM" &&
-      error.code !== "EBUSY"
+      getErrorCode(error) !== "EACCES" &&
+      getErrorCode(error) !== "EPERM" &&
+      getErrorCode(error) !== "EBUSY"
     ) {
       throw error; // only for errors we think are temporary
     }
@@ -1077,7 +1084,7 @@ export const Promises = new (class {
         return bavail * bsize;
       } catch (error) {
         const parent = dirname(path);
-        if (error.code !== "ENOENT" || parent === path) {
+        if (getErrorCode(error) !== "ENOENT" || parent === path) {
           throw error;
         }
         path = parent;

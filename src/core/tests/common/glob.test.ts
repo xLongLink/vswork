@@ -74,7 +74,7 @@ suite("Glob", () => {
     );
     assert(
       glob.match(pattern, nativeSep(input), { ignoreCase }),
-      `${pattern} should match ${nativeSep(input)}`,
+      `${typeof pattern === "string" ? pattern : JSON.stringify(pattern)} should match ${nativeSep(input)}`,
     );
   }
 
@@ -85,11 +85,11 @@ suite("Glob", () => {
   ) {
     assert(
       !glob.match(pattern, input, { ignoreCase }),
-      `${pattern} should not match ${input}`,
+      `${typeof pattern === "string" ? pattern : JSON.stringify(pattern)} should not match ${input}`,
     );
     assert(
       !glob.match(pattern, nativeSep(input), { ignoreCase }),
-      `${pattern} should not match ${nativeSep(input)}`,
+      `${typeof pattern === "string" ? pattern : JSON.stringify(pattern)} should not match ${nativeSep(input)}`,
     );
   }
 
@@ -524,9 +524,8 @@ suite("Glob", () => {
       null,
     );
 
-    expression = {
-      "**/*.js": {} as any,
-    };
+    expression = {};
+    Reflect.set(expression, "**/*.js", {});
 
     assert.strictEqual(
       "**/*.js",
@@ -550,8 +549,8 @@ suite("Glob", () => {
       "**/*.js": { when: "$(basename).ts" },
       "**/*.as": true,
       "**/*.foo": false,
-      "**/*.bananas": { bananas: true } as any,
     };
+    Reflect.set(expression, "**/*.bananas", { bananas: true });
 
     assert.strictEqual(
       "**/*.js",
@@ -830,7 +829,8 @@ suite("Glob", () => {
   });
 
   test("expression with other falsy value", function () {
-    const expr = { "**/*.js": 0 } as any;
+    const expr: glob.IExpression = {};
+    Reflect.set(expr, "**/*.js", 0);
 
     assert.strictEqual(glob.match(expr, "foo.js"), "**/*.js");
   });

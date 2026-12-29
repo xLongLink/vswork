@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "./errors.js";
 import { Emitter, Event } from "./event.js";
 import { Disposable, IDisposable } from "./lifecycle.js";
 import { isLinux, isWindows } from "./platform.js";
@@ -225,7 +226,7 @@ export class ActionRunner extends Disposable implements IActionRunner {
     try {
       await this.runAction(action, context);
     } catch (e) {
-      error = e;
+      error = toError(e);
     }
 
     this._onDidRun.fire({ action, error });
@@ -354,7 +355,7 @@ export function toAction(props: {
   checked?: boolean;
   class?: string;
   alt?: IAction;
-  run: Function;
+  run(...args: unknown[]): unknown;
 }): IAction {
   return {
     id: props.id,
@@ -364,6 +365,6 @@ export function toAction(props: {
     enabled: props.enabled ?? true,
     checked: props.checked,
     ...(props.alt ? { alt: props.alt } : {}),
-    run: async (...args: unknown[]) => props.run(...args),
+    run: async (...args: unknown[]) => await props.run(...args),
   };
 }

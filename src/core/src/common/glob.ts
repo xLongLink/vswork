@@ -40,7 +40,7 @@ export interface IExpression {
 }
 
 export function getEmptyExpression(): IExpression {
-  return Object.create(null);
+  return Object.create(null) as IExpression;
 }
 
 interface SiblingClause {
@@ -1181,7 +1181,7 @@ function expandBraces(pattern: string): string[] {
  * that only understand plain exclude patterns.
  */
 export function withoutExcludeExceptions(expression: IExpression): IExpression {
-  const result: IExpression = Object.create(null);
+  const result = Object.create(null) as IExpression;
   for (const key of Object.keys(expression)) {
     if (!isExcludeException(key)) {
       result[key] = expression[key];
@@ -1217,7 +1217,7 @@ export function parseExcludeExpression(
   }
 
   const exceptionOptions = { ...options, trimForExclusions: false };
-  const exceptionExpression: IExpression = Object.create(null);
+  const exceptionExpression = Object.create(null) as IExpression;
   const matchableExceptions: string[] = [];
   const ancestorFallbackMatchers: ParsedStringPattern[] = [];
   for (const exception of exceptions) {

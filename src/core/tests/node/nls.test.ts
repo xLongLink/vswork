@@ -108,9 +108,9 @@ suite("NLS configuration", () => {
       ...metadata,
     });
     assert.ok(configuration.languagePack);
-    const messages: string[] = JSON.parse(
+    const messages = JSON.parse(
       await promises.readFile(configuration.languagePack.messagesFile, "utf8"),
-    );
+    ) as string[];
     return { ...configuration.languagePack, messages };
   }
 
@@ -269,7 +269,9 @@ suite("NLS configuration", () => {
       {
         messages: result.messages,
         separateCache: result.messagesFile !== legacyMessagesFile,
-        legacy: JSON.parse(await promises.readFile(legacyMessagesFile, "utf8")),
+        legacy: JSON.parse(
+          await promises.readFile(legacyMessagesFile, "utf8"),
+        ) as string[],
       },
       {
         messages: ["Erste"],

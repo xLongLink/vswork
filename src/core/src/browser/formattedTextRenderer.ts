@@ -215,14 +215,6 @@ function parseFormattedText(
     }
   }
 
-  if (current.type === FormatType.Text) {
-    current = stack.pop()!;
-  }
-
-  if (stack.length) {
-    // incorrectly formatted string literal
-  }
-
   return root;
 }
 

@@ -42,8 +42,8 @@ export class Trace {
 
   /** "#id label ← #id label ← … ← #id label" */
   describe(): string {
-    const parts: string[] = [];
-    for (let t: Trace | undefined = this; t; t = t.parent) {
+    const parts = [`#${this.id} ${this.label}`];
+    for (let t = this.parent; t; t = t.parent) {
       parts.push(`#${t.id} ${t.label}`);
     }
     return parts.join(" ← ");

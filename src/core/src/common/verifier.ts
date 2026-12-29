@@ -54,7 +54,7 @@ export class EnumVerifier<T> extends Verifier<T> {
   }
 }
 
-export class ObjectVerifier<T extends Object> extends Verifier<T> {
+export class ObjectVerifier<T extends object> extends Verifier<T> {
   constructor(
     defaultValue: T,
     private readonly verifier: { [K in keyof T]: IVerifier<T[K]> },
@@ -74,16 +74,16 @@ export class ObjectVerifier<T extends Object> extends Verifier<T> {
   }
 }
 
-export function verifyObject<T extends Object>(
+export function verifyObject<T extends object>(
   verifiers: { [K in keyof T]: IVerifier<T[K]> },
-  value: Object,
+  value: object,
 ): T {
-  const result = Object.create(null);
+  const result = Object.create(null) as T;
 
   for (const key in verifiers) {
     if (Object.hasOwnProperty.call(verifiers, key)) {
       const verifier = verifiers[key];
-      result[key] = verifier.verify((value as any)[key]);
+      result[key] = verifier.verify((value as Partial<T>)[key]);
     }
   }
 

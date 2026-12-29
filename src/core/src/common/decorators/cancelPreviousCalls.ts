@@ -14,10 +14,11 @@ import { CancellationTokenSource, CancellationToken } from "../cancellation.js";
  * @typeparam `TFunction` - Type of the function arguments list of which will be extended
  * 							with an optional {@linkcode CancellationToken} argument.
  */
-type TWithOptionalCancellationToken<TFunction extends Function> =
-  TFunction extends (...args: infer TArgs) => infer TReturn
-    ? (...args: [...TArgs, cancellatioNToken?: CancellationToken]) => TReturn
-    : never;
+type TWithOptionalCancellationToken<
+  TFunction extends (...args: never[]) => unknown,
+> = TFunction extends (...args: infer TArgs) => infer TReturn
+  ? (...args: [...TArgs, cancellatioNToken?: CancellationToken]) => TReturn
+  : never;
 
 /**
  * Decorator that provides a mechanism to cancel previous calls of the decorated method

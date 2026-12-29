@@ -22,7 +22,7 @@ export function readHotReloadableExport<T>(
 }
 
 export function observeHotReloadableExports(
-  values: any[],
+  values: unknown[],
   reader: IReader | undefined,
 ): void {
   if (isHotReloadEnabled()) {
@@ -43,12 +43,14 @@ export function observeHotReloadableExports(
 
 const classes = new Map<string, ISettableObservable<unknown>>();
 
-export function createHotClass<T>(clazz: T): IObservable<T> {
+export function createHotClass<T extends { name: string }>(
+  clazz: T,
+): IObservable<T> {
   if (!isHotReloadEnabled()) {
     return constObservable(clazz);
   }
 
-  const id = (clazz as any).name;
+  const id = clazz.name;
 
   let existing = classes.get(id);
   if (!existing) {

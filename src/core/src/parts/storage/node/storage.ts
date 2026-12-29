@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "../../../common/errors.js";
+import {
+  getErrorCode,
+  handleAsync,
+  onUnexpectedError,
+} from "../../../common/errors.js";
 import * as fs from "fs";
 import { timeout } from "../../../common/async.js";
 import { Event } from "../../../common/event.js";
@@ -62,7 +66,9 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
 
   constructor(
     private readonly path: string,
-    options: ISQLiteStorageDatabaseOptions = Object.create(null),
+    options: ISQLiteStorageDatabaseOptions = Object.create(
+      null,
+    ) as ISQLiteStorageDatabaseOptions,
   ) {
     this.name = basename(this.path);
     this.logger = new SQLiteStorageDatabaseLogger(options.logging);
@@ -262,7 +268,7 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
                     insert: recovery(),
                   }).then(
                     () => closeRecoveryConnection(),
-                    (error) => {
+                    (error: Error) => {
                       // In case of an error updating items, still ensure to close the connection
                       // to prevent SQLITE_BUSY errors when the connection is reestablished
                       closeRecoveryConnection()?.catch(onUnexpectedError);
@@ -344,7 +350,7 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
       //
       // In this case we simply wait for some time and retry once to establish the connection.
       //
-      if (error.code === "SQLITE_BUSY" && retryOnBusy) {
+      if (getErrorCode(error) === "SQLITE_BUSY" && retryOnBusy) {
         await timeout(SQLiteStorageDatabase.BUSY_OPEN_TIMEOUT);
 
         return this.connect(path, false /* not another retry */);
@@ -427,7 +433,7 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
                 () => {
                   return resolve(connection);
                 },
-                (error) => {
+                (error: Error) => {
                   return connection.db.close(() => reject(error));
                 },
               );
@@ -473,7 +479,7 @@ export class SQLiteStorageDatabase implements IStorageDatabase {
 
   private get(connection: IDatabaseConnection, sql: string): Promise<object> {
     return new Promise((resolve, reject) => {
-      connection.db.get(sql, (error, row) => {
+      connection.db.get(sql, (error, row: object) => {
         if (error) {
           this.handleSQLiteError(
             connection,

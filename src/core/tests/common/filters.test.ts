@@ -79,9 +79,9 @@ suite("Filters", () => {
     let filter: IFilter;
     let counters: number[];
     const newFilter = function (i: number, r: boolean): IFilter {
-      return function (): IMatch[] {
+      return function (): IMatch[] | null {
         counters[i]++;
-        return r as any;
+        return r ? [] : null;
       };
     };
 

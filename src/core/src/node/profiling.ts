@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "../common/errors.js";
 import type { Client } from "chrome-remote-interface";
 import { timeout } from "../common/async.js";
 
@@ -99,7 +100,7 @@ async function connectWithRetry(
       local: true,
     });
   } catch (e) {
-    errors.push(e);
+    errors.push(toError(e));
     if (tries <= 1) {
       throw new (class extends Error {
         errors: Error[];

@@ -266,7 +266,7 @@ const defaultDomPurifyConfig = Object.freeze({
 export function sanitizeHtml(
   untrusted: string,
   config?: DomSanitizerConfig,
-): TrustedHTML {
+): TrustedHTML & { toString(): string } {
   return doSanitizeHtml(untrusted, config, "trusted");
 }
 
