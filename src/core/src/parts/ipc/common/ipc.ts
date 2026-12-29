@@ -407,8 +407,8 @@ export function deserialize(reader: IReader): unknown {
 
 function readHeader(reader: IReader): readonly unknown[] {
   const header = deserialize(reader);
-  if (!Array.isArray(header)) throw new Error("Invalid IPC header");
-  return header;
+  // Peer clients also receive the initial context before framed messages.
+  return Array.isArray(header) ? header : [];
 }
 
 function isErrorResponse(

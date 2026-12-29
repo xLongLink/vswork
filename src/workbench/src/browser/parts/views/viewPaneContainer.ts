@@ -1024,13 +1024,10 @@ export class ViewPaneContainer<MementoType extends object = object>
     viewDescriptor: IViewDescriptor,
     options: IViewletViewOptions,
   ): ViewPane {
-    const view = this.instantiationService.createInstance(
+    return this.instantiationService.createInstance(
       viewDescriptor.ctorDescriptor,
       options,
-    );
-    if (!(view instanceof ViewPane))
-      throw new Error(`Invalid view pane: ${viewDescriptor.id}`);
-    return view;
+    ) as ViewPane;
   }
 
   getView(id: string): ViewPane | undefined {
