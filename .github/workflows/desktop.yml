@@ -18,9 +18,6 @@ jobs:
     if: inputs.desktop == '' || inputs.desktop == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
-    env:
-      VSWORK_SKIP_DESKTOP_NATIVE: '1'
-      VSCODE_SKIP_REMOTE_INSTALL: '1'
     steps:
       - uses: actions/checkout@v4
         with:

@@ -579,7 +579,7 @@ void suite('Cloud Sandbox install setup', () => {
         fs.mkdirSync(path.join(root, 'src/core/build'), { recursive: true });
         fs.writeFileSync(
             path.join(root, 'src/core/build/browserLibraries.ts'),
-            'export function buildBrowserLibraries() {}'
+            "import fs from 'node:fs'; export function buildBrowserLibraries() { fs.appendFileSync('calls', 'browser\\n'); }"
         );
         const manifest = path.join(root, 'package.json');
         const packageJson = {
@@ -615,7 +615,7 @@ void suite('Cloud Sandbox install setup', () => {
         const env = {
             ...inheritedEnv,
             GITHUB_ENVIRONMENT_ID: '',
-            VSCODE_SKIP_REMOTE_INSTALL: '1',
+            VSWORK_NATIVE: 'desktop',
             npm_config_user_agent: '',
             // The preinstall checks for Visual Studio on Windows; any existing folder passes.
             vs2026_install: root,
@@ -631,6 +631,11 @@ void suite('Cloud Sandbox install setup', () => {
         };
         updateLockfile(root);
 
+        const plain = spawnSync('bun', ['install'], { ...options, env: { ...env, VSWORK_NATIVE: '' } });
+        assert.equal(plain.status, 0, plain.stdout + plain.stderr);
+        assert.equal(fs.readFileSync(path.join(root, 'calls'), 'utf8'), 'browser\n');
+        fs.unlinkSync(path.join(root, 'calls'));
+
         const results = [];
         for (const args of [['install'], ['install', '--frozen-lockfile']]) {
             const result = spawnSync('bun', [...args], options);
@@ -638,7 +643,7 @@ void suite('Cloud Sandbox install setup', () => {
             results.push(fs.readFileSync(path.join(root, 'calls'), 'utf8'));
             fs.unlinkSync(path.join(root, 'calls'));
         }
-        assert.deepStrictEqual(results, ['headers\nfinish\n', 'headers\nfinish\n']);
+        assert.deepStrictEqual(results, ['browser\nheaders\nfinish\n', 'browser\nheaders\nfinish\n']);
 
         if (process.platform === 'win32') {
             return; // The cold sandbox path is Linux-only.
@@ -659,6 +664,7 @@ void suite('Cloud Sandbox install setup', () => {
         const coldInstall = spawnSync('bun', ['install'], options);
         assert.equal(coldInstall.status, 0, coldInstall.stdout + coldInstall.stderr);
         assert.deepStrictEqual(fs.readFileSync(path.join(root, 'calls'), 'utf8').split('\n').filter(Boolean), [
+            'browser',
             'headers',
             'native',
             'finish'
@@ -711,6 +717,7 @@ void suite('Cloud Sandbox install setup', () => {
                 'limit',
                 'limit',
                 ...(index === 0 ? ['headers'] : []),
+                'browser',
                 'headers',
                 'native',
                 'finish'

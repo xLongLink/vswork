@@ -31,4 +31,5 @@ runs:
         VSWORK_NATIVE_CACHE: ${{ github.workspace }}/.build/native-cache
         PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
         GITHUB_TOKEN: ${{ github.token }}
+        VSWORK_NATIVE: ${{ env.VSWORK_NATIVE || 'all' }}
       run: bun install --frozen-lockfile
