@@ -1,8 +1,0 @@
-{
-	"extends": "../automation/tsconfig.json",
-	"compilerOptions": {
-		"noImplicitAny": false,
-		"preserveConstEnums": true
-	},
-	"include": ["src/**/*.ts"]
-}
