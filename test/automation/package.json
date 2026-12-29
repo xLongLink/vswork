@@ -9,11 +9,8 @@
   "main": "./src/index.ts",
   "private": true,
   "scripts": {
-    "compile": "bun run copy-driver-definition && bun check --no-script -p tsconfig.json",
-    "watch": "bun run --parallel watch-driver-definition watch-check",
-    "watch-check": "bun ../../build/watch.ts",
-    "copy-driver-definition": "bun tools/copy-driver-definition.mts",
-    "watch-driver-definition": "bun --watch tools/copy-driver-definition.mts",
+    "compile": "bun check --no-script -p tsconfig.json",
+    "watch": "bun ../../build/watch.ts",
     "copy-package-version": "bun tools/copy-package-version.mts",
     "prepublishOnly": "bun run copy-package-version"
   },
