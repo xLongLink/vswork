@@ -1,9 +1,9 @@
 /* SPDX-License-Identifier: MIT */
 
-import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import { createServer } from 'node:http';
-import { Socket } from 'node:net';
+import assert from 'assert';
+import { once } from 'events';
+import { createServer } from 'http';
+import { Socket } from 'net';
 
 import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
@@ -57,7 +57,7 @@ suite('Socket.IO management', () => {
                         client.once('connect_error', resolve);
                         client.once('connect', () => reject(new Error('Unexpected IPC access')));
                     });
-                    assert.match(error.message, reason);
+                    assert(reason.test(error.message), error.message);
                 } finally {
                     client.disconnect();
                 }
@@ -138,9 +138,9 @@ suite('Socket.IO management', () => {
             await lost;
             changes.fire('offline');
             const queued = channel.call('read', 'queued');
-            assert.deepEqual((await result).buffer, payload.buffer);
+            assert.deepStrictEqual((await result).buffer, payload.buffer);
             assert.strictEqual(await queued, 'queued');
-            assert.deepEqual(events, ['offline']);
+            assert.deepStrictEqual(events, ['offline']);
             assert.strictEqual(writes, 1);
             assert.strictEqual(ipc.connections.length, 1);
             const closed = Event.toPromise(ipc.onDidRemoveConnection);
