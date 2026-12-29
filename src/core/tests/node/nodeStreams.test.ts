@@ -15,7 +15,7 @@ suite("StreamSplitter", () => {
     const chunks: string[] = [];
     const splitter = new StreamSplitter("\n");
     const writable = new Writable({
-      write(chunk, _encoding, callback) {
+      write(chunk: Buffer, _encoding, callback) {
         chunks.push(chunk.toString());
         callback();
       },
@@ -41,7 +41,7 @@ suite("StreamSplitter", () => {
     const chunks: string[] = [];
     const splitter = new StreamSplitter("---");
     const writable = new Writable({
-      write(chunk, _encoding, callback) {
+      write(chunk: Buffer, _encoding, callback) {
         chunks.push(chunk.toString());
         callback();
       },

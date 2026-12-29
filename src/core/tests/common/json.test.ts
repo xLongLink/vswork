@@ -38,7 +38,7 @@ function assertScanError(
 
 function assertValidParse(
   input: string,
-  expected: any,
+  expected: unknown,
   options?: ParseOptions,
 ): void {
   const errors: ParseError[] = [];
@@ -52,7 +52,7 @@ function assertValidParse(
 
 function assertInvalidParse(
   input: string,
-  expected: any,
+  expected: unknown,
   options?: ParseOptions,
 ): void {
   const errors: ParseError[] = [];
@@ -64,7 +64,7 @@ function assertInvalidParse(
 
 function assertTree(
   input: string,
-  expected: any,
+  expected: unknown,
   expectedErrors: number[] = [],
   options?: ParseOptions,
 ): void {
@@ -79,7 +79,7 @@ function assertTree(
     if (node.children) {
       for (const child of node.children) {
         assert.strictEqual(node, child.parent);
-        delete (<any>child).parent; // delete to avoid recursion in deep equal
+        Reflect.deleteProperty(child, "parent"); // delete to avoid recursion in deep equal
         checkParent(child);
       }
     }
@@ -283,12 +283,15 @@ suite("JSON", () => {
 
   test("parse: __proto__ own property is preserved without polluting prototype", () => {
     const errors: ParseError[] = [];
-    const actual = parse('{ "__proto__": { "polluted": true } }', errors);
+    const actual = parse<object>(
+      '{ "__proto__": { "polluted": true } }',
+      errors,
+    );
 
     assert.deepStrictEqual(
       {
         hasOwn: Object.hasOwn(actual, "__proto__"),
-        prototype: Object.getPrototypeOf(actual),
+        prototype: Object.getPrototypeOf(actual) as unknown,
         errors,
       },
       { hasOwn: true, prototype: Object.prototype, errors: [] },

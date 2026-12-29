@@ -82,7 +82,7 @@ suite("Hash", () => {
   });
 
   test("all different", () => {
-    const candidates: any[] = [
+    const candidates: unknown[] = [
       null,
       undefined,
       {},

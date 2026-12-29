@@ -639,7 +639,7 @@ export class LcsDiff {
         midModified,
         quitEarlyArr,
       );
-      let rightChanges: DiffChange[] = [];
+      let rightChanges: DiffChange[];
 
       if (!quitEarlyArr[0]) {
         rightChanges = this.ComputeDiffRecursive(
@@ -696,8 +696,7 @@ export class LcsDiff {
     deltaIsEven: boolean,
     quitEarlyArr: boolean[],
   ): DiffChange[] {
-    let forwardChanges: DiffChange[] | null = null;
-    let reverseChanges: DiffChange[] | null = null;
+    let reverseChanges: DiffChange[] | null;
 
     // First, walk backward through the forward diagonals history
     let changeHelper = new DiffChangeHelper();
@@ -751,7 +750,7 @@ export class LcsDiff {
 
     // Ironically, we get the forward changes as the reverse of the
     // order we added them since we technically added them backwards
-    forwardChanges = changeHelper.getReverseChanges();
+    const forwardChanges = changeHelper.getReverseChanges();
 
     if (quitEarlyArr[0]) {
       // TODO: Calculate a partial from the reverse diagonals.

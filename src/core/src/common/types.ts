@@ -33,10 +33,7 @@ export function isArrayOf<T>(
  * @returns whether the provided parameter is of type `object` but **not**
  *	`null`, an `array`, a `regexp`, nor a `date`.
  */
-export function isObject(obj: unknown): obj is Object {
-  // The method can't do a type cast since there are type (like strings) which
-  // are subclasses of any put not positvely matched by the function. Hence type
-  // narrowing results in wrong results.
+export function isObject<T>(obj: T): obj is T & object {
   return (
     typeof obj === "object" &&
     obj !== null &&
@@ -49,8 +46,8 @@ export function isObject(obj: unknown): obj is Object {
 /**
  * @returns whether the provided parameter is of type `Buffer` or Uint8Array dervived type
  */
-export function isTypedArray(obj: unknown): obj is Object {
-  const TypedArray = Object.getPrototypeOf(Uint8Array);
+export function isTypedArray(obj: unknown): obj is object {
+  const TypedArray = Object.getPrototypeOf(Uint8Array) as typeof Uint8Array;
   return typeof obj === "object" && obj instanceof TypedArray;
 }
 
@@ -66,14 +63,21 @@ export function isNumber(obj: unknown): obj is number {
  * @returns whether the provided parameter is an Iterable, casting to the given generic
  */
 export function isIterable<T>(obj: unknown): obj is Iterable<T> {
-  return !!obj && typeof (obj as any)[Symbol.iterator] === "function";
+  return (
+    !!obj &&
+    typeof (obj as Partial<Iterable<T>>)[Symbol.iterator] === "function"
+  );
 }
 
 /**
  * @returns whether the provided parameter is an Iterable, casting to the given generic
  */
 export function isAsyncIterable<T>(obj: unknown): obj is AsyncIterable<T> {
-  return !!obj && typeof (obj as any)[Symbol.asyncIterator] === "function";
+  return (
+    !!obj &&
+    typeof (obj as Partial<AsyncIterable<T>>)[Symbol.asyncIterator] ===
+      "function"
+  );
 }
 
 /**
@@ -186,9 +190,7 @@ export function assertReturnsAllDefined<T1, T2, T3, T4>(
   t3: T3 | null | undefined,
   t4: T4 | null | undefined,
 ): [T1, T2, T3, T4];
-export function assertReturnsAllDefined(
-  ...args: (unknown | null | undefined)[]
-): unknown[] {
+export function assertReturnsAllDefined(...args: unknown[]): unknown[] {
   const result = [];
 
   for (let i = 0; i < args.length; i++) {
@@ -243,8 +245,6 @@ export const isOneOf = <TType, TSubtype extends TType>(
  */
 export function typeCheck<T = never>(_thing: NoInfer<T>): void {}
 
-const hasOwnProperty = Object.prototype.hasOwnProperty;
-
 /**
  * @returns whether the provided parameter is an empty JavaScript Object or not.
  */
@@ -254,7 +254,7 @@ export function isEmptyObject(obj: unknown): obj is object {
   }
 
   for (const key in obj) {
-    if (hasOwnProperty.call(obj, key)) {
+    if (Object.hasOwn(obj, key)) {
       return false;
     }
   }
@@ -265,7 +265,7 @@ export function isEmptyObject(obj: unknown): obj is object {
 /**
  * @returns whether the provided parameter is a JavaScript Function or not.
  */
-export function isFunction(obj: unknown): obj is Function {
+export function isFunction(obj: unknown): obj is (...args: never[]) => unknown {
   return typeof obj === "function";
 }
 
@@ -276,7 +276,8 @@ export function areFunctions(...objects: unknown[]): boolean {
   return objects.length > 0 && objects.every(isFunction);
 }
 
-export type TypeConstraint = string | Function;
+export type TypeConstraint =
+  string | ((arg: never) => unknown) | { readonly prototype: object };
 
 export function validateConstraints(
   args: unknown[],
@@ -306,10 +307,13 @@ export function validateConstraint(
     } catch {
       // ignore
     }
-    if (!isUndefinedOrNull(arg) && (arg as any).constructor === constraint) {
+    if (!isUndefinedOrNull(arg) && arg.constructor === constraint) {
       return;
     }
-    if (constraint.length === 1 && constraint.call(undefined, arg) === true) {
+    if (
+      constraint.length === 1 &&
+      Reflect.apply(constraint, undefined, [arg]) === true
+    ) {
       return;
     }
     throw new Error(
@@ -329,7 +333,7 @@ export function upcast<Base, Sub extends Base = Base>(x: Sub): Base {
 }
 
 type AddFirstParameterToFunction<T, TargetFunctionsReturnType, FirstParameter> =
-  T extends (...args: any[]) => TargetFunctionsReturnType
+  T extends (...args: never[]) => TargetFunctionsReturnType
     ? // Function: add param to function
       (firstArg: FirstParameter, ...args: Parameters<T>) => ReturnType<T>
     : // Else: just leave as is

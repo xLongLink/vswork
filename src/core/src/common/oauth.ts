@@ -467,7 +467,7 @@ export interface IAuthorizationDynamicClientRegistrationRequest {
    * OPTIONAL. Application type. Usually "native" for OAuth clients.
    * https://openid.net/specs/openid-connect-registration-1_0.html
    */
-  application_type?: "native" | "web" | string;
+  application_type?: string;
 
   /**
    * OPTIONAL. Additional metadata fields as defined by extensions.
@@ -667,7 +667,7 @@ export interface IAuthorizationErrorResponse {
   /**
    * REQUIRED. Error code as specified in OAuth 2.0 or in RFC 8628 section 3.5.
    */
-  error: AuthorizationErrorType | string;
+  error: string;
 
   /**
    * OPTIONAL. Human-readable description of the error.
@@ -688,7 +688,7 @@ export interface IAuthorizationDeviceTokenErrorResponse extends IAuthorizationEr
   /**
    * REQUIRED. Error code as specified in OAuth 2.0 or in RFC 8628 section 3.5.
    */
-  error: AuthorizationErrorType | AuthorizationDeviceCodeErrorType | string;
+  error: string;
 }
 
 export interface IAuthorizationRegistrationErrorResponse {
@@ -1052,7 +1052,7 @@ export async function fetchDynamicRegistration(
     let errorDetails: string = result;
 
     try {
-      const errorResponse = JSON.parse(result);
+      const errorResponse: unknown = JSON.parse(result);
       if (isAuthorizationRegistrationErrorResponse(errorResponse)) {
         errorDetails = `${errorResponse.error}${errorResponse.error_description ? `: ${errorResponse.error_description}` : ""}`;
       }
@@ -1065,7 +1065,7 @@ export async function fetchDynamicRegistration(
     );
   }
 
-  const registration = await response.json();
+  const registration: unknown = await response.json();
   if (isAuthorizationDynamicClientRegistrationResponse(registration)) {
     return registration;
   }
@@ -1197,22 +1197,24 @@ export function getClaimsFromJWT(token: string): IAuthorizationJWTClaims {
   const [header, payload, _signature] = parts;
 
   try {
-    const decodedHeader = JSON.parse(decodeBase64(header).toString());
+    const decodedHeader: unknown = JSON.parse(decodeBase64(header).toString());
     if (typeof decodedHeader !== "object") {
       throw new Error("Invalid JWT token format: header is not a JSON object");
     }
 
-    const decodedPayload = JSON.parse(decodeBase64(payload).toString());
+    const decodedPayload: unknown = JSON.parse(
+      decodeBase64(payload).toString(),
+    );
     if (typeof decodedPayload !== "object") {
       throw new Error("Invalid JWT token format: payload is not a JSON object");
     }
 
-    return decodedPayload;
+    return decodedPayload as IAuthorizationJWTClaims;
   } catch (e) {
     if (e instanceof Error) {
-      throw new Error(`Failed to parse JWT token: ${e.message}`);
+      throw new Error(`Failed to parse JWT token: ${e.message}`, { cause: e });
     }
-    throw new Error("Failed to parse JWT token");
+    throw new Error("Failed to parse JWT token", { cause: e });
   }
 }
 
@@ -1327,7 +1329,7 @@ export async function fetchResourceMetadata(
       );
     }
 
-    const body = await response.json();
+    const body: unknown = await response.json();
     if (isAuthorizationProtectedResourceMetadata(body)) {
       // Validate that the resource matches the target resource
       // Use URL constructor for normalization - it handles hostname case and trailing slashes
@@ -1408,7 +1410,7 @@ async function tryParseAuthServerMetadata(
     return undefined;
   }
   try {
-    const body = await response.json();
+    const body: unknown = await response.json();
     if (isAuthorizationServerMetadata(body)) {
       return body;
     }

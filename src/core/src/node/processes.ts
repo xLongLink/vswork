@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "../common/errors.js";
 import * as cp from "child_process";
 import { Stats, promises } from "fs";
 import { getCaseInsensitive } from "../common/objects.js";
@@ -31,7 +32,7 @@ export {
 };
 
 export type ValueCallback<T> = (value: T | Promise<T>) => void;
-export type ErrorCallback = (error?: any) => void;
+export type ErrorCallback = (error?: unknown) => void;
 export type ProgressCallback<T> = (progress: T) => void;
 
 export function getWindowsShell(env = processCommon.env): string {
@@ -39,7 +40,7 @@ export function getWindowsShell(env = processCommon.env): string {
 }
 
 export interface IQueuedSender {
-  send: (msg: any) => void;
+  send: (msg: cp.Serializable) => void;
 }
 
 // Wrapper around process.send() that will queue any messages if the internal node.js
@@ -47,13 +48,16 @@ export interface IQueuedSender {
 // queue is free again to consume messages.
 // On Windows we always wait for the send() method to return before sending the next message
 // to workaround https://github.com/nodejs/node/issues/7657 (IPC can freeze process)
-export function createQueuedSender(
-  childProcess: cp.ChildProcess,
-): IQueuedSender {
-  let msgQueue: string[] = [];
+export function createQueuedSender(childProcess: {
+  send(
+    message: cp.Serializable,
+    callback: (error: Error | null) => void,
+  ): boolean;
+}): IQueuedSender {
+  let msgQueue: cp.Serializable[] = [];
   let useQueue = false;
 
-  const send = function (msg: any): void {
+  const send = function (msg: cp.Serializable): void {
     if (useQueue) {
       msgQueue.push(msg); // add to the queue if the process cannot handle more messages
       return;
@@ -91,7 +95,7 @@ async function fileExistsDefault(path: string): Promise<boolean> {
     try {
       statValue = await promises.stat(path);
     } catch (e) {
-      if (e.message.startsWith("EACCES")) {
+      if (e instanceof Error && e.message.startsWith("EACCES")) {
         // it might be symlink
         statValue = await promises.lstat(path);
       }
@@ -185,8 +189,8 @@ export async function killTree(
   const child = spawnTerminator(pid, forceful);
   return new Promise<void>((resolve, reject) => {
     const stdout: Buffer[] = [];
-    child.stdout.on("data", (data) => stdout.push(data));
-    child.stderr.on("data", (data) => stdout.push(data));
+    child.stdout.on("data", (data: Buffer) => stdout.push(data));
+    child.stderr.on("data", (data: Buffer) => stdout.push(data));
     child.on("error", reject);
     child.on("exit", (code, signal) => {
       if (code === 0) {
@@ -198,7 +202,7 @@ export async function killTree(
             `killTree: ignoring termination command failure for root PID ${pid}, which is no longer running (exit code: ${code}, signal: ${signal}): ${Buffer.concat(stdout).toString()}`,
           );
         } catch (error) {
-          reject(error);
+          reject(toError(error));
           return;
         }
         resolve();

@@ -220,7 +220,7 @@ export class TfIdfCalculator {
   }
 
   private computeTfidf(termFrequencies: TermFrequencies): SparseEmbedding {
-    const embedding = Object.create(null);
+    const embedding = Object.create(null) as Record<string, number>;
     for (const [word, occurrences] of termFrequencies) {
       const idf = this.computeIdf(word);
       if (idf > 0) {

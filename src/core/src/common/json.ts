@@ -47,7 +47,7 @@ export function visit(
   visitor: jsonc.JSONVisitor,
   options: jsonc.ParseOptions = defaults,
 ) {
-  return jsonc.visit(text, visitor, options);
+  return jsonc.visit(text, visitor, options) as boolean;
 }
 
 export function setObjectProperty(
@@ -68,11 +68,11 @@ export function setObjectProperty(
 }
 
 // Build ordinary objects without invoking the legacy __proto__ setter.
-export function parse(
+export function parse<T = unknown>(
   text: string,
   errors: jsonc.ParseError[] = [],
   options?: jsonc.ParseOptions,
-): any {
+): T {
   const root: unknown[] = [];
   const stack: (unknown[] | Record<string, unknown>)[] = [root];
   let key: string | undefined;
@@ -113,7 +113,7 @@ export function parse(
     },
     options,
   );
-  return root[0];
+  return root[0] as T;
 }
 
 export function getNodeType(value: unknown): jsonc.NodeType {

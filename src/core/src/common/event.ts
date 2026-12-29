@@ -48,13 +48,46 @@ function _isBufferLeakWarningEnabled(): boolean {
 export interface Event<T> {
   (
     listener: (e: T) => unknown,
-    thisArgs?: any,
+    thisArgs?: unknown,
     disposables?: IDisposable[] | DisposableStore,
   ): IDisposable;
 }
 
-export namespace Event {
-  export const None: Event<never> = () => Disposable.None;
+export declare namespace Event {
+  export interface IChainableSythensis<T> {
+    map<O>(fn: (i: T) => O): IChainableSythensis<O>;
+    forEach(fn: (i: T) => void): IChainableSythensis<T>;
+    filter<R extends T>(fn: (e: T) => e is R): IChainableSythensis<R>;
+    filter(fn: (e: T) => boolean): IChainableSythensis<T>;
+    reduce<R>(
+      merge: (last: R, event: T) => R,
+      initial: R,
+    ): IChainableSythensis<R>;
+    reduce<R>(
+      merge: (last: R | undefined, event: T) => R,
+    ): IChainableSythensis<R>;
+    latch(equals?: (a: T, b: T) => boolean): IChainableSythensis<T>;
+  }
+  export interface NodeEventEmitter {
+    on(event: string | symbol, listener: (...args: unknown[]) => void): unknown;
+    removeListener(
+      event: string | symbol,
+      listener: (...args: unknown[]) => void,
+    ): unknown;
+  }
+  export interface DOMEventEmitter {
+    addEventListener(
+      event: string | symbol,
+      listener: (...args: unknown[]) => void,
+    ): void;
+    removeEventListener(
+      event: string | symbol,
+      listener: (...args: unknown[]) => void,
+    ): void;
+  }
+}
+export const Event = (() => {
+  const None: Event<never> = () => Disposable.None;
 
   function _addLeakageTraceLogic(options: EmitterOptions) {
     if (_enableSnapshotPotentialLeakWarning) {
@@ -92,7 +125,7 @@ export namespace Event {
    * listener gets disposed before the debounced event fires.
    * @param disposable A disposable store to add the new EventEmitter to.
    */
-  export function defer(
+  function defer(
     event: Event<unknown>,
     flushOnListenerRemove?: boolean,
     disposable?: DisposableStore,
@@ -113,7 +146,7 @@ export namespace Event {
    *
    * @param event The event source for the new event.
    */
-  export function once<T>(event: Event<T>): Event<T> {
+  function once<T>(event: Event<T>): Event<T> {
     return (listener, thisArgs = null, disposables?) => {
       // we need this, in case the event fires during the listener call
       let didFire = false;
@@ -147,10 +180,7 @@ export namespace Event {
    *
    * @param event The event source for the new event.
    */
-  export function onceIf<T>(
-    event: Event<T>,
-    condition: (e: T) => boolean,
-  ): Event<T> {
+  function onceIf<T>(event: Event<T>, condition: (e: T) => boolean): Event<T> {
     return Event.once(Event.filter(event, condition));
   }
 
@@ -166,7 +196,7 @@ export namespace Event {
    * @param map The mapping function.
    * @param disposable A disposable store to add the new EventEmitter to.
    */
-  export function map<I, O>(
+  function map<I, O>(
     event: Event<I>,
     map: (i: I) => O,
     disposable?: DisposableStore,
@@ -189,7 +219,7 @@ export namespace Event {
    * @param each The function to perform on the event object.
    * @param disposable A disposable store to add the new EventEmitter to.
    */
-  export function forEach<I>(
+  function forEach<I>(
     event: Event<I>,
     each: (i: I) => void,
     disposable?: DisposableStore,
@@ -220,22 +250,22 @@ export namespace Event {
    * returns true.
    * @param disposable A disposable store to add the new EventEmitter to.
    */
-  export function filter<T, U>(
+  function filter<T, U>(
     event: Event<T | U>,
     filter: (e: T | U) => e is T,
     disposable?: DisposableStore,
   ): Event<T>;
-  export function filter<T>(
+  function filter<T>(
     event: Event<T>,
     filter: (e: T) => boolean,
     disposable?: DisposableStore,
   ): Event<T>;
-  export function filter<T, R>(
+  function filter<T, R>(
     event: Event<T | R>,
     filter: (e: T | R) => e is R,
     disposable?: DisposableStore,
   ): Event<R>;
-  export function filter<T>(
+  function filter<T>(
     event: Event<T>,
     filter: (e: T) => boolean,
     disposable?: DisposableStore,
@@ -254,16 +284,16 @@ export namespace Event {
   /**
    * Given an event, returns the same event but typed as `Event<void>`.
    */
-  export function signal<T>(event: Event<T>): Event<void> {
-    return event as Event<any> as Event<void>;
+  function signal<T>(event: Event<T>): Event<void> {
+    return event as Event<unknown> as Event<void>;
   }
 
   /**
    * Given a collection of events, returns a single event which emits whenever any of the provided events emit.
    */
-  export function any<T>(...events: Event<T>[]): Event<T>;
-  export function any(...events: Event<any>[]): Event<void>;
-  export function any<T>(...events: Event<T>[]): Event<T> {
+  function any<T>(...events: Event<T>[]): Event<T>;
+  function any(...events: Event<unknown>[]): Event<void>;
+  function any<T>(...events: Event<T>[]): Event<T> {
     return (listener, thisArgs = null, disposables?) => {
       const disposable = combinedDisposable(
         ...events.map((event) => event((e) => listener.call(thisArgs, e))),
@@ -277,7 +307,7 @@ export namespace Event {
    * event is accessible to "third parties", e.g the event is a public property. Otherwise a leaked listener on the
    * returned event causes this utility to leak a listener on the original event.
    */
-  export function reduce<I, O>(
+  function reduce<I, O>(
     event: Event<I>,
     merge: (last: O | undefined, event: I) => O,
     initial?: O,
@@ -303,7 +333,7 @@ export namespace Event {
 
     const options: EmitterOptions | undefined = {
       onWillAddFirstListener() {
-        listener = event(emitter.fire, emitter);
+        listener = event((e) => emitter.fire(e));
       },
       onDidRemoveLastListener() {
         listener?.dispose();
@@ -355,7 +385,7 @@ export namespace Event {
    * @param leakWarningThreshold See {@link EmitterOptions.leakWarningThreshold}.
    * @param disposable A disposable store to register the debounce emitter to.
    */
-  export function debounce<T>(
+  function debounce<T>(
     event: Event<T>,
     merge: (last: T | undefined, event: T) => T,
     delay?: number | typeof MicrotaskDelay,
@@ -364,7 +394,7 @@ export namespace Event {
     leakWarningThreshold?: number,
     disposable?: DisposableStore,
   ): Event<T>;
-  export function debounce<I, O>(
+  function debounce<I, O>(
     event: Event<I>,
     merge: (last: O | undefined, event: I) => O,
     delay?: number | typeof MicrotaskDelay,
@@ -373,7 +403,7 @@ export namespace Event {
     leakWarningThreshold?: number,
     disposable?: DisposableStore,
   ): Event<O>;
-  export function debounce<I, O>(
+  function debounce<I, O>(
     event: Event<I>,
     merge: (last: O | undefined, event: I) => O,
     delay: number | typeof MicrotaskDelay = 100,
@@ -459,7 +489,7 @@ export namespace Event {
    * listener gets disposed before the debounced event fires.
    * @param disposable A disposable store to add the new EventEmitter to.
    */
-  export function accumulate<T>(
+  function accumulate<T>(
     event: Event<T>,
     delay: number | typeof MicrotaskDelay = 0,
     flushOnListenerRemove?: boolean,
@@ -498,7 +528,7 @@ export namespace Event {
    * @param leakWarningThreshold See {@link EmitterOptions.leakWarningThreshold}.
    * @param disposable A disposable store to register the throttle emitter to.
    */
-  export function throttle<T>(
+  function throttle<T>(
     event: Event<T>,
     merge: (last: T | undefined, event: T) => T,
     delay?: number | typeof MicrotaskDelay,
@@ -507,7 +537,7 @@ export namespace Event {
     leakWarningThreshold?: number,
     disposable?: DisposableStore,
   ): Event<T>;
-  export function throttle<I, O>(
+  function throttle<I, O>(
     event: Event<I>,
     merge: (last: O | undefined, event: I) => O,
     delay?: number | typeof MicrotaskDelay,
@@ -516,7 +546,7 @@ export namespace Event {
     leakWarningThreshold?: number,
     disposable?: DisposableStore,
   ): Event<O>;
-  export function throttle<I, O>(
+  function throttle<I, O>(
     event: Event<I>,
     merge: (last: O | undefined, event: I) => O,
     delay: number | typeof MicrotaskDelay = 100,
@@ -607,7 +637,7 @@ export namespace Event {
    * Event.latch(Event.any(onDidOpenWindow, onDidFocusWindow))
    * ```
    */
-  export function latch<T>(
+  function latch<T>(
     event: Event<T>,
     equals: (a: T, b: T) => boolean = (a, b) => a === b,
     disposable?: DisposableStore,
@@ -644,7 +674,7 @@ export namespace Event {
    * @param isT A function that determines what event is of the first type.
    * @param disposable A disposable store to add the new EventEmitter to.
    */
-  export function split<T, U>(
+  function split<T, U>(
     event: Event<T | U>,
     isT: (e: T | U) => e is T,
     disposable?: DisposableStore,
@@ -676,7 +706,7 @@ export namespace Event {
    * this.onInstallExtension = Event.buffer(service.onInstallExtension, 'onInstallExtension', true);
    * ```
    */
-  export function buffer<T>(
+  function buffer<T>(
     event: Event<T>,
     debugName: string,
     flushAfterTimeout = false,
@@ -809,17 +839,24 @@ export namespace Event {
    * );
    * ```
    */
-  export function chain<T, R>(
+  function chain<T, R>(
     event: Event<T>,
-    sythensize: ($: IChainableSythensis<T>) => IChainableSythensis<R>,
+    sythensize: (
+      $: Event.IChainableSythensis<T>,
+    ) => Event.IChainableSythensis<R>,
   ): Event<R> {
     const fn: Event<R> = (listener, thisArgs, disposables) => {
-      const cs = sythensize(new ChainableSynthesis()) as ChainableSynthesis;
+      const cs = sythensize(
+        new ChainableSynthesis() as Event.IChainableSythensis<T>,
+      );
+      if (!(cs instanceof ChainableSynthesis)) {
+        throw new TypeError("Expected a chain returned by the event builder");
+      }
       return event(
         function (value) {
           const result = cs.evaluate(value);
           if (result !== HaltChainable) {
-            listener.call(thisArgs, result);
+            listener.call(thisArgs, result as R);
           }
         },
         undefined,
@@ -832,15 +869,15 @@ export namespace Event {
 
   const HaltChainable = Symbol("HaltChainable");
 
-  class ChainableSynthesis implements IChainableSythensis<any> {
-    private readonly steps: ((input: any) => unknown)[] = [];
+  class ChainableSynthesis {
+    private readonly steps: ((input: unknown) => unknown)[] = [];
 
-    map<O>(fn: (i: any) => O): this {
+    map<O>(fn: (i: unknown) => O): this {
       this.steps.push(fn);
       return this;
     }
 
-    forEach(fn: (i: any) => void): this {
+    forEach(fn: (i: unknown) => void): this {
       this.steps.push((v) => {
         fn(v);
         return v;
@@ -848,13 +885,13 @@ export namespace Event {
       return this;
     }
 
-    filter(fn: (e: any) => boolean): this {
+    filter(fn: (e: unknown) => boolean): this {
       this.steps.push((v) => (fn(v) ? v : HaltChainable));
       return this;
     }
 
     reduce<R>(
-      merge: (last: R | undefined, event: any) => R,
+      merge: (last: R | undefined, event: unknown) => R,
       initial?: R,
     ): this {
       let last = initial;
@@ -866,10 +903,10 @@ export namespace Event {
     }
 
     latch(
-      equals: (a: any, b: any) => boolean = (a, b) => a === b,
+      equals: (a: unknown, b: unknown) => boolean = (a, b) => a === b,
     ): ChainableSynthesis {
       let firstCall = true;
-      let cache: any;
+      let cache: unknown;
       this.steps.push((value) => {
         const shouldEmit = firstCall || !equals(value, cache);
         firstCall = false;
@@ -880,7 +917,7 @@ export namespace Event {
       return this;
     }
 
-    public evaluate(value: any) {
+    public evaluate(value: unknown) {
       for (const step of this.steps) {
         value = step(value);
         if (value === HaltChainable) {
@@ -892,35 +929,16 @@ export namespace Event {
     }
   }
 
-  export interface IChainableSythensis<T> {
-    map<O>(fn: (i: T) => O): IChainableSythensis<O>;
-    forEach(fn: (i: T) => void): IChainableSythensis<T>;
-    filter<R extends T>(fn: (e: T) => e is R): IChainableSythensis<R>;
-    filter(fn: (e: T) => boolean): IChainableSythensis<T>;
-    reduce<R>(
-      merge: (last: R, event: T) => R,
-      initial: R,
-    ): IChainableSythensis<R>;
-    reduce<R>(
-      merge: (last: R | undefined, event: T) => R,
-    ): IChainableSythensis<R>;
-    latch(equals?: (a: T, b: T) => boolean): IChainableSythensis<T>;
-  }
-
-  export interface NodeEventEmitter {
-    on(event: string | symbol, listener: Function): unknown;
-    removeListener(event: string | symbol, listener: Function): unknown;
-  }
-
   /**
    * Creates an {@link Event} from a node event emitter.
    */
-  export function fromNodeEventEmitter<T>(
-    emitter: NodeEventEmitter,
+  function fromNodeEventEmitter<T, A extends unknown[] = never[]>(
+    emitter: Event.NodeEventEmitter,
     eventName: string,
-    map: (...args: any[]) => T = (id) => id,
+    map?: (...args: A) => T,
   ): Event<T> {
-    const fn = (...args: unknown[]) => result.fire(map(...args));
+    const fn = (...args: unknown[]) =>
+      result.fire(map ? map(...(args as A)) : (args[0] as T));
     const onFirstListenerAdd = () => emitter.on(eventName, fn);
     const onLastListenerRemove = () => emitter.removeListener(eventName, fn);
     const result = new Emitter<T>({
@@ -931,20 +949,26 @@ export namespace Event {
     return result.event;
   }
 
-  export interface DOMEventEmitter {
-    addEventListener(event: string | symbol, listener: Function): void;
-    removeEventListener(event: string | symbol, listener: Function): void;
-  }
-
   /**
    * Creates an {@link Event} from a DOM event emitter.
    */
-  export function fromDOMEventEmitter<T>(
-    emitter: DOMEventEmitter,
+  function fromDOMEventEmitter<T>(
+    emitter: Event.DOMEventEmitter,
+    eventName: "message",
+    map: (event: MessageEvent<unknown>) => T,
+  ): Event<T>;
+  function fromDOMEventEmitter<T, A extends unknown[] = never[]>(
+    emitter: Event.DOMEventEmitter,
     eventName: string,
-    map: (...args: any[]) => T = (id) => id,
+    map?: (...args: A) => T,
+  ): Event<T>;
+  function fromDOMEventEmitter<T, A extends unknown[] = never[]>(
+    emitter: Event.DOMEventEmitter,
+    eventName: string,
+    map?: (...args: A) => T,
   ): Event<T> {
-    const fn = (...args: unknown[]) => result.fire(map(...args));
+    const fn = (...args: unknown[]) =>
+      result.fire(map ? map(...(args as A)) : (args[0] as T));
     const onFirstListenerAdd = () => emitter.addEventListener(eventName, fn);
     const onLastListenerRemove = () =>
       emitter.removeEventListener(eventName, fn);
@@ -959,7 +983,7 @@ export namespace Event {
   /**
    * Creates a promise out of an event, using the {@link Event.once} helper.
    */
-  export function toPromise<T>(
+  function toPromise<T>(
     event: Event<T>,
     disposables?: IDisposable[] | DisposableStore,
   ): CancelablePromise<T> {
@@ -1000,7 +1024,7 @@ export namespace Event {
    * // equivalent to
    * event(emitter.fire, emitter);
    */
-  export function forward<T>(from: Event<T>, to: Emitter<T>): IDisposable {
+  function forward<T>(from: Event<T>, to: Emitter<T>): IDisposable {
     return from((e) => to.fire(e));
   }
 
@@ -1013,16 +1037,16 @@ export namespace Event {
    * runAndSubscribe(dataChangeEvent, () => this._updateUI());
    * ```
    */
-  export function runAndSubscribe<T>(
+  function runAndSubscribe<T>(
     event: Event<T>,
     handler: (e: T) => unknown,
     initial: T,
   ): IDisposable;
-  export function runAndSubscribe<T>(
+  function runAndSubscribe<T>(
     event: Event<T>,
     handler: (e: T | undefined) => unknown,
   ): IDisposable;
-  export function runAndSubscribe<T>(
+  function runAndSubscribe<T>(
     event: Event<T>,
     handler: (e: T | undefined) => unknown,
     initial?: T,
@@ -1095,7 +1119,7 @@ export namespace Event {
    * Creates an event emitter that is fired when the observable changes.
    * Each listeners subscribes to the emitter.
    */
-  export function fromObservable<T>(
+  function fromObservable<T>(
     obs: IObservable<T>,
     store?: DisposableStore,
   ): Event<T> {
@@ -1106,9 +1130,7 @@ export namespace Event {
   /**
    * Each listener is attached to the observable directly.
    */
-  export function fromObservableLight(
-    observable: IObservable<unknown>,
-  ): Event<void> {
+  function fromObservableLight(observable: IObservable<unknown>): Event<void> {
     return (listener, thisArgs, disposables) => {
       let count = 0;
       let didChange = false;
@@ -1146,34 +1168,60 @@ export namespace Event {
       return disposable;
     };
   }
-}
+  return {
+    None,
+    defer,
+    once,
+    onceIf,
+    map,
+    forEach,
+    filter,
+    signal,
+    any,
+    reduce,
+    debounce,
+    accumulate,
+    throttle,
+    latch,
+    split,
+    buffer,
+    chain,
+    fromNodeEventEmitter,
+    fromDOMEventEmitter,
+    toPromise,
+    forward,
+    runAndSubscribe,
+    fromObservable,
+    fromObservableLight,
+  } as const;
+})();
 
 export interface EmitterOptions {
   /**
    * Optional function that's called *before* the very first listener is added
    */
-  onWillAddFirstListener?: Function;
+  onWillAddFirstListener?: (emitter?: IDisposable) => void;
   /**
    * Optional function that's called *after* the very first listener is added
    */
-  onDidAddFirstListener?: Function;
+  onDidAddFirstListener?: (emitter?: IDisposable) => void;
   /**
    * Optional function that's called after a listener is added
    */
-  onDidAddListener?: Function;
+  onDidAddListener?: (emitter?: IDisposable) => void;
   /**
    * Optional function that's called *after* remove the very last listener
    */
-  onDidRemoveLastListener?: Function;
+  onDidRemoveLastListener?: (emitter?: IDisposable) => void;
   /**
    * Optional function that's called *before* a listener is removed
    */
-  onWillRemoveListener?: Function;
+  onWillRemoveListener?: (emitter?: IDisposable) => void;
   /**
    * Optional function that's called when a listener throws an error. Defaults to
    * {@link onUnexpectedError}
    */
-  onListenerError?: (e: any) => void;
+  onListenerError?: (e: unknown) => void;
   /**
    * Number of listeners that are allowed before assuming a leak. Default to
    * a globally configured value
@@ -1554,7 +1602,7 @@ export class Emitter<T> {
   get event(): Event<T> {
     this._event ??= (
       callback: (e: T) => unknown,
-      thisArgs?: any,
+      thisArgs?: unknown,
       disposables?: IDisposable[] | DisposableStore,
     ) => {
       if (
@@ -1597,7 +1645,7 @@ export class Emitter<T> {
 
       const contained = new UniqueContainer(callback);
 
-      let removeMonitor: Function | undefined;
+      let removeMonitor: (() => void) | undefined;
       if (
         this._leakWarningThreshold !== undefined &&
         this._size >= Math.ceil(this._leakWarningThreshold * 0.2)
@@ -1708,7 +1756,7 @@ export class Emitter<T> {
 
   /** Delivers items in the queue. Assumes the queue is ready to go. */
   private _deliverQueue(dq: EventDeliveryQueuePrivate) {
-    const listeners = dq.current!._listeners! as (
+    const listeners = (dq.current as Emitter<T>)._listeners! as (
       ListenerContainer<T> | undefined
     )[];
     while (dq.i < dq.end) {
@@ -1771,7 +1819,7 @@ class EventDeliveryQueuePrivate implements EventDeliveryQueue {
   /**
    * Emitter currently being dispatched on. Emitter._listeners is always an array.
    */
-  public current?: Emitter<any>;
+  public current?: IDisposable;
   /**
    * Currently emitting value. Defined whenever `current` is.
    */
@@ -1806,7 +1854,10 @@ export class AsyncEmitter<T extends IWaitUntil> extends Emitter<T> {
   async fireAsync(
     data: IWaitUntilData<T>,
     token: CancellationToken,
-    promiseJoin?: (p: Promise<unknown>, listener: Function) => Promise<unknown>,
+    promiseJoin?: (
+      p: Promise<unknown>,
+      listener: (event: T) => void,
+    ) => Promise<unknown>,
   ): Promise<void> {
     if (!this._listeners) {
       return;
@@ -2128,7 +2179,7 @@ export class DynamicListEventMultiplexer<
  * ```
  */
 export class EventBufferer {
-  private data: { buffers: Function[] }[] = [];
+  private data: { buffers: (() => void)[] }[] = [];
 
   wrapEvent<T>(event: Event<T>): Event<T>;
   wrapEvent<T>(
@@ -2207,7 +2258,7 @@ export class EventBufferer {
   }
 
   bufferEvents<R = void>(fn: () => R): R {
-    const data = { buffers: new Array<Function>() };
+    const data = { buffers: new Array<() => void>() };
     this.data.push(data);
     const r = fn();
     this.data.pop();
@@ -2230,10 +2281,7 @@ export class Relay<T> implements IDisposable {
   private readonly emitter = new Emitter<T>({
     onDidAddFirstListener: () => {
       this.listening = true;
-      this.inputEventListener = this.inputEvent(
-        this.emitter.fire,
-        this.emitter,
-      );
+      this.inputEventListener = this.inputEvent((e) => this.emitter.fire(e));
     },
     onDidRemoveLastListener: () => {
       this.listening = false;
@@ -2248,7 +2296,7 @@ export class Relay<T> implements IDisposable {
 
     if (this.listening) {
       this.inputEventListener.dispose();
-      this.inputEventListener = event(this.emitter.fire, this.emitter);
+      this.inputEventListener = event((e) => this.emitter.fire(e));
     }
   }
 

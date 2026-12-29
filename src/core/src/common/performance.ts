@@ -6,38 +6,23 @@
 import type { INodeProcess } from "./platform.js";
 
 function _definePolyfillMarks(timeOrigin?: number) {
-  const _data: [string?, number?] = [];
+  const marks: PerformanceMark[] = [];
   if (typeof timeOrigin === "number") {
-    _data.push("code/timeOrigin", timeOrigin);
+    marks.push({ name: "code/timeOrigin", startTime: timeOrigin });
   }
-
   function mark(name: string, markOptions?: { startTime?: number }) {
-    _data.push(name, markOptions?.startTime ?? Date.now());
+    marks.push({ name, startTime: markOptions?.startTime ?? Date.now() });
   }
   function getMarks() {
-    const result = [];
-    for (let i = 0; i < _data.length; i += 2) {
-      result.push({
-        name: _data[i],
-        startTime: _data[i + 1],
-      });
-    }
-    return result;
+    return marks.map((mark) => ({ ...mark }));
   }
   function clearMarks(name?: string) {
-    if (typeof name === "undefined") {
-      const hasTimeOrigin = _data.length >= 2 && _data[0] === "code/timeOrigin";
-      const timeOriginValue = hasTimeOrigin ? _data[1] : undefined;
-      _data.length = 0;
-      if (hasTimeOrigin) {
-        _data.push("code/timeOrigin", timeOriginValue);
-      }
-    } else {
-      for (let i = _data.length - 2; i >= 0; i -= 2) {
-        if (_data[i] === name) {
-          _data.splice(i, 2);
-        }
-      }
+    if (name === undefined) {
+      marks.length = marks[0]?.name === "code/timeOrigin" ? 1 : 0;
+      return;
+    }
+    for (let i = marks.length - 1; i >= 0; i--) {
+      if (marks[i].name === name) marks.splice(i, 1);
     }
   }
   return { mark, getMarks, clearMarks };
@@ -62,7 +47,7 @@ interface IPerformance {
   getEntriesByType(type: string): IPerformanceEntry[];
   readonly timeOrigin: number;
   readonly timing: IPerformanceTiming;
-  readonly nodeTiming?: any;
+  readonly nodeTiming?: unknown;
 }
 
 declare const performance: IPerformance;
@@ -70,7 +55,6 @@ declare const performance: IPerformance;
 function _define() {
   // Identify browser environment when following property is not present
   // https://nodejs.org/dist/latest-v16.x/docs/api/perf_hooks.html#performancenodetiming
-  // @ts-ignore
   if (
     typeof performance === "object" &&
     typeof performance.mark === "function" &&
@@ -85,13 +69,13 @@ function _define() {
     } else {
       // use "native" performance for mark and getMarks
       return {
-        mark(name: string, markOptions?: { startTime?: number }) {
+        mark(this: void, name: string, markOptions?: { startTime?: number }) {
           performance.mark(name, markOptions);
         },
-        clearMarks(name?: string) {
+        clearMarks(this: void, name?: string) {
           performance.clearMarks(name);
         },
-        getMarks() {
+        getMarks(this: void) {
           let timeOrigin = performance.timeOrigin;
           if (typeof timeOrigin !== "number") {
             // safari: there is no timerOrigin but in renderers there is the timing-property
@@ -127,7 +111,11 @@ function _define() {
   }
 }
 
-function _factory(sharedObj: any) {
+function _factory(
+  sharedObj: typeof globalThis & {
+    MonacoPerformanceMarks?: ReturnType<typeof _define>;
+  },
+) {
   if (!sharedObj.MonacoPerformanceMarks) {
     sharedObj.MonacoPerformanceMarks = _define();
   }

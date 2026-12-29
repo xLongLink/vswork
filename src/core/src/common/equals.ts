@@ -126,7 +126,7 @@ function toNormalizedJsonStructure(t: unknown): unknown {
   if (t && typeof t === "object") {
     if (Object.getPrototypeOf(t) === Object.prototype) {
       const tObj = t as Record<string, unknown>;
-      const res: Record<string, unknown> = Object.create(null);
+      const res = Object.create(null) as Record<string, unknown>;
       for (const key of Object.keys(tObj).sort()) {
         res[key] = toNormalizedJsonStructure(tObj[key]);
       }
@@ -199,21 +199,21 @@ export function equalsIfDefinedC<T>(
  *
  * The `*C` variant allows for easier composition of equality comparers and improved type-inference.
  */
-export namespace equals {
-  export const strict = strictEquals;
-  export const strictC = strictEqualsC;
+export const equals = {
+  strict: strictEquals,
+  strictC: strictEqualsC,
 
-  export const array = arrayEquals;
-  export const arrayC = arrayEqualsC;
+  array: arrayEquals,
+  arrayC: arrayEqualsC,
 
-  export const structural = structuralEquals;
-  export const structuralC = structuralEqualsC;
+  structural: structuralEquals,
+  structuralC: structuralEqualsC,
 
-  export const jsonStringify = jsonStringifyEquals;
-  export const jsonStringifyC = jsonStringifyEqualsC;
+  jsonStringify: jsonStringifyEquals,
+  jsonStringifyC: jsonStringifyEqualsC,
 
-  export const thisC = thisEqualsC;
+  thisC: thisEqualsC,
 
-  export const ifDefined = equalsIfDefined;
-  export const ifDefinedC = equalsIfDefinedC;
-}
+  ifDefined: equalsIfDefined,
+  ifDefinedC: equalsIfDefinedC,
+} as const;

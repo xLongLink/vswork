@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-declare const globalThis: { performance: { now(): number } };
 const performanceNow = globalThis.performance.now.bind(globalThis.performance);
 
 export class StopWatch {

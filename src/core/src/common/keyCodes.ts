@@ -433,7 +433,7 @@ class KeyCodeStrMap {
 
   constructor() {
     this._keyCodeToStr = [];
-    this._strToKeyCode = Object.create(null);
+    this._strToKeyCode = Object.create(null) as typeof this._strToKeyCode;
   }
 
   define(keyCode: KeyCode, str: string): void {
@@ -463,9 +463,12 @@ export const SCAN_CODE_STR_TO_EVENT_KEY_CODE: {
   [scanCodeStr: string]: number;
 } = {};
 const scanCodeIntToStr: string[] = [];
-const scanCodeStrToInt: { [code: string]: ScanCode } = Object.create(null);
-const scanCodeLowerCaseStrToInt: { [code: string]: number } =
-  Object.create(null);
+const scanCodeStrToInt = Object.create(null) as {
+  [code: string]: ScanCode;
+};
+const scanCodeLowerCaseStrToInt: { [code: string]: number } = Object.create(
+  null,
+) as { [code: string]: number };
 
 export const ScanCodeUtils = {
   lowerCaseToEnum: (scanCode: string) =>
@@ -2492,28 +2495,28 @@ for (let i = KeyCode.Unknown; i <= KeyCode.MAX_VALUE; i++) {
   IMMUTABLE_KEY_CODE_TO_CODE[KeyCode.Enter] = ScanCode.Enter;
 })();
 
-export namespace KeyCodeUtils {
-  export function toString(keyCode: KeyCode): string {
+export const KeyCodeUtils = (() => {
+  function toString(keyCode: KeyCode): string {
     return uiMap.keyCodeToStr(keyCode);
   }
-  export function fromString(key: string): KeyCode {
+  function fromString(key: string): KeyCode {
     return uiMap.strToKeyCode(key);
   }
 
-  export function toUserSettingsUS(keyCode: KeyCode): string {
+  function toUserSettingsUS(keyCode: KeyCode): string {
     return userSettingsUSMap.keyCodeToStr(keyCode);
   }
-  export function toUserSettingsGeneral(keyCode: KeyCode): string {
+  function toUserSettingsGeneral(keyCode: KeyCode): string {
     return userSettingsGeneralMap.keyCodeToStr(keyCode);
   }
-  export function fromUserSettings(key: string): KeyCode {
+  function fromUserSettings(key: string): KeyCode {
     return (
       userSettingsUSMap.strToKeyCode(key) ||
       userSettingsGeneralMap.strToKeyCode(key)
     );
   }
 
-  export function toElectronAccelerator(keyCode: KeyCode): string | null {
+  function toElectronAccelerator(keyCode: KeyCode): string | null {
     if (keyCode >= KeyCode.Numpad0 && keyCode <= KeyCode.NumpadDivide) {
       // [Electron Accelerators] Electron is able to parse numpad keys, but unfortunately it
       // renders them just as regular keys in menus. For example, num0 is rendered as "0",
@@ -2541,7 +2544,15 @@ export namespace KeyCodeUtils {
 
     return uiMap.keyCodeToStr(keyCode);
   }
-}
+  return {
+    toString,
+    fromString,
+    toUserSettingsUS,
+    toUserSettingsGeneral,
+    fromUserSettings,
+    toElectronAccelerator,
+  } as const;
+})();
 
 export const enum KeyMod {
   CtrlCmd = (1 << 11) >>> 0,

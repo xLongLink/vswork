@@ -23,7 +23,7 @@ export function groupBy<K extends string | number | symbol, V>(
   data: readonly V[],
   groupFn: (element: V) => K,
 ): Partial<Record<K, V[]>> {
-  const result: Partial<Record<K, V[]>> = Object.create(null);
+  const result = Object.create(null) as Partial<Record<K, V[]>>;
   for (const element of data) {
     const key = groupFn(element);
     let target = result[key];

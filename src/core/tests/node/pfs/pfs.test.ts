@@ -601,6 +601,7 @@ flakySuite("PFS", function () {
     try {
       await Promises.writeFile(testFile, "Hello World");
     } catch (error) {
+      assert.ok(error instanceof Error);
       expectedError = error;
     }
 

@@ -228,10 +228,10 @@ export function forEachWithNeighbors<T>(
   }
 }
 
-export function concatArrays<T extends any[]>(
+export function concatArrays<T extends readonly (readonly unknown[])[]>(
   ...arrays: T
 ): T[number][number][] {
-  return [].concat(...arrays);
+  return new Array<T[number][number]>().concat(...arrays);
 }
 
 interface IMutableSplice<T> extends ISplice<T> {
@@ -475,7 +475,7 @@ export function distinct<T>(
   array: ReadonlyArray<T>,
   keyFn: (value: T) => unknown = (value) => value,
 ): T[] {
-  const seen = new Set<any>();
+  const seen = new Set<unknown>();
 
   return array.filter((element) => {
     const key = keyFn(element);
@@ -523,14 +523,8 @@ export function commonPrefixLength<T>(
 export function range(to: number): number[];
 export function range(from: number, to: number): number[];
 export function range(arg: number, to?: number): number[] {
-  let from = typeof to === "number" ? arg : 0;
-
-  if (typeof to === "number") {
-    from = arg;
-  } else {
-    from = 0;
-    to = arg;
-  }
+  const from = typeof to === "number" ? arg : 0;
+  to ??= arg;
 
   const result: number[] = [];
 
@@ -560,11 +554,12 @@ export function index<T, R>(
   array: ReadonlyArray<T>,
   indexer: (t: T) => string,
   mapper?: (t: T) => R,
-): { [key: string]: R } {
-  return array.reduce((r, t) => {
-    r[indexer(t)] = mapper ? mapper(t) : t;
-    return r;
-  }, Object.create(null));
+): Record<string, T | R> {
+  const result = Object.create(null) as Record<string, T | R>;
+  array.forEach((t) => {
+    result[indexer(t)] = mapper ? mapper(t) : t;
+  });
+  return result;
 }
 
 /**
@@ -764,27 +759,36 @@ function getActualStartIndex<T>(array: T[], start: number): number {
  */
 export type CompareResult = number;
 
-export namespace CompareResult {
-  export function isLessThan(result: CompareResult): boolean {
+export const CompareResult = (() => {
+  function isLessThan(result: CompareResult): boolean {
     return result < 0;
   }
 
-  export function isLessThanOrEqual(result: CompareResult): boolean {
+  function isLessThanOrEqual(result: CompareResult): boolean {
     return result <= 0;
   }
 
-  export function isGreaterThan(result: CompareResult): boolean {
+  function isGreaterThan(result: CompareResult): boolean {
     return result > 0;
   }
 
-  export function isNeitherLessOrGreaterThan(result: CompareResult): boolean {
+  function isNeitherLessOrGreaterThan(result: CompareResult): boolean {
     return result === 0;
   }
 
-  export const greaterThan = 1;
-  export const lessThan = -1;
-  export const neitherLessOrGreaterThan = 0;
-}
+  const greaterThan = 1;
+  const lessThan = -1;
+  const neitherLessOrGreaterThan = 0;
+  return {
+    isLessThan,
+    isLessThanOrEqual,
+    isGreaterThan,
+    isNeitherLessOrGreaterThan,
+    greaterThan,
+    lessThan,
+    neitherLessOrGreaterThan,
+  } as const;
+})();
 
 /**
  * A comparator `c` defines a total order `<=` on `T` as following:

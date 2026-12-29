@@ -10,183 +10,181 @@ import { URI } from "./uri.js";
 import * as paths from "./path.js";
 import { IDisposable, IReference, toDisposable } from "./lifecycle.js";
 
-export namespace Schemas {
+export const Schemas = {
   /**
    * A schema that is used for models that exist in memory
    * only and that have no correspondence on a server or such.
    */
-  export const inMemory = "inmemory";
+  inMemory: "inmemory",
 
   /**
    * A schema that is used for setting files
    */
-  export const vscode = "vscode";
+  vscode: "vscode",
 
   /**
    * A schema that is used for internal private files
    */
-  export const internal = "private";
+  internal: "private",
 
   /**
    * A walk-through document.
    */
-  export const walkThrough = "walkThrough";
+  walkThrough: "walkThrough",
 
   /**
    * An embedded code snippet.
    */
-  export const walkThroughSnippet = "walkThroughSnippet";
-  export const vscodeOnboardingSample = "vscode-onboarding-sample";
+  walkThroughSnippet: "walkThroughSnippet",
+  vscodeOnboardingSample: "vscode-onboarding-sample",
 
-  export const http = "http";
+  http: "http",
 
-  export const https = "https";
+  https: "https",
 
-  export const file = "file";
+  file: "file",
 
-  export const mailto = "mailto";
+  mailto: "mailto",
 
-  export const untitled = "untitled";
+  untitled: "untitled",
 
-  export const data = "data";
+  data: "data",
 
-  export const command = "command";
+  command: "command",
 
-  export const vscodeRemote = "vscode-remote";
+  vscodeRemote: "vscode-remote",
 
-  export const vscodeRemoteResource = "vscode-remote-resource";
+  vscodeRemoteResource: "vscode-remote-resource",
 
-  export const vscodeManagedRemoteResource = "vscode-managed-remote-resource";
+  vscodeManagedRemoteResource: "vscode-managed-remote-resource",
 
-  export const vscodeUserData = "vscode-userdata";
+  vscodeUserData: "vscode-userdata",
 
-  export const vscodeCustomEditor = "vscode-custom-editor";
-  export const vscodeWindowCanvas = "vscode-window-canvas";
+  vscodeCustomEditor: "vscode-custom-editor",
+  vscodeWindowCanvas: "vscode-window-canvas",
 
-  export const vscodeNotebookCell = "vscode-notebook-cell";
-  export const vscodeNotebookCellMetadata = "vscode-notebook-cell-metadata";
-  export const vscodeNotebookCellMetadataDiff =
-    "vscode-notebook-cell-metadata-diff";
-  export const vscodeNotebookCellOutput = "vscode-notebook-cell-output";
-  export const vscodeNotebookCellOutputDiff =
-    "vscode-notebook-cell-output-diff";
-  export const vscodeNotebookMetadata = "vscode-notebook-metadata";
-  export const vscodeInteractiveInput = "vscode-interactive-input";
+  vscodeNotebookCell: "vscode-notebook-cell",
+  vscodeNotebookCellMetadata: "vscode-notebook-cell-metadata",
+  vscodeNotebookCellMetadataDiff: "vscode-notebook-cell-metadata-diff",
+  vscodeNotebookCellOutput: "vscode-notebook-cell-output",
+  vscodeNotebookCellOutputDiff: "vscode-notebook-cell-output-diff",
+  vscodeNotebookMetadata: "vscode-notebook-metadata",
+  vscodeInteractiveInput: "vscode-interactive-input",
 
-  export const vscodeSettings = "vscode-settings";
+  vscodeSettings: "vscode-settings",
 
   /** Scheme used for the settings files of named layouts. */
-  export const vscodeLayoutSettings = "vscode-layout-settings";
+  vscodeLayoutSettings: "vscode-layout-settings",
 
-  export const vscodeWorkspaceTrust = "vscode-workspace-trust";
+  vscodeWorkspaceTrust: "vscode-workspace-trust",
 
-  export const vscodeTerminal = "vscode-terminal";
+  vscodeTerminal: "vscode-terminal",
 
   /** Scheme used for the image carousel editor. */
-  export const vscodeImageCarousel = "vscode-image-carousel";
+  vscodeImageCarousel: "vscode-image-carousel",
 
   /** Scheme used for code blocks in chat. */
-  export const vscodeChatCodeBlock = "vscode-chat-code-block";
+  vscodeChatCodeBlock: "vscode-chat-code-block",
 
   /** Scheme used for LHS of code compare (aka diff) blocks in chat. */
-  export const vscodeChatCodeCompareBlock = "vscode-chat-code-compare-block";
+  vscodeChatCodeCompareBlock: "vscode-chat-code-compare-block",
 
   /** Scheme used for the chat input editor. */
-  export const vscodeChatEditor = "vscode-chat-editor";
+  vscodeChatEditor: "vscode-chat-editor",
 
   /** Scheme used for the chat input part */
-  export const vscodeChatInput = "chatSessionInput";
+  vscodeChatInput: "chatSessionInput",
 
   /** Scheme used for the Agents window new-session composer input */
-  export const sessionsChatInput = "sessions-chat";
+  sessionsChatInput: "sessions-chat",
 
   /** Scheme used for local chat session content */
-  export const vscodeLocalChatSession = "vscode-chat-session";
+  vscodeLocalChatSession: "vscode-chat-session",
 
   /** Scheme used for read-only resources owned by a chat response or attachment */
-  export const vscodeChatResponseResource = "vscode-chat-response-resource";
+  vscodeChatResponseResource: "vscode-chat-response-resource",
   /** Scheme used for Agent Host terminal channels. */
-  export const agentHostTerminal = "ahp-terminal";
+  agentHostTerminal: "ahp-terminal",
   /** Scheme used for subscription-backed Agent Host terminal output editors. */
-  export const vscodeChatTerminalOutput = "vscode-chat-terminal-output";
+  vscodeChatTerminalOutput: "vscode-chat-terminal-output",
 
   /**
    * Scheme used internally for webviews that aren't linked to a resource (i.e. not custom editors)
    */
-  export const webviewPanel = "webview-panel";
+  webviewPanel: "webview-panel",
 
   /**
    * Scheme used for loading the wrapper html and script in webviews.
    */
-  export const vscodeWebview = "vscode-webview";
+  vscodeWebview: "vscode-webview",
 
   /**
    * Scheme used for integrated browser tabs using WebContentsView.
    */
-  export const vscodeBrowser = "vscode-browser";
+  vscodeBrowser: "vscode-browser",
 
   /**
    * Scheme used for extension pages
    */
-  export const extension = "extension";
+  extension: "extension",
 
   /**
    * Scheme used as a replacement of `file` scheme to load
    * files with our custom protocol handler (desktop only).
    */
-  export const vscodeFileResource = "vscode-file";
+  vscodeFileResource: "vscode-file",
 
   /**
    * Scheme used for temporary resources
    */
-  export const tmp = "tmp";
+  tmp: "tmp",
 
   /**
    * Scheme used vs live share
    */
-  export const vsls = "vsls";
+  vsls: "vsls",
 
   /**
    * Scheme used by the built-in git extension for resources at a specific revision
    */
-  export const git = "git";
+  git: "git",
 
   /**
    * Scheme used for the Source Control commit input's text document
    */
-  export const vscodeSourceControl = "vscode-scm";
+  vscodeSourceControl: "vscode-scm",
 
   /**
    * Scheme used for input box for creating comments.
    */
-  export const commentsInput = "comment";
+  commentsInput: "comment",
 
   /**
    * Scheme used for special rendering of settings in the release notes
    */
-  export const codeSetting = "code-setting";
+  codeSetting: "code-setting",
 
   /**
    * Scheme used for output panel resources
    */
-  export const outputChannel = "output";
+  outputChannel: "output",
 
   /**
    * Scheme used for the accessible view
    */
-  export const accessibleView = "accessible-view";
+  accessibleView: "accessible-view",
 
   /**
    * Used for snapshots of chat edits
    */
-  export const chatEditingSnapshotScheme = "chat-editing-snapshot-text-model";
-  export const chatEditingModel = "chat-editing-text-model";
+  chatEditingSnapshotScheme: "chat-editing-snapshot-text-model",
+  chatEditingModel: "chat-editing-text-model",
 
   /**
    * Used for rendering multidiffs in copilot agent sessions
    */
-  export const copilotPr = "copilot-pr";
-}
+  copilotPr: "copilot-pr",
+};
 
 export function matchesScheme(target: URI | string, scheme: string): boolean {
   if (URI.isUri(target)) {
@@ -207,13 +205,15 @@ export const connectionTokenCookieName = "vscode-tkn";
 export const connectionTokenQueryName = "tkn";
 
 class RemoteAuthoritiesImpl {
-  private readonly _hosts: { [authority: string]: string | undefined } =
-    Object.create(null);
-  private readonly _ports: { [authority: string]: number | undefined } =
-    Object.create(null);
-  private readonly _connectionTokens: {
+  private readonly _hosts = Object.create(null) as {
     [authority: string]: string | undefined;
-  } = Object.create(null);
+  };
+  private readonly _ports = Object.create(null) as {
+    [authority: string]: number | undefined;
+  };
+  private readonly _connectionTokens = Object.create(null) as {
+    [authority: string]: string | undefined;
+  };
   private _preferredWebSchema: "http" | "https" = "http";
   private _delegate: ((uri: URI) => URI) | null = null;
   private _serverRootPath: string = "/";
@@ -481,8 +481,8 @@ export const DocumentPolicyheaders: Record<string, string> = Object.freeze({
   "Document-Policy": "include-js-call-stacks-in-crash-reports",
 });
 
-export namespace COI {
-  const coiHeaders = new Map<"3" | "2" | "1" | string, Record<string, string>>([
+export const COI = (() => {
+  const coiHeaders = new Map<string, Record<string, string>>([
     ["1", { "Cross-Origin-Opener-Policy": "same-origin" }],
     ["2", { "Cross-Origin-Embedder-Policy": "require-corp" }],
     [
@@ -494,14 +494,14 @@ export namespace COI {
     ],
   ]);
 
-  export const CoopAndCoep = Object.freeze(coiHeaders.get("3"));
+  const CoopAndCoep = Object.freeze(coiHeaders.get("3"));
 
   const coiSearchParamName = "vscode-coi";
 
   /**
    * Extract desired headers from `vscode-coi` invocation
    */
-  export function getHeadersFromQuery(
+  function getHeadersFromQuery(
     url: string | URI | URL,
   ): Record<string, string> | undefined {
     let params: URLSearchParams | undefined;
@@ -523,7 +523,7 @@ export namespace COI {
    * Add the `vscode-coi` query attribute based on wanting `COOP` and `COEP`. Will be a noop when `crossOriginIsolated`
    * isn't enabled the current context
    */
-  export function addSearchParam(
+  function addSearchParam(
     urlOrSearch: URLSearchParams | Record<string, string>,
     coop: boolean,
     coep: boolean,
@@ -542,4 +542,5 @@ export namespace COI {
       urlOrSearch[coiSearchParamName] = value;
     }
   }
-}
+  return { CoopAndCoep, getHeadersFromQuery, addSearchParam } as const;
+})();

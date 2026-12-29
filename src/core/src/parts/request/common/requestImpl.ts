@@ -84,21 +84,28 @@ export async function request(
           }
         : {}),
     };
-  } catch (err) {
+  } catch (err: unknown) {
     // Chromium body reads throw AbortError even when the signal was aborted by a timeout.
+    const name =
+      err && typeof err === "object" && "name" in err ? err.name : undefined;
+    const reason: unknown = signal.reason;
     const timedOut =
-      err?.name === "TimeoutError" ||
-      (err?.name === "AbortError" && signal.reason?.name === "TimeoutError");
+      name === "TimeoutError" ||
+      (name === "AbortError" &&
+        reason !== null &&
+        typeof reason === "object" &&
+        "name" in reason &&
+        reason.name === "TimeoutError");
     trace(
-      `${phase}/${!timedOut && (token.isCancellationRequested || err?.name === "AbortError") ? "cancelled" : "failed"}`,
+      `${phase}/${!timedOut && (token.isCancellationRequested || name === "AbortError") ? "cancelled" : "failed"}`,
     );
     if (isOnline && !isOnline()) {
       throw new OfflineError();
     }
     if (timedOut) {
-      throw new Error(`Fetch timeout: ${options.timeout}ms`);
+      throw new Error(`Fetch timeout: ${options.timeout}ms`, { cause: err });
     }
-    if (err?.name === "AbortError") {
+    if (name === "AbortError") {
       throw canceled();
     }
     throw err;
@@ -150,7 +157,7 @@ function getRequestHeaders(options: IRequestOptions) {
 }
 
 function getResponseHeaders(res: Response): IHeaders {
-  const headers: IHeaders = Object.create(null);
+  const headers = Object.create(null) as IHeaders;
   res.headers.forEach((value, key) => {
     if (headers[key]) {
       if (Array.isArray(headers[key])) {
