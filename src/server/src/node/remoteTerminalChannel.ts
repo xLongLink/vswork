@@ -469,7 +469,7 @@ export class RemoteTerminalChannel extends Disposable implements IServerChannel<
                 return uriTransformer.transformOutgoingURI(obj);
             }
             return undefined;
-        }) as unknown[];
+        });
         this._onExecuteCommand.fire({ reqId, persistentProcessId, commandId, commandArgs: serializedCommandArgs });
 
         return promise;

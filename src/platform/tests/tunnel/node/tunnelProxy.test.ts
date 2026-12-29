@@ -232,7 +232,7 @@ function proxyConnectSocket(
   auth: boolean,
 ): Promise<TLSSocket> {
   return new Promise((resolve, reject) => {
-    const socket = connectTls(
+    const socket: TLSSocket = connectTls(
       { host: "127.0.0.1", port: info.port, rejectUnauthorized: false },
       () => {
         let request = `CONNECT ${target} HTTP/1.1\r\nHost: ${target}\r\n`;
@@ -379,7 +379,7 @@ suite("TunnelProxy", () => {
 
   test("server uses TLS", async () => {
     const socket = await new Promise<TLSSocket>((resolve, reject) => {
-      const s = connectTls(
+      const s: TLSSocket = connectTls(
         {
           host: "127.0.0.1",
           port: proxyInfo.port,
@@ -1166,7 +1166,7 @@ suite("TunnelProxy", () => {
     const info = await p.start();
 
     const clientSocket = await new Promise<TLSSocket>((resolve, reject) => {
-      const s = connectTls(
+      const s: TLSSocket = connectTls(
         {
           host: "127.0.0.1",
           port: info.port,

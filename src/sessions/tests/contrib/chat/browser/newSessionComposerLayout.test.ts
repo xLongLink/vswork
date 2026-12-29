@@ -81,7 +81,7 @@ suite("New session composer layout", () => {
     assert.deepStrictEqual(
       {
         type: environmentPickerProperty.type,
-        default: environmentPickerProperty.default as unknown,
+        default: environmentPickerProperty.default,
         scope: environmentPickerProperty.scope,
         tags: environmentPickerProperty.tags,
         experiment: environmentPickerProperty.experiment,
@@ -100,7 +100,7 @@ suite("New session composer layout", () => {
     assert.deepStrictEqual(
       {
         type: workspaceOptOutProperty.type,
-        default: workspaceOptOutProperty.default as unknown,
+        default: workspaceOptOutProperty.default,
         scope: workspaceOptOutProperty.scope,
         tags: workspaceOptOutProperty.tags,
         experiment: workspaceOptOutProperty.experiment,
@@ -151,8 +151,7 @@ suite("New session composer layout", () => {
   test("can be configured in Agents settings", () => {
     assert.deepStrictEqual(
       {
-        optionsDefault:
-          newSessionComposerOptionsExpandedProperty.default as unknown,
+        optionsDefault: newSessionComposerOptionsExpandedProperty.default,
         optionsScope: newSessionComposerOptionsExpandedProperty.scope,
         optionsExperimentMode:
           newSessionComposerOptionsExpandedProperty.experiment?.mode,
@@ -196,7 +195,7 @@ suite("New session composer layout", () => {
     assert.deepStrictEqual(
       {
         type: newSessionWelcomePhrasesProperty.type,
-        default: newSessionWelcomePhrasesProperty.default as unknown,
+        default: newSessionWelcomePhrasesProperty.default,
         scope: newSessionWelcomePhrasesProperty.scope,
         tags: newSessionWelcomePhrasesProperty.tags,
         experiment: newSessionWelcomePhrasesProperty.experiment,

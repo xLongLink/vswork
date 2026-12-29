@@ -57,7 +57,7 @@ suite("Sessions chat layout configuration", () => {
       {
         key: SESSIONS_LAYOUT_SCOPE_SETTING,
         type: property.type,
-        default: property.default as unknown,
+        default: property.default,
         scope: property.scope,
         tags: property.tags,
         experiment: property.experiment,
@@ -97,7 +97,7 @@ suite("Sessions chat layout configuration", () => {
         const property = registeredProperties[key];
         return {
           type: property.type,
-          default: property.default as unknown,
+          default: property.default,
           scope: property.scope,
           tags: property.tags,
         };

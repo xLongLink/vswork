@@ -551,7 +551,7 @@ suite("Sessions - Appearance tools", () => {
     assert.deepStrictEqual(
       {
         type: appearanceToolsProperty.type,
-        default: appearanceToolsProperty.default as unknown,
+        default: appearanceToolsProperty.default,
         scope: appearanceToolsProperty.scope,
         advanced: appearanceToolsProperty.tags?.includes("advanced"),
         experiment: appearanceToolsProperty.experiment,

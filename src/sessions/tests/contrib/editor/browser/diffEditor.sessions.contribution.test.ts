@@ -50,7 +50,7 @@ suite("SessionsDiffEditorCommandsService", () => {
       return {
         type: property.type,
         enum: property.enum,
-        default: property.default as unknown,
+        default: property.default,
         experiment: property.experiment,
       };
     };

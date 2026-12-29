@@ -111,7 +111,7 @@ suite("Automations Contribution", () => {
   test("registers Automations as enabled by default on all builds with automatic experiments", () => {
     assert.deepStrictEqual(
       {
-        default: automationEnabledProperty.default as unknown,
+        default: automationEnabledProperty.default,
         included: automationEnabledProperty.included,
         tags: automationEnabledProperty.tags,
         experiment: automationEnabledProperty.experiment,
@@ -130,7 +130,7 @@ suite("Automations Contribution", () => {
     assert.deepStrictEqual(
       {
         id: CHAT_CLOUD_AUTOMATIONS_ENABLED_SETTING,
-        default: property.default as unknown,
+        default: property.default,
         scope: property.scope,
         tags: property.tags,
         experiment: property.experiment,
