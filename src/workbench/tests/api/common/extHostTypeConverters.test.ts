@@ -7,7 +7,7 @@ import assert from "assert";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
-import { IconPathDto } from "../../../src/api/common/extHost.protocol.js";
+
 import {
   ChatPromptReference,
   ChatRequestModeInstructions,
@@ -69,7 +69,7 @@ suite("extHostTypeConverters", function () {
 
       test("string", function () {
         const str = "/path/to/icon.png";
-        const r1 = IconPath.from(str as any) as any as URI;
+        const r1 = IconPath.from(str);
         assert.ok(URI.isUri(r1));
         assert.strictEqual(r1.scheme, "file");
         assert.strictEqual(r1.path, str);
@@ -77,12 +77,9 @@ suite("extHostTypeConverters", function () {
 
       test("dark only", function () {
         const input = { dark: URI.file("/path/to/dark.png") };
-        const result = IconPath.from(input as any) as unknown as {
-          dark: URI;
-          light: URI;
-        };
+        const result = IconPath.from(input);
         assert.strictEqual(typeof result, "object");
-        assert.ok("light" in result && "dark" in result);
+        assert.ok(result && "light" in result && "dark" in result);
         assert.ok(URI.isUri(result.light));
         assert.ok(URI.isUri(result.dark));
         assert.strictEqual(result.dark.toString(), input.dark.toString());
@@ -96,7 +93,7 @@ suite("extHostTypeConverters", function () {
         };
         const result = IconPath.from(input);
         assert.strictEqual(typeof result, "object");
-        assert.ok("light" in result && "dark" in result);
+        assert.ok(result && "light" in result && "dark" in result);
         assert.ok(URI.isUri(result.light));
         assert.ok(URI.isUri(result.dark));
         assert.strictEqual(result.dark.toString(), input.dark.toString());
@@ -108,9 +105,9 @@ suite("extHostTypeConverters", function () {
           light: "/path/to/light.png",
           dark: "/path/to/dark.png",
         };
-        const result = IconPath.from(input as any) as unknown as IconPathDto;
+        const result = IconPath.from(input);
         assert.strictEqual(typeof result, "object");
-        assert.ok("light" in result && "dark" in result);
+        assert.ok(result && "light" in result && "dark" in result);
         assert.ok(URI.isUri(result.light));
         assert.ok(URI.isUri(result.dark));
         assert.strictEqual(result.dark.path, input.dark);
@@ -119,13 +116,13 @@ suite("extHostTypeConverters", function () {
 
       test("invalid object", function () {
         const invalidObject = { foo: "bar" };
-        const result = IconPath.from(invalidObject as any);
+        const result = IconPath.from(invalidObject);
         assert.strictEqual(result, undefined);
       });
 
       test("light only", function () {
         const input = { light: URI.file("/path/to/light.png") };
-        const result = IconPath.from(input as any);
+        const result = IconPath.from(input);
         assert.strictEqual(result, undefined);
       });
     });
@@ -157,7 +154,7 @@ suite("extHostTypeConverters", function () {
         };
         const result = IconPath.to(input);
         assert.strictEqual(typeof result, "object");
-        assert.ok("light" in result && "dark" in result);
+        assert.ok(result && "light" in result && "dark" in result);
         assert.ok(URI.isUri(result.light));
         assert.ok(URI.isUri(result.dark));
         assert.strictEqual(

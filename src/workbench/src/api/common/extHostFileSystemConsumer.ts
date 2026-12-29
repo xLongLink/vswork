@@ -44,20 +44,19 @@ export class ExtHostConsumerFileSystem {
     @IExtHostFileSystemInfo fileSystemInfo: IExtHostFileSystemInfo,
   ) {
     this._proxy = extHostRpc.getProxy(MainContext.MainThreadFileSystem);
-    const that = this;
 
-    this.value = Object.freeze({
+    const createValue = (owner: this): typeof this.value => ({
       async stat(uri: vscode.Uri): Promise<vscode.FileStat> {
         try {
           let stat;
 
-          const provider = that._fileSystemProvider.get(uri.scheme);
+          const provider = owner._fileSystemProvider.get(uri.scheme);
           if (provider) {
             // use shortcut
-            await that._ensureActivation(uri.scheme, provider);
+            await owner._ensureActivation(uri.scheme, provider);
             stat = await provider.impl.stat(uri);
           } else {
-            stat = await that._proxy.$stat(uri);
+            stat = await owner._proxy.$stat(uri);
           }
 
           return {
@@ -78,13 +77,13 @@ export class ExtHostConsumerFileSystem {
         uri: vscode.Uri,
       ): Promise<[string, vscode.FileType][]> {
         try {
-          const provider = that._fileSystemProvider.get(uri.scheme);
+          const provider = owner._fileSystemProvider.get(uri.scheme);
           if (provider) {
             // use shortcut
-            await that._ensureActivation(uri.scheme, provider);
+            await owner._ensureActivation(uri.scheme, provider);
             return (await provider.impl.readDirectory(uri)).slice(); // safe-copy
           } else {
-            return await that._proxy.$readdir(uri);
+            return await owner._proxy.$readdir(uri);
           }
         } catch (err) {
           return ExtHostConsumerFileSystem._handleError(err);
@@ -92,13 +91,13 @@ export class ExtHostConsumerFileSystem {
       },
       async createDirectory(uri: vscode.Uri): Promise<void> {
         try {
-          const provider = that._fileSystemProvider.get(uri.scheme);
+          const provider = owner._fileSystemProvider.get(uri.scheme);
           if (provider && !provider.isReadonly) {
             // use shortcut
-            await that._ensureActivation(uri.scheme, provider);
-            return await that.mkdirp(provider.impl, provider.extUri, uri);
+            await owner._ensureActivation(uri.scheme, provider);
+            return await owner.mkdirp(provider.impl, provider.extUri, uri);
           } else {
-            return await that._proxy.$mkdir(uri);
+            return await owner._proxy.$mkdir(uri);
           }
         } catch (err) {
           return ExtHostConsumerFileSystem._handleError(err);
@@ -106,13 +105,13 @@ export class ExtHostConsumerFileSystem {
       },
       async readFile(uri: vscode.Uri): Promise<Uint8Array> {
         try {
-          const provider = that._fileSystemProvider.get(uri.scheme);
+          const provider = owner._fileSystemProvider.get(uri.scheme);
           if (provider) {
             // use shortcut
-            await that._ensureActivation(uri.scheme, provider);
+            await owner._ensureActivation(uri.scheme, provider);
             return (await provider.impl.readFile(uri)).slice(); // safe-copy
           } else {
-            const buff = await that._proxy.$readFile(uri);
+            const buff = await owner._proxy.$readFile(uri);
             return buff.buffer;
           }
         } catch (err) {
@@ -121,16 +120,16 @@ export class ExtHostConsumerFileSystem {
       },
       async writeFile(uri: vscode.Uri, content: Uint8Array): Promise<void> {
         try {
-          const provider = that._fileSystemProvider.get(uri.scheme);
+          const provider = owner._fileSystemProvider.get(uri.scheme);
           if (provider && !provider.isReadonly) {
             // use shortcut
-            await that._ensureActivation(uri.scheme, provider);
-            await that.mkdirp(
+            await owner._ensureActivation(uri.scheme, provider);
+            await owner.mkdirp(
               provider.impl,
               provider.extUri,
               provider.extUri.dirname(uri),
             );
-            return await that._writeQueue.queueFor(uri, () =>
+            return await owner._writeQueue.queueFor(uri, () =>
               Promise.resolve(
                 provider.impl.writeFile(uri, content, {
                   create: true,
@@ -139,7 +138,7 @@ export class ExtHostConsumerFileSystem {
               ),
             );
           } else {
-            return await that._proxy.$writeFile(uri, VSBuffer.wrap(content));
+            return await owner._proxy.$writeFile(uri, VSBuffer.wrap(content));
           }
         } catch (err) {
           return ExtHostConsumerFileSystem._handleError(err);
@@ -150,20 +149,20 @@ export class ExtHostConsumerFileSystem {
         options?: { recursive?: boolean; useTrash?: boolean },
       ): Promise<void> {
         try {
-          const provider = that._fileSystemProvider.get(uri.scheme);
+          const provider = owner._fileSystemProvider.get(uri.scheme);
           if (
             provider &&
             !provider.isReadonly &&
             !options?.useTrash /* no shortcut: use trash */
           ) {
             // use shortcut
-            await that._ensureActivation(uri.scheme, provider);
+            await owner._ensureActivation(uri.scheme, provider);
             return await provider.impl.delete(uri, {
               recursive: false,
               ...options,
             });
           } else {
-            return await that._proxy.$delete(uri, {
+            return await owner._proxy.$delete(uri, {
               recursive: false,
               useTrash: false,
               atomic: false,
@@ -181,7 +180,7 @@ export class ExtHostConsumerFileSystem {
       ): Promise<void> {
         try {
           // no shortcut: potentially involves different schemes, does mkdirp
-          return await that._proxy.$rename(oldUri, newUri, {
+          return await owner._proxy.$rename(oldUri, newUri, {
             ...{ overwrite: false },
             ...options,
           });
@@ -196,7 +195,7 @@ export class ExtHostConsumerFileSystem {
       ): Promise<void> {
         try {
           // no shortcut: potentially involves different schemes, does mkdirp
-          return await that._proxy.$copy(source, destination, {
+          return await owner._proxy.$copy(source, destination, {
             ...{ overwrite: false },
             ...options,
           });
@@ -214,6 +213,7 @@ export class ExtHostConsumerFileSystem {
         return undefined;
       },
     });
+    this.value = Object.freeze(createValue(this));
   }
 
   private _ensureActivation(
@@ -286,7 +286,7 @@ export class ExtHostConsumerFileSystem {
     }
   }
 
-  private static _handleError(err: any): never {
+  private static _handleError(err: unknown): never {
     // desired error type
     if (err instanceof FileSystemError) {
       throw err;
@@ -372,6 +372,6 @@ export class ExtHostConsumerFileSystem {
   }
 }
 
-export interface IExtHostConsumerFileSystem extends ExtHostConsumerFileSystem {}
+export type IExtHostConsumerFileSystem = ExtHostConsumerFileSystem;
 export const IExtHostConsumerFileSystem =
   createDecorator<IExtHostConsumerFileSystem>("IExtHostConsumerFileSystem");

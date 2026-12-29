@@ -456,7 +456,7 @@ export abstract class ExtHostDebugServiceBase
     src: vscode.DebugProtocolSource,
     session?: vscode.DebugSession,
   ): URI {
-    const source = <any>src;
+    const source: DebugProtocol.Source = src;
 
     if (
       typeof source.sourceReference === "number" &&
@@ -547,25 +547,30 @@ export abstract class ExtHostDebugServiceBase
 
     if (!v.visualization) {
       throw new Error(
-        `No visualization returned from resolveDebugVisualization in '${provider}'`,
+        `No visualization returned from resolveDebugVisualization in '${extensionId}'`,
       );
     }
 
     return this.serializeVisualization(extensionId, v.visualization)!;
   }
 
-  public async $executeDebugVisualizerCommand(id: number): Promise<void> {
-    const visualizer = this._visualizers.get(id);
-    if (!visualizer) {
-      throw new Error(`No debug visualizer found with id '${id}'`);
-    }
+  public $executeDebugVisualizerCommand(id: number): Promise<void> {
+    return asPromise(() => {
+      const visualizer = this._visualizers.get(id);
+      if (!visualizer) {
+        throw new Error(`No debug visualizer found with id '${id}'`);
+      }
 
-    const command = visualizer.v.visualization;
-    if (command && "command" in command) {
-      this._commands
-        .executeCommand(command.command, ...(command.arguments || []))
-        ?.catch(onUnexpectedError);
-    }
+      const command = visualizer.v.visualization;
+      if (command && "command" in command) {
+        this._commands
+          .executeCommand(
+            command.command,
+            ...((command.arguments || []) as unknown[]),
+          )
+          ?.catch(onUnexpectedError);
+      }
+    });
   }
 
   private hydrateVisualizationContext(
@@ -767,11 +772,26 @@ export abstract class ExtHostDebugServiceBase
 
         // Check debugUI for back-compat, #147264
         suppressDebugStatusbar:
-          options.suppressDebugStatusbar ?? (options as any).debugUI?.simple,
+          options.suppressDebugStatusbar ??
+          (
+            options as vscode.DebugSessionOptions & {
+              debugUI?: { simple?: boolean };
+            }
+          ).debugUI?.simple,
         suppressDebugToolbar:
-          options.suppressDebugToolbar ?? (options as any).debugUI?.simple,
+          options.suppressDebugToolbar ??
+          (
+            options as vscode.DebugSessionOptions & {
+              debugUI?: { simple?: boolean };
+            }
+          ).debugUI?.simple,
         suppressDebugView:
-          options.suppressDebugView ?? (options as any).debugUI?.simple,
+          options.suppressDebugView ??
+          (
+            options as vscode.DebugSessionOptions & {
+              debugUI?: { simple?: boolean };
+            }
+          ).debugUI?.simple,
       },
     );
   }
@@ -913,7 +933,7 @@ export abstract class ExtHostDebugServiceBase
     debugAdapterHandle: number,
     sessionDto: IDebugSessionDto,
   ): Promise<void> {
-    const mythis = this;
+    const debugServiceProxy = this._debugServiceProxy;
 
     const session = await this.getSession(sessionDto);
 
@@ -949,7 +969,7 @@ export abstract class ExtHostDebugServiceBase
               message.type === "request" &&
               (<DebugProtocol.Request>message).command === "handshake"
             ) {
-              const request = <DebugProtocol.Request>message;
+              const request = message as DebugProtocol.Request;
 
               const response: DebugProtocol.Response = {
                 type: "response",
@@ -966,7 +986,7 @@ export abstract class ExtHostDebugServiceBase
               try {
                 if (this._signService) {
                   const signature = await this._signService.sign(
-                    request.arguments.value,
+                    (request.arguments as { value: string }).value,
                   );
                   response.body = {
                     signature: signature,
@@ -977,7 +997,7 @@ export abstract class ExtHostDebugServiceBase
                 }
               } catch (e) {
                 response.success = false;
-                response.message = e.message;
+                response.message = e instanceof Error ? e.message : String(e);
                 debugAdapter.sendResponse(response);
               }
             } else {
@@ -993,7 +1013,9 @@ export abstract class ExtHostDebugServiceBase
                 const type =
                   message.type +
                   "_" +
-                  ((message as any).command ?? (message as any).event ?? "");
+                  ((message as DebugProtocol.Request).command ??
+                    (message as DebugProtocol.Event).event ??
+                    "");
                 this._telemetryProxy.$publicLog2<
                   DebugProtocolMessageErrorEvent,
                   DebugProtocolMessageErrorClassification
@@ -1001,10 +1023,7 @@ export abstract class ExtHostDebugServiceBase
                 throw e;
               }
 
-              mythis._debugServiceProxy.$acceptDAMessage(
-                debugAdapterHandle,
-                message,
-              );
+              debugServiceProxy.$acceptDAMessage(debugAdapterHandle, message);
             }
           }),
         );
@@ -1135,25 +1154,27 @@ export abstract class ExtHostDebugServiceBase
           const bp = this._breakpoints.get(bpd.id);
           if (bp) {
             if (bp instanceof FunctionBreakpoint && bpd.type === "function") {
-              const fbp = <any>bp;
-              fbp.enabled = bpd.enabled;
-              fbp.condition = bpd.condition;
-              fbp.hitCondition = bpd.hitCondition;
-              fbp.logMessage = bpd.logMessage;
-              fbp.functionName = bpd.functionName;
+              Object.assign(bp, {
+                enabled: bpd.enabled,
+                condition: bpd.condition,
+                hitCondition: bpd.hitCondition,
+                logMessage: bpd.logMessage,
+                functionName: bpd.functionName,
+              });
             } else if (
               bp instanceof SourceBreakpoint &&
               bpd.type === "source"
             ) {
-              const sbp = <any>bp;
-              sbp.enabled = bpd.enabled;
-              sbp.condition = bpd.condition;
-              sbp.hitCondition = bpd.hitCondition;
-              sbp.logMessage = bpd.logMessage;
-              sbp.location = new Location(
-                URI.revive(bpd.uri),
-                new Position(bpd.line, bpd.character),
-              );
+              Object.assign(bp, {
+                enabled: bpd.enabled,
+                condition: bpd.condition,
+                hitCondition: bpd.hitCondition,
+                logMessage: bpd.logMessage,
+                location: new Location(
+                  URI.revive(bpd.uri),
+                  new Position(bpd.line, bpd.character),
+                ),
+              });
             }
             c.push(bp);
           }
@@ -1328,13 +1349,13 @@ export abstract class ExtHostDebugServiceBase
 
   public async $acceptDebugSessionCustomEvent(
     sessionDto: IDebugSessionDto,
-    event: any,
+    event: DebugProtocol.Event,
   ): Promise<void> {
     const session = await this.getSession(sessionDto);
     const ee: vscode.DebugSessionCustomEvent = {
       session: session.api,
       event: event.event,
-      body: event.body,
+      body: event.body as unknown,
     };
     this._onDidReceiveDebugSessionCustomEvent.fire(ee);
   }
@@ -1479,7 +1500,7 @@ export abstract class ExtHostDebugServiceBase
     session: ExtHostDebugSession,
   ): Promise<vscode.DebugAdapterDescriptor | undefined> {
     // a "debugServer" attribute in the launch config takes precedence
-    const serverPort = session.configuration.debugServer;
+    const serverPort: unknown = session.configuration.debugServer;
     if (typeof serverPort === "number") {
       return Promise.resolve(new DebugAdapterServer(serverPort));
     }
@@ -1651,23 +1672,22 @@ export class ExtHostDebugSession {
   ) {}
 
   public get api(): vscode.DebugSession {
-    const that = this;
-    return (this.apiSession ??= Object.freeze({
-      id: that._id,
-      type: that._type,
+    const createDebugSession = (owner: this): vscode.DebugSession => ({
+      id: owner._id,
+      type: owner._type,
       get name() {
-        return that._name;
+        return owner._name;
       },
       set name(name: string) {
-        that._name = name;
-        that._debugServiceProxy.$setDebugSessionName(that._id, name);
+        owner._name = name;
+        owner._debugServiceProxy.$setDebugSessionName(owner._id, name);
       },
-      parentSession: that._parentSession,
-      workspaceFolder: that._workspaceFolder,
-      configuration: that._configuration,
-      customRequest(command: string, args: any): Promise<any> {
-        return that._debugServiceProxy.$customDebugAdapterRequest(
-          that._id,
+      parentSession: owner._parentSession,
+      workspaceFolder: owner._workspaceFolder,
+      configuration: owner._configuration,
+      customRequest(command: string, args: unknown): Promise<unknown> {
+        return owner._debugServiceProxy.$customDebugAdapterRequest(
+          owner._id,
           command,
           args,
         );
@@ -1675,12 +1695,13 @@ export class ExtHostDebugSession {
       getDebugProtocolBreakpoint(
         breakpoint: vscode.Breakpoint,
       ): Promise<vscode.DebugProtocolBreakpoint | undefined> {
-        return that._debugServiceProxy.$getDebugProtocolBreakpoint(
-          that._id,
+        return owner._debugServiceProxy.$getDebugProtocolBreakpoint(
+          owner._id,
           breakpoint.id,
         );
       },
-    }));
+    });
+    return (this.apiSession ??= Object.freeze(createDebugSession(this)));
   }
 
   public get id(): string {
@@ -1742,13 +1763,13 @@ class MultiTracker implements vscode.DebugAdapterTracker {
     );
   }
 
-  onWillReceiveMessage(message: any): void {
+  onWillReceiveMessage(message: unknown): void {
     this.trackers.forEach((t) =>
       t.onWillReceiveMessage ? t.onWillReceiveMessage(message) : undefined,
     );
   }
 
-  onDidSendMessage(message: any): void {
+  onDidSendMessage(message: unknown): void {
     this.trackers.forEach((t) =>
       t.onDidSendMessage ? t.onDidSendMessage(message) : undefined,
     );

@@ -60,10 +60,17 @@ export class ExtHostNotebookRenderers implements ExtHostNotebookRenderersShape {
           disposables,
         );
       },
-      postMessage: (message, editorOrAlias) => {
-        if (ExtHostNotebookEditor.apiEditorsToExtHost.has(message)) {
+      postMessage: (message: unknown, editorOrAlias) => {
+        if (
+          ExtHostNotebookEditor.apiEditorsToExtHost.has(
+            message as vscode.NotebookEditor,
+          )
+        ) {
           // back compat for swapped args
-          [message, editorOrAlias] = [editorOrAlias, message];
+          [message, editorOrAlias] = [
+            editorOrAlias,
+            message as vscode.NotebookEditor,
+          ];
         }
 
         const extHostEditor =

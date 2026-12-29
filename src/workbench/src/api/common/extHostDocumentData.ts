@@ -72,69 +72,69 @@ export class ExtHostDocumentData extends MirrorTextModel {
 
   get document(): vscode.TextDocument {
     if (!this._document) {
-      const that = this;
-      this._document = {
+      const createDocument = (owner: this): vscode.TextDocument => ({
         get uri() {
-          return that._uri;
+          return owner._uri;
         },
         get fileName() {
-          return that._uri.fsPath;
+          return owner._uri.fsPath;
         },
         get isUntitled() {
-          return that._uri.scheme === Schemas.untitled;
+          return owner._uri.scheme === Schemas.untitled;
         },
         get languageId() {
-          return that._languageId;
+          return owner._languageId;
         },
         get version() {
-          return that._versionId;
+          return owner._versionId;
         },
         get isClosed() {
-          return that._isDisposed;
+          return owner._isDisposed;
         },
         get isDirty() {
-          return that._isDirty;
+          return owner._isDirty;
         },
         get isReadonly() {
-          return that._isReadonly;
+          return owner._isReadonly;
         },
         get encoding() {
-          return that._encoding;
+          return owner._encoding;
         },
         save() {
-          return that._save();
+          return owner._save();
         },
         getText(range?) {
-          return range ? that._getTextInRange(range) : that.getText();
+          return range ? owner._getTextInRange(range) : owner.getText();
         },
         get eol() {
-          return that._eol === "\n" ? EndOfLine.LF : EndOfLine.CRLF;
+          return owner._eol === "\n" ? EndOfLine.LF : EndOfLine.CRLF;
         },
         get lineCount() {
-          return that._lines.length;
+          return owner._lines.length;
         },
         lineAt(lineOrPos: number | vscode.Position) {
-          return that._lineAt(lineOrPos);
+          return owner._lineAt(lineOrPos);
         },
         offsetAt(pos) {
-          return that._offsetAt(pos);
+          return owner._offsetAt(pos);
         },
         positionAt(offset) {
-          return that._positionAt(offset);
+          return owner._positionAt(offset);
         },
         validateRange(ran) {
-          return that._validateRange(ran);
+          return owner._validateRange(ran);
         },
         validatePosition(pos) {
-          return that._validatePosition(pos);
+          return owner._validatePosition(pos);
         },
         getWordRangeAtPosition(pos, regexp?) {
-          return that._getWordRangeAtPosition(pos, regexp);
+          return owner._getWordRangeAtPosition(pos, regexp);
         },
         [Symbol.for("debug.description")]() {
-          return `TextDocument(${that._uri.toString()})`;
+          return `TextDocument(${owner._uri.toString()})`;
         },
-      };
+      });
+      this._document = createDocument(this);
     }
     return Object.freeze(this._document);
   }

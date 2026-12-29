@@ -65,7 +65,7 @@ suite(
         _extensionId: ExtensionIdentifier,
         _data: SerializedError,
       ): void {}
-      $onUnexpectedError(_err: any | SerializedError): void {}
+      $onUnexpectedError(_err: unknown): void {}
     })();
 
     const basicActivationEventsReader: IActivationEventsReader = {
@@ -92,27 +92,36 @@ suite(
       ],
       [
         IExtHostExtensionService,
-        new (class extends mock<IExtHostExtensionService & any>() {
+        new (class extends mock<
+          Pick<
+            IExtHostExtensionService,
+            "getExtensionPathIndex" | "getExtensionRegistry"
+          >
+        >() {
           declare readonly _serviceBrand: undefined;
-          getExtensionPathIndex() {
-            return new (class extends ExtensionPaths {
-              override findSubstr(
-                _key: URI,
-              ): IExtensionDescription | undefined {
-                findSubstrCount++;
-                return nullExtensionDescription;
-              }
-            })(extensionsIndex);
-          }
-          getExtensionRegistry() {
-            return new (class extends ExtensionDescriptionRegistry {
-              override getExtensionDescription(
-                _extensionId: ExtensionIdentifier | string,
-              ): IExtensionDescription | undefined {
-                return nullExtensionDescription;
-              }
-            })(basicActivationEventsReader, []);
-          }
+          override getExtensionPathIndex = () => {
+            return Promise.resolve(
+              new (class extends ExtensionPaths {
+                override findSubstr(
+                  _key: URI,
+                ): IExtensionDescription | undefined {
+                  findSubstrCount++;
+                  return nullExtensionDescription;
+                }
+              })(extensionsIndex),
+            );
+          };
+          override getExtensionRegistry = () => {
+            return Promise.resolve(
+              new (class extends ExtensionDescriptionRegistry {
+                override getExtensionDescription(
+                  _extensionId: ExtensionIdentifier | string,
+                ): IExtensionDescription | undefined {
+                  return nullExtensionDescription;
+                }
+              })(basicActivationEventsReader, []),
+            );
+          };
         })(),
       ],
       [
@@ -120,17 +129,23 @@ suite(
         new (class extends mock<IExtHostRpcService>() {
           declare readonly _serviceBrand: undefined;
           override getProxy<T>(_identifier: ProxyIdentifier<T>): Proxied<T> {
-            return <any>mainThreadExtensionsService;
+            return mainThreadExtensionsService as Proxied<T>;
           }
         })(),
       ],
       [IExtHostApiDeprecationService, NullApiDeprecationService],
     );
 
-    const originalPrepareStackTrace = Error.prepareStackTrace;
+    function readFormatter() {
+      const errorConstructor: {
+        prepareStackTrace: typeof Error.prepareStackTrace;
+      } = Error;
+      return errorConstructor.prepareStackTrace;
+    }
+    const originalPrepareStackTrace = readFormatter();
     const insta = new InstantiationService(collection, false);
 
-    let existingErrorHandler: (e: any) => void;
+    let existingErrorHandler: (e: unknown) => void;
     let findSubstrCount = 0;
 
     ensureNoDisposablesAreLeakedInTestSuite();
@@ -161,7 +176,7 @@ suite(
     });
 
     test("set/reset prepareStackTrace-callback", function () {
-      const original = Error.prepareStackTrace;
+      const original = readFormatter();
       Error.prepareStackTrace = (_error, _stack) => "stack";
       const probeErr = new Error();
       const stack = probeErr.stack;
@@ -181,11 +196,11 @@ suite(
     });
 
     test("wrap prepareStackTrace-callback", function () {
-      function do_something_else(params: string) {
+      function do_something_else(params: unknown) {
         return params;
       }
 
-      const original = Error.prepareStackTrace;
+      const original = readFormatter();
       Error.prepareStackTrace = (...args) => {
         return do_something_else(original?.(...args));
       };
@@ -199,14 +214,14 @@ suite(
 
     function reassignStackTraceFormatter(times: number) {
       for (let i = 0; i < times; ++i) {
-        const formatter = Error.prepareStackTrace;
+        const formatter = readFormatter();
         Error.prepareStackTrace = formatter;
       }
     }
 
     test("prevent rewrapping", function () {
       let do_something_count = 0;
-      function do_something(_params: any) {
+      function do_something(_params: unknown) {
         do_something_count++;
       }
 
@@ -238,7 +253,7 @@ suite(
           let original;
 
           // Operation 1
-          original = Error.prepareStackTrace;
+          original = readFormatter();
           reassignStackTraceFormatter(12_500);
           const err1 = new Error();
           assert.ok(err1.stack);
@@ -246,21 +261,21 @@ suite(
           Error.prepareStackTrace = original;
 
           // Operation 2
-          original = Error.prepareStackTrace;
+          original = readFormatter();
           reassignStackTraceFormatter(12_500);
           assert.ok(new Error().stack);
           assert.strictEqual(findSubstrCount, 2);
           Error.prepareStackTrace = original;
 
           // Operation 3
-          original = Error.prepareStackTrace;
+          original = readFormatter();
           reassignStackTraceFormatter(12_500);
           assert.ok(new Error().stack);
           assert.strictEqual(findSubstrCount, 3);
           Error.prepareStackTrace = original;
 
           // Operation 4
-          original = Error.prepareStackTrace;
+          original = readFormatter();
           reassignStackTraceFormatter(12_500);
           assert.ok(new Error().stack);
           assert.strictEqual(findSubstrCount, 4);
@@ -290,7 +305,7 @@ suite(
         });
 
         test("Restored, too many uses before restoration", () => {
-          const original = Error.prepareStackTrace;
+          const original = readFormatter();
           Error.prepareStackTrace = (_, stack) => stack;
 
           // Operation 1 — more uses of `prepareStackTrace`

@@ -66,7 +66,7 @@ import { checkProposedApiEnabled } from "../../services/extensions/common/extens
 type TreeItemHandle = string;
 
 function toTreeItemLabel(
-  label: any,
+  label: vscode.TreeItem["label"],
   extension: IExtensionDescription,
 ): ITreeItemLabel | undefined {
   if (isString(label)) {
@@ -76,7 +76,7 @@ function toTreeItemLabel(
   if (label && typeof label === "object" && label.label) {
     let highlights: [number, number][] | undefined = undefined;
     if (Array.isArray(label.highlights)) {
-      highlights = (<[number, number][]>label.highlights).filter(
+      highlights = label.highlights.filter(
         (highlight) =>
           highlight.length === 2 &&
           typeof highlight[0] === "number" &&
@@ -99,9 +99,23 @@ export class ExtHostTreeViews
   extends Disposable
   implements ExtHostTreeViewsShape
 {
-  private _treeViews: Map<string, ExtHostTreeView<any>> = new Map<
+  private _treeViews = new Map<
     string,
-    ExtHostTreeView<any>
+    Pick<
+      ExtHostTreeView<unknown>,
+      | "getChildren"
+      | "onDrop"
+      | "handleDrag"
+      | "hasResolve"
+      | "resolveTreeItem"
+      | "setExpanded"
+      | "setSelectionAndFocus"
+      | "setVisible"
+      | "setCheckboxState"
+      | "getExtensionElement"
+      | "selectedElements"
+      | "focusedElement"
+    >
   >();
   private _treeDragAndDropService: ITreeViewsDnDService<vscode.DataTransfer> =
     new TreeViewsDnDService<vscode.DataTransfer>();
@@ -112,11 +126,17 @@ export class ExtHostTreeViews
     private _logService: ILogService,
   ) {
     super();
-    function isTreeViewConvertableItem(arg: any): boolean {
+    function isTreeViewConvertableItem(
+      arg: unknown,
+    ): arg is TreeViewItemHandleArg | TreeViewPaneHandleArg {
       return (
-        arg &&
-        arg.$treeViewId &&
-        (arg.$treeItemHandle || arg.$selectedTreeItems || arg.$focusedTreeItem)
+        !!arg &&
+        typeof arg === "object" &&
+        "$treeViewId" in arg &&
+        !!arg.$treeViewId &&
+        (("$treeItemHandle" in arg && !!arg.$treeItemHandle) ||
+          ("$selectedTreeItems" in arg && !!arg.$selectedTreeItems) ||
+          ("$focusedTreeItem" in arg && !!arg.$focusedTreeItem))
       );
     }
     _commands.registerArgumentProcessor({
@@ -124,7 +144,7 @@ export class ExtHostTreeViews
         if (isTreeViewConvertableItem(arg)) {
           return this._convertArgument(arg);
         } else if (Array.isArray(arg) && arg.length > 0) {
-          return arg.map((item) => {
+          return arg.map((item: unknown) => {
             if (isTreeViewConvertableItem(item)) {
               return this._convertArgument(item);
             }
@@ -142,7 +162,11 @@ export class ExtHostTreeViews
     extension: IExtensionDescription,
   ): vscode.Disposable {
     const treeView = this.createTreeView(id, { treeDataProvider }, extension);
-    return { dispose: () => treeView.dispose() };
+    return {
+      dispose: () => {
+        treeView.dispose();
+      },
+    };
   }
 
   createTreeView<T>(
@@ -329,7 +353,7 @@ export class ExtHostTreeViews
 
   private async _addAdditionalTransferItems(
     treeDataTransfer: vscode.DataTransfer,
-    treeView: ExtHostTreeView<any>,
+    treeView: Pick<ExtHostTreeView<unknown>, "handleDrag">,
     sourceTreeItemHandles: string[],
     token: CancellationToken,
     operationUuid?: string,
@@ -393,12 +417,14 @@ export class ExtHostTreeViews
     );
   }
 
-  async $hasResolve(treeViewId: string): Promise<boolean> {
-    const treeView = this._treeViews.get(treeViewId);
-    if (!treeView) {
-      throw new NoTreeViewError(treeViewId);
-    }
-    return treeView.hasResolve;
+  $hasResolve(treeViewId: string): Promise<boolean> {
+    return asPromise(() => {
+      const treeView = this._treeViews.get(treeViewId);
+      if (!treeView) {
+        throw new NoTreeViewError(treeViewId);
+      }
+      return treeView.hasResolve;
+    });
   }
 
   $resolve(
@@ -480,7 +506,7 @@ export class ExtHostTreeViews
 
   private _convertArgument(
     arg: TreeViewItemHandleArg | TreeViewPaneHandleArg,
-  ): any {
+  ): unknown {
     const treeView = this._treeViews.get(arg.$treeViewId);
     const asItemHandle = arg as Partial<TreeViewItemHandleArg>;
     if (treeView && asItemHandle.$treeItemHandle) {
@@ -761,7 +787,7 @@ class ExtHostTreeView<T> extends Disposable {
       ? this.getExtensionElement(parentHandle)
       : undefined;
     if (parentHandle && !parentElement) {
-      this._logService.error(`No tree item with id \'${parentHandle}\' found.`);
+      this._logService.error(`No tree item with id '${parentHandle}' found.`);
       return Promise.resolve([]);
     }
 
@@ -811,7 +837,10 @@ class ExtHostTreeView<T> extends Disposable {
                 { select, focus, expand },
               ),
             ),
-          (error) => this._logService.error(error),
+          (error) =>
+            this._logService.error(
+              error instanceof Error ? error : String(error),
+            ),
         );
     } else {
       return this._proxy.$reveal(this._viewId, undefined, {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { Event } from "@vswork/core/common/event.js";
@@ -39,7 +40,7 @@ function toGitRefTypeDto(type: GitRefType): GitRefTypeDto {
     case GitRefType.Tag:
       return GitRefTypeDto.Tag;
     default:
-      throw new Error(`Unknown GitRefType: ${type}`);
+      throw new Error(`Unknown GitRefType: ${String(type)}`);
   }
 }
 
@@ -325,15 +326,17 @@ export class ExtHostGitExtensionService
     }
   }
 
-  async $getRepositoryState(
+  $getRepositoryState(
     handle: number,
   ): Promise<GitRepositoryStateDto | undefined> {
-    const repository = this._repositories.get(handle);
-    if (!repository) {
-      return undefined;
-    }
+    return asPromise(() => {
+      const repository = this._repositories.get(handle);
+      if (!repository) {
+        return undefined;
+      }
 
-    return this._getRepositoryState(repository);
+      return this._getRepositoryState(repository);
+    });
   }
 
   private _getRepositoryState(repository: Repository): GitRepositoryStateDto {

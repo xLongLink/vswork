@@ -19,7 +19,7 @@ import {
   LanguageStatusSeverity,
 } from "./extHostTypes.js";
 import Severity from "@vswork/core/common/severity.js";
-import { disposableTimeout } from "@vswork/core/common/async.js";
+import { asPromise, disposableTimeout } from "@vswork/core/common/async.js";
 import { DisposableStore, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
 import { CommandsConverter } from "./extHostCommands.js";
@@ -64,8 +64,8 @@ export class ExtHostLanguages implements ExtHostLanguagesShape {
     return result;
   }
 
-  async getLanguages(): Promise<string[]> {
-    return this._languageIds.slice(0);
+  getLanguages(): Promise<string[]> {
+    return asPromise(() => this._languageIds.slice(0));
   }
 
   async changeLanguage(
@@ -136,7 +136,10 @@ export class ExtHostLanguages implements ExtHostLanguagesShape {
     }
     ids.add(fullyQualifiedId);
 
-    const data: Omit<vscode.LanguageStatusItem, "dispose" | "text2"> = {
+    const data: Omit<
+      vscode.LanguageStatusItem,
+      "dispose" | "text2" | "text"
+    > & { text: vscode.LanguageStatusItem["text2"] } = {
       selector,
       id,
       name: extension.displayName ?? extension.name,
@@ -200,25 +203,25 @@ export class ExtHostLanguages implements ExtHostLanguagesShape {
       get name() {
         return data.name;
       },
-      set name(value) {
+      set name(value: vscode.LanguageStatusItem["name"]) {
         data.name = value;
         updateAsync();
       },
       get selector() {
         return data.selector;
       },
-      set selector(value) {
+      set selector(value: vscode.LanguageStatusItem["selector"]) {
         data.selector = value;
         updateAsync();
       },
       get text() {
-        return data.text;
+        return data.text as string;
       },
-      set text(value) {
+      set text(value: vscode.LanguageStatusItem["text"]) {
         data.text = value;
         updateAsync();
       },
-      set text2(value) {
+      set text2(value: vscode.LanguageStatusItem["text2"]) {
         checkProposedApiEnabled(extension, "languageStatusText");
         data.text = value;
         updateAsync();
@@ -230,28 +233,30 @@ export class ExtHostLanguages implements ExtHostLanguagesShape {
       get detail() {
         return data.detail;
       },
-      set detail(value) {
+      set detail(value: vscode.LanguageStatusItem["detail"]) {
         data.detail = value;
         updateAsync();
       },
       get severity() {
         return data.severity;
       },
-      set severity(value) {
+      set severity(value: vscode.LanguageStatusItem["severity"]) {
         data.severity = value;
         updateAsync();
       },
       get accessibilityInformation() {
         return data.accessibilityInformation;
       },
-      set accessibilityInformation(value) {
+      set accessibilityInformation(
+        value: vscode.LanguageStatusItem["accessibilityInformation"],
+      ) {
         data.accessibilityInformation = value;
         updateAsync();
       },
       get command() {
         return data.command;
       },
-      set command(value) {
+      set command(value: vscode.LanguageStatusItem["command"]) {
         data.command = value;
         updateAsync();
       },

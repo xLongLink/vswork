@@ -484,7 +484,7 @@ export class ExtHostOutputService implements ExtHostOutputServiceShape {
   }
 }
 
-export interface IExtHostOutputService extends ExtHostOutputService {}
+export type IExtHostOutputService = ExtHostOutputService;
 export const IExtHostOutputService = createDecorator<IExtHostOutputService>(
   "IExtHostOutputService",
 );

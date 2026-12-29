@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isMarshalledArgument } from "./extHostCommands.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -58,7 +59,7 @@ export function createExtHostComments(
     constructor() {
       commands.registerArgumentProcessor({
         processArgument: (arg) => {
-          if (arg && arg.$mid === MarshalledId.CommentController) {
+          if (isMarshalledArgument(arg, MarshalledId.CommentController)) {
             const commentController = this._commentControllers.get(arg.handle);
 
             if (!commentController) {
@@ -66,7 +67,7 @@ export function createExtHostComments(
             }
 
             return commentController.value;
-          } else if (arg && arg.$mid === MarshalledId.CommentThread) {
+          } else if (isMarshalledArgument(arg, MarshalledId.CommentThread)) {
             const marshalledCommentThread: MarshalledCommentThread = arg;
             const commentController = this._commentControllers.get(
               marshalledCommentThread.commentControlHandle,
@@ -87,8 +88,8 @@ export function createExtHostComments(
             return commentThread.value;
           } else if (
             arg &&
-            (arg.$mid === MarshalledId.CommentThreadReply ||
-              arg.$mid === MarshalledId.CommentThreadInstance)
+            (isMarshalledArgument(arg, MarshalledId.CommentThreadReply) ||
+              isMarshalledArgument(arg, MarshalledId.CommentThreadInstance))
           ) {
             const commentController = this._commentControllers.get(
               arg.thread.commentControlHandle,
@@ -106,7 +107,7 @@ export function createExtHostComments(
               return arg;
             }
 
-            if (arg.$mid === MarshalledId.CommentThreadInstance) {
+            if (isMarshalledArgument(arg, MarshalledId.CommentThreadInstance)) {
               return commentThread.value;
             }
 
@@ -114,7 +115,7 @@ export function createExtHostComments(
               thread: commentThread.value,
               text: arg.text,
             };
-          } else if (arg && arg.$mid === MarshalledId.CommentNode) {
+          } else if (isMarshalledArgument(arg, MarshalledId.CommentNode)) {
             const commentController = this._commentControllers.get(
               arg.thread.commentControlHandle,
             );
@@ -140,7 +141,9 @@ export function createExtHostComments(
             }
 
             return comment;
-          } else if (arg && arg.$mid === MarshalledId.CommentThreadNode) {
+          } else if (
+            isMarshalledArgument(arg, MarshalledId.CommentThreadNode)
+          ) {
             const commentController = this._commentControllers.get(
               arg.thread.commentControlHandle,
             );
@@ -200,54 +203,61 @@ export function createExtHostComments(
       return commentController.value;
     }
 
-    async $createCommentThreadTemplate(
+    $createCommentThreadTemplate(
       commentControllerHandle: number,
       uriComponents: UriComponents,
       range: IRange | undefined,
       editorId?: string,
     ): Promise<void> {
-      const commentController = this._commentControllers.get(
-        commentControllerHandle,
-      );
+      return asPromise(() => {
+        const commentController = this._commentControllers.get(
+          commentControllerHandle,
+        );
 
-      if (!commentController) {
-        return;
-      }
+        if (!commentController) {
+          return;
+        }
 
-      commentController.$createCommentThreadTemplate(
-        uriComponents,
-        range,
-        editorId,
-      );
+        commentController.$createCommentThreadTemplate(
+          uriComponents,
+          range,
+          editorId,
+        );
+      });
     }
 
-    async $setActiveComment(
+    $setActiveComment(
       controllerHandle: number,
       commentInfo: { commentThreadHandle: number; uniqueIdInThread?: number },
     ): Promise<void> {
-      const commentController = this._commentControllers.get(controllerHandle);
+      return asPromise(() => {
+        const commentController =
+          this._commentControllers.get(controllerHandle);
 
-      if (!commentController) {
-        return;
-      }
+        if (!commentController) {
+          return;
+        }
 
-      commentController.$setActiveComment(commentInfo ?? undefined);
+        commentController.$setActiveComment(commentInfo ?? undefined);
+      });
     }
 
-    async $updateCommentThreadTemplate(
+    $updateCommentThreadTemplate(
       commentControllerHandle: number,
       threadHandle: number,
       range: IRange,
     ) {
-      const commentController = this._commentControllers.get(
-        commentControllerHandle,
-      );
+      return asPromise(() => {
+        const commentController = this._commentControllers.get(
+          commentControllerHandle,
+        );
 
-      if (!commentController) {
-        return;
-      }
+        if (!commentController) {
+          return;
+        }
 
-      commentController.$updateCommentThreadTemplate(threadHandle, range);
+        commentController.$updateCommentThreadTemplate(threadHandle, range);
+      });
     }
 
     $deleteCommentThread(
@@ -261,16 +271,18 @@ export function createExtHostComments(
       commentController?.$deleteCommentThread(commentThreadHandle);
     }
 
-    async $updateCommentThread(
+    $updateCommentThread(
       commentControllerHandle: number,
       commentThreadHandle: number,
       changes: CommentThreadChanges,
     ) {
-      const commentController = this._commentControllers.get(
-        commentControllerHandle,
-      );
+      return asPromise(() => {
+        const commentController = this._commentControllers.get(
+          commentControllerHandle,
+        );
 
-      commentController?.$updateCommentThread(commentThreadHandle, changes);
+        commentController?.$updateCommentThread(commentThreadHandle, changes);
+      });
     }
 
     async $provideCommentingRanges(
@@ -379,7 +391,9 @@ export function createExtHostComments(
     readonly handle = ExtHostCommentThread._handlePool++;
     public commentHandle: number = 0;
 
-    private modifications: CommentThreadModification = Object.create(null);
+    private modifications: CommentThreadModification = Object.create(
+      null,
+    ) as CommentThreadModification;
 
     set threadId(id: string) {
       this._id = id;
@@ -596,46 +610,45 @@ export function createExtHostComments(
         },
       });
 
-      const that = this;
-      this.value = {
+      const createValue = (owner: this): typeof this.value => ({
         get uri() {
-          return that.uri;
+          return owner.uri;
         },
         get range() {
-          return that.range;
+          return owner.range;
         },
         set range(value: vscode.Range | undefined) {
-          that.range = value;
+          owner.range = value;
         },
         get comments() {
-          return that.comments;
+          return owner.comments;
         },
         set comments(value: vscode.Comment[]) {
-          that.comments = value;
+          owner.comments = value;
         },
         get collapsibleState() {
-          return that.collapsibleState;
+          return owner.collapsibleState;
         },
         set collapsibleState(value: vscode.CommentThreadCollapsibleState) {
-          that.collapsibleState = value;
+          owner.collapsibleState = value;
         },
         get canReply() {
-          return that.canReply;
+          return owner.canReply;
         },
         set canReply(state: boolean | vscode.CommentAuthorInformation) {
-          that.canReply = state;
+          owner.canReply = state;
         },
         get contextValue() {
-          return that.contextValue;
+          return owner.contextValue;
         },
         set contextValue(value: string | undefined) {
-          that.contextValue = value;
+          owner.contextValue = value;
         },
         get label() {
-          return that.label;
+          return owner.label;
         },
         set label(value: string | undefined) {
-          that.label = value;
+          owner.label = value;
         },
         get state():
           | vscode.CommentThreadState
@@ -644,7 +657,7 @@ export function createExtHostComments(
               applicability?: vscode.CommentThreadApplicability;
             }
           | undefined {
-          return that.state;
+          return owner.state;
         },
         set state(
           value:
@@ -654,17 +667,18 @@ export function createExtHostComments(
                 applicability?: vscode.CommentThreadApplicability;
               },
         ) {
-          that.state = value;
+          owner.state = value;
         },
         reveal: (
           comment?: vscode.Comment | vscode.CommentThreadRevealOptions,
           options?: vscode.CommentThreadRevealOptions,
-        ) => that.reveal(comment, options),
-        hide: () => that.hide(),
+        ) => owner.reveal(comment, options),
+        hide: () => owner.hide(),
         dispose: () => {
-          that.dispose();
+          owner.dispose();
         },
-      };
+      });
+      this.value = createValue(this);
     }
 
     private updateIsTemplate() {
@@ -915,47 +929,47 @@ export function createExtHostComments(
         )
         ?.catch(onUnexpectedError);
 
-      const that = this;
-      this.value = Object.freeze({
-        id: that.id,
-        label: that.label,
+      const createValue = (owner: this): typeof this.value => ({
+        id: owner.id,
+        label: owner.label,
         get options() {
-          return that.options;
+          return owner.options;
         },
         set options(options: vscode.CommentOptions | undefined) {
-          that.options = options;
+          owner.options = options;
         },
         get commentingRangeProvider():
           vscode.CommentingRangeProvider | undefined {
-          return that.commentingRangeProvider;
+          return owner.commentingRangeProvider;
         },
         set commentingRangeProvider(
           commentingRangeProvider: vscode.CommentingRangeProvider | undefined,
         ) {
-          that.commentingRangeProvider = commentingRangeProvider;
+          owner.commentingRangeProvider = commentingRangeProvider;
         },
         get reactionHandler(): ReactionHandler | undefined {
-          return that.reactionHandler;
+          return owner.reactionHandler;
         },
         set reactionHandler(handler: ReactionHandler | undefined) {
-          that.reactionHandler = handler;
+          owner.reactionHandler = handler;
         },
-        // get activeComment(): vscode.Comment | undefined { return that.activeComment; },
+        // get activeComment(): vscode.Comment | undefined { return owner.activeComment; },
         get activeCommentThread(): vscode.CommentThread | undefined {
-          return that.activeCommentThread as vscode.CommentThread | undefined;
+          return owner.activeCommentThread as vscode.CommentThread | undefined;
         },
         createCommentThread(
           uri: vscode.Uri,
           range: vscode.Range | undefined,
           comments: vscode.Comment[],
         ): vscode.CommentThread {
-          return that.createCommentThread(uri, range, comments)
+          return owner.createCommentThread(uri, range, comments)
             .value as vscode.CommentThread;
         },
         dispose: () => {
-          that.dispose();
+          owner.dispose();
         },
       });
+      this.value = Object.freeze(createValue(this));
 
       this._localDisposables = [];
       this._localDisposables.push({

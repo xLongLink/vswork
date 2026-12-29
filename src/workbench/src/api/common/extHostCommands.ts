@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { MarshalledId } from "@vswork/core/common/marshallingIds.js";
+import type { MarshalledCommentThread } from "../../common/comments.js";
 import { validateConstraint } from "@vswork/core/common/types.js";
 import { ICommandMetadata } from "@vswork/platform/commands/common/commands.js";
 import * as extHostTypes from "./extHostTypes.js";
@@ -46,15 +48,63 @@ import {
   isCancellationError,
 } from "@vswork/core/common/errors.js";
 
+export function isMarshalledArgument<K extends keyof CommandArguments>(
+  arg: unknown,
+  id: K,
+): arg is CommandArguments[K] & { $mid: K } {
+  return (
+    typeof arg === "object" && arg !== null && "$mid" in arg && arg.$mid === id
+  );
+}
+interface CommandArguments {
+  [MarshalledId.CommentController]: { handle: number };
+  [MarshalledId.CommentThread]: MarshalledCommentThread;
+  [MarshalledId.CommentThreadReply]: {
+    thread: MarshalledCommentThread;
+    text: string;
+  };
+  [MarshalledId.CommentThreadInstance]: { thread: MarshalledCommentThread };
+  [MarshalledId.CommentNode]: {
+    thread: MarshalledCommentThread;
+    commentUniqueId: number;
+  };
+  [MarshalledId.CommentThreadNode]: {
+    thread: MarshalledCommentThread;
+    commentUniqueId: number;
+    text: string;
+  };
+  [MarshalledId.ScmProvider]: { handle: number };
+  [MarshalledId.ScmResourceGroup]: {
+    sourceControlHandle: number;
+    groupHandle: number;
+  };
+  [MarshalledId.ScmResource]: {
+    sourceControlHandle: number;
+    groupHandle: number;
+    handle: number;
+  };
+  [MarshalledId.NotebookCellActionContext]: {
+    notebookEditor: { notebookUri: URI };
+    cell: { handle: number };
+  };
+  [MarshalledId.NotebookActionContext]: { uri: URI };
+  [MarshalledId.AgentSessionContext]: { session: { resource: URI } };
+  [MarshalledId.TerminalContext]: { instanceId: number };
+  [MarshalledId.TestItemContext]: import("../../contrib/testing/common/testTypes.js").ITestItemContext;
+  [MarshalledId.TestMessageMenuArgs]: import("../../contrib/testing/common/testTypes.js").ITestMessageMenuArgs;
+}
 interface CommandHandler {
-  callback: Function;
-  thisArg: any;
+  callback(this: unknown, ...args: unknown[]): unknown;
+  thisArg: unknown;
   metadata?: ICommandMetadata;
   extension?: IExtensionDescription;
 }
 
 export interface ArgumentProcessor {
-  processArgument(arg: any, extension: IExtensionDescription | undefined): any;
+  processArgument(
+    arg: unknown,
+    extension: IExtensionDescription | undefined,
+  ): unknown;
 }
 
 export class ExtHostCommands implements ExtHostCommandsShape {
@@ -106,31 +156,35 @@ export class ExtHostCommands implements ExtHostCommandsShape {
       },
       {
         processArgument(arg) {
-          return cloneAndChange(arg, function (obj) {
-            // Reverse of https://github.com/microsoft/vscode/blob/1f28c5fc681f4c01226460b6d1c7e91b8acb4a5b/src/vs/workbench/api/node/extHostCommands.ts#L112-L127
-            if (Range.isIRange(obj)) {
-              return extHostTypeConverter.Range.to(obj);
-            }
-            if (Position.isIPosition(obj)) {
-              return extHostTypeConverter.Position.to(obj);
-            }
-            if (
-              Range.isIRange((obj as languages.Location).range) &&
-              URI.isUri((obj as languages.Location).uri)
-            ) {
-              return extHostTypeConverter.location.to(obj);
-            }
-            if (obj instanceof VSBuffer) {
-              // Create a copy of the buffer since the original buffer is owned by the extension host and might be reused for other commands
-              return obj.buffer.buffer.slice(
-                obj.buffer.byteOffset,
-                obj.buffer.byteOffset + obj.buffer.byteLength,
-              );
-            }
-            if (!Array.isArray(obj)) {
-              return obj;
-            }
-          });
+          const converted: unknown = cloneAndChange(
+            arg,
+            function (obj: unknown) {
+              // Reverse of https://github.com/microsoft/vscode/blob/1f28c5fc681f4c01226460b6d1c7e91b8acb4a5b/src/vs/workbench/api/node/extHostCommands.ts#L112-L127
+              if (Range.isIRange(obj)) {
+                return extHostTypeConverter.Range.to(obj);
+              }
+              if (Position.isIPosition(obj)) {
+                return extHostTypeConverter.Position.to(obj);
+              }
+              if (
+                Range.isIRange((obj as languages.Location).range) &&
+                URI.isUri((obj as languages.Location).uri)
+              ) {
+                return extHostTypeConverter.location.to(
+                  obj as languages.Location,
+                );
+              }
+              if (obj instanceof VSBuffer) {
+                // Create a copy of the buffer since the original buffer is owned by the extension host and might be reused for other commands
+                return obj.buffer.buffer.slice(
+                  obj.buffer.byteOffset,
+                  obj.buffer.byteOffset + obj.buffer.byteLength,
+                );
+              }
+              return Array.isArray(obj) ? undefined : obj;
+            },
+          );
+          return converted;
         },
       },
     ];
@@ -152,11 +206,12 @@ export class ExtHostCommands implements ExtHostCommandsShape {
     const registration = this.registerCommand(
       false,
       apiCommand.id,
-      async (...apiArgs) => {
+      async (...apiArgs: unknown[]) => {
         const internalArgs = apiCommand.args.map((arg, i) => {
-          if (!arg.validate(apiArgs[i])) {
+          const value = apiArgs[i];
+          if (!arg.validate(value)) {
             throw new Error(
-              `Invalid argument '${arg.name}' when running '${apiCommand.id}', received: ${typeof apiArgs[i] === "object" ? JSON.stringify(apiArgs[i], null, "\t") : apiArgs[i]} `,
+              `Invalid argument '${arg.name}' when running '${apiCommand.id}', received: ${typeof value === "object" ? JSON.stringify(value, null, "\t") : String(apiArgs[i])} `,
             );
           }
           return arg.convert(apiArgs[i]);
@@ -192,7 +247,7 @@ export class ExtHostCommands implements ExtHostCommandsShape {
     global: boolean,
     id: string,
     callback: (...args: never[]) => unknown,
-    thisArg?: any,
+    thisArg?: unknown,
     metadata?: ICommandMetadata,
     extension?: IExtensionDescription,
   ): extHostTypes.Disposable {
@@ -248,7 +303,7 @@ export class ExtHostCommands implements ExtHostCommandsShape {
     } else {
       // automagically convert some argument types
       let hasBuffers = false;
-      const toArgs = cloneAndChange(args, function (value) {
+      const toArgs: unknown = cloneAndChange(args, function (value: unknown) {
         if (value instanceof extHostTypes.Position) {
           return extHostTypeConverter.Position.from(value);
         } else if (value instanceof extHostTypes.Range) {
@@ -267,18 +322,18 @@ export class ExtHostCommands implements ExtHostCommandsShape {
           hasBuffers = true;
           return value;
         }
-        if (!Array.isArray(value)) {
-          return value;
-        }
+        return Array.isArray(value) ? undefined : value;
       });
 
+      if (!Array.isArray(toArgs))
+        throw new TypeError("Expected command arguments");
       try {
         const result = await this.#proxy.$executeCommand(
           id,
           hasBuffers ? new SerializableObjectWithBuffers(toArgs) : toArgs,
           retry,
         );
-        return revive<any>(result);
+        return revive(result) as T;
       } catch (e) {
         // Rerun the command when it wasn't known, had arguments, and when retry
         // is enabled. We do this because the command might be registered inside
@@ -301,7 +356,7 @@ export class ExtHostCommands implements ExtHostCommandsShape {
     if (!command) {
       throw new Error("Unknown command");
     }
-    const { callback, thisArg, metadata } = command;
+    const { thisArg, metadata } = command;
     if (metadata?.args) {
       for (let i = 0; i < metadata.args.length; i++) {
         try {
@@ -316,7 +371,7 @@ export class ExtHostCommands implements ExtHostCommandsShape {
 
     const stopWatch = StopWatch.create();
     try {
-      return await callback.apply(thisArg, args);
+      return (await command.callback.apply(thisArg, args)) as T;
     } catch (err) {
       // The indirection-command from the converter can fail when invoking the actual
       // command and in that case it is better to blame the correct command
@@ -327,7 +382,11 @@ export class ExtHostCommands implements ExtHostCommandsShape {
         }
       }
       if (!isCancellationError(err)) {
-        this._logService.error(err, id, command.extension?.identifier);
+        this._logService.error(
+          err instanceof Error ? err : String(err),
+          id,
+          command.extension?.identifier,
+        );
       }
 
       if (!annotateError) {
@@ -337,7 +396,7 @@ export class ExtHostCommands implements ExtHostCommandsShape {
       if (command.extension?.identifier) {
         const reported = this.#extHostTelemetry.onExtensionError(
           command.extension.identifier,
-          err,
+          err instanceof Error ? err : new Error(String(err)),
         );
         this._logService.trace(
           "forwarded error to extension?",
@@ -441,8 +500,9 @@ export class ExtHostCommands implements ExtHostCommandsShape {
   $getContributedCommandMetadata(): Promise<{
     [id: string]: string | ICommandMetadataDto;
   }> {
-    const result: { [id: string]: string | ICommandMetadata } =
-      Object.create(null);
+    const result: { [id: string]: string | ICommandMetadata } = Object.create(
+      null,
+    ) as Record<string, string | ICommandMetadata>;
     for (const [id, command] of this._commands) {
       const { metadata } = command;
       if (metadata) {
@@ -453,12 +513,12 @@ export class ExtHostCommands implements ExtHostCommandsShape {
   }
 }
 
-export interface IExtHostCommands extends ExtHostCommands {}
+export type IExtHostCommands = ExtHostCommands;
 export const IExtHostCommands =
   createDecorator<IExtHostCommands>("IExtHostCommands");
 
 export class CommandsConverter
-  implements extHostTypeConverter.Command.ICommandsConverter
+  implements extHostTypeConverter.ICommandsConverter
 {
   readonly delegatingCommandId: string = `__vsc${generateUuid()}`;
   private readonly _cache = new Map<string, vscode.Command>();
@@ -473,7 +533,7 @@ export class CommandsConverter
     this._commands.registerCommand(
       true,
       this.delegatingCommandId,
-      this._executeConvertedCommand,
+      this._executeConvertedCommand.bind(this),
       this,
     );
   }
@@ -563,12 +623,14 @@ export class CommandsConverter
 
     if (!actualCmd) {
       return Promise.reject(
-        `Actual command not found, wanted to execute ${args[0]}`,
+        new Error(
+          `Actual command not found, wanted to execute ${String(args[0])}`,
+        ),
       );
     }
     return this._commands.executeCommand(
       actualCmd.command,
-      ...(actualCmd.arguments || []),
+      ...((actualCmd.arguments || []) as unknown[]),
     );
   }
 }
@@ -621,7 +683,7 @@ export class ApiCommandArgument<V, O = V> {
     return new ApiCommandArgument(
       `${element.name}_array`,
       `Array of ${element.name}, ${element.description}`,
-      (v: unknown) => Array.isArray(v) && v.every((e) => element.validate(e)),
+      (v: unknown) => Array.isArray(v) && v.every(element.validate),
       (v: T[]) => v.map((e) => element.convert(e)),
     );
   }
@@ -695,7 +757,7 @@ export class ApiCommandResult<V, O = V> {
     readonly description: string,
     readonly convert: (
       v: V,
-      apiArgs: any[],
+      apiArgs: unknown[],
       cmdConverter: CommandsConverter,
     ) => O,
   ) {}
@@ -706,7 +768,19 @@ export class ApiCommand {
     readonly id: string,
     readonly internalId: string,
     readonly description: string,
-    readonly args: ApiCommandArgument<any, any>[],
-    readonly result: ApiCommandResult<any, any>,
+    readonly args: {
+      name: string;
+      description: string;
+      validate(value: unknown): boolean;
+      convert(value: unknown): unknown;
+    }[],
+    readonly result: {
+      description: string;
+      convert(
+        value: unknown,
+        args: unknown[],
+        converter: CommandsConverter,
+      ): unknown;
+    },
   ) {}
 }

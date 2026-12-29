@@ -39,7 +39,7 @@ export class ExtHostUrls implements ExtHostUrlsShape {
     const extensionId = extension.identifier;
     if (this.handles.has(extensionId)) {
       throw new Error(
-        `Protocol handler already registered for extension ${extensionId}`,
+        `Protocol handler already registered for extension ${extensionId.value}`,
       );
     }
 
@@ -81,7 +81,7 @@ export class ExtHostUrls implements ExtHostUrlsShape {
   }
 }
 
-export interface IExtHostUrlsService extends ExtHostUrls {}
+export type IExtHostUrlsService = ExtHostUrls;
 export const IExtHostUrlsService = createDecorator<IExtHostUrlsService>(
   "IExtHostUrlsService",
 );

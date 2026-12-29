@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -76,9 +77,11 @@ export class ExtHostSpeech implements ExtHostSpeechShape {
     );
   }
 
-  async $cancelSpeechToTextSession(session: number): Promise<void> {
-    this.sessions.get(session)?.dispose(true);
-    this.sessions.delete(session);
+  $cancelSpeechToTextSession(session: number): Promise<void> {
+    return asPromise(() => {
+      this.sessions.get(session)?.dispose(true);
+      this.sessions.delete(session);
+    });
   }
 
   async $createTextToSpeechSession(
@@ -120,14 +123,18 @@ export class ExtHostSpeech implements ExtHostSpeechShape {
     );
   }
 
-  async $synthesizeSpeech(session: number, text: string): Promise<void> {
-    this.synthesizers.get(session)?.synthesize(text);
+  $synthesizeSpeech(session: number, text: string): Promise<void> {
+    return asPromise(() => {
+      this.synthesizers.get(session)?.synthesize(text);
+    });
   }
 
-  async $cancelTextToSpeechSession(session: number): Promise<void> {
-    this.sessions.get(session)?.dispose(true);
-    this.sessions.delete(session);
-    this.synthesizers.delete(session);
+  $cancelTextToSpeechSession(session: number): Promise<void> {
+    return asPromise(() => {
+      this.sessions.get(session)?.dispose(true);
+      this.sessions.delete(session);
+      this.synthesizers.delete(session);
+    });
   }
 
   async $createKeywordRecognitionSession(
@@ -165,9 +172,11 @@ export class ExtHostSpeech implements ExtHostSpeechShape {
     );
   }
 
-  async $cancelKeywordRecognitionSession(session: number): Promise<void> {
-    this.sessions.get(session)?.dispose(true);
-    this.sessions.delete(session);
+  $cancelKeywordRecognitionSession(session: number): Promise<void> {
+    return asPromise(() => {
+      this.sessions.get(session)?.dispose(true);
+      this.sessions.delete(session);
+    });
   }
 
   async $createVoiceLiveSession(

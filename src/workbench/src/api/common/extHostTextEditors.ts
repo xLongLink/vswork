@@ -24,10 +24,7 @@ import {
   TextEditorDecorationType,
 } from "./extHostTextEditor.js";
 import * as TypeConverters from "./extHostTypeConverters.js";
-import {
-  TextEditorSelectionChangeKind,
-  TextEditorChangeKind,
-} from "./extHostTypes.js";
+import { selectionChangeKind, TextEditorChangeKind } from "./extHostTypes.js";
 import * as vscode from "vscode";
 
 export class ExtHostEditors extends Disposable implements ExtHostEditorsShape {
@@ -222,9 +219,7 @@ export class ExtHostEditors extends Disposable implements ExtHostEditorsShape {
       });
     }
     if (data.selections) {
-      const kind = TextEditorSelectionChangeKind.fromValue(
-        data.selections.source,
-      );
+      const kind = selectionChangeKind.fromValue(data.selections.source);
       const selections = data.selections.selections.map(
         TypeConverters.Selection.to,
       );
@@ -280,7 +275,7 @@ export class ExtHostEditors extends Disposable implements ExtHostEditorsShape {
       return;
     }
 
-    const that = this;
+    const extHostDocumentsAndEditors = this._extHostDocumentsAndEditors;
     const result = diffInformation.map((diff) => {
       const original = URI.revive(diff.original);
       const modified = URI.revive(diff.modified);
@@ -321,8 +316,7 @@ export class ExtHostEditors extends Disposable implements ExtHostEditorsShape {
         modified,
         changes,
         get isStale(): boolean {
-          const document =
-            that._extHostDocumentsAndEditors.getDocument(modified);
+          const document = extHostDocumentsAndEditors.getDocument(modified);
           return document?.version !== diff.documentVersion;
         },
       });

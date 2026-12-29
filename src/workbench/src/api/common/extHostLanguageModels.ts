@@ -5,6 +5,7 @@
 
 import type * as vscode from "vscode";
 import {
+  asPromise,
   AsyncIterableProducer,
   AsyncIterableSource,
   RunOnceScheduler,
@@ -63,7 +64,7 @@ import * as typeConvert from "./extHostTypeConverters.js";
 import * as extHostTypes from "./extHostTypes.js";
 import { ChatAgentLocation } from "../../contrib/chat/common/constants.js";
 
-export interface IExtHostLanguageModels extends ExtHostLanguageModels {}
+export type IExtHostLanguageModels = ExtHostLanguageModels;
 
 export const IExtHostLanguageModels = createDecorator<IExtHostLanguageModels>(
   "IExtHostLanguageModels",
@@ -102,10 +103,8 @@ class LanguageModelResponse {
   private _isDone: boolean = false;
 
   constructor() {
-    const that = this;
-
     const [stream1, stream2] = AsyncIterableProducer.tee(
-      that._defaultStream.asyncIterable,
+      this._defaultStream.asyncIterable,
     );
 
     this.apiObject = {
@@ -154,7 +153,7 @@ class LanguageModelResponse {
         out = new extHostTypes.LanguageModelToolCallPart(
           part.toolCallId,
           part.name,
-          part.parameters,
+          part.parameters as object,
         );
       }
       lmResponseParts.push(out);
@@ -414,7 +413,7 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
     return modelMetadataAndIdentifier;
   }
 
-  async $startChatRequest(
+  $startChatRequest(
     modelId: string,
     requestId: number,
     from: ExtensionIdentifier | undefined,
@@ -422,153 +421,161 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
     options: ILanguageModelChatRequestOptions,
     token: CancellationToken,
   ): Promise<void> {
-    const knownModel = this._localModels.get(modelId);
-    if (!knownModel) {
-      throw new Error("Model not found");
-    }
+    return asPromise(() => {
+      const knownModel = this._localModels.get(modelId);
+      if (!knownModel) {
+        throw new Error("Model not found");
+      }
 
-    const data = this._languageModelProviders.get(knownModel.metadata.vendor);
-    if (!data) {
-      throw new Error(
-        `Language model provider for '${knownModel.metadata.id}' not found.`,
+      const data = this._languageModelProviders.get(knownModel.metadata.vendor);
+      if (!data) {
+        throw new Error(
+          `Language model provider for '${knownModel.metadata.id}' not found.`,
+        );
+      }
+
+      // Create a local CTS so the provider's token can be cancelled via
+      // $cancelLanguageModelChatRequest even after the RPC cancel handler
+      // for the original token has been removed.
+      const cts = new CancellationTokenSource(token);
+      this._pendingCancelCTS.set(requestId, cts);
+
+      const providerToken = cts.token;
+
+      const queue: IChatResponsePart[] = [];
+      const sendNow = () => {
+        if (queue.length > 0) {
+          this._proxy
+            .$reportResponsePart(
+              requestId,
+              new SerializableObjectWithBuffers(queue),
+            )
+            ?.catch(onUnexpectedError);
+          queue.length = 0;
+        }
+      };
+      const queueScheduler = new RunOnceScheduler(sendNow, 30);
+      const sendSoon = (part: IChatResponsePart) => {
+        const newLen = queue.push(part);
+        // flush/send if things pile up more than expected
+        if (newLen > 30) {
+          sendNow();
+          queueScheduler.cancel();
+        } else {
+          queueScheduler.schedule();
+        }
+      };
+
+      const progress = new Progress<
+        | vscode.LanguageModelTextPart
+        | vscode.LanguageModelToolCallPart
+        | vscode.LanguageModelDataPart
+        | vscode.LanguageModelThinkingPart
+      >((fragment) =>
+        asPromise(() => {
+          if (providerToken.isCancellationRequested) {
+            this._logService.warn(
+              `[CHAT](${data.extension.identifier.value}) CANNOT send progress because the REQUEST IS CANCELLED`,
+            );
+            return;
+          }
+
+          let part: IChatResponsePart | undefined;
+          if (fragment instanceof extHostTypes.LanguageModelToolCallPart) {
+            part = {
+              type: "tool_use",
+              name: fragment.name,
+              parameters: fragment.input,
+              toolCallId: fragment.callId,
+            };
+          } else if (fragment instanceof extHostTypes.LanguageModelTextPart) {
+            part = {
+              type: "text",
+              value: fragment.value,
+              audience: fragment.audience,
+            };
+          } else if (fragment instanceof extHostTypes.LanguageModelDataPart) {
+            part = {
+              type: "data",
+              mimeType: fragment.mimeType,
+              data: VSBuffer.wrap(fragment.data),
+              audience: fragment.audience,
+            };
+          } else if (
+            fragment instanceof extHostTypes.LanguageModelThinkingPart
+          ) {
+            part = {
+              type: "thinking",
+              value: fragment.value,
+              id: fragment.id,
+              metadata: fragment.metadata,
+            };
+          }
+
+          if (!part) {
+            this._logService.warn(
+              `[CHAT](${data.extension.identifier.value}) UNKNOWN part ${JSON.stringify(fragment)}`,
+            );
+            return;
+          }
+
+          sendSoon(part);
+        }),
       );
-    }
 
-    // Create a local CTS so the provider's token can be cancelled via
-    // $cancelLanguageModelChatRequest even after the RPC cancel handler
-    // for the original token has been removed.
-    const cts = new CancellationTokenSource(token);
-    this._pendingCancelCTS.set(requestId, cts);
+      let value: unknown;
 
-    const providerToken = cts.token;
-
-    const queue: IChatResponsePart[] = [];
-    const sendNow = () => {
-      if (queue.length > 0) {
-        this._proxy
-          .$reportResponsePart(
-            requestId,
-            new SerializableObjectWithBuffers(queue),
-          )
-          ?.catch(onUnexpectedError);
-        queue.length = 0;
-      }
-    };
-    const queueScheduler = new RunOnceScheduler(sendNow, 30);
-    const sendSoon = (part: IChatResponsePart) => {
-      const newLen = queue.push(part);
-      // flush/send if things pile up more than expected
-      if (newLen > 30) {
-        sendNow();
-        queueScheduler.cancel();
-      } else {
-        queueScheduler.schedule();
-      }
-    };
-
-    const progress = new Progress<
-      | vscode.LanguageModelTextPart
-      | vscode.LanguageModelToolCallPart
-      | vscode.LanguageModelDataPart
-      | vscode.LanguageModelThinkingPart
-    >(async (fragment) => {
-      if (providerToken.isCancellationRequested) {
-        this._logService.warn(
-          `[CHAT](${data.extension.identifier.value}) CANNOT send progress because the REQUEST IS CANCELLED`,
+      try {
+        value = data.provider.provideLanguageModelChatResponse(
+          knownModel.info,
+          messages.value.map(typeConvert.LanguageModelChatMessage2.to),
+          // todo@connor4312: move `core` -> `undefined` after 1.111 Insiders is out
+          {
+            ...options,
+            modelOptions: options.modelOptions ?? {},
+            modelConfiguration: options.configuration,
+            requestInitiator: from ? ExtensionIdentifier.toKey(from) : "core",
+            toolMode:
+              (options.toolMode as
+                vscode.LanguageModelChatToolMode | undefined) ??
+              extHostTypes.LanguageModelChatToolMode.Auto,
+            includeEncryptedThinking: options.includeEncryptedThinking,
+          },
+          progress,
+          providerToken,
         );
-        return;
+      } catch (err) {
+        // synchronously failed; rate limits are reported like rejections so `retryAfter` survives RPC
+        if (!(
+          err instanceof extHostTypes.LanguageModelError &&
+          err.code === extHostTypes.LanguageModelError.RateLimited.name
+        )) {
+          this._pendingCancelCTS.deleteAndDispose(requestId);
+          throw err;
+        }
+        value = Promise.reject(err);
       }
 
-      let part: IChatResponsePart | undefined;
-      if (fragment instanceof extHostTypes.LanguageModelToolCallPart) {
-        part = {
-          type: "tool_use",
-          name: fragment.name,
-          parameters: fragment.input,
-          toolCallId: fragment.callId,
-        };
-      } else if (fragment instanceof extHostTypes.LanguageModelTextPart) {
-        part = {
-          type: "text",
-          value: fragment.value,
-          audience: fragment.audience,
-        };
-      } else if (fragment instanceof extHostTypes.LanguageModelDataPart) {
-        part = {
-          type: "data",
-          mimeType: fragment.mimeType,
-          data: VSBuffer.wrap(fragment.data),
-          audience: fragment.audience,
-        };
-      } else if (fragment instanceof extHostTypes.LanguageModelThinkingPart) {
-        part = {
-          type: "thinking",
-          value: fragment.value,
-          id: fragment.id,
-          metadata: fragment.metadata,
-        };
-      }
-
-      if (!part) {
-        this._logService.warn(
-          `[CHAT](${data.extension.identifier.value}) UNKNOWN part ${JSON.stringify(fragment)}`,
-        );
-        return;
-      }
-
-      sendSoon(part);
-    });
-
-    let value: unknown;
-
-    try {
-      value = data.provider.provideLanguageModelChatResponse(
-        knownModel.info,
-        messages.value.map(typeConvert.LanguageModelChatMessage2.to),
-        // todo@connor4312: move `core` -> `undefined` after 1.111 Insiders is out
-        {
-          ...options,
-          modelOptions: options.modelOptions ?? {},
-          modelConfiguration: options.configuration,
-          requestInitiator: from ? ExtensionIdentifier.toKey(from) : "core",
-          toolMode:
-            options.toolMode ?? extHostTypes.LanguageModelChatToolMode.Auto,
-          includeEncryptedThinking: options.includeEncryptedThinking,
+      Promise.resolve(value).then(
+        () => {
+          sendNow();
+          this._pendingCancelCTS.deleteAndDispose(requestId);
+          this._proxy
+            .$reportResponseDone(requestId, undefined)
+            ?.catch(onUnexpectedError);
         },
-        progress,
-        providerToken,
+        (err) => {
+          sendNow();
+          this._pendingCancelCTS.deleteAndDispose(requestId);
+          this._proxy
+            .$reportResponseDone(
+              requestId,
+              extHostTypes.serializeLanguageModelError(err),
+            )
+            ?.catch(onUnexpectedError);
+        },
       );
-    } catch (err) {
-      // synchronously failed; rate limits are reported like rejections so `retryAfter` survives RPC
-      if (!(
-        err instanceof extHostTypes.LanguageModelError &&
-        err.code === extHostTypes.LanguageModelError.RateLimited.name
-      )) {
-        this._pendingCancelCTS.deleteAndDispose(requestId);
-        throw err;
-      }
-      value = Promise.reject(err);
-    }
-
-    Promise.resolve(value).then(
-      () => {
-        sendNow();
-        this._pendingCancelCTS.deleteAndDispose(requestId);
-        this._proxy
-          .$reportResponseDone(requestId, undefined)
-          ?.catch(onUnexpectedError);
-      },
-      (err) => {
-        sendNow();
-        this._pendingCancelCTS.deleteAndDispose(requestId);
-        this._proxy
-          .$reportResponseDone(
-            requestId,
-            extHostTypes.serializeLanguageModelError(err),
-          )
-          ?.catch(onUnexpectedError);
-      },
-    );
+    });
   }
 
   //#region --- token counting
@@ -704,8 +711,9 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
       await this._fakeAuthPopulate(model.metadata);
     }
 
-    const that = this;
-    const apiObject: vscode.LanguageModelChat = {
+    const createLanguageModelChat = (
+      owner: this,
+    ): vscode.LanguageModelChat => ({
       id: model.info.id,
       vendor: model.metadata.vendor,
       family: model.info.family,
@@ -734,20 +742,20 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
       },
       maxInputTokens: model.metadata.maxInputTokens,
       countTokens(text, token) {
-        if (!that._localModels.has(modelId)) {
+        if (!owner._localModels.has(modelId)) {
           throw extHostTypes.LanguageModelError.NotFound(modelId);
         }
-        return that._computeTokenLength(
+        return owner._computeTokenLength(
           modelId,
           text,
           token ?? CancellationToken.None,
         );
       },
       sendRequest(messages, options, token) {
-        if (!that._localModels.has(modelId)) {
+        if (!owner._localModels.has(modelId)) {
           throw extHostTypes.LanguageModelError.NotFound(modelId);
         }
-        return that._sendChatRequest(
+        return owner._sendChatRequest(
           extension,
           modelId,
           messages,
@@ -755,7 +763,8 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
           token ?? CancellationToken.None,
         );
       },
-    };
+    });
+    const apiObject: vscode.LanguageModelChat = createLanguageModelChat(this);
 
     Object.freeze(apiObject);
     return apiObject;
@@ -846,7 +855,13 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
       // later the response can fail as well. Those failures are communicated via the stream-object
       this._pendingRequest.delete(requestId);
       this._pendingCancelCTS.deleteAndDispose(requestId);
-      throw extHostTypes.LanguageModelError.tryDeserialize(error) ?? error;
+      const deserialized = extHostTypes.LanguageModelError.tryDeserialize(
+        error as Parameters<
+          typeof extHostTypes.LanguageModelError.tryDeserialize
+        >[0],
+      );
+      if (deserialized) throw deserialized;
+      throw error;
     }
 
     return res.apiObject;
@@ -869,42 +884,46 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
     return internalMessages;
   }
 
-  async $acceptResponsePart(
+  $acceptResponsePart(
     requestId: number,
     chunk: SerializableObjectWithBuffers<
       IChatResponsePart | IChatResponsePart[]
     >,
   ): Promise<void> {
-    const data = this._pendingRequest.get(requestId);
-    if (data) {
-      data.res.handleResponsePart(chunk.value);
-    }
+    return asPromise(() => {
+      const data = this._pendingRequest.get(requestId);
+      if (data) {
+        data.res.handleResponsePart(chunk.value);
+      }
+    });
   }
 
   $onChatModelsChange(): void {
     this._onDidChangeProviders.fire();
   }
 
-  async $acceptResponseDone(
+  $acceptResponseDone(
     requestId: number,
     error: SerializedError | undefined,
   ): Promise<void> {
-    const data = this._pendingRequest.get(requestId);
-    if (!data) {
-      return;
-    }
-    this._pendingRequest.delete(requestId);
-    this._pendingCancelCTS.deleteAndDispose(requestId);
-    if (error) {
-      // we error the stream because that's the only way to signal
-      // that the request has failed
-      data.res.reject(
-        extHostTypes.LanguageModelError.tryDeserialize(error) ??
-          transformErrorFromSerialization(error),
-      );
-    } else {
-      data.res.resolve();
-    }
+    return asPromise(() => {
+      const data = this._pendingRequest.get(requestId);
+      if (!data) {
+        return;
+      }
+      this._pendingRequest.delete(requestId);
+      this._pendingCancelCTS.deleteAndDispose(requestId);
+      if (error) {
+        // we error the stream because that's the only way to signal
+        // that the request has failed
+        data.res.reject(
+          extHostTypes.LanguageModelError.tryDeserialize(error) ??
+            transformErrorFromSerialization(error),
+        );
+      } else {
+        data.res.resolve();
+      }
+    });
   }
 
   // BIG HACK: Using AuthenticationProviders to check access to Language Models
@@ -987,7 +1006,7 @@ export class ExtHostLanguageModels implements ExtHostLanguageModelsShape {
         );
       } catch (err) {
         this._logService.error("Fake Auth request failed");
-        this._logService.error(err);
+        this._logService.error(err instanceof Error ? err : String(err));
       }
     }
   }

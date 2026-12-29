@@ -65,12 +65,13 @@ import {
   isCancellationError,
 } from "@vswork/core/common/errors.js";
 import {
+  asPromise,
   raceCancellationError,
   SequencerByKey,
 } from "@vswork/core/common/async.js";
 import { XaaifyAuthProvider } from "./extHostXaaAuthProvider.js";
 
-export interface IExtHostAuthentication extends ExtHostAuthentication {}
+export type IExtHostAuthentication = ExtHostAuthentication;
 export const IExtHostAuthentication = createDecorator<IExtHostAuthentication>(
   "IExtHostAuthentication",
 );
@@ -452,13 +453,15 @@ export class ExtHostAuthentication implements ExtHostAuthenticationShape {
   }
 
   $onDidUnregisterAuthenticationProvider(id: string): Promise<void> {
-    return this._providerOperations.queue(id, async () => {
-      const providerData = this._authenticationProviders.get(id);
-      if (providerData) {
-        providerData.disposable?.dispose();
-        this._authenticationProviders.delete(id);
-      }
-    });
+    return this._providerOperations.queue(id, () =>
+      asPromise(() => {
+        const providerData = this._authenticationProviders.get(id);
+        if (providerData) {
+          providerData.disposable?.dispose();
+          this._authenticationProviders.delete(id);
+        }
+      }),
+    );
   }
 
   async $registerDynamicAuthProvider(
@@ -483,7 +486,7 @@ export class ExtHostAuthentication implements ExtHostAuthenticationShape {
           clientSecret = registration.client_secret;
         } catch (err) {
           this._logService.warn(
-            `Dynamic registration failed for ${authorizationServer.toString()}: ${err.message}. Prompting user for client ID and client secret...`,
+            `Dynamic registration failed for ${authorizationServer.toString()}: ${err instanceof Error ? err.message : String(err)}. Prompting user for client ID and client secret...`,
           );
         }
       }
@@ -642,15 +645,17 @@ export class ExtHostAuthentication implements ExtHostAuthenticationShape {
     return provider.id;
   }
 
-  async $onDidChangeDynamicAuthProviderTokens(
+  $onDidChangeDynamicAuthProviderTokens(
     authProviderId: string,
     clientId: string,
     tokens: IAuthorizationToken[],
   ): Promise<void> {
-    this._onDidDynamicAuthProviderTokensChange.fire({
-      authProviderId,
-      clientId,
-      tokens,
+    return asPromise(() => {
+      this._onDidDynamicAuthProviderTokensChange.fire({
+        authProviderId,
+        clientId,
+        tokens,
+      });
     });
   }
 }
@@ -1002,28 +1007,30 @@ export class DynamicAuthProvider implements vscode.AuthenticationProvider {
     return session;
   }
 
-  async removeSession(sessionId: string): Promise<void> {
-    this._logger.info(`Removing session with id: ${sessionId}`);
-    const session = this._tokenStore.sessions.find(
-      (session) => session.id === sessionId,
-    );
-    if (!session) {
-      this._logger.error(`Session with id ${sessionId} not found`);
-      return;
-    }
-    const token = this._tokenStore.tokens.find(
-      (token) => token.access_token === session.accessToken,
-    );
-    if (!token) {
-      this._logger.error(
-        `Failed to retrieve token for removed session: ${session.id}`,
+  removeSession(sessionId: string): Promise<void> {
+    return asPromise(() => {
+      this._logger.info(`Removing session with id: ${sessionId}`);
+      const session = this._tokenStore.sessions.find(
+        (session) => session.id === sessionId,
       );
-      return;
-    }
-    this._tokenStore.update({ added: [], removed: [token] });
-    this._logger.info(
-      `Removed token for session: ${session.id} with scopes: ${session.scopes.join(" ")}`,
-    );
+      if (!session) {
+        this._logger.error(`Session with id ${sessionId} not found`);
+        return;
+      }
+      const token = this._tokenStore.tokens.find(
+        (token) => token.access_token === session.accessToken,
+      );
+      if (!token) {
+        this._logger.error(
+          `Failed to retrieve token for removed session: ${session.id}`,
+        );
+        return;
+      }
+      this._tokenStore.update({ added: [], removed: [token] });
+      this._logger.info(
+        `Removed token for session: ${session.id} with scopes: ${session.scopes.join(" ")}`,
+      );
+    });
   }
 
   dispose(): void {
@@ -1055,7 +1062,9 @@ export class DynamicAuthProvider implements vscode.AuthenticationProvider {
     try {
       state = await this._extHostUrls.createAppUri(callbackUri);
     } catch (error) {
-      throw new Error(`Failed to create external URI: ${error}`);
+      throw new Error(`Failed to create external URI: ${error}`, {
+        cause: error,
+      });
     }
 
     // Prepare the authorization request URL
@@ -1115,7 +1124,9 @@ export class DynamicAuthProvider implements vscode.AuthenticationProvider {
         throw err;
       }
       this._logger.error(`Failed to receive authorization code: ${err}`);
-      throw new Error(`Failed to receive authorization code: ${err}`);
+      throw new Error(`Failed to receive authorization code: ${err}`, {
+        cause: err,
+      });
     }
     this._logger.info(`Authorization code received for scopes: ${scopeString}`);
 
@@ -1209,6 +1220,7 @@ export class DynamicAuthProvider implements vscode.AuthenticationProvider {
       );
       throw new Error(
         `Failed to exchange authorization code for token: ${err}`,
+        { cause: err },
       );
     }
 
@@ -1219,7 +1231,7 @@ export class DynamicAuthProvider implements vscode.AuthenticationProvider {
       );
     }
 
-    const result = await response.json();
+    const result: unknown = await response.json();
     if (isAuthorizationTokenResponse(result)) {
       this._logger.info(`Successfully exchanged authorization code for token.`);
       return result;
@@ -1281,7 +1293,7 @@ export class DynamicAuthProvider implements vscode.AuthenticationProvider {
       body: tokenRequest.toString(),
     });
 
-    const result = await response.json();
+    const result: unknown = await response.json();
     if (isAuthorizationTokenResponse(result)) {
       return {
         ...result,
@@ -1333,7 +1345,9 @@ export class DynamicAuthProvider implements vscode.AuthenticationProvider {
           this.authorizationServer.toString(),
         );
         if (!clientDetails) {
-          throw new Error("User did not provide client details");
+          throw new Error("User did not provide client details", {
+            cause: err,
+          });
         }
         this._clientId = clientDetails.clientId;
         this._clientSecret = clientDetails.clientSecret;

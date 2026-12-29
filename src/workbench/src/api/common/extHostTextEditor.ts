@@ -110,7 +110,7 @@ class TextEditorEdit {
 
   replace(location: Position | Range | Selection, value: string): void {
     this._throwIfFinalized();
-    let range: Range | null = null;
+    let range: Range | null;
 
     if (location instanceof Position) {
       range = new Range(location, location);
@@ -130,7 +130,7 @@ class TextEditorEdit {
 
   delete(location: Range | Selection): void {
     this._throwIfFinalized();
-    let range: Range | null = null;
+    let range: Range | null;
 
     if (location instanceof Range) {
       range = location;
@@ -189,40 +189,39 @@ export class ExtHostTextEditorOptions {
     this._accept(source);
     this._logService = logService;
 
-    const that = this;
-
-    this.value = {
+    const createValue = (owner: this): typeof this.value => ({
       get tabSize(): number | string {
-        return that._tabSize;
+        return owner._tabSize;
       },
       set tabSize(value: number | string) {
-        that._setTabSize(value);
+        owner._setTabSize(value);
       },
       get indentSize(): number | string {
-        return that._indentSize;
+        return owner._indentSize;
       },
       set indentSize(value: number | string) {
-        that._setIndentSize(value);
+        owner._setIndentSize(value);
       },
       get insertSpaces(): boolean | string {
-        return that._insertSpaces;
+        return owner._insertSpaces;
       },
       set insertSpaces(value: boolean | string) {
-        that._setInsertSpaces(value);
+        owner._setInsertSpaces(value);
       },
       get cursorStyle(): TextEditorCursorStyle {
-        return that._cursorStyle;
+        return owner._cursorStyle;
       },
       set cursorStyle(value: TextEditorCursorStyle) {
-        that._setCursorStyle(value);
+        owner._setCursorStyle(value);
       },
       get lineNumbers(): TextEditorLineNumbersStyle {
-        return that._lineNumbers;
+        return owner._lineNumbers;
       },
       set lineNumbers(value: TextEditorLineNumbersStyle) {
-        that._setLineNumbers(value);
+        owner._setLineNumbers(value);
       },
-    };
+    });
+    this.value = createValue(this);
   }
 
   public _accept(source: IResolvedTextEditorConfiguration): void {
@@ -456,10 +455,10 @@ export class ExtHostTextEditorOptions {
     }
   }
 
-  private _warnOnError(action: string, promise: Promise<any>): void {
+  private _warnOnError(action: string, promise: Promise<unknown>): void {
     promise.catch((err) => {
       this._logService.warn(`ExtHostTextEditorOptions '${action}' failed:'`);
-      this._logService.warn(err);
+      this._logService.warn(String(err));
     });
   }
 }
@@ -495,28 +494,26 @@ export class ExtHostTextEditor {
     this._visibleRanges = visibleRanges;
     this._viewColumn = viewColumn;
 
-    const that = this;
-
-    this.value = Object.freeze({
+    const createValue = (owner: this): typeof this.value => ({
       get document(): vscode.TextDocument {
         return document.value;
       },
-      set document(_value) {
+      set document(_value: vscode.TextEditor["document"]) {
         throw new ReadonlyError("document");
       },
       // --- selection
       get selection(): Selection {
-        return that._selections && that._selections[0];
+        return owner._selections && owner._selections[0];
       },
       set selection(value: Selection) {
         if (!(value instanceof Selection)) {
           throw illegalArgument("selection");
         }
-        that._selections = [value];
-        that._trySetSelection()?.catch(onUnexpectedError);
+        owner._selections = [value];
+        owner._trySetSelection()?.catch(onUnexpectedError);
       },
       get selections(): Selection[] {
-        return that._selections;
+        return owner._selections;
       },
       set selections(value: Selection[]) {
         if (
@@ -528,33 +525,33 @@ export class ExtHostTextEditor {
         if (value.length === 0) {
           value = [new Selection(0, 0, 0, 0)];
         }
-        that._selections = value;
-        that._trySetSelection()?.catch(onUnexpectedError);
+        owner._selections = value;
+        owner._trySetSelection()?.catch(onUnexpectedError);
       },
       // --- visible ranges
       get visibleRanges(): Range[] {
-        return that._visibleRanges;
+        return owner._visibleRanges;
       },
       set visibleRanges(_value: Range[]) {
         throw new ReadonlyError("visibleRanges");
       },
       get diffInformation() {
-        return that._diffInformation;
+        return owner._diffInformation;
       },
       // --- options
       get options(): vscode.TextEditorOptions {
-        return that._options.value;
+        return owner._options.value;
       },
       set options(value: vscode.TextEditorOptions) {
-        if (!that._disposed) {
-          that._options.assign(value);
+        if (!owner._disposed) {
+          owner._options.assign(value);
         }
       },
       // --- view column
       get viewColumn(): vscode.ViewColumn | undefined {
-        return that._viewColumn;
+        return owner._viewColumn;
       },
-      set viewColumn(_value) {
+      set viewColumn(_value: vscode.TextEditor["viewColumn"]) {
         throw new ReadonlyError("viewColumn");
       },
       // --- edit
@@ -565,14 +562,14 @@ export class ExtHostTextEditor {
           undoStopAfter: true,
         },
       ): Promise<boolean> {
-        if (that._disposed) {
+        if (owner._disposed) {
           return Promise.reject(
             new Error("TextEditor#edit not possible on closed editors"),
           );
         }
         const edit = new TextEditorEdit(document.value, options);
         callback(edit);
-        return that._applyEdit(edit);
+        return owner._applyEdit(edit);
       },
       // --- snippet edit
       insertSnippet(
@@ -584,7 +581,7 @@ export class ExtHostTextEditor {
           keepWhitespace?: boolean;
         } = { undoStopBefore: true, undoStopAfter: true },
       ): Promise<boolean> {
-        if (that._disposed) {
+        if (owner._disposed) {
           return Promise.reject(
             new Error(
               "TextEditor#insertSnippet not possible on closed editors",
@@ -594,7 +591,7 @@ export class ExtHostTextEditor {
         let ranges: IRange[];
 
         if (!where || (Array.isArray(where) && where.length === 0)) {
-          ranges = that._selections.map((range) =>
+          ranges = owner._selections.map((range) =>
             TypeConverters.Range.from(range),
           );
         } else if (where instanceof Position) {
@@ -615,8 +612,9 @@ export class ExtHostTextEditor {
             if (posOrRange instanceof Range) {
               ranges.push(TypeConverters.Range.from(posOrRange));
             } else {
-              const { lineNumber, column } =
-                TypeConverters.Position.from(posOrRange);
+              const { lineNumber, column } = TypeConverters.Position.from(
+                posOrRange as vscode.Position,
+              );
               ranges.push({
                 startLineNumber: lineNumber,
                 startColumn: column,
@@ -644,17 +642,17 @@ export class ExtHostTextEditor {
         const willBeEmpty = ranges.length === 0;
         if (
           willBeEmpty &&
-          !that._hasDecorationsForKey.has(decorationType.key)
+          !owner._hasDecorationsForKey.has(decorationType.key)
         ) {
           // avoid no-op call to the renderer
           return;
         }
         if (willBeEmpty) {
-          that._hasDecorationsForKey.delete(decorationType.key);
+          owner._hasDecorationsForKey.delete(decorationType.key);
         } else {
-          that._hasDecorationsForKey.add(decorationType.key);
+          owner._hasDecorationsForKey.add(decorationType.key);
         }
-        that
+        owner
           ._runOnProxy(() => {
             if (TypeConverters.isDecorationOptionsArr(ranges)) {
               return _proxy.$trySetDecorations(
@@ -681,7 +679,7 @@ export class ExtHostTextEditor {
           ?.catch(onUnexpectedError);
       },
       revealRange(range: Range, revealType: vscode.TextEditorRevealType): void {
-        that
+        owner
           ._runOnProxy(() =>
             _proxy.$tryRevealRange(
               id,
@@ -703,6 +701,7 @@ export class ExtHostTextEditor {
         return `TextEditor(${this.document.uri.toString()})`;
       },
     });
+    this.value = Object.freeze(createValue(this));
   }
 
   dispose() {
@@ -809,7 +808,7 @@ export class ExtHostTextEditor {
     );
   }
   private _runOnProxy(
-    callback: () => Promise<any>,
+    callback: () => Promise<unknown>,
   ): Promise<ExtHostTextEditor | undefined | null> {
     if (this._disposed) {
       this._logService.warn("TextEditor is closed/disposed");
@@ -820,7 +819,7 @@ export class ExtHostTextEditor {
       () => this,
       (err) => {
         if (!(err instanceof Error && err.name === "DISPOSED")) {
-          this._logService.warn(err);
+          this._logService.warn(String(err));
         }
         return null;
       },

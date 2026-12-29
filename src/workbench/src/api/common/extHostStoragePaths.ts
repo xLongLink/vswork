@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
 import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
 import { IExtHostInitDataService } from "./extHostInitDataService.js";
@@ -20,7 +21,7 @@ export const IExtensionStoragePaths = createDecorator<IExtensionStoragePaths>(
 
 export interface IExtensionStoragePaths {
   readonly _serviceBrand: undefined;
-  whenReady: Promise<any>;
+  whenReady: Promise<unknown>;
   workspaceValue(extension: IExtensionDescription): URI | undefined;
   globalValue(extension: IExtensionDescription): URI;
   onWillDeactivateAll(): void;
@@ -48,8 +49,10 @@ export class ExtensionStoragePaths implements IExtensionStoragePaths {
     );
   }
 
-  protected async _getWorkspaceStorageURI(storageName: string): Promise<URI> {
-    return URI.joinPath(this._environment.workspaceStorageHome, storageName);
+  protected _getWorkspaceStorageURI(storageName: string): Promise<URI> {
+    return asPromise(() =>
+      URI.joinPath(this._environment.workspaceStorageHome, storageName),
+    );
   }
 
   private async _getOrCreateWorkspaceStoragePath(): Promise<URI | undefined> {

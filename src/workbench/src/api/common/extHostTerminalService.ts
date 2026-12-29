@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isMarshalledArgument } from "./extHostCommands.js";
 import type * as vscode from "vscode";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import {
@@ -69,7 +70,7 @@ import {
 } from "@vswork/platform/terminal/common/terminal.js";
 import { TerminalDataBufferer } from "@vswork/platform/terminal/common/terminalDataBuffering.js";
 import { ThemeColor } from "@vswork/core/common/themables.js";
-import { Promises } from "@vswork/core/common/async.js";
+import { asPromise, Promises } from "@vswork/core/common/async.js";
 import { EditorGroupColumn } from "../../services/editor/common/editorGroupColumn.js";
 import {
   TerminalCompletionList,
@@ -205,65 +206,65 @@ export class ExtHostTerminal extends Disposable {
       this._pidPromiseComplete = c;
     });
 
-    const that = this;
-    this.value = {
+    const createValue = (owner: this): typeof this.value => ({
       get name(): string {
-        return that._name || "";
+        return owner._name || "";
       },
       get processId(): Promise<number | undefined> {
-        return that._pidPromise;
+        return owner._pidPromise;
       },
       get creationOptions(): Readonly<
         vscode.TerminalOptions | vscode.ExtensionTerminalOptions
       > {
-        return that._creationOptions;
+        return owner._creationOptions;
       },
       get exitStatus(): vscode.TerminalExitStatus | undefined {
-        return that._exitStatus;
+        return owner._exitStatus;
       },
       get state(): vscode.TerminalState {
-        return that._state;
+        return owner._state;
       },
       get selection(): string | undefined {
-        return that._selection;
+        return owner._selection;
       },
       get shellIntegration(): vscode.TerminalShellIntegration | undefined {
-        return that.shellIntegration;
+        return owner.shellIntegration;
       },
       sendText(text: string, shouldExecute: boolean = true): void {
-        that._checkDisposed();
+        owner._checkDisposed();
         Promise.resolve(
-          that._proxy.$sendText(that._id, text, shouldExecute),
+          owner._proxy.$sendText(owner._id, text, shouldExecute),
         ).catch(onUnexpectedError);
       },
       show(preserveFocus: boolean): void {
-        that._checkDisposed();
-        Promise.resolve(that._proxy.$show(that._id, preserveFocus)).catch(
+        owner._checkDisposed();
+        Promise.resolve(owner._proxy.$show(owner._id, preserveFocus)).catch(
           onUnexpectedError,
         );
       },
       hide(): void {
-        that._checkDisposed();
-        Promise.resolve(that._proxy.$hide(that._id)).catch(onUnexpectedError);
+        owner._checkDisposed();
+        Promise.resolve(owner._proxy.$hide(owner._id)).catch(onUnexpectedError);
       },
       dispose(): void {
-        if (!that._disposed) {
-          that._disposed = true;
-          Promise.resolve(that._proxy.$dispose(that._id)).catch(
+        if (!owner._disposed) {
+          owner._disposed = true;
+          Promise.resolve(owner._proxy.$dispose(owner._id)).catch(
             onUnexpectedError,
           );
         }
       },
       get dimensions(): vscode.TerminalDimensions | undefined {
-        if (that._cols === undefined || that._rows === undefined) {
+        if (owner._cols === undefined || owner._rows === undefined) {
           return undefined;
         }
         return {
-          columns: that._cols,
-          rows: that._rows,
+          columns: owner._cols,
+          rows: owner._rows,
         };
       },
-    };
+    });
+    this.value = createValue(this);
   }
 
   override dispose(): void {
@@ -461,7 +462,11 @@ class ExtHostPseudoterminal
   public get onProcessReady(): Event<IProcessReadyEvent> {
     return this._onProcessReady.event;
   }
-  private readonly _onDidChangeProperty = new Emitter<IProcessProperty>();
+  private readonly _onDidChangeProperty = new Emitter<
+    IProcessProperty<
+      ProcessPropertyType.OverrideDimensions | ProcessPropertyType.Title
+    >
+  >();
   public readonly onDidChangeProperty = this._onDidChangeProperty.event;
   private readonly _onProcessExit = new Emitter<number | undefined>();
   public readonly onProcessExit: Event<number | undefined> =
@@ -484,7 +489,7 @@ class ExtHostPseudoterminal
     value: IProcessPropertyMap[T],
   ): Promise<void> {
     throw new Error(
-      `updateProperty is not suppported in extension owned terminals. property: ${property}, value: ${value}`,
+      `updateProperty is not suppported in extension owned terminals. property: ${property}, value: ${typeof value === "object" ? JSON.stringify(value) : String(value)}`,
     );
   }
 
@@ -677,7 +682,9 @@ export abstract class BaseExtHostTerminalService
   ) {
     super();
     this._proxy = extHostRpc.getProxy(MainContext.MainThreadTerminalService);
-    this._bufferer = new TerminalDataBufferer(this._proxy.$sendProcessData);
+    this._bufferer = new TerminalDataBufferer(
+      this._proxy.$sendProcessData.bind(this._proxy),
+    );
     Promise.resolve(
       this._proxy.$registerProcessSupport(supportsProcesses),
     ).catch(onUnexpectedError);
@@ -686,23 +693,22 @@ export abstract class BaseExtHostTerminalService
         const deserialize = (arg: ISerializedTerminalInstanceContext) => {
           return this.getTerminalById(arg.instanceId)?.value;
         };
-        switch (arg?.$mid) {
-          case MarshalledId.TerminalContext:
-            return deserialize(arg);
-          default: {
-            // Do array transformation in place as this is a hot path
-            if (Array.isArray(arg)) {
-              for (let i = 0; i < arg.length; i++) {
-                if (arg[i].$mid === MarshalledId.TerminalContext) {
-                  arg[i] = deserialize(arg[i]);
-                } else {
-                  // Probably something else, so exit early
-                  break;
-                }
+        if (isMarshalledArgument(arg, MarshalledId.TerminalContext))
+          return deserialize(arg);
+        {
+          // Do array transformation in place as this is a hot path
+          if (Array.isArray(arg)) {
+            for (let i = 0; i < arg.length; i++) {
+              const item: unknown = arg[i];
+              if (isMarshalledArgument(item, MarshalledId.TerminalContext)) {
+                arg[i] = deserialize(item);
+              } else {
+                // Probably something else, so exit early
+                break;
               }
             }
-            return arg;
           }
+          return arg;
         }
       },
     });
@@ -814,101 +820,112 @@ export abstract class BaseExtHostTerminalService
     this._setupExtHostProcessListeners(id, p);
   }
 
-  public async $acceptActiveTerminalChanged(id: number | null): Promise<void> {
-    const original = this._activeTerminal;
-    if (id === null) {
-      this._activeTerminal = undefined;
-      if (original !== this._activeTerminal) {
-        this._onDidChangeActiveTerminal.fire(this._activeTerminal);
+  public $acceptActiveTerminalChanged(id: number | null): Promise<void> {
+    return asPromise(() => {
+      const original = this._activeTerminal;
+      if (id === null) {
+        this._activeTerminal = undefined;
+        if (original !== this._activeTerminal) {
+          this._onDidChangeActiveTerminal.fire(this._activeTerminal);
+        }
+        return;
       }
-      return;
-    }
-    const terminal = this.getTerminalById(id);
-    if (terminal) {
-      this._activeTerminal = terminal;
-      if (original !== this._activeTerminal) {
-        this._onDidChangeActiveTerminal.fire(this._activeTerminal.value);
+      const terminal = this.getTerminalById(id);
+      if (terminal) {
+        this._activeTerminal = terminal;
+        if (original !== this._activeTerminal) {
+          this._onDidChangeActiveTerminal.fire(this._activeTerminal.value);
+        }
       }
-    }
+    });
   }
 
-  public async $acceptTerminalProcessData(
-    id: number,
-    data: string,
-  ): Promise<void> {
-    const terminal = this.getTerminalById(id);
-    if (terminal) {
-      this._onDidWriteTerminalData.fire({ terminal: terminal.value, data });
-    }
+  public $acceptTerminalProcessData(id: number, data: string): Promise<void> {
+    return asPromise(() => {
+      const terminal = this.getTerminalById(id);
+      if (terminal) {
+        this._onDidWriteTerminalData.fire({ terminal: terminal.value, data });
+      }
+    });
   }
 
-  public async $acceptTerminalDimensions(
+  public $acceptTerminalDimensions(
     id: number,
     cols: number,
     rows: number,
   ): Promise<void> {
-    const terminal = this.getTerminalById(id);
-    if (terminal) {
-      if (terminal.setDimensions(cols, rows)) {
-        this._onDidChangeTerminalDimensions.fire({
-          terminal: terminal.value,
-          dimensions: terminal.value.dimensions as vscode.TerminalDimensions,
-        });
+    return asPromise(() => {
+      const terminal = this.getTerminalById(id);
+      if (terminal) {
+        if (terminal.setDimensions(cols, rows)) {
+          this._onDidChangeTerminalDimensions.fire({
+            terminal: terminal.value,
+            dimensions: terminal.value.dimensions as vscode.TerminalDimensions,
+          });
+        }
       }
-    }
+    });
   }
 
-  public async $acceptDidExecuteCommand(
+  public $acceptDidExecuteCommand(
     id: number,
     command: ITerminalCommandDto,
   ): Promise<void> {
-    const terminal = this.getTerminalById(id);
-    if (terminal) {
-      this._onDidExecuteCommand.fire({ terminal: terminal.value, ...command });
-    }
+    return asPromise(() => {
+      const terminal = this.getTerminalById(id);
+      if (terminal) {
+        this._onDidExecuteCommand.fire({
+          terminal: terminal.value,
+          ...command,
+        });
+      }
+    });
   }
 
-  public async $acceptTerminalMaximumDimensions(
+  public $acceptTerminalMaximumDimensions(
     id: number,
     cols: number,
     rows: number,
   ): Promise<void> {
-    // Extension pty terminal only - when virtual process resize fires it means that the
-    // terminal's maximum dimensions changed
-    this._terminalProcesses.get(id)?.resize(cols, rows);
+    return asPromise(() => {
+      // Extension pty terminal only - when virtual process resize fires it means that the
+      // terminal's maximum dimensions changed
+      this._terminalProcesses.get(id)?.resize(cols, rows);
+    });
   }
 
-  public async $acceptTerminalTitleChange(
-    id: number,
-    name: string,
-  ): Promise<void> {
-    const terminal = this.getTerminalById(id);
-    if (terminal) {
-      terminal.name = name;
-    }
+  public $acceptTerminalTitleChange(id: number, name: string): Promise<void> {
+    return asPromise(() => {
+      const terminal = this.getTerminalById(id);
+      if (terminal) {
+        terminal.name = name;
+      }
+    });
   }
 
-  public async $acceptTerminalClosed(
+  public $acceptTerminalClosed(
     id: number,
     exitCode: number | undefined,
     exitReason: TerminalExitReason,
   ): Promise<void> {
-    this._cleanUpTerminalProcess(id);
+    return asPromise(() => {
+      this._cleanUpTerminalProcess(id);
 
-    // Release any cached terminal links and cancel in-flight link providers for this terminal
-    this._terminalLinkCache.delete(id);
-    const cancellationSource = this._terminalLinkCancellationSource.get(id);
-    if (cancellationSource) {
-      this._terminalLinkCancellationSource.delete(id);
-      cancellationSource.dispose(true);
-    }
+      // Release any cached terminal links and cancel in-flight link providers for this terminal
+      this._terminalLinkCache.delete(id);
+      const cancellationSource = this._terminalLinkCancellationSource.get(id);
+      if (cancellationSource) {
+        this._terminalLinkCancellationSource.delete(id);
+        cancellationSource.dispose(true);
+      }
 
-    const index = this._getTerminalObjectIndexById(this._terminals, id);
-    if (index !== null) {
-      const terminal = this._terminals.splice(index, 1)[0];
-      terminal.setExitStatus(exitCode, exitReason);
-      this._onDidCloseTerminal.fire(terminal.value);
-    }
+      const index = this._getTerminalObjectIndexById(this._terminals, id);
+      if (index !== null) {
+        const terminal = this._terminals.splice(index, 1)[0];
+        terminal.setExitStatus(exitCode, exitReason);
+        this._onDidCloseTerminal.fire(terminal.value);
+      }
+    });
   }
 
   public $acceptTerminalOpened(
@@ -955,12 +972,14 @@ export abstract class BaseExtHostTerminalService
     terminal.isOpen = true;
   }
 
-  public async $acceptTerminalProcessId(
+  public $acceptTerminalProcessId(
     id: number,
     processId: number,
   ): Promise<void> {
-    const terminal = this.getTerminalById(id);
-    terminal?._setProcessId(processId);
+    return asPromise(() => {
+      const terminal = this.getTerminalById(id);
+      terminal?._setProcessId(processId);
+    });
   }
 
   public async $startExtensionTerminal(
@@ -984,12 +1003,14 @@ export abstract class BaseExtHostTerminalService
     if (!terminal.isOpen) {
       await new Promise<void>((r) => {
         // Ensure open is called after onDidOpenTerminal
-        const listener = this.onDidOpenTerminal(async (e) => {
-          if (e === terminal.value) {
-            listener.dispose();
-            r();
-          }
-        });
+        const listener = this.onDidOpenTerminal((e) =>
+          asPromise(() => {
+            if (e === terminal.value) {
+              listener.dispose();
+              r();
+            }
+          }),
+        );
       });
     }
 
@@ -1008,7 +1029,7 @@ export abstract class BaseExtHostTerminalService
 
   protected _setupExtHostProcessListeners(
     id: number,
-    p: ITerminalChildProcess,
+    p: ExtHostPseudoterminal,
   ): void {
     const disposables = new DisposableStore();
     if (p instanceof ExtHostPseudoterminal) {
@@ -1067,7 +1088,10 @@ export abstract class BaseExtHostTerminalService
       this._terminalProcesses.get(id)?.resize(cols, rows);
     } catch (error) {
       // We tried to write to a closed pipe / channel.
-      if (error.code !== "EPIPE" && error.code !== "ERR_IPC_CHANNEL_CLOSED") {
+      if (
+        !(error instanceof Error && "code" in error) ||
+        (error.code !== "EPIPE" && error.code !== "ERR_IPC_CHANNEL_CLOSED")
+      ) {
         throw error;
       }
     }

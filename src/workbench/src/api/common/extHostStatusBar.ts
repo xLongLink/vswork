@@ -525,7 +525,7 @@ export class ExtHostStatusBar implements ExtHostStatusBarShape {
 
   setStatusBarMessage(
     text: string,
-    timeoutOrThenable?: number | Thenable<any>,
+    timeoutOrThenable?: number | Thenable<unknown>,
   ): Disposable {
     const d = this._statusMessage.setMessage(text);
     let handle: Timeout | undefined;

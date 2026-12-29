@@ -26,7 +26,7 @@ export class ExtHostRpcService implements IExtHostRpcService {
     instance: R,
   ) => R;
   readonly dispose: () => void;
-  readonly assertRegistered: (identifiers: ProxyIdentifier<any>[]) => void;
+  readonly assertRegistered: (identifiers: ProxyIdentifier<unknown>[]) => void;
   readonly drain: () => Promise<void>;
 
   constructor(rpcProtocol: IRPCProtocol) {

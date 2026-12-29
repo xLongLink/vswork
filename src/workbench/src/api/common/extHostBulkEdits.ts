@@ -12,13 +12,16 @@ import {
 } from "./extHost.protocol.js";
 import { ExtHostDocumentsAndEditors } from "./extHostDocumentsAndEditors.js";
 import { IExtHostRpcService } from "./extHostRpcService.js";
-import { WorkspaceEdit } from "./extHostTypeConverters.js";
+import {
+  IVersionInformationProvider,
+  WorkspaceEdit,
+} from "./extHostTypeConverters.js";
 import { SerializableObjectWithBuffers } from "../../services/extensions/common/proxyIdentifier.js";
 import type * as vscode from "vscode";
 
 export class ExtHostBulkEdits {
   private readonly _proxy: MainThreadBulkEditsShape;
-  private readonly _versionInformationProvider: WorkspaceEdit.IVersionInformationProvider;
+  private readonly _versionInformationProvider: IVersionInformationProvider;
 
   constructor(
     @IExtHostRpcService extHostRpc: IExtHostRpcService,

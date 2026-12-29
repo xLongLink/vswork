@@ -105,7 +105,10 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
   /** A map of tools that were registered in this EH */
   private readonly _registeredTools = new Map<
     string,
-    { extension: IExtensionDescription; tool: vscode.LanguageModelTool<Object> }
+    {
+      extension: IExtensionDescription;
+      tool: vscode.LanguageModelTool<unknown>;
+    }
   >();
   private readonly _proxy: MainThreadLanguageModelToolsShape;
   private readonly _tokenCountFuncs = new Map<
@@ -150,7 +153,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
   async invokeTool(
     extension: IExtensionDescription,
     toolIdOrInfo: string | vscode.LanguageModelToolInformation,
-    options: vscode.LanguageModelToolInvocationOptions<any>,
+    options: vscode.LanguageModelToolInvocationOptions<unknown>,
     token?: CancellationToken,
   ): Promise<vscode.LanguageModelToolResult> {
     const toolId =
@@ -159,7 +162,9 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
     if (options.tokenizationOptions) {
       this._tokenCountFuncs.set(
         callId,
-        options.tokenizationOptions.countTokens,
+        options.tokenizationOptions.countTokens.bind(
+          options.tokenizationOptions,
+        ),
       );
     }
 
@@ -183,7 +188,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
         {
           toolId,
           callId,
-          parameters: options.input,
+          parameters: options.input as Record<string, unknown>,
           tokenBudget: options.tokenizationOptions?.tokenBudget,
           context: options.toolInvocationToken,
           chatRequestId: isProposedApiEnabled(
@@ -290,10 +295,11 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
       throw new Error(`Unknown tool ${dto.toolId}`);
     }
 
-    const options: vscode.LanguageModelToolInvocationOptions<Object> = {
+    const options: vscode.LanguageModelToolInvocationOptions<unknown> = {
       input: dto.parameters,
-      toolInvocationToken: revive(dto.context) as unknown as
-        vscode.ChatParticipantToolToken | undefined,
+      toolInvocationToken: dto.context
+        ? revive<vscode.ChatParticipantToolToken>(dto.context)
+        : undefined,
     };
     if (isProposedApiEnabled(item.extension, "chatParticipantPrivate")) {
       options.chatRequestId = dto.chatRequestId;
@@ -370,9 +376,8 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
       };
     }
 
-    // todo: 'any' cast because TS can't handle the overloads
     const extensionResult = await raceCancellation(
-      Promise.resolve((item.tool.invoke as any)(options, token, progress!)),
+      Promise.resolve(item.tool.invoke(options, token, progress!)),
       token,
     );
     if (!extensionResult) {
@@ -403,7 +408,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
     // Ensure the chatParticipantAdditions API is enabled
     checkProposedApiEnabled(item.extension, "chatParticipantAdditions");
 
-    const options: vscode.LanguageModelToolInvocationStreamOptions<any> = {
+    const options: vscode.LanguageModelToolInvocationStreamOptions<unknown> = {
       rawInput: context.rawInput,
       chatRequestId: context.chatRequestId,
       chatSessionResource: context.chatSessionResource,
@@ -432,7 +437,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
       throw new Error(`Unknown tool ${toolId}`);
     }
 
-    const options: vscode.LanguageModelToolInvocationPrepareOptions<any> = {
+    const options: vscode.LanguageModelToolInvocationPrepareOptions<unknown> = {
       input: context.parameters,
       chatRequestId: context.chatRequestId,
       chatSessionResource: context.chatSessionResource,
@@ -511,7 +516,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
   registerTool(
     extension: IExtensionDescription,
     id: string,
-    tool: vscode.LanguageModelTool<any>,
+    tool: vscode.LanguageModelTool<unknown>,
   ): IDisposable {
     this._registeredTools.set(id, { extension, tool });
     this._proxy.$registerTool(id, typeof tool.handleToolStream === "function");
@@ -525,7 +530,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
   registerToolDefinition(
     extension: IExtensionDescription,
     definition: vscode.LanguageModelToolDefinition,
-    tool: vscode.LanguageModelTool<any>,
+    tool: vscode.LanguageModelTool<unknown>,
   ): IDisposable {
     checkProposedApiEnabled(extension, "languageModelToolSupportsModel");
 

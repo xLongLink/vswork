@@ -28,7 +28,7 @@ export class ExtHostEditorInsets implements ExtHostEditorInsetsShape {
     {
       editor: vscode.TextEditor;
       inset: vscode.WebviewEditorInset;
-      onDidReceiveMessage: Emitter<any>;
+      onDidReceiveMessage: Emitter<unknown>;
     }
   >();
 
@@ -73,17 +73,21 @@ export class ExtHostEditorInsets implements ExtHostEditorInsetsShape {
       throw new Error("not a visible editor");
     }
 
-    const that = this;
+    const remoteInfo = this._remoteInfo;
+    const proxy = this._proxy;
+    const insets = this._insets;
     const handle = this._handlePool++;
-    const onDidReceiveMessage = new Emitter<any>();
+    const onDidReceiveMessage = new Emitter<unknown>();
     const onDidDispose = new Emitter<void>();
 
     const webview = new (class implements vscode.Webview {
       private _html: string = "";
-      private _options: vscode.WebviewOptions = Object.create(null);
+      private _options: vscode.WebviewOptions = Object.create(
+        null,
+      ) as vscode.WebviewOptions;
 
       asWebviewUri(resource: vscode.Uri): vscode.Uri {
-        return asWebviewUri(resource, that._remoteInfo);
+        return asWebviewUri(resource, remoteInfo);
       }
 
       get cspSource(): string {
@@ -92,7 +96,7 @@ export class ExtHostEditorInsets implements ExtHostEditorInsetsShape {
 
       set options(value: vscode.WebviewOptions) {
         this._options = value;
-        that._proxy.$setOptions(handle, value);
+        proxy.$setOptions(handle, value);
       }
 
       get options(): vscode.WebviewOptions {
@@ -101,19 +105,19 @@ export class ExtHostEditorInsets implements ExtHostEditorInsetsShape {
 
       set html(value: string) {
         this._html = value;
-        that._proxy.$setHtml(handle, value);
+        proxy.$setHtml(handle, value);
       }
 
       get html(): string {
         return this._html;
       }
 
-      get onDidReceiveMessage(): vscode.Event<any> {
+      get onDidReceiveMessage(): vscode.Event<unknown> {
         return onDidReceiveMessage.event;
       }
 
-      postMessage(message: any): Thenable<boolean> {
-        return that._proxy.$postMessage(handle, message);
+      postMessage(message: unknown): Thenable<boolean> {
+        return proxy.$postMessage(handle, message);
       }
     })();
 
@@ -125,8 +129,8 @@ export class ExtHostEditorInsets implements ExtHostEditorInsetsShape {
       readonly onDidDispose: vscode.Event<void> = onDidDispose.event;
 
       dispose(): void {
-        if (that._insets.delete(handle)) {
-          that._proxy.$disposeEditorInset(handle);
+        if (insets.delete(handle)) {
+          proxy.$disposeEditorInset(handle);
           onDidDispose.fire();
 
           // final cleanup
@@ -160,7 +164,7 @@ export class ExtHostEditorInsets implements ExtHostEditorInsetsShape {
     }
   }
 
-  $onDidReceiveMessage(handle: number, message: any): void {
+  $onDidReceiveMessage(handle: number, message: unknown): void {
     const value = this._insets.get(handle);
     value?.onDidReceiveMessage.fire(message);
   }

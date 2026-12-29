@@ -19,7 +19,7 @@ export class ExtensionMemento implements vscode.Memento {
   protected readonly _storage: ExtHostStorage;
 
   private readonly _init: Promise<ExtensionMemento>;
-  private _value?: { [n: string]: any };
+  private _value?: { [n: string]: unknown };
   private readonly _storageListener: IDisposable;
 
   private _deferredPromises: Map<string, DeferredPromise<void>> = new Map();
@@ -31,15 +31,19 @@ export class ExtensionMemento implements vscode.Memento {
     this._storage = storage;
 
     this._init = this._storage
-      .initializeExtensionStorage(this._shared, this._id, Object.create(null))
+      .initializeExtensionStorage(
+        this._shared,
+        this._id,
+        Object.create(null) as Record<string, unknown>,
+      )
       .then((value) => {
-        this._value = value;
+        this._value = value as Record<string, unknown> | undefined;
         return this;
       });
 
     this._storageListener = this._storage.onDidChangeStorage((e) => {
       if (e.shared === this._shared && e.key === this._id) {
-        this._value = e.value;
+        this._value = e.value as Record<string, unknown>;
       }
     });
 
@@ -54,7 +58,7 @@ export class ExtensionMemento implements vscode.Memento {
           }
         } catch (e) {
           for (const value of records.values()) {
-            void value.error(e);
+            void value.error(e instanceof Error ? e : String(e));
           }
         }
       })().catch(onUnexpectedError);
@@ -79,10 +83,10 @@ export class ExtensionMemento implements vscode.Memento {
     if (typeof value === "undefined") {
       value = defaultValue;
     }
-    return value;
+    return value as T;
   }
 
-  update(key: string, value: any): Promise<void> {
+  update(key: string, value: unknown): Promise<void> {
     if (value !== null && typeof value === "object") {
       // Prevent the value from being as-is for until we have
       // received the change event from the main side by emulating

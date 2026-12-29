@@ -28,8 +28,8 @@ import { mixin } from "@vswork/core/common/objects.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { localize } from "@vswork/core/nls.js";
 
-type ExtHostTelemetryEventData = Record<string, any> & {
-  properties?: Record<string, any>;
+type ExtHostTelemetryEventData = Record<string, unknown> & {
+  properties?: Record<string, unknown>;
   measurements?: Record<string, number>;
 };
 
@@ -162,7 +162,9 @@ export class ExtHostTelemetry
   getBuiltInCommonProperties(
     extension: IExtensionDescription,
   ): ICommonProperties {
-    const commonProperties: ICommonProperties = Object.create(null);
+    const commonProperties: ICommonProperties = Object.create(
+      null,
+    ) as ICommonProperties;
     // TODO @lramos15, does os info like node arch, platform version, etc exist here.
     // Or will first party extensions just mix this in
     commonProperties["common.extname"] =
@@ -280,7 +282,8 @@ export class ExtHostTelemetryLogger {
   private readonly _onDidChangeEnableStates =
     new Emitter<vscode.TelemetryLogger>();
   private readonly _ignoreBuiltinCommonProperties: boolean;
-  private readonly _additionalCommonProperties: Record<string, any> | undefined;
+  private readonly _additionalCommonProperties:
+    Record<string, unknown> | undefined;
   public readonly ignoreUnhandledExtHostErrors: boolean;
 
   private _telemetryEnablements: {
@@ -296,7 +299,7 @@ export class ExtHostTelemetryLogger {
     private readonly _extension: IExtensionDescription,
     private readonly _logger: ILogger,
     private readonly _inLoggingOnlyMode: boolean,
-    private readonly _commonProperties: Record<string, any>,
+    private readonly _commonProperties: Record<string, unknown>,
     telemetryEnablements: { isUsageEnabled: boolean; isErrorsEnabled: boolean },
     private readonly _onDidDispose: (logger: ExtHostTelemetryLogger) => void,
   ) {
@@ -323,7 +326,7 @@ export class ExtHostTelemetryLogger {
 
   mixInCommonPropsAndCleanData(
     data: ExtHostTelemetryEventData,
-  ): Record<string, any> {
+  ): Record<string, unknown> {
     // Some telemetry modules prefer to break properties and measurmements up
     // We mix common properties into the properties tab.
     let updatedData = data.properties ? (data.properties ?? {}) : data;
@@ -348,7 +351,7 @@ export class ExtHostTelemetryLogger {
     return data;
   }
 
-  private logEvent(eventName: string, data?: Record<string, any>): void {
+  private logEvent(eventName: string, data?: Record<string, unknown>): void {
     // No sender means likely disposed of, we should no-op
     if (!this._sender) {
       return;
@@ -366,7 +369,7 @@ export class ExtHostTelemetryLogger {
     this._logger.trace(eventName, data);
   }
 
-  logUsage(eventName: string, data?: Record<string, any>): void {
+  logUsage(eventName: string, data?: Record<string, unknown>): void {
     if (!this._telemetryEnablements.isUsageEnabled) {
       return;
     }
@@ -375,7 +378,7 @@ export class ExtHostTelemetryLogger {
 
   logError(
     eventNameOrException: Error | string,
-    data?: Record<string, any>,
+    data?: Record<string, unknown>,
   ): void {
     if (!this._telemetryEnablements.isErrorsEnabled || !this._sender) {
       return;
@@ -417,19 +420,20 @@ export class ExtHostTelemetryLogger {
 
   get apiTelemetryLogger(): vscode.TelemetryLogger {
     if (!this._apiObject) {
-      const that = this;
-      const obj: vscode.TelemetryLogger = {
-        logUsage: that.logUsage.bind(that),
+      const createTelemetryLogger = (owner: this): vscode.TelemetryLogger => ({
+        logUsage: owner.logUsage.bind(owner),
         get isUsageEnabled() {
-          return that._telemetryEnablements.isUsageEnabled;
+          return owner._telemetryEnablements.isUsageEnabled;
         },
         get isErrorsEnabled() {
-          return that._telemetryEnablements.isErrorsEnabled;
+          return owner._telemetryEnablements.isErrorsEnabled;
         },
-        logError: that.logError.bind(that),
-        dispose: that.dispose.bind(that),
-        onDidChangeEnableStates: that._onDidChangeEnableStates.event.bind(that),
-      };
+        logError: owner.logError.bind(owner),
+        dispose: owner.dispose.bind(owner),
+        onDidChangeEnableStates:
+          owner._onDidChangeEnableStates.event.bind(owner),
+      });
+      const obj: vscode.TelemetryLogger = createTelemetryLogger(this);
       this._apiObject = Object.freeze(obj);
     }
     return this._apiObject;

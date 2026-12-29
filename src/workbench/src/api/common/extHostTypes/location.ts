@@ -40,7 +40,7 @@ export class Location {
     }
   }
 
-  toJSON(): any {
+  toJSON() {
     return {
       uri: this.uri,
       range: this.range,

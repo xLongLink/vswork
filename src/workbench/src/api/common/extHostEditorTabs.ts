@@ -75,31 +75,32 @@ class ExtHostEditorTab {
   get apiObject(): vscode.Tab {
     if (!this._apiObject) {
       // Don't want to lose reference to parent `this` in the getters
-      const that = this;
-      const obj: vscode.Tab = {
+
+      const createTab = (owner: this): vscode.Tab => ({
         get isActive() {
           // We use a getter function here to always ensure at most 1 active tab per group and prevent iteration for being required
-          return that._dto.id === that._activeTabIdGetter();
+          return owner._dto.id === owner._activeTabIdGetter();
         },
         get label() {
-          return that._dto.label;
+          return owner._dto.label;
         },
         get input() {
-          return that._input;
+          return owner._input;
         },
         get isDirty() {
-          return that._dto.isDirty;
+          return owner._dto.isDirty;
         },
         get isPinned() {
-          return that._dto.isPinned;
+          return owner._dto.isPinned;
         },
         get isPreview() {
-          return that._dto.isPreview;
+          return owner._dto.isPreview;
         },
         get group() {
-          return that._parentGroup.apiObject;
+          return owner._parentGroup.apiObject;
         },
-      };
+      });
+      const obj: vscode.Tab = createTab(this);
       this._apiObject = Object.freeze<vscode.Tab>(obj);
     }
     return this._apiObject;
@@ -193,23 +194,24 @@ class ExtHostEditorTabGroup {
   get apiObject(): vscode.TabGroup {
     if (!this._apiObject) {
       // Don't want to lose reference to parent `this` in the getters
-      const that = this;
-      const obj: vscode.TabGroup = {
+
+      const createTabGroup = (owner: this): vscode.TabGroup => ({
         get isActive() {
           // We use a getter function here to always ensure at most 1 active group and prevent iteration for being required
-          return that._dto.groupId === that._activeGroupIdGetter();
+          return owner._dto.groupId === owner._activeGroupIdGetter();
         },
         get viewColumn() {
-          return typeConverters.ViewColumn.to(that._dto.viewColumn);
+          return typeConverters.ViewColumn.to(owner._dto.viewColumn);
         },
         get activeTab() {
-          return that._tabs.find((tab) => tab.tabId === that._activeTabId)
+          return owner._tabs.find((tab) => tab.tabId === owner._activeTabId)
             ?.apiObject;
         },
         get tabs() {
-          return Object.freeze(that._tabs.map((tab) => tab.apiObject));
+          return Object.freeze(owner._tabs.map((tab) => tab.apiObject));
         },
-      };
+      });
+      const obj: vscode.TabGroup = createTabGroup(this);
       this._apiObject = Object.freeze<vscode.TabGroup>(obj);
     }
     return this._apiObject;
@@ -345,21 +347,20 @@ export class ExtHostEditorTabs implements IExtHostEditorTabs {
 
   get tabGroups(): vscode.TabGroups {
     if (!this._apiObject) {
-      const that = this;
-      const obj: vscode.TabGroups = {
+      const createTabGroups = (owner: this): vscode.TabGroups => ({
         // never changes -> simple value
-        onDidChangeTabGroups: that._onDidChangeTabGroups.event,
-        onDidChangeTabs: that._onDidChangeTabs.event,
+        onDidChangeTabGroups: owner._onDidChangeTabGroups.event,
+        onDidChangeTabs: owner._onDidChangeTabs.event,
         // dynamic -> getters
         get all() {
           return Object.freeze(
-            that._extHostTabGroups.map((group) => group.apiObject),
+            owner._extHostTabGroups.map((group) => group.apiObject),
           );
         },
         get activeTabGroup() {
-          const activeTabGroupId = that._activeGroupId;
+          const activeTabGroupId = owner._activeGroupId;
           const activeTabGroup = assertReturnsDefined(
-            that._extHostTabGroups.find(
+            owner._extHostTabGroups.find(
               (candidate) => candidate.groupId === activeTabGroupId,
             )?.apiObject,
           );
@@ -401,7 +402,8 @@ export class ExtHostEditorTabs implements IExtHostEditorTabs {
         // 	this._proxy.$moveTab(extHostTab.tabId, index, typeConverters.ViewColumn.from(viewColumn), preserveFocus);
         // 	return;
         // }
-      };
+      });
+      const obj: vscode.TabGroups = createTabGroups(this);
       this._apiObject = Object.freeze(obj);
     }
     return this._apiObject;

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -206,7 +207,7 @@ export class ExtHostWebviewViews
     webviewHandle: string,
     viewType: string,
     title: string | undefined,
-    state: any,
+    state: unknown,
     cancellation: CancellationToken,
   ): Promise<void> {
     const entry = this._viewProviders.get(viewType);
@@ -235,20 +236,21 @@ export class ExtHostWebviewViews
     await provider.resolveWebviewView(revivedView, { state }, cancellation);
   }
 
-  async $onDidChangeWebviewViewVisibility(
-    webviewHandle: string,
-    visible: boolean,
-  ) {
-    const webviewView = this.getWebviewView(webviewHandle);
-    webviewView._setVisible(visible);
+  $onDidChangeWebviewViewVisibility(webviewHandle: string, visible: boolean) {
+    return asPromise(() => {
+      const webviewView = this.getWebviewView(webviewHandle);
+      webviewView._setVisible(visible);
+    });
   }
 
-  async $disposeWebviewView(webviewHandle: string) {
-    const webviewView = this.getWebviewView(webviewHandle);
-    this._webviewViews.delete(webviewHandle);
-    webviewView.dispose();
+  $disposeWebviewView(webviewHandle: string) {
+    return asPromise(() => {
+      const webviewView = this.getWebviewView(webviewHandle);
+      this._webviewViews.delete(webviewHandle);
+      webviewView.dispose();
 
-    this._extHostWebview.deleteWebview(webviewHandle);
+      this._extHostWebview.deleteWebview(webviewHandle);
+    });
   }
 
   private getWebviewView(handle: string): ExtHostWebviewView {

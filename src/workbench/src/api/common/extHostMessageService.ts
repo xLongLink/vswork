@@ -15,8 +15,8 @@ import { IExtensionDescription } from "@vswork/platform/extensions/common/extens
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import { checkProposedApiEnabled } from "../../services/extensions/common/extensions.js";
 
-function isMessageItem(item: any): item is vscode.MessageItem {
-  return item && item.title;
+function isMessageItem(item: unknown): item is vscode.MessageItem {
+  return !!item && typeof item === "object" && "title" in item && !!item.title;
 }
 
 export class ExtHostMessageService {
@@ -108,7 +108,7 @@ export class ExtHostMessageService {
         if (isCloseAffordance) {
           if (hasCloseAffordance) {
             this._logService.warn(
-              `[${extension.identifier}] Only one message item can have 'isCloseAffordance':`,
+              `[${extension.identifier.value}] Only one message item can have 'isCloseAffordance':`,
               command,
             );
           } else {
@@ -117,7 +117,7 @@ export class ExtHostMessageService {
         }
       } else {
         this._logService.warn(
-          `[${extension.identifier}] Invalid message item:`,
+          `[${extension.identifier.value}] Invalid message item:`,
           command,
         );
       }

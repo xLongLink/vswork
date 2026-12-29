@@ -3,9 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isMarshalledArgument } from "./extHostCommands.js";
 import type * as vscode from "vscode";
 import { coalesce } from "@vswork/core/common/arrays.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -363,7 +364,7 @@ class ChatSessionItemCollectionImpl
       item: vscode.ChatSessionItem,
       collection: vscode.ChatSessionItemCollection,
     ) => unknown,
-    thisArg?: any,
+    thisArg?: unknown,
   ): void {
     for (const [_, item] of this.#items) {
       callback.call(thisArg, item, this);
@@ -510,7 +511,7 @@ export class ExtHostChatSessions
 
     commands.registerArgumentProcessor({
       processArgument: (arg) => {
-        if (arg && arg.$mid === MarshalledId.AgentSessionContext) {
+        if (isMarshalledArgument(arg, MarshalledId.AgentSessionContext)) {
           const resource = arg.session.resource;
           for (const {
             controller,
@@ -521,7 +522,9 @@ export class ExtHostChatSessions
             }
           }
 
-          this._logService.warn(`No chat session found with uri: ${resource}`);
+          this._logService.warn(
+            `No chat session found with uri: ${resource.toString()}`,
+          );
           return arg;
         }
 
@@ -855,7 +858,7 @@ export class ExtHostChatSessions
           const updates: Record<
             string,
             string | IChatSessionProviderOptionItem
-          > = Object.create(null);
+          > = Object.create(null) as typeof updates;
           for (const update of evt.updates) {
             updates[update.optionId] = update.value;
           }
@@ -1032,7 +1035,7 @@ export class ExtHostChatSessions
     };
   }
 
-  async $provideHandleOptionsChange(
+  $provideHandleOptionsChange(
     handle: number,
     sessionResourceComponents: UriComponents,
     updates: Record<
@@ -1041,75 +1044,79 @@ export class ExtHostChatSessions
     >,
     token: CancellationToken,
   ): Promise<void> {
-    const sessionResource = URI.revive(sessionResourceComponents);
-    const provider = this._chatSessionContentProviders.get(handle);
-    if (!provider) {
-      this._logService.warn(`No provider for handle ${handle}`);
-      return;
-    }
-
-    // Old provider based implementation
-    if (provider.provider.provideHandleOptionsChange) {
-      try {
-        const updatesToSend = Object.entries(updates).map(
-          ([optionId, value]) => ({
-            optionId,
-            value:
-              value === undefined
-                ? undefined
-                : typeof value === "string"
-                  ? value
-                  : value.id,
-          }),
-        );
-        provider.provider.provideHandleOptionsChange(
-          sessionResource,
-          updatesToSend,
-          token,
-        );
-      } catch (error) {
-        this._logService.error(
-          `Error calling provideHandleOptionsChange for handle ${handle}, sessionResource ${sessionResource}:`,
-          error,
-        );
+    return asPromise(() => {
+      const sessionResource = URI.revive(sessionResourceComponents);
+      const provider = this._chatSessionContentProviders.get(handle);
+      if (!provider) {
+        this._logService.warn(`No provider for handle ${handle}`);
+        return;
       }
-      return;
-    }
 
-    const sessionType = getChatSessionType(sessionResource);
-    const controllerData = this.getChatSessionItemController(sessionType);
-    if (
-      !controllerData ||
-      !controllerData.controller.getChatSessionInputState
-    ) {
-      this._logService.warn(
-        `No valid controller found for session type ${sessionType}`,
-      );
-      return;
-    }
-
-    // Temporary workaround: input state changes for one resource are propagated to all
-    // input states for the same resource type until we can make this session-specific.
-    for (const inputState of controllerData?.inputStates ?? []) {
-      // Update the selected items on the groups before firing the change event
-      const updatedGroups = inputState.groups.map((group) => {
-        const update = updates[group.id];
-        if (!update) {
-          return group;
+      // Old provider based implementation
+      if (provider.provider.provideHandleOptionsChange) {
+        try {
+          const updatesToSend = Object.entries(updates).map(
+            ([optionId, value]) => ({
+              optionId,
+              value:
+                value === undefined
+                  ? undefined
+                  : typeof value === "string"
+                    ? value
+                    : value.id,
+            }),
+          );
+          provider.provider.provideHandleOptionsChange(
+            sessionResource,
+            updatesToSend,
+            token,
+          );
+        } catch (error) {
+          this._logService.error(
+            `Error calling provideHandleOptionsChange for handle ${handle}, sessionResource ${sessionResource.toString()}:`,
+            error,
+          );
         }
+        return;
+      }
 
-        const selectedId = typeof update === "string" ? update : update.id;
-        const selectedItem = group.items.find((item) => item.id === selectedId);
-        if (!selectedItem) {
-          return group;
-        }
-        return { ...group, selected: selectedItem };
-      });
+      const sessionType = getChatSessionType(sessionResource);
+      const controllerData = this.getChatSessionItemController(sessionType);
+      if (
+        !controllerData ||
+        !controllerData.controller.getChatSessionInputState
+      ) {
+        this._logService.warn(
+          `No valid controller found for session type ${sessionType}`,
+        );
+        return;
+      }
 
-      // Use quiet setter to avoid notifying the main thread back (it's the source of this change)
-      inputState._setGroups(updatedGroups);
-      inputState._fireDidChange();
-    }
+      // Temporary workaround: input state changes for one resource are propagated to all
+      // input states for the same resource type until we can make this session-specific.
+      for (const inputState of controllerData?.inputStates ?? []) {
+        // Update the selected items on the groups before firing the change event
+        const updatedGroups = inputState.groups.map((group) => {
+          const update = updates[group.id];
+          if (!update) {
+            return group;
+          }
+
+          const selectedId = typeof update === "string" ? update : update.id;
+          const selectedItem = group.items.find(
+            (item) => item.id === selectedId,
+          );
+          if (!selectedItem) {
+            return group;
+          }
+          return { ...group, selected: selectedItem };
+        });
+
+        // Use quiet setter to avoid notifying the main thread back (it's the source of this change)
+        inputState._setGroups(updatedGroups);
+        inputState._fireDidChange();
+      }
+    });
   }
 
   async $provideChatSessionProviderOptions(
@@ -1156,44 +1163,51 @@ export class ExtHostChatSessions
     }
   }
 
-  async $interruptChatSessionActiveResponse(
+  $interruptChatSessionActiveResponse(
     providerHandle: number,
     sessionResource: UriComponents,
     _requestId: string,
   ): Promise<void> {
-    const entry = this._extHostChatSessions.get(URI.revive(sessionResource));
-    entry?.disposeCts.cancel();
+    return asPromise(() => {
+      const entry = this._extHostChatSessions.get(URI.revive(sessionResource));
+      entry?.disposeCts.cancel();
+    });
   }
 
-  async $disposeChatSessionContent(
+  $disposeChatSessionContent(
     providerHandle: number,
     sessionResource: UriComponents,
   ): Promise<void> {
-    const resource = URI.revive(sessionResource);
-    const entry = this._extHostChatSessions.get(resource);
-    if (!entry) {
-      this._logService.warn(
-        `No chat session found for resource: ${sessionResource}`,
-      );
-      return;
-    }
+    return asPromise(() => {
+      const resource = URI.revive(sessionResource);
+      const entry = this._extHostChatSessions.get(resource);
+      if (!entry) {
+        this._logService.warn(
+          `No chat session found for resource: ${resource.toString()}`,
+        );
+        return;
+      }
 
-    // Dispose input states associated with this session
-    const controllerData = this.getChatSessionItemController(resource.scheme);
-    if (controllerData) {
-      this._disposeInputStatesForResource(controllerData.inputStates, resource);
-    }
+      // Dispose input states associated with this session
+      const controllerData = this.getChatSessionItemController(resource.scheme);
+      if (controllerData) {
+        this._disposeInputStatesForResource(
+          controllerData.inputStates,
+          resource,
+        );
+      }
 
-    entry.disposeCts.cancel();
-    entry.sessionObj.sessionDisposables.dispose();
-    this._extHostChatSessions.delete(resource);
+      entry.disposeCts.cancel();
+      entry.sessionObj.sessionDisposables.dispose();
+      this._extHostChatSessions.delete(resource);
+    });
   }
 
   async $invokeChatSessionRequestHandler(
     handle: number,
     sessionResource: UriComponents,
     request: IChatAgentRequest,
-    history: any[],
+    history: unknown[],
     token: CancellationToken,
   ): Promise<IChatAgentResult> {
     const entry = this._extHostChatSessions.get(URI.revive(sessionResource));
@@ -1218,7 +1232,10 @@ export class ExtHostChatSessions
     const stream = entry.sessionObj.getActiveRequestStream(request);
     await entry.sessionObj.session.requestHandler(
       chatRequest,
-      { history, yieldRequested: false },
+      {
+        history: history as vscode.ChatContext["history"],
+        yieldRequested: false,
+      },
       stream.apiObject,
       token,
     );
@@ -1438,7 +1455,7 @@ export class ExtHostChatSessions
               return this.commands.executeCommand(
                 command.command,
                 { inputState, sessionResource },
-                ...(command.arguments ?? []),
+                ...((command.arguments ?? []) as unknown[]),
               );
             },
           );

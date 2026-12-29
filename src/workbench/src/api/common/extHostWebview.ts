@@ -69,8 +69,8 @@ export class ExtHostWebview implements vscode.Webview {
     this.#deprecationService = deprecationService;
   }
 
-  /* internal */ readonly _onMessageEmitter = new Emitter<any>();
-  public readonly onDidReceiveMessage: Event<any> =
+  /* internal */ readonly _onMessageEmitter = new Emitter<unknown>();
+  public readonly onDidReceiveMessage: Event<unknown> =
     this._onMessageEmitter.event;
 
   readonly #onDidDisposeEmitter = new Emitter<void>();
@@ -155,7 +155,7 @@ export class ExtHostWebview implements vscode.Webview {
     this.#options = newOptions;
   }
 
-  public async postMessage(message: any): Promise<boolean> {
+  public async postMessage(message: unknown): Promise<boolean> {
     if (this.#isDisposed) {
       return false;
     }
@@ -189,7 +189,14 @@ export class ExtHostWebview implements vscode.Webview {
     return value
       .replace(
         /(["'])(?:vscode-resource):(\/\/([^\s/'"]+?)(?=\/))?([^\s'"]+?)(["'])/gi,
-        (_match, startQuote, _1, scheme, path, endQuote) => {
+        (
+          _match,
+          startQuote,
+          _1,
+          scheme: string | undefined,
+          path: string,
+          endQuote,
+        ) => {
           const uri = URI.from({
             scheme: scheme || "file",
             path: decodeURIComponent(path),
@@ -203,7 +210,14 @@ export class ExtHostWebview implements vscode.Webview {
       )
       .replace(
         /(["'])(?:vscode-webview-resource):(\/\/[^\s/'"]+\/([^\s/'"]+?)(?=\/))?([^\s'"]+?)(["'])/gi,
-        (_match, startQuote, _1, scheme, path, endQuote) => {
+        (
+          _match,
+          startQuote,
+          _1,
+          scheme: string | undefined,
+          path: string,
+          endQuote,
+        ) => {
           const uri = URI.from({
             scheme: scheme || "file",
             path: decodeURIComponent(path),

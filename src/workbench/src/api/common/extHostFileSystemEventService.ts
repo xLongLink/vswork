@@ -347,7 +347,7 @@ class FileSystemWatcher implements vscode.FileSystemWatcher {
 
 interface IExtensionListener<E> {
   extension: IExtensionDescription;
-  (e: E): any;
+  (e: E): unknown;
 }
 
 const fileEventKinds = ["created", "changed", "deleted"] as const;

@@ -133,6 +133,7 @@ import {
 import {
   ICreateContributedTerminalProfileOptions,
   IProcessProperty,
+  ProcessPropertyType,
   IProcessReadyWindowsPty,
   IShellLaunchConfigDto,
   ITerminalEnvironment,
@@ -146,7 +147,6 @@ import {
   ProvidedPortAttributes,
   TunnelCreationOptions,
   TunnelOptions,
-  TunnelPrivacyId,
   TunnelProviderFeatures,
 } from "@vswork/platform/tunnel/common/tunnel.js";
 import { ITunnelProxyInfo } from "@vswork/platform/tunnel/common/tunnelProxy.js";
@@ -360,7 +360,7 @@ export interface IConfigurationInitData extends IConfigurationData {
   configurationScopes: [string, ConfigurationScope | undefined][];
 }
 
-export interface IMainContext extends IRPCProtocol {}
+export type IMainContext = IRPCProtocol;
 
 // --- main thread
 
@@ -381,7 +381,7 @@ export interface MainThreadCommandsShape extends IDisposable {
     id: string,
     args: unknown[] | SerializableObjectWithBuffers<unknown[]>,
     retry: boolean,
-  ): Promise<unknown | undefined>;
+  ): Promise<unknown>;
   $getCommands(): Promise<string[]>;
 }
 
@@ -799,7 +799,7 @@ export interface MainThreadDownloadServiceShape extends IDisposable {
 }
 
 export interface MainThreadErrorsShape extends IDisposable {
-  $onUnexpectedError(err: any | SerializedError): void;
+  $onUnexpectedError(err: unknown): void;
 }
 
 export interface MainThreadConsoleShape extends IDisposable {
@@ -835,7 +835,7 @@ export interface ILanguageConfigurationDto {
   indentationRules?: IIndentationRuleDto;
   onEnterRules?: IOnEnterRuleDto[];
   __electricCharacterSupport?: {
-    brackets?: any;
+    brackets?: unknown;
     docComment?: {
       scope: string;
       open: string;
@@ -967,7 +967,7 @@ export interface MainThreadLanguageFeaturesShape extends IDisposable {
     selector: IDocumentFilterDto[],
     eventHandle: number | undefined,
   ): void;
-  $emitCodeLensEvent(eventHandle: number, event?: any): void;
+  $emitCodeLensEvent(eventHandle: number, event?: unknown): void;
   $registerDefinitionSupport(
     handle: number,
     selector: IDocumentFilterDto[],
@@ -994,7 +994,7 @@ export interface MainThreadLanguageFeaturesShape extends IDisposable {
     selector: IDocumentFilterDto[],
     eventHandle: number | undefined,
   ): void;
-  $emitInlineValuesEvent(eventHandle: number, event?: any): void;
+  $emitInlineValuesEvent(eventHandle: number, event?: unknown): void;
   $registerDocumentHighlightProvider(
     handle: number,
     selector: IDocumentFilterDto[],
@@ -1134,7 +1134,7 @@ export interface MainThreadLanguageFeaturesShape extends IDisposable {
     extensionId: ExtensionIdentifier,
     eventHandle: number | undefined,
   ): void;
-  $emitFoldingRangeEvent(eventHandle: number, event?: any): void;
+  $emitFoldingRangeEvent(eventHandle: number, event?: unknown): void;
   $registerSelectionRangeProvider(
     handle: number,
     selector: IDocumentFilterDto[],
@@ -1348,7 +1348,12 @@ export interface MainThreadTerminalServiceShape extends IDisposable {
   ): void | Promise<void>;
   $sendProcessProperty(
     terminalId: number,
-    property: IProcessProperty<any>,
+    property: IProcessProperty<
+      | ProcessPropertyType.OverrideDimensions
+      | ProcessPropertyType.Title
+      | ProcessPropertyType.InitialCwd
+      | ProcessPropertyType.Cwd
+    >,
   ): void;
   $sendProcessExit(
     terminalId: number,
@@ -1396,7 +1401,7 @@ export interface TransferQuickInputButton extends quickInput.IQuickInputButton {
 export type TransferQuickInput = TransferQuickPick | TransferInputBox;
 
 export interface BaseTransferQuickInput {
-  [key: string]: any;
+  [key: string]: unknown;
 
   id: number;
 
@@ -1440,6 +1445,10 @@ export interface TransferQuickPick extends BaseTransferQuickInput {
 }
 
 export interface TransferInputBox extends BaseTransferQuickInput {
+  items?: never;
+  activeItems?: never;
+  selectedItems?: never;
+
   type?: "inputBox";
 
   value?: string;
@@ -1538,7 +1547,7 @@ export interface MainThreadStorageShape extends IDisposable {
 }
 
 export interface MainThreadTelemetryShape extends IDisposable {
-  $publicLog(eventName: string, data?: any): void;
+  $publicLog(eventName: string, data?: unknown): void;
   $publicLog2<
     E extends ClassifiedEvent<OmitMetadata<T>> = never,
     T extends IGDPRProperty = never,
@@ -1563,12 +1572,12 @@ export interface MainThreadEditorInsetsShape extends IDisposable {
 
   $setHtml(handle: number, value: string): void;
   $setOptions(handle: number, options: IWebviewContentOptions): void;
-  $postMessage(handle: number, value: any): Promise<boolean>;
+  $postMessage(handle: number, value: unknown): Promise<boolean>;
 }
 
 export interface ExtHostEditorInsetsShape {
   $onDidDispose(handle: number): void;
-  $onDidReceiveMessage(handle: number, message: any): void;
+  $onDidReceiveMessage(handle: number, message: unknown): void;
 }
 
 //#region --- tabs model
@@ -1956,7 +1965,7 @@ export interface ExtHostWebviewPanelsShape {
     viewType: string,
     initData: {
       title: string;
-      state: any;
+      state: unknown;
       webviewOptions: IWebviewContentOptions;
       panelOptions: IWebviewPanelOptions;
       active: boolean;
@@ -2101,7 +2110,7 @@ export interface ExtHostWebviewViewsShape {
     webviewHandle: WebviewHandle,
     viewType: string,
     title: string | undefined,
-    state: any,
+    state: unknown,
     cancellation: CancellationToken,
   ): Promise<void>;
 
@@ -2128,7 +2137,7 @@ export interface ExtHostManagedSocketsShape {
   $remoteSocketDrain(socketId: number): Promise<void>;
 }
 
-export interface MainThreadBrowserTunnelProxyShape extends IDisposable {}
+export type MainThreadBrowserTunnelProxyShape = IDisposable;
 
 export interface ExtHostBrowserTunnelProxyShape {
   /** Starts (or returns the running) proxy whose connections use the network with this authority: the window's remote or an agent host. */
@@ -2250,9 +2259,9 @@ export interface ICellExecuteOutputItemEditDto {
   items: NotebookOutputItemDto[];
 }
 
-export interface ICellExecutionStateUpdateDto extends ICellExecutionStateUpdate {}
+export type ICellExecutionStateUpdateDto = ICellExecutionStateUpdate;
 
-export interface ICellExecutionCompleteDto extends ICellExecutionComplete {}
+export type ICellExecutionCompleteDto = ICellExecutionComplete;
 
 export type ICellExecuteUpdateDto =
   | ICellExecuteOutputEditDto
@@ -2275,7 +2284,7 @@ export interface MainThreadNotebookKernelsShape extends IDisposable {
   $postMessage(
     handle: number,
     editorId: string | undefined,
-    message: any,
+    message: unknown,
   ): Promise<boolean>;
   $addKernel(handle: number, data: INotebookKernelDto2): Promise<void>;
   $updateKernel(handle: number, data: Partial<INotebookKernelDto2>): void;
@@ -2331,7 +2340,7 @@ export interface MainThreadNotebookRenderersShape extends IDisposable {
   ): Promise<boolean>;
 }
 
-export interface MainThreadInteractiveShape extends IDisposable {}
+export type MainThreadInteractiveShape = IDisposable;
 
 export interface MainThreadSpeechShape extends IDisposable {
   $registerProvider(
@@ -2422,7 +2431,7 @@ export interface MainThreadLanguageModelsShape extends IDisposable {
     modelIdentifier: string,
     requestId: number,
     messages: SerializableObjectWithBuffers<IChatMessage[]>,
-    options: {},
+    options: object,
     token: CancellationToken,
   ): Promise<void>;
   $reportResponsePart(
@@ -3143,6 +3152,11 @@ export type IDocumentContextDto = {
 };
 
 export type IChatProgressDto =
+  | Dto<
+      ReturnType<
+        typeof import("./extHostTypeConverters.js").ChatToolInvocationPart.from
+      >
+    >
   | Dto<Exclude<IChatProgress, IChatTask | IChatNotebookEdit>>
   | IChatTaskDto
   | IChatNotebookEditDto
@@ -3392,7 +3406,7 @@ export interface MainThreadSearchShape extends IDisposable {
     session: number,
     data: AISearchKeyword,
   ): void;
-  $handleTelemetry(eventName: string, data: any): void;
+  $handleTelemetry(eventName: string, data: unknown): void;
 }
 
 export interface MainThreadShareShape extends IDisposable {
@@ -3733,7 +3747,7 @@ export interface IDebugConfiguration {
   type: string;
   name: string;
   request: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface IStartDebuggingOptions {
@@ -3791,8 +3805,8 @@ export interface MainThreadDebugServiceShape extends IDisposable {
   $customDebugAdapterRequest(
     id: DebugSessionUUID,
     command: string,
-    args: any,
-  ): Promise<any>;
+    args: unknown,
+  ): Promise<unknown>;
   $getDebugProtocolBreakpoint(
     id: DebugSessionUUID,
     breakpoinId: string,
@@ -4672,8 +4686,7 @@ export class IdObject {
   _id?: number;
   private static _n = 0;
   static mixin<T extends object>(object: T): T & IdObject {
-    (<any>object)._id = IdObject._n++;
-    return object;
+    return Object.assign(object, { _id: IdObject._n++ });
   }
 }
 
@@ -5394,7 +5407,7 @@ export interface ExtHostTelemetryShape {
   $onDidChangeTelemetryLevel(level: TelemetryLevel): void;
 }
 
-export interface MainThreadMeteredConnectionShape extends IDisposable {}
+export type MainThreadMeteredConnectionShape = IDisposable;
 
 export interface ExtHostMeteredConnectionShape {
   $initializeIsConnectionMetered(isMetered: boolean): void;
@@ -5888,7 +5901,7 @@ export interface ExtHostDebugServiceShape {
   ): void | Promise<void>;
   $acceptDebugSessionCustomEvent(
     session: IDebugSessionDto,
-    event: any,
+    event: unknown,
   ): void | Promise<void>;
   $acceptBreakpointsDelta(delta: IBreakpointsDeltaDto): void;
   $acceptDebugSessionNameChanged(
@@ -6229,7 +6242,7 @@ export interface NotebookOutputItemDto {
 export interface NotebookOutputDto {
   items: NotebookOutputItemDto[];
   outputId: string;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 export interface NotebookCellDataDto {
@@ -6403,7 +6416,7 @@ export interface ExtHostNotebookKernelsShape {
   $acceptKernelMessageFromRenderer(
     handle: number,
     editorId: string,
-    message: any,
+    message: unknown,
   ): void;
   $provideKernelSourceActions(
     handle: number,
@@ -6441,7 +6454,7 @@ export interface ExtHostThemingShape {
   $onColorThemeChange(themeType: string): void;
 }
 
-export interface MainThreadThemingShape extends IDisposable {}
+export type MainThreadThemingShape = IDisposable;
 
 export interface MainThreadLocalizationShape extends IDisposable {
   $fetchBuiltInBundleUri(
@@ -6455,7 +6468,7 @@ export interface TunnelDto {
   remoteAddress: { port: number; host: string };
   localAddress: { port: number; host: string } | string;
   public: boolean;
-  privacy: TunnelPrivacyId | string;
+  privacy: string;
   protocol: string | undefined;
 }
 
@@ -6697,7 +6710,7 @@ export interface ExtHostLocalizationShape {
 
 export interface IStringDetails {
   message: string;
-  args?: Record<string | number, any>;
+  args?: Record<string | number, unknown> | Array<string | number | boolean>;
   comment?: string | string[];
 }
 
@@ -6850,7 +6863,7 @@ export interface MainThreadChatQuotaShape extends IDisposable {
   $updateQuotas(quotas: IQuotaSnapshotsDto): void;
 }
 
-export interface ExtHostChatQuotaShape {}
+export type ExtHostChatQuotaShape = object;
 
 export const enum ChatInputNotificationSeverityDto {
   Info = 0,
@@ -7039,7 +7052,7 @@ export interface ExtHostChatSessionsShape {
     providerHandle: number,
     sessionResource: UriComponents,
     request: IChatAgentRequest,
-    history: any[],
+    history: unknown[],
     token: CancellationToken,
   ): Promise<IChatAgentResult>;
   $provideChatSessionProviderOptions(

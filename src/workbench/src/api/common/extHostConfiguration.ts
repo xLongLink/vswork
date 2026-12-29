@@ -276,13 +276,13 @@ export class ExtHostConfigProvider {
         if (typeof result === "undefined") {
           result = defaultValue;
         } else {
-          let clonedConfig: unknown | undefined = undefined;
+          let clonedConfig: unknown = undefined;
           const cloneOnWriteProxy = (
             target: unknown,
             accessor: string,
           ): unknown => {
             if (isObject(target)) {
-              let clonedTarget: unknown | undefined = undefined;
+              let clonedTarget: unknown = undefined;
               const cloneTarget = () => {
                 clonedConfig = clonedConfig ? clonedConfig : deepClone(config);
                 clonedTarget = clonedTarget
@@ -541,4 +541,4 @@ export class ExtHostConfigProvider {
 export const IExtHostConfiguration = createDecorator<IExtHostConfiguration>(
   "IExtHostConfiguration",
 );
-export interface IExtHostConfiguration extends ExtHostConfiguration {}
+export type IExtHostConfiguration = ExtHostConfiguration;

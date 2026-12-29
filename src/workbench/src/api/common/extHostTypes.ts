@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type * as vscode from "vscode";
 import { asArray } from "@vswork/core/common/arrays.js";
 import { encodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
@@ -94,8 +95,8 @@ export enum TerminalQuickFixType {
 
 @es5ClassCompat
 export class Disposable {
-  static from(...inDisposables: { dispose(): any }[]): Disposable {
-    let disposables: ReadonlyArray<{ dispose(): any }> | undefined =
+  static from(...inDisposables: { dispose(): unknown }[]): Disposable {
+    let disposables: ReadonlyArray<{ dispose(): unknown }> | undefined =
       inDisposables;
     return new Disposable(function () {
       if (disposables) {
@@ -109,13 +110,13 @@ export class Disposable {
     });
   }
 
-  #callOnDispose?: () => any;
+  #callOnDispose?: () => unknown;
 
-  constructor(callOnDispose: () => any) {
+  constructor(callOnDispose: () => unknown) {
     this.#callOnDispose = callOnDispose;
   }
 
-  dispose(): any {
+  dispose(): void {
     if (typeof this.#callOnDispose === "function") {
       this.#callOnDispose();
       this.#callOnDispose = undefined;
@@ -135,14 +136,17 @@ const validateConnectionToken = (connectionToken: string) => {
 
 export class ResolvedAuthority {
   public static isResolvedAuthority(
-    resolvedAuthority: any,
+    resolvedAuthority: unknown,
   ): resolvedAuthority is ResolvedAuthority {
     return (
-      resolvedAuthority &&
+      resolvedAuthority !== null &&
       typeof resolvedAuthority === "object" &&
+      "host" in resolvedAuthority &&
+      "port" in resolvedAuthority &&
       typeof resolvedAuthority.host === "string" &&
       typeof resolvedAuthority.port === "number" &&
-      (resolvedAuthority.connectionToken === undefined ||
+      (!("connectionToken" in resolvedAuthority) ||
+        resolvedAuthority.connectionToken === undefined ||
         typeof resolvedAuthority.connectionToken === "string")
     );
   }
@@ -169,13 +173,15 @@ export class ResolvedAuthority {
 
 export class ManagedResolvedAuthority {
   public static isManagedResolvedAuthority(
-    resolvedAuthority: any,
+    resolvedAuthority: unknown,
   ): resolvedAuthority is ManagedResolvedAuthority {
     return (
-      resolvedAuthority &&
+      resolvedAuthority !== null &&
       typeof resolvedAuthority === "object" &&
+      "makeConnection" in resolvedAuthority &&
       typeof resolvedAuthority.makeConnection === "function" &&
-      (resolvedAuthority.connectionToken === undefined ||
+      (!("connectionToken" in resolvedAuthority) ||
+        resolvedAuthority.connectionToken === undefined ||
         typeof resolvedAuthority.connectionToken === "string")
     );
   }
@@ -306,7 +312,7 @@ export class DocumentHighlight {
     this.kind = kind;
   }
 
-  toJSON(): any {
+  toJSON() {
     return {
       range: this.range,
       kind: DocumentHighlightKind[this.kind],
@@ -324,7 +330,7 @@ export class MultiDocumentHighlight {
     this.highlights = highlights;
   }
 
-  toJSON(): any {
+  toJSON() {
     return {
       uri: this.uri,
       highlights: this.highlights.map((h) => h.toJSON()),
@@ -334,7 +340,7 @@ export class MultiDocumentHighlight {
 
 @es5ClassCompat
 export class DocumentSymbol {
-  static validate(candidate: DocumentSymbol): void {
+  static validate(this: void, candidate: DocumentSymbol): void {
     if (!candidate.name) {
       throw new Error("name must not be falsy");
     }
@@ -649,7 +655,7 @@ export class CompletionItem implements vscode.CompletionItem {
     this.kind = kind;
   }
 
-  toJSON(): any {
+  toJSON() {
     return {
       label: this.label,
       kind: this.kind && CompletionItemKind[this.kind],
@@ -801,21 +807,24 @@ export enum DecorationRangeBehavior {
   ClosedOpen = 3,
 }
 
-export namespace TextEditorSelectionChangeKind {
-  export function fromValue(s: TextEditorSelectionSource | string | undefined) {
-    switch (s) {
-      case "keyboard":
-        return TextEditorSelectionChangeKind.Keyboard;
-      case "mouse":
-        return TextEditorSelectionChangeKind.Mouse;
-      case TextEditorSelectionSource.PROGRAMMATIC:
-      case TextEditorSelectionSource.JUMP:
-      case TextEditorSelectionSource.NAVIGATION:
-        return TextEditorSelectionChangeKind.Command;
-    }
-    return undefined;
-  }
-}
+export const selectionChangeKind = Object.assign(
+  TextEditorSelectionChangeKind,
+  {
+    fromValue(s: string | undefined) {
+      switch (s) {
+        case "keyboard":
+          return TextEditorSelectionChangeKind.Keyboard;
+        case "mouse":
+          return TextEditorSelectionChangeKind.Mouse;
+        case TextEditorSelectionSource.PROGRAMMATIC:
+        case TextEditorSelectionSource.JUMP:
+        case TextEditorSelectionSource.NAVIGATION:
+          return TextEditorSelectionChangeKind.Command;
+      }
+      return undefined;
+    },
+  },
+);
 
 export enum SyntaxTokenType {
   Other = 0,
@@ -823,10 +832,8 @@ export enum SyntaxTokenType {
   String = 2,
   RegEx = 3,
 }
-export namespace SyntaxTokenType {
-  export function toString(
-    v: SyntaxTokenType | unknown,
-  ): "other" | "comment" | "string" | "regex" {
+export const syntaxTokenType = Object.assign(SyntaxTokenType, {
+  toString(v: unknown): "other" | "comment" | "string" | "regex" {
     switch (v) {
       case SyntaxTokenType.Other:
         return "other";
@@ -838,8 +845,8 @@ export namespace SyntaxTokenType {
         return "regex";
     }
     return "other";
-  }
-}
+  },
+});
 
 @es5ClassCompat
 export class DocumentLink {
@@ -1470,35 +1477,35 @@ export class Task implements vscode.Task {
   );
   constructor(
     definition: vscode.TaskDefinition,
-    arg2:
-      | string
-      | (TaskScope.Global | TaskScope.Workspace)
-      | vscode.WorkspaceFolder,
-    arg3: any,
-    arg4?: any,
-    arg5?: any,
-    arg6?: any,
+    ...args:
+      | [string, string, Task["execution"]?, (string | string[])?]
+      | [
+          vscode.TaskScope | vscode.WorkspaceFolder,
+          string,
+          string,
+          Task["execution"]?,
+          (string | string[])?,
+        ]
   ) {
     this._definition = this.definition = definition;
-    let problemMatchers: string | string[];
-    if (typeof arg2 === "string") {
-      this._name = this.name = arg2;
-      this._source = this.source = arg3;
-      this.execution = arg4;
-      problemMatchers = arg5;
+    let problemMatchers: string | string[] | undefined;
+    function isLegacyTask(
+      values: typeof args,
+    ): values is [string, string, Task["execution"]?, (string | string[])?] {
+      return typeof values[0] === "string";
+    }
+    if (isLegacyTask(args)) {
+      this._name = this.name = args[0];
+      this._source = this.source = args[1];
+      this.execution = args[2];
+      problemMatchers = args[3];
       this.__deprecated = true;
-    } else if (arg2 === TaskScope.Global || arg2 === TaskScope.Workspace) {
-      this.target = arg2;
-      this._name = this.name = arg3;
-      this._source = this.source = arg4;
-      this.execution = arg5;
-      problemMatchers = arg6;
     } else {
-      this.target = arg2;
-      this._name = this.name = arg3;
-      this._source = this.source = arg4;
-      this.execution = arg5;
-      problemMatchers = arg6;
+      this.target = args[0];
+      this._name = this.name = args[1];
+      this._source = this.source = args[2];
+      this.execution = args[3];
+      problemMatchers = args[4];
     }
     if (typeof problemMatchers === "string") {
       this._problemMatchers = [problemMatchers];
@@ -1511,8 +1518,10 @@ export class Task implements vscode.Task {
       this._hasDefinedMatchers = false;
     }
     this._isBackground = false;
-    this._presentationOptions = Object.create(null);
-    this._runOptions = Object.create(null);
+    this._presentationOptions = Object.create(
+      null,
+    ) as vscode.TaskPresentationOptions;
+    this._runOptions = Object.create(null) as vscode.RunOptions;
   }
 
   get _id(): string | undefined {
@@ -1699,7 +1708,7 @@ export class Task implements vscode.Task {
 
   set presentationOptions(value: vscode.TaskPresentationOptions) {
     if (value === null || value === undefined) {
-      value = Object.create(null);
+      value = Object.create(null) as vscode.TaskPresentationOptions;
     }
     this.clear();
     this._presentationOptions = value;
@@ -1711,7 +1720,7 @@ export class Task implements vscode.Task {
 
   set runOptions(value: vscode.RunOptions) {
     if (value === null || value === undefined) {
-      value = Object.create(null);
+      value = Object.create(null) as vscode.RunOptions;
     }
     this.clear();
     this._runOptions = value;
@@ -1724,8 +1733,8 @@ export enum ProgressLocation {
   Notification = 15,
 }
 
-export namespace ViewBadge {
-  export function isViewBadge(thing: any): thing is vscode.ViewBadge {
+export const ViewBadge = {
+  isViewBadge(this: void, thing: unknown): thing is vscode.ViewBadge {
     const viewBadgeThing = thing as vscode.ViewBadge;
 
     if (!isNumber(viewBadgeThing.value)) {
@@ -1740,8 +1749,8 @@ export namespace ViewBadge {
       return false;
     }
     return true;
-  }
-}
+  },
+};
 
 @es5ClassCompat
 export class TreeItem {
@@ -1755,7 +1764,7 @@ export class TreeItem {
   checkboxState?: vscode.TreeItemCheckboxState;
 
   static isTreeItem(
-    thing: any,
+    thing: unknown,
     _extension: IExtensionDescription,
   ): thing is TreeItem {
     const treeItemThing = thing as vscode.TreeItem;
@@ -1932,17 +1941,17 @@ export enum TreeItemCheckboxState {
 
 @es5ClassCompat
 export class DataTransferItem implements vscode.DataTransferItem {
-  async asString(): Promise<string> {
-    return typeof this.value === "string"
-      ? this.value
-      : JSON.stringify(this.value);
+  asString(): Promise<string> {
+    return asPromise(() =>
+      typeof this.value === "string" ? this.value : JSON.stringify(this.value),
+    );
   }
 
   asFile(): undefined | vscode.DataTransferFile {
     return undefined;
   }
 
-  constructor(public readonly value: any) {}
+  constructor(public readonly value: unknown) {}
 }
 
 /**
@@ -2143,7 +2152,7 @@ export class ThemeIcon {
     this.color = color;
   }
 
-  static isThemeIcon(thing: any) {
+  static isThemeIcon(thing: { id?: unknown }) {
     if (typeof thing.id !== "string") {
       console.log("INVALID ThemeIcon, invalid id", thing.id);
       return false;
@@ -2508,42 +2517,54 @@ export enum FileChangeType {
 
 @es5ClassCompat
 export class FileSystemError extends Error {
-  static FileExists(messageOrUri?: string | URI): FileSystemError {
+  static FileExists(this: void, messageOrUri?: string | URI): FileSystemError {
     return new FileSystemError(
       messageOrUri,
       FileSystemProviderErrorCode.FileExists,
       FileSystemError.FileExists,
     );
   }
-  static FileNotFound(messageOrUri?: string | URI): FileSystemError {
+  static FileNotFound(
+    this: void,
+    messageOrUri?: string | URI,
+  ): FileSystemError {
     return new FileSystemError(
       messageOrUri,
       FileSystemProviderErrorCode.FileNotFound,
       FileSystemError.FileNotFound,
     );
   }
-  static FileNotADirectory(messageOrUri?: string | URI): FileSystemError {
+  static FileNotADirectory(
+    this: void,
+    messageOrUri?: string | URI,
+  ): FileSystemError {
     return new FileSystemError(
       messageOrUri,
       FileSystemProviderErrorCode.FileNotADirectory,
       FileSystemError.FileNotADirectory,
     );
   }
-  static FileIsADirectory(messageOrUri?: string | URI): FileSystemError {
+  static FileIsADirectory(
+    this: void,
+    messageOrUri?: string | URI,
+  ): FileSystemError {
     return new FileSystemError(
       messageOrUri,
       FileSystemProviderErrorCode.FileIsADirectory,
       FileSystemError.FileIsADirectory,
     );
   }
-  static NoPermissions(messageOrUri?: string | URI): FileSystemError {
+  static NoPermissions(
+    this: void,
+    messageOrUri?: string | URI,
+  ): FileSystemError {
     return new FileSystemError(
       messageOrUri,
       FileSystemProviderErrorCode.NoPermissions,
       FileSystemError.NoPermissions,
     );
   }
-  static Unavailable(messageOrUri?: string | URI): FileSystemError {
+  static Unavailable(this: void, messageOrUri?: string | URI): FileSystemError {
     return new FileSystemError(
       messageOrUri,
       FileSystemProviderErrorCode.Unavailable,
@@ -2556,7 +2577,7 @@ export class FileSystemError extends Error {
   constructor(
     uriOrMessage?: string | URI,
     code: FileSystemProviderErrorCode = FileSystemProviderErrorCode.Unknown,
-    terminator?: Function,
+    terminator?: (...args: never[]) => unknown,
   ) {
     super(URI.isUri(uriOrMessage) ? uriOrMessage.toString(true) : uriOrMessage);
 
@@ -2658,7 +2679,7 @@ export class SemanticTokensLegend {
   }
 }
 
-function isStrArrayOrUndefined(arg: any): arg is string[] | undefined {
+function isStrArrayOrUndefined(arg: unknown): arg is string[] | undefined {
   return typeof arg === "undefined" || isStringArray(arg);
 }
 
@@ -2700,7 +2721,13 @@ export class SemanticTokensBuilder {
     tokenModifiers?: number,
   ): void;
   public push(range: Range, tokenType: string, tokenModifiers?: string[]): void;
-  public push(arg0: any, arg1: any, arg2: any, arg3?: any, arg4?: any): void {
+  public push(
+    arg0: unknown,
+    arg1: unknown,
+    arg2: unknown,
+    arg3?: unknown,
+    arg4?: unknown,
+  ): void {
     if (
       typeof arg0 === "number" &&
       typeof arg1 === "number" &&
@@ -2708,11 +2735,8 @@ export class SemanticTokensBuilder {
       typeof arg3 === "number" &&
       (typeof arg4 === "number" || typeof arg4 === "undefined")
     ) {
-      if (typeof arg4 === "undefined") {
-        arg4 = 0;
-      }
       // 1st overload
-      return this._pushEncoded(arg0, arg1, arg2, arg3, arg4);
+      return this._pushEncoded(arg0, arg1, arg2, arg3, arg4 ?? 0);
     }
     if (
       Range.isRange(arg0) &&
@@ -3620,13 +3644,13 @@ export class ChatResponseMarkdownWithVulnerabilitiesPart {
 export class ChatResponseConfirmationPart {
   title: string;
   message: string | vscode.MarkdownString;
-  data: any;
+  data: unknown;
   buttons?: string[];
 
   constructor(
     title: string,
     message: string | vscode.MarkdownString,
-    data: any,
+    data: unknown,
     buttons?: string[],
   ) {
     this.title = title;
@@ -3713,7 +3737,7 @@ export class ChatResponseAnchorPart implements vscode.ChatResponseAnchorPart {
     value: vscode.Uri | vscode.Location | vscode.SymbolInformation,
     title?: string,
   ) {
-    this.value = value as any;
+    this.value = value as vscode.Uri | vscode.Location;
     this.value2 = value;
     this.title = title;
   }
@@ -3745,11 +3769,11 @@ export class ChatResponseProgressPart2 {
 export class ChatResponseThinkingProgressPart {
   value: string | string[];
   id?: string;
-  metadata?: { readonly [key: string]: any };
+  metadata?: { readonly [key: string]: unknown };
   constructor(
     value: string | string[],
     id?: string,
-    metadata?: { readonly [key: string]: any },
+    metadata?: { readonly [key: string]: unknown },
   ) {
     this.value = value;
     this.id = id;
@@ -4087,7 +4111,7 @@ export class ChatToolInvocationPart {
   pastTenseMessage?: string | vscode.MarkdownString;
   isConfirmed?: boolean;
   isComplete?: boolean;
-  toolSpecificData?: ChatTerminalToolInvocationData2;
+  toolSpecificData?: vscode.ChatToolInvocationPart["toolSpecificData"];
   subAgentInvocationId?: string;
   subAgentName?: string;
   presentation?: "hidden" | "hiddenAfterComplete" | undefined;
@@ -4471,14 +4495,10 @@ export class LanguageModelToolResultPart
   implements vscode.LanguageModelToolResultPart
 {
   callId: string;
-  content: (LanguageModelTextPart | LanguageModelPromptTsxPart | unknown)[];
+  content: unknown[];
   isError: boolean;
 
-  constructor(
-    callId: string,
-    content: (LanguageModelTextPart | LanguageModelPromptTsxPart | unknown)[],
-    isError?: boolean,
-  ) {
+  constructor(callId: string, content: unknown[], isError?: boolean) {
     this.callId = callId;
     this.content = content;
     this.isError = isError ?? false;
@@ -4736,9 +4756,13 @@ export class LanguageModelToolCallPart
 {
   callId: string;
   name: string;
-  input: any;
+  input: vscode.LanguageModelToolCallPart["input"];
 
-  constructor(callId: string, name: string, input: any) {
+  constructor(
+    callId: string,
+    name: string,
+    input: vscode.LanguageModelToolCallPart["input"],
+  ) {
     this.callId = callId;
     this.name = name;
 
@@ -4830,12 +4854,12 @@ export class LanguageModelThinkingPart
 {
   value: string | string[];
   id?: string;
-  metadata?: { readonly [key: string]: any };
+  metadata?: { readonly [key: string]: unknown };
 
   constructor(
     value: string | string[],
     id?: string,
-    metadata?: { readonly [key: string]: any },
+    metadata?: { readonly [key: string]: unknown },
   ) {
     this.value = value;
     this.id = id;

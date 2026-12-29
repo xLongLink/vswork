@@ -25,7 +25,7 @@ import { IExtHostRpcService } from "./extHostRpcService.js";
 import { NotificationTelemetryId } from "@vswork/platform/notification/common/notificationTelemetry.js";
 import { checkProposedApiEnabled } from "../../services/extensions/common/extensions.js";
 
-export interface IExtHostProgress extends ExtHostProgress {}
+export type IExtHostProgress = ExtHostProgress;
 export const IExtHostProgress =
   createDecorator<IExtHostProgress>("IExtHostProgress");
 
@@ -179,7 +179,7 @@ class ProgressCallback extends Progress<IProgressStepDto> {
     100,
     (result: IProgressStepDto, currentValue: IProgressStepDto) =>
       mergeProgress(result, currentValue),
-    () => Object.create(null),
+    () => Object.create(null) as IProgressStepDto,
   )
   throttledReport(p: IProgressStepDto): void {
     this._proxy.$progressReport(this._handle, p);

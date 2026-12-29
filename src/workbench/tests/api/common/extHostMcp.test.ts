@@ -50,7 +50,7 @@ function createMockResponse(options: {
     url: options.url ?? TEST_MCP_URL,
     headers,
     body: null,
-    json: () => asPromise(() => JSON.parse(options.body ?? "{}")),
+    json: () => asPromise((): unknown => JSON.parse(options.body ?? "{}")),
     text: () => asPromise(() => options.body ?? ""),
   };
 }

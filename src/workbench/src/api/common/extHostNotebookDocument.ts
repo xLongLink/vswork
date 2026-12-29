@@ -86,38 +86,38 @@ export class ExtHostCell {
 
   get apiCell(): vscode.NotebookCell {
     if (!this._apiCell) {
-      const that = this;
       const data = this._extHostDocument.getDocument(this.uri);
       if (!data) {
         throw new Error(
-          `MISSING extHostDocument for notebook cell: ${this.uri}`,
+          `MISSING extHostDocument for notebook cell: ${this.uri.toString()}`,
         );
       }
-      const apiCell: vscode.NotebookCell = {
+      const createNotebookCell = (owner: this): vscode.NotebookCell => ({
         get index() {
-          return that.notebook.getCellIndex(that);
+          return owner.notebook.getCellIndex(owner);
         },
-        notebook: that.notebook.apiNotebook,
+        notebook: owner.notebook.apiNotebook,
         kind: extHostTypeConverters.NotebookCellKind.to(
           this._cellData.cellKind,
         ),
         document: data.document,
         get mime() {
-          return that._mime;
+          return owner._mime;
         },
         set mime(value: string | undefined) {
-          that._mime = value;
+          owner._mime = value;
         },
         get outputs() {
-          return that._outputs.slice(0);
+          return owner._outputs.slice(0);
         },
         get metadata() {
-          return that._metadata;
+          return owner._metadata;
         },
         get executionSummary() {
-          return that._previousResult;
+          return owner._previousResult;
         },
-      };
+      });
+      const apiCell: vscode.NotebookCell = createNotebookCell(this);
       this._apiCell = Object.freeze(apiCell);
     }
     return this._apiCell;
@@ -202,7 +202,7 @@ export class ExtHostNotebookDocument {
   private readonly _notebookType: string;
 
   private _notebook: vscode.NotebookDocument | undefined;
-  private _metadata: Record<string, any>;
+  private _metadata: Record<string, unknown>;
   private _versionId: number = 0;
   private _isDirty: boolean = false;
   private _disposed: boolean = false;
@@ -215,7 +215,9 @@ export class ExtHostNotebookDocument {
     data: extHostProtocol.INotebookModelAddedData,
   ) {
     this._notebookType = data.viewType;
-    this._metadata = Object.freeze(data.metadata ?? Object.create(null));
+    this._metadata = Object.freeze(
+      data.metadata ?? (Object.create(null) as Record<string, unknown>),
+    );
     this._spliceNotebookCells(
       [[0, 0, data.cells]],
       true /* init -> no event*/,
@@ -234,47 +236,49 @@ export class ExtHostNotebookDocument {
 
   get apiNotebook(): vscode.NotebookDocument {
     if (!this._notebook) {
-      const that = this;
-      const apiObject: vscode.NotebookDocument = {
+      const createNotebookDocument = (
+        owner: this,
+      ): vscode.NotebookDocument => ({
         get uri() {
-          return that.uri;
+          return owner.uri;
         },
         get version() {
-          return that._versionId;
+          return owner._versionId;
         },
         get notebookType() {
-          return that._notebookType;
+          return owner._notebookType;
         },
         get isDirty() {
-          return that._isDirty;
+          return owner._isDirty;
         },
         get isUntitled() {
-          return that.uri.scheme === Schemas.untitled;
+          return owner.uri.scheme === Schemas.untitled;
         },
         get isClosed() {
-          return that._disposed;
+          return owner._disposed;
         },
         get metadata() {
-          return that._metadata;
+          return owner._metadata;
         },
         get cellCount() {
-          return that._cells.length;
+          return owner._cells.length;
         },
         cellAt(index) {
-          index = that._validateIndex(index);
-          return that._cells[index].apiCell;
+          index = owner._validateIndex(index);
+          return owner._cells[index].apiCell;
         },
         getCells(range) {
-          const cells = range ? that._getCells(range) : that._cells;
+          const cells = range ? owner._getCells(range) : owner._cells;
           return cells.map((cell) => cell.apiCell);
         },
         save() {
-          return that._save();
+          return owner._save();
         },
         [Symbol.for("debug.description")]() {
           return `NotebookDocument(${this.uri.toString()})`;
         },
-      };
+      });
+      const apiObject: vscode.NotebookDocument = createNotebookDocument(this);
       this._notebook = Object.freeze(apiObject);
     }
     return this._notebook;

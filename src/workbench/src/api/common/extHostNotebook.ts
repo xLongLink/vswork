@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isMarshalledArgument } from "./extHostCommands.js";
 import { localize } from "@vswork/core/nls.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -153,7 +154,7 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
     commands.registerArgumentProcessor({
       // Serialized INotebookCellActionContext
       processArgument: (arg) => {
-        if (arg && arg.$mid === MarshalledId.NotebookCellActionContext) {
+        if (isMarshalledArgument(arg, MarshalledId.NotebookCellActionContext)) {
           const notebookUri = arg.notebookEditor?.notebookUri;
           const cellHandle = arg.cell.handle;
 
@@ -163,7 +164,7 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
             return cell.apiCell;
           }
         }
-        if (arg && arg.$mid === MarshalledId.NotebookActionContext) {
+        if (isMarshalledArgument(arg, MarshalledId.NotebookActionContext)) {
           const notebookUri = arg.uri;
           const data = this._documents.get(notebookUri);
           if (data) {
@@ -181,7 +182,7 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
     const editor = this._editors.get(editorId);
     if (!editor) {
       throw new Error(
-        `unknown text editor: ${editorId}. known editors: ${[...this._editors.keys()]} `,
+        `unknown text editor: ${editorId}. known editors: ${[...this._editors.keys()].join(",")} `,
       );
     }
     return editor;
@@ -211,7 +212,7 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
   ): ExtHostNotebookDocument | undefined {
     const result = this._documents.get(uri);
     if (!result && !relaxed) {
-      throw new Error(`NO notebook document for '${uri}'`);
+      throw new Error(`NO notebook document for '${uri.toString()}'`);
     }
     return result;
   }
@@ -232,7 +233,7 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
     )[];
     if (registration.filenamePattern && !viewOptionsFilenamePattern) {
       console.warn(
-        `Notebook content provider view options file name pattern is invalid ${registration.filenamePattern}`,
+        `Notebook content provider view options file name pattern is invalid ${JSON.stringify(registration.filenamePattern)}`,
       );
       return undefined;
     }
@@ -690,7 +691,11 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
                   )
                   .catch((err) => {
                     // don't show notebook results for remotehub repos.
-                    if (err.code === "ENOENT") {
+                    if (
+                      err instanceof Error &&
+                      "code" in err &&
+                      err.code === "ENOENT"
+                    ) {
                       console.warn(
                         `Could not find notebook search results, ignoring notebook results.`,
                       );
@@ -909,7 +914,7 @@ export class ExtHostNotebookController implements ExtHostNotebookShape {
         const uri = URI.revive(modelData.uri);
 
         if (this._documents.has(uri)) {
-          throw new Error(`adding EXISTING notebook ${uri} `);
+          throw new Error(`adding EXISTING notebook ${uri.toString()} `);
         }
 
         const document = new ExtHostNotebookDocument(
