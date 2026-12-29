@@ -75,7 +75,6 @@
     "smoketest-no-compile": "bun run --cwd test/smoke test/index.mts",
     "download-builtin-extensions": "bun src/extensions/build/builtInExtensions.mts",
     "sessions:web": "bun run download-builtin-extensions && bun run --cwd src/sessions dev",
-    "download-builtin-extensions-cg": "bun tools/licenses/download-extensions.ts",
     "tsec-compile-check": "bun build/config/tsec.ts",
     "vscode-dts-compile-check": "bun check --no-script -p build/config/tsconfig.vscode-dts.json && bun check --no-script -p build/config/tsconfig.vscode-proposed-dts.json",
     "valid-layers-check": "bun build/config/checker/layersChecker.ts && bun build/config/checker/layersTypeCheck.ts",
@@ -199,10 +198,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/microsoft/vscode.git"
+    "url": "https://github.com/xLongLink/vswork.git"
   },
   "bugs": {
-    "url": "https://github.com/microsoft/vscode/issues"
+    "url": "https://github.com/xLongLink/vswork/issues"
   },
   "optionalDependencies": {
     "@vscode/windows-ca-certs": "0.3.4",
@@ -256,8 +255,6 @@
     "test/componentFixtures/playwright",
     "test/integration/browser",
     "test/monaco",
-    "test/sanity",
-    "test/scenario",
     "test/smoke",
     "test/unit"
   ],

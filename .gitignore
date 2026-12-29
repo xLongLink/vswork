@@ -9,9 +9,6 @@ node_modules
 package-lock.json
 .tmp/
 .build/
-/extensionsCG/
-/cgmanifest.json
-/cglicenses.json
 /src/extensions/copilot/chat-lib/LICENSE.txt
 src/extensions/**/dist/
 src/core/src/browser/ui/codicons/codicon/codicon.ttf

@@ -14,12 +14,12 @@ import { assembleBundle } from '@vswork/core/build/components.ts';
 import { filter } from '@vswork/core/build/fileTransforms.ts';
 import { getVersion } from '@vswork/core/build/getVersion.ts';
 import { runtimePath } from '@vswork/core/build/layout.ts';
+import { licenseSection } from '@vswork/core/build/licenses.ts';
 import * as i18n from '@vswork/core/build/nls/i18n.ts';
 import { nls } from '@vswork/core/build/nls/nls.ts';
 import { merge, streamToPromise, through } from '@vswork/core/build/streams.ts';
 
 import rootPackage from '../../../package.json' with { type: 'json' };
-import { licenseSection } from '../../../tools/licenses/licenses.ts';
 import monacoPackage from '../packaging/package.json' with { type: 'json' };
 import monacoConfig from '../tsconfig.monaco.json' with { type: 'json' };
 import { compileEditor } from './compilation.ts';

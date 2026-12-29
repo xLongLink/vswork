@@ -30,7 +30,6 @@
 		"../test/build/**/*.ts",
 		"../test/unit/component.mts",
 		"../tools/install/**/*.ts",
-		"../tools/licenses/**/*.ts",
 		"../test/componentFixtures/server.mts",
 		"../test/integration/extensions.mts",
 		"../test/integration/run.mts",
