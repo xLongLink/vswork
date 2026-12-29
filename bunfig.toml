@@ -28,6 +28,13 @@ globals = { define = "readonly" }
 files = ["test/unit/electron/renderer.js"]
 globals = { Mocha = "readonly" }
 
+# Upstream protocol generation retains documentation imports and empty message interfaces.
+[[lint.overrides]]
+files = ["src/platform/src/agentHost/common/state/protocol/{channels-*,common}/*.ts"]
+[lint.overrides.rules]
+"@typescript-eslint/no-unused-vars" = "off"
+"@typescript-eslint/no-empty-object-type" = "off"
+
 [[lint.overrides]]
 files = ["src/extensions/**/*"]
 [lint.overrides.rules]
