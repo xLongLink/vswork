@@ -7,7 +7,7 @@
 		"./*.css": "./src/*.css"
 	},
 	"scripts": {
-		"build": "bun build/index.ts",
+		"build": "bun build/index.ts build",
 		"dev": "bun build/index.ts assemble && bun build/dev.mts",
 		"check": "bun check --no-script -p tsconfig.json && bun check --no-script -p tests/e2e/tsconfig.json",
 		"test": "bun build/index.ts test",
@@ -15,7 +15,7 @@
 		"ci": "bun run check && bun run test",
 		"ci:electron": "bun build/index.ts ci:electron",
 		"clean": "bun build/index.ts clean",
-		"bundle": "bun build/index.ts bundle"
+		"bundle": "bun run --cwd ../.. build/bundle/index.ts mobile"
 	},
 	"dependencies": {
 		"@vswork/agents": "workspace:*",

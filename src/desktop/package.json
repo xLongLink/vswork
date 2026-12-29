@@ -7,7 +7,7 @@
 		"./*.js": "./src/*.ts"
 	},
 	"scripts": {
-		"build": "bun build/index.ts",
+		"build": "bun build/index.ts build",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
 		"lint": "bun run --cwd ../.. lint src/desktop",
@@ -15,8 +15,8 @@
 		"ci:electron": "bun build/index.ts ci:electron",
 		"clean": "bun build/index.ts clean",
 		"dev": "bun build/dev.ts",
-		"bundle": "bun build/index.ts bundle",
-		"package": "bun build/index.ts package"
+		"bundle": "bun run --cwd ../.. build/bundle/index.ts desktop",
+		"package": "bun run --cwd ../.. src/desktop/build/index.ts package"
 	},
 	"dependencies": {
 		"@vscode/windows-mutex": "^0.5.0",

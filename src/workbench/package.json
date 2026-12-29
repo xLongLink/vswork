@@ -8,7 +8,7 @@
 		"./*.css": "./src/*.css"
 	},
 	"scripts": {
-		"build": "bun build/index.ts",
+		"build": "bun build/index.ts build",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
 		"lint": "bun run --cwd ../.. lint src/workbench",

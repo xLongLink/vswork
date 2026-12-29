@@ -9,7 +9,7 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
-		"build": "bun build/index.ts",
+		"build": "bun build/index.ts build",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
 		"lint": "bun run --cwd ../.. lint src/server",
@@ -17,8 +17,8 @@
 		"ci:electron": "bun build/index.ts ci:electron",
 		"clean": "bun build/index.ts clean",
 		"dev": "bun build/dev.mts",
-		"bundle": "bun build/index.ts bundle",
-		"bundle:web": "bun build/index.ts bundle:web",
+		"bundle": "bun run --cwd ../.. build/bundle/index.ts server",
+		"bundle:web": "bun run --cwd ../.. build/bundle/index.ts server-web",
 		"package": "bun ../../build/server/index.ts",
 		"package:web": "bun ../../build/server/index.ts --web",
 		"node": "bun ../../build/server/node.ts"

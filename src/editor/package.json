@@ -8,14 +8,14 @@
 		"./*.css": "./src/*.css"
 	},
 	"scripts": {
-		"build": "bun build/index.ts",
+		"build": "bun build/index.ts build",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun build/index.ts test",
 		"lint": "bun run --cwd ../.. lint src/editor",
 		"ci": "bun run check:monaco && bun run check && bun run test",
 		"ci:electron": "bun build/index.ts ci:electron",
 		"clean": "bun build/index.ts clean",
-		"package": "bun build/index.ts package",
+		"package": "bun run --cwd ../.. src/editor/build/index.ts package",
 		"check:monaco": "bun check --no-script -p ../../build/config/tsconfig.monaco.json"
 	},
 	"dependencies": {

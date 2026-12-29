@@ -1,8 +1,12 @@
 /* SPDX-License-Identifier: MIT */
 
-import { bundle, runProject } from '@vswork/build';
+import { clean, compile, test } from '@vswork/build';
 
-await runProject(import.meta.dirname, {
-    bundle: (args) => bundle('server', args),
-    'bundle:web': (args) => bundle('server-web', args)
-});
+const component = 'server';
+const [command = 'build', ...args] = process.argv.slice(2);
+
+if (command === 'build') await compile(component);
+else if (command === 'clean') await clean(component);
+else if (command === 'test') await test(component, 'node', args);
+else if (command === 'ci:electron') await test(component, 'electron', args);
+else throw new Error(`Unknown ${component} command: ${command}`);

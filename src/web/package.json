@@ -7,14 +7,14 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
-		"build": "bun build/index.ts",
+		"build": "bun build/index.ts build",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun build/index.ts test",
+		"test": "bun ../sessions/build/checkMobileBoundary.ts",
 		"lint": "bun run --cwd ../.. lint src/web",
 		"ci": "bun run check && bun run build && bun run test",
 		"clean": "bun build/index.ts clean",
 		"dev": "bun build/index.ts assemble && bun build/dev.mts",
-		"bundle": "bun build/index.ts bundle",
+		"bundle": "bun run --cwd ../.. build/bundle/index.ts web",
 		"package": "bun ../../build/client/index.ts"
 	},
 	"dependencies": {

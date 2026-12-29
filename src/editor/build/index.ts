@@ -1,7 +1,15 @@
 /* SPDX-License-Identifier: MIT */
 
-import { runProject } from '@vswork/build';
+import { clean, compile, test } from '@vswork/build';
 
-await runProject(import.meta.dirname, {
-    package: async ([target = 'editor-distro']) => (await import('./monaco.ts')).packageEditor(target)
-});
+const component = 'editor';
+const [command = 'build', ...args] = process.argv.slice(2);
+
+if (command === 'build') await compile(component);
+else if (command === 'clean') await clean(component);
+else if (command === 'test') await test(component, 'node', args);
+else if (command === 'ci:electron') await test(component, 'electron', args);
+else if (command === 'package') {
+    const { packageEditor } = await import('./monaco.ts');
+    await packageEditor(args[0] ?? 'editor-distro');
+} else throw new Error(`Unknown ${component} command: ${command}`);
