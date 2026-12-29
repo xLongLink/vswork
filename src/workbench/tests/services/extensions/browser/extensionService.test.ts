@@ -909,7 +909,10 @@ suite("ExtensionService", () => {
       const order = this.order;
       const stopSteps = this.stopSteps;
       const activationEvents = this.activationEvents;
-      const extService = this;
+      const isReady = () =>
+        extHostKind === ExtensionHostKind.Remote
+          ? this.remoteExtHostIsReady
+          : this.localExtHostIsReady;
       const extensionHostId = ++this._extHostId;
       const extHostKind = extensionHost.runningLocation.kind;
       order.push(`create ${extensionHostId}`);
@@ -918,9 +921,7 @@ suite("ExtensionService", () => {
         override onDidChangeResponsiveState = Event.None;
         override kind = extHostKind;
         override get isReady() {
-          return extHostKind === ExtensionHostKind.Remote
-            ? extService.remoteExtHostIsReady
-            : extService.localExtHostIsReady;
+          return isReady();
         }
         override drainExtensionLocks() {
           stopSteps.push(`drain locks ${extensionHostId}`);
@@ -1328,7 +1329,8 @@ suite("ExtensionService", () => {
 
     const error = await extService
       .resolveAuthorityInitial("test+remote")
-      .catch((err) => err);
+      .catch((err: unknown) => err);
+    assert.ok(error instanceof Error);
 
     assert.deepStrictEqual(
       { attempts: extService.resolveAuthorityAttempts, message: error.message },
@@ -1347,7 +1349,8 @@ suite("ExtensionService", () => {
 
     const error = await extService
       .resolveAuthorityInitial("test+remote")
-      .catch((err) => err);
+      .catch((err: unknown) => err);
+    assert.ok(error instanceof Error);
 
     assert.deepStrictEqual(
       {

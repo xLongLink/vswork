@@ -226,9 +226,13 @@ export class AuthenticationMcpAccessService
         StorageScope.APPLICATION,
       );
       if (trustedMCPServerSrc) {
-        trustedMCPServers = JSON.parse(trustedMCPServerSrc);
+        trustedMCPServers = JSON.parse(
+          trustedMCPServerSrc,
+        ) as AllowedMcpServer[];
       }
-    } catch {}
+    } catch {
+      trustedMCPServers = [];
+    }
 
     // Add trusted MCP servers from product.json if they're not already in the list
     const trustedMcpServerAuthAccess =

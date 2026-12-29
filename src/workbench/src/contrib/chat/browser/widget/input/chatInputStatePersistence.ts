@@ -16,7 +16,7 @@ export function serializeUntitledInputState(
 export function deserializeUntitledInputState(
   value: string,
 ): IChatModelInputState {
-  return parse(value) as IChatModelInputState;
+  return parse<IChatModelInputState>(value);
 }
 
 export function serializeUntitledInputAttachments(
@@ -28,7 +28,7 @@ export function serializeUntitledInputAttachments(
 export function deserializeUntitledInputAttachments(
   value: string,
 ): IChatRequestVariableEntry[] {
-  return (parse(value) as IChatRequestVariableEntry[]).map(
+  return parse<IChatRequestVariableEntry[]>(value).map(
     IChatRequestVariableEntry.fromExport,
   );
 }

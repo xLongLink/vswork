@@ -95,7 +95,7 @@ export class FileDialogService
       return this.showUnsupportedBrowserWarning("open");
     }
 
-    let fileHandle: FileSystemHandle | undefined = undefined;
+    let fileHandle: FileSystemHandle | undefined;
     try {
       [fileHandle] = await activeWindow.showOpenFilePicker({ multiple: false });
     } catch {
@@ -178,7 +178,7 @@ export class FileDialogService
       return this.showUnsupportedBrowserWarning("save");
     }
 
-    let fileHandle: FileSystemHandle | undefined = undefined;
+    let fileHandle: FileSystemHandle | undefined;
     const startIn = Iterable.first(this.fileSystemProvider.directories);
 
     try {
@@ -240,7 +240,7 @@ export class FileDialogService
       return this.showUnsupportedBrowserWarning("save");
     }
 
-    let fileHandle: FileSystemHandle | undefined = undefined;
+    let fileHandle: FileSystemHandle | undefined;
     const startIn = Iterable.first(this.fileSystemProvider.directories);
 
     try {

@@ -730,11 +730,11 @@ suite("SessionTypePickerActionItem", () => {
       _reportCopilotHarnessTargetChanged: Reflect.get(
         SessionTypePickerActionItem.prototype,
         "_reportCopilotHarnessTargetChanged",
-      ),
+      ) as SessionTypePickerActionItem["_reportCopilotHarnessTargetChanged"],
       _promptForCopilotToLocalSwitch: Reflect.get(
         SessionTypePickerActionItem.prototype,
         "_promptForCopilotToLocalSwitch",
-      ),
+      ) as SessionTypePickerActionItem["_promptForCopilotToLocalSwitch"],
       chatSessionsService: new (class extends mock<IChatSessionsService>() {
         override getChatSessionContribution(): undefined {
           return undefined;

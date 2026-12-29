@@ -180,7 +180,9 @@ suite("Open Chat", () => {
       let waiting = new DeferredPromise<void>();
       const onDidChangeViewModel = disposables.add(
         new Emitter<IChatWidgetViewModelChangeEvent>({
-          onDidAddFirstListener: () => waiting.complete(),
+          onDidAddFirstListener: () => {
+            void waiting.complete();
+          },
         }),
       );
       const widget = upcastPartial<IChatWidget>({

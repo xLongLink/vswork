@@ -39,15 +39,17 @@ export interface Params {
   }>;
   teardown(): Promise<void>;
 
-  exists(fsPath: string): Promise<boolean>;
-  stat(fsPath: string): Promise<{ size: number }>;
-  readFile(fsPath: string): Promise<VSBuffer | Buffer>;
-  readFile(fsPath: string, encoding: string): Promise<string>;
+  exists(this: void, fsPath: string): Promise<boolean>;
+  stat(this: void, fsPath: string): Promise<{ size: number }>;
+  readFile(this: void, fsPath: string): Promise<VSBuffer | Buffer>;
+  readFile(this: void, fsPath: string, encoding: string): Promise<string>;
   readFile(
+    this: void,
     fsPath: string,
     encoding?: string,
   ): Promise<VSBuffer | Buffer | string>;
   detectEncodingByBOM(
+    this: void,
     fsPath: string,
   ): Promise<typeof UTF16be | typeof UTF16le | typeof UTF8_with_bom | null>;
 }
@@ -794,7 +796,7 @@ export default function createSuite(params: Params) {
     try {
       await service.readStream(resource, { acceptTextOnly: true });
     } catch (err) {
-      error = err;
+      error = err as TextFileOperationError;
     }
 
     assert.ok(error);
@@ -817,7 +819,7 @@ export default function createSuite(params: Params) {
     try {
       await service.read(resource, { acceptTextOnly: true });
     } catch (err) {
-      error = err;
+      error = err as TextFileOperationError;
     }
 
     assert.ok(error);

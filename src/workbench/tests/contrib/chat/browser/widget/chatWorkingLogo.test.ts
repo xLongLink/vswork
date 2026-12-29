@@ -91,13 +91,13 @@ suite("ChatWorkingLogo", () => {
     parent.appendChild(logo.domNode);
     return {
       logo,
-      advanceTo(time: number): void {
+      advanceTo(this: void, time: number): void {
         now = time;
         assert.ok(pendingFrame, "Expected a pending animation frame");
         pendingFrame();
       },
       hasPendingFrame: () => pendingFrame !== undefined,
-      setVisible(visible: boolean): void {
+      setVisible(this: void, visible: boolean): void {
         assert.ok(changeVisibility);
         changeVisibility(visible);
       },
@@ -795,13 +795,13 @@ suite("ChatWorkingLogo", () => {
   });
 
   test("Draw follows the latest visibility entry when intersection changes are batched", async () => {
-    let observer: TestIntersectionObserver | undefined;
+    const observers: TestIntersectionObserver[] = [];
     class TestIntersectionObserver extends mock<IntersectionObserver>() {
       private target: Element | undefined;
 
       constructor(private readonly callback: IntersectionObserverCallback) {
         super();
-        observer = this;
+        observers.push(this);
       }
 
       override observe(target: Element): void {
@@ -840,6 +840,7 @@ suite("ChatWorkingLogo", () => {
       }),
     );
     await Promise.resolve();
+    const observer = observers.at(-1);
     assert.ok(observer);
     observer.report(false, true);
     const scheduledAfterShowing = !!pendingFrame;

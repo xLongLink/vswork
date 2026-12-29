@@ -305,7 +305,7 @@ export class FileDialogService
     return result &&
       Array.isArray(result.filePaths) &&
       result.filePaths.length > 0
-      ? result.filePaths.map(URI.file)
+      ? result.filePaths.map((path) => URI.file(path))
       : undefined;
   }
 }

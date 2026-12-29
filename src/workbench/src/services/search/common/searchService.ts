@@ -375,7 +375,7 @@ export class SearchService extends Disposable implements ISearchService {
       case QueryType.aiText:
         return this.aiTextSearchProviders;
       default:
-        throw new Error(`Unknown query type: ${type}`);
+        throw new Error(`Unknown query type: ${String(type)}`);
     }
   }
 
@@ -390,7 +390,7 @@ export class SearchService extends Disposable implements ISearchService {
       case QueryType.aiText:
         return this.deferredAITextSearchesByScheme;
       default:
-        throw new Error(`Unknown query type: ${type}`);
+        throw new Error(`Unknown query type: ${String(type)}`);
     }
   }
 
@@ -478,7 +478,7 @@ export class SearchService extends Disposable implements ISearchService {
       (err) => {
         const endToEndTime = e2eSW.elapsed();
         this.logService.trace(`SearchService#search: ${endToEndTime}ms`);
-        const searchError = deserializeSearchError(err);
+        const searchError = deserializeSearchError(err as Error);
         this.logService.trace(
           `SearchService#searchError: ${searchError.message}`,
         );

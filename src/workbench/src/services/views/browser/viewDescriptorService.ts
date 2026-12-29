@@ -344,11 +344,17 @@ export class ViewDescriptorService
 
     const viewContainerLocations: [string, ViewContainerLocation][] =
       viewContainerLocationsValue
-        ? JSON.parse(viewContainerLocationsValue)
+        ? (JSON.parse(viewContainerLocationsValue) as [
+            string,
+            ViewContainerLocation,
+          ][])
         : [];
     const viewDescriptorLocations: [string, { containerId: string }][] =
       viewDescriptorLocationsValue
-        ? JSON.parse(viewDescriptorLocationsValue)
+        ? (JSON.parse(viewDescriptorLocationsValue) as [
+            string,
+            { containerId: string },
+          ][])
         : [];
     const viewsCustomizations: IViewsCustomizations = {
       viewContainerLocations: viewContainerLocations.reduce<
@@ -1475,11 +1481,12 @@ export class ViewDescriptorService
                     ],
                   });
                 }
-                async runInViewPaneContainer(
+                runInViewPaneContainer(
                   serviceAccessor: ServicesAccessor,
                   viewPaneContainer: ViewPaneContainer,
                 ): Promise<void> {
                   viewPaneContainer.toggleViewVisibility(viewDescriptor.id);
+                  return Promise.resolve();
                 }
               },
             ),
@@ -1522,7 +1529,7 @@ export class ViewDescriptorService
                     ],
                   });
                 }
-                async runInViewPaneContainer(
+                runInViewPaneContainer(
                   serviceAccessor: ServicesAccessor,
                   viewPaneContainer: ViewPaneContainer,
                 ): Promise<void> {
@@ -1531,6 +1538,7 @@ export class ViewDescriptorService
                   ) {
                     viewPaneContainer.toggleViewVisibility(viewDescriptor.id);
                   }
+                  return Promise.resolve();
                 }
               },
             ),
@@ -1544,7 +1552,10 @@ export class ViewDescriptorService
   private registerResetViewContainerAction(
     viewContainer: ViewContainer,
   ): IDisposable {
-    const that = this;
+    const moveViewContainerToLocation =
+      this.moveViewContainerToLocation.bind(this);
+    const getDefaultViewContainerLocation =
+      this.getDefaultViewContainerLocation.bind(this);
     return registerAction2(
       class ResetViewLocationAction extends Action2 {
         constructor() {
@@ -1569,9 +1580,9 @@ export class ViewDescriptorService
           });
         }
         run(accessor: ServicesAccessor) {
-          that.moveViewContainerToLocation(
+          moveViewContainerToLocation(
             viewContainer,
-            that.getDefaultViewContainerLocation(viewContainer),
+            getDefaultViewContainerLocation(viewContainer),
             undefined,
             this.desc.id,
           );

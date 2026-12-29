@@ -217,9 +217,9 @@ class RemoteUserDataProfilesService
         StorageScope.APPLICATION,
       );
       try {
-        return value ? JSON.parse(value) : {};
+        return value ? (JSON.parse(value) as IStringDictionary<string[]>) : {};
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(error as Error);
       }
     }
     return {};

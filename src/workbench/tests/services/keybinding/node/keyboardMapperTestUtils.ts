@@ -63,26 +63,15 @@ export function assertResolveKeybinding(
   assert.deepStrictEqual(actual, expected);
 }
 
-export function readRawMapping<T>(file: string): Promise<T> {
-  const isJSON = file.endsWith(".json");
-  return fs.promises
-    .readFile(
-      FileAccess.asFileUri(
-        `vs/workbench/services/keybinding/test/node/${file}${isJSON ? "" : ".js"}`,
-      ).fsPath,
-    )
-    .then((buff) => {
-      const contents = buff.toString();
-      if (isJSON) {
-        return JSON.parse(contents);
-      }
-      const func = new Function("define", contents); // CodeQL [SM01632] This is used in tests and we read the files as JS to avoid slowing down TS compilation
-      let rawMappings: T | null = null;
-      func(function (value: T) {
-        rawMappings = value;
-      });
-      return rawMappings!;
-    });
+export async function readRawMapping<T>(file: string): Promise<T> {
+  if (file.endsWith(".json")) {
+    const resource = FileAccess.asFileUri(
+      `vs/workbench/services/keybinding/test/node/${file}`,
+    );
+    return JSON.parse(await fs.promises.readFile(resource.fsPath, "utf8")) as T;
+  }
+  const mapping = (await import(`./${file}.js`)) as { default: T };
+  return structuredClone(mapping.default);
 }
 
 export function assertMapping(

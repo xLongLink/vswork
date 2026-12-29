@@ -5,7 +5,11 @@
 
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
-import { DeferredPromise, raceTimeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  raceTimeout,
+} from "@vswork/core/common/async.js";
 import {
   Disposable,
   DisposableStore,
@@ -159,13 +163,15 @@ export class ChatViewPaneHost implements IChatViewHost {
     return !!view && (await view.newChat(target, options));
   }
 
-  async toggle(): Promise<boolean> {
-    const visible = !this.viewsService.isViewVisible(ChatViewId);
-    this.updatePartVisibility(
-      this.viewDescriptorService.getViewLocationById(ChatViewId),
-      visible,
-    );
-    return visible;
+  toggle(): Promise<boolean> {
+    return asPromise(() => {
+      const visible = !this.viewsService.isViewVisible(ChatViewId);
+      this.updatePartVisibility(
+        this.viewDescriptorService.getViewLocationById(ChatViewId),
+        visible,
+      );
+      return visible;
+    });
   }
 
   private updatePartVisibility(
@@ -230,9 +236,11 @@ export class ChatViewPaneHost implements IChatViewHost {
         // The session that the first request made: shown as committed, not as one the user opened
         await movedView.loadSession(movedSessionResource, undefined, "commit");
       },
-      complete: async () => {
-        transition.dispose();
-        return true;
+      complete: () => {
+        return asPromise(() => {
+          transition.dispose();
+          return true;
+        });
       },
       createComposer: () => Promise.resolve(undefined),
       dispose: () => transition.dispose(),

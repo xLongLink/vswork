@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import {
@@ -603,13 +604,15 @@ export class LocalModelCard extends DisposableStore {
         "",
         undefined,
         true,
-        async () => {
-          const request = this._stateIcon?.request;
-          if (request) {
-            this._request(this._details, request.action, {
-              operationId: request.operationId,
-            })();
-          }
+        () => {
+          return asPromise(() => {
+            const request = this._stateIcon?.request;
+            if (request) {
+              this._request(this._details, request.action, {
+                operationId: request.operationId,
+              })();
+            }
+          });
         },
       ),
     );
@@ -1010,7 +1013,8 @@ export class LocalModelCard extends DisposableStore {
             entry.label,
             ThemeIcon.asClassName(entry.icon),
             true,
-            async () => this._request(this._details, entry.request)(),
+            () =>
+              asPromise(() => this._request(this._details, entry.request)()),
           ),
         ),
       }));

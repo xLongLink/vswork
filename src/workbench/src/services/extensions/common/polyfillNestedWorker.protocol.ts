@@ -6,9 +6,9 @@
 export interface NewWorkerMessage {
   type: "_newWorker";
   id: string;
-  port: any /* MessagePort */;
+  port: MessagePort;
   url: string;
-  options: any /* WorkerOptions */ | undefined;
+  options: WorkerOptions | undefined;
 }
 
 export interface TerminateWorkerMessage {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -486,9 +487,11 @@ export class ChatWorkPresentationPart
         localize("chat.workPresentation.source", "Show Source"),
         undefined,
         true,
-        async () => {
-          this.showSource(!this.sourceAction.checked);
-          this.focus();
+        () => {
+          return asPromise(() => {
+            this.showSource(!this.sourceAction.checked);
+            this.focus();
+          });
         },
       ),
     );

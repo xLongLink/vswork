@@ -1344,7 +1344,7 @@ suite("Files - TextFileEditorModel", () => {
                 from.toString(),
               );
             } catch (error) {
-              e = error;
+              e = error as Error;
             }
           }),
       }),
@@ -1355,9 +1355,7 @@ suite("Files - TextFileEditorModel", () => {
 
     await model.save({ force: true, from });
 
-    if (e) {
-      throw e;
-    }
+    assert.ifError(e);
   });
 
   ensureNoDisposablesAreLeakedInTestSuite();

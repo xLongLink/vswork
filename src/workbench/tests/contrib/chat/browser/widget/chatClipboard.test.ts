@@ -112,7 +112,8 @@ suite("ChatClipboard", () => {
     anchor.setAttribute("data-href", "file:///repo/a.ts");
     anchor.textContent = "a.ts";
     fragment.appendChild(anchor);
-    const createElement = auxiliaryDocument.createElement;
+    const createElement =
+      auxiliaryDocument.createElement.bind(auxiliaryDocument);
     auxiliaryDocument.createElement = () => {
       throw new Error(
         "Not allowed to create elements in child window JavaScript context.",

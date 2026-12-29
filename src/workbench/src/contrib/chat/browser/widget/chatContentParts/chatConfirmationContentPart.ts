@@ -41,14 +41,17 @@ export class ChatConfirmationContentPart
     const buttons = confirmation.buttons
       ? confirmation.buttons.map((button) => ({
           label: button,
-          data: confirmation.data,
+          data: confirmation.data as unknown,
           isSecondary: button !== confirmation.buttons?.[0],
         }))
       : [
-          { label: localize("accept", "Accept"), data: confirmation.data },
+          {
+            label: localize("accept", "Accept"),
+            data: confirmation.data as unknown,
+          },
           {
             label: localize("dismiss", "Dismiss"),
-            data: confirmation.data,
+            data: confirmation.data as unknown,
             isSecondary: true,
           },
         ];

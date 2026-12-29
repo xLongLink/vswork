@@ -40,20 +40,20 @@ export class FetchFileSystemProvider implements IFileSystemProviderWithFileReadW
       );
     } catch (err) {
       throw createFileSystemProviderError(
-        err,
+        err as Error,
         FileSystemProviderErrorCode.Unknown,
       );
     }
   }
 
   // fake implementations
-  async stat(_resource: URI): Promise<IStat> {
-    return {
+  stat(_resource: URI): Promise<IStat> {
+    return Promise.resolve({
       type: FileType.File,
       size: 0,
       mtime: 0,
       ctime: 0,
-    };
+    });
   }
 
   watch(): IDisposable {

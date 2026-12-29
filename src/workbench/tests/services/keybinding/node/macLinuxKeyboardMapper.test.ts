@@ -1859,7 +1859,7 @@ function _assertKeybindingTranslation(
     assert.deepStrictEqual(
       [],
       expected,
-      `simpleKeybindingToHardwareKeypress -- "${keybindingLabel}" -- actual: "[]" -- expected: "${expected}"`,
+      `simpleKeybindingToHardwareKeypress -- "${keybindingLabel}" -- actual: "[]" -- expected: "${String(expected)}"`,
     );
     return;
   }
@@ -1872,6 +1872,6 @@ function _assertKeybindingTranslation(
   assert.deepStrictEqual(
     actual,
     expected,
-    `simpleKeybindingToHardwareKeypress -- "${keybindingLabel}" -- actual: "${actual}" -- expected: "${expected}"`,
+    `simpleKeybindingToHardwareKeypress -- "${keybindingLabel}" -- actual: "${String(actual)}" -- expected: "${String(expected)}"`,
   );
 }

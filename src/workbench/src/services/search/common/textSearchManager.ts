@@ -358,7 +358,7 @@ export class TextSearchManager {
       const folderExcludes = Object.assign(
         {},
         ...(fq.excludePattern?.map((e) => e.pattern) ?? []),
-      );
+      ) as NonNullable<typeof this.query.excludePattern>;
       const excludeExceptions = resolveExcludeExceptionsForProvider(
         this.query.excludePattern,
         folderExcludes,

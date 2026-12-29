@@ -61,7 +61,7 @@ function readExactlyByFile(
             return reject(closeError);
           }
 
-          if (err && (<any>err).code === "EISDIR") {
+          if (err && (err as NodeJS.ErrnoException).code === "EISDIR") {
             return reject(err); // we want to bubble this error up (file is actually a folder)
           }
 
@@ -516,11 +516,13 @@ suite("Encoding", () => {
 
   function newTestReadableStream(buffers: Buffer[]): VSBufferReadableStream {
     const stream = newWriteableBufferStream();
-    buffers.map(VSBuffer.wrap).forEach((buffer) => {
-      setTimeout(() => {
-        void stream.write(buffer);
+    buffers
+      .map((chunk) => VSBuffer.wrap(chunk))
+      .forEach((buffer) => {
+        setTimeout(() => {
+          void stream.write(buffer);
+        });
       });
-    });
     setTimeout(() => {
       stream.end();
     });
@@ -781,7 +783,7 @@ suite("Encoding", () => {
           asPromise(() => detected || encoding.UTF8),
       });
     } catch (e) {
-      error = e;
+      error = e as Error;
     }
 
     assert.ok(error instanceof encoding.DecodeStreamError);
@@ -825,7 +827,7 @@ suite("Encoding", () => {
           streams.toReadable(source),
           encoding.UTF16be,
         ),
-        VSBuffer.concat,
+        (chunks) => VSBuffer.concat(chunks),
       )
       .toString();
 
@@ -842,7 +844,7 @@ suite("Encoding", () => {
     const actual = streams
       .consumeReadable(
         await encoding.toEncodeReadable(source, encoding.UTF8),
-        VSBuffer.concat,
+        (chunks) => VSBuffer.concat(chunks),
       )
       .toString();
 
@@ -880,7 +882,9 @@ suite("Encoding", () => {
 
       const expected = VSBuffer.wrap(Buffer.from(relatedBom)).toString();
       const actual = streams
-        .consumeReadable(await encodedReadable, VSBuffer.concat)
+        .consumeReadable(await encodedReadable, (chunks) =>
+          VSBuffer.concat(chunks),
+        )
         .toString();
 
       assert.strictEqual(actual, expected);

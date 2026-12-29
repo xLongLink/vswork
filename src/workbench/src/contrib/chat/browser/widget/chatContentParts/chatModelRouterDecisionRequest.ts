@@ -44,7 +44,7 @@ export function getChatModelRouterDecisionRequestJson(
   let context: object = { kind: "text", text: request.input };
   if (request.inputKind === "json") {
     try {
-      context = { kind: "json", value: JSON.parse(request.input) };
+      context = { kind: "json", value: JSON.parse(request.input) as unknown };
     } catch {
       // What was sent as JSON and does not read as it is copied as the text it is.
     }

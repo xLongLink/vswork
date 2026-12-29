@@ -93,7 +93,7 @@ suite("Chat new actions", () => {
   test("New Chat of every icon lets the host that replaces the Chat view start the new chat", async () => {
     let started = 0;
     const accessor = upcastPartial<ServicesAccessor>({
-      get: (<T>(id: unknown) => {
+      get: <T>(id: unknown) => {
         assert.ok(id === IChatViewHostService || id === IInstantiationService);
         return {
           replaced: constObservable(true),
@@ -103,7 +103,7 @@ suite("Chat new actions", () => {
               return true;
             }),
         } as T;
-      }) as ServicesAccessor["get"],
+      },
     });
     for (const action of [
       new NewChatAction(),
@@ -121,11 +121,11 @@ suite("Chat new actions", () => {
     const shows = new DeferredPromise<boolean>();
     const steps: string[] = [];
     const accessor = upcastPartial<ServicesAccessor>({
-      get: (<T>() =>
+      get: <T>() =>
         ({
           replaced: constObservable(true),
           newChat: () => shows.p,
-        }) as T) as ServicesAccessor["get"],
+        }) as T,
     });
 
     const run = new NewChatAction()
@@ -145,7 +145,7 @@ suite("Chat new actions", () => {
   test("without a host that replaces the Chat view, New Chat runs as it always did, without asking the Chat view to start it", async () => {
     const steps: string[] = [];
     const accessor = upcastPartial<ServicesAccessor>({
-      get: (<T>(id: unknown) =>
+      get: <T>(id: unknown) =>
         (id === IChatViewHostService
           ? {
               replaced: constObservable(false),
@@ -161,7 +161,7 @@ suite("Chat new actions", () => {
               invokeFunction: () => {
                 steps.push("New Chat runs");
               },
-            }) as T) as ServicesAccessor["get"],
+            }) as T,
     });
 
     await new NewChatAction().run(accessor);
@@ -172,7 +172,7 @@ suite("Chat new actions", () => {
   test("a legacy host can still open its own composer when chats open elsewhere", async () => {
     const steps: string[] = [];
     const accessor = upcastPartial<ServicesAccessor>({
-      get: (<T>(id: unknown) =>
+      get: <T>(id: unknown) =>
         (id === IChatViewHostService
           ? {
               replaced: constObservable(false),
@@ -190,7 +190,7 @@ suite("Chat new actions", () => {
               invokeFunction: () => {
                 steps.push("New Chat runs");
               },
-            }) as T) as ServicesAccessor["get"],
+            }) as T,
     });
 
     await new NewChatAction().run(accessor);
@@ -203,7 +203,7 @@ suite("Chat new actions", () => {
   test("New Chat of every icon invokes New Chat Editor in Editor Area", async () => {
     const commands: string[] = [];
     const accessor = upcastPartial<ServicesAccessor>({
-      get: (<T>(id: unknown) => {
+      get: <T>(id: unknown) => {
         if (id === ICommandService) {
           return {
             executeCommand: (command: string) =>
@@ -217,7 +217,7 @@ suite("Chat new actions", () => {
           replaced: constObservable(false),
           newChatsOpenInEditor: constObservable(true),
         } as T;
-      }) as ServicesAccessor["get"],
+      },
     });
     const actions = [
       new NewChatAction(),

@@ -290,20 +290,17 @@ suite("ChatModelConfigurationStore", () => {
       identifier: MODEL,
       metadata: control.service.lookupLanguageModel(MODEL)!,
     };
-    const input: ChatInputPart = Object.assign(
-      Object.create(ChatInputPart.prototype),
-      {
-        _modelConfigStore: configuration,
-        _currentLanguageModel: constObservable(selectedModel),
-        _currentModeObservable: constObservable({
-          id: "custom-agent",
-          kind: ChatModeKind.Agent,
-        }),
-        _currentPermissionLevel: constObservable(undefined),
-        _attachmentModel: { attachments: [] },
-        _modelSelectionController: {},
-      },
-    );
+    const input = Object.assign(Object.create(ChatInputPart.prototype), {
+      _modelConfigStore: configuration,
+      _currentLanguageModel: constObservable(selectedModel),
+      _currentModeObservable: constObservable({
+        id: "custom-agent",
+        kind: ChatModeKind.Agent,
+      }),
+      _currentPermissionLevel: constObservable(undefined),
+      _attachmentModel: { attachments: [] },
+      _modelSelectionController: {},
+    }) as ChatInputPart;
     const captured = input.getCurrentInputState();
     const restored = createStore(storage, control.service);
     restored.restoreModelConfiguration(
@@ -1376,7 +1373,9 @@ suite("ChatModelConfigurationStore", () => {
       changed.fire();
       const configured = [untouched, selected, restored, started].map(
         (editor) =>
-          JSON.parse(JSON.stringify(editor.getModelConfiguration(MODEL))),
+          JSON.parse(
+            JSON.stringify(editor.getModelConfiguration(MODEL)),
+          ) as unknown,
       );
       value = undefined;
       changed.fire();
@@ -1437,7 +1436,7 @@ suite("ChatModelConfigurationStore", () => {
         {
           selection: JSON.parse(
             JSON.stringify(editor.getModelConfiguration(MODEL)),
-          ),
+          ) as unknown,
           pickerDefault:
             editor.getModelConfigurationSchema(MODEL)?.properties?.tier.default,
           providerDefault:
@@ -1482,7 +1481,7 @@ suite("ChatModelConfigurationStore", () => {
               true,
             ).getModelConfiguration(MODEL),
           ),
-        );
+        ) as unknown;
       },
     );
     assert.deepStrictEqual(configurations, [
@@ -2012,56 +2011,53 @@ suite("ChatModelConfigurationStore", () => {
       let activeModel: IInputModel | undefined;
       let carriedState: IChatModelInputState | undefined;
       const modes = { onDidChange: Event.None, dispose() {} };
-      const input: ChatInputPart = Object.assign(
-        Object.create(ChatInputPart.prototype),
-        {
-          logService: new NullLogService(),
-          _modelConfigStore: configuration,
-          _modelSyncDisposables: store.add(new DisposableStore()),
-          _currentChatModes: store.add(new MutableDisposable()),
-          _currentChatModesObservable: observableValue("test.modes", modes),
-          _currentSessionModelObservable: observableValue(
-            "test.model",
-            undefined,
-          ),
-          _currentSessionTypeObservable: observableValue<string | undefined>(
-            "test.sessionType",
-            undefined,
-          ),
-          _modelSessionTypeOverride: observableValue(
-            "test.modelSessionTypeOverride",
-            undefined,
-          ),
-          _currentLanguageModel: observableValue(
-            "test.selectedModel",
-            selectedModel,
-          ),
-          chatSessionsService: { getChatSessionContribution: () => undefined },
-          chatModeService: { createModes: () => modes },
-          selectedToolsModel: { resetSessionEnablementState() {} },
-          sessionTypeHasOwnModelPool: () => false,
-          _modelSelectionController: { beginConversationSwitch() {} },
-          _emptyInputState: { read: () => carriedState },
-          _emptyInputAttachments: { read: () => [] },
-          configurationService: { onDidChangeConfiguration: Event.None },
-          resolveDraftModel: () => ({ model: selectedModel, changed: false }),
-          _setEmptyModelState() {},
-          _syncInputStateToModel: () => {
-            activeModel?.setState({
-              modelConfiguration: configuration.getModelConfiguration(MODEL),
-            });
-            carriedState = activeModel?.state.get();
-          },
-          _syncFromModel: (state: IChatModelInputState | undefined) => {
-            if (state?.modelConfiguration) {
-              configuration.restoreModelConfiguration(
-                MODEL,
-                state.modelConfiguration,
-              );
-            }
-          },
+      const input = Object.assign(Object.create(ChatInputPart.prototype), {
+        logService: new NullLogService(),
+        _modelConfigStore: configuration,
+        _modelSyncDisposables: store.add(new DisposableStore()),
+        _currentChatModes: store.add(new MutableDisposable()),
+        _currentChatModesObservable: observableValue("test.modes", modes),
+        _currentSessionModelObservable: observableValue(
+          "test.model",
+          undefined,
+        ),
+        _currentSessionTypeObservable: observableValue<string | undefined>(
+          "test.sessionType",
+          undefined,
+        ),
+        _modelSessionTypeOverride: observableValue(
+          "test.modelSessionTypeOverride",
+          undefined,
+        ),
+        _currentLanguageModel: observableValue(
+          "test.selectedModel",
+          selectedModel,
+        ),
+        chatSessionsService: { getChatSessionContribution: () => undefined },
+        chatModeService: { createModes: () => modes },
+        selectedToolsModel: { resetSessionEnablementState() {} },
+        sessionTypeHasOwnModelPool: () => false,
+        _modelSelectionController: { beginConversationSwitch() {} },
+        _emptyInputState: { read: () => carriedState },
+        _emptyInputAttachments: { read: () => [] },
+        configurationService: { onDidChangeConfiguration: Event.None },
+        resolveDraftModel: () => ({ model: selectedModel, changed: false }),
+        _setEmptyModelState() {},
+        _syncInputStateToModel: () => {
+          activeModel?.setState({
+            modelConfiguration: configuration.getModelConfiguration(MODEL),
+          });
+          carriedState = activeModel?.state.get();
         },
-      );
+        _syncFromModel: (state: IChatModelInputState | undefined) => {
+          if (state?.modelConfiguration) {
+            configuration.restoreModelConfiguration(
+              MODEL,
+              state.modelConfiguration,
+            );
+          }
+        },
+      }) as ChatInputPart;
       const first = createModel(initial);
       const second = createModel();
       const bind = (model: IInputModel, id: string) => {
@@ -2225,13 +2221,10 @@ suite("ChatModelConfigurationStore", () => {
     control.setConfigCalls.length = 0;
     const changes: string[] = [];
     store.add(editor.onDidChange((modelIds) => changes.push(...modelIds)));
-    const input: ChatInputPart = Object.assign(
-      Object.create(ChatInputPart.prototype),
-      {
-        _modelConfigStore: editor,
-        _requestProgrammaticLanguageModel: () => Promise.resolve(true),
-      },
-    );
+    const input = Object.assign(Object.create(ChatInputPart.prototype), {
+      _modelConfigStore: editor,
+      _requestProgrammaticLanguageModel: () => Promise.resolve(true),
+    }) as ChatInputPart;
 
     await input.requestModelByIdentifier(MODEL, { thinkingEffort: "low" });
     await input.requestModelByIdentifier(MODEL, { thinkingEffort: "low" });

@@ -523,8 +523,8 @@ export class WorkspaceExtensionsConfigService
       const content = await this.fileService.readFile(
         workspaceFolder.toResource(EXTENSIONS_CONFIG),
       );
-      const extensionsConfigContent = <IExtensionsConfigContent>(
-        parse(content.value.toString())
+      const extensionsConfigContent = parse<IExtensionsConfigContent>(
+        content.value.toString(),
       );
       return this.parseExtensionConfig(extensionsConfigContent);
     } catch {

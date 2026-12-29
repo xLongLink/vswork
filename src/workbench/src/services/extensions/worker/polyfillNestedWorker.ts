@@ -8,9 +8,7 @@ import {
   TerminateWorkerMessage,
 } from "../common/polyfillNestedWorker.protocol.js";
 
-declare function postMessage(data: any, transferables?: Transferable[]): void;
-
-declare type MessageEventHandler = ((ev: MessageEvent<any>) => any) | null;
+type MessageEventHandler = ((ev: MessageEvent<unknown>) => void) | null;
 
 const _bootstrapFnSource = function _bootstrapFn(workerUrl: string) {
   const listener: EventListener = (event: Event): void => {
@@ -24,9 +22,7 @@ const _bootstrapFnSource = function _bootstrapFn(workerUrl: string) {
     // onmessage
     Object.defineProperties(globalThis, {
       postMessage: {
-        value(data: any, transferOrOptions?: any) {
-          port.postMessage(data, transferOrOptions);
-        },
+        value: port.postMessage.bind(port),
       },
       onmessage: {
         get() {
@@ -39,7 +35,7 @@ const _bootstrapFnSource = function _bootstrapFn(workerUrl: string) {
       // todo onerror
     });
 
-    port.addEventListener("message", (msg) => {
+    port.addEventListener("message", (msg: MessageEvent<unknown>) => {
       globalThis.dispatchEvent(
         new MessageEvent("message", {
           data: msg.data,
@@ -51,13 +47,17 @@ const _bootstrapFnSource = function _bootstrapFn(workerUrl: string) {
     port.start();
 
     // fake recursively nested worker
-    globalThis.Worker = <any>class {
-      constructor() {
-        throw new TypeError(
-          "Nested workers from within nested worker are NOT supported.",
-        );
-      }
-    };
+    Reflect.set(
+      globalThis,
+      "Worker",
+      class {
+        constructor() {
+          throw new TypeError(
+            "Nested workers from within nested worker are NOT supported.",
+          );
+        }
+      },
+    );
 
     // load module
     importScripts(workerUrl);
@@ -67,15 +67,18 @@ const _bootstrapFnSource = function _bootstrapFn(workerUrl: string) {
 }.toString();
 
 export class NestedWorker extends EventTarget implements Worker {
-  onmessage: ((this: Worker, ev: MessageEvent<any>) => any) | null = null;
-  onmessageerror: ((this: Worker, ev: MessageEvent<any>) => any) | null = null;
-  onerror: ((this: AbstractWorker, ev: ErrorEvent) => any) | null = null;
+  onmessage: Worker["onmessage"] = null;
+  onmessageerror: Worker["onmessageerror"] = null;
+  onerror: Worker["onerror"] = null;
 
   readonly terminate: () => void;
-  readonly postMessage: (message: any, options?: any) => void;
+  readonly postMessage: Worker["postMessage"];
 
   constructor(
-    nativePostMessage: typeof postMessage,
+    nativePostMessage: (
+      data: NewWorkerMessage | TerminateWorkerMessage,
+      transferables?: Transferable[],
+    ) => void,
     stringOrUrl: string | URL,
     options?: WorkerOptions,
   ) {
@@ -133,12 +136,15 @@ export class NestedWorker extends EventTarget implements Worker {
       // todo onerror
     });
 
-    channel.port1.addEventListener("messageerror", (evt) => {
-      const msgEvent = new MessageEvent("messageerror", { data: evt.data });
-      this.dispatchEvent(msgEvent);
-    });
+    channel.port1.addEventListener(
+      "messageerror",
+      (evt: MessageEvent<unknown>) => {
+        const msgEvent = new MessageEvent("messageerror", { data: evt.data });
+        this.dispatchEvent(msgEvent);
+      },
+    );
 
-    channel.port1.addEventListener("message", (evt) => {
+    channel.port1.addEventListener("message", (evt: MessageEvent<unknown>) => {
       const msgEvent = new MessageEvent("message", { data: evt.data });
       this.dispatchEvent(msgEvent);
     });

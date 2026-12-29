@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { distinct, insert } from "@vswork/core/common/arrays.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -251,7 +252,7 @@ export class EditorResolverService
           StorageScope.PROFILE,
           JSON.stringify([]),
         ),
-      ),
+      ) as string[],
     );
     this.storageService.remove(
       EditorResolverService.cacheStorageID,
@@ -581,7 +582,7 @@ export class EditorResolverService
     };
   }
 
-  bufferChangeEvents(callback: Function): void {
+  bufferChangeEvents(callback: () => void): void {
     this._onDidChangeEditorRegistrations.pause();
     try {
       callback();
@@ -1289,7 +1290,7 @@ export class EditorResolverService
     associations: EditorAssociations,
     excludedPattern?: string,
   ): Record<string, string> {
-    const settingObject: Record<string, string> = Object.create(null);
+    const settingObject = Object.create(null) as Record<string, string>;
     for (const association of associations) {
       if (
         association.filenamePattern &&
@@ -1830,83 +1831,89 @@ export class EditorResolverService
     return out;
   }
 
-  private async doHandleConflictingDefaults(
+  private doHandleConflictingDefaults(
     resource: URI,
     editorName: string,
     untypedInput: IUntypedEditorInput,
     currentEditor: EditorInput,
     group: IEditorGroup,
   ) {
-    type StoredChoice = {
-      [key: string]: string[];
-    };
-    const associationType = isResourceDiffEditorInput(untypedInput)
-      ? EditorAssociationType.DiffEditor
-      : isResourceMergeEditorInput(untypedInput)
-        ? EditorAssociationType.MergeEditor
-        : EditorAssociationType.Editor;
-    const editors = this.findMatchingEditors(resource, associationType);
-    const storedChoices: StoredChoice = JSON.parse(
-      this.storageService.get(
-        EditorResolverService.conflictingDefaultsStorageID,
-        StorageScope.PROFILE,
-        "{}",
-      ),
-    );
-    const globForResource = `*${extname(resource)}`;
-    // Writes to the storage service that a choice has been made for the currently installed editors
-    const writeCurrentEditorsToStorage = () => {
-      storedChoices[globForResource] = [];
-      editors.forEach((editor) =>
-        storedChoices[globForResource].push(editor.editorInfo.id),
-      );
-      this.storageService.store(
-        EditorResolverService.conflictingDefaultsStorageID,
-        JSON.stringify(storedChoices),
-        StorageScope.PROFILE,
-        StorageTarget.MACHINE,
-      );
-    };
+    return asPromise(() => {
+      type StoredChoice = {
+        [key: string]: string[];
+      };
+      const associationType = isResourceDiffEditorInput(untypedInput)
+        ? EditorAssociationType.DiffEditor
+        : isResourceMergeEditorInput(untypedInput)
+          ? EditorAssociationType.MergeEditor
+          : EditorAssociationType.Editor;
+      const editors = this.findMatchingEditors(resource, associationType);
+      const storedChoices = JSON.parse(
+        this.storageService.get(
+          EditorResolverService.conflictingDefaultsStorageID,
+          StorageScope.PROFILE,
+          "{}",
+        ),
+      ) as StoredChoice;
+      const globForResource = `*${extname(resource)}`;
+      // Writes to the storage service that a choice has been made for the currently installed editors
+      const writeCurrentEditorsToStorage = () => {
+        storedChoices[globForResource] = [];
+        editors.forEach((editor) =>
+          storedChoices[globForResource].push(editor.editorInfo.id),
+        );
+        this.storageService.store(
+          EditorResolverService.conflictingDefaultsStorageID,
+          JSON.stringify(storedChoices),
+          StorageScope.PROFILE,
+          StorageTarget.MACHINE,
+        );
+      };
 
-    // If the user has already made a choice for this editor we don't want to ask them again
-    if (
-      storedChoices[globForResource]?.find(
-        (editorID) => editorID === currentEditor.editorId,
-      )
-    ) {
-      return;
-    }
+      // If the user has already made a choice for this editor we don't want to ask them again
+      if (
+        storedChoices[globForResource]?.find(
+          (editorID) => editorID === currentEditor.editorId,
+        )
+      ) {
+        return;
+      }
 
-    const handle = this.notificationService.prompt(
-      Severity.Warning,
-      localize(
-        "editorResolver.conflictingDefaults",
-        "There are multiple default editors available for the resource.",
-      ),
-      [
-        {
-          label: localize(
-            "editorResolver.configureDefault",
-            "Configure Default",
-          ),
-          run: () =>
-            this.commandService.executeCommand(
-              CONFIGURE_DEFAULT_EDITOR_COMMAND_ID,
-              untypedInput,
-              currentEditor,
-              group.id,
+      const handle = this.notificationService.prompt(
+        Severity.Warning,
+        localize(
+          "editorResolver.conflictingDefaults",
+          "There are multiple default editors available for the resource.",
+        ),
+        [
+          {
+            label: localize(
+              "editorResolver.configureDefault",
+              "Configure Default",
             ),
-        },
-        {
-          label: localize("editorResolver.keepDefault", "Keep {0}", editorName),
-          run: writeCurrentEditorsToStorage,
-        },
-      ],
-    );
-    // If the user pressed X we assume they want to keep the current editor as default
-    const onCloseListener = handle.onDidClose(() => {
-      writeCurrentEditorsToStorage();
-      onCloseListener.dispose();
+            run: () =>
+              this.commandService.executeCommand(
+                CONFIGURE_DEFAULT_EDITOR_COMMAND_ID,
+                untypedInput,
+                currentEditor,
+                group.id,
+              ),
+          },
+          {
+            label: localize(
+              "editorResolver.keepDefault",
+              "Keep {0}",
+              editorName,
+            ),
+            run: writeCurrentEditorsToStorage,
+          },
+        ],
+      );
+      // If the user pressed X we assume they want to keep the current editor as default
+      const onCloseListener = handle.onDidClose(() => {
+        writeCurrentEditorsToStorage();
+        onCloseListener.dispose();
+      });
     });
   }
 

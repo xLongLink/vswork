@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { getBaseLayerHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegate2.js";
@@ -734,7 +735,7 @@ export class ModelCard extends DisposableStore {
           label,
           ThemeIcon.asClassName(pinned ? Codicon.pinned : Codicon.pin),
           true,
-          async () => this._options.onTogglePin?.(!pinned),
+          () => asPromise(() => this._options.onTogglePin?.(!pinned)),
         ),
       );
       pin.checked = pinned;

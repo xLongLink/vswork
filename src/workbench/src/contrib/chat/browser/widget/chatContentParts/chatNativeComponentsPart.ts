@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
@@ -85,9 +86,11 @@ export class ChatNativeComponentsPart
         localize("chat.nativeComponents.source", "Show Source"),
         undefined,
         true,
-        async () => {
-          this.showSource(!this.sourceAction.checked);
-          this.focus();
+        () => {
+          return asPromise(() => {
+            this.showSource(!this.sourceAction.checked);
+            this.focus();
+          });
         },
       ),
     );

@@ -305,7 +305,7 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
           try {
             args = JSON.parse(
               decodeURIComponent(href.slice(agentRefUrl.length + 1)),
-            );
+            ) as IAgentWidgetArgs;
           } catch (e) {
             this.logService.error(
               "Invalid chat widget render data JSON",
@@ -321,7 +321,7 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
           try {
             args = JSON.parse(
               decodeURIComponent(href.slice(agentRefUrl.length + 1)),
-            );
+            ) as ISlashCommandWidgetArgs;
           } catch (e) {
             this.logService.error(
               "Invalid chat slash command render data JSON",
@@ -339,8 +339,10 @@ export class ChatMarkdownDecorationsRenderer extends Disposable {
           try {
             args = JSON.parse(
               decodeURIComponent(href.slice(decorationRefUrl.length + 1)),
-            );
-          } catch {}
+            ) as IDecorationWidgetArgs;
+          } catch {
+            // Keep the resource link without decoration metadata.
+          }
 
           const pill =
             typeof args?.inlineAttachment === "number"

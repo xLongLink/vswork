@@ -19,7 +19,10 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { pasteWidgetVisibleCtx } from "@vswork/editor/contrib/dropOrPasteInto/browser/copyPasteController.js";
 import { dropWidgetVisibleCtx } from "@vswork/editor/contrib/dropOrPasteInto/browser/dropIntoEditorController.js";
-import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
+import {
+  CommandsRegistry,
+  ICommandHandler,
+} from "@vswork/platform/commands/common/commands.js";
 import {
   MenuId,
   registerAction2,
@@ -91,10 +94,10 @@ interface IExecuteHandoffResult {
 }
 
 async function runCommandAsync<T>(
-  handler: Function,
-  ...args: unknown[]
+  handler: ICommandHandler,
+  ...args: Parameters<ICommandHandler>
 ): Promise<T> {
-  return await handler(...args);
+  return (await handler(...args)) as T;
 }
 
 function createMockMode(

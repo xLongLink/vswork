@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
@@ -195,12 +196,14 @@ export class AgentContextValuePick implements IChatContextValueItem {
     return widget.inputPart.isAgentPickerInAttachContextMenu;
   }
 
-  async asAttachment(widget: IChatWidget): Promise<undefined> {
-    widget.inputPart.openModePicker(
-      widget.inputPart.attachContextButtonElement ??
-        widget.inputPart.inputToolbarElement,
-    );
-    return undefined;
+  asAttachment(widget: IChatWidget): Promise<undefined> {
+    return asPromise(() => {
+      widget.inputPart.openModePicker(
+        widget.inputPart.attachContextButtonElement ??
+          widget.inputPart.inputToolbarElement,
+      );
+      return undefined;
+    });
   }
 }
 
@@ -413,49 +416,51 @@ export class GitHubContextValuePick implements IChatContextValueItem {
     );
   }
 
-  private async getRepositoryPicks(): Promise<
-    readonly IGitHubRepositoryPick[]
-  > {
-    const knownRepositories = Array.from(this.gitService.repositories);
-    const workspaceFolders =
-      this.workspaceContextService.getWorkspace().folders;
-    if (workspaceFolders.length > 1) {
-      return workspaceFolders.map((folder): IGitHubRepositoryPick => {
-        const repository = knownRepositories.find((repository) =>
-          isEqual(
-            this.workspaceContextService.getWorkspaceFolder(repository.rootUri)
-              ?.uri,
-            folder.uri,
-          ),
-        );
-        const info = repository && getGitHubRemoteInfo(repository.state.get());
-        return info
-          ? {
-              label: folder.name,
-              description: `${info.owner}/${info.repo}`,
-              repoId: `${info.owner}/${info.repo}`,
-              folderUri: folder.uri,
-            }
-          : {
-              label: folder.name,
-              folderUri: folder.uri,
-            };
-      });
-    }
+  private getRepositoryPicks(): Promise<readonly IGitHubRepositoryPick[]> {
+    return asPromise(() => {
+      const knownRepositories = Array.from(this.gitService.repositories);
+      const workspaceFolders =
+        this.workspaceContextService.getWorkspace().folders;
+      if (workspaceFolders.length > 1) {
+        return workspaceFolders.map((folder): IGitHubRepositoryPick => {
+          const repository = knownRepositories.find((repository) =>
+            isEqual(
+              this.workspaceContextService.getWorkspaceFolder(
+                repository.rootUri,
+              )?.uri,
+              folder.uri,
+            ),
+          );
+          const info =
+            repository && getGitHubRemoteInfo(repository.state.get());
+          return info
+            ? {
+                label: folder.name,
+                description: `${info.owner}/${info.repo}`,
+                repoId: `${info.owner}/${info.repo}`,
+                folderUri: folder.uri,
+              }
+            : {
+                label: folder.name,
+                folderUri: folder.uri,
+              };
+        });
+      }
 
-    const repositoryIds = new Set<string>();
-    for (const repository of knownRepositories) {
-      if (!repository) {
-        continue;
+      const repositoryIds = new Set<string>();
+      for (const repository of knownRepositories) {
+        if (!repository) {
+          continue;
+        }
+        const info = getGitHubRemoteInfo(repository.state.get());
+        if (info) {
+          repositoryIds.add(`${info.owner}/${info.repo}`);
+        }
       }
-      const info = getGitHubRemoteInfo(repository.state.get());
-      if (info) {
-        repositoryIds.add(`${info.owner}/${info.repo}`);
-      }
-    }
-    return Array.from(repositoryIds)
-      .sort()
-      .map((repoId) => ({ label: repoId, repoId }));
+      return Array.from(repositoryIds)
+        .sort()
+        .map((repoId) => ({ label: repoId, repoId }));
+    });
   }
 
   private getRepositoryId(folderUri: URI | undefined): string | undefined {
@@ -566,31 +571,33 @@ class OpenEditorContextValuePick implements IChatContextValueItem {
     return shouldShowOpenEditorsContext(widget, hasEligibleOpenEditors);
   }
 
-  async asAttachment(): Promise<IChatRequestVariableEntry[]> {
-    const result: IChatRequestVariableEntry[] = [];
-    for (const editor of this._editorService.editors) {
-      if (!(
-        editor instanceof FileEditorInput ||
-        editor instanceof DiffEditorInput ||
-        editor instanceof UntitledTextEditorInput ||
-        editor instanceof NotebookEditorInput
-      )) {
-        continue;
+  asAttachment(): Promise<IChatRequestVariableEntry[]> {
+    return asPromise(() => {
+      const result: IChatRequestVariableEntry[] = [];
+      for (const editor of this._editorService.editors) {
+        if (!(
+          editor instanceof FileEditorInput ||
+          editor instanceof DiffEditorInput ||
+          editor instanceof UntitledTextEditorInput ||
+          editor instanceof NotebookEditorInput
+        )) {
+          continue;
+        }
+        const uri = EditorResourceAccessor.getOriginalUri(editor, {
+          supportSideBySide: SideBySideEditor.PRIMARY,
+        });
+        if (!uri) {
+          continue;
+        }
+        result.push({
+          kind: "file",
+          id: uri.toString(),
+          value: uri,
+          name: this._labelService.getUriBasenameLabel(uri),
+        });
       }
-      const uri = EditorResourceAccessor.getOriginalUri(editor, {
-        supportSideBySide: SideBySideEditor.PRIMARY,
-      });
-      if (!uri) {
-        continue;
-      }
-      result.push({
-        kind: "file",
-        id: uri.toString(),
-        value: uri,
-        name: this._labelService.getUriBasenameLabel(uri),
-      });
-    }
-    return result;
+      return result;
+    });
   }
 }
 
@@ -660,56 +667,58 @@ export class TerminalContext implements IChatContextValueItem {
       terminal?.isDisposed === false
     );
   }
-  async asAttachment(
+  asAttachment(
     widget: IChatWidget,
   ): Promise<IChatRequestVariableEntry | undefined> {
-    const terminal = this._terminalService.getInstanceFromResource(
-      this._resource,
-    );
-    if (!terminal) {
-      return;
-    }
-    const params = new URLSearchParams(this._resource.query);
-    const command = terminal.capabilities
-      .get(TerminalCapability.CommandDetection)
-      ?.commands.find((cmd) => cmd.id === params.get("command"));
-    if (!command) {
-      return;
-    }
-    const attachment: IChatRequestVariableEntry = {
-      kind: "terminalCommand",
-      id: `terminalCommand:${Date.now()}}`,
-      value: this.asValue(command),
-      name: command.command,
-      command: command.command,
-      output: command.getOutput(),
-      exitCode: command.exitCode,
-      resource: this._resource,
-    };
-    const cleanup = new DisposableStore();
-    let disposed = false;
-    const disposeCleanup = () => {
-      if (disposed) {
+    return asPromise(() => {
+      const terminal = this._terminalService.getInstanceFromResource(
+        this._resource,
+      );
+      if (!terminal) {
         return;
       }
-      disposed = true;
-      cleanup.dispose();
-    };
-    cleanup.add(
-      widget.attachmentModel.onDidChange((e) => {
-        if (e.deleted.includes(attachment.id)) {
-          disposeCleanup();
+      const params = new URLSearchParams(this._resource.query);
+      const command = terminal.capabilities
+        .get(TerminalCapability.CommandDetection)
+        ?.commands.find((cmd) => cmd.id === params.get("command"));
+      if (!command) {
+        return;
+      }
+      const attachment: IChatRequestVariableEntry = {
+        kind: "terminalCommand",
+        id: `terminalCommand:${Date.now()}}`,
+        value: this.asValue(command),
+        name: command.command,
+        command: command.command,
+        output: command.getOutput(),
+        exitCode: command.exitCode,
+        resource: this._resource,
+      };
+      const cleanup = new DisposableStore();
+      let disposed = false;
+      const disposeCleanup = () => {
+        if (disposed) {
+          return;
         }
-      }),
-    );
-    cleanup.add(
-      terminal.onDisposed(() => {
-        widget.attachmentModel.delete(attachment.id);
-        widget.refreshParsedInput();
-        disposeCleanup();
-      }),
-    );
-    return attachment;
+        disposed = true;
+        cleanup.dispose();
+      };
+      cleanup.add(
+        widget.attachmentModel.onDidChange((e) => {
+          if (e.deleted.includes(attachment.id)) {
+            disposeCleanup();
+          }
+        }),
+      );
+      cleanup.add(
+        terminal.onDisposed(() => {
+          widget.attachmentModel.delete(attachment.id);
+          widget.refreshParsedInput();
+          disposeCleanup();
+        }),
+      );
+      return attachment;
+    });
   }
 
   private asValue(command: ITerminalCommand): string {
@@ -737,11 +746,14 @@ export class ScreenshotContextValuePick implements IChatContextValueItem {
 
   constructor(@IHostService private readonly _hostService: IHostService) {}
 
-  async isEnabled(widget: IChatWidget) {
-    return (
-      !!widget.attachmentCapabilities.supportsImageAttachments &&
-      !!widget.input.selectedLanguageModel.get()?.metadata.capabilities?.vision
-    );
+  isEnabled(widget: IChatWidget) {
+    return asPromise(() => {
+      return (
+        !!widget.attachmentCapabilities.supportsImageAttachments &&
+        !!widget.input.selectedLanguageModel.get()?.metadata.capabilities
+          ?.vision
+      );
+    });
   }
 
   async asAttachment(

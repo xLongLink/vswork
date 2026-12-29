@@ -1121,7 +1121,9 @@ suite("ChatPetWidget", () => {
     const inFlight = {
       petTop: button.getBoundingClientRect().top,
       platformScrolled: platform.getBoundingClientRect().top > platformTop,
-      hostBounds: firstParent.getBoundingClientRect().toJSON(),
+      hostBounds: firstParent
+        .getBoundingClientRect()
+        .toJSON() as DOMRectReadOnly,
     };
     dispatchJumpGameKey(button, 27);
     assert.deepStrictEqual(
@@ -1144,7 +1146,7 @@ suite("ChatPetWidget", () => {
         inFlight: {
           petTop: initialPetBounds.top,
           platformScrolled: true,
-          hostBounds: initialHostBounds.toJSON(),
+          hostBounds: initialHostBounds.toJSON() as DOMRectReadOnly,
         },
         game: undefined,
         restoredParent: true,
@@ -1173,7 +1175,9 @@ suite("ChatPetWidget", () => {
       await waitForPetAnimation(() => button.dataset.state === "idle");
       button.click();
       const game = widget.jumpGame!;
-      const footprint = button.getBoundingClientRect().toJSON();
+      const footprint = button
+        .getBoundingClientRect()
+        .toJSON() as DOMRectReadOnly;
       charge = 0.25;
       dispatchJumpGameKey(button, 32);
       await waitForPetAnimation(() => button.dataset.state === "jump");
@@ -1217,7 +1221,9 @@ suite("ChatPetWidget", () => {
       setReducedMotion(false);
       dispatchJumpGameKey(button, 32);
       const restored = matchesFrame(4, "left");
-      const unchangedFootprint = button.getBoundingClientRect().toJSON();
+      const unchangedFootprint = button
+        .getBoundingClientRect()
+        .toJSON() as DOMRectReadOnly;
       charge = 0;
       game.pause();
       await waitForPetAnimation(() => button.dataset.state === "idle");
@@ -1684,7 +1690,9 @@ suite("ChatPetWidget", () => {
         await waitForPetAnimation(() => button.dataset.state === "idle");
       }
       const before = { ...game.model.player };
-      const position = button.getBoundingClientRect().toJSON();
+      const position = button
+        .getBoundingClientRect()
+        .toJSON() as DOMRectReadOnly;
       const platforms = game.model.platforms.map((platform) => ({
         left: platform.left,
         height: platform.height,
@@ -1718,7 +1726,7 @@ suite("ChatPetWidget", () => {
           retryFocused,
           sameModel: widget.jumpGame?.model === game.model,
           player: widget.jumpGame?.model.player,
-          position: button.getBoundingClientRect().toJSON(),
+          position: button.getBoundingClientRect().toJSON() as DOMRectReadOnly,
           platforms: widget.jumpGame?.model.platforms.map((platform) => ({
             left: platform.left,
             height: platform.height,
@@ -2278,7 +2286,9 @@ suite("ChatPetWidget", () => {
       petBorder: buttonStyle.borderWidth,
       backdropOpacity: backdropStyle.opacity,
       backdropPointerEvents: backdropStyle.pointerEvents,
-      backdropBounds: backdrop.getBoundingClientRect().toJSON(),
+      backdropBounds: backdrop
+        .getBoundingClientRect()
+        .toJSON() as DOMRectReadOnly,
     };
     dispatchJumpGameKey(button, 27);
     const fadeOut = effects.getAnimations()[0];
@@ -2302,7 +2312,9 @@ suite("ChatPetWidget", () => {
           petBorder: "0px",
           backdropOpacity: "1",
           backdropPointerEvents: "none",
-          backdropBounds: root.getBoundingClientRect().toJSON(),
+          backdropBounds: root
+            .getBoundingClientRect()
+            .toJSON() as DOMRectReadOnly,
         },
         exiting: [1, 0],
         effectsRemaining: 0,
@@ -2543,11 +2555,11 @@ suite("ChatPetWidget", () => {
       toFake: ["setTimeout", "clearTimeout", "performance"],
     });
     disposables.add(toDisposable(() => clock.restore()));
-    let visibilityObserver: TestIntersectionObserver | undefined;
+    const observers: TestIntersectionObserver[] = [];
     class VisibilityObserver extends TestIntersectionObserver {
       constructor(callback: IntersectionObserverCallback) {
         super(callback);
-        visibilityObserver = this;
+        observers.push(this);
       }
     }
     const { button, widget, service } = createHostTransitionHarness(
@@ -2577,6 +2589,7 @@ suite("ChatPetWidget", () => {
     record();
     clock.tick(1);
     record();
+    const visibilityObserver = observers.at(-1);
     assert.ok(visibilityObserver);
     visibilityObserver.setVisible(false);
     clock.tick(1_200);
@@ -2658,7 +2671,7 @@ suite("ChatPetWidget", () => {
       redrawn: draws.called,
       facing: button.dataset.facing,
     };
-    const transientState = Reflect.get(widget, "_transientState");
+    const transientState = widget["_transientState"];
     transientState.set("cool", undefined);
     await waitForPetAnimation(() => button.dataset.state === "cool");
     await move(bounds.left + bounds.width / 2);
@@ -5634,7 +5647,7 @@ suite("ChatPetWidget", () => {
 
     service.toggle();
     service.unlockAchievement(ChatPetAchievementIds.FirstChatMessage);
-    const transientState = Reflect.get(widget, "_transientState");
+    const transientState = widget["_transientState"];
     const stateBeforeActivation = transientState.get();
     (parent.querySelector(".chat-pet-button") as HTMLElement).click();
 
@@ -6510,8 +6523,8 @@ suite("ChatPetWidget", () => {
           "pink-party-hat",
           "wizard-hat",
         ],
-        atlasCellSizes: Array(13).fill(96),
-        rewardCounts: [...Array(13).fill(1), 0],
+        atlasCellSizes: Array<number>(13).fill(96),
+        rewardCounts: [...Array<number>(13).fill(1), 0],
         coversAntennae: true,
         crownAccessoryId: "crown",
         disabledAchievementIds: [

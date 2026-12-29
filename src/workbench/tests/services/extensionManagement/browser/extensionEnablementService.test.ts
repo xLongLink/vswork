@@ -160,17 +160,16 @@ function createStorageService(
 ): IStorageService {
   let service = instantiationService.get(IStorageService);
   if (!service) {
-    let workspaceContextService = instantiationService.get(
+    const workspaceContextService = instantiationService.get(
       IWorkspaceContextService,
     );
     if (!workspaceContextService) {
-      workspaceContextService = instantiationService.stub(
-        IWorkspaceContextService,
-        <IWorkspaceContextService>{
-          getWorkbenchState: () => WorkbenchState.FOLDER,
-          getWorkspace: () => TestWorkspace as IWorkspace,
-        },
-      );
+      instantiationService.stub(IWorkspaceContextService, <
+        IWorkspaceContextService
+      >{
+        getWorkbenchState: () => WorkbenchState.FOLDER,
+        getWorkspace: () => TestWorkspace as IWorkspace,
+      });
     }
     service = instantiationService.stub(
       IStorageService,
@@ -462,14 +461,14 @@ suite("ExtensionEnablementService Test", () => {
   });
 
   test("test disable an extension globally triggers the change event", async () => {
-    const target = sinon.spy();
+    const target = sinon.spy((_extensions: readonly IExtension[]) => {});
     disposableStore.add(testObject.onEnablementChanged(target));
     await testObject.setEnablement(
       [aLocalExtension("pub.a")],
       EnablementState.DisabledGlobally,
     );
     assert.ok(target.calledOnce);
-    assert.deepStrictEqual((<IExtension>target.args[0][0][0]).identifier, {
+    assert.deepStrictEqual(target.args[0][0][0].identifier, {
       id: "pub.a",
     });
   });
@@ -791,7 +790,7 @@ suite("ExtensionEnablementService Test", () => {
   });
 
   test("test disable an extension for workspace and then globally trigger the change event", () => {
-    const target = sinon.spy();
+    const target = sinon.spy((_extensions: readonly IExtension[]) => {});
     return testObject
       .setEnablement(
         [aLocalExtension("pub.a")],
@@ -806,7 +805,7 @@ suite("ExtensionEnablementService Test", () => {
       )
       .then(() => {
         assert.ok(target.calledOnce);
-        assert.deepStrictEqual((<IExtension>target.args[0][0][0]).identifier, {
+        assert.deepStrictEqual(target.args[0][0][0].identifier, {
           id: "pub.a",
         });
       });
@@ -845,7 +844,7 @@ suite("ExtensionEnablementService Test", () => {
   });
 
   test("test disable an extension globally and then for workspace triggers the change event", () => {
-    const target = sinon.spy();
+    const target = sinon.spy((_extensions: readonly IExtension[]) => {});
     return testObject
       .setEnablement(
         [aLocalExtension("pub.a")],
@@ -860,7 +859,7 @@ suite("ExtensionEnablementService Test", () => {
       )
       .then(() => {
         assert.ok(target.calledOnce);
-        assert.deepStrictEqual((<IExtension>target.args[0][0][0]).identifier, {
+        assert.deepStrictEqual(target.args[0][0][0].identifier, {
           id: "pub.a",
         });
       });
@@ -913,7 +912,7 @@ suite("ExtensionEnablementService Test", () => {
   });
 
   test("test enable an extension globally triggers change event", () => {
-    const target = sinon.spy();
+    const target = sinon.spy((_extensions: readonly IExtension[]) => {});
     return testObject
       .setEnablement(
         [aLocalExtension("pub.a")],
@@ -928,7 +927,7 @@ suite("ExtensionEnablementService Test", () => {
       )
       .then(() => {
         assert.ok(target.calledOnce);
-        assert.deepStrictEqual((<IExtension>target.args[0][0][0]).identifier, {
+        assert.deepStrictEqual(target.args[0][0][0].identifier, {
           id: "pub.a",
         });
       });
@@ -976,7 +975,7 @@ suite("ExtensionEnablementService Test", () => {
   });
 
   test("test enable an extension for workspace triggers change event", () => {
-    const target = sinon.spy();
+    const target = sinon.spy((_extensions: readonly IExtension[]) => {});
     return testObject
       .setEnablement(
         [aLocalExtension("pub.b")],
@@ -991,7 +990,7 @@ suite("ExtensionEnablementService Test", () => {
       )
       .then(() => {
         assert.ok(target.calledOnce);
-        assert.deepStrictEqual((<IExtension>target.args[0][0][0]).identifier, {
+        assert.deepStrictEqual(target.args[0][0][0].identifier, {
           id: "pub.b",
         });
       });
@@ -2797,7 +2796,7 @@ suite("ExtensionEnablementService Test", () => {
       EnablementState.DisabledByExtensionDependency,
     );
 
-    const target = sinon.spy();
+    const target = sinon.spy((_extensions: readonly IExtension[]) => {});
     disposableStore.add(testObject.onEnablementChanged(target));
 
     const validExtension = aLocalExtension2("pub.a");
@@ -2815,7 +2814,7 @@ suite("ExtensionEnablementService Test", () => {
       testObject.getEnablementState(extension),
       EnablementState.EnabledGlobally,
     );
-    assert.deepStrictEqual((<IExtension>target.args[0][0][0]).identifier, {
+    assert.deepStrictEqual(target.args[0][0][0].identifier, {
       id: "pub.b",
     });
   });
@@ -2898,15 +2897,15 @@ suite("ExtensionEnablementService Test", () => {
     testObject = disposableStore.add(
       new TestExtensionEnablementService(instantiationService),
     );
-    const target = sinon.spy();
+    const target = sinon.spy((_extensions: readonly IExtension[]) => {});
     disposableStore.add(testObject.onEnablementChanged(target));
 
     await testObject.updateExtensionsEnablementsWhenWorkspaceTrustChanges();
     assert.strictEqual(target.args[0][0].length, 2);
-    assert.deepStrictEqual((<IExtension>target.args[0][0][0]).identifier, {
+    assert.deepStrictEqual(target.args[0][0][0].identifier, {
       id: "pub.a",
     });
-    assert.deepStrictEqual((<IExtension>target.args[0][0][1]).identifier, {
+    assert.deepStrictEqual(target.args[0][0][1].identifier, {
       id: "pub.c",
     });
   });
@@ -3124,7 +3123,7 @@ suite("ExtensionEnablementService Test", () => {
       EnablementState.DisabledGlobally,
     );
 
-    const target = sinon.spy();
+    const target = sinon.spy((_extensions: readonly IExtension[]) => {});
     disposableStore.add(testObject.onEnablementChanged(target));
     didChangeProfileExtensionsEvent.fire({ added: [extension], removed: [] });
 
@@ -3134,7 +3133,7 @@ suite("ExtensionEnablementService Test", () => {
       EnablementState.DisabledGlobally,
     );
     assert.strictEqual(target.args[0][0].length, 1);
-    assert.deepStrictEqual((<IExtension>target.args[0][0][0]).identifier, {
+    assert.deepStrictEqual(target.args[0][0][0].identifier, {
       id: "pub.a",
     });
   });

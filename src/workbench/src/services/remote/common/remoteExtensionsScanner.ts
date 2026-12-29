@@ -79,7 +79,7 @@ class RemoteExtensionsScannerService implements IRemoteExtensionsScannerService 
         return scannedExtensions;
       }, []);
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error as Error);
       return [];
     }
   }

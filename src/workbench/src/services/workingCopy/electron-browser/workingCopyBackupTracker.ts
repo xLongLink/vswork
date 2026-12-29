@@ -232,7 +232,7 @@ export class NativeWorkingCopyBackupTracker
           return false; // no veto (backup was successful for all working copies)
         }
       } catch (error) {
-        backupError = error;
+        backupError = error as Error;
       }
     }
 
@@ -281,7 +281,7 @@ export class NativeWorkingCopyBackupTracker
           "The following editors with unsaved changes could not be saved or reverted.",
         ),
         remainingModifiedWorkingCopies,
-        error,
+        error as Error,
         reason,
       );
     }
@@ -458,7 +458,7 @@ export class NativeWorkingCopyBackupTracker
             }),
           );
         } catch (backupError) {
-          error = backupError;
+          error = backupError as Error;
         }
       },
       localize(

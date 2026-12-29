@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { format } from "@vswork/core/common/strings.js";
 import {
   IBuiltinExtensionsScannerService,
   ExtensionType,
@@ -231,7 +232,10 @@ export class WebExtensionsScannerService
             this.environmentService.options.additionalBuiltinExtensions,
           )
             ? this.environmentService.options.additionalBuiltinExtensions.map(
-                (additionalBuiltinExtension) =>
+                (
+                  additionalBuiltinExtension:
+                    string | ExtensionInfo | UriComponents,
+                ) =>
                   isString(additionalBuiltinExtension)
                     ? { id: additionalBuiltinExtension }
                     : additionalBuiltinExtension,
@@ -552,7 +556,7 @@ export class WebExtensionsScannerService
             }),
           );
         } catch (error) {
-          this.logService.error(error);
+          this.logService.error(error as Error);
         }
       })();
     }
@@ -846,7 +850,7 @@ export class WebExtensionsScannerService
     const result: IExtension[] = [];
     if (Array.isArray(devExtensions)) {
       await Promise.allSettled(
-        devExtensions.map(async (devExtension) => {
+        devExtensions.map(async (devExtension: UriComponents) => {
           try {
             const location = URI.revive(devExtension);
             if (URI.isUri(location)) {
@@ -854,12 +858,18 @@ export class WebExtensionsScannerService
               result.push(await this.toScannedExtension(webExtension, false));
             } else {
               this.logService.info(
-                `Skipping the extension under development ${devExtension} as it is not URI type.`,
+                format(
+                  "Skipping the extension under development {0} as it is not URI type.",
+                  devExtension,
+                ),
               );
             }
           } catch (error) {
             this.logService.info(
-              `Error while fetching the extension under development ${devExtension.toString()}.`,
+              format(
+                "Error while fetching the extension under development {0}.",
+                devExtension,
+              ),
               getErrorMessage(error),
             );
           }
@@ -1241,6 +1251,7 @@ export class WebExtensionsScannerService
       } catch (error) {
         throw new Error(
           `Error while fetching manifest from the location '${extensionLocation.toString()}'. ${getErrorMessage(error)}`,
+          { cause: error },
         );
       }
     }
@@ -1305,7 +1316,7 @@ export class WebExtensionsScannerService
       } catch (error) {
         validations.push([
           Severity.Error,
-          `Error while fetching manifest from the location '${webExtension.location}'. ${getErrorMessage(error)}`,
+          `Error while fetching manifest from the location '${String(webExtension.location)}'. ${getErrorMessage(error)}`,
         ]);
       }
     }
@@ -1389,7 +1400,7 @@ export class WebExtensionsScannerService
         await this.extensionResourceLoaderService.readExtensionResource(
           extensionLocation,
         );
-      return JSON.parse(result);
+      return JSON.parse(result) as string[];
     } catch (error) {
       this.logService.warn(
         "Error while fetching extension resources list",
@@ -1431,7 +1442,7 @@ export class WebExtensionsScannerService
     const url = joinPath(location, "package.json");
     const content =
       await this.extensionResourceLoaderService.readExtensionResource(url);
-    return JSON.parse(content);
+    return JSON.parse(content) as IExtensionManifest;
   }
 
   private async getTranslations(
@@ -1440,7 +1451,7 @@ export class WebExtensionsScannerService
     try {
       const content =
         await this.extensionResourceLoaderService.readExtensionResource(nlsUrl);
-      return JSON.parse(content);
+      return JSON.parse(content) as ITranslations;
     } catch (error) {
       this.logService.error(
         `Error while fetching translations of an extension`,
@@ -1500,9 +1511,9 @@ export class WebExtensionsScannerService
       // Read
       try {
         const content = await this.fileService.readFile(file);
-        const storedWebExtensions: IStoredWebExtension[] = JSON.parse(
+        const storedWebExtensions = JSON.parse(
           content.value.toString(),
-        );
+        ) as IStoredWebExtension[];
         for (const e of storedWebExtensions) {
           if (!e.location || !e.identifier || !e.version) {
             this.logService.info(
@@ -1548,7 +1559,7 @@ export class WebExtensionsScannerService
           (<FileOperationError>error).fileOperationResult !==
           FileOperationResult.FILE_NOT_FOUND
         ) {
-          this.logService.error(error);
+          this.logService.error(error as Error);
         }
       }
 
@@ -1592,7 +1603,9 @@ export class WebExtensionsScannerService
                 await this.extensionResourceLoaderService.readExtensionResource(
                   webExtension.fallbackPackageNLSUri,
                 );
-              webExtension.defaultManifestTranslations = JSON.parse(content);
+              webExtension.defaultManifestTranslations = JSON.parse(
+                content,
+              ) as ITranslations;
               update = true;
             } catch (error) {
               this.logService.error(
@@ -1641,7 +1654,7 @@ export class WebExtensionsScannerService
       if (!dictionary) {
         return undefined;
       }
-      const result: IStringDictionary<UriComponents> = Object.create(null);
+      const result = Object.create(null) as IStringDictionary<UriComponents>;
       dictionary.forEach((value, key) => (result[key] = value.toJSON()));
       return result;
     }

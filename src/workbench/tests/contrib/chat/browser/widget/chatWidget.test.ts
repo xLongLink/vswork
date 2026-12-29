@@ -349,23 +349,20 @@ suite("ChatWidget", () => {
           throw new Error("stop after tip initialization");
         },
       });
-      const widget: ChatWidget = Object.assign(
-        Object.create(ChatWidget.prototype),
-        {
-          container: dom.$("div"),
-          inputPartDisposable: { value: inputPart },
-          viewOptions: { renderGettingStartedTip },
-          logService: new NullLogService(),
-          _setResponseIdentity: () => {},
-          chatSuggestNextWidget: { hide: () => {} },
-          chatTipService: upcastPartial<IChatTipService>({
-            resetSession: () => {
-              resets++;
-            },
-          }),
-          clearGettingStartedTip: () => {},
-        },
-      );
+      const widget = Object.assign(Object.create(ChatWidget.prototype), {
+        container: dom.$("div"),
+        inputPartDisposable: { value: inputPart },
+        viewOptions: { renderGettingStartedTip },
+        logService: new NullLogService(),
+        _setResponseIdentity: () => {},
+        chatSuggestNextWidget: { hide: () => {} },
+        chatTipService: upcastPartial<IChatTipService>({
+          resetSession: () => {
+            resets++;
+          },
+        }),
+        clearGettingStartedTip: () => {},
+      }) as ChatWidget;
 
       assert.throws(
         () => widget.setModel(model),
@@ -461,7 +458,7 @@ suite("ChatWidget", () => {
       listWidget: { setVisibleChangeCount: () => {}, refresh: () => {} },
       renderWelcomeViewContentIfNeeded: () => {},
       renderFollowups: () => {},
-    }) as { onDidChangeItems(): void };
+    }) as { onDidChangeItems: () => void };
     widget.onDidChangeItems();
     const whileHidden = messages.filter((message) =>
       message.includes("event=firstRender"),
@@ -571,56 +568,51 @@ suite("ChatWidget", () => {
           hasActiveRequest: !!hasActiveRequest.get(),
         }),
     });
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      {
-        _viewModel: viewModel,
-        ...(lockedAgent
-          ? {
-              _lockedAgent: {
-                id: "agent-host-copilotcli",
-                name: "copilot",
-                displayName: "Copilot",
-                prefix: "@copilot ",
-              },
-            }
-          : {}),
-        _appliedInputPlaceholder: false,
-        inputPartDisposable: { value: inputPart },
-        configurationService: new TestConfigurationService(),
-        chatSessionsService: upcastPartial<IChatSessionsService>({
-          getChatSessionContribution: () => undefined,
-        }),
-        listWidget: {
-          updateRendererOptions: (options: IChatListItemRendererOptions) => {
-            rendererOptions.push(options.responseIdentity);
-          },
-          setViewModel: (value: ChatViewModel | undefined) => {
-            listViewModel = value;
-          },
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
+      _viewModel: viewModel,
+      ...(lockedAgent
+        ? {
+            _lockedAgent: {
+              id: "agent-host-copilotcli",
+              name: "copilot",
+              displayName: "Copilot",
+              prefix: "@copilot ",
+            },
+          }
+        : {}),
+      _appliedInputPlaceholder: false,
+      inputPartDisposable: { value: inputPart },
+      configurationService: new TestConfigurationService(),
+      chatSessionsService: upcastPartial<IChatSessionsService>({
+        getChatSessionContribution: () => undefined,
+      }),
+      listWidget: {
+        updateRendererOptions: (options: IChatListItemRendererOptions) => {
+          rendererOptions.push(options.responseIdentity);
         },
-        rerenderListIfConnected: () => {},
-        container: dom.$("div"),
-        viewModelDisposables: store.add(new DisposableStore()),
-        logService: new NullLogService(),
-        _onDidChangeViewModel: store.add(
-          new Emitter<IChatWidgetViewModelChangeEvent>(),
-        ),
-        updateSessionStateIndicator: () => {},
-        clearGettingStartedTip: () => {},
-        updateWorkingProgressBorder: () => {},
-        onDidChangeItems: () => {
-          listViewModelsOnRefresh.push(
-            listViewModel?.sessionResource.toString(),
-          );
+        setViewModel: (value: ChatViewModel | undefined) => {
+          listViewModel = value;
         },
-        _hasPendingRequestsContextKey: { set: () => {} },
-        requestInProgress,
-        hasActiveRequest,
-        _chatSessionSupportsRenameContextKey: { set: () => {} },
-        viewOptions: { isSessionsWindow: true },
       },
-    );
+      rerenderListIfConnected: () => {},
+      container: dom.$("div"),
+      viewModelDisposables: store.add(new DisposableStore()),
+      logService: new NullLogService(),
+      _onDidChangeViewModel: store.add(
+        new Emitter<IChatWidgetViewModelChangeEvent>(),
+      ),
+      updateSessionStateIndicator: () => {},
+      clearGettingStartedTip: () => {},
+      updateWorkingProgressBorder: () => {},
+      onDidChangeItems: () => {
+        listViewModelsOnRefresh.push(listViewModel?.sessionResource.toString());
+      },
+      _hasPendingRequestsContextKey: { set: () => {} },
+      requestInProgress,
+      hasActiveRequest,
+      _chatSessionSupportsRenameContextKey: { set: () => {} },
+      viewOptions: { isSessionsWindow: true },
+    }) as ChatWidget;
     return {
       widget,
       resource,
@@ -1148,29 +1140,26 @@ suite("ChatWidget", () => {
     const secondaryToolbarContainer = dom.append(container, dom.$("div"));
     const stop = dom.append(container, dom.$("button"));
     let dropDisabled = false;
-    const input: ChatInputPart = Object.assign(
-      Object.create(ChatInputPart.prototype),
-      {
-        inputEnabled: true,
-        _inputEditorElement: editorContainer,
-        _inputEditor: {
-          updateOptions: (options: { readOnly: boolean }) => {
-            editor.readOnly = options.readOnly;
-          },
-          hasWidgetFocus: () => mainWindow.document.activeElement === editor,
-          focus: () => editor.focus(),
+    const input = Object.assign(Object.create(ChatInputPart.prototype), {
+      inputEnabled: true,
+      _inputEditorElement: editorContainer,
+      _inputEditor: {
+        updateOptions: (options: { readOnly: boolean }) => {
+          editor.readOnly = options.readOnly;
         },
-        attachmentsContainer,
-        inputActionsToolbar: { getElement: () => toolbar },
-        secondaryToolbarContainer,
-        executeToolbar: { focus: () => stop.focus() },
-        dnd: {
-          setDisabledOverlay: (disabled: boolean) => {
-            dropDisabled = disabled;
-          },
+        hasWidgetFocus: () => mainWindow.document.activeElement === editor,
+        focus: () => editor.focus(),
+      },
+      attachmentsContainer,
+      inputActionsToolbar: { getElement: () => toolbar },
+      secondaryToolbarContainer,
+      executeToolbar: { focus: () => stop.focus() },
+      dnd: {
+        setDisabledOverlay: (disabled: boolean) => {
+          dropDisabled = disabled;
         },
       },
-    );
+    }) as ChatInputPart;
     const state = () => ({
       readOnly: editor.readOnly,
       inert: [
@@ -1632,29 +1621,26 @@ suite("ChatWidget", () => {
           }),
       }),
     });
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      {
-        _viewModel: viewModel,
-        _visible: observableValue("visible", true),
-        _requestReveal: store.add(new MutableDisposable()),
-        _revealedRequestAutoScrollHold: store.add(new MutableDisposable()),
-        logService: new NullLogService(),
-        listWidget: {
-          hasElement: (item: object) => listed.has(item),
-          refresh: () => {
-            listed = new Set(items);
-            log.push("refresh");
-          },
-          reveal: (item: IChatRequestViewModel, relativeTop: number) =>
-            log.push(`reveal ${item.id} at ${relativeTop}, holds ${holds}`),
-          acquireAutoScrollHold: () => {
-            holds++;
-            return toDisposable(() => holds--);
-          },
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
+      _viewModel: viewModel,
+      _visible: observableValue("visible", true),
+      _requestReveal: store.add(new MutableDisposable()),
+      _revealedRequestAutoScrollHold: store.add(new MutableDisposable()),
+      logService: new NullLogService(),
+      listWidget: {
+        hasElement: (item: object) => listed.has(item),
+        refresh: () => {
+          listed = new Set(items);
+          log.push("refresh");
+        },
+        reveal: (item: IChatRequestViewModel, relativeTop: number) =>
+          log.push(`reveal ${item.id} at ${relativeTop}, holds ${holds}`),
+        acquireAutoScrollHold: () => {
+          holds++;
+          return toDisposable(() => holds--);
         },
       },
-    );
+    }) as ChatWidget;
     const batchHandler = widget as unknown as { revealPendingRequest(): void };
 
     widget.revealRequest("turn-1");
@@ -1862,18 +1848,15 @@ suite("ChatWidget", () => {
       currentLanguageModel: "agent-host-copilot:opus",
     });
     mainInput.getModelConfiguration.returns(modelConfiguration);
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      {
-        _respondent: {
-          resource,
-          respondent: { modelSessionType: "agent-host-copilot" },
-        },
-        _scheduledRequestEdit: {},
-        createInput: () => {},
-        _onDidChangeActiveInputEditor: { fire: () => {} },
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
+      _respondent: {
+        resource,
+        respondent: { modelSessionType: "agent-host-copilot" },
       },
-    );
+      _scheduledRequestEdit: {},
+      createInput: () => {},
+      _onDidChangeActiveInputEditor: { fire: () => {} },
+    }) as ChatWidget;
     Object.defineProperties(widget, {
       input: { value: input },
       inputPart: { value: mainInput },
@@ -1911,77 +1894,86 @@ suite("ChatWidget", () => {
   });
 
   test("scheduled inline editing captures text deletion and attachment removal", async () => {
-    await withAsyncTestCodeEditor("Message", {}, async (editor) => {
-      const attachmentChange = store.add(new Emitter<void>());
-      const attachments = [
-        {
-          id: "context",
-          kind: "generic" as const,
-          name: "Context",
-          value: "Captured context",
-        },
-      ];
-      const state: IChatScheduledRequestEditing = {
-        text: "Message",
-        runAt: "2099-01-15T10:00:00Z",
-        description: "Tomorrow",
-        selectTime: toAction({
-          id: "time",
-          label: "Time",
-          run: async () => {},
-        }),
-        save: async () => {},
-        cancel: () => {},
-      };
-      const input = {
-        inputEditor: editor,
-        onDidChangeDraft: Event.None,
-        attachmentModel: {
-          attachments,
-          onDidChange: attachmentChange.event,
-          addContext: () => {},
-        },
-        setValue: (text: string) => editor.setValue(text),
-        focus: () => editor.focus(),
-      };
-      const widget = Object.setPrototypeOf(
-        {
-          input,
-          inputContainer: dom.$("div"),
-          viewModel: undefined,
-          _editingDisposables: store.add(
-            new MutableDisposable<DisposableStore>(),
-          ),
-          _editingAutoScrollHold: store.add(
-            new MutableDisposable<IDisposable>(),
-          ),
-          createInlineInput: () => {},
-          inputPart: {
-            toggleChatInputOverlay: () => {},
-            dnd: { setDisabledOverlay: () => {} },
-            onDidClickOverlay: Event.None,
+    await withAsyncTestCodeEditor("Message", {}, (editor) => {
+      return asPromise(() => {
+        const attachmentChange = store.add(new Emitter<void>());
+        const attachments = [
+          {
+            id: "context",
+            kind: "generic" as const,
+            name: "Context",
+            value: "Captured context",
           },
-          listWidget: { acquireAutoScrollHold: () => toDisposable(() => {}) },
-        },
-        ChatWidget.prototype,
-      );
-      widget.renderScheduledRequestInput({}, { id: "later", editing: state });
-      editor.executeEdits("test", [{ range: new Range(1, 4, 1, 8), text: "" }]);
-      const afterDeletion = {
-        text: state.text,
-        attachmentIds: state.input?.attachments.map(
-          (attachment) => attachment.id,
-        ),
-      };
-      attachments.length = 0;
-      attachmentChange.fire();
-      assert.deepStrictEqual(
-        { afterDeletion, input: state.input },
-        {
-          afterDeletion: { text: "Mes", attachmentIds: ["context"] },
-          input: { inputText: "Mes", attachments: [], references: [] },
-        },
-      );
+        ];
+        const state: IChatScheduledRequestEditing = {
+          text: "Message",
+          runAt: "2099-01-15T10:00:00Z",
+          description: "Tomorrow",
+          selectTime: toAction({
+            id: "time",
+            label: "Time",
+            run: async () => {},
+          }),
+          save: async () => {},
+          cancel: () => {},
+        };
+        const input = {
+          inputEditor: editor,
+          onDidChangeDraft: Event.None,
+          attachmentModel: {
+            attachments,
+            onDidChange: attachmentChange.event,
+            addContext: () => {},
+          },
+          setValue: (text: string) => editor.setValue(text),
+          focus: () => editor.focus(),
+        };
+        const widget = Object.setPrototypeOf(
+          {
+            input,
+            inputContainer: dom.$("div"),
+            viewModel: undefined,
+            _editingDisposables: store.add(
+              new MutableDisposable<DisposableStore>(),
+            ),
+            _editingAutoScrollHold: store.add(
+              new MutableDisposable<IDisposable>(),
+            ),
+            createInlineInput: () => {},
+            inputPart: {
+              toggleChatInputOverlay: () => {},
+              dnd: { setDisabledOverlay: () => {} },
+              onDidClickOverlay: Event.None,
+            },
+            listWidget: { acquireAutoScrollHold: () => toDisposable(() => {}) },
+          },
+          ChatWidget.prototype,
+        ) as {
+          renderScheduledRequestInput(
+            item: object,
+            request: { id: string; editing: typeof state },
+          ): void;
+        };
+        widget.renderScheduledRequestInput({}, { id: "later", editing: state });
+        editor.executeEdits("test", [
+          { range: new Range(1, 4, 1, 8), text: "" },
+        ]);
+        const afterDeletion = {
+          text: state.text,
+          attachmentIds: state.input?.attachments.map(
+            (attachment) => attachment.id,
+          ),
+        };
+        attachments.length = 0;
+        attachmentChange.fire();
+        assert.deepStrictEqual(
+          { afterDeletion, input: state.input },
+          {
+            afterDeletion: { text: "Mes", attachmentIds: ["context"] },
+            input: { inputText: "Mes", attachments: [], references: [] },
+          },
+        );
+      });
     });
   });
 
@@ -2001,15 +1993,12 @@ suite("ChatWidget", () => {
         calls.push("cancel");
       },
     };
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      {
-        _scheduledRequestEdit: { id: "scheduled:later", state },
-        isInputSubmissionBlocked: () => {
-          throw new Error("Must not enter ordinary submission");
-        },
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
+      _scheduledRequestEdit: { id: "scheduled:later", state },
+      isInputSubmissionBlocked: () => {
+        throw new Error("Must not enter ordinary submission");
       },
-    );
+    }) as ChatWidget;
     Object.defineProperty(widget, "input", {
       value: { inputEditor: { getContribution: () => undefined } },
     });
@@ -2389,7 +2378,7 @@ suite("ChatWidget", () => {
     });
     const createInput = (
       ChatWidget.prototype as unknown as {
-        createInput(container: HTMLElement): void;
+        createInput: (container: HTMLElement) => void;
       }
     ).createInput;
     createInput.call(widget, mainWindow.document.createElement("div"));
@@ -2409,7 +2398,7 @@ suite("ChatWidget", () => {
         undefined,
       );
       const onDidChangeItems = (
-        ChatWidget.prototype as unknown as { onDidChangeItems(): void }
+        ChatWidget.prototype as unknown as { onDidChangeItems: () => void }
       ).onDidChangeItems;
       onDidChangeItems.call(widget);
     } else {
@@ -3051,25 +3040,22 @@ suite("ChatWidget", () => {
   test("host can lift the default chat width cap", () => {
     const inputWidths: number[] = [];
     const layoutWidths: number[] = [];
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      {
-        maximumWidth: 950,
-        viewOptions: {},
-        _location: { location: ChatAgentLocation.Chat },
-        chatSuggestNextWidget: { height: 0 },
-        inputPartDisposable: {
-          value: {
-            setMaxHeight: () => {},
-            layout: (width: number) => inputWidths.push(width),
-          },
-        },
-        _layoutListForInputHeight: () => {},
-        _onDidLayout: {
-          fire: ({ width }: { width: number }) => layoutWidths.push(width),
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
+      maximumWidth: 950,
+      viewOptions: {},
+      _location: { location: ChatAgentLocation.Chat },
+      chatSuggestNextWidget: { height: 0 },
+      inputPartDisposable: {
+        value: {
+          setMaxHeight: () => {},
+          layout: (width: number) => inputWidths.push(width),
         },
       },
-    );
+      _layoutListForInputHeight: () => {},
+      _onDidLayout: {
+        fire: ({ width }: { width: number }) => layoutWidths.push(width),
+      },
+    }) as ChatWidget;
 
     widget.layout(600, 1400);
     widget.setMaximumWidth(Number.POSITIVE_INFINITY);
@@ -3094,48 +3080,45 @@ suite("ChatWidget", () => {
       },
     };
     const visible = observableValue("visible", true);
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      {
-        _readOnly: false,
-        _draftOnly: observableValue("draftOnly", false),
-        _visible: visible,
-        visibleChangeCount: 0,
-        viewOptions: { renderStyle: "minimal" },
-        _readOnlyContextKey: { set: () => {} },
-        chatSuggestNextWidget: { hide: () => {}, height: 0 },
-        hasInputFocus: () => false,
-        setInputVisible: () => {},
-        renderChatSuggestNextWidget: () => {},
-        bodyDimension: { width: 100, height: 100 },
-        _inputVisible: true,
-        _inputVisibleObs: observableValue("inputVisible", true),
-        inputPartDisposable: {
-          value: {
-            height: observableValue("inputHeight", 10),
-            element: { offsetHeight: 10 },
-            setVisible: () => {},
-          },
-        },
-        listContainer: mainWindow.document.createElement("div"),
-        welcomeMessageContainer: mainWindow.document.createElement("div"),
-        visibilityTimeoutDisposable: discardingSlot,
-        visibilityAnimationFrameDisposable: discardingSlot,
-        _onDidChangeHeight: { fire: () => {} },
-        _onDidShow: { fire: () => {} },
-        _onDidHide: { fire: () => {} },
-        listWidget: {
-          domNode,
-          isScrolledToBottom: false,
-          isAutoScrollHeld: false,
-          lastItem: undefined,
-          updateRendererOptions: () => {},
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
+      _readOnly: false,
+      _draftOnly: observableValue("draftOnly", false),
+      _visible: visible,
+      visibleChangeCount: 0,
+      viewOptions: { renderStyle: "minimal" },
+      _readOnlyContextKey: { set: () => {} },
+      chatSuggestNextWidget: { hide: () => {}, height: 0 },
+      hasInputFocus: () => false,
+      setInputVisible: () => {},
+      renderChatSuggestNextWidget: () => {},
+      bodyDimension: { width: 100, height: 100 },
+      _inputVisible: true,
+      _inputVisibleObs: observableValue("inputVisible", true),
+      inputPartDisposable: {
+        value: {
+          height: observableValue("inputHeight", 10),
+          element: { offsetHeight: 10 },
           setVisible: () => {},
-          layout: (height: number) => layoutHeights.push(height),
-          rerender: () => rerenders++,
         },
       },
-    );
+      listContainer: mainWindow.document.createElement("div"),
+      welcomeMessageContainer: mainWindow.document.createElement("div"),
+      visibilityTimeoutDisposable: discardingSlot,
+      visibilityAnimationFrameDisposable: discardingSlot,
+      _onDidChangeHeight: { fire: () => {} },
+      _onDidShow: { fire: () => {} },
+      _onDidHide: { fire: () => {} },
+      listWidget: {
+        domNode,
+        isScrolledToBottom: false,
+        isAutoScrollHeld: false,
+        lastItem: undefined,
+        updateRendererOptions: () => {},
+        setVisible: () => {},
+        layout: (height: number) => layoutHeights.push(height),
+        rerender: () => rerenders++,
+      },
+    }) as ChatWidget;
     return {
       widget,
       domNode,
@@ -3149,25 +3132,22 @@ suite("ChatWidget", () => {
     const rendererOptions: IChatListItemRendererOptions[] = [];
     const inputVisibility: boolean[] = [];
     let rerenders = 0;
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      {
-        _readOnly: false,
-        _draftOnly: observableValue("draftOnly", false),
-        _visible: observableValue("visible", true),
-        _readOnlyContextKey: { set: () => {} },
-        chatSuggestNextWidget: { hide: () => {} },
-        hasInputFocus: () => false,
-        setInputVisible: (visible: boolean) => inputVisibility.push(visible),
-        renderChatSuggestNextWidget: () => {},
-        listWidget: {
-          updateRendererOptions: (options: IChatListItemRendererOptions) =>
-            rendererOptions.push(options),
-          domNode: { isConnected: true, offsetHeight: 100 },
-          rerender: () => rerenders++,
-        },
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
+      _readOnly: false,
+      _draftOnly: observableValue("draftOnly", false),
+      _visible: observableValue("visible", true),
+      _readOnlyContextKey: { set: () => {} },
+      chatSuggestNextWidget: { hide: () => {} },
+      hasInputFocus: () => false,
+      setInputVisible: (visible: boolean) => inputVisibility.push(visible),
+      renderChatSuggestNextWidget: () => {},
+      listWidget: {
+        updateRendererOptions: (options: IChatListItemRendererOptions) =>
+          rendererOptions.push(options),
+        domNode: { isConnected: true, offsetHeight: 100 },
+        rerender: () => rerenders++,
       },
-    );
+    }) as ChatWidget;
 
     widget.setReadOnly(true);
     widget.setReadOnly(true, true);
@@ -3249,14 +3229,7 @@ suite("ChatWidget", () => {
       isInputBlocked: blocked,
     });
     const draftOnly = observableValue("draftOnly", false);
-    const widget: {
-      observeSessionArchived(model: IChatModel): IObservable<boolean>;
-      updateReadOnlyState(
-        model: IChatModel,
-        archived: boolean,
-        reader: IReader,
-      ): void;
-    } = Object.assign(Object.create(ChatWidget.prototype), {
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
       _readOnly: false,
       _draftOnly: draftOnly,
       _inputVisibleObs: observableValue("inputVisible", true),
@@ -3276,7 +3249,14 @@ suite("ChatWidget", () => {
         focus: () => transcript.focus(),
         updateRendererOptions: () => {},
       },
-    });
+    }) as {
+      observeSessionArchived(model: IChatModel): IObservable<boolean>;
+      updateReadOnlyState(
+        model: IChatModel,
+        archived: boolean,
+        reader: IReader,
+      ): void;
+    };
     const sessionArchived = widget.observeSessionArchived(model);
     store.add(
       autorun((reader) =>
@@ -3357,14 +3337,7 @@ suite("ChatWidget", () => {
       isInputBlocked: constObservable(true),
     });
     let inputState = { readOnly: false, keepInputVisible: false };
-    const widget: {
-      observeSessionArchived(model: IChatModel): IObservable<boolean>;
-      updateReadOnlyState(
-        model: IChatModel,
-        archived: boolean,
-        reader: IReader,
-      ): void;
-    } = Object.assign(Object.create(ChatWidget.prototype), {
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
       policyRequiresAgentHost: constObservable(false),
       agentSessionsService: {
         model: { onDidChangeSessions: sessionChanges.event },
@@ -3372,7 +3345,14 @@ suite("ChatWidget", () => {
       },
       setReadOnly: (readOnly: boolean, keepInputVisible: boolean) =>
         (inputState = { readOnly, keepInputVisible }),
-    });
+    }) as {
+      observeSessionArchived(model: IChatModel): IObservable<boolean>;
+      updateReadOnlyState(
+        model: IChatModel,
+        archived: boolean,
+        reader: IReader,
+      ): void;
+    };
     const archived = widget.observeSessionArchived(model);
     store.add(
       autorun((reader) =>
@@ -3407,7 +3387,9 @@ suite("ChatWidget", () => {
     let action: { label: string; run: () => Promise<void> } | undefined;
     let retries = 0;
     Object.assign(widget, {
-      setInputVisible: ChatWidget.prototype.setInputVisible,
+      setInputVisible(visible: boolean) {
+        ChatWidget.prototype.setInputVisible.call(this, visible);
+      },
       inputPartDisposable: {
         value: { height: constObservable(10), element: inputElement },
       },
@@ -3567,15 +3549,7 @@ suite("ChatWidget", () => {
       isInputBlocked: constObservable(false),
     });
     const selected = observableValue("selected", local);
-    const widget: {
-      observeSessionArchived(model: IChatModel): IObservable<boolean>;
-      updateReadOnlyState(
-        model: IChatModel,
-        archived: boolean,
-        reader: IReader,
-      ): void;
-      _viewModel: { sessionResource: URI; model: IChatModel };
-    } = Object.assign(Object.create(ChatWidget.prototype), {
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
       _readOnly: false,
       _draftOnly: observableValue("draftOnly", false),
       _visible: constObservable(true),
@@ -3604,7 +3578,15 @@ suite("ChatWidget", () => {
       },
       viewOptions: {},
       viewContext: {},
-    });
+    }) as {
+      observeSessionArchived(model: IChatModel): IObservable<boolean>;
+      updateReadOnlyState(
+        model: IChatModel,
+        archived: boolean,
+        reader: IReader,
+      ): void;
+      _viewModel: { sessionResource: URI; model: IChatModel };
+    };
     store.add(
       autorun((reader) => {
         const model = selected.read(reader);
@@ -3732,14 +3714,7 @@ suite("ChatWidget", () => {
       isReadOnly: constObservable(false),
       isInputBlocked: constObservable(false),
     });
-    const widget: {
-      observeSessionArchived(model: IChatModel): IObservable<boolean>;
-      updateReadOnlyState(
-        model: IChatModel,
-        archived: boolean,
-        reader: IReader,
-      ): void;
-    } = Object.assign(Object.create(ChatWidget.prototype), {
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
       _readOnly: false,
       _draftOnly: observableValue("draftOnly", false),
       _visible: observableValue("visible", true),
@@ -3764,7 +3739,14 @@ suite("ChatWidget", () => {
       },
       _viewModel: { sessionResource: model.sessionResource, model },
       viewOptions: {},
-    });
+    }) as {
+      observeSessionArchived(model: IChatModel): IObservable<boolean>;
+      updateReadOnlyState(
+        model: IChatModel,
+        archived: boolean,
+        reader: IReader,
+      ): void;
+    };
     const archived = widget.observeSessionArchived(model);
     store.add(
       autorun((reader) =>
@@ -3828,12 +3810,11 @@ suite("ChatWidget", () => {
             ] as const,
         ),
       );
-      const widget: { restoreArchivedSession(resource: URI): void } =
-        Object.assign(Object.create(ChatWidget.prototype), {
-          agentSessionsService: {
-            getSession: (resource: URI) => sessions.get(resource),
-          },
-        });
+      const widget = Object.assign(Object.create(ChatWidget.prototype), {
+        agentSessionsService: {
+          getSession: (resource: URI) => sessions.get(resource),
+        },
+      }) as { restoreArchivedSession(resource: URI): void };
       widget.restoreArchivedSession(peerResource);
       return {
         parent: archived.get(parentResource),
@@ -3901,11 +3882,7 @@ suite("ChatWidget", () => {
     const draftChanged = store.add(new Emitter<void>());
     let changes = 0;
     store.add(draftChanged.event(() => changes++));
-    const input: {
-      _isSyncingToOrFromInputModel: boolean;
-      _createDraftChangeListeners(): DisposableStore;
-      restoreAttachments: ChatInputPart["restoreAttachments"];
-    } = Object.assign(Object.create(ChatInputPart.prototype), {
+    const input = Object.assign(Object.create(ChatInputPart.prototype), {
       _inputEditor: {
         onDidType: typed.event,
         onDidPaste: pasted.event,
@@ -3920,7 +3897,11 @@ suite("ChatWidget", () => {
       },
       _onDidChangeDraft: draftChanged,
       _isSyncingToOrFromInputModel: true,
-    });
+    }) as {
+      _isSyncingToOrFromInputModel: boolean;
+      _createDraftChangeListeners(): DisposableStore;
+      restoreAttachments: ChatInputPart["restoreAttachments"];
+    };
     const listeners = store.add(input._createDraftChangeListeners());
     const added: IChatAttachmentChangeEvent = {
       added: [
@@ -3962,10 +3943,9 @@ suite("ChatWidget", () => {
   });
 
   test("a visible read-only composer refuses send and queue operations", async () => {
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      { _readOnly: true },
-    );
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
+      _readOnly: true,
+    }) as ChatWidget;
     const sent = await widget.acceptInput("unsent draft");
     const queued = await widget.acceptInput("unsent draft", {
       queue: ChatRequestQueueKind.Queued,
@@ -3979,17 +3959,14 @@ suite("ChatWidget", () => {
   test("re-lays out embedded editors when chat item padding changes", () => {
     const rendererOptions: IChatListItemRendererOptions[] = [];
     let layouts = 0;
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      {
-        bodyDimension: { width: 800, height: 600 },
-        listWidget: {
-          updateRendererOptions: (options: IChatListItemRendererOptions) =>
-            rendererOptions.push(options),
-        },
-        _layoutListForInputHeight: () => layouts++,
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
+      bodyDimension: { width: 800, height: 600 },
+      listWidget: {
+        updateRendererOptions: (options: IChatListItemRendererOptions) =>
+          rendererOptions.push(options),
       },
-    );
+      _layoutListForInputHeight: () => layouts++,
+    }) as ChatWidget;
 
     widget.setContentHorizontalPadding(88);
 
@@ -4034,10 +4011,9 @@ suite("ChatWidget", () => {
         return true;
       },
     };
-    const widget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      { listWidget },
-    );
+    const widget = Object.assign(Object.create(ChatWidget.prototype), {
+      listWidget,
+    }) as ChatWidget;
 
     const scrolledUp = widget.getViewState();
     widget.restoreViewState({
@@ -4205,7 +4181,15 @@ suite("ChatWidget - acceptInput submission", () => {
     const editorService = mockObject<IEditorService>()();
     editorService.saveAll.resolves({ success: true, editors: [] });
     editorService.findEditors.returns([]);
-    const chatService = mockObject<IChatService>()();
+    const chatService = mockObject<IChatService>()() as Omit<
+      import("@vswork/core/tests/common/mock.js").MockObject<IChatService>,
+      "sendRequest"
+    > & {
+      sendRequest: import("sinon").SinonStub<
+        [URI, string, IChatSendRequestOptions],
+        ReturnType<IChatService["sendRequest"]>
+      >;
+    };
     const chatWidgetService = mockObject<IChatWidgetService>()();
     const chatSessionsService = mockObject<IChatSessionsService>()();
     const response = upcastPartial<IChatResponseModel>({
@@ -4888,7 +4872,7 @@ suite("ChatWidget - acceptInput submission", () => {
       });
       fixture.input.getModelConfiguration.returns(mainConfiguration);
       fixture.input.switchModelByIdentifier.callsFake(
-        (id, _storeSelection, _userAction, configuration) => {
+        (id: string, _storeSelection, _userAction, configuration) => {
           composerModelId = id;
           fixture.input.getModelConfiguration
             .withArgs(id)
@@ -4975,7 +4959,7 @@ suite("ChatWidget - acceptInput submission", () => {
       });
       Object.defineProperties(fixture.widget, {
         input: { get: () => (editing ? inlineInput.value! : fixture.input) },
-        inputContainer: { value: dom.$("div"), writable: true },
+        inputContainer: { value: dom.$<HTMLDivElement>("div"), writable: true },
         inlineInputPartDisposable: { value: inlineInput },
         inlinePasteTargetRegistration: {
           value: store.add(new MutableDisposable()),
@@ -5047,7 +5031,7 @@ suite("ChatWidget - acceptInput submission", () => {
           intendedModel: fixture.original.model.inputModel.intendedModel,
           modelSwitches: fixture.input.switchModelByIdentifier
             .getCalls()
-            .map((call) => call.args),
+            .map((call) => call.args as unknown[]),
           otherPickerWrites: [
             fixture.input.setCurrentLanguageModel.callCount,
             fixture.input.requestModelByIdentifier.callCount,
@@ -5138,9 +5122,8 @@ suite("ChatWidget - acceptInput submission", () => {
       fixture.chatService.sendRequest.firstCall.args[2];
     assert.deepStrictEqual(
       {
-        resolvedName:
-          fixture.customizationHarnessService.resolvePromptSlashCommand
-            .firstCall.args[0],
+        resolvedName: fixture.customizationHarnessService
+          .resolvePromptSlashCommand.firstCall.args[0] as string,
         attachments: requestOptions?.attachedContext?.map((attachment) => ({
           kind: attachment.kind,
           uri: URI.isUri(attachment.value)
@@ -5239,7 +5222,7 @@ suite("ChatWidget - acceptInput submission", () => {
           .map(({ args: [, text, send] }) => [text, send.metadata]),
         acceptedInputs: fixture.input.acceptInput
           .getCalls()
-          .map((call) => call.args),
+          .map((call) => call.args as unknown[]),
       },
       {
         edits: 0,
@@ -5485,11 +5468,11 @@ suite("ChatWidget - acceptInput submission", () => {
     const fixture = createSubmissionWidget();
     const availabilityChanged = store.add(new Emitter<void>());
     const contributions = new Map<string, ResolvedChatSessionsExtensionPoint>();
-    fixture.chatSessionsService.onDidChangeAvailability.callsFake((listener) =>
-      availabilityChanged.event(listener),
+    fixture.chatSessionsService.onDidChangeAvailability.callsFake(
+      (listener: () => void) => availabilityChanged.event(listener),
     );
     fixture.chatSessionsService.getChatSessionContribution.callsFake(
-      (sessionType) => contributions.get(sessionType),
+      (sessionType: string) => contributions.get(sessionType),
     );
     Object.defineProperties(fixture.widget, {
       _lockedToCodingAgentContextKey: {
@@ -5843,7 +5826,9 @@ suite("ChatWidget - acceptInput submission", () => {
       {
         beforePaste,
         participant: destination.widget.lastSelectedAgent,
-        draft: local.inputModel.setState.firstCall.args[0].inputText,
+        draft: (
+          local.inputModel.setState.firstCall.args[0] as { inputText: string }
+        ).inputText,
         sent: fixture.chatService.sendRequest.callCount,
         redirected: destination.widget.acceptInput.callCount,
       },

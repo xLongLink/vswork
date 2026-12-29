@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { alert } from "@vswork/core/browser/ui/aria/aria.js";
 import { localize } from "@vswork/core/nls.js";
@@ -64,87 +65,89 @@ class AnnounceChatConfirmationAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const chatWidgetService = accessor.get(IChatWidgetService);
-    const pendingWidget = chatWidgetService
-      .getAllWidgets()
-      .find(
-        (widget) =>
-          widget.viewModel?.model.requestNeedsInput.get() ||
-          getPendingMcpAuthenticationResponse(widget.viewModel),
-      );
-
-    if (!pendingWidget) {
-      alert(localize("noChatSession", "No active chat session found."));
-      return;
-    }
-
-    const viewModel = pendingWidget.viewModel;
-    if (!viewModel) {
-      alert(localize("chatNotReady", "Chat interface not ready."));
-      return;
-    }
-
-    // Check for active confirmations in the chat responses. The
-    // `.chat-confirmation-widget-container` class is reused by several
-    // non-focusable parts (e.g. the tool input/output collapsible and the
-    // plan review part), so filter to the focusable instances by looking
-    // for an explicit tabindex which is only set on real confirmation
-    // dialogs (via `configureAccessibilityContainer`).
-    let firstConfirmationElement: HTMLElement | undefined;
-
-    const lastItem = viewModel.getItems().at(-1);
-    const lastResponse = viewModel.model.requestNeedsInput.get()
-      ? lastItem
-      : (getPendingMcpAuthenticationResponse(viewModel) ?? lastItem);
-    if (isResponseVM(lastResponse)) {
-      // Reveal the response so its confirmation widget is rendered (the
-      // chat list is virtualized — querying before reveal can miss it).
-      pendingWidget.reveal(lastResponse);
-      const confirmationWidgets =
-        pendingWidget.domNode.querySelectorAll<HTMLElement>(
-          ".chat-confirmation-widget-container[tabindex]",
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const chatWidgetService = accessor.get(IChatWidgetService);
+      const pendingWidget = chatWidgetService
+        .getAllWidgets()
+        .find(
+          (widget) =>
+            widget.viewModel?.model.requestNeedsInput.get() ||
+            getPendingMcpAuthenticationResponse(widget.viewModel),
         );
-      if (confirmationWidgets.length > 0) {
-        firstConfirmationElement =
-          confirmationWidgets[confirmationWidgets.length - 1];
+
+      if (!pendingWidget) {
+        alert(localize("noChatSession", "No active chat session found."));
+        return;
       }
-    }
 
-    function getPendingMcpAuthenticationResponse(
-      viewModel: IChatViewModel | undefined,
-    ): IChatResponseViewModel | undefined {
-      return viewModel
-        ?.getItems()
-        .findLast(
-          (item): item is IChatResponseViewModel =>
-            isResponseVM(item) &&
-            item.response.value.some(
-              (part) =>
-                part.kind === "mcpAuthenticationRequired" &&
-                !part.isUsed &&
-                part.servers.get().length > 0,
-            ),
-        );
-    }
+      const viewModel = pendingWidget.viewModel;
+      if (!viewModel) {
+        alert(localize("chatNotReady", "Chat interface not ready."));
+        return;
+      }
 
-    if (firstConfirmationElement) {
-      // Toggle: if the confirmation is already focused, move focus back to input
-      if (
-        firstConfirmationElement.contains(
-          pendingWidget.domNode.ownerDocument.activeElement,
-        )
-      ) {
-        pendingWidget.focusInput();
+      // Check for active confirmations in the chat responses. The
+      // `.chat-confirmation-widget-container` class is reused by several
+      // non-focusable parts (e.g. the tool input/output collapsible and the
+      // plan review part), so filter to the focusable instances by looking
+      // for an explicit tabindex which is only set on real confirmation
+      // dialogs (via `configureAccessibilityContainer`).
+      let firstConfirmationElement: HTMLElement | undefined;
+
+      const lastItem = viewModel.getItems().at(-1);
+      const lastResponse = viewModel.model.requestNeedsInput.get()
+        ? lastItem
+        : (getPendingMcpAuthenticationResponse(viewModel) ?? lastItem);
+      if (isResponseVM(lastResponse)) {
+        // Reveal the response so its confirmation widget is rendered (the
+        // chat list is virtualized — querying before reveal can miss it).
+        pendingWidget.reveal(lastResponse);
+        const confirmationWidgets =
+          pendingWidget.domNode.querySelectorAll<HTMLElement>(
+            ".chat-confirmation-widget-container[tabindex]",
+          );
+        if (confirmationWidgets.length > 0) {
+          firstConfirmationElement =
+            confirmationWidgets[confirmationWidgets.length - 1];
+        }
+      }
+
+      function getPendingMcpAuthenticationResponse(
+        viewModel: IChatViewModel | undefined,
+      ): IChatResponseViewModel | undefined {
+        return viewModel
+          ?.getItems()
+          .findLast(
+            (item): item is IChatResponseViewModel =>
+              isResponseVM(item) &&
+              item.response.value.some(
+                (part) =>
+                  part.kind === "mcpAuthenticationRequired" &&
+                  !part.isUsed &&
+                  part.servers.get().length > 0,
+              ),
+          );
+      }
+
+      if (firstConfirmationElement) {
+        // Toggle: if the confirmation is already focused, move focus back to input
+        if (
+          firstConfirmationElement.contains(
+            pendingWidget.domNode.ownerDocument.activeElement,
+          )
+        ) {
+          pendingWidget.focusInput();
+        } else {
+          firstConfirmationElement.scrollIntoView({ block: "nearest" });
+          firstConfirmationElement.focus();
+        }
       } else {
-        firstConfirmationElement.scrollIntoView({ block: "nearest" });
-        firstConfirmationElement.focus();
+        alert(
+          localize("noConfirmationRequired", "No chat confirmation required"),
+        );
       }
-    } else {
-      alert(
-        localize("noConfirmationRequired", "No chat confirmation required"),
-      );
-    }
+    });
   }
 }
 
@@ -176,28 +179,30 @@ class ToggleThinkingContentAccessibleViewAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const storageService = accessor.get(IStorageService);
-    const includeThinking =
-      isThinkingContentIncludedInAccessibleView(storageService);
-    const updatedValue = !includeThinking;
-    storageService.store(
-      CHAT_ACCESSIBLE_VIEW_INCLUDE_THINKING_STORAGE_KEY,
-      updatedValue,
-      StorageScope.PROFILE,
-      StorageTarget.USER,
-    );
-    alert(
-      updatedValue
-        ? localize(
-            "thinkingContentShown",
-            "Thinking content will be included in the accessible view.",
-          )
-        : localize(
-            "thinkingContentHidden",
-            "Thinking content will be hidden from the accessible view.",
-          ),
-    );
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const storageService = accessor.get(IStorageService);
+      const includeThinking =
+        isThinkingContentIncludedInAccessibleView(storageService);
+      const updatedValue = !includeThinking;
+      storageService.store(
+        CHAT_ACCESSIBLE_VIEW_INCLUDE_THINKING_STORAGE_KEY,
+        updatedValue,
+        StorageScope.PROFILE,
+        StorageTarget.USER,
+      );
+      alert(
+        updatedValue
+          ? localize(
+              "thinkingContentShown",
+              "Thinking content will be included in the accessible view.",
+            )
+          : localize(
+              "thinkingContentHidden",
+              "Thinking content will be hidden from the accessible view.",
+            ),
+      );
+    });
   }
 }
 

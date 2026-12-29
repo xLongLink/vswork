@@ -98,7 +98,7 @@ class RemoteConnectionFailureNotificationContribution implements IWorkbenchContr
           nls.localize(
             "connectionError",
             "Failed to connect to the remote extension host server (Error: {0})",
-            err ? err.message : "",
+            err ? (err as Error).message : "",
           ),
           choices,
         );

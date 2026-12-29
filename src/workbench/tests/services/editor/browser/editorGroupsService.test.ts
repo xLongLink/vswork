@@ -1227,7 +1227,7 @@ suite("EditorGroupsService", () => {
 
     const accessor = instantiationService.createInstance(TestServiceAccessor);
     accessor.fileDialogService.setConfirmResult(ConfirmResult.DONT_SAVE);
-    let closeResult = false;
+    let closeResult: boolean;
 
     const group = part.activeGroup;
 
@@ -1647,7 +1647,7 @@ suite("EditorGroupsService", () => {
 
   test("closeAllEditors - dirty editor handling", async () => {
     const [part, instantiationService] = await createPart();
-    let closeResult = true;
+    let closeResult: boolean;
 
     const accessor = instantiationService.createInstance(TestServiceAccessor);
     accessor.fileDialogService.setConfirmResult(ConfirmResult.DONT_SAVE);
@@ -3064,13 +3064,13 @@ suite("EditorGroupsService", () => {
     const [part] = await createPart(instantiationService);
 
     const rootGroup = part.activeGroup;
-    let rightGroup = part.addGroup(rootGroup, GroupDirection.RIGHT);
+    const rightGroup = part.addGroup(rootGroup, GroupDirection.RIGHT);
 
     let input1 = createTestFileEditorInput(
       URI.file("foo/bar1"),
       TEST_EDITOR_INPUT_ID,
     );
-    let input2 = createTestFileEditorInput(
+    const input2 = createTestFileEditorInput(
       URI.file("foo/bar2"),
       TEST_EDITOR_INPUT_ID,
     );
@@ -3093,14 +3093,10 @@ suite("EditorGroupsService", () => {
       URI.file("foo/bar1"),
       TEST_EDITOR_INPUT_ID,
     );
-    input2 = createTestFileEditorInput(
-      URI.file("foo/bar2"),
-      TEST_EDITOR_INPUT_ID,
-    );
 
     await rootGroup.openEditor(input1, { pinned: true });
     assert.strictEqual(rootGroup.isLocked, false);
-    rightGroup = part.addGroup(rootGroup, GroupDirection.RIGHT);
+    part.addGroup(rootGroup, GroupDirection.RIGHT);
     assert.strictEqual(rootGroup.isLocked, false);
     const leftGroup = part.addGroup(rootGroup, GroupDirection.LEFT);
     assert.strictEqual(rootGroup.isLocked, false);
@@ -3367,7 +3363,10 @@ suite("EditorGroupsService", () => {
 
     // The editors that the state restores for `input` start dirty (as restored from the state) and fail to resolve
     const sandbox = createSandbox();
-    const resolve = TestFileEditorInput.prototype.resolve;
+    const resolve = Object.getOwnPropertyDescriptor(
+      TestFileEditorInput.prototype,
+      "resolve",
+    )!.value as TestFileEditorInput["resolve"];
     sandbox.stub(TestFileEditorInput.prototype, "resolve").callsFake(function (
       this: TestFileEditorInput,
     ) {
@@ -3411,7 +3410,10 @@ suite("EditorGroupsService", () => {
 
     // The editor that the state restores for `input` is closed while it resolves
     const sandbox = createSandbox();
-    const resolve = TestFileEditorInput.prototype.resolve;
+    const resolve = Object.getOwnPropertyDescriptor(
+      TestFileEditorInput.prototype,
+      "resolve",
+    )!.value as TestFileEditorInput["resolve"];
     sandbox
       .stub(TestFileEditorInput.prototype, "resolve")
       .callsFake(async function (this: TestFileEditorInput) {

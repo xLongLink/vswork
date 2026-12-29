@@ -8,11 +8,7 @@ import * as nls from "@vswork/core/nls.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { AppResourcePath, FileAccess } from "@vswork/core/common/network.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
-import {
-  KeymapInfo,
-  IRawMixedKeyboardMapping,
-  IKeymapInfo,
-} from "../common/keymapInfo.js";
+import { KeymapInfo, IRawMixedKeyboardMapping } from "../common/keymapInfo.js";
 import {
   InstantiationType,
   registerSingleton,
@@ -504,7 +500,7 @@ export class BrowserKeyboardMapperFactoryBase extends Disposable {
       try {
         return await (navigator as INavigatorWithKeyboard).keyboard
           .getLayoutMap()
-          .then((e: any) => {
+          .then((e) => {
             const ret: IKeyboardMapping = {};
             for (const key of e) {
               ret[key[0]] = {
@@ -578,9 +574,8 @@ export class BrowserKeyboardMapperFactory extends BrowserKeyboardMapperFactoryBa
         `vs/workbench/services/keybinding/browser/keyboardLayouts/layout.contribution.${platform}.js` satisfies AppResourcePath,
       ).path
     )
-      .then((m) => {
-        const keymapInfos: IKeymapInfo[] =
-          m.KeyboardLayoutContribution.INSTANCE.layoutInfos;
+      .then((m: typeof import("./keyboardLayouts/_.contribution.js")) => {
+        const keymapInfos = m.KeyboardLayoutContribution.INSTANCE.layoutInfos;
         this._keymapInfos.push(
           ...keymapInfos.map(
             (info) =>

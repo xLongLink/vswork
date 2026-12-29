@@ -88,7 +88,7 @@ function isExtensionGalleryManifestResponse(
     (manifest?.version === undefined || typeof manifest.version === "string") &&
     Array.isArray(manifest?.resources) &&
     manifest.resources.every(
-      (resource) =>
+      (resource: { id?: unknown; type?: unknown }) =>
         resource &&
         typeof resource.id === "string" &&
         typeof resource.type === "string",
@@ -344,7 +344,7 @@ export class WorkbenchExtensionGalleryManifestService
               configuredServiceUrl,
             );
             this.telemetryService.publicLog2<
-              {},
+              Record<never, never>,
               {
                 owner: "sandy081";
                 comment: "Reports when a user successfully accesses a custom marketplace";

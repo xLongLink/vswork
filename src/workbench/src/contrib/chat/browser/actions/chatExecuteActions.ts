@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -445,7 +446,7 @@ export class ChatSubmitAction extends SubmitAction {
 export const ToggleAgentModeActionId = "workbench.action.chat.toggleAgentMode";
 
 export interface IToggleChatModeArgs {
-  modeId: ChatModeKind | string;
+  modeId: string;
   sessionResource: URI | undefined;
 }
 
@@ -696,12 +697,14 @@ export class OpenPermissionPickerAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const widgetService = accessor.get(IChatWidgetService);
-    const widget = widgetService.lastFocusedWidget;
-    if (widget) {
-      widget.input.openPermissionPicker();
-    }
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const widgetService = accessor.get(IChatWidgetService);
+      const widget = widgetService.lastFocusedWidget;
+      if (widget) {
+        widget.input.openPermissionPicker();
+      }
+    });
   }
 }
 
@@ -748,15 +751,14 @@ export class OpenModePickerAction extends Action2 {
     });
   }
 
-  override async run(
-    accessor: ServicesAccessor,
-    ..._args: unknown[]
-  ): Promise<void> {
-    const widgetService = accessor.get(IChatWidgetService);
-    const widget = widgetService.lastFocusedWidget;
-    if (widget) {
-      widget.input.openModePicker();
-    }
+  override run(accessor: ServicesAccessor, ..._args: unknown[]): Promise<void> {
+    return asPromise(() => {
+      const widgetService = accessor.get(IChatWidgetService);
+      const widget = widgetService.lastFocusedWidget;
+      if (widget) {
+        widget.input.openModePicker();
+      }
+    });
   }
 }
 
@@ -808,15 +810,14 @@ export class OpenSessionTargetPickerAction extends Action2 {
     });
   }
 
-  override async run(
-    accessor: ServicesAccessor,
-    ..._args: unknown[]
-  ): Promise<void> {
-    const widgetService = accessor.get(IChatWidgetService);
-    const widget = widgetService.lastFocusedWidget;
-    if (widget) {
-      widget.input.openSessionTargetPicker();
-    }
+  override run(accessor: ServicesAccessor, ..._args: unknown[]): Promise<void> {
+    return asPromise(() => {
+      const widgetService = accessor.get(IChatWidgetService);
+      const widget = widgetService.lastFocusedWidget;
+      if (widget) {
+        widget.input.openSessionTargetPicker();
+      }
+    });
   }
 }
 
@@ -868,15 +869,14 @@ export class OpenDelegationPickerAction extends Action2 {
     });
   }
 
-  override async run(
-    accessor: ServicesAccessor,
-    ..._args: unknown[]
-  ): Promise<void> {
-    const widgetService = accessor.get(IChatWidgetService);
-    const widget = widgetService.lastFocusedWidget;
-    if (widget) {
-      widget.input.openDelegationPicker();
-    }
+  override run(accessor: ServicesAccessor, ..._args: unknown[]): Promise<void> {
+    return asPromise(() => {
+      const widgetService = accessor.get(IChatWidgetService);
+      const widget = widgetService.lastFocusedWidget;
+      if (widget) {
+        widget.input.openDelegationPicker();
+      }
+    });
   }
 }
 
@@ -932,15 +932,14 @@ export class ChatSessionPrimaryPickerAction extends Action2 {
     });
   }
 
-  override async run(
-    accessor: ServicesAccessor,
-    ..._args: unknown[]
-  ): Promise<void> {
-    const widgetService = accessor.get(IChatWidgetService);
-    const widget = widgetService.lastFocusedWidget;
-    if (widget) {
-      widget.input.openChatSessionPicker();
-    }
+  override run(accessor: ServicesAccessor, ..._args: unknown[]): Promise<void> {
+    return asPromise(() => {
+      const widgetService = accessor.get(IChatWidgetService);
+      const widget = widgetService.lastFocusedWidget;
+      if (widget) {
+        widget.input.openChatSessionPicker();
+      }
+    });
   }
 }
 

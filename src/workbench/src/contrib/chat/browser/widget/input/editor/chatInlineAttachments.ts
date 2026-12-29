@@ -2984,9 +2984,13 @@ function withEditorRange<T extends IParsedChatRequestPart>(
   if (Range.equalsRange(part.editorRange, editorRange)) {
     return part;
   }
-  return Object.assign(Object.create(Object.getPrototypeOf(part)), part, {
-    editorRange,
-  });
+  return Object.assign(
+    Object.create(Object.getPrototypeOf(part) as object) as typeof part,
+    part,
+    {
+      editorRange,
+    },
+  );
 }
 
 function findLastIndex<T>(

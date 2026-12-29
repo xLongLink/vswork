@@ -421,7 +421,7 @@ class WorkingCopyBackupServiceImpl
           try {
             await this.deleteIgnoreFileNotFound(temporaryResource);
           } catch (cleanupError) {
-            this.logService.error(cleanupError);
+            this.logService.error(cleanupError as Error);
           }
           throw error;
         }
@@ -648,7 +648,7 @@ class WorkingCopyBackupServiceImpl
       );
       if (preambleEndIndex === -1) {
         this.logService.trace(
-          `Backup: Could not find meta end marker in ${backupResource}. The file is probably corrupt (filesize: ${backupStream.size}).`,
+          `Backup: Could not find meta end marker in ${backupResource.toString()}. The file is probably corrupt (filesize: ${String(backupStream.size)}).`,
         );
 
         return undefined;
@@ -699,7 +699,7 @@ class WorkingCopyBackupServiceImpl
 
     if (preambleMetaRaw) {
       try {
-        meta = JSON.parse(preambleMetaRaw);
+        meta = JSON.parse(preambleMetaRaw) as T;
         typeId = meta?.typeId;
 
         // `typeId` is a property that we add so we
@@ -777,30 +777,33 @@ export class InMemoryWorkingCopyBackupService
     });
   }
 
-  async resolve<T extends IWorkingCopyBackupMeta>(
+  resolve<T extends IWorkingCopyBackupMeta>(
     identifier: IWorkingCopyIdentifier,
   ): Promise<IResolvedWorkingCopyBackup<T> | undefined> {
     const backupResource = this.toBackupResource(identifier);
     const backup = this.backups.get(backupResource);
     if (backup) {
-      return {
+      return Promise.resolve({
         value: bufferToStream(backup.content),
         meta: backup.meta as T | undefined,
-      };
+      });
     }
 
-    return undefined;
+    return Promise.resolve(undefined);
   }
 
-  async getBackups(): Promise<IWorkingCopyIdentifier[]> {
-    return Array.from(this.backups.values()).map((backup) => ({
-      typeId: backup.typeId,
-      resource: backup.resource,
-    }));
+  getBackups(): Promise<IWorkingCopyIdentifier[]> {
+    return Promise.resolve(
+      Array.from(this.backups.values()).map((backup) => ({
+        typeId: backup.typeId,
+        resource: backup.resource,
+      })),
+    );
   }
 
-  async discardBackup(identifier: IWorkingCopyIdentifier): Promise<void> {
+  discardBackup(identifier: IWorkingCopyIdentifier): Promise<void> {
     this.backups.delete(this.toBackupResource(identifier));
+    return Promise.resolve();
   }
 
   async discardBackups(filter?: {

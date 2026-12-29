@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { abortOnDispose } from "@vswork/core/common/cancellation.js";
 import {
   Disposable,
@@ -67,8 +67,10 @@ export class WebLocksExtensionLockService
     return granted.p;
   }
 
-  async release(requestId: string): Promise<void> {
-    this.requests.deleteAndDispose(requestId);
+  release(requestId: string): Promise<void> {
+    return asPromise(() => {
+      this.requests.deleteAndDispose(requestId);
+    });
   }
 }
 
@@ -95,8 +97,10 @@ export class WindowExtensionLockService
     return this.queue.acquire(requestId, extensionId);
   }
 
-  async release(requestId: string): Promise<void> {
-    this.queue.release(requestId);
+  release(requestId: string): Promise<void> {
+    return asPromise(() => {
+      this.queue.release(requestId);
+    });
   }
 }
 

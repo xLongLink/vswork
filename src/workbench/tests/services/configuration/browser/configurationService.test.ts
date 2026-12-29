@@ -1071,7 +1071,9 @@ suite("ConfigurationDefaultOverridesContribution", () => {
       [`config.${key}`]: "control",
     });
     const readTreatment =
-      contribution.workbenchAssignmentService.getTreatmentWithAssignment;
+      contribution.workbenchAssignmentService.getTreatmentWithAssignment.bind(
+        contribution.workbenchAssignmentService,
+      );
     contribution.workbenchAssignmentService.getTreatmentWithAssignment = () =>
       asPromise(() => {
         throw new CancellationError();
@@ -3342,7 +3344,7 @@ suite("WorkspaceContextService - Workspace Editing", () => {
               );
               resolve();
             } catch (error) {
-              reject(error);
+              reject(error as Error);
             }
           }),
         );
@@ -5724,7 +5726,7 @@ suite("WorkspaceConfigurationService - Folder", () => {
         () => assert.fail("Should not be supported"),
         (e) =>
           assert.strictEqual(
-            e.code,
+            (e as { code: ConfigurationEditingErrorCode }).code,
             ConfigurationEditingErrorCode.ERROR_INVALID_WORKSPACE_CONFIGURATION_APPLICATION,
           ),
       );
@@ -5745,7 +5747,7 @@ suite("WorkspaceConfigurationService - Folder", () => {
         () => assert.fail("Should not be supported"),
         (e) =>
           assert.strictEqual(
-            e.code,
+            (e as { code: ConfigurationEditingErrorCode }).code,
             ConfigurationEditingErrorCode.ERROR_INVALID_WORKSPACE_CONFIGURATION_APPLICATION,
           ),
       );
@@ -5764,7 +5766,7 @@ suite("WorkspaceConfigurationService - Folder", () => {
         () => assert.fail("Should not be supported"),
         (e) =>
           assert.strictEqual(
-            e.code,
+            (e as { code: ConfigurationEditingErrorCode }).code,
             ConfigurationEditingErrorCode.ERROR_INVALID_WORKSPACE_CONFIGURATION_MACHINE,
           ),
       );
@@ -5880,7 +5882,9 @@ suite("WorkspaceConfigurationService - Folder", () => {
           otherSetting: testObject.getValue(
             "configurationLayoutTest.otherSetting",
           ),
-          changeSource: target.lastCall.args[0].source,
+          changeSource: (
+            target.lastCall.args[0] as { source: ConfigurationTarget }
+          ).source,
         },
         {
           beforeRead: "lastKnownValue",
@@ -5905,7 +5909,7 @@ suite("WorkspaceConfigurationService - Folder", () => {
       const afterUpdate = {
         file: JSON.parse(
           (await fileService.readFile(resource)).value.toString(),
-        ),
+        ) as unknown,
         value: testObject.getValue(key),
       };
       await testObject.updateValue(key, undefined);
@@ -5939,7 +5943,7 @@ suite("WorkspaceConfigurationService - Folder", () => {
         })
         .then(
           () => undefined,
-          (error) => error.message,
+          (error: Error) => error.message,
         );
 
       assert.deepStrictEqual(
@@ -5969,7 +5973,7 @@ suite("WorkspaceConfigurationService - Folder", () => {
           })
           .then(
             () => undefined,
-            (error) => error.message,
+            (error: Error) => error.message,
           );
 
       // The write waits for the configuration editing, meanwhile another layout becomes active
@@ -8594,7 +8598,7 @@ suite("WorkspaceConfigurationService-Multiroot", () => {
         () => assert.fail("Should not be supported"),
         (e) =>
           assert.strictEqual(
-            e.code,
+            (e as { code: ConfigurationEditingErrorCode }).code,
             ConfigurationEditingErrorCode.ERROR_INVALID_WORKSPACE_CONFIGURATION_APPLICATION,
           ),
       );
@@ -8613,7 +8617,7 @@ suite("WorkspaceConfigurationService-Multiroot", () => {
         () => assert.fail("Should not be supported"),
         (e) =>
           assert.strictEqual(
-            e.code,
+            (e as { code: ConfigurationEditingErrorCode }).code,
             ConfigurationEditingErrorCode.ERROR_INVALID_WORKSPACE_CONFIGURATION_MACHINE,
           ),
       );
@@ -8842,7 +8846,7 @@ suite("WorkspaceConfigurationService-Multiroot", () => {
               );
               c();
             } catch (error) {
-              e(error);
+              e(error as Error);
             }
           }),
         );
@@ -9384,7 +9388,7 @@ suite("WorkspaceConfigurationService - Remote Folder", () => {
               );
               c();
             } catch (error) {
-              e(error);
+              e(error as Error);
             }
           }),
         );
@@ -9420,7 +9424,7 @@ suite("WorkspaceConfigurationService - Remote Folder", () => {
               );
               c();
             } catch (error) {
-              e(error);
+              e(error as Error);
             }
           }),
         );
@@ -9511,7 +9515,7 @@ suite("WorkspaceConfigurationService - Remote Folder", () => {
               );
               c();
             } catch (error) {
-              e(error);
+              e(error as Error);
             }
           }),
         );
@@ -9547,7 +9551,7 @@ suite("WorkspaceConfigurationService - Remote Folder", () => {
               );
               c();
             } catch (error) {
-              e(error);
+              e(error as Error);
             }
           }),
         );

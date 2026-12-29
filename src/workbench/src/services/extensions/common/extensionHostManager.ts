@@ -208,7 +208,7 @@ export class ExtensionHostManager
 
         return this._createExtensionHostCustomers(this.kind, protocol);
       },
-      (err) => {
+      (err: Error) => {
         this._logService.error(
           `Error received from starting extension host (kind: ${extensionHostKindToString(this.kind)})`,
         );
@@ -270,7 +270,7 @@ export class ExtensionHostManager
     try {
       await proxy.drainExtensionLocks();
     } catch (err) {
-      this._logService.error(err);
+      this._logService.error(err as Error);
     }
   }
 
@@ -378,7 +378,7 @@ export class ExtensionHostManager
     );
     let extensionHostProxy: IExtensionHostProxy | null =
       null as IExtensionHostProxy | null;
-    let mainProxyIdentifiers: ProxyIdentifier<any>[] = [];
+    let mainProxyIdentifiers: ProxyIdentifier<unknown>[] = [];
     const extHostContext: IInternalExtHostContext = {
       remoteAuthority: this._extensionHost.remoteAuthority,
       remoteOS: this._extensionHost.remoteOS,
@@ -388,7 +388,7 @@ export class ExtensionHostManager
       set: <T, R extends T>(identifier: ProxyIdentifier<T>, instance: R): R =>
         this._rpcProtocol!.set(identifier, instance),
       dispose: (): void => this._rpcProtocol!.dispose(),
-      assertRegistered: (identifiers: ProxyIdentifier<any>[]): void =>
+      assertRegistered: (identifiers: ProxyIdentifier<unknown>[]): void =>
         this._rpcProtocol!.assertRegistered(identifiers),
       drain: (): Promise<void> => this._rpcProtocol!.drain(),
 
@@ -398,7 +398,9 @@ export class ExtensionHostManager
       _setExtensionHostProxy: (value: IExtensionHostProxy): void => {
         extensionHostProxy = value;
       },
-      _setAllMainProxyIdentifiers: (value: ProxyIdentifier<any>[]): void => {
+      _setAllMainProxyIdentifiers: (
+        value: ProxyIdentifier<unknown>[],
+      ): void => {
         mainProxyIdentifiers = value;
       },
       //#endregion
@@ -419,7 +421,7 @@ export class ExtensionHostManager
         this._logService.error(
           `Cannot instantiate named customer: '${id.sid}'`,
         );
-        this._logService.error(err);
+        this._logService.error(err as Error);
         errors.onUnexpectedError(err);
       }
     }
@@ -434,7 +436,7 @@ export class ExtensionHostManager
         );
         this._customers.push(instance);
       } catch (err) {
-        this._logService.error(err);
+        this._logService.error(err as Error);
         errors.onUnexpectedError(err);
       }
     }
@@ -526,7 +528,7 @@ export class ExtensionHostManager
     const prefix = () =>
       `[${extensionHostKindToString(this._extensionHost.runningLocation.kind)}${this._extensionHost.runningLocation.affinity}][resolveAuthority(${getRemoteAuthorityPrefix(remoteAuthority)},${resolveAttempt})][${sw.elapsed()}ms] `;
     const logInfo = (msg: string) => this._logService.info(`${prefix()}${msg}`);
-    const logError = (msg: string, err: any = undefined) =>
+    const logError = (msg: string, err: unknown = undefined) =>
       this._logService.error(`${prefix()}${msg}`, err);
 
     logInfo(`obtaining proxy...`);
@@ -552,7 +554,7 @@ export class ExtensionHostManager
       );
       intervalLogger.dispose();
       if (resolverResult.type === "ok") {
-        logInfo(`returned ${resolverResult.value.authority.connectTo}`);
+        logInfo(`returned ${String(resolverResult.value.authority.connectTo)}`);
       } else {
         logError(`returned an error`, resolverResult.error);
       }
@@ -563,7 +565,7 @@ export class ExtensionHostManager
       return {
         type: "error",
         error: {
-          message: err.message,
+          message: (err as Error).message,
           code: RemoteAuthorityResolverErrorCode.Unknown,
           detail: err,
         },
@@ -663,12 +665,17 @@ const colorTables = [
   ["#8B564C", "#E177C0", "#7F7F7F", "#BBBE3D", "#2EBECD"],
 ];
 
-function prettyWithoutArrays(data: any): any {
+function prettyWithoutArrays(data: unknown): unknown {
   if (Array.isArray(data)) {
     return data;
   }
-  if (data && typeof data === "object" && typeof data.toString === "function") {
-    const result = data.toString();
+  if (
+    data &&
+    typeof data === "object" &&
+    "toString" in data &&
+    typeof data.toString === "function"
+  ) {
+    const result = data.toString.call(data);
     if (result !== "[object Object]") {
       return result;
     }
@@ -676,7 +683,7 @@ function prettyWithoutArrays(data: any): any {
   return data;
 }
 
-function pretty(data: any): any {
+function pretty(data: unknown): unknown {
   if (Array.isArray(data)) {
     return data.map(prettyWithoutArrays);
   }
@@ -696,7 +703,7 @@ class RPCLogger implements IRPCProtocolLogger {
     req: number,
     initiator: RequestInitiator,
     str: string,
-    data: any,
+    data: unknown,
   ): void {
     data = pretty(data);
 
@@ -704,7 +711,7 @@ class RPCLogger implements IRPCProtocolLogger {
     const color = LOG_USE_COLORS
       ? colorTable[req % colorTable.length]
       : "#000000";
-    let args = [
+    let args: unknown[] = [
       `%c[${extensionHostKindToString(this._kind)}][${direction}]%c[${String(totalLength).padStart(7)}]%c[len: ${String(msgLength).padStart(5)}]%c${String(req).padStart(5)} - ${str}`,
       "color: darkgreen",
       "color: grey",
@@ -717,7 +724,7 @@ class RPCLogger implements IRPCProtocolLogger {
     } else {
       args.push(data);
     }
-    console.log.apply(console, args as [string, ...string[]]);
+    console.log(...args);
   }
 
   logIncoming(
@@ -725,7 +732,7 @@ class RPCLogger implements IRPCProtocolLogger {
     req: number,
     initiator: RequestInitiator,
     str: string,
-    data?: any,
+    data?: unknown,
   ): void {
     this._totalIncoming += msgLength;
     this._log(
@@ -744,7 +751,7 @@ class RPCLogger implements IRPCProtocolLogger {
     req: number,
     initiator: RequestInitiator,
     str: string,
-    data?: any,
+    data?: unknown,
   ): void {
     this._totalOutgoing += msgLength;
     this._log(
@@ -904,7 +911,7 @@ registerAction2(
       await editorService.openEditor({
         resource: undefined,
         contents: measurements
-          .map(MeasureExtHostLatencyAction._print)
+          .map((result) => MeasureExtHostLatencyAction._print(result))
           .join("\n\n"),
         options: { pinned: true },
       });

@@ -78,7 +78,7 @@ export class ExtensionManagementServerService implements IExtensionManagementSer
     if (this.webExtensionManagementServer) {
       return this.webExtensionManagementServer;
     }
-    throw new Error(`Invalid Extension ${extension.location}`);
+    throw new Error(`Invalid Extension ${String(extension.location)}`);
   }
 
   getExtensionInstallLocation(

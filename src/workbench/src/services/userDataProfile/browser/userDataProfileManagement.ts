@@ -317,7 +317,7 @@ export class UserDataProfileManagementService
           );
         }
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(error as Error);
       }
     }
     return [];

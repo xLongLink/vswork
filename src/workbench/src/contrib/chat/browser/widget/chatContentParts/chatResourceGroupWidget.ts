@@ -50,7 +50,10 @@ import {
   isImageVariableEntry,
 } from "../../../common/attachments/chatVariableEntries.js";
 import { IChatImageRevealOrigin } from "../../attachments/chatImageReveal.js";
-import { IChatImageBase64Data } from "../../attachments/chatAttachmentWidgets.js";
+import {
+  getSaveErrorArgs,
+  IChatImageBase64Data,
+} from "../../attachments/chatAttachmentWidgets.js";
 import { ChatAttachmentsContentPart } from "./chatAttachmentsContentPart.js";
 import { IChatCollapsibleIODataPart } from "./chatToolInputOutputContentPart.js";
 
@@ -343,7 +346,7 @@ class SaveResourcesAction extends Action2 {
             "chat.saveResources.error",
             "Failed to save {0}: {1}",
             basename(part.uri),
-            e,
+            ...getSaveErrorArgs(e),
           ),
         );
       }

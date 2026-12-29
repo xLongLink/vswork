@@ -7,16 +7,26 @@ import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import {
+  AllowedExtension,
+  AuthenticationProviderInformation,
+  AuthenticationSessionsChangeEvent,
   AuthenticationSession,
   AuthenticationSessionAccount,
   IAuthenticationProvider,
   IAuthenticationService,
   IAuthenticationExtensionsService,
 } from "../../../../src/services/authentication/common/authentication.js";
-import { IAuthenticationUsageService } from "../../../../src/services/authentication/browser/authenticationUsageService.js";
-import { IAuthenticationMcpUsageService } from "../../../../src/services/authentication/browser/authenticationMcpUsageService.js";
+import {
+  IAccountUsage,
+  IAuthenticationUsageService,
+} from "../../../../src/services/authentication/browser/authenticationUsageService.js";
+import {
+  IAuthenticationMcpUsage,
+  IAuthenticationMcpUsageService,
+} from "../../../../src/services/authentication/browser/authenticationMcpUsageService.js";
 import { IAuthenticationAccessService } from "../../../../src/services/authentication/browser/authenticationAccessService.js";
 import {
+  AllowedMcpServer,
   IAuthenticationMcpAccessService,
   urlsEqual,
 } from "../../../../src/services/authentication/browser/authenticationMcpAccessService.js";
@@ -35,7 +45,7 @@ export function createProvider(
     createSession: () => Promise.resolve(createSession()),
     removeSession: () => Promise.resolve(),
     getSessions: () => Promise.resolve([]),
-    onDidChangeSessions: new Emitter<any>().event,
+    onDidChangeSessions: new Emitter<AuthenticationSessionsChangeEvent>().event,
     ...overrides,
   };
 }
@@ -58,15 +68,15 @@ export function createSession(): AuthenticationSession {
  */
 interface MethodCall {
   method: string;
-  args: any[];
+  args: unknown[];
   timestamp: number;
 }
 
 /**
  * Base class for test services with common functionality and call tracking
  */
-export abstract class BaseTestService extends Disposable {
-  protected readonly data = new Map<string, any>();
+export abstract class BaseTestService<T> extends Disposable {
+  protected readonly data = new Map<string, T>();
   private readonly _methodCalls: MethodCall[] = [];
 
   protected getKey(...parts: string[]): string {
@@ -118,12 +128,12 @@ export abstract class BaseTestService extends Disposable {
  * Test implementation that actually stores and retrieves data
  */
 export class TestUsageService
-  extends BaseTestService
+  extends BaseTestService<IAccountUsage[]>
   implements IAuthenticationUsageService
 {
   declare readonly _serviceBrand: undefined;
 
-  readAccountUsages(providerId: string, accountName: string): any[] {
+  readAccountUsages(providerId: string, accountName: string): IAccountUsage[] {
     this.trackCall("readAccountUsages", providerId, accountName);
     return this.data.get(this.getKey(providerId, accountName)) || [];
   }
@@ -167,12 +177,15 @@ export class TestUsageService
 }
 
 export class TestMcpUsageService
-  extends BaseTestService
+  extends BaseTestService<IAuthenticationMcpUsage[]>
   implements IAuthenticationMcpUsageService
 {
   declare readonly _serviceBrand: undefined;
 
-  readAccountUsages(providerId: string, accountName: string): any[] {
+  readAccountUsages(
+    providerId: string,
+    accountName: string,
+  ): IAuthenticationMcpUsage[] {
     this.trackCall("readAccountUsages", providerId, accountName);
     return this.data.get(this.getKey(providerId, accountName)) || [];
   }
@@ -216,12 +229,12 @@ export class TestMcpUsageService
 }
 
 export class TestAccessService
-  extends BaseTestService
+  extends BaseTestService<AllowedExtension[]>
   implements IAuthenticationAccessService
 {
   declare readonly _serviceBrand: undefined;
   private readonly _onDidChangeExtensionSessionAccess = this._register(
-    new Emitter<any>(),
+    new Emitter<{ providerId: string; accountName: string }>(),
   );
   onDidChangeExtensionSessionAccess =
     this._onDidChangeExtensionSessionAccess.event;
@@ -234,11 +247,14 @@ export class TestAccessService
     this.trackCall("isAccessAllowed", providerId, accountName, extensionId);
     const extensions =
       this.data.get(this.getKey(providerId, accountName)) || [];
-    const extension = extensions.find((e: any) => e.id === extensionId);
+    const extension = extensions.find((e) => e.id === extensionId);
     return extension?.allowed;
   }
 
-  readAllowedExtensions(providerId: string, accountName: string): any[] {
+  readAllowedExtensions(
+    providerId: string,
+    accountName: string,
+  ): AllowedExtension[] {
     this.trackCall("readAllowedExtensions", providerId, accountName);
     return this.data.get(this.getKey(providerId, accountName)) || [];
   }
@@ -246,7 +262,7 @@ export class TestAccessService
   updateAllowedExtensions(
     providerId: string,
     accountName: string,
-    extensions: any[],
+    extensions: AllowedExtension[],
   ): void {
     this.trackCall(
       "updateAllowedExtensions",
@@ -279,12 +295,12 @@ export class TestAccessService
 }
 
 export class TestMcpAccessService
-  extends BaseTestService
+  extends BaseTestService<AllowedMcpServer[]>
   implements IAuthenticationMcpAccessService
 {
   declare readonly _serviceBrand: undefined;
   private readonly _onDidChangeMcpSessionAccess = this._register(
-    new Emitter<any>(),
+    new Emitter<{ providerId: string; accountName: string }>(),
   );
   onDidChangeMcpSessionAccess = this._onDidChangeMcpSessionAccess.event;
 
@@ -330,7 +346,7 @@ export class TestMcpAccessService
     mcpServerUrl: string | undefined,
   ): boolean | undefined {
     const servers = this.data.get(this.getKey(providerId, accountName)) || [];
-    const server = servers.find((s: any) => s.id === mcpServerId);
+    const server = servers.find((s) => s.id === mcpServerId);
     if (!server) {
       return undefined;
     }
@@ -341,7 +357,10 @@ export class TestMcpAccessService
     return server.allowed !== undefined ? server.allowed : true;
   }
 
-  readAllowedMcpServers(providerId: string, accountName: string): any[] {
+  readAllowedMcpServers(
+    providerId: string,
+    accountName: string,
+  ): AllowedMcpServer[] {
     this.trackCall("readAllowedMcpServers", providerId, accountName);
     return this.data.get(this.getKey(providerId, accountName)) || [];
   }
@@ -349,7 +368,7 @@ export class TestMcpAccessService
   updateAllowedMcpServers(
     providerId: string,
     accountName: string,
-    mcpServers: any[],
+    mcpServers: AllowedMcpServer[],
   ): void {
     this.trackCall(
       "updateAllowedMcpServers",
@@ -382,9 +401,9 @@ export class TestMcpAccessService
   }
 }
 
-export class TestPreferencesService extends BaseTestService {
+export class TestPreferencesService extends BaseTestService<string> {
   private readonly _onDidChangeAccountPreference = this._register(
-    new Emitter<any>(),
+    new Emitter<never>(),
   );
   onDidChangeAccountPreference = this._onDidChangeAccountPreference.event;
 
@@ -398,7 +417,7 @@ export class TestPreferencesService extends BaseTestService {
   updateAccountPreference(
     clientId: string,
     providerId: string,
-    account: any,
+    account: AuthenticationSessionAccount,
   ): void {
     this.data.set(this.getKey(clientId, providerId), account.label);
   }
@@ -420,7 +439,7 @@ export class TestExtensionsService
     return undefined;
   }
   removeSessionPreference(): void {}
-  selectSession(): Promise<any> {
+  selectSession(): Promise<AuthenticationSession> {
     return Promise.resolve(createSession());
   }
   requestSessionAccess(): void {}
@@ -442,7 +461,7 @@ export class TestMcpService
     return undefined;
   }
   removeSessionPreference(): void {}
-  selectSession(): Promise<any> {
+  selectSession(): Promise<AuthenticationSession> {
     return Promise.resolve(createSession());
   }
   requestSessionAccess(): void {}
@@ -455,17 +474,23 @@ export class TestMcpService
  * Minimal authentication service mock that only implements what we need
  */
 export class TestAuthenticationService
-  extends BaseTestService
+  extends BaseTestService<IAuthenticationProvider>
   implements IAuthenticationService
 {
   declare readonly _serviceBrand: undefined;
 
-  private readonly _onDidChangeSessions = this._register(new Emitter<any>());
+  private readonly _onDidChangeSessions = this._register(
+    new Emitter<{
+      providerId: string;
+      label: string;
+      event: AuthenticationSessionsChangeEvent;
+    }>(),
+  );
   private readonly _onDidRegisterAuthenticationProvider = this._register(
-    new Emitter<any>(),
+    new Emitter<AuthenticationProviderInformation>(),
   );
   private readonly _onDidUnregisterAuthenticationProvider = this._register(
-    new Emitter<any>(),
+    new Emitter<AuthenticationProviderInformation>(),
   );
   private readonly _onDidChangeDeclaredProviders = this._register(
     new Emitter<void>(),
@@ -522,7 +547,7 @@ export class TestAuthenticationService
   }
 
   // All other methods are stubs since we don't test them
-  get declaredProviders(): any[] {
+  get declaredProviders(): AuthenticationProviderInformation[] {
     return [];
   }
   isDynamicAuthenticationProvider(): boolean {

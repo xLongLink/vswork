@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync } from "@vswork/core/common/errors.js";
 import * as resources from "@vswork/core/common/resources.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
@@ -134,12 +135,14 @@ async function _activateIfGlobPatterns(
   );
 
   const timer = setTimeout(
-    handleAsync(async () => {
-      tokenSource.cancel();
-      host.logService.info(
-        `Not activating extension '${extensionId.value}': Timed out while searching for 'workspaceContains' pattern ${globPatterns.join(",")}`,
-      );
-    }),
+    handleAsync(() =>
+      asPromise(() => {
+        tokenSource.cancel();
+        host.logService.info(
+          `Not activating extension '${extensionId.value}': Timed out while searching for 'workspaceContains' pattern ${globPatterns.join(",")}`,
+        );
+      }),
+    ),
     WORKSPACE_CONTAINS_TIMEOUT,
   );
 
@@ -183,7 +186,7 @@ export function checkGlobFileExists(
     (result) => {
       return !!result.limitHit;
     },
-    (err) => {
+    (err: Error) => {
       if (!errors.isCancellationError(err)) {
         return Promise.reject(err);
       }

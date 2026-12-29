@@ -2,9 +2,8 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-"use strict";
 
-define({
+export default {
   Sleep: { value: "", withShift: "", withAltGr: "", withShiftAltGr: "" },
   WakeUp: { value: "", withShift: "", withAltGr: "", withShiftAltGr: "" },
   KeyA: {
@@ -563,4 +562,4 @@ define({
   MailReply: { value: "", withShift: "", withAltGr: "", withShiftAltGr: "" },
   MailForward: { value: "", withShift: "", withAltGr: "", withShiftAltGr: "" },
   MailSend: { value: "", withShift: "", withAltGr: "", withShiftAltGr: "" },
-});
+};

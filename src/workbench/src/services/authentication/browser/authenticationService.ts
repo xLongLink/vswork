@@ -76,9 +76,9 @@ export async function getCurrentAuthenticationSessionInfo(
   );
   if (authenticationSessionValue) {
     try {
-      const authenticationSessionInfo: AuthenticationSessionInfo = JSON.parse(
+      const authenticationSessionInfo = JSON.parse(
         authenticationSessionValue,
-      );
+      ) as AuthenticationSessionInfo;
       if (
         authenticationSessionInfo &&
         isString(authenticationSessionInfo.id) &&

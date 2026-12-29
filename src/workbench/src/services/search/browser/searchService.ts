@@ -126,7 +126,7 @@ export class LocalFileSearchWorkerClient
     return this.fileService.getProvider(Schemas.file) as HTMLFileSystemProvider;
   }
 
-  private async cancelQuery(queryId: number) {
+  private cancelQuery(queryId: number) {
     const proxy = this._getOrCreateWorker().proxy;
     proxy.$cancelQuery(queryId)?.catch(onUnexpectedError);
   }
@@ -285,10 +285,11 @@ export class LocalFileSearchWorkerClient
     }
   }
 
-  async clearCache(cacheKey: string): Promise<void> {
+  clearCache(cacheKey: string): Promise<void> {
     if (this.cache?.key === cacheKey) {
       this.cache = undefined;
     }
+    return Promise.resolve();
   }
 
   private _getOrCreateWorker(): IWebWorkerClient<ILocalFileSearchWorker> {

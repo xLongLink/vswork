@@ -183,8 +183,8 @@ export class WebExtensionManagementService
     );
   }
 
-  async getTargetPlatform(): Promise<TargetPlatform> {
-    return TargetPlatform.WEB;
+  getTargetPlatform(): Promise<TargetPlatform> {
+    return Promise.resolve(TargetPlatform.WEB);
   }
 
   protected override async isExtensionPlatformCompatible(

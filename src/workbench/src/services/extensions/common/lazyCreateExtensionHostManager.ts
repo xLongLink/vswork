@@ -157,7 +157,7 @@ export class LazyCreateExtensionHostManager
     }
     if (extensionsDelta.myToAdd.length > 0) {
       const actual = this._createActual(
-        `contains ${extensionsDelta.myToAdd.length} new extension(s) (installed or enabled): ${extensionsDelta.myToAdd.map((extId) => extId.value)}`,
+        `contains ${extensionsDelta.myToAdd.length} new extension(s) (installed or enabled): ${extensionsDelta.myToAdd.map((extId) => extId.value).join(",")}`,
       );
       await actual.ready();
       return undefined;
@@ -252,7 +252,7 @@ export class LazyCreateExtensionHostManager
     if (myExtensions.length > 0) {
       // there are actual extensions, so let's launch the extension host (auto-start)
       const actual = this._createActual(
-        `contains ${myExtensions.length} extension(s): ${myExtensions.map((extId) => extId.value)}.`,
+        `contains ${myExtensions.length} extension(s): ${myExtensions.map((extId) => extId.value).join(",")}.`,
       );
       const result = actual.ready();
       this._startCalled.open();

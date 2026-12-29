@@ -90,7 +90,7 @@ class DecoderStream implements IDecoderStream {
    * in browser and node.js environments.
    */
   static async create(encoding: string): Promise<DecoderStream> {
-    let decoder: IDecoderStream | undefined = undefined;
+    let decoder: IDecoderStream | undefined;
     if (encoding !== UTF8) {
       const iconv = await importAMDNodeModule<
         typeof import("@vscode/iconv-lite-umd")
@@ -190,7 +190,7 @@ export function toDecodeStream(
         cts.cancel();
         target.destroy();
 
-        reject(error);
+        reject(error as Error);
       }
     };
 

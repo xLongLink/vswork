@@ -207,7 +207,7 @@ suite("EditorService", () => {
     );
 
     // Open input
-    let editor = await editorService.openEditor(input, { pinned: true });
+    const editor = await editorService.openEditor(input, { pinned: true });
 
     assert.strictEqual(editor?.getId(), TEST_EDITOR_ID);
     assert.strictEqual(editor, editorService.activeEditorPane);
@@ -305,7 +305,7 @@ suite("EditorService", () => {
     );
 
     await editorService.openEditor(input, { pinned: true });
-    editor = await editorService.openEditor(otherInput, { pinned: true });
+    await editorService.openEditor(otherInput, { pinned: true });
 
     assert.strictEqual(2, editorService.count);
     assert.strictEqual(
@@ -2175,13 +2175,13 @@ suite("EditorService", () => {
     );
 
     // Typed editor
-    let pane = await service.openEditor(
+    await service.openEditor(
       createTestFileEditorInput(
         URI.parse("my://resource-openEditors"),
         TEST_EDITOR_INPUT_ID,
       ),
     );
-    pane = await service.openEditor(
+    let pane = await service.openEditor(
       createTestFileEditorInput(
         URI.parse("my://resource-openEditors"),
         TEST_EDITOR_INPUT_ID,
@@ -2198,7 +2198,7 @@ suite("EditorService", () => {
     await pane.group.closeAllEditors();
 
     // Untyped editor (without registered editor)
-    pane = await service.openEditor({
+    await service.openEditor({
       resource: URI.file("resource-openEditors"),
     });
     pane = await service.openEditor({
@@ -2211,7 +2211,7 @@ suite("EditorService", () => {
     assert.strictEqual(pane?.options?.preserveFocus, true);
 
     // Untyped editor (with registered editor)
-    pane = await service.openEditor({
+    await service.openEditor({
       resource: URI.file("file.editor-service-override-tests"),
     });
     pane = await service.openEditor({
@@ -2637,7 +2637,7 @@ suite("EditorService", () => {
     const rootGroup = part.activeGroup;
 
     await service.openEditor(input1, { pinned: true }, rootGroup);
-    let editor = await service.openEditor(
+    const editor = await service.openEditor(
       input2,
       {
         pinned: true,
@@ -2650,7 +2650,7 @@ suite("EditorService", () => {
 
     assert.strictEqual(part.activeGroup, sideGroup);
 
-    editor = await service.openEditor(
+    await service.openEditor(
       input1,
       {
         pinned: true,
@@ -2661,7 +2661,7 @@ suite("EditorService", () => {
     );
     assert.strictEqual(part.activeGroup, sideGroup);
 
-    editor = await service.openEditor(
+    await service.openEditor(
       input1,
       {
         pinned: true,
@@ -2672,14 +2672,14 @@ suite("EditorService", () => {
     );
     assert.strictEqual(part.activeGroup, rootGroup);
 
-    editor = await service.openEditor(
+    await service.openEditor(
       input2,
       { pinned: true, activation: EditorActivation.PRESERVE },
       sideGroup,
     );
     assert.strictEqual(part.activeGroup, rootGroup);
 
-    editor = await service.openEditor(
+    await service.openEditor(
       input2,
       { pinned: true, activation: EditorActivation.ACTIVATE },
       sideGroup,
@@ -2687,7 +2687,7 @@ suite("EditorService", () => {
     assert.strictEqual(part.activeGroup, sideGroup);
 
     part.arrangeGroups(GroupsArrangement.EXPAND);
-    editor = await service.openEditor(
+    await service.openEditor(
       input1,
       {
         pinned: true,
@@ -2873,16 +2873,17 @@ suite("EditorService", () => {
     }
 
     // 1.) open, open same, open other, close
-    let editor = await service.openEditor(input, { pinned: true });
-    const group = editor?.group!;
+    const editor = await service.openEditor(input, { pinned: true });
+    assert.ok(editor);
+    const group = editor.group;
     assertActiveEditorChangedEvent(true);
     assertVisibleEditorsChangedEvent(true);
 
-    editor = await service.openEditor(input);
+    await service.openEditor(input);
     assertActiveEditorChangedEvent(false);
     assertVisibleEditorsChangedEvent(false);
 
-    editor = await service.openEditor(otherInput);
+    await service.openEditor(otherInput);
     assertActiveEditorChangedEvent(true);
     assertVisibleEditorsChangedEvent(true);
 
@@ -2899,15 +2900,11 @@ suite("EditorService", () => {
       URI.parse("my://resource-active"),
       TEST_EDITOR_INPUT_ID,
     );
-    otherInput = createTestFileEditorInput(
-      URI.parse("my://resource2-active"),
-      TEST_EDITOR_INPUT_ID,
-    );
-    editor = await service.openEditor(input);
+    await service.openEditor(input);
     assertActiveEditorChangedEvent(true);
     assertVisibleEditorsChangedEvent(true);
 
-    editor = await service.openEditor(input, { forceReload: true });
+    await service.openEditor(input, { forceReload: true });
     assertActiveEditorChangedEvent(false);
     assertVisibleEditorsChangedEvent(false);
 
@@ -2922,11 +2919,11 @@ suite("EditorService", () => {
       URI.parse("my://resource2-active"),
       TEST_EDITOR_INPUT_ID,
     );
-    editor = await service.openEditor(input, { pinned: true });
+    await service.openEditor(input, { pinned: true });
     assertActiveEditorChangedEvent(true);
     assertVisibleEditorsChangedEvent(true);
 
-    editor = await service.openEditor(otherInput, { inactive: true });
+    await service.openEditor(otherInput, { inactive: true });
     assertActiveEditorChangedEvent(false);
     assertVisibleEditorsChangedEvent(false);
 
@@ -2943,11 +2940,11 @@ suite("EditorService", () => {
       URI.parse("my://resource2-active"),
       TEST_EDITOR_INPUT_ID,
     );
-    editor = await service.openEditor(input, { pinned: true });
+    await service.openEditor(input, { pinned: true });
     assertActiveEditorChangedEvent(true);
     assertVisibleEditorsChangedEvent(true);
 
-    editor = await service.openEditor(otherInput, { inactive: true });
+    await service.openEditor(otherInput, { inactive: true });
     assertActiveEditorChangedEvent(false);
     assertVisibleEditorsChangedEvent(false);
 
@@ -2964,11 +2961,7 @@ suite("EditorService", () => {
       URI.parse("my://resource-active"),
       TEST_EDITOR_INPUT_ID,
     );
-    otherInput = createTestFileEditorInput(
-      URI.parse("my://resource2-active"),
-      TEST_EDITOR_INPUT_ID,
-    );
-    editor = await service.openEditor(input, { pinned: true });
+    await service.openEditor(input, { pinned: true });
     assertActiveEditorChangedEvent(true);
     assertVisibleEditorsChangedEvent(true);
 
@@ -2997,7 +2990,7 @@ suite("EditorService", () => {
       URI.parse("my://resource2-active"),
       TEST_EDITOR_INPUT_ID,
     );
-    editor = await service.openEditor(input, { pinned: true });
+    await service.openEditor(input, { pinned: true });
     assertActiveEditorChangedEvent(true);
     assertVisibleEditorsChangedEvent(true);
 
@@ -3026,7 +3019,7 @@ suite("EditorService", () => {
       URI.parse("my://resource2-active"),
       TEST_EDITOR_INPUT_ID,
     );
-    editor = await service.openEditor(input, { pinned: true });
+    await service.openEditor(input, { pinned: true });
     assertActiveEditorChangedEvent(true);
     assertVisibleEditorsChangedEvent(true);
 
@@ -3059,11 +3052,11 @@ suite("EditorService", () => {
       URI.parse("my://resource2-active"),
       TEST_EDITOR_INPUT_ID,
     );
-    editor = await service.openEditor(input, { pinned: true });
+    await service.openEditor(input, { pinned: true });
     assertActiveEditorChangedEvent(true);
     assertVisibleEditorsChangedEvent(true);
 
-    editor = await service.openEditor(otherInput, { pinned: true });
+    await service.openEditor(otherInput, { pinned: true });
     assertActiveEditorChangedEvent(true);
     assertVisibleEditorsChangedEvent(true);
 
@@ -3084,7 +3077,7 @@ suite("EditorService", () => {
       URI.parse("my://resource2-active"),
       TEST_EDITOR_INPUT_ID,
     );
-    editor = await service.openEditor(input, { pinned: true });
+    await service.openEditor(input, { pinned: true });
     assertActiveEditorChangedEvent(true);
     assertVisibleEditorsChangedEvent(true);
 

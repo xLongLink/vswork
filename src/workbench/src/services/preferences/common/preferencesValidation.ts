@@ -33,7 +33,7 @@ function isNullOrEmpty(value: unknown): boolean {
 
 export function createValidator(
   prop: IConfigurationPropertySchema,
-): (value: any) => string | null {
+): (value: unknown) => string | null {
   const type: (string | undefined)[] = Array.isArray(prop.type)
     ? prop.type
     : [prop.type];
@@ -81,7 +81,7 @@ export function createValidator(
         isNullOrEmpty(value) ||
         typeof value === "boolean" ||
         Array.isArray(value) ||
-        isNaN(+value)
+        isNaN(Number(value))
       ) {
         errors.push(
           nls.localize(
@@ -92,7 +92,7 @@ export function createValidator(
       } else {
         errors.push(
           ...numericValidations
-            .filter((validator) => !validator.isValid(+value))
+            .filter((validator) => !validator.isValid(Number(value)))
             .map((validator) => validator.message),
         );
       }
@@ -136,7 +136,7 @@ export function createValidator(
  * Returns an error string if the value is invalid and can't be displayed in the settings UI for the given type.
  */
 export function getInvalidTypeError(
-  value: any,
+  value: unknown,
   type: undefined | string | string[],
 ): string | undefined {
   if (typeof type === "undefined") {
@@ -155,12 +155,12 @@ export function getInvalidTypeError(
   return undefined;
 }
 
-function valueValidatesAsType(value: any, type: string): boolean {
+function valueValidatesAsType(value: unknown, type: string): boolean {
   const valueType = typeof value;
   if (type === "boolean") {
     return valueType === "boolean";
   } else if (type === "object") {
-    return value && !Array.isArray(value) && valueType === "object";
+    return !!value && !Array.isArray(value) && valueType === "object";
   } else if (type === "null") {
     return value === null;
   } else if (type === "array") {
@@ -274,7 +274,9 @@ function getStringValidators(prop: IConfigurationPropertySchema) {
       message: nls.localize(
         "validations.invalidStringEnumValue",
         "Value is not accepted. Valid values: {0}.",
-        prop.enum ? prop.enum.map((key) => `"${key}"`).join(", ") : "[]",
+        prop.enum
+          ? prop.enum.map((key) => `"${String(key)}"`).join(", ")
+          : "[]",
       ),
     },
   ].filter((validation) => validation.enabled);
@@ -380,7 +382,7 @@ function getNumericValidators(
 
 function getArrayValidator(
   prop: IConfigurationPropertySchema,
-): ((value: any) => string | null) | null {
+): ((value: unknown) => string | null) | null {
   if (prop.type === "array" && prop.items && !Array.isArray(prop.items)) {
     const propItems = prop.items;
     if (propItems && !Array.isArray(propItems.type)) {
@@ -481,7 +483,7 @@ function getArrayValidator(
           arrayValue.forEach((v) => {
             const errorMessage = getErrorsForSchema(propItems, v);
             if (errorMessage) {
-              message += `${v}: ${errorMessage}\n`;
+              message += `${String(v)}: ${errorMessage}\n`;
             }
           });
         }
@@ -496,7 +498,7 @@ function getArrayValidator(
 
 function getObjectValidator(
   prop: IConfigurationPropertySchema,
-): ((value: any) => string | null) | null {
+): ((value: unknown) => string | null) | null {
   if (prop.type === "object") {
     const {
       properties,
@@ -521,7 +523,7 @@ function getObjectValidator(
         );
       } else {
         Object.keys(value).forEach((key: string) => {
-          const data = value[key];
+          const data = (value as Record<string, unknown>)[key];
 
           // Validate propertyNames.pattern - show error message once
           if (propertyNames?.pattern && !propertyNamesErrorShown) {
@@ -609,7 +611,7 @@ export function validatePropertyName(
 
 function getErrorsForSchema(
   propertySchema: IConfigurationPropertySchema,
-  data: any,
+  data: unknown,
 ): string | null {
   const validator = createValidator(propertySchema);
   const errorMessage = validator(data);

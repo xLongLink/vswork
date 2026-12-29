@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
@@ -148,10 +149,10 @@ export class TextEditorService
 
   resolveTextEditor(input: IUntypedEditorInput): Promise<EditorInput>;
   resolveTextEditor(input: IUntypedFileEditorInput): Promise<IFileEditorInput>;
-  async resolveTextEditor(
+  resolveTextEditor(
     input: IUntypedEditorInput | IUntypedFileEditorInput,
   ): Promise<EditorInput | IFileEditorInput> {
-    return this.createTextEditor(input);
+    return asPromise(() => this.createTextEditor(input));
   }
 
   createTextEditor(input: IUntypedEditorInput): EditorInput;

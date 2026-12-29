@@ -43,7 +43,7 @@ export class McpResourceInitializer implements IProfileResourceInitializer {
   ) {}
 
   async initialize(content: string): Promise<void> {
-    const mcpContent: IMcpResourceContent = JSON.parse(content);
+    const mcpContent = JSON.parse(content) as IMcpResourceContent;
     if (!mcpContent.mcp) {
       this.logService.info(`Initializing Profile: No MCP servers to apply...`);
       return;
@@ -74,7 +74,7 @@ export class McpProfileResource implements IProfileResource {
   }
 
   async apply(content: string, profile: IUserDataProfile): Promise<void> {
-    const mcpContent: IMcpResourceContent = JSON.parse(content);
+    const mcpContent = JSON.parse(content) as IMcpResourceContent;
     if (!mcpContent.mcp) {
       this.logService.info(
         `Importing Profile (${profile.name}): No MCP servers to apply...`,
@@ -122,8 +122,8 @@ export class McpResourceTreeItem implements IProfileResourceTreeItem {
     private readonly instantiationService: IInstantiationService,
   ) {}
 
-  async getChildren(): Promise<IProfileResourceChildTreeItem[]> {
-    return [
+  getChildren(): Promise<IProfileResourceChildTreeItem[]> {
+    return Promise.resolve([
       {
         handle: this.profile.mcpResource.toString(),
         resourceUri: this.profile.mcpResource,
@@ -140,7 +140,7 @@ export class McpResourceTreeItem implements IProfileResourceTreeItem {
           arguments: [this.profile.mcpResource, undefined, undefined],
         },
       },
-    ];
+    ]);
   }
 
   async hasContent(): Promise<boolean> {

@@ -1477,7 +1477,7 @@ export class DefaultChatTextEditor {
       ref.object.textEditorModel.pushStackElement();
       let total = 0;
       for (const group of item.edits) {
-        const edits = group.map(TextEdit.asEditOperation);
+        const edits = group.map((edit) => TextEdit.asEditOperation(edit));
         ref.object.textEditorModel.pushEditOperations(null, edits, () => null);
         total += edits.length;
       }

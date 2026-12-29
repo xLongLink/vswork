@@ -232,7 +232,7 @@ export class ExtensionService
               ),
           ]);
         } catch (error) {
-          this._logService.error(error);
+          this._logService.error(error as Error);
         }
         return dedupExtensions(system, user, [], development, this._logService);
       })();
@@ -319,7 +319,7 @@ export class ExtensionService
       }
       this._remoteAuthorityResolverService._setResolvedAuthorityError(
         remoteAuthority,
-        err,
+        err as Error,
       );
 
       // Proceed with the local extension host
@@ -339,7 +339,7 @@ export class ExtensionService
     const connection = this._remoteAgentService.getConnection();
     if (connection) {
       this._register(
-        connection.onDidStateChange(async (e) => {
+        connection.onDidStateChange((e) => {
           if (e.type === PersistentConnectionEventType.ConnectionLost) {
             this._remoteAuthorityResolverService._clearResolvedAuthority(
               remoteAuthority,

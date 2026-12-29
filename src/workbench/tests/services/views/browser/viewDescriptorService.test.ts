@@ -12,11 +12,13 @@ import {
   Extensions as ViewContainerExtensions,
   ViewContainerLocation,
   ViewContainer,
+  IViewPaneContainer,
   ViewContainerLocationToString,
 } from "../../../../src/common/views.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import { workbenchInstantiationService } from "../../../browser/workbenchTestServices.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
+import { mock } from "@vswork/core/tests/common/mock.js";
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import { ViewDescriptorService } from "../../../../src/services/views/browser/viewDescriptorService.js";
 import { assertReturnsDefined } from "@vswork/core/common/types.js";
@@ -42,7 +44,7 @@ const sidebarContainer = ViewContainersRegistry.registerViewContainer(
   {
     id: `${viewContainerIdPrefix}-${generateUuid()}`,
     title: nls.localize2("test", "test"),
-    ctorDescriptor: new SyncDescriptor(<any>{}),
+    ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
   },
   ViewContainerLocation.Sidebar,
 );
@@ -50,7 +52,7 @@ const panelContainer = ViewContainersRegistry.registerViewContainer(
   {
     id: `${viewContainerIdPrefix}-${generateUuid()}`,
     title: nls.localize2("test", "test"),
-    ctorDescriptor: new SyncDescriptor(<any>{}),
+    ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
   },
   ViewContainerLocation.Panel,
 );
@@ -166,7 +168,7 @@ suite("ViewDescriptorService", () => {
     );
   });
 
-  test("move views to existing containers", async function () {
+  test("move views to existing containers", function () {
     const testObject = aViewDescriptorService();
     const viewDescriptors: IViewDescriptor[] = [
       {
@@ -229,7 +231,7 @@ suite("ViewDescriptorService", () => {
     );
   });
 
-  test("move views to generated containers", async function () {
+  test("move views to generated containers", function () {
     const testObject = aViewDescriptorService();
     const viewDescriptors: IViewDescriptor[] = [
       {
@@ -353,7 +355,7 @@ suite("ViewDescriptorService", () => {
     );
   });
 
-  test("move view events", async function () {
+  test("move view events", function () {
     const testObject = aViewDescriptorService();
     const viewDescriptors: IViewDescriptor[] = [
       {
@@ -523,7 +525,7 @@ suite("ViewDescriptorService", () => {
     );
   });
 
-  test("reset", async function () {
+  test("reset", function () {
     const testObject = aViewDescriptorService();
     const viewDescriptors: IViewDescriptor[] = [
       {
@@ -582,7 +584,7 @@ suite("ViewDescriptorService", () => {
       ["view3"],
     );
 
-    const actual = JSON.parse(
+    const actual: unknown = JSON.parse(
       instantiationService
         .get(IStorageService)
         .get("views.customizations", StorageScope.PROFILE)!,
@@ -603,13 +605,13 @@ suite("ViewDescriptorService", () => {
     );
   });
 
-  test("initialize with custom locations", async function () {
+  test("initialize with custom locations", function () {
     const storageService = instantiationService.get(IStorageService);
     const viewContainer1 = ViewContainersRegistry.registerViewContainer(
       {
         id: `${viewContainerIdPrefix}-${generateUuid()}`,
         title: nls.localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.Sidebar,
     );
@@ -688,14 +690,14 @@ suite("ViewDescriptorService", () => {
     );
   });
 
-  test("storage change", async function () {
+  test("storage change", function () {
     const testObject = aViewDescriptorService();
 
     const viewContainer1 = ViewContainersRegistry.registerViewContainer(
       {
         id: `${viewContainerIdPrefix}-${generateUuid()}`,
         title: nls.localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.Sidebar,
     );
@@ -871,7 +873,7 @@ suite("ViewDescriptorService", () => {
       true,
     );
 
-    const actual = JSON.parse(
+    const actual: unknown = JSON.parse(
       storageService.get("views.customizations", StorageScope.PROFILE)!,
     );
     assert.deepStrictEqual(actual, {
@@ -881,13 +883,13 @@ suite("ViewDescriptorService", () => {
     });
   });
 
-  test("custom locations take precedence when default view container of views change", async function () {
+  test("custom locations take precedence when default view container of views change", function () {
     const storageService = instantiationService.get(IStorageService);
     const viewContainer1 = ViewContainersRegistry.registerViewContainer(
       {
         id: `${viewContainerIdPrefix}-${generateUuid()}`,
         title: nls.localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.Sidebar,
     );
@@ -976,13 +978,13 @@ suite("ViewDescriptorService", () => {
     );
   });
 
-  test("view containers with not existing views are not removed from customizations", async function () {
+  test("view containers with not existing views are not removed from customizations", function () {
     const storageService = instantiationService.get(IStorageService);
     const viewContainer1 = ViewContainersRegistry.registerViewContainer(
       {
         id: `${viewContainerIdPrefix}-${generateUuid()}`,
         title: nls.localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.Sidebar,
     );
@@ -1028,13 +1030,13 @@ suite("ViewDescriptorService", () => {
       ["view1"],
     );
 
-    const actual = JSON.parse(
+    const actual: unknown = JSON.parse(
       storageService.get("views.customizations", StorageScope.PROFILE)!,
     );
     assert.deepStrictEqual(actual, viewsCustomizations);
   });
 
-  test("storage change also updates locations even if views do not exists and views are registered later", async function () {
+  test("storage change also updates locations even if views do not exists and views are registered later", function () {
     const storageService = instantiationService.get(IStorageService);
     const testObject = aViewDescriptorService();
 
@@ -1058,7 +1060,7 @@ suite("ViewDescriptorService", () => {
       {
         id: `${viewContainerIdPrefix}-${generateUuid()}`,
         title: nls.localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.Sidebar,
     );
@@ -1102,7 +1104,7 @@ suite("ViewDescriptorService", () => {
     );
   });
 
-  test("storage change move views and retain visibility state", async function () {
+  test("storage change move views and retain visibility state", function () {
     const storageService = instantiationService.get(IStorageService);
     const testObject = aViewDescriptorService();
 
@@ -1110,7 +1112,7 @@ suite("ViewDescriptorService", () => {
       {
         id: `${viewContainerIdPrefix}-${generateUuid()}`,
         title: nls.localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.Sidebar,
     );

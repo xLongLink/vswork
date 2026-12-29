@@ -3579,7 +3579,7 @@ suite("ChatListRenderer", () => {
       template,
     );
 
-    const widget: ChatWidget = Object.setPrototypeOf(
+    const widget = Object.setPrototypeOf(
       {
         viewModel,
         configurationService,
@@ -3629,7 +3629,7 @@ suite("ChatListRenderer", () => {
         telemetryService: { publicLog2: () => {} },
       },
       ChatWidget.prototype,
-    );
+    ) as ChatWidget;
     (
       ChatWidget.prototype as unknown as {
         clickedRequest(this: ChatWidget, item: IChatListItemTemplate): void;
@@ -9349,127 +9349,129 @@ suite("ChatListRenderer", () => {
     [1, 3].map((imageCount) => ({ persistentProgress, imageCount })),
   )) {
     for (const expanded of [false, true]) {
-      test(`image tool icon alignment and spacing match running and completed states (progress=${persistentProgress}, expanded=${expanded}, images=${imageCount})`, async () => {
-        const {
-          disposables,
-          instantiationService,
-          model,
-          request,
-          container,
-          renderer,
-          template,
-          node,
-        } = createPersistentProgressRenderer({
-          persistentProgress,
-        });
-        configurePersistentProgressTypography(container, 13);
-        const imageLoaded = new DeferredPromise<void>();
-        disposables.add(
-          toDisposable(() => {
-            void imageLoaded.complete();
-          }),
-        );
-        instantiationService.stub(
-          IFileService,
-          disposables.add(
-            new (class extends TestFileService {
-              override async readFile(resource: URI) {
-                const file = await super.readFile(resource);
-                await imageLoaded.p;
-                return file;
-              }
-            })(),
-          ),
-        );
-        const backendSession = URI.parse(
-          "remote-provider:/image-spacing-session",
-        );
-        const toolCall: ToolCallRunningState = {
-          toolCallId: "image-spacing",
-          toolName: "image_generation",
-          displayName: "Generate Image",
-          invocationMessage: "Generating image",
-          status: ToolCallStatus.Running,
-          confirmed: ToolCallConfirmationReason.NotNeeded,
-          toolInput: '{"prompt":"Draw a puppy"}',
-        };
-        const tool = toolCallStateToInvocation(
-          toolCall,
-          undefined,
-          backendSession,
-          "remote",
-        );
-        model.acceptResponseProgress(request, tool);
-        for (let index = 1; index < imageCount; index++) {
-          model.acceptResponseProgress(
+      test(`image tool icon alignment and spacing match running and completed states (progress=${persistentProgress}, expanded=${expanded}, images=${imageCount})`, () => {
+        return asPromise(() => {
+          const {
+            disposables,
+            instantiationService,
+            model,
             request,
-            toolCallStateToInvocation(
-              { ...toolCall, toolCallId: `image-spacing-${index}` },
-              undefined,
-              backendSession,
-              "remote",
+            container,
+            renderer,
+            template,
+            node,
+          } = createPersistentProgressRenderer({
+            persistentProgress,
+          });
+          configurePersistentProgressTypography(container, 13);
+          const imageLoaded = new DeferredPromise<void>();
+          disposables.add(
+            toDisposable(() => {
+              void imageLoaded.complete();
+            }),
+          );
+          instantiationService.stub(
+            IFileService,
+            disposables.add(
+              new (class extends TestFileService {
+                override async readFile(resource: URI) {
+                  const file = await super.readFile(resource);
+                  await imageLoaded.p;
+                  return file;
+                }
+              })(),
             ),
           );
-        }
-        renderer.renderElement(node, 0, template);
-        if (expanded) {
-          template.value
-            .querySelector<HTMLElement>(".chat-confirmation-widget-title")!
-            .click();
-        }
-        const geometry = () => {
-          const details = template.value.querySelector(
-            ".chat-confirmation-widget",
-          )!;
-          const band = template.value.querySelector(
-            ".chat-image-generation-line",
-          )!;
-          const icon = template.value.querySelector(
-            ".chat-tool-invocation-part > .chat-tool-call-icon",
-          )!;
-          return {
-            gap: Math.round(
-              band.getBoundingClientRect().top -
-                details.getBoundingClientRect().bottom,
-            ),
-            iconOffset:
-              band.getBoundingClientRect().left -
-              icon.getBoundingClientRect().left,
+          const backendSession = URI.parse(
+            "remote-provider:/image-spacing-session",
+          );
+          const toolCall: ToolCallRunningState = {
+            toolCallId: "image-spacing",
+            toolName: "image_generation",
+            displayName: "Generate Image",
+            invocationMessage: "Generating image",
+            status: ToolCallStatus.Running,
+            confirmed: ToolCallConfirmationReason.NotNeeded,
+            toolInput: '{"prompt":"Draw a puppy"}',
           };
-        };
-        const running = geometry();
-        finalizeToolInvocation(
-          tool,
-          {
-            ...toolCall,
-            status: ToolCallStatus.Completed,
-            success: true,
-            pastTenseMessage: "Generated image",
-            content: [
-              {
-                type: ToolResultContentType.Resource,
-                uri: "generated-images:/spacing.png",
-                contentType: "image/png",
-              },
-            ],
-          },
-          backendSession,
-          "remote",
-        );
-        assert.deepStrictEqual(
-          {
-            running,
-            completed: geometry(),
-            expanded: template.value
-              .querySelector(".chat-confirmation-widget-title")
-              ?.getAttribute("aria-expanded"),
-          },
-          {
-            running: { gap: 16, iconOffset: 0 },
-            completed: { gap: 16, iconOffset: 0 },
-            expanded: String(expanded),
-          },
-        );
+          const tool = toolCallStateToInvocation(
+            toolCall,
+            undefined,
+            backendSession,
+            "remote",
+          );
+          model.acceptResponseProgress(request, tool);
+          for (let index = 1; index < imageCount; index++) {
+            model.acceptResponseProgress(
+              request,
+              toolCallStateToInvocation(
+                { ...toolCall, toolCallId: `image-spacing-${index}` },
+                undefined,
+                backendSession,
+                "remote",
+              ),
+            );
+          }
+          renderer.renderElement(node, 0, template);
+          if (expanded) {
+            template.value
+              .querySelector<HTMLElement>(".chat-confirmation-widget-title")!
+              .click();
+          }
+          const geometry = () => {
+            const details = template.value.querySelector(
+              ".chat-confirmation-widget",
+            )!;
+            const band = template.value.querySelector(
+              ".chat-image-generation-line",
+            )!;
+            const icon = template.value.querySelector(
+              ".chat-tool-invocation-part > .chat-tool-call-icon",
+            )!;
+            return {
+              gap: Math.round(
+                band.getBoundingClientRect().top -
+                  details.getBoundingClientRect().bottom,
+              ),
+              iconOffset:
+                band.getBoundingClientRect().left -
+                icon.getBoundingClientRect().left,
+            };
+          };
+          const running = geometry();
+          finalizeToolInvocation(
+            tool,
+            {
+              ...toolCall,
+              status: ToolCallStatus.Completed,
+              success: true,
+              pastTenseMessage: "Generated image",
+              content: [
+                {
+                  type: ToolResultContentType.Resource,
+                  uri: "generated-images:/spacing.png",
+                  contentType: "image/png",
+                },
+              ],
+            },
+            backendSession,
+            "remote",
+          );
+          assert.deepStrictEqual(
+            {
+              running,
+              completed: geometry(),
+              expanded: template.value
+                .querySelector(".chat-confirmation-widget-title")
+                ?.getAttribute("aria-expanded"),
+            },
+            {
+              running: { gap: 16, iconOffset: 0 },
+              completed: { gap: 16, iconOffset: 0 },
+              expanded: String(expanded),
+            },
+          );
+        });
       });
     }
   }
@@ -14215,7 +14217,8 @@ suite("ChatListRenderer", () => {
         ) {
           toolCalls.push(`${name}:add:${tool.toolCallId}`);
           toolReveals.set(tool.toolCallId, revealSubagent);
-          const tools = toolCarousels.get(name) ?? new Map();
+          const tools =
+            toolCarousels.get(name) ?? new Map<string, typeof factory>();
           toolCarousels.set(name, tools);
           if (!tools.has(tool.toolCallId)) {
             tools.set(tool.toolCallId, factory);
@@ -16734,7 +16737,7 @@ suite("ChatListRenderer", () => {
         show: (id, _preview, items, delegate, anchor) => {
           visible = true;
           menu = { id, labels: items.map((item) => item.label ?? ""), anchor };
-          onHide = delegate.onHide;
+          onHide = delegate.onHide?.bind(delegate);
           selectFirst = () => {
             const item = items.find((item) => item.item)?.item;
             assert.ok(item);
@@ -16944,7 +16947,7 @@ suite("ChatListRenderer", () => {
         },
         show: (_id, _preview, _items, delegate) => {
           visible = true;
-          onHide = delegate.onHide;
+          onHide = delegate.onHide?.bind(delegate);
         },
         hide: () => {
           visible = false;
@@ -17075,7 +17078,7 @@ suite("ChatListRenderer", () => {
           },
           show: (_id, _preview, _items, delegate) => {
             visible = true;
-            onHide = delegate.onHide;
+            onHide = delegate.onHide?.bind(delegate);
             menu.focus();
           },
           hide: () => {
@@ -17394,7 +17397,7 @@ suite("ChatListRenderer", () => {
           },
           show: (_id, _preview, _items, delegate) => {
             visible = true;
-            onHide = delegate.onHide;
+            onHide = delegate.onHide?.bind(delegate);
           },
           hide: () => {
             visible = false;
@@ -17590,7 +17593,7 @@ suite("ChatListRenderer", () => {
           },
           show: (_id, _preview, _items, delegate) => {
             visible = true;
-            onHide = delegate.onHide;
+            onHide = delegate.onHide?.bind(delegate);
           },
           hide: () => {
             visible = false;
@@ -17850,7 +17853,7 @@ suite("ChatListRenderer", () => {
         },
         show: (id, _preview, items, delegate, anchor) => {
           visible = true;
-          onHide = delegate.onHide;
+          onHide = delegate.onHide?.bind(delegate);
           menu = { id, rows: readRows(items), anchor };
           selectAgent = () => {
             const item = items.find(
@@ -24151,8 +24154,9 @@ suite("ChatListRenderer", () => {
                     /vscode_codeblock_uri|subAgentInvocationId|```/.test(
                       ariaLabel,
                     ),
-                  openedResource:
-                    openEditor.firstCall?.firstArg.resource?.toString(),
+                  openedResource: (
+                    openEditor.firstCall?.firstArg as { resource?: URI }
+                  )?.resource?.toString(),
                 },
                 {
                   accessibleFiles: true,
@@ -26268,7 +26272,7 @@ suite("ChatListRenderer", () => {
       const registrations = sinon.spy<
         DisposableMap<IChatListItemTemplate>,
         "set"
-      >(DisposableMap.prototype, "set");
+      >(DisposableMap.prototype as DisposableMap<IChatListItemTemplate>, "set");
       store.add(toDisposable(() => sinon.restore()));
       const { model, request, renderer, template, node, animationContainer } =
         await createExpandedPersistentPreview("thinking");
@@ -34872,7 +34876,7 @@ suite("ChatListRenderer", () => {
               override showContextMenu(
                 delegate: Parameters<IContextMenuService["showContextMenu"]>[0],
               ): void {
-                assert.ok(delegate.getActions);
+                assert.ok(typeof delegate.getActions === "function");
                 menuActions = delegate.getActions();
               }
             })(),
@@ -35077,7 +35081,7 @@ suite("ChatListRenderer", () => {
               override showContextMenu(
                 delegate: Parameters<IContextMenuService["showContextMenu"]>[0],
               ): void {
-                assert.ok(delegate.getActions);
+                assert.ok(typeof delegate.getActions === "function");
                 menuActions = delegate.getActions();
               }
             })(),

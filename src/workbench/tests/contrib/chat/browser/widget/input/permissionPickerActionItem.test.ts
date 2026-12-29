@@ -76,7 +76,7 @@ suite("PermissionPickerActionItem", () => {
         visibleToggle = items.find(
           (item) => item.standaloneToggle,
         )?.standaloneToggle;
-        onHide = delegate.onHide;
+        onHide = delegate.onHide?.bind(delegate);
       }
       override hide(): void {
         hides++;

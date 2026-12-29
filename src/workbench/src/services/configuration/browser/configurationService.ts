@@ -524,12 +524,13 @@ export class WorkspaceService
    * edits, so none interleave with it.
    */
   public setWorkbenchMode(mode: WorkbenchMode): Promise<void> {
-    return this.workspaceEditingQueue.queue(async () => {
+    return this.workspaceEditingQueue.queue(() => {
       if (this.workbenchMode === mode) {
-        return;
+        return Promise.resolve();
       }
       this.workbenchMode = mode;
       this._onDidChangeWorkbenchMode.fire(mode);
+      return Promise.resolve();
     });
   }
 
@@ -704,7 +705,7 @@ export class WorkspaceService
       return Promise.resolve(undefined); // nothing to do
     }
 
-    let foldersHaveChanged = false;
+    let foldersHaveChanged: boolean;
 
     // Remove first (if any)
     let currentWorkspaceFolders = this.getWorkspace().folders;
@@ -1504,14 +1505,10 @@ export class WorkspaceService
       currentIndex++
     ) {
       const currentFolder = currentFolders[currentIndex];
-      let newIndex = 0;
-      for (
-        newIndex = 0;
-        newIndex < newFolders.length &&
-        currentFolder.uri.toString() !== newFolders[newIndex].uri.toString();
-        newIndex++
-      ) {}
-      if (newIndex < newFolders.length) {
+      const newIndex = newFolders.findIndex(
+        (folder) => currentFolder.uri.toString() === folder.uri.toString(),
+      );
+      if (newIndex !== -1) {
         if (
           currentIndex !== newIndex ||
           currentFolder.name !== newFolders[newIndex].name
@@ -2674,13 +2671,12 @@ class RegisterConfigurationSchemasContribution
       : allSettingsSchema;
 
     const profileSettingsSchema: IJSONSchema = {
-      properties: Object.assign(
-        {},
-        machineSettings.properties,
-        machineOverridableSettings.properties,
-        windowSettings.properties,
-        resourceSettings.properties,
-      ),
+      properties: {
+        ...machineSettings.properties,
+        ...machineOverridableSettings.properties,
+        ...windowSettings.properties,
+        ...resourceSettings.properties,
+      },
       patternProperties: allSettings.patternProperties,
       additionalProperties: true,
       allowTrailingCommas: true,
@@ -2688,14 +2684,13 @@ class RegisterConfigurationSchemasContribution
     };
 
     const machineSettingsSchema: IJSONSchema = {
-      properties: Object.assign(
-        {},
-        applicationMachineSettings.properties,
-        machineSettings.properties,
-        machineOverridableSettings.properties,
-        windowSettings.properties,
-        resourceSettings.properties,
-      ),
+      properties: {
+        ...applicationMachineSettings.properties,
+        ...machineSettings.properties,
+        ...machineOverridableSettings.properties,
+        ...windowSettings.properties,
+        ...resourceSettings.properties,
+      },
       patternProperties: allSettings.patternProperties,
       additionalProperties: true,
       allowTrailingCommas: true,

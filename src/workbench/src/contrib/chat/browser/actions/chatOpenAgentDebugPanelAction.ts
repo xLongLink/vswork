@@ -111,7 +111,7 @@ export function registerChatOpenAgentDebugPanelAction() {
 
       async run(
         accessor: ServicesAccessor,
-        context?: URI | unknown,
+        context?: unknown,
         filter?: string,
       ): Promise<void> {
         const editorService = accessor.get(IEditorService);

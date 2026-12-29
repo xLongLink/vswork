@@ -33,7 +33,7 @@ import {
   VSBufferReadable,
   VSBufferReadableStream,
 } from "@vswork/core/common/buffer.js";
-import { areFunctions, isUndefinedOrNull } from "@vswork/core/common/types.js";
+import { isUndefinedOrNull } from "@vswork/core/common/types.js";
 import {
   IWorkingCopy,
   IWorkingCopySaveEvent,
@@ -671,13 +671,13 @@ export function isTextFileEditorModel(
 ): model is ITextFileEditorModel {
   const candidate = model as ITextFileEditorModel;
 
-  return areFunctions(
-    candidate.setEncoding,
-    candidate.getEncoding,
-    candidate.save,
-    candidate.revert,
-    candidate.isDirty,
-    candidate.getLanguageId,
+  return (
+    typeof candidate.setEncoding === "function" &&
+    typeof candidate.getEncoding === "function" &&
+    typeof candidate.save === "function" &&
+    typeof candidate.revert === "function" &&
+    typeof candidate.isDirty === "function" &&
+    typeof candidate.getLanguageId === "function"
   );
 }
 

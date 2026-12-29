@@ -88,7 +88,7 @@ export class ExtensionManagementServerService
     ) {
       return this.remoteExtensionManagementServer;
     }
-    throw new Error(`Invalid Extension ${extension.location}`);
+    throw new Error(`Invalid Extension ${String(extension.location)}`);
   }
 
   getExtensionInstallLocation(

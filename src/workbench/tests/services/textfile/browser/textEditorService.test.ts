@@ -10,6 +10,7 @@ import {
   IResourceSideBySideEditorInput,
   isResourceDiffEditorInput,
   isResourceSideBySideEditorInput,
+  IUntitledTextResourceEditorInput,
   isUntitledResourceEditorInput,
 } from "../../../../src/common/editor.js";
 import {
@@ -194,7 +195,8 @@ suite("TextEditorService", () => {
     assert(input instanceof UntitledTextEditorInput);
 
     // Untyped Input (untitled with contents)
-    let untypedInput: any = {
+    let untypedInput: IUntitledTextResourceEditorInput = {
+      resource: undefined,
       contents: "Hello Untitled",
       options: { selection: { startLineNumber: 1, startColumn: 1 } },
     };

@@ -56,81 +56,79 @@ type StoredDataV1 = {
   readonly disabledTools?: string[];
 };
 
-namespace ToolEnablementStates {
-  export function fromMap(
-    map: ToolAndToolSetEnablementMap,
-  ): ToolEnablementStates {
-    const toolSets: Map<string, boolean> = new Map();
-    const tools: Map<string, boolean> = new Map();
-    for (const [entry, enabled] of map) {
-      if (isToolSet(entry)) {
-        toolSets.set(entry.id, enabled);
-      } else {
-        tools.set(entry.id, enabled);
-      }
+function fromMap(map: ToolAndToolSetEnablementMap): ToolEnablementStates {
+  const toolSets: Map<string, boolean> = new Map();
+  const tools: Map<string, boolean> = new Map();
+  for (const [entry, enabled] of map) {
+    if (isToolSet(entry)) {
+      toolSets.set(entry.id, enabled);
+    } else {
+      tools.set(entry.id, enabled);
     }
-    return { toolSets, tools };
   }
-
-  function isStoredDataV1(
-    data: StoredDataV1 | StoredDataV2 | undefined,
-  ): data is StoredDataV1 {
-    return (
-      isObject(data) &&
-      data.version === undefined &&
-      (data.disabledTools === undefined || Array.isArray(data.disabledTools)) &&
-      (data.disabledToolSets === undefined ||
-        Array.isArray(data.disabledToolSets))
-    );
-  }
-
-  function isStoredDataV2(
-    data: StoredDataV1 | StoredDataV2 | undefined,
-  ): data is StoredDataV2 {
-    return (
-      isObject(data) &&
-      data.version === 2 &&
-      Array.isArray(data.toolSetEntries) &&
-      Array.isArray(data.toolEntries)
-    );
-  }
-
-  export function fromStorage(storage: string): ToolEnablementStates {
-    try {
-      const parsed = JSON.parse(storage);
-      if (isStoredDataV2(parsed)) {
-        return {
-          toolSets: new Map(parsed.toolSetEntries),
-          tools: new Map(parsed.toolEntries),
-        };
-      } else if (isStoredDataV1(parsed)) {
-        const toolSetEntries = parsed.disabledToolSets?.map(
-          (id) => [id, false] as [string, boolean],
-        );
-        const toolEntries = parsed.disabledTools?.map(
-          (id) => [id, false] as [string, boolean],
-        );
-        return {
-          toolSets: new Map(toolSetEntries),
-          tools: new Map(toolEntries),
-        };
-      }
-    } catch {
-      // ignore
-    }
-    // invalid data
-    return { toolSets: new Map(), tools: new Map() };
-  }
-
-  export function toStorage(state: ToolEnablementStates): string {
-    const storageData: StoredDataV2 = {
-      version: 2,
-      toolSetEntries: Array.from(state.toolSets.entries()),
-      toolEntries: Array.from(state.tools.entries()),
-    };
-    return JSON.stringify(storageData);
-  }
+  return { toolSets, tools };
 }
+
+function isStoredDataV1(
+  data: StoredDataV1 | StoredDataV2 | undefined,
+): data is StoredDataV1 {
+  return (
+    isObject(data) &&
+    data.version === undefined &&
+    (data.disabledTools === undefined || Array.isArray(data.disabledTools)) &&
+    (data.disabledToolSets === undefined ||
+      Array.isArray(data.disabledToolSets))
+  );
+}
+
+function isStoredDataV2(
+  data: StoredDataV1 | StoredDataV2 | undefined,
+): data is StoredDataV2 {
+  return (
+    isObject(data) &&
+    data.version === 2 &&
+    Array.isArray(data.toolSetEntries) &&
+    Array.isArray(data.toolEntries)
+  );
+}
+
+function fromStorage(storage: string): ToolEnablementStates {
+  try {
+    const parsed = JSON.parse(storage) as
+      StoredDataV1 | StoredDataV2 | undefined;
+    if (isStoredDataV2(parsed)) {
+      return {
+        toolSets: new Map(parsed.toolSetEntries),
+        tools: new Map(parsed.toolEntries),
+      };
+    } else if (isStoredDataV1(parsed)) {
+      const toolSetEntries = parsed.disabledToolSets?.map(
+        (id) => [id, false] as [string, boolean],
+      );
+      const toolEntries = parsed.disabledTools?.map(
+        (id) => [id, false] as [string, boolean],
+      );
+      return {
+        toolSets: new Map(toolSetEntries),
+        tools: new Map(toolEntries),
+      };
+    }
+  } catch {
+    // ignore
+  }
+  // invalid data
+  return { toolSets: new Map(), tools: new Map() };
+}
+
+function toStorage(state: ToolEnablementStates): string {
+  const storageData: StoredDataV2 = {
+    version: 2,
+    toolSetEntries: Array.from(state.toolSets.entries()),
+    toolEntries: Array.from(state.tools.entries()),
+  };
+  return JSON.stringify(storageData);
+}
+const ToolEnablementStates = { fromMap, fromStorage, toStorage };
 
 export enum ToolsScope {
   Global,

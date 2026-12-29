@@ -585,7 +585,7 @@ export class MacLinuxKeyboardMapper implements IKeyboardMapper {
     {
       const producesLatinLetter: boolean[] = [];
       for (const strScanCode in rawMappings) {
-        if (rawMappings.hasOwnProperty(strScanCode)) {
+        if (Object.hasOwn(rawMappings, strScanCode)) {
           const scanCode = ScanCodeUtils.toEnum(strScanCode);
           if (scanCode === ScanCode.None) {
             continue;
@@ -656,7 +656,7 @@ export class MacLinuxKeyboardMapper implements IKeyboardMapper {
     const mappings: IScanCodeMapping[] = [];
     let mappingsLen = 0;
     for (const strScanCode in rawMappings) {
-      if (rawMappings.hasOwnProperty(strScanCode)) {
+      if (Object.hasOwn(rawMappings, strScanCode)) {
         const scanCode = ScanCodeUtils.toEnum(strScanCode);
         if (scanCode === ScanCode.None) {
           continue;

@@ -12,9 +12,9 @@ import {
 function deserializeMapping(serializedMapping: ISerializedMapping) {
   const mapping = serializedMapping;
 
-  const ret: { [key: string]: any } = {};
+  const ret: IRawMixedKeyboardMapping = {};
   for (const key in mapping) {
-    const result: (string | number)[] = mapping[key];
+    const result = mapping[key];
     if (result.length) {
       const value = result[0];
       const withShift = result[1];
@@ -53,6 +53,7 @@ function deserializeMapping(serializedMapping: ISerializedMapping) {
 export interface IRawMixedKeyboardMapping {
   [key: string]: {
     value: string;
+    vkey?: string;
     withShift: string;
     withAltGr: string;
     withShiftAltGr: string;
@@ -64,7 +65,7 @@ export interface IRawMixedKeyboardMapping {
 }
 
 interface ISerializedMapping {
-  [key: string]: (string | number)[];
+  [key: string]: [] | [string, string, string, string, number, string?];
 }
 
 export interface IKeymapInfo {

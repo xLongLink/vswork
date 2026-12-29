@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ILanguageService } from "@vswork/editor/common/languages/language.js";
@@ -33,15 +34,17 @@ export class ChatInputBoxContentProvider
     }
   }
 
-  async provideTextContent(resource: URI): Promise<ITextModel | null> {
-    const existing = this.modelService.getModel(resource);
-    if (existing) {
-      return existing;
-    }
-    return this.modelService.createModel(
-      "",
-      this.languageService.createById("chatinput"),
-      resource,
-    );
+  provideTextContent(resource: URI): Promise<ITextModel | null> {
+    return asPromise(() => {
+      const existing = this.modelService.getModel(resource);
+      if (existing) {
+        return existing;
+      }
+      return this.modelService.createModel(
+        "",
+        this.languageService.createById("chatinput"),
+        resource,
+      );
+    });
   }
 }

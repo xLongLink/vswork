@@ -635,7 +635,7 @@ export class FileWorkingCopyManager<
       // However, this should not interrupt the "Save As" flow, so
       // we gracefully catch the error and just log it.
 
-      this.logService.error(error);
+      this.logService.error(error as Error);
     }
 
     // Events
@@ -655,7 +655,7 @@ export class FileWorkingCopyManager<
   }> {
     // Prefer an existing stored file working copy if it is already resolved
     // for the given target resource
-    let targetFileExists = false;
+    let targetFileExists: boolean;
     let targetStoredFileWorkingCopy = this.stored.get(target);
     if (targetStoredFileWorkingCopy?.isResolved()) {
       targetFileExists = true;

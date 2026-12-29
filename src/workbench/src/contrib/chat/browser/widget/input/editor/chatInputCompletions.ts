@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ChatContextKeys } from "../../../../common/actions/chatContextKeys.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
@@ -299,7 +300,7 @@ export class SlashCommandCompletions extends Disposable {
                 ).forkSession;
               } catch (error) {
                 this.logService.error(
-                  error,
+                  error as Error,
                   "Failed to determine whether the chat session supports forking",
                 );
               }
@@ -427,80 +428,84 @@ export class SlashCommandCompletions extends Disposable {
         {
           _debugDisplayName: "globalSlashCommandsAt",
           triggerCharacters: [chatAgentLeader],
-          provideCompletionItems: async (
+          provideCompletionItems: (
             model: ITextModel,
             position: Position,
             _context: CompletionContext,
             _token: CancellationToken,
           ) => {
-            const widget = this.chatWidgetService.getWidgetByInputUri(
-              model.uri,
-            );
-            if (!widget || !widget.viewModel) {
-              return null;
-            }
+            return asPromise(() => {
+              const widget = this.chatWidgetService.getWidgetByInputUri(
+                model.uri,
+              );
+              if (!widget || !widget.viewModel) {
+                return null;
+              }
 
-            const range = computeCompletionRanges(model, position, /@\w*/g);
-            if (!range) {
-              return null;
-            }
+              const range = computeCompletionRanges(model, position, /@\w*/g);
+              if (!range) {
+                return null;
+              }
 
-            if (!isEmptyUpToCompletionWord(model, range)) {
-              // No text allowed before the completion
-              return;
-            }
+              if (!isEmptyUpToCompletionWord(model, range)) {
+                // No text allowed before the completion
+                return;
+              }
 
-            const slashCommands = this.chatSlashCommandService.getCommands(
-              widget.location,
-              widget.input.currentModeKind,
-            );
-            if (!slashCommands) {
-              return null;
-            }
+              const slashCommands = this.chatSlashCommandService.getCommands(
+                widget.location,
+                widget.input.currentModeKind,
+              );
+              if (!slashCommands) {
+                return null;
+              }
 
-            if (widget.lockedAgentId) {
-              return null;
-            }
+              if (widget.lockedAgentId) {
+                return null;
+              }
 
-            const currentSessionType = getChatSessionType(
-              widget.viewModel.model.sessionResource,
-            );
+              const currentSessionType = getChatSessionType(
+                widget.viewModel.model.sessionResource,
+              );
 
-            return {
-              suggestions: slashCommands
-                .filter(
-                  (c) =>
-                    !c.when ||
-                    widget.scopedContextKeyService.contextMatchesRules(c.when),
-                )
-                .filter((c) =>
-                  matchesSessionType(c.sessionTypes, currentSessionType),
-                )
-                .map((c, i): CompletionItem => {
-                  const withSlash = `${chatSubcommandLeader}${c.command}`;
-                  return {
-                    label: { label: withSlash, description: c.detail },
-                    insertText: c.executeImmediately ? "" : `${withSlash} `,
-                    documentation: c.detail,
-                    range,
-                    filterText: `${chatAgentLeader}${c.command}`,
-                    sortText: c.sortText ?? "z".repeat(i + 1),
-                    kind: CompletionItemKind.Text, // The icons are disabled here anyway,
-                    command: c.executeImmediately
-                      ? {
-                          id: ChatSubmitAction.ID,
-                          title: withSlash,
-                          arguments: [
-                            {
-                              widget,
-                              inputValue: `${withSlash} `,
-                            } satisfies IChatExecuteActionContext,
-                          ],
-                        }
-                      : undefined,
-                  };
-                }),
-            };
+              return {
+                suggestions: slashCommands
+                  .filter(
+                    (c) =>
+                      !c.when ||
+                      widget.scopedContextKeyService.contextMatchesRules(
+                        c.when,
+                      ),
+                  )
+                  .filter((c) =>
+                    matchesSessionType(c.sessionTypes, currentSessionType),
+                  )
+                  .map((c, i): CompletionItem => {
+                    const withSlash = `${chatSubcommandLeader}${c.command}`;
+                    return {
+                      label: { label: withSlash, description: c.detail },
+                      insertText: c.executeImmediately ? "" : `${withSlash} `,
+                      documentation: c.detail,
+                      range,
+                      filterText: `${chatAgentLeader}${c.command}`,
+                      sortText: c.sortText ?? "z".repeat(i + 1),
+                      kind: CompletionItemKind.Text, // The icons are disabled here anyway,
+                      command: c.executeImmediately
+                        ? {
+                            id: ChatSubmitAction.ID,
+                            title: withSlash,
+                            arguments: [
+                              {
+                                widget,
+                                inputValue: `${withSlash} `,
+                              } satisfies IChatExecuteActionContext,
+                            ],
+                          }
+                        : undefined,
+                    };
+                  }),
+              };
+            });
           },
         },
       ),
@@ -608,60 +613,62 @@ export class SlashCommandCompletions extends Disposable {
         {
           _debugDisplayName: "mcpPromptSlashCommands",
           triggerCharacters: [chatSubcommandLeader],
-          provideCompletionItems: async (
+          provideCompletionItems: (
             model: ITextModel,
             position: Position,
             _context: CompletionContext,
             _token: CancellationToken,
           ) => {
-            const widget = this.chatWidgetService.getWidgetByInputUri(
-              model.uri,
-            );
-            if (!widget || !widget.viewModel) {
-              return null;
-            }
+            return asPromise(() => {
+              const widget = this.chatWidgetService.getWidgetByInputUri(
+                model.uri,
+              );
+              if (!widget || !widget.viewModel) {
+                return null;
+              }
 
-            if (isAgentHostBackedWidget(widget)) {
-              return;
-            }
+              if (isAgentHostBackedWidget(widget)) {
+                return;
+              }
 
-            // regex is the opposite of `mcpPromptReplaceSpecialChars` found in `mcpTypes.ts`
-            const range = computeCompletionRanges(
-              model,
-              position,
-              /\/[\p{L}0-9_.-]*/gu,
-            );
-            if (!range) {
-              return null;
-            }
+              // regex is the opposite of `mcpPromptReplaceSpecialChars` found in `mcpTypes.ts`
+              const range = computeCompletionRanges(
+                model,
+                position,
+                /\/[\p{L}0-9_.-]*/gu,
+              );
+              if (!range) {
+                return null;
+              }
 
-            if (!isEmptyUpToCompletionWord(model, range)) {
-              // No text allowed before the completion
-              return;
-            }
+              if (!isEmptyUpToCompletionWord(model, range)) {
+                // No text allowed before the completion
+                return;
+              }
 
-            if (widget.lockedAgentId) {
-              return null;
-            }
+              if (widget.lockedAgentId) {
+                return null;
+              }
 
-            return {
-              suggestions: mcpService.servers.get().flatMap((server) =>
-                server.prompts.get().map((prompt): CompletionItem => {
-                  const label = `/mcp.${prompt.id}`;
-                  return {
-                    label: { label, description: prompt.description },
-                    command: {
-                      id: StartParameterizedPromptAction.ID,
-                      title: prompt.name,
-                      arguments: [model, server, prompt, `${label} `],
-                    },
-                    insertText: `${label} `,
-                    range,
-                    kind: CompletionItemKind.Text,
-                  };
-                }),
-              ),
-            };
+              return {
+                suggestions: mcpService.servers.get().flatMap((server) =>
+                  server.prompts.get().map((prompt): CompletionItem => {
+                    const label = `/mcp.${prompt.id}`;
+                    return {
+                      label: { label, description: prompt.description },
+                      command: {
+                        id: StartParameterizedPromptAction.ID,
+                        title: prompt.name,
+                        arguments: [model, server, prompt, `${label} `],
+                      },
+                      insertText: `${label} `,
+                      range,
+                      kind: CompletionItemKind.Text,
+                    };
+                  }),
+                ),
+              };
+            });
           },
         },
       ),
@@ -693,67 +700,71 @@ export class AgentCompletions extends Disposable {
     const subCommandProvider: CompletionItemProvider = {
       _debugDisplayName: "chatAgentSubcommand",
       triggerCharacters: [chatSubcommandLeader],
-      provideCompletionItems: async (
+      provideCompletionItems: (
         model: ITextModel,
         position: Position,
         _context: CompletionContext,
         _token: CancellationToken,
       ) => {
-        const widget = this.chatWidgetService.getWidgetByInputUri(model.uri);
-        if (!widget || !widget.viewModel) {
-          return;
-        }
+        return asPromise(() => {
+          const widget = this.chatWidgetService.getWidgetByInputUri(model.uri);
+          if (!widget || !widget.viewModel) {
+            return;
+          }
 
-        const agentHostSession = isAgentHostBackedWidget(widget);
-        if (
-          agentHostSession &&
-          (widget.location !== ChatAgentLocation.Chat ||
-            IsSessionsWindowContext.getValue(widget.scopedContextKeyService) ||
-            ChatContextKeys.inSessionsChat.getValue(
-              widget.scopedContextKeyService,
-            ))
-        ) {
-          return;
-        }
+          const agentHostSession = isAgentHostBackedWidget(widget);
+          if (
+            agentHostSession &&
+            (widget.location !== ChatAgentLocation.Chat ||
+              IsSessionsWindowContext.getValue(
+                widget.scopedContextKeyService,
+              ) ||
+              ChatContextKeys.inSessionsChat.getValue(
+                widget.scopedContextKeyService,
+              ))
+          ) {
+            return;
+          }
 
-        const range = computeCompletionRanges(
-          model,
-          position,
-          SlashCommandWord,
-        );
-        if (!range) {
-          return;
-        }
+          const range = computeCompletionRanges(
+            model,
+            position,
+            SlashCommandWord,
+          );
+          if (!range) {
+            return;
+          }
 
-        const usedAgent = this.getCurrentAgentForWidget(widget);
-        if (
-          !usedAgent ||
-          usedAgent.command ||
-          (agentHostSession &&
-            (usedAgent.agent.isCore ||
-              usedAgent.agent.isDefault ||
-              this.chatSessionsService.getChatSessionContribution(
-                usedAgent.agent.id,
-              )))
-        ) {
-          // Only one allowed
-          return;
-        }
+          const usedAgent = this.getCurrentAgentForWidget(widget);
+          if (
+            !usedAgent ||
+            usedAgent.command ||
+            (agentHostSession &&
+              (usedAgent.agent.isCore ||
+                usedAgent.agent.isDefault ||
+                this.chatSessionsService.getChatSessionContribution(
+                  usedAgent.agent.id,
+                )))
+          ) {
+            // Only one allowed
+            return;
+          }
 
-        return {
-          suggestions: usedAgent.agent.slashCommands.map(
-            (c, _i): CompletionItem => {
-              const withSlash = `/${c.name}`;
-              return {
-                label: withSlash,
-                insertText: `${withSlash} `,
-                documentation: c.description,
-                range,
-                kind: CompletionItemKind.Text, // The icons are disabled here anyway
-              };
-            },
-          ),
-        };
+          return {
+            suggestions: usedAgent.agent.slashCommands.map(
+              (c, _i): CompletionItem => {
+                const withSlash = `/${c.name}`;
+                return {
+                  label: withSlash,
+                  insertText: `${withSlash} `,
+                  documentation: c.description,
+                  range,
+                  kind: CompletionItemKind.Text, // The icons are disabled here anyway
+                };
+              },
+            ),
+          };
+        });
       },
     };
     this._register(
@@ -769,113 +780,246 @@ export class AgentCompletions extends Disposable {
         {
           _debugDisplayName: "chatAgentAndSubcommand",
           triggerCharacters: [chatAgentLeader],
-          provideCompletionItems: async (
+          provideCompletionItems: (
             model: ITextModel,
             position: Position,
             _context: CompletionContext,
             _token: CancellationToken,
           ) => {
-            const widget = this.chatWidgetService.getWidgetByInputUri(
-              model.uri,
-            );
-            const viewModel = widget?.viewModel;
-            if (!widget || !viewModel) {
-              return;
-            }
+            return asPromise(() => {
+              const widget = this.chatWidgetService.getWidgetByInputUri(
+                model.uri,
+              );
+              const viewModel = widget?.viewModel;
+              if (!widget || !viewModel) {
+                return;
+              }
 
-            const agentHostSession = isAgentHostBackedWidget(widget);
-            if (
-              agentHostSession &&
-              (widget.location !== ChatAgentLocation.Chat ||
-                IsSessionsWindowContext.getValue(
-                  widget.scopedContextKeyService,
-                ) ||
-                ChatContextKeys.inSessionsChat.getValue(
-                  widget.scopedContextKeyService,
-                ))
-            ) {
-              return;
-            }
-            if (widget.lockedAgentId && !agentHostSession) {
-              return null;
-            }
+              const agentHostSession = isAgentHostBackedWidget(widget);
+              if (
+                agentHostSession &&
+                (widget.location !== ChatAgentLocation.Chat ||
+                  IsSessionsWindowContext.getValue(
+                    widget.scopedContextKeyService,
+                  ) ||
+                  ChatContextKeys.inSessionsChat.getValue(
+                    widget.scopedContextKeyService,
+                  ))
+              ) {
+                return;
+              }
+              if (widget.lockedAgentId && !agentHostSession) {
+                return null;
+              }
 
-            const range = computeCompletionRanges(
-              model,
-              position,
-              AgentOrSlashCommandWord,
-            );
-            if (!range) {
-              return null;
-            }
+              const range = computeCompletionRanges(
+                model,
+                position,
+                AgentOrSlashCommandWord,
+              );
+              if (!range) {
+                return null;
+              }
 
-            if (!isEmptyUpToCompletionWord(model, range)) {
-              // No text allowed before the completion
-              return;
-            }
+              if (!isEmptyUpToCompletionWord(model, range)) {
+                // No text allowed before the completion
+                return;
+              }
 
-            const agents = this.chatAgentService
-              .getAgents()
-              .filter((a) => a.locations.includes(widget.location))
-              .filter((a) => !agentHostSession || (!a.isCore && !a.isDefault));
+              const agents = this.chatAgentService
+                .getAgents()
+                .filter((a) => a.locations.includes(widget.location))
+                .filter(
+                  (a) => !agentHostSession || (!a.isCore && !a.isDefault),
+                );
 
-            // Filter out chatSessions contributions for slash command completions
-            const chatSessionContributions =
-              this.chatSessionsService.getAllChatSessionContributions();
-            const chatSessionAgentIds = new Set(
-              chatSessionContributions.map((contribution) => contribution.type),
-            );
-            const agentsForSlashCommands = agents.filter(
-              (a) => !chatSessionAgentIds.has(a.id),
-            );
+              // Filter out chatSessions contributions for slash command completions
+              const chatSessionContributions =
+                this.chatSessionsService.getAllChatSessionContributions();
+              const chatSessionAgentIds = new Set(
+                chatSessionContributions.map(
+                  (contribution) => contribution.type,
+                ),
+              );
+              const agentsForSlashCommands = agents.filter(
+                (a) => !chatSessionAgentIds.has(a.id),
+              );
 
-            // When the input is only `/`, items are sorted by sortText.
-            // When typing, filterText is used to score and sort.
-            // The same list is refiltered/ranked while typing.
-            const getFilterText = (agent: IChatAgentData, command: string) => {
-              // This is hacking the filter algorithm to make @terminal /explain match worse than @workspace /explain by making its match index later in the string.
-              // When I type `/exp`, the workspace one should be sorted over the terminal one.
-              const dummyPrefix =
-                agent.id === "github.copilot.terminalPanel" ? `0000` : ``;
-              return `${chatAgentLeader}${dummyPrefix}${agent.name}.${command}`;
-            };
+              // When the input is only `/`, items are sorted by sortText.
+              // When typing, filterText is used to score and sort.
+              // The same list is refiltered/ranked while typing.
+              const getFilterText = (
+                agent: IChatAgentData,
+                command: string,
+              ) => {
+                // This is hacking the filter algorithm to make @terminal /explain match worse than @workspace /explain by making its match index later in the string.
+                // When I type `/exp`, the workspace one should be sorted over the terminal one.
+                const dummyPrefix =
+                  agent.id === "github.copilot.terminalPanel" ? `0000` : ``;
+                return `${chatAgentLeader}${dummyPrefix}${agent.name}.${command}`;
+              };
 
-            const justAgents: CompletionItem[] = agents
-              .filter((a) => !a.isDefault)
-              .filter((a) => !chatSessionAgentIds.has(a.id))
-              .map((agent) => {
-                const { label: agentLabel, isDupe } =
-                  this.getAgentCompletionDetails(agent);
-                const detail = agent.description;
+              const justAgents: CompletionItem[] = agents
+                .filter((a) => !a.isDefault)
+                .filter((a) => !chatSessionAgentIds.has(a.id))
+                .map((agent) => {
+                  const { label: agentLabel, isDupe } =
+                    this.getAgentCompletionDetails(agent);
+                  const detail = agent.description;
 
-                return {
-                  label: isDupe
-                    ? {
-                        label: agentLabel,
-                        description: agent.description,
-                        detail: ` (${agent.publisherDisplayName})`,
-                      }
-                    : agentLabel,
-                  documentation: detail,
-                  filterText: `${chatAgentLeader}${agent.name}`,
-                  insertText: `${agentLabel} `,
-                  range,
-                  kind: CompletionItemKind.Text,
-                  sortText: `${chatAgentLeader}${agent.name}`,
-                  command: {
-                    id: AssignSelectedAgentAction.ID,
-                    title: AssignSelectedAgentAction.ID,
-                    arguments: [
-                      { agent, widget } satisfies AssignSelectedAgentActionArgs,
-                    ],
-                  },
-                };
-              });
+                  return {
+                    label: isDupe
+                      ? {
+                          label: agentLabel,
+                          description: agent.description,
+                          detail: ` (${agent.publisherDisplayName})`,
+                        }
+                      : agentLabel,
+                    documentation: detail,
+                    filterText: `${chatAgentLeader}${agent.name}`,
+                    insertText: `${agentLabel} `,
+                    range,
+                    kind: CompletionItemKind.Text,
+                    sortText: `${chatAgentLeader}${agent.name}`,
+                    command: {
+                      id: AssignSelectedAgentAction.ID,
+                      title: AssignSelectedAgentAction.ID,
+                      arguments: [
+                        {
+                          agent,
+                          widget,
+                        } satisfies AssignSelectedAgentActionArgs,
+                      ],
+                    },
+                  };
+                });
 
-            return {
-              suggestions: justAgents.concat(
-                coalesce(
-                  agentsForSlashCommands.flatMap((agent) =>
+              return {
+                suggestions: justAgents.concat(
+                  coalesce(
+                    agentsForSlashCommands.flatMap((agent) =>
+                      agent.slashCommands.map((c, _i) => {
+                        if (
+                          agent.isDefault &&
+                          this.chatAgentService.getDefaultAgent(
+                            widget.location,
+                            widget.input.currentModeKind,
+                          )?.id !== agent.id
+                        ) {
+                          return;
+                        }
+
+                        const { label: agentLabel, isDupe } =
+                          this.getAgentCompletionDetails(agent);
+                        const label = `${agentLabel} ${chatSubcommandLeader}${c.name}`;
+                        const item: CompletionItem = {
+                          label: isDupe
+                            ? {
+                                label,
+                                description: c.description,
+                                detail: isDupe
+                                  ? ` (${agent.publisherDisplayName})`
+                                  : undefined,
+                              }
+                            : label,
+                          documentation: c.description,
+                          filterText: getFilterText(agent, c.name),
+                          commitCharacters: [" "],
+                          insertText: label + " ",
+                          range,
+                          kind: CompletionItemKind.Text, // The icons are disabled here anyway
+                          sortText: `x${chatAgentLeader}${agent.name}${c.name}`,
+                          command: {
+                            id: AssignSelectedAgentAction.ID,
+                            title: AssignSelectedAgentAction.ID,
+                            arguments: [
+                              {
+                                agent,
+                                widget,
+                              } satisfies AssignSelectedAgentActionArgs,
+                            ],
+                          },
+                        };
+
+                        if (agent.isDefault) {
+                          // default agent isn't mentioned nor inserted
+                          const label = `${chatSubcommandLeader}${c.name}`;
+                          item.label = label;
+                          item.insertText = `${label} `;
+                          item.documentation = c.description;
+                        }
+
+                        return item;
+                      }),
+                    ),
+                  ),
+                ),
+              };
+            });
+          },
+        },
+      ),
+    );
+
+    this._register(
+      this.languageFeaturesService.completionProvider.register(
+        { scheme: Schemas.vscodeChatInput, hasAccessToAllModels: true },
+        {
+          _debugDisplayName: "chatAgentAndSubcommand",
+          triggerCharacters: [chatSubcommandLeader],
+          provideCompletionItems: (
+            model: ITextModel,
+            position: Position,
+            _context: CompletionContext,
+            _token: CancellationToken,
+          ) => {
+            return asPromise(() => {
+              const widget = this.chatWidgetService.getWidgetByInputUri(
+                model.uri,
+              );
+              const viewModel = widget?.viewModel;
+              if (!widget || !viewModel) {
+                return;
+              }
+
+              if (isAgentHostBackedWidget(widget)) {
+                return;
+              }
+
+              if (widget.lockedAgentId) {
+                return null;
+              }
+
+              const range = computeCompletionRanges(
+                model,
+                position,
+                AgentOrSlashCommandWord,
+              );
+              if (!range) {
+                return null;
+              }
+
+              if (!isEmptyUpToCompletionWord(model, range)) {
+                // No text allowed before the completion
+                return;
+              }
+
+              const agents = this.chatAgentService
+                .getAgents()
+                .filter(
+                  (a) =>
+                    a.locations.includes(widget.location) &&
+                    a.modes.includes(widget.input.currentModeKind),
+                )
+                // Filter out chatSessions contributions for slash command completions
+                .filter(
+                  (a) =>
+                    !this.chatSessionsService.getChatSessionContribution(a.id),
+                );
+
+              return {
+                suggestions: coalesce(
+                  agents.flatMap((agent) =>
                     agent.slashCommands.map((c, _i) => {
                       if (
                         agent.isDefault &&
@@ -889,24 +1033,24 @@ export class AgentCompletions extends Disposable {
 
                       const { label: agentLabel, isDupe } =
                         this.getAgentCompletionDetails(agent);
-                      const label = `${agentLabel} ${chatSubcommandLeader}${c.name}`;
+                      const withSlash = `${chatSubcommandLeader}${c.name}`;
+                      const extraSortText =
+                        agent.id === "github.copilot.terminalPanel" ? `z` : ``;
+                      const sortText = `${chatSubcommandLeader}${extraSortText}${agent.name}${c.name}`;
                       const item: CompletionItem = {
-                        label: isDupe
-                          ? {
-                              label,
-                              description: c.description,
-                              detail: isDupe
-                                ? ` (${agent.publisherDisplayName})`
-                                : undefined,
-                            }
-                          : label,
-                        documentation: c.description,
-                        filterText: getFilterText(agent, c.name),
+                        label: {
+                          label: withSlash,
+                          description: agentLabel,
+                          detail: isDupe
+                            ? ` (${agent.publisherDisplayName})`
+                            : undefined,
+                        },
                         commitCharacters: [" "],
-                        insertText: label + " ",
+                        insertText: `${agentLabel} ${withSlash} `,
+                        documentation: `(${agentLabel}) ${c.description ?? ""}`,
                         range,
                         kind: CompletionItemKind.Text, // The icons are disabled here anyway
-                        sortText: `x${chatAgentLeader}${agent.name}${c.name}`,
+                        sortText,
                         command: {
                           id: AssignSelectedAgentAction.ID,
                           title: AssignSelectedAgentAction.ID,
@@ -931,127 +1075,8 @@ export class AgentCompletions extends Disposable {
                     }),
                   ),
                 ),
-              ),
-            };
-          },
-        },
-      ),
-    );
-
-    this._register(
-      this.languageFeaturesService.completionProvider.register(
-        { scheme: Schemas.vscodeChatInput, hasAccessToAllModels: true },
-        {
-          _debugDisplayName: "chatAgentAndSubcommand",
-          triggerCharacters: [chatSubcommandLeader],
-          provideCompletionItems: async (
-            model: ITextModel,
-            position: Position,
-            _context: CompletionContext,
-            _token: CancellationToken,
-          ) => {
-            const widget = this.chatWidgetService.getWidgetByInputUri(
-              model.uri,
-            );
-            const viewModel = widget?.viewModel;
-            if (!widget || !viewModel) {
-              return;
-            }
-
-            if (isAgentHostBackedWidget(widget)) {
-              return;
-            }
-
-            if (widget.lockedAgentId) {
-              return null;
-            }
-
-            const range = computeCompletionRanges(
-              model,
-              position,
-              AgentOrSlashCommandWord,
-            );
-            if (!range) {
-              return null;
-            }
-
-            if (!isEmptyUpToCompletionWord(model, range)) {
-              // No text allowed before the completion
-              return;
-            }
-
-            const agents = this.chatAgentService
-              .getAgents()
-              .filter(
-                (a) =>
-                  a.locations.includes(widget.location) &&
-                  a.modes.includes(widget.input.currentModeKind),
-              )
-              // Filter out chatSessions contributions for slash command completions
-              .filter(
-                (a) =>
-                  !this.chatSessionsService.getChatSessionContribution(a.id),
-              );
-
-            return {
-              suggestions: coalesce(
-                agents.flatMap((agent) =>
-                  agent.slashCommands.map((c, _i) => {
-                    if (
-                      agent.isDefault &&
-                      this.chatAgentService.getDefaultAgent(
-                        widget.location,
-                        widget.input.currentModeKind,
-                      )?.id !== agent.id
-                    ) {
-                      return;
-                    }
-
-                    const { label: agentLabel, isDupe } =
-                      this.getAgentCompletionDetails(agent);
-                    const withSlash = `${chatSubcommandLeader}${c.name}`;
-                    const extraSortText =
-                      agent.id === "github.copilot.terminalPanel" ? `z` : ``;
-                    const sortText = `${chatSubcommandLeader}${extraSortText}${agent.name}${c.name}`;
-                    const item: CompletionItem = {
-                      label: {
-                        label: withSlash,
-                        description: agentLabel,
-                        detail: isDupe
-                          ? ` (${agent.publisherDisplayName})`
-                          : undefined,
-                      },
-                      commitCharacters: [" "],
-                      insertText: `${agentLabel} ${withSlash} `,
-                      documentation: `(${agentLabel}) ${c.description ?? ""}`,
-                      range,
-                      kind: CompletionItemKind.Text, // The icons are disabled here anyway
-                      sortText,
-                      command: {
-                        id: AssignSelectedAgentAction.ID,
-                        title: AssignSelectedAgentAction.ID,
-                        arguments: [
-                          {
-                            agent,
-                            widget,
-                          } satisfies AssignSelectedAgentActionArgs,
-                        ],
-                      },
-                    };
-
-                    if (agent.isDefault) {
-                      // default agent isn't mentioned nor inserted
-                      const label = `${chatSubcommandLeader}${c.name}`;
-                      item.label = label;
-                      item.insertText = `${label} `;
-                      item.documentation = c.description;
-                    }
-
-                    return item;
-                  }),
-                ),
-              ),
-            };
+              };
+            });
           },
         },
       ),
@@ -1063,69 +1088,71 @@ export class AgentCompletions extends Disposable {
         {
           _debugDisplayName: "installChatExtensions",
           triggerCharacters: [chatAgentLeader],
-          provideCompletionItems: async (
+          provideCompletionItems: (
             model: ITextModel,
             position: Position,
             _context: CompletionContext,
             _token: CancellationToken,
           ) => {
-            if (!model.getLineContent(1).startsWith(chatAgentLeader)) {
-              return;
-            }
+            return asPromise(() => {
+              if (!model.getLineContent(1).startsWith(chatAgentLeader)) {
+                return;
+              }
 
-            const widget = this.chatWidgetService.getWidgetByInputUri(
-              model.uri,
-            );
-            if (
-              widget?.location !== ChatAgentLocation.Chat ||
-              widget.input.currentModeKind !== ChatModeKind.Ask
-            ) {
-              return;
-            }
+              const widget = this.chatWidgetService.getWidgetByInputUri(
+                model.uri,
+              );
+              if (
+                widget?.location !== ChatAgentLocation.Chat ||
+                widget.input.currentModeKind !== ChatModeKind.Ask
+              ) {
+                return;
+              }
 
-            if (isAgentHostBackedWidget(widget)) {
-              return;
-            }
+              if (isAgentHostBackedWidget(widget)) {
+                return;
+              }
 
-            if (widget.lockedAgentId) {
-              return null;
-            }
+              if (widget.lockedAgentId) {
+                return null;
+              }
 
-            const range = computeCompletionRanges(
-              model,
-              position,
-              AgentOrSlashCommandWord,
-            );
-            if (!range) {
-              return;
-            }
+              const range = computeCompletionRanges(
+                model,
+                position,
+                AgentOrSlashCommandWord,
+              );
+              if (!range) {
+                return;
+              }
 
-            if (!isEmptyUpToCompletionWord(model, range)) {
-              // No text allowed before the completion
-              return;
-            }
+              if (!isEmptyUpToCompletionWord(model, range)) {
+                // No text allowed before the completion
+                return;
+              }
 
-            const label = localize(
-              "installLabel",
-              "Install Chat Extensions...",
-            );
-            const item: CompletionItem = {
-              label,
-              insertText: "",
-              range,
-              kind: CompletionItemKind.Text, // The icons are disabled here anyway
-              command: {
-                id: "workbench.extensions.search",
-                title: "",
-                arguments: ["@tag:chat-participant"],
-              },
-              filterText: chatAgentLeader + label,
-              sortText: "zzz",
-            };
+              const label = localize(
+                "installLabel",
+                "Install Chat Extensions...",
+              );
+              const item: CompletionItem = {
+                label,
+                insertText: "",
+                range,
+                kind: CompletionItemKind.Text, // The icons are disabled here anyway
+                command: {
+                  id: "workbench.extensions.search",
+                  title: "",
+                  arguments: ["@tag:chat-participant"],
+                },
+                filterText: chatAgentLeader + label,
+                sortText: "zzz",
+              };
 
-            return {
-              suggestions: [item],
-            };
+              return {
+                suggestions: [item],
+              };
+            });
           },
         },
       ),
@@ -1212,17 +1239,19 @@ class AssignSelectedAgentAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor, ...args: unknown[]) {
-    const arg = args[0] as AssignSelectedAgentActionArgs | undefined;
-    if (!arg || !arg.widget || !arg.agent) {
-      return;
-    }
+  run(accessor: ServicesAccessor, ...args: unknown[]) {
+    return asPromise(() => {
+      const arg = args[0] as AssignSelectedAgentActionArgs | undefined;
+      if (!arg || !arg.widget || !arg.agent) {
+        return;
+      }
 
-    if (!arg.agent.modes.includes(arg.widget.input.currentModeKind)) {
-      arg.widget.input.setChatMode(arg.agent.modes[0]);
-    }
+      if (!arg.agent.modes.includes(arg.widget.input.currentModeKind)) {
+        arg.widget.input.setChatMode(arg.agent.modes[0]);
+      }
 
-    arg.widget.lastSelectedAgent = arg.agent;
+      arg.widget.lastSelectedAgent = arg.agent;
+    });
   }
 }
 registerAction2(AssignSelectedAgentAction);
@@ -1674,7 +1703,7 @@ export class BuiltinDynamicCompletions extends Disposable {
     // Symbol completions
     this.registerVariableCompletions(
       "symbol",
-      ({ widget, range, position, model }, token) => {
+      ({ widget, position, model }, token) => {
         if (!widget.supportsFileReferences) {
           return null;
         }
@@ -2232,122 +2261,124 @@ class ToolCompletions extends Disposable {
         {
           _debugDisplayName: "chatVariables",
           triggerCharacters: [chatVariableLeader, chatAgentLeader],
-          provideCompletionItems: async (
+          provideCompletionItems: (
             model: ITextModel,
             position: Position,
             _context: CompletionContext,
             _token: CancellationToken,
           ) => {
-            const widget = this.chatWidgetService.getWidgetByInputUri(
-              model.uri,
-            );
-            if (!widget) {
-              return null;
-            }
-
-            if (isAgentHostBackedWidget(widget)) {
-              // Agent-host sessions delegate completions to the host
-              // process via `AgentHostInputCompletions`.
-              return null;
-            }
-
-            // If locked to an agent that doesn't support tool attachments, skip
-            if (widget.lockedAgentId) {
-              const agent = this.chatAgentService.getAgent(
-                widget.lockedAgentId,
+            return asPromise(() => {
+              const widget = this.chatWidgetService.getWidgetByInputUri(
+                model.uri,
               );
-              if (agent && !agent.capabilities?.supportsToolAttachments) {
+              if (!widget) {
                 return null;
               }
-            }
 
-            const range = computeCompletionRanges(
-              model,
-              position,
-              ToolCompletions.VariableNameDef,
-              true,
-            );
-            if (!range) {
-              return null;
-            }
-
-            const usedNames = new Set<string>();
-            for (const part of widget.parsedInput.parts) {
-              if (part instanceof ChatRequestToolPart) {
-                usedNames.add(part.toolName);
-              } else if (part instanceof ChatRequestToolSetPart) {
-                usedNames.add(part.name);
-              }
-            }
-
-            const typedLeader =
-              range.varWord?.word?.charAt(0) === chatAgentLeader
-                ? chatAgentLeader
-                : chatVariableLeader;
-            const pattern = range.varWord?.word
-              ? range.varWord.word.toLowerCase().slice(1)
-              : "";
-            const suggestions: CompletionItem[] = [];
-
-            const iter = widget.input.selectedToolsModel.entriesMap.get();
-
-            for (const [item, enabled] of iter) {
-              if (!enabled) {
-                continue;
+              if (isAgentHostBackedWidget(widget)) {
+                // Agent-host sessions delegate completions to the host
+                // process via `AgentHostInputCompletions`.
+                return null;
               }
 
-              let detail: string | undefined;
-              let documentation: string | undefined;
-
-              let name: string;
-              if (isToolSet(item)) {
-                detail = item.description;
-                name = item.referenceName;
-              } else {
-                const source = item.source;
-                detail = localize(
-                  "tool_source_completion",
-                  "{0}: {1}",
-                  source.label,
-                  item.displayName,
+              // If locked to an agent that doesn't support tool attachments, skip
+              if (widget.lockedAgentId) {
+                const agent = this.chatAgentService.getAgent(
+                  widget.lockedAgentId,
                 );
-                name = item.toolReferenceName ?? item.displayName;
-                documentation = item.userDescription ?? item.modelDescription;
-              }
-
-              if (usedNames.has(name)) {
-                continue;
-              }
-
-              if (pattern) {
-                const lowerName = name.toLowerCase();
-                if (
-                  !isPatternInWord(
-                    pattern,
-                    0,
-                    pattern.length,
-                    lowerName,
-                    0,
-                    lowerName.length,
-                  )
-                ) {
-                  continue;
+                if (agent && !agent.capabilities?.supportsToolAttachments) {
+                  return null;
                 }
               }
 
-              const withLeader = `${typedLeader}${name}`;
-              suggestions.push({
-                label: withLeader,
-                range,
-                detail,
-                documentation,
-                filterText: `${typedLeader}${name}`,
-                insertText: withLeader + " ",
-                kind: CompletionItemKind.Tool,
-              });
-            }
+              const range = computeCompletionRanges(
+                model,
+                position,
+                ToolCompletions.VariableNameDef,
+                true,
+              );
+              if (!range) {
+                return null;
+              }
 
-            return { suggestions };
+              const usedNames = new Set<string>();
+              for (const part of widget.parsedInput.parts) {
+                if (part instanceof ChatRequestToolPart) {
+                  usedNames.add(part.toolName);
+                } else if (part instanceof ChatRequestToolSetPart) {
+                  usedNames.add(part.name);
+                }
+              }
+
+              const typedLeader =
+                range.varWord?.word?.charAt(0) === chatAgentLeader
+                  ? chatAgentLeader
+                  : chatVariableLeader;
+              const pattern = range.varWord?.word
+                ? range.varWord.word.toLowerCase().slice(1)
+                : "";
+              const suggestions: CompletionItem[] = [];
+
+              const iter = widget.input.selectedToolsModel.entriesMap.get();
+
+              for (const [item, enabled] of iter) {
+                if (!enabled) {
+                  continue;
+                }
+
+                let detail: string | undefined;
+                let documentation: string | undefined;
+
+                let name: string;
+                if (isToolSet(item)) {
+                  detail = item.description;
+                  name = item.referenceName;
+                } else {
+                  const source = item.source;
+                  detail = localize(
+                    "tool_source_completion",
+                    "{0}: {1}",
+                    source.label,
+                    item.displayName,
+                  );
+                  name = item.toolReferenceName ?? item.displayName;
+                  documentation = item.userDescription ?? item.modelDescription;
+                }
+
+                if (usedNames.has(name)) {
+                  continue;
+                }
+
+                if (pattern) {
+                  const lowerName = name.toLowerCase();
+                  if (
+                    !isPatternInWord(
+                      pattern,
+                      0,
+                      pattern.length,
+                      lowerName,
+                      0,
+                      lowerName.length,
+                    )
+                  ) {
+                    continue;
+                  }
+                }
+
+                const withLeader = `${typedLeader}${name}`;
+                suggestions.push({
+                  label: withLeader,
+                  range,
+                  detail,
+                  documentation,
+                  filterText: `${typedLeader}${name}`,
+                  insertText: withLeader + " ",
+                  kind: CompletionItemKind.Tool,
+                });
+              }
+
+              return { suggestions };
+            });
           },
         },
       ),

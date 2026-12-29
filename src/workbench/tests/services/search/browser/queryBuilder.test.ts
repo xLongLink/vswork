@@ -1577,7 +1577,8 @@ export function assertEqualSearchPathResults(
  * Recursively delete all undefined property values from the search query, to make it easier to
  * assert.deepStrictEqual with some expected object.
  */
-export function cleanUndefinedQueryValues(q: any): void {
+export function cleanUndefinedQueryValues(query: unknown): unknown {
+  const q = query as Record<string, unknown>;
   for (const key in q) {
     if (q[key] === undefined) {
       delete q[key];

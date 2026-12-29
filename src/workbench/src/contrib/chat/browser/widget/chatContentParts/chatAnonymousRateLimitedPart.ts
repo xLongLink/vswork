@@ -33,7 +33,7 @@ export class ChatAnonymousRateLimitedPart
     private readonly content: IChatErrorDetailsPart,
     @ICommandService commandService: ICommandService,
     @ITelemetryService telemetryService: ITelemetryService,
-    @IChatEntitlementService chatEntitlementService: IChatEntitlementService,
+    @IChatEntitlementService _chatEntitlementService: IChatEntitlementService,
   ) {
     super();
 

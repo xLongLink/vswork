@@ -8,16 +8,16 @@ import {
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
 
-export class LazyPromise implements Promise<any> {
-  private _actual: Promise<any> | null;
-  private _actualOk: ((value?: any) => any) | null;
-  private _actualErr: ((err?: any) => any) | null;
+export class LazyPromise implements Promise<unknown> {
+  private _actual: Promise<unknown> | null;
+  private _actualOk: ((value?: unknown) => void) | null;
+  private _actualErr: ((err?: unknown) => void) | null;
 
   private _hasValue: boolean;
-  private _value: any;
+  private _value: unknown;
 
   protected _hasErr: boolean;
-  protected _err: any;
+  protected _err: unknown;
 
   constructor() {
     this._actual = null;
@@ -30,12 +30,12 @@ export class LazyPromise implements Promise<any> {
   }
 
   get [Symbol.toStringTag](): string {
-    return this.toString();
+    return this.toString.call(this);
   }
 
-  private _ensureActual(): Promise<any> {
+  private _ensureActual(): Promise<unknown> {
     if (!this._actual) {
-      this._actual = new Promise<any>((c, e) => {
+      this._actual = new Promise<unknown>((c, e) => {
         this._actualOk = c;
         this._actualErr = e;
 
@@ -51,7 +51,7 @@ export class LazyPromise implements Promise<any> {
     return this._actual;
   }
 
-  public resolveOk(value: any): void {
+  public resolveOk(value: unknown): void {
     if (this._hasValue || this._hasErr) {
       return;
     }
@@ -64,7 +64,7 @@ export class LazyPromise implements Promise<any> {
     }
   }
 
-  public resolveErr(err: any): void {
+  public resolveErr(err: unknown): void {
     if (this._hasValue || this._hasErr) {
       return;
     }
@@ -81,15 +81,20 @@ export class LazyPromise implements Promise<any> {
     }
   }
 
-  public then(success: any, error: any): any {
+  public then<TResult1 = unknown, TResult2 = never>(
+    success?: ((value: unknown) => TResult1 | PromiseLike<TResult1>) | null,
+    error?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
+  ): Promise<TResult1 | TResult2> {
     return this._ensureActual().then(success, error);
   }
 
-  public catch(error: any): any {
+  public catch<TResult = never>(
+    error?: ((reason: unknown) => TResult | PromiseLike<TResult>) | null,
+  ): Promise<unknown> {
     return this._ensureActual().then(undefined, error);
   }
 
-  public finally(callback: () => void): any {
+  public finally(callback: () => void): Promise<unknown> {
     return this._ensureActual().finally(callback);
   }
 }

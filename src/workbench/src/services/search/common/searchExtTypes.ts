@@ -33,12 +33,12 @@ export class Position {
   }
   translate(lineDelta?: number, characterDelta?: number): Position;
   translate(change: { lineDelta?: number; characterDelta?: number }): Position;
-  translate(_?: any, _2?: any): Position {
+  translate(_?: unknown, _2?: unknown): Position {
     return new Position(0, 0);
   }
   with(line?: number, character?: number): Position;
   with(change: { line?: number; character?: number }): Position;
-  with(_: any): Position {
+  with(_: unknown): Position {
     return new Position(0, 0);
   }
 }
@@ -74,7 +74,7 @@ export class Range {
 
   with(start?: Position, end?: Position): Range;
   with(change: { start?: Position; end?: Position }): Range;
-  with(_: any): Range {
+  with(_: unknown): Range {
     return new Range(0, 0, 0, 0);
   }
 }

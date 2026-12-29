@@ -3,13 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   IDisposable,
   combinedDisposable,
   toDisposable,
 } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
 import {
@@ -89,7 +90,7 @@ class UserTrustedExtensionIdStorage {
     );
 
     try {
-      return JSON.parse(userTrustedExtensionIdsJson);
+      return JSON.parse(userTrustedExtensionIdsJson) as string[];
     } catch {
       return [];
     }
@@ -205,9 +206,12 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
     );
     if (urlToHandleValue) {
       this.storageService.remove(URL_TO_HANDLE, StorageScope.WORKSPACE);
-      this.handleURL(URI.revive(JSON.parse(urlToHandleValue)), {
-        trusted: true,
-      })?.catch(onUnexpectedError);
+      this.handleURL(
+        URI.revive(JSON.parse(urlToHandleValue) as UriComponents),
+        {
+          trusted: true,
+        },
+      )?.catch(onUnexpectedError);
     }
 
     const cache = ExtensionUrlBootstrapHandler.cache;
@@ -420,7 +424,7 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
       );
     } catch (error) {
       if (!isCancellationError(error)) {
-        this.notificationService.error(error);
+        this.notificationService.error(error as Error);
       }
       return;
     }
@@ -486,7 +490,7 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
   }
 
   private getConfirmedTrustedExtensionIdsFromConfiguration(): Array<string> {
-    const trustedExtensionIds = this.configurationService.getValue(
+    const trustedExtensionIds = this.configurationService.getValue<string[]>(
       USER_TRUSTED_EXTENSIONS_CONFIGURATION_KEY,
     );
 
@@ -534,13 +538,15 @@ class ExtensionUrlBootstrapHandler
     ExtensionUrlBootstrapHandler.disposable = urlService.registerHandler(this);
   }
 
-  async handleURL(uri: URI, options?: IOpenURLOptions): Promise<boolean> {
-    if (!isExtensionId(uri.authority)) {
-      return false;
-    }
+  handleURL(uri: URI, options?: IOpenURLOptions): Promise<boolean> {
+    return asPromise(() => {
+      if (!isExtensionId(uri.authority)) {
+        return false;
+      }
 
-    ExtensionUrlBootstrapHandler._cache.push([uri, options]);
-    return true;
+      ExtensionUrlBootstrapHandler._cache.push([uri, options]);
+      return true;
+    });
   }
 }
 

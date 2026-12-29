@@ -389,7 +389,7 @@ suite("writePluginToDisk", () => {
 
   async function readJson(uri: URI): Promise<Record<string, unknown>> {
     const content = await fileService.readFile(uri);
-    return JSON.parse(content.value.toString());
+    return JSON.parse(content.value.toString()) as Record<string, unknown>;
   }
 
   test("creates an Agent Plugins 1.0 manifest", async () => {
@@ -1055,7 +1055,9 @@ suite("updateMarketplaceIfNeeded", () => {
     const content = await fileService.readFile(
       URI.joinPath(root, "marketplace.json"),
     );
-    const result = JSON.parse(content.value.toString());
+    const result = JSON.parse(content.value.toString()) as {
+      plugins: unknown[];
+    };
     assert.deepStrictEqual(result.plugins, [
       { name: "existing", source: "./existing/" },
       { name: "new-plugin", source: "./new-plugin/" },
@@ -1073,7 +1075,9 @@ suite("updateMarketplaceIfNeeded", () => {
     const content = await fileService.readFile(
       URI.joinPath(root, "marketplace.json"),
     );
-    const result = JSON.parse(content.value.toString());
+    const result = JSON.parse(content.value.toString()) as {
+      plugins: unknown[];
+    };
     assert.deepStrictEqual(result.plugins, [
       { name: "my-plugin", source: "./my-plugin/" },
     ]);
@@ -1091,7 +1095,9 @@ suite("updateMarketplaceIfNeeded", () => {
     const content = await fileService.readFile(
       URI.joinPath(root, ".plugin", "marketplace.json"),
     );
-    const result = JSON.parse(content.value.toString());
+    const result = JSON.parse(content.value.toString()) as {
+      plugins: unknown[];
+    };
     assert.deepStrictEqual(result.plugins, [
       { name: "my-plugin", source: "./my-plugin/" },
     ]);
@@ -1119,7 +1125,9 @@ suite("updateMarketplaceIfNeeded", () => {
     const content = await fileService.readFile(
       URI.joinPath(root, "marketplace.json"),
     );
-    const result = JSON.parse(content.value.toString());
+    const result = JSON.parse(content.value.toString()) as {
+      plugins: unknown[];
+    };
     assert.deepStrictEqual(result.plugins, [
       { name: "my-plugin", source: "./my-plugin/" },
     ]);

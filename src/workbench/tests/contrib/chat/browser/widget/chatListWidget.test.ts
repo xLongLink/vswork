@@ -889,23 +889,20 @@ suite("ChatListWidget", () => {
       setValue: (text: string) => editor.setValue(text),
       focus: () => editor.focus(),
     };
-    const chatWidget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      {
-        _viewModel: viewModel,
-        listWidget: widget,
-        inputContainer,
-        _editingDisposables: disposables.add(
-          new MutableDisposable<DisposableStore>(),
-        ),
-        _editingAutoScrollHold: disposables.add(
-          new MutableDisposable<IDisposable>(),
-        ),
-        getContrib: () => undefined,
-        createInlineInput: (item: IChatListItemTemplate) =>
-          item.requestTimestampContainer.before(inputContainer),
-      },
-    );
+    const chatWidget = Object.assign(Object.create(ChatWidget.prototype), {
+      _viewModel: viewModel,
+      listWidget: widget,
+      inputContainer,
+      _editingDisposables: disposables.add(
+        new MutableDisposable<DisposableStore>(),
+      ),
+      _editingAutoScrollHold: disposables.add(
+        new MutableDisposable<IDisposable>(),
+      ),
+      getContrib: () => undefined,
+      createInlineInput: (item: IChatListItemTemplate) =>
+        item.requestTimestampContainer.before(inputContainer),
+    }) as ChatWidget;
     Object.defineProperties(chatWidget, {
       inlineInputPart: { value: input },
       inputPart: {
@@ -3433,10 +3430,9 @@ suite("ChatListWidget", () => {
       ),
     );
     // Hosts save and restore the view state through ChatWidget, around binding a new view model for each chat.
-    const chatWidget: ChatWidget = Object.assign(
-      Object.create(ChatWidget.prototype),
-      { listWidget: widget },
-    );
+    const chatWidget = Object.assign(Object.create(ChatWidget.prototype), {
+      listWidget: widget,
+    }) as ChatWidget;
     let bound: ChatViewModel = viewModel;
     // Like ChatWidget.setModel: the outgoing view model is disposed, which empties the list, then a new one is bound.
     const switchTo = (target: ChatModel) => {
@@ -5490,7 +5486,7 @@ suite("ChatListWidget", () => {
       const { container, widget, model, row, bubble } =
         await createTranscript();
       const boundsReads = sinon.spy(bubble, "getBoundingClientRect");
-      const heightReads = sinon.spy(row, "offsetHeight", ["get"]).get;
+      const heightSpy = sinon.spy(row, "offsetHeight", ["get"]);
       const scrollTop = widget.scrollTop;
       const editors = [...widget.editorsInUse()];
       widget.stickyScrollDomNode?.focus();
@@ -5510,7 +5506,7 @@ suite("ChatListWidget", () => {
           ),
           requests: model.getRequests().length,
           boundsReads: boundsReads.callCount,
-          heightReads: heightReads.callCount,
+          heightReads: heightSpy.get.callCount,
         },
         {
           sameRow: true,

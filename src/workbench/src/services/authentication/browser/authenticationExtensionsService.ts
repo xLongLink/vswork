@@ -718,7 +718,7 @@ export class AuthenticationExtensionsService
                 { ...options, account },
               );
             } catch (e) {
-              reject(e);
+              reject(e as Error);
               return;
             }
           }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -65,7 +66,7 @@ export class ExtensionsResourceInitializer implements IProfileResourceInitialize
   ) {}
 
   async initialize(content: string): Promise<void> {
-    const profileExtensions: IProfileExtension[] = JSON.parse(content);
+    const profileExtensions = JSON.parse(content) as IProfileExtension[];
     const installedExtensions =
       await this.extensionManagementService.getInstalled(
         undefined,
@@ -404,8 +405,8 @@ export class ExtensionsResource implements IProfileResource {
     );
     const extensionsToDisable = await this.withProfileScopedServices(
       from,
-      async (extensionEnablementService) =>
-        extensionEnablementService.getDisabledExtensions(),
+      (extensionEnablementService) =>
+        Promise.resolve(extensionEnablementService.getDisabledExtensions()),
     );
     if (disableExtensions) {
       const extensions = await this.extensionManagementService.getInstalled(
@@ -488,8 +489,10 @@ export class ExtensionsResource implements IProfileResource {
     );
   }
 
-  async getProfileExtensions(content: string): Promise<IProfileExtension[]> {
-    return JSON.parse(content);
+  getProfileExtensions(content: string): Promise<IProfileExtension[]> {
+    return asPromise(() => {
+      return JSON.parse(content) as IProfileExtension[];
+    });
   }
 
   private async withProfileScopedServices<T>(
@@ -538,7 +541,7 @@ export abstract class ExtensionsResourceTreeItem implements IProfileResourceTree
         b.displayName ?? b.identifier.id,
       ),
     );
-    const that = this;
+    const { excludedExtensions } = this;
     return extensions.map<IProfileResourceChildTreeItem & IProfileExtension>(
       (e) => ({
         ...e,
@@ -549,18 +552,16 @@ export abstract class ExtensionsResourceTreeItem implements IProfileResourceTree
           ? localize("all profiles and disabled", "All Profiles")
           : undefined,
         collapsibleState: TreeItemCollapsibleState.None,
-        checkbox: that.checkbox
+        checkbox: this.checkbox
           ? {
               get isChecked() {
-                return !that.excludedExtensions.has(
-                  e.identifier.id.toLowerCase(),
-                );
+                return !excludedExtensions.has(e.identifier.id.toLowerCase());
               },
               set isChecked(value: boolean) {
                 if (value) {
-                  that.excludedExtensions.delete(e.identifier.id.toLowerCase());
+                  excludedExtensions.delete(e.identifier.id.toLowerCase());
                 } else {
-                  that.excludedExtensions.add(e.identifier.id.toLowerCase());
+                  excludedExtensions.add(e.identifier.id.toLowerCase());
                 }
               },
               tooltip: localize(

@@ -66,7 +66,7 @@ export interface IChatCollapsibleIODataPart {
 export type ChatCollapsibleIOPart =
   IChatCollapsibleIOCodePart | IChatCollapsibleIODataPart;
 
-export interface IChatCollapsibleInputData extends IChatCollapsibleIOCodePart {}
+export type IChatCollapsibleInputData = IChatCollapsibleIOCodePart;
 export interface IChatCollapsibleOutputData {
   parts: ChatCollapsibleIOPart[];
   showCollapsedResources?: boolean;

@@ -138,7 +138,7 @@ export class AuthenticationMcpUsageService
     let usages: IAuthenticationMcpUsage[] = [];
     if (storedUsages) {
       try {
-        usages = JSON.parse(storedUsages);
+        usages = JSON.parse(storedUsages) as IAuthenticationMcpUsage[];
       } catch {
         // ignore
       }
@@ -201,7 +201,7 @@ export class AuthenticationMcpUsageService
         }
       }
     } catch (e) {
-      this._logService.error(e);
+      this._logService.error(e as Error);
     }
   }
 }

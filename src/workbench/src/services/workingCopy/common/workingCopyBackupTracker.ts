@@ -282,7 +282,7 @@ export abstract class WorkingCopyBackupTracker extends Disposable {
               );
             }
           } catch (error) {
-            this.logService.error(error);
+            this.logService.error(error as Error);
           }
         }
 
@@ -383,7 +383,7 @@ export abstract class WorkingCopyBackupTracker extends Disposable {
         cts.token,
       );
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error as Error);
     }
 
     // Clear disposable unless we got canceled which would

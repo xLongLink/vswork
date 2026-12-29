@@ -7,6 +7,7 @@ import * as dom from "@vswork/core/browser/dom.js";
 import { IMouseWheelEvent } from "@vswork/core/browser/mouseEvent.js";
 import { softAssertNever } from "@vswork/core/common/assert.js";
 import {
+  asPromise,
   DeferredPromise,
   disposableTimeout,
 } from "@vswork/core/common/async.js";
@@ -1090,84 +1091,88 @@ export class ChatMcpAppModel
   /**
    * Handles the ui/initialize request from the MCP App View.
    */
-  private async _handleInitialize(
+  private _handleInitialize(
     params: McpApps.McpUiInitializeRequest["params"],
   ): Promise<McpApps.McpUiInitializeResult> {
-    // Apps that don't declare display modes may be switched to any mode the host supports.
-    this._availableDisplayModes.set(
-      params.appCapabilities?.availableDisplayModes ?? ["inline", "fullscreen"],
-      undefined,
-    );
-    this._appTitle = params.appInfo.title ?? params.appInfo.name;
-    this._announcedCapabilities = true;
-    this._appProvidesTools =
-      this.renderData.kind === "agentHost" &&
-      params.appCapabilities?.tools !== undefined;
+    return asPromise(() => {
+      // Apps that don't declare display modes may be switched to any mode the host supports.
+      this._availableDisplayModes.set(
+        params.appCapabilities?.availableDisplayModes ?? [
+          "inline",
+          "fullscreen",
+        ],
+        undefined,
+      );
+      this._appTitle = params.appInfo.title ?? params.appInfo.name;
+      this._announcedCapabilities = true;
+      this._appProvidesTools =
+        this.renderData.kind === "agentHost" &&
+        params.appCapabilities?.tools !== undefined;
 
-    // "Host MUST send this notification with the complete tool arguments after the Guest UI's initialize request completes"
-    // Cast to `any` due to https://github.com/modelcontextprotocol/ext-apps/issues/197
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let args: any;
-    try {
-      args = JSON.parse(this.renderData.input);
-    } catch {
-      args = this.renderData.input;
-    }
+      // "Host MUST send this notification with the complete tool arguments after the Guest UI's initialize request completes"
+      // The input can also be plain text: https://github.com/modelcontextprotocol/ext-apps/issues/197
+      let args: unknown;
+      try {
+        args = JSON.parse(this.renderData.input);
+      } catch {
+        args = this.renderData.input;
+      }
 
-    const timeout = this._appDisposables.add(
-      disposableTimeout(
-        handleAsync(async () => {
-          this._appDisposables.delete(timeout);
-          await this._sendNotification({
-            method: "ui/notifications/tool-input",
-            params: { arguments: args },
-          });
+      const timeout = this._appDisposables.add(
+        disposableTimeout(
+          handleAsync(async () => {
+            this._appDisposables.delete(timeout);
+            await this._sendNotification({
+              method: "ui/notifications/tool-input",
+              params: { arguments: args as Record<string, unknown> },
+            });
 
-          if (this.toolInvocation.kind === "toolInvocationSerialized") {
-            this._sendToolResult(this.toolInvocation.resultDetails);
-          } else if (this.toolInvocation.kind === "toolInvocation") {
-            const invocation = this.toolInvocation;
-            this._appDisposables.add(
-              autorunSelfDisposable((reader) => {
-                const state = invocation.state.read(reader);
-                if (state.type === IChatToolInvocation.StateKind.Completed) {
-                  this._sendToolResult(state.resultDetails);
-                  reader.dispose();
-                }
-              }),
-            );
-          }
-        }),
-      ),
-    );
+            if (this.toolInvocation.kind === "toolInvocationSerialized") {
+              this._sendToolResult(this.toolInvocation.resultDetails);
+            } else if (this.toolInvocation.kind === "toolInvocation") {
+              const invocation = this.toolInvocation;
+              this._appDisposables.add(
+                autorunSelfDisposable((reader) => {
+                  const state = invocation.state.read(reader);
+                  if (state.type === IChatToolInvocation.StateKind.Completed) {
+                    this._sendToolResult(state.resultDetails);
+                    reader.dispose();
+                  }
+                }),
+              );
+            }
+          }),
+        ),
+      );
 
-    return {
-      protocolVersion: McpApps.LATEST_PROTOCOL_VERSION,
-      hostInfo: {
-        name: this._productService.nameLong,
-        version: this._productService.version,
-      },
-      hostCapabilities: {
-        openLinks: {},
-        message: { text: {}, image: {}, resourceLink: {} },
-        serverTools: { listChanged: true },
-        serverResources: { listChanged: true },
-        logging: {},
-        sandbox: {
-          csp: this._latestCsp,
-          permissions: { clipboardWrite: {} },
+      return {
+        protocolVersion: McpApps.LATEST_PROTOCOL_VERSION,
+        hostInfo: {
+          name: this._productService.nameLong,
+          version: this._productService.version,
         },
-        updateModelContext: {
-          audio: {},
-          image: {},
-          resourceLink: {},
-          resource: {},
-          structuredContent: {},
+        hostCapabilities: {
+          openLinks: {},
+          message: { text: {}, image: {}, resourceLink: {} },
+          serverTools: { listChanged: true },
+          serverResources: { listChanged: true },
+          logging: {},
+          sandbox: {
+            csp: this._latestCsp,
+            permissions: { clipboardWrite: {} },
+          },
+          updateModelContext: {
+            audio: {},
+            image: {},
+            resourceLink: {},
+            resource: {},
+            structuredContent: {},
+          },
+          downloadFile: {},
         },
-        downloadFile: {},
-      },
-      hostContext: this.hostContext.get(),
-    } satisfies Required<McpApps.McpUiInitializeResult>;
+        hostContext: this.hostContext.get(),
+      } satisfies Required<McpApps.McpUiInitializeResult>;
+    });
   }
 
   /**
@@ -1243,126 +1248,130 @@ export class ChatMcpAppModel
     }
   }
 
-  private async _handleUiMessage(
+  private _handleUiMessage(
     params: McpApps.McpUiMessageRequest["params"],
   ): Promise<McpApps.McpUiMessageResult> {
-    const widget = this._chatWidgetService.getWidgetBySessionResource(
-      this.renderData.sessionResource,
-    );
-    if (!widget) {
-      return { isError: true };
-    }
+    return asPromise(() => {
+      const widget = this._chatWidgetService.getWidgetBySessionResource(
+        this.renderData.sessionResource,
+      );
+      if (!widget) {
+        return { isError: true };
+      }
 
-    if (!isFalsyOrWhitespace(widget.getInput())) {
-      return { isError: true };
-    }
+      if (!isFalsyOrWhitespace(widget.getInput())) {
+        return { isError: true };
+      }
 
-    widget.setInput(
-      params.content
-        .filter((c) => c.type === "text")
-        .map((c) => c.text)
-        .join("\n\n"),
-    );
-    widget.attachmentModel.clearAndSetContext(
-      ...params.content
-        .map((c, i): IChatRequestVariableEntry | undefined => {
-          const id = `mcpui-${i}-${Date.now()}`;
-          if (c.type === "image") {
-            return {
-              kind: "image",
-              value: decodeBase64(c.data).buffer,
-              id,
-              name: "Image",
-            };
-          } else if (c.type === "resource_link") {
-            const uri = this._resolveServerResourceUri(c.uri);
-            return { kind: "file", value: uri, id, name: basename(uri) };
-          } else {
-            return undefined;
-          }
-        })
-        .filter(isDefined),
-    );
-    widget.focusInput();
+      widget.setInput(
+        params.content
+          .filter((c) => c.type === "text")
+          .map((c) => c.text)
+          .join("\n\n"),
+      );
+      widget.attachmentModel.clearAndSetContext(
+        ...params.content
+          .map((c, i): IChatRequestVariableEntry | undefined => {
+            const id = `mcpui-${i}-${Date.now()}`;
+            if (c.type === "image") {
+              return {
+                kind: "image",
+                value: decodeBase64(c.data).buffer,
+                id,
+                name: "Image",
+              };
+            } else if (c.type === "resource_link") {
+              const uri = this._resolveServerResourceUri(c.uri);
+              return { kind: "file", value: uri, id, name: basename(uri) };
+            } else {
+              return undefined;
+            }
+          })
+          .filter(isDefined),
+      );
+      widget.focusInput();
 
-    return { isError: false };
+      return { isError: false };
+    });
   }
 
-  private async _handleUpdateModelContext(
+  private _handleUpdateModelContext(
     params: McpApps.McpUiUpdateModelContextRequest["params"],
   ): Promise<MCP.EmptyResult> {
-    const widget = this._chatWidgetService.getWidgetBySessionResource(
-      this.renderData.sessionResource,
-    );
-    if (!widget) {
-      return {};
-    }
+    return asPromise(() => {
+      const widget = this._chatWidgetService.getWidgetBySessionResource(
+        this.renderData.sessionResource,
+      );
+      if (!widget) {
+        return {};
+      }
 
-    const idPrefix = `mcpui-context-${hash(this._serverOriginId())}-`;
-    const toDelete = widget.attachmentModel.getAttachmentIDs();
-    const idsToDelete = Array.from(toDelete).filter((id) =>
-      id.startsWith(idPrefix),
-    );
-    const entries: IChatRequestVariableEntry[] = [];
-    let entryIndex = 0;
+      const idPrefix = `mcpui-context-${hash(this._serverOriginId())}-`;
+      const toDelete = widget.attachmentModel.getAttachmentIDs();
+      const idsToDelete = Array.from(toDelete).filter((id) =>
+        id.startsWith(idPrefix),
+      );
+      const entries: IChatRequestVariableEntry[] = [];
+      let entryIndex = 0;
 
-    if (params.content) {
-      for (const block of params.content) {
-        const id = `${idPrefix}${entryIndex++}`;
-        if (block.type === "image") {
-          entries.push({
-            kind: "image",
-            value: decodeBase64(block.data).buffer,
-            id,
-            name: "Image",
-            mimeType: block.mimeType,
-          });
-        } else if (block.type === "resource_link") {
-          const uri = this._resolveServerResourceUri(block.uri);
-          entries.push({
-            kind: "file",
-            value: uri,
-            id,
-            name: basename(uri),
-          });
-        } else if (block.type === "text") {
-          const preview = block.text.replaceAll(/\s+/g, " ").trim();
-          const truncateTo = 20;
-          entries.push({
-            kind: "generic",
-            value: block.text,
-            id,
-            tooltip: new MarkdownString().appendCodeblock(
-              "plaintext",
-              block.text,
-            ),
-            name:
-              preview.length > truncateTo
-                ? preview.slice(0, truncateTo) + "…"
-                : preview,
-          });
+      if (params.content) {
+        for (const block of params.content) {
+          const id = `${idPrefix}${entryIndex++}`;
+          if (block.type === "image") {
+            entries.push({
+              kind: "image",
+              value: decodeBase64(block.data).buffer,
+              id,
+              name: "Image",
+              mimeType: block.mimeType,
+            });
+          } else if (block.type === "resource_link") {
+            const uri = this._resolveServerResourceUri(block.uri);
+            entries.push({
+              kind: "file",
+              value: uri,
+              id,
+              name: basename(uri),
+            });
+          } else if (block.type === "text") {
+            const preview = block.text.replaceAll(/\s+/g, " ").trim();
+            const truncateTo = 20;
+            entries.push({
+              kind: "generic",
+              value: block.text,
+              id,
+              tooltip: new MarkdownString().appendCodeblock(
+                "plaintext",
+                block.text,
+              ),
+              name:
+                preview.length > truncateTo
+                  ? preview.slice(0, truncateTo) + "…"
+                  : preview,
+            });
+          }
         }
       }
-    }
 
-    if (
-      params.structuredContent &&
-      Object.keys(params.structuredContent).length > 0
-    ) {
-      const id = `${idPrefix}structured`;
-      const value = JSON.stringify(params.structuredContent, null, 2);
-      entries.push({
-        kind: "generic",
-        value,
-        tooltip: new MarkdownString().appendCodeblock("json", value),
-        id,
-        name: "UI Data",
-      });
-    }
+      if (
+        params.structuredContent &&
+        Object.keys(params.structuredContent).length > 0
+      ) {
+        const id = `${idPrefix}structured`;
+        const value = JSON.stringify(params.structuredContent, null, 2);
+        entries.push({
+          kind: "generic",
+          value,
+          tooltip: new MarkdownString().appendCodeblock("json", value),
+          id,
+          name: "UI Data",
+        });
+      }
 
-    widget.attachmentModel.updateContext(idsToDelete, entries);
+      widget.attachmentModel.updateContext(idsToDelete, entries);
 
-    return {};
+      return {};
+    });
   }
 
   private _handleSizeChanged(
@@ -1406,55 +1415,57 @@ export class ChatMcpAppModel
     widget?.delegateScrollFromMouseWheelEvent(evt as IMouseWheelEvent);
   }
 
-  private async _handleDownloadFile(
+  private _handleDownloadFile(
     params: McpApps.McpUiDownloadFileRequest["params"],
   ): Promise<McpApps.McpUiDownloadFileResult> {
-    const newParts: IChatCollapsibleIODataPart[] = [];
-    let hadError = false;
+    return asPromise(() => {
+      const newParts: IChatCollapsibleIODataPart[] = [];
+      let hadError = false;
 
-    for (const content of params.contents) {
-      try {
-        if (content.type === "resource") {
-          // EmbeddedResource — associate inline content with the chat response FS
-          const resource = content.resource;
-          const parsed = URI.parse(resource.uri);
+      for (const content of params.contents) {
+        try {
+          if (content.type === "resource") {
+            // EmbeddedResource — associate inline content with the chat response FS
+            const resource = content.resource;
+            const parsed = URI.parse(resource.uri);
 
-          const data: Uint8Array | { base64: string } = hasKey(resource, {
-            text: true,
-          })
-            ? new TextEncoder().encode(resource.text)
-            : { base64: resource.blob };
+            const data: Uint8Array | { base64: string } = hasKey(resource, {
+              text: true,
+            })
+              ? new TextEncoder().encode(resource.text)
+              : { base64: resource.blob };
 
-          const { resource: uri } =
-            this._chatResponseResourceFsProvider.associate(data, {
-              sessionResource: this.renderData.sessionResource,
-              name: basename(parsed),
+            const { resource: uri } =
+              this._chatResponseResourceFsProvider.associate(data, {
+                sessionResource: this.renderData.sessionResource,
+                name: basename(parsed),
+              });
+            newParts.push({ kind: "data", mimeType: resource.mimeType, uri });
+          } else if (content.type === "resource_link") {
+            // ResourceLink — create a part with an MCP resource URI, resolved lazily on save
+            const mcpUri = this._resolveServerResourceUri(content.uri);
+            newParts.push({
+              kind: "data",
+              mimeType: content.mimeType,
+              uri: mcpUri,
             });
-          newParts.push({ kind: "data", mimeType: resource.mimeType, uri });
-        } else if (content.type === "resource_link") {
-          // ResourceLink — create a part with an MCP resource URI, resolved lazily on save
-          const mcpUri = this._resolveServerResourceUri(content.uri);
-          newParts.push({
-            kind: "data",
-            mimeType: content.mimeType,
-            uri: mcpUri,
-          });
+          }
+        } catch (error) {
+          hadError = true;
+          this._logService.warn(
+            "[MCP App] Failed to process ui/download-file content",
+            error,
+          );
         }
-      } catch (error) {
-        hadError = true;
-        this._logService.warn(
-          "[MCP App] Failed to process ui/download-file content",
-          error,
-        );
       }
-    }
 
-    if (newParts.length > 0) {
-      const existing = this._downloadParts.get();
-      this._downloadParts.set([...existing, ...newParts], undefined);
-    }
+      if (newParts.length > 0) {
+        const existing = this._downloadParts.get();
+        this._downloadParts.set([...existing, ...newParts], undefined);
+      }
 
-    return hadError ? { isError: true } : {};
+      return hadError ? { isError: true } : {};
+    });
   }
 
   private async _handleOpenLink(
@@ -1692,8 +1703,10 @@ export class ChatMcpAppModel
     });
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private async _sendResponse(id: number | string, result: any): Promise<void> {
+  private async _sendResponse(
+    id: number | string,
+    result: McpApps.HostResult,
+  ): Promise<void> {
     await this._webview.postMessage({
       jsonrpc: "2.0",
       id,

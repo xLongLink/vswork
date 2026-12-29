@@ -509,21 +509,18 @@ suite("ChatInputPart", () => {
 
   test("refreshes session toolbars synchronously before scheduling layout", () => {
     const updates: string[] = [];
-    const input: ChatInputPart = Object.assign(
-      Object.create(ChatInputPart.prototype),
-      {
-        inputActionsToolbar: {
-          refresh: () => updates.push("input"),
-          getElement: () => dom.$("div"),
-        },
-        executeToolbar: { refresh: () => updates.push("execute") },
-        secondaryToolbar: {
-          refresh: () => updates.push("secondary"),
-          getElement: () => dom.$("div"),
-        },
-        _toolbarRelayoutScheduler: { schedule: () => updates.push("layout") },
+    const input = Object.assign(Object.create(ChatInputPart.prototype), {
+      inputActionsToolbar: {
+        refresh: () => updates.push("input"),
+        getElement: () => dom.$("div"),
       },
-    );
+      executeToolbar: { refresh: () => updates.push("execute") },
+      secondaryToolbar: {
+        refresh: () => updates.push("secondary"),
+        getElement: () => dom.$("div"),
+      },
+      _toolbarRelayoutScheduler: { schedule: () => updates.push("layout") },
+    }) as ChatInputPart;
     input.refreshToolbars();
     assert.deepStrictEqual(updates, [
       "input",
@@ -542,40 +539,34 @@ suite("ChatInputPart", () => {
       "draft",
       upcastPartial<IChatModelInputState>({ mode: savedMode }),
     );
-    const input: ChatInputPart = Object.assign(
-      Object.create(ChatInputPart.prototype),
-      {
-        _inputModelSessionResource: URI.parse(
-          "agent-host-copilotcli:/existing",
-        ),
-        _inputModel: {
-          state: draft,
-          setState: (state: IChatModelInputState) =>
-            draft.set(state, undefined),
-        },
-        _currentModeObservable: observableValue<IChatMode>(
-          "mode",
-          ChatMode.Agent,
-        ),
-        _currentChatModesObservable: constObservable({
-          findModeById: () => ChatMode.Agent,
-        }),
-        _currentLanguageModel: constObservable(undefined),
-        _onDidChangeCurrentChatMode: store.add(new Emitter()),
-        accountPolicyGateService: { gateInfo: {} },
-        configurationService: new TestConfigurationService({
-          [ChatConfiguration.AgentEnabled]: true,
-        }),
-        environmentService: { isSessionsWindow: true },
-        options: { supportsChangingModes: true },
-        logService: new NullLogService(),
-        getCurrentInputState: () =>
-          upcastPartial<IChatModelInputState>({
-            inputText: "draft",
-            mode: ChatMode.Agent,
-          }),
+    const input = Object.assign(Object.create(ChatInputPart.prototype), {
+      _inputModelSessionResource: URI.parse("agent-host-copilotcli:/existing"),
+      _inputModel: {
+        state: draft,
+        setState: (state: IChatModelInputState) => draft.set(state, undefined),
       },
-    );
+      _currentModeObservable: observableValue<IChatMode>(
+        "mode",
+        ChatMode.Agent,
+      ),
+      _currentChatModesObservable: constObservable({
+        findModeById: () => ChatMode.Agent,
+      }),
+      _currentLanguageModel: constObservable(undefined),
+      _onDidChangeCurrentChatMode: store.add(new Emitter()),
+      accountPolicyGateService: { gateInfo: {} },
+      configurationService: new TestConfigurationService({
+        [ChatConfiguration.AgentEnabled]: true,
+      }),
+      environmentService: { isSessionsWindow: true },
+      options: { supportsChangingModes: true },
+      logService: new NullLogService(),
+      getCurrentInputState: () =>
+        upcastPartial<IChatModelInputState>({
+          inputText: "draft",
+          mode: ChatMode.Agent,
+        }),
+    }) as ChatInputPart;
     input.flushInputStateToModel();
     const before = draft.get();
     input.setChatMode(ChatMode.Agent.id, true, true);
@@ -588,20 +579,17 @@ suite("ChatInputPart", () => {
   test("announces a model once across metadata refreshes and transient loading states", () => {
     const announcements: string[] = [];
     const labels: string[] = [];
-    const input: ChatInputPart = Object.assign(
-      Object.create(ChatInputPart.prototype),
-      {
-        chatModelIdKey: { set: () => {} },
-        accessibilityService: {
-          alert: (message: string) => announcements.push(message),
-        },
-        _inputEditor: {
-          updateOptions: ({ ariaLabel }: { ariaLabel: string }) =>
-            labels.push(ariaLabel),
-        },
-        _getAriaLabel: () => "Chat input",
+    const input = Object.assign(Object.create(ChatInputPart.prototype), {
+      chatModelIdKey: { set: () => {} },
+      accessibilityService: {
+        alert: (message: string) => announcements.push(message),
       },
-    );
+      _inputEditor: {
+        updateOptions: ({ ariaLabel }: { ariaLabel: string }) =>
+          labels.push(ariaLabel),
+      },
+      _getAriaLabel: () => "Chat input",
+    }) as ChatInputPart;
     const model = (identifier: string) =>
       upcastPartial<ILanguageModelChatMetadataAndIdentifier>({
         identifier,
@@ -656,10 +644,7 @@ suite("ChatInputPart", () => {
           dom.append(element, dom.$(".chat-sessionPicker-container"));
         }
       };
-      const input: {
-        refreshToolbars(): void;
-        refreshChatSessionPickers(): void;
-      } = Object.assign(Object.create(ChatInputPart.prototype), {
+      const input = Object.assign(Object.create(ChatInputPart.prototype), {
         inputActionsToolbar: {
           refresh: () => refresh(primary),
           getElement: () => primary,
@@ -690,7 +675,10 @@ suite("ChatInputPart", () => {
               );
             },
           })),
-      });
+      }) as {
+        refreshToolbars(): void;
+        refreshChatSessionPickers(): void;
+      };
       input.refreshToolbars();
       groups.push({ id: "dependent" });
       input.refreshChatSessionPickers();
@@ -727,30 +715,26 @@ suite("ChatInputPart", () => {
       const secondaryToolbar = dom.append(root, dom.$("div"));
       let readOnly = false;
       let disabledOverlay = false;
-      const input: ChatInputPart = Object.assign(
-        Object.create(ChatInputPart.prototype),
-        {
-          inputEnabled: true,
-          _inputEditor: {
-            hasWidgetFocus: () =>
-              mainWindow.document.activeElement === textInput,
-            updateOptions: (options: { readOnly: boolean }) => {
-              readOnly = options.readOnly;
-            },
-            focus: () => textInput.focus(),
+      const input = Object.assign(Object.create(ChatInputPart.prototype), {
+        inputEnabled: true,
+        _inputEditor: {
+          hasWidgetFocus: () => mainWindow.document.activeElement === textInput,
+          updateOptions: (options: { readOnly: boolean }) => {
+            readOnly = options.readOnly;
           },
-          _inputEditorElement: editorElement,
-          attachmentsContainer: attachments,
-          inputActionsToolbar: { getElement: () => inputActions },
-          secondaryToolbarContainer: secondaryToolbar,
-          executeToolbar: { focus: () => toolbarButton.focus() },
-          dnd: {
-            setDisabledOverlay: (disabled: boolean) => {
-              disabledOverlay = disabled;
-            },
+          focus: () => textInput.focus(),
+        },
+        _inputEditorElement: editorElement,
+        attachmentsContainer: attachments,
+        inputActionsToolbar: { getElement: () => inputActions },
+        secondaryToolbarContainer: secondaryToolbar,
+        executeToolbar: { focus: () => toolbarButton.focus() },
+        dnd: {
+          setDisabledOverlay: (disabled: boolean) => {
+            disabledOverlay = disabled;
           },
         },
-      );
+      }) as ChatInputPart;
       textInput.focus();
       input.setInputEnabled(false, preserveFocus);
       const disabled = {
@@ -798,10 +782,9 @@ suite("ChatInputPart", () => {
   }
 
   test("a suppressed input rejects requests routed by other renderers without resolving them", () => {
-    const input: ChatInputPart = Object.assign(
-      Object.create(ChatInputPart.prototype),
-      { options: { renderInputRequests: false } },
-    );
+    const input = Object.assign(Object.create(ChatInputPart.prototype), {
+      options: { renderInputRequests: false },
+    }) as ChatInputPart;
     const question = new ChatQuestionCarouselData(
       [{ id: "question", type: "text", title: "Choose a direction" }],
       true,
@@ -1288,40 +1271,39 @@ suite("ChatInputPart", () => {
     const targetedModels =
       ChatContextKeys.chatSessionHasTargetedModels.bindTo(contextKeyService);
     let requiresCustomModels = false;
-    const inputPart: { registerChatSessionPickerListeners(): void } =
-      Object.assign(Object.create(ChatInputPart.prototype), {
-        _store: inputStore,
-        options: {},
-        _widget: {
-          viewModel: {
-            model: {
-              sessionResource: URI.parse("remote-example-agent:/history"),
-            },
+    const inputPart = Object.assign(Object.create(ChatInputPart.prototype), {
+      _store: inputStore,
+      options: {},
+      _widget: {
+        viewModel: {
+          model: {
+            sessionResource: URI.parse("remote-example-agent:/history"),
           },
         },
-        localSandboxToggleAvailable: observableValue(
-          "localSandboxToggleAvailable",
-          false,
+      },
+      localSandboxToggleAvailable: observableValue(
+        "localSandboxToggleAvailable",
+        false,
+      ),
+      chatSessionHasTargetedModels: targetedModels,
+      chatSessionHasCustomAgentTarget:
+        ChatContextKeys.chatSessionHasCustomAgentTarget.bindTo(
+          contextKeyService,
         ),
-        chatSessionHasTargetedModels: targetedModels,
-        chatSessionHasCustomAgentTarget:
-          ChatContextKeys.chatSessionHasCustomAgentTarget.bindTo(
-            contextKeyService,
-          ),
-        chatSessionHasOptions:
-          ChatContextKeys.chatSessionHasModels.bindTo(contextKeyService),
-        chatSessionOptionsValid:
-          ChatContextKeys.chatSessionOptionsValid.bindTo(contextKeyService),
-        _updateInputContentContextKeys: () => {},
-        chatSessionsService: upcastPartial<IChatSessionsService>({
-          onDidChangeAvailability: availabilityChanged.event,
-          onDidChangeSessionOptions: Event.None,
-          onDidChangeOptionGroups: Event.None,
-          requiresCustomModelsForSessionType: () => requiresCustomModels,
-          getCustomAgentTargetForSessionType: () => Target.Undefined,
-          getOptionGroupsForSessionType: () => [],
-        }),
-      });
+      chatSessionHasOptions:
+        ChatContextKeys.chatSessionHasModels.bindTo(contextKeyService),
+      chatSessionOptionsValid:
+        ChatContextKeys.chatSessionOptionsValid.bindTo(contextKeyService),
+      _updateInputContentContextKeys: () => {},
+      chatSessionsService: upcastPartial<IChatSessionsService>({
+        onDidChangeAvailability: availabilityChanged.event,
+        onDidChangeSessionOptions: Event.None,
+        onDidChangeOptionGroups: Event.None,
+        requiresCustomModelsForSessionType: () => requiresCustomModels,
+        getCustomAgentTargetForSessionType: () => Target.Undefined,
+        getOptionGroupsForSessionType: () => [],
+      }),
+    }) as { registerChatSessionPickerListeners(): void };
     inputPart.registerChatSessionPickerListeners();
     const states = [targetedModels.get()];
     requiresCustomModels = true;
@@ -1346,7 +1328,7 @@ suite("ChatInputPart", () => {
       fragment: "peer",
     });
     const revalidations: (string | undefined)[] = [];
-    const inputPart: ChatInputPart = Object.create(ChatInputPart.prototype);
+    const inputPart = Object.create(ChatInputPart.prototype) as ChatInputPart;
     Object.defineProperty(inputPart, "currentModeKind", {
       value: ChatModeKind.Agent,
     });
@@ -1634,35 +1616,31 @@ suite("ChatInputPart", () => {
       `${sessionType}:claude-sonnet-5.5`,
     );
     const initialized: (string | undefined)[] = [];
-    const inputPart: { initSelectedModel(): void } = Object.assign(
-      Object.create(ChatInputPart.prototype),
-      {
-        location: ChatAgentLocation.Chat,
-        options: {
-          sessionTypePickerDelegate: {
-            getActiveSessionProvider: () => sessionType,
-          },
+    const inputPart = Object.assign(Object.create(ChatInputPart.prototype), {
+      location: ChatAgentLocation.Chat,
+      options: {
+        sessionTypePickerDelegate: {
+          getActiveSessionProvider: () => sessionType,
         },
-        storageService,
-        _currentSessionTypeObservable: observableValue<string | undefined>(
-          "currentSessionType",
-          undefined,
-        ),
-        _modelSessionTypeOverride: observableValue<undefined>(
-          "override",
-          undefined,
-        ),
-        _modelConfigStore: { clear: () => {} },
-        _modelSelectionController: {
-          initialize: (modelId: string | undefined) =>
-            initialized.push(modelId),
-        },
-        chatSessionsService: upcastPartial<IChatSessionsService>({
-          requiresCustomModelsForSessionType: (type) => type === sessionType,
-          getChatSessionContribution: () => undefined,
-        }),
       },
-    );
+      storageService,
+      _currentSessionTypeObservable: observableValue<string | undefined>(
+        "currentSessionType",
+        undefined,
+      ),
+      _modelSessionTypeOverride: observableValue<undefined>(
+        "override",
+        undefined,
+      ),
+      _modelConfigStore: { clear: () => {} },
+      _modelSelectionController: {
+        initialize: (modelId: string | undefined) => initialized.push(modelId),
+      },
+      chatSessionsService: upcastPartial<IChatSessionsService>({
+        requiresCustomModelsForSessionType: (type) => type === sessionType,
+        getChatSessionContribution: () => undefined,
+      }),
+    }) as { initSelectedModel(): void };
 
     inputPart.initSelectedModel();
 
@@ -1762,20 +1740,17 @@ suite("ChatInputPart", () => {
     >("selected", conversation);
     let models = [conversation, profile];
     let revalidations = 0;
-    const input: { revalidateContributedModelPool(): void } = Object.assign(
-      Object.create(ChatInputPart.prototype),
-      {
-        _currentLanguageModel: selected,
-        getModels: () => models,
-        initSelectedModel: () => selected.set(profile, undefined),
-        _modelSelectionController: {
-          revalidateForSessionType: (initialize: () => void) => {
-            revalidations++;
-            initialize();
-          },
+    const input = Object.assign(Object.create(ChatInputPart.prototype), {
+      _currentLanguageModel: selected,
+      getModels: () => models,
+      initSelectedModel: () => selected.set(profile, undefined),
+      _modelSelectionController: {
+        revalidateForSessionType: (initialize: () => void) => {
+          revalidations++;
+          initialize();
         },
       },
-    );
+    }) as { revalidateContributedModelPool(): void };
     input.revalidateContributedModelPool();
     const preserved = { selected: selected.get()?.identifier, revalidations };
     models = [other];
@@ -1859,11 +1834,10 @@ suite("ChatInputPart", () => {
           // The session's content provider seeded a placeholder that is not one of the items.
           getSessionOption: () => "___vscode_repository_default___",
         }),
-      });
-      Reflect.get(
-        ChatInputPart.prototype,
-        "getVisibleOptionGroupsModeAndUpdateContextKeys",
-      ).call(inputPart, URI.parse("copilot-cloud-agent:/untitled-draft"));
+      }) as ChatInputPart;
+      ChatInputPart.prototype[
+        "getVisibleOptionGroupsModeAndUpdateContextKeys"
+      ].call(inputPart, URI.parse("copilot-cloud-agent:/untitled-draft"));
       return optionsValid.get();
     };
 
@@ -2036,11 +2010,14 @@ suite("ChatInputPart", () => {
       get keptChangesCreated() {
         return keptChanges.hasValue;
       },
-      setSessionChanges(changes: readonly IChatSessionFileChange2[]) {
+      setSessionChanges(
+        this: void,
+        changes: readonly IChatSessionFileChange2[],
+      ) {
         sessionChanges = changes;
         sessionsChanged.fire();
       },
-      async setEnabled(enabled: boolean) {
+      async setEnabled(this: void, enabled: boolean) {
         await configurationService.setUserConfiguration(
           ChatConfiguration.EditorWorkingSetEnabled,
           enabled,
@@ -3024,26 +3001,29 @@ suite("ChatInputPart", () => {
         );
         editor.setModel(store.add(createTextModel("")));
 
-        const inputPart: Pick<ChatInputPart, "layout"> & {
+        const inputPart = Object.assign(
+          Object.create(ChatInputPart.prototype),
+          {
+            options,
+            chatLayoutService,
+            _inputEditor: editor,
+            followupsContainer: dom.$("div"),
+            inputEditorMaxHeight:
+              options.renderStyle === "compact" ? 250 / 3 : 250,
+            inputEditorTrailingSpace: 0,
+            _maxHeight: maxHeight,
+            height: constObservable(0),
+            getLayoutData: () => ({
+              inputPartHorizontalPadding: 0,
+              inputPartHorizontalPaddingInside: 0,
+              editorBorder: 0,
+              toolbarsWidth: 0,
+              sideToolbarWidth: 0,
+            }),
+          },
+        ) as Pick<ChatInputPart, "layout"> & {
           bindInputEditorFontSize(): IDisposable;
-        } = Object.assign(Object.create(ChatInputPart.prototype), {
-          options,
-          chatLayoutService,
-          _inputEditor: editor,
-          followupsContainer: dom.$("div"),
-          inputEditorMaxHeight:
-            options.renderStyle === "compact" ? 250 / 3 : 250,
-          inputEditorTrailingSpace: 0,
-          _maxHeight: maxHeight,
-          height: constObservable(0),
-          getLayoutData: () => ({
-            inputPartHorizontalPadding: 0,
-            inputPartHorizontalPaddingInside: 0,
-            editorBorder: 0,
-            toolbarsWidth: 0,
-            sideToolbarWidth: 0,
-          }),
-        });
+        };
         const binding = store.add(inputPart.bindInputEditorFontSize());
         const setConfiguration = async (
           key: string,
@@ -3341,10 +3321,7 @@ suite("ChatInputPart", () => {
       hasNoAvailableModel: () => true,
     }) as ChatInputPart;
     const sendable = () => {
-      Reflect.get(
-        ChatInputPart.prototype,
-        "_updateInputContentContextKeys",
-      ).call(inputPart);
+      ChatInputPart.prototype["_updateInputContentContextKeys"].call(inputPart);
       return sendableKey.get();
     };
 

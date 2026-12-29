@@ -220,7 +220,7 @@ export class SettingsEditorModel
 
   protected isSettingsProperty(
     property: string,
-    previousParents: string[],
+    previousParents: unknown[],
   ): boolean {
     return previousParents.length === 0; // Settings is root
   }
@@ -228,7 +228,7 @@ export class SettingsEditorModel
   protected parse(): void {
     this._settingsGroups = parse(
       this.settingsModel,
-      (property: string, previousParents: string[]): boolean =>
+      (property: string, previousParents: unknown[]): boolean =>
         this.isSettingsProperty(property, previousParents),
     );
   }
@@ -338,15 +338,15 @@ function parse(
   model: ITextModel,
   isSettingsProperty: (
     currentProperty: string,
-    previousParents: string[],
+    previousParents: unknown[],
   ) => boolean,
 ): ISettingsGroup[] {
   const settings: ISetting[] = [];
   let overrideSetting: ISetting | null = null;
 
   let currentProperty: string | null = null;
-  let currentParent: any = [];
-  const previousParents: any[] = [];
+  let currentParent: unknown[] | Record<string, unknown> = [];
+  const previousParents: (unknown[] | Record<string, unknown>)[] = [];
   let settingsPropertyIndex: number = -1;
   const range = {
     startLineNumber: 0,
@@ -355,7 +355,7 @@ function parse(
     endColumn: 0,
   };
 
-  function onValue(value: any, offset: number, length: number) {
+  function onValue(value: unknown, offset: number, length: number) {
     if (Array.isArray(currentParent)) {
       currentParent.push(value);
     } else if (currentProperty) {
@@ -445,7 +445,7 @@ function parse(
       }
     },
     onObjectEnd: (offset: number, length: number) => {
-      currentParent = previousParents.pop();
+      currentParent = previousParents.pop()!;
       if (
         settingsPropertyIndex !== -1 &&
         (previousParents.length === settingsPropertyIndex + 1 ||
@@ -484,14 +484,14 @@ function parse(
       }
     },
     onArrayBegin: (offset: number, length: number) => {
-      const array: any[] = [];
+      const array: unknown[] = [];
       onValue(array, offset, length);
       previousParents.push(currentParent);
       currentParent = array;
       currentProperty = null;
     },
     onArrayEnd: (offset: number, length: number) => {
-      currentParent = previousParents.pop();
+      currentParent = previousParents.pop()!;
       if (
         previousParents.length === settingsPropertyIndex + 1 ||
         (previousParents.length === settingsPropertyIndex + 2 &&
@@ -561,14 +561,14 @@ export class WorkspaceConfigurationEditorModel extends SettingsEditorModel {
     super.parse();
     this._configurationGroups = parse(
       this.settingsModel,
-      (property: string, previousParents: string[]): boolean =>
+      (property: string, previousParents: unknown[]): boolean =>
         previousParents.length === 0,
     );
   }
 
   protected override isSettingsProperty(
     property: string,
-    previousParents: string[],
+    previousParents: unknown[],
   ): boolean {
     return property === "settings" && previousParents.length === 1;
   }
@@ -838,7 +838,7 @@ export class DefaultSettings extends Disposable {
     }
     const descriptionLines = description.split("\n");
     const overrides = OVERRIDE_PROPERTY_REGEX.test(key)
-      ? this.parseOverrideSettings(prop.default)
+      ? this.parseOverrideSettings(prop.default as Record<string, unknown>)
       : [];
     let listItemType: string | undefined;
     if (
@@ -957,7 +957,9 @@ export class DefaultSettings extends Disposable {
     };
   }
 
-  private parseOverrideSettings(overrideSettings: any): ISetting[] {
+  private parseOverrideSettings(
+    overrideSettings: Record<string, unknown>,
+  ): ISetting[] {
     return Object.keys(overrideSettings).map((key) => ({
       key,
       value: overrideSettings[key],
@@ -984,7 +986,11 @@ export class DefaultSettings extends Disposable {
     return true;
   }
 
-  private compareGroups(c1: ISettingsGroup, c2: ISettingsGroup): number {
+  private compareGroups(
+    this: void,
+    c1: ISettingsGroup,
+    c2: ISettingsGroup,
+  ): number {
     if (typeof c1?.order !== "number") {
       return 1;
     }
@@ -1475,7 +1481,7 @@ export function defaultKeybindingsContents(
   );
 }
 
-export class DefaultKeybindingsEditorModel implements IKeybindingsEditorModel<any> {
+export class DefaultKeybindingsEditorModel implements IKeybindingsEditorModel<unknown> {
   private _content: string | undefined;
 
   constructor(
@@ -1494,7 +1500,7 @@ export class DefaultKeybindingsEditorModel implements IKeybindingsEditorModel<an
     return this._content;
   }
 
-  getPreference(): any {
+  getPreference(): null {
     return null;
   }
 

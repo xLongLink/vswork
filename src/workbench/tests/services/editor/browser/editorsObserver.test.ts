@@ -106,7 +106,7 @@ suite("EditorsObserver", function () {
   });
 
   async function testSingleGroupBasics(scoped = false) {
-    const [part, observer] = await createEditorObserver();
+    const [part, observer] = await createEditorObserver(scoped);
 
     let onDidMostRecentlyActiveEditorsChangeCalled = false;
     disposables.add(

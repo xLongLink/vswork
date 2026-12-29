@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
@@ -792,19 +793,18 @@ registerAction2(
       });
     }
 
-    override async run(
-      accessor: ServicesAccessor,
-      resource: URI,
-    ): Promise<void> {
-      const chatWidgetService = accessor.get(IChatWidgetService);
-      if (!resource) {
-        return;
-      }
+    override run(accessor: ServicesAccessor, resource: URI): Promise<void> {
+      return asPromise(() => {
+        const chatWidgetService = accessor.get(IChatWidgetService);
+        if (!resource) {
+          return;
+        }
 
-      const widget = chatWidgetService.lastFocusedWidget;
-      if (widget) {
-        widget.attachmentModel.addFile(resource)?.catch(onUnexpectedError);
-      }
+        const widget = chatWidgetService.lastFocusedWidget;
+        if (widget) {
+          widget.attachmentModel.addFile(resource)?.catch(onUnexpectedError);
+        }
+      });
     }
   },
 );

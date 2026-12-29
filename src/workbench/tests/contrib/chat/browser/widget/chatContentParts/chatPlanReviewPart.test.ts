@@ -601,7 +601,7 @@ suite("ChatPlanReviewPart", () => {
         "approval dropdown should open its menu",
       );
       const menuDelegate = showContextMenuStub.firstCall.args[0];
-      assert.ok(menuDelegate.getActions);
+      assert.ok(typeof menuDelegate.getActions === "function");
       const autopilotAction = menuDelegate
         .getActions()
         .find((action) => action.id === "Implement with Autopilot");

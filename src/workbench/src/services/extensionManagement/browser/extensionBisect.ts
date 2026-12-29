@@ -81,8 +81,7 @@ class BisectState {
       return undefined;
     }
     try {
-      interface Raw extends BisectState {}
-      const data: Raw = JSON.parse(raw);
+      const data = JSON.parse(raw) as BisectState;
       return new BisectState(data.extensions, data.low, data.high, data.mid);
     } catch {
       return undefined;
@@ -157,7 +156,7 @@ class ExtensionBisectService implements IExtensionBisectService {
   private _isEnabledInEnv(extension: IExtension): boolean {
     return (
       Array.isArray(this._envService.enableExtensions) &&
-      this._envService.enableExtensions.some((id) =>
+      this._envService.enableExtensions.some((id: string) =>
         areSameExtensions({ id }, extension.identifier),
       )
     );

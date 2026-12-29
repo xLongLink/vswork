@@ -86,9 +86,9 @@ import {
 /**
  * Stored file specific working copy model factory.
  */
-export interface IStoredFileWorkingCopyModelFactory<
+export type IStoredFileWorkingCopyModelFactory<
   M extends IStoredFileWorkingCopyModel,
-> extends IFileWorkingCopyModelFactory<M> {}
+> = IFileWorkingCopyModelFactory<M>;
 
 /**
  * The underlying model of a stored file working copy provides some
@@ -591,7 +591,8 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel>
 
       // Apply orphaned state based on error code
       this.setOrphaned(
-        error.fileOperationResult === FileOperationResult.FILE_NOT_FOUND,
+        (error as FileOperationError).fileOperationResult ===
+          FileOperationResult.FILE_NOT_FOUND,
       );
     }
 
@@ -714,7 +715,7 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel>
         false /* not dirty (resolved from file) */,
       );
     } catch (error) {
-      const result = error.fileOperationResult;
+      const result = (error as FileOperationError).fileOperationResult;
 
       // Apply orphaned state based on error code
       this.setOrphaned(result === FileOperationResult.FILE_NOT_FOUND);
@@ -962,7 +963,9 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel>
   private ignoreSaveFromSaveParticipants = false;
 
   async save(
-    options: IStoredFileWorkingCopySaveAsOptions = Object.create(null),
+    options: IStoredFileWorkingCopySaveAsOptions = Object.create(
+      null,
+    ) as IStoredFileWorkingCopySaveAsOptions,
   ): Promise<boolean> {
     if (!this.isResolved()) {
       return false;
@@ -1176,7 +1179,7 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel>
             }
           } catch (error) {
             this.logService.error(
-              `[stored file working copy] runSaveParticipants(${versionId}) - resulted in an error: ${error.toString()}`,
+              `[stored file working copy] runSaveParticipants(${versionId}) - resulted in an error: ${(error as Error).toString()}`,
               this.resource.toString(),
               this.typeId,
             );
@@ -1220,7 +1223,7 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel>
         const lastResolvedFileStat = assertReturnsDefined(
           this.lastResolvedFileStat,
         );
-        const resolvedFileWorkingCopy = this;
+        const { model } = this;
         return this.saveSequentializer.run(
           versionId,
           (async () => {
@@ -1240,9 +1243,9 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel>
               let stat: IFileStatWithMetadata;
 
               // Delegate to working copy model save method if any
-              if (typeof resolvedFileWorkingCopy.model.save === "function") {
+              if (typeof model.save === "function") {
                 try {
-                  stat = await resolvedFileWorkingCopy.model.save(
+                  stat = await model.save(
                     writeFileOptions,
                     saveCancellation.token,
                   );
@@ -1259,10 +1262,7 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel>
               else {
                 // Snapshot working copy model contents
                 const snapshot = await raceCancellation(
-                  resolvedFileWorkingCopy.model.snapshot(
-                    SnapshotContext.Save,
-                    saveCancellation.token,
-                  ),
+                  model.snapshot(SnapshotContext.Save, saveCancellation.token),
                   saveCancellation.token,
                 );
 
@@ -1301,7 +1301,7 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel>
 
               this.handleSaveSuccess(stat, versionId, options);
             } catch (error) {
-              this.handleSaveError(error, versionId, options);
+              this.handleSaveError(error as Error, versionId, options);
             }
           })(),
           () => saveCancellation.cancel(),
@@ -1347,14 +1347,11 @@ export class StoredFileWorkingCopy<M extends IStoredFileWorkingCopyModel>
     versionId: number,
     options: IStoredFileWorkingCopySaveAsOptions,
   ): void {
-    (options.ignoreErrorHandler
-      ? this.logService.trace
-      : this.logService.error
-    ).apply(this.logService, [
+    this.logService[options.ignoreErrorHandler ? "trace" : "error"](
       `[stored file working copy] handleSaveError(${versionId}) - exit - resulted in a save error: ${error.toString()}`,
       this.resource.toString(),
       this.typeId,
-    ]);
+    );
 
     // Return early if the save() call was made asking to
     // handle the save error itself.

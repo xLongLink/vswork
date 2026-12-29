@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -387,7 +388,8 @@ class CreatePluginAction extends Action2 {
     const pluginName = await quickInputService.input({
       prompt: localize("pluginNamePrompt", "Enter a name for the plugin"),
       placeHolder: "my-plugin",
-      validateInput: async (value: string) => validatePluginName(value),
+      validateInput: (value: string) =>
+        asPromise(() => validatePluginName(value)),
     });
 
     if (!pluginName) {
@@ -637,7 +639,7 @@ export async function writePluginToDisk(
               if (!mergedHooks[hookType]) {
                 mergedHooks[hookType] = [];
               }
-              for (const cmd of commands) {
+              for (const cmd of commands as Record<string, unknown>[]) {
                 mergedHooks[hookType].push(serializeHookCommand(cmd));
               }
             }
@@ -686,6 +688,10 @@ export async function writePluginToDisk(
   }
 }
 
+function serializeHookCwd(cwd: unknown): string {
+  return isUriComponents(cwd) ? URI.revive(cwd).fsPath : String(cwd);
+}
+
 export function serializeHookCommand(
   cmd: Record<string, unknown>,
 ): Record<string, unknown> {
@@ -703,9 +709,7 @@ export function serializeHookCommand(
     result.osx = cmd.osx;
   }
   if (cmd.cwd !== undefined) {
-    result.cwd = isUriComponents(cmd.cwd)
-      ? URI.revive(cmd.cwd).fsPath
-      : String(cmd.cwd);
+    result.cwd = serializeHookCwd(cmd.cwd);
   }
   if (
     cmd.env &&

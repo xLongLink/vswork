@@ -799,9 +799,10 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
   protected override renderBody(parent: HTMLElement): void {
     super.renderBody(parent);
 
-    this.telemetryService.publicLog2<{}, ChatViewPaneOpenedClassification>(
-      "chatViewPaneOpened",
-    );
+    this.telemetryService.publicLog2<
+      Record<string, never>,
+      ChatViewPaneOpenedClassification
+    >("chatViewPaneOpened");
 
     this.viewPaneContainer = parent;
     this.viewPaneContainer.classList.add("chat-viewpane");
@@ -1722,9 +1723,9 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
         ),
         (e) => {
           const newSessionsViewerOrientationConfiguration =
-            this.configurationService.getValue<
-              "stacked" | "sideBySide" | unknown
-            >(ChatConfiguration.ChatViewSessionsOrientation);
+            this.configurationService.getValue<unknown>(
+              ChatConfiguration.ChatViewSessionsOrientation,
+            );
           this.doUpdateConfiguredSessionsViewerOrientation(
             newSessionsViewerOrientationConfiguration,
             { updateConfiguration: false, layout: !!e },
@@ -1738,9 +1739,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
     return this.sessionsViewerOrientation;
   }
 
-  updateConfiguredSessionsViewerOrientation(
-    orientation: "stacked" | "sideBySide" | unknown,
-  ): void {
+  updateConfiguredSessionsViewerOrientation(orientation: unknown): void {
     return this.doUpdateConfiguredSessionsViewerOrientation(orientation, {
       updateConfiguration: true,
       layout: true,
@@ -1748,7 +1747,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
   }
 
   private doUpdateConfiguredSessionsViewerOrientation(
-    orientation: "stacked" | "sideBySide" | unknown,
+    orientation: unknown,
     options: { updateConfiguration: boolean; layout: boolean },
   ): void {
     const oldSessionsViewerOrientationConfiguration =
@@ -3402,11 +3401,11 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 
     const sessionsTitleHeight = this.sessionsTitleContainer.offsetHeight;
     let availableSessionsHeight = height - sessionsTitleHeight;
-    let reservedChatWidgetHeight = 0;
+
     if (
       this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked
     ) {
-      reservedChatWidgetHeight = sessionsOnly
+      const reservedChatWidgetHeight = sessionsOnly
         ? 0
         : Math.max(
             ChatViewPane.MIN_CHAT_WIDGET_HEIGHT,

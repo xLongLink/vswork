@@ -63,7 +63,7 @@ export class WorkingCopyFileOperationParticipant extends Disposable {
           token,
         );
       } catch (err) {
-        this.logService.warn(err);
+        this.logService.warn(String(err));
       }
     }
   }

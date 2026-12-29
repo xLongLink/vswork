@@ -20,6 +20,7 @@ import {
 } from "@vswork/core/browser/keyboardEvent.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
 import {
+  asPromise,
   DeferredPromise,
   RunOnceScheduler,
 } from "@vswork/core/common/async.js";
@@ -1005,7 +1006,7 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {
       const rule = this._asCommandRule(
         extensionId,
         isBuiltin,
-        idx++,
+        idx,
         keybindings,
       );
       if (rule) {
@@ -1188,7 +1189,7 @@ export class WorkbenchKeybindingService extends AbstractKeybindingService {
 }
 
 class UserKeybindings extends Disposable {
-  private _rawKeybindings: Object[] = [];
+  private _rawKeybindings: object[] = [];
   private _keybindings: IUserKeybindingItem[] = [];
   get keybindings(): IUserKeybindingItem[] {
     return this._keybindings;
@@ -1263,9 +1264,11 @@ class UserKeybindings extends Disposable {
     );
   }
 
-  private async whenCurrentProfileChanged(): Promise<void> {
-    this.watch();
-    this.reloadConfigurationScheduler.schedule();
+  private whenCurrentProfileChanged(): Promise<void> {
+    return asPromise(() => {
+      this.watch();
+      this.reloadConfigurationScheduler.schedule();
+    });
   }
 
   private watch(): void {
@@ -1301,7 +1304,7 @@ class UserKeybindings extends Disposable {
     return true;
   }
 
-  private async readUserKeybindings(): Promise<Object[]> {
+  private async readUserKeybindings(): Promise<object[]> {
     try {
       const content = await this.fileService.readFile(
         this.userDataProfileService.currentProfile.keybindingsResource,
@@ -1309,8 +1312,8 @@ class UserKeybindings extends Disposable {
       const value = parse(content.value.toString());
       return Array.isArray(value)
         ? value.filter(
-            (v) =>
-              v &&
+            (v: unknown): v is object =>
+              v !== null &&
               typeof v ===
                 "object" /* just typeof === object doesn't catch `null` */,
           )

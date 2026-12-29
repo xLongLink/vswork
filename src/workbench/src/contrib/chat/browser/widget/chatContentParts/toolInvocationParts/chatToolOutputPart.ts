@@ -201,7 +201,8 @@ export class ChatToolOutputSubPart extends BaseChatToolInvocationSubPart {
           errorHeaderNode.append(errorTitleNode);
 
           const errorMessageNode = dom.$(".output-error-details");
-          errorMessageNode.textContent = error?.message || String(error);
+          errorMessageNode.textContent =
+            (error as Error)?.message || String(error);
           errorNode.append(errorMessageNode);
 
           progressPart.domNode.replaceWith(errorNode);

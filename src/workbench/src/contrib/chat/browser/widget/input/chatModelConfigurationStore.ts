@@ -764,7 +764,7 @@ export class ChatModelConfigurationStore
     // `constructor` must not be read as an inherited member or mutate the
     // bucket's prototype on write.
     const result: { [modelId: string]: IStringDictionary<unknown> } =
-      Object.create(null);
+      Object.create(null) as Record<string, IStringDictionary<unknown>>;
     const raw = this.storageService.get(
       this.getStorageKey(),
       StorageScope.APPLICATION,
@@ -773,7 +773,7 @@ export class ChatModelConfigurationStore
       return result;
     }
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
         for (const [modelId, entry] of Object.entries(parsed)) {
           // Only accept plain-object per-model entries.

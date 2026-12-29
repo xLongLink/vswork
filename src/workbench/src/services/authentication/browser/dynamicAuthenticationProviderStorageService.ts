@@ -52,7 +52,7 @@ export class DynamicAuthenticationProviderStorageService
     // Listen for secret storage changes and emit events for dynamic auth provider token changes
     const queue = new Queue<void>();
     this._register(
-      this.secretStorageService.onDidChangeSecret(async (key: string) => {
+      this.secretStorageService.onDidChangeSecret((key: string) => {
         let payload:
           | {
               isDynamicAuthProvider: boolean;
@@ -61,7 +61,7 @@ export class DynamicAuthenticationProviderStorageService
             }
           | undefined;
         try {
-          payload = JSON.parse(key);
+          payload = JSON.parse(key) as typeof payload;
         } catch {
           // Ignore errors... must not be a dynamic auth provider
         }
@@ -90,7 +90,10 @@ export class DynamicAuthenticationProviderStorageService
     const credentialsValue = await this.secretStorageService.get(key);
     if (credentialsValue) {
       try {
-        const credentials = JSON.parse(credentialsValue);
+        const credentials = JSON.parse(credentialsValue) as {
+          clientId?: string;
+          clientSecret?: string;
+        };
         if (credentials && (credentials.clientId || credentials.clientSecret)) {
           return credentials;
         }
@@ -171,7 +174,12 @@ export class DynamicAuthenticationProviderStorageService
       "[]",
     );
     try {
-      const providerInfos = JSON.parse(stored);
+      const providerInfos = JSON.parse(
+        stored,
+      ) as (DynamicAuthenticationProviderInfo & {
+        authorizationServer: string;
+        issuer: string;
+      })[];
       // MIGRATION: remove after an iteration or 2
       for (const providerInfo of providerInfos) {
         if (!providerInfo.authorizationServer) {
@@ -238,11 +246,13 @@ export class DynamicAuthenticationProviderStorageService
     });
     const value = await this.secretStorageService.get(key);
     if (value) {
-      const parsed = JSON.parse(value);
+      const parsed = JSON.parse(value) as unknown;
       if (
         !Array.isArray(parsed) ||
         !parsed.every(
-          (t) =>
+          (t: {
+            created_at?: unknown;
+          }): t is IAuthorizationTokenResponse & { created_at: number } =>
             typeof t.created_at === "number" && isAuthorizationTokenResponse(t),
         )
       ) {

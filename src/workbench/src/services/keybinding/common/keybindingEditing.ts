@@ -115,8 +115,8 @@ export class KeybindingsEditingService
     if (add) {
       this.updateKeybinding(keybindingItem, key, when, model, -1);
     } else {
-      const userKeybindingEntries = <IUserFriendlyKeybinding[]>(
-        json.parse(model.getValue())
+      const userKeybindingEntries = json.parse<IUserFriendlyKeybinding[]>(
+        model.getValue(),
       );
       const userKeybindingEntryIndex = this.findUserKeybindingEntryIndex(
         keybindingItem,
@@ -151,7 +151,7 @@ export class KeybindingsEditingService
       this.removeUserKeybinding(keybindingItem, model);
     }
     try {
-      return await this.save();
+      await this.save();
     } finally {
       reference.dispose();
     }
@@ -167,13 +167,13 @@ export class KeybindingsEditingService
       this.removeUnassignedDefaultKeybinding(keybindingItem, model);
     }
     try {
-      return await this.save();
+      await this.save();
     } finally {
       reference.dispose();
     }
   }
 
-  private save(): Promise<any> {
+  private save(): ReturnType<ITextFileService["save"]> {
     return this.textFileService.save(
       this.userDataProfileService.currentProfile.keybindingsResource,
     );
@@ -236,8 +236,8 @@ export class KeybindingsEditingService
   ): void {
     const { tabSize, insertSpaces } = model.getOptions();
     const eol = model.getEOL();
-    const userKeybindingEntries = <IUserFriendlyKeybinding[]>(
-      json.parse(model.getValue())
+    const userKeybindingEntries = json.parse<IUserFriendlyKeybinding[]>(
+      model.getValue(),
     );
     const userKeybindingEntryIndex = this.findUserKeybindingEntryIndex(
       keybindingItem,
@@ -271,8 +271,8 @@ export class KeybindingsEditingService
         keybindingItem.when ? keybindingItem.when.serialize() : undefined,
         true,
       );
-      const userKeybindingEntries = <IUserFriendlyKeybinding[]>(
-        json.parse(model.getValue())
+      const userKeybindingEntries = json.parse<IUserFriendlyKeybinding[]>(
+        model.getValue(),
       );
       if (userKeybindingEntries.every((e) => !this.areSame(e, entry))) {
         this.applyEditsToBuffer(
@@ -293,8 +293,8 @@ export class KeybindingsEditingService
   ): void {
     const { tabSize, insertSpaces } = model.getOptions();
     const eol = model.getEOL();
-    const userKeybindingEntries = <IUserFriendlyKeybinding[]>(
-      json.parse(model.getValue())
+    const userKeybindingEntries = json.parse<IUserFriendlyKeybinding[]>(
+      model.getValue(),
     );
     const indices = this.findUnassignedDefaultKeybindingEntryIndex(
       keybindingItem,
@@ -357,7 +357,7 @@ export class KeybindingsEditingService
     args?: unknown,
     systemWide?: boolean,
   ): IUserFriendlyKeybinding {
-    const object: any = { key };
+    const object: Partial<IUserFriendlyKeybinding> = { key };
     if (command) {
       object.command = negate ? `-${command}` : command;
     }
@@ -370,7 +370,7 @@ export class KeybindingsEditingService
     if (systemWide) {
       object.systemWide = true;
     }
-    return object;
+    return object as IUserFriendlyKeybinding;
   }
 
   private areSame(

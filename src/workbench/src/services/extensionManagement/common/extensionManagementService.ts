@@ -44,7 +44,7 @@ import {
   getWorkspaceSupportTypeMessage,
   TargetPlatform,
 } from "@vswork/platform/extensions/common/extensions.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -70,7 +70,7 @@ import {
   IUserDataSyncEnablementService,
   SyncResource,
 } from "@vswork/platform/userDataSync/common/userDataSync.js";
-import { Promises } from "@vswork/core/common/async.js";
+import { asPromise, Promises } from "@vswork/core/common/async.js";
 import {
   IWorkspaceTrustRequestService,
   WorkspaceTrustRequestButton,
@@ -498,7 +498,7 @@ export class ExtensionManagementService
     const result = await Promise.allSettled(promises);
     const errors = result
       .filter((r) => r.status === "rejected")
-      .map((r) => r.reason);
+      .map((r) => r.reason as Error);
     if (errors.length) {
       throw new Error(errors.map((e) => e.message).join("\n"));
     }
@@ -583,7 +583,9 @@ export class ExtensionManagementService
         profile.extensionsResource,
       );
     }
-    return Promise.reject(`Invalid location ${extension.location.toString()}`);
+    return rejectWithMessage(
+      `Invalid location ${extension.location.toString()}`,
+    );
   }
 
   async resetPinnedStateForAllUserExtensions(pinned: boolean): Promise<void> {
@@ -601,7 +603,9 @@ export class ExtensionManagementService
     if (server) {
       return server.extensionManagementService.zip(extension);
     }
-    return Promise.reject(`Invalid location ${extension.location.toString()}`);
+    return rejectWithMessage(
+      `Invalid location ${extension.location.toString()}`,
+    );
   }
 
   download(
@@ -639,7 +643,7 @@ export class ExtensionManagementService
       );
       return local;
     }
-    return Promise.reject("No Servers to Install");
+    return rejectWithMessage("No Servers to Install");
   }
 
   private getServersToInstall(
@@ -747,7 +751,7 @@ export class ExtensionManagementService
         vsix,
       );
     }
-    return Promise.reject("No Servers");
+    return rejectWithMessage("No Servers");
   }
 
   override async canInstall(
@@ -844,7 +848,7 @@ export class ExtensionManagementService
   ): Promise<ILocalExtension> {
     const server = this.getServer(extension);
     if (!server) {
-      return Promise.reject(
+      return rejectWithMessage(
         `Invalid location ${extension.location.toString()}`,
       );
     }
@@ -985,7 +989,7 @@ export class ExtensionManagementService
           results.set(extension.identifier.id.toLowerCase(), {
             identifier: extension.identifier,
             source: extension,
-            error,
+            error: error as Error,
             operation: InstallOperation.Install,
             profileLocation:
               options.profileLocation ??
@@ -1194,7 +1198,7 @@ export class ExtensionManagementService
           applicationScoped: false,
           profileLocation:
             this.userDataProfileService.currentProfile.extensionsResource,
-          error,
+          error: error as Error,
           workspaceScoped: true,
         },
       ]);
@@ -1210,7 +1214,7 @@ export class ExtensionManagementService
       CancellationToken.None,
     );
     if (!manifest) {
-      return Promise.reject(
+      return rejectWithMessage(
         localize(
           "Manifest is not found",
           "Installing Extension {0} failed: Manifest is not found.",
@@ -1247,7 +1251,7 @@ export class ExtensionManagementService
         `Successfully uninstalled the workspace extension ${extension.identifier.id} from ${extension.location.toString()}`,
       );
       this.telemetryService.publicLog2<
-        {},
+        Record<never, never>,
         {
           owner: "sandy081";
           comment: "Uninstall workspace extension";
@@ -1269,7 +1273,7 @@ export class ExtensionManagementService
       this._onDidUninstallExtension.fire({
         identifier: extension.identifier,
         server,
-        error,
+        error: error as string,
         applicationScoped: false,
         workspaceScoped: true,
         profileLocation:
@@ -1303,41 +1307,45 @@ export class ExtensionManagementService
     return servers;
   }
 
-  private async getExtensionManagementServersToInstall(
+  private getExtensionManagementServersToInstall(
     gallery: IGalleryExtension,
     manifest: IExtensionManifest,
   ): Promise<IExtensionManagementServer[]> {
-    const servers: IExtensionManagementServer[] = [];
+    return asPromise(() => {
+      const servers: IExtensionManagementServer[] = [];
 
-    // Language packs should be installed on both local and remote servers
-    if (isLanguagePackExtension(manifest)) {
-      servers.push(
-        ...this.servers.filter(
-          (server) =>
-            server !==
-            this.extensionManagementServerService.webExtensionManagementServer,
-        ),
-      );
-    } else {
-      const [server] = this.getInstallableExtensionManagementServers(manifest);
-      if (server) {
-        servers.push(server);
+      // Language packs should be installed on both local and remote servers
+      if (isLanguagePackExtension(manifest)) {
+        servers.push(
+          ...this.servers.filter(
+            (server) =>
+              server !==
+              this.extensionManagementServerService
+                .webExtensionManagementServer,
+          ),
+        );
+      } else {
+        const [server] =
+          this.getInstallableExtensionManagementServers(manifest);
+        if (server) {
+          servers.push(server);
+        }
       }
-    }
 
-    if (!servers.length) {
-      const error = new Error(
-        localize(
-          "cannot be installed",
-          "Cannot install the '{0}' extension because it is not available in this setup.",
-          gallery.displayName || gallery.name,
-        ),
-      );
-      error.name = ExtensionManagementErrorCode.Unsupported;
-      throw error;
-    }
+      if (!servers.length) {
+        const error = new Error(
+          localize(
+            "cannot be installed",
+            "Cannot install the '{0}' extension because it is not available in this setup.",
+            gallery.displayName || gallery.name,
+          ),
+        );
+        error.name = ExtensionManagementErrorCode.Unsupported;
+        throw error;
+      }
 
-    return servers;
+      return servers;
+    });
   }
 
   private getInstallableExtensionManagementServers(
@@ -2072,7 +2080,7 @@ export class ExtensionManagementService
       productName,
     );
     let message: string;
-    let buttons: IPromptButton<void>[] = [];
+    let buttons: IPromptButton<void>[];
     let detail: string | undefined;
 
     const installAnywayButton: IPromptButton<void> = {
@@ -2261,14 +2269,17 @@ export class ExtensionManagementService
         TrustedPublishersStorageKey,
         StorageScope.APPLICATION,
       );
-      return Object.create(null);
+      return Object.create(null) as IStringDictionary<IPublisherInfo>;
     }
     return Object.keys(trustedPublishers).reduce<
       IStringDictionary<IPublisherInfo>
-    >((result, publisher) => {
-      result[publisher.toLowerCase()] = trustedPublishers[publisher];
-      return result;
-    }, Object.create(null));
+    >(
+      (result, publisher) => {
+        result[publisher.toLowerCase()] = trustedPublishers[publisher];
+        return result;
+      },
+      Object.create(null) as IStringDictionary<IPublisherInfo>,
+    );
   }
 }
 
@@ -2440,7 +2451,7 @@ class WorkspaceExtensionsManagementService extends Disposable {
 
     this.saveWorkspaceExtensions();
     this.telemetryService.publicLog2<
-      {},
+      Record<never, never>,
       {
         owner: "sandy081";
         comment: "Install workspace extension";
@@ -2462,7 +2473,7 @@ class WorkspaceExtensionsManagementService extends Disposable {
     }
 
     this.telemetryService.publicLog2<
-      {},
+      Record<never, never>,
       {
         owner: "sandy081";
         comment: "Uninstall workspace extension";
@@ -2479,7 +2490,7 @@ class WorkspaceExtensionsManagementService extends Disposable {
           StorageScope.WORKSPACE,
           "[]",
         ),
-      );
+      ) as (string | UriComponents)[];
       if (Array.isArray(locations)) {
         for (const location of parsed) {
           if (isString(location)) {
@@ -2503,7 +2514,7 @@ class WorkspaceExtensionsManagementService extends Disposable {
         }
       } else {
         this.logService.warn(
-          `Invalid value for 'extensions' in workspace storage: ${locations}`,
+          `Invalid value for 'extensions' in workspace storage: ${Array.from(locations).join(",")}`,
         );
       }
     } catch (error) {
@@ -2619,4 +2630,11 @@ class WorkspaceExtensionsManagementService extends Disposable {
       size: extension.metadata?.size ?? 0,
     };
   }
+}
+
+// Existing callers receive the message itself as the rejection reason.
+function rejectWithMessage(message: string): Promise<never> {
+  const { promise, reject } = Promise.withResolvers<never>();
+  reject(message);
+  return promise;
 }

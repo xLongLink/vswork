@@ -48,7 +48,7 @@ const numThreads = undefined;
 
 async function doSearchTest(
   query: IFileQuery,
-  expectedResultCount: number | Function,
+  expectedResultCount: number,
 ): Promise<void> {
   const results = await doSearch(query);
   assert.strictEqual(

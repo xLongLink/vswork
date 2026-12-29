@@ -195,7 +195,7 @@ suite("ToolConfirmationSubPart", () => {
           message: messageText(part),
           inputTitle: part.domNode.querySelector(".editor h3")?.textContent,
           inputs: renderedInputs.map((data) => ({
-            input: JSON.parse(data.text),
+            input: JSON.parse(data.text) as unknown,
             readOnly: data.renderOptions?.editorOptions?.readOnly,
             ariaLabel: data.renderOptions?.editorOptions?.ariaLabel,
           })),
@@ -299,7 +299,7 @@ suite("ToolConfirmationSubPart", () => {
             {
               text: "echo review-me",
               readOnly: true,
-              ariaLabel: `Run in terminal?\n${markdown ? "Review before running." : reason}`,
+              ariaLabel: `Run in terminal?\n${typeof reason === "string" ? reason : "Review before running."}`,
             },
           ],
         },

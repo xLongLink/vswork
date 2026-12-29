@@ -73,7 +73,7 @@ export class SnippetsResourceInitializer implements IProfileResourceInitializer 
   ) {}
 
   async initialize(content: string): Promise<void> {
-    const snippetsContent: ISnippetsContent = JSON.parse(content);
+    const snippetsContent = JSON.parse(content) as ISnippetsContent;
     for (const key in snippetsContent.snippets) {
       const resource = toSnippetResource(
         this.uriIdentityService.extUri,
@@ -111,7 +111,7 @@ export class SnippetsResource implements IProfileResource {
   }
 
   async apply(content: string, profile: IUserDataProfile): Promise<void> {
-    const snippetsContent: ISnippetsContent = JSON.parse(content);
+    const snippetsContent = JSON.parse(content) as ISnippetsContent;
     for (const key in snippetsContent.snippets) {
       const resource = toSnippetResource(
         this.uriIdentityService.extUri,
@@ -206,25 +206,25 @@ export class SnippetsResourceTreeItem implements IProfileResourceTreeItem {
     const snippetsResources = await this.instantiationService
       .createInstance(SnippetsResource)
       .getSnippetsResources(this.profile);
-    const that = this;
+    const { excludedSnippets } = this;
     return snippetsResources.map<IProfileResourceChildTreeItem>((resource) => ({
       handle: resource.toString(),
-      parent: that,
+      parent: this,
       resourceUri: resource,
       collapsibleState: TreeItemCollapsibleState.None,
       accessibilityInformation: {
         label: this.uriIdentityService.extUri.basename(resource),
       },
-      checkbox: that.checkbox
+      checkbox: this.checkbox
         ? {
             get isChecked() {
-              return !that.excludedSnippets.has(resource);
+              return !excludedSnippets.has(resource);
             },
             set isChecked(value: boolean) {
               if (value) {
-                that.excludedSnippets.delete(resource);
+                excludedSnippets.delete(resource);
               } else {
-                that.excludedSnippets.add(resource);
+                excludedSnippets.add(resource);
               }
             },
             accessibilityInformation: {

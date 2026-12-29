@@ -10,7 +10,7 @@ import {
 import { IFileService } from "@vswork/platform/files/common/files.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
-import { Barrier, Promises } from "@vswork/core/common/async.js";
+import { asPromise, Barrier, Promises } from "@vswork/core/common/async.js";
 import { IUriIdentityService } from "@vswork/platform/uriIdentity/common/uriIdentity.js";
 import { IUserDataInitializer } from "../../userData/browser/userDataInit.js";
 import {
@@ -58,14 +58,16 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
     await this.initializationFinished.wait();
   }
 
-  async requiresInitialization(): Promise<boolean> {
-    if (!this.environmentService.options?.profile?.contents) {
-      return false;
-    }
-    if (!this.storageService.isNew(StorageScope.PROFILE)) {
-      return false;
-    }
-    return true;
+  requiresInitialization(): Promise<boolean> {
+    return asPromise(() => {
+      if (!this.environmentService.options?.profile?.contents) {
+        return false;
+      }
+      if (!this.storageService.isNew(StorageScope.PROFILE)) {
+        return false;
+      }
+      return true;
+    });
   }
 
   async initializeRequiredResources(): Promise<void> {
@@ -202,9 +204,11 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
     }
     if (isString(this.environmentService.options.profile.contents)) {
       try {
-        return JSON.parse(this.environmentService.options.profile.contents);
+        return JSON.parse(
+          this.environmentService.options.profile.contents,
+        ) as IUserDataProfileTemplate;
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(error as Error);
         return null;
       }
     }
@@ -224,7 +228,7 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
         );
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error as Error);
     }
     return null;
   }
@@ -253,7 +257,7 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
       this.logService.info(
         `UserDataProfileInitializer: Error while initializing ${profileResource}`,
       );
-      this.logService.error(error);
+      this.logService.error(error as Error);
     }
   }
 }

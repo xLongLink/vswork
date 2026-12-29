@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { hasKey } from "@vswork/core/common/types.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
@@ -214,25 +215,27 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
     return undefined;
   }
 
-  public async resolveResourceAttachContext(
+  public resolveResourceAttachContext(
     resource: URI,
     isDirectory: boolean,
   ): Promise<IChatRequestVariableEntry | undefined> {
-    let omittedState = OmittedState.NotOmitted;
+    return asPromise(() => {
+      let omittedState = OmittedState.NotOmitted;
 
-    if (!isDirectory) {
-      if (/\.(svg)$/i.test(resource.path)) {
-        omittedState = OmittedState.Full;
+      if (!isDirectory) {
+        if (/\.(svg)$/i.test(resource.path)) {
+          omittedState = OmittedState.Full;
+        }
       }
-    }
 
-    return {
-      kind: isDirectory ? "directory" : "file",
-      value: resource,
-      id: resource.toString(),
-      name: basename(resource),
-      omittedState,
-    };
+      return {
+        kind: isDirectory ? "directory" : "file",
+        value: resource,
+        id: resource.toString(),
+        name: basename(resource),
+        omittedState,
+      };
+    });
   }
 
   public async resolveBrowserViewAttachContext(

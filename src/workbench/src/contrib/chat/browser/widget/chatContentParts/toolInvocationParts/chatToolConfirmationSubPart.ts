@@ -346,7 +346,7 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
           this._register(
             model.onDidChangeContent((_e) => {
               try {
-                inputData.rawInput = JSON.parse(model.getValue());
+                inputData.rawInput = JSON.parse(model.getValue()) as unknown;
               } catch {
                 // ignore
               }
@@ -362,7 +362,7 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
           this._register(
             dom.addDisposableGenericMouseDownListener(seeMore.link, () => {
               try {
-                const parsed = JSON.parse(model.getValue());
+                const parsed: unknown = JSON.parse(model.getValue());
                 model.setValue(JSON.stringify(parsed, null, 2));
                 editor.object.editor.updateOptions({ tabFocusMode: false });
                 editor.object.editor.updateOptions({ wordWrap: "on" });

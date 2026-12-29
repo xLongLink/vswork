@@ -59,14 +59,14 @@ export class KeyboardLayoutService
     this._keyboardMapper = null;
 
     this._register(
-      this._nativeKeyboardLayoutService.onDidChangeKeyboardLayout(async () => {
+      this._nativeKeyboardLayoutService.onDidChangeKeyboardLayout(() => {
         this._keyboardMapper = null;
         this._onDidChangeKeyboardLayout.fire();
       }),
     );
 
     this._register(
-      _configurationService.onDidChangeConfiguration(async (e) => {
+      _configurationService.onDidChangeConfiguration((e) => {
         if (e.affectsConfiguration("keyboard")) {
           this._keyboardMapper = null;
           this._onDidChangeKeyboardLayout.fire();

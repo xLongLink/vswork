@@ -69,7 +69,7 @@ export interface ISetting {
   range: IRange;
   key: string;
   keyRange: IRange;
-  value: any;
+  value: unknown;
   valueRange: IRange;
   description: string[];
   keywords?: string[];
@@ -98,7 +98,7 @@ export interface ISetting {
   disallowSyncIgnore?: boolean;
   restricted?: boolean;
   extensionInfo?: IExtensionInfo;
-  validator?: (value: any) => string | null;
+  validator?: (value: unknown) => string | null;
   enumItemLabels?: string[];
   editPresentation?: EditPresentationTypes;
   nonLanguageSpecificDefaultValueSource?: ConfigurationDefaultValueSource;
@@ -262,9 +262,7 @@ export function getDefaultSettingsResource(
   });
 }
 
-export interface IKeybindingsEditorModel<
-  T,
-> extends IPreferencesEditorModel<T> {}
+export type IKeybindingsEditorModel<T> = IPreferencesEditorModel<T>;
 
 export interface IKeybindingsEditorOptions extends IEditorOptions {
   query?: string;
@@ -402,9 +400,9 @@ export interface IKeybindingsEditorPane extends IEditorPane {
     keybindingEntry: IKeybindingItemEntry,
     key: string,
     when: string | undefined,
-  ): Promise<any>;
-  removeKeybinding(keybindingEntry: IKeybindingItemEntry): Promise<any>;
-  resetKeybinding(keybindingEntry: IKeybindingItemEntry): Promise<any>;
+  ): Promise<unknown>;
+  removeKeybinding(keybindingEntry: IKeybindingItemEntry): Promise<unknown>;
+  resetKeybinding(keybindingEntry: IKeybindingItemEntry): Promise<unknown>;
   copyKeybinding(keybindingEntry: IKeybindingItemEntry): Promise<void>;
   copyKeybindingCommand(keybindingEntry: IKeybindingItemEntry): Promise<void>;
   showSimilarKeybindings(keybindingEntry: IKeybindingItemEntry): void;

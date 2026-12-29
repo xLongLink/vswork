@@ -180,7 +180,7 @@ suite("ChatTerminalToolExplanation", () => {
       {
         unsupported,
         disabled: explanation.button!.disabled,
-        errors: error.getCalls().map((call) => call.args[0]),
+        errors: error.getCalls().map((call) => call.args[0] as unknown),
       },
       {
         unsupported: undefined,

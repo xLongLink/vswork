@@ -1089,7 +1089,7 @@ export abstract class AbstractExtensionService
     } catch (err) {
       this._remoteAuthorityResolverService._setResolvedAuthorityError(
         remoteAuthority,
-        err,
+        err as Error,
       );
     }
   }
@@ -1105,7 +1105,7 @@ export abstract class AbstractExtensionService
       const result = await this._resolveAuthority(remoteAuthority);
       perf.mark(`code/didResolveAuthorityOK/${authorityPrefix}`);
       this._logService.info(
-        `resolveAuthority(${authorityPrefix}) returned '${result.authority.connectTo}' after ${sw.elapsed()} ms`,
+        `resolveAuthority(${authorityPrefix}) returned '${String(result.authority.connectTo)}' after ${sw.elapsed()} ms`,
       );
       return result;
     } catch (err) {
@@ -1703,7 +1703,9 @@ export abstract class AbstractExtensionService
   }
 
   public getExtensionsStatus(): { [id: string]: IExtensionsStatus } {
-    const result: { [id: string]: IExtensionsStatus } = Object.create(null);
+    const result: { [id: string]: IExtensionsStatus } = Object.create(
+      null,
+    ) as Record<string, IExtensionsStatus>;
     if (this._registry) {
       const extensions = this._registry.getAllExtensionDescriptions();
       for (const extension of extensions) {
@@ -1767,7 +1769,7 @@ export abstract class AbstractExtensionService
     onlyResolverExtensionPoints: boolean,
   ): void {
     const affectedExtensionPoints: { [extPointName: string]: boolean } =
-      Object.create(null);
+      Object.create(null) as Record<string, boolean>;
     for (const extensionDescription of affectedExtensions) {
       if (extensionDescription.contributes) {
         for (const extPointName in extensionDescription.contributes) {

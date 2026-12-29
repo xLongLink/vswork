@@ -152,25 +152,11 @@ export class NativeTextFileService extends AbstractTextFileService {
   }
 
   private ensureLimits(options?: IReadTextFileOptions): IReadTextFileOptions {
-    let ensuredOptions: IReadTextFileOptions;
-    if (!options) {
-      ensuredOptions = Object.create(null);
-    } else {
-      ensuredOptions = options;
-    }
-
-    let ensuredLimits: IFileReadLimits;
-    if (!ensuredOptions.limits) {
-      ensuredLimits = Object.create(null);
-      ensuredOptions = {
-        ...ensuredOptions,
-        limits: ensuredLimits,
-      };
-    } else {
-      ensuredLimits = ensuredOptions.limits;
-    }
-
-    return ensuredOptions;
+    const ensuredOptions =
+      options ?? (Object.create(null) as IReadTextFileOptions);
+    return ensuredOptions.limits
+      ? ensuredOptions
+      : { ...ensuredOptions, limits: Object.create(null) as IFileReadLimits };
   }
 }
 

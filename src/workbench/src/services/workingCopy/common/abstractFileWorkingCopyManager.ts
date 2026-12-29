@@ -152,7 +152,7 @@ export abstract class BaseFileWorkingCopyManager<
         }),
       );
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error as Error);
     }
 
     // Dispose all working copies

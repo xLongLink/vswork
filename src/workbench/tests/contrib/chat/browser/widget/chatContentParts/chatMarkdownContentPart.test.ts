@@ -1801,7 +1801,7 @@ suite("ChatMarkdownContentPart", () => {
           configurable: true,
           get: () => {
             log.push("read");
-            return descriptor.get!.call(tableContainer);
+            return descriptor.get!.call(tableContainer) as number;
           },
           set:
             descriptor.set &&
@@ -5137,7 +5137,10 @@ suite("ChatMarkdownContentPart", () => {
       };
       const markdown = new MarkdownString(`\`\`\`html\n${marker}\n\`\`\``);
       createMarkdownPart(markdown, context);
-      createMarkdownPart(JSON.parse(JSON.stringify(markdown)), context);
+      createMarkdownPart(
+        JSON.parse(JSON.stringify(markdown)) as typeof markdown,
+        context,
+      );
       assert.deepStrictEqual(
         renderedCodeBlocks.map((block) => ({
           text: block.text,

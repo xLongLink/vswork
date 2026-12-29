@@ -319,7 +319,7 @@ export interface TextSearchMatch {
  * @param object The object to check.
  * @returns True if the object is a TextSearchMatch, false otherwise.
  */
-function isTextSearchMatch(object: any): object is TextSearchMatch {
+function isTextSearchMatch(object: object): object is TextSearchMatch {
   return "uri" in object && "ranges" in object && "preview" in object;
 }
 

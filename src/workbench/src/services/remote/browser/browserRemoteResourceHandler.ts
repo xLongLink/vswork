@@ -59,7 +59,9 @@ export class BrowserRemoteResourceLoader extends Disposable {
         }
         let uri: UriComponents;
         try {
-          uri = JSON.parse(decodeURIComponent(request.uri.query));
+          uri = JSON.parse(
+            decodeURIComponent(request.uri.query),
+          ) as UriComponents;
         } catch {
           return request.respondWith(404, new Uint8Array(), {});
         }
@@ -68,7 +70,7 @@ export class BrowserRemoteResourceLoader extends Disposable {
         try {
           content = await fileService.readFile(URI.from(uri, true));
         } catch (e) {
-          const str = VSBuffer.fromString(e.message).buffer;
+          const str = VSBuffer.fromString((e as Error).message).buffer;
           if (
             e instanceof FileOperationError &&
             e.fileOperationResult === FileOperationResult.FILE_NOT_FOUND

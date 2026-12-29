@@ -887,10 +887,13 @@ function patternListToIExpression(
   ...patterns: string[]
 ): glob.IExpression | undefined {
   return patterns.length
-    ? patterns.reduce((glob, cur) => {
-        glob[cur] = true;
-        return glob;
-      }, Object.create(null))
+    ? patterns.reduce(
+        (glob, cur) => {
+          glob[cur] = true;
+          return glob;
+        },
+        Object.create(null) as glob.IExpression,
+      )
     : undefined;
 }
 
@@ -916,7 +919,7 @@ function escapeExcludeExceptionKeys(
     return expression;
   }
 
-  const escaped: glob.IExpression = Object.create(null);
+  const escaped: glob.IExpression = Object.create(null) as glob.IExpression;
   for (const key of Object.keys(expression)) {
     escaped[glob.escapeExcludeException(key)] = expression[key];
   }

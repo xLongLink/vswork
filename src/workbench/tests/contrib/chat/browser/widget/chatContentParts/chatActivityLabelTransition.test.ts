@@ -67,12 +67,12 @@ suite("ChatActivityLabelTransition", () => {
       shown,
       transition,
       onDidShowTarget: didShowTarget.event,
-      request(next: string): void {
+      request(this: void, next: string): void {
         target = next;
         transition.update();
       },
       state: () => ({ text: label.textContent, wipe: wipe() }),
-      endWipe(): void {
+      endWipe(this: void): void {
         label.dispatchEvent(
           new AnimationEvent(EventType.ANIMATION_END, {
             animationName: `chat-activity-label-wipe-${wipe()}`,

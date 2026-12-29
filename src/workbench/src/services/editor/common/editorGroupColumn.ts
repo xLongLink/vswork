@@ -13,11 +13,9 @@ import {
 } from "./editorGroupsService.js";
 import {
   ACTIVE_GROUP,
-  ACTIVE_GROUP_TYPE,
   AUX_WINDOW_GROUP,
   MODAL_GROUP,
   SIDE_GROUP,
-  SIDE_GROUP_TYPE,
 } from "./editorService.js";
 
 /**
@@ -31,7 +29,7 @@ export function columnToEditorGroup(
   editorGroupService: IEditorGroupsService,
   configurationService: IConfigurationService,
   column = ACTIVE_GROUP,
-): GroupIdentifier | ACTIVE_GROUP_TYPE | SIDE_GROUP_TYPE {
+): GroupIdentifier {
   if (
     column === ACTIVE_GROUP ||
     column === SIDE_GROUP ||

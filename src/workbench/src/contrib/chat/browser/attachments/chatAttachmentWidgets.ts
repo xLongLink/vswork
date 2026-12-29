@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
@@ -604,7 +605,7 @@ export class FileAttachmentWidget extends AbstractChatAttachmentWidget {
             localize(
               "chat.attachment.saveFileError",
               "Failed to save file: {0}",
-              error,
+              ...getSaveErrorArgs(error),
             ),
           );
         }
@@ -1070,7 +1071,7 @@ export class ImageAttachmentWidget extends AbstractChatAttachmentWidget {
                   accessor,
                   image,
                   resource,
-                  buffer ? async () => buffer : readResource,
+                  buffer ? () => Promise.resolve(buffer) : readResource,
                   attachment.kind === "image" ? attachment.mimeType : undefined,
                 ),
                 this.element,
@@ -1124,9 +1125,9 @@ export class ImageAttachmentWidget extends AbstractChatAttachmentWidget {
 
     const imageBase64Data = options.imageBase64Data;
     const readData = imageBase64Data
-      ? async () => decodeBase64(imageBase64Data.data).buffer
+      ? () => asPromise(() => decodeBase64(imageBase64Data.data).buffer)
       : imageData
-        ? async () => imageData
+        ? () => Promise.resolve(imageData)
         : readResource;
     instantiationService.invokeFunction((accessor) => {
       const actions = createChatImageCopyActions(
@@ -1386,7 +1387,7 @@ export class ImageAttachmentWidget extends AbstractChatAttachmentWidget {
             localize(
               "chat.attachment.saveImageError",
               "Failed to save image: {0}",
-              error,
+              ...getSaveErrorArgs(error),
             ),
           );
         }
@@ -2199,9 +2200,11 @@ export class PromptTextAttachmentWidget extends AbstractChatAttachmentWidget {
         dom.addDisposableListener(
           this.element,
           dom.EventType.CLICK,
-          handleAsync(async (e: MouseEvent) => {
-            dom.EventHelper.stop(e, true);
-            openSettings()?.catch(onUnexpectedError);
+          handleAsync((e: MouseEvent) => {
+            return asPromise(() => {
+              dom.EventHelper.stop(e, true);
+              openSettings()?.catch(onUnexpectedError);
+            });
           }),
         ),
       );
@@ -2210,12 +2213,14 @@ export class PromptTextAttachmentWidget extends AbstractChatAttachmentWidget {
         dom.addDisposableListener(
           this.element,
           dom.EventType.KEY_DOWN,
-          handleAsync(async (e: KeyboardEvent) => {
-            const event = new StandardKeyboardEvent(e);
-            if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
-              dom.EventHelper.stop(e, true);
-              openSettings()?.catch(onUnexpectedError);
-            }
+          handleAsync((e: KeyboardEvent) => {
+            return asPromise(() => {
+              const event = new StandardKeyboardEvent(e);
+              if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
+                dom.EventHelper.stop(e, true);
+                openSettings()?.catch(onUnexpectedError);
+              }
+            });
           }),
         ),
       );
@@ -2606,7 +2611,7 @@ export class NotebookCellOutputChatAttachmentWidget extends AbstractChatAttachme
                 accessor,
                 image,
                 resource,
-                async () => buffer,
+                () => Promise.resolve(buffer),
                 attachment.mimeType,
               ),
               this.element,
@@ -2620,7 +2625,7 @@ export class NotebookCellOutputChatAttachmentWidget extends AbstractChatAttachme
         accessor,
         this.element,
         resource,
-        async () => buffer,
+        () => Promise.resolve(buffer),
         attachment.mimeType,
       ),
     );
@@ -3022,7 +3027,7 @@ export class ElementChatAttachmentWidget extends AbstractChatAttachmentWidget {
         (content) => appendPreview(content.value.buffer),
         (error) => {
           this.logService.warn(
-            `[ElementChatAttachmentWidget] Failed to read screenshot '${attachment.imageData}': ${toErrorMessage(error)}`,
+            `[ElementChatAttachmentWidget] Failed to read screenshot '${String(attachment.imageData)}': ${toErrorMessage(error)}`,
           );
           section.remove();
           onContentsChanged();
@@ -3198,7 +3203,7 @@ export class SCMHistoryItemAttachmentWidget extends AbstractChatAttachmentWidget
     @IHoverService hoverService: IHoverService,
     @IOpenerService openerService: IOpenerService,
     @IConfigurationService configurationService: IConfigurationService,
-    @IThemeService themeService: IThemeService,
+    @IThemeService _themeService: IThemeService,
   ) {
     super(
       attachment,
@@ -4371,6 +4376,15 @@ function addBasicContextMenu(
     }),
   );
   return store;
+}
+
+export function getSaveErrorArgs(error: unknown) {
+  return error == null ||
+    typeof error === "string" ||
+    typeof error === "number" ||
+    typeof error === "boolean"
+    ? [error]
+    : [];
 }
 
 export const chatAttachmentResourceContextKey = new RawContextKey<string>(

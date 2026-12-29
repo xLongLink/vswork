@@ -10,7 +10,11 @@ import * as dom from "@vswork/core/browser/dom.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import { IMouseWheelEvent } from "@vswork/core/browser/mouseEvent.js";
 import { equals } from "@vswork/core/common/arrays.js";
-import { disposableTimeout, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  disposableTimeout,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -661,7 +665,7 @@ export interface IChatWidgetRequestAcceptedEvent {
 
 export class ChatWidget extends Disposable implements IChatWidget {
   static readonly CONTRIBS: {
-    new (...args: [IChatWidget, ...any]): IChatWidgetContrib;
+    new (...args: [IChatWidget, ...never[]]): IChatWidgetContrib;
   }[] = [];
 
   private readonly _onDidSubmitAgent = this._register(
@@ -2144,7 +2148,10 @@ export class ChatWidget extends Disposable implements IChatWidget {
     this.contribs = ChatWidget.CONTRIBS.map((contrib) => {
       try {
         return this._register(
-          this.instantiationService.createInstance(contrib, this),
+          this.instantiationService.createInstance<
+            typeof contrib,
+            IChatWidgetContrib
+          >(contrib, this),
         );
       } catch (err) {
         this.logService.error(
@@ -3006,26 +3013,30 @@ export class ChatWidget extends Disposable implements IChatWidget {
     };
   }
 
-  private async renderChatEditingSessionState() {
-    if (!this.input) {
-      return;
-    }
-    this.input.renderChatEditingSessionState(
-      this._editingSession.get() ?? null,
-    );
+  private renderChatEditingSessionState() {
+    return asPromise(() => {
+      if (!this.input) {
+        return;
+      }
+      this.input.renderChatEditingSessionState(
+        this._editingSession.get() ?? null,
+      );
+    });
   }
 
-  private async renderFollowups(): Promise<void> {
-    const lastItem = this.listWidget.lastItem;
-    if (lastItem && isResponseVM(lastItem) && lastItem.isComplete) {
-      this.input
-        .renderFollowups(lastItem.replyFollowups, lastItem)
-        ?.catch(onUnexpectedError);
-    } else {
-      this.input
-        .renderFollowups(undefined, undefined)
-        ?.catch(onUnexpectedError);
-    }
+  private renderFollowups(): Promise<void> {
+    return asPromise(() => {
+      const lastItem = this.listWidget.lastItem;
+      if (lastItem && isResponseVM(lastItem) && lastItem.isComplete) {
+        this.input
+          .renderFollowups(lastItem.replyFollowups, lastItem)
+          ?.catch(onUnexpectedError);
+      } else {
+        this.input
+          .renderFollowups(undefined, undefined)
+          ?.catch(onUnexpectedError);
+      }
+    });
   }
 
   private renderChatSuggestNextWidget(): void {
@@ -6446,7 +6457,7 @@ export class ChatWidget extends Disposable implements IChatWidget {
         this.viewModel.sessionResource,
         "acceptInput-stopAndSend",
       );
-      cancelledCurrentRequest = true;
+
       options.queue = undefined;
     }
     const requestInProgress = model.requestInProgress.get();

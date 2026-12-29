@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   ICodeEditor,
   isCodeEditor,
@@ -70,34 +71,40 @@ export class CodeEditorService extends AbstractCodeEditorService {
     return null;
   }
 
-  private async doOpenCodeEditorFromDiff(
+  private doOpenCodeEditorFromDiff(
     input: IResourceEditorInput,
     source: ICodeEditor | null,
     sideBySide?: boolean,
     modal?: boolean,
   ): Promise<ICodeEditor | null> {
-    // Special case: If the active editor is a diff editor and the request to open originates and
-    // targets the modified side of it, we just apply the request there to prevent opening the modified
-    // side as separate editor.
-    const activeTextEditorControl = this.editorService.activeTextEditorControl;
-    if (
-      !sideBySide && // we need the current active group to be the target
-      !modal && // modal requests must open in the modal overlay
-      isDiffEditor(activeTextEditorControl) && // we only support this for active text diff editors
-      input.options && // we need options to apply
-      input.resource && // we need a request resource to compare with
-      source === activeTextEditorControl.getModifiedEditor() && // we need the source of this request to be the modified side of the diff editor
-      activeTextEditorControl.getModel() && // we need a target model to compare with
-      isEqual(input.resource, activeTextEditorControl.getModel()?.modified.uri) // we need the input resources to match with modified side
-    ) {
-      const targetEditor = activeTextEditorControl.getModifiedEditor();
+    return asPromise(() => {
+      // Special case: If the active editor is a diff editor and the request to open originates and
+      // targets the modified side of it, we just apply the request there to prevent opening the modified
+      // side as separate editor.
+      const activeTextEditorControl =
+        this.editorService.activeTextEditorControl;
+      if (
+        !sideBySide && // we need the current active group to be the target
+        !modal && // modal requests must open in the modal overlay
+        isDiffEditor(activeTextEditorControl) && // we only support this for active text diff editors
+        input.options && // we need options to apply
+        input.resource && // we need a request resource to compare with
+        source === activeTextEditorControl.getModifiedEditor() && // we need the source of this request to be the modified side of the diff editor
+        activeTextEditorControl.getModel() && // we need a target model to compare with
+        isEqual(
+          input.resource,
+          activeTextEditorControl.getModel()?.modified.uri,
+        ) // we need the input resources to match with modified side
+      ) {
+        const targetEditor = activeTextEditorControl.getModifiedEditor();
 
-      applyTextEditorOptions(input.options, targetEditor, ScrollType.Smooth);
+        applyTextEditorOptions(input.options, targetEditor, ScrollType.Smooth);
 
-      return targetEditor;
-    }
+        return targetEditor;
+      }
 
-    return null;
+      return null;
+    });
   }
 
   // Open using our normal editor service

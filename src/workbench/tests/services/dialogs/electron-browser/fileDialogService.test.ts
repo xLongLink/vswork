@@ -181,7 +181,7 @@ suite("FileDialogService", function () {
       IPathService,
       new (class {
         defaultUriScheme: string = "vscode-virtual-test";
-        userHome = async () => URI.file("/user/home");
+        userHome = () => Promise.resolve(URI.file("/user/home"));
       })() as IPathService,
     );
     const dialogService = instantiationService.createInstance(
@@ -240,7 +240,7 @@ suite("FileDialogService", function () {
       IPathService,
       new (class {
         defaultUriScheme: string = Schemas.vscodeRemote;
-        userHome = async () => URI.file("/user/home");
+        userHome = () => Promise.resolve(URI.file("/user/home"));
       })() as IPathService,
     );
     const dialogService = instantiationService.createInstance(
@@ -282,7 +282,7 @@ suite("FileDialogService", function () {
       IPathService,
       new (class {
         defaultUriScheme: string = Schemas.vscodeRemote;
-        userHome = async () => URI.file("/user/home");
+        userHome = () => Promise.resolve(URI.file("/user/home"));
       })() as IPathService,
     );
 

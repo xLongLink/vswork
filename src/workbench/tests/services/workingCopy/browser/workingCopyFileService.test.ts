@@ -526,7 +526,6 @@ suite("WorkingCopyFileService", () => {
     cts.cancel();
     await promise;
     assert.strictEqual(canceled, true);
-    canceled = false;
   });
 
   async function testEventsMoveOrCopy(

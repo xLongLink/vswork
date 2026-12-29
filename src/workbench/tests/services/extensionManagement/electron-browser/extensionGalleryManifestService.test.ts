@@ -285,13 +285,15 @@ suite("WorkbenchExtensionGalleryManifestService", () => {
       ISharedProcessService,
       new (class extends mock<ISharedProcessService>() {
         override registerChannel(): void {}
-        override getChannel(_channelName: string): any {
+        override getChannel(
+          _channelName: string,
+        ): ReturnType<ISharedProcessService["getChannel"]> {
           return {
-            call: () => {
+            call: <T>() => {
               if (sharedAuthorizationError) {
                 throw sharedAuthorizationError;
               }
-              return Promise.resolve();
+              return Promise.resolve(undefined as T);
             },
             listen: () => Event.None,
           };

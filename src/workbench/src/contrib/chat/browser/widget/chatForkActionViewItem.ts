@@ -62,7 +62,7 @@ export class ChatForkActionViewItem extends CodiconActionViewItem {
     try {
       await this.actionRunner.run(this._commandAction, context);
     } catch (error) {
-      this._notificationService.error(error);
+      this._notificationService.error(error as Error);
     }
   }
 

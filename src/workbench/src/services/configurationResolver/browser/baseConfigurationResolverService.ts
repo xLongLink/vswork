@@ -2,7 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { Queue } from "@vswork/core/common/async.js";
+import { Queue, asPromise } from "@vswork/core/common/async.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import { LRUCache } from "@vswork/core/common/map.js";
@@ -275,7 +275,7 @@ export abstract class BaseConfigurationResolverService extends AbstractVariableR
         result = await this.showUserInput(
           section!,
           variable.arg!,
-          await this.resolveInputs(folder, section!, target),
+          await asPromise(() => this.resolveInputs(folder, section!, target)),
           variableToCommandMap,
         );
       }
@@ -316,11 +316,11 @@ export abstract class BaseConfigurationResolverService extends AbstractVariableR
     );
   }
 
-  private async resolveInputs(
+  private resolveInputs(
     folder: IWorkspaceFolderData | undefined,
     section: string,
     target?: ConfigurationTarget,
-  ): Promise<ConfiguredInput[] | undefined> {
+  ): ConfiguredInput[] | undefined {
     if (!section) {
       return undefined;
     }
@@ -380,7 +380,7 @@ export abstract class BaseConfigurationResolverService extends AbstractVariableR
     const lru = new LRUCache<string, string>(LAST_INPUT_CACHE_SIZE);
     try {
       if (contents) {
-        lru.fromJSON(JSON.parse(contents));
+        lru.fromJSON(JSON.parse(contents) as [string, string][]);
       }
     } catch {
       // ignored

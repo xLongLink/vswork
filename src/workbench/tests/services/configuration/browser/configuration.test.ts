@@ -29,14 +29,16 @@ class ConfigurationCache implements IConfigurationCache {
   needsCaching(_resource: URI): boolean {
     return false;
   }
-  async read({ type, key }: ConfigurationKey): Promise<string> {
-    return this.cache.get(`${type}:${key}`) || "";
+  read({ type, key }: ConfigurationKey): Promise<string> {
+    return Promise.resolve(this.cache.get(`${type}:${key}`) || "");
   }
-  async write({ type, key }: ConfigurationKey, content: string): Promise<void> {
+  write({ type, key }: ConfigurationKey, content: string): Promise<void> {
     this.cache.set(`${type}:${key}`, content);
+    return Promise.resolve();
   }
-  async remove({ type, key }: ConfigurationKey): Promise<void> {
+  remove({ type, key }: ConfigurationKey): Promise<void> {
     this.cache.delete(`${type}:${key}`);
+    return Promise.resolve();
   }
 }
 
@@ -297,7 +299,7 @@ suite("DefaultConfiguration", () => {
     ]);
     await promise;
 
-    const actual = JSON.parse(await configurationCache.read(cacheKey));
+    const actual: unknown = JSON.parse(await configurationCache.read(cacheKey));
     assert.deepStrictEqual(actual, {
       "test.configurationDefaultsOverride": "newoverrideValue",
     });

@@ -371,6 +371,7 @@ export class ModelPickerTelemetrySession {
     toValue: unknown,
     requestedAt: number,
   ): void {
+    const previousValue: unknown = fromValue ?? "";
     const isFirstParty = !isUserProvidedModel(
       model,
       this._languageModelsService,
@@ -382,7 +383,7 @@ export class ModelPickerTelemetrySession {
       >("chat.contextSizeChange", {
         provider: this._provider,
         model: getTelemetryModelIdentifier(model, this._languageModelsService),
-        fromValue: String(fromValue ?? ""),
+        fromValue: String(previousValue),
         toValue: String(toValue),
         durationMs: this._elapsed(requestedAt),
         pickerSessionId: this.id,
@@ -399,7 +400,7 @@ export class ModelPickerTelemetrySession {
         model: getTelemetryModelIdentifier(model, this._languageModelsService),
         // Models the user brought choose their own property keys.
         property: isFirstParty ? key : "unknown",
-        fromValue: String(fromValue ?? ""),
+        fromValue: String(previousValue),
         toValue: String(toValue),
         durationMs: this._elapsed(requestedAt),
         pickerSessionId: this.id,

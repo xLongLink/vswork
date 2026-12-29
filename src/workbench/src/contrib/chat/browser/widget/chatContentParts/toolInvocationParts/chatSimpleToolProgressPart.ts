@@ -52,8 +52,8 @@ export class ChatSimpleToolProgressPart extends BaseChatToolInvocationSubPart {
     data: IChatSimpleToolInvocationData,
     isError: boolean,
     @IInstantiationService instantiationService: IInstantiationService,
-    @IModelService modelService: IModelService,
-    @ILanguageService languageService: ILanguageService,
+    @IModelService _modelService: IModelService,
+    @ILanguageService _languageService: ILanguageService,
   ) {
     super(toolInvocation);
 

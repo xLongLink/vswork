@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { format } from "@vswork/core/common/strings.js";
 import { DisposableStore, IDisposable } from "@vswork/core/common/lifecycle.js";
 import {
   ILocalMcpServer,
@@ -335,7 +336,7 @@ export class WorkbenchMcpManagementService
     );
 
     this._register(
-      this.workspaceMcpManagementService.onInstallMcpServer(async (e) => {
+      this.workspaceMcpManagementService.onInstallMcpServer((e) => {
         this._onInstallMcpServer.fire(e);
         this._onInstallMcpServerInCurrentProfile.fire({
           ...e,
@@ -345,7 +346,7 @@ export class WorkbenchMcpManagementService
     );
 
     this._register(
-      this.workspaceMcpManagementService.onDidInstallMcpServers(async (e) => {
+      this.workspaceMcpManagementService.onDidInstallMcpServers((e) => {
         const { mcpServerInstallResult } =
           this.createInstallMcpServerResultsFromEvent(
             e,
@@ -359,7 +360,7 @@ export class WorkbenchMcpManagementService
     );
 
     this._register(
-      this.workspaceMcpManagementService.onUninstallMcpServer(async (e) => {
+      this.workspaceMcpManagementService.onUninstallMcpServer((e) => {
         this._onUninstallMcpServer.fire(e);
         this._onUninstallMcpServerInCurrentProfile.fire({
           ...e,
@@ -369,7 +370,7 @@ export class WorkbenchMcpManagementService
     );
 
     this._register(
-      this.workspaceMcpManagementService.onDidUninstallMcpServer(async (e) => {
+      this.workspaceMcpManagementService.onDidUninstallMcpServer((e) => {
         this._onDidUninstallMcpServer.fire(e);
         this._onDidUninstallMcpServerInCurrentProfile.fire({
           ...e,
@@ -686,7 +687,7 @@ export class WorkbenchMcpManagementService
                 : WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY],
             );
       if (!mcpResource) {
-        throw new Error(`Illegal target: ${options.target}`);
+        throw new Error(format("Illegal target: {0}", options.target));
       }
       options.mcpResource = mcpResource;
       const result = await this.workspaceMcpManagementService.install(
@@ -753,7 +754,7 @@ export class WorkbenchMcpManagementService
               WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY],
             );
       if (!mcpResource) {
-        throw new Error(`Illegal target: ${options.target}`);
+        throw new Error(format("Illegal target: {0}", options.target));
       }
       options.mcpResource = mcpResource;
       const result =
@@ -1103,7 +1104,7 @@ class WorkspaceMcpResourceManagementService extends AbstractMcpResourceManagemen
         {
           name: server.name,
           source: server,
-          error: e,
+          error: e as Error,
           mcpResource: this.mcpResource,
         },
       ]);
@@ -1286,7 +1287,7 @@ class WorkspaceMcpManagementService
         ]),
       );
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error as Error);
     }
     try {
       await Promise.allSettled(
@@ -1329,7 +1330,7 @@ class WorkspaceMcpManagementService
         );
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error as Error);
     }
   }
 

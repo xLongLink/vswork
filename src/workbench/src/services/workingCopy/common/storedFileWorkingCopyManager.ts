@@ -386,7 +386,7 @@ export class StoredFileWorkingCopyManager<M extends IStoredFileWorkingCopyModel>
         continue; // never reload dirty working copies
       }
 
-      let resolveWorkingCopy = false;
+      let resolveWorkingCopy: boolean;
       if (typeof schemeOrEvent === "string") {
         resolveWorkingCopy = schemeOrEvent === workingCopy.resource.scheme;
       } else {
@@ -416,7 +416,7 @@ export class StoredFileWorkingCopyManager<M extends IStoredFileWorkingCopyModel>
           try {
             await this.reload(workingCopy);
           } catch (error) {
-            this.logService.error(error);
+            this.logService.error(error as Error);
           }
         })
         ?.catch(onUnexpectedError);

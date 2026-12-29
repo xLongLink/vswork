@@ -40,6 +40,15 @@ import {
   TestWorkspaceTrustEnablementService,
 } from "../../../common/workbenchTestServices.js";
 
+function getExtensionManifest(properties: object = {}): IExtensionManifest {
+  return Object.create({
+    name: "a",
+    publisher: "pub",
+    version: "1.0.0",
+    ...properties,
+  }) as IExtensionManifest;
+}
+
 suite("ExtensionManifestPropertiesService - ExtensionKind", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
   let testObject: ExtensionManifestPropertiesService;
@@ -85,19 +94,23 @@ suite("ExtensionManifestPropertiesService - ExtensionKind", () => {
 
   test("declarative with unknown contribution point => workspace, web in web and => workspace in desktop", () => {
     assert.deepStrictEqual(
-      testObject.getExtensionKind(<IExtensionManifest>{
-        contributes: <any>{ unknownPoint: { something: true } },
-      }),
+      testObject.getExtensionKind(
+        getExtensionManifest({
+          contributes: { unknownPoint: { something: true } },
+        }),
+      ),
       isWeb ? ["workspace", "web"] : ["workspace"],
     );
   });
 
   test("declarative extension pack with unknown contribution point", () => {
     assert.deepStrictEqual(
-      testObject.getExtensionKind(<IExtensionManifest>{
-        extensionPack: ["ext1", "ext2"],
-        contributes: <any>{ unknownPoint: { something: true } },
-      }),
+      testObject.getExtensionKind(
+        getExtensionManifest({
+          extensionPack: ["ext1", "ext2"],
+          contributes: { unknownPoint: { something: true } },
+        }),
+      ),
       isWeb ? ["workspace", "web"] : ["workspace"],
     );
   });
@@ -208,17 +221,19 @@ suite("ExtensionManifestPropertiesService - ExtensionKind", () => {
 
   test("extension cannot opt out from web", () => {
     assert.deepStrictEqual(
-      testObject.getExtensionKind(<any>{
-        browser: "main.browser.js",
-        extensionKind: ["-web"],
-      }),
+      testObject.getExtensionKind(
+        getExtensionManifest({
+          browser: "main.browser.js",
+          extensionKind: ["-web"],
+        }),
+      ),
       ["web"],
     );
   });
 
   test("extension cannot opt into web", () => {
     assert.deepStrictEqual(
-      testObject.getExtensionKind(<any>{
+      testObject.getExtensionKind(<IExtensionManifest>{
         main: "main.js",
         extensionKind: ["web", "workspace", "ui"],
       }),
@@ -228,7 +243,7 @@ suite("ExtensionManifestPropertiesService - ExtensionKind", () => {
 
   test("extension cannot opt into web only", () => {
     assert.deepStrictEqual(
-      testObject.getExtensionKind(<any>{
+      testObject.getExtensionKind(<IExtensionManifest>{
         main: "main.js",
         extensionKind: ["web"],
       }),
@@ -859,15 +874,6 @@ if (!isWeb) {
           );
 
         assert.strictEqual(untrustedWorkspaceSupport, expected);
-      }
-
-      function getExtensionManifest(properties: any = {}): IExtensionManifest {
-        return Object.create({
-          name: "a",
-          publisher: "pub",
-          version: "1.0.0",
-          ...properties,
-        }) as IExtensionManifest;
       }
 
       test("test extension workspace trust request when no executable entry point exists", () => {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { format } from "@vswork/core/common/strings.js";
 import assert from "assert";
 import sinon from "sinon";
 import { asPromise, Barrier } from "@vswork/core/common/async.js";
@@ -862,12 +863,12 @@ suite("EditorResolverService", () => {
             "name",
             "description",
             constructDisposableFileEditorInput(
-              URI.parse(original.toString()),
+              URI.parse(format("{0}", original)),
               TEST_EDITOR_INPUT_ID,
               disposables,
             ),
             constructDisposableFileEditorInput(
-              URI.parse(modified.toString()),
+              URI.parse(format("{0}", modified)),
               TEST_EDITOR_INPUT_ID,
               disposables,
             ),
@@ -1477,12 +1478,12 @@ suite("EditorResolverService", () => {
               "name",
               "description",
               constructDisposableFileEditorInput(
-                URI.parse(original.toString()),
+                URI.parse(format("{0}", original)),
                 TEST_EDITOR_INPUT_ID,
                 disposables,
               ),
               constructDisposableFileEditorInput(
-                URI.parse(modified.toString()),
+                URI.parse(format("{0}", modified)),
                 TEST_EDITOR_INPUT_ID,
                 disposables,
               ),
@@ -1517,12 +1518,12 @@ suite("EditorResolverService", () => {
               "name",
               "description",
               constructDisposableFileEditorInput(
-                URI.parse(original.toString()),
+                URI.parse(format("{0}", original)),
                 TEST_EDITOR_INPUT_ID,
                 disposables,
               ),
               constructDisposableFileEditorInput(
-                URI.parse(modified.toString()),
+                URI.parse(format("{0}", modified)),
                 TEST_EDITOR_INPUT_ID,
                 disposables,
               ),
@@ -1557,12 +1558,12 @@ suite("EditorResolverService", () => {
               "name",
               "description",
               constructDisposableFileEditorInput(
-                URI.parse(original.toString()),
+                URI.parse(format("{0}", original)),
                 TEST_EDITOR_INPUT_ID,
                 disposables,
               ),
               constructDisposableFileEditorInput(
-                URI.parse(modified.toString()),
+                URI.parse(format("{0}", modified)),
                 TEST_EDITOR_INPUT_ID,
                 disposables,
               ),
@@ -2815,12 +2816,12 @@ suite("EditorResolverService", () => {
             "name",
             "description",
             constructDisposableFileEditorInput(
-              URI.parse(original.toString()),
+              URI.parse(format("{0}", original)),
               TEST_EDITOR_INPUT_ID,
               disposables,
             ),
             constructDisposableFileEditorInput(
-              URI.parse(modified.toString()),
+              URI.parse(format("{0}", modified)),
               TEST_EDITOR_INPUT_ID,
               disposables,
             ),
@@ -3055,12 +3056,12 @@ suite("EditorResolverService", () => {
             "name",
             "description",
             constructDisposableFileEditorInput(
-              URI.parse(original.toString()),
+              URI.parse(format("{0}", original)),
               CUSTOM_EDITOR_INPUT_ID,
               disposables,
             ),
             constructDisposableFileEditorInput(
-              URI.parse(modified.toString()),
+              URI.parse(format("{0}", modified)),
               CUSTOM_EDITOR_INPUT_ID,
               disposables,
             ),
@@ -3141,12 +3142,12 @@ suite("EditorResolverService", () => {
             "name",
             "description",
             constructDisposableFileEditorInput(
-              URI.parse(original.toString()),
+              URI.parse(format("{0}", original)),
               CUSTOM_EDITOR_INPUT_ID,
               disposables,
             ),
             constructDisposableFileEditorInput(
-              URI.parse(modified.toString()),
+              URI.parse(format("{0}", modified)),
               CUSTOM_EDITOR_INPUT_ID,
               disposables,
             ),

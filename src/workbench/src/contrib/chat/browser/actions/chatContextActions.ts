@@ -5,7 +5,11 @@
 
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asArray } from "@vswork/core/common/arrays.js";
-import { DeferredPromise, isThenable } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  isThenable,
+} from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -68,6 +72,7 @@ import {
   type IAnythingQuickPickItem,
 } from "../../../search/browser/anythingQuickAccess.js";
 import {
+  ISearchTreeFileMatch,
   isSearchTreeFileMatch,
   isSearchTreeMatch,
 } from "../../../search/browser/searchTreeModel/searchTreeCommon.js";
@@ -356,21 +361,23 @@ class AttachFolderToChatAction extends AttachResourceAction {
     });
   }
 
-  override async runWithWidget(
+  override runWithWidget(
     accessor: ServicesAccessor,
     widget: IChatWidget,
     ...args: unknown[]
   ): Promise<void> {
-    const folders = this._getResources(accessor, ...args);
-    if (!folders.length) {
-      return;
-    }
-    if (widget) {
-      widget.focusInput();
-      for (const folder of folders) {
-        widget.attachmentModel.addFolder(folder);
+    return asPromise(() => {
+      const folders = this._getResources(accessor, ...args);
+      if (!folders.length) {
+        return;
       }
-    }
+      if (widget) {
+        widget.focusInput();
+        for (const folder of folders) {
+          widget.attachmentModel.addFolder(folder);
+        }
+      }
+    });
   }
 }
 
@@ -483,7 +490,10 @@ class AttachSelectionToChatAction extends Action2 {
 
   override async run(
     accessor: ServicesAccessor,
-    ...args: any[]
+    ...args: [
+      unknown?,
+      (ISearchTreeFileMatch | { _parent: { resource: URI }; _range: Range })[]?,
+    ]
   ): Promise<void> {
     const editorService = accessor.get(IEditorService);
 
@@ -494,7 +504,7 @@ class AttachSelectionToChatAction extends Action2 {
       return;
     }
 
-    const [_, matches] = args;
+    const [, matches] = args;
     // If we have search matches, it means this is coming from the search widget
     if (matches && matches.length > 0) {
       const uris = new Map<URI, Range | undefined>();
@@ -1068,43 +1078,45 @@ export class AttachContextAction extends Action2 {
     const addPromises: Promise<void>[] = [];
 
     store.add(
-      qp.onDidAccept(async (e) => {
-        const noop = "noop";
-        const [selected] = qp.selectedItems;
-        if (isChatContextPickerPickItem(selected)) {
-          const attachment = selected.asAttachment();
-          if (!attachment || attachment === noop) {
-            return;
+      qp.onDidAccept((e) => {
+        return asPromise(() => {
+          const noop = "noop";
+          const [selected] = qp.selectedItems;
+          if (isChatContextPickerPickItem(selected)) {
+            const attachment = selected.asAttachment();
+            if (!attachment || attachment === noop) {
+              return;
+            }
+            if (isThenable(attachment)) {
+              addPromises.push(
+                attachment.then((v) => {
+                  if (v !== noop) {
+                    widget.attachmentModel.addContext(...asArray(v));
+                  }
+                }),
+              );
+            } else {
+              widget.attachmentModel.addContext(...asArray(attachment));
+            }
           }
-          if (isThenable(attachment)) {
-            addPromises.push(
-              attachment.then((v) => {
-                if (v !== noop) {
-                  widget.attachmentModel.addContext(...asArray(v));
-                }
-              }),
-            );
-          } else {
-            widget.attachmentModel.addContext(...asArray(attachment));
+          if (selected === goBackItem) {
+            if (pickerConfig.goBack?.()) {
+              // Custom goBack handled the navigation, stay in the picker
+              return; // Don't complete, keep picker open
+            }
+            // Default behavior: go back to main picker
+            void defer.complete(false);
           }
-        }
-        if (selected === goBackItem) {
-          if (pickerConfig.goBack?.()) {
-            // Custom goBack handled the navigation, stay in the picker
-            return; // Don't complete, keep picker open
+          if (selected === configureItem) {
+            void defer.complete(true);
+            commandService
+              .executeCommand(configureItem.commandId)
+              ?.catch(onUnexpectedError);
           }
-          // Default behavior: go back to main picker
-          void defer.complete(false);
-        }
-        if (selected === configureItem) {
-          void defer.complete(true);
-          commandService
-            .executeCommand(configureItem.commandId)
-            ?.catch(onUnexpectedError);
-        }
-        if (!e.inBackground) {
-          void defer.complete(true);
-        }
+          if (!e.inBackground) {
+            void defer.complete(true);
+          }
+        });
       }),
     );
 

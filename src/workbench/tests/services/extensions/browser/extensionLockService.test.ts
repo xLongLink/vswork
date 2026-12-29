@@ -28,6 +28,7 @@ suite("ExtensionLockService (browser)", () => {
        * @returns A promise that resolves once the request has ended, one way or the other.
        */
       acquire(
+        this: void,
         service: IExtensionLockService,
         requestId: string,
         extensionId: string,

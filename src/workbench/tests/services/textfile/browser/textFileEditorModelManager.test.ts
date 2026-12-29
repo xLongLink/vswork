@@ -321,7 +321,7 @@ suite("Files - TextFileEditorModelManager", () => {
     try {
       disposables.add(await manager.resolve(resource));
     } catch (e) {
-      error = e;
+      error = e as Error;
     }
 
     assert.ok(error);
@@ -345,7 +345,7 @@ suite("Files - TextFileEditorModelManager", () => {
         await manager.resolve(resource, { reload: { async: false } }),
       );
     } catch (e) {
-      error = e;
+      error = e as Error;
     }
 
     assert.ok(error);
