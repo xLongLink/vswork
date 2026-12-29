@@ -856,7 +856,7 @@ export class SessionsSetUpService
     this._register(
       this.instantiationService.createInstance(
         SessionsSetUpWidget,
-        () => this._welcomeDoneDeferred.complete(),
+        () => void this._welcomeDoneDeferred.complete(),
         () => this.whenSetupDone(),
         () => this.markDone(),
         () => (this._initialSignInDialogShown = true),

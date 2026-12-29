@@ -1137,9 +1137,13 @@ export class AgentsWindowExtensionsWidget
               ExtensionRowRenderer,
               (extension) => this.isEnabled(extension),
               (extension) => this.canChangeEnablement(extension),
-              (extension, enabled) => this.setEnabled(extension, enabled),
+              (extension, enabled) => {
+                this.setEnabled(extension, enabled).catch(onUnexpectedError);
+              },
               (extension) => this.getWarning(extension),
-              (action) => this.runRuntimeAction(action),
+              (action) => {
+                this.runRuntimeAction(action).catch(onUnexpectedError);
+              },
               (extension, anchor) =>
                 this.showExtensionActions(extension, anchor),
               () => this.marketplaceSearch.isAvailable,
