@@ -56,6 +56,11 @@ const outputPath = path.join(__dirname, '../../../.build', args.build ? 'out-bui
 
 const isCI = !!process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || !!process.env.GITHUB_WORKSPACE;
 const isolateWorkerDisplays = process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true';
+const headless = process.platform === 'linux' && !args.dev && !isolateWorkerDisplays;
+if (headless) {
+    // Give fixtures a visible, focusable surface without mapping a window on the user's desktop.
+    app.commandLine.appendSwitch('ozone-platform', 'headless');
+}
 
 /**
  * With more failed tests and suites than this, a rerun repeats whole test files
@@ -787,7 +792,7 @@ app.on('ready', async () => {
             }
         });
 
-        if (isolateWorkerDisplays && args.worker) {
+        if (headless || (isolateWorkerDisplays && args.worker)) {
             win.show();
         } else if (isCI) {
             // Hidden windows throttle requestAnimationFrame on Windows even when background throttling is disabled.
