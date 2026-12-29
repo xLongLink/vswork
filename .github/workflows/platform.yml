@@ -18,7 +18,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup
-      - run: bun run --cwd src/platform check
-      - run: bun run --cwd src/platform test --workers 4
-        env:
-          TMPDIR: ${{ runner.temp }}
+      - uses: ./.github/actions/test-component
+        with:
+          component: platform

@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import runtimes from '../../../build/runtimes/package.json' with { type: 'json' };
-import { runtimePath } from '../../../src/core/build/layout.ts';
 process.env.MOCHA_COLORS = '1'; // Force colors (note that this must come before any mocha imports)
 
 import * as assert from 'assert';
@@ -31,6 +30,7 @@ import {
     trackTestFiles,
     writeWorkerReport
 } from '../parallel.mts';
+import { discoverTestFiles, readRunList, resolveRunFile } from '../testFiles.mts';
 
 const args = parseTestArgs('node');
 
@@ -50,19 +50,7 @@ Options:
     process.exit(0);
 }
 
-// --runList: the listed test files as compiled modules relative to the output folder (src/editor/src/a.test.ts is vs/editor/a.test.js)
-const runList = args.runList
-    ? new Set(
-          fs
-              .readFileSync(args.runList, 'utf8')
-              .split(/\r?\n/)
-              .map((line) => line.trim().replace(/\\/g, '/'))
-              .filter((line) => line.length > 0)
-              .map((line) => runtimePath(line.replace(/^src\//, '')).replace(/\.ts$/, '.js'))
-      )
-    : undefined;
-
-const TEST_GLOB = '**/test/**/*.test.js';
+const runList = await readRunList(args.runList);
 const IS_CI = !!process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || !!process.env.GITHUB_WORKSPACE;
 
 /**
@@ -111,19 +99,27 @@ if (!process.versions.bun && currentNodeVersion < requiredNodeVersion) {
 
 let testModules: string[] | undefined;
 
-/**
- * Finds the test modules that a run without --run or --runGlob loads, once: all test files, or the
- * listed ones, except those that cannot run in node.js. With --runList, the process that starts the
- * workers needs them as well, to start as many workers as they need, and reports them for all workers.
- */
 function findTestModules(): string[] {
+    if (args.runGlob) {
+        return findFiles(args.runGlob, src).map((test) => {
+            if (path.isAbsolute(test)) {
+                test = path.relative(src, test);
+            }
+            return test.replace(/(\.js)|(\.d\.ts)|(\.js\.map)$/, '');
+        });
+    }
+    if (args.run) {
+        return args.run.map((test) =>
+            resolveRunFile(test, src)
+                .replace(/(\.js)|(\.js\.map)$/, '')
+                .replace(/\\/g, '/')
+        );
+    }
+
+    // Reuse discovery when worker sizing leaves a listed run in this process.
     if (!testModules) {
-        testModules = findFiles(TEST_GLOB, src)
-            .filter(
-                (file) =>
-                    !excludeGlobs.some((excludeGlob) => path.matchesGlob(file, excludeGlob)) &&
-                    (!runList || runList.has(file))
-            )
+        testModules = discoverTestFiles(src, runList)
+            .filter((file) => !excludeGlobs.some((excludeGlob) => path.matchesGlob(file, excludeGlob)))
             .map((file) => file.replace(/\.js$/, ''));
         if (runList && !args.worker) {
             console.log(
@@ -213,8 +209,8 @@ function main() {
     // a worker process of a parallel run (see parallel.mts) only runs the test files it claims
     const testFiles = args.workerDir ? trackTestFiles(runner.suite) : undefined;
 
-    async function loadModules(modules: string[]) {
-        for (const file of modules) {
+    async function loadModules() {
+        for (const file of findTestModules()) {
             runner.suite.emit(Mocha.Suite.constants.EVENT_FILE_PRE_REQUIRE, globalThis, file, runner);
             const m = await new Promise<unknown[]>((resolve, reject) => {
                 loader([file], resolve, reject);
@@ -224,42 +220,9 @@ function main() {
         }
     }
 
-    let loadFunc: (callback: (err: unknown) => void) => void;
+    loadModules().then(() => onLoaded(), onLoaded);
 
-    if (args.runGlob) {
-        const runGlob = args.runGlob;
-        loadFunc = (cb) => {
-            const modulesToLoad = findFiles(runGlob, src).map((test) => {
-                if (path.isAbsolute(test)) {
-                    test = path.relative(src, path.resolve(test));
-                }
-                return test.replace(/(\.js)|(\.d\.ts)|(\.js\.map)$/, '');
-            });
-            loadModules(modulesToLoad).then(() => cb(null), cb);
-        };
-    } else if (args.run) {
-        const tests = args.run;
-        const modulesToLoad = tests.map(function (test) {
-            test = test.replace(/^src\/(.*)$/, (_, name: string) => path.join(src, runtimePath(name)));
-            test = test.replace(/\.ts$/, '.js');
-            return path
-                .relative(src, path.resolve(test))
-                .replace(/(\.js)|(\.js\.map)$/, '')
-                .replace(/\\/g, '/');
-        });
-        loadFunc = (cb) => {
-            loadModules(modulesToLoad).then(() => cb(null), cb);
-        };
-    } else {
-        loadFunc = (cb) => {
-            Promise.resolve()
-                .then(findTestModules)
-                .then(loadModules)
-                .then(() => cb(null), cb);
-        };
-    }
-
-    loadFunc(function (err) {
+    function onLoaded(err?: unknown) {
         if (err) {
             console.error(err);
             return process.exit(1);
@@ -358,7 +321,7 @@ function main() {
                 console.error(error);
                 process.exitCode = 1;
             });
-    });
+    }
 }
 
 /** the full titles of the runner's own tests, which every filtered run includes */

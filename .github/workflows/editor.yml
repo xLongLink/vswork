@@ -15,15 +15,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+      - uses: ./.github/actions/setup-bun
         with:
-          bun-version-file: package.json
-      - run: bun install --frozen-lockfile
-        env:
-          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-          GITHUB_TOKEN: ${{ github.token }}
+          install: 'true'
       - run: bun run --cwd src/editor check:monaco
-      - run: bun run --cwd src/editor check
-      - run: bun run --cwd src/editor test --workers 4
-        env:
-          TMPDIR: ${{ runner.temp }}
+      - uses: ./.github/actions/test-component
+        with:
+          component: editor

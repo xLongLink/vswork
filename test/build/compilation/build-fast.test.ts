@@ -81,6 +81,12 @@ test('workspace builds isolate dependencies and keep assembled modules in sync',
     await fs.promises.utimes(helper, 1, 1);
     await prepare();
     assert.equal(fs.statSync(helper).mtimeMs, 1000);
+    await fs.promises.writeFile(assembled, 'stale');
+    await prepare();
+    assert.equal(await Bun.file(assembled).text(), await Bun.file(dist).text());
+    await fs.promises.writeFile(dist, 'stale');
+    await prepare();
+    assert.match(await Bun.file(dist).text(), /value = 1/);
     await write(root, 'src/core/tests/common/helper.ts', 'export const value = 42;');
     await prepare();
     assert.match(await Bun.file(helper).text(), /value = 42/);
