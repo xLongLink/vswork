@@ -832,26 +832,30 @@ suite('Workbench - TerminalProcessManager', () => {
         });
 
         test('waits for the latest window before starting when the terminal moves during startup', async () => {
-            const lookups = new Map<number, DeferredPromise<VSBuffer>>();
-            instantiationService.stub(IHostService, 'getNativeWindowHandle', (windowId: number) => {
-                let lookup = lookups.get(windowId);
-                if (!lookup) {
-                    lookup = new DeferredPromise<VSBuffer>();
-                    lookups.set(windowId, lookup);
-                }
-                return lookup.p;
-            });
             await manager.setParentWindow(4);
-            await manager.setParentWindow(5);
+            const entered = new DeferredPromise<void>();
+            const previous = new DeferredPromise<VSBuffer>();
+            const latest = new DeferredPromise<VSBuffer>();
+            instantiationService.stub(IHostService, 'getNativeWindowHandle', (windowId: number) => {
+                if (windowId === 4) {
+                    void entered.complete();
+                    return previous.p;
+                }
+                return latest.p;
+            });
             const created = manager.createProcess({}, 80, 24, false);
-            await lookups.get(4)?.complete(windowHandle(4));
+            if (isWindows) {
+                await entered.p;
+            }
+            const moved = manager.setParentWindow(5);
+            await previous.complete(windowHandle(4));
             await timeout(0);
             ok(
                 !isWindows || terminalInstanceService.createdProcesses.every((p) => !p.calls.includes('start')),
                 'must not start before the latest window handle is known'
             );
-            await lookups.get(5)?.complete(windowHandle(5));
-            await created;
+            await latest.complete(windowHandle(5));
+            await Promise.all([created, moved]);
             deepStrictEqual(
                 terminalInstanceService.createdProcesses.map((p) => p.calls),
                 [isWindows ? [sent(5), 'start'] : ['start']]
