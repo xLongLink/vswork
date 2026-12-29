@@ -7,7 +7,6 @@ import assert from 'assert';
 
 import { shuffle } from '../../src/common/arrays.js';
 import { randomPath } from '../../src/common/extpath.js';
-import { StopWatch } from '../../src/common/stopwatch.js';
 import {
     ConfigKeysIterator,
     PathIterator,
@@ -965,110 +964,6 @@ suite('Ternary Search Tree', () => {
 
         for (const key of keys) {
             assert.ok(tst.get(key), key);
-        }
-    });
-});
-
-suite.skip('TST, perf', function () {
-    function createRandomUris(n: number): URI[] {
-        const uris: URI[] = [];
-        function randomWord(): string {
-            let result = '';
-            const length = 4 + Math.floor(Math.random() * 4);
-            for (let i = 0; i < length; i++) {
-                result += (Math.random() * 26 + 65).toString(36);
-            }
-            return result;
-        }
-
-        // generate 10000 random words
-        const words: string[] = [];
-        for (let i = 0; i < 10000; i++) {
-            words.push(randomWord());
-        }
-
-        for (let i = 0; i < n; i++) {
-            let len = 4 + Math.floor(Math.random() * 4);
-
-            const segments: string[] = [];
-            for (; len >= 0; len--) {
-                segments.push(words[Math.floor(Math.random() * words.length)]);
-            }
-
-            uris.push(URI.from({ scheme: 'file', path: segments.join('/') }));
-        }
-
-        return uris;
-    }
-
-    let tree: TernarySearchTree<URI, boolean>;
-    let sampleUris: URI[] = [];
-    let candidates: URI[] = [];
-
-    suiteSetup(() => {
-        const len = 50_000;
-        sampleUris = createRandomUris(len);
-        candidates = [...sampleUris.slice(0, len / 2), ...createRandomUris(len / 2)];
-        shuffle(candidates);
-    });
-
-    setup(() => {
-        tree = TernarySearchTree.forUris();
-        for (const uri of sampleUris) {
-            tree.set(uri, true);
-        }
-    });
-
-    const _profile = false;
-
-    function perfTest(name: string, callback: () => void) {
-        test(name, function () {
-            if (_profile) {
-                console.profile(name);
-            }
-            const sw = new StopWatch();
-            callback();
-            console.log(name, sw.elapsed());
-            if (_profile) {
-                console.profileEnd();
-            }
-        });
-    }
-
-    perfTest('TST, clear', function () {
-        tree.clear();
-    });
-
-    perfTest('TST, insert', function () {
-        const insertTree = TernarySearchTree.forUris();
-        for (const uri of sampleUris) {
-            insertTree.set(uri, true);
-        }
-    });
-
-    perfTest('TST, lookup', function () {
-        let match = 0;
-        for (const candidate of candidates) {
-            if (tree.has(candidate)) {
-                match += 1;
-            }
-        }
-        assert.strictEqual(match, sampleUris.length / 2);
-    });
-
-    perfTest('TST, substr', function () {
-        let match = 0;
-        for (const candidate of candidates) {
-            if (tree.findSubstr(candidate)) {
-                match += 1;
-            }
-        }
-        assert.strictEqual(match, sampleUris.length / 2);
-    });
-
-    perfTest('TST, superstr', function () {
-        for (const candidate of candidates) {
-            tree.findSuperstr(candidate);
         }
     });
 });
