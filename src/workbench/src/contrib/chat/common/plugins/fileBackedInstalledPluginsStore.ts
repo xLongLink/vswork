@@ -219,8 +219,13 @@ export class FileBackedInstalledPluginsStore extends Disposable {
       }
 
       const content = await this._fileService.readFile(this._fileUri);
-      const json: IInstalledJson = JSON.parse(content.value.toString());
-      if (!json || !Array.isArray(json.installed)) {
+      const json: unknown = JSON.parse(content.value.toString());
+      if (
+        !json ||
+        typeof json !== "object" ||
+        !("installed" in json) ||
+        !Array.isArray(json.installed)
+      ) {
         this._logService.warn(
           "[FileBackedInstalledPluginsStore] installed.json has unexpected format, ignoring",
         );
@@ -230,7 +235,11 @@ export class FileBackedInstalledPluginsStore extends Disposable {
       let needsMigration = false;
       const entries = json.installed
         .filter(
-          (entry): entry is IInstalledJsonEntry =>
+          (entry: unknown): entry is IInstalledJsonEntry =>
+            !!entry &&
+            typeof entry === "object" &&
+            "pluginUri" in entry &&
+            "marketplace" in entry &&
             typeof entry.pluginUri === "string" &&
             typeof entry.marketplace === "string",
         )
@@ -395,7 +404,7 @@ export class FileBackedInstalledPluginsStore extends Disposable {
     }
 
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       if (!Array.isArray(parsed) || parsed.length === 0) {
         return;
       }

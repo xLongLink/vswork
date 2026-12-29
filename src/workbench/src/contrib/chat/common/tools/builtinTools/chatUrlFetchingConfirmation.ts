@@ -453,13 +453,15 @@ export class ChatUrlFetchingConfirmationContribution implements ILanguageModelTo
               "addUrlPatternPrompt",
               "Enter a domain or URL pattern to fetch without approval, e.g. example.com or https://example.com/docs/*",
             ),
-            validateInput: async (value) =>
-              value.trim()
-                ? undefined
-                : localize(
-                    "urlPatternRequired",
-                    "Enter a domain or URL pattern.",
-                  ),
+            validateInput: (value) =>
+              Promise.resolve(
+                value.trim()
+                  ? undefined
+                  : localize(
+                      "urlPatternRequired",
+                      "Enter a domain or URL pattern.",
+                    ),
+              ),
           })
         )?.trim();
         if (!pattern) {

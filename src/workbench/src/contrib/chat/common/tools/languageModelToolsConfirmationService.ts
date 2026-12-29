@@ -87,7 +87,7 @@ export interface ILanguageModelToolConfirmationActionProducer {
 export interface ILanguageModelToolConfirmationContributionQuickTreeItem extends IQuickTreeItem {
   onDidTriggerItemButton?(button: IQuickInputButton): void | Promise<void>;
   onDidChangeChecked?(checked: boolean): void | Promise<void>;
-  onDidOpen?(): void | Promise<void>;
+  onDidOpen?(this: void): void | Promise<void>;
   /** Leaves the picker closed after {@link onDidOpen} instead of reopening it, e.g. when opening another editor. */
   closesPicker?: boolean;
 }

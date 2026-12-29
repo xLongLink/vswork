@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -180,154 +181,162 @@ export interface IModifiedFilesConfirmationToolParams {
 }
 
 export class ConfirmationTool implements IToolImpl {
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const parameters = context.parameters as IConfirmationToolParams;
-    if (!parameters.title || !parameters.message) {
-      throw new Error("Missing required parameters for ConfirmationTool");
-    }
+    return asPromise(() => {
+      const parameters = context.parameters as IConfirmationToolParams;
+      if (!parameters.title || !parameters.message) {
+        throw new Error("Missing required parameters for ConfirmationTool");
+      }
 
-    const confirmationType = parameters.confirmationType ?? "basic";
+      const confirmationType = parameters.confirmationType ?? "basic";
 
-    // Create different tool-specific data based on confirmation type
-    let toolSpecificData: IChatTerminalToolInvocationData | undefined;
+      // Create different tool-specific data based on confirmation type
+      let toolSpecificData: IChatTerminalToolInvocationData | undefined;
 
-    if (confirmationType === "terminal") {
-      // For terminal confirmations, use the terminal tool data structure
-      toolSpecificData = {
-        kind: "terminal",
-        commandLine: {
-          original: parameters.terminalCommand ?? "",
+      if (confirmationType === "terminal") {
+        // For terminal confirmations, use the terminal tool data structure
+        toolSpecificData = {
+          kind: "terminal",
+          commandLine: {
+            original: parameters.terminalCommand ?? "",
+          },
+          language: "bash",
+        };
+      } else {
+        // For basic confirmations, don't set toolSpecificData - this will use the default confirmation UI
+        toolSpecificData = undefined;
+      }
+
+      return {
+        confirmationMessages: {
+          title: parameters.title,
+          message: new MarkdownString(parameters.message),
+          allowAutoConfirm: !(parameters.buttons || []).length, // We cannot auto confirm if there are custom buttons, as we don't know which one to select
+          customOptions: parameters.buttons?.map((label, index) => ({
+            id: label,
+            label,
+            kind:
+              index === 0
+                ? ConfirmationOptionKind.Approve
+                : ConfirmationOptionKind.Deny,
+          })),
         },
-        language: "bash",
+        toolSpecificData,
+        presentation: ToolInvocationPresentation.HiddenAfterComplete,
       };
-    } else {
-      // For basic confirmations, don't set toolSpecificData - this will use the default confirmation UI
-      toolSpecificData = undefined;
-    }
-
-    return {
-      confirmationMessages: {
-        title: parameters.title,
-        message: new MarkdownString(parameters.message),
-        allowAutoConfirm: !(parameters.buttons || []).length, // We cannot auto confirm if there are custom buttons, as we don't know which one to select
-        customOptions: parameters.buttons?.map((label, index) => ({
-          id: label,
-          label,
-          kind:
-            index === 0
-              ? ConfirmationOptionKind.Approve
-              : ConfirmationOptionKind.Deny,
-        })),
-      },
-      toolSpecificData,
-      presentation: ToolInvocationPresentation.HiddenAfterComplete,
-    };
+    });
   }
 
-  async invoke(
+  invoke(
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    // If a custom button was selected, return the button label
-    if (invocation.selectedCustomButton) {
+    return asPromise(() => {
+      // If a custom button was selected, return the button label
+      if (invocation.selectedCustomButton) {
+        return {
+          content: [
+            {
+              kind: "text",
+              value: invocation.selectedCustomButton,
+            },
+          ],
+        };
+      }
+
+      // Default: return 'yes' for standard Allow confirmation
       return {
         content: [
           {
             kind: "text",
-            value: invocation.selectedCustomButton,
+            value: "yes", // Consumers should check for this label to know whether the tool was confirmed or skipped
           },
         ],
       };
-    }
-
-    // Default: return 'yes' for standard Allow confirmation
-    return {
-      content: [
-        {
-          kind: "text",
-          value: "yes", // Consumers should check for this label to know whether the tool was confirmed or skipped
-        },
-      ],
-    };
+    });
   }
 }
 
 export class ModifiedFilesConfirmationTool implements IToolImpl {
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const parameters =
-      context.parameters as IModifiedFilesConfirmationToolParams;
-    if (!parameters.title || !parameters.message) {
-      throw new Error(
-        "Missing required parameters for ModifiedFilesConfirmationTool",
-      );
-    }
+    return asPromise(() => {
+      const parameters =
+        context.parameters as IModifiedFilesConfirmationToolParams;
+      if (!parameters.title || !parameters.message) {
+        throw new Error(
+          "Missing required parameters for ModifiedFilesConfirmationTool",
+        );
+      }
 
-    if (!parameters.options?.length) {
-      throw new Error(
-        "ModifiedFilesConfirmationTool requires at least one option",
-      );
-    }
+      if (!parameters.options?.length) {
+        throw new Error(
+          "ModifiedFilesConfirmationTool requires at least one option",
+        );
+      }
 
-    const toolSpecificData: IChatModifiedFilesConfirmationData = {
-      kind: "modifiedFilesConfirmation",
-      options: parameters.options,
-      modifiedFiles: parameters.modifiedFiles.map((file) => ({
-        uri: URI.parse(file.uri).toJSON(),
-        originalUri: file.originalUri
-          ? URI.parse(file.originalUri).toJSON()
-          : undefined,
-        insertions: file.insertions,
-        deletions: file.deletions,
-        title: file.title,
-        description: file.description,
-      })),
-    };
+      const toolSpecificData: IChatModifiedFilesConfirmationData = {
+        kind: "modifiedFilesConfirmation",
+        options: parameters.options,
+        modifiedFiles: parameters.modifiedFiles.map((file) => ({
+          uri: URI.parse(file.uri).toJSON(),
+          originalUri: file.originalUri
+            ? URI.parse(file.originalUri).toJSON()
+            : undefined,
+          insertions: file.insertions,
+          deletions: file.deletions,
+          title: file.title,
+          description: file.description,
+        })),
+      };
 
-    return {
-      confirmationMessages: {
-        title: parameters.title,
-        message: new MarkdownString(parameters.message),
-        allowAutoConfirm: false,
-      },
-      toolSpecificData,
-      presentation: ToolInvocationPresentation.HiddenAfterComplete,
-    };
+      return {
+        confirmationMessages: {
+          title: parameters.title,
+          message: new MarkdownString(parameters.message),
+          allowAutoConfirm: false,
+        },
+        toolSpecificData,
+        presentation: ToolInvocationPresentation.HiddenAfterComplete,
+      };
+    });
   }
 
-  async invoke(
+  invoke(
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    // If a custom button was selected, return the button label
-    if (invocation.selectedCustomButton) {
+    return asPromise(() => {
+      // If a custom button was selected, return the button label
+      if (invocation.selectedCustomButton) {
+        return {
+          content: [
+            {
+              kind: "text",
+              value: invocation.selectedCustomButton,
+            },
+          ],
+        };
+      }
+
+      // Default: return 'yes' for standard Allow confirmation
       return {
         content: [
           {
             kind: "text",
-            value: invocation.selectedCustomButton,
+            value: "yes", // Consumers should check for this label to know whether the tool was confirmed or skipped
           },
         ],
       };
-    }
-
-    // Default: return 'yes' for standard Allow confirmation
-    return {
-      content: [
-        {
-          kind: "text",
-          value: "yes", // Consumers should check for this label to know whether the tool was confirmed or skipped
-        },
-      ],
-    };
+    });
   }
 }

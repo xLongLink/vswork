@@ -481,7 +481,7 @@ const chatPermissionLevels = new Set<string>(
 );
 
 export function isChatPermissionLevel(
-  level: unknown | undefined,
+  level: unknown,
 ): level is ChatPermissionLevel {
   return chatPermissionLevels.has(level as string);
 }
@@ -603,7 +603,16 @@ export enum ChatNotificationMode {
 export type RawChatParticipantLocation =
   "panel" | "terminal" | "notebook" | "editing-session";
 
-export enum ChatAgentLocation {
+export const enum ToolConfirmKind {
+  Denied,
+  ConfirmationNotNeeded,
+  Setting,
+  LmServicePerTool,
+  UserAction,
+  Skipped,
+}
+
+enum AgentLocation {
   /**
    * This is chat, whether it's in the sidebar, a chat editor, or quick chat.
    * Leaving the values alone as they are in stored data so we don't have to normalize them.
@@ -616,11 +625,10 @@ export enum ChatAgentLocation {
    */
   EditorInline = "editor",
 }
-
-export namespace ChatAgentLocation {
-  export function fromRaw(
-    value: RawChatParticipantLocation | string,
-  ): ChatAgentLocation {
+export type ChatAgentLocation = AgentLocation;
+export const ChatAgentLocation = {
+  ...AgentLocation,
+  fromRaw(value: string): ChatAgentLocation {
     switch (value) {
       case "panel":
         return ChatAgentLocation.Chat;
@@ -632,8 +640,8 @@ export namespace ChatAgentLocation {
         return ChatAgentLocation.EditorInline;
     }
     return ChatAgentLocation.Chat;
-  }
-}
+  },
+};
 
 /**
  * List of file schemes that are always unsupported for use in chat

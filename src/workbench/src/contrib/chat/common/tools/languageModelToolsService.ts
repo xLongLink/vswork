@@ -184,60 +184,66 @@ export type ToolDataSource =
       label: string;
     };
 
-export namespace ToolDataSource {
-  export const Internal: ToolDataSource = {
-    type: "internal",
-    label: "Built-In",
-  };
+const Internal: ToolDataSource = {
+  type: "internal",
+  label: "Built-In",
+};
 
-  /** Agent Host MCP invocations are not registered with the workbench MCP service. */
-  export const AgentHostMcp: ToolDataSource = {
-    type: "agent-host-mcp",
-    label: localize("agentHostMcp", "Agent Host MCP"),
-  };
+/** Agent Host MCP invocations are not registered with the workbench MCP service. */
+const AgentHostMcp: ToolDataSource = {
+  type: "agent-host-mcp",
+  label: localize("agentHostMcp", "Agent Host MCP"),
+};
 
-  /** External tools may not be contributed or invoked, but may be invoked externally and described in an IChatToolInvocationSerialized */
-  export const External: ToolDataSource = {
-    type: "external",
-    label: "External",
-  };
+/** External tools may not be contributed or invoked, but may be invoked externally and described in an IChatToolInvocationSerialized */
+const External: ToolDataSource = {
+  type: "external",
+  label: "External",
+};
 
-  export function toKey(source: ToolDataSource): string {
-    switch (source.type) {
-      case "extension":
-        return `extension:${source.extensionId.value}`;
-      case "mcp":
-        return `mcp:${source.collectionId}:${source.definitionId}`;
-      case "user":
-        return `user:${source.file.toString()}`;
-      case "internal":
-        return "internal";
-      case "agent-host-mcp":
-        return "agent-host-mcp";
-      case "external":
-        return "external";
-    }
-  }
-
-  export function equals(a: ToolDataSource, b: ToolDataSource): boolean {
-    return toKey(a) === toKey(b);
-  }
-
-  export function classify(source: ToolDataSource): {
-    readonly ordinal: number;
-    readonly label: string;
-  } {
-    if (source.type === "internal") {
-      return { ordinal: 1, label: localize("builtin", "Built-In") };
-    } else if (source.type === "mcp") {
-      return { ordinal: 2, label: source.serverLabel || source.label };
-    } else if (source.type === "user") {
-      return { ordinal: 0, label: localize("user", "User Defined") };
-    } else {
-      return { ordinal: 3, label: source.label };
-    }
+function toKey(source: ToolDataSource): string {
+  switch (source.type) {
+    case "extension":
+      return `extension:${source.extensionId.value}`;
+    case "mcp":
+      return `mcp:${source.collectionId}:${source.definitionId}`;
+    case "user":
+      return `user:${source.file.toString()}`;
+    case "internal":
+      return "internal";
+    case "agent-host-mcp":
+      return "agent-host-mcp";
+    case "external":
+      return "external";
   }
 }
+
+function equals(a: ToolDataSource, b: ToolDataSource): boolean {
+  return toKey(a) === toKey(b);
+}
+
+function classify(source: ToolDataSource): {
+  readonly ordinal: number;
+  readonly label: string;
+} {
+  if (source.type === "internal") {
+    return { ordinal: 1, label: localize("builtin", "Built-In") };
+  } else if (source.type === "mcp") {
+    return { ordinal: 2, label: source.serverLabel || source.label };
+  } else if (source.type === "user") {
+    return { ordinal: 0, label: localize("user", "User Defined") };
+  } else {
+    return { ordinal: 3, label: source.label };
+  }
+}
+export const ToolDataSource = {
+  Internal,
+  AgentHostMcp,
+  External,
+  toKey,
+  equals,
+  classify,
+};
 
 /**
  * Pre-tool-use hook result passed from the extension when the hook was executed externally.
@@ -328,10 +334,13 @@ export interface IToolInvocationContext {
 }
 
 export function isToolInvocationContext(
-  obj: any,
+  obj: unknown,
 ): obj is IToolInvocationContext {
   return (
-    obj !== null && typeof obj === "object" && URI.isUri(obj.sessionResource)
+    obj !== null &&
+    typeof obj === "object" &&
+    "sessionResource" in obj &&
+    URI.isUri(obj.sessionResource)
   );
 }
 
@@ -395,21 +404,29 @@ export interface IToolResultOutputDetails {
 }
 
 export function isToolResultInputOutputDetails(
-  obj: any,
+  obj: unknown,
 ): obj is IToolResultInputOutputDetails {
   return (
     typeof obj === "object" &&
-    typeof obj?.input === "string" &&
+    obj !== null &&
+    "input" in obj &&
+    "output" in obj &&
+    typeof obj.input === "string" &&
     (typeof obj?.output === "string" || Array.isArray(obj?.output))
   );
 }
 
 export function isToolResultOutputDetails(
-  obj: any,
+  obj: unknown,
 ): obj is IToolResultOutputDetails {
   return (
     typeof obj === "object" &&
-    typeof obj?.output === "object" &&
+    obj !== null &&
+    "output" in obj &&
+    typeof obj.output === "object" &&
+    obj.output !== null &&
+    "mimeType" in obj.output &&
+    "type" in obj.output &&
     typeof obj?.output?.mimeType === "string" &&
     obj?.output?.type === "data"
   );
@@ -1011,17 +1028,17 @@ export function createToolSchemaUri(toolOrId: IToolData | string): URI {
   });
 }
 
-export namespace SpecedToolAliases {
-  export const execute = "execute";
-  export const edit = "edit";
-  export const search = "search";
-  export const agent = "agent";
-  export const read = "read";
-  export const web = "web";
-  export const todo = "todo";
-}
+export const SpecedToolAliases = {
+  execute: "execute",
+  edit: "edit",
+  search: "search",
+  agent: "agent",
+  read: "read",
+  web: "web",
+  todo: "todo",
+};
 
-export namespace VSCodeToolReference {
-  export const runSubagent = "runSubagent";
-  export const vscode = "vscode";
-}
+export const VSCodeToolReference = {
+  runSubagent: "runSubagent",
+  vscode: "vscode",
+} as const;

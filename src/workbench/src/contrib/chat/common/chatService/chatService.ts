@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import * as IChatToolInvocation from "./chatToolInvocationState.js";
 import { localize } from "@vswork/core/nls.js";
 import { IAction } from "@vswork/core/common/actions.js";
 import { DeferredPromise } from "@vswork/core/common/async.js";
@@ -11,12 +12,10 @@ import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { safeIntl } from "@vswork/core/common/date.js";
 import { Event } from "@vswork/core/common/event.js";
 import { IMarkdownString } from "@vswork/core/common/htmlContent.js";
-import { DisposableStore, IReference } from "@vswork/core/common/lifecycle.js";
+import { IReference } from "@vswork/core/common/lifecycle.js";
 import {
-  autorun,
   autorunSelfDisposable,
   IObservable,
-  IReader,
 } from "@vswork/core/common/observable.js";
 import { language } from "@vswork/core/common/platform.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
@@ -41,6 +40,7 @@ import type {
 } from "../chatSessionsService.js";
 import {
   ChatAgentLocation,
+  ToolConfirmKind,
   SessionTypeSelectionReason,
   ChatModeKind,
 } from "../constants.js";
@@ -66,9 +66,7 @@ import { HookTypeValue } from "../promptSyntax/hookTypes.js";
 import { IParsedChatRequest } from "../requestParser/chatParserTypes.js";
 import { IChatParserContext } from "../requestParser/chatRequestParser.js";
 import {
-  ToolInvocationPresentation,
   IPreparedToolInvocation,
-  IToolConfirmationMessages,
   IToolResult,
   IToolResultInputOutputDetails,
   ToolDataSource,
@@ -143,7 +141,7 @@ export function isIDocumentContext(obj: unknown): obj is IDocumentContext {
     typeof obj.version === "number" &&
     "ranges" in obj &&
     Array.isArray(obj.ranges) &&
-    obj.ranges.every(Range.isIRange)
+    obj.ranges.every((range) => Range.isIRange(range))
   );
 }
 
@@ -1063,14 +1061,7 @@ export interface IChatToolInputInvocationData {
   editable?: boolean;
 }
 
-export const enum ToolConfirmKind {
-  Denied,
-  ConfirmationNotNeeded,
-  Setting,
-  LmServicePerTool,
-  UserAction,
-  Skipped,
-}
+export { ToolConfirmKind };
 
 /** Explicit origin of a denial or skip; absence does not identify an actor. */
 export type ToolConfirmationSource = "user" | "hook" | "riskAssessment";
@@ -1104,7 +1095,7 @@ export interface IChatToolInvocationOtherClientData {
   readonly cancel: () => void;
 }
 
-export interface IChatToolInvocation {
+interface IChatToolInvocation {
   readonly presentation: IPreparedToolInvocation["presentation"];
   readonly toolSpecificData?:
     | IChatTerminalToolInvocationData
@@ -1160,365 +1151,7 @@ export interface IChatToolInvocation {
   toJSON(): IChatToolInvocationSerialized;
 }
 
-export namespace IChatToolInvocation {
-  export const enum StateKind {
-    /** Tool call is streaming partial input from the LM */
-    Streaming,
-    WaitingForConfirmation,
-    Executing,
-    WaitingForPostApproval,
-    Completed,
-    Cancelled,
-    WaitingForAuthentication,
-  }
-
-  interface IChatToolInvocationStateBase {
-    type: StateKind;
-  }
-
-  export interface IChatToolInvocationStreamingState extends IChatToolInvocationStateBase {
-    type: StateKind.Streaming;
-    /** Observable partial input from the LM stream */
-    readonly partialInput: IObservable<unknown>;
-    /** Custom invocation message from handleToolStream */
-    readonly streamingMessage: IObservable<
-      string | IMarkdownString | undefined
-    >;
-  }
-
-  /** Properties available after streaming is complete */
-  interface IChatToolInvocationPostStreamState {
-    readonly parameters: unknown;
-    readonly confirmationMessages?: IToolConfirmationMessages;
-  }
-
-  interface IChatToolInvocationWaitingForConfirmationState
-    extends IChatToolInvocationStateBase, IChatToolInvocationPostStreamState {
-    type: StateKind.WaitingForConfirmation;
-    confirm(reason: ConfirmedReason): void;
-  }
-
-  interface IChatToolInvocationPostConfirmState extends IChatToolInvocationPostStreamState {
-    confirmed: ConfirmedReason;
-  }
-
-  interface IChatToolInvocationExecutingState
-    extends IChatToolInvocationStateBase, IChatToolInvocationPostConfirmState {
-    type: StateKind.Executing;
-    progress: IObservable<{
-      message?: string | IMarkdownString;
-      progress: number | undefined;
-    }>;
-  }
-
-  export interface IChatToolInvocationWaitingForAuthenticationState
-    extends IChatToolInvocationStateBase, IChatToolInvocationPostConfirmState {
-    type: StateKind.WaitingForAuthentication;
-    readonly server: IChatMcpAuthenticationRequiredServer;
-    cancel(): void;
-  }
-
-  interface IChatToolInvocationPostExecuteState extends IChatToolInvocationPostConfirmState {
-    resultDetails: IToolResult["toolResultDetails"];
-    resultError?: IToolResult["toolResultError"];
-  }
-
-  interface IChatToolWaitingForPostApprovalState
-    extends IChatToolInvocationStateBase, IChatToolInvocationPostExecuteState {
-    type: StateKind.WaitingForPostApproval;
-    confirm(reason: ConfirmedReason): void;
-    contentForModel: IToolResult["content"];
-  }
-
-  interface IChatToolInvocationCompleteState
-    extends IChatToolInvocationStateBase, IChatToolInvocationPostExecuteState {
-    type: StateKind.Completed;
-    postConfirmed: ConfirmedReason | undefined;
-    contentForModel: IToolResult["content"];
-  }
-
-  interface IChatToolInvocationCancelledState
-    extends IChatToolInvocationStateBase, IChatToolInvocationPostStreamState {
-    type: StateKind.Cancelled;
-    reason: ToolConfirmKind.Denied | ToolConfirmKind.Skipped;
-    source?: ToolConfirmationSource;
-    /** Optional message explaining why the tool was cancelled (e.g., from hook denial) */
-    reasonMessage?: string | IMarkdownString;
-    resultDetails?: IToolResult["toolResultDetails"];
-  }
-
-  export type State =
-    | IChatToolInvocationStreamingState
-    | IChatToolInvocationWaitingForConfirmationState
-    | IChatToolInvocationExecutingState
-    | IChatToolInvocationWaitingForAuthenticationState
-    | IChatToolWaitingForPostApprovalState
-    | IChatToolInvocationCompleteState
-    | IChatToolInvocationCancelledState;
-
-  export function executionConfirmedOrDenied(
-    invocation: IChatToolInvocation | IChatToolInvocationSerialized,
-    reader?: IReader,
-  ): ConfirmedReason | undefined {
-    if (invocation.kind === "toolInvocationSerialized") {
-      if (
-        invocation.isConfirmed === undefined ||
-        typeof invocation.isConfirmed === "boolean"
-      ) {
-        return {
-          type: invocation.isConfirmed
-            ? ToolConfirmKind.UserAction
-            : ToolConfirmKind.Denied,
-        };
-      }
-      return invocation.isConfirmed;
-    }
-
-    const state = invocation.state.read(reader);
-    if (
-      state.type === StateKind.Streaming ||
-      state.type === StateKind.WaitingForConfirmation
-    ) {
-      return undefined; // don't know yet
-    }
-    if (state.type === StateKind.Cancelled) {
-      return {
-        type: state.reason,
-        ...(state.source !== undefined ? { source: state.source } : {}),
-      };
-    }
-
-    return state.confirmed;
-  }
-
-  export function awaitConfirmation(
-    invocation: IChatToolInvocation,
-    token?: CancellationToken,
-  ): Promise<ConfirmedReason> {
-    const reason = executionConfirmedOrDenied(invocation);
-    if (reason) {
-      return Promise.resolve(reason);
-    }
-
-    const store = new DisposableStore();
-    return new Promise<ConfirmedReason>((resolve) => {
-      if (token) {
-        store.add(
-          token.onCancellationRequested(() => {
-            resolve({ type: ToolConfirmKind.Denied });
-          }),
-        );
-      }
-
-      store.add(
-        autorun((reader) => {
-          const reason = executionConfirmedOrDenied(invocation, reader);
-          if (reason) {
-            store.dispose();
-            resolve(reason);
-          }
-        }),
-      );
-    }).finally(() => {
-      store.dispose();
-    });
-  }
-
-  function postApprovalConfirmedOrDenied(
-    invocation: IChatToolInvocation,
-    reader?: IReader,
-  ): ConfirmedReason | undefined {
-    const state = invocation.state.read(reader);
-    if (state.type === StateKind.Completed) {
-      return (
-        state.postConfirmed || { type: ToolConfirmKind.ConfirmationNotNeeded }
-      );
-    }
-    if (state.type === StateKind.Cancelled) {
-      return {
-        type: state.reason,
-        ...(state.source !== undefined ? { source: state.source } : {}),
-      };
-    }
-
-    return undefined;
-  }
-
-  export function confirmWith(
-    invocation: IChatToolInvocation | undefined,
-    reason: ConfirmedReason,
-  ) {
-    const state = invocation?.state.get();
-    if (
-      state?.type === StateKind.WaitingForConfirmation ||
-      state?.type === StateKind.WaitingForPostApproval
-    ) {
-      state.confirm(reason);
-      return true;
-    }
-    return false;
-  }
-
-  export function awaitPostConfirmation(
-    invocation: IChatToolInvocation,
-    token?: CancellationToken,
-  ): Promise<ConfirmedReason> {
-    const reason = postApprovalConfirmedOrDenied(invocation);
-    if (reason) {
-      return Promise.resolve(reason);
-    }
-
-    const store = new DisposableStore();
-    return new Promise<ConfirmedReason>((resolve) => {
-      if (token) {
-        store.add(
-          token.onCancellationRequested(() => {
-            resolve({ type: ToolConfirmKind.Denied });
-          }),
-        );
-      }
-
-      store.add(
-        autorun((reader) => {
-          const reason = postApprovalConfirmedOrDenied(invocation, reader);
-          if (reason) {
-            store.dispose();
-            resolve(reason);
-          }
-        }),
-      );
-    }).finally(() => {
-      store.dispose();
-    });
-  }
-
-  export function resultDetails(
-    invocation: IChatToolInvocation | IChatToolInvocationSerialized,
-    reader?: IReader,
-  ) {
-    if (invocation.kind === "toolInvocationSerialized") {
-      return invocation.resultDetails;
-    }
-
-    const state = invocation.state.read(reader);
-    if (
-      state.type === StateKind.Completed ||
-      state.type === StateKind.WaitingForPostApproval ||
-      state.type === StateKind.Cancelled
-    ) {
-      return state.resultDetails;
-    }
-
-    return undefined;
-  }
-
-  export function resultError(
-    invocation: IChatToolInvocation | IChatToolInvocationSerialized,
-    reader?: IReader,
-  ): IToolResult["toolResultError"] {
-    if (invocation.kind === "toolInvocationSerialized") {
-      return invocation.resultError;
-    }
-    const state = invocation.state.read(reader);
-    return state.type === StateKind.Completed ||
-      state.type === StateKind.WaitingForPostApproval
-      ? state.resultError
-      : undefined;
-  }
-
-  export function isComplete(
-    invocation: IChatToolInvocation | IChatToolInvocationSerialized,
-    reader?: IReader,
-  ): boolean {
-    if (invocation.kind === "toolInvocationSerialized") {
-      return true; // always cancelled or complete
-    }
-
-    const state = invocation.state.read(reader);
-    return (
-      state.type === StateKind.Completed || state.type === StateKind.Cancelled
-    );
-  }
-
-  export function isEffectivelyHidden(
-    invocation: IChatToolInvocation | IChatToolInvocationSerialized,
-    reader?: IReader,
-  ): boolean {
-    if (invocation.presentation === ToolInvocationPresentation.Hidden) {
-      return true;
-    }
-    if (
-      invocation.presentation ===
-        ToolInvocationPresentation.HiddenAfterComplete &&
-      isComplete(invocation, reader)
-    ) {
-      return true;
-    }
-    return false;
-  }
-
-  export function isImageGeneration(
-    invocation: IChatToolInvocation | IChatToolInvocationSerialized,
-  ): boolean {
-    return (
-      invocation.toolSpecificData?.kind === "generatedImage" ||
-      (invocation.toolSpecificData?.kind === "input" &&
-        !!invocation.toolSpecificData.imageGeneration) ||
-      invocation.toolId === "image_gen.imagegen" ||
-      invocation.toolId === "image_generation"
-    );
-  }
-
-  export function isStreaming(
-    invocation: IChatToolInvocation | IChatToolInvocationSerialized,
-    reader?: IReader,
-  ): boolean {
-    if (invocation.kind === "toolInvocationSerialized") {
-      return false;
-    }
-
-    const state = invocation.state.read(reader);
-    return state.type === StateKind.Streaming;
-  }
-
-  /**
-   * Get parameters from invocation. Returns undefined during streaming state.
-   */
-  export function getParameters(
-    invocation: IChatToolInvocation | IChatToolInvocationSerialized,
-    reader?: IReader,
-  ): unknown | undefined {
-    if (invocation.kind === "toolInvocationSerialized") {
-      return undefined; // serialized invocations don't store parameters
-    }
-
-    const state = invocation.state.read(reader);
-    if (state.type === StateKind.Streaming) {
-      return undefined;
-    }
-
-    return state.parameters;
-  }
-
-  /**
-   * Get confirmation messages from invocation. Returns undefined during streaming state.
-   */
-  export function getConfirmationMessages(
-    invocation: IChatToolInvocation | IChatToolInvocationSerialized,
-    reader?: IReader,
-  ): IToolConfirmationMessages | undefined {
-    if (invocation.kind === "toolInvocationSerialized") {
-      return undefined; // serialized invocations don't store confirmation messages
-    }
-
-    const state = invocation.state.read(reader);
-    if (state.type === StateKind.Streaming) {
-      return undefined;
-    }
-
-    return state.confirmationMessages;
-  }
-}
+export { IChatToolInvocation };
 
 export interface IToolResultOutputDetailsSerialized {
   output: {
@@ -2317,37 +1950,37 @@ export interface ChatSendResultQueued {
   readonly deferred: Promise<ChatSendResult>;
 }
 
-export namespace ChatSendResult {
-  export function isSent(result: ChatSendResult): result is ChatSendResultSent {
-    return result.kind === "sent";
-  }
-
-  export function isRejected(
-    result: ChatSendResult,
-  ): result is ChatSendResultRejected {
-    return result.kind === "rejected";
-  }
-
-  export function isQueued(
-    result: ChatSendResult,
-  ): result is ChatSendResultQueued {
-    return result.kind === "queued";
-  }
-
-  /** Assertion function for tests - asserts that the result is a sent result */
-  export function assertSent(
-    result: ChatSendResult,
-  ): asserts result is ChatSendResultSent {
-    if (result.kind !== "sent") {
-      throw new Error(
-        `Expected ChatSendResult to be 'sent', but was '${result.kind}'`,
-      );
-    }
-  }
+function isSent(result: ChatSendResult): result is ChatSendResultSent {
+  return result.kind === "sent";
 }
 
+function isRejected(result: ChatSendResult): result is ChatSendResultRejected {
+  return result.kind === "rejected";
+}
+
+function isQueued(result: ChatSendResult): result is ChatSendResultQueued {
+  return result.kind === "queued";
+}
+
+/** Assertion function for tests - asserts that the result is a sent result */
+function assertSent(
+  result: ChatSendResult,
+): asserts result is ChatSendResultSent {
+  if (result.kind !== "sent") {
+    throw new Error(
+      `Expected ChatSendResult to be 'sent', but was '${result.kind}'`,
+    );
+  }
+}
+export const ChatSendResult: {
+  isSent: typeof isSent;
+  isRejected: typeof isRejected;
+  isQueued: typeof isQueued;
+  assertSent: typeof assertSent;
+} = { isSent, isRejected, isQueued, assertSent };
+
 export interface IChatEditorLocationData {
-  type: ChatAgentLocation.EditorInline;
+  type: typeof ChatAgentLocation.EditorInline;
   id: string;
   document: URI;
   selection: ISelection;
@@ -2355,12 +1988,12 @@ export interface IChatEditorLocationData {
 }
 
 export interface IChatNotebookLocationData {
-  type: ChatAgentLocation.Notebook;
+  type: typeof ChatAgentLocation.Notebook;
   sessionInputUri: URI;
 }
 
 export interface IChatTerminalLocationData {
-  type: ChatAgentLocation.Terminal;
+  type: typeof ChatAgentLocation.Terminal;
   // TBD
 }
 

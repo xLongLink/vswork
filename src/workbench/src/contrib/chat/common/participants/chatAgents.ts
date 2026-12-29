@@ -458,7 +458,7 @@ export class ChatAgentService extends Disposable implements IChatAgentService {
       throw new Error(`Agent already registered: ${JSON.stringify(id)}`);
     }
 
-    const that = this;
+    const { contextKeyService } = this;
     const commands = data.slashCommands;
     data = {
       ...data,
@@ -466,7 +466,7 @@ export class ChatAgentService extends Disposable implements IChatAgentService {
         return commands.filter(
           (c) =>
             !c.when ||
-            that.contextKeyService.contextMatchesRules(
+            contextKeyService.contextMatchesRules(
               ContextKeyExpr.deserialize(c.when),
             ),
         );

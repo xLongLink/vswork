@@ -322,7 +322,7 @@ suite("Annotations", function () {
   test("extracts every edit resource without counting non-edit codeblocks", () => {
     const first = URI.file("/workspace/First.ts");
     const second = URI.file("/workspace/Second.ts");
-    const text = `<vscode_codeblock_uri isEdit>${first}</vscode_codeblock_uri>\n\`\`\`ts\nfirst\n\`\`\`\n<vscode_codeblock_uri>${URI.file("/workspace/Example.ts")}</vscode_codeblock_uri>\n<vscode_codeblock_uri isEdit>${second}</vscode_codeblock_uri>`;
+    const text = `<vscode_codeblock_uri isEdit>${first.toString()}</vscode_codeblock_uri>\n\`\`\`ts\nfirst\n\`\`\`\n<vscode_codeblock_uri>${URI.file("/workspace/Example.ts").toString()}</vscode_codeblock_uri>\n<vscode_codeblock_uri isEdit>${second.toString()}</vscode_codeblock_uri>`;
     assert.deepStrictEqual(
       extractEditCodeblockUrisFromText(text).map((uri) => uri.toString()),
       [first, second].map((uri) => uri.toString()),

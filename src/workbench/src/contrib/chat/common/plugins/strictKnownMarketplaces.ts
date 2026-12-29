@@ -38,9 +38,10 @@ export function getStrictKnownMarketplaces(
     return undefined;
   }
   return value.filter(
-    (entry): entry is IStrictMarketplaceSource =>
+    (entry: unknown): entry is IStrictMarketplaceSource =>
       typeof entry === "object" &&
       entry !== null &&
+      "source" in entry &&
       typeof entry.source === "string",
   );
 }

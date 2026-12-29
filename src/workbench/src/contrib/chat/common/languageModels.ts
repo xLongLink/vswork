@@ -469,232 +469,243 @@ export function getModelContextWindowTotal(
     : Math.min(metadata.maxContextWindowTokens, tokenBudget);
 }
 
-export namespace ILanguageModelChatMetadata {
-  export function suitableForAgentMode(
-    metadata: ILanguageModelChatMetadata,
-  ): boolean {
-    const supportsToolsAgent =
-      typeof metadata.capabilities?.agentMode === "undefined" ||
-      metadata.capabilities.agentMode;
-    return supportsToolsAgent && !!metadata.capabilities?.toolCalling;
-  }
-
-  export function asQualifiedName(
-    metadata: ILanguageModelChatMetadata,
-  ): string {
-    return `${metadata.name} (${metadata.vendor})`;
-  }
-
-  export function matchesQualifiedName(
-    name: string,
-    metadata: ILanguageModelChatMetadata,
-  ): boolean {
-    if (metadata.vendor === COPILOT_VENDOR_ID && name === metadata.name) {
-      return true;
-    }
-    return name === asQualifiedName(metadata);
-  }
-
-  export function hasPromoDiscount(
-    metadata: ILanguageModelChatMetadata,
-  ): metadata is ILanguageModelChatMetadata & {
-    readonly promo: NonNullable<ILanguageModelChatMetadata["promo"]>;
-  } {
-    return !!metadata.promo && metadata.promo.discountPercent > 0;
-  }
-
-  /** Whether the model has a promo message to surface, including message-only (0%) promos. */
-  export function hasPromoMessage(
-    metadata: ILanguageModelChatMetadata,
-  ): metadata is ILanguageModelChatMetadata & {
-    readonly promo: NonNullable<ILanguageModelChatMetadata["promo"]>;
-  } {
-    return (
-      !!metadata.promo &&
-      metadata.promo.discountPercent >= 0 &&
-      !!metadata.promo.message
-    );
-  }
-
-  /** Warning categories that mean the model itself is going away. */
-  const RETIREMENT_WARNING_CODES: ReadonlySet<string> = new Set([
-    "model_pending_deprecation",
-    "model_deprecated",
-  ]);
-
-  /** Whether the model is retiring, which its provider reports as a warning category. */
-  export function isRetiring(
-    metadata: Pick<ILanguageModelChatMetadata, "warningText">,
-  ): boolean {
-    return Object.keys(metadata.warningText ?? {}).some((code) =>
-      RETIREMENT_WARNING_CODES.has(code),
-    );
-  }
-
-  /**
-   * Whether the model's promo may also be surfaced as a banner above the chat input.
-   * Promos are banner-eligible by default; `showBanner: false` keeps them in the model picker only.
-   */
-  export function hasPromoBanner(
-    metadata: ILanguageModelChatMetadata,
-  ): metadata is ILanguageModelChatMetadata & {
-    readonly promo: NonNullable<ILanguageModelChatMetadata["promo"]>;
-  } {
-    return hasPromoMessage(metadata) && metadata.promo.showBanner !== false;
-  }
-
-  /** The localized "Ends {date}." sentence, or `undefined` for a missing or unparsable end date. */
-  export function getPromoEndsAtLabel(
-    endsAt: string | undefined,
-  ): string | undefined {
-    if (!endsAt) {
-      return undefined;
-    }
-    const endsAtDate = new Date(endsAt);
-    if (isNaN(endsAtDate.getTime())) {
-      return undefined;
-    }
-    const formattedDate = endsAtDate.toLocaleDateString(undefined, {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-    return localize("chat.promo.endsAt", "Ends {0}.", formattedDate);
-  }
-
-  export function isAutoTierPromotionActive(
-    promotion: IAutoModelTierPromotion,
-    now: number,
-  ): boolean {
-    const startsAt = promotion.startsAt
-      ? Date.parse(promotion.startsAt)
-      : -Infinity;
-    const endsAt = promotion.endsAt ? Date.parse(promotion.endsAt) : Infinity;
-    // An unparsable boundary yields NaN, which fails both comparisons.
-    return now >= startsAt && now < endsAt;
-  }
-
-  /** The active promotion with the largest discount. */
-  export function getAutoTierPromotion(
-    metadata: ILanguageModelChatMetadata,
-    tier: unknown,
-    now: number = Date.now(),
-  ): IAutoModelTierPromotion | undefined {
-    if (typeof tier !== "string") {
-      return undefined;
-    }
-    let best: IAutoModelTierPromotion | undefined;
-    for (const promotion of metadata.autoModelTierPromotions ?? []) {
-      if (
-        (!best || promotion.discountPercent > best.discountPercent) &&
-        promotion.tierIds.includes(tier) &&
-        isAutoTierPromotionActive(promotion, now)
-      ) {
-        best = promotion;
-      }
-    }
-    return best;
-  }
-
-  export function getAutoTierDiscountPercent(
-    metadata: ILanguageModelChatMetadata,
-    tier: unknown,
-    now: number = Date.now(),
-  ): number | undefined {
-    const promotion = getAutoTierPromotion(metadata, tier, now);
-    return promotion && promotion.discountPercent > 0
-      ? promotion.discountPercent
-      : metadata.autoModelDiscountPercent;
-  }
-
-  /**
-   * Documentation link explaining how Auto model selection works.
-   * NOTE: Also defined in extensions/copilot/src/extension/conversation/common/languageModelAccess.ts — keep in sync.
-   */
-  export const autoModelSelectionDocsUrl =
-    "https://docs.github.com/en/copilot/concepts/models/auto-model-selection";
-
-  /** Where Copilot Fusion's description links for more about it. */
-  export const fusionDocsUrl = "https://aka.ms/vscode-copilot-fusion";
-
-  /**
-   * Builds the shared description shown for the Auto model, rendered as Markdown
-   * with a "Learn More" link. The discount is described separately by
-   * {@link getAutoModelDiscountDescription}.
-   */
-  export function getAutoModelDescription(fusion?: boolean): string {
-    if (fusion) {
-      const fusionLearnMore = localize(
-        "autoModel.fusionLearnMore",
-        "[Learn more]({0})",
-        fusionDocsUrl,
-      );
-      return `${getFusionSummary()} ${fusionLearnMore}`;
-    }
-    const base = localize(
-      "autoModel.description",
-      "Auto routes based on your task and real-time system health and model performance.",
-    );
-    const learnMore = localize(
-      "autoModel.learnMore",
-      "[Learn More]({0})",
-      autoModelSelectionDocsUrl,
-    );
-    return `${base} ${learnMore}`;
-  }
-
-  /** Copilot Fusion's one-sentence description, as plain text without its "Learn more" link. */
-  export function getFusionSummary(): string {
-    return localize(
-      "autoModel.fusionDescription",
-      "Copilot Fusion selects a single model or orchestrates multiple models to complete your task.",
-    );
-  }
-
-  /**
-   * Describes Auto's discount, naming the tier it applies to when known.
-   *
-   * @param discountPercent Whole-number percentage (e.g. `10` for 10%).
-   * @param tierLabel The label of Auto's selected tier, e.g. "Efficiency".
-   */
-  export function getAutoModelDiscountDescription(
-    discountPercent: number,
-    tierLabel?: string,
-  ): string {
-    return tierLabel
-      ? localize(
-          "autoModel.tierDiscount",
-          "Models routed via Auto {0} receive a {1}% discount.",
-          tierLabel,
-          discountPercent,
-        )
-      : localize(
-          "autoModel.discount",
-          "Models routed via auto receive a {0}% discount.",
-          discountPercent,
-        );
-  }
-
-  /**
-   * The "Manage Models" identifier that an agent-host copy of an extension-provided
-   * BYOK model is toggled under, or `undefined` when the model is not such a copy.
-   *
-   * Agent-host BYOK models make a round trip that rewrites their id (the node agent host
-   * re-advertises the extension model under the agent-host vendor). Their original LM
-   * service identifier — `toModelIdentifier(vendor, group, id)`, i.e. `<vendor>/<group>/<id>`
-   * or `<vendor>/<id>`, which is what the Manage Models view stores when hiding the model —
-   * is carried across the bridge and surfaced on {@link ILanguageModelChatMetadata.byokModelIdentifier}.
-   * This returns it, so callers can match the copy against the user's visibility toggles.
-   *
-   * Returns `undefined` for models that are not agent-host BYOK copies (native harness
-   * models and non-agent-host models), which are matched by their own identifier instead.
-   */
-  export function getAgentHostByokManageModelsIdentifier(
-    metadata: ILanguageModelChatMetadata,
-  ): string | undefined {
-    return metadata.byokModelIdentifier;
-  }
+function suitableForAgentMode(metadata: ILanguageModelChatMetadata): boolean {
+  const supportsToolsAgent =
+    typeof metadata.capabilities?.agentMode === "undefined" ||
+    metadata.capabilities.agentMode;
+  return supportsToolsAgent && !!metadata.capabilities?.toolCalling;
 }
+
+function asQualifiedName(metadata: ILanguageModelChatMetadata): string {
+  return `${metadata.name} (${metadata.vendor})`;
+}
+
+function matchesQualifiedName(
+  name: string,
+  metadata: ILanguageModelChatMetadata,
+): boolean {
+  if (metadata.vendor === COPILOT_VENDOR_ID && name === metadata.name) {
+    return true;
+  }
+  return name === asQualifiedName(metadata);
+}
+
+function hasPromoDiscount(
+  metadata: ILanguageModelChatMetadata,
+): metadata is ILanguageModelChatMetadata & {
+  readonly promo: NonNullable<ILanguageModelChatMetadata["promo"]>;
+} {
+  return !!metadata.promo && metadata.promo.discountPercent > 0;
+}
+
+/** Whether the model has a promo message to surface, including message-only (0%) promos. */
+function hasPromoMessage(
+  metadata: ILanguageModelChatMetadata,
+): metadata is ILanguageModelChatMetadata & {
+  readonly promo: NonNullable<ILanguageModelChatMetadata["promo"]>;
+} {
+  return (
+    !!metadata.promo &&
+    metadata.promo.discountPercent >= 0 &&
+    !!metadata.promo.message
+  );
+}
+
+/** Warning categories that mean the model itself is going away. */
+const RETIREMENT_WARNING_CODES: ReadonlySet<string> = new Set([
+  "model_pending_deprecation",
+  "model_deprecated",
+]);
+
+/** Whether the model is retiring, which its provider reports as a warning category. */
+function isRetiring(
+  metadata: Pick<ILanguageModelChatMetadata, "warningText">,
+): boolean {
+  return Object.keys(metadata.warningText ?? {}).some((code) =>
+    RETIREMENT_WARNING_CODES.has(code),
+  );
+}
+
+/**
+ * Whether the model's promo may also be surfaced as a banner above the chat input.
+ * Promos are banner-eligible by default; `showBanner: false` keeps them in the model picker only.
+ */
+function hasPromoBanner(
+  metadata: ILanguageModelChatMetadata,
+): metadata is ILanguageModelChatMetadata & {
+  readonly promo: NonNullable<ILanguageModelChatMetadata["promo"]>;
+} {
+  return hasPromoMessage(metadata) && metadata.promo.showBanner !== false;
+}
+
+/** The localized "Ends {date}." sentence, or `undefined` for a missing or unparsable end date. */
+function getPromoEndsAtLabel(endsAt: string | undefined): string | undefined {
+  if (!endsAt) {
+    return undefined;
+  }
+  const endsAtDate = new Date(endsAt);
+  if (isNaN(endsAtDate.getTime())) {
+    return undefined;
+  }
+  const formattedDate = endsAtDate.toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+  return localize("chat.promo.endsAt", "Ends {0}.", formattedDate);
+}
+
+function isAutoTierPromotionActive(
+  promotion: IAutoModelTierPromotion,
+  now: number,
+): boolean {
+  const startsAt = promotion.startsAt
+    ? Date.parse(promotion.startsAt)
+    : -Infinity;
+  const endsAt = promotion.endsAt ? Date.parse(promotion.endsAt) : Infinity;
+  // An unparsable boundary yields NaN, which fails both comparisons.
+  return now >= startsAt && now < endsAt;
+}
+
+/** The active promotion with the largest discount. */
+function getAutoTierPromotion(
+  metadata: ILanguageModelChatMetadata,
+  tier: unknown,
+  now: number = Date.now(),
+): IAutoModelTierPromotion | undefined {
+  if (typeof tier !== "string") {
+    return undefined;
+  }
+  let best: IAutoModelTierPromotion | undefined;
+  for (const promotion of metadata.autoModelTierPromotions ?? []) {
+    if (
+      (!best || promotion.discountPercent > best.discountPercent) &&
+      promotion.tierIds.includes(tier) &&
+      isAutoTierPromotionActive(promotion, now)
+    ) {
+      best = promotion;
+    }
+  }
+  return best;
+}
+
+function getAutoTierDiscountPercent(
+  metadata: ILanguageModelChatMetadata,
+  tier: unknown,
+  now: number = Date.now(),
+): number | undefined {
+  const promotion = getAutoTierPromotion(metadata, tier, now);
+  return promotion && promotion.discountPercent > 0
+    ? promotion.discountPercent
+    : metadata.autoModelDiscountPercent;
+}
+
+/**
+ * Documentation link explaining how Auto model selection works.
+ * NOTE: Also defined in extensions/copilot/src/extension/conversation/common/languageModelAccess.ts — keep in sync.
+ */
+const autoModelSelectionDocsUrl =
+  "https://docs.github.com/en/copilot/concepts/models/auto-model-selection";
+
+/** Where Copilot Fusion's description links for more about it. */
+const fusionDocsUrl = "https://aka.ms/vscode-copilot-fusion";
+
+/**
+ * Builds the shared description shown for the Auto model, rendered as Markdown
+ * with a "Learn More" link. The discount is described separately by
+ * {@link getAutoModelDiscountDescription}.
+ */
+function getAutoModelDescription(fusion?: boolean): string {
+  if (fusion) {
+    const fusionLearnMore = localize(
+      "autoModel.fusionLearnMore",
+      "[Learn more]({0})",
+      fusionDocsUrl,
+    );
+    return `${getFusionSummary()} ${fusionLearnMore}`;
+  }
+  const base = localize(
+    "autoModel.description",
+    "Auto routes based on your task and real-time system health and model performance.",
+  );
+  const learnMore = localize(
+    "autoModel.learnMore",
+    "[Learn More]({0})",
+    autoModelSelectionDocsUrl,
+  );
+  return `${base} ${learnMore}`;
+}
+
+/** Copilot Fusion's one-sentence description, as plain text without its "Learn more" link. */
+function getFusionSummary(): string {
+  return localize(
+    "autoModel.fusionDescription",
+    "Copilot Fusion selects a single model or orchestrates multiple models to complete your task.",
+  );
+}
+
+/**
+ * Describes Auto's discount, naming the tier it applies to when known.
+ *
+ * @param discountPercent Whole-number percentage (e.g. `10` for 10%).
+ * @param tierLabel The label of Auto's selected tier, e.g. "Efficiency".
+ */
+function getAutoModelDiscountDescription(
+  discountPercent: number,
+  tierLabel?: string,
+): string {
+  return tierLabel
+    ? localize(
+        "autoModel.tierDiscount",
+        "Models routed via Auto {0} receive a {1}% discount.",
+        tierLabel,
+        discountPercent,
+      )
+    : localize(
+        "autoModel.discount",
+        "Models routed via auto receive a {0}% discount.",
+        discountPercent,
+      );
+}
+
+/**
+ * The "Manage Models" identifier that an agent-host copy of an extension-provided
+ * BYOK model is toggled under, or `undefined` when the model is not such a copy.
+ *
+ * Agent-host BYOK models make a round trip that rewrites their id (the node agent host
+ * re-advertises the extension model under the agent-host vendor). Their original LM
+ * service identifier — `toModelIdentifier(vendor, group, id)`, i.e. `<vendor>/<group>/<id>`
+ * or `<vendor>/<id>`, which is what the Manage Models view stores when hiding the model —
+ * is carried across the bridge and surfaced on {@link ILanguageModelChatMetadata.byokModelIdentifier}.
+ * This returns it, so callers can match the copy against the user's visibility toggles.
+ *
+ * Returns `undefined` for models that are not agent-host BYOK copies (native harness
+ * models and non-agent-host models), which are matched by their own identifier instead.
+ */
+function getAgentHostByokManageModelsIdentifier(
+  metadata: ILanguageModelChatMetadata,
+): string | undefined {
+  return metadata.byokModelIdentifier;
+}
+export const ILanguageModelChatMetadata = {
+  suitableForAgentMode,
+  asQualifiedName,
+  matchesQualifiedName,
+  hasPromoDiscount,
+  hasPromoMessage,
+  isRetiring,
+  hasPromoBanner,
+  getPromoEndsAtLabel,
+  isAutoTierPromotionActive,
+  getAutoTierPromotion,
+  getAutoTierDiscountPercent,
+  autoModelSelectionDocsUrl,
+  fusionDocsUrl,
+  getAutoModelDescription,
+  getFusionSummary,
+  getAutoModelDiscountDescription,
+  getAgentHostByokManageModelsIdentifier,
+};
 
 export interface ILanguageModelChatResponse {
   stream: AsyncIterable<IChatResponsePart | IChatResponsePart[]>;
@@ -1543,13 +1554,20 @@ interface IChatControlResponse {
   readonly models?: {
     readonly free?: Record<
       string,
-      { readonly label: string; readonly featured?: boolean }
+      {
+        readonly id: string;
+        readonly demoted?: boolean;
+        readonly label: string;
+        readonly featured?: boolean;
+      }
     >;
     readonly paid?: Record<
       string,
       {
         readonly label: string;
         readonly featured?: boolean;
+        readonly id: string;
+        readonly demoted?: boolean;
         readonly minVSCodeVersion?: string;
       }
     >;
@@ -1581,13 +1599,13 @@ export function createModelConfigurationActions(
     ) {
       continue;
     }
-    const currentValue = currentConfig[key] ?? propSchema.default;
+    const currentValue: unknown = currentConfig[key] ?? propSchema.default;
     const label =
       (typeof propSchema.title === "string" ? propSchema.title : undefined) ??
       key
         .replace(/([a-z])([A-Z])/g, "$1 $2")
         .replace(/^./, (s) => s.toUpperCase());
-    const defaultValue = propSchema.default;
+    const defaultValue: unknown = propSchema.default;
     const enumItemLabels = propSchema.enumItemLabels;
     const enumDescriptions = propSchema.enumDescriptions;
     const enumActions: IAction[] = propSchema.enum.map(
@@ -1599,7 +1617,7 @@ export function createModelConfigurationActions(
             : itemLabel;
         const tooltip = enumDescriptions?.[index] ?? "";
         return {
-          id: `configureModel.${key}.${value}`,
+          id: `configureModel.${key}.${String(value)}`,
           label: displayLabel,
           class: undefined,
           enabled:
@@ -1736,7 +1754,7 @@ export class LanguageModelsService implements ILanguageModelsService {
 
   private readonly _restrictedChatParticipants = observableValue<{
     [name: string]: string[];
-  }>(this, Object.create(null));
+  }>(this, Object.create(null) as Record<string, string[]>);
   readonly restrictedChatParticipants: IObservable<{
     [name: string]: string[];
   }> = this._restrictedChatParticipants;
@@ -2999,7 +3017,7 @@ export class LanguageModelsService implements ILanguageModelsService {
           const snippet = propSchema.defaultSnippets[0];
           let bodyText =
             snippet.bodyText ?? JSON.stringify(snippet.body, null, "\t\t\t");
-          bodyText = bodyText.replace(/"(\^[^"]*)"/g, (_, value) =>
+          bodyText = bodyText.replace(/"(\^[^"]*)"/g, (_, value: string) =>
             value.substring(1),
           );
           properties.push(`\t\t\t"${key}": ${bodyText}`);
@@ -3008,7 +3026,7 @@ export class LanguageModelsService implements ILanguageModelsService {
             `\t\t\t"${key}": ${JSON.stringify(propSchema.default)}`,
           );
         } else {
-          properties.push(`\t\t\t"${key}": $\{${key}\}`);
+          properties.push(`\t\t\t"${key}": $\{${key}}`);
         }
       }
     }
@@ -3134,7 +3152,9 @@ export class LanguageModelsService implements ILanguageModelsService {
       return undefined;
     }
 
-    return bodyText.replace(/"(\^[^"]*)"/g, (_, value) => value.substring(1));
+    return bodyText.replace(/"(\^[^"]*)"/g, (_, value: string) =>
+      value.substring(1),
+    );
   }
 
   private async promptForName(
@@ -3201,7 +3221,7 @@ export class LanguageModelsService implements ILanguageModelsService {
           }),
         );
         disposables.add(
-          inputBox.onDidAccept(async () => {
+          inputBox.onDidAccept(() => {
             result = inputBox.value;
             inputBox.hide();
           }),
@@ -3250,7 +3270,7 @@ export class LanguageModelsService implements ILanguageModelsService {
     propertySchema: IJSONSchema | undefined,
     required: boolean,
     existing: IStringDictionary<unknown> | undefined,
-  ): Promise<unknown | undefined> {
+  ): Promise<unknown> {
     if (!propertySchema) {
       return undefined;
     }
@@ -3365,7 +3385,7 @@ export class LanguageModelsService implements ILanguageModelsService {
           this._quickInputService.createQuickPick(),
         );
         quickPick.title = `${groupName}: ${propertySchema.title ?? property}`;
-        quickPick.items = items.map((item) => ({ label: item }));
+        quickPick.items = items.map((item: string) => ({ label: item }));
         quickPick.placeholder =
           this.getDescriptionPlaintext(propertySchema) ??
           localize("selectValue", "Select value for {0}", property);
@@ -3390,6 +3410,23 @@ export class LanguageModelsService implements ILanguageModelsService {
     }
   }
 
+  private getSettingText(value: unknown): string | undefined {
+    if (value === undefined) {
+      return undefined;
+    }
+    if (
+      value === null ||
+      typeof value === "boolean" ||
+      typeof value === "number" ||
+      typeof value === "string"
+    ) {
+      return String(value);
+    }
+    return Array.isArray(value)
+      ? value.toString()
+      : Object.prototype.toString.call(value);
+  }
+
   private async promptForEnum(
     groupName: string,
     property: string,
@@ -3404,12 +3441,10 @@ export class LanguageModelsService implements ILanguageModelsService {
     const enumItemLabels = Array.isArray(propertySchema.enumItemLabels)
       ? propertySchema.enumItemLabels
       : undefined;
-    const initial =
-      existing?.[property] !== undefined
-        ? String(existing[property])
-        : propertySchema.default !== undefined
-          ? String(propertySchema.default)
-          : undefined;
+    const existingValue = existing?.[property];
+    const initial = this.getSettingText(
+      existingValue === undefined ? propertySchema.default : existingValue,
+    );
     const items: IQuickPickItem[] = values.map((value, index) => ({
       label: enumItemLabels?.[index] ?? String(value),
       description: enumDescriptions?.[index],
@@ -3481,10 +3516,9 @@ export class LanguageModelsService implements ILanguageModelsService {
         );
         inputBox.password = !!propertySchema.secret;
         inputBox.ignoreFocusOut = true;
-        if (existing?.[property]) {
-          inputBox.value = String(existing?.[property]);
-        } else if (propertySchema.default) {
-          inputBox.value = String(propertySchema.default);
+        const initial: unknown = existing?.[property] || propertySchema.default;
+        if (initial) {
+          inputBox.value = this.getSettingText(initial) ?? "";
         }
         const promptText = this.getDescriptionPlaintext(propertySchema);
         if (promptText) {
@@ -4071,9 +4105,7 @@ export class LanguageModelsService implements ILanguageModelsService {
     const paid: IStringDictionary<IModelControlEntry> = {};
 
     if (response?.free) {
-      const freeEntries = Array.isArray(response.free)
-        ? response.free
-        : Object.values(response.free);
+      const freeEntries = Object.values(response.free);
       for (const entry of freeEntries) {
         if (!entry || !isObject(entry)) {
           continue;
@@ -4088,9 +4120,7 @@ export class LanguageModelsService implements ILanguageModelsService {
     }
 
     if (response?.paid) {
-      const paidEntries = Array.isArray(response.paid)
-        ? response.paid
-        : Object.values(response.paid);
+      const paidEntries = Object.values(response.paid);
       for (const entry of paidEntries) {
         if (!entry || !isObject(entry)) {
           continue;
@@ -4122,7 +4152,12 @@ export class LanguageModelsService implements ILanguageModelsService {
       StorageScope.APPLICATION,
     );
     try {
-      this._restrictedChatParticipants.set(JSON.parse(raw ?? "{}"), undefined);
+      this._restrictedChatParticipants.set(
+        JSON.parse(
+          raw ?? "{}",
+        ) as IChatControlResponse["restrictedChatParticipants"],
+        undefined,
+      );
     } catch {
       this._storageService.remove(
         CHAT_PARTICIPANT_NAME_REGISTRY_STORAGE_KEY,
@@ -4136,7 +4171,7 @@ export class LanguageModelsService implements ILanguageModelsService {
       StorageScope.APPLICATION,
     );
     try {
-      const models = JSON.parse(rawModels ?? "{}");
+      const models: unknown = JSON.parse(rawModels ?? "{}");
       if (isObject(models)) {
         this._setModelsControlManifest(models);
       }

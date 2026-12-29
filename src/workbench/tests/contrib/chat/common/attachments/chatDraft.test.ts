@@ -79,7 +79,7 @@ suite("Chat draft handoff serialization", () => {
     const serialized = serializeChatDraft(original);
     const transferred: IAgentsWindowDraft = JSON.parse(
       JSON.stringify(serialized),
-    );
+    ) as IAgentsWindowDraft;
     const revived = reviveChatDraft(transferred);
     const image = revived.attachments[3].value;
     const element = revived.attachments[4];
@@ -138,7 +138,7 @@ suite("Chat draft handoff serialization", () => {
         selection,
         {
           kind: "directory",
-          id: `sessions-additional-folder:${wsl("")}`,
+          id: `sessions-additional-folder:${wsl("").toString()}`,
           name: "project",
           value: wsl(""),
         },
@@ -189,7 +189,7 @@ suite("Chat draft handoff serialization", () => {
             "vscode-agent-host://env/file/-/project/a.ts",
           ],
           [
-            `vscode-agent-host://env/file/-/project/b.ts${range}`,
+            `vscode-agent-host://env/file/-/project/b.ts${range.toString()}`,
             "vscode-agent-host://env/file/-/project/b.ts",
           ],
           [

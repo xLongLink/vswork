@@ -84,7 +84,7 @@ export const SKILL_PROVIDER_ACTIVATION_EVENT = "onSkillProvider";
 /**
  * Context for querying prompt files.
  */
-export interface IPromptFileContext {}
+export type IPromptFileContext = object;
 
 /**
  * Represents a prompt file resource from an external provider.
@@ -249,8 +249,8 @@ export type IAgentSource = (
   readonly label?: string;
 };
 
-export namespace IAgentSource {
-  export function fromPromptPath(promptPath: IPromptPath): IAgentSource {
+export const IAgentSource = {
+  fromPromptPath(promptPath: IPromptPath): IAgentSource {
     if (promptPath.storage === PromptsStorage.extension) {
       return {
         storage: PromptsStorage.extension,
@@ -264,12 +264,9 @@ export namespace IAgentSource {
     } else {
       return { storage: promptPath.storage };
     }
-  }
+  },
 
-  export function isEquals(
-    a: IAgentSource | undefined,
-    b: IAgentSource | undefined,
-  ): boolean {
+  isEquals(a: IAgentSource | undefined, b: IAgentSource | undefined): boolean {
     if (a === b) {
       return true;
     }
@@ -291,8 +288,8 @@ export namespace IAgentSource {
       return isEqual(a.pluginUri, b.pluginUri);
     }
     return true;
-  }
-}
+  },
+};
 
 /**
  * The visibility/availability of an agent.

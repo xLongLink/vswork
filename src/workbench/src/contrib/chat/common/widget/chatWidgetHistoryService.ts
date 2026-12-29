@@ -33,7 +33,7 @@ interface IChatInputState {
    * This should be a mode id (ChatMode | string).
    * { id: string } is the old IChatMode. This is deprecated but may still be in persisted data.
    */
-  chatMode?: ChatModeKind | string | { id: string };
+  chatMode?: string | { id: string };
 }
 
 export const IChatWidgetHistoryService =
@@ -128,11 +128,12 @@ export class ChatWidgetHistoryService
     return history.map((entry) => this.migrateHistoryEntry(entry));
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  private migrateHistoryEntry(entry: any): IChatModelInputState {
+  private migrateHistoryEntry(
+    entry: IChatModelInputState | IChatHistoryEntry,
+  ): IChatModelInputState {
     // If it's already in the new format (has 'inputText' property), return as-is
-    if (entry.inputText !== undefined) {
-      return entry as IChatModelInputState;
+    if ("inputText" in entry && entry.inputText !== undefined) {
+      return entry;
     }
 
     // Otherwise, it's an old IChatHistoryEntry with 'text' and 'state' properties

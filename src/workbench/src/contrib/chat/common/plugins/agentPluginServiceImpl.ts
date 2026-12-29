@@ -417,8 +417,8 @@ interface IPluginSource {
   /** Installed content revision, allowing immutable runtime entries to survive activation refreshes. */
   readonly contentRevision?: string;
   /** Called when remove is invoked on the plugin; absent for policy-managed plugins */
-  remove?(): Promise<boolean>;
-  setEnabled?(enabled: boolean): Promise<void>;
+  remove?(this: void): Promise<boolean>;
+  setEnabled?(this: void, enabled: boolean): Promise<void>;
 }
 
 /**
@@ -738,13 +738,15 @@ export abstract class AbstractAgentPluginDiscovery
       "mcpServers",
       (paths) =>
         readPluginMcpServers(uri, paths, format, this._fileService, targetOs),
-      async (section) =>
-        parseMcpServerDefinitionMap(
-          manifestUri,
-          { mcpServers: section },
-          uri,
-          format,
-          targetOs,
+      (section) =>
+        Promise.resolve(
+          parseMcpServerDefinitionMap(
+            manifestUri,
+            { mcpServers: section },
+            uri,
+            format,
+            targetOs,
+          ),
         ),
       ".mcp.json",
     );
@@ -937,7 +939,7 @@ export abstract class AbstractAgentPluginDiscovery
     return [];
   }
 
-  private async _readJsonFile(uri: URI): Promise<unknown | undefined> {
+  private async _readJsonFile(uri: URI): Promise<unknown> {
     try {
       const fileContents = await this._fileService.readFile(uri);
       return parseJSONC(fileContents.value.toString());

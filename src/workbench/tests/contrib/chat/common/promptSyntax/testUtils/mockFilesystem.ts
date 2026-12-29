@@ -236,6 +236,7 @@ export class MockFilesystem {
       } catch (error) {
         throw new Error(
           `Failed to create folder '${folderUri.fsPath}': ${error}.`,
+          { cause: error },
         );
       }
     }
@@ -283,6 +284,7 @@ export class MockFilesystem {
       } catch (error) {
         throw new Error(
           `Failed to create directory '${dirUri.toString()}': ${error}.`,
+          { cause: error },
         );
       }
     }

@@ -100,17 +100,18 @@ export class ChatModelStore extends Disposable {
   ) {
     super();
 
-    const self = this;
+    const create = this.createReferencedObject.bind(this);
+    const destroy = this.destroyReferencedObject.bind(this);
     this._refCollection = new (class extends ReferenceCollection<ChatModel> {
       protected createReferencedObject(
         key: string,
         props?: IStartSessionProps,
         debugOwner?: string,
       ): ChatModel {
-        return self.createReferencedObject(key, props, debugOwner);
+        return create(key, props, debugOwner);
       }
       protected destroyReferencedObject(key: string, object: ChatModel): void {
-        return self.destroyReferencedObject(key, object);
+        return destroy(key, object);
       }
     })();
   }
@@ -166,9 +167,9 @@ export class ChatModelStore extends Disposable {
     const models = Array.from(this._models.values())
       .map((model) => {
         const key = this.toKey(model.sessionResource);
-        const owners = this._referenceOwners.get(key) ?? new Map();
+        const owners = this._referenceOwners.get(key);
         const countsByOwner = new Map<string, number>();
-        for (const owner of owners.values()) {
+        for (const owner of owners?.values() ?? []) {
           countsByOwner.set(owner, (countsByOwner.get(owner) ?? 0) + 1);
         }
 
@@ -191,7 +192,7 @@ export class ChatModelStore extends Disposable {
               (entry) => entry.state.get() === ModifiedFileEntryState.Modified,
             ),
           pendingDisposal: this._modelsToDispose.has(key),
-          referenceCount: owners.size,
+          referenceCount: owners?.size ?? 0,
           holders,
         } satisfies IChatModelReferenceDebugInfo;
       })
@@ -260,7 +261,7 @@ export class ChatModelStore extends Disposable {
     try {
       await this.delegate.willDisposeModel(object);
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error instanceof Error ? error : String(error));
     } finally {
       if (this._modelsToDispose.has(key)) {
         this.logService.trace(`Disposing chat session ${key}`);

@@ -382,7 +382,7 @@ suite("ChatService", () => {
     return testDisposables.add(ref).object;
   }
 
-  setup(async () => {
+  setup(() => {
     instantiationService = testDisposables.add(
       new TestInstantiationService(
         new ServiceCollection(
@@ -571,7 +571,9 @@ suite("ChatService", () => {
       );
       ChatSendResult.assertSent(result);
       await result.data.responseCompletePromise;
-      const history: ISerializableChatData = JSON.parse(JSON.stringify(model));
+      const history = JSON.parse(
+        JSON.stringify(model),
+      ) as ISerializableChatData;
       const restoredService = createChatService();
       const restored = testDisposables.add(
         restoredService.loadSessionFromData(history),
@@ -626,7 +628,9 @@ suite("ChatService", () => {
       if (ChatSendResult.isSent(result)) {
         await result.data.responseCompletePromise;
       }
-      const history: ISerializableChatData = JSON.parse(JSON.stringify(model));
+      const history = JSON.parse(
+        JSON.stringify(model),
+      ) as ISerializableChatData;
       const restored = testDisposables.add(
         service.loadSessionFromData(history),
       ).object;
@@ -680,7 +684,9 @@ suite("ChatService", () => {
       );
       ChatSendResult.assertSent(initial);
       await initial.data.responseCompletePromise;
-      const history: ISerializableChatData = JSON.parse(JSON.stringify(model));
+      const history = JSON.parse(
+        JSON.stringify(model),
+      ) as ISerializableChatData;
       rules = policyValue;
       changes.fire();
       const invoke = spy(chatAgentService, "invokeAgent");
@@ -1498,7 +1504,9 @@ suite("ChatService", () => {
           await result.data.responseCompletePromise;
         }
         if (historyState === "restored") {
-          const data: ISerializableChatData = JSON.parse(JSON.stringify(model));
+          const data = JSON.parse(
+            JSON.stringify(model),
+          ) as ISerializableChatData;
           service = createChatService();
           model = testDisposables.add(service.loadSessionFromData(data)).object;
           assert.strictEqual(model.getRequests().length, 1);
@@ -1532,9 +1540,9 @@ suite("ChatService", () => {
     await first.data.responseCompletePromise;
 
     const restored = createChatService();
-    const data: ISerializableChatData = JSON.parse(
+    const data = JSON.parse(
       JSON.stringify(originalModel),
-    );
+    ) as ISerializableChatData;
     const model = testDisposables.add(
       restored.loadSessionFromData(data),
     ).object;
@@ -2262,7 +2270,9 @@ suite("ChatService", () => {
 
       await response.data.responseCompletePromise;
 
-      serializedChatData = JSON.parse(JSON.stringify(chatModel1));
+      serializedChatData = JSON.parse(
+        JSON.stringify(chatModel1),
+      ) as ISerializableChatData;
     }
 
     // try deserializing the state into a new service
@@ -2347,7 +2357,9 @@ suite("ChatService", () => {
 
       await response.data.responseCompletePromise;
 
-      serializedChatData = JSON.parse(JSON.stringify(chatModel1));
+      serializedChatData = JSON.parse(
+        JSON.stringify(chatModel1),
+      ) as ISerializableChatData;
     }
 
     // try deserializing the state into a new service
@@ -2381,7 +2393,9 @@ suite("ChatService", () => {
       assert.strictEqual(chatModel1.getRequests().length, 1);
       assert.strictEqual(chatModel1.getRequests()[0].isSystemInitiated, true);
 
-      serializedChatData = JSON.parse(JSON.stringify(chatModel1));
+      serializedChatData = JSON.parse(
+        JSON.stringify(chatModel1),
+      ) as ISerializableChatData;
       assert.strictEqual(serializedChatData.requests.length, 1);
       assert.strictEqual(
         serializedChatData.requests[0].isSystemInitiated,
@@ -2432,7 +2446,9 @@ suite("ChatService", () => {
           visibleItems: 0,
         },
       );
-      serializedChatData = JSON.parse(JSON.stringify(chatModelRef.object));
+      serializedChatData = JSON.parse(
+        JSON.stringify(chatModelRef.object),
+      ) as ISerializableChatData;
     }
 
     const testService = createChatService();
@@ -2491,9 +2507,9 @@ suite("ChatService", () => {
         sourceSessionResource,
       },
     );
-    const serialized: ISerializableChatData = JSON.parse(
+    const serialized = JSON.parse(
       JSON.stringify(chatModel),
-    );
+    ) as ISerializableChatData;
 
     const restored = testDisposables.add(
       createChatService().loadSessionFromData(serialized),
@@ -7876,7 +7892,7 @@ suite("ChatService", () => {
       assert.strictEqual(
         testService.getSession(s.resource),
         undefined,
-        `Session ${s.resource} should be disposed after ref release`,
+        `Session ${s.resource.toString()} should be disposed after ref release`,
       );
     }
 
@@ -7890,7 +7906,10 @@ suite("ChatService", () => {
         CancellationToken.None,
         "test#switch",
       );
-      assert.ok(newRef, `Should be able to restore session ${s.resource}`);
+      assert.ok(
+        newRef,
+        `Should be able to restore session ${s.resource.toString()}`,
+      );
 
       // Release old ref (like ChatViewPane.showModel does)
       currentRef?.dispose();
@@ -8075,18 +8094,14 @@ suite("ChatService", () => {
   test("model becomes unreachable after all references released", async () => {
     const testService = createChatService();
 
-    // Create a session with non-trivial content to track
-    const ref = testService.startNewLocalSession(ChatAgentLocation.Chat);
-    let model: ChatModel | undefined = ref.object as ChatModel;
-    const sessionResource = model.sessionResource;
-    model.addRequest({ parts: [], text: "a request" }, { variables: [] }, 0);
-
-    // Use WeakRef to detect GC
-    const weakModel = new WeakRef(model);
-
-    // Dispose the reference and clear the local strong reference
-    ref.dispose();
-    model = undefined;
+    const { sessionResource, weakModel } = (() => {
+      const ref = testService.startNewLocalSession(ChatAgentLocation.Chat);
+      const model = ref.object as ChatModel;
+      model.addRequest({ parts: [], text: "a request" }, { variables: [] }, 0);
+      const weakModel = new WeakRef(model);
+      ref.dispose();
+      return { sessionResource: model.sessionResource, weakModel };
+    })();
     await testService.waitForModelDisposals();
 
     // Model should not be in the store
@@ -8528,7 +8543,7 @@ suite("ChatService", () => {
       const clock = createManualHistoryReplayClock();
       const taskStarts: number[] = [];
       const scheduler: IRemoteChatHistoryScheduler = {
-        now: clock.scheduler.now,
+        now: () => clock.scheduler.now(),
         runInNewTask: (callback) =>
           clock.scheduler.runInNewTask(() => {
             taskStarts.push(clock.scheduler.now());
@@ -10053,7 +10068,7 @@ suite("ChatService", () => {
       const providedSessions: IChatSession[] = [];
       testDisposables.add(
         mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
-          provideChatSessionContent: async () => {
+          provideChatSessionContent: () => {
             // The first session is disposed with its turn still running. The reopened one
             // is idle and streams nothing, so it has no turn of its own to complete.
             const onWillDispose = testDisposables.add(new Emitter<void>());
@@ -10091,7 +10106,7 @@ suite("ChatService", () => {
                     dispose: () => onWillDispose.fire(),
                   };
             providedSessions.push(provided);
-            return provided;
+            return Promise.resolve(provided);
           },
         }),
       );
@@ -12263,7 +12278,7 @@ suite("ChatService", () => {
       const restoredService = createChatService();
       const restored = testDisposables.add(
         restoredService.loadSessionFromData(
-          JSON.parse(JSON.stringify(model.object)),
+          JSON.parse(JSON.stringify(model.object)) as ISerializableChatData,
         ),
       );
       const restoredRequest = restored.object.getRequests()[0];
@@ -14326,7 +14341,7 @@ suite("ChatService", () => {
         (item) =>
           item.sessionResource.toString() === model.sessionResource.toString(),
       ),
-      `Session ${model.sessionResource} should appear in history after onWillSaveState. Got: ${historyItems.map((i) => i.sessionResource.toString()).join(", ")}`,
+      `Session ${model.sessionResource.toString()} should appear in history after onWillSaveState. Got: ${historyItems.map((i) => i.sessionResource.toString()).join(", ")}`,
     );
 
     // Clean up

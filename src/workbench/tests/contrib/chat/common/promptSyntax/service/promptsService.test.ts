@@ -224,7 +224,7 @@ suite("PromptsService", () => {
   let workspaceTrustService: TestWorkspaceTrustManagementService;
   let logService: NullLogService;
 
-  setup(async () => {
+  setup(() => {
     instaService = disposables.add(new TestInstantiationService());
     logService = new NullLogService();
     instaService.stub(ILogService, logService);
@@ -1005,7 +1005,7 @@ suite("PromptsService", () => {
       };
       const result = new ChatRequestVariableSet();
 
-      await contextComputer.addApplyingInstructions(
+      contextComputer.addApplyingInstructions(
         instructionFiles,
         context,
         result,
@@ -1206,7 +1206,7 @@ suite("PromptsService", () => {
       };
 
       const result = new ChatRequestVariableSet();
-      await contextComputer.addApplyingInstructions(
+      contextComputer.addApplyingInstructions(
         instructionFiles,
         context,
         result,

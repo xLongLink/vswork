@@ -88,7 +88,9 @@ export function getChatDefaultConfiguration(
     inspected.memoryValue,
     policy,
   ];
-  return Object.assign({}, ...layers.filter(isObject));
+  return layers
+    .filter(isObject)
+    .reduce((result, layer) => ({ ...result, ...layer }), {});
 }
 
 /**

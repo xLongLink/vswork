@@ -495,7 +495,7 @@ export class CustomizationMigrationTelemetryService
 }
 
 export function parseCustomizationMigrationAgentResult(
-  content: string | unknown,
+  content: unknown,
   migrationFlowId: string,
   inventoryCounts: ReadonlyMap<CustomizationMigrationType, number>,
 ): ICustomizationMigrationAgentReport {

@@ -78,7 +78,7 @@ function mockConfigService(
       if (typeof key !== "string") {
         assert.fail(`Unsupported configuration key '${key}'.`);
       }
-      if (configValues.hasOwnProperty(key)) {
+      if (Object.hasOwn(configValues, key)) {
         return configValues[key];
       }
       assert.fail(`Unsupported configuration key '${key}'.`);
@@ -140,7 +140,7 @@ suite("PromptFilesLocator", () => {
     );
   };
 
-  setup(async () => {
+  setup(() => {
     instantiationService = disposables.add(new TestInstantiationService());
     instantiationService.stub(ILogService, new NullLogService());
 
@@ -206,7 +206,9 @@ suite("PromptFilesLocator", () => {
                 await findFilesInLocation(child.resource, results);
               }
             }
-          } catch {}
+          } catch {
+            return results;
+          }
           return results;
         };
         const results: IFileMatch[] = [];

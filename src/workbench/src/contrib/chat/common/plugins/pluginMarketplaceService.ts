@@ -530,8 +530,10 @@ const trustedMarketplacesMemento = observableMemento<readonly string[]>({
   key: "chat.plugins.trustedMarketplaces.v1",
   toStorage: (value) => JSON.stringify(value),
   fromStorage: (value) => {
-    const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed)
+      ? parsed.filter((id: unknown): id is string => typeof id === "string")
+      : [];
   },
 });
 
@@ -552,7 +554,7 @@ const lastFetchedPluginsMemento = observableMemento<IStoredLastFetchedPlugins>({
   key: "chat.plugins.lastFetchedPlugins.v2",
   toStorage: (value) => JSON.stringify(value),
   fromStorage: (value) => {
-    const parsed = JSON.parse(value);
+    const parsed = JSON.parse(value) as IStoredLastFetchedPlugins | null;
     if (parsed && Array.isArray(parsed.plugins)) {
       return parsed;
     }
@@ -1110,7 +1112,7 @@ export class PluginMarketplaceService
                 priority: options?.priority,
               },
             );
-            const json: IMarketplaceJson | null = JSON.parse(text);
+            const json = JSON.parse(text) as IMarketplaceJson | null;
             return json ?? undefined;
           } catch (error) {
             if (
@@ -1243,7 +1245,7 @@ export class PluginMarketplaceService
         continue;
       }
 
-      const plugins = entry.plugins.map((plugin) =>
+      const plugins = entry.plugins.map((plugin: IMarketplacePlugin) =>
         ensureSourceDescriptor({
           ...plugin,
           marketplace: reference.displayLabel,
@@ -1519,7 +1521,7 @@ export class PluginMarketplaceService
     return json.plugins
       .filter(
         (
-          p,
+          p: NonNullable<IMarketplaceJson["plugins"]>[number],
         ): p is {
           name: string;
           description?: string;
@@ -1773,7 +1775,7 @@ export class PluginMarketplaceService
       let manifest: Record<string, unknown> | undefined;
       try {
         const contents = await this._fileService.readFile(manifestUri);
-        const parsed = parseJSONC(contents.value.toString());
+        const parsed: unknown = parseJSONC(contents.value.toString());
         if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
           manifest = parsed as Record<string, unknown>;
         }

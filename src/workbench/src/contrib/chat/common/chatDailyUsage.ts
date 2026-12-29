@@ -272,9 +272,9 @@ export class ChatDailyUsage {
       return empty;
     }
     try {
-      const parsed: Partial<
+      const parsed = JSON.parse(raw) as Partial<
         Record<keyof IStoredChatDailyUsage, unknown>
-      > | null = JSON.parse(raw);
+      > | null;
       const days = Array.isArray(parsed?.days)
         ? parsed.days.filter(isDailyCount)
         : [];

@@ -24,20 +24,20 @@ import { isToolResultInputOutputDetails } from "./tools/languageModelToolsServic
 const CHAT_MEMORY_FILE_SCHEME = "chat-memory-file";
 const MEMORY_TOOL_ID = "copilot_memory";
 
-export namespace ChatMemoryFileResource {
-  export function createUri(memoryPath: string, sessionResource: URI): URI {
+export const ChatMemoryFileResource = {
+  createUri(memoryPath: string, sessionResource: URI): URI {
     return URI.from({
       scheme: CHAT_MEMORY_FILE_SCHEME,
       path: memoryPath,
       query: sessionResource.toString(),
     });
-  }
+  },
 
-  export function isChatMemoryFileUri(uri: URI): boolean {
+  isChatMemoryFileUri(uri: URI): boolean {
     return uri.scheme === CHAT_MEMORY_FILE_SCHEME;
-  }
+  },
 
-  export function parse(uri: URI): {
+  parse(uri: URI): {
     memoryPath: string;
     sessionResource: string;
   } {
@@ -45,8 +45,8 @@ export namespace ChatMemoryFileResource {
       memoryPath: uri.path,
       sessionResource: uri.query,
     };
-  }
-}
+  },
+};
 
 /**
  * Matches a MIME type against a pattern supporting wildcards.

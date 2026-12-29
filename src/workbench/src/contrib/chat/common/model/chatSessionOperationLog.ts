@@ -53,12 +53,19 @@ import * as Adapt from "./objectMutationLog.js";
  * cheaply without rewriting and reserializing the entire request each time.
  */
 
-const toJson = <T>(obj: T): T extends { toJSON?(): infer R } ? R : T => {
-  const cast = obj as { toJSON?: () => T };
+function toJson<T>(obj: T): T extends { toJSON?(): infer R } ? R : T;
+function toJson(obj: unknown): unknown {
+  return hasSerializer(obj) ? obj.toJSON() : obj;
+}
+
+function hasSerializer(obj: unknown): obj is { toJSON(): unknown } {
   return (
-    cast && typeof cast.toJSON === "function" ? cast.toJSON() : obj
-  ) as any;
-};
+    !!obj &&
+    typeof obj === "object" &&
+    "toJSON" in obj &&
+    typeof obj.toJSON === "function"
+  );
+}
 
 type PersistedResponsePart = Exclude<
   IChatProgressResponseContent,

@@ -69,43 +69,44 @@ interface ParsedHeader {
   readonly attributes: IHeaderAttribute[];
 }
 
-export namespace PromptHeaderAttributes {
-  export const name = "name";
-  export const description = "description";
-  export const agent = "agent";
-  export const mode = "mode";
-  export const model = "model";
-  export const modelPolicy = "model-policy";
-  export const reasoningEffort = "reasoning-effort";
-  export const applyTo = "applyTo";
-  export const paths = "paths";
-  export const tools = "tools";
-  export const handOffs = "handoffs";
-  export const advancedOptions = "advancedOptions";
-  export const argumentHint = "argument-hint";
-  export const excludeAgent = "excludeAgent";
-  export const target = "target";
-  export const infer = "infer";
-  export const license = "license";
-  export const compatibility = "compatibility";
-  export const metadata = "metadata";
-  export const agents = "agents";
-  export const userInvocable = "user-invocable";
-  export const disableModelInvocation = "disable-model-invocation";
-  export const hooks = "hooks";
-  export const context = "context";
-  export const skills = "skills";
-  export const deferredToolLoading = "deferred-tool-loading";
-  export const strictToolsList = "strict-tools-list";
-  export const includeCustomInstructions = "include-custom-instructions";
+export const PromptHeaderAttributes = {
+  name: "name",
+  description: "description",
+  agent: "agent",
+  mode: "mode",
+  model: "model",
+  modelPolicy: "model-policy",
+  reasoningEffort: "reasoning-effort",
+  applyTo: "applyTo",
+  paths: "paths",
+  tools: "tools",
+  handOffs: "handoffs",
+  advancedOptions: "advancedOptions",
+  argumentHint: "argument-hint",
+  excludeAgent: "excludeAgent",
+  target: "target",
+  infer: "infer",
+  license: "license",
+  compatibility: "compatibility",
+  metadata: "metadata",
+  agents: "agents",
+  userInvocable: "user-invocable",
+  disableModelInvocation: "disable-model-invocation",
+  hooks: "hooks",
+  context: "context",
+  skills: "skills",
+  deferredToolLoading: "deferred-tool-loading",
+  strictToolsList: "strict-tools-list",
+  includeCustomInstructions: "include-custom-instructions",
   /** Map of VS Code-only agent options ({@link VSCodeAgentAttributes}), kept under one key so other harnesses can ignore them. */
-  export const vscode = "vscode";
-}
+  vscode: "vscode",
+};
 
 /** Keys of the `vscode:` map in an agent file. */
-export namespace VSCodeAgentAttributes {
-  export const welcomeMessage = "welcome-message";
-}
+
+export const VSCodeAgentAttributes = {
+  welcomeMessage: "welcome-message",
+} as const;
 
 export class PromptHeader {
   private _parsed: ParsedHeader | undefined;

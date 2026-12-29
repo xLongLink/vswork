@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellation } from "@vswork/core/common/async.js";
+import { raceCancellation, asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
@@ -194,30 +194,35 @@ export class ReviewPlanTool extends Disposable implements IToolImpl {
     return this.toResult(result ?? { rejected: true });
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const parameters = context.parameters as IReviewPlanParams;
-    if (!parameters.actions || parameters.actions.length === 0) {
-      throw new Error(
-        localize(
-          "reviewPlanTool.noActions",
-          "At least one approval action must be provided.",
+    return asPromise(() => {
+      const parameters = context.parameters as IReviewPlanParams;
+      if (!parameters.actions || parameters.actions.length === 0) {
+        throw new Error(
+          localize(
+            "reviewPlanTool.noActions",
+            "At least one approval action must be provided.",
+          ),
+        );
+      }
+      return {
+        invocationMessage: new MarkdownString(
+          localize(
+            "reviewPlanTool.invocation",
+            "Asking you to review the plan",
+          ),
         ),
-      );
-    }
-    return {
-      invocationMessage: new MarkdownString(
-        localize("reviewPlanTool.invocation", "Asking you to review the plan"),
-      ),
-      pastTenseMessage: new MarkdownString(
-        localize(
-          "reviewPlanTool.invocation.past",
-          "Asked you to review the plan",
+        pastTenseMessage: new MarkdownString(
+          localize(
+            "reviewPlanTool.invocation.past",
+            "Asked you to review the plan",
+          ),
         ),
-      ),
-    };
+      };
+    });
   }
 
   private toResult(result: IChatPlanReviewResult): IToolResult {

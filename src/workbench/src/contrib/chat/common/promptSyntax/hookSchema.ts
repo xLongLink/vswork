@@ -41,8 +41,8 @@ export type ChatRequestHooks = {
   readonly [K in HookType]?: readonly IParsedHookCommand[];
 };
 
-export namespace ChatRequestHooks {
-  export function isEquals(
+export const ChatRequestHooks = {
+  isEquals(
     a: ChatRequestHooks | undefined,
     b: ChatRequestHooks | undefined,
   ): boolean {
@@ -67,8 +67,8 @@ export namespace ChatRequestHooks {
       }
     }
     return true;
-  }
-}
+  },
+};
 
 /**
  * Merges two sets of hooks by concatenating the command arrays for each hook type.

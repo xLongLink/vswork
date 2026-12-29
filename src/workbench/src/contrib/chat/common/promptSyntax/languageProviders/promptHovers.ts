@@ -822,11 +822,12 @@ export class PromptHoverProvider implements HoverProvider {
     position: Position,
     target: Target,
   ): Hover | undefined {
-    const handoffsBaseMessage = getAttributeDefinition(
-      PromptHeaderAttributes.handOffs,
-      PromptsType.agent,
-      target,
-    )?.description!;
+    const handoffsBaseMessage =
+      getAttributeDefinition(
+        PromptHeaderAttributes.handOffs,
+        PromptsType.agent,
+        target,
+      )?.description ?? "";
     if (!isVSCodeOrDefaultTarget(target)) {
       return this.createHover(
         handoffsBaseMessage +

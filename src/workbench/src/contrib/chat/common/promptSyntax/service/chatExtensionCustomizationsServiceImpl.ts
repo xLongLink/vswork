@@ -217,7 +217,7 @@ export class ChatExtensionCustomizationsService
         } catch (e) {
           const msg = e instanceof Error ? e.message : String(e);
           this.logger.error(
-            `[registerContributedFile] Extension '${extension.identifier.value}' failed to validate skill file: ${uri}`,
+            `[registerContributedFile] Extension '${extension.identifier.value}' failed to validate skill file: ${uri.toString()}`,
             msg,
           );
           throw e;
@@ -435,7 +435,7 @@ export class ChatExtensionCustomizationsService
     let name = parsedFile.header?.name;
     if (!name) {
       this.logger.debug(
-        `[validateAndSanitizeSkillFile] Agent skill file missing name attribute, using folder name "${folderName}": ${uri}`,
+        `[validateAndSanitizeSkillFile] Agent skill file missing name attribute, using folder name "${folderName}": ${uri.toString()}`,
       );
       name = folderName;
     }
@@ -448,7 +448,7 @@ export class ChatExtensionCustomizationsService
     // If sanitized name doesn't match folder name, use folder name (consistent with computeSkillDiscoveryInfo)
     if (sanitizedName !== folderName) {
       this.logger.debug(
-        `[validateAndSanitizeSkillFile] Agent skill name "${sanitizedName}" does not match folder name "${folderName}", using folder name: ${uri}`,
+        `[validateAndSanitizeSkillFile] Agent skill name "${sanitizedName}" does not match folder name "${folderName}", using folder name: ${uri.toString()}`,
       );
       sanitizedName = folderName;
     }
@@ -484,12 +484,12 @@ export class ChatExtensionCustomizationsService
     const sanitized = this._sanitizeAgentSkillText(name);
     if (sanitized !== name) {
       this.logger.debug(
-        `[findAgentSkills] Agent skill name contains XML tags, removed: ${uri}`,
+        `[findAgentSkills] Agent skill name contains XML tags, removed: ${uri.toString()}`,
       );
     }
     if (sanitized.length > MAX_NAME_LENGTH) {
       this.logger.debug(
-        `[findAgentSkills] Agent skill name exceeds ${MAX_NAME_LENGTH} characters, truncated: ${uri}`,
+        `[findAgentSkills] Agent skill name exceeds ${MAX_NAME_LENGTH} characters, truncated: ${uri.toString()}`,
       );
       return sanitized.substring(0, MAX_NAME_LENGTH);
     }
@@ -504,12 +504,12 @@ export class ChatExtensionCustomizationsService
     const sanitized = this._sanitizeAgentSkillText(description);
     if (sanitized !== description) {
       this.logger.debug(
-        `[findAgentSkills] Agent skill description contains XML tags, removed: ${uri}`,
+        `[findAgentSkills] Agent skill description contains XML tags, removed: ${uri.toString()}`,
       );
     }
     if (sanitized.length > MAX_DESCRIPTION_LENGTH) {
       this.logger.debug(
-        `[findAgentSkills] Agent skill description exceeds ${MAX_DESCRIPTION_LENGTH} characters, truncated: ${uri}`,
+        `[findAgentSkills] Agent skill description exceeds ${MAX_DESCRIPTION_LENGTH} characters, truncated: ${uri.toString()}`,
       );
       return sanitized.substring(0, MAX_DESCRIPTION_LENGTH);
     }

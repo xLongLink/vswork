@@ -18,14 +18,14 @@ import {
 } from "../promptFileParser.js";
 import { PromptsType, Target } from "../promptTypes.js";
 
-export namespace GithubPromptHeaderAttributes {
-  export const mcpServers = "mcp-servers";
-  export const github = "github";
-}
+export const GithubPromptHeaderAttributes = {
+  mcpServers: "mcp-servers",
+  github: "github",
+} as const;
 
-export namespace ClaudeHeaderAttributes {
-  export const disallowedTools = "disallowedTools";
-}
+export const ClaudeHeaderAttributes = {
+  disallowedTools: "disallowedTools",
+} as const;
 
 export function isTarget(value: unknown): value is Target {
   return (

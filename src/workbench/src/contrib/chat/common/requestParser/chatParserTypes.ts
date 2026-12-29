@@ -42,11 +42,8 @@ export interface IParsedChatRequest {
   readonly text: string;
 }
 
-export namespace IParsedChatRequest {
-  export function equals(
-    a: IParsedChatRequest,
-    b: IParsedChatRequest,
-  ): boolean {
+export const IParsedChatRequest = {
+  equals(a: IParsedChatRequest, b: IParsedChatRequest): boolean {
     return (
       a.text === b.text &&
       arrayEquals(
@@ -59,8 +56,8 @@ export namespace IParsedChatRequest {
           p1.text === p2.text,
       )
     );
-  }
-}
+  },
+};
 
 export interface IParsedChatRequestPart {
   readonly kind: string; // for serialization

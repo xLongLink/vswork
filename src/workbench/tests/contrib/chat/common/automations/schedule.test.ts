@@ -85,7 +85,7 @@ suite("Automation schedule time zones", () => {
     { offset: 0, local: [12, 7, 3], utc: [12, 7, 3] },
     { offset: 44, local: [9, 45, 1], utc: [10, 29, 1] },
   ]) {
-    test(`converts weekly fields and weekday rollover at offset ${offset}, local ${local}`, () => {
+    test(`converts weekly fields and weekday rollover at offset ${offset}, local ${String(local)}`, () => {
       const localSchedule: IAutomationSchedule = {
         interval: "weekly",
         scheduleHour: local[0],

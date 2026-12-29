@@ -80,7 +80,7 @@ export class MockPromptsService implements IPromptsService {
     _command: string,
     _sessionType: string | undefined,
     _token: CancellationToken,
-  ): Promise<any> {
+  ): Promise<never> {
     throw new Error("Not implemented");
   }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -97,8 +97,7 @@ export class MockPromptsService implements IPromptsService {
   parse(_uri: URI, _type: any, _token: CancellationToken): Promise<any> {
     throw new Error("Not implemented");
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  parseNew(uri: URI, _token: CancellationToken): Promise<any> {
+  parseNew(uri: URI, _token: CancellationToken): Promise<ParsedPromptFile> {
     return Promise.resolve({ uri });
   }
   getParsedPromptFile(_textModel: ITextModel): ParsedPromptFile {

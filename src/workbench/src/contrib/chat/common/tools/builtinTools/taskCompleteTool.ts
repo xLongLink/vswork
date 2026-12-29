@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   IPreparedToolInvocation,
@@ -53,30 +54,34 @@ export const TaskCompleteToolData: IToolData = {
 };
 
 export class TaskCompleteTool implements IToolImpl {
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    return {
-      presentation: ToolInvocationPresentation.Hidden,
-    };
+    return asPromise(() => {
+      return {
+        presentation: ToolInvocationPresentation.Hidden,
+      };
+    });
   }
 
-  async invoke(
+  invoke(
     invocation: IToolInvocation,
     _countTokens: CountTokensCallback,
     _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    const params = invocation.parameters as { summary?: string };
-    const summary = params?.summary ?? "All done!";
-    return {
-      content: [
-        {
-          kind: "text",
-          value: summary,
-        },
-      ],
-    };
+    return asPromise(() => {
+      const params = invocation.parameters as { summary?: string };
+      const summary = params?.summary ?? "All done!";
+      return {
+        content: [
+          {
+            kind: "text",
+            value: summary,
+          },
+        ],
+      };
+    });
   }
 }

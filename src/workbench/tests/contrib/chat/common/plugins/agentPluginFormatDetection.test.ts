@@ -43,7 +43,8 @@ import { PluginFormat } from "@vswork/platform/agentPlugins/common/pluginParsers
 class TestPluginDiscovery extends AbstractAgentPluginDiscovery {
   protected readonly _discoveryKind = "configured";
   private _sources: URI[] = [];
-  private _remove: (() => Promise<boolean>) | undefined = async () => true;
+  private _remove: (() => Promise<boolean>) | undefined = () =>
+    Promise.resolve(true);
   private _nextDiscoveryBarrier: Promise<void> | undefined;
 
   constructor(
@@ -1930,7 +1931,8 @@ suite("AgentPlugin format detection", () => {
       await waitForState(plugins[0].mcpServerDefinitions, (d) => d.length > 0);
       const server = plugins[0].mcpServerDefinitions.get()[0];
       assert.strictEqual(server.name, "my-server");
-      const config: any = server.configuration;
+      const config = server.configuration;
+      assert.ok("command" in config && config.args && config.env);
       assert.ok(
         !config.command.includes("${PLUGIN_ROOT}"),
         `Expected PLUGIN_ROOT to be expanded in command, got: ${config.command}`,
@@ -1939,10 +1941,12 @@ suite("AgentPlugin format detection", () => {
         !config.args[1].includes("${PLUGIN_ROOT}"),
         `Expected PLUGIN_ROOT to be expanded in args, got: ${config.args[1]}`,
       );
+      assert.ok(config.cwd);
       assert.ok(
         !config.cwd.includes("${PLUGIN_ROOT}"),
         `Expected PLUGIN_ROOT to be expanded in cwd, got: ${config.cwd}`,
       );
+      assert.ok(typeof config.env.CONFIG_DIR === "string");
       assert.ok(
         !config.env.CONFIG_DIR.includes("${PLUGIN_ROOT}"),
         `Expected PLUGIN_ROOT to be expanded in env, got: ${config.env.CONFIG_DIR}`,
@@ -1982,7 +1986,8 @@ suite("AgentPlugin format detection", () => {
 
       await waitForState(plugins[0].mcpServerDefinitions, (d) => d.length > 0);
       const server = plugins[0].mcpServerDefinitions.get()[0];
-      const config: any = server.configuration;
+      const config = server.configuration;
+      assert.ok("command" in config && config.args && config.env);
       assert.ok(
         !config.command.includes("${CLAUDE_PLUGIN_ROOT}"),
         `Expected CLAUDE_PLUGIN_ROOT to be expanded in command, got: ${config.command}`,

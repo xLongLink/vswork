@@ -62,7 +62,7 @@ suite("ChatUtilityModelService", () => {
     service = store.add(
       new ChatUtilityModelService(
         new (class extends mock<ILanguageModelsService>() {
-          override async sendChatRequest(
+          override sendChatRequest(
             _model: string,
             _from: ExtensionIdentifier | undefined,
             messages: IChatMessage[],
@@ -74,7 +74,7 @@ suite("ChatUtilityModelService", () => {
                 : "";
             sent.push({ prompt, options });
             maxRunning = Math.max(maxRunning, ++running);
-            return {
+            return Promise.resolve({
               stream: (async function* () {
                 try {
                   await (held.get(prompt)?.p ?? timeout(1));
@@ -92,7 +92,7 @@ suite("ChatUtilityModelService", () => {
                 }
               })(),
               result: Promise.resolve({}),
-            };
+            });
           }
         })(),
         new NullLogService(),

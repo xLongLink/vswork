@@ -63,7 +63,8 @@ export class AgentPluginEnablementService
         key: AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY,
         defaultValue: new Map(),
         toStorage: (value) => JSON.stringify([...value]),
-        fromStorage: (value) => new Map(JSON.parse(value)),
+        fromStorage: (value) =>
+          new Map(JSON.parse(value) as [string, string][]),
       })(StorageScope.APPLICATION, StorageTarget.MACHINE, storageService),
     );
   }

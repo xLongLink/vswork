@@ -868,9 +868,9 @@ suite("ChatModel", () => {
     );
     await tool.didExecuteTool(undefined);
     model.acceptResponseProgress(request, tool);
-    const serialized: ISerializableChatData3 = JSON.parse(
+    const serialized = JSON.parse(
       JSON.stringify(model.toJSON()),
-    );
+    ) as ISerializableChatData3;
     const restored = testDisposables.add(
       instantiationService.createInstance(
         ChatModel,
@@ -1018,9 +1018,9 @@ suite("ChatModel", () => {
         },
       },
     });
-    const serialized: ISerializableChatData3 = JSON.parse(
+    const serialized = JSON.parse(
       JSON.stringify(model.toJSON()),
-    );
+    ) as ISerializableChatData3;
     const restored = testDisposables.add(
       instantiationService.createInstance(
         ChatModel,
@@ -2737,7 +2737,7 @@ suite("ChatModel", () => {
     assert.strictEqual(response.isComplete, true);
   });
 
-  test("inputModel.toJSON filters extension-contributed contexts", async function () {
+  test("inputModel.toJSON filters extension-contributed contexts", function () {
     const model = testDisposables.add(
       instantiationService.createInstance(ChatModel, undefined, {
         initialLocation: ChatAgentLocation.Chat,
@@ -2849,7 +2849,9 @@ suite("ChatModel", () => {
       modelConfigurationIsTransient: true,
     });
     const state = reviveSerializableInputState(
-      JSON.parse(JSON.stringify(model.inputModel.toJSON())),
+      JSON.parse(
+        JSON.stringify(model.inputModel.toJSON()),
+      ) as ISerializableChatModelInputState,
     );
     assert.deepStrictEqual(
       {
@@ -5356,8 +5358,10 @@ suite("ChatResponseModel", () => {
     assert.strictEqual(response.confirmationAdjustedTimestamp.get(), start);
 
     // Add pending confirmation via tool invocation
-    const toolState = observableValue<any>("state", {
-      type: 1 /* IChatToolInvocation.StateKind.WaitingForConfirmation */,
+    const toolState = observableValue<IChatToolInvocation.State>("state", {
+      parameters: {},
+      confirm: () => {},
+      type: IChatToolInvocation.StateKind.WaitingForConfirmation,
       confirmationMessages: { title: "Please confirm" },
     });
     const toolInvocation = {
@@ -5376,7 +5380,14 @@ suite("ChatResponseModel", () => {
 
     // Resolve confirmation
     toolState.set(
-      { type: 4 /* IChatToolInvocation.StateKind.Completed */ },
+      {
+        type: IChatToolInvocation.StateKind.Completed,
+        parameters: {},
+        confirmed: { type: ToolConfirmKind.UserAction },
+        postConfirmed: undefined,
+        contentForModel: [],
+        resultDetails: undefined,
+      },
       undefined,
     );
 
@@ -5428,8 +5439,10 @@ suite("ChatResponseModel", () => {
     assert.strictEqual(response.isInProgress.get(), true);
 
     // Add a pending tool confirmation
-    const toolState = observableValue<any>("state", {
-      type: 1 /* IChatToolInvocation.StateKind.WaitingForConfirmation */,
+    const toolState = observableValue<IChatToolInvocation.State>("state", {
+      parameters: {},
+      confirm: () => {},
+      type: IChatToolInvocation.StateKind.WaitingForConfirmation,
       confirmationMessages: { title: "Please confirm" },
     });
     const toolInvocation = {
@@ -5446,7 +5459,14 @@ suite("ChatResponseModel", () => {
 
     // Resolve tool confirmation
     toolState.set(
-      { type: 4 /* IChatToolInvocation.StateKind.Completed */ },
+      {
+        type: IChatToolInvocation.StateKind.Completed,
+        parameters: {},
+        confirmed: { type: ToolConfirmKind.UserAction },
+        postConfirmed: undefined,
+        contentForModel: [],
+        resultDetails: undefined,
+      },
       undefined,
     );
     assert.strictEqual(response.isInProgress.get(), true);
@@ -5581,8 +5601,10 @@ suite("ChatResponseModel", () => {
       kind: "toolInvocation",
       invocationMessage: "calling tool",
       toolSpecificDataKind: constObservable(undefined),
-      state: observableValue<any>("state", {
+      state: observableValue<IChatToolInvocation.State>("state", {
         type: IChatToolInvocation.StateKind.WaitingForAuthentication,
+        parameters: {},
+        confirmed: { type: ToolConfirmKind.UserAction },
         server: {
           id: "server",
           name: "GitHub MCP",
@@ -5767,9 +5789,9 @@ suite("ChatResponseModel", () => {
         {},
       );
       await invocation.didExecuteTool({ content: [], toolResultError: error });
-      const restored: IChatToolInvocationSerialized = JSON.parse(
+      const restored = JSON.parse(
         JSON.stringify(invocation.toJSON()),
-      );
+      ) as IChatToolInvocationSerialized;
       const liveResponse = testDisposables.add(new Response([]));
       liveResponse.updateContent(invocation);
       const restoredResponse = testDisposables.add(new Response([restored]));
