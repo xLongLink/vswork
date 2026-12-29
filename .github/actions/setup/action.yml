@@ -3,9 +3,7 @@ description: Install the pinned Bun toolchain and native dependencies for tests
 runs:
   using: composite
   steps:
-    - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-      with:
-        bun-version-file: package.json
+    - uses: ./.github/actions/setup-bun
     - uses: actions/cache@v4
       with:
         path: |
