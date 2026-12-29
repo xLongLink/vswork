@@ -1161,11 +1161,11 @@ export class ViewsService extends Disposable implements IViewsService {
     disposables: DisposableStore,
     instantiationService: IInstantiationService,
   ): ViewPaneContainer {
-    const viewPaneContainer: ViewPaneContainer =
-      instantiationService.createInstance(
-        viewContainer.ctorDescriptor.ctor,
-        ...(viewContainer.ctorDescriptor.staticArguments || []),
-      );
+    const viewPaneContainer = instantiationService.createInstance(
+      viewContainer.ctorDescriptor,
+    );
+    if (!(viewPaneContainer instanceof ViewPaneContainer))
+      throw new Error(`Invalid view container: ${viewContainer.id}`);
 
     this.viewPaneContainers.set(viewPaneContainer.getId(), viewPaneContainer);
     disposables.add(

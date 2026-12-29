@@ -37,6 +37,7 @@ import { IEditorService } from "../../../src/services/editor/common/editorServic
 import {
   ILanguageStatus,
   ILanguageStatusService,
+  LanguageStatusServiceImpl,
 } from "../../../src/services/languageStatus/common/languageStatusService.js";
 import {
   IStatusbarEntry,
@@ -247,10 +248,10 @@ function createLanguageStatusServiceCtor(): new () => ILanguageStatusService {
   const descriptor = getSingletonServiceDescriptors().find(
     ([id]) => id === ILanguageStatusService,
   )?.[1];
-  if (!descriptor) {
+  if (descriptor?.ctor !== LanguageStatusServiceImpl) {
     throw new Error("The language status service is not registered");
   }
-  return descriptor.ctor;
+  return LanguageStatusServiceImpl;
 }
 
 function createActiveEditor(

@@ -355,6 +355,10 @@ type CoverageTreeElement =
   | RevealUncoveredDeclarations
   | CurrentlyFilteredTo;
 
+function getKeyboardNavigationLabel(e: CoverageTreeElement) {
+  return isFileCoverage(e) ? basenameOrAuthority(e.value!.uri) : e.label;
+}
+
 const isFileCoverage = (c: CoverageTreeElement): c is TestCoverageFileNode =>
   typeof c === "object" && "value" in c;
 const isDeclarationCoverage = (
@@ -404,15 +408,9 @@ class TestCoverageTree extends Disposable {
           getCompressedNodeKeyboardNavigationLabel(
             elements: CoverageTreeElement[],
           ) {
-            return elements
-              .map((e) => this.getKeyboardNavigationLabel(e))
-              .join("/");
+            return elements.map(getKeyboardNavigationLabel).join("/");
           },
-          getKeyboardNavigationLabel(e: CoverageTreeElement) {
-            return isFileCoverage(e)
-              ? basenameOrAuthority(e.value!.uri)
-              : e.label;
-          },
+          getKeyboardNavigationLabel,
         },
         accessibilityProvider: {
           getAriaLabel(element: CoverageTreeElement) {

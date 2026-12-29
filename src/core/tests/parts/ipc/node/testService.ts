@@ -42,7 +42,8 @@ export class TestService implements ITestService {
 export class TestChannel implements IServerChannel {
   constructor(private testService: ITestService) {}
 
-  listen(_: unknown, event: string): Event<any> {
+  listen<T>(_: unknown, event: string): Event<T>;
+  listen(_: unknown, event: string): Event<unknown> {
     switch (event) {
       case "marco":
         return this.testService.onMarco;
@@ -51,10 +52,12 @@ export class TestChannel implements IServerChannel {
     throw new Error("Event not found");
   }
 
-  call(_: unknown, command: string, ...args: any[]): Promise<any> {
+  call<T>(_: unknown, command: string, arg?: unknown): Promise<T>;
+  call(_: unknown, command: string, arg?: unknown): Promise<unknown> {
     switch (command) {
       case "pong":
-        return this.testService.pong(args[0]);
+        if (typeof arg !== "string") throw new Error("Expected ping string");
+        return this.testService.pong(arg);
       case "cancelMe":
         return this.testService.cancelMe();
       case "marco":

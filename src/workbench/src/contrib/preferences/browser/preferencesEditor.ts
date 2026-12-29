@@ -253,7 +253,7 @@ export class PreferencesEditor extends EditorPane {
     if (descriptor) {
       const editorPane =
         this.instantiationService.createInstance<IPreferencesEditorPane>(
-          descriptor.ctorDescriptor.ctor,
+          descriptor.ctorDescriptor,
         );
       this.preferencesEditorPane.value = editorPane;
       this.bodyElement.appendChild(editorPane.getDomNode());

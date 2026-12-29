@@ -55,25 +55,19 @@ export class SharedProcess extends Disposable {
   }
 
   private registerListeners(): void {
-    // Shared process channel connections from workbench windows
-    validatedIpcMain.on(
-      SharedProcessChannelConnection.request,
-      handleAsync((e, nonce: string) =>
-        this.onWindowConnection(
-          e,
-          nonce,
-          SharedProcessChannelConnection.response,
-        ),
-      ),
-    );
-
-    // Shared process raw connections from workbench windows
-    validatedIpcMain.on(
-      SharedProcessRawConnection.request,
-      handleAsync((e, nonce: string) =>
-        this.onWindowConnection(e, nonce, SharedProcessRawConnection.response),
-      ),
-    );
+    for (const { request, response } of [
+      SharedProcessChannelConnection,
+      SharedProcessRawConnection,
+    ]) {
+      validatedIpcMain.on(
+        request,
+        handleAsync((event: IpcMainEvent, nonce: unknown) => {
+          return typeof nonce === "string"
+            ? this.onWindowConnection(event, nonce, response)
+            : undefined;
+        }),
+      );
+    }
 
     // Lifecycle
     this._register(

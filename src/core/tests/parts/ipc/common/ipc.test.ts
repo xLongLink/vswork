@@ -186,29 +186,41 @@ class TestService implements ITestService {
 class TestChannel implements IServerChannel {
   constructor(private service: ITestService) {}
 
+  call<T>(
+    _: unknown,
+    command: string,
+    arg: unknown,
+    cancellationToken: CancellationToken,
+  ): Promise<T>;
   call(
     _: unknown,
     command: string,
-    arg: any,
+    arg: unknown,
     cancellationToken: CancellationToken,
-  ): Promise<any> {
+  ): Promise<unknown> {
     switch (command) {
       case "marco":
         return this.service.marco();
       case "error":
+        assert.ok(typeof arg === "string");
         return this.service.error(arg);
       case "neverComplete":
         return this.service.neverComplete();
       case "neverCompleteCT":
         return this.service.neverCompleteCT(cancellationToken);
       case "buffersLength":
+        assert.ok(
+          Array.isArray(arg) &&
+            arg.every((item: unknown) => item instanceof VSBuffer),
+        );
         return this.service.buffersLength(arg);
       default:
         return Promise.reject(new Error("not implemented"));
     }
   }
 
-  listen(_: unknown, event: string, _arg?: any): Event<any> {
+  listen<T>(_: unknown, event: string): Event<T>;
+  listen(_: unknown, event: string): Event<unknown> {
     switch (event) {
       case "onPong":
         return this.service.onPong;
@@ -421,29 +433,23 @@ suite("Base IPC", function () {
     });
 
     test("call error", async function () {
-      try {
-        await ipcService.error("nice error");
-        return assert.fail("should not reach here");
-      } catch (err) {
-        return assert.strictEqual(err.message, "nice error");
-      }
+      await assert.rejects(ipcService.error("nice error"), {
+        message: "nice error",
+      });
     });
 
     test("cancel call with cancelled cancellation token", async function () {
-      try {
-        await ipcService.neverCompleteCT(CancellationToken.Cancelled);
-        return assert.fail("should not reach here");
-      } catch (err) {
-        return assert(err.message === "Canceled");
-      }
+      await assert.rejects(
+        ipcService.neverCompleteCT(CancellationToken.Cancelled),
+        { message: "Canceled" },
+      );
     });
 
     test("cancel call with cancellation token (sync)", function () {
       const cts = new CancellationTokenSource();
-      const promise = ipcService.neverCompleteCT(cts.token).then(
-        (_) => assert.fail("should not reach here"),
-        (err) => assert(err.message === "Canceled"),
-      );
+      const promise = assert.rejects(ipcService.neverCompleteCT(cts.token), {
+        message: "Canceled",
+      });
 
       cts.cancel();
 
@@ -452,10 +458,9 @@ suite("Base IPC", function () {
 
     test("cancel call with cancellation token (async)", function () {
       const cts = new CancellationTokenSource();
-      const promise = ipcService.neverCompleteCT(cts.token).then(
-        (_) => assert.fail("should not reach here"),
-        (err) => assert(err.message === "Canceled"),
-      );
+      const promise = assert.rejects(ipcService.neverCompleteCT(cts.token), {
+        message: "Canceled",
+      });
 
       setTimeout(() => cts.cancel());
 
@@ -631,12 +636,9 @@ suite("Base IPC", function () {
     });
 
     test("call error", async function () {
-      try {
-        await ipcService.error("nice error");
-        return assert.fail("should not reach here");
-      } catch (err) {
-        return assert.strictEqual(err.message, "nice error");
-      }
+      await assert.rejects(ipcService.error("nice error"), {
+        message: "nice error",
+      });
     });
 
     test("listen to events", async function () {

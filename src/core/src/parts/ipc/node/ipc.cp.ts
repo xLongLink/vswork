@@ -15,7 +15,6 @@ import {
   IDisposable,
   toDisposable,
 } from "../../../common/lifecycle.js";
-import { deepClone } from "../../../common/objects.js";
 import { createQueuedSender } from "../../../node/processes.js";
 import { removeDangerousEnvVariables } from "../../../common/processes.js";
 import {
@@ -30,6 +29,12 @@ import {
  * We should move all implementations to use named ipc.net, so we stop depending on cp.fork.
  */
 
+function decodeMessage(message: unknown): VSBuffer {
+  if (typeof message !== "string")
+    throw new Error("Expected a base64 IPC message");
+  return VSBuffer.wrap(Buffer.from(message, "base64"));
+}
+
 export class Server<TContext extends string> extends IPCServer<TContext> {
   constructor(ctx: TContext) {
     super(
@@ -42,7 +47,7 @@ export class Server<TContext extends string> extends IPCServer<TContext> {
           }
         },
         onMessage: Event.fromNodeEventEmitter(process, "message", (msg) =>
-          VSBuffer.wrap(Buffer.from(msg, "base64")),
+          decodeMessage(msg),
         ),
       },
       ctx,
@@ -71,7 +76,7 @@ export interface IIPCOptions {
   /**
    * Environment key-value pairs to be passed to the process that gets spawned for the ipc.
    */
-  env?: any;
+  env?: Record<string, string | boolean | number | undefined>;
 
   /**
    * Allows to assign a debug port for debugging the application executed.
@@ -104,8 +109,8 @@ export class Client implements IChannelClient, IDisposable {
   private channels = new Map<string, IChannel>();
 
   private readonly _onDidProcessExit = new Emitter<{
-    code: number;
-    signal: string;
+    code: number | null;
+    signal: NodeJS.Signals | null;
   }>();
   readonly onDidProcessExit = this._onDidProcessExit.event;
 
@@ -120,23 +125,21 @@ export class Client implements IChannelClient, IDisposable {
   }
 
   getChannel<T extends IChannel>(channelName: string): T {
-    const that = this;
-
     return {
-      call<T>(
+      call: <T>(
         command: string,
-        arg?: any,
+        arg?: unknown,
         cancellationToken?: CancellationToken,
-      ): Promise<T> {
-        return that.requestPromise<T>(
+      ): Promise<T> => {
+        return this.requestPromise<T>(
           channelName,
           command,
           arg,
           cancellationToken,
         );
       },
-      listen(event: string, arg?: any) {
-        return that.requestEvent(channelName, event, arg);
+      listen: (event: string, arg?: unknown) => {
+        return this.requestEvent(channelName, event, arg);
       },
     } as T;
   }
@@ -144,7 +147,7 @@ export class Client implements IChannelClient, IDisposable {
   protected requestPromise<T>(
     channelName: string,
     name: string,
-    arg?: any,
+    arg?: unknown,
     cancellationToken = CancellationToken.None,
   ): Promise<T> {
     if (!this.disposeDelayer) {
@@ -186,7 +189,7 @@ export class Client implements IChannelClient, IDisposable {
   protected requestEvent<T>(
     channelName: string,
     name: string,
-    arg?: any,
+    arg?: unknown,
   ): Event<T> {
     if (!this.disposeDelayer) {
       return Event.None;
@@ -195,12 +198,12 @@ export class Client implements IChannelClient, IDisposable {
     this.disposeDelayer.cancel();
 
     let listener: IDisposable;
-    const emitter = new Emitter<any>({
+    const emitter = new Emitter<T>({
       onWillAddFirstListener: () => {
         const channel = this.getCachedChannel(channelName);
         const event: Event<T> = channel.listen(name, arg);
 
-        listener = event(emitter.fire, emitter);
+        listener = event((value) => emitter.fire(value));
         this.activeRequests.add(listener);
       },
       onDidRemoveLastListener: () => {
@@ -221,15 +224,15 @@ export class Client implements IChannelClient, IDisposable {
   private get client(): IPCClient {
     if (!this._client) {
       const args = this.options.args || [];
-      const forkOpts: ForkOptions = Object.create(null);
+      const forkOpts: ForkOptions = {};
 
       forkOpts.env = {
-        ...deepClone(process.env),
+        ...process.env,
         VSCODE_PARENT_PID: String(process.pid),
       };
 
-      if (this.options.env) {
-        forkOpts.env = { ...forkOpts.env, ...this.options.env };
+      for (const [key, value] of Object.entries(this.options.env ?? {})) {
+        forkOpts.env[key] = value === undefined ? undefined : String(value);
       }
 
       if (this.options.freshExecArgv) {
@@ -261,7 +264,7 @@ export class Client implements IChannelClient, IDisposable {
       const onRawMessage = Event.fromNodeEventEmitter(
         this.child,
         "message",
-        (msg) => msg,
+        (msg: unknown) => msg,
       );
 
       const rawMessageDisposable = onRawMessage((msg) => {
@@ -272,7 +275,7 @@ export class Client implements IChannelClient, IDisposable {
         }
 
         // Anything else goes to the outside
-        onMessageEmitter.fire(VSBuffer.wrap(Buffer.from(msg, "base64")));
+        onMessageEmitter.fire(decodeMessage(msg));
       });
 
       const sender = this.options.useQueue
@@ -291,11 +294,11 @@ export class Client implements IChannelClient, IDisposable {
 
       this.child.on("error", (err) =>
         console.warn(
-          'IPC "' + this.options.serverName + '" errored with ' + err,
+          `IPC "${this.options.serverName}" errored with ${String(err)}`,
         ),
       );
 
-      this.child.on("exit", (code: any, signal: any) => {
+      this.child.on("exit", (code, signal) => {
         process.removeListener("exit" as "loaded", onExit); // https://github.com/electron/electron/issues/21475
         rawMessageDisposable.dispose();
 

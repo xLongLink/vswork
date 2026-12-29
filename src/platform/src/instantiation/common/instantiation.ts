@@ -41,6 +41,10 @@ export interface IInstantiationService {
    * Synchronously creates an instance that is denoted by the descriptor
    */
   createInstance<T>(descriptor: descriptors.SyncDescriptor0<T>): T;
+  createInstance<T>(
+    descriptor: descriptors.SyncDescriptor<T>,
+    ...args: unknown[]
+  ): T;
   createInstance<
     Ctor extends new (...args: never[]) => unknown,
     R extends InstanceType<Ctor>,

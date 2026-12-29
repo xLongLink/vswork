@@ -158,7 +158,7 @@ export interface IChatPhoneInputPresenter {
   setImpl(impl: IChatPhonePresenterImpl): IDisposable;
 }
 
-class ChatPhoneInputPresenterService
+export class ChatPhoneInputPresenterService
   extends Disposable
   implements IChatPhoneInputPresenter
 {

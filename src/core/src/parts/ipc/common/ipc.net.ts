@@ -53,23 +53,22 @@ export const enum SocketDiagnosticsEventType {
   ProtocolWrite = "protocolWrite",
 }
 
-export namespace SocketDiagnostics {
-  export const enableDiagnostics = false;
+interface SocketDiagnosticRecord {
+  timestamp: number;
+  id: string;
+  label: string;
+  type: SocketDiagnosticsEventType;
+  buff?: VSBuffer;
+  data?: unknown;
+}
 
-  export interface IRecord {
-    timestamp: number;
-    id: string;
-    label: string;
-    type: SocketDiagnosticsEventType;
-    buff?: VSBuffer;
-    data?: any;
-  }
-
-  export const records: IRecord[] = [];
-  const socketIds = new WeakMap<any, string>();
+export const SocketDiagnostics = (() => {
+  const enableDiagnostics = false;
+  const records: SocketDiagnosticRecord[] = [];
+  const socketIds = new WeakMap<object, string>();
   let lastUsedSocketId = 0;
 
-  function getSocketId(nativeObject: unknown, _label: string): string {
+  function getSocketId(nativeObject: object): string {
     if (!socketIds.has(nativeObject)) {
       const id = String(++lastUsedSocketId);
       socketIds.set(nativeObject, id);
@@ -77,16 +76,16 @@ export namespace SocketDiagnostics {
     return socketIds.get(nativeObject)!;
   }
 
-  export function traceSocketEvent(
-    nativeObject: unknown,
+  function traceSocketEvent(
+    nativeObject: object,
     socketDebugLabel: string,
     type: SocketDiagnosticsEventType,
-    data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | any,
+    data?: unknown,
   ): void {
     if (!enableDiagnostics) {
       return;
     }
-    const id = getSocketId(nativeObject, socketDebugLabel);
+    const id = getSocketId(nativeObject);
 
     if (
       data instanceof VSBuffer ||
@@ -114,7 +113,8 @@ export namespace SocketDiagnostics {
       });
     }
   }
-}
+  return { enableDiagnostics, records, traceSocketEvent };
+})();
 
 export const enum SocketCloseEventType {
   NodeSocketCloseEvent = 0,
@@ -156,7 +156,7 @@ export interface WebSocketCloseEvent {
   /**
    * Underlying event.
    */
-  readonly event: any | undefined;
+  readonly event: unknown;
 }
 
 export type SocketCloseEvent =
@@ -182,10 +182,7 @@ export interface ISocket extends IDisposable {
   end(): void;
   drain(): Promise<void>;
 
-  traceSocketEvent(
-    type: SocketDiagnosticsEventType,
-    data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | any,
-  ): void;
+  traceSocketEvent(type: SocketDiagnosticsEventType, data?: unknown): void;
 }
 
 let emptyBuffer: VSBuffer | null = null;

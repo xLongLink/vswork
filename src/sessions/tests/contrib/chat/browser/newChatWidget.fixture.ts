@@ -151,7 +151,10 @@ import {
   ChatPermissionLevel,
 } from "@vswork/workbench/contrib/chat/common/constants.js";
 import { renderModePickerTrigger } from "@vswork/workbench/contrib/chat/browser/agentSessions/agentHost/agentHostModePickerPresentation.js";
-import { IChatPhoneInputPresenter } from "@vswork/workbench/contrib/chat/browser/widget/input/chatPhoneInputPresenter.js";
+import {
+  ChatPhoneInputPresenterService,
+  IChatPhoneInputPresenter,
+} from "@vswork/workbench/contrib/chat/browser/widget/input/chatPhoneInputPresenter.js";
 import { IChatInputPickerResponsiveState } from "@vswork/workbench/contrib/chat/browser/widget/input/chatInputPickerResponsiveLayout.js";
 import {
   ILanguageModelChatMetadataAndIdentifier,
@@ -256,7 +259,6 @@ import {
 import { DefaultChatViewFactory } from "@vswork/workbench/contrib/sessions/browser/chat/defaultChatViewFactory.js";
 import { MobileChatViewFactory } from "../../../../src/contrib/mobile/browser/mobileChatViewFactory.js";
 import { getSingletonServiceDescriptors } from "@vswork/platform/instantiation/common/extensions.js";
-import type { SyncDescriptor0 } from "@vswork/platform/instantiation/common/descriptors.js";
 import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
 import { IFocusedSessionHostService } from "@vswork/workbench/services/sessions/browser/sessionHost.js";
 import {
@@ -918,15 +920,14 @@ export async function renderNewChatWidget(
         );
       }
       if (mobileWorkbench) {
-        const presenter: SyncDescriptor0<IChatPhoneInputPresenter> | undefined =
-          getSingletonServiceDescriptors().find(
-            ([id]) => id === IChatPhoneInputPresenter,
-          )?.[1];
+        const presenter = getSingletonServiceDescriptors().find(
+          ([id]) => id === IChatPhoneInputPresenter,
+        )?.[1];
         assert(
-          !!presenter,
+          presenter?.ctor === ChatPhoneInputPresenterService,
           "The mobile fixture must use the registered phone presenter service.",
         );
-        reg.define(IChatPhoneInputPresenter, presenter.ctor);
+        reg.define(IChatPhoneInputPresenter, ChatPhoneInputPresenterService);
       }
       if (tipId) {
         reg.defineInstance(

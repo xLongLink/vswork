@@ -39,6 +39,7 @@ import { NullLogService } from "@vswork/platform/log/common/log.js";
 import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
 import {
   ChatInputNotificationActionKind,
+  ChatInputNotificationService,
   IChatInputNotification,
   IChatInputNotificationService,
   IChatInputNotificationSetOptions,
@@ -313,10 +314,10 @@ export function createChatInputNotificationService(): IChatInputNotificationServ
   const descriptor = getSingletonServiceDescriptors().find(
     ([id]) => id === IChatInputNotificationService,
   )?.[1];
-  if (!descriptor) {
+  if (descriptor?.ctor !== ChatInputNotificationService) {
     throw new Error("IChatInputNotificationService is not registered");
   }
-  return new descriptor.ctor(new NullLogService());
+  return new ChatInputNotificationService(new NullLogService());
 }
 
 /** A notice as `Severity: message (progress) [actions]`, the primary action marked with `*` and a disabled one in parentheses. */

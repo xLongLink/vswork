@@ -188,8 +188,8 @@ export class EditorPaneRegistry implements IEditorPaneRegistry {
     return Array.from(this.mapEditorPanesToEditors.keys());
   }
 
-  getEditors(): SyncDescriptor<EditorInput>[] {
-    const editorClasses: SyncDescriptor<EditorInput>[] = [];
+  getEditors(): SyncDescriptor<EditorInput>["ctor"][] {
+    const editorClasses: SyncDescriptor<EditorInput>["ctor"][] = [];
     for (const editorPane of this.mapEditorPanesToEditors.keys()) {
       const editorDescriptors = this.mapEditorPanesToEditors.get(editorPane);
       if (editorDescriptors) {

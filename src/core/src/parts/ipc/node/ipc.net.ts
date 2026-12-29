@@ -21,7 +21,11 @@ import {
 } from "zlib";
 import { localize } from "../../../nls.js";
 import { VSBuffer } from "../../../common/buffer.js";
-import { handleAsync, onUnexpectedError } from "../../../common/errors.js";
+import {
+  getErrorCode,
+  handleAsync,
+  onUnexpectedError,
+} from "../../../common/errors.js";
 import { Emitter, Event } from "../../../common/event.js";
 import { Disposable, IDisposable } from "../../../common/lifecycle.js";
 import { join } from "../../../common/path.js";
@@ -81,17 +85,12 @@ export function upgradeToISocket(
 
   // See https://tools.ietf.org/html/rfc7692#page-12
   let permessageDeflate = false;
-  if (
-    !skipWebSocketFrames &&
-    !disableWebSocketCompression &&
-    req.headers["sec-websocket-extensions"]
-  ) {
-    const websocketExtensionOptions = Array.isArray(
-      req.headers["sec-websocket-extensions"],
-    )
-      ? req.headers["sec-websocket-extensions"]
-      : [req.headers["sec-websocket-extensions"]];
-    for (const websocketExtensionOption of websocketExtensionOptions) {
+  const extensions: string | string[] | undefined =
+    req.headers["sec-websocket-extensions"];
+  if (!skipWebSocketFrames && !disableWebSocketCompression && extensions) {
+    for (const websocketExtensionOption of typeof extensions === "string"
+      ? [extensions]
+      : extensions) {
       if (
         /\b((server_max_window_bits)|(server_no_context_takeover)|(client_no_context_takeover))\b/.test(
           websocketExtensionOption,
@@ -156,7 +155,7 @@ export class NodeSocket implements ISocket {
 
   public traceSocketEvent(
     type: SocketDiagnosticsEventType,
-    data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | unknown,
+    data?: unknown,
   ): void {
     SocketDiagnostics.traceSocketEvent(
       this.socket,
@@ -291,7 +290,7 @@ export class NodeSocket implements ISocket {
         },
       );
     } catch (err) {
-      if (err.code === "EPIPE") {
+      if (getErrorCode(err) === "EPIPE") {
         // An EPIPE exception at the wrong time can lead to a renderer process crash
         // so ignore the error since the socket will fire the close event soon anyways:
         // > https://nodejs.org/api/errors.html#errors_common_system_errors
@@ -347,10 +346,7 @@ const enum Constants {
 }
 
 interface ISocketTracer {
-  traceSocketEvent(
-    type: SocketDiagnosticsEventType,
-    data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | unknown,
-  ): void;
+  traceSocketEvent(type: SocketDiagnosticsEventType, data?: unknown): void;
 }
 
 interface FrameOptions {
@@ -390,7 +386,7 @@ export class WebSocketNodeSocket
 
   public traceSocketEvent(
     type: SocketDiagnosticsEventType,
-    data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | unknown,
+    data?: unknown,
   ): void {
     this.socket.traceSocketEvent(type, data);
   }

@@ -8,34 +8,39 @@ import { onUnexpectedError } from "../../../common/errors.js";
 import { Event } from "../../../common/event.js";
 import { VSCODE_AUTHORITY } from "../../../common/network.js";
 
-type ipcMainListener = (event: electron.IpcMainEvent, ...args: any[]) => void;
+type IpcMainListener<Args extends unknown[]> = (
+  event: electron.IpcMainEvent,
+  ...args: Args
+) => void;
 
 class ValidatedIpcMain implements Event.NodeEventEmitter {
   // We need to keep a map of original listener to the wrapped variant in order
   // to properly implement `removeListener`. We use a `WeakMap` because we do
   // not want to prevent the `key` of the map to get garbage collected.
-  private readonly mapListenerToWrapper = new WeakMap<
-    ipcMainListener,
-    ipcMainListener
+  private readonly removeListeners = new WeakMap<
+    object,
+    (channel: string) => void
   >();
 
   /**
    * Listens to `channel`, when a new message arrives `listener` would be called with
    * `listener(event, args...)`.
    */
-  on(channel: string, listener: ipcMainListener): this {
+  on<Args extends unknown[]>(
+    channel: string,
+    listener: IpcMainListener<Args>,
+  ): this {
     // Remember the wrapped listener so that later we can
     // properly implement `removeListener`.
-    const wrappedListener = (
-      event: electron.IpcMainEvent,
-      ...args: unknown[]
-    ) => {
+    const wrappedListener = (event: electron.IpcMainEvent, ...args: Args) => {
       if (this.validateEvent(channel, event)) {
         listener(event, ...args);
       }
     };
 
-    this.mapListenerToWrapper.set(listener, wrappedListener);
+    this.removeListeners.set(listener, (name) =>
+      electron.ipcMain.removeListener(name, wrappedListener),
+    );
 
     electron.ipcMain.on(channel, wrappedListener);
 
@@ -46,10 +51,13 @@ class ValidatedIpcMain implements Event.NodeEventEmitter {
    * Adds a one time `listener` function for the event. This `listener` is invoked
    * only the next time a message is sent to `channel`, after which it is removed.
    */
-  once(channel: string, listener: ipcMainListener): this {
+  once<Args extends unknown[]>(
+    channel: string,
+    listener: IpcMainListener<Args>,
+  ): this {
     electron.ipcMain.once(
       channel,
-      (event: electron.IpcMainEvent, ...args: unknown[]) => {
+      (event: electron.IpcMainEvent, ...args: Args) => {
         if (this.validateEvent(channel, event)) {
           listener(event, ...args);
         }
@@ -75,22 +83,24 @@ class ValidatedIpcMain implements Event.NodeEventEmitter {
    * are serialized and only the `message` property from the original error is
    * provided to the renderer process. Please refer to #24427 for details.
    */
-  handle(
+  handle<Args extends unknown[]>(
     channel: string,
     listener: (
       event: electron.IpcMainInvokeEvent,
-      ...args: any[]
+      ...args: Args
     ) => Promise<unknown>,
   ): this {
     electron.ipcMain.handle(
       channel,
-      (event: electron.IpcMainInvokeEvent, ...args: unknown[]) => {
+      (event: electron.IpcMainInvokeEvent, ...args: Args) => {
         if (this.validateEvent(channel, event)) {
           return listener(event, ...args);
         }
 
         return Promise.reject(
-          `Invalid channel '${channel}' or sender for ipcMain.handle() usage.`,
+          new Error(
+            `Invalid channel '${channel}' or sender for ipcMain.handle() usage.`,
+          ),
         );
       },
     );
@@ -111,12 +121,12 @@ class ValidatedIpcMain implements Event.NodeEventEmitter {
    * Removes the specified `listener` from the listener array for the specified
    * `channel`.
    */
-  removeListener(channel: string, listener: ipcMainListener): this {
-    const wrappedListener = this.mapListenerToWrapper.get(listener);
-    if (wrappedListener) {
-      electron.ipcMain.removeListener(channel, wrappedListener);
-      this.mapListenerToWrapper.delete(listener);
-    }
+  removeListener<Args extends unknown[]>(
+    channel: string,
+    listener: IpcMainListener<Args>,
+  ): this {
+    this.removeListeners.get(listener)?.(channel);
+    this.removeListeners.delete(listener);
 
     return this;
   }
@@ -143,7 +153,7 @@ class ValidatedIpcMain implements Event.NodeEventEmitter {
       return true;
     }
 
-    let host = "unknown";
+    let host: string;
     try {
       host = new URL(url).host;
     } catch {

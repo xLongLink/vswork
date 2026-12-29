@@ -23,7 +23,10 @@ function createScopedOnMessageEvent(
   const onMessage = Event.fromNodeEventEmitter<IIPCEvent>(
     validatedIpcMain,
     eventName,
-    (event, message) => ({ event, message }),
+    (event: IIPCEvent["event"], message: IIPCEvent["message"]) => ({
+      event,
+      message,
+    }),
   );
   const onMessageFromSender = Event.filter(
     onMessage,
@@ -45,7 +48,7 @@ export class Server extends IPCServer {
     const onHello = Event.fromNodeEventEmitter<WebContents>(
       validatedIpcMain,
       "vscode:hello",
-      ({ sender }) => sender,
+      ({ sender }: IIPCEvent["event"]) => sender,
     );
 
     return Event.map(onHello, (webContents) => {

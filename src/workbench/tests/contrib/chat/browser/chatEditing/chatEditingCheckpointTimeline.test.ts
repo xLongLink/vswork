@@ -16,7 +16,6 @@ import { Range } from "@vswork/editor/common/core/range.js";
 import { TextEdit } from "@vswork/editor/common/languages.js";
 import { PieceTreeTextBuffer } from "@vswork/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBuffer.js";
 import { PieceTreeTextBufferBuilder } from "@vswork/editor/common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.js";
-import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import { ServiceCollection } from "@vswork/platform/instantiation/common/serviceCollection.js";
 import { workbenchInstantiationService } from "../../../../browser/workbenchTestServices.js";
 import { INotebookService } from "../../../../../src/contrib/notebook/common/notebookService.js";
@@ -136,7 +135,10 @@ suite("ChatEditingCheckpointTimeline", function () {
     };
 
     const collection = new ServiceCollection();
-    collection.set(INotebookService, new SyncDescriptor(TestNotebookService));
+    collection.set(
+      INotebookService,
+      upcastPartial<INotebookService>(new TestNotebookService()),
+    );
     const insta = store.add(
       workbenchInstantiationService(undefined, store).createChild(collection),
     );
@@ -575,7 +577,10 @@ suite("ChatEditingCheckpointTimeline", function () {
 
     // Create new timeline and restore
     const collection = new ServiceCollection();
-    collection.set(INotebookService, new SyncDescriptor(TestNotebookService));
+    collection.set(
+      INotebookService,
+      upcastPartial<INotebookService>(new TestNotebookService()),
+    );
     const insta = store.add(
       workbenchInstantiationService(undefined, store).createChild(collection),
     );

@@ -6,9 +6,13 @@
 import { Lazy } from "./lazy.js";
 import * as streams from "./stream.js";
 
+interface NativeBuffer extends Uint8Array {
+  readUInt8(offset: number): number;
+}
+
 interface NodeBuffer {
   allocUnsafe(size: number): Uint8Array;
-  isBuffer(obj: unknown): obj is NodeBuffer;
+  isBuffer(obj: unknown): obj is NativeBuffer;
   from(
     arrayBuffer: ArrayBufferLike,
     byteOffset?: number,
@@ -158,7 +162,7 @@ export class VSBuffer {
     return ret;
   }
 
-  static isNativeBuffer(buffer: unknown): boolean {
+  static isNativeBuffer(buffer: unknown): buffer is NativeBuffer {
     return hasBuffer && Buffer.isBuffer(buffer);
   }
 

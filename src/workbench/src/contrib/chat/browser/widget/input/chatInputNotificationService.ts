@@ -362,7 +362,7 @@ export interface IChatInputNotificationService {
   ): void;
 }
 
-class ChatInputNotificationService
+export class ChatInputNotificationService
   extends Disposable
   implements IChatInputNotificationService
 {

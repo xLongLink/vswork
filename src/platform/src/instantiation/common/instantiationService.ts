@@ -137,6 +137,7 @@ export class InstantiationService implements IInstantiationService {
   }
 
   createInstance<T>(descriptor: SyncDescriptor0<T>): T;
+  createInstance<T>(descriptor: SyncDescriptor<T>, ...args: unknown[]): T;
   createInstance<
     Ctor extends new (...args: never[]) => unknown,
     R extends InstanceType<Ctor>,
@@ -146,7 +147,9 @@ export class InstantiationService implements IInstantiationService {
   ): R;
   createInstance(
     ctorOrDescriptor:
-      SyncDescriptor0<unknown> | SyncDescriptor<unknown>["ctor"],
+      | SyncDescriptor0<unknown>
+      | SyncDescriptor<unknown>
+      | SyncDescriptor<unknown>["ctor"],
     ...rest: unknown[]
   ): unknown {
     this._throwIfDisposed();

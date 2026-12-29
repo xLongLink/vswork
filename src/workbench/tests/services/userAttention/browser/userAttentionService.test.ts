@@ -52,18 +52,12 @@ suite("UserAttentionService", () => {
       dispose: () => {},
     };
 
-    const originalCreateInstance = insta.createInstance;
-    sinon
-      .stub(insta, "createInstance")
-      .callsFake((ctor: any, ...args: unknown[]) => {
-        if (ctor === UserAttentionServiceEnv) {
-          return hostAdapterMock;
-        }
-        return originalCreateInstance.call(insta, ctor, ...args);
-      });
-
+    sinon.stub(insta, "createInstance").callsFake((ctor: unknown) => {
+      assert.strictEqual(ctor, UserAttentionServiceEnv);
+      return hostAdapterMock;
+    });
     userAttentionService = store.add(
-      insta.createInstance(UserAttentionService),
+      new UserAttentionService(insta, new NullLogService()),
     );
 
     // Simulate initial activity

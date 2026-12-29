@@ -118,6 +118,7 @@ import { DiskFileSystemProviderChannel } from "@vswork/platform/files/electron-m
 import { DiskFileSystemProvider } from "@vswork/platform/files/node/diskFileSystemProvider.js";
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import {
+  createDecorator,
   IInstantiationService,
   ServicesAccessor,
 } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -233,7 +234,6 @@ import { ICodeWindow } from "@vswork/platform/window/electron-main/window.js";
 import { WindowsMainService } from "@vswork/platform/windows/electron-main/windowsMainService.js";
 import { ActiveWindowManager } from "@vswork/platform/windows/node/windowTracker.js";
 import { hasWorkspaceFileExtension } from "@vswork/platform/workspace/common/workspace.js";
-import { IWorkspacesService } from "@vswork/platform/workspaces/common/workspaces.js";
 import {
   IWorkspacesHistoryMainService,
   WorkspacesHistoryMainService,
@@ -479,6 +479,10 @@ type OSProxyConfigClassification = {
   owner: "chrmarti";
   comment: "Tracks categorized operating system proxy configuration after startup without collecting proxy addresses, URLs, scripts, bypass entries, or error text.";
 };
+
+const IWorkspacesMainService = createDecorator<WorkspacesMainService>(
+  "workspacesMainService",
+);
 
 /**
  * The main VS Code application. There will only ever be one instance,
@@ -2156,7 +2160,7 @@ export class CodeApplication extends Disposable {
       workspacesManagementMainService,
     );
     services.set(
-      IWorkspacesService,
+      IWorkspacesMainService,
       new SyncDescriptor(
         WorkspacesMainService,
         undefined,
@@ -2498,7 +2502,7 @@ export class CodeApplication extends Disposable {
 
     // Workspaces
     const workspacesChannel = ProxyChannel.fromService(
-      accessor.get(IWorkspacesService),
+      accessor.get(IWorkspacesMainService),
       disposables,
     );
     mainProcessElectronServer.registerChannel("workspaces", workspacesChannel);

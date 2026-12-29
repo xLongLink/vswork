@@ -433,7 +433,9 @@ export class StorageMainService
 //#region Application Main Storage Service (intent: use application storage from main process)
 
 export const IApplicationStorageMainService =
-  createDecorator<IStorageMainService>("applicationStorageMainService");
+  createDecorator<IApplicationStorageMainService>(
+    "applicationStorageMainService",
+  );
 
 /**
  * A specialized `IStorageService` interface that only allows

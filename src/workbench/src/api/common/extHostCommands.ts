@@ -191,7 +191,7 @@ export class ExtHostCommands implements ExtHostCommandsShape {
   registerCommand(
     global: boolean,
     id: string,
-    callback: <T>(...args: any[]) => T | Thenable<T>,
+    callback: (...args: never[]) => unknown,
     thisArg?: any,
     metadata?: ICommandMetadata,
     extension?: IExtensionDescription,

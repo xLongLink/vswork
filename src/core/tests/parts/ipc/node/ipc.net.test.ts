@@ -6,6 +6,7 @@
 import assert from "assert";
 import sinon from "sinon";
 import { createHash } from "crypto";
+import { upcastPartial } from "../../../common/mock.js";
 import { EventEmitter, once } from "events";
 import { mkdtemp, rmdir } from "fs/promises";
 import { AddressInfo, connect, createServer, Server, Socket } from "net";
@@ -77,7 +78,7 @@ class MessageStream extends Disposable {
   }
 }
 
-class EtherStream extends EventEmitter {
+class EtherStream extends Socket {
   constructor(
     private readonly _ether: Ether,
     private readonly _name: "a" | "b",
@@ -85,15 +86,22 @@ class EtherStream extends EventEmitter {
     super();
   }
 
-  write(data: Buffer, _cb?: Function): boolean {
+  override _write(
+    data: Buffer,
+    _encoding: BufferEncoding,
+    callback: (err?: Error | null) => void,
+  ): void {
     if (!Buffer.isBuffer(data)) {
       throw new Error(`Invalid data`);
     }
     this._ether.write(this._name, data);
-    return true;
+    callback();
   }
 
-  destroy(): void {}
+  override destroy(): this {
+    // Reconnection tests reuse the same endpoint after disposing its wrapper.
+    return this;
+  }
 }
 
 class Ether {
@@ -104,11 +112,11 @@ class Ether {
   private _ba: Buffer[];
 
   public get a(): Socket {
-    return <any>this._a;
+    return this._a;
   }
 
   public get b(): Socket {
-    return <any>this._b;
+    return this._b;
   }
 
   constructor(private readonly _wireLatency = 0) {
@@ -833,7 +841,7 @@ suite("WebSocketNodeSocket", () => {
 
     public traceSocketEvent(
       _type: SocketDiagnosticsEventType,
-      _data?: VSBuffer | Uint8Array | ArrayBuffer | ArrayBufferView | any,
+      _data?: unknown,
     ): void {}
 
     constructor() {
@@ -856,7 +864,12 @@ suite("WebSocketNodeSocket", () => {
     const disposables = new DisposableStore();
     const socket = new FakeNodeSocket();
     const webSocket = disposables.add(
-      new WebSocketNodeSocket(<any>socket, permessageDeflate, null, false),
+      new WebSocketNodeSocket(
+        upcastPartial<NodeSocket>(socket),
+        permessageDeflate,
+        null,
+        false,
+      ),
     );
 
     const barrier = new Barrier();
@@ -924,7 +937,12 @@ suite("WebSocketNodeSocket", () => {
       const disposables = new DisposableStore();
       const socket = disposables.add(new FakeNodeSocket());
       const webSocket = disposables.add(
-        new WebSocketNodeSocket(<any>socket, true, null, true),
+        new WebSocketNodeSocket(
+          upcastPartial<NodeSocket>(socket),
+          true,
+          null,
+          true,
+        ),
       );
 
       const compressedHelloFrame = [
@@ -1060,7 +1078,12 @@ suite("WebSocketNodeSocket", () => {
       const disposables = new DisposableStore();
       const socket = new FakeNodeSocket();
       const webSocket = disposables.add(
-        new WebSocketNodeSocket(<any>socket, false, null, false),
+        new WebSocketNodeSocket(
+          upcastPartial<NodeSocket>(socket),
+          false,
+          null,
+          false,
+        ),
       );
 
       let receivedData: string = "";

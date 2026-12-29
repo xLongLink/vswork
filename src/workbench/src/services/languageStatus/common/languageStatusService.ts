@@ -55,7 +55,7 @@ export interface ILanguageStatusService {
   getLanguageStatus(model: ITextModel): ILanguageStatus[];
 }
 
-class LanguageStatusServiceImpl implements ILanguageStatusService {
+export class LanguageStatusServiceImpl implements ILanguageStatusService {
   declare _serviceBrand: undefined;
 
   private readonly _provider = new LanguageFeatureRegistry<ILanguageStatus>();
