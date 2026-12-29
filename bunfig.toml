@@ -44,29 +44,12 @@ files = ["src/platform/src/mcp/common/modelContextProtocol{,Apps}.ts"]
 "@typescript-eslint/no-redundant-type-constituents" = "off"
 
 [[lint.overrides]]
-files = ["src/extensions/**/*"]
+files = ["src/{core,editor,extensions,platform,sessions,workbench}/**/*"]
 [lint.overrides.rules]
 "@typescript-eslint/unbound-method" = "error"
 "@typescript-eslint/restrict-template-expressions" = "error"
 "@typescript-eslint/restrict-plus-operands" = "error"
 "@typescript-eslint/only-throw-error" = "error"
-
-# Keep existing diagnostics visible while migrating the Code - OSS workspaces.
-[[lint.overrides]]
-files = ["src/{core,editor,platform,sessions,workbench}/**/*"]
-[lint.overrides.rules]
-"@typescript-eslint/unbound-method" = "warn"
-"@typescript-eslint/restrict-template-expressions" = "warn"
-
-[[lint.overrides]]
-files = ["src/{core,editor,workbench}/**/*"]
-[lint.overrides.rules]
-"@typescript-eslint/restrict-plus-operands" = "warn"
-
-[[lint.overrides]]
-files = ["src/{core,editor,platform,workbench}/**/*"]
-[lint.overrides.rules]
-"@typescript-eslint/only-throw-error" = "warn"
 
 [fmt]
 objectWrap = "collapse"
