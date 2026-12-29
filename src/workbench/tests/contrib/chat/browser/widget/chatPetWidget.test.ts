@@ -1106,6 +1106,10 @@ suite('ChatPetWidget', () => {
                 dispatchJumpGameKey(button, 9);
             }
             input.focus();
+            // An inactive Electron window can move document focus without firing blur.
+            if (interaction === 'focus' && !mainWindow.document.hasFocus()) {
+                button.dispatchEvent(new mainWindow.FocusEvent('blur', { relatedTarget: input }));
+            }
             const space = dispatchJumpGameKey(input, 32);
             await waitForPetAnimation(() => button.dataset.state === 'splat');
             const recoveryDuringLanding = !!root.querySelector('.chat-pet-jump-retry');
