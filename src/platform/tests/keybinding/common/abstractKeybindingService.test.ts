@@ -36,22 +36,15 @@ import {
   NoOpNotification,
 } from "../../../src/notification/common/notification.js";
 
-function createContext(ctx: any) {
-  return {
-    getValue: (key: string) => {
-      return ctx[key];
-    },
-  };
-}
+import { createContext } from "../../contextkey/common/testContext.js";
 
 suite("AbstractKeybindingService", () => {
   let createTestKeybindingService: (
     items: ResolvedKeybindingItem[],
-    contextValue?: any,
   ) => TestKeybindingService = null!;
   let currentContextValue: IContext | null = null;
   let executeCommandCalls: { commandId: string; args: unknown[] }[] = null!;
-  let showMessageCalls: { sev: Severity; message: any }[] = null!;
+  let showMessageCalls: { sev: Severity; message: unknown }[] = null!;
   let statusMessageCalls: string[] | null = null;
   let statusMessageCallsDisposed: string[] | null = null;
 
@@ -94,8 +87,8 @@ suite("AbstractKeybindingService", () => {
         getContextKeyValue: undefined!,
         createScoped: undefined!,
         createOverlay: undefined!,
-        getContext: (_target: IContextKeyServiceTarget): any => {
-          return currentContextValue;
+        getContext: (_target: IContextKeyServiceTarget): IContext => {
+          return currentContextValue ?? createContext({});
         },
         updateParent: () => {},
       };
@@ -107,7 +100,7 @@ suite("AbstractKeybindingService", () => {
         executeCommand: (
           commandId: string,
           ...args: unknown[]
-        ): Promise<any> => {
+        ): Promise<undefined> => {
           executeCommandCalls.push({
             commandId: commandId,
             args: args,
@@ -126,15 +119,15 @@ suite("AbstractKeybindingService", () => {
           });
           return new NoOpNotification();
         },
-        info: (message: any) => {
+        info: (message) => {
           showMessageCalls.push({ sev: Severity.Info, message });
           return new NoOpNotification();
         },
-        warn: (message: any) => {
+        warn: (message) => {
           showMessageCalls.push({ sev: Severity.Warning, message });
           return new NoOpNotification();
         },
-        error: (message: any) => {
+        error: (message) => {
           showMessageCalls.push({ sev: Severity.Error, message });
           return new NoOpNotification();
         },

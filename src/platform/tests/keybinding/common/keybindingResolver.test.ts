@@ -25,13 +25,7 @@ import { ResolvedKeybindingItem } from "../../../src/keybinding/common/resolvedK
 import { USLayoutResolvedKeybinding } from "../../../src/keybinding/common/usLayoutResolvedKeybinding.js";
 import { createUSLayoutResolvedKeybinding } from "./keybindingsTestUtils.js";
 
-function createContext(ctx: any) {
-  return {
-    getValue: (key: string) => {
-      return ctx[key];
-    },
-  };
-}
+import { createContext } from "../../contextkey/common/testContext.js";
 
 suite("KeybindingResolver", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
@@ -39,7 +33,7 @@ suite("KeybindingResolver", () => {
   function kbItem(
     keybinding: number | number[],
     command: string,
-    commandArgs: any,
+    commandArgs: unknown,
     when: ContextKeyExpression | undefined,
     isDefault: boolean,
   ): ResolvedKeybindingItem {
@@ -831,7 +825,7 @@ suite("KeybindingResolver", () => {
         aliased.overrides,
         () => {},
       );
-      const resolve = (context: object) =>
+      const resolve = (context: Record<string, boolean>) =>
         keybindings.map((keybinding) => {
           const result = resolver.resolve(
             createContext(context),

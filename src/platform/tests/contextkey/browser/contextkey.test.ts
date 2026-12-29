@@ -49,7 +49,7 @@ suite("ContextKeyService", () => {
     parent2.createKey("testD", 0);
 
     let complete: () => void;
-    let reject: (err: Error) => void;
+    let reject: (err: unknown) => void;
     const p = new Promise<void>((_complete, _reject) => {
       complete = _complete;
       reject = _reject;
@@ -66,7 +66,7 @@ suite("ContextKeyService", () => {
           assert.strictEqual(child.getContextKeyValue("testB"), undefined);
           assert.strictEqual(child.getContextKeyValue("testC"), 4);
           assert.strictEqual(child.getContextKeyValue("testD"), 0);
-        } catch (err) {
+        } catch (err: unknown) {
           reject(err);
           return;
         }

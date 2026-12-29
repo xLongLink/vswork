@@ -47,8 +47,6 @@ export function setConstant(key: string, value: boolean) {
   CONSTANT_VALUES.set(key, value);
 }
 
-const hasOwnProperty = Object.prototype.hasOwnProperty;
-
 export const enum ContextKeyExprType {
   False = 0,
   True = 1,
@@ -71,12 +69,12 @@ export const enum ContextKeyExprType {
 export interface IContextKeyExprMapper {
   mapDefined(key: string): ContextKeyExpression;
   mapNot(key: string): ContextKeyExpression;
-  mapEquals(key: string, value: any): ContextKeyExpression;
-  mapNotEquals(key: string, value: any): ContextKeyExpression;
-  mapGreater(key: string, value: any): ContextKeyExpression;
-  mapGreaterEquals(key: string, value: any): ContextKeyExpression;
-  mapSmaller(key: string, value: any): ContextKeyExpression;
-  mapSmallerEquals(key: string, value: any): ContextKeyExpression;
+  mapEquals(key: string, value: unknown): ContextKeyExpression;
+  mapNotEquals(key: string, value: unknown): ContextKeyExpression;
+  mapGreater(key: string, value: unknown): ContextKeyExpression;
+  mapGreaterEquals(key: string, value: unknown): ContextKeyExpression;
+  mapSmaller(key: string, value: unknown): ContextKeyExpression;
+  mapSmallerEquals(key: string, value: unknown): ContextKeyExpression;
   mapRegex(key: string, regexp: RegExp | null): ContextKeyRegexExpr;
   mapIn(key: string, valueKey: string): ContextKeyInExpr;
   mapNotIn(key: string, valueKey: string): ContextKeyNotInExpr;
@@ -681,10 +679,10 @@ export abstract class ContextKeyExpr {
   public static has(key: string): ContextKeyExpression {
     return ContextKeyDefinedExpr.create(key);
   }
-  public static equals(key: string, value: any): ContextKeyExpression {
+  public static equals(key: string, value: unknown): ContextKeyExpression {
     return ContextKeyEqualsExpr.create(key, value);
   }
-  public static notEquals(key: string, value: any): ContextKeyExpression {
+  public static notEquals(key: string, value: unknown): ContextKeyExpression {
     return ContextKeyNotEqualsExpr.create(key, value);
   }
   public static regex(key: string, value: RegExp): ContextKeyExpression {
@@ -945,7 +943,7 @@ export class ContextKeyDefinedExpr implements IContextKeyExpression {
 export class ContextKeyEqualsExpr implements IContextKeyExpression {
   public static create(
     key: string,
-    value: any,
+    value: unknown,
     negated: ContextKeyExpression | null = null,
   ): ContextKeyExpression {
     if (typeof value === "boolean") {
@@ -967,7 +965,7 @@ export class ContextKeyEqualsExpr implements IContextKeyExpression {
 
   private constructor(
     private readonly key: string,
-    private readonly value: any,
+    private readonly value: unknown,
     private negated: ContextKeyExpression | null,
   ) {}
 
@@ -1003,7 +1001,7 @@ export class ContextKeyEqualsExpr implements IContextKeyExpression {
   }
 
   public serialize(): string {
-    return `${this.key} == '${this.value}'`;
+    return `${this.key} == '${String(this.value)}'`;
   }
 
   public keys(): string[] {
@@ -1059,7 +1057,8 @@ export class ContextKeyInExpr implements IContextKeyExpression {
     const item = context.getValue(this.key);
 
     if (Array.isArray(source)) {
-      if (source.includes(item as any)) {
+      const values: readonly unknown[] = source;
+      if (values.includes(item)) {
         return true;
       }
       // On Windows, file paths are case-insensitive so file URI
@@ -1082,7 +1081,7 @@ export class ContextKeyInExpr implements IContextKeyExpression {
       typeof source === "object" &&
       source !== null
     ) {
-      if (hasOwnProperty.call(source, item)) {
+      if (Object.hasOwn(source, item)) {
         return true;
       }
       // On Windows, file paths are case-insensitive so file URI
@@ -1176,7 +1175,7 @@ export class ContextKeyNotInExpr implements IContextKeyExpression {
 export class ContextKeyNotEqualsExpr implements IContextKeyExpression {
   public static create(
     key: string,
-    value: any,
+    value: unknown,
     negated: ContextKeyExpression | null = null,
   ): ContextKeyExpression {
     if (typeof value === "boolean") {
@@ -1199,7 +1198,7 @@ export class ContextKeyNotEqualsExpr implements IContextKeyExpression {
 
   private constructor(
     private readonly key: string,
-    private readonly value: any,
+    private readonly value: unknown,
     private negated: ContextKeyExpression | null,
   ) {}
 
@@ -1235,7 +1234,7 @@ export class ContextKeyNotEqualsExpr implements IContextKeyExpression {
   }
 
   public serialize(): string {
-    return `${this.key} != '${this.value}'`;
+    return `${this.key} != '${String(this.value)}'`;
   }
 
   public keys(): string[] {
@@ -1324,7 +1323,7 @@ export class ContextKeyNotExpr implements IContextKeyExpression {
 }
 
 function withFloatOrStr<T extends ContextKeyExpression>(
-  value: any,
+  value: unknown,
   callback: (value: number | string) => T,
 ): T | ContextKeyFalseExpr {
   if (typeof value === "string") {
@@ -1342,7 +1341,7 @@ function withFloatOrStr<T extends ContextKeyExpression>(
 export class ContextKeyGreaterExpr implements IContextKeyExpression {
   public static create(
     key: string,
-    _value: any,
+    _value: unknown,
     negated: ContextKeyExpression | null = null,
   ): ContextKeyExpression {
     return withFloatOrStr(
@@ -1381,7 +1380,7 @@ export class ContextKeyGreaterExpr implements IContextKeyExpression {
     if (typeof this.value === "string") {
       return false;
     }
-    return parseFloat(context.getValue<any>(this.key)) > this.value;
+    return parseFloat(String(context.getValue(this.key))) > this.value;
   }
 
   public serialize(): string {
@@ -1411,7 +1410,7 @@ export class ContextKeyGreaterExpr implements IContextKeyExpression {
 export class ContextKeyGreaterEqualsExpr implements IContextKeyExpression {
   public static create(
     key: string,
-    _value: any,
+    _value: unknown,
     negated: ContextKeyExpression | null = null,
   ): ContextKeyExpression {
     return withFloatOrStr(
@@ -1450,7 +1449,7 @@ export class ContextKeyGreaterEqualsExpr implements IContextKeyExpression {
     if (typeof this.value === "string") {
       return false;
     }
-    return parseFloat(context.getValue<any>(this.key)) >= this.value;
+    return parseFloat(String(context.getValue(this.key))) >= this.value;
   }
 
   public serialize(): string {
@@ -1476,7 +1475,7 @@ export class ContextKeyGreaterEqualsExpr implements IContextKeyExpression {
 export class ContextKeySmallerExpr implements IContextKeyExpression {
   public static create(
     key: string,
-    _value: any,
+    _value: unknown,
     negated: ContextKeyExpression | null = null,
   ): ContextKeyExpression {
     return withFloatOrStr(
@@ -1515,7 +1514,7 @@ export class ContextKeySmallerExpr implements IContextKeyExpression {
     if (typeof this.value === "string") {
       return false;
     }
-    return parseFloat(context.getValue<any>(this.key)) < this.value;
+    return parseFloat(String(context.getValue(this.key))) < this.value;
   }
 
   public serialize(): string {
@@ -1545,7 +1544,7 @@ export class ContextKeySmallerExpr implements IContextKeyExpression {
 export class ContextKeySmallerEqualsExpr implements IContextKeyExpression {
   public static create(
     key: string,
-    _value: any,
+    _value: unknown,
     negated: ContextKeyExpression | null = null,
   ): ContextKeyExpression {
     return withFloatOrStr(
@@ -1584,7 +1583,7 @@ export class ContextKeySmallerEqualsExpr implements IContextKeyExpression {
     if (typeof this.value === "string") {
       return false;
     }
-    return parseFloat(context.getValue<any>(this.key)) <= this.value;
+    return parseFloat(String(context.getValue(this.key))) <= this.value;
   }
 
   public serialize(): string {
@@ -1660,8 +1659,8 @@ export class ContextKeyRegexExpr implements IContextKeyExpression {
   }
 
   public evaluate(context: IContext): boolean {
-    const value = context.getValue<any>(this.key);
-    return this.regexp ? this.regexp.test(value) : false;
+    const value: unknown = context.getValue(this.key);
+    return this.regexp ? this.regexp.test(String(value)) : false;
   }
 
   public serialize(): string {
@@ -2252,15 +2251,15 @@ export class RawContextKey<
     return this.negate();
   }
 
-  public isEqualTo(value: any): ContextKeyExpression {
+  public isEqualTo(value: unknown): ContextKeyExpression {
     return ContextKeyEqualsExpr.create(this.key, value);
   }
 
-  public notEqualsTo(value: any): ContextKeyExpression {
+  public notEqualsTo(value: unknown): ContextKeyExpression {
     return ContextKeyNotEqualsExpr.create(this.key, value);
   }
 
-  public greater(value: any): ContextKeyExpression {
+  public greater(value: unknown): ContextKeyExpression {
     return ContextKeyGreaterExpr.create(this.key, value);
   }
 }
@@ -2312,7 +2311,7 @@ export interface IContextKeyService {
   readonly _serviceBrand: undefined;
 
   readonly onDidChangeContext: Event<IContextKeyChangeEvent>;
-  bufferChangeEvents(callback: Function): void;
+  bufferChangeEvents(callback: () => void): void;
 
   createKey<T extends ContextKeyValue>(
     key: string,
@@ -2322,7 +2321,7 @@ export interface IContextKeyService {
   getContextKeyValue<T>(key: string): T | undefined;
 
   createScoped(target: IContextKeyServiceTarget): IScopedContextKeyService;
-  createOverlay(overlay: Iterable<[string, any]>): IContextKeyService;
+  createOverlay(overlay: Iterable<[string, unknown]>): IContextKeyService;
   getContext(target: IContextKeyServiceTarget | null): IContext;
 
   updateParent(parentContextKeyService: IContextKeyService): void;
@@ -2338,7 +2337,7 @@ function cmp1(key1: string, key2: string): number {
   return 0;
 }
 
-function cmp2(key1: string, value1: any, key2: string, value2: any): number {
+function cmp2<T>(key1: string, value1: T, key2: string, value2: T): number {
   if (key1 < key2) {
     return -1;
   }

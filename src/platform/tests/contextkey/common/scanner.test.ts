@@ -318,8 +318,8 @@ suite("Context Key Scanner", () => {
       ]);
     });
 
-    test(`sfdx:project_opened && resource =~ /.*\\/functions\\/.*\\/[^\\/]+(\\/[^\\/]+\.(ts|js|java|json|toml))?$/ && resourceFilename != package.json && resourceFilename != package-lock.json && resourceFilename != tsconfig.json`, () => {
-      const input = `sfdx:project_opened && resource =~ /.*\\/functions\\/.*\\/[^\\/]+(\\/[^\\/]+\.(ts|js|java|json|toml))?$/ && resourceFilename != package.json && resourceFilename != package-lock.json && resourceFilename != tsconfig.json`;
+    test(`sfdx:project_opened && resource =~ /.*\\/functions\\/.*\\/[^\\/]+(\\/[^\\/]+.(ts|js|java|json|toml))?$/ && resourceFilename != package.json && resourceFilename != package-lock.json && resourceFilename != tsconfig.json`, () => {
+      const input = `sfdx:project_opened && resource =~ /.*\\/functions\\/.*\\/[^\\/]+(\\/[^\\/]+.(ts|js|java|json|toml))?$/ && resourceFilename != package.json && resourceFilename != package-lock.json && resourceFilename != tsconfig.json`;
       assert.deepStrictEqual(scan(input), [
         { type: "Str", lexeme: "sfdx:project_opened", offset: 0 },
         { type: "&&", offset: 20 },
@@ -365,8 +365,8 @@ suite("Context Key Scanner", () => {
       ]);
     });
 
-    test(`resourcePath =~ /\.md(\.yml|\.txt)*$/gim`, () => {
-      const input = `resourcePath =~ /\.md(\.yml|\.txt)*$/gim`;
+    test(`resourcePath =~ /.md(.yml|.txt)*$/gim`, () => {
+      const input = `resourcePath =~ /.md(.yml|.txt)*$/gim`;
       assert.deepStrictEqual(scan(input), [
         { type: "Str", offset: 0, lexeme: "resourcePath" },
         { type: "=~", offset: 13 },
@@ -524,8 +524,8 @@ suite("Context Key Scanner", () => {
       ]);
     });
 
-    test(`foo =~ /file:\// || bar`, () => {
-      const input = JSON.parse('"foo =~ /file:// || bar"');
+    test(`foo =~ /file:// || bar`, () => {
+      const input = "foo =~ /file:// || bar";
       assert.deepStrictEqual(scan(input), [
         { type: "Str", offset: 0, lexeme: "foo" },
         { type: "=~", offset: 4 },

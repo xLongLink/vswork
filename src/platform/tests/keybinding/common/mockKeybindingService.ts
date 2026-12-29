@@ -57,7 +57,7 @@ class MockKeybindingContextKey<
 
 export class MockContextKeyService implements IContextKeyService {
   public _serviceBrand: undefined;
-  private _keys = new Map<string, IContextKey<any>>();
+  private _keys = new Map<string, IContextKey>();
 
   public dispose(): void {
     //
@@ -79,14 +79,15 @@ export class MockContextKeyService implements IContextKeyService {
   public bufferChangeEvents(callback: () => void) {
     callback();
   }
-  public getContextKeyValue(key: string) {
-    const value = this._keys.get(key);
-    if (value) {
-      return value.get();
-    }
+  public getContextKeyValue<T>(key: string): T | undefined;
+  public getContextKeyValue(key: string): unknown {
+    return this._keys.get(key)?.get();
   }
-  public getContext(_domNode: HTMLElement): any {
-    return null;
+  public getContext(_domNode: HTMLElement) {
+    return {
+      getValue: <T extends ContextKeyValue>(key: string) =>
+        this.getContextKeyValue<T>(key),
+    };
   }
   public createScoped(_domNode: HTMLElement): IScopedContextKeyService {
     return this;

@@ -489,8 +489,8 @@ export abstract class AbstractKeybindingService
       return false;
     }
 
-    let userPressedChord: string | null = null;
-    let currentChords: string[] | null = null;
+    let userPressedChord: string | null;
+    let currentChords: string[];
 
     if (isSingleModiferChord) {
       // The keybinding is the second keypress of a single modifier chord, e.g. "shift shift".
@@ -634,18 +634,17 @@ export abstract class AbstractKeybindingService
           this._log(`+ Invoking command ${resolveResult.commandId}.`);
           this._currentlyDispatchingCommandId = resolveResult.commandId;
           try {
-            if (typeof resolveResult.commandArgs === "undefined") {
-              this._commandService
-                .executeCommand(resolveResult.commandId)
-                .then(undefined, (err) => this._notificationService.warn(err));
-            } else {
-              this._commandService
-                .executeCommand(
-                  resolveResult.commandId,
-                  resolveResult.commandArgs,
-                )
-                .then(undefined, (err) => this._notificationService.warn(err));
-            }
+            const args =
+              resolveResult.commandArgs === undefined
+                ? []
+                : [resolveResult.commandArgs];
+            this._commandService
+              .executeCommand(resolveResult.commandId, ...args)
+              .then(undefined, (err: unknown) =>
+                this._notificationService.warn(
+                  err instanceof Error ? err : String(err),
+                ),
+              );
           } finally {
             this._currentlyDispatchingCommandId = null;
           }
