@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 export {
-  readWorkingDirectoryKeyPolicy,
-  withWorkingDirectoryKeyPolicy,
-  type WorkingDirectoryKeyPolicy,
-} from "./vscode/agentWorkingDirectoryKeyPolicyMeta.js";
+    readWorkingDirectoryKeyPolicy,
+    withWorkingDirectoryKeyPolicy,
+    type WorkingDirectoryKeyPolicy
+} from './vscode/agentWorkingDirectoryKeyPolicyMeta.js';

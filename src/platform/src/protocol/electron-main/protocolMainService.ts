@@ -3,282 +3,229 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asPromise } from "@vswork/core/common/async.js";
-import { session } from "electron";
-import {
-  Disposable,
-  IDisposable,
-  toDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import {
-  COI,
-  FileAccess,
-  Schemas,
-  CacheControlheaders,
-  DocumentPolicyheaders,
-} from "@vswork/core/common/network.js";
-import { basename, extname, normalize } from "@vswork/core/common/path.js";
-import { isLinux } from "@vswork/core/common/platform.js";
-import { TernarySearchTree } from "@vswork/core/common/ternarySearchTree.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { generateUuid } from "@vswork/core/common/uuid.js";
-import { validatedIpcMain } from "@vswork/core/parts/ipc/electron-main/ipcMain.js";
-import { isUNCAccessAllowed } from "@vswork/core/node/unc.js";
-import { INativeEnvironmentService } from "../../environment/common/environment.js";
-import { ILogService } from "../../log/common/log.js";
-import { NodeRemoteResourceResponse } from "../../remote/common/electronRemoteResources.js";
-import { createManagedRemoteResourceRequestHandler } from "./managedRemoteResourceProtocol.js";
-import { IIPCObjectUrl, IProtocolMainService } from "./protocol.js";
-import { IUserDataProfilesService } from "../../userDataProfile/common/userDataProfile.js";
+import { asPromise } from '@vswork/core/common/async.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { CacheControlheaders, COI, DocumentPolicyheaders, FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { basename, extname, normalize } from '@vswork/core/common/path.js';
+import { isLinux } from '@vswork/core/common/platform.js';
+import { TernarySearchTree } from '@vswork/core/common/ternarySearchTree.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { isUNCAccessAllowed } from '@vswork/core/node/unc.js';
+import { validatedIpcMain } from '@vswork/core/parts/ipc/electron-main/ipcMain.js';
+import { session } from 'electron';
 
-type ProtocolCallback = (
-  response: Electron.FilePathWithHeaders | { error: number },
-) => void;
+import { INativeEnvironmentService } from '../../environment/common/environment.js';
+import { ILogService } from '../../log/common/log.js';
+import { NodeRemoteResourceResponse } from '../../remote/common/electronRemoteResources.js';
+import { IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
+import { createManagedRemoteResourceRequestHandler } from './managedRemoteResourceProtocol.js';
+import { IIPCObjectUrl, IProtocolMainService } from './protocol.js';
 
-export class ProtocolMainService
-  extends Disposable
-  implements IProtocolMainService
-{
-  declare readonly _serviceBrand: undefined;
+type ProtocolCallback = (response: Electron.FilePathWithHeaders | { error: number }) => void;
 
-  private readonly validRoots = TernarySearchTree.forPaths<boolean>(!isLinux);
-  private managedRemoteResourceHandler:
-    ((request: GlobalRequest) => Promise<GlobalResponse>) | undefined;
-  private readonly validExtensions = new Set([
-    ".svg",
-    ".png",
-    ".jpg",
-    ".jpeg",
-    ".gif",
-    ".bmp",
-    ".webp",
-    ".mp4",
-    ".otf",
-    ".ttf",
-  ]); // https://github.com/microsoft/vscode/issues/119384
+export class ProtocolMainService extends Disposable implements IProtocolMainService {
+    declare readonly _serviceBrand: undefined;
 
-  constructor(
-    @INativeEnvironmentService
-    private readonly environmentService: INativeEnvironmentService,
-    @IUserDataProfilesService userDataProfilesService: IUserDataProfilesService,
-    @ILogService private readonly logService: ILogService,
-  ) {
-    super();
+    private readonly validRoots = TernarySearchTree.forPaths<boolean>(!isLinux);
+    private managedRemoteResourceHandler: ((request: GlobalRequest) => Promise<GlobalResponse>) | undefined;
+    private readonly validExtensions = new Set([
+        '.svg',
+        '.png',
+        '.jpg',
+        '.jpeg',
+        '.gif',
+        '.bmp',
+        '.webp',
+        '.mp4',
+        '.otf',
+        '.ttf'
+    ]); // https://github.com/microsoft/vscode/issues/119384
 
-    // Define an initial set of roots we allow loading from
-    // - appRoot	: all files installed as part of the app
-    // - extensions : all files shipped from extensions
-    // - storage    : all files in global and workspace storage (https://github.com/microsoft/vscode/issues/116735)
-    this.addValidFileRoot(environmentService.appRoot);
-    this.addValidFileRoot(environmentService.extensionsPath);
-    this.addValidFileRoot(
-      userDataProfilesService.defaultProfile.globalStorageHome.with({
-        scheme: Schemas.file,
-      }).fsPath,
-    );
-    this.addValidFileRoot(
-      environmentService.workspaceStorageHome.with({ scheme: Schemas.file })
-        .fsPath,
-    );
+    constructor(
+        @INativeEnvironmentService
+        private readonly environmentService: INativeEnvironmentService,
+        @IUserDataProfilesService userDataProfilesService: IUserDataProfilesService,
+        @ILogService private readonly logService: ILogService
+    ) {
+        super();
 
-    // Handle protocols
-    this.handleProtocols();
-  }
-
-  private handleProtocols(): void {
-    const { defaultSession } = session;
-
-    // TODO(deepak1556): Avoid protocol.handle nested file fetch until https://github.com/microsoft/vscode/issues/341401 is resolved.
-    defaultSession.protocol.registerFileProtocol(
-      Schemas.vscodeFileResource,
-      (request, callback) => this.handleResourceRequest(request, callback),
-    );
-
-    // Block any file:// access
-    defaultSession.protocol.handle(Schemas.file, (request) =>
-      this.handleFileRequest(request),
-    );
-
-    // Cleanup
-    this._register(
-      toDisposable(() => {
-        defaultSession.protocol.unregisterProtocol(Schemas.vscodeFileResource);
-        defaultSession.protocol.unhandle(Schemas.file);
-      }),
-    );
-  }
-
-  addValidFileRoot(root: string): IDisposable {
-    // Pass to `normalize` because we later also do the
-    // same for all paths to check against.
-    const normalizedRoot = normalize(root);
-
-    if (!this.validRoots.get(normalizedRoot)) {
-      this.validRoots.set(normalizedRoot, true);
-
-      return toDisposable(() => this.validRoots.delete(normalizedRoot));
-    }
-
-    return Disposable.None;
-  }
-
-  registerManagedRemoteResourceProtocol(
-    requestRemoteResource: (url: URI) => Promise<NodeRemoteResourceResponse>,
-  ): void {
-    const handler = createManagedRemoteResourceRequestHandler(
-      requestRemoteResource,
-      this.logService,
-    );
-    this.managedRemoteResourceHandler = handler;
-    session.defaultSession.protocol.handle(
-      Schemas.vscodeManagedRemoteResource,
-      handler,
-    );
-    this._register(
-      toDisposable(() => {
-        this.managedRemoteResourceHandler = undefined;
-        session.defaultSession.protocol.unhandle(
-          Schemas.vscodeManagedRemoteResource,
+        // Define an initial set of roots we allow loading from
+        // - appRoot	: all files installed as part of the app
+        // - extensions : all files shipped from extensions
+        // - storage    : all files in global and workspace storage (https://github.com/microsoft/vscode/issues/116735)
+        this.addValidFileRoot(environmentService.appRoot);
+        this.addValidFileRoot(environmentService.extensionsPath);
+        this.addValidFileRoot(
+            userDataProfilesService.defaultProfile.globalStorageHome.with({ scheme: Schemas.file }).fsPath
         );
-      }),
-    );
-  }
+        this.addValidFileRoot(environmentService.workspaceStorageHome.with({ scheme: Schemas.file }).fsPath);
 
-  async requestManagedRemoteResource(url: URI): Promise<GlobalResponse> {
-    if (!this.managedRemoteResourceHandler) {
-      return new Response("Remote resources are not available", {
-        status: 503,
-      });
-    }
-    return this.managedRemoteResourceHandler(new Request(url.toString()));
-  }
-
-  //#region file://
-
-  private handleFileRequest(request: GlobalRequest): GlobalResponse {
-    const uri = URI.parse(request.url);
-
-    this.logService.error(
-      `Refused to load resource ${uri.fsPath} from ${Schemas.file}: protocol (original URL: ${request.url})`,
-    );
-
-    return Response.error();
-  }
-
-  //#endregion
-
-  //#region vscode-file://
-
-  private handleResourceRequest(
-    request: Electron.ProtocolRequest,
-    callback: ProtocolCallback,
-  ): void {
-    const path = this.requestToNormalizedFilePath(request);
-    const pathBasename = basename(path);
-
-    let headers: Record<string, string> | undefined;
-    if (this.environmentService.crossOriginIsolated) {
-      if (
-        pathBasename === "workbench.html" ||
-        pathBasename === "workbench-dev.html"
-      ) {
-        headers = COI.CoopAndCoep;
-      } else {
-        headers = COI.getHeadersFromQuery(request.url);
-      }
+        // Handle protocols
+        this.handleProtocols();
     }
 
-    // In OSS, evict resources from the memory cache in the renderer process
-    // Refs https://github.com/microsoft/vscode/issues/148541#issuecomment-2670891511
-    if (!this.environmentService.isBuilt) {
-      headers = {
-        ...headers,
-        ...CacheControlheaders,
-      };
+    private handleProtocols(): void {
+        const { defaultSession } = session;
+
+        // TODO(deepak1556): Avoid protocol.handle nested file fetch until https://github.com/microsoft/vscode/issues/341401 is resolved.
+        defaultSession.protocol.registerFileProtocol(Schemas.vscodeFileResource, (request, callback) =>
+            this.handleResourceRequest(request, callback)
+        );
+
+        // Block any file:// access
+        defaultSession.protocol.handle(Schemas.file, (request) => this.handleFileRequest(request));
+
+        // Cleanup
+        this._register(
+            toDisposable(() => {
+                defaultSession.protocol.unregisterProtocol(Schemas.vscodeFileResource);
+                defaultSession.protocol.unhandle(Schemas.file);
+            })
+        );
     }
 
-    // Document-policy header is needed for collecting
-    // JavaScript callstacks via https://www.electronjs.org/docs/latest/api/web-frame-main#framecollectjavascriptcallstack-experimental
-    // until https://github.com/electron/electron/issues/45356 is resolved.
-    if (
-      pathBasename === "workbench.html" ||
-      pathBasename === "workbench-dev.html"
-    ) {
-      headers = {
-        ...headers,
-        ...DocumentPolicyheaders,
-      };
+    addValidFileRoot(root: string): IDisposable {
+        // Pass to `normalize` because we later also do the
+        // same for all paths to check against.
+        const normalizedRoot = normalize(root);
+
+        if (!this.validRoots.get(normalizedRoot)) {
+            this.validRoots.set(normalizedRoot, true);
+
+            return toDisposable(() => this.validRoots.delete(normalizedRoot));
+        }
+
+        return Disposable.None;
     }
 
-    // first check by validRoots
-    if (this.validRoots.findSubstr(path)) {
-      return callback({ path, headers });
+    registerManagedRemoteResourceProtocol(
+        requestRemoteResource: (url: URI) => Promise<NodeRemoteResourceResponse>
+    ): void {
+        const handler = createManagedRemoteResourceRequestHandler(requestRemoteResource, this.logService);
+        this.managedRemoteResourceHandler = handler;
+        session.defaultSession.protocol.handle(Schemas.vscodeManagedRemoteResource, handler);
+        this._register(
+            toDisposable(() => {
+                this.managedRemoteResourceHandler = undefined;
+                session.defaultSession.protocol.unhandle(Schemas.vscodeManagedRemoteResource);
+            })
+        );
     }
 
-    // then check by validExtensions, but only for UNC hosts the user allowed:
-    // UNC host restrictions only apply to node.js `fs` and Electron serves
-    // `vscode-file:` without going through it, so check the allowlist here
-    if (
-      this.validExtensions.has(extname(path).toLowerCase()) &&
-      isUNCAccessAllowed(path)
-    ) {
-      return callback({ path, headers });
+    async requestManagedRemoteResource(url: URI): Promise<GlobalResponse> {
+        if (!this.managedRemoteResourceHandler) {
+            return new Response('Remote resources are not available', { status: 503 });
+        }
+        return this.managedRemoteResourceHandler(new Request(url.toString()));
     }
 
-    // finally block to load the resource
-    this.logService.error(
-      `${Schemas.vscodeFileResource}: Refused to load resource ${path} from ${Schemas.vscodeFileResource}: protocol (original URL: ${request.url})`,
-    );
+    //#region file://
 
-    return callback({ error: -3 /* ABORTED */ });
-  }
+    private handleFileRequest(request: GlobalRequest): GlobalResponse {
+        const uri = URI.parse(request.url);
 
-  private requestToNormalizedFilePath(
-    request: Electron.ProtocolRequest,
-  ): string {
-    // 1.) Use `URI.parse()` util from us to convert the raw
-    //     URL into our URI.
-    const requestUri = URI.parse(request.url);
+        this.logService.error(
+            `Refused to load resource ${uri.fsPath} from ${Schemas.file}: protocol (original URL: ${request.url})`
+        );
 
-    // 2.) Use `FileAccess.asFileUri` to convert back from a
-    //     `vscode-file:` URI to a `file:` URI.
-    const unnormalizedFileUri = FileAccess.uriToFileUri(requestUri);
+        return Response.error();
+    }
 
-    // 3.) Strip anything from the URI that could result in
-    //     relative paths (such as "..") by using `normalize`
-    return normalize(unnormalizedFileUri.fsPath);
-  }
+    //#endregion
 
-  //#endregion
+    //#region vscode-file://
 
-  //#region IPC Object URLs
+    private handleResourceRequest(request: Electron.ProtocolRequest, callback: ProtocolCallback): void {
+        const path = this.requestToNormalizedFilePath(request);
+        const pathBasename = basename(path);
 
-  createIPCObjectUrl<T>(): IIPCObjectUrl<T> {
-    let obj: T | undefined = undefined;
+        let headers: Record<string, string> | undefined;
+        if (this.environmentService.crossOriginIsolated) {
+            if (pathBasename === 'workbench.html' || pathBasename === 'workbench-dev.html') {
+                headers = COI.CoopAndCoep;
+            } else {
+                headers = COI.getHeadersFromQuery(request.url);
+            }
+        }
 
-    // Create unique URI
-    const resource = URI.from({
-      scheme: "vscode", // used for all our IPC communication (vscode:<channel>)
-      path: generateUuid(),
-    });
+        // In OSS, evict resources from the memory cache in the renderer process
+        // Refs https://github.com/microsoft/vscode/issues/148541#issuecomment-2670891511
+        if (!this.environmentService.isBuilt) {
+            headers = { ...headers, ...CacheControlheaders };
+        }
 
-    // Install IPC handler
-    const channel = resource.toString();
-    const handler = (): Promise<T | undefined> => asPromise(() => obj);
-    validatedIpcMain.handle(channel, handler);
+        // Document-policy header is needed for collecting
+        // JavaScript callstacks via https://www.electronjs.org/docs/latest/api/web-frame-main#framecollectjavascriptcallstack-experimental
+        // until https://github.com/electron/electron/issues/45356 is resolved.
+        if (pathBasename === 'workbench.html' || pathBasename === 'workbench-dev.html') {
+            headers = { ...headers, ...DocumentPolicyheaders };
+        }
 
-    this.logService.trace(`IPC Object URL: Registered new channel ${channel}.`);
+        // first check by validRoots
+        if (this.validRoots.findSubstr(path)) {
+            return callback({ path, headers });
+        }
 
-    return {
-      resource,
-      update: (updatedObj) => (obj = updatedObj),
-      dispose: () => {
-        this.logService.trace(`IPC Object URL: Removed channel ${channel}.`);
+        // then check by validExtensions, but only for UNC hosts the user allowed:
+        // UNC host restrictions only apply to node.js `fs` and Electron serves
+        // `vscode-file:` without going through it, so check the allowlist here
+        if (this.validExtensions.has(extname(path).toLowerCase()) && isUNCAccessAllowed(path)) {
+            return callback({ path, headers });
+        }
 
-        validatedIpcMain.removeHandler(channel);
-      },
-    };
-  }
+        // finally block to load the resource
+        this.logService.error(
+            `${Schemas.vscodeFileResource}: Refused to load resource ${path} from ${Schemas.vscodeFileResource}: protocol (original URL: ${request.url})`
+        );
 
-  //#endregion
+        return callback({ error: -3 /* ABORTED */ });
+    }
+
+    private requestToNormalizedFilePath(request: Electron.ProtocolRequest): string {
+        // 1.) Use `URI.parse()` util from us to convert the raw
+        //     URL into our URI.
+        const requestUri = URI.parse(request.url);
+
+        // 2.) Use `FileAccess.asFileUri` to convert back from a
+        //     `vscode-file:` URI to a `file:` URI.
+        const unnormalizedFileUri = FileAccess.uriToFileUri(requestUri);
+
+        // 3.) Strip anything from the URI that could result in
+        //     relative paths (such as "..") by using `normalize`
+        return normalize(unnormalizedFileUri.fsPath);
+    }
+
+    //#endregion
+
+    //#region IPC Object URLs
+
+    createIPCObjectUrl<T>(): IIPCObjectUrl<T> {
+        let obj: T | undefined = undefined;
+
+        // Create unique URI
+        const resource = URI.from({
+            scheme: 'vscode', // used for all our IPC communication (vscode:<channel>)
+            path: generateUuid()
+        });
+
+        // Install IPC handler
+        const channel = resource.toString();
+        const handler = (): Promise<T | undefined> => asPromise(() => obj);
+        validatedIpcMain.handle(channel, handler);
+
+        this.logService.trace(`IPC Object URL: Registered new channel ${channel}.`);
+
+        return {
+            resource,
+            update: (updatedObj) => (obj = updatedObj),
+            dispose: () => {
+                this.logService.trace(`IPC Object URL: Removed channel ${channel}.`);
+
+                validatedIpcMain.removeHandler(channel);
+            }
+        };
+    }
+
+    //#endregion
 }

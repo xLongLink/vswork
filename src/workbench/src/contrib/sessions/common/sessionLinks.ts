@@ -5,5 +5,5 @@
 
 /** Normalized key for comparing session links irrespective of case and trailing slash. */
 export function linkKey(link: string): string {
-  return link.replace(/\/+$/, "").toLowerCase();
+    return link.replace(/\/+$/, '').toLowerCase();
 }

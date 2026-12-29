@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
-import type { IGrammar } from "vscode-textmate";
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import type { IGrammar } from 'vscode-textmate';
 
 export const ITextMateTokenizationService =
-  createDecorator<ITextMateTokenizationService>("textMateTokenizationFeature");
+    createDecorator<ITextMateTokenizationService>('textMateTokenizationFeature');
 
 export interface ITextMateTokenizationService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  createTokenizer(languageId: string): Promise<IGrammar | null>;
+    createTokenizer(languageId: string): Promise<IGrammar | null>;
 
-  startDebugMode(printFn: (str: string) => void, onStop: () => void): void;
+    startDebugMode(printFn: (str: string) => void, onStop: () => void): void;
 }

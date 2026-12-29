@@ -3,63 +3,57 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Action } from "@vswork/core/common/actions.js";
-import * as nls from "@vswork/core/nls.js";
-import { INativeHostService } from "@vswork/platform/native/common/native.js";
-import { INativeWorkbenchEnvironmentService } from "../../../services/environment/electron-browser/environmentService.js";
-import { IFileService } from "@vswork/platform/files/common/files.js";
-import { joinPath } from "@vswork/core/common/resources.js";
-import { Schemas } from "@vswork/core/common/network.js";
+import { Action } from '@vswork/core/common/actions.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import * as nls from '@vswork/core/nls.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+
+import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
 
 export class OpenLogsFolderAction extends Action {
-  static readonly ID = "workbench.action.openLogsFolder";
-  static readonly TITLE = nls.localize2("openLogsFolder", "Open Logs Folder");
+    static readonly ID = 'workbench.action.openLogsFolder';
+    static readonly TITLE = nls.localize2('openLogsFolder', 'Open Logs Folder');
 
-  constructor(
-    id: string,
-    label: string,
-    @INativeWorkbenchEnvironmentService
-    private readonly environmentService: INativeWorkbenchEnvironmentService,
-    @INativeHostService private readonly nativeHostService: INativeHostService,
-  ) {
-    super(id, label);
-  }
+    constructor(
+        id: string,
+        label: string,
+        @INativeWorkbenchEnvironmentService
+        private readonly environmentService: INativeWorkbenchEnvironmentService,
+        @INativeHostService private readonly nativeHostService: INativeHostService
+    ) {
+        super(id, label);
+    }
 
-  override run(): Promise<void> {
-    return this.nativeHostService.showItemInFolder(
-      joinPath(this.environmentService.logsHome, "main.log").with({
-        scheme: Schemas.file,
-      }).fsPath,
-    );
-  }
+    override run(): Promise<void> {
+        return this.nativeHostService.showItemInFolder(
+            joinPath(this.environmentService.logsHome, 'main.log').with({ scheme: Schemas.file }).fsPath
+        );
+    }
 }
 
 export class OpenExtensionLogsFolderAction extends Action {
-  static readonly ID = "workbench.action.openExtensionLogsFolder";
-  static readonly TITLE = nls.localize2(
-    "openExtensionLogsFolder",
-    "Open Extension Logs Folder",
-  );
+    static readonly ID = 'workbench.action.openExtensionLogsFolder';
+    static readonly TITLE = nls.localize2('openExtensionLogsFolder', 'Open Extension Logs Folder');
 
-  constructor(
-    id: string,
-    label: string,
-    @INativeWorkbenchEnvironmentService
-    private readonly environmentSerice: INativeWorkbenchEnvironmentService,
-    @IFileService private readonly fileService: IFileService,
-    @INativeHostService private readonly nativeHostService: INativeHostService,
-  ) {
-    super(id, label);
-  }
-
-  override async run(): Promise<void> {
-    const folderStat = await this.fileService.resolve(
-      this.environmentSerice.extHostLogsPath,
-    );
-    if (folderStat.children && folderStat.children[0]) {
-      return this.nativeHostService.showItemInFolder(
-        folderStat.children[0].resource.with({ scheme: Schemas.file }).fsPath,
-      );
+    constructor(
+        id: string,
+        label: string,
+        @INativeWorkbenchEnvironmentService
+        private readonly environmentSerice: INativeWorkbenchEnvironmentService,
+        @IFileService private readonly fileService: IFileService,
+        @INativeHostService private readonly nativeHostService: INativeHostService
+    ) {
+        super(id, label);
     }
-  }
+
+    override async run(): Promise<void> {
+        const folderStat = await this.fileService.resolve(this.environmentSerice.extHostLogsPath);
+        if (folderStat.children && folderStat.children[0]) {
+            return this.nativeHostService.showItemInFolder(
+                folderStat.children[0].resource.with({ scheme: Schemas.file }).fsPath
+            );
+        }
+    }
 }

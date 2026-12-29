@@ -4,25 +4,26 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  ICopilotTokenInfo,
-  IDefaultAccount,
-  IDefaultAccountAuthenticationProvider,
-  IPolicyData,
-} from "@vswork/core/common/defaultAccount.js";
-import { Event } from "@vswork/core/common/event.js";
-import { createDecorator } from "../../instantiation/common/instantiation.js";
+    ICopilotTokenInfo,
+    IDefaultAccount,
+    IDefaultAccountAuthenticationProvider,
+    IPolicyData
+} from '@vswork/core/common/defaultAccount.js';
+import { Event } from '@vswork/core/common/event.js';
+
+import { createDecorator } from '../../instantiation/common/instantiation.js';
 import {
-  IManagedSettingsFreshness,
-  MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED,
-} from "../../policy/common/managedSettingsFreshness.js";
+    IManagedSettingsFreshness,
+    MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED
+} from '../../policy/common/managedSettingsFreshness.js';
 
 /**
  * Well-known GitHub URL paths used with {@link IDefaultAccountService.resolveGitHubUrl}.
  */
 export const GitHubPaths = {
-  copilotSettings: "settings/copilot/features",
-  billingBudgets: "settings/copilot/features?utm_source=vscode",
-  copilotUpgrade: "github-copilot/pro/signup?utm_source=vscode",
+    copilotSettings: 'settings/copilot/features',
+    billingBudgets: 'settings/copilot/features?utm_source=vscode',
+    copilotUpgrade: 'github-copilot/pro/signup?utm_source=vscode'
 } as const;
 
 /**
@@ -34,108 +35,94 @@ export const GitHubPaths = {
  * - `'parse-error'`: response received but JSON parsing failed.
  * - `null`: never fetched.
  */
-export type ManagedSettingsFetchStatus =
-  number | "ok" | "no-url" | "no-response" | "parse-error" | null;
+export type ManagedSettingsFetchStatus = number | 'ok' | 'no-url' | 'no-response' | 'parse-error' | null;
 
-export const MANAGED_SETTINGS_UPDATE_REQUIRED_ERROR_CODE =
-  "client_update_required";
+export const MANAGED_SETTINGS_UPDATE_REQUIRED_ERROR_CODE = 'client_update_required';
 
 export interface IManagedSettingsCompatibilityError {
-  readonly errorCode: typeof MANAGED_SETTINGS_UPDATE_REQUIRED_ERROR_CODE;
-  readonly clientVersion?: string;
-  readonly minimumClientVersion?: string;
+    readonly errorCode: typeof MANAGED_SETTINGS_UPDATE_REQUIRED_ERROR_CODE;
+    readonly clientVersion?: string;
+    readonly minimumClientVersion?: string;
 }
 
 export interface IDefaultAccountRefreshOptions {
-  readonly forceRefresh?: boolean;
-  /** Refreshes entitlement data even when its cache is fresh. */
-  readonly refreshEntitlements?: boolean;
-  /** Allows an explicit user action to retry managed settings after a failed attempt. */
-  readonly retryManagedSettings?: boolean;
+    readonly forceRefresh?: boolean;
+    /** Refreshes entitlement data even when its cache is fresh. */
+    readonly refreshEntitlements?: boolean;
+    /** Allows an explicit user action to retry managed settings after a failed attempt. */
+    readonly retryManagedSettings?: boolean;
 }
 
 export interface IDefaultAccountProvider {
-  readonly defaultAccount: IDefaultAccount | null;
-  readonly onDidChangeDefaultAccount: Event<IDefaultAccount | null>;
-  readonly policyData: IPolicyData | null;
-  readonly onDidChangePolicyData: Event<IPolicyData | null>;
-  readonly copilotTokenInfo: ICopilotTokenInfo | null;
-  readonly onDidChangeCopilotTokenInfo: Event<ICopilotTokenInfo | null>;
-  readonly managedSettingsFetchStatus: ManagedSettingsFetchStatus;
-  /** Timestamp (ms) of the last managed-settings fetch, or `null` if never fetched. */
-  readonly managedSettingsFetchedAt: number | null;
-  /** The raw JSON response from the managed-settings endpoint, for diagnostics. */
-  readonly managedSettingsRawResponse: unknown;
-  readonly managedSettingsCompatibilityError: IManagedSettingsCompatibilityError | null;
-  readonly onDidChangeManagedSettingsCompatibilityError: Event<IManagedSettingsCompatibilityError | null>;
-  readonly managedSettingsFreshness: IManagedSettingsFreshness;
-  readonly onDidChangeManagedSettingsFreshness: Event<IManagedSettingsFreshness>;
-  getDefaultAccountAuthenticationProvider(): IDefaultAccountAuthenticationProvider;
+    readonly defaultAccount: IDefaultAccount | null;
+    readonly onDidChangeDefaultAccount: Event<IDefaultAccount | null>;
+    readonly policyData: IPolicyData | null;
+    readonly onDidChangePolicyData: Event<IPolicyData | null>;
+    readonly copilotTokenInfo: ICopilotTokenInfo | null;
+    readonly onDidChangeCopilotTokenInfo: Event<ICopilotTokenInfo | null>;
+    readonly managedSettingsFetchStatus: ManagedSettingsFetchStatus;
+    /** Timestamp (ms) of the last managed-settings fetch, or `null` if never fetched. */
+    readonly managedSettingsFetchedAt: number | null;
+    /** The raw JSON response from the managed-settings endpoint, for diagnostics. */
+    readonly managedSettingsRawResponse: unknown;
+    readonly managedSettingsCompatibilityError: IManagedSettingsCompatibilityError | null;
+    readonly onDidChangeManagedSettingsCompatibilityError: Event<IManagedSettingsCompatibilityError | null>;
+    readonly managedSettingsFreshness: IManagedSettingsFreshness;
+    readonly onDidChangeManagedSettingsFreshness: Event<IManagedSettingsFreshness>;
+    getDefaultAccountAuthenticationProvider(): IDefaultAccountAuthenticationProvider;
 
-  /**
-   * Resolves a GitHub path against the selected session's enterprise server, or `https://github.com` for a non-enterprise provider.
-   * Returns `undefined` when enterprise authentication is selected but the session's server is unavailable.
-   */
-  resolveGitHubUrl(path: string): string | undefined;
+    /**
+     * Resolves a GitHub path against the selected session's enterprise server, or `https://github.com` for a non-enterprise provider.
+     * Returns `undefined` when enterprise authentication is selected but the session's server is unavailable.
+     */
+    resolveGitHubUrl(path: string): string | undefined;
 
-  refresh(
-    options?: IDefaultAccountRefreshOptions,
-  ): Promise<IDefaultAccount | null>;
-  signIn(options?: {
-    additionalScopes?: readonly string[];
-    [key: string]: unknown;
-  }): Promise<IDefaultAccount | null>;
+    refresh(options?: IDefaultAccountRefreshOptions): Promise<IDefaultAccount | null>;
+    signIn(options?: { additionalScopes?: readonly string[]; [key: string]: unknown }): Promise<IDefaultAccount | null>;
 
-  /**
-   * Signs out the default account: removes its sessions and clears its extension usage and access.
-   * A Microsoft account's linked GitHub account is signed out first.
-   */
-  signOut(): Promise<void>;
+    /**
+     * Signs out the default account: removes its sessions and clears its extension usage and access.
+     * A Microsoft account's linked GitHub account is signed out first.
+     */
+    signOut(): Promise<void>;
 }
 
-export const IDefaultAccountService = createDecorator<IDefaultAccountService>(
-  "defaultAccountService",
-);
+export const IDefaultAccountService = createDecorator<IDefaultAccountService>('defaultAccountService');
 
 export interface IDefaultAccountService {
-  readonly _serviceBrand: undefined;
-  readonly onDidChangeDefaultAccount: Event<IDefaultAccount | null>;
-  readonly onDidChangePolicyData: Event<IPolicyData | null>;
-  readonly policyData: IPolicyData | null;
-  readonly currentDefaultAccount: IDefaultAccount | null;
-  readonly copilotTokenInfo: ICopilotTokenInfo | null;
-  readonly onDidChangeCopilotTokenInfo: Event<ICopilotTokenInfo | null>;
-  readonly managedSettingsFetchStatus: ManagedSettingsFetchStatus;
-  /** Timestamp (ms) of the last managed-settings fetch, or `null` if never fetched. */
-  readonly managedSettingsFetchedAt: number | null;
-  /** The raw JSON response from the managed-settings endpoint, for diagnostics. */
-  readonly managedSettingsRawResponse: unknown;
-  readonly managedSettingsCompatibilityError: IManagedSettingsCompatibilityError | null;
-  readonly onDidChangeManagedSettingsCompatibilityError: Event<IManagedSettingsCompatibilityError | null>;
-  readonly managedSettingsFreshness: IManagedSettingsFreshness;
-  readonly onDidChangeManagedSettingsFreshness: Event<IManagedSettingsFreshness>;
-  getDefaultAccount(): Promise<IDefaultAccount | null>;
-  getDefaultAccountAuthenticationProvider(): IDefaultAccountAuthenticationProvider;
-  setDefaultAccountProvider(provider: IDefaultAccountProvider): void;
-  refresh(
-    options?: IDefaultAccountRefreshOptions,
-  ): Promise<IDefaultAccount | null>;
-  signIn(options?: {
-    additionalScopes?: readonly string[];
-    [key: string]: unknown;
-  }): Promise<IDefaultAccount | null>;
+    readonly _serviceBrand: undefined;
+    readonly onDidChangeDefaultAccount: Event<IDefaultAccount | null>;
+    readonly onDidChangePolicyData: Event<IPolicyData | null>;
+    readonly policyData: IPolicyData | null;
+    readonly currentDefaultAccount: IDefaultAccount | null;
+    readonly copilotTokenInfo: ICopilotTokenInfo | null;
+    readonly onDidChangeCopilotTokenInfo: Event<ICopilotTokenInfo | null>;
+    readonly managedSettingsFetchStatus: ManagedSettingsFetchStatus;
+    /** Timestamp (ms) of the last managed-settings fetch, or `null` if never fetched. */
+    readonly managedSettingsFetchedAt: number | null;
+    /** The raw JSON response from the managed-settings endpoint, for diagnostics. */
+    readonly managedSettingsRawResponse: unknown;
+    readonly managedSettingsCompatibilityError: IManagedSettingsCompatibilityError | null;
+    readonly onDidChangeManagedSettingsCompatibilityError: Event<IManagedSettingsCompatibilityError | null>;
+    readonly managedSettingsFreshness: IManagedSettingsFreshness;
+    readonly onDidChangeManagedSettingsFreshness: Event<IManagedSettingsFreshness>;
+    getDefaultAccount(): Promise<IDefaultAccount | null>;
+    getDefaultAccountAuthenticationProvider(): IDefaultAccountAuthenticationProvider;
+    setDefaultAccountProvider(provider: IDefaultAccountProvider): void;
+    refresh(options?: IDefaultAccountRefreshOptions): Promise<IDefaultAccount | null>;
+    signIn(options?: { additionalScopes?: readonly string[]; [key: string]: unknown }): Promise<IDefaultAccount | null>;
 
-  /**
-   * Signs out the default account: removes its sessions and clears its extension usage and access.
-   * A Microsoft account's linked GitHub account is signed out first.
-   */
-  signOut(): Promise<void>;
+    /**
+     * Signs out the default account: removes its sessions and clears its extension usage and access.
+     * A Microsoft account's linked GitHub account is signed out first.
+     */
+    signOut(): Promise<void>;
 
-  /**
-   * Resolves a GitHub path against the selected session's enterprise server, or `https://github.com` for a non-enterprise provider.
-   * Returns `undefined` when enterprise authentication is selected but the session's server is unavailable.
-   */
-  resolveGitHubUrl(path: string): string | undefined;
+    /**
+     * Resolves a GitHub path against the selected session's enterprise server, or `https://github.com` for a non-enterprise provider.
+     * Returns `undefined` when enterprise authentication is selected but the session's server is unavailable.
+     */
+    resolveGitHubUrl(path: string): string | undefined;
 }
 
 export { MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED };

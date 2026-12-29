@@ -3,21 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from "@vswork/core/common/event.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import {
-  IStorageService,
-  IApplicationStorageValueChangeEvent,
-  StorageScope,
-  StorageTarget,
-} from "@vswork/platform/storage/common/storage.js";
+    IApplicationStorageValueChangeEvent,
+    IStorageService,
+    StorageScope,
+    StorageTarget
+} from '@vswork/platform/storage/common/storage.js';
 
 /** Sessions list state that combines a value of older builds with the device's own. */
 export interface IMigratedSessionsListState {
-  /** The state to use and keep on the device, or `undefined` for none. */
-  readonly value: string | undefined;
-  /** Whether the state holds anything the user made, which makes the device own its state. */
-  readonly userMade: boolean;
+    /** The state to use and keep on the device, or `undefined` for none. */
+    readonly value: string | undefined;
+    /** Whether the state holds anything the user made, which makes the device own its state. */
+    readonly userMade: boolean;
 }
 
 /**
@@ -43,75 +43,38 @@ export interface IMigratedSessionsListState {
  * their state.
  */
 export function readMachineSessionsListState(
-  storageService: IStorageService,
-  key: string,
-  legacySyncedKey: string,
-  migrate: (
-    previousValue: string,
-    value: string | undefined,
-  ) => IMigratedSessionsListState,
-  merge: (
-    previousValue: string,
-    value: string | undefined,
-  ) => IMigratedSessionsListState,
-  migratesPreviousState: boolean,
+    storageService: IStorageService,
+    key: string,
+    legacySyncedKey: string,
+    migrate: (previousValue: string, value: string | undefined) => IMigratedSessionsListState,
+    merge: (previousValue: string, value: string | undefined) => IMigratedSessionsListState,
+    migratesPreviousState: boolean
 ): string | undefined {
-  if (!migratesPreviousState) {
-    return readDeviceValue(storageService, key, merge);
-  }
-  if (
-    !storageService.getBoolean(
-      getMergedProfileKey(key),
-      StorageScope.PROFILE,
-      false,
-    )
-  ) {
-    const profileValue = storageService.get(key, StorageScope.PROFILE);
-    if (
-      profileValue !== undefined &&
-      profileValue !== storageService.get(key, StorageScope.APPLICATION)
-    ) {
-      const merged = merge(
-        profileValue,
-        readDeviceValue(storageService, key, merge),
-      );
-      storeMachineSessionsListState(
-        storageService,
-        key,
-        merged.value,
-        merged.userMade,
-      );
+    if (!migratesPreviousState) {
+        return readDeviceValue(storageService, key, merge);
     }
-    storageService.store(
-      getMergedProfileKey(key),
-      true,
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-  }
-  const value = readDeviceValue(storageService, key, merge);
-  if (
-    storageService.getBoolean(
-      getOwnedKey(key),
-      StorageScope.APPLICATION,
-      false,
-    ) ||
-    storageService.getBoolean(getOwnedKey(key), StorageScope.PROFILE, false)
-  ) {
-    return value;
-  }
-  const legacyValue = storageService.get(legacySyncedKey, StorageScope.PROFILE);
-  if (legacyValue === undefined) {
-    return value;
-  }
-  const migrated = migrate(legacyValue, value);
-  storeMachineSessionsListState(
-    storageService,
-    key,
-    migrated.value,
-    migrated.userMade,
-  );
-  return migrated.value;
+    if (!storageService.getBoolean(getMergedProfileKey(key), StorageScope.PROFILE, false)) {
+        const profileValue = storageService.get(key, StorageScope.PROFILE);
+        if (profileValue !== undefined && profileValue !== storageService.get(key, StorageScope.APPLICATION)) {
+            const merged = merge(profileValue, readDeviceValue(storageService, key, merge));
+            storeMachineSessionsListState(storageService, key, merged.value, merged.userMade);
+        }
+        storageService.store(getMergedProfileKey(key), true, StorageScope.PROFILE, StorageTarget.MACHINE);
+    }
+    const value = readDeviceValue(storageService, key, merge);
+    if (
+        storageService.getBoolean(getOwnedKey(key), StorageScope.APPLICATION, false) ||
+        storageService.getBoolean(getOwnedKey(key), StorageScope.PROFILE, false)
+    ) {
+        return value;
+    }
+    const legacyValue = storageService.get(legacySyncedKey, StorageScope.PROFILE);
+    if (legacyValue === undefined) {
+        return value;
+    }
+    const migrated = migrate(legacyValue, value);
+    storeMachineSessionsListState(storageService, key, migrated.value, migrated.userMade);
+    return migrated.value;
 }
 
 /**
@@ -123,35 +86,24 @@ export function readMachineSessionsListState(
  * the state could replace the state that another window, starting at the same time, adopts.
  */
 export function storeMachineSessionsListState(
-  storageService: IStorageService,
-  key: string,
-  value: string | undefined,
-  userMade: boolean,
+    storageService: IStorageService,
+    key: string,
+    value: string | undefined,
+    userMade: boolean
 ): void {
-  if (userMade) {
-    storageService.store(
-      getOwnedKey(key),
-      true,
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
-    storageService.remove(getBookkeepingKey(key), StorageScope.APPLICATION);
-  }
-  const storedKey =
-    userMade ||
-    storageService.getBoolean(getOwnedKey(key), StorageScope.APPLICATION, false)
-      ? key
-      : getBookkeepingKey(key);
-  if (value === undefined) {
-    storageService.remove(storedKey, StorageScope.APPLICATION);
-  } else {
-    storageService.store(
-      storedKey,
-      value,
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
-  }
+    if (userMade) {
+        storageService.store(getOwnedKey(key), true, StorageScope.APPLICATION, StorageTarget.MACHINE);
+        storageService.remove(getBookkeepingKey(key), StorageScope.APPLICATION);
+    }
+    const storedKey =
+        userMade || storageService.getBoolean(getOwnedKey(key), StorageScope.APPLICATION, false)
+            ? key
+            : getBookkeepingKey(key);
+    if (value === undefined) {
+        storageService.remove(storedKey, StorageScope.APPLICATION);
+    } else {
+        storageService.store(storedKey, value, StorageScope.APPLICATION, StorageTarget.MACHINE);
+    }
 }
 
 /**
@@ -159,26 +111,18 @@ export function storeMachineSessionsListState(
  * reads under `key`, or its bookkeeping, but not when this window stores them.
  */
 export function onDidChangeMachineSessionsListStateExternally(
-  storageService: IStorageService,
-  key: string,
-  disposables: DisposableStore,
+    storageService: IStorageService,
+    key: string,
+    disposables: DisposableStore
 ): Event<IApplicationStorageValueChangeEvent> {
-  return Event.filter(
-    Event.any(
-      storageService.onDidChangeValue(
-        StorageScope.APPLICATION,
-        key,
-        disposables,
-      ),
-      storageService.onDidChangeValue(
-        StorageScope.APPLICATION,
-        getBookkeepingKey(key),
-        disposables,
-      ),
-    ),
-    (e) => !!e.external,
-    disposables,
-  );
+    return Event.filter(
+        Event.any(
+            storageService.onDidChangeValue(StorageScope.APPLICATION, key, disposables),
+            storageService.onDidChangeValue(StorageScope.APPLICATION, getBookkeepingKey(key), disposables)
+        ),
+        (e) => !!e.external,
+        disposables
+    );
 }
 
 /**
@@ -186,65 +130,40 @@ export function onDidChangeMachineSessionsListStateExternally(
  * default profile stores under `key` is combined once per value, so that later changes to the bookkeeping stay.
  */
 function readDeviceValue(
-  storageService: IStorageService,
-  key: string,
-  merge: (
-    previousValue: string,
-    value: string | undefined,
-  ) => IMigratedSessionsListState,
+    storageService: IStorageService,
+    key: string,
+    merge: (previousValue: string, value: string | undefined) => IMigratedSessionsListState
 ): string | undefined {
-  const value = storageService.get(key, StorageScope.APPLICATION);
-  if (
-    storageService.getBoolean(getOwnedKey(key), StorageScope.APPLICATION, false)
-  ) {
-    return value;
-  }
-  const bookkeeping = storageService.get(
-    getBookkeepingKey(key),
-    StorageScope.APPLICATION,
-  );
-  if (
-    value === undefined ||
-    value ===
-      storageService.get(
-        getCombinedBookkeepingKey(key),
-        StorageScope.APPLICATION,
-      )
-  ) {
-    return bookkeeping;
-  }
-  const combined = merge(value, bookkeeping).value;
-  if (combined === undefined) {
-    storageService.remove(getBookkeepingKey(key), StorageScope.APPLICATION);
-  } else {
-    storageService.store(
-      getBookkeepingKey(key),
-      combined,
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
-  }
-  storageService.store(
-    getCombinedBookkeepingKey(key),
-    value,
-    StorageScope.APPLICATION,
-    StorageTarget.MACHINE,
-  );
-  return combined;
+    const value = storageService.get(key, StorageScope.APPLICATION);
+    if (storageService.getBoolean(getOwnedKey(key), StorageScope.APPLICATION, false)) {
+        return value;
+    }
+    const bookkeeping = storageService.get(getBookkeepingKey(key), StorageScope.APPLICATION);
+    if (value === undefined || value === storageService.get(getCombinedBookkeepingKey(key), StorageScope.APPLICATION)) {
+        return bookkeeping;
+    }
+    const combined = merge(value, bookkeeping).value;
+    if (combined === undefined) {
+        storageService.remove(getBookkeepingKey(key), StorageScope.APPLICATION);
+    } else {
+        storageService.store(getBookkeepingKey(key), combined, StorageScope.APPLICATION, StorageTarget.MACHINE);
+    }
+    storageService.store(getCombinedBookkeepingKey(key), value, StorageScope.APPLICATION, StorageTarget.MACHINE);
+    return combined;
 }
 
 function getOwnedKey(key: string): string {
-  return `${key}.ownedByDevice`;
+    return `${key}.ownedByDevice`;
 }
 
 function getBookkeepingKey(key: string): string {
-  return `${key}.bookkeeping`;
+    return `${key}.bookkeeping`;
 }
 
 function getCombinedBookkeepingKey(key: string): string {
-  return `${key}.bookkeeping.combined`;
+    return `${key}.bookkeeping.combined`;
 }
 
 function getMergedProfileKey(key: string): string {
-  return `${key}.mergedIntoApplication`;
+    return `${key}.mergedIntoApplication`;
 }

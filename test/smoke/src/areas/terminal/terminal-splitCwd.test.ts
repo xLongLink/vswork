@@ -3,36 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Terminal, SettingsEditor } from "../../../../automation";
-import { setTerminalTestSettings } from "./terminal-helpers";
+import { SettingsEditor, Terminal } from '../../../../automation';
+import { setTerminalTestSettings } from './terminal-helpers';
 
 export function setup(options?: { skipSuite: boolean }) {
-  (options?.skipSuite ? describe.skip : describe)("Terminal splitCwd", () => {
-    // Acquire automation API
-    let terminal: Terminal;
-    let settingsEditor: SettingsEditor;
-    before(async function () {
-      const app = this.app;
-      terminal = app.workbench.terminal;
-      settingsEditor = app.workbench.settingsEditor;
-      await setTerminalTestSettings(app, [
-        ["terminal.integrated.splitCwd", '"inherited"'],
-      ]);
-    });
+    (options?.skipSuite ? describe.skip : describe)('Terminal splitCwd', () => {
+        // Acquire automation API
+        let terminal: Terminal;
+        let settingsEditor: SettingsEditor;
+        before(async function () {
+            const app = this.app;
+            terminal = app.workbench.terminal;
+            settingsEditor = app.workbench.settingsEditor;
+            await setTerminalTestSettings(app, [['terminal.integrated.splitCwd', '"inherited"']]);
+        });
 
-    after(async function () {
-      await settingsEditor.clearUserSettings();
-    });
+        after(async function () {
+            await settingsEditor.clearUserSettings();
+        });
 
-    it("should inherit cwd when split and update the tab description - alt click", async () => {
-      await terminal.createTerminal();
-      const cwd = "test";
-      await terminal.runCommandInTerminal(`mkdir ${cwd}`);
-      await terminal.runCommandInTerminal(`cd ${cwd}`);
-      await terminal.altClickSingleTab();
-      await terminal.assertTerminalGroups([
-        [{ description: cwd }, { description: cwd }],
-      ]);
+        it('should inherit cwd when split and update the tab description - alt click', async () => {
+            await terminal.createTerminal();
+            const cwd = 'test';
+            await terminal.runCommandInTerminal(`mkdir ${cwd}`);
+            await terminal.runCommandInTerminal(`cd ${cwd}`);
+            await terminal.altClickSingleTab();
+            await terminal.assertTerminalGroups([[{ description: cwd }, { description: cwd }]]);
+        });
     });
-  });
 }

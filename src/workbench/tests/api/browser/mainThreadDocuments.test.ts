@@ -3,154 +3,156 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { BoundModelReferenceCollection } from "../../../src/api/browser/mainThreadDocuments.js";
-import { timeout } from "@vswork/core/common/async.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { extUri } from "@vswork/core/common/resources.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import assert from 'assert';
 
-suite("BoundModelReferenceCollection", function () {
-  let col: BoundModelReferenceCollection;
+import { timeout } from '@vswork/core/common/async.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  setup(function () {
-    col = new BoundModelReferenceCollection(extUri, 15, 75);
-  });
+import { BoundModelReferenceCollection } from '../../../src/api/browser/mainThreadDocuments.js';
 
-  teardown(function () {
-    col.dispose();
-  });
+suite('BoundModelReferenceCollection', function () {
+    let col: BoundModelReferenceCollection;
 
-  ensureNoDisposablesAreLeakedInTestSuite();
-
-  test("max age", async function () {
-    let didDispose = false;
-
-    col.add(URI.parse("test://farboo"), {
-      object: {},
-      dispose() {
-        didDispose = true;
-      },
+    setup(function () {
+        col = new BoundModelReferenceCollection(extUri, 15, 75);
     });
 
-    await timeout(30);
-    assert.strictEqual(didDispose, true);
-  });
-
-  test("max size", function () {
-    const disposed: number[] = [];
-
-    col.add(
-      URI.parse("test://farboo"),
-      {
-        object: {},
-        dispose() {
-          disposed.push(0);
-        },
-      },
-      6,
-    );
-
-    col.add(
-      URI.parse("test://boofar"),
-      {
-        object: {},
-        dispose() {
-          disposed.push(1);
-        },
-      },
-      6,
-    );
-
-    col.add(
-      URI.parse("test://xxxxxxx"),
-      {
-        object: {},
-        dispose() {
-          disposed.push(2);
-        },
-      },
-      70,
-    );
-
-    assert.deepStrictEqual(disposed, [0, 1]);
-  });
-
-  test("max count", function () {
-    col.dispose();
-    col = new BoundModelReferenceCollection(extUri, 10000, 10000, 2);
-
-    const disposed: number[] = [];
-
-    col.add(URI.parse("test://xxxxxxx"), {
-      object: {},
-      dispose() {
-        disposed.push(0);
-      },
-    });
-    col.add(URI.parse("test://xxxxxxx"), {
-      object: {},
-      dispose() {
-        disposed.push(1);
-      },
-    });
-    col.add(URI.parse("test://xxxxxxx"), {
-      object: {},
-      dispose() {
-        disposed.push(2);
-      },
+    teardown(function () {
+        col.dispose();
     });
 
-    assert.deepStrictEqual(disposed, [0]);
-  });
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("dispose uri", function () {
-    let disposed: number[] = [];
+    test('max age', async function () {
+        let didDispose = false;
 
-    col.add(URI.parse("test:///farboo"), {
-      object: {},
-      dispose() {
-        disposed.push(0);
-      },
+        col.add(URI.parse('test://farboo'), {
+            object: {},
+            dispose() {
+                didDispose = true;
+            }
+        });
+
+        await timeout(30);
+        assert.strictEqual(didDispose, true);
     });
 
-    col.add(URI.parse("test:///boofar"), {
-      object: {},
-      dispose() {
-        disposed.push(1);
-      },
+    test('max size', function () {
+        const disposed: number[] = [];
+
+        col.add(
+            URI.parse('test://farboo'),
+            {
+                object: {},
+                dispose() {
+                    disposed.push(0);
+                }
+            },
+            6
+        );
+
+        col.add(
+            URI.parse('test://boofar'),
+            {
+                object: {},
+                dispose() {
+                    disposed.push(1);
+                }
+            },
+            6
+        );
+
+        col.add(
+            URI.parse('test://xxxxxxx'),
+            {
+                object: {},
+                dispose() {
+                    disposed.push(2);
+                }
+            },
+            70
+        );
+
+        assert.deepStrictEqual(disposed, [0, 1]);
     });
 
-    col.add(URI.parse("test:///boo/far1"), {
-      object: {},
-      dispose() {
-        disposed.push(2);
-      },
+    test('max count', function () {
+        col.dispose();
+        col = new BoundModelReferenceCollection(extUri, 10000, 10000, 2);
+
+        const disposed: number[] = [];
+
+        col.add(URI.parse('test://xxxxxxx'), {
+            object: {},
+            dispose() {
+                disposed.push(0);
+            }
+        });
+        col.add(URI.parse('test://xxxxxxx'), {
+            object: {},
+            dispose() {
+                disposed.push(1);
+            }
+        });
+        col.add(URI.parse('test://xxxxxxx'), {
+            object: {},
+            dispose() {
+                disposed.push(2);
+            }
+        });
+
+        assert.deepStrictEqual(disposed, [0]);
     });
 
-    col.add(URI.parse("test:///boo/far2"), {
-      object: {},
-      dispose() {
-        disposed.push(3);
-      },
+    test('dispose uri', function () {
+        let disposed: number[] = [];
+
+        col.add(URI.parse('test:///farboo'), {
+            object: {},
+            dispose() {
+                disposed.push(0);
+            }
+        });
+
+        col.add(URI.parse('test:///boofar'), {
+            object: {},
+            dispose() {
+                disposed.push(1);
+            }
+        });
+
+        col.add(URI.parse('test:///boo/far1'), {
+            object: {},
+            dispose() {
+                disposed.push(2);
+            }
+        });
+
+        col.add(URI.parse('test:///boo/far2'), {
+            object: {},
+            dispose() {
+                disposed.push(3);
+            }
+        });
+
+        col.add(URI.parse('test:///boo1/far'), {
+            object: {},
+            dispose() {
+                disposed.push(4);
+            }
+        });
+
+        col.remove(URI.parse('test:///unknown'));
+        assert.strictEqual(disposed.length, 0);
+
+        col.remove(URI.parse('test:///farboo'));
+        assert.deepStrictEqual(disposed, [0]);
+
+        disposed = [];
+
+        col.remove(URI.parse('test:///boo'));
+        assert.deepStrictEqual(disposed, [2, 3]);
     });
-
-    col.add(URI.parse("test:///boo1/far"), {
-      object: {},
-      dispose() {
-        disposed.push(4);
-      },
-    });
-
-    col.remove(URI.parse("test:///unknown"));
-    assert.strictEqual(disposed.length, 0);
-
-    col.remove(URI.parse("test:///farboo"));
-    assert.deepStrictEqual(disposed, [0]);
-
-    disposed = [];
-
-    col.remove(URI.parse("test:///boo"));
-    assert.deepStrictEqual(disposed, [2, 3]);
-  });
 });

@@ -3,51 +3,37 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import {
-  IWorkbenchContribution,
-  registerWorkbenchContribution2,
-  WorkbenchPhase,
-} from "@vswork/workbench/common/contributions.js";
-import {
-  ISessionEditorWorkingSetService,
-  SessionEditorWorkingSetService,
-} from "../common/sessionEditorWorkingSet.js";
-import { MobileLayoutController } from "./mobileSessionLayoutController.js";
+    IWorkbenchContribution,
+    registerWorkbenchContribution2,
+    WorkbenchPhase
+} from '@vswork/workbench/common/contributions.js';
 
-registerSingleton(
-  ISessionEditorWorkingSetService,
-  SessionEditorWorkingSetService,
-  InstantiationType.Delayed,
-);
+import { ISessionEditorWorkingSetService, SessionEditorWorkingSetService } from '../common/sessionEditorWorkingSet.js';
+import { MobileLayoutController } from './mobileSessionLayoutController.js';
+
+registerSingleton(ISessionEditorWorkingSetService, SessionEditorWorkingSetService, InstantiationType.Delayed);
 
 /**
  * Layout contribution of the mobile web entry point. The phone presentation is
  * declared by the entry point, so this always installs the
  * {@link MobileLayoutController}; there is no runtime platform or viewport check.
  */
-class MobileSessionsLayoutContribution
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.mobileSessionsLayoutContribution";
+class MobileSessionsLayoutContribution extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.mobileSessionsLayoutContribution';
 
-  constructor(
-    @IInstantiationService instantiationService: IInstantiationService,
-  ) {
-    super();
+    constructor(@IInstantiationService instantiationService: IInstantiationService) {
+        super();
 
-    this._register(instantiationService.createInstance(MobileLayoutController));
-  }
+        this._register(instantiationService.createInstance(MobileLayoutController));
+    }
 }
 
 registerWorkbenchContribution2(
-  MobileSessionsLayoutContribution.ID,
-  MobileSessionsLayoutContribution,
-  WorkbenchPhase.BlockRestore,
+    MobileSessionsLayoutContribution.ID,
+    MobileSessionsLayoutContribution,
+    WorkbenchPhase.BlockRestore
 );

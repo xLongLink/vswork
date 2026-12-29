@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 export type {
-  IAgentHostCompletionAction,
-  ICommandCompletionAttachmentMeta,
-  CompletionAttachmentMeta,
-} from "./vscode/agentCompletionAttachmentMeta.js";
+    IAgentHostCompletionAction,
+    ICommandCompletionAttachmentMeta,
+    CompletionAttachmentMeta
+} from './vscode/agentCompletionAttachmentMeta.js';
 export {
-  readCompletionAttachmentMeta,
-  toCommandCompletionAttachmentMeta,
-  getCompletionAction,
-  getCommandArgumentHint,
-  getCompletionDescription,
-  restoreLegacySkillAttachment,
-} from "./vscode/agentCompletionAttachmentMeta.js";
+    readCompletionAttachmentMeta,
+    toCommandCompletionAttachmentMeta,
+    getCompletionAction,
+    getCommandArgumentHint,
+    getCompletionDescription,
+    restoreLegacySkillAttachment
+} from './vscode/agentCompletionAttachmentMeta.js';

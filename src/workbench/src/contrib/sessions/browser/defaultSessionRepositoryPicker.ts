@@ -3,36 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { RepositoryPicker } from "../../chat/browser/agentSessions/repositoryPicker.js";
-import { ISessionRepositoryPicker } from "./sessionRepositoryPicker.js";
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+
+import { RepositoryPicker } from '../../chat/browser/agentSessions/repositoryPicker.js';
+import { ISessionRepositoryPicker } from './sessionRepositoryPicker.js';
 
 export class DefaultSessionRepositoryPicker implements ISessionRepositoryPicker {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  constructor(
-    @IInstantiationService
-    private readonly instantiationService: IInstantiationService,
-  ) {}
+    constructor(
+        @IInstantiationService
+        private readonly instantiationService: IInstantiationService
+    ) {}
 
-  async pickRepository(
-    getRepositories: (
-      query: string,
-      token: CancellationToken,
-    ) => Promise<readonly string[]>,
-    token: CancellationToken,
-  ): Promise<string | undefined> {
-    const store = new DisposableStore();
-    try {
-      const picker = store.add(
-        this.instantiationService.createInstance(RepositoryPicker),
-      );
-      return (await picker.pickRepository(getRepositories, undefined, token))
-        ?.repository;
-    } finally {
-      store.dispose();
+    async pickRepository(
+        getRepositories: (query: string, token: CancellationToken) => Promise<readonly string[]>,
+        token: CancellationToken
+    ): Promise<string | undefined> {
+        const store = new DisposableStore();
+        try {
+            const picker = store.add(this.instantiationService.createInstance(RepositoryPicker));
+            return (await picker.pickRepository(getRepositories, undefined, token))?.repository;
+        } finally {
+            store.dispose();
+        }
     }
-  }
 }

@@ -3,84 +3,76 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { IStringDictionary } from "@vswork/core/common/collections.js";
-import { FormattingOptions } from "@vswork/core/common/jsonFormatter.js";
-import { IChannel, IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { ISharedProcessService } from "@vswork/platform/ipc/electron-browser/services.js";
-import { IUserDataSyncUtilService } from "@vswork/platform/userDataSync/common/userDataSync.js";
-import { UserDataSyncUtilChannelContribution } from "../../../../src/contrib/userDataSync/electron-browser/userDataSyncUtilChannel.contribution.js";
+import assert from 'assert';
+
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { FormattingOptions } from '@vswork/core/common/jsonFormatter.js';
+import { IChannel, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { ISharedProcessService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { IUserDataSyncUtilService } from '@vswork/platform/userDataSync/common/userDataSync.js';
+
+import { UserDataSyncUtilChannelContribution } from '../../../../src/contrib/userDataSync/electron-browser/userDataSyncUtilChannel.contribution.js';
 
 class TestUserDataSyncUtilService implements IUserDataSyncUtilService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  resolveUserBindings(): Promise<IStringDictionary<string>> {
-    return Promise.resolve({});
-  }
+    resolveUserBindings(): Promise<IStringDictionary<string>> {
+        return Promise.resolve({});
+    }
 
-  resolveFormattingOptions(): Promise<FormattingOptions> {
-    return Promise.resolve({ eol: "\n", insertSpaces: true, tabSize: 4 });
-  }
+    resolveFormattingOptions(): Promise<FormattingOptions> {
+        return Promise.resolve({ eol: '\n', insertSpaces: true, tabSize: 4 });
+    }
 
-  resolveDefaultCoreIgnoredSettings(): Promise<string[]> {
-    return Promise.resolve(["editor.fontSize"]);
-  }
+    resolveDefaultCoreIgnoredSettings(): Promise<string[]> {
+        return Promise.resolve(['editor.fontSize']);
+    }
 }
 
 class RecordingSharedProcessService implements ISharedProcessService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  private channelRegistration:
-    { channelName: string; channel: IServerChannel<string> } | undefined;
+    private channelRegistration: { channelName: string; channel: IServerChannel<string> } | undefined;
 
-  get registration(): { channelName: string; channel: IServerChannel<string> } {
-    if (!this.channelRegistration) {
-      throw new Error("No channel was registered");
+    get registration(): { channelName: string; channel: IServerChannel<string> } {
+        if (!this.channelRegistration) {
+            throw new Error('No channel was registered');
+        }
+
+        return this.channelRegistration;
     }
 
-    return this.channelRegistration;
-  }
+    getChannel(): IChannel {
+        throw new Error('Not implemented');
+    }
 
-  getChannel(): IChannel {
-    throw new Error("Not implemented");
-  }
+    registerChannel(channelName: string, channel: IServerChannel<string>): void {
+        this.channelRegistration = { channelName, channel };
+    }
 
-  registerChannel(channelName: string, channel: IServerChannel<string>): void {
-    this.channelRegistration = { channelName, channel };
-  }
+    createRawConnection(): Promise<MessagePort> {
+        throw new Error('Not implemented');
+    }
 
-  createRawConnection(): Promise<MessagePort> {
-    throw new Error("Not implemented");
-  }
-
-  notifyRestored(): void {}
+    notifyRestored(): void {}
 }
 
-suite("UserDataSyncUtilChannelContribution", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+suite('UserDataSyncUtilChannelContribution', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("registers the user data sync utility channel", async () => {
-    const sharedProcessService = new RecordingSharedProcessService();
-    disposables.add(
-      new UserDataSyncUtilChannelContribution(
-        new TestUserDataSyncUtilService(),
-        sharedProcessService,
-      ),
-    );
+    test('registers the user data sync utility channel', async () => {
+        const sharedProcessService = new RecordingSharedProcessService();
+        disposables.add(
+            new UserDataSyncUtilChannelContribution(new TestUserDataSyncUtilService(), sharedProcessService)
+        );
 
-    const registration = sharedProcessService.registration;
-    const value = await registration.channel.call<string[]>(
-      "window:1",
-      "resolveDefaultCoreIgnoredSettings",
-    );
+        const registration = sharedProcessService.registration;
+        const value = await registration.channel.call<string[]>('window:1', 'resolveDefaultCoreIgnoredSettings');
 
-    assert.deepStrictEqual(
-      { channelName: registration.channelName, value },
-      {
-        channelName: "userDataSyncUtil",
-        value: ["editor.fontSize"],
-      },
-    );
-  });
+        assert.deepStrictEqual(
+            { channelName: registration.channelName, value },
+            { channelName: 'userDataSyncUtil', value: ['editor.fontSize'] }
+        );
+    });
 });

@@ -3,70 +3,55 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { $, getWindow } from "@vswork/core/browser/dom.js";
-import { mainWindow } from "@vswork/core/browser/window.js";
-import {
-  DisposableStore,
-  toDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { ILayoutService } from "@vswork/platform/layout/browser/layoutService.js";
-import { ChatEditorOverflowWidgetsHost } from "../../../../../src/contrib/chat/browser/widget/chatEditorOverflowWidgetsHost.js";
-import { registerTestIframe } from "@vswork/core/tests/browser/testWindow.js";
+import assert from 'assert';
 
-suite("ChatEditorOverflowWidgetsHost", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+import { $, getWindow } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { registerTestIframe } from '@vswork/core/tests/browser/testWindow.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
 
-  test("follows a chat that renders detached into the window that it shows in", () => {
-    const store = disposables.add(new DisposableStore());
-    const mainContainer = mainWindow.document.body.appendChild(
-      $(".monaco-workbench"),
-    );
-    store.add(toDisposable(() => mainContainer.remove()));
-    // The other window of a chat, such as a chat window.
-    const frame = mainWindow.document.body.appendChild(
-      $<HTMLIFrameElement>("iframe"),
-    );
-    store.add(toDisposable(() => frame.remove()));
-    store.add(registerTestIframe(frame));
-    const otherWindow = frame.contentWindow!;
-    const otherContainer = otherWindow.document.body.appendChild(
-      otherWindow.document.createElement("div"),
-    );
-    const layoutService = {
-      getContainer: (window: Window) =>
-        window === otherWindow ? otherContainer : mainContainer,
-    } as Pick<ILayoutService, "getContainer"> as ILayoutService;
+import { ChatEditorOverflowWidgetsHost } from '../../../../../src/contrib/chat/browser/widget/chatEditorOverflowWidgetsHost.js';
 
-    // The chat renders before its view attaches, as the view of an editor does.
-    const chat = $(".interactive-session");
-    const host = store.add(
-      new ChatEditorOverflowWidgetsHost(chat, layoutService),
-    );
-    const beforeAttached = host.element.parentElement === mainContainer;
-    host.update();
-    const whileDetached = host.element.parentElement === mainContainer;
+suite('ChatEditorOverflowWidgetsHost', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-    otherContainer.appendChild(chat);
-    host.update();
+    test('follows a chat that renders detached into the window that it shows in', () => {
+        const store = disposables.add(new DisposableStore());
+        const mainContainer = mainWindow.document.body.appendChild($('.monaco-workbench'));
+        store.add(toDisposable(() => mainContainer.remove()));
+        // The other window of a chat, such as a chat window.
+        const frame = mainWindow.document.body.appendChild($<HTMLIFrameElement>('iframe'));
+        store.add(toDisposable(() => frame.remove()));
+        store.add(registerTestIframe(frame));
+        const otherWindow = frame.contentWindow!;
+        const otherContainer = otherWindow.document.body.appendChild(otherWindow.document.createElement('div'));
+        const layoutService = {
+            getContainer: (window: Window) => (window === otherWindow ? otherContainer : mainContainer)
+        } as Pick<ILayoutService, 'getContainer'> as ILayoutService;
 
-    assert.deepStrictEqual(
-      {
-        beforeAttached,
-        whileDetached,
-        inOtherWindow: host.element.parentElement === otherContainer,
-        window: getWindow(host.element) === otherWindow,
-      },
-      {
-        beforeAttached: true,
-        whileDetached: true,
-        inOtherWindow: true,
-        window: true,
-      },
-    );
+        // The chat renders before its view attaches, as the view of an editor does.
+        const chat = $('.interactive-session');
+        const host = store.add(new ChatEditorOverflowWidgetsHost(chat, layoutService));
+        const beforeAttached = host.element.parentElement === mainContainer;
+        host.update();
+        const whileDetached = host.element.parentElement === mainContainer;
 
-    host.dispose();
-    assert.strictEqual(host.element.isConnected, false);
-  });
+        otherContainer.appendChild(chat);
+        host.update();
+
+        assert.deepStrictEqual(
+            {
+                beforeAttached,
+                whileDetached,
+                inOtherWindow: host.element.parentElement === otherContainer,
+                window: getWindow(host.element) === otherWindow
+            },
+            { beforeAttached: true, whileDetached: true, inOtherWindow: true, window: true }
+        );
+
+        host.dispose();
+        assert.strictEqual(host.element.isConnected, false);
+    });
 });

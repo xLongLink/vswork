@@ -3,66 +3,61 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Memento } from "./memento.js";
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import {
-  IThemeService,
-  Themable,
-} from "@vswork/platform/theme/common/themeService.js";
-import {
-  IStorageService,
-  IStorageValueChangeEvent,
-  StorageScope,
-  StorageTarget,
-} from "@vswork/platform/storage/common/storage.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { Event } from "@vswork/core/common/event.js";
+    IStorageService,
+    IStorageValueChangeEvent,
+    StorageScope,
+    StorageTarget
+} from '@vswork/platform/storage/common/storage.js';
+import { IThemeService, Themable } from '@vswork/platform/theme/common/themeService.js';
+
+import { Memento } from './memento.js';
 
 export class Component<MementoType extends object = object> extends Themable {
-  private readonly memento: Memento<MementoType>;
+    private readonly memento: Memento<MementoType>;
 
-  constructor(
-    private readonly id: string,
-    themeService: IThemeService,
-    storageService: IStorageService,
-  ) {
-    super(themeService);
+    constructor(
+        private readonly id: string,
+        themeService: IThemeService,
+        storageService: IStorageService
+    ) {
+        super(themeService);
 
-    this.memento = new Memento(this.id, storageService);
+        this.memento = new Memento(this.id, storageService);
 
-    this._register(
-      storageService.onWillSaveState(() => {
-        // Ask the component to persist state into the memento
-        this.saveState();
+        this._register(
+            storageService.onWillSaveState(() => {
+                // Ask the component to persist state into the memento
+                this.saveState();
 
-        // Then save the memento into storage
-        this.memento.saveMemento();
-      }),
-    );
-  }
+                // Then save the memento into storage
+                this.memento.saveMemento();
+            })
+        );
+    }
 
-  getId(): string {
-    return this.id;
-  }
+    getId(): string {
+        return this.id;
+    }
 
-  protected getMemento(
-    scope: StorageScope,
-    target: StorageTarget,
-  ): Partial<MementoType> {
-    return this.memento.getMemento(scope, target);
-  }
+    protected getMemento(scope: StorageScope, target: StorageTarget): Partial<MementoType> {
+        return this.memento.getMemento(scope, target);
+    }
 
-  protected reloadMemento(scope: StorageScope): void {
-    this.memento.reloadMemento(scope);
-  }
+    protected reloadMemento(scope: StorageScope): void {
+        this.memento.reloadMemento(scope);
+    }
 
-  protected onDidChangeMementoValue(
-    scope: StorageScope,
-    disposables: DisposableStore,
-  ): Event<IStorageValueChangeEvent> {
-    return this.memento.onDidChangeValue(scope, disposables);
-  }
+    protected onDidChangeMementoValue(
+        scope: StorageScope,
+        disposables: DisposableStore
+    ): Event<IStorageValueChangeEvent> {
+        return this.memento.onDidChangeValue(scope, disposables);
+    }
 
-  protected saveState(): void {
-    // Subclasses to implement for storing state
-  }
+    protected saveState(): void {
+        // Subclasses to implement for storing state
+    }
 }

@@ -3,74 +3,58 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
+import assert from 'assert';
+
+import { IContextMenuDelegate, IContextMenuProvider } from '../../../../src/browser/contextmenu.js';
+import { $ } from '../../../../src/browser/dom.js';
 import {
-  IContextMenuDelegate,
-  IContextMenuProvider,
-} from "../../../../src/browser/contextmenu.js";
-import { $ } from "../../../../src/browser/dom.js";
-import {
-  contextViewMenuCloseAnimation,
-  CONTEXT_VIEW_MENU_MOTION_CLASS,
-  IContextViewCloseAnimation,
-} from "../../../../src/browser/ui/contextview/contextview.js";
-import { DropdownMenu } from "../../../../src/browser/ui/dropdown/dropdown.js";
-import { toDisposable } from "../../../../src/common/lifecycle.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "../../../common/utils.js";
+    CONTEXT_VIEW_MENU_MOTION_CLASS,
+    contextViewMenuCloseAnimation,
+    IContextViewCloseAnimation
+} from '../../../../src/browser/ui/contextview/contextview.js';
+import { DropdownMenu } from '../../../../src/browser/ui/dropdown/dropdown.js';
+import { toDisposable } from '../../../../src/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
-suite("DropdownMenu", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+suite('DropdownMenu', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("applies menu motion by default and preserves overrides", () => {
-    const delegates: IContextMenuDelegate[] = [];
-    const contextMenuProvider: IContextMenuProvider = {
-      showContextMenu: (delegate) => delegates.push(delegate),
-    };
-    const customCloseAnimation: IContextViewCloseAnimation = {
-      className: "custom-closing",
-      duration: 42,
-    };
+    test('applies menu motion by default and preserves overrides', () => {
+        const delegates: IContextMenuDelegate[] = [];
+        const contextMenuProvider: IContextMenuProvider = { showContextMenu: (delegate) => delegates.push(delegate) };
+        const customCloseAnimation: IContextViewCloseAnimation = { className: 'custom-closing', duration: 42 };
 
-    const defaultContainer = $(".default");
-    disposables.add(toDisposable(() => defaultContainer.remove()));
-    disposables
-      .add(
-        new DropdownMenu(defaultContainer, {
-          contextMenuProvider,
-          actions: [],
-          menuClassName: "custom-menu",
-        }),
-      )
-      .show();
+        const defaultContainer = $('.default');
+        disposables.add(toDisposable(() => defaultContainer.remove()));
+        disposables
+            .add(new DropdownMenu(defaultContainer, { contextMenuProvider, actions: [], menuClassName: 'custom-menu' }))
+            .show();
 
-    const overriddenContainer = $(".overridden");
-    disposables.add(toDisposable(() => overriddenContainer.remove()));
-    disposables
-      .add(
-        new DropdownMenu(overriddenContainer, {
-          contextMenuProvider,
-          actions: [],
-          menuClassName: CONTEXT_VIEW_MENU_MOTION_CLASS,
-          closeAnimation: customCloseAnimation,
-        }),
-      )
-      .show();
+        const overriddenContainer = $('.overridden');
+        disposables.add(toDisposable(() => overriddenContainer.remove()));
+        disposables
+            .add(
+                new DropdownMenu(overriddenContainer, {
+                    contextMenuProvider,
+                    actions: [],
+                    menuClassName: CONTEXT_VIEW_MENU_MOTION_CLASS,
+                    closeAnimation: customCloseAnimation
+                })
+            )
+            .show();
 
-    assert.deepStrictEqual(
-      delegates.map((delegate) => ({
-        menuClassName: delegate.getMenuClassName?.(),
-        closeAnimation: delegate.closeAnimation,
-      })),
-      [
-        {
-          menuClassName: `custom-menu ${CONTEXT_VIEW_MENU_MOTION_CLASS}`,
-          closeAnimation: contextViewMenuCloseAnimation,
-        },
-        {
-          menuClassName: CONTEXT_VIEW_MENU_MOTION_CLASS,
-          closeAnimation: customCloseAnimation,
-        },
-      ],
-    );
-  });
+        assert.deepStrictEqual(
+            delegates.map((delegate) => ({
+                menuClassName: delegate.getMenuClassName?.(),
+                closeAnimation: delegate.closeAnimation
+            })),
+            [
+                {
+                    menuClassName: `custom-menu ${CONTEXT_VIEW_MENU_MOTION_CLASS}`,
+                    closeAnimation: contextViewMenuCloseAnimation
+                },
+                { menuClassName: CONTEXT_VIEW_MENU_MOTION_CLASS, closeAnimation: customCloseAnimation }
+            ]
+        );
+    });
 });

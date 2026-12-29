@@ -3,30 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { ICommandService } from "@vswork/platform/commands/common/commands.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
-import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
-import { logSettingExperimentTrigger } from "@vswork/platform/telemetry/common/experimentTrigger.js";
-import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
-import { ChatContextKeys } from "../../common/actions/chatContextKeys.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+
+import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import {
-  COPILOT_WALKTHROUGH_ID,
-  ILevelUpOpenOptions,
-  LEVEL_UP_ENABLED_SETTING_ID,
-  LevelUpOpenSource,
-  OPEN_LEVEL_UP_COMMAND_ID,
-} from "../../common/levelUp/levelUpEntryPoints.js";
+    COPILOT_WALKTHROUGH_ID,
+    ILevelUpOpenOptions,
+    LEVEL_UP_ENABLED_SETTING_ID,
+    LevelUpOpenSource,
+    OPEN_LEVEL_UP_COMMAND_ID
+} from '../../common/levelUp/levelUpEntryPoints.js';
 
 /**
  * Logs the trigger of the experiment that decides whether Level Up replaces the Copilot walkthrough, wherever walkthroughs
  * are listed, because the lists differ between the arms. Log it before listing them, in every arm.
  */
-export function logLevelUpWalkthroughTrigger(
-  telemetryService: ITelemetryService,
-): void {
-  logSettingExperimentTrigger(telemetryService, LEVEL_UP_ENABLED_SETTING_ID);
+export function logLevelUpWalkthroughTrigger(telemetryService: ITelemetryService): void {
+    logSettingExperimentTrigger(telemetryService, LEVEL_UP_ENABLED_SETTING_ID);
 }
 
 /**
@@ -36,29 +35,22 @@ export function logLevelUpWalkthroughTrigger(
  *
  * @returns Whether Level Up opens, in which case the walkthrough must not.
  */
-export function openLevelUpInsteadOfWalkthrough(
-  accessor: ServicesAccessor,
-  walkthroughId: string,
-): boolean {
-  if (walkthroughId !== COPILOT_WALKTHROUGH_ID) {
-    return false;
-  }
-  logLevelUpWalkthroughTrigger(accessor.get(ITelemetryService));
-  if (
-    !accessor
-      .get(IConfigurationService)
-      .getValue<boolean>(LEVEL_UP_ENABLED_SETTING_ID) ||
-    !accessor
-      .get(IContextKeyService)
-      .contextMatchesRules(ChatContextKeys.enabled)
-  ) {
-    return false;
-  }
-  accessor
-    .get(ICommandService)
-    .executeCommand(OPEN_LEVEL_UP_COMMAND_ID, {
-      source: LevelUpOpenSource.CopilotWalkthrough,
-    } satisfies ILevelUpOpenOptions)
-    .catch(onUnexpectedError);
-  return true;
+export function openLevelUpInsteadOfWalkthrough(accessor: ServicesAccessor, walkthroughId: string): boolean {
+    if (walkthroughId !== COPILOT_WALKTHROUGH_ID) {
+        return false;
+    }
+    logLevelUpWalkthroughTrigger(accessor.get(ITelemetryService));
+    if (
+        !accessor.get(IConfigurationService).getValue<boolean>(LEVEL_UP_ENABLED_SETTING_ID) ||
+        !accessor.get(IContextKeyService).contextMatchesRules(ChatContextKeys.enabled)
+    ) {
+        return false;
+    }
+    accessor
+        .get(ICommandService)
+        .executeCommand(OPEN_LEVEL_UP_COMMAND_ID, {
+            source: LevelUpOpenSource.CopilotWalkthrough
+        } satisfies ILevelUpOpenOptions)
+        .catch(onUnexpectedError);
+    return true;
 }

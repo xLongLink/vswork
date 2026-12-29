@@ -3,34 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { net } from "electron";
-import { Schemas } from "@vswork/core/common/network.js";
-import { ILogService } from "../../log/common/log.js";
+import { Schemas } from '@vswork/core/common/network.js';
+import { net } from 'electron';
 
-type RemoteResourceRequestHandler = (
-  request: GlobalRequest,
-) => Promise<GlobalResponse>;
+import { ILogService } from '../../log/common/log.js';
 
-export function createRemoteResourceRequestHandler(
-  logService: ILogService,
-): RemoteResourceRequestHandler {
-  return async (request) => {
-    try {
-      return await net.fetch(
-        request.url.replace(
-          `${Schemas.vscodeRemoteResource}:`,
-          `${Schemas.http}:`,
-        ),
-        {
-          method: request.method,
-          headers: request.headers,
-          body: request.body,
-          bypassCustomProtocolHandlers: true,
-        },
-      );
-    } catch (error) {
-      logService.warn("error loading remote resource", error);
-      return Response.error();
-    }
-  };
+type RemoteResourceRequestHandler = (request: GlobalRequest) => Promise<GlobalResponse>;
+
+export function createRemoteResourceRequestHandler(logService: ILogService): RemoteResourceRequestHandler {
+    return async (request) => {
+        try {
+            return await net.fetch(request.url.replace(`${Schemas.vscodeRemoteResource}:`, `${Schemas.http}:`), {
+                method: request.method,
+                headers: request.headers,
+                body: request.body,
+                bypassCustomProtocolHandlers: true
+            });
+        } catch (error) {
+            logService.warn('error loading remote resource', error);
+            return Response.error();
+        }
+    };
 }

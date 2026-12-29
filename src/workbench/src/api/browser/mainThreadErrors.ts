@@ -3,27 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  SerializedError,
-  onUnexpectedError,
-  transformErrorFromSerialization,
-} from "@vswork/core/common/errors.js";
-import { extHostNamedCustomer } from "../../services/extensions/common/extHostCustomers.js";
-import {
-  MainContext,
-  MainThreadErrorsShape,
-} from "../common/extHost.protocol.js";
+import { onUnexpectedError, SerializedError, transformErrorFromSerialization } from '@vswork/core/common/errors.js';
+
+import { extHostNamedCustomer } from '../../services/extensions/common/extHostCustomers.js';
+import { MainContext, MainThreadErrorsShape } from '../common/extHost.protocol.js';
 
 @extHostNamedCustomer(MainContext.MainThreadErrors)
 export class MainThreadErrors implements MainThreadErrorsShape {
-  dispose(): void {
-    //
-  }
-
-  $onUnexpectedError(err: unknown): void {
-    if ((err as SerializedError | undefined)?.$isError) {
-      err = transformErrorFromSerialization(err as SerializedError);
+    dispose(): void {
+        //
     }
-    onUnexpectedError(err);
-  }
+
+    $onUnexpectedError(err: unknown): void {
+        if ((err as SerializedError | undefined)?.$isError) {
+            err = transformErrorFromSerialization(err as SerializedError);
+        }
+        onUnexpectedError(err);
+    }
 }

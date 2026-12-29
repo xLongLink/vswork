@@ -3,25 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { IFeedbackPullRequest } from "@vswork/agents/common/meta/agentFeedbackAnnotations.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { IWorkbenchContribution } from "../../../../common/contributions.js";
-import { ICodeReviewService } from "../codeReviewService.js";
-import {
-  IAgentFeedbackChangeEvent,
-  IAgentFeedbackService,
-} from "../agentFeedback.js";
-import {
-  AgentFeedbackKind,
-  AgentFeedbackState,
-} from "../agentFeedbackModel.js";
+import { IFeedbackPullRequest } from '@vswork/agents/common/meta/agentFeedbackAnnotations.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+
+import { IWorkbenchContribution } from '../../../../common/contributions.js';
+import { IAgentFeedbackChangeEvent, IAgentFeedbackService } from '../agentFeedback.js';
+import { AgentFeedbackKind, AgentFeedbackState } from '../agentFeedbackModel.js';
+import { ICodeReviewService } from '../codeReviewService.js';
 
 interface ISeenPRComment {
-  readonly state: AgentFeedbackState;
-  readonly threadId: string;
-  readonly pullRequest: IFeedbackPullRequest | undefined;
+    readonly state: AgentFeedbackState;
+    readonly threadId: string;
+    readonly pullRequest: IFeedbackPullRequest | undefined;
 }
 
 /**
@@ -51,116 +46,84 @@ interface ISeenPRComment {
  *
  * Each thread is resolved at most once per session.
  */
-export class AgentFeedbackPRThreadResolverContribution
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.agentFeedbackPRThreadResolver";
+export class AgentFeedbackPRThreadResolverContribution extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.agentFeedbackPRThreadResolver';
 
-  /** Per session: last-seen PR-review comments by feedback id. */
-  private readonly _seenBySession = new Map<
-    string,
-    Map<string, ISeenPRComment>
-  >();
-  /** Per session: thread ids we have already requested resolution for. */
-  private readonly _requestedBySession = new Map<string, Set<string>>();
+    /** Per session: last-seen PR-review comments by feedback id. */
+    private readonly _seenBySession = new Map<string, Map<string, ISeenPRComment>>();
+    /** Per session: thread ids we have already requested resolution for. */
+    private readonly _requestedBySession = new Map<string, Set<string>>();
 
-  constructor(
-    @IAgentFeedbackService
-    private readonly _agentFeedbackService: IAgentFeedbackService,
-    @ICodeReviewService private readonly _codeReviewService: ICodeReviewService,
-    @ILogService private readonly _logService: ILogService,
-  ) {
-    super();
+    constructor(
+        @IAgentFeedbackService
+        private readonly _agentFeedbackService: IAgentFeedbackService,
+        @ICodeReviewService private readonly _codeReviewService: ICodeReviewService,
+        @ILogService private readonly _logService: ILogService
+    ) {
+        super();
 
-    this._register(
-      this._agentFeedbackService.onDidChangeFeedback((e) =>
-        this._onDidChangeFeedback(e),
-      ),
-    );
-  }
-
-  private _onDidChangeFeedback(e: IAgentFeedbackChangeEvent): void {
-    const key = e.sessionResource.toString();
-    const previous =
-      this._seenBySession.get(key) ?? new Map<string, ISeenPRComment>();
-    const next = new Map<string, ISeenPRComment>();
-    const threadsToResolve = new Map<
-      string,
-      IFeedbackPullRequest | undefined
-    >();
-
-    for (const item of e.feedbackItems) {
-      if (
-        item.kind !== AgentFeedbackKind.PRReview ||
-        !item.sourcePRReviewCommentId
-      ) {
-        continue;
-      }
-      const threadId = item.sourcePRReviewCommentId;
-      next.set(item.id, {
-        state: item.state,
-        threadId,
-        pullRequest: item.sourcePullRequest,
-      });
-
-      const before = previous.get(item.id);
-      // Resolve transition (requires a prior non-resolved observation).
-      if (
-        item.state === AgentFeedbackState.Resolved &&
-        before &&
-        before.state !== AgentFeedbackState.Resolved
-      ) {
-        threadsToResolve.set(threadId, item.sourcePullRequest);
-      }
+        this._register(this._agentFeedbackService.onDidChangeFeedback((e) => this._onDidChangeFeedback(e)));
     }
 
-    // Deletion of a previously submitted/resolved PR comment.
-    for (const [id, before] of previous) {
-      if (next.has(id)) {
-        continue;
-      }
-      if (
-        before.state === AgentFeedbackState.Submitted ||
-        before.state === AgentFeedbackState.Resolved
-      ) {
-        threadsToResolve.set(before.threadId, before.pullRequest);
-      }
+    private _onDidChangeFeedback(e: IAgentFeedbackChangeEvent): void {
+        const key = e.sessionResource.toString();
+        const previous = this._seenBySession.get(key) ?? new Map<string, ISeenPRComment>();
+        const next = new Map<string, ISeenPRComment>();
+        const threadsToResolve = new Map<string, IFeedbackPullRequest | undefined>();
+
+        for (const item of e.feedbackItems) {
+            if (item.kind !== AgentFeedbackKind.PRReview || !item.sourcePRReviewCommentId) {
+                continue;
+            }
+            const threadId = item.sourcePRReviewCommentId;
+            next.set(item.id, { state: item.state, threadId, pullRequest: item.sourcePullRequest });
+
+            const before = previous.get(item.id);
+            // Resolve transition (requires a prior non-resolved observation).
+            if (item.state === AgentFeedbackState.Resolved && before && before.state !== AgentFeedbackState.Resolved) {
+                threadsToResolve.set(threadId, item.sourcePullRequest);
+            }
+        }
+
+        // Deletion of a previously submitted/resolved PR comment.
+        for (const [id, before] of previous) {
+            if (next.has(id)) {
+                continue;
+            }
+            if (before.state === AgentFeedbackState.Submitted || before.state === AgentFeedbackState.Resolved) {
+                threadsToResolve.set(before.threadId, before.pullRequest);
+            }
+        }
+
+        this._seenBySession.set(key, next);
+
+        if (threadsToResolve.size === 0) {
+            return;
+        }
+
+        let requested = this._requestedBySession.get(key);
+        if (!requested) {
+            requested = new Set<string>();
+            this._requestedBySession.set(key, requested);
+        }
+        for (const [threadId, pullRequest] of threadsToResolve) {
+            if (requested.has(threadId)) {
+                continue;
+            }
+            requested.add(threadId);
+            this._resolveThread(e.sessionResource, threadId, pullRequest);
+        }
     }
 
-    this._seenBySession.set(key, next);
-
-    if (threadsToResolve.size === 0) {
-      return;
+    private _resolveThread(
+        sessionResource: URI,
+        threadId: string,
+        pullRequest: IFeedbackPullRequest | undefined
+    ): void {
+        this._codeReviewService
+            .resolvePRReviewThread(sessionResource, threadId, pullRequest)
+            .catch((err) =>
+                this._logService.warn('[AgentFeedback] Failed to resolve PR review thread on GitHub', threadId, err)
+            );
     }
-
-    let requested = this._requestedBySession.get(key);
-    if (!requested) {
-      requested = new Set<string>();
-      this._requestedBySession.set(key, requested);
-    }
-    for (const [threadId, pullRequest] of threadsToResolve) {
-      if (requested.has(threadId)) {
-        continue;
-      }
-      requested.add(threadId);
-      this._resolveThread(e.sessionResource, threadId, pullRequest);
-    }
-  }
-
-  private _resolveThread(
-    sessionResource: URI,
-    threadId: string,
-    pullRequest: IFeedbackPullRequest | undefined,
-  ): void {
-    this._codeReviewService
-      .resolvePRReviewThread(sessionResource, threadId, pullRequest)
-      .catch((err) =>
-        this._logService.warn(
-          "[AgentFeedback] Failed to resolve PR review thread on GitHub",
-          threadId,
-          err,
-        ),
-      );
-  }
 }

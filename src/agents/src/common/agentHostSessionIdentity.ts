@@ -3,46 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from "@vswork/core/common/uri.js";
-import { AgentSession } from "@vswork/platform/agentHost/common/agent.js";
+import { URI } from '@vswork/core/common/uri.js';
+import { AgentSession } from '@vswork/platform/agentHost/common/agent.js';
+import type { InitializeResult } from '@vswork/platform/agentHost/common/state/protocol/common/commands.js';
+import type { RootState } from '@vswork/platform/agentHost/common/state/sessionState.js';
+
+import { type ChatUriFormat, chatUriFormatOf, mintPeerChatUri } from './agentHostChatMinting.js';
 import {
-  isNativeAgentHost,
-  supportsAgentHostChatUris,
-  supportsAgentHostSessionUris,
-} from "./meta/agentHostSessionUrisMeta.js";
-import type { InitializeResult } from "@vswork/platform/agentHost/common/state/protocol/common/commands.js";
-import {
-  mintPeerChatUri,
-  type ChatUriFormat,
-  chatUriFormatOf,
-} from "./agentHostChatMinting.js";
-import type { RootState } from "@vswork/platform/agentHost/common/state/sessionState.js";
+    isNativeAgentHost,
+    supportsAgentHostChatUris,
+    supportsAgentHostSessionUris
+} from './meta/agentHostSessionUrisMeta.js';
 
 /** Workbench query parameter that selects a subagent chat inside an agent host session editor. */
-export const CHAT_SUBAGENT_RESOURCE_QUERY_PARAM = "subagentChatResource";
+export const CHAT_SUBAGENT_RESOURCE_QUERY_PARAM = 'subagentChatResource';
 
 /** Removes workbench chat selectors without rewriting the session's authority or other query fields. */
 export function getAgentHostSessionResource(resource: URI): URI {
-  const query = resource.query
-    .split("&")
-    .filter(
-      (part) => !part.startsWith(`${CHAT_SUBAGENT_RESOURCE_QUERY_PARAM}=`),
-    )
-    .join("&");
-  return resource.with({ query, fragment: "" });
+    const query = resource.query
+        .split('&')
+        .filter((part) => !part.startsWith(`${CHAT_SUBAGENT_RESOURCE_QUERY_PARAM}=`))
+        .join('&');
+    return resource.with({ query, fragment: '' });
 }
 
 /** Unmarked conforming hosts use AHP addressing; only a positively identified older native host needs legacy creation. */
 export function newAgentHostSessionUri(
-  provider: string,
-  id: string,
-  host: InitializeResult | undefined,
-  root?: RootState,
+    provider: string,
+    id: string,
+    host: InitializeResult | undefined,
+    root?: RootState
 ): URI {
-  const legacyNativeHost =
-    !host ||
-    (isNativeAgentHost(host, root) && !supportsAgentHostSessionUris(host));
-  return AgentSession.uri(legacyNativeHost ? provider : "ahp-session", id);
+    const legacyNativeHost = !host || (isNativeAgentHost(host, root) && !supportsAgentHostSessionUris(host));
+    return AgentSession.uri(legacyNativeHost ? provider : 'ahp-session', id);
 }
 
 /**
@@ -52,14 +45,14 @@ export function newAgentHostSessionUri(
  * (which may predate opaque chats and ignore the advertised default).
  */
 export function newAgentHostChatUri(
-  session: string,
-  advertisedDefaultChat: string | undefined,
-  host: InitializeResult | undefined,
-  root?: RootState,
+    session: string,
+    advertisedDefaultChat: string | undefined,
+    host: InitializeResult | undefined,
+    root?: RootState
 ): string {
-  const format: ChatUriFormat =
-    host && (supportsAgentHostChatUris(host) || !isNativeAgentHost(host, root))
-      ? chatUriFormatOf(advertisedDefaultChat)
-      : "shaped";
-  return mintPeerChatUri(format, session);
+    const format: ChatUriFormat =
+        host && (supportsAgentHostChatUris(host) || !isNativeAgentHost(host, root))
+            ? chatUriFormatOf(advertisedDefaultChat)
+            : 'shaped';
+    return mintPeerChatUri(format, session);
 }

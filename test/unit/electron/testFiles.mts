@@ -3,9 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { runtimePath } from "../../../build/shared/layout.ts";
-import { readFile } from "node:fs/promises";
-import { findFiles } from "../glob.mts";
+import { readFile } from 'node:fs/promises';
+
+import { runtimePath } from '../../../build/shared/layout.ts';
+import { findFiles } from '../glob.mts';
 
 /**
  * Finds the test files that a run of the Electron unit tests without `--run` loads, in the order in
@@ -16,30 +17,25 @@ import { findFiles } from "../glob.mts";
  * @returns the files, relative to `out`, and how many files `--runList` lists
  */
 export async function findTestFiles(
-  opts: { runGlob?: string; excludeRunGlob?: string; runList?: string },
-  out: string,
+    opts: { runGlob?: string; excludeRunGlob?: string; runList?: string },
+    out: string
 ): Promise<{ files: string[]; listed: number | undefined }> {
-  const pattern = opts.runGlob || "**/test/**/*.test.js";
-  let files = findFiles(pattern, out);
-  if (opts.excludeRunGlob) {
-    const excludedFiles = new Set(findFiles(opts.excludeRunGlob, out));
-    files = files.filter((file) => !excludedFiles.has(file));
-  }
-  if (!opts.runList) {
-    return { files, listed: undefined };
-  }
-  // --runList: the listed test files as compiled modules relative to the output folder (src/editor/src/a.test.ts is vs/editor/a.test.js)
-  const runList = new Set(
-    (await readFile(opts.runList, "utf8"))
-      .split(/\r?\n/)
-      .map((line) => line.trim().replace(/\\/g, "/"))
-      .filter((line) => line.length > 0)
-      .map((line) =>
-        runtimePath(line.replace(/^src\//, "")).replace(/\.ts$/, ".js"),
-      ),
-  );
-  return {
-    files: files.filter((file) => runList.has(file)),
-    listed: runList.size,
-  };
+    const pattern = opts.runGlob || '**/test/**/*.test.js';
+    let files = findFiles(pattern, out);
+    if (opts.excludeRunGlob) {
+        const excludedFiles = new Set(findFiles(opts.excludeRunGlob, out));
+        files = files.filter((file) => !excludedFiles.has(file));
+    }
+    if (!opts.runList) {
+        return { files, listed: undefined };
+    }
+    // --runList: the listed test files as compiled modules relative to the output folder (src/editor/src/a.test.ts is vs/editor/a.test.js)
+    const runList = new Set(
+        (await readFile(opts.runList, 'utf8'))
+            .split(/\r?\n/)
+            .map((line) => line.trim().replace(/\\/g, '/'))
+            .filter((line) => line.length > 0)
+            .map((line) => runtimePath(line.replace(/^src\//, '')).replace(/\.ts$/, '.js'))
+    );
+    return { files: files.filter((file) => runList.has(file)), listed: runList.size };
 }

@@ -3,89 +3,79 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toError } from "../common/errors.js";
-import { constants as FSConstants, promises as FSPromises } from "fs";
-import { join } from "../common/path.js";
-import { env } from "../common/process.js";
+import { constants as FSConstants, promises as FSPromises } from 'fs';
 
-const XDG_SESSION_TYPE = "XDG_SESSION_TYPE";
-const WAYLAND_DISPLAY = "WAYLAND_DISPLAY";
-const XDG_RUNTIME_DIR = "XDG_RUNTIME_DIR";
+import { toError } from '../common/errors.js';
+import { join } from '../common/path.js';
+import { env } from '../common/process.js';
 
-const DisplayProtocolType = {
-  Wayland: "wayland",
-  XWayland: "xwayland",
-  X11: "x11",
-  Unknown: "unknown",
-} as const;
-type DisplayProtocolType =
-  (typeof DisplayProtocolType)[keyof typeof DisplayProtocolType];
+const XDG_SESSION_TYPE = 'XDG_SESSION_TYPE';
+const WAYLAND_DISPLAY = 'WAYLAND_DISPLAY';
+const XDG_RUNTIME_DIR = 'XDG_RUNTIME_DIR';
 
-export async function getDisplayProtocol(
-  errorLogger: (error: string | Error) => void,
-): Promise<DisplayProtocolType> {
-  const xdgSessionType = env[XDG_SESSION_TYPE];
+const DisplayProtocolType = { Wayland: 'wayland', XWayland: 'xwayland', X11: 'x11', Unknown: 'unknown' } as const;
+type DisplayProtocolType = (typeof DisplayProtocolType)[keyof typeof DisplayProtocolType];
 
-  if (xdgSessionType) {
-    // If XDG_SESSION_TYPE is set, return its value if it's either 'wayland' or 'x11'.
-    // We assume that any value other than 'wayland' or 'x11' is an error or unexpected,
-    // hence 'unknown' is returned.
-    return xdgSessionType === DisplayProtocolType.Wayland ||
-      xdgSessionType === DisplayProtocolType.X11
-      ? xdgSessionType
-      : DisplayProtocolType.Unknown;
-  } else {
-    const waylandDisplay = env[WAYLAND_DISPLAY];
+export async function getDisplayProtocol(errorLogger: (error: string | Error) => void): Promise<DisplayProtocolType> {
+    const xdgSessionType = env[XDG_SESSION_TYPE];
 
-    if (!waylandDisplay) {
-      // If WAYLAND_DISPLAY is empty, then the session is x11.
-      return DisplayProtocolType.X11;
+    if (xdgSessionType) {
+        // If XDG_SESSION_TYPE is set, return its value if it's either 'wayland' or 'x11'.
+        // We assume that any value other than 'wayland' or 'x11' is an error or unexpected,
+        // hence 'unknown' is returned.
+        return xdgSessionType === DisplayProtocolType.Wayland || xdgSessionType === DisplayProtocolType.X11
+            ? xdgSessionType
+            : DisplayProtocolType.Unknown;
     } else {
-      const xdgRuntimeDir = env[XDG_RUNTIME_DIR];
+        const waylandDisplay = env[WAYLAND_DISPLAY];
 
-      if (!xdgRuntimeDir) {
-        // If XDG_RUNTIME_DIR is empty, then the session can only be guessed.
-        return DisplayProtocolType.Unknown;
-      } else {
-        // Check for the presence of the file $XDG_RUNTIME_DIR/wayland-0.
-        const waylandServerPipe = join(xdgRuntimeDir, "wayland-0");
+        if (!waylandDisplay) {
+            // If WAYLAND_DISPLAY is empty, then the session is x11.
+            return DisplayProtocolType.X11;
+        } else {
+            const xdgRuntimeDir = env[XDG_RUNTIME_DIR];
 
-        try {
-          await FSPromises.access(waylandServerPipe, FSConstants.R_OK);
+            if (!xdgRuntimeDir) {
+                // If XDG_RUNTIME_DIR is empty, then the session can only be guessed.
+                return DisplayProtocolType.Unknown;
+            } else {
+                // Check for the presence of the file $XDG_RUNTIME_DIR/wayland-0.
+                const waylandServerPipe = join(xdgRuntimeDir, 'wayland-0');
 
-          // If the file exists, then the session is wayland.
-          return DisplayProtocolType.Wayland;
-        } catch (err) {
-          // If the file does not exist or an error occurs, we guess 'unknown'
-          // since WAYLAND_DISPLAY was set but no wayland-0 pipe could be confirmed.
-          errorLogger(toError(err));
-          return DisplayProtocolType.Unknown;
+                try {
+                    await FSPromises.access(waylandServerPipe, FSConstants.R_OK);
+
+                    // If the file exists, then the session is wayland.
+                    return DisplayProtocolType.Wayland;
+                } catch (err) {
+                    // If the file does not exist or an error occurs, we guess 'unknown'
+                    // since WAYLAND_DISPLAY was set but no wayland-0 pipe could be confirmed.
+                    errorLogger(toError(err));
+                    return DisplayProtocolType.Unknown;
+                }
+            }
         }
-      }
     }
-  }
 }
 
 export function getCodeDisplayProtocol(
-  displayProtocol: DisplayProtocolType,
-  ozonePlatform: string | undefined,
+    displayProtocol: DisplayProtocolType,
+    ozonePlatform: string | undefined
 ): DisplayProtocolType {
-  if (!ozonePlatform) {
-    return displayProtocol === DisplayProtocolType.Wayland
-      ? DisplayProtocolType.XWayland
-      : DisplayProtocolType.X11;
-  } else {
-    switch (ozonePlatform) {
-      case "auto":
-        return displayProtocol;
-      case "x11":
-        return displayProtocol === DisplayProtocolType.Wayland
-          ? DisplayProtocolType.XWayland
-          : DisplayProtocolType.X11;
-      case "wayland":
-        return DisplayProtocolType.Wayland;
-      default:
-        return DisplayProtocolType.Unknown;
+    if (!ozonePlatform) {
+        return displayProtocol === DisplayProtocolType.Wayland ? DisplayProtocolType.XWayland : DisplayProtocolType.X11;
+    } else {
+        switch (ozonePlatform) {
+            case 'auto':
+                return displayProtocol;
+            case 'x11':
+                return displayProtocol === DisplayProtocolType.Wayland
+                    ? DisplayProtocolType.XWayland
+                    : DisplayProtocolType.X11;
+            case 'wayland':
+                return DisplayProtocolType.Wayland;
+            default:
+                return DisplayProtocolType.Unknown;
+        }
     }
-  }
 }

@@ -3,56 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as assert from "assert";
-import * as sinon from "sinon";
-import * as vscode from "vscode";
-import { suggestNativePreview } from "../../ui/suggestNativePreview";
+import * as assert from 'assert';
 
-suite("Suggest TypeScript 7 preview", () => {
-  teardown(() => sinon.restore());
+import * as sinon from 'sinon';
+import * as vscode from 'vscode';
 
-  test("does not show when there is no active editor", async () => {
-    const showInformationMessage = sinon.stub(
-      vscode.window,
-      "showInformationMessage",
-    );
-    sinon.stub(vscode.window, "activeTextEditor").get(() => undefined);
+import { suggestNativePreview } from '../../ui/suggestNativePreview';
 
-    await suggestNativePreview(undefined!, undefined!, undefined!);
-    assert.strictEqual(showInformationMessage.callCount, 0);
-  });
+suite('Suggest TypeScript 7 preview', () => {
+    teardown(() => sinon.restore());
 
-  test("does not show for a JSON active editor", async () => {
-    const showInformationMessage = sinon.stub(
-      vscode.window,
-      "showInformationMessage",
-    );
-    const document = await vscode.workspace.openTextDocument({
-      language: "json",
-      content: "{}",
+    test('does not show when there is no active editor', async () => {
+        const showInformationMessage = sinon.stub(vscode.window, 'showInformationMessage');
+        sinon.stub(vscode.window, 'activeTextEditor').get(() => undefined);
+
+        await suggestNativePreview(undefined!, undefined!, undefined!);
+        assert.strictEqual(showInformationMessage.callCount, 0);
     });
-    sinon
-      .stub(vscode.window, "activeTextEditor")
-      .get(() => ({ document }) as vscode.TextEditor);
 
-    await suggestNativePreview(undefined!, undefined!, undefined!);
-    assert.strictEqual(showInformationMessage.callCount, 0);
-  });
+    test('does not show for a JSON active editor', async () => {
+        const showInformationMessage = sinon.stub(vscode.window, 'showInformationMessage');
+        const document = await vscode.workspace.openTextDocument({ language: 'json', content: '{}' });
+        sinon.stub(vscode.window, 'activeTextEditor').get(() => ({ document }) as vscode.TextEditor);
 
-  test("does not show for a JavaScript active editor", async () => {
-    const showInformationMessage = sinon.stub(
-      vscode.window,
-      "showInformationMessage",
-    );
-    const document = await vscode.workspace.openTextDocument({
-      language: "javascript",
-      content: "",
+        await suggestNativePreview(undefined!, undefined!, undefined!);
+        assert.strictEqual(showInformationMessage.callCount, 0);
     });
-    sinon
-      .stub(vscode.window, "activeTextEditor")
-      .get(() => ({ document }) as vscode.TextEditor);
 
-    await suggestNativePreview(undefined!, undefined!, undefined!);
-    assert.strictEqual(showInformationMessage.callCount, 0);
-  });
+    test('does not show for a JavaScript active editor', async () => {
+        const showInformationMessage = sinon.stub(vscode.window, 'showInformationMessage');
+        const document = await vscode.workspace.openTextDocument({ language: 'javascript', content: '' });
+        sinon.stub(vscode.window, 'activeTextEditor').get(() => ({ document }) as vscode.TextEditor);
+
+        await suggestNativePreview(undefined!, undefined!, undefined!);
+        assert.strictEqual(showInformationMessage.callCount, 0);
+    });
 });

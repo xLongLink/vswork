@@ -3,39 +3,41 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { AgentWorkbenchLayout } from "@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js";
-import { getSessionsWorkbenchLayout } from "../../src/browser/workbenchFactory.js";
-import { MobileWorkbench } from "../../src/browser/mobile/mobileWorkbench.js";
+import assert from 'assert';
 
-suite("Sessions Workbench Factory", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 
-  test("retains mobile layout without a setting", () => {
-    assert.deepStrictEqual(
-      [
-        getSessionsWorkbenchLayout(390, { isWeb: true, isMobile: true }),
-        getSessionsWorkbenchLayout(640, { isWeb: true, isMobile: true }),
-        getSessionsWorkbenchLayout(390, { isWeb: true, isMobile: false }),
-        getSessionsWorkbenchLayout(390, { isWeb: false, isMobile: true }),
-      ],
-      [
-        AgentWorkbenchLayout.Mobile,
-        AgentWorkbenchLayout.Desktop,
-        AgentWorkbenchLayout.Desktop,
-        AgentWorkbenchLayout.Desktop,
-      ],
-    );
-  });
+import { MobileWorkbench } from '../../src/browser/mobile/mobileWorkbench.js';
+import { getSessionsWorkbenchLayout } from '../../src/browser/workbenchFactory.js';
 
-  test("the experimental entry keeps the mobile workbench kind on desktop-sized hosts", () => {
-    assert.deepStrictEqual(
-      [
-        getSessionsWorkbenchLayout(1200, { isWeb: true, isMobile: false }),
-        MobileWorkbench.prototype.agentWorkbenchLayout,
-      ],
-      [AgentWorkbenchLayout.Desktop, AgentWorkbenchLayout.Mobile],
-    );
-  });
+suite('Sessions Workbench Factory', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('retains mobile layout without a setting', () => {
+        assert.deepStrictEqual(
+            [
+                getSessionsWorkbenchLayout(390, { isWeb: true, isMobile: true }),
+                getSessionsWorkbenchLayout(640, { isWeb: true, isMobile: true }),
+                getSessionsWorkbenchLayout(390, { isWeb: true, isMobile: false }),
+                getSessionsWorkbenchLayout(390, { isWeb: false, isMobile: true })
+            ],
+            [
+                AgentWorkbenchLayout.Mobile,
+                AgentWorkbenchLayout.Desktop,
+                AgentWorkbenchLayout.Desktop,
+                AgentWorkbenchLayout.Desktop
+            ]
+        );
+    });
+
+    test('the experimental entry keeps the mobile workbench kind on desktop-sized hosts', () => {
+        assert.deepStrictEqual(
+            [
+                getSessionsWorkbenchLayout(1200, { isWeb: true, isMobile: false }),
+                MobileWorkbench.prototype.agentWorkbenchLayout
+            ],
+            [AgentWorkbenchLayout.Desktop, AgentWorkbenchLayout.Mobile]
+        );
+    });
 });

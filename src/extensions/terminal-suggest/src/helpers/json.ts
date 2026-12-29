@@ -4,23 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
 export function record(value: unknown): Record<string, unknown> {
-  return isRecord(value) ? value : {};
+    return isRecord(value) ? value : {};
 }
 
 export function records(value: unknown): Record<string, unknown>[] {
-  return Array.isArray(value) ? value.filter(isRecord) : [];
+    return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 
 export function strings(value: unknown): string[] {
-  return Array.isArray(value)
-    ? value.filter((item: unknown) => typeof item === "string")
-    : [];
+    return Array.isArray(value) ? value.filter((item: unknown) => typeof item === 'string') : [];
 }
 
 export function text(value: unknown): string | undefined {
-  return typeof value === "string" ? value : undefined;
+    return typeof value === 'string' ? value : undefined;
 }

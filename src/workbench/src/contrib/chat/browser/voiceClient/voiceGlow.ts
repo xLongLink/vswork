@@ -13,23 +13,17 @@
  * testable.
  */
 
-import { Color, HSLA } from "@vswork/core/common/color.js";
-import { inputBackground } from "@vswork/platform/theme/common/colors/inputColors.js";
-import { IColorTheme } from "@vswork/platform/theme/common/themeService.js";
-import {
-  chatVoiceGlowBaseColor,
-  chatVoiceListeningGlow,
-} from "../../common/widget/chatColors.js";
+import { Color, HSLA } from '@vswork/core/common/color.js';
+import { inputBackground } from '@vswork/platform/theme/common/colors/inputColors.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+
+import { chatVoiceGlowBaseColor, chatVoiceListeningGlow } from '../../common/widget/chatColors.js';
 
 /**
  * Whether the connected voice input owns a visible surface.
  */
-export function shouldRenderVoiceInputGlow(
-  connected: boolean,
-  active: boolean,
-  ownsVoice: boolean,
-): boolean {
-  return connected && active && ownsVoice;
+export function shouldRenderVoiceInputGlow(connected: boolean, active: boolean, ownsVoice: boolean): boolean {
+    return connected && active && ownsVoice;
 }
 
 /**
@@ -38,70 +32,64 @@ export function shouldRenderVoiceInputGlow(
  * `dataArray` is a ref-cell reused across frames, lazily sized to the bin count.
  */
 export function readVoiceGlowIntensity(
-  analyser: AnalyserNode | null,
-  dataArray: { value: Uint8Array | undefined },
+    analyser: AnalyserNode | null,
+    dataArray: { value: Uint8Array | undefined }
 ): number {
-  if (!analyser) {
-    return 0.3;
-  }
-  if (
-    !dataArray.value ||
-    dataArray.value.length !== analyser.frequencyBinCount
-  ) {
-    dataArray.value = new Uint8Array(analyser.frequencyBinCount);
-  }
-  analyser.getByteFrequencyData(dataArray.value as Uint8Array<ArrayBuffer>);
-  let sum = 0;
-  for (let i = 0; i < dataArray.value.length; i++) {
-    sum += dataArray.value[i];
-  }
-  return Math.min(1, sum / dataArray.value.length / 80);
+    if (!analyser) {
+        return 0.3;
+    }
+    if (!dataArray.value || dataArray.value.length !== analyser.frequencyBinCount) {
+        dataArray.value = new Uint8Array(analyser.frequencyBinCount);
+    }
+    analyser.getByteFrequencyData(dataArray.value as Uint8Array<ArrayBuffer>);
+    let sum = 0;
+    for (let i = 0; i < dataArray.value.length; i++) {
+        sum += dataArray.value[i];
+    }
+    return Math.min(1, sum / dataArray.value.length / 80);
 }
 
 // --- Theme-derived colors ------------------------------------------------
 
 /** Resolved accents shared by all connected voice states. */
 export interface IVoiceGlowColors {
-  readonly listening: Color;
-  readonly speaking: Color;
-  readonly background: Color;
+    readonly listening: Color;
+    readonly speaking: Color;
+    readonly background: Color;
 }
 
 /** The historical hardcoded accent, used when no theme color resolves. */
-const VOICE_GLOW_FALLBACK = Color.fromHex("#58A6FF");
+const VOICE_GLOW_FALLBACK = Color.fromHex('#58A6FF');
 
 /**
  * Blue accents used before theme colors are resolved.
  */
 export const DEFAULT_VOICE_GLOW_COLORS: IVoiceGlowColors = {
-  listening: VOICE_GLOW_FALLBACK,
-  speaking: VOICE_GLOW_FALLBACK,
-  background: Color.fromHex("#3C3C3C"),
+    listening: VOICE_GLOW_FALLBACK,
+    speaking: VOICE_GLOW_FALLBACK,
+    background: Color.fromHex('#3C3C3C')
 };
 
 /**
  * Resolve the shared listening/speaking accent from the active theme.
  */
-export function resolveVoiceGlowColors(
-  theme: Pick<IColorTheme, "getColor">,
-): IVoiceGlowColors {
-  const base = theme.getColor(chatVoiceGlowBaseColor) ?? VOICE_GLOW_FALLBACK;
-  const accent = theme.getColor(chatVoiceListeningGlow) ?? base;
-  return {
-    listening: accent,
-    speaking: accent,
-    background:
-      theme.getColor(inputBackground) ?? DEFAULT_VOICE_GLOW_COLORS.background,
-  };
+export function resolveVoiceGlowColors(theme: Pick<IColorTheme, 'getColor'>): IVoiceGlowColors {
+    const base = theme.getColor(chatVoiceGlowBaseColor) ?? VOICE_GLOW_FALLBACK;
+    const accent = theme.getColor(chatVoiceListeningGlow) ?? base;
+    return {
+        listening: accent,
+        speaking: accent,
+        background: theme.getColor(inputBackground) ?? DEFAULT_VOICE_GLOW_COLORS.background
+    };
 }
 
 // --- The rim accent ----------------------------------------------------------
 
 /** Which of the two talking states a rim is showing. */
-export type VoiceRimMood = "cool" | "warm";
+export type VoiceRimMood = 'cool' | 'warm';
 
 /** Whether the surrounding surface is light or dark. */
-export type GlowThemeKind = "light" | "dark";
+export type GlowThemeKind = 'light' | 'dark';
 
 /** Saturation (%) bounds for an active rim. */
 const RIM_SAT_MIN = 70;
@@ -112,10 +100,7 @@ const RIM_SAT_MAX = 96;
  * more lightness than the cool one to read at the same weight, since a
  * blue-violet edge sits darker than a cyan one at equal lightness.
  */
-const RIM_LIGHTNESS = {
-  dark: { cool: 56, warm: 72 },
-  light: { cool: 72, warm: 72 },
-} as const;
+const RIM_LIGHTNESS = { dark: { cool: 56, warm: 72 }, light: { cool: 72, warm: 72 } } as const;
 
 /**
  * The rim reads a touch off the raw accent: a hair of teal on the cool side keeps
@@ -134,34 +119,33 @@ const RIM_HUE_SHIFT = { cool: -10, warm: 7 } as const;
  * color whichever feature opened it.
  */
 export function resolveVoiceRimAccent(
-  accent: Color,
-  mood: VoiceRimMood,
-  theme: GlowThemeKind,
-  background?: Color,
+    accent: Color,
+    mood: VoiceRimMood,
+    theme: GlowThemeKind,
+    background?: Color
 ): IVoiceRimAccent {
-  const { h, s } = accent.hsla;
-  const tuned = new Color(
-    new HSLA(
-      (h + RIM_HUE_SHIFT[mood] + 360) % 360,
-      Math.min(RIM_SAT_MAX, Math.max(RIM_SAT_MIN, s * 100)) / 100,
-      RIM_LIGHTNESS[theme][mood] / 100,
-      1,
-    ),
-  );
-  const contrasted = (
-    background ??
-    (theme === "light" ? Color.white : DEFAULT_VOICE_GLOW_COLORS.background)
-  ).ensureConstrast(tuned, 3);
-  return {
-    hue: contrasted.hsla.h,
-    saturation: Math.round(contrasted.hsla.s * 100),
-    lightness: Math.round(contrasted.hsla.l * 100),
-  };
+    const { h, s } = accent.hsla;
+    const tuned = new Color(
+        new HSLA(
+            (h + RIM_HUE_SHIFT[mood] + 360) % 360,
+            Math.min(RIM_SAT_MAX, Math.max(RIM_SAT_MIN, s * 100)) / 100,
+            RIM_LIGHTNESS[theme][mood] / 100,
+            1
+        )
+    );
+    const contrasted = (
+        background ?? (theme === 'light' ? Color.white : DEFAULT_VOICE_GLOW_COLORS.background)
+    ).ensureConstrast(tuned, 3);
+    return {
+        hue: contrasted.hsla.h,
+        saturation: Math.round(contrasted.hsla.s * 100),
+        lightness: Math.round(contrasted.hsla.l * 100)
+    };
 }
 
 /** The HSL parts a rim paints with, as resolved by {@link resolveVoiceRimAccent}. */
 export interface IVoiceRimAccent {
-  readonly hue: number;
-  readonly saturation: number;
-  readonly lightness: number;
+    readonly hue: number;
+    readonly saturation: number;
+    readonly lightness: number;
 }

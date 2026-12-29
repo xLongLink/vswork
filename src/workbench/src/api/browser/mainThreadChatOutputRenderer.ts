@@ -3,95 +3,86 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
-import { URI, UriComponents } from "@vswork/core/common/uri.js";
-import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { IChatOutputRendererService } from "../../contrib/chat/browser/chatOutputItemRenderer.js";
-import { IExtHostContext } from "../../services/extensions/common/extHostCustomers.js";
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+
+import { IChatOutputRendererService } from '../../contrib/chat/browser/chatOutputItemRenderer.js';
+import { IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import {
-  ExtHostChatOutputRendererShape,
-  ExtHostContext,
-  MainThreadChatOutputRendererShape,
-} from "../common/extHost.protocol.js";
-import { MainThreadWebviews } from "./mainThreadWebviews.js";
+    ExtHostChatOutputRendererShape,
+    ExtHostContext,
+    MainThreadChatOutputRendererShape
+} from '../common/extHost.protocol.js';
+import { MainThreadWebviews } from './mainThreadWebviews.js';
 
-export class MainThreadChatOutputRenderer
-  extends Disposable
-  implements MainThreadChatOutputRendererShape
-{
-  private readonly _proxy: ExtHostChatOutputRendererShape;
+export class MainThreadChatOutputRenderer extends Disposable implements MainThreadChatOutputRendererShape {
+    private readonly _proxy: ExtHostChatOutputRendererShape;
 
-  private _webviewHandlePool = 0;
+    private _webviewHandlePool = 0;
 
-  private readonly registeredRenderers = new Map<
-    /* viewType */ string,
-    IDisposable
-  >();
+    private readonly registeredRenderers = new Map</* viewType */ string, IDisposable>();
 
-  constructor(
-    extHostContext: IExtHostContext,
-    private readonly _mainThreadWebview: MainThreadWebviews,
-    @IChatOutputRendererService
-    private readonly _rendererService: IChatOutputRendererService,
-    @ILogService private readonly _logService: ILogService,
-  ) {
-    super();
-    this._proxy = extHostContext.getProxy(
-      ExtHostContext.ExtHostChatOutputRenderer,
-    );
-  }
-
-  override dispose(): void {
-    super.dispose();
-
-    this.registeredRenderers.forEach((disposable) => disposable.dispose());
-    this.registeredRenderers.clear();
-  }
-
-  $registerChatOutputRenderer(
-    viewType: string,
-    extensionId: ExtensionIdentifier,
-    extensionLocation: UriComponents,
-  ): void {
-    const existingRegistration = this.registeredRenderers.get(viewType);
-    if (existingRegistration) {
-      this._logService.warn(
-        `Re-registering chat output renderer for view type '${viewType}' from extension '${extensionId.value}'.`,
-      );
-      existingRegistration.dispose();
+    constructor(
+        extHostContext: IExtHostContext,
+        private readonly _mainThreadWebview: MainThreadWebviews,
+        @IChatOutputRendererService
+        private readonly _rendererService: IChatOutputRendererService,
+        @ILogService private readonly _logService: ILogService
+    ) {
+        super();
+        this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostChatOutputRenderer);
     }
 
-    const disposable = this._rendererService.registerRenderer(
-      viewType,
-      {
-        renderOutputPart: async (mime, data, webview, context, token) => {
-          const webviewHandle = `chat-output-${++this._webviewHandlePool}`;
+    override dispose(): void {
+        super.dispose();
 
-          this._mainThreadWebview.addWebview(webviewHandle, webview, {
-            serializeBuffersForPostMessage: true,
-          });
+        this.registeredRenderers.forEach((disposable) => disposable.dispose());
+        this.registeredRenderers.clear();
+    }
 
-          return this._proxy.$renderChatOutput(
+    $registerChatOutputRenderer(
+        viewType: string,
+        extensionId: ExtensionIdentifier,
+        extensionLocation: UriComponents
+    ): void {
+        const existingRegistration = this.registeredRenderers.get(viewType);
+        if (existingRegistration) {
+            this._logService.warn(
+                `Re-registering chat output renderer for view type '${viewType}' from extension '${extensionId.value}'.`
+            );
+            existingRegistration.dispose();
+        }
+
+        const disposable = this._rendererService.registerRenderer(
             viewType,
-            mime,
-            VSBuffer.wrap(data),
-            webviewHandle,
-            context,
-            token,
-          );
-        },
-      },
-      {
-        extension: { id: extensionId, location: URI.revive(extensionLocation) },
-      },
-    );
-    this.registeredRenderers.set(viewType, disposable);
-  }
+            {
+                renderOutputPart: async (mime, data, webview, context, token) => {
+                    const webviewHandle = `chat-output-${++this._webviewHandlePool}`;
 
-  $unregisterChatOutputRenderer(viewType: string): void {
-    this.registeredRenderers.get(viewType)?.dispose();
-    this.registeredRenderers.delete(viewType);
-  }
+                    this._mainThreadWebview.addWebview(webviewHandle, webview, {
+                        serializeBuffersForPostMessage: true
+                    });
+
+                    return this._proxy.$renderChatOutput(
+                        viewType,
+                        mime,
+                        VSBuffer.wrap(data),
+                        webviewHandle,
+                        context,
+                        token
+                    );
+                }
+            },
+            { extension: { id: extensionId, location: URI.revive(extensionLocation) } }
+        );
+        this.registeredRenderers.set(viewType, disposable);
+    }
+
+    $unregisterChatOutputRenderer(viewType: string): void {
+        this.registeredRenderers.get(viewType)?.dispose();
+        this.registeredRenderers.delete(viewType);
+    }
 }

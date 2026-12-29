@@ -3,12 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from "@vswork/core/browser/dom.js";
-import { InputBox } from "@vswork/core/browser/ui/inputbox/inputBox.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { defaultInputBoxStyles } from "@vswork/platform/theme/browser/defaultStyles.js";
-import { IChatToolInvocation } from "../../../../common/chatService/chatService.js";
-import { IToolConfirmationFeedback } from "../../../../common/tools/languageModelToolsService.js";
+import * as dom from '@vswork/core/browser/dom.js';
+import { InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { defaultInputBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+
+import { IChatToolInvocation } from '../../../../common/chatService/chatService.js';
+import { IToolConfirmationFeedback } from '../../../../common/tools/languageModelToolsService.js';
 
 let descriptionIdPool = 0;
 
@@ -18,43 +19,36 @@ let descriptionIdPool = 0;
  * a re-render keeps it, and it is never persisted with the chat.
  */
 export function renderToolConfirmationFeedback(
-  store: DisposableStore,
-  toolInvocation: IChatToolInvocation,
-  feedback: IToolConfirmationFeedback,
+    store: DisposableStore,
+    toolInvocation: IChatToolInvocation,
+    feedback: IToolConfirmationFeedback
 ): HTMLElement {
-  const container = dom.$(".chat-confirmation-feedback");
-  // The input is named by the same text, so the visible label is not announced twice.
-  dom.append(
-    container,
-    dom.$(
-      ".chat-confirmation-feedback-label",
-      { "aria-hidden": "true" },
-      feedback.label,
-    ),
-  );
-  const inputBox = store.add(
-    new InputBox(container, undefined, {
-      ariaLabel: feedback.label,
-      placeholder: feedback.placeholder,
-      inputBoxStyles: defaultInputBoxStyles,
-    }),
-  );
-  inputBox.value = toolInvocation.confirmationFeedback ?? "";
-  store.add(
-    inputBox.onDidChange((value) => {
-      toolInvocation.confirmationFeedback = value;
-    }),
-  );
-  if (feedback.description) {
-    const description = dom.append(
-      container,
-      dom.$(
-        ".chat-confirmation-feedback-description",
-        { id: `chat-confirmation-feedback-description-${descriptionIdPool++}` },
-        feedback.description,
-      ),
+    const container = dom.$('.chat-confirmation-feedback');
+    // The input is named by the same text, so the visible label is not announced twice.
+    dom.append(container, dom.$('.chat-confirmation-feedback-label', { 'aria-hidden': 'true' }, feedback.label));
+    const inputBox = store.add(
+        new InputBox(container, undefined, {
+            ariaLabel: feedback.label,
+            placeholder: feedback.placeholder,
+            inputBoxStyles: defaultInputBoxStyles
+        })
     );
-    inputBox.inputElement.setAttribute("aria-describedby", description.id);
-  }
-  return container;
+    inputBox.value = toolInvocation.confirmationFeedback ?? '';
+    store.add(
+        inputBox.onDidChange((value) => {
+            toolInvocation.confirmationFeedback = value;
+        })
+    );
+    if (feedback.description) {
+        const description = dom.append(
+            container,
+            dom.$(
+                '.chat-confirmation-feedback-description',
+                { id: `chat-confirmation-feedback-description-${descriptionIdPool++}` },
+                feedback.description
+            )
+        );
+        inputBox.inputElement.setAttribute('aria-describedby', description.id);
+    }
+    return container;
 }

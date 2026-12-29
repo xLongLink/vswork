@@ -3,18 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
-export const IAgentHostSessionWorkingDirectoryResolver =
-  createDecorator<IAgentHostSessionWorkingDirectoryResolver>(
-    "agentHostSessionWorkingDirectoryResolver",
-  );
+export const IAgentHostSessionWorkingDirectoryResolver = createDecorator<IAgentHostSessionWorkingDirectoryResolver>(
+    'agentHostSessionWorkingDirectoryResolver'
+);
 
 /**
  * A resolved working directory, or `null` when the session type has decided that
@@ -25,92 +21,78 @@ export type RequestedWorkingDirectory = URI | null | undefined;
 
 /** How a new session that works in several folders is created. */
 export interface IAgentHostSessionCreation {
-  /** The folders the session is created in, its working directory first, in the client's URI space. */
-  readonly workingDirectories: readonly URI[];
-  /** Metadata the session is created with, such as the workspace configuration it is created in. */
-  readonly metadata: Record<string, unknown> | undefined;
+    /** The folders the session is created in, its working directory first, in the client's URI space. */
+    readonly workingDirectories: readonly URI[];
+    /** Metadata the session is created with, such as the workspace configuration it is created in. */
+    readonly metadata: Record<string, unknown> | undefined;
 }
 
 export interface IAgentHostSessionWorkingDirectoryResolver {
-  readonly _serviceBrand: undefined;
-  registerResolver(
-    sessionType: string,
-    resolver: (sessionResource: URI) => RequestedWorkingDirectory,
-    isNewSession?: (sessionResource: URI) => boolean,
-    resolveCreation?: (
-      sessionResource: URI,
-    ) => IAgentHostSessionCreation | undefined,
-  ): IDisposable;
-  /** The working directory a session type resolved, if any. */
-  resolve(sessionResource: URI): URI | undefined;
-  /** Like {@link resolve}, but preserves an explicit `null` meaning the host chooses. */
-  resolveRequested(sessionResource: URI): RequestedWorkingDirectory;
-  isNewSession(sessionResource: URI): boolean;
-  /**
-   * How a new session of several folders, or of a workspace, is created, when it is not created ahead of its first
-   * request; `undefined` for a session of one folder outside a workspace.
-   */
-  resolveCreation(sessionResource: URI): IAgentHostSessionCreation | undefined;
+    readonly _serviceBrand: undefined;
+    registerResolver(
+        sessionType: string,
+        resolver: (sessionResource: URI) => RequestedWorkingDirectory,
+        isNewSession?: (sessionResource: URI) => boolean,
+        resolveCreation?: (sessionResource: URI) => IAgentHostSessionCreation | undefined
+    ): IDisposable;
+    /** The working directory a session type resolved, if any. */
+    resolve(sessionResource: URI): URI | undefined;
+    /** Like {@link resolve}, but preserves an explicit `null` meaning the host chooses. */
+    resolveRequested(sessionResource: URI): RequestedWorkingDirectory;
+    isNewSession(sessionResource: URI): boolean;
+    /**
+     * How a new session of several folders, or of a workspace, is created, when it is not created ahead of its first
+     * request; `undefined` for a session of one folder outside a workspace.
+     */
+    resolveCreation(sessionResource: URI): IAgentHostSessionCreation | undefined;
 }
 
 class AgentHostSessionWorkingDirectoryResolver implements IAgentHostSessionWorkingDirectoryResolver {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  private readonly _resolvers = new Map<
-    string,
-    {
-      readonly resolve: (sessionResource: URI) => RequestedWorkingDirectory;
-      readonly isNewSession?: (sessionResource: URI) => boolean;
-      readonly resolveCreation?: (
-        sessionResource: URI,
-      ) => IAgentHostSessionCreation | undefined;
+    private readonly _resolvers = new Map<
+        string,
+        {
+            readonly resolve: (sessionResource: URI) => RequestedWorkingDirectory;
+            readonly isNewSession?: (sessionResource: URI) => boolean;
+            readonly resolveCreation?: (sessionResource: URI) => IAgentHostSessionCreation | undefined;
+        }
+    >();
+
+    registerResolver(
+        sessionType: string,
+        resolver: (sessionResource: URI) => RequestedWorkingDirectory,
+        isNewSession?: (sessionResource: URI) => boolean,
+        resolveCreation?: (sessionResource: URI) => IAgentHostSessionCreation | undefined
+    ): IDisposable {
+        const entry = { resolve: resolver, isNewSession, resolveCreation };
+        this._resolvers.set(sessionType, entry);
+        return toDisposable(() => {
+            if (this._resolvers.get(sessionType) === entry) {
+                this._resolvers.delete(sessionType);
+            }
+        });
     }
-  >();
 
-  registerResolver(
-    sessionType: string,
-    resolver: (sessionResource: URI) => RequestedWorkingDirectory,
-    isNewSession?: (sessionResource: URI) => boolean,
-    resolveCreation?: (
-      sessionResource: URI,
-    ) => IAgentHostSessionCreation | undefined,
-  ): IDisposable {
-    const entry = { resolve: resolver, isNewSession, resolveCreation };
-    this._resolvers.set(sessionType, entry);
-    return toDisposable(() => {
-      if (this._resolvers.get(sessionType) === entry) {
-        this._resolvers.delete(sessionType);
-      }
-    });
-  }
+    resolve(sessionResource: URI): URI | undefined {
+        return this.resolveRequested(sessionResource) ?? undefined;
+    }
 
-  resolve(sessionResource: URI): URI | undefined {
-    return this.resolveRequested(sessionResource) ?? undefined;
-  }
+    resolveRequested(sessionResource: URI): RequestedWorkingDirectory {
+        return this._resolvers.get(sessionResource.scheme)?.resolve(sessionResource);
+    }
 
-  resolveRequested(sessionResource: URI): RequestedWorkingDirectory {
-    return this._resolvers
-      .get(sessionResource.scheme)
-      ?.resolve(sessionResource);
-  }
+    isNewSession(sessionResource: URI): boolean {
+        return this._resolvers.get(sessionResource.scheme)?.isNewSession?.(sessionResource) ?? false;
+    }
 
-  isNewSession(sessionResource: URI): boolean {
-    return (
-      this._resolvers
-        .get(sessionResource.scheme)
-        ?.isNewSession?.(sessionResource) ?? false
-    );
-  }
-
-  resolveCreation(sessionResource: URI): IAgentHostSessionCreation | undefined {
-    return this._resolvers
-      .get(sessionResource.scheme)
-      ?.resolveCreation?.(sessionResource);
-  }
+    resolveCreation(sessionResource: URI): IAgentHostSessionCreation | undefined {
+        return this._resolvers.get(sessionResource.scheme)?.resolveCreation?.(sessionResource);
+    }
 }
 
 registerSingleton(
-  IAgentHostSessionWorkingDirectoryResolver,
-  AgentHostSessionWorkingDirectoryResolver,
-  InstantiationType.Delayed,
+    IAgentHostSessionWorkingDirectoryResolver,
+    AgentHostSessionWorkingDirectoryResolver,
+    InstantiationType.Delayed
 );

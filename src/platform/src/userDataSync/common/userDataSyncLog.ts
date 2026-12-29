@@ -3,64 +3,52 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { joinPath } from "@vswork/core/common/resources.js";
-import { localize } from "@vswork/core/nls.js";
-import { IEnvironmentService } from "../../environment/common/environment.js";
-import {
-  AbstractLogger,
-  ILogger,
-  ILoggerService,
-} from "../../log/common/log.js";
-import {
-  IUserDataSyncLogService,
-  USER_DATA_SYNC_LOG_ID,
-} from "./userDataSync.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
 
-export class UserDataSyncLogService
-  extends AbstractLogger
-  implements IUserDataSyncLogService
-{
-  declare readonly _serviceBrand: undefined;
-  private readonly logger: ILogger;
+import { IEnvironmentService } from '../../environment/common/environment.js';
+import { AbstractLogger, ILogger, ILoggerService } from '../../log/common/log.js';
+import { IUserDataSyncLogService, USER_DATA_SYNC_LOG_ID } from './userDataSync.js';
 
-  constructor(
-    @ILoggerService loggerService: ILoggerService,
-    @IEnvironmentService environmentService: IEnvironmentService,
-  ) {
-    super();
-    this.logger = this._register(
-      loggerService.createLogger(
-        joinPath(environmentService.logsHome, `${USER_DATA_SYNC_LOG_ID}.log`),
-        {
-          id: USER_DATA_SYNC_LOG_ID,
-          name: localize("userDataSyncLog", "Settings Sync"),
-        },
-      ),
-    );
-  }
+export class UserDataSyncLogService extends AbstractLogger implements IUserDataSyncLogService {
+    declare readonly _serviceBrand: undefined;
+    private readonly logger: ILogger;
 
-  trace(message: string, ...args: unknown[]): void {
-    this.logger.trace(message, ...args);
-  }
+    constructor(
+        @ILoggerService loggerService: ILoggerService,
+        @IEnvironmentService environmentService: IEnvironmentService
+    ) {
+        super();
+        this.logger = this._register(
+            loggerService.createLogger(joinPath(environmentService.logsHome, `${USER_DATA_SYNC_LOG_ID}.log`), {
+                id: USER_DATA_SYNC_LOG_ID,
+                name: localize('userDataSyncLog', 'Settings Sync')
+            })
+        );
+    }
 
-  debug(message: string, ...args: unknown[]): void {
-    this.logger.debug(message, ...args);
-  }
+    trace(message: string, ...args: unknown[]): void {
+        this.logger.trace(message, ...args);
+    }
 
-  info(message: string, ...args: unknown[]): void {
-    this.logger.info(message, ...args);
-  }
+    debug(message: string, ...args: unknown[]): void {
+        this.logger.debug(message, ...args);
+    }
 
-  warn(message: string, ...args: unknown[]): void {
-    this.logger.warn(message, ...args);
-  }
+    info(message: string, ...args: unknown[]): void {
+        this.logger.info(message, ...args);
+    }
 
-  error(message: string | Error, ...args: unknown[]): void {
-    this.logger.error(message, ...args);
-  }
+    warn(message: string, ...args: unknown[]): void {
+        this.logger.warn(message, ...args);
+    }
 
-  flush(): void {
-    Promise.resolve(this.logger.flush()).catch(onUnexpectedError);
-  }
+    error(message: string | Error, ...args: unknown[]): void {
+        this.logger.error(message, ...args);
+    }
+
+    flush(): void {
+        Promise.resolve(this.logger.flush()).catch(onUnexpectedError);
+    }
 }

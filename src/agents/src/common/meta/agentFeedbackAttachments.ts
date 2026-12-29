@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 export type {
-  IAgentFeedbackAttachmentMetadata,
-  IAgentFeedbackAttachmentItemMetadata,
-} from "./vscode/agentFeedbackAttachments.js";
+    IAgentFeedbackAttachmentMetadata,
+    IAgentFeedbackAttachmentItemMetadata
+} from './vscode/agentFeedbackAttachments.js';
 export {
-  AgentFeedbackAttachmentDisplayKind,
-  AgentFeedbackAttachmentMetadataKey,
-  isAgentFeedbackAttachment,
-  isAgentFeedbackAnnotationsAttachment,
-  renderAgentFeedbackAnnotationsAttachment,
-  getAgentFeedbackAttachmentMetadata,
-} from "./vscode/agentFeedbackAttachments.js";
+    AgentFeedbackAttachmentDisplayKind,
+    AgentFeedbackAttachmentMetadataKey,
+    isAgentFeedbackAttachment,
+    isAgentFeedbackAnnotationsAttachment,
+    renderAgentFeedbackAnnotationsAttachment,
+    getAgentFeedbackAttachmentMetadata
+} from './vscode/agentFeedbackAttachments.js';

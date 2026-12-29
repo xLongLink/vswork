@@ -3,110 +3,96 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { illegalArgument } from "@vswork/core/common/errors.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { registerAction2 } from "@vswork/platform/actions/common/actions.js";
-import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { illegalArgument } from '@vswork/core/common/errors.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+
 import {
-  EditorContributionInstantiation,
-  registerEditorAction,
-  registerEditorContribution,
-} from "../../../browser/editorExtensions.js";
-import { registerEditorFeature } from "../../../common/editorFeatures.js";
-import { IColorPresentation } from "../../../common/languages.js";
-import { HoverParticipantRegistry } from "../../hover/browser/hoverTypes.js";
+    EditorContributionInstantiation,
+    registerEditorAction,
+    registerEditorContribution
+} from '../../../browser/editorExtensions.js';
+import { Range } from '../../../common/core/range.js';
+import { registerEditorFeature } from '../../../common/editorFeatures.js';
+import { IColorPresentation } from '../../../common/languages.js';
+import { HoverParticipantRegistry } from '../../hover/browser/hoverTypes.js';
 import {
-  _findColorData,
-  _setupColorCommand,
-  ColorPresentationsCollector,
-  ExtColorDataCollector,
-  IExtColorData,
-} from "./color.js";
-import { ColorDetector } from "./colorDetector.js";
-import { DefaultDocumentColorProviderFeature } from "./defaultDocumentColorProvider.js";
-import { HoverColorPickerContribution } from "./hoverColorPicker/hoverColorPickerContribution.js";
-import { HoverColorPickerParticipant } from "./hoverColorPicker/hoverColorPickerParticipant.js";
+    _findColorData,
+    _setupColorCommand,
+    ColorPresentationsCollector,
+    ExtColorDataCollector,
+    IExtColorData
+} from './color.js';
+import { ColorDetector } from './colorDetector.js';
+import { DefaultDocumentColorProviderFeature } from './defaultDocumentColorProvider.js';
+import { HoverColorPickerContribution } from './hoverColorPicker/hoverColorPickerContribution.js';
+import { HoverColorPickerParticipant } from './hoverColorPicker/hoverColorPickerParticipant.js';
 import {
-  HideStandaloneColorPicker,
-  InsertColorWithStandaloneColorPicker,
-  ShowOrFocusStandaloneColorPicker,
-} from "./standaloneColorPicker/standaloneColorPickerActions.js";
-import { StandaloneColorPickerController } from "./standaloneColorPicker/standaloneColorPickerController.js";
-import { Range } from "../../../common/core/range.js";
+    HideStandaloneColorPicker,
+    InsertColorWithStandaloneColorPicker,
+    ShowOrFocusStandaloneColorPicker
+} from './standaloneColorPicker/standaloneColorPickerActions.js';
+import { StandaloneColorPickerController } from './standaloneColorPicker/standaloneColorPickerController.js';
 
 registerEditorAction(HideStandaloneColorPicker);
 registerEditorAction(InsertColorWithStandaloneColorPicker);
 registerAction2(ShowOrFocusStandaloneColorPicker);
 
 registerEditorContribution(
-  HoverColorPickerContribution.ID,
-  HoverColorPickerContribution,
-  EditorContributionInstantiation.BeforeFirstInteraction,
+    HoverColorPickerContribution.ID,
+    HoverColorPickerContribution,
+    EditorContributionInstantiation.BeforeFirstInteraction
 );
 registerEditorContribution(
-  StandaloneColorPickerController.ID,
-  StandaloneColorPickerController,
-  EditorContributionInstantiation.AfterFirstRender,
+    StandaloneColorPickerController.ID,
+    StandaloneColorPickerController,
+    EditorContributionInstantiation.AfterFirstRender
 );
-registerEditorContribution(
-  ColorDetector.ID,
-  ColorDetector,
-  EditorContributionInstantiation.AfterFirstRender,
-);
+registerEditorContribution(ColorDetector.ID, ColorDetector, EditorContributionInstantiation.AfterFirstRender);
 registerEditorFeature(DefaultDocumentColorProviderFeature);
 
 HoverParticipantRegistry.register(HoverColorPickerParticipant);
 
-CommandsRegistry.registerCommand(
-  "_executeDocumentColorProvider",
-  function (accessor, ...args) {
+CommandsRegistry.registerCommand('_executeDocumentColorProvider', function (accessor, ...args) {
     const [resource] = args;
     if (!(resource instanceof URI)) {
-      throw illegalArgument();
+        throw illegalArgument();
     }
-    const { model, colorProviderRegistry, defaultColorDecoratorsEnablement } =
-      _setupColorCommand(accessor, resource);
+    const { model, colorProviderRegistry, defaultColorDecoratorsEnablement } = _setupColorCommand(accessor, resource);
     return _findColorData<IExtColorData>(
-      new ExtColorDataCollector(),
-      colorProviderRegistry,
-      model,
-      CancellationToken.None,
-      defaultColorDecoratorsEnablement,
+        new ExtColorDataCollector(),
+        colorProviderRegistry,
+        model,
+        CancellationToken.None,
+        defaultColorDecoratorsEnablement
     );
-  },
-);
+});
 
-CommandsRegistry.registerCommand(
-  "_executeColorPresentationProvider",
-  function (accessor, ...args) {
+CommandsRegistry.registerCommand('_executeColorPresentationProvider', function (accessor, ...args) {
     const [color, context] = args;
     if (!context) {
-      return;
+        return;
     }
 
     const { uri, range } = context as { uri?: unknown; range?: unknown };
     if (
-      !(uri instanceof URI) ||
-      !Array.isArray(color) ||
-      color.length !== 4 ||
-      !color.every((channel: unknown) => typeof channel === "number") ||
-      !Range.isIRange(range)
+        !(uri instanceof URI) ||
+        !Array.isArray(color) ||
+        color.length !== 4 ||
+        !color.every((channel: unknown) => typeof channel === 'number') ||
+        !Range.isIRange(range)
     ) {
-      throw illegalArgument();
+        throw illegalArgument();
     }
-    const { model, colorProviderRegistry, defaultColorDecoratorsEnablement } =
-      _setupColorCommand(accessor, uri);
+    const { model, colorProviderRegistry, defaultColorDecoratorsEnablement } = _setupColorCommand(accessor, uri);
     const [red, green, blue, alpha] = color;
     return _findColorData<IColorPresentation>(
-      new ColorPresentationsCollector({
-        range: range,
-        color: { red, green, blue, alpha },
-      }),
-      colorProviderRegistry,
-      model,
-      CancellationToken.None,
-      defaultColorDecoratorsEnablement,
+        new ColorPresentationsCollector({ range: range, color: { red, green, blue, alpha } }),
+        colorProviderRegistry,
+        model,
+        CancellationToken.None,
+        defaultColorDecoratorsEnablement
     );
-  },
-);
+});

@@ -5,54 +5,42 @@
 
 // Shared agent color tokens for both workbenches and component fixtures.
 
-import { localize } from "@vswork/core/nls.js";
-import { Color } from "@vswork/core/common/color.js";
+import { Color } from '@vswork/core/common/color.js';
+import { localize } from '@vswork/core/nls.js';
+import { contrastBorder, focusBorder } from '@vswork/platform/theme/common/colorRegistry.js';
+import { foreground } from '@vswork/platform/theme/common/colors/baseColors.js';
 import {
-  darken,
-  lighten,
-  registerColor,
-  transparent,
-} from "@vswork/platform/theme/common/colorUtils.js";
+    editorBackground,
+    editorWarningForeground,
+    editorWidgetBackground,
+    editorWidgetBorder,
+    toolbarHoverBackground
+} from '@vswork/platform/theme/common/colors/editorColors.js';
 import {
-  contrastBorder,
-  focusBorder,
-} from "@vswork/platform/theme/common/colorRegistry.js";
+    buttonBackground,
+    buttonSecondaryBorder,
+    inputBackground,
+    inputBorder,
+    inputForeground,
+    inputPlaceholderForeground
+} from '@vswork/platform/theme/common/colors/inputColors.js';
+import { listWarningForeground } from '@vswork/platform/theme/common/colors/listColors.js';
+import { darken, lighten, registerColor, transparent } from '@vswork/platform/theme/common/colorUtils.js';
+
 import {
-  editorWidgetBackground,
-  editorWidgetBorder,
-  editorBackground,
-  editorWarningForeground,
-  toolbarHoverBackground,
-} from "@vswork/platform/theme/common/colors/editorColors.js";
-import { foreground } from "@vswork/platform/theme/common/colors/baseColors.js";
-import {
-  buttonBackground,
-  buttonSecondaryBorder,
-  inputBackground,
-  inputBorder,
-  inputForeground,
-  inputPlaceholderForeground,
-} from "@vswork/platform/theme/common/colors/inputColors.js";
-import { listWarningForeground } from "@vswork/platform/theme/common/colors/listColors.js";
-import {
-  ACTIVITY_BAR_BADGE_BACKGROUND,
-  ACTIVITY_BAR_BADGE_FOREGROUND,
-  SIDE_BAR_BACKGROUND,
-  SIDE_BAR_FOREGROUND,
-} from "./theme.js";
+    ACTIVITY_BAR_BADGE_BACKGROUND,
+    ACTIVITY_BAR_BADGE_FOREGROUND,
+    SIDE_BAR_BACKGROUND,
+    SIDE_BAR_FOREGROUND
+} from './theme.js';
 
 export const agentSessionNeedsInputForeground = registerColor(
-  "agentSessionNeedsInput.foreground",
-  {
-    dark: listWarningForeground,
-    light: "#B36B00",
-    hcDark: editorWarningForeground,
-    hcLight: "#806600",
-  },
-  localize(
-    "agentSessionNeedsInput.foreground",
-    "Foreground color of agent session indicators that need input, including row markers in high contrast themes.",
-  ),
+    'agentSessionNeedsInput.foreground',
+    { dark: listWarningForeground, light: '#B36B00', hcDark: editorWarningForeground, hcLight: '#806600' },
+    localize(
+        'agentSessionNeedsInput.foreground',
+        'Foreground color of agent session indicators that need input, including row markers in high contrast themes.'
+    )
 );
 
 // ============================================================================
@@ -60,17 +48,9 @@ export const agentSessionNeedsInputForeground = registerColor(
 // ============================================================================
 
 export const agentsBackground = registerColor(
-  "agents.background",
-  {
-    dark: editorBackground,
-    light: SIDE_BAR_BACKGROUND,
-    hcDark: editorBackground,
-    hcLight: editorBackground,
-  },
-  localize(
-    "agents.background",
-    "Background color of the agent sessions window shell and gradient base.",
-  ),
+    'agents.background',
+    { dark: editorBackground, light: SIDE_BAR_BACKGROUND, hcDark: editorBackground, hcLight: editorBackground },
+    localize('agents.background', 'Background color of the agent sessions window shell and gradient base.')
 );
 
 // ============================================================================
@@ -78,85 +58,71 @@ export const agentsBackground = registerColor(
 // ============================================================================
 
 export const agentsPanelBackground = registerColor(
-  "agentsPanel.background",
-  {
-    dark: SIDE_BAR_BACKGROUND,
-    light: editorBackground,
-    hcDark: SIDE_BAR_BACKGROUND,
-    hcLight: SIDE_BAR_BACKGROUND,
-  },
-  localize(
-    "agentsPanel.background",
-    "Background color of the card panels (chat, files, terminal) in the agent sessions window.",
-  ),
+    'agentsPanel.background',
+    { dark: SIDE_BAR_BACKGROUND, light: editorBackground, hcDark: SIDE_BAR_BACKGROUND, hcLight: SIDE_BAR_BACKGROUND },
+    localize(
+        'agentsPanel.background',
+        'Background color of the card panels (chat, files, terminal) in the agent sessions window.'
+    )
 );
 
 export const agentsDetailBackground = registerColor(
-  "agentsDetail.background",
-  editorBackground,
-  localize(
-    "agentsDetail.background",
-    "Background color of the docked details pane in the agent sessions window.",
-  ),
+    'agentsDetail.background',
+    editorBackground,
+    localize('agentsDetail.background', 'Background color of the docked details pane in the agent sessions window.')
 );
 
 export const agentsPanelForeground = registerColor(
-  "agentsPanel.foreground",
-  SIDE_BAR_FOREGROUND,
-  localize(
-    "agentsPanel.foreground",
-    "Foreground color of the card panels (chat, files, terminal) in the agent sessions window.",
-  ),
+    'agentsPanel.foreground',
+    SIDE_BAR_FOREGROUND,
+    localize(
+        'agentsPanel.foreground',
+        'Foreground color of the card panels (chat, files, terminal) in the agent sessions window.'
+    )
 );
 
 export const agentsPanelBorder = registerColor(
-  "agentsPanel.border",
-  {
-    dark: transparent(foreground, 0.15),
-    light: transparent(foreground, 0.15),
-    hcDark: contrastBorder,
-    hcLight: contrastBorder,
-  },
-  localize(
-    "agentsPanel.border",
-    "Border color of the card panels (chat, files, terminal) in the agent sessions window.",
-  ),
+    'agentsPanel.border',
+    {
+        dark: transparent(foreground, 0.15),
+        light: transparent(foreground, 0.15),
+        hcDark: contrastBorder,
+        hcLight: contrastBorder
+    },
+    localize(
+        'agentsPanel.border',
+        'Border color of the card panels (chat, files, terminal) in the agent sessions window.'
+    )
 );
 
 export const agentsCardBorder = registerColor(
-  "agentsCard.border",
-  agentsPanelBorder,
-  localize(
-    "agentsCard.border",
-    "Border color of the floating content card (sessions grid and custom view grid) in the agent sessions window.",
-  ),
+    'agentsCard.border',
+    agentsPanelBorder,
+    localize(
+        'agentsCard.border',
+        'Border color of the floating content card (sessions grid and custom view grid) in the agent sessions window.'
+    )
 );
 
 export const agentsBottomPanelBorder = registerColor(
-  "agentsBottomPanel.border",
-  agentsPanelBorder,
-  localize(
-    "agentsBottomPanel.border",
-    "Border color of the bottom panel in the agent sessions window.",
-  ),
+    'agentsBottomPanel.border',
+    agentsPanelBorder,
+    localize('agentsBottomPanel.border', 'Border color of the bottom panel in the agent sessions window.')
 );
 
 export const agentsActivityBarBackground = registerColor(
-  "agentsActivityBar.background",
-  Color.transparent,
-  localize(
-    "agentsActivityBar.background",
-    "Background color of the docked Session Activity Bar in the Agents window.",
-  ),
+    'agentsActivityBar.background',
+    Color.transparent,
+    localize(
+        'agentsActivityBar.background',
+        'Background color of the docked Session Activity Bar in the Agents window.'
+    )
 );
 
 export const agentsActivityBarBorder = registerColor(
-  "agentsActivityBar.border",
-  Color.transparent,
-  localize(
-    "agentsActivityBar.border",
-    "Border color of the docked Session Activity Bar in the Agents window.",
-  ),
+    'agentsActivityBar.border',
+    Color.transparent,
+    localize('agentsActivityBar.border', 'Border color of the docked Session Activity Bar in the Agents window.')
 );
 
 // ============================================================================
@@ -164,12 +130,12 @@ export const agentsActivityBarBorder = registerColor(
 // ============================================================================
 
 export const agentsGradientTintColor = registerColor(
-  "agentsGradient.tintColor",
-  buttonBackground,
-  localize(
-    "agentsGradient.tintColor",
-    "Tint color used in the background gradient of the agent sessions window shell.",
-  ),
+    'agentsGradient.tintColor',
+    buttonBackground,
+    localize(
+        'agentsGradient.tintColor',
+        'Tint color used in the background gradient of the agent sessions window shell.'
+    )
 );
 
 // ============================================================================
@@ -177,45 +143,34 @@ export const agentsGradientTintColor = registerColor(
 // ============================================================================
 
 export const agentFeedbackEditorWidgetBackground = registerColor(
-  "agentFeedbackEditorWidget.background",
-  {
-    dark: lighten(editorWidgetBackground, 0.08),
-    light: darken(editorWidgetBackground, 0.04),
-    hcDark: Color.black,
-    hcLight: Color.white,
-  },
-  localize(
-    "agentFeedbackEditorWidget.background",
-    "Background color of the agent feedback widget shown in the editor.",
-  ),
+    'agentFeedbackEditorWidget.background',
+    {
+        dark: lighten(editorWidgetBackground, 0.08),
+        light: darken(editorWidgetBackground, 0.04),
+        hcDark: Color.black,
+        hcLight: Color.white
+    },
+    localize(
+        'agentFeedbackEditorWidget.background',
+        'Background color of the agent feedback widget shown in the editor.'
+    )
 );
 
 export const agentFeedbackEditorWidgetBorder = registerColor(
-  "agentFeedbackEditorWidget.border",
-  {
-    dark: transparent(foreground, 0.35),
-    light: transparent(foreground, 0.35),
-    hcDark: contrastBorder,
-    hcLight: contrastBorder,
-  },
-  localize(
-    "agentFeedbackEditorWidget.border",
-    "Border color of the agent feedback widget shown in the editor.",
-  ),
+    'agentFeedbackEditorWidget.border',
+    {
+        dark: transparent(foreground, 0.35),
+        light: transparent(foreground, 0.35),
+        hcDark: contrastBorder,
+        hcLight: contrastBorder
+    },
+    localize('agentFeedbackEditorWidget.border', 'Border color of the agent feedback widget shown in the editor.')
 );
 
 export const agentFeedbackInputWidgetBorder = registerColor(
-  "agentFeedbackInputWidget.border",
-  {
-    dark: editorWidgetBorder,
-    light: editorWidgetBorder,
-    hcDark: contrastBorder,
-    hcLight: contrastBorder,
-  },
-  localize(
-    "agentFeedbackInputWidget.border",
-    "Border color of the agent feedback input widget shown in the editor.",
-  ),
+    'agentFeedbackInputWidget.border',
+    { dark: editorWidgetBorder, light: editorWidgetBorder, hcDark: contrastBorder, hcLight: contrastBorder },
+    localize('agentFeedbackInputWidget.border', 'Border color of the agent feedback input widget shown in the editor.')
 );
 
 // ============================================================================
@@ -223,21 +178,21 @@ export const agentFeedbackInputWidgetBorder = registerColor(
 // ============================================================================
 
 export const agentsUpdateButtonDownloadingBackground = registerColor(
-  "agentsUpdateButton.downloadingBackground",
-  transparent(buttonBackground, 0.4),
-  localize(
-    "agentsUpdateButton.downloadingBackground",
-    "Background color of the update button to show download progress in the agent sessions window.",
-  ),
+    'agentsUpdateButton.downloadingBackground',
+    transparent(buttonBackground, 0.4),
+    localize(
+        'agentsUpdateButton.downloadingBackground',
+        'Background color of the update button to show download progress in the agent sessions window.'
+    )
 );
 
 export const agentsUpdateButtonDownloadedBackground = registerColor(
-  "agentsUpdateButton.downloadedBackground",
-  transparent(buttonBackground, 0.7),
-  localize(
-    "agentsUpdateButton.downloadedBackground",
-    "Background color of the update button when download is complete in the agent sessions window.",
-  ),
+    'agentsUpdateButton.downloadedBackground',
+    transparent(buttonBackground, 0.7),
+    localize(
+        'agentsUpdateButton.downloadedBackground',
+        'Background color of the update button when download is complete in the agent sessions window.'
+    )
 );
 
 // ============================================================================
@@ -245,48 +200,39 @@ export const agentsUpdateButtonDownloadedBackground = registerColor(
 // ============================================================================
 
 export const agentsChatInputBackground = registerColor(
-  "agentsChatInput.background",
-  inputBackground,
-  localize(
-    "agentsChatInput.background",
-    "Background color of the chat input field in the agent sessions window.",
-  ),
+    'agentsChatInput.background',
+    inputBackground,
+    localize('agentsChatInput.background', 'Background color of the chat input field in the agent sessions window.')
 );
 
 export const agentsChatInputForeground = registerColor(
-  "agentsChatInput.foreground",
-  inputForeground,
-  localize(
-    "agentsChatInput.foreground",
-    "Foreground color of the chat input field in the agent sessions window.",
-  ),
+    'agentsChatInput.foreground',
+    inputForeground,
+    localize('agentsChatInput.foreground', 'Foreground color of the chat input field in the agent sessions window.')
 );
 
 export const agentsChatInputBorder = registerColor(
-  "agentsChatInput.border",
-  inputBorder,
-  localize(
-    "agentsChatInput.border",
-    "Border color of the chat input field in the agent sessions window.",
-  ),
+    'agentsChatInput.border',
+    inputBorder,
+    localize('agentsChatInput.border', 'Border color of the chat input field in the agent sessions window.')
 );
 
 export const agentsChatInputFocusBorder = registerColor(
-  "agentsChatInput.focusBorder",
-  focusBorder,
-  localize(
-    "agentsChatInput.focusBorder",
-    "Border color of the chat input field when focused in the agent sessions window.",
-  ),
+    'agentsChatInput.focusBorder',
+    focusBorder,
+    localize(
+        'agentsChatInput.focusBorder',
+        'Border color of the chat input field when focused in the agent sessions window.'
+    )
 );
 
 export const agentsChatInputPlaceholderForeground = registerColor(
-  "agentsChatInput.placeholderForeground",
-  inputPlaceholderForeground,
-  localize(
-    "agentsChatInput.placeholderForeground",
-    "Placeholder text color in the chat input field in the agent sessions window.",
-  ),
+    'agentsChatInput.placeholderForeground',
+    inputPlaceholderForeground,
+    localize(
+        'agentsChatInput.placeholderForeground',
+        'Placeholder text color in the chat input field in the agent sessions window.'
+    )
 );
 
 // ============================================================================
@@ -294,39 +240,36 @@ export const agentsChatInputPlaceholderForeground = registerColor(
 // ============================================================================
 
 export const agentsNewSessionButtonBackground = registerColor(
-  "agentsNewSessionButton.background",
-  "#00000000",
-  localize(
-    "agentsNewSessionButton.background",
-    "Background color of the New Session button in the agent sessions sidebar.",
-  ),
+    'agentsNewSessionButton.background',
+    '#00000000',
+    localize(
+        'agentsNewSessionButton.background',
+        'Background color of the New Session button in the agent sessions sidebar.'
+    )
 );
 
 export const agentsNewSessionButtonForeground = registerColor(
-  "agentsNewSessionButton.foreground",
-  SIDE_BAR_FOREGROUND,
-  localize(
-    "agentsNewSessionButton.foreground",
-    "Foreground color of the New Session button in the agent sessions sidebar.",
-  ),
+    'agentsNewSessionButton.foreground',
+    SIDE_BAR_FOREGROUND,
+    localize(
+        'agentsNewSessionButton.foreground',
+        'Foreground color of the New Session button in the agent sessions sidebar.'
+    )
 );
 
 export const agentsNewSessionButtonBorder = registerColor(
-  "agentsNewSessionButton.border",
-  buttonSecondaryBorder,
-  localize(
-    "agentsNewSessionButton.border",
-    "Border color of the New Session button in the agent sessions sidebar.",
-  ),
+    'agentsNewSessionButton.border',
+    buttonSecondaryBorder,
+    localize('agentsNewSessionButton.border', 'Border color of the New Session button in the agent sessions sidebar.')
 );
 
 export const agentsNewSessionButtonHoverBackground = registerColor(
-  "agentsNewSessionButton.hoverBackground",
-  toolbarHoverBackground,
-  localize(
-    "agentsNewSessionButton.hoverBackground",
-    "Background color of the New Session button when hovered in the agent sessions sidebar.",
-  ),
+    'agentsNewSessionButton.hoverBackground',
+    toolbarHoverBackground,
+    localize(
+        'agentsNewSessionButton.hoverBackground',
+        'Background color of the New Session button when hovered in the agent sessions sidebar.'
+    )
 );
 
 // ============================================================================
@@ -334,21 +277,15 @@ export const agentsNewSessionButtonHoverBackground = registerColor(
 // ============================================================================
 
 export const agentsBadgeBackground = registerColor(
-  "agentsBadge.background",
-  ACTIVITY_BAR_BADGE_BACKGROUND,
-  localize(
-    "agentsBadge.background",
-    "Background color of badges in the agent sessions window.",
-  ),
+    'agentsBadge.background',
+    ACTIVITY_BAR_BADGE_BACKGROUND,
+    localize('agentsBadge.background', 'Background color of badges in the agent sessions window.')
 );
 
 export const agentsBadgeForeground = registerColor(
-  "agentsBadge.foreground",
-  ACTIVITY_BAR_BADGE_FOREGROUND,
-  localize(
-    "agentsBadge.foreground",
-    "Foreground color of badges in the agent sessions window.",
-  ),
+    'agentsBadge.foreground',
+    ACTIVITY_BAR_BADGE_FOREGROUND,
+    localize('agentsBadge.foreground', 'Foreground color of badges in the agent sessions window.')
 );
 
 // ============================================================================
@@ -356,57 +293,51 @@ export const agentsBadgeForeground = registerColor(
 // ============================================================================
 
 export const agentsUnreadBadgeBackground = registerColor(
-  "agentsUnreadBadge.background",
-  ACTIVITY_BAR_BADGE_BACKGROUND,
-  localize(
-    "agentsUnreadBadge.background",
-    "Background color of the unread sessions count badge on the sidebar toggle.",
-  ),
+    'agentsUnreadBadge.background',
+    ACTIVITY_BAR_BADGE_BACKGROUND,
+    localize(
+        'agentsUnreadBadge.background',
+        'Background color of the unread sessions count badge on the sidebar toggle.'
+    )
 );
 
 export const agentsUnreadBadgeForeground = registerColor(
-  "agentsUnreadBadge.foreground",
-  ACTIVITY_BAR_BADGE_FOREGROUND,
-  localize(
-    "agentsUnreadBadge.foreground",
-    "Foreground color of the unread sessions count badge on the sidebar toggle.",
-  ),
+    'agentsUnreadBadge.foreground',
+    ACTIVITY_BAR_BADGE_FOREGROUND,
+    localize(
+        'agentsUnreadBadge.foreground',
+        'Foreground color of the unread sessions count badge on the sidebar toggle.'
+    )
 );
 
 export const activeSessionViewBackground = registerColor(
-  "activeSessionView.background",
-  agentsPanelBackground,
-  localize(
-    "activeSessionView.background",
-    "Background color of an active session view in the agent sessions window.",
-  ),
+    'activeSessionView.background',
+    agentsPanelBackground,
+    localize('activeSessionView.background', 'Background color of an active session view in the agent sessions window.')
 );
 
 export const inactiveSessionViewBackground = registerColor(
-  "inactiveSessionView.background",
-  agentsBackground,
-  localize(
-    "inactiveSessionView.background",
-    "Background color of an inactive session view in the agent sessions window.",
-  ),
+    'inactiveSessionView.background',
+    agentsBackground,
+    localize(
+        'inactiveSessionView.background',
+        'Background color of an inactive session view in the agent sessions window.'
+    )
 );
 
 export const activeSessionViewForeground = registerColor(
-  "activeSessionView.foreground",
-  agentsPanelForeground,
-  localize(
-    "activeSessionView.foreground",
-    "Foreground color of an active session view in the agent sessions window.",
-  ),
+    'activeSessionView.foreground',
+    agentsPanelForeground,
+    localize('activeSessionView.foreground', 'Foreground color of an active session view in the agent sessions window.')
 );
 
 export const inactiveSessionViewForeground = registerColor(
-  "inactiveSessionView.foreground",
-  agentsPanelForeground,
-  localize(
-    "inactiveSessionView.foreground",
-    "Foreground color of an inactive session view in the agent sessions window.",
-  ),
+    'inactiveSessionView.foreground',
+    agentsPanelForeground,
+    localize(
+        'inactiveSessionView.foreground',
+        'Foreground color of an inactive session view in the agent sessions window.'
+    )
 );
 
 // ============================================================================
@@ -414,53 +345,48 @@ export const inactiveSessionViewForeground = registerColor(
 // ============================================================================
 
 export const agentsCIBannerBorder = registerColor(
-  "agentsCIBanner.border",
-  { dark: "#D18616", light: "#B35900", hcDark: "#FFB86C", hcLight: "#8F3F00" },
-  localize(
-    "agentsCIBanner.border",
-    "Border color of the banner shown above the chat input when a pull request has failing checks. Its background is a tint of this color.",
-  ),
+    'agentsCIBanner.border',
+    { dark: '#D18616', light: '#B35900', hcDark: '#FFB86C', hcLight: '#8F3F00' },
+    localize(
+        'agentsCIBanner.border',
+        'Border color of the banner shown above the chat input when a pull request has failing checks. Its background is a tint of this color.'
+    )
 );
 
 export const agentsCIBannerIconForeground = registerColor(
-  "agentsCIBanner.iconForeground",
-  agentsCIBannerBorder,
-  localize(
-    "agentsCIBanner.iconForeground",
-    "Icon color of the banner shown above the chat input when a pull request has failing checks.",
-  ),
+    'agentsCIBanner.iconForeground',
+    agentsCIBannerBorder,
+    localize(
+        'agentsCIBanner.iconForeground',
+        'Icon color of the banner shown above the chat input when a pull request has failing checks.'
+    )
 );
 
 export const agentsCIBannerButtonBackground = registerColor(
-  "agentsCIBanner.buttonBackground",
-  { dark: "#B35900", light: "#B35900", hcDark: "#FFB86C", hcLight: "#8F3F00" },
-  localize(
-    "agentsCIBanner.buttonBackground",
-    "Background color of the primary action, such as Fix Checks, in the banner shown when a pull request has failing checks.",
-  ),
+    'agentsCIBanner.buttonBackground',
+    { dark: '#B35900', light: '#B35900', hcDark: '#FFB86C', hcLight: '#8F3F00' },
+    localize(
+        'agentsCIBanner.buttonBackground',
+        'Background color of the primary action, such as Fix Checks, in the banner shown when a pull request has failing checks.'
+    )
 );
 
 export const agentsCIBannerButtonForeground = registerColor(
-  "agentsCIBanner.buttonForeground",
-  {
-    dark: Color.white,
-    light: Color.white,
-    hcDark: Color.black,
-    hcLight: Color.white,
-  },
-  localize(
-    "agentsCIBanner.buttonForeground",
-    "Foreground color of the primary action, such as Fix Checks, in the banner shown when a pull request has failing checks.",
-  ),
+    'agentsCIBanner.buttonForeground',
+    { dark: Color.white, light: Color.white, hcDark: Color.black, hcLight: Color.white },
+    localize(
+        'agentsCIBanner.buttonForeground',
+        'Foreground color of the primary action, such as Fix Checks, in the banner shown when a pull request has failing checks.'
+    )
 );
 
 export const agentsCIBannerButtonHoverBackground = registerColor(
-  "agentsCIBanner.buttonHoverBackground",
-  { dark: "#9E4A00", light: "#9E4A00", hcDark: "#F0A050", hcLight: "#A04A00" },
-  localize(
-    "agentsCIBanner.buttonHoverBackground",
-    "Background color of the primary action, such as Fix Checks, when hovered in the banner shown when a pull request has failing checks.",
-  ),
+    'agentsCIBanner.buttonHoverBackground',
+    { dark: '#9E4A00', light: '#9E4A00', hcDark: '#F0A050', hcLight: '#A04A00' },
+    localize(
+        'agentsCIBanner.buttonHoverBackground',
+        'Background color of the primary action, such as Fix Checks, when hovered in the banner shown when a pull request has failing checks.'
+    )
 );
 
 // ============================================================================
@@ -469,10 +395,10 @@ export const agentsCIBannerButtonHoverBackground = registerColor(
 
 // `charts.orange` falls back to the translucent find match highlight, which disappears in high contrast.
 export const agentsWindowGraphicOrange = registerColor(
-  "agentsWindowGraphic.orange",
-  { dark: "#D18616", light: "#C26E00", hcDark: "#FFB04D", hcLight: "#A34D00" },
-  localize(
-    "agentsWindowGraphic.orange",
-    "Orange used for a project and for code in the graphic that explains the Agents window on the Welcome page.",
-  ),
+    'agentsWindowGraphic.orange',
+    { dark: '#D18616', light: '#C26E00', hcDark: '#FFB04D', hcLight: '#A34D00' },
+    localize(
+        'agentsWindowGraphic.orange',
+        'Orange used for a project and for code in the graphic that explains the Agents window on the Welcome page.'
+    )
 );

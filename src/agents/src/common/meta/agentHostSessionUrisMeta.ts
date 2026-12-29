@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 export {
-  AgentHostChatUrisCapabilityMetaKey,
-  AgentHostSessionUrisCapabilityMetaKey,
-  AgentHostNativeImplementationMetaKey,
-  isNativeAgentHost,
-  supportsAgentHostChatUris,
-  supportsAgentHostSessionUris,
-} from "./vscode/agentHostSessionUrisMeta.js";
+    AgentHostChatUrisCapabilityMetaKey,
+    AgentHostSessionUrisCapabilityMetaKey,
+    AgentHostNativeImplementationMetaKey,
+    isNativeAgentHost,
+    supportsAgentHostChatUris,
+    supportsAgentHostSessionUris
+} from './vscode/agentHostSessionUrisMeta.js';

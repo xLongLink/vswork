@@ -3,78 +3,62 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import {
-  workbenchInstantiationService,
-  TestServiceAccessor,
-} from "../../../browser/workbenchTestServices.js";
-import { UntitledTextEditorInput } from "../../../../src/services/untitled/common/untitledTextEditorInput.js";
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import assert from 'assert';
 
-suite("Untitled text editors", () => {
-  const disposables = new DisposableStore();
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
-  let instantiationService: IInstantiationService;
-  let accessor: TestServiceAccessor;
+import { UntitledTextEditorInput } from '../../../../src/services/untitled/common/untitledTextEditorInput.js';
+import { TestServiceAccessor, workbenchInstantiationService } from '../../../browser/workbenchTestServices.js';
 
-  setup(() => {
-    instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
-    accessor = instantiationService.createInstance(TestServiceAccessor);
-    disposables.add(accessor.untitledTextEditorService);
-  });
+suite('Untitled text editors', () => {
+    const disposables = new DisposableStore();
 
-  teardown(() => {
-    disposables.clear();
-  });
+    let instantiationService: IInstantiationService;
+    let accessor: TestServiceAccessor;
 
-  test("backup and restore (simple)", async function () {
-    return testBackupAndRestore("Some very small file text content.");
-  });
+    setup(() => {
+        instantiationService = workbenchInstantiationService(undefined, disposables);
+        accessor = instantiationService.createInstance(TestServiceAccessor);
+        disposables.add(accessor.untitledTextEditorService);
+    });
 
-  test("backup and restore (large, #121347)", async function () {
-    const largeContent = "국어한\n".repeat(100000);
-    return testBackupAndRestore(largeContent);
-  });
+    teardown(() => {
+        disposables.clear();
+    });
 
-  async function testBackupAndRestore(content: string) {
-    const service = accessor.untitledTextEditorService;
-    const originalInput = disposables.add(
-      instantiationService.createInstance(
-        UntitledTextEditorInput,
-        service.create(),
-      ),
-    );
-    const restoredInput = disposables.add(
-      instantiationService.createInstance(
-        UntitledTextEditorInput,
-        service.create(),
-      ),
-    );
+    test('backup and restore (simple)', async function () {
+        return testBackupAndRestore('Some very small file text content.');
+    });
 
-    const originalModel = disposables.add(await originalInput.resolve());
-    originalModel.textEditorModel?.setValue(content);
+    test('backup and restore (large, #121347)', async function () {
+        const largeContent = '국어한\n'.repeat(100000);
+        return testBackupAndRestore(largeContent);
+    });
 
-    const backup = await originalModel.backup(CancellationToken.None);
-    const modelRestoredIdentifier = {
-      typeId: originalModel.typeId,
-      resource: restoredInput.resource,
-    };
-    await accessor.workingCopyBackupService.backup(
-      modelRestoredIdentifier,
-      backup.content,
-    );
+    async function testBackupAndRestore(content: string) {
+        const service = accessor.untitledTextEditorService;
+        const originalInput = disposables.add(
+            instantiationService.createInstance(UntitledTextEditorInput, service.create())
+        );
+        const restoredInput = disposables.add(
+            instantiationService.createInstance(UntitledTextEditorInput, service.create())
+        );
 
-    const restoredModel = disposables.add(await restoredInput.resolve());
+        const originalModel = disposables.add(await originalInput.resolve());
+        originalModel.textEditorModel?.setValue(content);
 
-    assert.strictEqual(restoredModel.textEditorModel?.getValue(), content);
-    assert.strictEqual(restoredModel.isDirty(), true);
-  }
+        const backup = await originalModel.backup(CancellationToken.None);
+        const modelRestoredIdentifier = { typeId: originalModel.typeId, resource: restoredInput.resource };
+        await accessor.workingCopyBackupService.backup(modelRestoredIdentifier, backup.content);
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+        const restoredModel = disposables.add(await restoredInput.resolve());
+
+        assert.strictEqual(restoredModel.textEditorModel?.getValue(), content);
+        assert.strictEqual(restoredModel.isDirty(), true);
+    }
+
+    ensureNoDisposablesAreLeakedInTestSuite();
 });

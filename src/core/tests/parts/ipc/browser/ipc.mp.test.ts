@@ -3,43 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { DisposableStore } from "../../../../src/common/lifecycle.js";
-import { ProxyChannel } from "../../../../src/parts/ipc/common/ipc.js";
-import { Client as MessagePortClient } from "../../../../src/parts/ipc/browser/ipc.mp.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "../../../common/utils.js";
+import assert from 'assert';
 
-suite("IPC, MessagePorts", () => {
-  test("message passing", async () => {
-    const store = disposables.add(new DisposableStore());
-    const { port1, port2 } = new MessageChannel();
+import { DisposableStore } from '../../../../src/common/lifecycle.js';
+import { Client as MessagePortClient } from '../../../../src/parts/ipc/browser/ipc.mp.js';
+import { ProxyChannel } from '../../../../src/parts/ipc/common/ipc.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
-    const client1 = new MessagePortClient(port1, "client1");
-    const client2 = new MessagePortClient(port2, "client2");
+suite('IPC, MessagePorts', () => {
+    test('message passing', async () => {
+        const store = disposables.add(new DisposableStore());
+        const { port1, port2 } = new MessageChannel();
 
-    client1.registerChannel(
-      "client1",
-      ProxyChannel.fromService({ testMethodClient1: () => "success1" }, store),
-    );
-    client2.registerChannel(
-      "client2",
-      ProxyChannel.fromService({ testMethodClient2: () => "success2" }, store),
-    );
-    const channelClient1 = client2.getChannel("client1");
-    assert.strictEqual(
-      await channelClient1.call("testMethodClient1"),
-      "success1",
-    );
+        const client1 = new MessagePortClient(port1, 'client1');
+        const client2 = new MessagePortClient(port2, 'client2');
 
-    const channelClient2 = client1.getChannel("client2");
-    assert.strictEqual(
-      await channelClient2.call("testMethodClient2"),
-      "success2",
-    );
+        client1.registerChannel('client1', ProxyChannel.fromService({ testMethodClient1: () => 'success1' }, store));
+        client2.registerChannel('client2', ProxyChannel.fromService({ testMethodClient2: () => 'success2' }, store));
+        const channelClient1 = client2.getChannel('client1');
+        assert.strictEqual(await channelClient1.call('testMethodClient1'), 'success1');
 
-    client1.dispose();
-    client2.dispose();
-  });
+        const channelClient2 = client1.getChannel('client2');
+        assert.strictEqual(await channelClient2.call('testMethodClient2'), 'success2');
 
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+        client1.dispose();
+        client2.dispose();
+    });
+
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 });

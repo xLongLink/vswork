@@ -3,11 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { familySync, MUSL } from "detect-libc";
-import * as Platform from "../common/platform.js";
+import { familySync, MUSL } from 'detect-libc';
+
+import * as Platform from '../common/platform.js';
 
 /** The libc family the current process is linked against. */
-export type LibcFamily = "glibc" | "musl";
+export type LibcFamily = 'glibc' | 'musl';
 
 let _cached: LibcFamily | undefined;
 let _cacheValid = false;
@@ -27,14 +28,14 @@ let _cacheValid = false;
  * `detect-libc`'s async `family()` if a non-blocking caller ever needs one.
  */
 export function detectLibcSync(): LibcFamily | undefined {
-  if (_cacheValid) {
+    if (_cacheValid) {
+        return _cached;
+    }
+    if (Platform.isLinux) {
+        _cached = familySync() === MUSL ? 'musl' : 'glibc';
+    } else {
+        _cached = undefined;
+    }
+    _cacheValid = true;
     return _cached;
-  }
-  if (Platform.isLinux) {
-    _cached = familySync() === MUSL ? "musl" : "glibc";
-  } else {
-    _cached = undefined;
-  }
-  _cacheValid = true;
-  return _cached;
 }

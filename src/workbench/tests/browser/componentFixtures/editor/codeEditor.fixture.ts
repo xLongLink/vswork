@@ -3,18 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from "@vswork/core/common/uri.js";
+import { URI } from '@vswork/core/common/uri.js';
 import {
-  ComponentFixtureContext,
-  createEditorServices,
-  defineThemedFixtureGroup,
-  defineComponentFixture,
-  createTextModel,
-} from "../fixtureUtils.js";
+    CodeEditorWidget,
+    ICodeEditorWidgetOptions
+} from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+
 import {
-  ICodeEditorWidgetOptions,
-  CodeEditorWidget,
-} from "@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js";
+    ComponentFixtureContext,
+    createEditorServices,
+    createTextModel,
+    defineComponentFixture,
+    defineThemedFixtureGroup
+} from '../fixtureUtils.js';
 
 const SAMPLE_CODE = `// Welcome to VS Code
 function greet(name: string): string {
@@ -39,59 +40,46 @@ console.log(greet('World'));
 console.log(\`Count: \${counter.count}\`);
 `;
 
-function renderCodeEditor({
-  container,
-  disposableStore,
-  theme,
-}: ComponentFixtureContext): void {
-  container.style.width = "600px";
-  container.style.height = "400px";
-  container.style.border = "1px solid var(--vscode-editorWidget-border)";
+function renderCodeEditor({ container, disposableStore, theme }: ComponentFixtureContext): void {
+    container.style.width = '600px';
+    container.style.height = '400px';
+    container.style.border = '1px solid var(--vscode-editorWidget-border)';
 
-  const instantiationService = createEditorServices(disposableStore, {
-    colorTheme: theme,
-  });
+    const instantiationService = createEditorServices(disposableStore, { colorTheme: theme });
 
-  const model = disposableStore.add(
-    createTextModel(
-      instantiationService,
-      SAMPLE_CODE,
-      URI.parse("inmemory://sample.ts"),
-      "typescript",
-    ),
-  );
+    const model = disposableStore.add(
+        createTextModel(instantiationService, SAMPLE_CODE, URI.parse('inmemory://sample.ts'), 'typescript')
+    );
 
-  const editorOptions: ICodeEditorWidgetOptions = {
-    contributions: [],
-  };
+    const editorOptions: ICodeEditorWidgetOptions = { contributions: [] };
 
-  const editor = disposableStore.add(
-    instantiationService.createInstance(
-      CodeEditorWidget,
-      container,
-      {
-        automaticLayout: true,
-        minimap: { enabled: false },
-        lineNumbers: "on",
-        scrollBeyondLastLine: false,
-        fontSize: 14,
-        fontFamily: 'Consolas, "Courier New", monospace',
-        renderWhitespace: "selection",
-        bracketPairColorization: { enabled: true },
-      },
-      editorOptions,
-    ),
-  );
+    const editor = disposableStore.add(
+        instantiationService.createInstance(
+            CodeEditorWidget,
+            container,
+            {
+                automaticLayout: true,
+                minimap: { enabled: false },
+                lineNumbers: 'on',
+                scrollBeyondLastLine: false,
+                fontSize: 14,
+                fontFamily: 'Consolas, "Courier New", monospace',
+                renderWhitespace: 'selection',
+                bracketPairColorization: { enabled: true }
+            },
+            editorOptions
+        )
+    );
 
-  editor.setModel(model);
+    editor.setModel(model);
 }
 
 export default defineThemedFixtureGroup(
-  { path: "editor/" },
-  {
-    CodeEditor: defineComponentFixture({
-      labels: { kind: "screenshot", blocksCi: true },
-      render: (context) => renderCodeEditor(context),
-    }),
-  },
+    { path: 'editor/' },
+    {
+        CodeEditor: defineComponentFixture({
+            labels: { kind: 'screenshot', blocksCi: true },
+            render: (context) => renderCodeEditor(context)
+        })
+    }
 );

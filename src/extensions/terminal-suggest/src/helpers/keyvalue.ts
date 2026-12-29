@@ -3,83 +3,75 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export type KeyValueSuggestions =
-  string[] | Fig.Suggestion[] | NonNullable<Fig.Generator["custom"]>;
+export type KeyValueSuggestions = string[] | Fig.Suggestion[] | NonNullable<Fig.Generator['custom']>;
 
-export type CacheValue = boolean | "keys" | "values";
+export type CacheValue = boolean | 'keys' | 'values';
 
 export interface KeyValueInit {
-  /** String to use as the separator between keys and values */
-  separator?: string;
+    /** String to use as the separator between keys and values */
+    separator?: string;
 
-  /** List of key suggestions */
-  keys?: KeyValueSuggestions;
+    /** List of key suggestions */
+    keys?: KeyValueSuggestions;
 
-  /** List of value suggestions */
-  values?: KeyValueSuggestions;
+    /** List of value suggestions */
+    values?: KeyValueSuggestions;
 
-  /** Cache key and value suggestions */
-  cache?: CacheValue;
+    /** Cache key and value suggestions */
+    cache?: CacheValue;
 
-  /** Should the separator be inserted after a key? (default: true ) */
-  insertSeparator?: boolean;
+    /** Should the separator be inserted after a key? (default: true ) */
+    insertSeparator?: boolean;
 }
 
 /** Cache of Fig suggestions using the string[]/Suggestion[]/function as a key */
 const suggestionCache = new Map<KeyValueSuggestions, Fig.Suggestion[]>();
 
-function appendToInsertValue(
-  append: string,
-  suggestions: Fig.Suggestion[],
-): Fig.Suggestion[] {
-  if (append.length === 0) {
-    return suggestions;
-  }
-  return suggestions.map((item) =>
-    item.insertValue
-      ? item
-      : { ...item, insertValue: String(item.name) + append },
-  );
+function appendToInsertValue(append: string, suggestions: Fig.Suggestion[]): Fig.Suggestion[] {
+    if (append.length === 0) {
+        return suggestions;
+    }
+    return suggestions.map((item) => (item.insertValue ? item : { ...item, insertValue: String(item.name) + append }));
 }
 
 async function kvSuggestionsToFigSuggestions(
-  suggestions: KeyValueSuggestions,
-  append: string,
-  init: Parameters<NonNullable<Fig.Generator["custom"]>>,
+    suggestions: KeyValueSuggestions,
+    append: string,
+    init: Parameters<NonNullable<Fig.Generator['custom']>>
 ): Promise<Fig.Suggestion[]> {
-  if (typeof suggestions === "function") {
-    const out = await suggestions(...init);
-    return appendToInsertValue(append, out?.filter((e) => !!e) ?? []);
-  }
-  if (typeof suggestions[0] === "string") {
-    const out = (suggestions as string[]).map((name) => ({ name }));
-    return appendToInsertValue(append, out);
-  }
-  return appendToInsertValue(append, suggestions as Fig.Suggestion[]);
+    if (typeof suggestions === 'function') {
+        const out = await suggestions(...init);
+        return appendToInsertValue(append, out?.filter((e) => !!e) ?? []);
+    }
+    if (typeof suggestions[0] === 'string') {
+        const out = (suggestions as string[]).map((name) => ({ name }));
+        return appendToInsertValue(append, out);
+    }
+    return appendToInsertValue(append, suggestions as Fig.Suggestion[]);
 }
 
 async function getSuggestions(
-  suggestions: KeyValueSuggestions,
-  append: string,
-  useSuggestionCache: boolean,
-  init: Parameters<NonNullable<Fig.Generator["custom"]>>,
+    suggestions: KeyValueSuggestions,
+    append: string,
+    useSuggestionCache: boolean,
+    init: Parameters<NonNullable<Fig.Generator['custom']>>
 ): Promise<Fig.Suggestion[]> {
-  if (useSuggestionCache || Array.isArray(suggestions)) {
-    let value = suggestionCache.get(suggestions);
-    if (value === undefined) {
-      value = await kvSuggestionsToFigSuggestions(suggestions, append, init);
-      suggestionCache.set(suggestions, value);
+    if (useSuggestionCache || Array.isArray(suggestions)) {
+        let value = suggestionCache.get(suggestions);
+        if (value === undefined) {
+            value = await kvSuggestionsToFigSuggestions(suggestions, append, init);
+            suggestionCache.set(suggestions, value);
+        }
+        return value;
     }
-    return value;
-  }
-  return kvSuggestionsToFigSuggestions(suggestions, append, init);
+    return kvSuggestionsToFigSuggestions(suggestions, append, init);
 }
 
 function shouldUseCache(isKey: boolean, cache: CacheValue) {
-  if (typeof cache === "string") {
-    return (isKey && cache === "keys") || (!isKey && cache === "values");
-  }
-  return cache;
+    if (typeof cache === 'string') {
+        return (isKey && cache === 'keys') || (!isKey && cache === 'values');
+    }
+    return cache;
 }
 
 /**
@@ -128,24 +120,23 @@ function shouldUseCache(isKey: boolean, cache: CacheValue) {
  * ```
  */
 export function keyValue({
-  separator = "=",
-  keys = [],
-  values = [],
-  cache = false,
-  insertSeparator = true,
+    separator = '=',
+    keys = [],
+    values = [],
+    cache = false,
+    insertSeparator = true
 }: KeyValueInit): Fig.Generator {
-  return {
-    trigger: (newToken, oldToken) =>
-      newToken.indexOf(separator) !== oldToken.indexOf(separator),
-    getQueryTerm: (token) => token.slice(token.indexOf(separator) + 1),
-    custom: async (...init) => {
-      const [tokens] = init;
-      const finalToken = tokens[tokens.length - 1];
-      const isKey = !finalToken.includes(separator);
-      const suggestions = isKey ? keys : values;
-      const useCache = shouldUseCache(isKey, cache);
-      const append = isKey ? (insertSeparator ? separator : "") : "";
-      return getSuggestions(suggestions, append, useCache, init);
-    },
-  };
+    return {
+        trigger: (newToken, oldToken) => newToken.indexOf(separator) !== oldToken.indexOf(separator),
+        getQueryTerm: (token) => token.slice(token.indexOf(separator) + 1),
+        custom: async (...init) => {
+            const [tokens] = init;
+            const finalToken = tokens[tokens.length - 1];
+            const isKey = !finalToken.includes(separator);
+            const suggestions = isKey ? keys : values;
+            const useCache = shouldUseCache(isKey, cache);
+            const append = isKey ? (insertSeparator ? separator : '') : '';
+            return getSuggestions(suggestions, append, useCache, init);
+        }
+    };
 }

@@ -3,33 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from "@vswork/core/common/uri.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { Registry } from "@vswork/platform/registry/common/platform.js";
+import { URI } from '@vswork/core/common/uri.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+
+import { EditorExtensions, EditorsOrder, IEditorFactoryRegistry } from '../../../common/editor.js';
+import { EditorInput } from '../../../common/editor/editorInput.js';
 import {
-  EditorExtensions,
-  EditorsOrder,
-  IEditorFactoryRegistry,
-} from "../../../common/editor.js";
-import { EditorInput } from "../../../common/editor/editorInput.js";
-import {
-  GroupsOrder,
-  IContentPart,
-  IEditorGroup,
-  IEditorPart,
-} from "../../../services/editor/common/editorGroupsService.js";
-import {
-  IChatWindow,
-  IChatWindowChatPart,
-  IChatWindowOpenOptions,
-} from "./chatWindow.js";
-import { TERMINAL_EDITOR_TYPE_ID } from "./chatWindowGrid.js";
+    GroupsOrder,
+    IContentPart,
+    IEditorGroup,
+    IEditorPart
+} from '../../../services/editor/common/editorGroupsService.js';
+import { IChatWindow, IChatWindowChatPart, IChatWindowOpenOptions } from './chatWindow.js';
+import { TERMINAL_EDITOR_TYPE_ID } from './chatWindowGrid.js';
 
 /** An editor of a chat window's main part, serialized with the serializer of its editor type. */
 export interface ISerializedChatWindowEditor {
-  readonly typeId: string;
-  readonly value: string;
-  readonly active?: boolean;
+    readonly typeId: string;
+    readonly value: string;
+    readonly active?: boolean;
 }
 
 /**
@@ -38,34 +31,21 @@ export interface ISerializedChatWindowEditor {
  * move to the main window, and terminals, which go to its panel.
  */
 export function serializeChatWindowEditors(
-  group: IEditorGroup,
-  options?: { readonly onlyThoseThatClose?: boolean },
+    group: IEditorGroup,
+    options?: { readonly onlyThoseThatClose?: boolean }
 ): ISerializedChatWindowEditor[] {
-  const registry = Registry.as<IEditorFactoryRegistry>(
-    EditorExtensions.EditorFactory,
-  );
-  return group
-    .getEditors(EditorsOrder.SEQUENTIAL)
-    .filter(
-      (editor) =>
-        !options?.onlyThoseThatClose ||
-        (!confirmsClose(editor) && editor.typeId !== TERMINAL_EDITOR_TYPE_ID),
-    )
-    .flatMap((editor) => {
-      const serializer = registry.getEditorSerializer(editor);
-      const value = serializer?.canSerialize(editor)
-        ? serializer.serialize(editor)
-        : undefined;
-      return value === undefined
-        ? []
-        : [
-            {
-              typeId: editor.typeId,
-              value,
-              active: editor === group.activeEditor,
-            },
-          ];
-    });
+    const registry = Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory);
+    return group
+        .getEditors(EditorsOrder.SEQUENTIAL)
+        .filter(
+            (editor) =>
+                !options?.onlyThoseThatClose || (!confirmsClose(editor) && editor.typeId !== TERMINAL_EDITOR_TYPE_ID)
+        )
+        .flatMap((editor) => {
+            const serializer = registry.getEditorSerializer(editor);
+            const value = serializer?.canSerialize(editor) ? serializer.serialize(editor) : undefined;
+            return value === undefined ? [] : [{ typeId: editor.typeId, value, active: editor === group.activeEditor }];
+        });
 }
 
 /**
@@ -73,14 +53,14 @@ export function serializeChatWindowEditors(
  * does not close with the part, but moves to the main window with what the part merges into it.
  */
 function confirmsClose(editor: EditorInput): boolean {
-  if (editor.closeHandler) {
-    try {
-      return editor.closeHandler.showConfirm();
-    } catch {
-      // As the group does: then as any editor
+    if (editor.closeHandler) {
+        try {
+            return editor.closeHandler.showConfirm();
+        } catch {
+            // As the group does: then as any editor
+        }
     }
-  }
-  return editor.isDirty() && !editor.isSaving();
+    return editor.isDirty() && !editor.isSaving();
 }
 
 /**
@@ -89,50 +69,41 @@ function confirmsClose(editor: EditorInput): boolean {
  * for editors dropped on its edges. The chat itself has no serializer and stays out.
  */
 export function serializeChatWindowEditorsBesideChat(
-  window: IChatWindow,
-  createdParts: readonly IContentPart[],
+    window: IChatWindow,
+    createdParts: readonly IContentPart[]
 ): ISerializedChatWindowEditor[] {
-  // Not those that ask before they close, such as dirty ones: closing the window merges them into the main window itself
-  return [
-    ...window.mainPart.groups,
-    ...window.chatPart.groups,
-    ...createdParts.flatMap((part) => part.groups),
-  ].flatMap((group) =>
-    serializeChatWindowEditors(group, { onlyThoseThatClose: true }),
-  );
+    // Not those that ask before they close, such as dirty ones: closing the window merges them into the main window itself
+    return [
+        ...window.mainPart.groups,
+        ...window.chatPart.groups,
+        ...createdParts.flatMap((part) => part.groups)
+    ].flatMap((group) => serializeChatWindowEditors(group, { onlyThoseThatClose: true }));
 }
 
 /** Deserializes what {@link serializeChatWindowEditors} serialized, skipping editors whose type is no longer available or that fail to deserialize. */
 export function deserializeChatWindowEditors(
-  instantiationService: IInstantiationService,
-  editors: readonly ISerializedChatWindowEditor[],
-  onError?: (error: unknown) => void,
-): {
-  readonly editors: EditorInput[];
-  readonly activeEditor: EditorInput | undefined;
-} {
-  const registry = Registry.as<IEditorFactoryRegistry>(
-    EditorExtensions.EditorFactory,
-  );
-  const inputs: EditorInput[] = [];
-  let activeEditor: EditorInput | undefined;
-  for (const { typeId, value, active } of editors) {
-    let input: EditorInput | undefined;
-    try {
-      input = registry
-        .getEditorSerializer(typeId)
-        ?.deserialize(instantiationService, value);
-    } catch (error) {
-      onError?.(error);
+    instantiationService: IInstantiationService,
+    editors: readonly ISerializedChatWindowEditor[],
+    onError?: (error: unknown) => void
+): { readonly editors: EditorInput[]; readonly activeEditor: EditorInput | undefined } {
+    const registry = Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory);
+    const inputs: EditorInput[] = [];
+    let activeEditor: EditorInput | undefined;
+    for (const { typeId, value, active } of editors) {
+        let input: EditorInput | undefined;
+        try {
+            input = registry.getEditorSerializer(typeId)?.deserialize(instantiationService, value);
+        } catch (error) {
+            onError?.(error);
+        }
+        if (input) {
+            inputs.push(input);
+            if (active) {
+                activeEditor = input;
+            }
+        }
     }
-    if (input) {
-      inputs.push(input);
-      if (active) {
-        activeEditor = input;
-      }
-    }
-  }
-  return { editors: inputs, activeEditor };
+    return { editors: inputs, activeEditor };
 }
 
 /**
@@ -141,62 +112,48 @@ export function deserializeChatWindowEditors(
  * editors dropped on its edges, and its terminals.
  */
 export async function reopenChatWindow(
-  window: IChatWindow,
-  instantiationService: IInstantiationService,
-  open: (chat: URI, options: IChatWindowOpenOptions) => Promise<unknown>,
-  parts: {
-    readonly chatPart: IChatWindowChatPart | undefined;
-    readonly createdParts: readonly IContentPart[];
-  },
+    window: IChatWindow,
+    instantiationService: IInstantiationService,
+    open: (chat: URI, options: IChatWindowOpenOptions) => Promise<unknown>,
+    parts: { readonly chatPart: IChatWindowChatPart | undefined; readonly createdParts: readonly IContentPart[] }
 ): Promise<void> {
-  const [chat, ...chats] = window.chats.get();
-  // Serialized, as closing the window disposes them, and opened again in the new window.
-  // Not those that ask before they close, such as dirty ones: closing the window merges them into the main window itself.
-  // The groups of its chat part are captured as a whole, which would open such an editor twice: with one there, those
-  // that close go to the main part of the new window instead.
-  const chatPartConfirms = window.chatPart.groups.some((group) =>
-    group.getEditors(EditorsOrder.SEQUENTIAL).some(confirmsClose),
-  );
-  const chatPart = chatPartConfirms ? undefined : parts.chatPart;
-  const editors = [
-    ...window.mainPart.groups,
-    ...(chatPartConfirms ? window.chatPart.groups : []),
-  ].flatMap((group) =>
-    serializeChatWindowEditors(group, { onlyThoseThatClose: true }),
-  );
-  const createdParts = parts.createdParts
-    .map((part) =>
-      part.groups.flatMap((group) =>
-        serializeChatWindowEditors(group, { onlyThoseThatClose: true }),
-      ),
-    )
-    .filter((created) => created.length > 0);
-  const showTerminals = window.terminalsVisible.get();
-  if (window.close()) {
-    await open(chat, {
-      chats: chats.length ? chats : undefined,
-      editors: deserializeChatWindowEditors(instantiationService, editors),
-      showTerminals,
-      chatPart,
-      createdParts: createdParts.length
-        ? createdParts.map((created) =>
-            deserializeChatWindowEditors(instantiationService, created),
-          )
-        : undefined,
-    });
-  }
+    const [chat, ...chats] = window.chats.get();
+    // Serialized, as closing the window disposes them, and opened again in the new window.
+    // Not those that ask before they close, such as dirty ones: closing the window merges them into the main window itself.
+    // The groups of its chat part are captured as a whole, which would open such an editor twice: with one there, those
+    // that close go to the main part of the new window instead.
+    const chatPartConfirms = window.chatPart.groups.some((group) =>
+        group.getEditors(EditorsOrder.SEQUENTIAL).some(confirmsClose)
+    );
+    const chatPart = chatPartConfirms ? undefined : parts.chatPart;
+    const editors = [...window.mainPart.groups, ...(chatPartConfirms ? window.chatPart.groups : [])].flatMap((group) =>
+        serializeChatWindowEditors(group, { onlyThoseThatClose: true })
+    );
+    const createdParts = parts.createdParts
+        .map((part) => part.groups.flatMap((group) => serializeChatWindowEditors(group, { onlyThoseThatClose: true })))
+        .filter((created) => created.length > 0);
+    const showTerminals = window.terminalsVisible.get();
+    if (window.close()) {
+        await open(chat, {
+            chats: chats.length ? chats : undefined,
+            editors: deserializeChatWindowEditors(instantiationService, editors),
+            showTerminals,
+            chatPart,
+            createdParts: createdParts.length
+                ? createdParts.map((created) => deserializeChatWindowEditors(instantiationService, created))
+                : undefined
+        });
+    }
 }
 
 /** Whether `value`, read from storage, is a serialized chat window editor. */
-export function isSerializedChatWindowEditor(
-  value: unknown,
-): value is ISerializedChatWindowEditor {
-  const candidate = value as Partial<ISerializedChatWindowEditor> | undefined;
-  return (
-    typeof candidate?.typeId === "string" &&
-    typeof candidate.value === "string" &&
-    (candidate.active === undefined || typeof candidate.active === "boolean")
-  );
+export function isSerializedChatWindowEditor(value: unknown): value is ISerializedChatWindowEditor {
+    const candidate = value as Partial<ISerializedChatWindowEditor> | undefined;
+    return (
+        typeof candidate?.typeId === 'string' &&
+        typeof candidate.value === 'string' &&
+        (candidate.active === undefined || typeof candidate.active === 'boolean')
+    );
 }
 
 /**
@@ -204,31 +161,23 @@ export function isSerializedChatWindowEditor(
  * chat: where each of `chatInputs`, the editors of its chats in their order, goes in it.
  */
 export function captureChatPart(
-  chatPart: IContentPart,
-  chatInputs: readonly EditorInput[],
+    chatPart: IContentPart,
+    chatInputs: readonly EditorInput[]
 ): IChatWindowChatPart | undefined {
-  const groups = chatPart.getGroups(GroupsOrder.GRID_APPEARANCE);
-  const [chatGroup, ...chatGroups] = chatInputs.map((input) =>
-    groups.findIndex((group) => group.contains(input)),
-  );
-  if (chatGroup === undefined || chatGroup === -1) {
-    return undefined;
-  }
-  // Its groups, or the editors beside the chat in its group, as tabs
-  const hasMore = groups.length > 1 || groups[chatGroup].count > 1;
-  if (!hasMore) {
-    return undefined;
-  }
-  const state = chatPart.createState();
-  return chatGroups.length
-    ? {
-        state,
-        chatGroup,
-        chatGroups: chatGroups.map((index) =>
-          index === -1 ? chatGroup : index,
-        ),
-      }
-    : { state, chatGroup };
+    const groups = chatPart.getGroups(GroupsOrder.GRID_APPEARANCE);
+    const [chatGroup, ...chatGroups] = chatInputs.map((input) => groups.findIndex((group) => group.contains(input)));
+    if (chatGroup === undefined || chatGroup === -1) {
+        return undefined;
+    }
+    // Its groups, or the editors beside the chat in its group, as tabs
+    const hasMore = groups.length > 1 || groups[chatGroup].count > 1;
+    if (!hasMore) {
+        return undefined;
+    }
+    const state = chatPart.createState();
+    return chatGroups.length
+        ? { state, chatGroup, chatGroups: chatGroups.map((index) => (index === -1 ? chatGroup : index)) }
+        : { state, chatGroup };
 }
 
 /**
@@ -236,32 +185,26 @@ export function captureChatPart(
  * the window opens for, or with `index`, of that one of its other chats; else the active one.
  */
 export function getRestoredChatGroup(
-  chatPart: IEditorPart,
-  captured: IChatWindowChatPart | undefined,
-  index?: number,
+    chatPart: IEditorPart,
+    captured: IChatWindowChatPart | undefined,
+    index?: number
 ): IEditorGroup {
-  const groupIndex =
-    index === undefined
-      ? captured?.chatGroup
-      : (captured?.chatGroups?.[index] ?? captured?.chatGroup);
-  return (
-    (groupIndex !== undefined &&
-      chatPart.getGroups(GroupsOrder.GRID_APPEARANCE)[groupIndex]) ||
-    chatPart.activeGroup
-  );
+    const groupIndex =
+        index === undefined ? captured?.chatGroup : (captured?.chatGroups?.[index] ?? captured?.chatGroup);
+    return (
+        (groupIndex !== undefined && chatPart.getGroups(GroupsOrder.GRID_APPEARANCE)[groupIndex]) ||
+        chatPart.activeGroup
+    );
 }
 
 /** Whether `value`, read from storage, is what {@link captureChatPart} captured. */
-export function isChatWindowChatPart(
-  value: unknown,
-): value is IChatWindowChatPart {
-  const candidate = value as Partial<IChatWindowChatPart> | undefined;
-  return (
-    typeof candidate?.state === "object" &&
-    candidate.state !== null &&
-    typeof candidate.chatGroup === "number" &&
-    (candidate.chatGroups === undefined ||
-      (Array.isArray(candidate.chatGroups) &&
-        candidate.chatGroups.every((index) => typeof index === "number")))
-  );
+export function isChatWindowChatPart(value: unknown): value is IChatWindowChatPart {
+    const candidate = value as Partial<IChatWindowChatPart> | undefined;
+    return (
+        typeof candidate?.state === 'object' &&
+        candidate.state !== null &&
+        typeof candidate.chatGroup === 'number' &&
+        (candidate.chatGroups === undefined ||
+            (Array.isArray(candidate.chatGroups) && candidate.chatGroups.every((index) => typeof index === 'number')))
+    );
 }

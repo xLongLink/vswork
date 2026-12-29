@@ -3,91 +3,80 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from "@vswork/core/common/event.js";
-import {
-  IStorageService,
-  StorageScope,
-  StorageTarget,
-} from "@vswork/platform/storage/common/storage.js";
-import { IOutlineViewState, OutlineSortOrder } from "./outline.js";
+import { Emitter } from '@vswork/core/common/event.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+
+import { IOutlineViewState, OutlineSortOrder } from './outline.js';
 
 export class OutlineViewState implements IOutlineViewState {
-  private _followCursor = false;
-  private _filterOnType = true;
-  private _sortBy = OutlineSortOrder.ByPosition;
+    private _followCursor = false;
+    private _filterOnType = true;
+    private _sortBy = OutlineSortOrder.ByPosition;
 
-  private readonly _onDidChange = new Emitter<{
-    followCursor?: boolean;
-    sortBy?: boolean;
-    filterOnType?: boolean;
-  }>();
-  readonly onDidChange = this._onDidChange.event;
+    private readonly _onDidChange = new Emitter<{ followCursor?: boolean; sortBy?: boolean; filterOnType?: boolean }>();
+    readonly onDidChange = this._onDidChange.event;
 
-  dispose(): void {
-    this._onDidChange.dispose();
-  }
-
-  set followCursor(value: boolean) {
-    if (value !== this._followCursor) {
-      this._followCursor = value;
-      this._onDidChange.fire({ followCursor: true });
+    dispose(): void {
+        this._onDidChange.dispose();
     }
-  }
 
-  get followCursor(): boolean {
-    return this._followCursor;
-  }
-
-  get filterOnType() {
-    return this._filterOnType;
-  }
-
-  set filterOnType(value) {
-    if (value !== this._filterOnType) {
-      this._filterOnType = value;
-      this._onDidChange.fire({ filterOnType: true });
+    set followCursor(value: boolean) {
+        if (value !== this._followCursor) {
+            this._followCursor = value;
+            this._onDidChange.fire({ followCursor: true });
+        }
     }
-  }
 
-  set sortBy(value: OutlineSortOrder) {
-    if (value !== this._sortBy) {
-      this._sortBy = value;
-      this._onDidChange.fire({ sortBy: true });
+    get followCursor(): boolean {
+        return this._followCursor;
     }
-  }
 
-  get sortBy(): OutlineSortOrder {
-    return this._sortBy;
-  }
+    get filterOnType() {
+        return this._filterOnType;
+    }
 
-  persist(storageService: IStorageService): void {
-    storageService.store(
-      "outline/state",
-      JSON.stringify({
-        followCursor: this.followCursor,
-        sortBy: this.sortBy,
-        filterOnType: this.filterOnType,
-      }),
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-  }
+    set filterOnType(value) {
+        if (value !== this._filterOnType) {
+            this._filterOnType = value;
+            this._onDidChange.fire({ filterOnType: true });
+        }
+    }
 
-  restore(storageService: IStorageService): void {
-    const raw = storageService.get("outline/state", StorageScope.WORKSPACE);
-    if (!raw) {
-      return;
+    set sortBy(value: OutlineSortOrder) {
+        if (value !== this._sortBy) {
+            this._sortBy = value;
+            this._onDidChange.fire({ sortBy: true });
+        }
     }
-    let data;
-    try {
-      data = JSON.parse(raw) as IOutlineViewState;
-    } catch {
-      return;
+
+    get sortBy(): OutlineSortOrder {
+        return this._sortBy;
     }
-    this.followCursor = data.followCursor;
-    this.sortBy = data.sortBy ?? OutlineSortOrder.ByPosition;
-    if (typeof data.filterOnType === "boolean") {
-      this.filterOnType = data.filterOnType;
+
+    persist(storageService: IStorageService): void {
+        storageService.store(
+            'outline/state',
+            JSON.stringify({ followCursor: this.followCursor, sortBy: this.sortBy, filterOnType: this.filterOnType }),
+            StorageScope.WORKSPACE,
+            StorageTarget.MACHINE
+        );
     }
-  }
+
+    restore(storageService: IStorageService): void {
+        const raw = storageService.get('outline/state', StorageScope.WORKSPACE);
+        if (!raw) {
+            return;
+        }
+        let data;
+        try {
+            data = JSON.parse(raw) as IOutlineViewState;
+        } catch {
+            return;
+        }
+        this.followCursor = data.followCursor;
+        this.sortBy = data.sortBy ?? OutlineSortOrder.ByPosition;
+        if (typeof data.filterOnType === 'boolean') {
+            this.filterOnType = data.filterOnType;
+        }
+    }
 }

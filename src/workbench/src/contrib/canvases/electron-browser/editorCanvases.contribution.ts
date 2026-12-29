@@ -3,79 +3,58 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import "./canvases.contribution.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { IMenuService } from "@vswork/platform/actions/common/actions.js";
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { INotificationService } from "@vswork/platform/notification/common/notification.js";
-import { IProgressService } from "@vswork/platform/progress/common/progress.js";
-import {
-  IWorkbenchContribution,
-  registerWorkbenchContribution2,
-  WorkbenchPhase,
-} from "../../../common/contributions.js";
-import { IChatWidgetService } from "../../chat/browser/chat.js";
-import { IChatContextPickService } from "../../chat/browser/attachments/chatContextPickService.js";
-import {
-  isChatViewCanvasContextPickerWidget,
-  registerCanvasContextPicker,
-} from "../browser/canvasContextPicker.js";
-import {
-  ChatNewCanvasMenuId,
-  registerEditorCanvasActions,
-} from "../browser/editorCanvasActions.js";
-import { ICanvasContextService, ICanvasService } from "../common/canvas.js";
-import { EditorCanvasContextService } from "./editorCanvasContextService.js";
+import './canvases.contribution.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IMenuService } from '@vswork/platform/actions/common/actions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IProgressService } from '@vswork/platform/progress/common/progress.js';
 
-registerSingleton(
-  ICanvasContextService,
-  EditorCanvasContextService,
-  InstantiationType.Delayed,
-);
+import {
+    IWorkbenchContribution,
+    registerWorkbenchContribution2,
+    WorkbenchPhase
+} from '../../../common/contributions.js';
+import { IChatContextPickService } from '../../chat/browser/attachments/chatContextPickService.js';
+import { IChatWidgetService } from '../../chat/browser/chat.js';
+import { isChatViewCanvasContextPickerWidget, registerCanvasContextPicker } from '../browser/canvasContextPicker.js';
+import { ChatNewCanvasMenuId, registerEditorCanvasActions } from '../browser/editorCanvasActions.js';
+import { ICanvasContextService, ICanvasService } from '../common/canvas.js';
+import { EditorCanvasContextService } from './editorCanvasContextService.js';
 
-class EditorCanvasActionsContribution
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.editorCanvasActions";
+registerSingleton(ICanvasContextService, EditorCanvasContextService, InstantiationType.Delayed);
 
-  constructor(
-    @ICanvasService canvasService: ICanvasService,
-    @IChatWidgetService widgetService: IChatWidgetService,
-    @IChatContextPickService contextPickService: IChatContextPickService,
-    @IMenuService menuService: IMenuService,
-    @ILogService logService: ILogService,
-    @INotificationService notificationService: INotificationService,
-    @IProgressService progressService: IProgressService,
-  ) {
-    super();
-    this._register(
-      registerEditorCanvasActions(
-        canvasService,
-        widgetService,
-        logService,
-        notificationService,
-        progressService,
-      ),
-    );
-    this._register(
-      registerCanvasContextPicker(
-        contextPickService,
-        menuService,
-        notificationService,
-        ChatNewCanvasMenuId,
-        isChatViewCanvasContextPickerWidget,
-      ),
-    );
-  }
+class EditorCanvasActionsContribution extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.editorCanvasActions';
+
+    constructor(
+        @ICanvasService canvasService: ICanvasService,
+        @IChatWidgetService widgetService: IChatWidgetService,
+        @IChatContextPickService contextPickService: IChatContextPickService,
+        @IMenuService menuService: IMenuService,
+        @ILogService logService: ILogService,
+        @INotificationService notificationService: INotificationService,
+        @IProgressService progressService: IProgressService
+    ) {
+        super();
+        this._register(
+            registerEditorCanvasActions(canvasService, widgetService, logService, notificationService, progressService)
+        );
+        this._register(
+            registerCanvasContextPicker(
+                contextPickService,
+                menuService,
+                notificationService,
+                ChatNewCanvasMenuId,
+                isChatViewCanvasContextPickerWidget
+            )
+        );
+    }
 }
 
 registerWorkbenchContribution2(
-  EditorCanvasActionsContribution.ID,
-  EditorCanvasActionsContribution,
-  WorkbenchPhase.BlockRestore,
+    EditorCanvasActionsContribution.ID,
+    EditorCanvasActionsContribution,
+    WorkbenchPhase.BlockRestore
 );

@@ -3,146 +3,109 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { GitHubHostCapabilities } from "../../../src/github/common/githubTypes.js";
-import { unionPullRequestInterests } from "../../../src/github/common/pullRequestInterests.js";
-import { PullRequestRequestPlanner } from "../../../src/github/common/pullRequestRequestPlanner.js";
-import { PullRequestScheduler } from "../../../src/github/common/pullRequestScheduler.js";
-import { FakeScheduler } from "./fakeScheduler.js";
+import assert from 'assert';
 
-suite("PullRequest planning", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("unions interests and priority independently per fragment", () => {
-    const interests = unionPullRequestInterests([
-      {
-        priority: "visible",
-        conversation: { topLevelComments: true, includeBodies: true },
-      },
-      {
-        priority: "background",
-        checks: { required: true },
-      },
-      {
-        priority: "interactive",
-        conversation: { topLevelComments: true, reviewThreads: true },
-      },
-    ]);
+import { GitHubHostCapabilities } from '../../../src/github/common/githubTypes.js';
+import { unionPullRequestInterests } from '../../../src/github/common/pullRequestInterests.js';
+import { PullRequestRequestPlanner } from '../../../src/github/common/pullRequestRequestPlanner.js';
+import { PullRequestScheduler } from '../../../src/github/common/pullRequestScheduler.js';
+import { FakeScheduler } from './fakeScheduler.js';
 
-    assert.deepStrictEqual(
-      [...interests],
-      [
-        [
-          "core",
-          {
-            priority: "interactive",
-            includeBodies: false,
-            requiredChecks: false,
-            includeOptionalChecks: false,
-          },
-        ],
-        [
-          "topLevelComments",
-          {
-            priority: "interactive",
-            includeBodies: true,
-            requiredChecks: false,
-            includeOptionalChecks: false,
-          },
-        ],
-        [
-          "checks",
-          {
-            priority: "background",
-            requiredChecks: true,
-            includeOptionalChecks: false,
-          },
-        ],
-        ["reviewThreads", { priority: "interactive", includeBodies: false }],
-      ],
-    );
-  });
+suite('PullRequest planning', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("selects capability-aware independent request plans", () => {
-    const planner = new PullRequestRequestPlanner();
-    const available: GitHubHostCapabilities = {
-      graphql: true,
-      mergeQueue: true,
-      mergeQueueRemovals: true,
-      reviewThreads: true,
-      checkContextRequiredness: true,
-    };
-    const unavailable: GitHubHostCapabilities = {
-      graphql: false,
-      mergeQueue: false,
-      mergeQueueRemovals: false,
-      reviewThreads: false,
-      checkContextRequiredness: false,
-    };
+    test('unions interests and priority independently per fragment', () => {
+        const interests = unionPullRequestInterests([
+            { priority: 'visible', conversation: { topLevelComments: true, includeBodies: true } },
+            { priority: 'background', checks: { required: true } },
+            { priority: 'interactive', conversation: { topLevelComments: true, reviewThreads: true } }
+        ]);
 
-    assert.deepStrictEqual(
-      {
-        core: planner.plan("core", "visible", available),
-        threads: planner.plan("reviewThreads", "interactive", available),
-        checks: planner.plan("checks", "background", unavailable),
-        mergeability: planner.plan("mergeability", "visible", unavailable),
-        unavailableThreads: planner.plan(
-          "reviewThreads",
-          "background",
-          unavailable,
-        ),
-      },
-      {
-        core: {
-          strategy: "rest",
-          priority: "visible",
-          completeWhenSuccessful: true,
-        },
-        threads: {
-          strategy: "graphql",
-          priority: "interactive",
-          completeWhenSuccessful: true,
-        },
-        checks: {
-          strategy: "restChecksFallback",
-          priority: "background",
-          completeWhenSuccessful: false,
-        },
-        mergeability: {
-          strategy: "restMergeabilityFallback",
-          priority: "visible",
-          completeWhenSuccessful: false,
-        },
-        unavailableThreads: {
-          strategy: "unavailable",
-          priority: "background",
-          completeWhenSuccessful: false,
-        },
-      },
-    );
-  });
+        assert.deepStrictEqual(
+            [...interests],
+            [
+                [
+                    'core',
+                    {
+                        priority: 'interactive',
+                        includeBodies: false,
+                        requiredChecks: false,
+                        includeOptionalChecks: false
+                    }
+                ],
+                [
+                    'topLevelComments',
+                    {
+                        priority: 'interactive',
+                        includeBodies: true,
+                        requiredChecks: false,
+                        includeOptionalChecks: false
+                    }
+                ],
+                ['checks', { priority: 'background', requiredChecks: true, includeOptionalChecks: false }],
+                ['reviewThreads', { priority: 'interactive', includeBodies: false }]
+            ]
+        );
+    });
 
-  test("uses one timer for ordered due-time work", () => {
-    const clock = new FakeScheduler({ now: 100 });
-    const scheduler = disposables.add(new PullRequestScheduler(clock));
-    const calls: string[] = [];
+    test('selects capability-aware independent request plans', () => {
+        const planner = new PullRequestRequestPlanner();
+        const available: GitHubHostCapabilities = {
+            graphql: true,
+            mergeQueue: true,
+            mergeQueueRemovals: true,
+            reviewThreads: true,
+            checkContextRequiredness: true
+        };
+        const unavailable: GitHubHostCapabilities = {
+            graphql: false,
+            mergeQueue: false,
+            mergeQueueRemovals: false,
+            reviewThreads: false,
+            checkContextRequiredness: false
+        };
 
-    scheduler.schedule("later", 120, () => calls.push("later"));
-    scheduler.schedule("first", 110, () => calls.push("first"));
-    scheduler.schedule("second", 110, () => calls.push("second"));
-    assert.strictEqual(clock.pendingCount, 1);
+        assert.deepStrictEqual(
+            {
+                core: planner.plan('core', 'visible', available),
+                threads: planner.plan('reviewThreads', 'interactive', available),
+                checks: planner.plan('checks', 'background', unavailable),
+                mergeability: planner.plan('mergeability', 'visible', unavailable),
+                unavailableThreads: planner.plan('reviewThreads', 'background', unavailable)
+            },
+            {
+                core: { strategy: 'rest', priority: 'visible', completeWhenSuccessful: true },
+                threads: { strategy: 'graphql', priority: 'interactive', completeWhenSuccessful: true },
+                checks: { strategy: 'restChecksFallback', priority: 'background', completeWhenSuccessful: false },
+                mergeability: {
+                    strategy: 'restMergeabilityFallback',
+                    priority: 'visible',
+                    completeWhenSuccessful: false
+                },
+                unavailableThreads: { strategy: 'unavailable', priority: 'background', completeWhenSuccessful: false }
+            }
+        );
+    });
 
-    clock.advanceTo(110);
-    assert.deepStrictEqual(
-      { calls, pendingTimers: clock.pendingCount },
-      {
-        calls: ["first", "second"],
-        pendingTimers: 1,
-      },
-    );
+    test('uses one timer for ordered due-time work', () => {
+        const clock = new FakeScheduler({ now: 100 });
+        const scheduler = disposables.add(new PullRequestScheduler(clock));
+        const calls: string[] = [];
 
-    scheduler.cancel("later");
-    assert.strictEqual(clock.pendingCount, 0);
-  });
+        scheduler.schedule('later', 120, () => calls.push('later'));
+        scheduler.schedule('first', 110, () => calls.push('first'));
+        scheduler.schedule('second', 110, () => calls.push('second'));
+        assert.strictEqual(clock.pendingCount, 1);
+
+        clock.advanceTo(110);
+        assert.deepStrictEqual(
+            { calls, pendingTimers: clock.pendingCount },
+            { calls: ['first', 'second'], pendingTimers: 1 }
+        );
+
+        scheduler.cancel('later');
+        assert.strictEqual(clock.pendingCount, 0);
+    });
 });

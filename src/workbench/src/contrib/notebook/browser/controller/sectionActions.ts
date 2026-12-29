@@ -3,279 +3,219 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { localize, localize2 } from "@vswork/core/nls.js";
-import {
-  Action2,
-  MenuId,
-  registerAction2,
-} from "@vswork/platform/actions/common/actions.js";
-import { ContextKeyExpr } from "@vswork/platform/contextkey/common/contextkey.js";
-import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
-import { NotebookOutlineContext } from "../contrib/outline/notebookOutline.js";
-import { FoldingController } from "./foldingController.js";
-import {
-  CellEditState,
-  CellFoldingState,
-  ICellViewModel,
-  INotebookEditor,
-} from "../notebookBrowser.js";
-import * as icons from "../notebookIcons.js";
-import { OutlineEntry } from "../viewModel/OutlineEntry.js";
-import { CellKind } from "../../common/notebookCommon.js";
-import { OutlineTarget } from "../../../../services/outline/browser/outline.js";
-import { CELL_TITLE_CELL_GROUP_ID, CellToolbarOrder } from "./coreActions.js";
-import { executeSectionCondition } from "./executeActions.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 
-export type NotebookOutlineEntryArgs = {
-  notebookEditor: INotebookEditor;
-  outlineEntry: OutlineEntry;
-};
+import { OutlineTarget } from '../../../../services/outline/browser/outline.js';
+import { CellKind } from '../../common/notebookCommon.js';
+import { NotebookOutlineContext } from '../contrib/outline/notebookOutline.js';
+import { CellEditState, CellFoldingState, ICellViewModel, INotebookEditor } from '../notebookBrowser.js';
+import * as icons from '../notebookIcons.js';
+import { OutlineEntry } from '../viewModel/OutlineEntry.js';
+import { CELL_TITLE_CELL_GROUP_ID, CellToolbarOrder } from './coreActions.js';
+import { executeSectionCondition } from './executeActions.js';
+import { FoldingController } from './foldingController.js';
 
-export type NotebookCellArgs = {
-  notebookEditor: INotebookEditor;
-  cell: ICellViewModel;
-};
+export type NotebookOutlineEntryArgs = { notebookEditor: INotebookEditor; outlineEntry: OutlineEntry };
+
+export type NotebookCellArgs = { notebookEditor: INotebookEditor; cell: ICellViewModel };
 
 export class NotebookRunSingleCellInSection extends Action2 {
-  constructor() {
-    super({
-      id: "notebook.section.runSingleCell",
-      title: {
-        ...localize2("runCell", "Run Cell"),
-        mnemonicTitle: localize(
-          { key: "mirunCell", comment: ["&& denotes a mnemonic"] },
-          "&&Run Cell",
-        ),
-      },
-      shortTitle: localize("runCell", "Run Cell"),
-      icon: icons.executeIcon,
-      menu: [
-        {
-          id: MenuId.NotebookOutlineActionMenu,
-          group: "inline",
-          order: 1,
-          when: ContextKeyExpr.and(
-            NotebookOutlineContext.CellKind.isEqualTo(CellKind.Code),
-            NotebookOutlineContext.OutlineElementTarget.isEqualTo(
-              OutlineTarget.OutlinePane,
-            ),
-            NotebookOutlineContext.CellHasChildren.toNegated(),
-            NotebookOutlineContext.CellHasHeader.toNegated(),
-          ),
-        },
-      ],
-    });
-  }
-
-  override run(_accessor: ServicesAccessor, context: unknown): void {
-    if (!checkOutlineEntryContext(context)) {
-      return;
+    constructor() {
+        super({
+            id: 'notebook.section.runSingleCell',
+            title: {
+                ...localize2('runCell', 'Run Cell'),
+                mnemonicTitle: localize({ key: 'mirunCell', comment: ['&& denotes a mnemonic'] }, '&&Run Cell')
+            },
+            shortTitle: localize('runCell', 'Run Cell'),
+            icon: icons.executeIcon,
+            menu: [
+                {
+                    id: MenuId.NotebookOutlineActionMenu,
+                    group: 'inline',
+                    order: 1,
+                    when: ContextKeyExpr.and(
+                        NotebookOutlineContext.CellKind.isEqualTo(CellKind.Code),
+                        NotebookOutlineContext.OutlineElementTarget.isEqualTo(OutlineTarget.OutlinePane),
+                        NotebookOutlineContext.CellHasChildren.toNegated(),
+                        NotebookOutlineContext.CellHasHeader.toNegated()
+                    )
+                }
+            ]
+        });
     }
 
-    context.notebookEditor
-      .executeNotebookCells([context.outlineEntry.cell])
-      ?.catch(onUnexpectedError);
-  }
+    override run(_accessor: ServicesAccessor, context: unknown): void {
+        if (!checkOutlineEntryContext(context)) {
+            return;
+        }
+
+        context.notebookEditor.executeNotebookCells([context.outlineEntry.cell])?.catch(onUnexpectedError);
+    }
 }
 
 export class NotebookRunCellsInSection extends Action2 {
-  constructor() {
-    super({
-      id: "notebook.section.runCells",
-      title: {
-        ...localize2("runCellsInSection", "Run Cells In Section"),
-        mnemonicTitle: localize(
-          { key: "mirunCellsInSection", comment: ["&& denotes a mnemonic"] },
-          "&&Run Cells In Section",
-        ),
-      },
-      shortTitle: localize("runCellsInSection", "Run Cells In Section"),
-      icon: icons.executeIcon, // TODO @Yoyokrazy replace this with new icon later
-      menu: [
-        {
-          id: MenuId.NotebookStickyScrollContext,
-          group: "notebookExecution",
-          order: 1,
-        },
-        {
-          id: MenuId.NotebookOutlineActionMenu,
-          group: "inline",
-          order: 1,
-          when: ContextKeyExpr.and(
-            NotebookOutlineContext.CellKind.isEqualTo(CellKind.Markup),
-            NotebookOutlineContext.OutlineElementTarget.isEqualTo(
-              OutlineTarget.OutlinePane,
-            ),
-            NotebookOutlineContext.CellHasChildren,
-            NotebookOutlineContext.CellHasHeader,
-          ),
-        },
-        {
-          id: MenuId.NotebookCellTitle,
-          order: CellToolbarOrder.RunSection,
-          group: CELL_TITLE_CELL_GROUP_ID,
-          when: executeSectionCondition,
-        },
-      ],
-    });
-  }
-
-  override run(_accessor: ServicesAccessor, context: unknown): void {
-    let cell: ICellViewModel;
-    if (checkOutlineEntryContext(context)) {
-      cell = context.outlineEntry.cell;
-    } else if (checkNotebookCellContext(context)) {
-      cell = context.cell;
-    } else {
-      return;
+    constructor() {
+        super({
+            id: 'notebook.section.runCells',
+            title: {
+                ...localize2('runCellsInSection', 'Run Cells In Section'),
+                mnemonicTitle: localize(
+                    { key: 'mirunCellsInSection', comment: ['&& denotes a mnemonic'] },
+                    '&&Run Cells In Section'
+                )
+            },
+            shortTitle: localize('runCellsInSection', 'Run Cells In Section'),
+            icon: icons.executeIcon, // TODO @Yoyokrazy replace this with new icon later
+            menu: [
+                { id: MenuId.NotebookStickyScrollContext, group: 'notebookExecution', order: 1 },
+                {
+                    id: MenuId.NotebookOutlineActionMenu,
+                    group: 'inline',
+                    order: 1,
+                    when: ContextKeyExpr.and(
+                        NotebookOutlineContext.CellKind.isEqualTo(CellKind.Markup),
+                        NotebookOutlineContext.OutlineElementTarget.isEqualTo(OutlineTarget.OutlinePane),
+                        NotebookOutlineContext.CellHasChildren,
+                        NotebookOutlineContext.CellHasHeader
+                    )
+                },
+                {
+                    id: MenuId.NotebookCellTitle,
+                    order: CellToolbarOrder.RunSection,
+                    group: CELL_TITLE_CELL_GROUP_ID,
+                    when: executeSectionCondition
+                }
+            ]
+        });
     }
 
-    if (cell.getEditState() === CellEditState.Editing) {
-      const foldingController =
-        context.notebookEditor.getContribution<FoldingController>(
-          FoldingController.id,
-        );
-      foldingController.recompute();
-    }
+    override run(_accessor: ServicesAccessor, context: unknown): void {
+        let cell: ICellViewModel;
+        if (checkOutlineEntryContext(context)) {
+            cell = context.outlineEntry.cell;
+        } else if (checkNotebookCellContext(context)) {
+            cell = context.cell;
+        } else {
+            return;
+        }
 
-    const cellIdx = context.notebookEditor.getViewModel()?.getCellIndex(cell);
-    if (cellIdx === undefined) {
-      return;
-    }
-    const sectionIdx = context.notebookEditor
-      .getViewModel()
-      ?.getFoldingStartIndex(cellIdx);
-    if (sectionIdx === undefined) {
-      return;
-    }
-    const length = context.notebookEditor
-      .getViewModel()
-      ?.getFoldedLength(sectionIdx);
-    if (length === undefined) {
-      return;
-    }
+        if (cell.getEditState() === CellEditState.Editing) {
+            const foldingController = context.notebookEditor.getContribution<FoldingController>(FoldingController.id);
+            foldingController.recompute();
+        }
 
-    const cells = context.notebookEditor.getCellsInRange({
-      start: sectionIdx,
-      end: sectionIdx + length + 1,
-    });
-    context.notebookEditor
-      .executeNotebookCells(cells)
-      ?.catch(onUnexpectedError);
-  }
+        const cellIdx = context.notebookEditor.getViewModel()?.getCellIndex(cell);
+        if (cellIdx === undefined) {
+            return;
+        }
+        const sectionIdx = context.notebookEditor.getViewModel()?.getFoldingStartIndex(cellIdx);
+        if (sectionIdx === undefined) {
+            return;
+        }
+        const length = context.notebookEditor.getViewModel()?.getFoldedLength(sectionIdx);
+        if (length === undefined) {
+            return;
+        }
+
+        const cells = context.notebookEditor.getCellsInRange({ start: sectionIdx, end: sectionIdx + length + 1 });
+        context.notebookEditor.executeNotebookCells(cells)?.catch(onUnexpectedError);
+    }
 }
 
 export class NotebookFoldSection extends Action2 {
-  constructor() {
-    super({
-      id: "notebook.section.foldSection",
-      title: {
-        ...localize2("foldSection", "Fold Section"),
-        mnemonicTitle: localize(
-          { key: "mifoldSection", comment: ["&& denotes a mnemonic"] },
-          "&&Fold Section",
-        ),
-      },
-      shortTitle: localize("foldSection", "Fold Section"),
-      menu: [
-        {
-          id: MenuId.NotebookOutlineActionMenu,
-          group: "notebookFolding",
-          order: 2,
-          when: ContextKeyExpr.and(
-            NotebookOutlineContext.CellKind.isEqualTo(CellKind.Markup),
-            NotebookOutlineContext.OutlineElementTarget.isEqualTo(
-              OutlineTarget.OutlinePane,
-            ),
-            NotebookOutlineContext.CellHasChildren,
-            NotebookOutlineContext.CellHasHeader,
-            NotebookOutlineContext.CellFoldingState.isEqualTo(
-              CellFoldingState.Expanded,
-            ),
-          ),
-        },
-      ],
-    });
-  }
-
-  override run(_accessor: ServicesAccessor, context: unknown): void {
-    if (!checkOutlineEntryContext(context)) {
-      return;
+    constructor() {
+        super({
+            id: 'notebook.section.foldSection',
+            title: {
+                ...localize2('foldSection', 'Fold Section'),
+                mnemonicTitle: localize({ key: 'mifoldSection', comment: ['&& denotes a mnemonic'] }, '&&Fold Section')
+            },
+            shortTitle: localize('foldSection', 'Fold Section'),
+            menu: [
+                {
+                    id: MenuId.NotebookOutlineActionMenu,
+                    group: 'notebookFolding',
+                    order: 2,
+                    when: ContextKeyExpr.and(
+                        NotebookOutlineContext.CellKind.isEqualTo(CellKind.Markup),
+                        NotebookOutlineContext.OutlineElementTarget.isEqualTo(OutlineTarget.OutlinePane),
+                        NotebookOutlineContext.CellHasChildren,
+                        NotebookOutlineContext.CellHasHeader,
+                        NotebookOutlineContext.CellFoldingState.isEqualTo(CellFoldingState.Expanded)
+                    )
+                }
+            ]
+        });
     }
 
-    this.toggleFoldRange(context.outlineEntry, context.notebookEditor);
-  }
+    override run(_accessor: ServicesAccessor, context: unknown): void {
+        if (!checkOutlineEntryContext(context)) {
+            return;
+        }
 
-  private toggleFoldRange(
-    entry: OutlineEntry,
-    notebookEditor: INotebookEditor,
-  ) {
-    const foldingController = notebookEditor.getContribution<FoldingController>(
-      FoldingController.id,
-    );
-    const index = entry.index;
-    const headerLevel = entry.level;
-    const newFoldingState = CellFoldingState.Collapsed;
+        this.toggleFoldRange(context.outlineEntry, context.notebookEditor);
+    }
 
-    foldingController.setFoldingStateDown(index, newFoldingState, headerLevel);
-  }
+    private toggleFoldRange(entry: OutlineEntry, notebookEditor: INotebookEditor) {
+        const foldingController = notebookEditor.getContribution<FoldingController>(FoldingController.id);
+        const index = entry.index;
+        const headerLevel = entry.level;
+        const newFoldingState = CellFoldingState.Collapsed;
+
+        foldingController.setFoldingStateDown(index, newFoldingState, headerLevel);
+    }
 }
 
 export class NotebookExpandSection extends Action2 {
-  constructor() {
-    super({
-      id: "notebook.section.expandSection",
-      title: {
-        ...localize2("expandSection", "Expand Section"),
-        mnemonicTitle: localize(
-          { key: "miexpandSection", comment: ["&& denotes a mnemonic"] },
-          "&&Expand Section",
-        ),
-      },
-      shortTitle: localize("expandSection", "Expand Section"),
-      menu: [
-        {
-          id: MenuId.NotebookOutlineActionMenu,
-          group: "notebookFolding",
-          order: 2,
-          when: ContextKeyExpr.and(
-            NotebookOutlineContext.CellKind.isEqualTo(CellKind.Markup),
-            NotebookOutlineContext.OutlineElementTarget.isEqualTo(
-              OutlineTarget.OutlinePane,
-            ),
-            NotebookOutlineContext.CellHasChildren,
-            NotebookOutlineContext.CellHasHeader,
-            NotebookOutlineContext.CellFoldingState.isEqualTo(
-              CellFoldingState.Collapsed,
-            ),
-          ),
-        },
-      ],
-    });
-  }
-
-  override run(_accessor: ServicesAccessor, context: unknown): void {
-    if (!checkOutlineEntryContext(context)) {
-      return;
+    constructor() {
+        super({
+            id: 'notebook.section.expandSection',
+            title: {
+                ...localize2('expandSection', 'Expand Section'),
+                mnemonicTitle: localize(
+                    { key: 'miexpandSection', comment: ['&& denotes a mnemonic'] },
+                    '&&Expand Section'
+                )
+            },
+            shortTitle: localize('expandSection', 'Expand Section'),
+            menu: [
+                {
+                    id: MenuId.NotebookOutlineActionMenu,
+                    group: 'notebookFolding',
+                    order: 2,
+                    when: ContextKeyExpr.and(
+                        NotebookOutlineContext.CellKind.isEqualTo(CellKind.Markup),
+                        NotebookOutlineContext.OutlineElementTarget.isEqualTo(OutlineTarget.OutlinePane),
+                        NotebookOutlineContext.CellHasChildren,
+                        NotebookOutlineContext.CellHasHeader,
+                        NotebookOutlineContext.CellFoldingState.isEqualTo(CellFoldingState.Collapsed)
+                    )
+                }
+            ]
+        });
     }
 
-    this.toggleFoldRange(context.outlineEntry, context.notebookEditor);
-  }
+    override run(_accessor: ServicesAccessor, context: unknown): void {
+        if (!checkOutlineEntryContext(context)) {
+            return;
+        }
 
-  private toggleFoldRange(
-    entry: OutlineEntry,
-    notebookEditor: INotebookEditor,
-  ) {
-    const foldingController = notebookEditor.getContribution<FoldingController>(
-      FoldingController.id,
-    );
-    const index = entry.index;
-    const headerLevel = entry.level;
-    const newFoldingState = CellFoldingState.Expanded;
+        this.toggleFoldRange(context.outlineEntry, context.notebookEditor);
+    }
 
-    foldingController.setFoldingStateDown(index, newFoldingState, headerLevel);
-  }
+    private toggleFoldRange(entry: OutlineEntry, notebookEditor: INotebookEditor) {
+        const foldingController = notebookEditor.getContribution<FoldingController>(FoldingController.id);
+        const index = entry.index;
+        const headerLevel = entry.level;
+        const newFoldingState = CellFoldingState.Expanded;
+
+        foldingController.setFoldingStateDown(index, newFoldingState, headerLevel);
+    }
 }
 
 /**
@@ -285,17 +225,15 @@ export class NotebookExpandSection extends Action2 {
  * @param context - Notebook Outline Context containing a notebook editor and outline entry
  * @returns true if context is valid, false otherwise
  */
-function checkOutlineEntryContext(
-  context: unknown,
-): context is NotebookOutlineEntryArgs {
-  return !!(
-    context &&
-    typeof context === "object" &&
-    "notebookEditor" in context &&
-    context.notebookEditor &&
-    "outlineEntry" in context &&
-    context.outlineEntry
-  );
+function checkOutlineEntryContext(context: unknown): context is NotebookOutlineEntryArgs {
+    return !!(
+        context &&
+        typeof context === 'object' &&
+        'notebookEditor' in context &&
+        context.notebookEditor &&
+        'outlineEntry' in context &&
+        context.outlineEntry
+    );
 }
 
 /**
@@ -305,17 +243,15 @@ function checkOutlineEntryContext(
  * @param context - Notebook Outline Context containing a notebook editor and outline entry
  * @returns true if context is valid, false otherwise
  */
-function checkNotebookCellContext(
-  context: unknown,
-): context is NotebookCellArgs {
-  return !!(
-    context &&
-    typeof context === "object" &&
-    "notebookEditor" in context &&
-    context.notebookEditor &&
-    "cell" in context &&
-    context.cell
-  );
+function checkNotebookCellContext(context: unknown): context is NotebookCellArgs {
+    return !!(
+        context &&
+        typeof context === 'object' &&
+        'notebookEditor' in context &&
+        context.notebookEditor &&
+        'cell' in context &&
+        context.cell
+    );
 }
 
 registerAction2(NotebookRunSingleCellInSection);

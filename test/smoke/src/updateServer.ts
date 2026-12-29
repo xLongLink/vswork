@@ -4,23 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 export interface IUpdateServerFetchOptions {
-  /** Bound on all attempts together, including the waits between them. */
-  readonly totalTimeoutMs?: number;
-  readonly attemptTimeoutMs?: number;
-  readonly fetch?: (
-    url: string,
-    init: { timeout: number },
-  ) => Promise<
-    Pick<Response, "ok" | "status" | "statusText"> &
-      Partial<Pick<Response, "body">>
-  >;
-  readonly sleep?: (ms: number) => Promise<void>;
-  readonly now?: () => number;
-  readonly log?: (message: string) => void;
+    /** Bound on all attempts together, including the waits between them. */
+    readonly totalTimeoutMs?: number;
+    readonly attemptTimeoutMs?: number;
+    readonly fetch?: (
+        url: string,
+        init: { timeout: number }
+    ) => Promise<Pick<Response, 'ok' | 'status' | 'statusText'> & Partial<Pick<Response, 'body'>>>;
+    readonly sleep?: (ms: number) => Promise<void>;
+    readonly now?: () => number;
+    readonly log?: (message: string) => void;
 }
 
 function isRetryableStatus(status: number): boolean {
-  return status === 408 || status === 429 || status >= 500;
+    return status === 408 || status === 429 || status >= 500;
 }
 
 /**
@@ -28,55 +25,45 @@ function isRetryableStatus(status: number): boolean {
  * timeouts and transient statuses (408, 429, 5xx) with backoff, within a total
  * time bound. Any other response is returned to the caller unchanged.
  */
-export async function fetchFromUpdateServer<
-  T extends Pick<Response, "ok" | "status" | "statusText"> = Response,
->(url: string, options: IUpdateServerFetchOptions = {}): Promise<T> {
-  const totalTimeoutMs = options.totalTimeoutMs ?? 3 * 60 * 1000;
-  const attemptTimeoutMs = options.attemptTimeoutMs ?? 45 * 1000;
-  const request =
-    options.fetch ??
-    ((target, { timeout }) =>
-      fetch(target, { signal: AbortSignal.timeout(timeout) }));
-  const sleep =
-    options.sleep ??
-    ((ms) =>
-      new Promise<void>((resolve) => {
-        setTimeout(resolve, ms);
-      }));
-  const now = options.now ?? Date.now;
-  const deadline = now() + totalTimeoutMs;
-  let lastFailure = "no attempt made";
-  for (
-    let attempt = 1, backoffMs = 5000;
-    ;
-    attempt++, backoffMs = Math.min(backoffMs * 2, 30000)
-  ) {
-    const remaining = deadline - now();
-    if (remaining <= 0) {
-      break;
+export async function fetchFromUpdateServer<T extends Pick<Response, 'ok' | 'status' | 'statusText'> = Response>(
+    url: string,
+    options: IUpdateServerFetchOptions = {}
+): Promise<T> {
+    const totalTimeoutMs = options.totalTimeoutMs ?? 3 * 60 * 1000;
+    const attemptTimeoutMs = options.attemptTimeoutMs ?? 45 * 1000;
+    const request = options.fetch ?? ((target, { timeout }) => fetch(target, { signal: AbortSignal.timeout(timeout) }));
+    const sleep =
+        options.sleep ??
+        ((ms) =>
+            new Promise<void>((resolve) => {
+                setTimeout(resolve, ms);
+            }));
+    const now = options.now ?? Date.now;
+    const deadline = now() + totalTimeoutMs;
+    let lastFailure = 'no attempt made';
+    for (let attempt = 1, backoffMs = 5000; ; attempt++, backoffMs = Math.min(backoffMs * 2, 30000)) {
+        const remaining = deadline - now();
+        if (remaining <= 0) {
+            break;
+        }
+        try {
+            const response = await request(url, { timeout: Math.min(attemptTimeoutMs, remaining) });
+            if (!isRetryableStatus(response.status)) {
+                return response as T;
+            }
+            lastFailure = `HTTP ${response.status} ${response.statusText}`.trim();
+            // Release the connection of a response we will not read.
+            await response.body?.cancel();
+        } catch (error) {
+            lastFailure = error instanceof Error ? error.message : String(error);
+        }
+        options.log?.(`Update server request ${url} failed (attempt ${attempt}): ${lastFailure}`);
+        if (deadline - now() <= backoffMs) {
+            break;
+        }
+        await sleep(backoffMs);
     }
-    try {
-      const response = await request(url, {
-        timeout: Math.min(attemptTimeoutMs, remaining),
-      });
-      if (!isRetryableStatus(response.status)) {
-        return response as T;
-      }
-      lastFailure = `HTTP ${response.status} ${response.statusText}`.trim();
-      // Release the connection of a response we will not read.
-      await response.body?.cancel();
-    } catch (error) {
-      lastFailure = error instanceof Error ? error.message : String(error);
-    }
-    options.log?.(
-      `Update server request ${url} failed (attempt ${attempt}): ${lastFailure}`,
+    throw new Error(
+        `Could not fetch ${url} from the update server within ${Math.round(totalTimeoutMs / 1000)}s: ${lastFailure}`
     );
-    if (deadline - now() <= backoffMs) {
-      break;
-    }
-    await sleep(backoffMs);
-  }
-  throw new Error(
-    `Could not fetch ${url} from the update server within ${Math.round(totalTimeoutMs / 1000)}s: ${lastFailure}`,
-  );
 }

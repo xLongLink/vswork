@@ -3,18 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Registry } from "@vswork/platform/registry/common/platform.js";
-import {
-  IQuickAccessRegistry,
-  Extensions,
-} from "@vswork/platform/quickinput/common/quickAccess.js";
-import { QuickHelpNLS } from "../../../common/standaloneStrings.js";
-import { HelpQuickAccessProvider } from "@vswork/platform/quickinput/browser/helpQuickAccess.js";
+import { HelpQuickAccessProvider } from '@vswork/platform/quickinput/browser/helpQuickAccess.js';
+import { Extensions, IQuickAccessRegistry } from '@vswork/platform/quickinput/common/quickAccess.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 
-Registry.as<IQuickAccessRegistry>(
-  Extensions.Quickaccess,
-).registerQuickAccessProvider({
-  ctor: HelpQuickAccessProvider,
-  prefix: "",
-  helpEntries: [{ description: QuickHelpNLS.helpQuickAccessActionLabel }],
+import { QuickHelpNLS } from '../../../common/standaloneStrings.js';
+
+Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess).registerQuickAccessProvider({
+    ctor: HelpQuickAccessProvider,
+    prefix: '',
+    helpEntries: [{ description: QuickHelpNLS.helpQuickAccessActionLabel }]
 });

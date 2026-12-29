@@ -3,250 +3,188 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asPromise } from "@vswork/core/common/async.js";
-import {
-  ICellOutputViewModel,
-  ICellViewModel,
-} from "../../../../../src/contrib/notebook/browser/notebookBrowser.js";
-import { mock } from "@vswork/core/tests/common/mock.js";
-import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import assert from "assert";
-import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { IOutputItemDto } from "../../../../../src/contrib/notebook/common/notebookCommon.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { copyCellOutput } from "../../../../../src/contrib/notebook/browser/viewModel/cellOutputTextHelper.js";
+import assert from 'assert';
 
-suite("Cell Output Clipboard Tests", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { asPromise } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { mock } from '@vswork/core/tests/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
-  class ClipboardService {
-    private _clipboardContent = "";
-    public get clipboardContent() {
-      return this._clipboardContent;
-    }
-    public writeText(value: string) {
-      return asPromise(() => {
-        this._clipboardContent = value;
-      });
-    }
-  }
+import { ICellOutputViewModel, ICellViewModel } from '../../../../../src/contrib/notebook/browser/notebookBrowser.js';
+import { copyCellOutput } from '../../../../../src/contrib/notebook/browser/viewModel/cellOutputTextHelper.js';
+import { IOutputItemDto } from '../../../../../src/contrib/notebook/common/notebookCommon.js';
 
-  const logService = new (class extends mock<ILogService>() {})();
+suite('Cell Output Clipboard Tests', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  function createOutputViewModel(
-    outputs: IOutputItemDto[],
-    cellViewModel?: ICellViewModel,
-  ) {
-    const outputViewModel = {
-      model: { outputs: outputs },
-    } as ICellOutputViewModel;
-
-    if (cellViewModel) {
-      cellViewModel.outputsViewModels.push(outputViewModel);
-      cellViewModel.model.outputs.push(outputViewModel.model);
-    } else {
-      cellViewModel = {
-        outputsViewModels: [outputViewModel],
-        model: { outputs: [outputViewModel.model] },
-      } as ICellViewModel;
+    class ClipboardService {
+        private _clipboardContent = '';
+        public get clipboardContent() {
+            return this._clipboardContent;
+        }
+        public writeText(value: string) {
+            return asPromise(() => {
+                this._clipboardContent = value;
+            });
+        }
     }
 
-    outputViewModel.cellViewModel = cellViewModel;
+    const logService = new (class extends mock<ILogService>() {})();
 
-    return outputViewModel;
-  }
+    function createOutputViewModel(outputs: IOutputItemDto[], cellViewModel?: ICellViewModel) {
+        const outputViewModel = { model: { outputs: outputs } } as ICellOutputViewModel;
 
-  test("Copy text/plain output", async () => {
-    const mimeType = "text/plain";
-    const clipboard = new ClipboardService();
+        if (cellViewModel) {
+            cellViewModel.outputsViewModels.push(outputViewModel);
+            cellViewModel.model.outputs.push(outputViewModel.model);
+        } else {
+            cellViewModel = {
+                outputsViewModels: [outputViewModel],
+                model: { outputs: [outputViewModel.model] }
+            } as ICellViewModel;
+        }
 
-    const outputDto = {
-      data: VSBuffer.fromString("output content"),
-      mime: "text/plain",
-    };
-    const output = createOutputViewModel([outputDto]);
+        outputViewModel.cellViewModel = cellViewModel;
 
-    await copyCellOutput(
-      mimeType,
-      output,
-      clipboard as unknown as IClipboardService,
-      logService,
-    );
+        return outputViewModel;
+    }
 
-    assert.strictEqual(clipboard.clipboardContent, "output content");
-  });
+    test('Copy text/plain output', async () => {
+        const mimeType = 'text/plain';
+        const clipboard = new ClipboardService();
 
-  test("Nothing copied for invalid mimetype", async () => {
-    const clipboard = new ClipboardService();
+        const outputDto = { data: VSBuffer.fromString('output content'), mime: 'text/plain' };
+        const output = createOutputViewModel([outputDto]);
 
-    const outputDtos = [
-      { data: VSBuffer.fromString("output content"), mime: "bad" },
-      { data: VSBuffer.fromString("output 2"), mime: "unknown" },
-    ];
-    const output = createOutputViewModel(outputDtos);
+        await copyCellOutput(mimeType, output, clipboard as unknown as IClipboardService, logService);
 
-    await copyCellOutput(
-      "bad",
-      output,
-      clipboard as unknown as IClipboardService,
-      logService,
-    );
+        assert.strictEqual(clipboard.clipboardContent, 'output content');
+    });
 
-    assert.strictEqual(clipboard.clipboardContent, "");
-  });
+    test('Nothing copied for invalid mimetype', async () => {
+        const clipboard = new ClipboardService();
 
-  test("Text copied if available instead of invalid mime type", async () => {
-    const clipboard = new ClipboardService();
+        const outputDtos = [
+            { data: VSBuffer.fromString('output content'), mime: 'bad' },
+            { data: VSBuffer.fromString('output 2'), mime: 'unknown' }
+        ];
+        const output = createOutputViewModel(outputDtos);
 
-    const outputDtos = [
-      { data: VSBuffer.fromString("output content"), mime: "bad" },
-      { data: VSBuffer.fromString("text content"), mime: "text/plain" },
-    ];
-    const output = createOutputViewModel(outputDtos);
+        await copyCellOutput('bad', output, clipboard as unknown as IClipboardService, logService);
 
-    await copyCellOutput(
-      "bad",
-      output,
-      clipboard as unknown as IClipboardService,
-      logService,
-    );
+        assert.strictEqual(clipboard.clipboardContent, '');
+    });
 
-    assert.strictEqual(clipboard.clipboardContent, "text content");
-  });
+    test('Text copied if available instead of invalid mime type', async () => {
+        const clipboard = new ClipboardService();
 
-  test("Selected mimetype is preferred", async () => {
-    const clipboard = new ClipboardService();
+        const outputDtos = [
+            { data: VSBuffer.fromString('output content'), mime: 'bad' },
+            { data: VSBuffer.fromString('text content'), mime: 'text/plain' }
+        ];
+        const output = createOutputViewModel(outputDtos);
 
-    const outputDtos = [
-      { data: VSBuffer.fromString("plain text"), mime: "text/plain" },
-      { data: VSBuffer.fromString("html content"), mime: "text/html" },
-    ];
-    const output = createOutputViewModel(outputDtos);
+        await copyCellOutput('bad', output, clipboard as unknown as IClipboardService, logService);
 
-    await copyCellOutput(
-      "text/html",
-      output,
-      clipboard as unknown as IClipboardService,
-      logService,
-    );
+        assert.strictEqual(clipboard.clipboardContent, 'text content');
+    });
 
-    assert.strictEqual(clipboard.clipboardContent, "html content");
-  });
+    test('Selected mimetype is preferred', async () => {
+        const clipboard = new ClipboardService();
 
-  test("copy subsequent output", async () => {
-    const clipboard = new ClipboardService();
+        const outputDtos = [
+            { data: VSBuffer.fromString('plain text'), mime: 'text/plain' },
+            { data: VSBuffer.fromString('html content'), mime: 'text/html' }
+        ];
+        const output = createOutputViewModel(outputDtos);
 
-    const output = createOutputViewModel([
-      { data: VSBuffer.fromString("first"), mime: "text/plain" },
-    ]);
-    const output2 = createOutputViewModel(
-      [{ data: VSBuffer.fromString("second"), mime: "text/plain" }],
-      output.cellViewModel as ICellViewModel,
-    );
-    const output3 = createOutputViewModel(
-      [{ data: VSBuffer.fromString("third"), mime: "text/plain" }],
-      output.cellViewModel as ICellViewModel,
-    );
+        await copyCellOutput('text/html', output, clipboard as unknown as IClipboardService, logService);
 
-    await copyCellOutput(
-      "text/plain",
-      output2,
-      clipboard as unknown as IClipboardService,
-      logService,
-    );
+        assert.strictEqual(clipboard.clipboardContent, 'html content');
+    });
 
-    assert.strictEqual(clipboard.clipboardContent, "second");
+    test('copy subsequent output', async () => {
+        const clipboard = new ClipboardService();
 
-    await copyCellOutput(
-      "text/plain",
-      output3,
-      clipboard as unknown as IClipboardService,
-      logService,
-    );
+        const output = createOutputViewModel([{ data: VSBuffer.fromString('first'), mime: 'text/plain' }]);
+        const output2 = createOutputViewModel(
+            [{ data: VSBuffer.fromString('second'), mime: 'text/plain' }],
+            output.cellViewModel as ICellViewModel
+        );
+        const output3 = createOutputViewModel(
+            [{ data: VSBuffer.fromString('third'), mime: 'text/plain' }],
+            output.cellViewModel as ICellViewModel
+        );
 
-    assert.strictEqual(clipboard.clipboardContent, "third");
-  });
+        await copyCellOutput('text/plain', output2, clipboard as unknown as IClipboardService, logService);
 
-  test("adjacent stream outputs are concanented", async () => {
-    const clipboard = new ClipboardService();
+        assert.strictEqual(clipboard.clipboardContent, 'second');
 
-    const output = createOutputViewModel([
-      {
-        data: VSBuffer.fromString("stdout"),
-        mime: "application/vnd.code.notebook.stdout",
-      },
-    ]);
-    createOutputViewModel(
-      [
-        {
-          data: VSBuffer.fromString("stderr"),
-          mime: "application/vnd.code.notebook.stderr",
-        },
-      ],
-      output.cellViewModel as ICellViewModel,
-    );
-    createOutputViewModel(
-      [{ data: VSBuffer.fromString("text content"), mime: "text/plain" }],
-      output.cellViewModel as ICellViewModel,
-    );
-    createOutputViewModel(
-      [
-        {
-          data: VSBuffer.fromString("non-adjacent"),
-          mime: "application/vnd.code.notebook.stdout",
-        },
-      ],
-      output.cellViewModel as ICellViewModel,
-    );
+        await copyCellOutput('text/plain', output3, clipboard as unknown as IClipboardService, logService);
 
-    await copyCellOutput(
-      "application/vnd.code.notebook.stdout",
-      output,
-      clipboard as unknown as IClipboardService,
-      logService,
-    );
+        assert.strictEqual(clipboard.clipboardContent, 'third');
+    });
 
-    assert.strictEqual(clipboard.clipboardContent, "stdoutstderr");
-  });
+    test('adjacent stream outputs are concanented', async () => {
+        const clipboard = new ClipboardService();
 
-  test("error output uses the value in the stack", async () => {
-    const clipboard = new ClipboardService();
+        const output = createOutputViewModel([
+            { data: VSBuffer.fromString('stdout'), mime: 'application/vnd.code.notebook.stdout' }
+        ]);
+        createOutputViewModel(
+            [{ data: VSBuffer.fromString('stderr'), mime: 'application/vnd.code.notebook.stderr' }],
+            output.cellViewModel as ICellViewModel
+        );
+        createOutputViewModel(
+            [{ data: VSBuffer.fromString('text content'), mime: 'text/plain' }],
+            output.cellViewModel as ICellViewModel
+        );
+        createOutputViewModel(
+            [{ data: VSBuffer.fromString('non-adjacent'), mime: 'application/vnd.code.notebook.stdout' }],
+            output.cellViewModel as ICellViewModel
+        );
 
-    const data = VSBuffer.fromString(
-      `{"name":"Error Name","message":"error message","stack":"error stack"}`,
-    );
-    const output = createOutputViewModel([
-      { data, mime: "application/vnd.code.notebook.error" },
-    ]);
+        await copyCellOutput(
+            'application/vnd.code.notebook.stdout',
+            output,
+            clipboard as unknown as IClipboardService,
+            logService
+        );
 
-    await copyCellOutput(
-      "application/vnd.code.notebook.error",
-      output,
-      clipboard as unknown as IClipboardService,
-      logService,
-    );
+        assert.strictEqual(clipboard.clipboardContent, 'stdoutstderr');
+    });
 
-    assert.strictEqual(clipboard.clipboardContent, "error stack");
-  });
+    test('error output uses the value in the stack', async () => {
+        const clipboard = new ClipboardService();
 
-  test("error without stack uses the name and message", async () => {
-    const clipboard = new ClipboardService();
+        const data = VSBuffer.fromString(`{"name":"Error Name","message":"error message","stack":"error stack"}`);
+        const output = createOutputViewModel([{ data, mime: 'application/vnd.code.notebook.error' }]);
 
-    const data = VSBuffer.fromString(
-      `{"name":"Error Name","message":"error message"}`,
-    );
-    const output = createOutputViewModel([
-      { data, mime: "application/vnd.code.notebook.error" },
-    ]);
+        await copyCellOutput(
+            'application/vnd.code.notebook.error',
+            output,
+            clipboard as unknown as IClipboardService,
+            logService
+        );
 
-    await copyCellOutput(
-      "application/vnd.code.notebook.error",
-      output,
-      clipboard as unknown as IClipboardService,
-      logService,
-    );
+        assert.strictEqual(clipboard.clipboardContent, 'error stack');
+    });
 
-    assert.strictEqual(clipboard.clipboardContent, "Error Name: error message");
-  });
+    test('error without stack uses the name and message', async () => {
+        const clipboard = new ClipboardService();
+
+        const data = VSBuffer.fromString(`{"name":"Error Name","message":"error message"}`);
+        const output = createOutputViewModel([{ data, mime: 'application/vnd.code.notebook.error' }]);
+
+        await copyCellOutput(
+            'application/vnd.code.notebook.error',
+            output,
+            clipboard as unknown as IClipboardService,
+            logService
+        );
+
+        assert.strictEqual(clipboard.clipboardContent, 'Error Name: error message');
+    });
 });

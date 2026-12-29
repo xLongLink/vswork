@@ -5,38 +5,33 @@
 
 /* Based on @sergeche's work in his emmet plugin */
 
-import * as vscode from "vscode";
+import * as vscode from 'vscode';
 
 const reNumber = /[0-9]/;
 
 /**
  * Incerement number under caret of given editor
  */
-export function incrementDecrement(
-  delta: number,
-): Thenable<boolean> | undefined {
-  if (!vscode.window.activeTextEditor) {
-    vscode.window.showInformationMessage("No editor is active");
-    return;
-  }
-  const editor = vscode.window.activeTextEditor;
-
-  return editor.edit((editBuilder) => {
-    editor.selections.forEach((selection) => {
-      const rangeToReplace = locate(
-        editor.document,
-        selection.isReversed ? selection.anchor : selection.active,
-      );
-      if (!rangeToReplace) {
+export function incrementDecrement(delta: number): Thenable<boolean> | undefined {
+    if (!vscode.window.activeTextEditor) {
+        vscode.window.showInformationMessage('No editor is active');
         return;
-      }
+    }
+    const editor = vscode.window.activeTextEditor;
 
-      const text = editor.document.getText(rangeToReplace);
-      if (isValidNumber(text)) {
-        editBuilder.replace(rangeToReplace, update(text, delta));
-      }
+    return editor.edit((editBuilder) => {
+        editor.selections.forEach((selection) => {
+            const rangeToReplace = locate(editor.document, selection.isReversed ? selection.anchor : selection.active);
+            if (!rangeToReplace) {
+                return;
+            }
+
+            const text = editor.document.getText(rangeToReplace);
+            if (isValidNumber(text)) {
+                editBuilder.replace(rangeToReplace, update(text, delta));
+            }
+        });
     });
-  });
 }
 
 /**
@@ -44,29 +39,25 @@ export function incrementDecrement(
  * to original string format
  */
 export function update(numString: string, delta: number): string {
-  const decimals = numString.match(/\.(\d+)$/)?.[1].length ?? 1;
-  let output = String(
-    (parseFloat(numString) + delta).toFixed(decimals),
-  ).replace(/\.0+$/, "");
+    const decimals = numString.match(/\.(\d+)$/)?.[1].length ?? 1;
+    let output = String((parseFloat(numString) + delta).toFixed(decimals)).replace(/\.0+$/, '');
 
-  const padded = numString.match(/^-?(0\d+)/);
-  if (padded) {
-    // padded number: preserve padding
-    output = output.replace(
-      /^(-?)(\d+)/,
-      (_, minus: string, prefix: string) =>
-        minus +
-        "0".repeat(Math.max(0, padded[1].length - prefix.length)) +
-        prefix,
-    );
-  }
+    const padded = numString.match(/^-?(0\d+)/);
+    if (padded) {
+        // padded number: preserve padding
+        output = output.replace(
+            /^(-?)(\d+)/,
+            (_, minus: string, prefix: string) =>
+                minus + '0'.repeat(Math.max(0, padded[1].length - prefix.length)) + prefix
+        );
+    }
 
-  if (/^-?\./.test(numString)) {
-    // omit integer part
-    output = output.replace(/^(-?)0+/, "$1");
-  }
+    if (/^-?\./.test(numString)) {
+        // omit integer part
+        output = output.replace(/^(-?)0+/, '$1');
+    }
 
-  return output;
+    return output;
 }
 
 /**
@@ -74,56 +65,53 @@ export function update(numString: string, delta: number): string {
  *
  * @return Range of number or `undefined` if not found
  */
-export function locate(
-  document: vscode.TextDocument,
-  pos: vscode.Position,
-): vscode.Range | undefined {
-  const line = document.lineAt(pos.line).text;
-  let start = pos.character;
-  let end = pos.character;
-  let hadDot = false;
-  let hadMinus = false;
-  let ch;
+export function locate(document: vscode.TextDocument, pos: vscode.Position): vscode.Range | undefined {
+    const line = document.lineAt(pos.line).text;
+    let start = pos.character;
+    let end = pos.character;
+    let hadDot = false;
+    let hadMinus = false;
+    let ch;
 
-  while (start > 0) {
-    ch = line[--start];
-    if (ch === "-") {
-      hadMinus = true;
-      break;
-    } else if (ch === "." && !hadDot) {
-      hadDot = true;
-    } else if (!reNumber.test(ch)) {
-      start++;
-      break;
+    while (start > 0) {
+        ch = line[--start];
+        if (ch === '-') {
+            hadMinus = true;
+            break;
+        } else if (ch === '.' && !hadDot) {
+            hadDot = true;
+        } else if (!reNumber.test(ch)) {
+            start++;
+            break;
+        }
     }
-  }
 
-  if (line[end] === "-" && !hadMinus) {
-    end++;
-  }
-
-  while (end < line.length) {
-    ch = line[end++];
-    if (ch === "." && !hadDot && reNumber.test(line[end])) {
-      // A dot must be followed by a number. Otherwise stop parsing
-      hadDot = true;
-    } else if (!reNumber.test(ch)) {
-      end--;
-      break;
+    if (line[end] === '-' && !hadMinus) {
+        end++;
     }
-  }
 
-  // ensure that found range contains valid number
-  if (start !== end && isValidNumber(line.slice(start, end))) {
-    return new vscode.Range(pos.line, start, pos.line, end);
-  }
+    while (end < line.length) {
+        ch = line[end++];
+        if (ch === '.' && !hadDot && reNumber.test(line[end])) {
+            // A dot must be followed by a number. Otherwise stop parsing
+            hadDot = true;
+        } else if (!reNumber.test(ch)) {
+            end--;
+            break;
+        }
+    }
 
-  return undefined;
+    // ensure that found range contains valid number
+    if (start !== end && isValidNumber(line.slice(start, end))) {
+        return new vscode.Range(pos.line, start, pos.line, end);
+    }
+
+    return undefined;
 }
 
 /**
  * Check if given string contains valid number
  */
 function isValidNumber(str: string): boolean {
-  return str ? !isNaN(parseFloat(str)) : false;
+    return str ? !isNaN(parseFloat(str)) : false;
 }

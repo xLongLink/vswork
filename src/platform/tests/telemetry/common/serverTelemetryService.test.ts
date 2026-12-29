@@ -3,45 +3,38 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { TestConfigurationService } from "../../configuration/common/testConfigurationService.js";
-import product from "../../../src/product/common/product.js";
-import { IProductService } from "../../../src/product/common/productService.js";
-import { TelemetryLevel } from "../../../src/telemetry/common/telemetry.js";
-import { ServerTelemetryService } from "../../../src/telemetry/common/serverTelemetryService.js";
-import { NullAppender } from "../../../src/telemetry/common/telemetryUtils.js";
+import assert from 'assert';
 
-suite("ServerTelemetryService", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
-  const productService: IProductService = {
-    _serviceBrand: undefined,
-    ...product,
-  };
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("exposes and preserves the most restrictive injected telemetry level", async () => {
-    const service = disposables.add(
-      new ServerTelemetryService(
-        { appenders: [NullAppender] },
-        TelemetryLevel.ERROR,
-        new TestConfigurationService(),
-        productService,
-      ),
-    );
+import product from '../../../src/product/common/product.js';
+import { IProductService } from '../../../src/product/common/productService.js';
+import { ServerTelemetryService } from '../../../src/telemetry/common/serverTelemetryService.js';
+import { TelemetryLevel } from '../../../src/telemetry/common/telemetry.js';
+import { NullAppender } from '../../../src/telemetry/common/telemetryUtils.js';
+import { TestConfigurationService } from '../../configuration/common/testConfigurationService.js';
 
-    const initialLevel = service.telemetryLevel;
-    await service.updateInjectedTelemetryLevel(TelemetryLevel.NONE);
-    await service.updateInjectedTelemetryLevel(TelemetryLevel.USAGE);
+suite('ServerTelemetryService', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+    const productService: IProductService = { _serviceBrand: undefined, ...product };
 
-    assert.deepStrictEqual(
-      {
-        initialLevel,
-        finalLevel: service.telemetryLevel,
-      },
-      {
-        initialLevel: TelemetryLevel.ERROR,
-        finalLevel: TelemetryLevel.NONE,
-      },
-    );
-  });
+    test('exposes and preserves the most restrictive injected telemetry level', async () => {
+        const service = disposables.add(
+            new ServerTelemetryService(
+                { appenders: [NullAppender] },
+                TelemetryLevel.ERROR,
+                new TestConfigurationService(),
+                productService
+            )
+        );
+
+        const initialLevel = service.telemetryLevel;
+        await service.updateInjectedTelemetryLevel(TelemetryLevel.NONE);
+        await service.updateInjectedTelemetryLevel(TelemetryLevel.USAGE);
+
+        assert.deepStrictEqual(
+            { initialLevel, finalLevel: service.telemetryLevel },
+            { initialLevel: TelemetryLevel.ERROR, finalLevel: TelemetryLevel.NONE }
+        );
+    });
 });

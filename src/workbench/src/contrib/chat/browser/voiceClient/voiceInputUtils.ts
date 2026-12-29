@@ -3,13 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IChatResponseModel } from "../../common/model/chatModel.js";
-import { IChatWidget } from "../chat.js";
-import { ChatRequestQueueKind } from "../../common/chatService/chatService.js";
-import { isAncestorOfActiveElement } from "@vswork/core/browser/dom.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ICommandService } from "@vswork/platform/commands/common/commands.js";
-import { IVoiceSessionController } from "./voiceSessionController.js";
+import { isAncestorOfActiveElement } from '@vswork/core/browser/dom.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+
+import { ChatRequestQueueKind } from '../../common/chatService/chatService.js';
+import { IChatResponseModel } from '../../common/model/chatModel.js';
+import { IChatWidget } from '../chat.js';
+import { IVoiceSessionController } from './voiceSessionController.js';
 
 /**
  * An explicit input wins over focus and never falls back to another chat; only
@@ -17,27 +18,25 @@ import { IVoiceSessionController } from "./voiceSessionController.js";
  * when the explicit input cannot take Voice Mode.
  */
 export async function retargetVoiceToInput(
-  widget: IChatWidget | undefined,
-  commandService: ICommandService,
-  controller: IVoiceSessionController,
+    widget: IChatWidget | undefined,
+    commandService: ICommandService,
+    controller: IVoiceSessionController
 ): Promise<boolean> {
-  let resource = widget?.resolveVoiceTarget();
-  if (!widget) {
-    const currentSession = await commandService.executeCommand<
-      string | undefined
-    >("_chat.voice.getCurrentSession");
-    resource = currentSession ? URI.parse(currentSession) : undefined;
-  }
-  if (!resource) {
-    return !widget;
-  }
-  if (resource.scheme === "sessions-voice") {
-    controller.setDraftTarget();
-  } else {
-    controller.setTargetSession(resource);
-    controller.activateSession(resource);
-  }
-  return true;
+    let resource = widget?.resolveVoiceTarget();
+    if (!widget) {
+        const currentSession = await commandService.executeCommand<string | undefined>('_chat.voice.getCurrentSession');
+        resource = currentSession ? URI.parse(currentSession) : undefined;
+    }
+    if (!resource) {
+        return !widget;
+    }
+    if (resource.scheme === 'sessions-voice') {
+        controller.setDraftTarget();
+    } else {
+        controller.setTargetSession(resource);
+        controller.activateSession(resource);
+    }
+    return true;
 }
 
 /**
@@ -46,32 +45,30 @@ export async function retargetVoiceToInput(
  * where capture and its first-run card go; keyboard activation is already inside it.
  */
 export function focusChatInputIfElsewhere(widget: IChatWidget): void {
-  if (!isAncestorOfActiveElement(widget.input.element)) {
-    widget.focusInput();
-  }
+    if (!isAncestorOfActiveElement(widget.input.element)) {
+        widget.focusInput();
+    }
 }
 
 /** Submit through the owning widget, preserving its input state and normal request options. */
 export function acceptVoiceInput(
-  widget: IChatWidget | undefined,
-  text: string,
-  isVoiceModeInput: boolean,
+    widget: IChatWidget | undefined,
+    text: string,
+    isVoiceModeInput: boolean
 ): boolean | Promise<IChatResponseModel | undefined> {
-  const viewModel = widget?.viewModel;
-  if (!text || !widget || !viewModel) {
-    return false;
-  }
-  if (viewModel.editing) {
-    widget.input.setValue(text, false);
-    return false;
-  }
-  return widget.acceptInput(combineVoiceInput(widget.getInput(), text), {
-    preserveFocus: true,
-    isVoiceModeInput,
-    ...(viewModel.model?.requestInProgress?.get() === true
-      ? { queue: ChatRequestQueueKind.Steering }
-      : {}),
-  });
+    const viewModel = widget?.viewModel;
+    if (!text || !widget || !viewModel) {
+        return false;
+    }
+    if (viewModel.editing) {
+        widget.input.setValue(text, false);
+        return false;
+    }
+    return widget.acceptInput(combineVoiceInput(widget.getInput(), text), {
+        preserveFocus: true,
+        isVoiceModeInput,
+        ...(viewModel.model?.requestInProgress?.get() === true ? { queue: ChatRequestQueueKind.Steering } : {})
+    });
 }
 
 /**
@@ -84,17 +81,12 @@ export function acceptVoiceInput(
  * @param existing The text currently in the chat input editor.
  * @param transcript The recognized voice transcript to submit.
  */
-export function combineVoiceInput(
-  existing: string,
-  transcript: string,
-): string {
-  if (!existing) {
-    return transcript;
-  }
-  if (!transcript) {
-    return existing;
-  }
-  return /\s$/.test(existing)
-    ? `${existing}${transcript}`
-    : `${existing} ${transcript}`;
+export function combineVoiceInput(existing: string, transcript: string): string {
+    if (!existing) {
+        return transcript;
+    }
+    if (!transcript) {
+        return existing;
+    }
+    return /\s$/.test(existing) ? `${existing}${transcript}` : `${existing} ${transcript}`;
 }

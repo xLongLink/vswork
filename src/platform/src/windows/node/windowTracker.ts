@@ -3,70 +3,57 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import {
-  CancelablePromise,
-  createCancelablePromise,
-} from "@vswork/core/common/async.js";
-import { Event } from "@vswork/core/common/event.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { CancelablePromise, createCancelablePromise } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
 export class ActiveWindowManager extends Disposable {
-  private firstActiveWindowIdPromise:
-    CancelablePromise<number | undefined> | undefined;
+    private firstActiveWindowIdPromise: CancelablePromise<number | undefined> | undefined;
 
-  private activeWindowId: number | undefined;
+    private activeWindowId: number | undefined;
 
-  constructor({
-    onDidOpenMainWindow,
-    onDidFocusMainWindow,
-    getActiveWindowId,
-  }: {
-    readonly onDidOpenMainWindow: Event<number>;
-    readonly onDidFocusMainWindow: Event<number>;
-    getActiveWindowId: () => Promise<number | undefined>;
-  }) {
-    super();
+    constructor({
+        onDidOpenMainWindow,
+        onDidFocusMainWindow,
+        getActiveWindowId
+    }: {
+        readonly onDidOpenMainWindow: Event<number>;
+        readonly onDidFocusMainWindow: Event<number>;
+        getActiveWindowId: () => Promise<number | undefined>;
+    }) {
+        super();
 
-    // remember last active window id upon events
-    const onActiveWindowChange = Event.latch(
-      Event.any(onDidOpenMainWindow, onDidFocusMainWindow),
-    );
-    this._register(onActiveWindowChange((id) => this.setActiveWindow(id)));
+        // remember last active window id upon events
+        const onActiveWindowChange = Event.latch(Event.any(onDidOpenMainWindow, onDidFocusMainWindow));
+        this._register(onActiveWindowChange((id) => this.setActiveWindow(id)));
 
-    // resolve current active window
-    this.firstActiveWindowIdPromise = createCancelablePromise(() =>
-      getActiveWindowId(),
-    );
-    (async () => {
-      try {
-        const windowId = await this.firstActiveWindowIdPromise;
-        this.activeWindowId =
-          typeof this.activeWindowId === "number"
-            ? this.activeWindowId
-            : windowId;
-      } catch {
-        // ignore
-      } finally {
-        this.firstActiveWindowIdPromise = undefined;
-      }
-    })().catch(onUnexpectedError);
-  }
-
-  private setActiveWindow(windowId: number | undefined) {
-    if (this.firstActiveWindowIdPromise) {
-      this.firstActiveWindowIdPromise.cancel();
-      this.firstActiveWindowIdPromise = undefined;
+        // resolve current active window
+        this.firstActiveWindowIdPromise = createCancelablePromise(() => getActiveWindowId());
+        (async () => {
+            try {
+                const windowId = await this.firstActiveWindowIdPromise;
+                this.activeWindowId = typeof this.activeWindowId === 'number' ? this.activeWindowId : windowId;
+            } catch {
+                // ignore
+            } finally {
+                this.firstActiveWindowIdPromise = undefined;
+            }
+        })().catch(onUnexpectedError);
     }
 
-    this.activeWindowId = windowId;
-  }
+    private setActiveWindow(windowId: number | undefined) {
+        if (this.firstActiveWindowIdPromise) {
+            this.firstActiveWindowIdPromise.cancel();
+            this.firstActiveWindowIdPromise = undefined;
+        }
 
-  async getActiveClientId(): Promise<string | undefined> {
-    const id = this.firstActiveWindowIdPromise
-      ? await this.firstActiveWindowIdPromise
-      : this.activeWindowId;
+        this.activeWindowId = windowId;
+    }
 
-    return `window:${id}`;
-  }
+    async getActiveClientId(): Promise<string | undefined> {
+        const id = this.firstActiveWindowIdPromise ? await this.firstActiveWindowIdPromise : this.activeWindowId;
+
+        return `window:${id}`;
+    }
 }

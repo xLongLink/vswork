@@ -3,16 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Page } from "@playwright/test";
+import { Page } from '@playwright/test';
 
 export function getBaseURL(): string {
-  const port = process.env.COMPONENT_EXPLORER_PORT;
-  if (!port) {
-    throw new Error(
-      "COMPONENT_EXPLORER_PORT is not set. Is the webServer running?",
-    );
-  }
-  return `http://localhost:${port}`;
+    const port = process.env.COMPONENT_EXPLORER_PORT;
+    if (!port) {
+        throw new Error('COMPONENT_EXPLORER_PORT is not set. Is the webServer running?');
+    }
+    return `http://localhost:${port}`;
 }
 
 /**
@@ -20,13 +18,11 @@ export function getBaseURL(): string {
  * @param waitForSelector - A CSS selector to wait for after navigation, indicating the fixture has rendered.
  */
 export async function openFixture(
-  page: Page,
-  fixtureId: string,
-  waitForSelector = ".image-carousel-editor",
+    page: Page,
+    fixtureId: string,
+    waitForSelector = '.image-carousel-editor'
 ): Promise<void> {
-  const url = `${getBaseURL()}/___explorer?mode=embedded&fixture=${encodeURIComponent(fixtureId)}`;
-  await page.goto(url, { waitUntil: "load" });
-  await page
-    .locator(waitForSelector)
-    .waitFor({ state: "visible", timeout: 20_000 });
+    const url = `${getBaseURL()}/___explorer?mode=embedded&fixture=${encodeURIComponent(fixtureId)}`;
+    await page.goto(url, { waitUntil: 'load' });
+    await page.locator(waitForSelector).waitFor({ state: 'visible', timeout: 20_000 });
 }

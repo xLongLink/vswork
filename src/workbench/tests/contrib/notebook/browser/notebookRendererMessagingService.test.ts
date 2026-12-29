@@ -3,60 +3,57 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { NullExtensionService } from "../../../../src/services/extensions/common/extensions.js";
-import { stub } from "sinon";
-import { NotebookRendererMessagingService } from "../../../../src/contrib/notebook/browser/services/notebookRendererMessagingServiceImpl.js";
-import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import assert from 'assert';
 
-suite("NotebookRendererMessaging", () => {
-  let extService: NullExtensionService;
-  let m: NotebookRendererMessagingService;
-  let sent: unknown[] = [];
+import { timeout } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { stub } from 'sinon';
 
-  const ds = ensureNoDisposablesAreLeakedInTestSuite();
+import { NotebookRendererMessagingService } from '../../../../src/contrib/notebook/browser/services/notebookRendererMessagingServiceImpl.js';
+import { NullExtensionService } from '../../../../src/services/extensions/common/extensions.js';
 
-  setup(() => {
-    sent = [];
-    extService = new NullExtensionService();
-    m = ds.add(new NotebookRendererMessagingService(extService));
-    ds.add(m.onShouldPostMessage((e) => sent.push(e)));
-  });
+suite('NotebookRendererMessaging', () => {
+    let extService: NullExtensionService;
+    let m: NotebookRendererMessagingService;
+    let sent: unknown[] = [];
 
-  test("activates on prepare", () => {
-    const activate = stub(extService, "activateByEvent").returns(
-      Promise.resolve(),
-    );
-    m.prepare("foo");
-    m.prepare("foo");
-    m.prepare("foo");
+    const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
-    assert.deepStrictEqual(activate.args, [["onRenderer:foo"]]);
-  });
+    setup(() => {
+        sent = [];
+        extService = new NullExtensionService();
+        m = ds.add(new NotebookRendererMessagingService(extService));
+        ds.add(m.onShouldPostMessage((e) => sent.push(e)));
+    });
 
-  test("buffers and then plays events", async () => {
-    stub(extService, "activateByEvent").returns(Promise.resolve());
+    test('activates on prepare', () => {
+        const activate = stub(extService, 'activateByEvent').returns(Promise.resolve());
+        m.prepare('foo');
+        m.prepare('foo');
+        m.prepare('foo');
 
-    const scoped = m.getScoped("some-editor");
-    scoped.postMessage("foo", 1);
-    scoped.postMessage("foo", 2);
-    assert.deepStrictEqual(sent, []);
+        assert.deepStrictEqual(activate.args, [['onRenderer:foo']]);
+    });
 
-    await timeout(0);
+    test('buffers and then plays events', async () => {
+        stub(extService, 'activateByEvent').returns(Promise.resolve());
 
-    const expected = [
-      { editorId: "some-editor", rendererId: "foo", message: 1 },
-      { editorId: "some-editor", rendererId: "foo", message: 2 },
-    ];
+        const scoped = m.getScoped('some-editor');
+        scoped.postMessage('foo', 1);
+        scoped.postMessage('foo', 2);
+        assert.deepStrictEqual(sent, []);
 
-    assert.deepStrictEqual(sent, expected);
+        await timeout(0);
 
-    scoped.postMessage("foo", 3);
+        const expected = [
+            { editorId: 'some-editor', rendererId: 'foo', message: 1 },
+            { editorId: 'some-editor', rendererId: 'foo', message: 2 }
+        ];
 
-    assert.deepStrictEqual(sent, [
-      ...expected,
-      { editorId: "some-editor", rendererId: "foo", message: 3 },
-    ]);
-  });
+        assert.deepStrictEqual(sent, expected);
+
+        scoped.postMessage('foo', 3);
+
+        assert.deepStrictEqual(sent, [...expected, { editorId: 'some-editor', rendererId: 'foo', message: 3 }]);
+    });
 });

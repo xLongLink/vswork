@@ -3,248 +3,168 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from "@vswork/core/common/event.js";
-import { assertReturnsDefined } from "@vswork/core/common/types.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { IProgressIndicator } from "@vswork/platform/progress/common/progress.js";
-import { IPaneComposite } from "@vswork/workbench/common/panecomposite.js";
-import { ViewContainerLocation } from "@vswork/workbench/common/views.js";
+import { getClientArea } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IProgressIndicator } from '@vswork/platform/progress/common/progress.js';
+import { PaneCompositeDescriptor } from '@vswork/workbench/browser/panecomposite.js';
+import { IPaneCompositePart } from '@vswork/workbench/browser/parts/paneCompositePart.js';
+import { IPaneComposite } from '@vswork/workbench/common/panecomposite.js';
+import { ViewContainerLocation } from '@vswork/workbench/common/views.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { SINGLE_WINDOW_PARTS } from '@vswork/workbench/services/layout/browser/layoutService.js';
 import {
-  IPaneCompositePartService,
-  IPinnedViewContainerState,
-} from "@vswork/workbench/services/panecomposite/browser/panecomposite.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { PaneCompositeDescriptor } from "@vswork/workbench/browser/panecomposite.js";
-import { IPaneCompositePart } from "@vswork/workbench/browser/parts/paneCompositePart.js";
-import { SINGLE_WINDOW_PARTS } from "@vswork/workbench/services/layout/browser/layoutService.js";
-import { PanelPart } from "./parts/panelPart.js";
-import { SidebarPart } from "./parts/sidebarPart.js";
-import { AuxiliaryBarPart } from "./parts/auxiliaryBarPart.js";
-import { MobilePanelPart } from "./parts/mobile/mobilePanelPart.js";
-import { MobileSidebarPart } from "./parts/mobile/mobileSidebarPart.js";
-import { MobileAuxiliaryBarPart } from "./parts/mobile/mobileAuxiliaryBarPart.js";
-import { getClientArea } from "@vswork/core/browser/dom.js";
-import { mainWindow } from "@vswork/core/browser/window.js";
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { IEditorGroupsService } from "@vswork/workbench/services/editor/common/editorGroupsService.js";
-import { IAgentWorkbenchLayoutService } from "./workbench.js";
-import { AgentWorkbenchLayout } from "@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js";
-import { DesktopMainEditorPart } from "./parts/desktopEditorPart.js";
-import { createMainWindowInstantiationService } from "@vswork/workbench/services/sessions/browser/sessionHost.js";
+    IPaneCompositePartService,
+    IPinnedViewContainerState
+} from '@vswork/workbench/services/panecomposite/browser/panecomposite.js';
+import { createMainWindowInstantiationService } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { AgentWorkbenchLayout } from '@vswork/workbench/services/sessions/browser/sessionsHostLayoutService.js';
 
-export class AgenticPaneCompositePartService
-  extends Disposable
-  implements IPaneCompositePartService
-{
-  declare readonly _serviceBrand: undefined;
+import { AuxiliaryBarPart } from './parts/auxiliaryBarPart.js';
+import { DesktopMainEditorPart } from './parts/desktopEditorPart.js';
+import { MobileAuxiliaryBarPart } from './parts/mobile/mobileAuxiliaryBarPart.js';
+import { MobilePanelPart } from './parts/mobile/mobilePanelPart.js';
+import { MobileSidebarPart } from './parts/mobile/mobileSidebarPart.js';
+import { PanelPart } from './parts/panelPart.js';
+import { SidebarPart } from './parts/sidebarPart.js';
+import { IAgentWorkbenchLayoutService } from './workbench.js';
 
-  private readonly _onDidPaneCompositeOpen = this._register(
-    new Emitter<{
-      composite: IPaneComposite;
-      viewContainerLocation: ViewContainerLocation;
-    }>(),
-  );
-  readonly onDidPaneCompositeOpen = this._onDidPaneCompositeOpen.event;
+export class AgenticPaneCompositePartService extends Disposable implements IPaneCompositePartService {
+    declare readonly _serviceBrand: undefined;
 
-  private readonly _onDidPaneCompositeClose = this._register(
-    new Emitter<{
-      composite: IPaneComposite;
-      viewContainerLocation: ViewContainerLocation;
-    }>(),
-  );
-  readonly onDidPaneCompositeClose = this._onDidPaneCompositeClose.event;
-
-  private readonly _onDidChangePinnedViewContainers = this._register(
-    new Emitter<ViewContainerLocation>(),
-  );
-  readonly onDidChangePinnedViewContainers =
-    this._onDidChangePinnedViewContainers.event;
-
-  private readonly paneCompositeParts = new Map<
-    ViewContainerLocation,
-    IPaneCompositePart
-  >();
-
-  constructor(
-    @IInstantiationService instantiationService: IInstantiationService,
-    @IAgentWorkbenchLayoutService layoutService: IAgentWorkbenchLayoutService,
-    @IEditorGroupsService editorGroupsService: IEditorGroupsService,
-  ) {
-    super();
-
-    const isPhoneLayout = layoutService.initialViewportClass
-      ? layoutService.initialViewportClass === "phone"
-      : getClientArea(mainWindow.document.body).width < 640;
-
-    // Each main part has a child scope of its own, owned with the part.
-    const createMainPart = <T extends IPaneCompositePart>(
-      ctor: new (...args: never[]) => T,
-    ): T => {
-      const scope = this._register(
-        createMainWindowInstantiationService(instantiationService),
-      );
-      return scope.createInstance(ctor);
-    };
-    this.registerPart(
-      ViewContainerLocation.Panel,
-      createMainPart(isPhoneLayout ? MobilePanelPart : PanelPart),
+    private readonly _onDidPaneCompositeOpen = this._register(
+        new Emitter<{ composite: IPaneComposite; viewContainerLocation: ViewContainerLocation }>()
     );
-    this.registerPart(
-      ViewContainerLocation.Sidebar,
-      createMainPart(isPhoneLayout ? MobileSidebarPart : SidebarPart),
+    readonly onDidPaneCompositeOpen = this._onDidPaneCompositeOpen.event;
+
+    private readonly _onDidPaneCompositeClose = this._register(
+        new Emitter<{ composite: IPaneComposite; viewContainerLocation: ViewContainerLocation }>()
     );
+    readonly onDidPaneCompositeClose = this._onDidPaneCompositeClose.event;
 
-    // In the desktop layout the auxiliary bar is owned by (docked inside)
-    // the editor part; share that instance instead of creating a separate one.
-    const auxiliaryBarPart =
-      layoutService.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop
-        ? (editorGroupsService.mainPart as DesktopMainEditorPart).auxiliaryBar
-        : createMainPart(
-            isPhoneLayout ? MobileAuxiliaryBarPart : AuxiliaryBarPart,
-          );
-    this.registerPart(ViewContainerLocation.AuxiliaryBar, auxiliaryBarPart);
-  }
+    private readonly _onDidChangePinnedViewContainers = this._register(new Emitter<ViewContainerLocation>());
+    readonly onDidChangePinnedViewContainers = this._onDidChangePinnedViewContainers.event;
 
-  private registerPart(
-    location: ViewContainerLocation,
-    part: IPaneCompositePart,
-  ): void {
-    this.paneCompositeParts.set(location, part);
-    this._register(
-      part.onDidPaneCompositeOpen((composite) =>
-        this._onDidPaneCompositeOpen.fire({
-          composite,
-          viewContainerLocation: location,
-        }),
-      ),
-    );
-    this._register(
-      part.onDidPaneCompositeClose((composite) =>
-        this._onDidPaneCompositeClose.fire({
-          composite,
-          viewContainerLocation: location,
-        }),
-      ),
-    );
-    this._register(
-      part.onDidChangePinnedViewContainers(() =>
-        this._onDidChangePinnedViewContainers.fire(location),
-      ),
-    );
-  }
+    private readonly paneCompositeParts = new Map<ViewContainerLocation, IPaneCompositePart>();
 
-  getRegistryId(viewContainerLocation: ViewContainerLocation): string {
-    return this.getPartByLocation(viewContainerLocation).registryId;
-  }
+    constructor(
+        @IInstantiationService instantiationService: IInstantiationService,
+        @IAgentWorkbenchLayoutService layoutService: IAgentWorkbenchLayoutService,
+        @IEditorGroupsService editorGroupsService: IEditorGroupsService
+    ) {
+        super();
 
-  getPartId(viewContainerLocation: ViewContainerLocation): SINGLE_WINDOW_PARTS {
-    return this.getPartByLocation(viewContainerLocation).partId;
-  }
+        const isPhoneLayout = layoutService.initialViewportClass
+            ? layoutService.initialViewportClass === 'phone'
+            : getClientArea(mainWindow.document.body).width < 640;
 
-  openPaneComposite(
-    id: string | undefined,
-    viewContainerLocation: ViewContainerLocation,
-    focus?: boolean,
-  ): Promise<IPaneComposite | undefined> {
-    return this.getPartByLocation(viewContainerLocation).openPaneComposite(
-      id,
-      focus,
-    );
-  }
+        // Each main part has a child scope of its own, owned with the part.
+        const createMainPart = <T extends IPaneCompositePart>(ctor: new (...args: never[]) => T): T => {
+            const scope = this._register(createMainWindowInstantiationService(instantiationService));
+            return scope.createInstance(ctor);
+        };
+        this.registerPart(ViewContainerLocation.Panel, createMainPart(isPhoneLayout ? MobilePanelPart : PanelPart));
+        this.registerPart(
+            ViewContainerLocation.Sidebar,
+            createMainPart(isPhoneLayout ? MobileSidebarPart : SidebarPart)
+        );
 
-  getActivePaneComposite(
-    viewContainerLocation: ViewContainerLocation,
-  ): IPaneComposite | undefined {
-    return this.getPartByLocation(
-      viewContainerLocation,
-    ).getActivePaneComposite();
-  }
+        // In the desktop layout the auxiliary bar is owned by (docked inside)
+        // the editor part; share that instance instead of creating a separate one.
+        const auxiliaryBarPart =
+            layoutService.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop
+                ? (editorGroupsService.mainPart as DesktopMainEditorPart).auxiliaryBar
+                : createMainPart(isPhoneLayout ? MobileAuxiliaryBarPart : AuxiliaryBarPart);
+        this.registerPart(ViewContainerLocation.AuxiliaryBar, auxiliaryBarPart);
+    }
 
-  getPaneComposite(
-    id: string,
-    viewContainerLocation: ViewContainerLocation,
-  ): PaneCompositeDescriptor | undefined {
-    return this.getPartByLocation(viewContainerLocation).getPaneComposite(id);
-  }
+    private registerPart(location: ViewContainerLocation, part: IPaneCompositePart): void {
+        this.paneCompositeParts.set(location, part);
+        this._register(
+            part.onDidPaneCompositeOpen((composite) =>
+                this._onDidPaneCompositeOpen.fire({ composite, viewContainerLocation: location })
+            )
+        );
+        this._register(
+            part.onDidPaneCompositeClose((composite) =>
+                this._onDidPaneCompositeClose.fire({ composite, viewContainerLocation: location })
+            )
+        );
+        this._register(
+            part.onDidChangePinnedViewContainers(() => this._onDidChangePinnedViewContainers.fire(location))
+        );
+    }
 
-  getPaneComposites(
-    viewContainerLocation: ViewContainerLocation,
-  ): PaneCompositeDescriptor[] {
-    return this.getPartByLocation(viewContainerLocation).getPaneComposites();
-  }
+    getRegistryId(viewContainerLocation: ViewContainerLocation): string {
+        return this.getPartByLocation(viewContainerLocation).registryId;
+    }
 
-  getPinnedPaneCompositeIds(
-    viewContainerLocation: ViewContainerLocation,
-  ): string[] {
-    return this.getPartByLocation(
-      viewContainerLocation,
-    ).getPinnedPaneCompositeIds();
-  }
+    getPartId(viewContainerLocation: ViewContainerLocation): SINGLE_WINDOW_PARTS {
+        return this.getPartByLocation(viewContainerLocation).partId;
+    }
 
-  getVisiblePaneCompositeIds(
-    viewContainerLocation: ViewContainerLocation,
-  ): string[] {
-    return this.getPartByLocation(
-      viewContainerLocation,
-    ).getVisiblePaneCompositeIds();
-  }
+    openPaneComposite(
+        id: string | undefined,
+        viewContainerLocation: ViewContainerLocation,
+        focus?: boolean
+    ): Promise<IPaneComposite | undefined> {
+        return this.getPartByLocation(viewContainerLocation).openPaneComposite(id, focus);
+    }
 
-  getPaneCompositeIds(viewContainerLocation: ViewContainerLocation): string[] {
-    return this.getPartByLocation(viewContainerLocation).getPaneCompositeIds();
-  }
+    getActivePaneComposite(viewContainerLocation: ViewContainerLocation): IPaneComposite | undefined {
+        return this.getPartByLocation(viewContainerLocation).getActivePaneComposite();
+    }
 
-  getPinnedViewContainers(
-    viewContainerLocation: ViewContainerLocation,
-  ): IPinnedViewContainerState[] {
-    return this.getPartByLocation(
-      viewContainerLocation,
-    ).getPinnedViewContainers();
-  }
+    getPaneComposite(id: string, viewContainerLocation: ViewContainerLocation): PaneCompositeDescriptor | undefined {
+        return this.getPartByLocation(viewContainerLocation).getPaneComposite(id);
+    }
 
-  setWindowPinnedViewContainers(
-    viewContainerLocation: ViewContainerLocation,
-    pinnedViewContainers: readonly IPinnedViewContainerState[] | undefined,
-  ): void {
-    this.getPartByLocation(viewContainerLocation).setWindowPinnedViewContainers(
-      pinnedViewContainers,
-    );
-  }
+    getPaneComposites(viewContainerLocation: ViewContainerLocation): PaneCompositeDescriptor[] {
+        return this.getPartByLocation(viewContainerLocation).getPaneComposites();
+    }
 
-  getProgressIndicator(
-    id: string,
-    viewContainerLocation: ViewContainerLocation,
-  ): IProgressIndicator | undefined {
-    return this.getPartByLocation(viewContainerLocation).getProgressIndicator(
-      id,
-    );
-  }
+    getPinnedPaneCompositeIds(viewContainerLocation: ViewContainerLocation): string[] {
+        return this.getPartByLocation(viewContainerLocation).getPinnedPaneCompositeIds();
+    }
 
-  hideActivePaneComposite(viewContainerLocation: ViewContainerLocation): void {
-    this.getPartByLocation(viewContainerLocation).hideActivePaneComposite();
-  }
+    getVisiblePaneCompositeIds(viewContainerLocation: ViewContainerLocation): string[] {
+        return this.getPartByLocation(viewContainerLocation).getVisiblePaneCompositeIds();
+    }
 
-  getLastActivePaneCompositeId(
-    viewContainerLocation: ViewContainerLocation,
-  ): string {
-    return this.getPartByLocation(
-      viewContainerLocation,
-    ).getLastActivePaneCompositeId();
-  }
+    getPaneCompositeIds(viewContainerLocation: ViewContainerLocation): string[] {
+        return this.getPartByLocation(viewContainerLocation).getPaneCompositeIds();
+    }
 
-  private getPartByLocation(
-    viewContainerLocation: ViewContainerLocation,
-  ): IPaneCompositePart {
-    return assertReturnsDefined(
-      this.paneCompositeParts.get(viewContainerLocation),
-    );
-  }
+    getPinnedViewContainers(viewContainerLocation: ViewContainerLocation): IPinnedViewContainerState[] {
+        return this.getPartByLocation(viewContainerLocation).getPinnedViewContainers();
+    }
+
+    setWindowPinnedViewContainers(
+        viewContainerLocation: ViewContainerLocation,
+        pinnedViewContainers: readonly IPinnedViewContainerState[] | undefined
+    ): void {
+        this.getPartByLocation(viewContainerLocation).setWindowPinnedViewContainers(pinnedViewContainers);
+    }
+
+    getProgressIndicator(id: string, viewContainerLocation: ViewContainerLocation): IProgressIndicator | undefined {
+        return this.getPartByLocation(viewContainerLocation).getProgressIndicator(id);
+    }
+
+    hideActivePaneComposite(viewContainerLocation: ViewContainerLocation): void {
+        this.getPartByLocation(viewContainerLocation).hideActivePaneComposite();
+    }
+
+    getLastActivePaneCompositeId(viewContainerLocation: ViewContainerLocation): string {
+        return this.getPartByLocation(viewContainerLocation).getLastActivePaneCompositeId();
+    }
+
+    private getPartByLocation(viewContainerLocation: ViewContainerLocation): IPaneCompositePart {
+        return assertReturnsDefined(this.paneCompositeParts.get(viewContainerLocation));
+    }
 }
 
-registerSingleton(
-  IPaneCompositePartService,
-  AgenticPaneCompositePartService,
-  InstantiationType.Delayed,
-);
+registerSingleton(IPaneCompositePartService, AgenticPaneCompositePartService, InstantiationType.Delayed);

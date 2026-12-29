@@ -3,368 +3,235 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import {
-  StorageScope,
-  IStorageService,
-  StorageTarget,
-} from "@vswork/platform/storage/common/storage.js";
-import { Memento } from "../../src/common/memento.js";
-import { TestStorageService } from "./workbenchTestServices.js";
+import assert from 'assert';
 
-suite("Memento", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
-  let storage: IStorageService;
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
-  setup(() => {
-    storage = disposables.add(new TestStorageService());
-    Memento.clear(StorageScope.APPLICATION);
-    Memento.clear(StorageScope.PROFILE);
-    Memento.clear(StorageScope.WORKSPACE);
-  });
+import { Memento } from '../../src/common/memento.js';
+import { TestStorageService } from './workbenchTestServices.js';
 
-  test("Loading and Saving Memento with Scopes", () => {
-    const myMemento = new Memento<{ foo: number[] | string }>(
-      "memento.test",
-      storage,
-    );
+suite('Memento', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+    let storage: IStorageService;
 
-    // Application
-    let memento = myMemento.getMemento(
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
-    memento.foo = [1, 2, 3];
-    let applicationMemento = myMemento.getMemento(
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(applicationMemento, memento);
+    setup(() => {
+        storage = disposables.add(new TestStorageService());
+        Memento.clear(StorageScope.APPLICATION);
+        Memento.clear(StorageScope.PROFILE);
+        Memento.clear(StorageScope.WORKSPACE);
+    });
 
-    // Profile
-    memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
-    memento.foo = [4, 5, 6];
-    let profileMemento = myMemento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(profileMemento, memento);
+    test('Loading and Saving Memento with Scopes', () => {
+        const myMemento = new Memento<{ foo: number[] | string }>('memento.test', storage);
 
-    // Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert(memento);
-    memento.foo = "Hello World";
+        // Application
+        let memento = myMemento.getMemento(StorageScope.APPLICATION, StorageTarget.MACHINE);
+        memento.foo = [1, 2, 3];
+        let applicationMemento = myMemento.getMemento(StorageScope.APPLICATION, StorageTarget.MACHINE);
+        assert.deepStrictEqual(applicationMemento, memento);
 
-    myMemento.saveMemento();
+        // Profile
+        memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        memento.foo = [4, 5, 6];
+        let profileMemento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(profileMemento, memento);
 
-    // Application
-    memento = myMemento.getMemento(
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(memento, { foo: [1, 2, 3] });
-    applicationMemento = myMemento.getMemento(
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(applicationMemento, memento);
+        // Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert(memento);
+        memento.foo = 'Hello World';
 
-    // Profile
-    memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
-    assert.deepStrictEqual(memento, { foo: [4, 5, 6] });
-    profileMemento = myMemento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(profileMemento, memento);
+        myMemento.saveMemento();
 
-    // Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(memento, { foo: "Hello World" });
+        // Application
+        memento = myMemento.getMemento(StorageScope.APPLICATION, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, { foo: [1, 2, 3] });
+        applicationMemento = myMemento.getMemento(StorageScope.APPLICATION, StorageTarget.MACHINE);
+        assert.deepStrictEqual(applicationMemento, memento);
 
-    // Assert the Mementos are stored properly in storage
-    assert.deepStrictEqual(
-      JSON.parse(
-        storage.get("memento/memento.test", StorageScope.APPLICATION)!,
-      ),
-      { foo: [1, 2, 3] },
-    );
-    assert.deepStrictEqual(
-      JSON.parse(storage.get("memento/memento.test", StorageScope.PROFILE)!),
-      { foo: [4, 5, 6] },
-    );
-    assert.deepStrictEqual(
-      JSON.parse(storage.get("memento/memento.test", StorageScope.WORKSPACE)!),
-      { foo: "Hello World" },
-    );
+        // Profile
+        memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, { foo: [4, 5, 6] });
+        profileMemento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(profileMemento, memento);
 
-    // Delete Application
-    memento = myMemento.getMemento(
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
-    delete memento.foo;
+        // Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, { foo: 'Hello World' });
 
-    // Delete Profile
-    memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
-    delete memento.foo;
+        // Assert the Mementos are stored properly in storage
+        assert.deepStrictEqual(JSON.parse(storage.get('memento/memento.test', StorageScope.APPLICATION)!), {
+            foo: [1, 2, 3]
+        });
+        assert.deepStrictEqual(JSON.parse(storage.get('memento/memento.test', StorageScope.PROFILE)!), {
+            foo: [4, 5, 6]
+        });
+        assert.deepStrictEqual(JSON.parse(storage.get('memento/memento.test', StorageScope.WORKSPACE)!), {
+            foo: 'Hello World'
+        });
 
-    // Delete Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    delete memento.foo;
+        // Delete Application
+        memento = myMemento.getMemento(StorageScope.APPLICATION, StorageTarget.MACHINE);
+        delete memento.foo;
 
-    myMemento.saveMemento();
+        // Delete Profile
+        memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        delete memento.foo;
 
-    // Application
-    memento = myMemento.getMemento(
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(memento, {});
+        // Delete Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        delete memento.foo;
 
-    // Profile
-    memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
-    assert.deepStrictEqual(memento, {});
+        myMemento.saveMemento();
 
-    // Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(memento, {});
+        // Application
+        memento = myMemento.getMemento(StorageScope.APPLICATION, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, {});
 
-    // Assert the Mementos are also removed from storage
-    assert.strictEqual(
-      storage.get("memento/memento.test", StorageScope.APPLICATION, null!),
-      null,
-    );
-    assert.strictEqual(
-      storage.get("memento/memento.test", StorageScope.PROFILE, null!),
-      null,
-    );
-    assert.strictEqual(
-      storage.get("memento/memento.test", StorageScope.WORKSPACE, null!),
-      null,
-    );
-  });
+        // Profile
+        memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, {});
 
-  test("Save and Load", () => {
-    const myMemento = new Memento<{ foo: number[] | string }>(
-      "memento.test",
-      storage,
-    );
+        // Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, {});
 
-    // Profile
-    let memento = myMemento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    memento.foo = [1, 2, 3];
+        // Assert the Mementos are also removed from storage
+        assert.strictEqual(storage.get('memento/memento.test', StorageScope.APPLICATION, null!), null);
+        assert.strictEqual(storage.get('memento/memento.test', StorageScope.PROFILE, null!), null);
+        assert.strictEqual(storage.get('memento/memento.test', StorageScope.WORKSPACE, null!), null);
+    });
 
-    // Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert(memento);
-    memento.foo = "Hello World";
+    test('Save and Load', () => {
+        const myMemento = new Memento<{ foo: number[] | string }>('memento.test', storage);
 
-    myMemento.saveMemento();
+        // Profile
+        let memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        memento.foo = [1, 2, 3];
 
-    // Profile
-    memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
-    assert.deepStrictEqual(memento, { foo: [1, 2, 3] });
-    let profileMemento = myMemento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(profileMemento, memento);
+        // Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert(memento);
+        memento.foo = 'Hello World';
 
-    // Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(memento, { foo: "Hello World" });
+        myMemento.saveMemento();
 
-    // Profile
-    memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
-    memento.foo = [4, 5, 6];
+        // Profile
+        memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, { foo: [1, 2, 3] });
+        let profileMemento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(profileMemento, memento);
 
-    // Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert(memento);
-    memento.foo = "World Hello";
+        // Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, { foo: 'Hello World' });
 
-    myMemento.saveMemento();
+        // Profile
+        memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        memento.foo = [4, 5, 6];
 
-    // Profile
-    memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
-    assert.deepStrictEqual(memento, { foo: [4, 5, 6] });
-    profileMemento = myMemento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(profileMemento, memento);
+        // Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert(memento);
+        memento.foo = 'World Hello';
 
-    // Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(memento, { foo: "World Hello" });
+        myMemento.saveMemento();
 
-    // Delete Profile
-    memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
-    delete memento.foo;
+        // Profile
+        memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, { foo: [4, 5, 6] });
+        profileMemento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(profileMemento, memento);
 
-    // Delete Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    delete memento.foo;
+        // Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, { foo: 'World Hello' });
 
-    myMemento.saveMemento();
+        // Delete Profile
+        memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        delete memento.foo;
 
-    // Profile
-    memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
-    assert.deepStrictEqual(memento, {});
+        // Delete Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        delete memento.foo;
 
-    // Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(memento, {});
-  });
+        myMemento.saveMemento();
 
-  test("Save and Load - 2 Components with same id", () => {
-    const myMemento = new Memento<Record<string, string | number[]>>(
-      "memento.test",
-      storage,
-    );
-    const myMemento2 = new Memento<Record<string, string | number[]>>(
-      "memento.test",
-      storage,
-    );
+        // Profile
+        memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, {});
 
-    // Profile
-    let memento = myMemento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    memento.foo = [1, 2, 3];
+        // Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, {});
+    });
 
-    memento = myMemento2.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    memento.bar = [1, 2, 3];
+    test('Save and Load - 2 Components with same id', () => {
+        const myMemento = new Memento<Record<string, string | number[]>>('memento.test', storage);
+        const myMemento2 = new Memento<Record<string, string | number[]>>('memento.test', storage);
 
-    // Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert(memento);
-    memento.foo = "Hello World";
+        // Profile
+        let memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        memento.foo = [1, 2, 3];
 
-    memento = myMemento2.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert(memento);
-    memento.bar = "Hello World";
+        memento = myMemento2.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        memento.bar = [1, 2, 3];
 
-    myMemento.saveMemento();
-    myMemento2.saveMemento();
+        // Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert(memento);
+        memento.foo = 'Hello World';
 
-    // Profile
-    memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
-    assert.deepStrictEqual(memento, { foo: [1, 2, 3], bar: [1, 2, 3] });
-    let profileMemento = myMemento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(profileMemento, memento);
+        memento = myMemento2.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert(memento);
+        memento.bar = 'Hello World';
 
-    memento = myMemento2.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(memento, { foo: [1, 2, 3], bar: [1, 2, 3] });
-    profileMemento = myMemento2.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(profileMemento, memento);
+        myMemento.saveMemento();
+        myMemento2.saveMemento();
 
-    // Workspace
-    memento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(memento, { foo: "Hello World", bar: "Hello World" });
+        // Profile
+        memento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, { foo: [1, 2, 3], bar: [1, 2, 3] });
+        let profileMemento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(profileMemento, memento);
 
-    memento = myMemento2.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    assert.deepStrictEqual(memento, { foo: "Hello World", bar: "Hello World" });
-  });
+        memento = myMemento2.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, { foo: [1, 2, 3], bar: [1, 2, 3] });
+        profileMemento = myMemento2.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(profileMemento, memento);
 
-  test("Clear Memento", () => {
-    let myMemento = new Memento<{ foo: string; bar: string }>(
-      "memento.test",
-      storage,
-    );
+        // Workspace
+        memento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, { foo: 'Hello World', bar: 'Hello World' });
 
-    // Profile
-    let profileMemento = myMemento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    profileMemento.foo = "Hello World";
+        memento = myMemento2.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        assert.deepStrictEqual(memento, { foo: 'Hello World', bar: 'Hello World' });
+    });
 
-    // Workspace
-    let workspaceMemento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
-    workspaceMemento.bar = "Hello World";
+    test('Clear Memento', () => {
+        let myMemento = new Memento<{ foo: string; bar: string }>('memento.test', storage);
 
-    myMemento.saveMemento();
+        // Profile
+        let profileMemento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        profileMemento.foo = 'Hello World';
 
-    // Clear
-    storage = disposables.add(new TestStorageService());
-    Memento.clear(StorageScope.PROFILE);
-    Memento.clear(StorageScope.WORKSPACE);
+        // Workspace
+        let workspaceMemento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+        workspaceMemento.bar = 'Hello World';
 
-    myMemento = new Memento("memento.test", storage);
-    profileMemento = myMemento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    workspaceMemento = myMemento.getMemento(
-      StorageScope.WORKSPACE,
-      StorageTarget.MACHINE,
-    );
+        myMemento.saveMemento();
 
-    assert.deepStrictEqual(profileMemento, {});
-    assert.deepStrictEqual(workspaceMemento, {});
-  });
+        // Clear
+        storage = disposables.add(new TestStorageService());
+        Memento.clear(StorageScope.PROFILE);
+        Memento.clear(StorageScope.WORKSPACE);
+
+        myMemento = new Memento('memento.test', storage);
+        profileMemento = myMemento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        workspaceMemento = myMemento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
+
+        assert.deepStrictEqual(profileMemento, {});
+        assert.deepStrictEqual(workspaceMemento, {});
+    });
 });

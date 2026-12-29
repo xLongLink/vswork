@@ -3,15 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { NullLogService } from "../../../src/log/common/log.js";
+import { NullLogService } from '../../../src/log/common/log.js';
 
 /**
  * Records the message of each warning logged through it.
  */
 export class TestWarningLogService extends NullLogService {
-  readonly warnings: string[] = [];
+    readonly warnings: string[] = [];
 
-  override warn(message: string): void {
-    this.warnings.push(message);
-  }
+    override warn(message: string): void {
+        this.warnings.push(message);
+    }
 }

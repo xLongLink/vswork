@@ -3,138 +3,104 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { mark } from '@vswork/core/common/performance.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+
 import {
-  createDecorator,
-  IInstantiationService,
-} from "@vswork/platform/instantiation/common/instantiation.js";
-import {
-  IWorkbenchContribution,
-  registerWorkbenchContribution2,
-  WorkbenchPhase,
-} from "../../../common/contributions.js";
-import { isWeb } from "@vswork/core/common/platform.js";
-import { IExtensionService } from "../../extensions/common/extensions.js";
-import { mark } from "@vswork/core/common/performance.js";
+    IWorkbenchContribution,
+    registerWorkbenchContribution2,
+    WorkbenchPhase
+} from '../../../common/contributions.js';
+import { IExtensionService } from '../../extensions/common/extensions.js';
 
 export interface IUserDataInitializer {
-  requiresInitialization(): Promise<boolean>;
-  whenInitializationFinished(): Promise<void>;
-  initializeRequiredResources(): Promise<void>;
-  initializeInstalledExtensions(
-    instantiationService: IInstantiationService,
-  ): Promise<void>;
-  initializeOtherResources(
-    instantiationService: IInstantiationService,
-  ): Promise<void>;
+    requiresInitialization(): Promise<boolean>;
+    whenInitializationFinished(): Promise<void>;
+    initializeRequiredResources(): Promise<void>;
+    initializeInstalledExtensions(instantiationService: IInstantiationService): Promise<void>;
+    initializeOtherResources(instantiationService: IInstantiationService): Promise<void>;
 }
 
-export const IUserDataInitializationService =
-  createDecorator<IUserDataInitializationService>(
-    "IUserDataInitializationService",
-  );
+export const IUserDataInitializationService = createDecorator<IUserDataInitializationService>(
+    'IUserDataInitializationService'
+);
 export interface IUserDataInitializationService extends IUserDataInitializer {
-  _serviceBrand: undefined;
+    _serviceBrand: undefined;
 }
 
 export class UserDataInitializationService implements IUserDataInitializationService {
-  _serviceBrand: undefined;
+    _serviceBrand: undefined;
 
-  constructor(private readonly initializers: IUserDataInitializer[] = []) {}
+    constructor(private readonly initializers: IUserDataInitializer[] = []) {}
 
-  async whenInitializationFinished(): Promise<void> {
-    if (await this.requiresInitialization()) {
-      await Promise.all(
-        this.initializers.map((initializer) =>
-          initializer.whenInitializationFinished(),
-        ),
-      );
+    async whenInitializationFinished(): Promise<void> {
+        if (await this.requiresInitialization()) {
+            await Promise.all(this.initializers.map((initializer) => initializer.whenInitializationFinished()));
+        }
     }
-  }
 
-  async requiresInitialization(): Promise<boolean> {
-    return (
-      await Promise.all(
-        this.initializers.map((initializer) =>
-          initializer.requiresInitialization(),
-        ),
-      )
-    ).some((result) => result);
-  }
-
-  async initializeRequiredResources(): Promise<void> {
-    if (await this.requiresInitialization()) {
-      await Promise.all(
-        this.initializers.map((initializer) =>
-          initializer.initializeRequiredResources(),
-        ),
-      );
+    async requiresInitialization(): Promise<boolean> {
+        return (await Promise.all(this.initializers.map((initializer) => initializer.requiresInitialization()))).some(
+            (result) => result
+        );
     }
-  }
 
-  async initializeOtherResources(
-    instantiationService: IInstantiationService,
-  ): Promise<void> {
-    if (await this.requiresInitialization()) {
-      await Promise.all(
-        this.initializers.map((initializer) =>
-          initializer.initializeOtherResources(instantiationService),
-        ),
-      );
+    async initializeRequiredResources(): Promise<void> {
+        if (await this.requiresInitialization()) {
+            await Promise.all(this.initializers.map((initializer) => initializer.initializeRequiredResources()));
+        }
     }
-  }
 
-  async initializeInstalledExtensions(
-    instantiationService: IInstantiationService,
-  ): Promise<void> {
-    if (await this.requiresInitialization()) {
-      await Promise.all(
-        this.initializers.map((initializer) =>
-          initializer.initializeInstalledExtensions(instantiationService),
-        ),
-      );
+    async initializeOtherResources(instantiationService: IInstantiationService): Promise<void> {
+        if (await this.requiresInitialization()) {
+            await Promise.all(
+                this.initializers.map((initializer) => initializer.initializeOtherResources(instantiationService))
+            );
+        }
     }
-  }
+
+    async initializeInstalledExtensions(instantiationService: IInstantiationService): Promise<void> {
+        if (await this.requiresInitialization()) {
+            await Promise.all(
+                this.initializers.map((initializer) => initializer.initializeInstalledExtensions(instantiationService))
+            );
+        }
+    }
 }
 
 class InitializeOtherResourcesContribution implements IWorkbenchContribution {
-  static readonly ID = "workbench.contrib.initializeOtherResources";
+    static readonly ID = 'workbench.contrib.initializeOtherResources';
 
-  constructor(
-    @IUserDataInitializationService
-    userDataInitializeService: IUserDataInitializationService,
-    @IInstantiationService instantiationService: IInstantiationService,
-    @IExtensionService extensionService: IExtensionService,
-  ) {
-    extensionService
-      .whenInstalledExtensionsRegistered()
-      .then(() =>
-        this.initializeOtherResource(
-          userDataInitializeService,
-          instantiationService,
-        ),
-      )
-      .catch(onUnexpectedError);
-  }
-
-  private async initializeOtherResource(
-    userDataInitializeService: IUserDataInitializationService,
-    instantiationService: IInstantiationService,
-  ): Promise<void> {
-    if (await userDataInitializeService.requiresInitialization()) {
-      mark("code/willInitOtherUserData");
-      await userDataInitializeService.initializeOtherResources(
-        instantiationService,
-      );
-      mark("code/didInitOtherUserData");
+    constructor(
+        @IUserDataInitializationService
+        userDataInitializeService: IUserDataInitializationService,
+        @IInstantiationService instantiationService: IInstantiationService,
+        @IExtensionService extensionService: IExtensionService
+    ) {
+        extensionService
+            .whenInstalledExtensionsRegistered()
+            .then(() => this.initializeOtherResource(userDataInitializeService, instantiationService))
+            .catch(onUnexpectedError);
     }
-  }
+
+    private async initializeOtherResource(
+        userDataInitializeService: IUserDataInitializationService,
+        instantiationService: IInstantiationService
+    ): Promise<void> {
+        if (await userDataInitializeService.requiresInitialization()) {
+            mark('code/willInitOtherUserData');
+            await userDataInitializeService.initializeOtherResources(instantiationService);
+            mark('code/didInitOtherUserData');
+        }
+    }
 }
 
 if (isWeb) {
-  registerWorkbenchContribution2(
-    InitializeOtherResourcesContribution.ID,
-    InitializeOtherResourcesContribution,
-    WorkbenchPhase.AfterRestored,
-  );
+    registerWorkbenchContribution2(
+        InitializeOtherResourcesContribution.ID,
+        InitializeOtherResourcesContribution,
+        WorkbenchPhase.AfterRestored
+    );
 }

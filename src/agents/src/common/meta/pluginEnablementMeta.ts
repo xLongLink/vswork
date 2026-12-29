@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 export {
-  readRuntimePluginEnablement,
-  withRuntimePluginEnablement,
-  type IRuntimePluginEnablement,
-} from "./vscode/pluginEnablementMeta.js";
+    readRuntimePluginEnablement,
+    withRuntimePluginEnablement,
+    type IRuntimePluginEnablement
+} from './vscode/pluginEnablementMeta.js';

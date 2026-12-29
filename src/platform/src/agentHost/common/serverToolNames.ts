@@ -17,23 +17,22 @@
  * never iterated at runtime, so its members inline to plain string literals.
  */
 export const SessionServerToolName = {
-  ListSessions: "list_sessions",
-  GetCurrentSession: "get_current_session",
-  SetWorkspace: "set_workspace",
-  IsolateSession: "isolate_session",
-  CreateSession: "create_session",
-  ListModels: "list_models",
-  CreateChat: "create_chat",
-  RenameChat: "rename_chat",
-  ArchiveChat: "archive_chat",
-  SendMessage: "send_message",
-  GetSessionContext: "get_session_context",
-  DeleteSession: "delete_session",
-  MoveSession: "move_session",
-  CheckoutPullRequestSession: "checkout_pr_session",
+    ListSessions: 'list_sessions',
+    GetCurrentSession: 'get_current_session',
+    SetWorkspace: 'set_workspace',
+    IsolateSession: 'isolate_session',
+    CreateSession: 'create_session',
+    ListModels: 'list_models',
+    CreateChat: 'create_chat',
+    RenameChat: 'rename_chat',
+    ArchiveChat: 'archive_chat',
+    SendMessage: 'send_message',
+    GetSessionContext: 'get_session_context',
+    DeleteSession: 'delete_session',
+    MoveSession: 'move_session',
+    CheckoutPullRequestSession: 'checkout_pr_session'
 } as const;
-export type SessionServerToolName =
-  (typeof SessionServerToolName)[keyof typeof SessionServerToolName];
+export type SessionServerToolName = (typeof SessionServerToolName)[keyof typeof SessionServerToolName];
 
 /**
  * Whether {@link toolName} (a tool name as seen on a tool call) refers to
@@ -42,16 +41,13 @@ export type SessionServerToolName =
  * form — the same shape the feedback-annotation predicates accept.
  */
 export function isRenameChatTool(toolName: string): boolean {
-  return (
-    toolName === SessionServerToolName.RenameChat ||
-    toolName.endsWith(`__${SessionServerToolName.RenameChat}`)
-  );
+    return toolName === SessionServerToolName.RenameChat || toolName.endsWith(`__${SessionServerToolName.RenameChat}`);
 }
 
 /** Names of the artifact server tools, shared between `common/` and `node/`. */ export const enum ArtifactServerToolName {
-  AddArtifactOrReference = "add_artifact_or_reference",
-  RemoveArtifactOrReference = "remove_artifact_or_reference",
-  ListArtifactsAndReferences = "list_artifacts_and_references",
+    AddArtifactOrReference = 'add_artifact_or_reference',
+    RemoveArtifactOrReference = 'remove_artifact_or_reference',
+    ListArtifactsAndReferences = 'list_artifacts_and_references'
 }
 
 /**
@@ -59,37 +55,34 @@ export function isRenameChatTool(toolName: string): boolean {
  * references, mapped to their replacement. Restored history and prompts written
  * against the old names keep routing and keep their display.
  */
-export const LEGACY_ARTIFACT_SERVER_TOOL_NAMES: ReadonlyMap<string, string> =
-  new Map([
-    ["add_artifact", ArtifactServerToolName.AddArtifactOrReference],
-    ["remove_artifact", ArtifactServerToolName.RemoveArtifactOrReference],
-    ["list_artifacts", ArtifactServerToolName.ListArtifactsAndReferences],
-  ]);
+export const LEGACY_ARTIFACT_SERVER_TOOL_NAMES: ReadonlyMap<string, string> = new Map([
+    ['add_artifact', ArtifactServerToolName.AddArtifactOrReference],
+    ['remove_artifact', ArtifactServerToolName.RemoveArtifactOrReference],
+    ['list_artifacts', ArtifactServerToolName.ListArtifactsAndReferences]
+]);
 
 /** Names of the tools that read and operate the integrations of recorded artifacts. */
 export const enum ArtifactIntegrationServerToolName {
-  GetArtifactStatus = "get_artifact_status",
-  RunArtifactAction = "run_artifact_action",
-  SetArtifactAutomation = "set_artifact_automation",
-  DisableArtifactAutomation = "disable_artifact_automation",
+    GetArtifactStatus = 'get_artifact_status',
+    RunArtifactAction = 'run_artifact_action',
+    SetArtifactAutomation = 'set_artifact_automation',
+    DisableArtifactAutomation = 'disable_artifact_automation'
 }
 
 /** Name of the tool that presents finished work to the user, shared between `common/` and `node/`. */
-export const WorkPresentationServerToolName = {
-  PresentWork: "present_work",
-} as const;
+export const WorkPresentationServerToolName = { PresentWork: 'present_work' } as const;
 export type WorkPresentationServerToolName =
-  (typeof WorkPresentationServerToolName)[keyof typeof WorkPresentationServerToolName];
+    (typeof WorkPresentationServerToolName)[keyof typeof WorkPresentationServerToolName];
 
 /** Whether {@link toolName} (bare, or prefixed like Claude's `mcp__<server>__<name>`) refers to `present_work`. */
 export function isPresentWorkTool(toolName: string): boolean {
-  return (
-    toolName === WorkPresentationServerToolName.PresentWork ||
-    toolName.endsWith(`__${WorkPresentationServerToolName.PresentWork}`)
-  );
+    return (
+        toolName === WorkPresentationServerToolName.PresentWork ||
+        toolName.endsWith(`__${WorkPresentationServerToolName.PresentWork}`)
+    );
 }
 
 /** Name of the tool that offers the user to hand the chat off to another agent with a new prompt. */
 export const enum HandoffServerToolName {
-  Handoff = "request_agent_handoff",
+    Handoff = 'request_agent_handoff'
 }

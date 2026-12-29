@@ -3,38 +3,38 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isAsyncIterable } from "./types.js";
-import { CancellationToken, CancellationTokenSource } from "./cancellation.js";
+import { CancellationToken, CancellationTokenSource } from './cancellation.js';
 import {
-  toError,
-  handleAsync,
-  onUnexpectedError,
-  BugIndicatingError,
-  CancellationError,
-  isCancellationError,
-} from "./errors.js";
-import { Emitter, Event } from "./event.js";
+    BugIndicatingError,
+    CancellationError,
+    handleAsync,
+    isCancellationError,
+    onUnexpectedError,
+    toError
+} from './errors.js';
+import { Emitter, Event } from './event.js';
+import { Lazy } from './lazy.js';
 import {
-  Disposable,
-  DisposableMap,
-  DisposableStore,
-  IDisposable,
-  isDisposable,
-  MutableDisposable,
-  toDisposable,
-} from "./lifecycle.js";
-import { extUri as defaultExtUri, IExtUri } from "./resources.js";
-import { URI } from "./uri.js";
-import { setTimeout0 } from "./platform.js";
-import { MicrotaskDelay } from "./symbols.js";
-import { Lazy } from "./lazy.js";
+    Disposable,
+    DisposableMap,
+    DisposableStore,
+    IDisposable,
+    isDisposable,
+    MutableDisposable,
+    toDisposable
+} from './lifecycle.js';
+import { setTimeout0 } from './platform.js';
+import { extUri as defaultExtUri, IExtUri } from './resources.js';
+import { MicrotaskDelay } from './symbols.js';
+import { isAsyncIterable } from './types.js';
+import { URI } from './uri.js';
 
 export function isThenable<T>(obj: unknown): obj is Promise<T> {
-  return !!obj && typeof (obj as unknown as Promise<T>).then === "function";
+    return !!obj && typeof (obj as unknown as Promise<T>).then === 'function';
 }
 
 export interface CancelablePromise<T> extends Promise<T> {
-  cancel(): void;
+    cancel(): void;
 }
 
 /**
@@ -47,119 +47,107 @@ export interface CancelablePromise<T> extends Promise<T> {
  * @param callback A function that accepts a cancellation token and returns a promise
  * @returns A promise that can be cancelled
  */
-export function createCancelablePromise<T>(
-  callback: (token: CancellationToken) => Promise<T>,
-): CancelablePromise<T> {
-  const source = new CancellationTokenSource();
+export function createCancelablePromise<T>(callback: (token: CancellationToken) => Promise<T>): CancelablePromise<T> {
+    const source = new CancellationTokenSource();
 
-  const thenable = callback(source.token);
+    const thenable = callback(source.token);
 
-  let isCancelled = false;
+    let isCancelled = false;
 
-  const promise = new Promise<T>((resolve, reject) => {
-    const subscription = source.token.onCancellationRequested(() => {
-      isCancelled = true;
-      subscription.dispose();
-      reject(new CancellationError());
+    const promise = new Promise<T>((resolve, reject) => {
+        const subscription = source.token.onCancellationRequested(() => {
+            isCancelled = true;
+            subscription.dispose();
+            reject(new CancellationError());
+        });
+        Promise.resolve(thenable).then(
+            (value) => {
+                subscription.dispose();
+                source.dispose();
+
+                if (!isCancelled) {
+                    resolve(value);
+                } else if (isDisposable(value)) {
+                    // promise has been cancelled, result is disposable and will
+                    // be cleaned up
+                    value.dispose();
+                }
+            },
+            (err: Error) => {
+                subscription.dispose();
+                source.dispose();
+                reject(err);
+            }
+        );
     });
-    Promise.resolve(thenable).then(
-      (value) => {
-        subscription.dispose();
-        source.dispose();
 
-        if (!isCancelled) {
-          resolve(value);
-        } else if (isDisposable(value)) {
-          // promise has been cancelled, result is disposable and will
-          // be cleaned up
-          value.dispose();
+    return <CancelablePromise<T>>new (class {
+        cancel() {
+            source.cancel();
+            source.dispose();
         }
-      },
-      (err: Error) => {
-        subscription.dispose();
-        source.dispose();
-        reject(err);
-      },
-    );
-  });
-
-  return <CancelablePromise<T>>new (class {
-    cancel() {
-      source.cancel();
-      source.dispose();
-    }
-    then<
-      TResult1 = T,
-      TResult2 = never,
-    >(resolve?: ((value: T) => TResult1 | Promise<TResult1>) | null, reject?: ((reason: unknown) => TResult2 | Promise<TResult2>) | null): Promise<TResult1 | TResult2> {
-      return promise.then(resolve, reject);
-    }
-    catch<
-      TResult = never,
-    >(reject?: ((reason: unknown) => TResult | Promise<TResult>) | null): Promise<T | TResult> {
-      return this.then(undefined, reject);
-    }
-    finally(onfinally?: (() => void) | null): Promise<T> {
-      return promise.finally(onfinally);
-    }
-  })();
+        then<
+            TResult1 = T,
+            TResult2 = never
+        >(resolve?: ((value: T) => TResult1 | Promise<TResult1>) | null, reject?: ((reason: unknown) => TResult2 | Promise<TResult2>) | null): Promise<TResult1 | TResult2> {
+            return promise.then(resolve, reject);
+        }
+        catch<
+            TResult = never
+        >(reject?: ((reason: unknown) => TResult | Promise<TResult>) | null): Promise<T | TResult> {
+            return this.then(undefined, reject);
+        }
+        finally(onfinally?: (() => void) | null): Promise<T> {
+            return promise.finally(onfinally);
+        }
+    })();
 }
 
 /**
  * Returns a promise that resolves with `undefined` as soon as the passed token is cancelled.
  * @see {@link raceCancellationError}
  */
-export function raceCancellation<T>(
-  promise: Promise<T>,
-  token: CancellationToken,
-): Promise<T | undefined>;
+export function raceCancellation<T>(promise: Promise<T>, token: CancellationToken): Promise<T | undefined>;
 
 /**
  * Returns a promise that resolves with `defaultValue` as soon as the passed token is cancelled.
  * @see {@link raceCancellationError}
  */
-export function raceCancellation<T>(
-  promise: Promise<T>,
-  token: CancellationToken,
-  defaultValue: T,
-): Promise<T>;
+export function raceCancellation<T>(promise: Promise<T>, token: CancellationToken, defaultValue: T): Promise<T>;
 
 export function raceCancellation<T>(
-  promise: Promise<T>,
-  token: CancellationToken,
-  defaultValue?: T,
+    promise: Promise<T>,
+    token: CancellationToken,
+    defaultValue?: T
 ): Promise<T | undefined> {
-  return new Promise((resolve, reject) => {
-    const ref = token.onCancellationRequested(() => {
-      ref.dispose();
-      resolve(defaultValue);
+    return new Promise((resolve, reject) => {
+        const ref = token.onCancellationRequested(() => {
+            ref.dispose();
+            resolve(defaultValue);
+        });
+        promise.then(resolve, reject).finally(() => ref.dispose());
     });
-    promise.then(resolve, reject).finally(() => ref.dispose());
-  });
 }
 
 /**
  * Returns a promise that rejects with an {@CancellationError} as soon as the passed token is cancelled.
  * @see {@link raceCancellation}
  */
-export function raceCancellationError<T>(
-  promise: Promise<T>,
-  token: CancellationToken,
-): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const ref = token.onCancellationRequested(() => {
-      ref.dispose();
-      reject(new CancellationError());
+export function raceCancellationError<T>(promise: Promise<T>, token: CancellationToken): Promise<T> {
+    return new Promise((resolve, reject) => {
+        const ref = token.onCancellationRequested(() => {
+            ref.dispose();
+            reject(new CancellationError());
+        });
+        promise.then(resolve, reject).finally(() => ref.dispose());
     });
-    promise.then(resolve, reject).finally(() => ref.dispose());
-  });
 }
 
 export function rejectIfNotCanceled(err: unknown): Promise<never> | undefined {
-  if (isCancellationError(err)) {
-    return undefined;
-  }
-  return Promise.reject(toError(err));
+    if (isCancellationError(err)) {
+        return undefined;
+    }
+    return Promise.reject(toError(err));
 }
 
 /**
@@ -167,80 +155,71 @@ export function rejectIfNotCanceled(err: unknown): Promise<never> | undefined {
  * avoid issues with shared promises that would normally be returned as
  * cancellable to consumers.
  */
-export function notCancellablePromise<T>(
-  promise: CancelablePromise<T>,
-): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    promise.then(resolve, reject);
-  });
+export function notCancellablePromise<T>(promise: CancelablePromise<T>): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+        promise.then(resolve, reject);
+    });
 }
 
 /**
  * Returns as soon as one of the promises resolves or rejects and cancels remaining promises
  */
 export function raceCancellablePromises<T>(
-  cancellablePromises: (CancelablePromise<T> | Promise<T>)[],
+    cancellablePromises: (CancelablePromise<T> | Promise<T>)[]
 ): CancelablePromise<T> {
-  let resolvedPromiseIndex = -1;
-  const promises = cancellablePromises.map((promise, index) =>
-    promise.then((result) => {
-      resolvedPromiseIndex = index;
-      return result;
-    }),
-  );
-  const promise = Promise.race(promises) as CancelablePromise<T>;
-  promise.cancel = () => {
-    cancellablePromises.forEach((cancellablePromise, index) => {
-      if (
-        index !== resolvedPromiseIndex &&
-        (cancellablePromise as CancelablePromise<T>).cancel
-      ) {
-        (cancellablePromise as CancelablePromise<T>).cancel();
-      }
-    });
-  };
-  const cancel = () => promise.cancel();
-  promise.then(cancel, cancel);
-  return promise;
+    let resolvedPromiseIndex = -1;
+    const promises = cancellablePromises.map((promise, index) =>
+        promise.then((result) => {
+            resolvedPromiseIndex = index;
+            return result;
+        })
+    );
+    const promise = Promise.race(promises) as CancelablePromise<T>;
+    promise.cancel = () => {
+        cancellablePromises.forEach((cancellablePromise, index) => {
+            if (index !== resolvedPromiseIndex && (cancellablePromise as CancelablePromise<T>).cancel) {
+                (cancellablePromise as CancelablePromise<T>).cancel();
+            }
+        });
+    };
+    const cancel = () => promise.cancel();
+    promise.then(cancel, cancel);
+    return promise;
 }
 
-export function raceTimeout<T>(
-  promise: Promise<T>,
-  timeout: number,
-  onTimeout?: () => void,
-): Promise<T | undefined> {
-  let promiseResolve: ((value: T | undefined) => void) | undefined = undefined;
+export function raceTimeout<T>(promise: Promise<T>, timeout: number, onTimeout?: () => void): Promise<T | undefined> {
+    let promiseResolve: ((value: T | undefined) => void) | undefined = undefined;
 
-  const timer = setTimeout(() => {
-    promiseResolve?.(undefined);
-    onTimeout?.();
-  }, timeout);
+    const timer = setTimeout(() => {
+        promiseResolve?.(undefined);
+        onTimeout?.();
+    }, timeout);
 
-  return Promise.race([
-    promise.finally(() => clearTimeout(timer)),
-    new Promise<T | undefined>((resolve) => {
-      promiseResolve = resolve;
-    }),
-  ]);
+    return Promise.race([
+        promise.finally(() => clearTimeout(timer)),
+        new Promise<T | undefined>((resolve) => {
+            promiseResolve = resolve;
+        })
+    ]);
 }
 
 export function asPromise<T>(callback: () => T | Thenable<T>): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
-    const item = callback();
-    if (isThenable<T>(item)) {
-      item.then(resolve, reject);
-    } else {
-      resolve(item);
-    }
-  });
+    return new Promise<T>((resolve, reject) => {
+        const item = callback();
+        if (isThenable<T>(item)) {
+            item.then(resolve, reject);
+        } else {
+            resolve(item);
+        }
+    });
 }
 
 export interface ITask<T> {
-  (): T;
+    (): T;
 }
 
 export interface ICancellableTask<T> {
-  (token: CancellationToken): T;
+    (token: CancellationToken): T;
 }
 
 /**
@@ -270,82 +249,77 @@ export interface ICancellableTask<T> {
  * 		}
  */
 export class Throttler implements IDisposable {
-  private activePromise: Promise<unknown> | null;
-  private queuedPromise: Promise<unknown> | null;
-  private queuedPromiseFactory: ICancellableTask<Promise<unknown>> | null;
-  private cancellationTokenSource: CancellationTokenSource;
+    private activePromise: Promise<unknown> | null;
+    private queuedPromise: Promise<unknown> | null;
+    private queuedPromiseFactory: ICancellableTask<Promise<unknown>> | null;
+    private cancellationTokenSource: CancellationTokenSource;
 
-  constructor() {
-    this.activePromise = null;
-    this.queuedPromise = null;
-    this.queuedPromiseFactory = null;
+    constructor() {
+        this.activePromise = null;
+        this.queuedPromise = null;
+        this.queuedPromiseFactory = null;
 
-    this.cancellationTokenSource = new CancellationTokenSource();
-  }
-
-  queue<T>(promiseFactory: ICancellableTask<Promise<T>>): Promise<T>;
-  queue(promiseFactory: ICancellableTask<Promise<unknown>>): Promise<unknown> {
-    if (this.cancellationTokenSource.token.isCancellationRequested) {
-      return Promise.reject(new Error("Throttler is disposed"));
+        this.cancellationTokenSource = new CancellationTokenSource();
     }
 
-    if (this.activePromise) {
-      this.queuedPromiseFactory = promiseFactory;
+    queue<T>(promiseFactory: ICancellableTask<Promise<T>>): Promise<T>;
+    queue(promiseFactory: ICancellableTask<Promise<unknown>>): Promise<unknown> {
+        if (this.cancellationTokenSource.token.isCancellationRequested) {
+            return Promise.reject(new Error('Throttler is disposed'));
+        }
 
-      if (!this.queuedPromise) {
-        const onComplete = () => {
-          this.queuedPromise = null;
+        if (this.activePromise) {
+            this.queuedPromiseFactory = promiseFactory;
 
-          if (this.cancellationTokenSource.token.isCancellationRequested) {
-            return;
-          }
+            if (!this.queuedPromise) {
+                const onComplete = () => {
+                    this.queuedPromise = null;
 
-          const result = this.queue(this.queuedPromiseFactory!);
-          this.queuedPromiseFactory = null;
+                    if (this.cancellationTokenSource.token.isCancellationRequested) {
+                        return;
+                    }
 
-          return result;
+                    const result = this.queue(this.queuedPromiseFactory!);
+                    this.queuedPromiseFactory = null;
+
+                    return result;
+                };
+
+                this.queuedPromise = new Promise((resolve, reject) => {
+                    this.activePromise!.then(onComplete, onComplete).then(resolve, reject);
+                });
+            }
+
+            return new Promise((resolve, reject) => {
+                this.queuedPromise!.then(resolve, reject);
+            });
+        }
+
+        const active = (this.activePromise = promiseFactory(this.cancellationTokenSource.token));
+        const clear = () => {
+            this.activePromise = null;
         };
-
-        this.queuedPromise = new Promise((resolve, reject) => {
-          this.activePromise!.then(onComplete, onComplete).then(
-            resolve,
-            reject,
-          );
+        active.then(clear, clear);
+        return new Promise((resolve, reject) => {
+            active.then(resolve, reject);
         });
-      }
-
-      return new Promise((resolve, reject) => {
-        this.queuedPromise!.then(resolve, reject);
-      });
     }
 
-    const active = (this.activePromise = promiseFactory(
-      this.cancellationTokenSource.token,
-    ));
-    const clear = () => {
-      this.activePromise = null;
-    };
-    active.then(clear, clear);
-    return new Promise((resolve, reject) => {
-      active.then(resolve, reject);
-    });
-  }
-
-  dispose(): void {
-    this.cancellationTokenSource.cancel();
-    this.queuedPromiseFactory = null;
-  }
+    dispose(): void {
+        this.cancellationTokenSource.cancel();
+        this.queuedPromiseFactory = null;
+    }
 }
 
 export class Sequencer {
-  private current: Promise<unknown> = Promise.resolve(null);
+    private current: Promise<unknown> = Promise.resolve(null);
 
-  queue<T>(promiseTask: ITask<Promise<T>>): Promise<T> {
-    return (this.current = this.current.then(
-      () => promiseTask(),
-      () => promiseTask(),
-    ));
-  }
+    queue<T>(promiseTask: ITask<Promise<T>>): Promise<T> {
+        return (this.current = this.current.then(
+            () => promiseTask(),
+            () => promiseTask()
+        ));
+    }
 }
 
 /**
@@ -354,95 +328,92 @@ export class Sequencer {
  * keys are independent. Idle keys are cleaned up automatically.
  */
 export class ThrottlerByKey<TKey> implements IDisposable {
-  private readonly throttlers = new Map<
-    TKey,
-    { throttler: Throttler; count: number }
-  >();
+    private readonly throttlers = new Map<TKey, { throttler: Throttler; count: number }>();
 
-  queue<T>(key: TKey, task: ITask<Promise<T>>): Promise<T> {
-    let entry = this.throttlers.get(key);
-    if (!entry) {
-      entry = { throttler: new Throttler(), count: 0 };
-      this.throttlers.set(key, entry);
+    queue<T>(key: TKey, task: ITask<Promise<T>>): Promise<T> {
+        let entry = this.throttlers.get(key);
+        if (!entry) {
+            entry = { throttler: new Throttler(), count: 0 };
+            this.throttlers.set(key, entry);
+        }
+
+        entry.count++;
+        return entry.throttler.queue(task).finally(() => {
+            if (--entry.count === 0) {
+                entry.throttler.dispose();
+                this.throttlers.delete(key);
+            }
+        });
     }
 
-    entry.count++;
-    return entry.throttler.queue(task).finally(() => {
-      if (--entry.count === 0) {
-        entry.throttler.dispose();
-        this.throttlers.delete(key);
-      }
-    });
-  }
-
-  dispose(): void {
-    for (const { throttler } of this.throttlers.values()) {
-      throttler.dispose();
+    dispose(): void {
+        for (const { throttler } of this.throttlers.values()) {
+            throttler.dispose();
+        }
+        this.throttlers.clear();
     }
-    this.throttlers.clear();
-  }
 }
 
 export class SequencerByKey<TKey> {
-  private promiseMap = new Map<TKey, Promise<unknown>>();
+    private promiseMap = new Map<TKey, Promise<unknown>>();
 
-  queue<T>(key: TKey, promiseTask: ITask<Promise<T>>): Promise<T> {
-    const runningPromise = this.promiseMap.get(key) ?? Promise.resolve();
-    const newPromise = runningPromise
-      .catch(() => {})
-      .then(promiseTask)
-      .finally(() => {
-        if (this.promiseMap.get(key) === newPromise) {
-          this.promiseMap.delete(key);
-        }
-      });
-    this.promiseMap.set(key, newPromise);
-    return newPromise;
-  }
+    queue<T>(key: TKey, promiseTask: ITask<Promise<T>>): Promise<T> {
+        const runningPromise = this.promiseMap.get(key) ?? Promise.resolve();
+        const newPromise = runningPromise
+            .catch(() => {})
+            .then(promiseTask)
+            .finally(() => {
+                if (this.promiseMap.get(key) === newPromise) {
+                    this.promiseMap.delete(key);
+                }
+            });
+        this.promiseMap.set(key, newPromise);
+        return newPromise;
+    }
 
-  peek(key: TKey): Promise<unknown> | undefined {
-    return this.promiseMap.get(key) || undefined;
-  }
+    peek(key: TKey): Promise<unknown> | undefined {
+        return this.promiseMap.get(key) || undefined;
+    }
 
-  keys(): IterableIterator<TKey> {
-    return this.promiseMap.keys();
-  }
+    keys(): IterableIterator<TKey> {
+        return this.promiseMap.keys();
+    }
 }
 
 interface IScheduledLater extends IDisposable {
-  isTriggered(): boolean;
+    isTriggered(): boolean;
 }
 
 const timeoutDeferred = (timeout: number, fn: () => void): IScheduledLater => {
-  let scheduled = true;
-  const handle = setTimeout(() => {
-    scheduled = false;
-    fn();
-  }, timeout);
-  return {
-    isTriggered: () => scheduled,
-    dispose: () => {
-      clearTimeout(handle);
-      scheduled = false;
-    },
-  };
+    let scheduled = true;
+    const handle = setTimeout(() => {
+        scheduled = false;
+        fn();
+    }, timeout);
+    return {
+        isTriggered: () => scheduled,
+        dispose: () => {
+            clearTimeout(handle);
+            scheduled = false;
+        }
+    };
 };
 
 const microtaskDeferred = (fn: () => void): IScheduledLater => {
-  let scheduled = true;
-  queueMicrotask(() => {
-    if (scheduled) {
-      scheduled = false;
-      fn();
-    }
-  });
+    let scheduled = true;
+    queueMicrotask(() => {
+        if (scheduled) {
+            scheduled = false;
+            fn();
+        }
+    });
 
-  return {
-    isTriggered: () => scheduled,
-    dispose: () => {
-      scheduled = false;
-    },
-  };
+    return {
+        isTriggered: () => scheduled,
+        dispose: () => {
+            scheduled = false;
+        }
+    };
 };
 
 /**
@@ -469,79 +440,74 @@ const microtaskDeferred = (fn: () => void): IScheduledLater => {
  * 		}
  */
 export class Delayer<T> implements IDisposable {
-  private deferred: IScheduledLater | null;
-  private completionPromise: Promise<T> | null;
-  private doResolve: (() => void) | null;
-  private doReject: ((err: unknown) => void) | null;
-  private task: ITask<T | Promise<T>> | null;
+    private deferred: IScheduledLater | null;
+    private completionPromise: Promise<T> | null;
+    private doResolve: (() => void) | null;
+    private doReject: ((err: unknown) => void) | null;
+    private task: ITask<T | Promise<T>> | null;
 
-  constructor(public defaultDelay: number | typeof MicrotaskDelay) {
-    this.deferred = null;
-    this.completionPromise = null;
-    this.doResolve = null;
-    this.doReject = null;
-    this.task = null;
-  }
-
-  trigger(task: ITask<T | Promise<T>>, delay = this.defaultDelay): Promise<T> {
-    this.task = task;
-    this.cancelTimeout();
-
-    if (!this.completionPromise) {
-      const completionPromise: Promise<T> = new Promise<void>(
-        (resolve, reject) => {
-          this.doResolve = resolve;
-          this.doReject = reject;
-        },
-      ).then(() => {
-        if (this.completionPromise !== completionPromise) {
-          // canceled after the delay elapsed, possibly followed by a new trigger
-          throw new CancellationError();
-        }
+    constructor(public defaultDelay: number | typeof MicrotaskDelay) {
+        this.deferred = null;
         this.completionPromise = null;
         this.doResolve = null;
-        const task = this.task!;
+        this.doReject = null;
         this.task = null;
-        return task();
-      });
-      this.completionPromise = completionPromise;
     }
 
-    const fn = () => {
-      this.deferred = null;
-      this.doResolve?.();
-    };
+    trigger(task: ITask<T | Promise<T>>, delay = this.defaultDelay): Promise<T> {
+        this.task = task;
+        this.cancelTimeout();
 
-    this.deferred =
-      delay === MicrotaskDelay
-        ? microtaskDeferred(fn)
-        : timeoutDeferred(delay, fn);
+        if (!this.completionPromise) {
+            const completionPromise: Promise<T> = new Promise<void>((resolve, reject) => {
+                this.doResolve = resolve;
+                this.doReject = reject;
+            }).then(() => {
+                if (this.completionPromise !== completionPromise) {
+                    // canceled after the delay elapsed, possibly followed by a new trigger
+                    throw new CancellationError();
+                }
+                this.completionPromise = null;
+                this.doResolve = null;
+                const task = this.task!;
+                this.task = null;
+                return task();
+            });
+            this.completionPromise = completionPromise;
+        }
 
-    return this.completionPromise;
-  }
+        const fn = () => {
+            this.deferred = null;
+            this.doResolve?.();
+        };
 
-  isTriggered(): boolean {
-    return !!this.deferred?.isTriggered();
-  }
+        this.deferred = delay === MicrotaskDelay ? microtaskDeferred(fn) : timeoutDeferred(delay, fn);
 
-  cancel(): void {
-    this.cancelTimeout();
-    this.task = null;
-
-    if (this.completionPromise) {
-      this.doReject?.(new CancellationError());
-      this.completionPromise = null;
+        return this.completionPromise;
     }
-  }
 
-  private cancelTimeout(): void {
-    this.deferred?.dispose();
-    this.deferred = null;
-  }
+    isTriggered(): boolean {
+        return !!this.deferred?.isTriggered();
+    }
 
-  dispose(): void {
-    this.cancel();
-  }
+    cancel(): void {
+        this.cancelTimeout();
+        this.task = null;
+
+        if (this.completionPromise) {
+            this.doReject?.(new CancellationError());
+            this.completionPromise = null;
+        }
+    }
+
+    private cancelTimeout(): void {
+        this.deferred?.dispose();
+        this.deferred = null;
+    }
+
+    dispose(): void {
+        this.cancel();
+    }
 }
 
 /**
@@ -554,65 +520,59 @@ export class Delayer<T> implements IDisposable {
  * do one more trip to deliver the letters that have accumulated while he was out.
  */
 export class ThrottledDelayer<T> {
-  private delayer: Delayer<Promise<T>>;
-  private throttler: Throttler;
+    private delayer: Delayer<Promise<T>>;
+    private throttler: Throttler;
 
-  constructor(defaultDelay: number) {
-    this.delayer = new Delayer(defaultDelay);
-    this.throttler = new Throttler();
-  }
+    constructor(defaultDelay: number) {
+        this.delayer = new Delayer(defaultDelay);
+        this.throttler = new Throttler();
+    }
 
-  trigger(
-    promiseFactory: ICancellableTask<Promise<T>>,
-    delay?: number,
-  ): Promise<T> {
-    return this.delayer.trigger(
-      () => this.throttler.queue(promiseFactory),
-      delay,
-    ) as unknown as Promise<T>;
-  }
+    trigger(promiseFactory: ICancellableTask<Promise<T>>, delay?: number): Promise<T> {
+        return this.delayer.trigger(() => this.throttler.queue(promiseFactory), delay) as unknown as Promise<T>;
+    }
 
-  isTriggered(): boolean {
-    return this.delayer.isTriggered();
-  }
+    isTriggered(): boolean {
+        return this.delayer.isTriggered();
+    }
 
-  cancel(): void {
-    this.delayer.cancel();
-  }
+    cancel(): void {
+        this.delayer.cancel();
+    }
 
-  dispose(): void {
-    this.delayer.dispose();
-    this.throttler.dispose();
-  }
+    dispose(): void {
+        this.delayer.dispose();
+        this.throttler.dispose();
+    }
 }
 
 /**
  * A barrier that is initially closed and then becomes opened permanently.
  */
 export class Barrier {
-  private _isOpen: boolean;
-  private _promise: Promise<boolean>;
-  private _completePromise!: (v: boolean) => void;
+    private _isOpen: boolean;
+    private _promise: Promise<boolean>;
+    private _completePromise!: (v: boolean) => void;
 
-  constructor() {
-    this._isOpen = false;
-    this._promise = new Promise<boolean>((c, _e) => {
-      this._completePromise = c;
-    });
-  }
+    constructor() {
+        this._isOpen = false;
+        this._promise = new Promise<boolean>((c, _e) => {
+            this._completePromise = c;
+        });
+    }
 
-  isOpen(): boolean {
-    return this._isOpen;
-  }
+    isOpen(): boolean {
+        return this._isOpen;
+    }
 
-  open(): void {
-    this._isOpen = true;
-    this._completePromise(true);
-  }
+    open(): void {
+        this._isOpen = true;
+        this._completePromise(true);
+    }
 
-  wait(): Promise<boolean> {
-    return this._promise;
-  }
+    wait(): Promise<boolean> {
+        return this._promise;
+    }
 }
 
 /**
@@ -620,43 +580,37 @@ export class Barrier {
  * time or when open is called explicitly
  */
 export class AutoOpenBarrier extends Barrier {
-  private readonly _timeout: Timeout;
+    private readonly _timeout: Timeout;
 
-  constructor(autoOpenTimeMs: number) {
-    super();
-    this._timeout = setTimeout(() => this.open(), autoOpenTimeMs);
-  }
+    constructor(autoOpenTimeMs: number) {
+        super();
+        this._timeout = setTimeout(() => this.open(), autoOpenTimeMs);
+    }
 
-  override open(): void {
-    clearTimeout(this._timeout);
-    super.open();
-  }
+    override open(): void {
+        clearTimeout(this._timeout);
+        super.open();
+    }
 }
 
 export function timeout(millis: number): CancelablePromise<void>;
-export function timeout(
-  millis: number,
-  token: CancellationToken,
-): Promise<void>;
-export function timeout(
-  millis: number,
-  token?: CancellationToken,
-): CancelablePromise<void> | Promise<void> {
-  if (!token) {
-    return createCancelablePromise((token) => timeout(millis, token));
-  }
+export function timeout(millis: number, token: CancellationToken): Promise<void>;
+export function timeout(millis: number, token?: CancellationToken): CancelablePromise<void> | Promise<void> {
+    if (!token) {
+        return createCancelablePromise((token) => timeout(millis, token));
+    }
 
-  return new Promise((resolve, reject) => {
-    const handle = setTimeout(() => {
-      disposable.dispose();
-      resolve();
-    }, millis);
-    const disposable = token.onCancellationRequested(() => {
-      clearTimeout(handle);
-      disposable.dispose();
-      reject(new CancellationError());
+    return new Promise((resolve, reject) => {
+        const handle = setTimeout(() => {
+            disposable.dispose();
+            resolve();
+        }, millis);
+        const disposable = token.onCancellationRequested(() => {
+            clearTimeout(handle);
+            disposable.dispose();
+            reject(new CancellationError());
+        });
     });
-  });
 }
 
 /**
@@ -676,23 +630,19 @@ export function timeout(
  *   timeoutDisposable.dispose();
  * }
  */
-export function disposableTimeout(
-  handler: () => void,
-  timeout = 0,
-  store?: DisposableStore,
-): IDisposable {
-  const timer = setTimeout(() => {
-    handler();
-    if (store) {
-      disposable.dispose();
-    }
-  }, timeout);
-  const disposable = toDisposable(() => {
-    clearTimeout(timer);
-    store?.delete(disposable);
-  });
-  store?.add(disposable);
-  return disposable;
+export function disposableTimeout(handler: () => void, timeout = 0, store?: DisposableStore): IDisposable {
+    const timer = setTimeout(() => {
+        handler();
+        if (store) {
+            disposable.dispose();
+        }
+    }, timeout);
+    const disposable = toDisposable(() => {
+        clearTimeout(timer);
+        store?.delete(disposable);
+    });
+    store?.add(disposable);
+    return disposable;
 }
 
 /**
@@ -715,34 +665,30 @@ export const MAX_TIMEOUT_DELAY = 2 ** 31 - 1; // ~24.8 days
  * @param timeout The timeout in milliseconds. May exceed {@link MAX_TIMEOUT_DELAY}.
  * @param store An optional {@link DisposableStore} that will have the timeout disposable managed automatically.
  */
-export function disposableLongTimeout(
-  handler: () => void,
-  timeout: number,
-  store?: DisposableStore,
-): IDisposable {
-  const target = Date.now() + timeout;
-  let timer: Timeout;
+export function disposableLongTimeout(handler: () => void, timeout: number, store?: DisposableStore): IDisposable {
+    const target = Date.now() + timeout;
+    let timer: Timeout;
 
-  const arm = () => {
-    const remaining = target - Date.now();
-    if (remaining <= 0) {
-      handler();
-      if (store) {
-        disposable.dispose();
-      }
-      return;
-    }
-    timer = setTimeout(arm, Math.min(remaining, MAX_TIMEOUT_DELAY));
-  };
+    const arm = () => {
+        const remaining = target - Date.now();
+        if (remaining <= 0) {
+            handler();
+            if (store) {
+                disposable.dispose();
+            }
+            return;
+        }
+        timer = setTimeout(arm, Math.min(remaining, MAX_TIMEOUT_DELAY));
+    };
 
-  const disposable = toDisposable(() => {
-    clearTimeout(timer);
-    store?.delete(disposable);
-  });
+    const disposable = toDisposable(() => {
+        clearTimeout(timer);
+        store?.delete(disposable);
+    });
 
-  timer = setTimeout(arm, Math.min(Math.max(0, timeout), MAX_TIMEOUT_DELAY));
-  store?.add(disposable);
-  return disposable;
+    timer = setTimeout(arm, Math.min(Math.max(0, timeout), MAX_TIMEOUT_DELAY));
+    store?.add(disposable);
+    return disposable;
 }
 
 /**
@@ -750,59 +696,57 @@ export function disposableLongTimeout(
  * promise will complete to an array of results from each promise.
  */
 
-export function sequence<T>(
-  promiseFactories: ITask<Promise<T>>[],
-): Promise<T[]> {
-  const results: T[] = [];
-  let index = 0;
-  const len = promiseFactories.length;
+export function sequence<T>(promiseFactories: ITask<Promise<T>>[]): Promise<T[]> {
+    const results: T[] = [];
+    let index = 0;
+    const len = promiseFactories.length;
 
-  function next(): Promise<T> | null {
-    return index < len ? promiseFactories[index++]() : null;
-  }
-
-  function thenHandler(result: T | null): Promise<T[]> {
-    if (result !== undefined && result !== null) {
-      results.push(result);
+    function next(): Promise<T> | null {
+        return index < len ? promiseFactories[index++]() : null;
     }
 
-    const n = next();
-    if (n) {
-      return n.then(thenHandler);
+    function thenHandler(result: T | null): Promise<T[]> {
+        if (result !== undefined && result !== null) {
+            results.push(result);
+        }
+
+        const n = next();
+        if (n) {
+            return n.then(thenHandler);
+        }
+
+        return Promise.resolve(results);
     }
 
-    return Promise.resolve(results);
-  }
-
-  return Promise.resolve(null).then(thenHandler);
+    return Promise.resolve(null).then(thenHandler);
 }
 
 export function first<T>(
-  promiseFactories: ITask<Promise<T>>[],
-  shouldStop: (t: T) => boolean = (t) => !!t,
-  defaultValue: T | null = null,
+    promiseFactories: ITask<Promise<T>>[],
+    shouldStop: (t: T) => boolean = (t) => !!t,
+    defaultValue: T | null = null
 ): Promise<T | null> {
-  let index = 0;
-  const len = promiseFactories.length;
+    let index = 0;
+    const len = promiseFactories.length;
 
-  const loop: () => Promise<T | null> = () => {
-    if (index >= len) {
-      return Promise.resolve(defaultValue);
-    }
+    const loop: () => Promise<T | null> = () => {
+        if (index >= len) {
+            return Promise.resolve(defaultValue);
+        }
 
-    const factory = promiseFactories[index++];
-    const promise = Promise.resolve(factory());
+        const factory = promiseFactories[index++];
+        const promise = Promise.resolve(factory());
 
-    return promise.then((result) => {
-      if (shouldStop(result)) {
-        return Promise.resolve(result);
-      }
+        return promise.then((result) => {
+            if (shouldStop(result)) {
+                return Promise.resolve(result);
+            }
 
-      return loop();
-    });
-  };
+            return loop();
+        });
+    };
 
-  return loop();
+    return loop();
 }
 
 /**
@@ -810,65 +754,65 @@ export function first<T>(
  * running all promises in parallel. Supports cancelable promises.
  */
 export function firstParallel<T>(
-  promiseList: Promise<T>[],
-  shouldStop?: (t: T) => boolean,
-  defaultValue?: T | null,
+    promiseList: Promise<T>[],
+    shouldStop?: (t: T) => boolean,
+    defaultValue?: T | null
 ): Promise<T | null>;
 export function firstParallel<T, R extends T>(
-  promiseList: Promise<T>[],
-  shouldStop: (t: T) => t is R,
-  defaultValue?: R | null,
+    promiseList: Promise<T>[],
+    shouldStop: (t: T) => t is R,
+    defaultValue?: R | null
 ): Promise<R | null>;
 export function firstParallel<T>(
-  promiseList: Promise<T>[],
-  shouldStop: (t: T) => boolean = (t) => !!t,
-  defaultValue: T | null = null,
+    promiseList: Promise<T>[],
+    shouldStop: (t: T) => boolean = (t) => !!t,
+    defaultValue: T | null = null
 ) {
-  if (promiseList.length === 0) {
-    return Promise.resolve(defaultValue);
-  }
-
-  let todo = promiseList.length;
-  const finish = () => {
-    todo = -1;
-    for (const promise of promiseList) {
-      (promise as Partial<CancelablePromise<T>>).cancel?.();
+    if (promiseList.length === 0) {
+        return Promise.resolve(defaultValue);
     }
-  };
 
-  return new Promise<T | null>((resolve, reject) => {
-    for (const promise of promiseList) {
-      promise
-        .then((result) => {
-          if (--todo >= 0 && shouldStop(result)) {
-            finish();
-            resolve(result);
-          } else if (todo === 0) {
-            resolve(defaultValue);
-          }
-        })
-        .catch((err: Error) => {
-          if (--todo >= 0) {
-            finish();
-            reject(err);
-          }
-        });
-    }
-  });
+    let todo = promiseList.length;
+    const finish = () => {
+        todo = -1;
+        for (const promise of promiseList) {
+            (promise as Partial<CancelablePromise<T>>).cancel?.();
+        }
+    };
+
+    return new Promise<T | null>((resolve, reject) => {
+        for (const promise of promiseList) {
+            promise
+                .then((result) => {
+                    if (--todo >= 0 && shouldStop(result)) {
+                        finish();
+                        resolve(result);
+                    } else if (todo === 0) {
+                        resolve(defaultValue);
+                    }
+                })
+                .catch((err: Error) => {
+                    if (--todo >= 0) {
+                        finish();
+                        reject(err);
+                    }
+                });
+        }
+    });
 }
 
 interface ILimitedTaskFactory<T> {
-  factory: ITask<Promise<T>>;
-  c: (value: T | Promise<T>) => void;
-  e: (error?: unknown) => void;
+    factory: ITask<Promise<T>>;
+    c: (value: T | Promise<T>) => void;
+    e: (error?: unknown) => void;
 }
 
 export interface ILimiter<T> {
-  readonly size: number;
+    readonly size: number;
 
-  queue(factory: ITask<Promise<T>>): Promise<T>;
+    queue(factory: ITask<Promise<T>>): Promise<T>;
 
-  clear(): void;
+    clear(): void;
 }
 
 /**
@@ -876,103 +820,100 @@ export interface ILimiter<T> {
  * ensures that at any time no more than M promises are running at the same time.
  */
 export class Limiter<T> implements ILimiter<T> {
-  private _size = 0;
-  private _isDisposed = false;
-  private runningPromises: number;
-  private readonly maxDegreeOfParalellism: number;
-  private readonly outstandingPromises: ILimitedTaskFactory<T>[];
-  private readonly _onDrained: Emitter<void>;
+    private _size = 0;
+    private _isDisposed = false;
+    private runningPromises: number;
+    private readonly maxDegreeOfParalellism: number;
+    private readonly outstandingPromises: ILimitedTaskFactory<T>[];
+    private readonly _onDrained: Emitter<void>;
 
-  constructor(maxDegreeOfParalellism: number) {
-    this.maxDegreeOfParalellism = maxDegreeOfParalellism;
-    this.outstandingPromises = [];
-    this.runningPromises = 0;
-    this._onDrained = new Emitter<void>();
-  }
-
-  /**
-   *
-   * @returns A promise that resolved when all work is done (onDrained) or when
-   * there is nothing to do
-   */
-  whenIdle(): Promise<void> {
-    return this.size > 0 ? Event.toPromise(this.onDrained) : Promise.resolve();
-  }
-
-  get onDrained(): Event<void> {
-    return this._onDrained.event;
-  }
-
-  get size(): number {
-    return this._size;
-  }
-
-  queue(factory: ITask<Promise<T>>): Promise<T> {
-    if (this._isDisposed) {
-      throw new Error("Object has been disposed");
-    }
-    this._size++;
-
-    return new Promise<T>((c, e) => {
-      this.outstandingPromises.push({ factory, c, e });
-      this.consume();
-    });
-  }
-
-  private consume(): void {
-    while (
-      this.outstandingPromises.length &&
-      this.runningPromises < this.maxDegreeOfParalellism
-    ) {
-      const iLimitedTask = this.outstandingPromises.shift()!;
-      this.runningPromises++;
-
-      const promise = iLimitedTask.factory();
-      promise.then(iLimitedTask.c, iLimitedTask.e);
-      promise.then(
-        () => this.consumed(),
-        () => this.consumed(),
-      );
-    }
-  }
-
-  private consumed(): void {
-    if (this._isDisposed) {
-      return;
-    }
-    this.runningPromises--;
-    if (--this._size === 0) {
-      this._onDrained.fire();
+    constructor(maxDegreeOfParalellism: number) {
+        this.maxDegreeOfParalellism = maxDegreeOfParalellism;
+        this.outstandingPromises = [];
+        this.runningPromises = 0;
+        this._onDrained = new Emitter<void>();
     }
 
-    if (this.outstandingPromises.length > 0) {
-      this.consume();
+    /**
+     *
+     * @returns A promise that resolved when all work is done (onDrained) or when
+     * there is nothing to do
+     */
+    whenIdle(): Promise<void> {
+        return this.size > 0 ? Event.toPromise(this.onDrained) : Promise.resolve();
     }
-  }
 
-  clear(): void {
-    if (this._isDisposed) {
-      throw new Error("Object has been disposed");
+    get onDrained(): Event<void> {
+        return this._onDrained.event;
     }
-    this.outstandingPromises.length = 0;
-    this._size = this.runningPromises;
-  }
 
-  dispose(): void {
-    this._isDisposed = true;
-    this.outstandingPromises.length = 0; // stop further processing
-    this._size = 0;
-    this._onDrained.dispose();
-  }
+    get size(): number {
+        return this._size;
+    }
+
+    queue(factory: ITask<Promise<T>>): Promise<T> {
+        if (this._isDisposed) {
+            throw new Error('Object has been disposed');
+        }
+        this._size++;
+
+        return new Promise<T>((c, e) => {
+            this.outstandingPromises.push({ factory, c, e });
+            this.consume();
+        });
+    }
+
+    private consume(): void {
+        while (this.outstandingPromises.length && this.runningPromises < this.maxDegreeOfParalellism) {
+            const iLimitedTask = this.outstandingPromises.shift()!;
+            this.runningPromises++;
+
+            const promise = iLimitedTask.factory();
+            promise.then(iLimitedTask.c, iLimitedTask.e);
+            promise.then(
+                () => this.consumed(),
+                () => this.consumed()
+            );
+        }
+    }
+
+    private consumed(): void {
+        if (this._isDisposed) {
+            return;
+        }
+        this.runningPromises--;
+        if (--this._size === 0) {
+            this._onDrained.fire();
+        }
+
+        if (this.outstandingPromises.length > 0) {
+            this.consume();
+        }
+    }
+
+    clear(): void {
+        if (this._isDisposed) {
+            throw new Error('Object has been disposed');
+        }
+        this.outstandingPromises.length = 0;
+        this._size = this.runningPromises;
+    }
+
+    dispose(): void {
+        this._isDisposed = true;
+        this.outstandingPromises.length = 0; // stop further processing
+        this._size = 0;
+        this._onDrained.dispose();
+    }
 }
 
 /**
  * A queue is handles one promise at a time and guarantees that at any time only one promise is executing.
  */
 export class Queue<T> extends Limiter<T> {
-  constructor() {
-    super(1);
-  }
+    constructor() {
+        super(1);
+    }
 }
 
 /**
@@ -984,19 +925,19 @@ export class Queue<T> extends Limiter<T> {
  * is running after having called `queue`.
  */
 export class LimitedQueue {
-  private readonly sequentializer = new TaskSequentializer();
+    private readonly sequentializer = new TaskSequentializer();
 
-  private tasks = 0;
+    private tasks = 0;
 
-  queue(factory: ITask<Promise<void>>): Promise<void> {
-    if (!this.sequentializer.isRunning()) {
-      return this.sequentializer.run(this.tasks++, factory());
+    queue(factory: ITask<Promise<void>>): Promise<void> {
+        if (!this.sequentializer.isRunning()) {
+            return this.sequentializer.run(this.tasks++, factory());
+        }
+
+        return this.sequentializer.queue(() => {
+            return this.sequentializer.run(this.tasks++, factory());
+        });
     }
-
-    return this.sequentializer.queue(() => {
-      return this.sequentializer.run(this.tasks++, factory());
-    });
-  }
 }
 
 /**
@@ -1004,108 +945,104 @@ export class LimitedQueue {
  * by disposing them once the queue is empty.
  */
 export class ResourceQueue implements IDisposable {
-  private readonly queues = new Map<string, Queue<void>>();
+    private readonly queues = new Map<string, Queue<void>>();
 
-  private readonly drainers = new Set<DeferredPromise<void>>();
+    private readonly drainers = new Set<DeferredPromise<void>>();
 
-  private drainListeners: DisposableMap<number> | undefined = undefined;
-  private drainListenerCount = 0;
+    private drainListeners: DisposableMap<number> | undefined = undefined;
+    private drainListenerCount = 0;
 
-  async whenDrained(): Promise<void> {
-    if (this.isDrained()) {
-      return;
-    }
-
-    const promise = new DeferredPromise<void>();
-    this.drainers.add(promise);
-
-    return promise.p;
-  }
-
-  private isDrained(): boolean {
-    for (const [, queue] of this.queues) {
-      if (queue.size > 0) {
-        return false;
-      }
-    }
-
-    return true;
-  }
-
-  queueSize(resource: URI, extUri: IExtUri = defaultExtUri): number {
-    const key = extUri.getComparisonKey(resource);
-
-    return this.queues.get(key)?.size ?? 0;
-  }
-
-  queueFor(
-    resource: URI,
-    factory: ITask<Promise<void>>,
-    extUri: IExtUri = defaultExtUri,
-  ): Promise<void> {
-    const key = extUri.getComparisonKey(resource);
-
-    let queue = this.queues.get(key);
-    if (!queue) {
-      queue = new Queue<void>();
-      const drainListenerId = this.drainListenerCount++;
-      const drainListener = Event.once(queue.onDrained)(() => {
-        queue?.dispose();
-        this.queues.delete(key);
-        this.onDidQueueDrain();
-
-        this.drainListeners?.deleteAndDispose(drainListenerId);
-
-        if (this.drainListeners?.size === 0) {
-          this.drainListeners.dispose();
-          this.drainListeners = undefined;
+    async whenDrained(): Promise<void> {
+        if (this.isDrained()) {
+            return;
         }
-      });
 
-      if (!this.drainListeners) {
-        this.drainListeners = new DisposableMap();
-      }
-      this.drainListeners.set(drainListenerId, drainListener);
+        const promise = new DeferredPromise<void>();
+        this.drainers.add(promise);
 
-      this.queues.set(key, queue);
+        return promise.p;
     }
 
-    return queue.queue(factory);
-  }
+    private isDrained(): boolean {
+        for (const [, queue] of this.queues) {
+            if (queue.size > 0) {
+                return false;
+            }
+        }
 
-  private onDidQueueDrain(): void {
-    if (!this.isDrained()) {
-      return; // not done yet
+        return true;
     }
 
-    this.releaseDrainers();
-  }
+    queueSize(resource: URI, extUri: IExtUri = defaultExtUri): number {
+        const key = extUri.getComparisonKey(resource);
 
-  private releaseDrainers(): void {
-    for (const drainer of this.drainers) {
-      void drainer.complete();
+        return this.queues.get(key)?.size ?? 0;
     }
 
-    this.drainers.clear();
-  }
+    queueFor(resource: URI, factory: ITask<Promise<void>>, extUri: IExtUri = defaultExtUri): Promise<void> {
+        const key = extUri.getComparisonKey(resource);
 
-  dispose(): void {
-    for (const [, queue] of this.queues) {
-      queue.dispose();
+        let queue = this.queues.get(key);
+        if (!queue) {
+            queue = new Queue<void>();
+            const drainListenerId = this.drainListenerCount++;
+            const drainListener = Event.once(queue.onDrained)(() => {
+                queue?.dispose();
+                this.queues.delete(key);
+                this.onDidQueueDrain();
+
+                this.drainListeners?.deleteAndDispose(drainListenerId);
+
+                if (this.drainListeners?.size === 0) {
+                    this.drainListeners.dispose();
+                    this.drainListeners = undefined;
+                }
+            });
+
+            if (!this.drainListeners) {
+                this.drainListeners = new DisposableMap();
+            }
+            this.drainListeners.set(drainListenerId, drainListener);
+
+            this.queues.set(key, queue);
+        }
+
+        return queue.queue(factory);
     }
 
-    this.queues.clear();
+    private onDidQueueDrain(): void {
+        if (!this.isDrained()) {
+            return; // not done yet
+        }
 
-    // Even though we might still have pending
-    // tasks queued, after the queues have been
-    // disposed, we can no longer track them, so
-    // we release drainers to prevent hanging
-    // promises when the resource queue is being
-    // disposed.
-    this.releaseDrainers();
+        this.releaseDrainers();
+    }
 
-    this.drainListeners?.dispose();
-  }
+    private releaseDrainers(): void {
+        for (const drainer of this.drainers) {
+            void drainer.complete();
+        }
+
+        this.drainers.clear();
+    }
+
+    dispose(): void {
+        for (const [, queue] of this.queues) {
+            queue.dispose();
+        }
+
+        this.queues.clear();
+
+        // Even though we might still have pending
+        // tasks queued, after the queues have been
+        // disposed, we can no longer track them, so
+        // we release drainers to prevent hanging
+        // promises when the resource queue is being
+        // disposed.
+        this.releaseDrainers();
+
+        this.drainListeners?.dispose();
+    }
 }
 
 export type Task<T = void> = () => Promise<T> | T;
@@ -1120,239 +1057,220 @@ export type MaybePromise<T> = Promise<T> | T;
  * Processes tasks in the order they were scheduled.
  */
 export class TaskQueue {
-  private _running = false;
-  private _pendingTasks: { run(): Promise<void>; clear(): void }[] = [];
+    private _running = false;
+    private _pendingTasks: { run(): Promise<void>; clear(): void }[] = [];
 
-  /**
-   * Waits for the current and pending tasks to finish, then runs and awaits the given task.
-   * If the task is skipped because of clearPending, the promise is rejected with a CancellationError.
-   */
-  public schedule<T>(task: Task<T>): Promise<T> {
-    return this._enqueue(task, (deferred) =>
-      deferred.error(new CancellationError()),
-    );
-  }
-
-  /**
-   * Waits for the current and pending tasks to finish, then runs and awaits the given task.
-   * If the task is skipped because of clearPending, the promise is resolved with undefined.
-   */
-  public scheduleSkipIfCleared<T>(task: Task<T>): Promise<T | undefined> {
-    return this._enqueue<T | undefined>(task, (deferred) =>
-      deferred.complete(undefined),
-    );
-  }
-
-  private _enqueue<T>(
-    task: Task<T>,
-    clear: (deferred: DeferredPromise<T>) => Promise<void>,
-  ): Promise<T> {
-    const deferred = new DeferredPromise<T>();
-    this._pendingTasks.push({
-      run: async () => {
-        try {
-          void deferred.complete(await task());
-        } catch (error) {
-          void deferred.error(error);
-        } finally {
-          this._runNext();
-        }
-      },
-      clear: () => {
-        void clear(deferred);
-      },
-    });
-    if (!this._running) this._runNext();
-    return deferred.p;
-  }
-
-  private _runNext(): void {
-    const next = this._pendingTasks.shift();
-    this._running = !!next;
-    next?.run().catch(onUnexpectedError);
-  }
-
-  /**
-   * Clears all pending tasks. Does not cancel the currently running task.
-   */
-  public clearPending(): void {
-    const tasks = this._pendingTasks;
-    this._pendingTasks = [];
-    for (const task of tasks) {
-      task.clear();
+    /**
+     * Waits for the current and pending tasks to finish, then runs and awaits the given task.
+     * If the task is skipped because of clearPending, the promise is rejected with a CancellationError.
+     */
+    public schedule<T>(task: Task<T>): Promise<T> {
+        return this._enqueue(task, (deferred) => deferred.error(new CancellationError()));
     }
-  }
+
+    /**
+     * Waits for the current and pending tasks to finish, then runs and awaits the given task.
+     * If the task is skipped because of clearPending, the promise is resolved with undefined.
+     */
+    public scheduleSkipIfCleared<T>(task: Task<T>): Promise<T | undefined> {
+        return this._enqueue<T | undefined>(task, (deferred) => deferred.complete(undefined));
+    }
+
+    private _enqueue<T>(task: Task<T>, clear: (deferred: DeferredPromise<T>) => Promise<void>): Promise<T> {
+        const deferred = new DeferredPromise<T>();
+        this._pendingTasks.push({
+            run: async () => {
+                try {
+                    void deferred.complete(await task());
+                } catch (error) {
+                    void deferred.error(error);
+                } finally {
+                    this._runNext();
+                }
+            },
+            clear: () => {
+                void clear(deferred);
+            }
+        });
+        if (!this._running) this._runNext();
+        return deferred.p;
+    }
+
+    private _runNext(): void {
+        const next = this._pendingTasks.shift();
+        this._running = !!next;
+        next?.run().catch(onUnexpectedError);
+    }
+
+    /**
+     * Clears all pending tasks. Does not cancel the currently running task.
+     */
+    public clearPending(): void {
+        const tasks = this._pendingTasks;
+        this._pendingTasks = [];
+        for (const task of tasks) {
+            task.clear();
+        }
+    }
 }
 
 export class TimeoutTimer implements IDisposable {
-  private _token: Timeout | undefined;
-  private _isDisposed = false;
+    private _token: Timeout | undefined;
+    private _isDisposed = false;
 
-  constructor();
-  constructor(runner: () => void, timeout: number);
-  constructor(runner?: () => void, timeout?: number) {
-    this._token = undefined;
+    constructor();
+    constructor(runner: () => void, timeout: number);
+    constructor(runner?: () => void, timeout?: number) {
+        this._token = undefined;
 
-    if (typeof runner === "function" && typeof timeout === "number") {
-      this.setIfNotSet(runner, timeout);
-    }
-  }
-
-  dispose(): void {
-    this.cancel();
-    this._isDisposed = true;
-  }
-
-  cancel(): void {
-    if (this._token !== undefined) {
-      clearTimeout(this._token);
-      this._token = undefined;
-    }
-  }
-
-  cancelAndSet(runner: () => void, timeout: number): void {
-    if (this._isDisposed) {
-      throw new BugIndicatingError(
-        `Calling 'cancelAndSet' on a disposed TimeoutTimer`,
-      );
+        if (typeof runner === 'function' && typeof timeout === 'number') {
+            this.setIfNotSet(runner, timeout);
+        }
     }
 
-    this.cancel();
-    this._token = setTimeout(() => {
-      this._token = undefined;
-      runner();
-    }, timeout);
-  }
-
-  setIfNotSet(runner: () => void, timeout: number): void {
-    if (this._isDisposed) {
-      throw new BugIndicatingError(
-        `Calling 'setIfNotSet' on a disposed TimeoutTimer`,
-      );
+    dispose(): void {
+        this.cancel();
+        this._isDisposed = true;
     }
 
-    if (this._token !== undefined) {
-      // timer is already set
-      return;
+    cancel(): void {
+        if (this._token !== undefined) {
+            clearTimeout(this._token);
+            this._token = undefined;
+        }
     }
-    this._token = setTimeout(() => {
-      this._token = undefined;
-      runner();
-    }, timeout);
-  }
+
+    cancelAndSet(runner: () => void, timeout: number): void {
+        if (this._isDisposed) {
+            throw new BugIndicatingError(`Calling 'cancelAndSet' on a disposed TimeoutTimer`);
+        }
+
+        this.cancel();
+        this._token = setTimeout(() => {
+            this._token = undefined;
+            runner();
+        }, timeout);
+    }
+
+    setIfNotSet(runner: () => void, timeout: number): void {
+        if (this._isDisposed) {
+            throw new BugIndicatingError(`Calling 'setIfNotSet' on a disposed TimeoutTimer`);
+        }
+
+        if (this._token !== undefined) {
+            // timer is already set
+            return;
+        }
+        this._token = setTimeout(() => {
+            this._token = undefined;
+            runner();
+        }, timeout);
+    }
 }
 
 export class IntervalTimer implements IDisposable {
-  private disposable: IDisposable | undefined = undefined;
-  private isDisposed = false;
+    private disposable: IDisposable | undefined = undefined;
+    private isDisposed = false;
 
-  cancel(): void {
-    this.disposable?.dispose();
-    this.disposable = undefined;
-  }
-
-  cancelAndSet(
-    runner: () => void,
-    interval: number,
-    context = globalThis,
-  ): void {
-    if (this.isDisposed) {
-      throw new BugIndicatingError(
-        `Calling 'cancelAndSet' on a disposed IntervalTimer`,
-      );
+    cancel(): void {
+        this.disposable?.dispose();
+        this.disposable = undefined;
     }
 
-    this.cancel();
-    const handle = context.setInterval(() => {
-      runner();
-    }, interval);
+    cancelAndSet(runner: () => void, interval: number, context = globalThis): void {
+        if (this.isDisposed) {
+            throw new BugIndicatingError(`Calling 'cancelAndSet' on a disposed IntervalTimer`);
+        }
 
-    this.disposable = toDisposable(() => {
-      context.clearInterval(handle);
-      this.disposable = undefined;
-    });
-  }
+        this.cancel();
+        const handle = context.setInterval(() => {
+            runner();
+        }, interval);
 
-  dispose(): void {
-    this.cancel();
-    this.isDisposed = true;
-  }
+        this.disposable = toDisposable(() => {
+            context.clearInterval(handle);
+            this.disposable = undefined;
+        });
+    }
+
+    dispose(): void {
+        this.cancel();
+        this.isDisposed = true;
+    }
 }
 
-export class RunOnceScheduler<
-  Runner extends (...args: never[]) => unknown = () => unknown,
-> implements IDisposable {
-  protected runner: Runner | null;
+export class RunOnceScheduler<Runner extends (...args: never[]) => unknown = () => unknown> implements IDisposable {
+    protected runner: Runner | null;
 
-  private timeoutToken: Timeout | undefined;
-  private timeout: number;
-  private timeoutHandler: () => void;
+    private timeoutToken: Timeout | undefined;
+    private timeout: number;
+    private timeoutHandler: () => void;
 
-  constructor(runner: Runner, delay: number) {
-    this.timeoutToken = undefined;
-    this.runner = runner;
-    this.timeout = delay;
-    this.timeoutHandler = this.onTimeout.bind(this);
-  }
-
-  /**
-   * Dispose RunOnceScheduler
-   */
-  dispose(): void {
-    this.cancel();
-    this.runner = null;
-  }
-
-  /**
-   * Cancel current scheduled runner (if any).
-   */
-  cancel(): void {
-    if (this.isScheduled()) {
-      clearTimeout(this.timeoutToken);
-      this.timeoutToken = undefined;
+    constructor(runner: Runner, delay: number) {
+        this.timeoutToken = undefined;
+        this.runner = runner;
+        this.timeout = delay;
+        this.timeoutHandler = this.onTimeout.bind(this);
     }
-  }
 
-  /**
-   * Cancel previous runner (if any) & schedule a new runner.
-   */
-  schedule(delay = this.timeout): void {
-    this.cancel();
-    this.timeoutToken = setTimeout(this.timeoutHandler, delay);
-  }
-
-  get delay(): number {
-    return this.timeout;
-  }
-
-  set delay(value: number) {
-    this.timeout = value;
-  }
-
-  /**
-   * Returns true if scheduled.
-   */
-  isScheduled(): boolean {
-    return this.timeoutToken !== undefined;
-  }
-
-  flush(): void {
-    if (this.isScheduled()) {
-      this.cancel();
-      this.doRun();
+    /**
+     * Dispose RunOnceScheduler
+     */
+    dispose(): void {
+        this.cancel();
+        this.runner = null;
     }
-  }
 
-  private onTimeout() {
-    this.timeoutToken = undefined;
-    if (this.runner) {
-      this.doRun();
+    /**
+     * Cancel current scheduled runner (if any).
+     */
+    cancel(): void {
+        if (this.isScheduled()) {
+            clearTimeout(this.timeoutToken);
+            this.timeoutToken = undefined;
+        }
     }
-  }
 
-  protected doRun(): void {
-    this.runner?.();
-  }
+    /**
+     * Cancel previous runner (if any) & schedule a new runner.
+     */
+    schedule(delay = this.timeout): void {
+        this.cancel();
+        this.timeoutToken = setTimeout(this.timeoutHandler, delay);
+    }
+
+    get delay(): number {
+        return this.timeout;
+    }
+
+    set delay(value: number) {
+        this.timeout = value;
+    }
+
+    /**
+     * Returns true if scheduled.
+     */
+    isScheduled(): boolean {
+        return this.timeoutToken !== undefined;
+    }
+
+    flush(): void {
+        if (this.isScheduled()) {
+            this.cancel();
+            this.doRun();
+        }
+    }
+
+    private onTimeout() {
+        this.timeoutToken = undefined;
+        if (this.runner) {
+            this.doRun();
+        }
+    }
+
+    protected doRun(): void {
+        this.runner?.();
+    }
 }
 
 /**
@@ -1364,124 +1282,120 @@ export class RunOnceScheduler<
  * this scheduler will execute 3hrs **after waking the computer from sleep**.
  */
 export class ProcessTimeRunOnceScheduler {
-  private runner: (() => void) | null;
-  private timeout: number;
+    private runner: (() => void) | null;
+    private timeout: number;
 
-  private counter: number;
-  private intervalToken: Timeout | undefined;
-  private intervalHandler: () => void;
+    private counter: number;
+    private intervalToken: Timeout | undefined;
+    private intervalHandler: () => void;
 
-  constructor(runner: () => void, delay: number) {
-    if (delay % 1000 !== 0) {
-      console.warn(
-        `ProcessTimeRunOnceScheduler resolution is 1s, ${delay}ms is not a multiple of 1000ms.`,
-      );
-    }
-    this.runner = runner;
-    this.timeout = delay;
-    this.counter = 0;
-    this.intervalToken = undefined;
-    this.intervalHandler = this.onInterval.bind(this);
-  }
-
-  dispose(): void {
-    this.cancel();
-    this.runner = null;
-  }
-
-  cancel(): void {
-    if (this.isScheduled()) {
-      clearInterval(this.intervalToken);
-      this.intervalToken = undefined;
-    }
-  }
-
-  /**
-   * Cancel previous runner (if any) & schedule a new runner.
-   */
-  schedule(delay = this.timeout): void {
-    if (delay % 1000 !== 0) {
-      console.warn(
-        `ProcessTimeRunOnceScheduler resolution is 1s, ${delay}ms is not a multiple of 1000ms.`,
-      );
-    }
-    this.cancel();
-    this.counter = Math.ceil(delay / 1000);
-    this.intervalToken = setInterval(this.intervalHandler, 1000);
-  }
-
-  /**
-   * Returns true if scheduled.
-   */
-  isScheduled(): boolean {
-    return this.intervalToken !== undefined;
-  }
-
-  private onInterval() {
-    this.counter--;
-    if (this.counter > 0) {
-      // still need to wait
-      return;
+    constructor(runner: () => void, delay: number) {
+        if (delay % 1000 !== 0) {
+            console.warn(`ProcessTimeRunOnceScheduler resolution is 1s, ${delay}ms is not a multiple of 1000ms.`);
+        }
+        this.runner = runner;
+        this.timeout = delay;
+        this.counter = 0;
+        this.intervalToken = undefined;
+        this.intervalHandler = this.onInterval.bind(this);
     }
 
-    // time elapsed
-    clearInterval(this.intervalToken);
-    this.intervalToken = undefined;
-    this.runner?.();
-  }
+    dispose(): void {
+        this.cancel();
+        this.runner = null;
+    }
+
+    cancel(): void {
+        if (this.isScheduled()) {
+            clearInterval(this.intervalToken);
+            this.intervalToken = undefined;
+        }
+    }
+
+    /**
+     * Cancel previous runner (if any) & schedule a new runner.
+     */
+    schedule(delay = this.timeout): void {
+        if (delay % 1000 !== 0) {
+            console.warn(`ProcessTimeRunOnceScheduler resolution is 1s, ${delay}ms is not a multiple of 1000ms.`);
+        }
+        this.cancel();
+        this.counter = Math.ceil(delay / 1000);
+        this.intervalToken = setInterval(this.intervalHandler, 1000);
+    }
+
+    /**
+     * Returns true if scheduled.
+     */
+    isScheduled(): boolean {
+        return this.intervalToken !== undefined;
+    }
+
+    private onInterval() {
+        this.counter--;
+        if (this.counter > 0) {
+            // still need to wait
+            return;
+        }
+
+        // time elapsed
+        clearInterval(this.intervalToken);
+        this.intervalToken = undefined;
+        this.runner?.();
+    }
 }
 
 export class RunOnceWorker<T> extends RunOnceScheduler<(units: T[]) => void> {
-  private units: T[] = [];
+    private units: T[] = [];
 
-  constructor(runner: (units: T[]) => void, timeout: number) {
-    super(runner, timeout);
-  }
-
-  work(unit: T): void {
-    this.units.push(unit);
-
-    if (!this.isScheduled()) {
-      this.schedule();
+    constructor(runner: (units: T[]) => void, timeout: number) {
+        super(runner, timeout);
     }
-  }
 
-  protected override doRun(): void {
-    const units = this.units;
-    this.units = [];
+    work(unit: T): void {
+        this.units.push(unit);
 
-    this.runner?.(units);
-  }
+        if (!this.isScheduled()) {
+            this.schedule();
+        }
+    }
 
-  override dispose(): void {
-    this.units = [];
+    protected override doRun(): void {
+        const units = this.units;
+        this.units = [];
 
-    super.dispose();
-  }
+        this.runner?.(units);
+    }
+
+    override dispose(): void {
+        this.units = [];
+
+        super.dispose();
+    }
 }
 
 export interface IThrottledWorkerOptions {
-  /**
-   * maximum of units the worker will pass onto handler at once
-   */
-  maxWorkChunkSize: number;
+    /**
+     * maximum of units the worker will pass onto handler at once
+     */
+    maxWorkChunkSize: number;
 
-  /**
-   * maximum of units the worker will keep in memory for processing
-   */
-  maxBufferedWork: number | undefined;
+    /**
+     * maximum of units the worker will keep in memory for processing
+     */
+    maxBufferedWork: number | undefined;
 
-  /**
-   * delay before processing the next round of chunks when chunk size exceeds limits
-   */
-  throttleDelay: number;
+    /**
+     * delay before processing the next round of chunks when chunk size exceeds limits
+     */
+    throttleDelay: number;
 
-  /**
-   * When enabled will guarantee that two distinct calls to `work()` are not executed
-   * without throttle delay between them.
-   * Otherwise if the worker isn't currently throttling it will execute work immediately.
-   */
-  waitThrottleDelayBetweenWorkUnits?: boolean;
+    /**
+     * When enabled will guarantee that two distinct calls to `work()` are not executed
+     * without throttle delay between them.
+     * Otherwise if the worker isn't currently throttling it will execute work immediately.
+     */
+    waitThrottleDelayBetweenWorkUnits?: boolean;
 }
 
 /**
@@ -1492,134 +1406,120 @@ export interface IThrottledWorkerOptions {
  * * after having handled `maxWorkChunkSize` units, the worker needs to rest (via `throttleDelay`)
  */
 export class ThrottledWorker<T> extends Disposable {
-  private readonly pendingWork: T[] = [];
+    private readonly pendingWork: T[] = [];
 
-  private readonly throttler = this._register(
-    new MutableDisposable<RunOnceScheduler>(),
-  );
-  private disposed = false;
-  private lastExecutionTime = 0;
+    private readonly throttler = this._register(new MutableDisposable<RunOnceScheduler>());
+    private disposed = false;
+    private lastExecutionTime = 0;
 
-  constructor(
-    private options: IThrottledWorkerOptions,
-    private readonly handler: (units: T[]) => void,
-  ) {
-    super();
-  }
-
-  /**
-   * The number of work units that are pending to be processed.
-   */
-  get pending(): number {
-    return this.pendingWork.length;
-  }
-
-  /**
-   * Add units to be worked on. Use `pending` to figure out
-   * how many units are not yet processed after this method
-   * was called.
-   *
-   * @returns whether the work was accepted or not. If the
-   * worker is disposed, it will not accept any more work.
-   * If the number of pending units would become larger
-   * than `maxPendingWork`, more work will also not be accepted.
-   */
-  work(units: readonly T[]): boolean {
-    if (this.disposed) {
-      return false; // work not accepted: disposed
+    constructor(
+        private options: IThrottledWorkerOptions,
+        private readonly handler: (units: T[]) => void
+    ) {
+        super();
     }
 
-    // Check for reaching maximum of pending work
-    if (typeof this.options.maxBufferedWork === "number") {
-      // Throttled: simple check if pending + units exceeds max pending
-      if (this.throttler.value) {
-        if (this.pending + units.length > this.options.maxBufferedWork) {
-          return false; // work not accepted: too much pending work
-        }
-      }
+    /**
+     * The number of work units that are pending to be processed.
+     */
+    get pending(): number {
+        return this.pendingWork.length;
+    }
 
-      // Unthrottled: same as throttled, but account for max chunk getting
-      // worked on directly without being pending
-      else {
+    /**
+     * Add units to be worked on. Use `pending` to figure out
+     * how many units are not yet processed after this method
+     * was called.
+     *
+     * @returns whether the work was accepted or not. If the
+     * worker is disposed, it will not accept any more work.
+     * If the number of pending units would become larger
+     * than `maxPendingWork`, more work will also not be accepted.
+     */
+    work(units: readonly T[]): boolean {
+        if (this.disposed) {
+            return false; // work not accepted: disposed
+        }
+
+        // Check for reaching maximum of pending work
+        if (typeof this.options.maxBufferedWork === 'number') {
+            // Throttled: simple check if pending + units exceeds max pending
+            if (this.throttler.value) {
+                if (this.pending + units.length > this.options.maxBufferedWork) {
+                    return false; // work not accepted: too much pending work
+                }
+            }
+
+            // Unthrottled: same as throttled, but account for max chunk getting
+            // worked on directly without being pending
+            else {
+                if (this.pending + units.length - this.options.maxWorkChunkSize > this.options.maxBufferedWork) {
+                    return false; // work not accepted: too much pending work
+                }
+            }
+        }
+
+        // Add to pending units first
+        for (const unit of units) {
+            this.pendingWork.push(unit);
+        }
+
+        const timeSinceLastExecution = Date.now() - this.lastExecutionTime;
+
         if (
-          this.pending + units.length - this.options.maxWorkChunkSize >
-          this.options.maxBufferedWork
+            !this.throttler.value &&
+            (!this.options.waitThrottleDelayBetweenWorkUnits || timeSinceLastExecution >= this.options.throttleDelay)
         ) {
-          return false; // work not accepted: too much pending work
+            // Work directly if we are not throttling and we are not
+            // enforced to throttle between `work()` calls.
+            this.doWork();
+        } else if (!this.throttler.value && this.options.waitThrottleDelayBetweenWorkUnits) {
+            // Otherwise, schedule the throttler to work.
+            this.scheduleThrottler(Math.max(this.options.throttleDelay - timeSinceLastExecution, 0));
+        } else {
+            // Otherwise, our work will be picked up by the running throttler
         }
-      }
+
+        return true; // work accepted
     }
 
-    // Add to pending units first
-    for (const unit of units) {
-      this.pendingWork.push(unit);
+    private doWork(): void {
+        this.lastExecutionTime = Date.now();
+
+        // Extract chunk to handle and handle it
+        this.handler(this.pendingWork.splice(0, this.options.maxWorkChunkSize));
+
+        // If we have remaining work, schedule it after a delay
+        if (this.pendingWork.length > 0) {
+            this.scheduleThrottler();
+        }
     }
 
-    const timeSinceLastExecution = Date.now() - this.lastExecutionTime;
+    private scheduleThrottler(delay = this.options.throttleDelay): void {
+        this.throttler.value = new RunOnceScheduler(() => {
+            this.throttler.clear();
 
-    if (
-      !this.throttler.value &&
-      (!this.options.waitThrottleDelayBetweenWorkUnits ||
-        timeSinceLastExecution >= this.options.throttleDelay)
-    ) {
-      // Work directly if we are not throttling and we are not
-      // enforced to throttle between `work()` calls.
-      this.doWork();
-    } else if (
-      !this.throttler.value &&
-      this.options.waitThrottleDelayBetweenWorkUnits
-    ) {
-      // Otherwise, schedule the throttler to work.
-      this.scheduleThrottler(
-        Math.max(this.options.throttleDelay - timeSinceLastExecution, 0),
-      );
-    } else {
-      // Otherwise, our work will be picked up by the running throttler
+            this.doWork();
+        }, delay);
+        this.throttler.value.schedule();
     }
 
-    return true; // work accepted
-  }
+    override dispose(): void {
+        super.dispose();
 
-  private doWork(): void {
-    this.lastExecutionTime = Date.now();
-
-    // Extract chunk to handle and handle it
-    this.handler(this.pendingWork.splice(0, this.options.maxWorkChunkSize));
-
-    // If we have remaining work, schedule it after a delay
-    if (this.pendingWork.length > 0) {
-      this.scheduleThrottler();
+        this.pendingWork.length = 0;
+        this.disposed = true;
     }
-  }
-
-  private scheduleThrottler(delay = this.options.throttleDelay): void {
-    this.throttler.value = new RunOnceScheduler(() => {
-      this.throttler.clear();
-
-      this.doWork();
-    }, delay);
-    this.throttler.value.schedule();
-  }
-
-  override dispose(): void {
-    super.dispose();
-
-    this.pendingWork.length = 0;
-    this.disposed = true;
-  }
 }
 
 //#region -- run on idle tricks ------------
 
 export interface IdleDeadline {
-  readonly didTimeout: boolean;
-  timeRemaining(): number;
+    readonly didTimeout: boolean;
+    timeRemaining(): number;
 }
 
-type IdleApi = Pick<
-  typeof globalThis,
-  "requestIdleCallback" | "cancelIdleCallback"
->;
+type IdleApi = Pick<typeof globalThis, 'requestIdleCallback' | 'cancelIdleCallback'>;
 
 /**
  * Execute the callback the next time the browser is idle, returning an
@@ -1642,121 +1542,111 @@ type IdleApi = Pick<
  * **Note** that there is `dom.ts#runWhenWindowIdle` which is better suited when running inside a browser
  * context
  */
-export let runWhenGlobalIdle: (
-  callback: (idle: IdleDeadline) => void,
-  timeout?: number,
-) => IDisposable;
+export let runWhenGlobalIdle: (callback: (idle: IdleDeadline) => void, timeout?: number) => IDisposable;
 
 export let _runWhenIdle: (
-  targetWindow: IdleApi,
-  callback: (idle: IdleDeadline) => void,
-  timeout?: number,
+    targetWindow: IdleApi,
+    callback: (idle: IdleDeadline) => void,
+    timeout?: number
 ) => IDisposable;
 
 (function () {
-  if (
-    typeof globalThis.requestIdleCallback !== "function" ||
-    typeof globalThis.cancelIdleCallback !== "function"
-  ) {
-    _runWhenIdle = (_targetWindow, runner, _timeout?) => {
-      setTimeout0(() => {
-        if (disposed) {
-          return;
-        }
-        const end = Date.now() + 15; // one frame at 64fps
-        const deadline: IdleDeadline = {
-          didTimeout: true,
-          timeRemaining() {
-            return Math.max(0, end - Date.now());
-          },
+    if (typeof globalThis.requestIdleCallback !== 'function' || typeof globalThis.cancelIdleCallback !== 'function') {
+        _runWhenIdle = (_targetWindow, runner, _timeout?) => {
+            setTimeout0(() => {
+                if (disposed) {
+                    return;
+                }
+                const end = Date.now() + 15; // one frame at 64fps
+                const deadline: IdleDeadline = {
+                    didTimeout: true,
+                    timeRemaining() {
+                        return Math.max(0, end - Date.now());
+                    }
+                };
+                runner(Object.freeze(deadline));
+            });
+            let disposed = false;
+            return {
+                dispose() {
+                    if (disposed) {
+                        return;
+                    }
+                    disposed = true;
+                }
+            };
         };
-        runner(Object.freeze(deadline));
-      });
-      let disposed = false;
-      return {
-        dispose() {
-          if (disposed) {
-            return;
-          }
-          disposed = true;
-        },
-      };
-    };
-  } else {
-    _runWhenIdle = (targetWindow, runner, timeout) => {
-      const handle: number = targetWindow.requestIdleCallback(
-        runner,
-        typeof timeout === "number" ? { timeout } : undefined,
-      );
-      let disposed = false;
-      return {
-        dispose() {
-          if (disposed) {
-            return;
-          }
-          disposed = true;
-          targetWindow.cancelIdleCallback(handle);
-        },
-      };
-    };
-  }
-  runWhenGlobalIdle = (runner, timeout) =>
-    _runWhenIdle(globalThis, runner, timeout);
+    } else {
+        _runWhenIdle = (targetWindow, runner, timeout) => {
+            const handle: number = targetWindow.requestIdleCallback(
+                runner,
+                typeof timeout === 'number' ? { timeout } : undefined
+            );
+            let disposed = false;
+            return {
+                dispose() {
+                    if (disposed) {
+                        return;
+                    }
+                    disposed = true;
+                    targetWindow.cancelIdleCallback(handle);
+                }
+            };
+        };
+    }
+    runWhenGlobalIdle = (runner, timeout) => _runWhenIdle(globalThis, runner, timeout);
 })();
 
-export function installFakeRunWhenIdle(
-  fakeImpl: typeof _runWhenIdle,
-): IDisposable {
-  const origRunWhenIdle = _runWhenIdle;
-  const origRunWhenGlobalIdle = runWhenGlobalIdle;
-  _runWhenIdle = fakeImpl;
-  runWhenGlobalIdle = (runner, timeout) =>
-    fakeImpl(globalThis, runner, timeout);
-  return toDisposable(() => {
-    _runWhenIdle = origRunWhenIdle;
-    runWhenGlobalIdle = origRunWhenGlobalIdle;
-  });
+export function installFakeRunWhenIdle(fakeImpl: typeof _runWhenIdle): IDisposable {
+    const origRunWhenIdle = _runWhenIdle;
+    const origRunWhenGlobalIdle = runWhenGlobalIdle;
+    _runWhenIdle = fakeImpl;
+    runWhenGlobalIdle = (runner, timeout) => fakeImpl(globalThis, runner, timeout);
+    return toDisposable(() => {
+        _runWhenIdle = origRunWhenIdle;
+        runWhenGlobalIdle = origRunWhenGlobalIdle;
+    });
 }
 
 export abstract class AbstractIdleValue<T> {
-  private readonly _executor: () => void;
-  private readonly _handle: IDisposable;
+    private readonly _executor: () => void;
+    private readonly _handle: IDisposable;
 
-  private _didRun: boolean = false;
-  private _value?: T;
-  private _error: unknown;
+    private _didRun: boolean = false;
+    private _value?: T;
+    private _error: unknown;
 
-  constructor(targetWindow: IdleApi, executor: () => T) {
-    this._executor = () => {
-      try {
-        this._value = executor();
-      } catch (err) {
-        this._error = err;
-      } finally {
-        this._didRun = true;
-      }
-    };
-    this._handle = _runWhenIdle(targetWindow, () => this._executor());
-  }
-
-  dispose(): void {
-    this._handle.dispose();
-  }
-
-  get value(): T {
-    if (!this._didRun) {
-      this._handle.dispose();
-      this._executor();
+    constructor(targetWindow: IdleApi, executor: () => T) {
+        this._executor = () => {
+            try {
+                this._value = executor();
+            } catch (err) {
+                this._error = err;
+            } finally {
+                this._didRun = true;
+            }
+        };
+        this._handle = _runWhenIdle(targetWindow, () => this._executor());
     }
-    if (this._error) {
-      throw toError(this._error);
-    }
-    return this._value!;
-  }
 
-  get isInitialized(): boolean {
-    return this._didRun;
-  }
+    dispose(): void {
+        this._handle.dispose();
+    }
+
+    get value(): T {
+        if (!this._didRun) {
+            this._handle.dispose();
+            this._executor();
+        }
+        if (this._error) {
+            throw toError(this._error);
+        }
+        return this._value!;
+    }
+
+    get isInitialized(): boolean {
+        return this._didRun;
+    }
 }
 
 /**
@@ -1766,153 +1656,136 @@ export abstract class AbstractIdleValue<T> {
  * context
  */
 export class GlobalIdleValue<T> extends AbstractIdleValue<T> {
-  constructor(executor: () => T) {
-    super(globalThis, executor);
-  }
+    constructor(executor: () => T) {
+        super(globalThis, executor);
+    }
 }
 
 //#endregion
 
-export async function retry<T>(
-  task: ITask<Promise<T>>,
-  delay: number,
-  retries: number,
-): Promise<T> {
-  let lastError: Error | undefined;
+export async function retry<T>(task: ITask<Promise<T>>, delay: number, retries: number): Promise<T> {
+    let lastError: Error | undefined;
 
-  for (let i = 0; i < retries; i++) {
-    try {
-      return await task();
-    } catch (error) {
-      lastError = toError(error);
+    for (let i = 0; i < retries; i++) {
+        try {
+            return await task();
+        } catch (error) {
+            lastError = toError(error);
 
-      await timeout(delay);
+            await timeout(delay);
+        }
     }
-  }
 
-  throw lastError ?? new Error("No attempts made");
+    throw lastError ?? new Error('No attempts made');
 }
 
 //#region Task Sequentializer
 
 interface IRunningTask {
-  readonly taskId: number;
-  readonly cancel: () => void;
-  readonly promise: Promise<void>;
+    readonly taskId: number;
+    readonly cancel: () => void;
+    readonly promise: Promise<void>;
 }
 
 interface IQueuedTask {
-  readonly promise: Promise<void>;
-  readonly promiseResolve: () => void;
-  readonly promiseReject: (error: Error) => void;
-  run: ITask<Promise<void>>;
+    readonly promise: Promise<void>;
+    readonly promiseResolve: () => void;
+    readonly promiseReject: (error: Error) => void;
+    run: ITask<Promise<void>>;
 }
 
 export interface ITaskSequentializerWithRunningTask {
-  readonly running: Promise<void>;
+    readonly running: Promise<void>;
 }
 
 export interface ITaskSequentializerWithQueuedTask {
-  readonly queued: IQueuedTask;
+    readonly queued: IQueuedTask;
 }
 
 /**
  * @deprecated use `LimitedQueue` instead for an easier to use API
  */
 export class TaskSequentializer {
-  private _running?: IRunningTask;
-  private _queued?: IQueuedTask;
+    private _running?: IRunningTask;
+    private _queued?: IQueuedTask;
 
-  isRunning(taskId?: number): this is ITaskSequentializerWithRunningTask {
-    if (typeof taskId === "number") {
-      return this._running?.taskId === taskId;
+    isRunning(taskId?: number): this is ITaskSequentializerWithRunningTask {
+        if (typeof taskId === 'number') {
+            return this._running?.taskId === taskId;
+        }
+
+        return !!this._running;
     }
 
-    return !!this._running;
-  }
-
-  get running(): Promise<void> | undefined {
-    return this._running?.promise;
-  }
-
-  cancelRunning(): void {
-    this._running?.cancel();
-  }
-
-  run(
-    taskId: number,
-    promise: Promise<void>,
-    onCancel?: () => void,
-  ): Promise<void> {
-    this._running = { taskId, cancel: () => onCancel?.(), promise };
-
-    promise.then(
-      () => this.doneRunning(taskId),
-      () => this.doneRunning(taskId),
-    );
-
-    return promise;
-  }
-
-  private doneRunning(taskId: number): void {
-    if (this._running && taskId === this._running.taskId) {
-      // only set running to done if the promise finished that is associated with that taskId
-      this._running = undefined;
-
-      // schedule the queued task now that we are free if we have any
-      this.runQueued();
-    }
-  }
-
-  private runQueued(): void {
-    if (this._queued) {
-      const queued = this._queued;
-      this._queued = undefined;
-
-      // Run queued task and complete on the associated promise
-      queued.run().then(queued.promiseResolve, queued.promiseReject);
-    }
-  }
-
-  /**
-   * Note: the promise to schedule as next run MUST itself call `run`.
-   *       Otherwise, this sequentializer will report `false` for `isRunning`
-   *       even when this task is running. Missing this detail means that
-   *       suddenly multiple tasks will run in parallel.
-   */
-  queue(run: ITask<Promise<void>>): Promise<void> {
-    // this is our first queued task, so we create associated promise with it
-    // so that we can return a promise that completes when the task has
-    // completed.
-    if (!this._queued) {
-      const {
-        promise,
-        resolve: promiseResolve,
-        reject: promiseReject,
-      } = Promise.withResolvers<void>();
-      this._queued = {
-        run,
-        promise,
-        promiseResolve,
-        promiseReject,
-      };
+    get running(): Promise<void> | undefined {
+        return this._running?.promise;
     }
 
-    // we have a previous queued task, just overwrite it
-    else {
-      this._queued.run = run;
+    cancelRunning(): void {
+        this._running?.cancel();
     }
 
-    return this._queued.promise;
-  }
+    run(taskId: number, promise: Promise<void>, onCancel?: () => void): Promise<void> {
+        this._running = { taskId, cancel: () => onCancel?.(), promise };
 
-  hasQueued(): this is ITaskSequentializerWithQueuedTask {
-    return !!this._queued;
-  }
+        promise.then(
+            () => this.doneRunning(taskId),
+            () => this.doneRunning(taskId)
+        );
 
-  async join(): Promise<void> {
-    return this._queued?.promise ?? this._running?.promise;
-  }
+        return promise;
+    }
+
+    private doneRunning(taskId: number): void {
+        if (this._running && taskId === this._running.taskId) {
+            // only set running to done if the promise finished that is associated with that taskId
+            this._running = undefined;
+
+            // schedule the queued task now that we are free if we have any
+            this.runQueued();
+        }
+    }
+
+    private runQueued(): void {
+        if (this._queued) {
+            const queued = this._queued;
+            this._queued = undefined;
+
+            // Run queued task and complete on the associated promise
+            queued.run().then(queued.promiseResolve, queued.promiseReject);
+        }
+    }
+
+    /**
+     * Note: the promise to schedule as next run MUST itself call `run`.
+     *       Otherwise, this sequentializer will report `false` for `isRunning`
+     *       even when this task is running. Missing this detail means that
+     *       suddenly multiple tasks will run in parallel.
+     */
+    queue(run: ITask<Promise<void>>): Promise<void> {
+        // this is our first queued task, so we create associated promise with it
+        // so that we can return a promise that completes when the task has
+        // completed.
+        if (!this._queued) {
+            const { promise, resolve: promiseResolve, reject: promiseReject } = Promise.withResolvers<void>();
+            this._queued = { run, promise, promiseResolve, promiseReject };
+        }
+
+        // we have a previous queued task, just overwrite it
+        else {
+            this._queued.run = run;
+        }
+
+        return this._queued.promise;
+    }
+
+    hasQueued(): this is ITaskSequentializerWithQueuedTask {
+        return !!this._queued;
+    }
+
+    async join(): Promise<void> {
+        return this._queued?.promise ?? this._running?.promise;
+    }
 }
 
 //#endregion
@@ -1927,29 +1800,29 @@ export class TaskSequentializer {
  * is reached.
  */
 export class IntervalCounter {
-  private lastIncrementTime = 0;
+    private lastIncrementTime = 0;
 
-  private value = 0;
+    private value = 0;
 
-  constructor(
-    private readonly interval: number,
-    private readonly nowFn = () => Date.now(),
-  ) {}
+    constructor(
+        private readonly interval: number,
+        private readonly nowFn = () => Date.now()
+    ) {}
 
-  increment(): number {
-    const now = this.nowFn();
+    increment(): number {
+        const now = this.nowFn();
 
-    // We are outside of the range of `interval` and as such
-    // start counting from 0 and remember the time
-    if (now - this.lastIncrementTime > this.interval) {
-      this.lastIncrementTime = now;
-      this.value = 0;
+        // We are outside of the range of `interval` and as such
+        // start counting from 0 and remember the time
+        if (now - this.lastIncrementTime > this.interval) {
+            this.lastIncrementTime = now;
+            this.value = 0;
+        }
+
+        this.value++;
+
+        return this.value;
     }
-
-    this.value++;
-
-    return this.value;
-  }
 }
 
 //#endregion
@@ -1959,87 +1832,84 @@ export class IntervalCounter {
 export type ValueCallback<T = unknown> = (value: T | Promise<T>) => void;
 
 const enum DeferredOutcome {
-  Resolved,
-  Rejected,
+    Resolved,
+    Rejected
 }
 
 /**
  * Creates a promise whose resolution or rejection can be controlled imperatively.
  */
 export class DeferredPromise<T> {
-  public static fromPromise<T>(promise: Promise<T>): DeferredPromise<T> {
-    const deferred = new DeferredPromise<T>();
-    deferred.settleWith(promise)?.catch(onUnexpectedError);
-    return deferred;
-  }
-
-  private completeCallback!: ValueCallback<T>;
-  private errorCallback!: (err: unknown) => void;
-  private outcome?:
-    | { outcome: DeferredOutcome.Rejected; value: unknown }
-    | { outcome: DeferredOutcome.Resolved; value: T };
-
-  public get isRejected() {
-    return this.outcome?.outcome === DeferredOutcome.Rejected;
-  }
-
-  public get isResolved() {
-    return this.outcome?.outcome === DeferredOutcome.Resolved;
-  }
-
-  public get isSettled() {
-    return !!this.outcome;
-  }
-
-  public get value() {
-    return this.outcome?.outcome === DeferredOutcome.Resolved
-      ? this.outcome?.value
-      : undefined;
-  }
-
-  public readonly p: Promise<T>;
-
-  constructor() {
-    this.p = new Promise<T>((c, e) => {
-      this.completeCallback = c;
-      this.errorCallback = e;
-    });
-  }
-
-  public complete(value: T) {
-    if (this.isSettled) {
-      return Promise.resolve();
+    public static fromPromise<T>(promise: Promise<T>): DeferredPromise<T> {
+        const deferred = new DeferredPromise<T>();
+        deferred.settleWith(promise)?.catch(onUnexpectedError);
+        return deferred;
     }
 
-    return new Promise<void>((resolve) => {
-      this.completeCallback(value);
-      this.outcome = { outcome: DeferredOutcome.Resolved, value };
-      resolve();
-    });
-  }
+    private completeCallback!: ValueCallback<T>;
+    private errorCallback!: (err: unknown) => void;
+    private outcome?:
+        { outcome: DeferredOutcome.Rejected; value: unknown } | { outcome: DeferredOutcome.Resolved; value: T };
 
-  public error(err: unknown) {
-    if (this.isSettled) {
-      return Promise.resolve();
+    public get isRejected() {
+        return this.outcome?.outcome === DeferredOutcome.Rejected;
     }
 
-    return new Promise<void>((resolve) => {
-      this.errorCallback(err);
-      this.outcome = { outcome: DeferredOutcome.Rejected, value: err };
-      resolve();
-    });
-  }
+    public get isResolved() {
+        return this.outcome?.outcome === DeferredOutcome.Resolved;
+    }
 
-  public settleWith(promise: Promise<T>): Promise<void> {
-    return promise.then(
-      (value) => this.complete(value),
-      (error) => this.error(error),
-    );
-  }
+    public get isSettled() {
+        return !!this.outcome;
+    }
 
-  public cancel() {
-    return this.error(new CancellationError());
-  }
+    public get value() {
+        return this.outcome?.outcome === DeferredOutcome.Resolved ? this.outcome?.value : undefined;
+    }
+
+    public readonly p: Promise<T>;
+
+    constructor() {
+        this.p = new Promise<T>((c, e) => {
+            this.completeCallback = c;
+            this.errorCallback = e;
+        });
+    }
+
+    public complete(value: T) {
+        if (this.isSettled) {
+            return Promise.resolve();
+        }
+
+        return new Promise<void>((resolve) => {
+            this.completeCallback(value);
+            this.outcome = { outcome: DeferredOutcome.Resolved, value };
+            resolve();
+        });
+    }
+
+    public error(err: unknown) {
+        if (this.isSettled) {
+            return Promise.resolve();
+        }
+
+        return new Promise<void>((resolve) => {
+            this.errorCallback(err);
+            this.outcome = { outcome: DeferredOutcome.Rejected, value: err };
+            resolve();
+        });
+    }
+
+    public settleWith(promise: Promise<T>): Promise<void> {
+        return promise.then(
+            (value) => this.complete(value),
+            (error) => this.error(error)
+        );
+    }
+
+    public cancel() {
+        return this.error(new CancellationError());
+    }
 }
 
 //#endregion
@@ -2047,118 +1917,113 @@ export class DeferredPromise<T> {
 //#region Promises
 
 export const Promises = {
-  /**
-   * A drop-in replacement for `Promise.all` with the only difference
-   * that the method awaits every promise to either fulfill or reject.
-   *
-   * Similar to `Promise.all`, only the first error will be returned
-   * if any.
-   */
-  async settled<T>(this: void, promises: Promise<T>[]): Promise<T[]> {
-    const result = Promise.all(promises);
-    await Promise.allSettled([result, ...promises]);
-    return result;
-  },
+    /**
+     * A drop-in replacement for `Promise.all` with the only difference
+     * that the method awaits every promise to either fulfill or reject.
+     *
+     * Similar to `Promise.all`, only the first error will be returned
+     * if any.
+     */
+    async settled<T>(this: void, promises: Promise<T>[]): Promise<T[]> {
+        const result = Promise.all(promises);
+        await Promise.allSettled([result, ...promises]);
+        return result;
+    },
 
-  /**
-   * A helper to create a new `Promise<T>` with a body that is a promise
-   * itself. By default, an error that raises from the async body will
-   * end up as a unhandled rejection, so this utility properly awaits the
-   * body and rejects the promise as a normal promise does without async
-   * body.
-   *
-   * This method should only be used in rare cases where otherwise `async`
-   * cannot be used (e.g. when callbacks are involved that require this).
-   */
-  withAsyncBody<T, E = Error>(
-    this: void,
-    bodyFn: (
-      resolve: (value: T) => unknown,
-      reject: (error: E) => unknown,
-    ) => Promise<unknown>,
-  ): Promise<T> {
-    return new Promise<T>((resolve, reject) => {
-      bodyFn(resolve, reject).catch(reject);
-    });
-  },
+    /**
+     * A helper to create a new `Promise<T>` with a body that is a promise
+     * itself. By default, an error that raises from the async body will
+     * end up as a unhandled rejection, so this utility properly awaits the
+     * body and rejects the promise as a normal promise does without async
+     * body.
+     *
+     * This method should only be used in rare cases where otherwise `async`
+     * cannot be used (e.g. when callbacks are involved that require this).
+     */
+    withAsyncBody<T, E = Error>(
+        this: void,
+        bodyFn: (resolve: (value: T) => unknown, reject: (error: E) => unknown) => Promise<unknown>
+    ): Promise<T> {
+        return new Promise<T>((resolve, reject) => {
+            bodyFn(resolve, reject).catch(reject);
+        });
+    }
 };
 
 export class StatefulPromise<T> {
-  private _value: T | undefined = undefined;
-  get value(): T | undefined {
-    return this._value;
-  }
-
-  private _error: unknown = undefined;
-  get error(): unknown {
-    return this._error;
-  }
-
-  private _isResolved = false;
-  get isResolved() {
-    return this._isResolved;
-  }
-
-  public readonly promise: Promise<T>;
-
-  constructor(promise: Promise<T>) {
-    this.promise = promise.then(
-      (value) => {
-        this._value = value;
-        this._isResolved = true;
-        return value;
-      },
-      (error) => {
-        this._error = error;
-        this._isResolved = true;
-        throw error;
-      },
-    );
-  }
-
-  /**
-   * Returns the resolved value.
-   * Throws if the promise is not resolved yet.
-   */
-  public requireValue(): T {
-    if (!this._isResolved) {
-      throw new BugIndicatingError("Promise is not resolved yet");
+    private _value: T | undefined = undefined;
+    get value(): T | undefined {
+        return this._value;
     }
-    if (this._error) {
-      throw toError(this._error);
+
+    private _error: unknown = undefined;
+    get error(): unknown {
+        return this._error;
     }
-    return this._value!;
-  }
+
+    private _isResolved = false;
+    get isResolved() {
+        return this._isResolved;
+    }
+
+    public readonly promise: Promise<T>;
+
+    constructor(promise: Promise<T>) {
+        this.promise = promise.then(
+            (value) => {
+                this._value = value;
+                this._isResolved = true;
+                return value;
+            },
+            (error) => {
+                this._error = error;
+                this._isResolved = true;
+                throw error;
+            }
+        );
+    }
+
+    /**
+     * Returns the resolved value.
+     * Throws if the promise is not resolved yet.
+     */
+    public requireValue(): T {
+        if (!this._isResolved) {
+            throw new BugIndicatingError('Promise is not resolved yet');
+        }
+        if (this._error) {
+            throw toError(this._error);
+        }
+        return this._value!;
+    }
 }
 
 export class LazyStatefulPromise<T> {
-  private readonly _promise = new Lazy(
-    () => new StatefulPromise(this._compute()),
-  );
+    private readonly _promise = new Lazy(() => new StatefulPromise(this._compute()));
 
-  constructor(private readonly _compute: () => Promise<T>) {}
+    constructor(private readonly _compute: () => Promise<T>) {}
 
-  /**
-   * Returns the resolved value.
-   * Throws if the promise is not resolved yet.
-   */
-  public requireValue(): T {
-    return this._promise.value.requireValue();
-  }
+    /**
+     * Returns the resolved value.
+     * Throws if the promise is not resolved yet.
+     */
+    public requireValue(): T {
+        return this._promise.value.requireValue();
+    }
 
-  /**
-   * Returns the promise (and triggers a computation of the promise if not yet done so).
-   */
-  public getPromise(): Promise<T> {
-    return this._promise.value.promise;
-  }
+    /**
+     * Returns the promise (and triggers a computation of the promise if not yet done so).
+     */
+    public getPromise(): Promise<T> {
+        return this._promise.value.promise;
+    }
 
-  /**
-   * Reads the current value without triggering a computation of the promise.
-   */
-  public get currentValue(): T | undefined {
-    return this._promise.rawValue?.value;
-  }
+    /**
+     * Reads the current value without triggering a computation of the promise.
+     */
+    public get currentValue(): T | undefined {
+        return this._promise.rawValue?.value;
+    }
 }
 
 //#endregion
@@ -2166,9 +2031,9 @@ export class LazyStatefulPromise<T> {
 //#region
 
 const enum AsyncIterableSourceState {
-  Initial,
-  DoneOK,
-  DoneError,
+    Initial,
+    DoneOK,
+    DoneError
 }
 
 /**
@@ -2176,467 +2041,430 @@ const enum AsyncIterableSourceState {
  * This emitter is valid only for the duration of the executor (until the promise returned by the executor settles).
  */
 export interface AsyncIterableEmitter<T> {
-  /**
-   * The value will be appended at the end.
-   *
-   * **NOTE** If `reject()` has already been called, this method has no effect.
-   */
-  emitOne(value: T): void;
-  /**
-   * The values will be appended at the end.
-   *
-   * **NOTE** If `reject()` has already been called, this method has no effect.
-   */
-  emitMany(values: T[]): void;
-  /**
-   * Writing an error will permanently invalidate this iterable.
-   * The current users will receive an error thrown, as will all future users.
-   *
-   * **NOTE** If `reject()` have already been called, this method has no effect.
-   */
-  reject(error: Error): void;
+    /**
+     * The value will be appended at the end.
+     *
+     * **NOTE** If `reject()` has already been called, this method has no effect.
+     */
+    emitOne(value: T): void;
+    /**
+     * The values will be appended at the end.
+     *
+     * **NOTE** If `reject()` has already been called, this method has no effect.
+     */
+    emitMany(values: T[]): void;
+    /**
+     * Writing an error will permanently invalidate this iterable.
+     * The current users will receive an error thrown, as will all future users.
+     *
+     * **NOTE** If `reject()` have already been called, this method has no effect.
+     */
+    reject(error: Error): void;
 }
 
 /**
  * An executor for the `AsyncIterableObject` that has access to an emitter.
  */
 export interface AsyncIterableExecutor<T> {
-  /**
-   * @param emitter An object that allows to emit async values valid only for the duration of the executor.
-   */
-  (emitter: AsyncIterableEmitter<T>): unknown;
+    /**
+     * @param emitter An object that allows to emit async values valid only for the duration of the executor.
+     */
+    (emitter: AsyncIterableEmitter<T>): unknown;
 }
 
 /**
  * A rich implementation for an `AsyncIterable<T>`.
  */
 export class AsyncIterableObject<T> implements AsyncIterable<T> {
-  public static fromArray<T>(items: T[]): AsyncIterableObject<T> {
-    return new AsyncIterableObject<T>((writer) => {
-      writer.emitMany(items);
-    });
-  }
+    public static fromArray<T>(items: T[]): AsyncIterableObject<T> {
+        return new AsyncIterableObject<T>((writer) => {
+            writer.emitMany(items);
+        });
+    }
 
-  public static fromPromise<T>(promise: Promise<T[]>): AsyncIterableObject<T> {
-    return new AsyncIterableObject<T>(async (emitter) => {
-      emitter.emitMany(await promise);
-    });
-  }
+    public static fromPromise<T>(promise: Promise<T[]>): AsyncIterableObject<T> {
+        return new AsyncIterableObject<T>(async (emitter) => {
+            emitter.emitMany(await promise);
+        });
+    }
 
-  public static fromPromisesResolveOrder<T>(
-    promises: Promise<T>[],
-  ): AsyncIterableObject<T> {
-    return new AsyncIterableObject<T>(async (emitter) => {
-      await Promise.all(promises.map(async (p) => emitter.emitOne(await p)));
-    });
-  }
+    public static fromPromisesResolveOrder<T>(promises: Promise<T>[]): AsyncIterableObject<T> {
+        return new AsyncIterableObject<T>(async (emitter) => {
+            await Promise.all(promises.map(async (p) => emitter.emitOne(await p)));
+        });
+    }
 
-  public static merge<T>(
-    iterables: AsyncIterable<T>[],
-  ): AsyncIterableObject<T> {
-    return new AsyncIterableObject(async (emitter) => {
-      await Promise.all(
-        iterables.map(async (iterable) => {
-          for await (const item of iterable) {
-            emitter.emitOne(item);
-          }
-        }),
-      );
-    });
-  }
+    public static merge<T>(iterables: AsyncIterable<T>[]): AsyncIterableObject<T> {
+        return new AsyncIterableObject(async (emitter) => {
+            await Promise.all(
+                iterables.map(async (iterable) => {
+                    for await (const item of iterable) {
+                        emitter.emitOne(item);
+                    }
+                })
+            );
+        });
+    }
 
-  public static EMPTY = AsyncIterableObject.fromArray<never>([]);
+    public static EMPTY = AsyncIterableObject.fromArray<never>([]);
 
-  private _state: AsyncIterableSourceState;
-  private _results: T[];
-  private _error: Error | null;
-  private readonly _onReturn?: () => void | Promise<void>;
-  private readonly _onStateChanged: Emitter<void>;
+    private _state: AsyncIterableSourceState;
+    private _results: T[];
+    private _error: Error | null;
+    private readonly _onReturn?: () => void | Promise<void>;
+    private readonly _onStateChanged: Emitter<void>;
 
-  constructor(
-    executor: AsyncIterableExecutor<T>,
-    onReturn?: () => void | Promise<void>,
-  ) {
-    this._state = AsyncIterableSourceState.Initial;
-    this._results = [];
-    this._error = null;
-    this._onReturn = onReturn;
-    this._onStateChanged = new Emitter<void>();
+    constructor(executor: AsyncIterableExecutor<T>, onReturn?: () => void | Promise<void>) {
+        this._state = AsyncIterableSourceState.Initial;
+        this._results = [];
+        this._error = null;
+        this._onReturn = onReturn;
+        this._onStateChanged = new Emitter<void>();
 
-    queueMicrotask(
-      handleAsync(async () => {
-        const writer: AsyncIterableEmitter<T> = {
-          emitOne: (item) => this.emitOne(item),
-          emitMany: (items) => this.emitMany(items),
-          reject: (error) => this.reject(error),
+        queueMicrotask(
+            handleAsync(async () => {
+                const writer: AsyncIterableEmitter<T> = {
+                    emitOne: (item) => this.emitOne(item),
+                    emitMany: (items) => this.emitMany(items),
+                    reject: (error) => this.reject(error)
+                };
+                try {
+                    await Promise.resolve(executor(writer));
+                    this.resolve();
+                } catch (err) {
+                    this.reject(toError(err));
+                } finally {
+                    // The executor has settled; emitting afterwards must be a no-op per the
+                    // documented "no effect after resolve()/reject()" contract (see emitOne).
+                    writer.emitOne = () => {};
+                    writer.emitMany = () => {};
+                    writer.reject = () => {};
+                }
+            })
+        );
+    }
+
+    [Symbol.asyncIterator](): AsyncIterator<T, undefined, undefined> {
+        let i = 0;
+        return {
+            next: async () => {
+                while (true) {
+                    if (this._state === AsyncIterableSourceState.DoneError) {
+                        throw this._error!;
+                    }
+                    if (i < this._results.length) {
+                        return { done: false, value: this._results[i++] };
+                    }
+                    if (this._state === AsyncIterableSourceState.DoneOK) {
+                        return { done: true, value: undefined };
+                    }
+                    await Event.toPromise(this._onStateChanged.event);
+                }
+            },
+            return: () =>
+                asPromise(() => {
+                    Promise.resolve(this._onReturn?.()).catch(onUnexpectedError);
+                    return { done: true, value: undefined };
+                })
         };
-        try {
-          await Promise.resolve(executor(writer));
-          this.resolve();
-        } catch (err) {
-          this.reject(toError(err));
-        } finally {
-          // The executor has settled; emitting afterwards must be a no-op per the
-          // documented "no effect after resolve()/reject()" contract (see emitOne).
-          writer.emitOne = () => {};
-          writer.emitMany = () => {};
-          writer.reject = () => {};
+    }
+
+    public static map<T, R>(iterable: AsyncIterable<T>, mapFn: (item: T) => R): AsyncIterableObject<R> {
+        return new AsyncIterableObject<R>(async (emitter) => {
+            for await (const item of iterable) {
+                emitter.emitOne(mapFn(item));
+            }
+        });
+    }
+
+    public map<R>(mapFn: (item: T) => R): AsyncIterableObject<R> {
+        return AsyncIterableObject.map(this, mapFn);
+    }
+
+    public static filter<T>(iterable: AsyncIterable<T>, filterFn: (item: T) => boolean): AsyncIterableObject<T> {
+        return new AsyncIterableObject<T>(async (emitter) => {
+            for await (const item of iterable) {
+                if (filterFn(item)) {
+                    emitter.emitOne(item);
+                }
+            }
+        });
+    }
+
+    public filter<T2 extends T>(filterFn: (item: T) => item is T2): AsyncIterableObject<T2>;
+    public filter(filterFn: (item: T) => boolean): AsyncIterableObject<T>;
+    public filter(filterFn: (item: T) => boolean): AsyncIterableObject<T> {
+        return AsyncIterableObject.filter(this, filterFn);
+    }
+
+    public static coalesce<T>(iterable: AsyncIterable<T | undefined | null>): AsyncIterableObject<T> {
+        return <AsyncIterableObject<T>>AsyncIterableObject.filter(iterable, (item) => !!item);
+    }
+
+    public coalesce(): AsyncIterableObject<NonNullable<T>> {
+        return AsyncIterableObject.coalesce(this) as AsyncIterableObject<NonNullable<T>>;
+    }
+
+    public static async toPromise<T>(iterable: AsyncIterable<T>): Promise<T[]> {
+        const result: T[] = [];
+        for await (const item of iterable) {
+            result.push(item);
         }
-      }),
-    );
-  }
+        return result;
+    }
 
-  [Symbol.asyncIterator](): AsyncIterator<T, undefined, undefined> {
-    let i = 0;
-    return {
-      next: async () => {
-        while (true) {
-          if (this._state === AsyncIterableSourceState.DoneError) {
-            throw this._error!;
-          }
-          if (i < this._results.length) {
-            return { done: false, value: this._results[i++] };
-          }
-          if (this._state === AsyncIterableSourceState.DoneOK) {
-            return { done: true, value: undefined };
-          }
-          await Event.toPromise(this._onStateChanged.event);
+    public toPromise(): Promise<T[]> {
+        return AsyncIterableObject.toPromise(this);
+    }
+
+    /**
+     * The value will be appended at the end.
+     *
+     * **NOTE** If `resolve()` or `reject()` have already been called, this method has no effect.
+     */
+    private emitOne(value: T): void {
+        if (this._state !== AsyncIterableSourceState.Initial) {
+            return;
         }
-      },
-      return: () =>
-        asPromise(() => {
-          Promise.resolve(this._onReturn?.()).catch(onUnexpectedError);
-          return { done: true, value: undefined };
-        }),
-    };
-  }
+        // it is important to add new values at the end,
+        // as we may have iterators already running on the array
+        this._results.push(value);
+        this._onStateChanged.fire();
+    }
 
-  public static map<T, R>(
-    iterable: AsyncIterable<T>,
-    mapFn: (item: T) => R,
-  ): AsyncIterableObject<R> {
-    return new AsyncIterableObject<R>(async (emitter) => {
-      for await (const item of iterable) {
-        emitter.emitOne(mapFn(item));
-      }
-    });
-  }
-
-  public map<R>(mapFn: (item: T) => R): AsyncIterableObject<R> {
-    return AsyncIterableObject.map(this, mapFn);
-  }
-
-  public static filter<T>(
-    iterable: AsyncIterable<T>,
-    filterFn: (item: T) => boolean,
-  ): AsyncIterableObject<T> {
-    return new AsyncIterableObject<T>(async (emitter) => {
-      for await (const item of iterable) {
-        if (filterFn(item)) {
-          emitter.emitOne(item);
+    /**
+     * The values will be appended at the end.
+     *
+     * **NOTE** If `resolve()` or `reject()` have already been called, this method has no effect.
+     */
+    private emitMany(values: T[]): void {
+        if (this._state !== AsyncIterableSourceState.Initial) {
+            return;
         }
-      }
-    });
-  }
-
-  public filter<T2 extends T>(
-    filterFn: (item: T) => item is T2,
-  ): AsyncIterableObject<T2>;
-  public filter(filterFn: (item: T) => boolean): AsyncIterableObject<T>;
-  public filter(filterFn: (item: T) => boolean): AsyncIterableObject<T> {
-    return AsyncIterableObject.filter(this, filterFn);
-  }
-
-  public static coalesce<T>(
-    iterable: AsyncIterable<T | undefined | null>,
-  ): AsyncIterableObject<T> {
-    return <AsyncIterableObject<T>>(
-      AsyncIterableObject.filter(iterable, (item) => !!item)
-    );
-  }
-
-  public coalesce(): AsyncIterableObject<NonNullable<T>> {
-    return AsyncIterableObject.coalesce(this) as AsyncIterableObject<
-      NonNullable<T>
-    >;
-  }
-
-  public static async toPromise<T>(iterable: AsyncIterable<T>): Promise<T[]> {
-    const result: T[] = [];
-    for await (const item of iterable) {
-      result.push(item);
+        // it is important to add new values at the end,
+        // as we may have iterators already running on the array
+        this._results = this._results.concat(values);
+        this._onStateChanged.fire();
     }
-    return result;
-  }
 
-  public toPromise(): Promise<T[]> {
-    return AsyncIterableObject.toPromise(this);
-  }
-
-  /**
-   * The value will be appended at the end.
-   *
-   * **NOTE** If `resolve()` or `reject()` have already been called, this method has no effect.
-   */
-  private emitOne(value: T): void {
-    if (this._state !== AsyncIterableSourceState.Initial) {
-      return;
+    /**
+     * Calling `resolve()` will mark the result array as complete.
+     *
+     * **NOTE** `resolve()` must be called, otherwise all consumers of this iterable will hang indefinitely, similar to a non-resolved promise.
+     * **NOTE** If `resolve()` or `reject()` have already been called, this method has no effect.
+     */
+    private resolve(): void {
+        if (this._state !== AsyncIterableSourceState.Initial) {
+            return;
+        }
+        this._state = AsyncIterableSourceState.DoneOK;
+        this._onStateChanged.fire();
     }
-    // it is important to add new values at the end,
-    // as we may have iterators already running on the array
-    this._results.push(value);
-    this._onStateChanged.fire();
-  }
 
-  /**
-   * The values will be appended at the end.
-   *
-   * **NOTE** If `resolve()` or `reject()` have already been called, this method has no effect.
-   */
-  private emitMany(values: T[]): void {
-    if (this._state !== AsyncIterableSourceState.Initial) {
-      return;
+    /**
+     * Writing an error will permanently invalidate this iterable.
+     * The current users will receive an error thrown, as will all future users.
+     *
+     * **NOTE** If `resolve()` or `reject()` have already been called, this method has no effect.
+     */
+    private reject(error: Error) {
+        if (this._state !== AsyncIterableSourceState.Initial) {
+            return;
+        }
+        this._state = AsyncIterableSourceState.DoneError;
+        this._error = error;
+        this._onStateChanged.fire();
     }
-    // it is important to add new values at the end,
-    // as we may have iterators already running on the array
-    this._results = this._results.concat(values);
-    this._onStateChanged.fire();
-  }
-
-  /**
-   * Calling `resolve()` will mark the result array as complete.
-   *
-   * **NOTE** `resolve()` must be called, otherwise all consumers of this iterable will hang indefinitely, similar to a non-resolved promise.
-   * **NOTE** If `resolve()` or `reject()` have already been called, this method has no effect.
-   */
-  private resolve(): void {
-    if (this._state !== AsyncIterableSourceState.Initial) {
-      return;
-    }
-    this._state = AsyncIterableSourceState.DoneOK;
-    this._onStateChanged.fire();
-  }
-
-  /**
-   * Writing an error will permanently invalidate this iterable.
-   * The current users will receive an error thrown, as will all future users.
-   *
-   * **NOTE** If `resolve()` or `reject()` have already been called, this method has no effect.
-   */
-  private reject(error: Error) {
-    if (this._state !== AsyncIterableSourceState.Initial) {
-      return;
-    }
-    this._state = AsyncIterableSourceState.DoneError;
-    this._error = error;
-    this._onStateChanged.fire();
-  }
 }
 
 export function createCancelableAsyncIterableProducer<T>(
-  callback: (token: CancellationToken) => AsyncIterable<T>,
+    callback: (token: CancellationToken) => AsyncIterable<T>
 ): CancelableAsyncIterableProducer<T> {
-  const source = new CancellationTokenSource();
-  const innerIterable = callback(source.token);
+    const source = new CancellationTokenSource();
+    const innerIterable = callback(source.token);
 
-  return new CancelableAsyncIterableProducer<T>(source, async (emitter) => {
-    const subscription = source.token.onCancellationRequested(() => {
-      subscription.dispose();
-      source.dispose();
-      emitter.reject(new CancellationError());
-    });
-    try {
-      for await (const item of innerIterable) {
-        if (source.token.isCancellationRequested) {
-          // canceled in the meantime
-          return;
+    return new CancelableAsyncIterableProducer<T>(source, async (emitter) => {
+        const subscription = source.token.onCancellationRequested(() => {
+            subscription.dispose();
+            source.dispose();
+            emitter.reject(new CancellationError());
+        });
+        try {
+            for await (const item of innerIterable) {
+                if (source.token.isCancellationRequested) {
+                    // canceled in the meantime
+                    return;
+                }
+                emitter.emitOne(item);
+            }
+            subscription.dispose();
+            source.dispose();
+        } catch (err) {
+            subscription.dispose();
+            source.dispose();
+            emitter.reject(toError(err));
         }
-        emitter.emitOne(item);
-      }
-      subscription.dispose();
-      source.dispose();
-    } catch (err) {
-      subscription.dispose();
-      source.dispose();
-      emitter.reject(toError(err));
-    }
-  });
+    });
 }
 
 export class AsyncIterableSource<T> {
-  private readonly _deferred = new DeferredPromise<void>();
-  private readonly _asyncIterable: AsyncIterableObject<T>;
+    private readonly _deferred = new DeferredPromise<void>();
+    private readonly _asyncIterable: AsyncIterableObject<T>;
 
-  private _errorFn: (error: Error) => void;
-  private _emitOneFn: (item: T) => void;
-  private _emitManyFn: (item: T[]) => void;
+    private _errorFn: (error: Error) => void;
+    private _emitOneFn: (item: T) => void;
+    private _emitManyFn: (item: T[]) => void;
 
-  /**
-   *
-   * @param onReturn A function that will be called when consuming the async iterable
-   * has finished by the consumer, e.g the for-await-loop has be existed (break, return) early.
-   * This is NOT called when resolving this source by its owner.
-   */
-  constructor(onReturn?: () => Promise<void> | void) {
-    this._asyncIterable = new AsyncIterableObject((emitter) => {
-      if (earlyError) {
-        emitter.reject(earlyError);
-        return;
-      }
-      if (earlyItems) {
-        emitter.emitMany(earlyItems);
-      }
-      this._errorFn = (error: Error) => emitter.reject(error);
-      this._emitOneFn = (item: T) => emitter.emitOne(item);
-      this._emitManyFn = (items: T[]) => emitter.emitMany(items);
-      return this._deferred.p;
-    }, onReturn);
+    /**
+     *
+     * @param onReturn A function that will be called when consuming the async iterable
+     * has finished by the consumer, e.g the for-await-loop has be existed (break, return) early.
+     * This is NOT called when resolving this source by its owner.
+     */
+    constructor(onReturn?: () => Promise<void> | void) {
+        this._asyncIterable = new AsyncIterableObject((emitter) => {
+            if (earlyError) {
+                emitter.reject(earlyError);
+                return;
+            }
+            if (earlyItems) {
+                emitter.emitMany(earlyItems);
+            }
+            this._errorFn = (error: Error) => emitter.reject(error);
+            this._emitOneFn = (item: T) => emitter.emitOne(item);
+            this._emitManyFn = (items: T[]) => emitter.emitMany(items);
+            return this._deferred.p;
+        }, onReturn);
 
-    let earlyError: Error | undefined;
-    let earlyItems: T[] | undefined;
+        let earlyError: Error | undefined;
+        let earlyItems: T[] | undefined;
 
-    this._errorFn = (error: Error) => {
-      if (!earlyError) {
-        earlyError = error;
-      }
-    };
-    this._emitOneFn = (item: T) => {
-      if (!earlyItems) {
-        earlyItems = [];
-      }
-      earlyItems.push(item);
-    };
-    this._emitManyFn = (items: T[]) => {
-      if (!earlyItems) {
-        earlyItems = items.slice();
-      } else {
-        items.forEach((item) => earlyItems!.push(item));
-      }
-    };
-  }
+        this._errorFn = (error: Error) => {
+            if (!earlyError) {
+                earlyError = error;
+            }
+        };
+        this._emitOneFn = (item: T) => {
+            if (!earlyItems) {
+                earlyItems = [];
+            }
+            earlyItems.push(item);
+        };
+        this._emitManyFn = (items: T[]) => {
+            if (!earlyItems) {
+                earlyItems = items.slice();
+            } else {
+                items.forEach((item) => earlyItems!.push(item));
+            }
+        };
+    }
 
-  get asyncIterable(): AsyncIterableObject<T> {
-    return this._asyncIterable;
-  }
+    get asyncIterable(): AsyncIterableObject<T> {
+        return this._asyncIterable;
+    }
 
-  resolve(): void {
-    void this._deferred.complete();
-  }
+    resolve(): void {
+        void this._deferred.complete();
+    }
 
-  reject(error: Error): void {
-    this._errorFn(error);
-    void this._deferred.complete();
-  }
+    reject(error: Error): void {
+        this._errorFn(error);
+        void this._deferred.complete();
+    }
 
-  emitOne(item: T): void {
-    this._emitOneFn(item);
-  }
+    emitOne(item: T): void {
+        this._emitOneFn(item);
+    }
 
-  emitMany(items: T[]) {
-    this._emitManyFn(items);
-  }
+    emitMany(items: T[]) {
+        this._emitManyFn(items);
+    }
 }
 
 export function cancellableIterable<T>(
-  iterableOrIterator: AsyncIterator<T> | AsyncIterable<T>,
-  token: CancellationToken,
+    iterableOrIterator: AsyncIterator<T> | AsyncIterable<T>,
+    token: CancellationToken
 ): AsyncIterableIterator<T> {
-  const iterator = isAsyncIterable<T>(iterableOrIterator)
-    ? iterableOrIterator[Symbol.asyncIterator]()
-    : iterableOrIterator;
+    const iterator = isAsyncIterable<T>(iterableOrIterator)
+        ? iterableOrIterator[Symbol.asyncIterator]()
+        : iterableOrIterator;
 
-  return {
-    async next(): Promise<IteratorResult<T>> {
-      if (token.isCancellationRequested) {
-        return { done: true, value: undefined };
-      }
-      const result = await raceCancellation(iterator.next(), token);
-      return result || { done: true, value: undefined };
-    },
-    throw: iterator.throw?.bind(iterator),
-    return: iterator.return?.bind(iterator),
-    [Symbol.asyncIterator]() {
-      return this;
-    },
-  };
+    return {
+        async next(): Promise<IteratorResult<T>> {
+            if (token.isCancellationRequested) {
+                return { done: true, value: undefined };
+            }
+            const result = await raceCancellation(iterator.next(), token);
+            return result || { done: true, value: undefined };
+        },
+        throw: iterator.throw?.bind(iterator),
+        return: iterator.return?.bind(iterator),
+        [Symbol.asyncIterator]() {
+            return this;
+        }
+    };
 }
 
-type ProducerConsumerValue<T> =
-  | {
-      ok: true;
-      value: T;
-    }
-  | {
-      ok: false;
-      error: Error;
-    };
+type ProducerConsumerValue<T> = { ok: true; value: T } | { ok: false; error: Error };
 
-type PendingConsumer<T> = Pick<DeferredPromise<T>, "complete" | "error">;
+type PendingConsumer<T> = Pick<DeferredPromise<T>, 'complete' | 'error'>;
 
 class ProducerConsumer<T> {
-  private readonly _unsatisfiedConsumers: PendingConsumer<T>[] = [];
-  private readonly _unconsumedValues: ProducerConsumerValue<T>[] = [];
-  private _finalValue: ProducerConsumerValue<T> | undefined;
+    private readonly _unsatisfiedConsumers: PendingConsumer<T>[] = [];
+    private readonly _unconsumedValues: ProducerConsumerValue<T>[] = [];
+    private _finalValue: ProducerConsumerValue<T> | undefined;
 
-  public get hasFinalValue(): boolean {
-    return !!this._finalValue;
-  }
-
-  produce(value: ProducerConsumerValue<T>): void {
-    this._ensureNoFinalValue();
-    if (this._unsatisfiedConsumers.length > 0) {
-      const deferred = this._unsatisfiedConsumers.shift()!;
-      this._resolveOrRejectDeferred(deferred, value);
-    } else {
-      this._unconsumedValues.push(value);
+    public get hasFinalValue(): boolean {
+        return !!this._finalValue;
     }
-  }
 
-  produceFinal(value: ProducerConsumerValue<T>): void {
-    this._ensureNoFinalValue();
-    this._finalValue = value;
-    for (const deferred of this._unsatisfiedConsumers) {
-      this._resolveOrRejectDeferred(deferred, value);
+    produce(value: ProducerConsumerValue<T>): void {
+        this._ensureNoFinalValue();
+        if (this._unsatisfiedConsumers.length > 0) {
+            const deferred = this._unsatisfiedConsumers.shift()!;
+            this._resolveOrRejectDeferred(deferred, value);
+        } else {
+            this._unconsumedValues.push(value);
+        }
     }
-    this._unsatisfiedConsumers.length = 0;
-  }
 
-  private _ensureNoFinalValue(): void {
-    if (this._finalValue) {
-      throw new BugIndicatingError(
-        "ProducerConsumer: cannot produce after final value has been set",
-      );
+    produceFinal(value: ProducerConsumerValue<T>): void {
+        this._ensureNoFinalValue();
+        this._finalValue = value;
+        for (const deferred of this._unsatisfiedConsumers) {
+            this._resolveOrRejectDeferred(deferred, value);
+        }
+        this._unsatisfiedConsumers.length = 0;
     }
-  }
 
-  private _resolveOrRejectDeferred(
-    deferred: PendingConsumer<T>,
-    value: ProducerConsumerValue<T>,
-  ): void {
-    if (value.ok) {
-      void deferred.complete(value.value);
-    } else {
-      void deferred.error(value.error);
+    private _ensureNoFinalValue(): void {
+        if (this._finalValue) {
+            throw new BugIndicatingError('ProducerConsumer: cannot produce after final value has been set');
+        }
     }
-  }
 
-  consume(): Promise<T> {
-    if (this._unconsumedValues.length > 0 || this._finalValue) {
-      const value =
-        this._unconsumedValues.length > 0
-          ? this._unconsumedValues.shift()!
-          : this._finalValue!;
-      if (value.ok) {
-        return Promise.resolve(value.value);
-      } else {
-        return Promise.reject(value.error);
-      }
-    } else {
-      const deferred = new DeferredPromise<T>();
-      this._unsatisfiedConsumers.push(deferred);
-      return deferred.p;
+    private _resolveOrRejectDeferred(deferred: PendingConsumer<T>, value: ProducerConsumerValue<T>): void {
+        if (value.ok) {
+            void deferred.complete(value.value);
+        } else {
+            void deferred.error(value.error);
+        }
     }
-  }
+
+    consume(): Promise<T> {
+        if (this._unconsumedValues.length > 0 || this._finalValue) {
+            const value = this._unconsumedValues.length > 0 ? this._unconsumedValues.shift()! : this._finalValue!;
+            if (value.ok) {
+                return Promise.resolve(value.value);
+            } else {
+                return Promise.reject(value.error);
+            }
+        } else {
+            const deferred = new DeferredPromise<T>();
+            this._unsatisfiedConsumers.push(deferred);
+            return deferred.p;
+        }
+    }
 }
 
 /**
@@ -2644,330 +2472,290 @@ class ProducerConsumer<T> {
  * If it is iterated two times, the second iterator will not see the values emitted by the first iterator.
  */
 export class AsyncIterableProducer<T> implements AsyncIterable<T> {
-  private readonly _producerConsumer = new ProducerConsumer<
-    IteratorResult<T>
-  >();
+    private readonly _producerConsumer = new ProducerConsumer<IteratorResult<T>>();
 
-  constructor(
-    executor: AsyncIterableExecutor<T>,
-    private readonly _onReturn?: () => void,
-  ) {
-    queueMicrotask(
-      handleAsync(async () => {
-        const writer: AsyncIterableEmitter<T> = {
-          emitOne: (value) =>
-            this._producerConsumer.produce({
-              ok: true,
-              value: { done: false, value: value },
-            }),
-          emitMany: (values) => {
-            for (const value of values) {
-              this._producerConsumer.produce({
-                ok: true,
-                value: { done: false, value: value },
-              });
+    constructor(
+        executor: AsyncIterableExecutor<T>,
+        private readonly _onReturn?: () => void
+    ) {
+        queueMicrotask(
+            handleAsync(async () => {
+                const writer: AsyncIterableEmitter<T> = {
+                    emitOne: (value) =>
+                        this._producerConsumer.produce({ ok: true, value: { done: false, value: value } }),
+                    emitMany: (values) => {
+                        for (const value of values) {
+                            this._producerConsumer.produce({ ok: true, value: { done: false, value: value } });
+                        }
+                    },
+                    reject: (error) => this._finishError(error)
+                };
+
+                try {
+                    await executor(writer);
+                    this._finishOk();
+                } catch (error) {
+                    this._finishError(toError(error));
+                }
+            })
+        );
+    }
+
+    public static fromArray<T>(items: T[]): AsyncIterableProducer<T> {
+        return new AsyncIterableProducer<T>((writer) => {
+            writer.emitMany(items);
+        });
+    }
+
+    public static fromPromise<T>(promise: Promise<T[]>): AsyncIterableProducer<T> {
+        return new AsyncIterableProducer<T>(async (emitter) => {
+            emitter.emitMany(await promise);
+        });
+    }
+
+    public static fromPromisesResolveOrder<T>(promises: Promise<T>[]): AsyncIterableProducer<T> {
+        return new AsyncIterableProducer<T>(async (emitter) => {
+            await Promise.all(promises.map(async (p) => emitter.emitOne(await p)));
+        });
+    }
+
+    public static merge<T>(iterables: AsyncIterable<T>[]): AsyncIterableProducer<T> {
+        return new AsyncIterableProducer(async (emitter) => {
+            await Promise.all(
+                iterables.map(async (iterable) => {
+                    for await (const item of iterable) {
+                        emitter.emitOne(item);
+                    }
+                })
+            );
+        });
+    }
+
+    public static EMPTY = AsyncIterableProducer.fromArray<never>([]);
+
+    public static map<T, R>(iterable: AsyncIterable<T>, mapFn: (item: T) => R): AsyncIterableProducer<R> {
+        return new AsyncIterableProducer<R>(async (emitter) => {
+            for await (const item of iterable) {
+                emitter.emitOne(mapFn(item));
             }
-          },
-          reject: (error) => this._finishError(error),
+        });
+    }
+
+    public static tee<T>(iterable: AsyncIterable<T>): [AsyncIterableProducer<T>, AsyncIterableProducer<T>] {
+        let emitter1: AsyncIterableEmitter<T> | undefined;
+        let emitter2: AsyncIterableEmitter<T> | undefined;
+
+        const defer = new DeferredPromise<void>();
+
+        const start = async () => {
+            if (!emitter1 || !emitter2) {
+                return; // not yet ready
+            }
+            try {
+                for await (const item of iterable) {
+                    emitter1.emitOne(item);
+                    emitter2.emitOne(item);
+                }
+            } catch (err) {
+                const error = toError(err);
+                emitter1.reject(error);
+                emitter2.reject(error);
+            } finally {
+                void defer.complete();
+            }
         };
 
-        try {
-          await executor(writer);
-          this._finishOk();
-        } catch (error) {
-          this._finishError(toError(error));
+        const p1 = new AsyncIterableProducer<T>(async (emitter) => {
+            emitter1 = emitter;
+            start()?.catch(onUnexpectedError);
+            return defer.p;
+        });
+        const p2 = new AsyncIterableProducer<T>(async (emitter) => {
+            emitter2 = emitter;
+            start()?.catch(onUnexpectedError);
+            return defer.p;
+        });
+        return [p1, p2];
+    }
+
+    public map<R>(mapFn: (item: T) => R): AsyncIterableProducer<R> {
+        return AsyncIterableProducer.map(this, mapFn);
+    }
+
+    public static coalesce<T>(iterable: AsyncIterable<T | undefined | null>): AsyncIterableProducer<T> {
+        return <AsyncIterableProducer<T>>AsyncIterableProducer.filter(iterable, (item) => !!item);
+    }
+
+    public coalesce(): AsyncIterableProducer<NonNullable<T>> {
+        return AsyncIterableProducer.coalesce(this) as AsyncIterableProducer<NonNullable<T>>;
+    }
+
+    public static filter<T>(iterable: AsyncIterable<T>, filterFn: (item: T) => boolean): AsyncIterableProducer<T> {
+        return new AsyncIterableProducer<T>(async (emitter) => {
+            for await (const item of iterable) {
+                if (filterFn(item)) {
+                    emitter.emitOne(item);
+                }
+            }
+        });
+    }
+
+    public filter<T2 extends T>(filterFn: (item: T) => item is T2): AsyncIterableProducer<T2>;
+    public filter(filterFn: (item: T) => boolean): AsyncIterableProducer<T>;
+    public filter(filterFn: (item: T) => boolean): AsyncIterableProducer<T> {
+        return AsyncIterableProducer.filter(this, filterFn);
+    }
+
+    private _finishOk(): void {
+        if (!this._producerConsumer.hasFinalValue) {
+            this._producerConsumer.produceFinal({ ok: true, value: { done: true, value: undefined } });
         }
-      }),
-    );
-  }
+    }
 
-  public static fromArray<T>(items: T[]): AsyncIterableProducer<T> {
-    return new AsyncIterableProducer<T>((writer) => {
-      writer.emitMany(items);
-    });
-  }
-
-  public static fromPromise<T>(
-    promise: Promise<T[]>,
-  ): AsyncIterableProducer<T> {
-    return new AsyncIterableProducer<T>(async (emitter) => {
-      emitter.emitMany(await promise);
-    });
-  }
-
-  public static fromPromisesResolveOrder<T>(
-    promises: Promise<T>[],
-  ): AsyncIterableProducer<T> {
-    return new AsyncIterableProducer<T>(async (emitter) => {
-      await Promise.all(promises.map(async (p) => emitter.emitOne(await p)));
-    });
-  }
-
-  public static merge<T>(
-    iterables: AsyncIterable<T>[],
-  ): AsyncIterableProducer<T> {
-    return new AsyncIterableProducer(async (emitter) => {
-      await Promise.all(
-        iterables.map(async (iterable) => {
-          for await (const item of iterable) {
-            emitter.emitOne(item);
-          }
-        }),
-      );
-    });
-  }
-
-  public static EMPTY = AsyncIterableProducer.fromArray<never>([]);
-
-  public static map<T, R>(
-    iterable: AsyncIterable<T>,
-    mapFn: (item: T) => R,
-  ): AsyncIterableProducer<R> {
-    return new AsyncIterableProducer<R>(async (emitter) => {
-      for await (const item of iterable) {
-        emitter.emitOne(mapFn(item));
-      }
-    });
-  }
-
-  public static tee<T>(
-    iterable: AsyncIterable<T>,
-  ): [AsyncIterableProducer<T>, AsyncIterableProducer<T>] {
-    let emitter1: AsyncIterableEmitter<T> | undefined;
-    let emitter2: AsyncIterableEmitter<T> | undefined;
-
-    const defer = new DeferredPromise<void>();
-
-    const start = async () => {
-      if (!emitter1 || !emitter2) {
-        return; // not yet ready
-      }
-      try {
-        for await (const item of iterable) {
-          emitter1.emitOne(item);
-          emitter2.emitOne(item);
+    private _finishError(error: Error): void {
+        if (!this._producerConsumer.hasFinalValue) {
+            this._producerConsumer.produceFinal({ ok: false, error: error });
         }
-      } catch (err) {
-        const error = toError(err);
-        emitter1.reject(error);
-        emitter2.reject(error);
-      } finally {
-        void defer.complete();
-      }
+        // Warning: this can cause to dropped errors.
+    }
+
+    private readonly _iterator: AsyncIterator<T, void, void> = {
+        next: () => this._producerConsumer.consume(),
+        return: () => {
+            this._onReturn?.();
+            return Promise.resolve({ done: true, value: undefined });
+        },
+        throw: (e: unknown) => {
+            this._finishError(toError(e));
+            return Promise.resolve({ done: true as const, value: undefined });
+        }
     };
 
-    const p1 = new AsyncIterableProducer<T>(async (emitter) => {
-      emitter1 = emitter;
-      start()?.catch(onUnexpectedError);
-      return defer.p;
-    });
-    const p2 = new AsyncIterableProducer<T>(async (emitter) => {
-      emitter2 = emitter;
-      start()?.catch(onUnexpectedError);
-      return defer.p;
-    });
-    return [p1, p2];
-  }
-
-  public map<R>(mapFn: (item: T) => R): AsyncIterableProducer<R> {
-    return AsyncIterableProducer.map(this, mapFn);
-  }
-
-  public static coalesce<T>(
-    iterable: AsyncIterable<T | undefined | null>,
-  ): AsyncIterableProducer<T> {
-    return <AsyncIterableProducer<T>>(
-      AsyncIterableProducer.filter(iterable, (item) => !!item)
-    );
-  }
-
-  public coalesce(): AsyncIterableProducer<NonNullable<T>> {
-    return AsyncIterableProducer.coalesce(this) as AsyncIterableProducer<
-      NonNullable<T>
-    >;
-  }
-
-  public static filter<T>(
-    iterable: AsyncIterable<T>,
-    filterFn: (item: T) => boolean,
-  ): AsyncIterableProducer<T> {
-    return new AsyncIterableProducer<T>(async (emitter) => {
-      for await (const item of iterable) {
-        if (filterFn(item)) {
-          emitter.emitOne(item);
-        }
-      }
-    });
-  }
-
-  public filter<T2 extends T>(
-    filterFn: (item: T) => item is T2,
-  ): AsyncIterableProducer<T2>;
-  public filter(filterFn: (item: T) => boolean): AsyncIterableProducer<T>;
-  public filter(filterFn: (item: T) => boolean): AsyncIterableProducer<T> {
-    return AsyncIterableProducer.filter(this, filterFn);
-  }
-
-  private _finishOk(): void {
-    if (!this._producerConsumer.hasFinalValue) {
-      this._producerConsumer.produceFinal({
-        ok: true,
-        value: { done: true, value: undefined },
-      });
+    [Symbol.asyncIterator](): AsyncIterator<T, void, void> {
+        return this._iterator;
     }
-  }
-
-  private _finishError(error: Error): void {
-    if (!this._producerConsumer.hasFinalValue) {
-      this._producerConsumer.produceFinal({ ok: false, error: error });
-    }
-    // Warning: this can cause to dropped errors.
-  }
-
-  private readonly _iterator: AsyncIterator<T, void, void> = {
-    next: () => this._producerConsumer.consume(),
-    return: () => {
-      this._onReturn?.();
-      return Promise.resolve({ done: true, value: undefined });
-    },
-    throw: (e: unknown) => {
-      this._finishError(toError(e));
-      return Promise.resolve({ done: true as const, value: undefined });
-    },
-  };
-
-  [Symbol.asyncIterator](): AsyncIterator<T, void, void> {
-    return this._iterator;
-  }
 }
 
-export class CancelableAsyncIterableProducer<
-  T,
-> extends AsyncIterableProducer<T> {
-  constructor(
-    private readonly _source: CancellationTokenSource,
-    executor: AsyncIterableExecutor<T>,
-  ) {
-    super(executor);
-  }
+export class CancelableAsyncIterableProducer<T> extends AsyncIterableProducer<T> {
+    constructor(
+        private readonly _source: CancellationTokenSource,
+        executor: AsyncIterableExecutor<T>
+    ) {
+        super(executor);
+    }
 
-  cancel(): void {
-    this._source.cancel();
-  }
+    cancel(): void {
+        this._source.cancel();
+    }
 }
 
 //#endregion
 
-export const AsyncReaderEndOfStream = Symbol("AsyncReaderEndOfStream");
+export const AsyncReaderEndOfStream = Symbol('AsyncReaderEndOfStream');
 
 export class AsyncReader<T> {
-  private _buffer: T[] = [];
-  private _atEnd = false;
+    private _buffer: T[] = [];
+    private _atEnd = false;
 
-  public get endOfStream(): boolean {
-    return this._buffer.length === 0 && this._atEnd;
-  }
-  private _extendBufferPromise: Promise<void> | undefined;
-
-  constructor(private readonly _source: AsyncIterator<T>) {}
-
-  public async read(): Promise<T | typeof AsyncReaderEndOfStream> {
-    if (this._buffer.length === 0 && !this._atEnd) {
-      await this._extendBuffer();
+    public get endOfStream(): boolean {
+        return this._buffer.length === 0 && this._atEnd;
     }
-    if (this._buffer.length === 0) {
-      return AsyncReaderEndOfStream;
-    }
-    return this._buffer.shift()!;
-  }
+    private _extendBufferPromise: Promise<void> | undefined;
 
-  public async readWhile(
-    predicate: (value: T) => boolean,
-    callback: (element: T) => unknown,
-  ): Promise<void> {
-    while (true) {
-      const piece = await this.peek();
-      if (piece === AsyncReaderEndOfStream) {
-        break;
-      }
-      if (!predicate(piece)) {
-        break;
-      }
-      await this.read(); // consume
-      await callback(piece);
-    }
-  }
+    constructor(private readonly _source: AsyncIterator<T>) {}
 
-  public readBufferedOrThrow(): T | typeof AsyncReaderEndOfStream {
-    const value = this.peekBufferedOrThrow();
-    this._buffer.shift();
-    return value;
-  }
-
-  public async consumeToEnd(): Promise<void> {
-    while (!this.endOfStream) {
-      await this.read();
-    }
-  }
-
-  public async peek(): Promise<T | typeof AsyncReaderEndOfStream> {
-    if (this._buffer.length === 0 && !this._atEnd) {
-      await this._extendBuffer();
-    }
-    if (this._buffer.length === 0) {
-      return AsyncReaderEndOfStream;
-    }
-    return this._buffer[0];
-  }
-
-  public peekBufferedOrThrow(): T | typeof AsyncReaderEndOfStream {
-    if (this._buffer.length === 0) {
-      if (this._atEnd) {
-        return AsyncReaderEndOfStream;
-      }
-      throw new BugIndicatingError("No buffered elements");
-    }
-
-    return this._buffer[0];
-  }
-
-  public async peekTimeout(
-    timeoutMs: number,
-  ): Promise<T | typeof AsyncReaderEndOfStream | undefined> {
-    if (this._buffer.length === 0 && !this._atEnd) {
-      await raceTimeout(this._extendBuffer(), timeoutMs);
-    }
-    if (this._atEnd) {
-      return AsyncReaderEndOfStream;
-    }
-    if (this._buffer.length === 0) {
-      return undefined;
-    }
-    return this._buffer[0];
-  }
-
-  private _extendBuffer(): Promise<void> {
-    if (this._atEnd) {
-      return Promise.resolve();
-    }
-
-    if (!this._extendBufferPromise) {
-      this._extendBufferPromise = (async () => {
-        const result = await this._source.next();
-        this._extendBufferPromise = undefined;
-        if (result.done) {
-          this._atEnd = true;
-        } else {
-          this._buffer.push(result.value);
+    public async read(): Promise<T | typeof AsyncReaderEndOfStream> {
+        if (this._buffer.length === 0 && !this._atEnd) {
+            await this._extendBuffer();
         }
-      })();
+        if (this._buffer.length === 0) {
+            return AsyncReaderEndOfStream;
+        }
+        return this._buffer.shift()!;
     }
 
-    return this._extendBufferPromise;
-  }
+    public async readWhile(predicate: (value: T) => boolean, callback: (element: T) => unknown): Promise<void> {
+        while (true) {
+            const piece = await this.peek();
+            if (piece === AsyncReaderEndOfStream) {
+                break;
+            }
+            if (!predicate(piece)) {
+                break;
+            }
+            await this.read(); // consume
+            await callback(piece);
+        }
+    }
+
+    public readBufferedOrThrow(): T | typeof AsyncReaderEndOfStream {
+        const value = this.peekBufferedOrThrow();
+        this._buffer.shift();
+        return value;
+    }
+
+    public async consumeToEnd(): Promise<void> {
+        while (!this.endOfStream) {
+            await this.read();
+        }
+    }
+
+    public async peek(): Promise<T | typeof AsyncReaderEndOfStream> {
+        if (this._buffer.length === 0 && !this._atEnd) {
+            await this._extendBuffer();
+        }
+        if (this._buffer.length === 0) {
+            return AsyncReaderEndOfStream;
+        }
+        return this._buffer[0];
+    }
+
+    public peekBufferedOrThrow(): T | typeof AsyncReaderEndOfStream {
+        if (this._buffer.length === 0) {
+            if (this._atEnd) {
+                return AsyncReaderEndOfStream;
+            }
+            throw new BugIndicatingError('No buffered elements');
+        }
+
+        return this._buffer[0];
+    }
+
+    public async peekTimeout(timeoutMs: number): Promise<T | typeof AsyncReaderEndOfStream | undefined> {
+        if (this._buffer.length === 0 && !this._atEnd) {
+            await raceTimeout(this._extendBuffer(), timeoutMs);
+        }
+        if (this._atEnd) {
+            return AsyncReaderEndOfStream;
+        }
+        if (this._buffer.length === 0) {
+            return undefined;
+        }
+        return this._buffer[0];
+    }
+
+    private _extendBuffer(): Promise<void> {
+        if (this._atEnd) {
+            return Promise.resolve();
+        }
+
+        if (!this._extendBufferPromise) {
+            this._extendBufferPromise = (async () => {
+                const result = await this._source.next();
+                this._extendBufferPromise = undefined;
+                if (result.done) {
+                    this._atEnd = true;
+                } else {
+                    this._buffer.push(result.value);
+                }
+            })();
+        }
+
+        return this._extendBufferPromise;
+    }
 }
 
 export function createTimeout(ms: number, cb: () => void): IDisposable {
-  const t = setTimeout(cb, ms);
-  return toDisposable(() => clearTimeout(t));
+    const t = setTimeout(cb, ms);
+    return toDisposable(() => clearTimeout(t));
 }

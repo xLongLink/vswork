@@ -3,38 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import {
-  registerWorkbenchContribution2,
-  WorkbenchPhase,
-} from "../../../common/contributions.js";
-import { ViewsWelcomeContribution } from "./viewsWelcomeContribution.js";
-import {
-  ViewsWelcomeExtensionPoint,
-  viewsWelcomeExtensionPointDescriptor,
-} from "./viewsWelcomeExtensionPoint.js";
-import { ExtensionsRegistry } from "../../../services/extensions/common/extensionsRegistry.js";
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
-const extensionPoint =
-  ExtensionsRegistry.registerExtensionPoint<ViewsWelcomeExtensionPoint>(
-    viewsWelcomeExtensionPointDescriptor,
-  );
+import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { ExtensionsRegistry } from '../../../services/extensions/common/extensionsRegistry.js';
+import { ViewsWelcomeContribution } from './viewsWelcomeContribution.js';
+import { ViewsWelcomeExtensionPoint, viewsWelcomeExtensionPointDescriptor } from './viewsWelcomeExtensionPoint.js';
+
+const extensionPoint = ExtensionsRegistry.registerExtensionPoint<ViewsWelcomeExtensionPoint>(
+    viewsWelcomeExtensionPointDescriptor
+);
 
 class WorkbenchConfigurationContribution {
-  static readonly ID = "workbench.contrib.viewsWelcome";
+    static readonly ID = 'workbench.contrib.viewsWelcome';
 
-  constructor(
-    @IInstantiationService instantiationService: IInstantiationService,
-  ) {
-    instantiationService.createInstance(
-      ViewsWelcomeContribution,
-      extensionPoint,
-    );
-  }
+    constructor(@IInstantiationService instantiationService: IInstantiationService) {
+        instantiationService.createInstance(ViewsWelcomeContribution, extensionPoint);
+    }
 }
 
 registerWorkbenchContribution2(
-  WorkbenchConfigurationContribution.ID,
-  WorkbenchConfigurationContribution,
-  WorkbenchPhase.AfterRestored,
+    WorkbenchConfigurationContribution.ID,
+    WorkbenchConfigurationContribution,
+    WorkbenchPhase.AfterRestored
 );

@@ -3,36 +3,36 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type * as nbformat from "@jupyterlab/nbformat";
+import type * as nbformat from '@jupyterlab/nbformat';
 
 /**
  * Metadata we store in VS Code cell output items.
  * This contains the original metadata from the Jupyter outputs.
  */
 export interface CellOutputMetadata {
-  /**
-   * Cell output metadata.
-   */
-  metadata?: nbformat.OutputMetadata;
+    /**
+     * Cell output metadata.
+     */
+    metadata?: nbformat.OutputMetadata;
 
-  /**
-   * Transient data from Jupyter.
-   */
-  transient?: nbformat.IOutput["transient"];
+    /**
+     * Transient data from Jupyter.
+     */
+    transient?: nbformat.IOutput['transient'];
 
-  /**
-   * Original cell output type
-   */
-  outputType: string;
+    /**
+     * Original cell output type
+     */
+    outputType: string;
 
-  executionCount?: nbformat.ExecutionCount;
+    executionCount?: nbformat.ExecutionCount;
 
-  /**
-   * Whether the original Mime data is JSON or not.
-   * This properly only exists in metadata for NotebookCellOutputItems
-   * (this is something we have added)
-   */
-  __isJson?: boolean;
+    /**
+     * Whether the original Mime data is JSON or not.
+     * This properly only exists in metadata for NotebookCellOutputItems
+     * (this is something we have added)
+     */
+    __isJson?: boolean;
 }
 
 /**
@@ -40,24 +40,22 @@ export interface CellOutputMetadata {
  * This contains the original metadata from the Jupyter cells.
  */
 export interface CellMetadata {
-  /**
-   * Cell id for notebooks created with the new 4.5 version of nbformat.
-   */
-  id?: string;
-  /**
-   * Stores attachments for cells.
-   */
-  attachments?: nbformat.IAttachments;
-  /**
-   * Stores cell metadata.
-   */
-  metadata?: Partial<nbformat.ICellMetadata> & {
-    vscode?: { languageId?: string };
-  };
-  /**
-   * The code cell's prompt number. Will be null if the cell has not been run.
-   */
-  execution_count?: number | null;
+    /**
+     * Cell id for notebooks created with the new 4.5 version of nbformat.
+     */
+    id?: string;
+    /**
+     * Stores attachments for cells.
+     */
+    attachments?: nbformat.IAttachments;
+    /**
+     * Stores cell metadata.
+     */
+    metadata?: Partial<nbformat.ICellMetadata> & { vscode?: { languageId?: string } };
+    /**
+     * The code cell's prompt number. Will be null if the cell has not been run.
+     */
+    execution_count?: number | null;
 }
 
 type KeysOfUnionType<T> = T extends T ? keyof T : never;
@@ -84,13 +82,13 @@ type MakeOptionalAndBool<T extends object> = { [K in keyof T]?: boolean };
  * ```
  */
 export function hasKey<T extends object, TKeys>(
-  x: T,
-  key: TKeys & MakeOptionalAndBool<T>,
+    x: T,
+    key: TKeys & MakeOptionalAndBool<T>
 ): x is FilterType<T, { [K in KeysOfUnionType<T> & keyof TKeys]: unknown }> {
-  for (const k in key) {
-    if (!(k in x)) {
-      return false;
+    for (const k in key) {
+        if (!(k in x)) {
+            return false;
+        }
     }
-  }
-  return true;
+    return true;
 }

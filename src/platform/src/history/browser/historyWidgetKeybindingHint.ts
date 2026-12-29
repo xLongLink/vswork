@@ -3,17 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IKeybindingService } from "../../keybinding/common/keybinding.js";
+import { IKeybindingService } from '../../keybinding/common/keybinding.js';
 
-export function showHistoryKeybindingHint(
-  keybindingService: IKeybindingService,
-): boolean {
-  return (
-    keybindingService
-      .lookupKeybinding("history.showPrevious")
-      ?.getUserSettingsLabel() === "up" &&
-    keybindingService
-      .lookupKeybinding("history.showNext")
-      ?.getUserSettingsLabel() === "down"
-  );
+export function showHistoryKeybindingHint(keybindingService: IKeybindingService): boolean {
+    return (
+        keybindingService.lookupKeybinding('history.showPrevious')?.getUserSettingsLabel() === 'up' &&
+        keybindingService.lookupKeybinding('history.showNext')?.getUserSettingsLabel() === 'down'
+    );
 }

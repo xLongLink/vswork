@@ -3,51 +3,46 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isRecord } from "../common/sessionStorage.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { stringHash } from "@vswork/core/common/hash.js";
-import {
-  fillInChatReferenceDragData,
-  LocalSelectionTransfer,
-} from "@vswork/platform/dnd/browser/dnd.js";
-import { IChat, ISession } from "../../../services/sessions/common/session.js";
-import { isAgentHostProvider } from "../common/agentHostSessionsProvider.js";
-import { ISessionsProvidersService } from "./sessionsProvidersService.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { stringHash } from '@vswork/core/common/hash.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { fillInChatReferenceDragData, LocalSelectionTransfer } from '@vswork/platform/dnd/browser/dnd.js';
+
+import { IChat, ISession } from '../../../services/sessions/common/session.js';
+import { isAgentHostProvider } from '../common/agentHostSessionsProvider.js';
+import { isRecord } from '../common/sessionStorage.js';
+import { ISessionsProvidersService } from './sessionsProvidersService.js';
 
 /**
  * Code data transfer mime types specific to the Agents window.
  */
 export const SessionsDataTransfers = {
-  /** Mime type used to identify a session being dragged within the application. */
-  SESSION: "application/vnd.code.session",
-  /** Mime type used to identify a chat being dragged into or between groups within a session. */
-  CHAT: "application/vnd.code.session.chat",
-  /** Marks a chat dragged from a standalone pane, readable during dragover. */
-  DETACHED_CHAT: "application/vnd.code.session.chat.detached",
+    /** Mime type used to identify a session being dragged within the application. */
+    SESSION: 'application/vnd.code.session',
+    /** Mime type used to identify a chat being dragged into or between groups within a session. */
+    CHAT: 'application/vnd.code.session.chat',
+    /** Marks a chat dragged from a standalone pane, readable during dragover. */
+    DETACHED_CHAT: 'application/vnd.code.session.chat.detached'
 };
 
 /** Keep a small drag-free buffer beside the pane's resize boundaries. */
-export function isSessionDragFromPaneEdge(
-  element: HTMLElement,
-  event: MouseEvent,
-): boolean {
-  const pane = element.closest<HTMLElement>(".chat-group-view, .session-view");
-  if (!pane) {
-    return false;
-  }
-  const bounds = pane.getBoundingClientRect();
-  if (bounds.width === 0 || bounds.height === 0) {
-    return false;
-  }
-  const gap = 6;
-  return (
-    event.clientX < bounds.left + gap ||
-    event.clientX > bounds.right - gap ||
-    event.clientY < bounds.top + gap ||
-    event.clientY > bounds.bottom - gap
-  );
+export function isSessionDragFromPaneEdge(element: HTMLElement, event: MouseEvent): boolean {
+    const pane = element.closest<HTMLElement>('.chat-group-view, .session-view');
+    if (!pane) {
+        return false;
+    }
+    const bounds = pane.getBoundingClientRect();
+    if (bounds.width === 0 || bounds.height === 0) {
+        return false;
+    }
+    const gap = 6;
+    return (
+        event.clientX < bounds.left + gap ||
+        event.clientX > bounds.right - gap ||
+        event.clientY < bounds.top + gap ||
+        event.clientY > bounds.bottom - gap
+    );
 }
 
 /**
@@ -56,39 +51,30 @@ export function isSessionDragFromPaneEdge(
  * {@link DraggedEditorIdentifier} pattern.
  */
 export class DraggedSessionIdentifier {
-  constructor(
-    readonly sessionId: string | undefined,
-    readonly resource: URI | undefined,
-  ) {}
+    constructor(
+        readonly sessionId: string | undefined,
+        readonly resource: URI | undefined
+    ) {}
 }
 
 /** Attach a session placement payload; an absent session represents the empty composer. */
-export function fillSessionDragData(
-  event: DragEvent,
-  session: ISession | undefined,
-): void {
-  LocalSelectionTransfer.getInstance<DraggedSessionIdentifier>().setData(
-    [new DraggedSessionIdentifier(session?.sessionId, session?.resource)],
-    DraggedSessionIdentifier.prototype,
-  );
-  fillSessionDataTransfer(event, session);
+export function fillSessionDragData(event: DragEvent, session: ISession | undefined): void {
+    LocalSelectionTransfer.getInstance<DraggedSessionIdentifier>().setData(
+        [new DraggedSessionIdentifier(session?.sessionId, session?.resource)],
+        DraggedSessionIdentifier.prototype
+    );
+    fillSessionDataTransfer(event, session);
 }
 
 /**
  * Attaches the session to a drag on the drag's own data only, not on the shared {@link LocalSelectionTransfer}, such as to
  * a drag that is of something else in the window, an editor, whose payload the shared transfer holds.
  */
-export function fillSessionDataTransfer(
-  event: DragEvent,
-  session: ISession | undefined,
-): void {
-  event.dataTransfer?.setData(
-    SessionsDataTransfers.SESSION,
-    JSON.stringify({
-      sessionId: session?.sessionId,
-      resource: session?.resource.toString(),
-    }),
-  );
+export function fillSessionDataTransfer(event: DragEvent, session: ISession | undefined): void {
+    event.dataTransfer?.setData(
+        SessionsDataTransfers.SESSION,
+        JSON.stringify({ sessionId: session?.sessionId, resource: session?.resource.toString() })
+    );
 }
 
 /**
@@ -105,30 +91,25 @@ export function fillSessionDataTransfer(
  * `dragover` (to gate the drop overlay) and its value on `drop`.
  */
 export interface IDraggedSessionChat {
-  readonly sessionId: string;
-  readonly resource: string;
-  readonly isDetached?: boolean;
+    readonly sessionId: string;
+    readonly resource: string;
+    readonly isDetached?: boolean;
 }
 
 /**
  * Attaches the {@link IDraggedSessionChat} group-placement payload to a chat drag.
  */
-export function fillSessionChatDragData(
-  e: DragEvent,
-  sessionId: string,
-  resource: URI,
-  isDetached = false,
-): void {
-  const data: IDraggedSessionChat = {
-    sessionId,
-    resource: resource.toString(),
-    ...(isDetached ? { isDetached: true } : {}),
-  };
-  e.dataTransfer?.setData(SessionsDataTransfers.CHAT, JSON.stringify(data));
-  e.dataTransfer?.setData(getSessionChatDragType(sessionId), "");
-  if (isDetached) {
-    e.dataTransfer?.setData(SessionsDataTransfers.DETACHED_CHAT, "");
-  }
+export function fillSessionChatDragData(e: DragEvent, sessionId: string, resource: URI, isDetached = false): void {
+    const data: IDraggedSessionChat = {
+        sessionId,
+        resource: resource.toString(),
+        ...(isDetached ? { isDetached: true } : {})
+    };
+    e.dataTransfer?.setData(SessionsDataTransfers.CHAT, JSON.stringify(data));
+    e.dataTransfer?.setData(getSessionChatDragType(sessionId), '');
+    if (isDetached) {
+        e.dataTransfer?.setData(SessionsDataTransfers.DETACHED_CHAT, '');
+    }
 }
 
 /**
@@ -136,49 +117,38 @@ export function fillSessionChatDragData(
  * it works during `dragover` (when values are not yet readable).
  */
 export function isSessionChatDrag(e: DragEvent, sessionId?: string): boolean {
-  if (!e.dataTransfer?.types.includes(SessionsDataTransfers.CHAT)) {
-    return false;
-  }
-  return (
-    sessionId === undefined ||
-    e.dataTransfer.types.includes(getSessionChatDragType(sessionId))
-  );
+    if (!e.dataTransfer?.types.includes(SessionsDataTransfers.CHAT)) {
+        return false;
+    }
+    return sessionId === undefined || e.dataTransfer.types.includes(getSessionChatDragType(sessionId));
 }
 
 function getSessionChatDragType(sessionId: string): string {
-  return `${SessionsDataTransfers.CHAT}.${(stringHash(sessionId, 0) >>> 0).toString(16)}`;
+    return `${SessionsDataTransfers.CHAT}.${(stringHash(sessionId, 0) >>> 0).toString(16)}`;
 }
 
 /**
  * Reads the {@link IDraggedSessionChat} group-move payload from a drop event.
  * Only meaningful on `drop` (when `dataTransfer` values are readable).
  */
-export function getSessionChatDragData(
-  e: DragEvent,
-): IDraggedSessionChat | undefined {
-  const raw = e.dataTransfer?.getData(SessionsDataTransfers.CHAT);
-  if (!raw) {
-    return undefined;
-  }
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (
-      isRecord(parsed) &&
-      typeof parsed.sessionId === "string" &&
-      typeof parsed.resource === "string"
-    ) {
-      return {
-        sessionId: parsed.sessionId,
-        resource: parsed.resource,
-        ...(typeof parsed.isDetached === "boolean"
-          ? { isDetached: parsed.isDetached }
-          : {}),
-      };
+export function getSessionChatDragData(e: DragEvent): IDraggedSessionChat | undefined {
+    const raw = e.dataTransfer?.getData(SessionsDataTransfers.CHAT);
+    if (!raw) {
+        return undefined;
     }
-  } catch {
-    // ignore malformed payloads
-  }
-  return undefined;
+    try {
+        const parsed: unknown = JSON.parse(raw);
+        if (isRecord(parsed) && typeof parsed.sessionId === 'string' && typeof parsed.resource === 'string') {
+            return {
+                sessionId: parsed.sessionId,
+                resource: parsed.resource,
+                ...(typeof parsed.isDetached === 'boolean' ? { isDetached: parsed.isDetached } : {})
+            };
+        }
+    } catch {
+        // ignore malformed payloads
+    }
+    return undefined;
 }
 
 /**
@@ -201,21 +171,12 @@ export function getSessionChatDragData(
  * @param title The display title; whitespace is collapsed so the inserted
  * `#chat:<title>` token stays on a single line.
  */
-export function fillChatReferenceDragData(
-  e: DragEvent,
-  chatResource: URI,
-  clientResource: URI,
-  title: string,
-): void {
-  const collapsedTitle = title.replace(/\s+/g, " ").trim();
-  fillInChatReferenceDragData(
-    {
-      chatResource: chatResource.toString(),
-      clientResource: clientResource.toString(),
-      title: collapsedTitle,
-    },
-    e,
-  );
+export function fillChatReferenceDragData(e: DragEvent, chatResource: URI, clientResource: URI, title: string): void {
+    const collapsedTitle = title.replace(/\s+/g, ' ').trim();
+    fillInChatReferenceDragData(
+        { chatResource: chatResource.toString(), clientResource: clientResource.toString(), title: collapsedTitle },
+        e
+    );
 }
 
 /**
@@ -225,27 +186,17 @@ export function fillChatReferenceDragData(
  * the drag simply carries no reference.
  */
 export function fillSessionChatReferenceDragData(
-  e: DragEvent,
-  session: ISession,
-  chat: IChat,
-  sessionsProvidersService: ISessionsProvidersService,
+    e: DragEvent,
+    session: ISession,
+    chat: IChat,
+    sessionsProvidersService: ISessionsProvidersService
 ): void {
-  const provider = sessionsProvidersService.getProvider(
-    session.providerId,
-    session.sessionId,
-  );
-  const backendChatResource =
-    provider && isAgentHostProvider(provider)
-      ? provider.getBackendChatResource(chat.resource)
-      : undefined;
-  if (backendChatResource) {
-    fillChatReferenceDragData(
-      e,
-      backendChatResource,
-      chat.resource,
-      chat.title.get(),
-    );
-  }
+    const provider = sessionsProvidersService.getProvider(session.providerId, session.sessionId);
+    const backendChatResource =
+        provider && isAgentHostProvider(provider) ? provider.getBackendChatResource(chat.resource) : undefined;
+    if (backendChatResource) {
+        fillChatReferenceDragData(e, backendChatResource, chat.resource, chat.title.get());
+    }
 }
 
 /**
@@ -253,37 +204,33 @@ export function fillSessionChatReferenceDragData(
  * ended. Without a chat, the drag is of the session, which stands for the chat it shows. Returns whether it handled it.
  */
 export type SessionChatDragEndHandler = (
-  e: DragEvent,
-  offsetElement: HTMLElement,
-  session: ISession,
-  chat: URI | undefined,
-  name: string,
+    e: DragEvent,
+    offsetElement: HTMLElement,
+    session: ISession,
+    chat: URI | undefined,
+    name: string
 ) => Promise<boolean>;
 
 let sessionChatDragEndHandler: SessionChatDragEndHandler | undefined;
 
 /** Registers what handles the end of a chat's drag; there is one at a time. */
-export function registerSessionChatDragEndHandler(
-  handler: SessionChatDragEndHandler,
-): IDisposable {
-  sessionChatDragEndHandler = handler;
+export function registerSessionChatDragEndHandler(handler: SessionChatDragEndHandler): IDisposable {
+    sessionChatDragEndHandler = handler;
 
-  return toDisposable(() => {
-    if (sessionChatDragEndHandler === handler) {
-      sessionChatDragEndHandler = undefined;
-    }
-  });
+    return toDisposable(() => {
+        if (sessionChatDragEndHandler === handler) {
+            sessionChatDragEndHandler = undefined;
+        }
+    });
 }
 
 /** Called where a drag of a chat (or of a session, without `chat`), such as of its tab or its row in the sessions list, ends. */
 export function onDidEndSessionChatDrag(
-  e: DragEvent,
-  offsetElement: HTMLElement,
-  session: ISession,
-  chat: URI | undefined,
-  name: string,
+    e: DragEvent,
+    offsetElement: HTMLElement,
+    session: ISession,
+    chat: URI | undefined,
+    name: string
 ): void {
-  sessionChatDragEndHandler?.(e, offsetElement, session, chat, name).catch(
-    onUnexpectedError,
-  );
+    sessionChatDragEndHandler?.(e, offsetElement, session, chat, name).catch(onUnexpectedError);
 }

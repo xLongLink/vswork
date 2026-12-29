@@ -3,129 +3,111 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import * as nls from "@vswork/core/nls.js";
-import { Range } from "@vswork/editor/common/core/range.js";
-import {
-  Action2,
-  registerAction2,
-} from "@vswork/platform/actions/common/actions.js";
-import { Categories } from "@vswork/platform/action/common/actionCommonCategories.js";
-import { ITextMateTokenizationService } from "../../../services/textMate/browser/textMateTokenizationFeature.js";
-import { IModelService } from "@vswork/editor/common/services/model.js";
-import { IEditorService } from "../../../services/editor/common/editorService.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { generateUuid } from "@vswork/core/common/uuid.js";
-import { ICodeEditorService } from "@vswork/editor/browser/services/codeEditorService.js";
-import { ITextModel } from "@vswork/editor/common/model.js";
-import { Constants } from "@vswork/core/common/uint.js";
-import { IHostService } from "../../../services/host/browser/host.js";
-import { INativeWorkbenchEnvironmentService } from "../../../services/environment/electron-browser/environmentService.js";
-import { ILoggerService } from "@vswork/platform/log/common/log.js";
-import { joinPath } from "@vswork/core/common/resources.js";
-import { IFileService } from "@vswork/platform/files/common/files.js";
-import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { Constants } from '@vswork/core/common/uint.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import * as nls from '@vswork/core/nls.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILoggerService } from '@vswork/platform/log/common/log.js';
+
+import { IEditorService } from '../../../services/editor/common/editorService.js';
+import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
+import { IHostService } from '../../../services/host/browser/host.js';
+import { ITextMateTokenizationService } from '../../../services/textMate/browser/textMateTokenizationFeature.js';
 
 class StartDebugTextMate extends Action2 {
-  private static resource = URI.parse(`inmemory:///tm-log.txt`);
+    private static resource = URI.parse(`inmemory:///tm-log.txt`);
 
-  constructor() {
-    super({
-      id: "editor.action.startDebugTextMate",
-      title: nls.localize2(
-        "startDebugTextMate",
-        "Start TextMate Syntax Grammar Logging",
-      ),
-      category: Categories.Developer,
-      f1: true,
-    });
-  }
-
-  private _getOrCreateModel(modelService: IModelService): ITextModel {
-    const model = modelService.getModel(StartDebugTextMate.resource);
-    if (model) {
-      return model;
+    constructor() {
+        super({
+            id: 'editor.action.startDebugTextMate',
+            title: nls.localize2('startDebugTextMate', 'Start TextMate Syntax Grammar Logging'),
+            category: Categories.Developer,
+            f1: true
+        });
     }
-    return modelService.createModel("", null, StartDebugTextMate.resource);
-  }
 
-  private _append(model: ITextModel, str: string) {
-    const lineCount = model.getLineCount();
-    model.applyEdits([
-      {
-        range: new Range(
-          lineCount,
-          Constants.MAX_SAFE_SMALL_INTEGER,
-          lineCount,
-          Constants.MAX_SAFE_SMALL_INTEGER,
-        ),
-        text: str,
-      },
-    ]);
-  }
-
-  async run(accessor: ServicesAccessor) {
-    const textMateService = accessor.get(ITextMateTokenizationService);
-    const modelService = accessor.get(IModelService);
-    const editorService = accessor.get(IEditorService);
-    const codeEditorService = accessor.get(ICodeEditorService);
-    const hostService = accessor.get(IHostService);
-    const environmentService = accessor.get(INativeWorkbenchEnvironmentService);
-    const loggerService = accessor.get(ILoggerService);
-    const fileService = accessor.get(IFileService);
-
-    const pathInTemp = joinPath(
-      environmentService.tmpDir,
-      `vcode-tm-log-${generateUuid()}.txt`,
-    );
-    await fileService.createFile(pathInTemp);
-    const logger = loggerService.createLogger(pathInTemp, {
-      name: "debug textmate",
-    });
-    const model = this._getOrCreateModel(modelService);
-    const append = (str: string) => {
-      this._append(model, str + "\n");
-      scrollEditor();
-      logger.info(str);
-      Promise.resolve(logger.flush()).catch(onUnexpectedError);
-    };
-    await hostService.openWindow([{ fileUri: pathInTemp }], {
-      forceNewWindow: true,
-    });
-    const textEditorPane = await editorService.openEditor({
-      resource: model.uri,
-      options: { pinned: true },
-    });
-    if (!textEditorPane) {
-      return;
-    }
-    const scrollEditor = () => {
-      const editors = codeEditorService.listCodeEditors();
-      for (const editor of editors) {
-        if (editor.hasModel()) {
-          if (
-            editor.getModel().uri.toString() ===
-            StartDebugTextMate.resource.toString()
-          ) {
-            editor.revealLine(editor.getModel().getLineCount());
-          }
+    private _getOrCreateModel(modelService: IModelService): ITextModel {
+        const model = modelService.getModel(StartDebugTextMate.resource);
+        if (model) {
+            return model;
         }
-      }
-    };
+        return modelService.createModel('', null, StartDebugTextMate.resource);
+    }
 
-    append(`// Open the file you want to test to the side and watch here`);
-    append(`// Output mirrored at ${String(pathInTemp)}`);
+    private _append(model: ITextModel, str: string) {
+        const lineCount = model.getLineCount();
+        model.applyEdits([
+            {
+                range: new Range(
+                    lineCount,
+                    Constants.MAX_SAFE_SMALL_INTEGER,
+                    lineCount,
+                    Constants.MAX_SAFE_SMALL_INTEGER
+                ),
+                text: str
+            }
+        ]);
+    }
 
-    textMateService.startDebugMode(
-      (str) => {
-        this._append(model, str + "\n");
-        scrollEditor();
-        logger.info(str);
-        Promise.resolve(logger.flush()).catch(onUnexpectedError);
-      },
-      () => {},
-    );
-  }
+    async run(accessor: ServicesAccessor) {
+        const textMateService = accessor.get(ITextMateTokenizationService);
+        const modelService = accessor.get(IModelService);
+        const editorService = accessor.get(IEditorService);
+        const codeEditorService = accessor.get(ICodeEditorService);
+        const hostService = accessor.get(IHostService);
+        const environmentService = accessor.get(INativeWorkbenchEnvironmentService);
+        const loggerService = accessor.get(ILoggerService);
+        const fileService = accessor.get(IFileService);
+
+        const pathInTemp = joinPath(environmentService.tmpDir, `vcode-tm-log-${generateUuid()}.txt`);
+        await fileService.createFile(pathInTemp);
+        const logger = loggerService.createLogger(pathInTemp, { name: 'debug textmate' });
+        const model = this._getOrCreateModel(modelService);
+        const append = (str: string) => {
+            this._append(model, str + '\n');
+            scrollEditor();
+            logger.info(str);
+            Promise.resolve(logger.flush()).catch(onUnexpectedError);
+        };
+        await hostService.openWindow([{ fileUri: pathInTemp }], { forceNewWindow: true });
+        const textEditorPane = await editorService.openEditor({ resource: model.uri, options: { pinned: true } });
+        if (!textEditorPane) {
+            return;
+        }
+        const scrollEditor = () => {
+            const editors = codeEditorService.listCodeEditors();
+            for (const editor of editors) {
+                if (editor.hasModel()) {
+                    if (editor.getModel().uri.toString() === StartDebugTextMate.resource.toString()) {
+                        editor.revealLine(editor.getModel().getLineCount());
+                    }
+                }
+            }
+        };
+
+        append(`// Open the file you want to test to the side and watch here`);
+        append(`// Output mirrored at ${String(pathInTemp)}`);
+
+        textMateService.startDebugMode(
+            (str) => {
+                this._append(model, str + '\n');
+                scrollEditor();
+                logger.info(str);
+                Promise.resolve(logger.flush()).catch(onUnexpectedError);
+            },
+            () => {}
+        );
+    }
 }
 
 registerAction2(StartDebugTextMate);

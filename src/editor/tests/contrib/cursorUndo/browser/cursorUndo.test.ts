@@ -3,79 +3,59 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import {
-  CoreEditingCommands,
-  CoreNavigationCommands,
-} from "../../../../src/browser/coreCommands.js";
-import { Selection } from "../../../../src/common/core/selection.js";
-import { Handler } from "../../../../src/common/editorCommon.js";
-import {
-  CursorUndo,
-  CursorUndoRedoController,
-} from "../../../../src/contrib/cursorUndo/browser/cursorUndo.js";
-import { withTestCodeEditor } from "../../../browser/testCodeEditor.js";
+import assert from 'assert';
 
-suite("FindController", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  const cursorUndoAction = new CursorUndo();
+import { CoreEditingCommands, CoreNavigationCommands } from '../../../../src/browser/coreCommands.js';
+import { Selection } from '../../../../src/common/core/selection.js';
+import { Handler } from '../../../../src/common/editorCommon.js';
+import { CursorUndo, CursorUndoRedoController } from '../../../../src/contrib/cursorUndo/browser/cursorUndo.js';
+import { withTestCodeEditor } from '../../../browser/testCodeEditor.js';
 
-  test("issue #82535: Edge case with cursorUndo", () => {
-    withTestCodeEditor("", {}, (editor) => {
-      editor.registerAndInstantiateContribution(
-        CursorUndoRedoController.ID,
-        CursorUndoRedoController,
-      );
+suite('FindController', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-      // type hello
-      editor.trigger("test", Handler.Type, { text: "hello" });
+    const cursorUndoAction = new CursorUndo();
 
-      // press left
-      editor.runCommandSync(CoreNavigationCommands.CursorLeft, {});
+    test('issue #82535: Edge case with cursorUndo', () => {
+        withTestCodeEditor('', {}, (editor) => {
+            editor.registerAndInstantiateContribution(CursorUndoRedoController.ID, CursorUndoRedoController);
 
-      // press Delete
-      editor.runCommandSync(CoreEditingCommands.DeleteRight, {});
-      assert.deepStrictEqual(editor.getValue(), "hell");
-      assert.deepStrictEqual(editor.getSelections(), [
-        new Selection(1, 5, 1, 5),
-      ]);
+            // type hello
+            editor.trigger('test', Handler.Type, { text: 'hello' });
 
-      // press left
-      editor.runCommandSync(CoreNavigationCommands.CursorLeft, {});
-      assert.deepStrictEqual(editor.getSelections(), [
-        new Selection(1, 4, 1, 4),
-      ]);
+            // press left
+            editor.runCommandSync(CoreNavigationCommands.CursorLeft, {});
 
-      // press Ctrl+U
-      cursorUndoAction.run(null!, editor, {});
-      assert.deepStrictEqual(editor.getSelections(), [
-        new Selection(1, 5, 1, 5),
-      ]);
+            // press Delete
+            editor.runCommandSync(CoreEditingCommands.DeleteRight, {});
+            assert.deepStrictEqual(editor.getValue(), 'hell');
+            assert.deepStrictEqual(editor.getSelections(), [new Selection(1, 5, 1, 5)]);
+
+            // press left
+            editor.runCommandSync(CoreNavigationCommands.CursorLeft, {});
+            assert.deepStrictEqual(editor.getSelections(), [new Selection(1, 4, 1, 4)]);
+
+            // press Ctrl+U
+            cursorUndoAction.run(null!, editor, {});
+            assert.deepStrictEqual(editor.getSelections(), [new Selection(1, 5, 1, 5)]);
+        });
     });
-  });
 
-  test("issue #82535: Edge case with cursorUndo (reverse)", () => {
-    withTestCodeEditor("", {}, (editor) => {
-      editor.registerAndInstantiateContribution(
-        CursorUndoRedoController.ID,
-        CursorUndoRedoController,
-      );
+    test('issue #82535: Edge case with cursorUndo (reverse)', () => {
+        withTestCodeEditor('', {}, (editor) => {
+            editor.registerAndInstantiateContribution(CursorUndoRedoController.ID, CursorUndoRedoController);
 
-      // type hello
-      editor.trigger("test", Handler.Type, { text: "hell" });
-      editor.trigger("test", Handler.Type, { text: "o" });
-      assert.deepStrictEqual(editor.getValue(), "hello");
-      assert.deepStrictEqual(editor.getSelections(), [
-        new Selection(1, 6, 1, 6),
-      ]);
+            // type hello
+            editor.trigger('test', Handler.Type, { text: 'hell' });
+            editor.trigger('test', Handler.Type, { text: 'o' });
+            assert.deepStrictEqual(editor.getValue(), 'hello');
+            assert.deepStrictEqual(editor.getSelections(), [new Selection(1, 6, 1, 6)]);
 
-      // press Ctrl+U
-      cursorUndoAction.run(null!, editor, {});
-      assert.deepStrictEqual(editor.getSelections(), [
-        new Selection(1, 6, 1, 6),
-      ]);
+            // press Ctrl+U
+            cursorUndoAction.run(null!, editor, {});
+            assert.deepStrictEqual(editor.getSelections(), [new Selection(1, 6, 1, 6)]);
+        });
     });
-  });
 });

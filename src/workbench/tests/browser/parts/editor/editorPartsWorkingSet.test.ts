@@ -3,121 +3,103 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { mock } from "@vswork/core/tests/common/mock.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { IAuxiliaryWindowService } from "../../../../src/services/auxiliaryWindow/browser/auxiliaryWindowService.js";
-import { IEditorWorkingSet } from "../../../../src/services/editor/common/editorGroupsService.js";
-import {
-  createEditorParts,
-  workbenchInstantiationService,
-} from "../../workbenchTestServices.js";
+import assert from 'assert';
 
-suite("EditorParts - applying working set", () => {
-  const disposables = new DisposableStore();
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { mock } from '@vswork/core/tests/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  teardown(() => {
-    disposables.clear();
-  });
+import { IAuxiliaryWindowService } from '../../../../src/services/auxiliaryWindow/browser/auxiliaryWindowService.js';
+import { IEditorWorkingSet } from '../../../../src/services/editor/common/editorGroupsService.js';
+import { createEditorParts, workbenchInstantiationService } from '../../workbenchTestServices.js';
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('EditorParts - applying working set', () => {
+    const disposables = new DisposableStore();
 
-  async function createParts() {
-    const instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
-    instantiationService.stub(
-      IAuxiliaryWindowService,
-      new (class extends mock<IAuxiliaryWindowService>() {
-        override getWindow() {
-          return undefined;
-        }
-      })(),
-    );
-    return createEditorParts(instantiationService, disposables);
-  }
+    teardown(() => {
+        disposables.clear();
+    });
 
-  test("reports applying from the first apply start until the last overlapping apply completes", async () => {
-    const parts = await createParts();
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-    const changes: boolean[] = [];
-    disposables.add(
-      parts.onDidChangeApplyingWorkingSet((applying) => changes.push(applying)),
-    );
+    async function createParts() {
+        const instantiationService = workbenchInstantiationService(undefined, disposables);
+        instantiationService.stub(
+            IAuxiliaryWindowService,
+            new (class extends mock<IAuxiliaryWindowService>() {
+                override getWindow() {
+                    return undefined;
+                }
+            })()
+        );
+        return createEditorParts(instantiationService, disposables);
+    }
 
-    const first = parts.applyWorkingSet("empty");
-    const second = parts.applyWorkingSet("empty");
-    assert.deepStrictEqual(
-      { applying: parts.isApplyingWorkingSet, changes },
-      { applying: true, changes: [true] },
-    );
+    test('reports applying from the first apply start until the last overlapping apply completes', async () => {
+        const parts = await createParts();
 
-    await first;
-    await second;
-    assert.deepStrictEqual(
-      { applying: parts.isApplyingWorkingSet, changes },
-      { applying: false, changes: [true, false] },
-    );
-  });
+        const changes: boolean[] = [];
+        disposables.add(parts.onDidChangeApplyingWorkingSet((applying) => changes.push(applying)));
 
-  test("stays applying after the first overlapping apply completes while the second is pending", async () => {
-    const parts = await createParts();
+        const first = parts.applyWorkingSet('empty');
+        const second = parts.applyWorkingSet('empty');
+        assert.deepStrictEqual({ applying: parts.isApplyingWorkingSet, changes }, { applying: true, changes: [true] });
 
-    const pending: DeferredPromise<boolean>[] = [];
-    (
-      parts as unknown as { doApplyWorkingSet(): Promise<boolean> }
-    ).doApplyWorkingSet = () => {
-      const deferred = new DeferredPromise<boolean>();
-      pending.push(deferred);
-      return deferred.p;
-    };
+        await first;
+        await second;
+        assert.deepStrictEqual(
+            { applying: parts.isApplyingWorkingSet, changes },
+            { applying: false, changes: [true, false] }
+        );
+    });
 
-    const changes: boolean[] = [];
-    disposables.add(
-      parts.onDidChangeApplyingWorkingSet((applying) => changes.push(applying)),
-    );
+    test('stays applying after the first overlapping apply completes while the second is pending', async () => {
+        const parts = await createParts();
 
-    const first = parts.applyWorkingSet("empty");
-    const second = parts.applyWorkingSet("empty");
+        const pending: DeferredPromise<boolean>[] = [];
+        (parts as unknown as { doApplyWorkingSet(): Promise<boolean> }).doApplyWorkingSet = () => {
+            const deferred = new DeferredPromise<boolean>();
+            pending.push(deferred);
+            return deferred.p;
+        };
 
-    await pending[0].complete(true);
-    await first;
-    assert.deepStrictEqual(
-      { applying: parts.isApplyingWorkingSet, changes },
-      { applying: true, changes: [true] },
-    );
+        const changes: boolean[] = [];
+        disposables.add(parts.onDidChangeApplyingWorkingSet((applying) => changes.push(applying)));
 
-    await pending[1].complete(true);
-    await second;
-    assert.deepStrictEqual(
-      { applying: parts.isApplyingWorkingSet, changes },
-      { applying: false, changes: [true, false] },
-    );
-  });
+        const first = parts.applyWorkingSet('empty');
+        const second = parts.applyWorkingSet('empty');
 
-  test("resets applying when the apply rejects", async () => {
-    const parts = await createParts();
+        await pending[0].complete(true);
+        await first;
+        assert.deepStrictEqual({ applying: parts.isApplyingWorkingSet, changes }, { applying: true, changes: [true] });
 
-    const changes: boolean[] = [];
-    disposables.add(
-      parts.onDidChangeApplyingWorkingSet((applying) => changes.push(applying)),
-    );
+        await pending[1].complete(true);
+        await second;
+        assert.deepStrictEqual(
+            { applying: parts.isApplyingWorkingSet, changes },
+            { applying: false, changes: [true, false] }
+        );
+    });
 
-    parts.saveWorkingSet("saved");
-    const failing: IEditorWorkingSet = {
-      get id(): string {
-        throw new Error("boom");
-      },
-      name: "failing",
-    };
-    await assert.rejects(() => parts.applyWorkingSet(failing), /boom/);
+    test('resets applying when the apply rejects', async () => {
+        const parts = await createParts();
 
-    assert.deepStrictEqual(
-      { applying: parts.isApplyingWorkingSet, changes },
-      { applying: false, changes: [true, false] },
-    );
-  });
+        const changes: boolean[] = [];
+        disposables.add(parts.onDidChangeApplyingWorkingSet((applying) => changes.push(applying)));
+
+        parts.saveWorkingSet('saved');
+        const failing: IEditorWorkingSet = {
+            get id(): string {
+                throw new Error('boom');
+            },
+            name: 'failing'
+        };
+        await assert.rejects(() => parts.applyWorkingSet(failing), /boom/);
+
+        assert.deepStrictEqual(
+            { applying: parts.isApplyingWorkingSet, changes },
+            { applying: false, changes: [true, false] }
+        );
+    });
 });

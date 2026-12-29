@@ -4,16 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  vBoolean,
-  vEnum,
-  vLiteral,
-  vNumber,
-  vObj,
-  vOptionalProp,
-  vString,
-  vUnion,
-} from "@vswork/core/common/validation.js";
-import type { RemoteAgentHostLocationPreference } from "./remoteAgentHostLocationPreference.js";
+    vBoolean,
+    vEnum,
+    vLiteral,
+    vNumber,
+    vObj,
+    vOptionalProp,
+    vString,
+    vUnion
+} from '@vswork/core/common/validation.js';
+
+import type { RemoteAgentHostLocationPreference } from './remoteAgentHostLocationPreference.js';
 
 /**
  * Schema version for the shared local agent-host endpoint registry under
@@ -39,7 +40,7 @@ export const AGENT_HOST_ENDPOINT_REGISTRY_SCHEMA_VERSION = 2;
  * ownership/default-selection policy on the client; it is not by itself a
  * measure of trust or of registry identity (see {@link IAgentHostEndpointIdentity}).
  */
-export type AgentHostServerType = "editor" | "standalone";
+export type AgentHostServerType = 'editor' | 'standalone';
 
 /**
  * How to physically connect to an endpoint. Editor endpoints are always a
@@ -47,8 +48,8 @@ export type AgentHostServerType = "editor" | "standalone";
  * currently only ever publishes a TCP endpoint.
  */
 export type AgentHostEndpointAddress =
-  | { readonly type: "socket"; readonly path: string }
-  | { readonly type: "tcp"; readonly host: string; readonly port: number };
+    | { readonly type: 'socket'; readonly path: string }
+    | { readonly type: 'tcp'; readonly host: string; readonly port: number };
 
 /**
  * One entry of the shared local agent-host endpoint registry. Each live
@@ -57,21 +58,21 @@ export type AgentHostEndpointAddress =
  * `code agent endpoints` SSH inventory) instead carries a JSON array of them.
  */
 export interface IAgentHostEndpointMetadata {
-  readonly schemaVersion: typeof AGENT_HOST_ENDPOINT_REGISTRY_SCHEMA_VERSION;
-  readonly type: AgentHostServerType;
-  readonly pid: number;
-  readonly instanceId: string;
-  readonly protocolVersion: string;
-  readonly connectionToken: string;
-  readonly endpoint: AgentHostEndpointAddress;
-  readonly quality?: string;
-  readonly tunnelName?: string;
-  /**
-   * Set while scheduled Automations are the only reason this host stays
-   * alive and it is the only host in the registry. A starting VS Code
-   * server replaces such a host instead of sharing it.
-   */
-  readonly automationOnly?: true;
+    readonly schemaVersion: typeof AGENT_HOST_ENDPOINT_REGISTRY_SCHEMA_VERSION;
+    readonly type: AgentHostServerType;
+    readonly pid: number;
+    readonly instanceId: string;
+    readonly protocolVersion: string;
+    readonly connectionToken: string;
+    readonly endpoint: AgentHostEndpointAddress;
+    readonly quality?: string;
+    readonly tunnelName?: string;
+    /**
+     * Set while scheduled Automations are the only reason this host stays
+     * alive and it is the only host in the registry. A starting VS Code
+     * server replaces such a host instead of sharing it.
+     */
+    readonly automationOnly?: true;
 }
 
 /**
@@ -81,27 +82,27 @@ export interface IAgentHostEndpointMetadata {
  * is not a safe key because operating systems recycle PIDs.
  */
 export interface IAgentHostEndpointIdentity {
-  readonly type: AgentHostServerType;
-  readonly pid: number;
-  readonly instanceId: string;
+    readonly type: AgentHostServerType;
+    readonly pid: number;
+    readonly instanceId: string;
 }
 
 const endpointAddressValidator = vUnion(
-  vObj({ type: vLiteral("socket"), path: vString() }),
-  vObj({ type: vLiteral("tcp"), host: vString(), port: vNumber() }),
+    vObj({ type: vLiteral('socket'), path: vString() }),
+    vObj({ type: vLiteral('tcp'), host: vString(), port: vNumber() })
 );
 
 const entryValidator = vObj({
-  schemaVersion: vNumber(),
-  type: vEnum("editor", "standalone"),
-  pid: vNumber(),
-  instanceId: vString(),
-  protocolVersion: vString(),
-  connectionToken: vString(),
-  endpoint: endpointAddressValidator,
-  quality: vOptionalProp(vString()),
-  tunnelName: vOptionalProp(vString()),
-  automationOnly: vOptionalProp(vBoolean()),
+    schemaVersion: vNumber(),
+    type: vEnum('editor', 'standalone'),
+    pid: vNumber(),
+    instanceId: vString(),
+    protocolVersion: vString(),
+    connectionToken: vString(),
+    endpoint: endpointAddressValidator,
+    quality: vOptionalProp(vString()),
+    tunnelName: vOptionalProp(vString()),
+    automationOnly: vOptionalProp(vBoolean())
 });
 
 /**
@@ -109,43 +110,39 @@ const entryValidator = vObj({
  * `undefined` if it is malformed or its `schemaVersion` is not the one this
  * build understands. Every field is treated as untrusted input.
  */
-export function parseAgentHostEndpointMetadataEntry(
-  raw: unknown,
-): IAgentHostEndpointMetadata | undefined {
-  const { content, error } = entryValidator.validate(raw);
-  if (error) {
-    return undefined;
-  }
-  if (content.schemaVersion !== AGENT_HOST_ENDPOINT_REGISTRY_SCHEMA_VERSION) {
-    // Unsupported (older/newer) schema version: ignore rather than reject
-    // the whole registry, so a foreign writer's entry cannot hide every
-    // other live writer's endpoint.
-    return undefined;
-  }
-  if (!Number.isSafeInteger(content.pid) || content.pid <= 0) {
-    return undefined;
-  }
-  if (
-    content.endpoint.type === "tcp" &&
-    (!Number.isSafeInteger(content.endpoint.port) ||
-      content.endpoint.port <= 0 ||
-      content.endpoint.port > 65535)
-  ) {
-    return undefined;
-  }
+export function parseAgentHostEndpointMetadataEntry(raw: unknown): IAgentHostEndpointMetadata | undefined {
+    const { content, error } = entryValidator.validate(raw);
+    if (error) {
+        return undefined;
+    }
+    if (content.schemaVersion !== AGENT_HOST_ENDPOINT_REGISTRY_SCHEMA_VERSION) {
+        // Unsupported (older/newer) schema version: ignore rather than reject
+        // the whole registry, so a foreign writer's entry cannot hide every
+        // other live writer's endpoint.
+        return undefined;
+    }
+    if (!Number.isSafeInteger(content.pid) || content.pid <= 0) {
+        return undefined;
+    }
+    if (
+        content.endpoint.type === 'tcp' &&
+        (!Number.isSafeInteger(content.endpoint.port) || content.endpoint.port <= 0 || content.endpoint.port > 65535)
+    ) {
+        return undefined;
+    }
 
-  return {
-    schemaVersion: AGENT_HOST_ENDPOINT_REGISTRY_SCHEMA_VERSION,
-    type: content.type,
-    pid: content.pid,
-    instanceId: content.instanceId,
-    protocolVersion: content.protocolVersion,
-    connectionToken: content.connectionToken,
-    endpoint: content.endpoint,
-    quality: content.quality,
-    tunnelName: content.tunnelName,
-    ...(content.automationOnly === true ? { automationOnly: true } : {}),
-  };
+    return {
+        schemaVersion: AGENT_HOST_ENDPOINT_REGISTRY_SCHEMA_VERSION,
+        type: content.type,
+        pid: content.pid,
+        instanceId: content.instanceId,
+        protocolVersion: content.protocolVersion,
+        connectionToken: content.connectionToken,
+        endpoint: content.endpoint,
+        quality: content.quality,
+        tunnelName: content.tunnelName,
+        ...(content.automationOnly === true ? { automationOnly: true } : {})
+    };
 }
 
 /**
@@ -155,20 +152,18 @@ export function parseAgentHostEndpointMetadataEntry(
  * an unsupported `schemaVersion` are dropped rather than failing the entire
  * read. A non-array top-level value yields an empty registry.
  */
-export function parseAgentHostEndpointRegistry(
-  raw: unknown,
-): IAgentHostEndpointMetadata[] {
-  if (!Array.isArray(raw)) {
-    return [];
-  }
-  const entries: IAgentHostEndpointMetadata[] = [];
-  for (const item of raw) {
-    const entry = parseAgentHostEndpointMetadataEntry(item);
-    if (entry) {
-      entries.push(entry);
+export function parseAgentHostEndpointRegistry(raw: unknown): IAgentHostEndpointMetadata[] {
+    if (!Array.isArray(raw)) {
+        return [];
     }
-  }
-  return entries;
+    const entries: IAgentHostEndpointMetadata[] = [];
+    for (const item of raw) {
+        const entry = parseAgentHostEndpointMetadataEntry(item);
+        if (entry) {
+            entries.push(entry);
+        }
+    }
+    return entries;
 }
 
 /**
@@ -178,36 +173,28 @@ export function parseAgentHostEndpointRegistry(
  * window. The `protocolVersion` of entries published by the CLI is a fixed
  * placeholder, so protocol compatibility is left to the connection handshake.
  */
-export function isShareableAgentHostEndpoint(
-  entry: IAgentHostEndpointMetadata,
-  quality: string | undefined,
-): boolean {
-  return (
-    entry.type === "standalone" &&
-    (!entry.quality || !quality || entry.quality === quality)
-  );
+export function isShareableAgentHostEndpoint(entry: IAgentHostEndpointMetadata, quality: string | undefined): boolean {
+    return entry.type === 'standalone' && (!entry.quality || !quality || entry.quality === quality);
 }
 
 /** Selects the first matching endpoint in the newest-first order produced by registry readers and `code agent endpoints`. */
 export function selectAgentHostEndpoint(
-  entries: readonly IAgentHostEndpointMetadata[],
-  quality: string | undefined,
-  preference: RemoteAgentHostLocationPreference | undefined,
+    entries: readonly IAgentHostEndpointMetadata[],
+    quality: string | undefined,
+    preference: RemoteAgentHostLocationPreference | undefined
 ): IAgentHostEndpointMetadata | undefined {
-  if (preference === "editor") {
-    const editor = entries.find((entry) => entry.type === "editor");
-    if (editor) {
-      return editor;
+    if (preference === 'editor') {
+        const editor = entries.find((entry) => entry.type === 'editor');
+        if (editor) {
+            return editor;
+        }
     }
-  }
-  return entries.find((entry) => isShareableAgentHostEndpoint(entry, quality));
+    return entries.find((entry) => isShareableAgentHostEndpoint(entry, quality));
 }
 
 /** Stable string key for `(type, pid, instanceId)`, suitable for use as a Map key. */
-export function getAgentHostEndpointIdentityKey(
-  identity: IAgentHostEndpointIdentity,
-): string {
-  return `${identity.type}:${identity.pid}:${identity.instanceId}`;
+export function getAgentHostEndpointIdentityKey(identity: IAgentHostEndpointIdentity): string {
+    return `${identity.type}:${identity.pid}:${identity.instanceId}`;
 }
 
 /**
@@ -216,17 +203,12 @@ export function getAgentHostEndpointIdentityKey(
  * encoding is shared byte-for-byte with the Rust CLI; it MUST NOT change without
  * a coordinated update on both sides.
  */
-export function getAgentHostEndpointIdentityHashInput(
-  identity: IAgentHostEndpointIdentity,
-): string {
-  return `${identity.type}\0${identity.pid}\0${identity.instanceId}`;
+export function getAgentHostEndpointIdentityHashInput(identity: IAgentHostEndpointIdentity): string {
+    return `${identity.type}\0${identity.pid}\0${identity.instanceId}`;
 }
 
-export function isSameAgentHostEndpointIdentity(
-  a: IAgentHostEndpointIdentity,
-  b: IAgentHostEndpointIdentity,
-): boolean {
-  return a.type === b.type && a.pid === b.pid && a.instanceId === b.instanceId;
+export function isSameAgentHostEndpointIdentity(a: IAgentHostEndpointIdentity, b: IAgentHostEndpointIdentity): boolean {
+    return a.type === b.type && a.pid === b.pid && a.instanceId === b.instanceId;
 }
 
 /**
@@ -237,11 +219,11 @@ export function isSameAgentHostEndpointIdentity(
  * recently written copy.
  */
 export function dedupeAgentHostEndpointMetadata(
-  entries: readonly IAgentHostEndpointMetadata[],
+    entries: readonly IAgentHostEndpointMetadata[]
 ): IAgentHostEndpointMetadata[] {
-  const byIdentity = new Map<string, IAgentHostEndpointMetadata>();
-  for (const entry of entries) {
-    byIdentity.set(getAgentHostEndpointIdentityKey(entry), entry);
-  }
-  return [...byIdentity.values()];
+    const byIdentity = new Map<string, IAgentHostEndpointMetadata>();
+    for (const entry of entries) {
+        byIdentity.set(getAgentHostEndpointIdentityKey(entry), entry);
+    }
+    return [...byIdentity.values()];
 }

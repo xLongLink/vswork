@@ -3,195 +3,182 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { mock } from "@vswork/core/tests/common/mock.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { Position } from "../../../../src/common/core/position.js";
-import { Range } from "../../../../src/common/core/range.js";
+import assert from 'assert';
+
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { mock } from '@vswork/core/tests/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { TestInstantiationService } from '@vswork/platform/tests/instantiation/common/instantiationServiceMock.js';
+
+import { Position } from '../../../../src/common/core/position.js';
+import { Range } from '../../../../src/common/core/range.js';
 import {
-  CompletionContext,
-  CompletionItem,
-  CompletionItemKind,
-  CompletionItemProvider,
-  CompletionList,
-  InlineCompletionContext,
-  InlineCompletionTriggerKind,
-  ProviderResult,
-} from "../../../../src/common/languages.js";
-import { ITextModel } from "../../../../src/common/model.js";
-import { TextModel } from "../../../../src/common/model/textModel.js";
-import { ILanguageFeaturesService } from "../../../../src/common/services/languageFeatures.js";
-import { SuggestInlineCompletions } from "../../../../src/contrib/suggest/browser/suggestInlineCompletions.js";
-import { ISuggestMemoryService } from "../../../../src/contrib/suggest/browser/suggestMemory.js";
+    CompletionContext,
+    CompletionItem,
+    CompletionItemKind,
+    CompletionItemProvider,
+    CompletionList,
+    InlineCompletionContext,
+    InlineCompletionTriggerKind,
+    ProviderResult
+} from '../../../../src/common/languages.js';
+import { ITextModel } from '../../../../src/common/model.js';
+import { TextModel } from '../../../../src/common/model/textModel.js';
+import { ILanguageFeaturesService } from '../../../../src/common/services/languageFeatures.js';
+import { SuggestInlineCompletions } from '../../../../src/contrib/suggest/browser/suggestInlineCompletions.js';
+import { ISuggestMemoryService } from '../../../../src/contrib/suggest/browser/suggestMemory.js';
 import {
-  createCodeEditorServices,
-  instantiateTestCodeEditor,
-  ITestCodeEditor,
-} from "../../../browser/testCodeEditor.js";
-import { createTextModel } from "../../../common/testTextModel.js";
-import { ServiceCollection } from "@vswork/platform/instantiation/common/serviceCollection.js";
-import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
-import { generateUuid } from "@vswork/core/common/uuid.js";
+    createCodeEditorServices,
+    instantiateTestCodeEditor,
+    ITestCodeEditor
+} from '../../../browser/testCodeEditor.js';
+import { createTextModel } from '../../../common/testTextModel.js';
 
-suite("Suggest Inline Completions", function () {
-  const disposables = new DisposableStore();
-  const services = new ServiceCollection([
-    ISuggestMemoryService,
-    new (class extends mock<ISuggestMemoryService>() {
-      override select(): number {
-        return 0;
-      }
-    })(),
-  ]);
-
-  let insta: TestInstantiationService;
-  let model: TextModel;
-  let editor: ITestCodeEditor;
-
-  setup(function () {
-    insta = createCodeEditorServices(disposables, services);
-    model = createTextModel(
-      "he",
-      undefined,
-      undefined,
-      URI.from({ scheme: "foo", path: "foo.bar" }),
-    );
-    editor = instantiateTestCodeEditor(insta, model);
-    editor.updateOptions({
-      quickSuggestions: {
-        comments: "inline",
-        strings: "inline",
-        other: "inline",
-      },
-    });
-
-    insta.invokeFunction((accessor) => {
-      disposables.add(
-        accessor.get(ILanguageFeaturesService).completionProvider.register(
-          { pattern: "*.bar", scheme: "foo" },
-          new (class implements CompletionItemProvider {
-            _debugDisplayName = "test";
-
-            triggerCharacters?: string[] | undefined;
-
-            provideCompletionItems(
-              model: ITextModel,
-              position: Position,
-              _context: CompletionContext,
-              _token: CancellationToken,
-            ): ProviderResult<CompletionList> {
-              const word = model.getWordUntilPosition(position);
-              const range = new Range(
-                position.lineNumber,
-                word.startColumn,
-                position.lineNumber,
-                word.endColumn,
-              );
-
-              const suggestions: CompletionItem[] = [];
-              suggestions.push({
-                insertText: "hello",
-                label: "hello",
-                range,
-                kind: CompletionItemKind.Class,
-              });
-              suggestions.push({
-                insertText: "hell",
-                label: "hell",
-                range,
-                kind: CompletionItemKind.Class,
-              });
-              suggestions.push({
-                insertText: "hey",
-                label: "hey",
-                range,
-                kind: CompletionItemKind.Snippet,
-              });
-              return { suggestions };
+suite('Suggest Inline Completions', function () {
+    const disposables = new DisposableStore();
+    const services = new ServiceCollection([
+        ISuggestMemoryService,
+        new (class extends mock<ISuggestMemoryService>() {
+            override select(): number {
+                return 0;
             }
-          })(),
-        ),
-      );
+        })()
+    ]);
+
+    let insta: TestInstantiationService;
+    let model: TextModel;
+    let editor: ITestCodeEditor;
+
+    setup(function () {
+        insta = createCodeEditorServices(disposables, services);
+        model = createTextModel('he', undefined, undefined, URI.from({ scheme: 'foo', path: 'foo.bar' }));
+        editor = instantiateTestCodeEditor(insta, model);
+        editor.updateOptions({ quickSuggestions: { comments: 'inline', strings: 'inline', other: 'inline' } });
+
+        insta.invokeFunction((accessor) => {
+            disposables.add(
+                accessor.get(ILanguageFeaturesService).completionProvider.register(
+                    { pattern: '*.bar', scheme: 'foo' },
+                    new (class implements CompletionItemProvider {
+                        _debugDisplayName = 'test';
+
+                        triggerCharacters?: string[] | undefined;
+
+                        provideCompletionItems(
+                            model: ITextModel,
+                            position: Position,
+                            _context: CompletionContext,
+                            _token: CancellationToken
+                        ): ProviderResult<CompletionList> {
+                            const word = model.getWordUntilPosition(position);
+                            const range = new Range(
+                                position.lineNumber,
+                                word.startColumn,
+                                position.lineNumber,
+                                word.endColumn
+                            );
+
+                            const suggestions: CompletionItem[] = [];
+                            suggestions.push({
+                                insertText: 'hello',
+                                label: 'hello',
+                                range,
+                                kind: CompletionItemKind.Class
+                            });
+                            suggestions.push({
+                                insertText: 'hell',
+                                label: 'hell',
+                                range,
+                                kind: CompletionItemKind.Class
+                            });
+                            suggestions.push({
+                                insertText: 'hey',
+                                label: 'hey',
+                                range,
+                                kind: CompletionItemKind.Snippet
+                            });
+                            return { suggestions };
+                        }
+                    })()
+                )
+            );
+        });
     });
-  });
 
-  teardown(function () {
-    disposables.clear();
-    model.dispose();
-    editor.dispose();
-  });
+    teardown(function () {
+        disposables.clear();
+        model.dispose();
+        editor.dispose();
+    });
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  const context: InlineCompletionContext = {
-    triggerKind: InlineCompletionTriggerKind.Explicit,
-    selectedSuggestionInfo: undefined,
-    includeInlineCompletions: true,
-    includeInlineEdits: false,
-    requestUuid: generateUuid(),
-    requestIssuedDateTime: 0,
-    earliestShownDateTime: 0,
-  };
+    const context: InlineCompletionContext = {
+        triggerKind: InlineCompletionTriggerKind.Explicit,
+        selectedSuggestionInfo: undefined,
+        includeInlineCompletions: true,
+        includeInlineEdits: false,
+        requestUuid: generateUuid(),
+        requestIssuedDateTime: 0,
+        earliestShownDateTime: 0
+    };
 
-  test("Aggressive inline completions when typing within line #146948", async function () {
-    const completions: SuggestInlineCompletions = disposables.add(
-      insta.createInstance(SuggestInlineCompletions),
-    );
+    test('Aggressive inline completions when typing within line #146948', async function () {
+        const completions: SuggestInlineCompletions = disposables.add(insta.createInstance(SuggestInlineCompletions));
 
-    {
-      // (1,3), end of word -> suggestions
-      const result = await completions.provideInlineCompletions(
-        model,
-        new Position(1, 3),
-        context,
-        CancellationToken.None,
-      );
-      assert.strictEqual(result?.items.length, 3);
-      completions.disposeInlineCompletions(result);
-    }
-    {
-      // (1,2), middle of word -> NO suggestions
-      const result = await completions.provideInlineCompletions(
-        model,
-        new Position(1, 2),
-        context,
-        CancellationToken.None,
-      );
-      assert.ok(result === undefined);
-    }
-  });
+        {
+            // (1,3), end of word -> suggestions
+            const result = await completions.provideInlineCompletions(
+                model,
+                new Position(1, 3),
+                context,
+                CancellationToken.None
+            );
+            assert.strictEqual(result?.items.length, 3);
+            completions.disposeInlineCompletions(result);
+        }
+        {
+            // (1,2), middle of word -> NO suggestions
+            const result = await completions.provideInlineCompletions(
+                model,
+                new Position(1, 2),
+                context,
+                CancellationToken.None
+            );
+            assert.ok(result === undefined);
+        }
+    });
 
-  test("Snippets show in inline suggestions even though they are turned off #175190", async function () {
-    const completions: SuggestInlineCompletions = disposables.add(
-      insta.createInstance(SuggestInlineCompletions),
-    );
+    test('Snippets show in inline suggestions even though they are turned off #175190', async function () {
+        const completions: SuggestInlineCompletions = disposables.add(insta.createInstance(SuggestInlineCompletions));
 
-    {
-      // unfiltered
-      const result = await completions.provideInlineCompletions(
-        model,
-        new Position(1, 3),
-        context,
-        CancellationToken.None,
-      );
-      assert.strictEqual(result?.items.length, 3);
-      completions.disposeInlineCompletions(result);
-    }
+        {
+            // unfiltered
+            const result = await completions.provideInlineCompletions(
+                model,
+                new Position(1, 3),
+                context,
+                CancellationToken.None
+            );
+            assert.strictEqual(result?.items.length, 3);
+            completions.disposeInlineCompletions(result);
+        }
 
-    {
-      // filtered
-      editor.updateOptions({ suggest: { showSnippets: false } });
-      const result = await completions.provideInlineCompletions(
-        model,
-        new Position(1, 3),
-        context,
-        CancellationToken.None,
-      );
-      assert.strictEqual(result?.items.length, 2);
-      completions.disposeInlineCompletions(result);
-    }
-  });
+        {
+            // filtered
+            editor.updateOptions({ suggest: { showSnippets: false } });
+            const result = await completions.provideInlineCompletions(
+                model,
+                new Position(1, 3),
+                context,
+                CancellationToken.None
+            );
+            assert.strictEqual(result?.items.length, 2);
+            completions.disposeInlineCompletions(result);
+        }
+    });
 });

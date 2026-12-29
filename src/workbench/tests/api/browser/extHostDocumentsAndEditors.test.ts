@@ -3,57 +3,54 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { URI } from "@vswork/core/common/uri.js";
-import { ExtHostDocumentsAndEditors } from "../../../src/api/common/extHostDocumentsAndEditors.js";
-import { TestRPCProtocol } from "../common/testRPCProtocol.js";
-import { NullLogService } from "@vswork/platform/log/common/log.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import assert from 'assert';
 
-suite("ExtHostDocumentsAndEditors", () => {
-  let editors: ExtHostDocumentsAndEditors;
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 
-  setup(function () {
-    editors = new ExtHostDocumentsAndEditors(
-      new TestRPCProtocol(),
-      new NullLogService(),
-    );
-  });
+import { ExtHostDocumentsAndEditors } from '../../../src/api/common/extHostDocumentsAndEditors.js';
+import { TestRPCProtocol } from '../common/testRPCProtocol.js';
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('ExtHostDocumentsAndEditors', () => {
+    let editors: ExtHostDocumentsAndEditors;
 
-  test("The value of TextDocument.isClosed is incorrect when a text document is closed, #27949", () => {
-    editors.$acceptDocumentsAndEditorsDelta({
-      addedDocuments: [
-        {
-          EOL: "\n",
-          isDirty: true,
-          languageId: "fooLang",
-          uri: URI.parse("foo:bar"),
-          versionId: 1,
-          lines: ["first", "second"],
-          encoding: "utf8",
-        },
-      ],
+    setup(function () {
+        editors = new ExtHostDocumentsAndEditors(new TestRPCProtocol(), new NullLogService());
     });
 
-    return new Promise((resolve, reject) => {
-      const d = editors.onDidRemoveDocuments((e) => {
-        try {
-          for (const data of e) {
-            assert.strictEqual(data.document.isClosed, true);
-          }
-          resolve(undefined);
-        } catch (e) {
-          reject(e instanceof Error ? e : new Error(String(e)));
-        } finally {
-          d.dispose();
-        }
-      });
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-      editors.$acceptDocumentsAndEditorsDelta({
-        removedDocuments: [URI.parse("foo:bar")],
-      });
+    test('The value of TextDocument.isClosed is incorrect when a text document is closed, #27949', () => {
+        editors.$acceptDocumentsAndEditorsDelta({
+            addedDocuments: [
+                {
+                    EOL: '\n',
+                    isDirty: true,
+                    languageId: 'fooLang',
+                    uri: URI.parse('foo:bar'),
+                    versionId: 1,
+                    lines: ['first', 'second'],
+                    encoding: 'utf8'
+                }
+            ]
+        });
+
+        return new Promise((resolve, reject) => {
+            const d = editors.onDidRemoveDocuments((e) => {
+                try {
+                    for (const data of e) {
+                        assert.strictEqual(data.document.isClosed, true);
+                    }
+                    resolve(undefined);
+                } catch (e) {
+                    reject(e instanceof Error ? e : new Error(String(e)));
+                } finally {
+                    d.dispose();
+                }
+            });
+
+            editors.$acceptDocumentsAndEditorsDelta({ removedDocuments: [URI.parse('foo:bar')] });
+        });
     });
-  });
 });

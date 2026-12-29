@@ -2,64 +2,56 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import assert from "assert";
-import { getMarks } from "@vswork/core/common/performance.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import {
-  ChatPerfMark,
-  clearChatMarks,
-  markChat,
-} from "../../../../src/contrib/chat/common/chatPerf.js";
+import assert from 'assert';
 
-suite("chatPerf", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { getMarks } from '@vswork/core/common/performance.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  let sessionResource: URI;
+import { ChatPerfMark, clearChatMarks, markChat } from '../../../../src/contrib/chat/common/chatPerf.js';
 
-  setup(() => {
-    sessionResource = URI.parse(`test://session/${Date.now()}`);
-  });
+suite('chatPerf', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  teardown(() => {
-    clearChatMarks(sessionResource);
-  });
+    let sessionResource: URI;
 
-  test("markChat emits a mark with the expected prefix", () => {
-    markChat(sessionResource, ChatPerfMark.RequestStart);
+    setup(() => {
+        sessionResource = URI.parse(`test://session/${Date.now()}`);
+    });
 
-    const marks = getMarks().filter((m) =>
-      m.name.includes(sessionResource.toString()),
-    );
-    assert.strictEqual(marks.length, 1);
-    assert.ok(marks[0].name.startsWith("code/chat/"));
-    assert.ok(marks[0].name.endsWith("/request/start"));
-  });
+    teardown(() => {
+        clearChatMarks(sessionResource);
+    });
 
-  test("clearChatMarks removes all marks for the session", () => {
-    markChat(sessionResource, ChatPerfMark.RequestStart);
-    markChat(sessionResource, ChatPerfMark.FirstToken);
+    test('markChat emits a mark with the expected prefix', () => {
+        markChat(sessionResource, ChatPerfMark.RequestStart);
 
-    clearChatMarks(sessionResource);
+        const marks = getMarks().filter((m) => m.name.includes(sessionResource.toString()));
+        assert.strictEqual(marks.length, 1);
+        assert.ok(marks[0].name.startsWith('code/chat/'));
+        assert.ok(marks[0].name.endsWith('/request/start'));
+    });
 
-    const marks = getMarks().filter((m) =>
-      m.name.includes(sessionResource.toString()),
-    );
-    assert.strictEqual(marks.length, 0);
-  });
+    test('clearChatMarks removes all marks for the session', () => {
+        markChat(sessionResource, ChatPerfMark.RequestStart);
+        markChat(sessionResource, ChatPerfMark.FirstToken);
 
-  test("clearChatMarks does not affect marks from a different session", () => {
-    const otherSession = URI.parse(`test://session/other-${Date.now()}`);
-    markChat(sessionResource, ChatPerfMark.RequestStart);
-    markChat(otherSession, ChatPerfMark.FirstToken);
+        clearChatMarks(sessionResource);
 
-    clearChatMarks(sessionResource);
+        const marks = getMarks().filter((m) => m.name.includes(sessionResource.toString()));
+        assert.strictEqual(marks.length, 0);
+    });
 
-    const remaining = getMarks().filter((m) =>
-      m.name.includes(otherSession.toString()),
-    );
-    assert.strictEqual(remaining.length, 1);
+    test('clearChatMarks does not affect marks from a different session', () => {
+        const otherSession = URI.parse(`test://session/other-${Date.now()}`);
+        markChat(sessionResource, ChatPerfMark.RequestStart);
+        markChat(otherSession, ChatPerfMark.FirstToken);
 
-    clearChatMarks(otherSession);
-  });
+        clearChatMarks(sessionResource);
+
+        const remaining = getMarks().filter((m) => m.name.includes(otherSession.toString()));
+        assert.strictEqual(remaining.length, 1);
+
+        clearChatMarks(otherSession);
+    });
 });

@@ -3,80 +3,66 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from "@vswork/core/nls.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
-import { ChatContextKeys } from "../../../chat/common/actions/chatContextKeys.js";
-import { createBrowserWelcome } from "../../browser/browserWelcome.js";
-import { IBrowserViewModel } from "../../common/browserView.js";
-import { BrowserEditorInput } from "../../common/browserEditorInput.js";
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+
+import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
+import { createBrowserWelcome } from '../../browser/browserWelcome.js';
+import { BrowserEditorInput } from '../../common/browserEditorInput.js';
+import { IBrowserViewModel } from '../../common/browserView.js';
 import {
-  BrowserEditor,
-  BrowserEditorContribution,
-  BrowserWidgetLocation,
-  IBrowserEditorWidget,
-} from "../browserEditor.js";
+    BrowserEditor,
+    BrowserEditorContribution,
+    BrowserWidgetLocation,
+    IBrowserEditorWidget
+} from '../browserEditor.js';
 
 /**
  * Welcome placeholder shown in the content area when no URL is loaded; hides
  * as soon as a URL appears and reappears when it's cleared.
  */
 export class BrowserWelcomeFeature extends BrowserEditorContribution {
-  private readonly _container: HTMLElement;
-  private readonly _widget: IBrowserEditorWidget;
+    private readonly _container: HTMLElement;
+    private readonly _widget: IBrowserEditorWidget;
 
-  constructor(
-    editor: BrowserEditor,
-    @IContextKeyService contextKeyService: IContextKeyService,
-  ) {
-    super(editor);
+    constructor(editor: BrowserEditor, @IContextKeyService contextKeyService: IContextKeyService) {
+        super(editor);
 
-    const chatEnabled = contextKeyService.getContextKeyValue<boolean>(
-      ChatContextKeys.enabled.key,
-    );
-    this._container = createBrowserWelcome(
-      localize("browser.welcomeTitle", "Browser"),
-      chatEnabled
-        ? localize(
-            "browser.welcomeSubtitleChat",
-            "Use Add Element to Chat to reference UI elements in chat prompts.",
-          )
-        : localize(
-            "browser.welcomeSubtitle",
-            "Enter a URL above to get started.",
-          ),
-    );
+        const chatEnabled = contextKeyService.getContextKeyValue<boolean>(ChatContextKeys.enabled.key);
+        this._container = createBrowserWelcome(
+            localize('browser.welcomeTitle', 'Browser'),
+            chatEnabled
+                ? localize(
+                      'browser.welcomeSubtitleChat',
+                      'Use Add Element to Chat to reference UI elements in chat prompts.'
+                  )
+                : localize('browser.welcomeSubtitle', 'Enter a URL above to get started.')
+        );
 
-    this._widget = {
-      location: BrowserWidgetLocation.ContentArea,
-      element: this._container,
-      order: 50,
-    };
-  }
+        this._widget = { location: BrowserWidgetLocation.ContentArea, element: this._container, order: 50 };
+    }
 
-  override get widgets(): readonly IBrowserEditorWidget[] {
-    return [this._widget];
-  }
+    override get widgets(): readonly IBrowserEditorWidget[] {
+        return [this._widget];
+    }
 
-  override prerenderInput(input: BrowserEditorInput): void {
-    this._setVisible(!input.url);
-  }
+    override prerenderInput(input: BrowserEditorInput): void {
+        this._setVisible(!input.url);
+    }
 
-  protected override onModelAttached(
-    model: IBrowserViewModel,
-    store: DisposableStore,
-  ): void {
-    this._setVisible(!model.url);
-    store.add(model.onDidNavigate((event) => this._setVisible(!event.url)));
-  }
+    protected override onModelAttached(model: IBrowserViewModel, store: DisposableStore): void {
+        this._setVisible(!model.url);
+        store.add(model.onDidNavigate((event) => this._setVisible(!event.url)));
+    }
 
-  override onModelDetached(): void {
-    this._setVisible(true);
-  }
+    override onModelDetached(): void {
+        this._setVisible(true);
+    }
 
-  private _setVisible(visible: boolean): void {
-    this._container.style.display = visible ? "" : "none";
-  }
+    private _setVisible(visible: boolean): void {
+        this._container.style.display = visible ? '' : 'none';
+    }
 }
 
 BrowserEditor.registerContribution(BrowserWelcomeFeature);

@@ -3,57 +3,49 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from "@vswork/core/common/lifecycle.js";
-import { constObservable } from "@vswork/core/common/observable.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { localize } from "@vswork/core/nls.js";
-import {
-  IChatWindow,
-  IChatWindowNewChatOptions,
-  IChatWindowOpenOptions,
-  IChatWindowProvider,
-  IChatWindowService,
-} from "./chatWindow.js";
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 
-const unavailableMessage = localize(
-  "chatWindowsUnavailable",
-  "Separate chat windows are not available here.",
-);
+import {
+    IChatWindow,
+    IChatWindowNewChatOptions,
+    IChatWindowOpenOptions,
+    IChatWindowProvider,
+    IChatWindowService
+} from './chatWindow.js';
+
+const unavailableMessage = localize('chatWindowsUnavailable', 'Separate chat windows are not available here.');
 
 /**
  * The chat windows of where separate chat windows are not available, such as an editor window or a phone: there are none,
  * and none open.
  */
 export class NullChatWindowService implements IChatWindowService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  readonly windows = constObservable<readonly IChatWindow[]>([]);
-  readonly hasProvider = constObservable(false);
-  readonly activeWindow = undefined;
+    readonly windows = constObservable<readonly IChatWindow[]>([]);
+    readonly hasProvider = constObservable(false);
+    readonly activeWindow = undefined;
 
-  registerProvider(_provider: IChatWindowProvider): IDisposable {
-    throw new Error(unavailableMessage);
-  }
+    registerProvider(_provider: IChatWindowProvider): IDisposable {
+        throw new Error(unavailableMessage);
+    }
 
-  open(
-    _chat: URI,
-    _options?: IChatWindowOpenOptions,
-  ): Promise<IChatWindow | undefined> {
-    return Promise.reject(new Error(unavailableMessage));
-  }
+    open(_chat: URI, _options?: IChatWindowOpenOptions): Promise<IChatWindow | undefined> {
+        return Promise.reject(new Error(unavailableMessage));
+    }
 
-  getWindow(_windowId: number): IChatWindow | undefined {
-    return undefined;
-  }
+    getWindow(_windowId: number): IChatWindow | undefined {
+        return undefined;
+    }
 
-  moveToMainWindow(_window: IChatWindow): Promise<void> {
-    return Promise.reject(new Error(unavailableMessage));
-  }
+    moveToMainWindow(_window: IChatWindow): Promise<void> {
+        return Promise.reject(new Error(unavailableMessage));
+    }
 
-  openNewChat(
-    _window: IChatWindow,
-    _options?: IChatWindowNewChatOptions,
-  ): Promise<void> {
-    return Promise.reject(new Error(unavailableMessage));
-  }
+    openNewChat(_window: IChatWindow, _options?: IChatWindowNewChatOptions): Promise<void> {
+        return Promise.reject(new Error(unavailableMessage));
+    }
 }

@@ -3,65 +3,59 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decode_bytes } from "@vscode/v8-heap-parser";
-import { randomUUID } from "node:crypto";
-import { Code } from "./code";
-import { PlaywrightDriver } from "./playwrightDriver";
+import { randomUUID } from 'node:crypto';
+
+import { decode_bytes } from '@vscode/v8-heap-parser';
+
+import { Code } from './code';
+import { PlaywrightDriver } from './playwrightDriver';
 
 export class Profiler {
-  constructor(private readonly code: Code) {}
+    constructor(private readonly code: Code) {}
 
-  async checkObjectLeaks(
-    classNames: string | string[],
-    fn: () => Promise<void>,
-  ): Promise<void> {
-    await this.code.driver.startCDP();
+    async checkObjectLeaks(classNames: string | string[], fn: () => Promise<void>): Promise<void> {
+        await this.code.driver.startCDP();
 
-    const classNamesArray = Array.isArray(classNames)
-      ? classNames
-      : [classNames];
-    const countsBefore = await getInstances(this.code.driver, classNamesArray);
+        const classNamesArray = Array.isArray(classNames) ? classNames : [classNames];
+        const countsBefore = await getInstances(this.code.driver, classNamesArray);
 
-    await fn();
+        await fn();
 
-    const countAfter = await getInstances(this.code.driver, classNamesArray);
-    const leaks: string[] = [];
-    for (const className of classNamesArray) {
-      const count = countAfter[className] ?? 0;
-      const countBefore = countsBefore[className] ?? 0;
-      if (count !== countBefore) {
-        leaks.push(`Leaked ${count - countBefore} ${className}`);
-      }
+        const countAfter = await getInstances(this.code.driver, classNamesArray);
+        const leaks: string[] = [];
+        for (const className of classNamesArray) {
+            const count = countAfter[className] ?? 0;
+            const countBefore = countsBefore[className] ?? 0;
+            if (count !== countBefore) {
+                leaks.push(`Leaked ${count - countBefore} ${className}`);
+            }
+        }
+
+        if (leaks.length > 0) {
+            throw new Error(leaks.join('\n'));
+        }
     }
 
-    if (leaks.length > 0) {
-      throw new Error(leaks.join("\n"));
-    }
-  }
+    async checkHeapLeaks(classNames: string | string[], fn: () => Promise<void>): Promise<void> {
+        await this.code.driver.startCDP();
+        await fn();
 
-  async checkHeapLeaks(
-    classNames: string | string[],
-    fn: () => Promise<void>,
-  ): Promise<void> {
-    await this.code.driver.startCDP();
-    await fn();
+        const heapSnapshotAfter = await this.code.driver.takeHeapSnapshot();
+        const buff = Buffer.from(heapSnapshotAfter);
+        const graph = decode_bytes(buff);
+        classNames = typeof classNames === 'string' ? [classNames] : classNames;
+        const counts: number[] = Array.from(graph.get_class_counts(classNames));
+        const leaks: string[] = [];
+        for (let i = 0; i < classNames.length; i++) {
+            if (counts[i] > 0) {
+                leaks.push(`Leaked ${counts[i]} ${classNames[i]}`);
+            }
+        }
 
-    const heapSnapshotAfter = await this.code.driver.takeHeapSnapshot();
-    const buff = Buffer.from(heapSnapshotAfter);
-    const graph = decode_bytes(buff);
-    classNames = typeof classNames === "string" ? [classNames] : classNames;
-    const counts: number[] = Array.from(graph.get_class_counts(classNames));
-    const leaks: string[] = [];
-    for (let i = 0; i < classNames.length; i++) {
-      if (counts[i] > 0) {
-        leaks.push(`Leaked ${counts[i]} ${classNames[i]}`);
-      }
+        if (leaks.length > 0) {
+            throw new Error(leaks.join('\n'));
+        }
     }
-
-    if (leaks.length > 0) {
-      throw new Error(leaks.join("\n"));
-    }
-  }
 }
 
 /*---------------------------------------------------------------------------------------------
@@ -71,23 +65,17 @@ export class Profiler {
  *  This code is derived from https://github.com/SimonSiefke/vscode-memory-leak-finder
  *--------------------------------------------------------------------------------------------*/
 
-const getInstances = async (
-  driver: PlaywrightDriver,
-  classNames: string[],
-): Promise<{ [key: string]: number }> => {
-  await driver.collectGarbage();
-  const objectGroup = `og:${randomUUID()}`;
-  const prototypeDescriptor = await driver.evaluate({
-    expression: "Object.prototype",
-    returnByValue: false,
-    objectGroup,
-  });
-  const objects = await driver.queryObjects({
-    prototypeObjectId: prototypeDescriptor.result.objectId!,
-    objectGroup,
-  });
-  const fnResult1 = await driver.callFunctionOn({
-    functionDeclaration: `function(){
+const getInstances = async (driver: PlaywrightDriver, classNames: string[]): Promise<{ [key: string]: number }> => {
+    await driver.collectGarbage();
+    const objectGroup = `og:${randomUUID()}`;
+    const prototypeDescriptor = await driver.evaluate({
+        expression: 'Object.prototype',
+        returnByValue: false,
+        objectGroup
+    });
+    const objects = await driver.queryObjects({ prototypeObjectId: prototypeDescriptor.result.objectId!, objectGroup });
+    const fnResult1 = await driver.callFunctionOn({
+        functionDeclaration: `function(){
 	const objects = this
 	const classNames = ${JSON.stringify(classNames)}
 
@@ -158,22 +146,22 @@ const getInstances = async (
 	}
 	return counts
 }`,
-    objectId: objects.objects.objectId,
-    returnByValue: true,
-    objectGroup,
-  });
+        objectId: objects.objects.objectId,
+        returnByValue: true,
+        objectGroup
+    });
 
-  const counts: unknown = fnResult1.result.value;
-  await driver.releaseObjectGroup({ objectGroup });
-  if (!counts || typeof counts !== "object" || Array.isArray(counts)) {
-    throw new Error("Expected instance counts from the debugger");
-  }
-  const result: Record<string, number> = {};
-  for (const [name, count] of Object.entries(counts)) {
-    if (typeof count !== "number") {
-      throw new Error(`Invalid instance count for ${name}`);
+    const counts: unknown = fnResult1.result.value;
+    await driver.releaseObjectGroup({ objectGroup });
+    if (!counts || typeof counts !== 'object' || Array.isArray(counts)) {
+        throw new Error('Expected instance counts from the debugger');
     }
-    result[name] = count;
-  }
-  return result;
+    const result: Record<string, number> = {};
+    for (const [name, count] of Object.entries(counts)) {
+        if (typeof count !== 'number') {
+            throw new Error(`Invalid instance count for ${name}`);
+        }
+        result[name] = count;
+    }
+    return result;
 };

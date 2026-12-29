@@ -3,216 +3,177 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from "@vswork/core/common/event.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import * as nls from "@vswork/core/nls.js";
-import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
-import {
-  IStorageService,
-  StorageScope,
-  StorageTarget,
-} from "@vswork/platform/storage/common/storage.js";
-import { Memento } from "../../../common/memento.js";
-import {
-  CustomEditorDescriptor,
-  CustomEditorInfo,
-  CustomEditorPriority,
-  CustomEditorPriorityInfo,
-} from "./customEditor.js";
-import {
-  customEditorsExtensionPoint,
-  ICustomEditorsExtensionPoint,
-} from "./extensionPoint.js";
-import { RegisteredEditorPriority } from "../../../services/editor/common/editorResolverService.js";
-import { isProposedApiEnabled } from "../../../services/extensions/common/extensions.js";
-import { IExtensionPointUser } from "../../../services/extensions/common/extensionsRegistry.js";
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
-type StoredCustomEditorPriorityInfo = Omit<CustomEditorPriorityInfo, "diff"> & {
-  readonly diff?: RegisteredEditorPriority;
+import { Memento } from '../../../common/memento.js';
+import { RegisteredEditorPriority } from '../../../services/editor/common/editorResolverService.js';
+import { isProposedApiEnabled } from '../../../services/extensions/common/extensions.js';
+import { IExtensionPointUser } from '../../../services/extensions/common/extensionsRegistry.js';
+import {
+    CustomEditorDescriptor,
+    CustomEditorInfo,
+    CustomEditorPriority,
+    CustomEditorPriorityInfo
+} from './customEditor.js';
+import { customEditorsExtensionPoint, ICustomEditorsExtensionPoint } from './extensionPoint.js';
+
+type StoredCustomEditorPriorityInfo = Omit<CustomEditorPriorityInfo, 'diff'> & {
+    readonly diff?: RegisteredEditorPriority;
 };
 
-type StoredCustomEditorDescriptor = Omit<CustomEditorDescriptor, "priority"> & {
-  readonly priority: StoredCustomEditorPriorityInfo | RegisteredEditorPriority;
+type StoredCustomEditorDescriptor = Omit<CustomEditorDescriptor, 'priority'> & {
+    readonly priority: StoredCustomEditorPriorityInfo | RegisteredEditorPriority;
 };
 
 interface CustomEditorsMemento {
-  editors?: StoredCustomEditorDescriptor[];
+    editors?: StoredCustomEditorDescriptor[];
 }
 
 export class ContributedCustomEditors extends Disposable {
-  private static readonly CUSTOM_EDITORS_STORAGE_ID = "customEditors";
-  private static readonly CUSTOM_EDITORS_ENTRY_ID = "editors";
+    private static readonly CUSTOM_EDITORS_STORAGE_ID = 'customEditors';
+    private static readonly CUSTOM_EDITORS_ENTRY_ID = 'editors';
 
-  private readonly _editors = new Map<string, CustomEditorInfo>();
-  private readonly _memento: Memento<CustomEditorsMemento>;
+    private readonly _editors = new Map<string, CustomEditorInfo>();
+    private readonly _memento: Memento<CustomEditorsMemento>;
 
-  constructor(storageService: IStorageService) {
-    super();
+    constructor(storageService: IStorageService) {
+        super();
 
-    this._memento = new Memento(
-      ContributedCustomEditors.CUSTOM_EDITORS_STORAGE_ID,
-      storageService,
-    );
+        this._memento = new Memento(ContributedCustomEditors.CUSTOM_EDITORS_STORAGE_ID, storageService);
 
-    const mementoObject = this._memento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    for (const info of mementoObject[
-      ContributedCustomEditors.CUSTOM_EDITORS_ENTRY_ID
-    ] || []) {
-      this.add(
-        new CustomEditorInfo(normalizeStoredCustomEditorDescriptor(info)),
-      );
-    }
+        const mementoObject = this._memento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        for (const info of mementoObject[ContributedCustomEditors.CUSTOM_EDITORS_ENTRY_ID] || []) {
+            this.add(new CustomEditorInfo(normalizeStoredCustomEditorDescriptor(info)));
+        }
 
-    this._register(
-      customEditorsExtensionPoint.setHandler((extensions) => {
-        this.update(extensions);
-      }),
-    );
-  }
-
-  private readonly _onChange = this._register(new Emitter<void>());
-  public readonly onChange = this._onChange.event;
-
-  private update(
-    extensions: readonly IExtensionPointUser<ICustomEditorsExtensionPoint[]>[],
-  ) {
-    this._editors.clear();
-
-    for (const extension of extensions) {
-      for (const webviewEditorContribution of extension.value) {
-        const priority = getPriorityFromContribution(
-          webviewEditorContribution.priority,
-          extension.description,
+        this._register(
+            customEditorsExtensionPoint.setHandler((extensions) => {
+                this.update(extensions);
+            })
         );
-        this.add(
-          new CustomEditorInfo({
-            id: webviewEditorContribution.viewType,
-            displayName: webviewEditorContribution.displayName,
-            providerDisplayName: extension.description.isBuiltin
-              ? nls.localize("builtinProviderDisplayName", "Built-in")
-              : extension.description.displayName ||
-                extension.description.identifier.value,
-            selector: webviewEditorContribution.selector || [],
-            priority,
-            when: webviewEditorContribution.when,
-            maxFileSize: webviewEditorContribution.maxFileSize,
-            accessibilityHelpContent: isProposedApiEnabled(
-              extension.description,
-              "contribAccessibilityHelpContent",
-            )
-              ? webviewEditorContribution.accessibilityHelpContent
-              : undefined,
-          }),
-        );
-      }
     }
 
-    const mementoObject = this._memento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.MACHINE,
-    );
-    mementoObject[ContributedCustomEditors.CUSTOM_EDITORS_ENTRY_ID] =
-      Array.from(this._editors.values());
-    this._memento.saveMemento();
+    private readonly _onChange = this._register(new Emitter<void>());
+    public readonly onChange = this._onChange.event;
 
-    this._onChange.fire();
-  }
+    private update(extensions: readonly IExtensionPointUser<ICustomEditorsExtensionPoint[]>[]) {
+        this._editors.clear();
 
-  public [Symbol.iterator](): Iterator<CustomEditorInfo> {
-    return this._editors.values();
-  }
+        for (const extension of extensions) {
+            for (const webviewEditorContribution of extension.value) {
+                const priority = getPriorityFromContribution(webviewEditorContribution.priority, extension.description);
+                this.add(
+                    new CustomEditorInfo({
+                        id: webviewEditorContribution.viewType,
+                        displayName: webviewEditorContribution.displayName,
+                        providerDisplayName: extension.description.isBuiltin
+                            ? nls.localize('builtinProviderDisplayName', 'Built-in')
+                            : extension.description.displayName || extension.description.identifier.value,
+                        selector: webviewEditorContribution.selector || [],
+                        priority,
+                        when: webviewEditorContribution.when,
+                        maxFileSize: webviewEditorContribution.maxFileSize,
+                        accessibilityHelpContent: isProposedApiEnabled(
+                            extension.description,
+                            'contribAccessibilityHelpContent'
+                        )
+                            ? webviewEditorContribution.accessibilityHelpContent
+                            : undefined
+                    })
+                );
+            }
+        }
 
-  public get(viewType: string): CustomEditorInfo | undefined {
-    return this._editors.get(viewType);
-  }
+        const mementoObject = this._memento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
+        mementoObject[ContributedCustomEditors.CUSTOM_EDITORS_ENTRY_ID] = Array.from(this._editors.values());
+        this._memento.saveMemento();
 
-  public getContributedEditors(resource: URI): readonly CustomEditorInfo[] {
-    return Array.from(this._editors.values()).filter((customEditor) =>
-      customEditor.matches(resource),
-    );
-  }
-
-  private add(info: CustomEditorInfo): void {
-    if (this._editors.has(info.id)) {
-      console.error(`Custom editor with id '${info.id}' already registered`);
-      return;
+        this._onChange.fire();
     }
-    this._editors.set(info.id, info);
-  }
+
+    public [Symbol.iterator](): Iterator<CustomEditorInfo> {
+        return this._editors.values();
+    }
+
+    public get(viewType: string): CustomEditorInfo | undefined {
+        return this._editors.get(viewType);
+    }
+
+    public getContributedEditors(resource: URI): readonly CustomEditorInfo[] {
+        return Array.from(this._editors.values()).filter((customEditor) => customEditor.matches(resource));
+    }
+
+    private add(info: CustomEditorInfo): void {
+        if (this._editors.has(info.id)) {
+            console.error(`Custom editor with id '${info.id}' already registered`);
+            return;
+        }
+        this._editors.set(info.id, info);
+    }
 }
 
-function normalizeStoredCustomEditorDescriptor(
-  descriptor: StoredCustomEditorDescriptor,
-): CustomEditorDescriptor {
-  return {
-    id: descriptor.id,
-    displayName: descriptor.displayName,
-    providerDisplayName: descriptor.providerDisplayName,
-    selector: descriptor.selector,
-    when: descriptor.when,
-    maxFileSize: descriptor.maxFileSize,
-    priority:
-      typeof descriptor.priority === "string"
-        ? {
-            editor: descriptor.priority,
-            diff: RegisteredEditorPriority.explicit,
-          }
-        : {
-            editor: descriptor.priority.editor,
-            diff: descriptor.priority.diff ?? RegisteredEditorPriority.explicit,
-          },
-    accessibilityHelpContent: descriptor.accessibilityHelpContent,
-  };
+function normalizeStoredCustomEditorDescriptor(descriptor: StoredCustomEditorDescriptor): CustomEditorDescriptor {
+    return {
+        id: descriptor.id,
+        displayName: descriptor.displayName,
+        providerDisplayName: descriptor.providerDisplayName,
+        selector: descriptor.selector,
+        when: descriptor.when,
+        maxFileSize: descriptor.maxFileSize,
+        priority:
+            typeof descriptor.priority === 'string'
+                ? { editor: descriptor.priority, diff: RegisteredEditorPriority.explicit }
+                : {
+                      editor: descriptor.priority.editor,
+                      diff: descriptor.priority.diff ?? RegisteredEditorPriority.explicit
+                  },
+        accessibilityHelpContent: descriptor.accessibilityHelpContent
+    };
 }
 
 function getPriorityFromContribution(
-  contribution: ICustomEditorsExtensionPoint["priority"],
-  extension: IExtensionDescription,
-): CustomEditorDescriptor["priority"] {
-  const editorPriority =
-    getSinglePriorityFromContribution(
-      typeof contribution === "string"
-        ? contribution
-        : contribution?.textEditor,
-      extension,
-    ) ?? RegisteredEditorPriority.default;
-  return {
-    editor: editorPriority,
-    diff:
-      (typeof contribution === "string"
-        ? undefined
-        : getSinglePriorityFromContribution(
-            contribution?.diffEditor,
-            extension,
-          )) ?? RegisteredEditorPriority.explicit,
-  };
+    contribution: ICustomEditorsExtensionPoint['priority'],
+    extension: IExtensionDescription
+): CustomEditorDescriptor['priority'] {
+    const editorPriority =
+        getSinglePriorityFromContribution(
+            typeof contribution === 'string' ? contribution : contribution?.textEditor,
+            extension
+        ) ?? RegisteredEditorPriority.default;
+    return {
+        editor: editorPriority,
+        diff:
+            (typeof contribution === 'string'
+                ? undefined
+                : getSinglePriorityFromContribution(contribution?.diffEditor, extension)) ??
+            RegisteredEditorPriority.explicit
+    };
 }
 
 function getSinglePriorityFromContribution(
-  value: CustomEditorPriority | undefined,
-  extension: IExtensionDescription,
+    value: CustomEditorPriority | undefined,
+    extension: IExtensionDescription
 ): RegisteredEditorPriority | undefined {
-  switch (value) {
-    case CustomEditorPriority.default:
-      return RegisteredEditorPriority.default;
+    switch (value) {
+        case CustomEditorPriority.default:
+            return RegisteredEditorPriority.default;
 
-    case CustomEditorPriority.option:
-      return RegisteredEditorPriority.option;
+        case CustomEditorPriority.option:
+            return RegisteredEditorPriority.option;
 
-    case CustomEditorPriority.explicit:
-      return RegisteredEditorPriority.explicit;
+        case CustomEditorPriority.explicit:
+            return RegisteredEditorPriority.explicit;
 
-    case CustomEditorPriority.builtin:
-      // Builtin is only valid for builtin extensions
-      return extension.isBuiltin
-        ? RegisteredEditorPriority.builtin
-        : RegisteredEditorPriority.default;
+        case CustomEditorPriority.builtin:
+            // Builtin is only valid for builtin extensions
+            return extension.isBuiltin ? RegisteredEditorPriority.builtin : RegisteredEditorPriority.default;
 
-    default:
-      return undefined;
-  }
+        default:
+            return undefined;
+    }
 }

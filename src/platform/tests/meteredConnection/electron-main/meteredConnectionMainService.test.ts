@@ -3,41 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { timeout } from "@vswork/core/common/async.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { TestConfigurationService } from "../../configuration/common/testConfigurationService.js";
-import { MeteredConnectionMainService } from "../../../src/meteredConnection/electron-main/meteredConnectionMainService.js";
+import assert from 'assert';
 
-suite("MeteredConnectionMainService", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { timeout } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("initialization waits for the initial browser connection state", async () => {
-    const configurationService = new TestConfigurationService();
-    store.add(configurationService.onDidChangeConfigurationEmitter);
-    const service = store.add(
-      new MeteredConnectionMainService(configurationService),
-    );
-    let initialized = false;
-    void service.whenConnectionStateInitialized.then(
-      () => (initialized = true),
-    );
+import { MeteredConnectionMainService } from '../../../src/meteredConnection/electron-main/meteredConnectionMainService.js';
+import { TestConfigurationService } from '../../configuration/common/testConfigurationService.js';
 
-    await timeout(0);
-    assert.strictEqual(initialized, false);
+suite('MeteredConnectionMainService', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-    service.setIsBrowserConnectionMetered(true);
-    await service.whenConnectionStateInitialized;
+    test('initialization waits for the initial browser connection state', async () => {
+        const configurationService = new TestConfigurationService();
+        store.add(configurationService.onDidChangeConfigurationEmitter);
+        const service = store.add(new MeteredConnectionMainService(configurationService));
+        let initialized = false;
+        void service.whenConnectionStateInitialized.then(() => (initialized = true));
 
-    assert.deepStrictEqual(
-      {
-        initialized,
-        isConnectionMetered: service.isConnectionMetered,
-      },
-      {
-        initialized: true,
-        isConnectionMetered: true,
-      },
-    );
-  });
+        await timeout(0);
+        assert.strictEqual(initialized, false);
+
+        service.setIsBrowserConnectionMetered(true);
+        await service.whenConnectionStateInitialized;
+
+        assert.deepStrictEqual(
+            { initialized, isConnectionMetered: service.isConnectionMetered },
+            { initialized: true, isConnectionMetered: true }
+        );
+    });
 });

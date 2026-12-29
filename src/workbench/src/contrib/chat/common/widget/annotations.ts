@@ -2,254 +2,215 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { MarkdownString } from "@vswork/core/common/htmlContent.js";
-import { basename } from "@vswork/core/common/resources.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { IRange } from "@vswork/editor/common/core/range.js";
-import { isLocation } from "@vswork/editor/common/languages.js";
-import {
-  IChatProgressRenderableResponseContent,
-  IChatProgressResponseContent,
-  appendMarkdownString,
-  canMergeMarkdownStrings,
-  getLegacySubagentMarkdown,
-  isNestedSubagentResponsePart,
-} from "../model/chatModel.js";
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { basename } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IRange } from '@vswork/editor/common/core/range.js';
+import { isLocation } from '@vswork/editor/common/languages.js';
 
-export const contentRefUrl = "http://_vscodecontentref_"; // must be lowercase for URI
+import {
+    appendMarkdownString,
+    canMergeMarkdownStrings,
+    getLegacySubagentMarkdown,
+    IChatProgressRenderableResponseContent,
+    IChatProgressResponseContent,
+    isNestedSubagentResponsePart
+} from '../model/chatModel.js';
+
+export const contentRefUrl = 'http://_vscodecontentref_'; // must be lowercase for URI
 
 export interface IAnnotatedChatContent {
-  readonly content: IChatProgressRenderableResponseContent;
-  readonly sourceIndexes: readonly number[];
+    readonly content: IChatProgressRenderableResponseContent;
+    readonly sourceIndexes: readonly number[];
 }
 
 /** Whether inline content that follows merges into this content. Edits, undo stops, nested subagent content, and file blocks are skipped over. */
-function isMergeTarget(
-  content: IChatProgressRenderableResponseContent,
-): boolean {
-  return (
-    content.kind !== "textEditGroup" &&
-    content.kind !== "notebookEditGroup" &&
-    content.kind !== "undoStop" &&
-    !isNestedSubagentResponsePart(content) &&
-    !(content.kind === "markdownContent" && content.codeblockUri)
-  );
+function isMergeTarget(content: IChatProgressRenderableResponseContent): boolean {
+    return (
+        content.kind !== 'textEditGroup' &&
+        content.kind !== 'notebookEditGroup' &&
+        content.kind !== 'undoStop' &&
+        !isNestedSubagentResponsePart(content) &&
+        !(content.kind === 'markdownContent' && content.codeblockUri)
+    );
 }
 
 export function annotateSpecialMarkdownContentWithSource(
-  response: Iterable<IChatProgressResponseContent>,
+    response: Iterable<IChatProgressResponseContent>
 ): IAnnotatedChatContent[] {
-  let refIdPool = 0;
-  const parts = Array.from(response);
-  const legacySubagentMarkdown = getLegacySubagentMarkdown(parts);
+    let refIdPool = 0;
+    const parts = Array.from(response);
+    const legacySubagentMarkdown = getLegacySubagentMarkdown(parts);
 
-  const result: IAnnotatedChatContent[] = [];
-  // Tracked while appending: searching `result` for each part would rescan every skipped entry at its end.
-  let previousItemIndex = -1;
-  const append = (entry: IAnnotatedChatContent) => {
-    result.push(entry);
-    if (isMergeTarget(entry.content)) {
-      previousItemIndex = result.length - 1;
-    }
-  };
-  let sourceIndex = 0;
-  for (let item of parts) {
-    const currentSourceIndex = sourceIndex++;
-    const normalizedMarkdown = legacySubagentMarkdown.get(currentSourceIndex);
-    if (item.kind === "markdownContent" && normalizedMarkdown !== undefined) {
-      if (!normalizedMarkdown.trim()) {
-        continue;
-      }
-      item = {
-        ...item,
-        content: { ...item.content, value: normalizedMarkdown },
-      };
-    }
-    const previousEntry = result[previousItemIndex];
-    const previousItem = previousEntry?.content;
-    if (item.kind === "inlineReference") {
-      let label: string | undefined = item.name;
-      if (!label) {
-        if (URI.isUri(item.inlineReference)) {
-          label = basename(item.inlineReference);
-        } else if (isLocation(item.inlineReference)) {
-          label = basename(item.inlineReference.uri);
-        } else {
-          label = item.inlineReference.name;
+    const result: IAnnotatedChatContent[] = [];
+    // Tracked while appending: searching `result` for each part would rescan every skipped entry at its end.
+    let previousItemIndex = -1;
+    const append = (entry: IAnnotatedChatContent) => {
+        result.push(entry);
+        if (isMergeTarget(entry.content)) {
+            previousItemIndex = result.length - 1;
         }
-      }
-
-      // When the preceding markdown ends inside a code context (inline code span
-      // or fenced code block), markdown links won't be parsed, they render as
-      // literal text like [file](http://_vscodecontentref_/1). In that case, emit
-      // just the plain label so the output stays readable.
-      const previousText =
-        previousItem?.kind === "markdownContent"
-          ? previousItem.content.value
-          : "";
-      if (isInsideCodeContext(previousText)) {
-        if (previousItem?.kind === "markdownContent") {
-          const merged = appendMarkdownString(
-            previousItem.content,
-            new MarkdownString(label),
-          );
-          result[previousItemIndex] = {
-            content: { ...previousItem, content: merged },
-            sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
-          };
-        } else {
-          append({
-            content: {
-              content: new MarkdownString(label),
-              kind: "markdownContent",
-            },
-            sourceIndexes: [currentSourceIndex],
-          });
+    };
+    let sourceIndex = 0;
+    for (let item of parts) {
+        const currentSourceIndex = sourceIndex++;
+        const normalizedMarkdown = legacySubagentMarkdown.get(currentSourceIndex);
+        if (item.kind === 'markdownContent' && normalizedMarkdown !== undefined) {
+            if (!normalizedMarkdown.trim()) {
+                continue;
+            }
+            item = { ...item, content: { ...item.content, value: normalizedMarkdown } };
         }
-      } else {
-        const refId = refIdPool++;
-        const printUri = URI.parse(contentRefUrl).with({ path: String(refId) });
-        const markdownText = `[${label}](${printUri.toString()})`;
+        const previousEntry = result[previousItemIndex];
+        const previousItem = previousEntry?.content;
+        if (item.kind === 'inlineReference') {
+            let label: string | undefined = item.name;
+            if (!label) {
+                if (URI.isUri(item.inlineReference)) {
+                    label = basename(item.inlineReference);
+                } else if (isLocation(item.inlineReference)) {
+                    label = basename(item.inlineReference.uri);
+                } else {
+                    label = item.inlineReference.name;
+                }
+            }
 
-        const annotationMetadata = { [refId]: item };
+            // When the preceding markdown ends inside a code context (inline code span
+            // or fenced code block), markdown links won't be parsed, they render as
+            // literal text like [file](http://_vscodecontentref_/1). In that case, emit
+            // just the plain label so the output stays readable.
+            const previousText = previousItem?.kind === 'markdownContent' ? previousItem.content.value : '';
+            if (isInsideCodeContext(previousText)) {
+                if (previousItem?.kind === 'markdownContent') {
+                    const merged = appendMarkdownString(previousItem.content, new MarkdownString(label));
+                    result[previousItemIndex] = {
+                        content: { ...previousItem, content: merged },
+                        sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
+                    };
+                } else {
+                    append({
+                        content: { content: new MarkdownString(label), kind: 'markdownContent' },
+                        sourceIndexes: [currentSourceIndex]
+                    });
+                }
+            } else {
+                const refId = refIdPool++;
+                const printUri = URI.parse(contentRefUrl).with({ path: String(refId) });
+                const markdownText = `[${label}](${printUri.toString()})`;
 
-        if (previousItem?.kind === "markdownContent") {
-          const merged = appendMarkdownString(
-            previousItem.content,
-            new MarkdownString(markdownText),
-          );
-          result[previousItemIndex] = {
-            content: {
-              ...previousItem,
-              content: merged,
-              inlineReferences: {
-                ...annotationMetadata,
-                ...(previousItem.inlineReferences || {}),
-              },
-            },
-            sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
-          };
+                const annotationMetadata = { [refId]: item };
+
+                if (previousItem?.kind === 'markdownContent') {
+                    const merged = appendMarkdownString(previousItem.content, new MarkdownString(markdownText));
+                    result[previousItemIndex] = {
+                        content: {
+                            ...previousItem,
+                            content: merged,
+                            inlineReferences: { ...annotationMetadata, ...(previousItem.inlineReferences || {}) }
+                        },
+                        sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
+                    };
+                } else {
+                    append({
+                        content: {
+                            content: new MarkdownString(markdownText),
+                            inlineReferences: annotationMetadata,
+                            kind: 'markdownContent'
+                        },
+                        sourceIndexes: [currentSourceIndex]
+                    });
+                }
+            }
+        } else if (
+            item.kind === 'markdownContent' &&
+            previousItem?.kind === 'markdownContent' &&
+            !previousItem.codeblockUri &&
+            !item.codeblockUri
+        ) {
+            if (canMergeMarkdownStrings(previousItem.content, item.content)) {
+                const merged = appendMarkdownString(previousItem.content, item.content);
+                result[previousItemIndex] = {
+                    content: { ...previousItem, content: merged },
+                    sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
+                };
+            } else if (previousItem.inlineReferences && isContentRefOnly(previousItem.content.value)) {
+                // The previous item is a standalone inline reference whose MarkdownString
+                // was synthesized with default properties that don't match the incoming
+                // markdown (e.g., different isTrusted). Prepend the reference text and
+                // adopt the incoming item's properties so they render together in one block.
+                result[previousItemIndex] = {
+                    content: {
+                        ...previousItem,
+                        content: { ...item.content, value: previousItem.content.value + item.content.value }
+                    },
+                    sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
+                };
+            } else {
+                append({ content: item, sourceIndexes: [currentSourceIndex] });
+            }
+        } else if (item.kind === 'markdownVuln') {
+            const vulnText = encodeURIComponent(JSON.stringify(item.vulnerabilities));
+            const markdownText = `<vscode_annotation details='${vulnText}'>${item.content.value}</vscode_annotation>`;
+            if (previousItem?.kind === 'markdownContent') {
+                // Since this is inside a codeblock, it needs to be merged into the previous markdown content.
+                const merged = appendMarkdownString(previousItem.content, new MarkdownString(markdownText));
+                result[previousItemIndex] = {
+                    content: { ...previousItem, content: merged },
+                    sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
+                };
+            } else {
+                append({
+                    content: { content: new MarkdownString(markdownText), kind: 'markdownContent' },
+                    sourceIndexes: [currentSourceIndex]
+                });
+            }
+        } else if (item.kind === 'codeblockUri') {
+            if (
+                item.isStandalone ||
+                (item.subAgentInvocationId &&
+                    (previousItem?.kind !== 'markdownContent' || !isInsideCodeContext(previousItem.content.value)))
+            ) {
+                append({
+                    content: {
+                        kind: 'markdownContent',
+                        content: item.isEdit
+                            ? new MarkdownString('```\n\n```')
+                            : new MarkdownString().appendLink(item.uri, basename(item.uri)),
+                        codeblockUri: item
+                    },
+                    sourceIndexes: [currentSourceIndex]
+                });
+            } else if (previousItem?.kind === 'markdownContent') {
+                const isEditText = item.isEdit ? ` isEdit` : '';
+                const subAgentText = item.subAgentInvocationId
+                    ? ` subAgentInvocationId="${encodeURIComponent(item.subAgentInvocationId)}"`
+                    : '';
+                const markdownText = `<vscode_codeblock_uri${isEditText}${subAgentText}>${item.uri.toString()}</vscode_codeblock_uri>`;
+                const merged = appendMarkdownString(previousItem.content, new MarkdownString(markdownText));
+                // delete the previous and append to ensure that we don't reorder the edit before the undo stop containing it
+                result.splice(previousItemIndex, 1);
+                append({
+                    content: { ...previousItem, content: merged },
+                    sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex]
+                });
+            }
+        } else if (item.kind === 'voiceProgress') {
+            continue;
         } else {
-          append({
-            content: {
-              content: new MarkdownString(markdownText),
-              inlineReferences: annotationMetadata,
-              kind: "markdownContent",
-            },
-            sourceIndexes: [currentSourceIndex],
-          });
+            append({ content: item, sourceIndexes: [currentSourceIndex] });
         }
-      }
-    } else if (
-      item.kind === "markdownContent" &&
-      previousItem?.kind === "markdownContent" &&
-      !previousItem.codeblockUri &&
-      !item.codeblockUri
-    ) {
-      if (canMergeMarkdownStrings(previousItem.content, item.content)) {
-        const merged = appendMarkdownString(previousItem.content, item.content);
-        result[previousItemIndex] = {
-          content: { ...previousItem, content: merged },
-          sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
-        };
-      } else if (
-        previousItem.inlineReferences &&
-        isContentRefOnly(previousItem.content.value)
-      ) {
-        // The previous item is a standalone inline reference whose MarkdownString
-        // was synthesized with default properties that don't match the incoming
-        // markdown (e.g., different isTrusted). Prepend the reference text and
-        // adopt the incoming item's properties so they render together in one block.
-        result[previousItemIndex] = {
-          content: {
-            ...previousItem,
-            content: {
-              ...item.content,
-              value: previousItem.content.value + item.content.value,
-            },
-          },
-          sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
-        };
-      } else {
-        append({ content: item, sourceIndexes: [currentSourceIndex] });
-      }
-    } else if (item.kind === "markdownVuln") {
-      const vulnText = encodeURIComponent(JSON.stringify(item.vulnerabilities));
-      const markdownText = `<vscode_annotation details='${vulnText}'>${item.content.value}</vscode_annotation>`;
-      if (previousItem?.kind === "markdownContent") {
-        // Since this is inside a codeblock, it needs to be merged into the previous markdown content.
-        const merged = appendMarkdownString(
-          previousItem.content,
-          new MarkdownString(markdownText),
-        );
-        result[previousItemIndex] = {
-          content: { ...previousItem, content: merged },
-          sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
-        };
-      } else {
-        append({
-          content: {
-            content: new MarkdownString(markdownText),
-            kind: "markdownContent",
-          },
-          sourceIndexes: [currentSourceIndex],
-        });
-      }
-    } else if (item.kind === "codeblockUri") {
-      if (
-        item.isStandalone ||
-        (item.subAgentInvocationId &&
-          (previousItem?.kind !== "markdownContent" ||
-            !isInsideCodeContext(previousItem.content.value)))
-      ) {
-        append({
-          content: {
-            kind: "markdownContent",
-            content: item.isEdit
-              ? new MarkdownString("```\n\n```")
-              : new MarkdownString().appendLink(item.uri, basename(item.uri)),
-            codeblockUri: item,
-          },
-          sourceIndexes: [currentSourceIndex],
-        });
-      } else if (previousItem?.kind === "markdownContent") {
-        const isEditText = item.isEdit ? ` isEdit` : "";
-        const subAgentText = item.subAgentInvocationId
-          ? ` subAgentInvocationId="${encodeURIComponent(item.subAgentInvocationId)}"`
-          : "";
-        const markdownText = `<vscode_codeblock_uri${isEditText}${subAgentText}>${item.uri.toString()}</vscode_codeblock_uri>`;
-        const merged = appendMarkdownString(
-          previousItem.content,
-          new MarkdownString(markdownText),
-        );
-        // delete the previous and append to ensure that we don't reorder the edit before the undo stop containing it
-        result.splice(previousItemIndex, 1);
-        append({
-          content: { ...previousItem, content: merged },
-          sourceIndexes: [...previousEntry.sourceIndexes, currentSourceIndex],
-        });
-      }
-    } else if (item.kind === "voiceProgress") {
-      continue;
-    } else {
-      append({ content: item, sourceIndexes: [currentSourceIndex] });
     }
-  }
 
-  return result;
+    return result;
 }
 
 export function annotateSpecialMarkdownContent(
-  response: Iterable<IChatProgressResponseContent>,
+    response: Iterable<IChatProgressResponseContent>
 ): IChatProgressRenderableResponseContent[] {
-  return annotateSpecialMarkdownContentWithSource(response).map(
-    (entry) => entry.content,
-  );
+    return annotateSpecialMarkdownContentWithSource(response).map((entry) => entry.content);
 }
 
-const contentRefPattern = new RegExp(
-  `^(\\[.*?\\]\\(${contentRefUrl}/\\d+\\))+$`,
-);
+const contentRefPattern = new RegExp(`^(\\[.*?\\]\\(${contentRefUrl}/\\d+\\))+$`);
 
 /**
  * Returns true when the text consists entirely of synthesized content-ref
@@ -258,7 +219,7 @@ const contentRefPattern = new RegExp(
  * properties are "synthetic defaults" that can safely be replaced.
  */
 function isContentRefOnly(text: string): boolean {
-  return contentRefPattern.test(text);
+    return contentRefPattern.test(text);
 }
 
 /**
@@ -267,57 +228,51 @@ function isContentRefOnly(text: string): boolean {
  * would be rendered as literal text.
  */
 export function isInsideCodeContext(text: string): boolean {
-  const lines = text.split("\n");
-  let inFencedBlock = false;
-  let fenceChar = "";
-  let fenceLength = 0;
-  const unfencedLines: string[] = [];
+    const lines = text.split('\n');
+    let inFencedBlock = false;
+    let fenceChar = '';
+    let fenceLength = 0;
+    const unfencedLines: string[] = [];
 
-  for (const line of lines) {
-    const trimmed = line.trimStart();
+    for (const line of lines) {
+        const trimmed = line.trimStart();
 
-    if (inFencedBlock) {
-      // Check for closing fence: same char, at least same length, only whitespace after
-      const closeLength = countLeadingChar(trimmed, fenceChar);
-      if (
-        closeLength >= fenceLength &&
-        trimmed.substring(closeLength).trim() === ""
-      ) {
-        inFencedBlock = false;
-        unfencedLines.length = 0;
-      }
-      continue;
+        if (inFencedBlock) {
+            // Check for closing fence: same char, at least same length, only whitespace after
+            const closeLength = countLeadingChar(trimmed, fenceChar);
+            if (closeLength >= fenceLength && trimmed.substring(closeLength).trim() === '') {
+                inFencedBlock = false;
+                unfencedLines.length = 0;
+            }
+            continue;
+        }
+
+        // Check for opening fence (3+ backticks or tildes at start of line)
+        const firstChar = trimmed[0];
+        if (firstChar === '`' || firstChar === '~') {
+            const openLength = countLeadingChar(trimmed, firstChar);
+            // Backtick fences: info string must not contain backticks
+            if (openLength >= 3 && (firstChar === '~' || !trimmed.substring(openLength).includes('`'))) {
+                inFencedBlock = true;
+                fenceChar = firstChar;
+                fenceLength = openLength;
+                unfencedLines.length = 0;
+                continue;
+            }
+        }
+
+        unfencedLines.push(line);
     }
 
-    // Check for opening fence (3+ backticks or tildes at start of line)
-    const firstChar = trimmed[0];
-    if (firstChar === "`" || firstChar === "~") {
-      const openLength = countLeadingChar(trimmed, firstChar);
-      // Backtick fences: info string must not contain backticks
-      if (
-        openLength >= 3 &&
-        (firstChar === "~" || !trimmed.substring(openLength).includes("`"))
-      ) {
-        inFencedBlock = true;
-        fenceChar = firstChar;
-        fenceLength = openLength;
-        unfencedLines.length = 0;
-        continue;
-      }
-    }
-
-    unfencedLines.push(line);
-  }
-
-  return inFencedBlock || hasUnclosedInlineCode(unfencedLines.join("\n"));
+    return inFencedBlock || hasUnclosedInlineCode(unfencedLines.join('\n'));
 }
 
 function countLeadingChar(text: string, char: string): number {
-  let count = 0;
-  while (count < text.length && text[count] === char) {
-    count++;
-  }
-  return count;
+    let count = 0;
+    while (count < text.length && text[count] === char) {
+        count++;
+    }
+    return count;
 }
 
 /**
@@ -326,187 +281,166 @@ function countLeadingChar(text: string, char: string): number {
  * and closes with the next backtick sequence of the same length N.
  */
 function hasUnclosedInlineCode(text: string): boolean {
-  let i = 0;
-  while (i < text.length) {
-    if (text[i] !== "`") {
-      i++;
-      continue;
-    }
-
-    const openLen = countLeadingChar(text.substring(i), "`");
-    i += openLen;
-
-    // Search for a matching closing backtick sequence of the same length
-    let found = false;
+    let i = 0;
     while (i < text.length) {
-      if (text[i] !== "`") {
-        i++;
-        continue;
-      }
-      const closeLen = countLeadingChar(text.substring(i), "`");
-      i += closeLen;
-      if (closeLen === openLen) {
-        found = true;
-        break;
-      }
+        if (text[i] !== '`') {
+            i++;
+            continue;
+        }
+
+        const openLen = countLeadingChar(text.substring(i), '`');
+        i += openLen;
+
+        // Search for a matching closing backtick sequence of the same length
+        let found = false;
+        while (i < text.length) {
+            if (text[i] !== '`') {
+                i++;
+                continue;
+            }
+            const closeLen = countLeadingChar(text.substring(i), '`');
+            i += closeLen;
+            if (closeLen === openLen) {
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            return true;
+        }
     }
 
-    if (!found) {
-      return true;
-    }
-  }
-
-  return false;
+    return false;
 }
 
 export interface IMarkdownVulnerability {
-  readonly title: string;
-  readonly description: string;
-  readonly range: IRange;
+    readonly title: string;
+    readonly description: string;
+    readonly range: IRange;
 }
 const codeblockUriPattern =
-  /<vscode_codeblock_uri( isEdit)?( subAgentInvocationId="([^"]*)")?>([\s\S]*?)<\/vscode_codeblock_uri>/ms;
+    /<vscode_codeblock_uri( isEdit)?( subAgentInvocationId="([^"]*)")?>([\s\S]*?)<\/vscode_codeblock_uri>/ms;
 
-export function extractCodeblockUrisFromText(text: string):
-  | {
-      uri: URI;
-      isEdit?: boolean;
-      subAgentInvocationId?: string;
-      textWithoutResult: string;
+export function extractCodeblockUrisFromText(
+    text: string
+): { uri: URI; isEdit?: boolean; subAgentInvocationId?: string; textWithoutResult: string } | undefined {
+    const match = codeblockUriPattern.exec(text);
+    if (!match) {
+        return undefined;
     }
-  | undefined {
-  const match = codeblockUriPattern.exec(text);
-  if (!match) {
-    return undefined;
-  }
-  const info = parseCodeblockUriMatch(match);
-  return info
-    ? {
-        ...info,
-        textWithoutResult:
-          text.substring(0, match.index) +
-          text.substring(match.index + match[0].length),
-      }
-    : undefined;
+    const info = parseCodeblockUriMatch(match);
+    return info
+        ? { ...info, textWithoutResult: text.substring(0, match.index) + text.substring(match.index + match[0].length) }
+        : undefined;
 }
 
 export function extractEditCodeblockUrisFromText(text: string): URI[] {
-  const resources: URI[] = [];
-  for (const match of text.matchAll(new RegExp(codeblockUriPattern, "gms"))) {
-    const info = parseCodeblockUriMatch(match);
-    if (info?.isEdit) {
-      resources.push(info.uri);
+    const resources: URI[] = [];
+    for (const match of text.matchAll(new RegExp(codeblockUriPattern, 'gms'))) {
+        const info = parseCodeblockUriMatch(match);
+        if (info?.isEdit) {
+            resources.push(info.uri);
+        }
     }
-  }
-  return resources;
+    return resources;
 }
 
 function parseCodeblockUriMatch(
-  match: RegExpExecArray,
+    match: RegExpExecArray
 ): { uri: URI; isEdit: boolean; subAgentInvocationId?: string } | undefined {
-  const [, isEdit, , encodedSubAgentId, uriString] = match;
-  if (!uriString) {
-    return undefined;
-  }
-  let uri: URI;
-  try {
-    uri = URI.parse(uriString);
-  } catch {
-    return undefined;
-  }
-  let subAgentInvocationId: string | undefined;
-  if (encodedSubAgentId) {
-    try {
-      subAgentInvocationId = decodeURIComponent(encodedSubAgentId);
-    } catch {
-      subAgentInvocationId = encodedSubAgentId;
+    const [, isEdit, , encodedSubAgentId, uriString] = match;
+    if (!uriString) {
+        return undefined;
     }
-  }
-  return { uri, isEdit: !!isEdit, subAgentInvocationId };
+    let uri: URI;
+    try {
+        uri = URI.parse(uriString);
+    } catch {
+        return undefined;
+    }
+    let subAgentInvocationId: string | undefined;
+    if (encodedSubAgentId) {
+        try {
+            subAgentInvocationId = decodeURIComponent(encodedSubAgentId);
+        } catch {
+            subAgentInvocationId = encodedSubAgentId;
+        }
+    }
+    return { uri, isEdit: !!isEdit, subAgentInvocationId };
 }
 
-export function extractSubAgentInvocationIdFromText(
-  text: string,
-): string | undefined {
-  const match =
-    /<vscode_codeblock_uri[^>]* subAgentInvocationId="([^"]*)"/ms.exec(text);
-  if (match) {
-    try {
-      return decodeURIComponent(match[1]);
-    } catch {
-      return match[1];
+export function extractSubAgentInvocationIdFromText(text: string): string | undefined {
+    const match = /<vscode_codeblock_uri[^>]* subAgentInvocationId="([^"]*)"/ms.exec(text);
+    if (match) {
+        try {
+            return decodeURIComponent(match[1]);
+        } catch {
+            return match[1];
+        }
     }
-  }
-  return undefined;
+    return undefined;
 }
 
 export function hasCodeblockUriTag(text: string): boolean {
-  return text.includes("<vscode_codeblock_uri");
+    return text.includes('<vscode_codeblock_uri');
 }
 
 export function hasEditCodeblockUriTag(text: string): boolean {
-  return text.includes("<vscode_codeblock_uri isEdit");
+    return text.includes('<vscode_codeblock_uri isEdit');
 }
 
 export function extractVulnerabilitiesFromText(text: string): {
-  newText: string;
-  vulnerabilities: IMarkdownVulnerability[];
+    newText: string;
+    vulnerabilities: IMarkdownVulnerability[];
 } {
-  const vulnerabilities: IMarkdownVulnerability[] = [];
-  let newText = text;
-  let match: RegExpExecArray | null;
-  while (
-    (match =
-      /<vscode_annotation details='(.*?)'>(.*?)<\/vscode_annotation>/ms.exec(
-        newText,
-      )) !== null
-  ) {
-    const [full, details, content] = match;
-    const start = match.index;
-    const textBefore = newText.substring(0, start);
-    const linesBefore = textBefore.split("\n").length - 1;
-    const linesInside = content.split("\n").length - 1;
+    const vulnerabilities: IMarkdownVulnerability[] = [];
+    let newText = text;
+    let match: RegExpExecArray | null;
+    while ((match = /<vscode_annotation details='(.*?)'>(.*?)<\/vscode_annotation>/ms.exec(newText)) !== null) {
+        const [full, details, content] = match;
+        const start = match.index;
+        const textBefore = newText.substring(0, start);
+        const linesBefore = textBefore.split('\n').length - 1;
+        const linesInside = content.split('\n').length - 1;
 
-    const previousNewlineIdx = textBefore.lastIndexOf("\n");
-    const startColumn = start - (previousNewlineIdx + 1) + 1;
-    const endPreviousNewlineIdx = (textBefore + content).lastIndexOf("\n");
-    const endColumn = start + content.length - (endPreviousNewlineIdx + 1) + 1;
+        const previousNewlineIdx = textBefore.lastIndexOf('\n');
+        const startColumn = start - (previousNewlineIdx + 1) + 1;
+        const endPreviousNewlineIdx = (textBefore + content).lastIndexOf('\n');
+        const endColumn = start + content.length - (endPreviousNewlineIdx + 1) + 1;
 
-    try {
-      const vulnDetails: unknown = JSON.parse(decodeURIComponent(details));
-      if (Array.isArray(vulnDetails)) {
-        for (const detail of vulnDetails as unknown[]) {
-          if (
-            !detail ||
-            typeof detail !== "object" ||
-            !("title" in detail) ||
-            typeof detail.title !== "string" ||
-            !("description" in detail) ||
-            typeof detail.description !== "string"
-          ) {
-            continue;
-          }
-          const { title, description } = detail;
-          vulnerabilities.push({
-            title,
-            description,
-            range: {
-              startLineNumber: linesBefore + 1,
-              startColumn,
-              endLineNumber: linesBefore + linesInside + 1,
-              endColumn,
-            },
-          });
+        try {
+            const vulnDetails: unknown = JSON.parse(decodeURIComponent(details));
+            if (Array.isArray(vulnDetails)) {
+                for (const detail of vulnDetails as unknown[]) {
+                    if (
+                        !detail ||
+                        typeof detail !== 'object' ||
+                        !('title' in detail) ||
+                        typeof detail.title !== 'string' ||
+                        !('description' in detail) ||
+                        typeof detail.description !== 'string'
+                    ) {
+                        continue;
+                    }
+                    const { title, description } = detail;
+                    vulnerabilities.push({
+                        title,
+                        description,
+                        range: {
+                            startLineNumber: linesBefore + 1,
+                            startColumn,
+                            endLineNumber: linesBefore + linesInside + 1,
+                            endColumn
+                        }
+                    });
+                }
+            }
+        } catch {
+            // Something went wrong with encoding this text, just ignore it
         }
-      }
-    } catch {
-      // Something went wrong with encoding this text, just ignore it
+        newText = newText.substring(0, start) + content + newText.substring(start + full.length);
     }
-    newText =
-      newText.substring(0, start) +
-      content +
-      newText.substring(start + full.length);
-  }
 
-  return { newText, vulnerabilities };
+    return { newText, vulnerabilities };
 }

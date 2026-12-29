@@ -3,99 +3,77 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
-import {
-  CancellationToken,
-  CancellationTokenSource,
-} from "@vswork/core/common/cancellation.js";
-import { mock } from "@vswork/core/tests/common/mock.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
-import { IExtensionService } from "../../../../src/services/extensions/common/extensions.js";
-import { workbenchInstantiationService } from "../../../browser/workbenchTestServices.js";
-import { SpeechService } from "../../../../src/contrib/speech/browser/speechService.js";
+import assert from 'assert';
 
-suite("Voice live session bridge", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { asPromise, DeferredPromise } from '@vswork/core/common/async.js';
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { mock } from '@vswork/core/tests/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 
-  test("enforces extension identity, cancellation and provider unregistration", async () => {
-    const instantiationService = workbenchInstantiationService(
-      undefined,
-      store,
-    );
-    const extensionService = new (class extends mock<IExtensionService>() {
-      activation: Promise<void> | undefined;
-      override async activateByEvent(): Promise<void> {
-        await this.activation;
-      }
-    })();
-    instantiationService.stub(IExtensionService, extensionService);
-    const service = store.add(
-      instantiationService.createInstance(SpeechService),
-    );
-    const extension = new ExtensionIdentifier("GitHub.Copilot");
-    const source = store.add(new CancellationTokenSource());
-    const offers: (string | undefined)[] = [];
-    const registration = store.add(
-      service.registerVoiceLiveSessionProvider("live", {
-        metadata: { extension, displayName: "Copilot" },
-        createVoiceLiveSession: (sdp, token) =>
-          asPromise(() => {
-            assert.strictEqual(token, source.token);
-            offers.push(sdp);
-            return {
-              available: true,
-              session: { sessionId: "live-1", sdp: "answer" },
-            };
-          }),
-      }),
-    );
+import { SpeechService } from '../../../../src/contrib/speech/browser/speechService.js';
+import { IExtensionService } from '../../../../src/services/extensions/common/extensions.js';
+import { workbenchInstantiationService } from '../../../browser/workbenchTestServices.js';
 
-    const rejected = await service.createVoiceLiveSession(
-      "live",
-      new ExtensionIdentifier("untrusted.extension"),
-      "offer",
-      source.token,
-    );
-    const accepted = await service.createVoiceLiveSession(
-      "live",
-      new ExtensionIdentifier("github.copilot"),
-      "offer\r\n",
-      source.token,
-    );
+suite('Voice live session bridge', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-    const activation = new DeferredPromise<void>();
-    extensionService.activation = activation.p;
-    const cancelled = service.createVoiceLiveSession(
-      "live",
-      extension,
-      "late offer",
-      source.token,
-    );
-    source.cancel();
-    void activation.complete();
-    const cancelledResult = await cancelled;
-    registration.dispose();
-    const unregistered = await service.createVoiceLiveSession(
-      "live",
-      extension,
-      "offer",
-      CancellationToken.None,
-    );
+    test('enforces extension identity, cancellation and provider unregistration', async () => {
+        const instantiationService = workbenchInstantiationService(undefined, store);
+        const extensionService = new (class extends mock<IExtensionService>() {
+            activation: Promise<void> | undefined;
+            override async activateByEvent(): Promise<void> {
+                await this.activation;
+            }
+        })();
+        instantiationService.stub(IExtensionService, extensionService);
+        const service = store.add(instantiationService.createInstance(SpeechService));
+        const extension = new ExtensionIdentifier('GitHub.Copilot');
+        const source = store.add(new CancellationTokenSource());
+        const offers: (string | undefined)[] = [];
+        const registration = store.add(
+            service.registerVoiceLiveSessionProvider('live', {
+                metadata: { extension, displayName: 'Copilot' },
+                createVoiceLiveSession: (sdp, token) =>
+                    asPromise(() => {
+                        assert.strictEqual(token, source.token);
+                        offers.push(sdp);
+                        return { available: true, session: { sessionId: 'live-1', sdp: 'answer' } };
+                    })
+            })
+        );
 
-    assert.deepStrictEqual(
-      { rejected, accepted, cancelledResult, unregistered, offers },
-      {
-        rejected: undefined,
-        accepted: {
-          available: true,
-          session: { sessionId: "live-1", sdp: "answer" },
-        },
-        cancelledResult: undefined,
-        unregistered: undefined,
-        offers: ["offer\r\n"],
-      },
-    );
-  });
+        const rejected = await service.createVoiceLiveSession(
+            'live',
+            new ExtensionIdentifier('untrusted.extension'),
+            'offer',
+            source.token
+        );
+        const accepted = await service.createVoiceLiveSession(
+            'live',
+            new ExtensionIdentifier('github.copilot'),
+            'offer\r\n',
+            source.token
+        );
+
+        const activation = new DeferredPromise<void>();
+        extensionService.activation = activation.p;
+        const cancelled = service.createVoiceLiveSession('live', extension, 'late offer', source.token);
+        source.cancel();
+        void activation.complete();
+        const cancelledResult = await cancelled;
+        registration.dispose();
+        const unregistered = await service.createVoiceLiveSession('live', extension, 'offer', CancellationToken.None);
+
+        assert.deepStrictEqual(
+            { rejected, accepted, cancelledResult, unregistered, offers },
+            {
+                rejected: undefined,
+                accepted: { available: true, session: { sessionId: 'live-1', sdp: 'answer' } },
+                cancelledResult: undefined,
+                unregistered: undefined,
+                offers: ['offer\r\n']
+            }
+        );
+    });
 });

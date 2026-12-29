@@ -4,28 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 export function filepaths(options: {
-  extensions?: string[];
-  equals?: string | string[];
-  editFileSuggestions?: { priority: number };
+    extensions?: string[];
+    equals?: string | string[];
+    editFileSuggestions?: { priority: number };
 }): Fig.Generator {
-  return {
-    custom: () => {
-      const fileNames =
-        typeof options.equals === "string"
-          ? [options.equals]
-          : (options.equals ?? []);
-      const resourceFilter: Record<string, string[]> = {
-        fileExtensions: options.extensions ?? [],
-        fileNames,
-      };
-      return Promise.resolve<Fig.Suggestion[]>([
-        { type: "file", _internal: resourceFilter },
-        { type: "folder" },
-      ]);
-    },
-    trigger: (_oldToken, _newToken) => {
-      return true;
-    },
-    getQueryTerm: (token) => token,
-  };
+    return {
+        custom: () => {
+            const fileNames = typeof options.equals === 'string' ? [options.equals] : (options.equals ?? []);
+            const resourceFilter: Record<string, string[]> = { fileExtensions: options.extensions ?? [], fileNames };
+            return Promise.resolve<Fig.Suggestion[]>([{ type: 'file', _internal: resourceFilter }, { type: 'folder' }]);
+        },
+        trigger: (_oldToken, _newToken) => {
+            return true;
+        },
+        getQueryTerm: (token) => token
+    };
 }

@@ -3,221 +3,183 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asPromise } from "@vswork/core/common/async.js";
-import { deepStrictEqual, strictEqual } from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { SandboxHelperService } from "../../../src/sandbox/node/sandboxHelper.js";
+import { deepStrictEqual, strictEqual } from 'assert';
 
-suite("SandboxHelperService", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { asPromise } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("does not inspect sandbox dependencies on non-Linux platforms", async () => {
-    let findCalled = false;
-    const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      () =>
-        asPromise(() => {
-          findCalled = true;
-          return undefined;
-        }),
-      false,
-    );
+import { SandboxHelperService } from '../../../src/sandbox/node/sandboxHelper.js';
 
-    strictEqual(result, undefined);
-    strictEqual(findCalled, false);
-  });
+suite('SandboxHelperService', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("reports missing bubblewrap without running its capability probe", async () => {
-    let probeCalled = false;
-    const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      (command) =>
-        asPromise(() => (command === "socat" ? "/usr/bin/socat" : undefined)),
-      true,
-      () =>
-        asPromise(() => {
-          probeCalled = true;
-          return { usable: true };
-        }),
-    );
+    test('does not inspect sandbox dependencies on non-Linux platforms', async () => {
+        let findCalled = false;
+        const result = await SandboxHelperService.checkSandboxDependenciesWith(
+            () =>
+                asPromise(() => {
+                    findCalled = true;
+                    return undefined;
+                }),
+            false
+        );
 
-    strictEqual(probeCalled, false);
-    strictEqual(result?.bubblewrapInstalled, false);
-    strictEqual(result?.bubblewrapUsable, false);
-    strictEqual(result?.socatInstalled, true);
-  });
-
-  test("reports bubblewrap usable when its capability probe succeeds", async () => {
-    let probedCommand: string | undefined;
-    const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      (command) => asPromise(() => `/usr/bin/${command}`),
-      true,
-      (command) =>
-        asPromise(() => {
-          probedCommand = command;
-          return { usable: true };
-        }),
-    );
-
-    strictEqual(probedCommand, "/usr/bin/bwrap");
-    deepStrictEqual(result, {
-      bubblewrapInstalled: true,
-      bubblewrapUsable: true,
-      bubblewrapError: undefined,
-      socatInstalled: true,
-      dependencyInstallCommand: undefined,
+        strictEqual(result, undefined);
+        strictEqual(findCalled, false);
     });
-  });
 
-  test("reports the probe error when bubblewrap is unusable", async () => {
-    const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      (command) => asPromise(() => `/usr/bin/${command}`),
-      true,
-      () =>
-        Promise.resolve({
-          usable: false,
-          error: "No permissions to create namespace",
-        }),
-      undefined,
-      () => Promise.resolve(true),
-    );
+    test('reports missing bubblewrap without running its capability probe', async () => {
+        let probeCalled = false;
+        const result = await SandboxHelperService.checkSandboxDependenciesWith(
+            (command) => asPromise(() => (command === 'socat' ? '/usr/bin/socat' : undefined)),
+            true,
+            () =>
+                asPromise(() => {
+                    probeCalled = true;
+                    return { usable: true };
+                })
+        );
 
-    deepStrictEqual(result, {
-      bubblewrapInstalled: true,
-      bubblewrapUsable: false,
-      bubblewrapError: "No permissions to create namespace",
-      socatInstalled: true,
-      dependencyInstallCommand: undefined,
-      apparmorRestrictsUnprivilegedUserNamespaces: true,
+        strictEqual(probeCalled, false);
+        strictEqual(result?.bubblewrapInstalled, false);
+        strictEqual(result?.bubblewrapUsable, false);
+        strictEqual(result?.socatInstalled, true);
     });
-  });
 
-  for (const [distributionId, packageManager, expectedCommand] of [
-    ["debian", "apt-get", "sudo apt-get update && sudo apt-get install -y"],
-    ["ubuntu", "apt", "sudo apt update && sudo apt install -y"],
-    ["fedora", "dnf", "sudo dnf install -y"],
-    ["centos", "yum", "sudo yum install -y"],
-    ["arch", "pacman", "sudo pacman -S --needed --noconfirm"],
-    ["opensuse", "zypper", "sudo zypper --non-interactive install"],
-    ["alpine", "apk", "sudo apk add"],
-  ] as const) {
-    test(`detects ${packageManager} for dependency installation`, async () => {
-      const result = await SandboxHelperService.checkSandboxDependenciesWith(
-        (command) =>
-          asPromise(() =>
-            command === "socat" ||
-            command === "sudo" ||
-            command === packageManager
-              ? `/usr/bin/${command}`
-              : undefined,
-          ),
-        true,
-        undefined,
-        () =>
-          Promise.resolve({ distributionIds: [distributionId], isRoot: false }),
-      );
+    test('reports bubblewrap usable when its capability probe succeeds', async () => {
+        let probedCommand: string | undefined;
+        const result = await SandboxHelperService.checkSandboxDependenciesWith(
+            (command) => asPromise(() => `/usr/bin/${command}`),
+            true,
+            (command) =>
+                asPromise(() => {
+                    probedCommand = command;
+                    return { usable: true };
+                })
+        );
 
-      strictEqual(result?.dependencyInstallCommand, expectedCommand);
+        strictEqual(probedCommand, '/usr/bin/bwrap');
+        deepStrictEqual(result, {
+            bubblewrapInstalled: true,
+            bubblewrapUsable: true,
+            bubblewrapError: undefined,
+            socatInstalled: true,
+            dependencyInstallCommand: undefined
+        });
     });
-  }
 
-  test("uses ID_LIKE to detect a derivative distribution", async () => {
-    const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      (command) =>
-        asPromise(() =>
-          ["socat", "sudo", "dnf"].includes(command)
-            ? `/usr/bin/${command}`
-            : undefined,
-        ),
-      true,
-      undefined,
-      () =>
-        Promise.resolve({
-          distributionIds: ["custom-linux", "fedora"],
-          isRoot: false,
-        }),
-    );
+    test('reports the probe error when bubblewrap is unusable', async () => {
+        const result = await SandboxHelperService.checkSandboxDependenciesWith(
+            (command) => asPromise(() => `/usr/bin/${command}`),
+            true,
+            () => Promise.resolve({ usable: false, error: 'No permissions to create namespace' }),
+            undefined,
+            () => Promise.resolve(true)
+        );
 
-    strictEqual(result?.dependencyInstallCommand, "sudo dnf install -y");
-  });
+        deepStrictEqual(result, {
+            bubblewrapInstalled: true,
+            bubblewrapUsable: false,
+            bubblewrapError: 'No permissions to create namespace',
+            socatInstalled: true,
+            dependencyInstallCommand: undefined,
+            apparmorRestrictsUnprivilegedUserNamespaces: true
+        });
+    });
 
-  test("uses the native package manager when multiple managers are available", async () => {
-    const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      (command) =>
-        asPromise(() =>
-          ["socat", "sudo", "apt-get", "pacman"].includes(command)
-            ? `/usr/bin/${command}`
-            : undefined,
-        ),
-      true,
-      undefined,
-      () => Promise.resolve({ distributionIds: ["arch"], isRoot: false }),
-    );
+    for (const [distributionId, packageManager, expectedCommand] of [
+        ['debian', 'apt-get', 'sudo apt-get update && sudo apt-get install -y'],
+        ['ubuntu', 'apt', 'sudo apt update && sudo apt install -y'],
+        ['fedora', 'dnf', 'sudo dnf install -y'],
+        ['centos', 'yum', 'sudo yum install -y'],
+        ['arch', 'pacman', 'sudo pacman -S --needed --noconfirm'],
+        ['opensuse', 'zypper', 'sudo zypper --non-interactive install'],
+        ['alpine', 'apk', 'sudo apk add']
+    ] as const) {
+        test(`detects ${packageManager} for dependency installation`, async () => {
+            const result = await SandboxHelperService.checkSandboxDependenciesWith(
+                (command) =>
+                    asPromise(() =>
+                        command === 'socat' || command === 'sudo' || command === packageManager
+                            ? `/usr/bin/${command}`
+                            : undefined
+                    ),
+                true,
+                undefined,
+                () => Promise.resolve({ distributionIds: [distributionId], isRoot: false })
+            );
 
-    strictEqual(
-      result?.dependencyInstallCommand,
-      "sudo pacman -S --needed --noconfirm",
-    );
-  });
+            strictEqual(result?.dependencyInstallCommand, expectedCommand);
+        });
+    }
 
-  test("does not use sudo when running as root", async () => {
-    const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      (command) =>
-        asPromise(() =>
-          ["socat", "apk"].includes(command)
-            ? `/usr/bin/${command}`
-            : undefined,
-        ),
-      true,
-      undefined,
-      () => Promise.resolve({ distributionIds: ["alpine"], isRoot: true }),
-    );
+    test('uses ID_LIKE to detect a derivative distribution', async () => {
+        const result = await SandboxHelperService.checkSandboxDependenciesWith(
+            (command) =>
+                asPromise(() => (['socat', 'sudo', 'dnf'].includes(command) ? `/usr/bin/${command}` : undefined)),
+            true,
+            undefined,
+            () => Promise.resolve({ distributionIds: ['custom-linux', 'fedora'], isRoot: false })
+        );
 
-    strictEqual(result?.dependencyInstallCommand, "apk add");
-  });
+        strictEqual(result?.dependencyInstallCommand, 'sudo dnf install -y');
+    });
 
-  test("does not use sudo for chained apt-get commands when running as root", async () => {
-    const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      (command) =>
-        asPromise(() =>
-          ["socat", "apt-get"].includes(command)
-            ? `/usr/bin/${command}`
-            : undefined,
-        ),
-      true,
-      undefined,
-      () => Promise.resolve({ distributionIds: ["debian"], isRoot: true }),
-    );
+    test('uses the native package manager when multiple managers are available', async () => {
+        const result = await SandboxHelperService.checkSandboxDependenciesWith(
+            (command) =>
+                asPromise(() =>
+                    ['socat', 'sudo', 'apt-get', 'pacman'].includes(command) ? `/usr/bin/${command}` : undefined
+                ),
+            true,
+            undefined,
+            () => Promise.resolve({ distributionIds: ['arch'], isRoot: false })
+        );
 
-    strictEqual(
-      result?.dependencyInstallCommand,
-      "apt-get update && apt-get install -y",
-    );
-  });
+        strictEqual(result?.dependencyInstallCommand, 'sudo pacman -S --needed --noconfirm');
+    });
 
-  test("does not offer dependency installation to a non-root user without sudo", async () => {
-    const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      (command) =>
-        asPromise(() =>
-          ["socat", "pacman"].includes(command)
-            ? `/usr/bin/${command}`
-            : undefined,
-        ),
-      true,
-      undefined,
-      () => Promise.resolve({ distributionIds: ["arch"], isRoot: false }),
-    );
+    test('does not use sudo when running as root', async () => {
+        const result = await SandboxHelperService.checkSandboxDependenciesWith(
+            (command) => asPromise(() => (['socat', 'apk'].includes(command) ? `/usr/bin/${command}` : undefined)),
+            true,
+            undefined,
+            () => Promise.resolve({ distributionIds: ['alpine'], isRoot: true })
+        );
 
-    strictEqual(result?.dependencyInstallCommand, undefined);
-  });
+        strictEqual(result?.dependencyInstallCommand, 'apk add');
+    });
 
-  test("does not offer dependency installation without a supported package manager", async () => {
-    const result = await SandboxHelperService.checkSandboxDependenciesWith(
-      (command) =>
-        asPromise(() => (command === "socat" ? "/usr/bin/socat" : undefined)),
-      true,
-      undefined,
-      () => Promise.resolve({ distributionIds: ["unknown"], isRoot: false }),
-    );
+    test('does not use sudo for chained apt-get commands when running as root', async () => {
+        const result = await SandboxHelperService.checkSandboxDependenciesWith(
+            (command) => asPromise(() => (['socat', 'apt-get'].includes(command) ? `/usr/bin/${command}` : undefined)),
+            true,
+            undefined,
+            () => Promise.resolve({ distributionIds: ['debian'], isRoot: true })
+        );
 
-    strictEqual(result?.dependencyInstallCommand, undefined);
-  });
+        strictEqual(result?.dependencyInstallCommand, 'apt-get update && apt-get install -y');
+    });
+
+    test('does not offer dependency installation to a non-root user without sudo', async () => {
+        const result = await SandboxHelperService.checkSandboxDependenciesWith(
+            (command) => asPromise(() => (['socat', 'pacman'].includes(command) ? `/usr/bin/${command}` : undefined)),
+            true,
+            undefined,
+            () => Promise.resolve({ distributionIds: ['arch'], isRoot: false })
+        );
+
+        strictEqual(result?.dependencyInstallCommand, undefined);
+    });
+
+    test('does not offer dependency installation without a supported package manager', async () => {
+        const result = await SandboxHelperService.checkSandboxDependenciesWith(
+            (command) => asPromise(() => (command === 'socat' ? '/usr/bin/socat' : undefined)),
+            true,
+            undefined,
+            () => Promise.resolve({ distributionIds: ['unknown'], isRoot: false })
+        );
+
+        strictEqual(result?.dependencyInstallCommand, undefined);
+    });
 });

@@ -3,105 +3,87 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { Emitter, Event } from "@vswork/core/common/event.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
-import { ChatModelFeedbackSurveyPromptContribution } from "../../../../../src/contrib/chat/browser/feedbackSurvey/chatModelFeedbackSurveyPromptContribution.js";
-import { IChatModelFeedbackSurveyService } from "../../../../../src/contrib/chat/browser/feedbackSurvey/chatModelFeedbackSurveyService.js";
-import {
-  IChatWidget,
-  IChatWidgetService,
-} from "../../../../../src/contrib/chat/browser/chat.js";
-import { MockChatModelFeedbackSurveyService } from "./mockChatModelFeedbackSurveyService.js";
+import assert from 'assert';
 
-suite("ChatModelFeedbackSurveyPromptContribution", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { TestInstantiationService } from '@vswork/platform/tests/instantiation/common/instantiationServiceMock.js';
 
-  const sessionOne = URI.parse("vscode-chat-editor://session-1");
-  const sessionTwo = URI.parse("vscode-chat-editor://session-2");
+import { IChatWidget, IChatWidgetService } from '../../../../../src/contrib/chat/browser/chat.js';
+import { ChatModelFeedbackSurveyPromptContribution } from '../../../../../src/contrib/chat/browser/feedbackSurvey/chatModelFeedbackSurveyPromptContribution.js';
+import { IChatModelFeedbackSurveyService } from '../../../../../src/contrib/chat/browser/feedbackSurvey/chatModelFeedbackSurveyService.js';
+import { MockChatModelFeedbackSurveyService } from './mockChatModelFeedbackSurveyService.js';
 
-  function createHarness() {
-    const switches: { from: string; to: string; session: string }[] = [];
-    const onDidChangeUserSelectedModel = store.add(
-      new Emitter<{
-        readonly fromModelId: string;
-        readonly toModelId: string;
-      }>(),
-    );
-    let sessionResource: URI | undefined;
+suite('ChatModelFeedbackSurveyPromptContribution', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-    const widget = {
-      input: {
-        onDidChangeUserSelectedModel: onDidChangeUserSelectedModel.event,
-      },
-      get viewModel() {
-        return sessionResource ? { sessionResource } : undefined;
-      },
-    } as unknown as IChatWidget;
+    const sessionOne = URI.parse('vscode-chat-editor://session-1');
+    const sessionTwo = URI.parse('vscode-chat-editor://session-2');
 
-    const surveyService = new MockChatModelFeedbackSurveyService();
-    surveyService.notifyModelSwitchedAway = (session, from, to) => {
-      switches.push({ from, to, session: session.toString() });
-    };
+    function createHarness() {
+        const switches: { from: string; to: string; session: string }[] = [];
+        const onDidChangeUserSelectedModel = store.add(
+            new Emitter<{ readonly fromModelId: string; readonly toModelId: string }>()
+        );
+        let sessionResource: URI | undefined;
 
-    const instantiationService = store.add(new TestInstantiationService());
-    instantiationService.stub(IChatWidgetService, {
-      getAllWidgets: () => [widget],
-      onDidAddWidget: Event.None,
-      onDidRemoveWidget: Event.None,
-    } as unknown as IChatWidgetService);
-    instantiationService.stub(IChatModelFeedbackSurveyService, surveyService);
-    store.add(
-      instantiationService.createInstance(
-        ChatModelFeedbackSurveyPromptContribution,
-      ),
-    );
+        const widget = {
+            input: { onDidChangeUserSelectedModel: onDidChangeUserSelectedModel.event },
+            get viewModel() {
+                return sessionResource ? { sessionResource } : undefined;
+            }
+        } as unknown as IChatWidget;
 
-    return {
-      switches,
-      switchModel: (fromModelId: string, toModelId: string) =>
-        onDidChangeUserSelectedModel.fire({ fromModelId, toModelId }),
-      loadSession: (resource: URI | undefined) => (sessionResource = resource),
-    };
-  }
+        const surveyService = new MockChatModelFeedbackSurveyService();
+        surveyService.notifyModelSwitchedAway = (session, from, to) => {
+            switches.push({ from, to, session: session.toString() });
+        };
 
-  test("reports the user moving from one model to another", () => {
-    const harness = createHarness();
-    harness.loadSession(sessionOne);
+        const instantiationService = store.add(new TestInstantiationService());
+        instantiationService.stub(IChatWidgetService, {
+            getAllWidgets: () => [widget],
+            onDidAddWidget: Event.None,
+            onDidRemoveWidget: Event.None
+        } as unknown as IChatWidgetService);
+        instantiationService.stub(IChatModelFeedbackSurveyService, surveyService);
+        store.add(instantiationService.createInstance(ChatModelFeedbackSurveyPromptContribution));
 
-    harness.switchModel("copilot/auto", "copilot/gpt-5.2");
+        return {
+            switches,
+            switchModel: (fromModelId: string, toModelId: string) =>
+                onDidChangeUserSelectedModel.fire({ fromModelId, toModelId }),
+            loadSession: (resource: URI | undefined) => (sessionResource = resource)
+        };
+    }
 
-    assert.deepStrictEqual(harness.switches, [
-      {
-        from: "copilot/auto",
-        to: "copilot/gpt-5.2",
-        session: sessionOne.toString(),
-      },
-    ]);
-  });
+    test('reports the user moving from one model to another', () => {
+        const harness = createHarness();
+        harness.loadSession(sessionOne);
 
-  test("ignores a switch before the session finishes loading", () => {
-    const harness = createHarness();
-    harness.switchModel("copilot/auto", "copilot/gpt-5.2");
+        harness.switchModel('copilot/auto', 'copilot/gpt-5.2');
 
-    assert.deepStrictEqual(harness.switches, []);
-  });
+        assert.deepStrictEqual(harness.switches, [
+            { from: 'copilot/auto', to: 'copilot/gpt-5.2', session: sessionOne.toString() }
+        ]);
+    });
 
-  test("reports the first user switch after a session change", () => {
-    const harness = createHarness();
-    harness.loadSession(sessionOne);
-    harness.loadSession(sessionTwo);
+    test('ignores a switch before the session finishes loading', () => {
+        const harness = createHarness();
+        harness.switchModel('copilot/auto', 'copilot/gpt-5.2');
 
-    harness.switchModel("copilot/auto", "copilot/gpt-5.2");
+        assert.deepStrictEqual(harness.switches, []);
+    });
 
-    assert.deepStrictEqual(harness.switches, [
-      {
-        from: "copilot/auto",
-        to: "copilot/gpt-5.2",
-        session: sessionTwo.toString(),
-      },
-    ]);
-  });
+    test('reports the first user switch after a session change', () => {
+        const harness = createHarness();
+        harness.loadSession(sessionOne);
+        harness.loadSession(sessionTwo);
+
+        harness.switchModel('copilot/auto', 'copilot/gpt-5.2');
+
+        assert.deepStrictEqual(harness.switches, [
+            { from: 'copilot/auto', to: 'copilot/gpt-5.2', session: sessionTwo.toString() }
+        ]);
+    });
 });

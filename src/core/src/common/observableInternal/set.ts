@@ -3,76 +3,73 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable, ITransaction } from "../observable.js";
-import { observableValueOpts } from "./observables/observableValueOpts.js";
+import { IObservable, ITransaction } from '../observable.js';
+import { observableValueOpts } from './observables/observableValueOpts.js';
 
 export class ObservableSet<T> implements Set<T> {
-  private readonly _data = new Set<T>();
+    private readonly _data = new Set<T>();
 
-  private _obs = observableValueOpts({ equalsFn: () => false }, this);
+    private _obs = observableValueOpts({ equalsFn: () => false }, this);
 
-  readonly observable: IObservable<Set<T>> = this._obs;
+    readonly observable: IObservable<Set<T>> = this._obs;
 
-  get size(): number {
-    return this._data.size;
-  }
-
-  has(value: T): boolean {
-    return this._data.has(value);
-  }
-
-  add(value: T, tx?: ITransaction): this {
-    const hadValue = this._data.has(value);
-    if (!hadValue) {
-      this._data.add(value);
-      this._obs.set(this, tx);
+    get size(): number {
+        return this._data.size;
     }
-    return this;
-  }
 
-  delete(value: T, tx?: ITransaction): boolean {
-    const result = this._data.delete(value);
-    if (result) {
-      this._obs.set(this, tx);
+    has(value: T): boolean {
+        return this._data.has(value);
     }
-    return result;
-  }
 
-  clear(tx?: ITransaction): void {
-    if (this._data.size > 0) {
-      this._data.clear();
-      this._obs.set(this, tx);
+    add(value: T, tx?: ITransaction): this {
+        const hadValue = this._data.has(value);
+        if (!hadValue) {
+            this._data.add(value);
+            this._obs.set(this, tx);
+        }
+        return this;
     }
-  }
 
-  forEach(
-    callbackfn: (value: T, value2: T, set: Set<T>) => void,
-    thisArg?: unknown,
-  ): void {
-    this._data.forEach((value, value2, _set) => {
-      callbackfn.call(thisArg, value, value2, this);
-    });
-  }
-
-  *entries(): SetIterator<[T, T]> {
-    for (const value of this._data) {
-      yield [value, value];
+    delete(value: T, tx?: ITransaction): boolean {
+        const result = this._data.delete(value);
+        if (result) {
+            this._obs.set(this, tx);
+        }
+        return result;
     }
-  }
 
-  *keys(): SetIterator<T> {
-    yield* this._data.keys();
-  }
+    clear(tx?: ITransaction): void {
+        if (this._data.size > 0) {
+            this._data.clear();
+            this._obs.set(this, tx);
+        }
+    }
 
-  *values(): SetIterator<T> {
-    yield* this._data.values();
-  }
+    forEach(callbackfn: (value: T, value2: T, set: Set<T>) => void, thisArg?: unknown): void {
+        this._data.forEach((value, value2, _set) => {
+            callbackfn.call(thisArg, value, value2, this);
+        });
+    }
 
-  [Symbol.iterator](): SetIterator<T> {
-    return this.values();
-  }
+    *entries(): SetIterator<[T, T]> {
+        for (const value of this._data) {
+            yield [value, value];
+        }
+    }
 
-  get [Symbol.toStringTag](): string {
-    return "ObservableSet";
-  }
+    *keys(): SetIterator<T> {
+        yield* this._data.keys();
+    }
+
+    *values(): SetIterator<T> {
+        yield* this._data.values();
+    }
+
+    [Symbol.iterator](): SetIterator<T> {
+        return this.values();
+    }
+
+    get [Symbol.toStringTag](): string {
+        return 'ObservableSet';
+    }
 }

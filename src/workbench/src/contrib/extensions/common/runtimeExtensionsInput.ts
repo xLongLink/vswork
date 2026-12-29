@@ -3,70 +3,57 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from "@vswork/core/nls.js";
-import { URI } from "@vswork/core/common/uri.js";
-import {
-  EditorInputCapabilities,
-  IUntypedEditorInput,
-} from "../../../common/editor.js";
-import { EditorInput } from "../../../common/editor/editorInput.js";
-import { ThemeIcon } from "@vswork/core/common/themables.js";
-import { Codicon } from "@vswork/core/common/codicons.js";
-import { registerIcon } from "@vswork/platform/theme/common/iconRegistry.js";
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import * as nls from '@vswork/core/nls.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+
+import { EditorInputCapabilities, IUntypedEditorInput } from '../../../common/editor.js';
+import { EditorInput } from '../../../common/editor/editorInput.js';
 
 const RuntimeExtensionsEditorIcon = registerIcon(
-  "runtime-extensions-editor-label-icon",
-  Codicon.extensions,
-  nls.localize(
-    "runtimeExtensionEditorLabelIcon",
-    "Icon of the runtime extensions editor label.",
-  ),
+    'runtime-extensions-editor-label-icon',
+    Codicon.extensions,
+    nls.localize('runtimeExtensionEditorLabelIcon', 'Icon of the runtime extensions editor label.')
 );
 
 export class RuntimeExtensionsInput extends EditorInput {
-  static readonly ID = "workbench.runtimeExtensions.input";
+    static readonly ID = 'workbench.runtimeExtensions.input';
 
-  override get typeId(): string {
-    return RuntimeExtensionsInput.ID;
-  }
-
-  override get capabilities(): EditorInputCapabilities {
-    return (
-      EditorInputCapabilities.Readonly |
-      EditorInputCapabilities.Singleton |
-      EditorInputCapabilities.RequiresModal
-    );
-  }
-
-  static _instance: RuntimeExtensionsInput;
-  static get instance() {
-    if (
-      !RuntimeExtensionsInput._instance ||
-      RuntimeExtensionsInput._instance.isDisposed()
-    ) {
-      RuntimeExtensionsInput._instance = new RuntimeExtensionsInput();
+    override get typeId(): string {
+        return RuntimeExtensionsInput.ID;
     }
 
-    return RuntimeExtensionsInput._instance;
-  }
-
-  readonly resource = URI.from({
-    scheme: "runtime-extensions",
-    path: "default",
-  });
-
-  override getName(): string {
-    return nls.localize("extensionsInputName", "Running Extensions");
-  }
-
-  override getIcon(): ThemeIcon {
-    return RuntimeExtensionsEditorIcon;
-  }
-
-  override matches(other: EditorInput | IUntypedEditorInput): boolean {
-    if (super.matches(other)) {
-      return true;
+    override get capabilities(): EditorInputCapabilities {
+        return (
+            EditorInputCapabilities.Readonly | EditorInputCapabilities.Singleton | EditorInputCapabilities.RequiresModal
+        );
     }
-    return other instanceof RuntimeExtensionsInput;
-  }
+
+    static _instance: RuntimeExtensionsInput;
+    static get instance() {
+        if (!RuntimeExtensionsInput._instance || RuntimeExtensionsInput._instance.isDisposed()) {
+            RuntimeExtensionsInput._instance = new RuntimeExtensionsInput();
+        }
+
+        return RuntimeExtensionsInput._instance;
+    }
+
+    readonly resource = URI.from({ scheme: 'runtime-extensions', path: 'default' });
+
+    override getName(): string {
+        return nls.localize('extensionsInputName', 'Running Extensions');
+    }
+
+    override getIcon(): ThemeIcon {
+        return RuntimeExtensionsEditorIcon;
+    }
+
+    override matches(other: EditorInput | IUntypedEditorInput): boolean {
+        if (super.matches(other)) {
+            return true;
+        }
+        return other instanceof RuntimeExtensionsInput;
+    }
 }

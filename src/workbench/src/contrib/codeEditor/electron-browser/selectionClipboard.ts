@@ -3,203 +3,162 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import * as nls from "@vswork/core/nls.js";
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import * as platform from "@vswork/core/common/platform.js";
-import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
+import { addDisposableListener, onDidRegisterWindow } from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import * as platform from '@vswork/core/common/platform.js';
+import * as nls from '@vswork/core/nls.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import {
-  registerEditorContribution,
-  EditorAction,
-  ServicesAccessor,
-  registerEditorAction,
-  EditorContributionInstantiation,
-} from "@vswork/editor/browser/editorExtensions.js";
+    EditorAction,
+    EditorContributionInstantiation,
+    registerEditorAction,
+    registerEditorContribution,
+    ServicesAccessor
+} from '@vswork/editor/browser/editorExtensions.js';
+import { ConfigurationChangedEvent, EditorOption } from '@vswork/editor/common/config/editorOptions.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { ICursorSelectionChangedEvent } from '@vswork/editor/common/cursorEvents.js';
+import { Handler, IEditorContribution } from '@vswork/editor/common/editorCommon.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
+import { EndOfLinePreference } from '@vswork/editor/common/model.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+
 import {
-  ConfigurationChangedEvent,
-  EditorOption,
-} from "@vswork/editor/common/config/editorOptions.js";
-import { ICursorSelectionChangedEvent } from "@vswork/editor/common/cursorEvents.js";
-import { Range } from "@vswork/editor/common/core/range.js";
-import {
-  IEditorContribution,
-  Handler,
-} from "@vswork/editor/common/editorCommon.js";
-import { EndOfLinePreference } from "@vswork/editor/common/model.js";
-import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
-import { SelectionClipboardContributionID } from "../browser/selectionClipboard.js";
-import {
-  IWorkbenchContribution,
-  WorkbenchPhase,
-  registerWorkbenchContribution2,
-} from "../../../common/contributions.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import { EditorContextKeys } from "@vswork/editor/common/editorContextKeys.js";
-import { mainWindow } from "@vswork/core/browser/window.js";
-import { Event } from "@vswork/core/common/event.js";
-import {
-  addDisposableListener,
-  onDidRegisterWindow,
-} from "@vswork/core/browser/dom.js";
+    IWorkbenchContribution,
+    registerWorkbenchContribution2,
+    WorkbenchPhase
+} from '../../../common/contributions.js';
+import { SelectionClipboardContributionID } from '../browser/selectionClipboard.js';
 
-export class SelectionClipboard
-  extends Disposable
-  implements IEditorContribution
-{
-  private static readonly SELECTION_LENGTH_LIMIT = 65536;
+export class SelectionClipboard extends Disposable implements IEditorContribution {
+    private static readonly SELECTION_LENGTH_LIMIT = 65536;
 
-  constructor(
-    editor: ICodeEditor,
-    @IClipboardService clipboardService: IClipboardService,
-  ) {
-    super();
+    constructor(editor: ICodeEditor, @IClipboardService clipboardService: IClipboardService) {
+        super();
 
-    if (platform.isLinux) {
-      let isEnabled = editor.getOption(EditorOption.selectionClipboard);
+        if (platform.isLinux) {
+            let isEnabled = editor.getOption(EditorOption.selectionClipboard);
 
-      this._register(
-        editor.onDidChangeConfiguration((e: ConfigurationChangedEvent) => {
-          if (e.hasChanged(EditorOption.selectionClipboard)) {
-            isEnabled = editor.getOption(EditorOption.selectionClipboard);
-          }
-        }),
-      );
-
-      const setSelectionToClipboard = this._register(
-        new RunOnceScheduler(() => {
-          if (!editor.hasModel()) {
-            return;
-          }
-          const model = editor.getModel();
-          let selections = editor.getSelections();
-          selections = selections.slice(0);
-          selections.sort(Range.compareRangesUsingStarts);
-
-          let resultLength = 0;
-          for (const sel of selections) {
-            if (sel.isEmpty()) {
-              // Only write if all cursors have selection
-              return;
-            }
-            resultLength += model.getValueLengthInRange(sel);
-          }
-
-          if (resultLength > SelectionClipboard.SELECTION_LENGTH_LIMIT) {
-            // This is a large selection!
-            // => do not write it to the selection clipboard
-            return;
-          }
-
-          const result: string[] = [];
-          for (const sel of selections) {
-            result.push(
-              model.getValueInRange(sel, EndOfLinePreference.TextDefined),
+            this._register(
+                editor.onDidChangeConfiguration((e: ConfigurationChangedEvent) => {
+                    if (e.hasChanged(EditorOption.selectionClipboard)) {
+                        isEnabled = editor.getOption(EditorOption.selectionClipboard);
+                    }
+                })
             );
-          }
 
-          const textToCopy = result.join(model.getEOL());
-          clipboardService
-            .writeText(textToCopy, "selection")
-            ?.catch(onUnexpectedError);
-        }, 100),
-      );
+            const setSelectionToClipboard = this._register(
+                new RunOnceScheduler(() => {
+                    if (!editor.hasModel()) {
+                        return;
+                    }
+                    const model = editor.getModel();
+                    let selections = editor.getSelections();
+                    selections = selections.slice(0);
+                    selections.sort(Range.compareRangesUsingStarts);
 
-      this._register(
-        editor.onDidChangeCursorSelection((e: ICursorSelectionChangedEvent) => {
-          if (!isEnabled) {
-            return;
-          }
-          if (e.source === "restoreState") {
-            // do not set selection to clipboard if this selection change
-            // was caused by restoring editors...
-            return;
-          }
-          setSelectionToClipboard.schedule();
-        }),
-      );
+                    let resultLength = 0;
+                    for (const sel of selections) {
+                        if (sel.isEmpty()) {
+                            // Only write if all cursors have selection
+                            return;
+                        }
+                        resultLength += model.getValueLengthInRange(sel);
+                    }
+
+                    if (resultLength > SelectionClipboard.SELECTION_LENGTH_LIMIT) {
+                        // This is a large selection!
+                        // => do not write it to the selection clipboard
+                        return;
+                    }
+
+                    const result: string[] = [];
+                    for (const sel of selections) {
+                        result.push(model.getValueInRange(sel, EndOfLinePreference.TextDefined));
+                    }
+
+                    const textToCopy = result.join(model.getEOL());
+                    clipboardService.writeText(textToCopy, 'selection')?.catch(onUnexpectedError);
+                }, 100)
+            );
+
+            this._register(
+                editor.onDidChangeCursorSelection((e: ICursorSelectionChangedEvent) => {
+                    if (!isEnabled) {
+                        return;
+                    }
+                    if (e.source === 'restoreState') {
+                        // do not set selection to clipboard if this selection change
+                        // was caused by restoring editors...
+                        return;
+                    }
+                    setSelectionToClipboard.schedule();
+                })
+            );
+        }
     }
-  }
 }
 
-class LinuxSelectionClipboardPastePreventer
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID =
-    "workbench.contrib.linuxSelectionClipboardPastePreventer";
+class LinuxSelectionClipboardPastePreventer extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.linuxSelectionClipboardPastePreventer';
 
-  constructor(
-    @IConfigurationService configurationService: IConfigurationService,
-  ) {
-    super();
+    constructor(@IConfigurationService configurationService: IConfigurationService) {
+        super();
 
-    this._register(
-      Event.runAndSubscribe(
-        onDidRegisterWindow,
-        ({ window, disposables }) => {
-          disposables.add(
-            addDisposableListener(window.document, "mouseup", (e) => {
-              if (e.button === 1) {
-                // middle button
-                const config = configurationService.getValue<{
-                  selectionClipboard: boolean;
-                }>("editor");
-                if (!config.selectionClipboard) {
-                  // selection clipboard is disabled
-                  // try to stop the upcoming paste
-                  e.preventDefault();
-                }
-              }
-            }),
-          );
-        },
-        { window: mainWindow, disposables: this._store },
-      ),
-    );
-  }
+        this._register(
+            Event.runAndSubscribe(
+                onDidRegisterWindow,
+                ({ window, disposables }) => {
+                    disposables.add(
+                        addDisposableListener(window.document, 'mouseup', (e) => {
+                            if (e.button === 1) {
+                                // middle button
+                                const config = configurationService.getValue<{ selectionClipboard: boolean }>('editor');
+                                if (!config.selectionClipboard) {
+                                    // selection clipboard is disabled
+                                    // try to stop the upcoming paste
+                                    e.preventDefault();
+                                }
+                            }
+                        })
+                    );
+                },
+                { window: mainWindow, disposables: this._store }
+            )
+        );
+    }
 }
 
 class PasteSelectionClipboardAction extends EditorAction {
-  constructor() {
-    super({
-      id: "editor.action.selectionClipboardPaste",
-      label: nls.localize2(
-        "actions.pasteSelectionClipboard",
-        "Paste Selection Clipboard",
-      ),
-      precondition: EditorContextKeys.writable,
-    });
-  }
+    constructor() {
+        super({
+            id: 'editor.action.selectionClipboardPaste',
+            label: nls.localize2('actions.pasteSelectionClipboard', 'Paste Selection Clipboard'),
+            precondition: EditorContextKeys.writable
+        });
+    }
 
-  public async run(
-    accessor: ServicesAccessor,
-    editor: ICodeEditor,
-    _args: unknown,
-  ): Promise<void> {
-    const clipboardService = accessor.get(IClipboardService);
+    public async run(accessor: ServicesAccessor, editor: ICodeEditor, _args: unknown): Promise<void> {
+        const clipboardService = accessor.get(IClipboardService);
 
-    // read selection clipboard
-    const text = await clipboardService.readText("selection");
+        // read selection clipboard
+        const text = await clipboardService.readText('selection');
 
-    editor.trigger("keyboard", Handler.Paste, {
-      text: text,
-      pasteOnNewLine: false,
-      multicursorText: null,
-    });
-  }
+        editor.trigger('keyboard', Handler.Paste, { text: text, pasteOnNewLine: false, multicursorText: null });
+    }
 }
 
-registerEditorContribution(
-  SelectionClipboardContributionID,
-  SelectionClipboard,
-  EditorContributionInstantiation.Eager,
-); // eager because it needs to listen to selection change events
+registerEditorContribution(SelectionClipboardContributionID, SelectionClipboard, EditorContributionInstantiation.Eager); // eager because it needs to listen to selection change events
 if (platform.isLinux) {
-  registerWorkbenchContribution2(
-    LinuxSelectionClipboardPastePreventer.ID,
-    LinuxSelectionClipboardPastePreventer,
-    WorkbenchPhase.BlockRestore,
-  ); // eager because it listens to mouse-up events globally
-  registerEditorAction(PasteSelectionClipboardAction);
+    registerWorkbenchContribution2(
+        LinuxSelectionClipboardPastePreventer.ID,
+        LinuxSelectionClipboardPastePreventer,
+        WorkbenchPhase.BlockRestore
+    ); // eager because it listens to mouse-up events globally
+    registerEditorAction(PasteSelectionClipboardAction);
 }

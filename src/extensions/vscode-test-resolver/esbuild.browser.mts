@@ -2,20 +2,19 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import * as path from "node:path";
-import { run } from "../esbuild-extension-common.mts";
+import * as path from 'node:path';
 
-const srcDir = path.join(import.meta.dirname, "src");
-const outDir = path.join(import.meta.dirname, "dist", "browser");
+import { run } from '../esbuild-extension-common.mts';
+
+const srcDir = path.join(import.meta.dirname, 'src');
+const outDir = path.join(import.meta.dirname, 'dist', 'browser');
 
 await run(
-  {
-    platform: "browser",
-    entryPoints: {
-      testResolverMain: path.join(srcDir, "extension.browser.ts"),
+    {
+        platform: 'browser',
+        entryPoints: { testResolverMain: path.join(srcDir, 'extension.browser.ts') },
+        srcDir,
+        outdir: outDir
     },
-    srcDir,
-    outdir: outDir,
-  },
-  process.argv,
+    process.argv
 );

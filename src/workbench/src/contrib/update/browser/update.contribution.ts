@@ -3,105 +3,81 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import "@vswork/platform/update/common/update.config.contribution.js";
-import { localize, localize2 } from "@vswork/core/nls.js";
-import {
-  registerWorkbenchContribution2,
-  WorkbenchPhase,
-} from "../../../common/contributions.js";
-import { Categories } from "@vswork/platform/action/common/actionCommonCategories.js";
-import {
-  MenuId,
-  registerAction2,
-  Action2,
-} from "@vswork/platform/actions/common/actions.js";
-import { ICommandService } from "@vswork/platform/commands/common/commands.js";
-import { IQuickInputService } from "@vswork/platform/quickinput/common/quickInput.js";
-import {
-  ProductContribution,
-  UpdateContribution,
-  CONTEXT_UPDATE_STATE,
-  SwitchProductQualityContribution,
-  showReleaseNotesInEditor,
-  DefaultAccountUpdateContribution,
-} from "./update.js";
-import { UpdateTitleBarContribution } from "./updateTitleBarEntry.js";
-import { PostUpdateWidgetContribution } from "./postUpdateWidget.js";
-import { OutdatedBuildReminderContribution } from "./outdatedBuildReminder.js";
-import { WorkbenchUnattendedRestartParticipants } from "./unattendedRestartParticipants.js";
-import { UpdateExperimentsContribution } from "./updateExperiments.js";
-import product from "@vswork/platform/product/common/product.js";
-import {
-  IUpdateService,
-  StateType,
-} from "@vswork/platform/update/common/update.js";
-import {
-  IInstantiationService,
-  ServicesAccessor,
-} from "@vswork/platform/instantiation/common/instantiation.js";
-import { isWeb, isWindows } from "@vswork/core/common/platform.js";
-import { IFileDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
-import { mnemonicButtonLabel } from "@vswork/core/common/labels.js";
-import {
-  PostUpdateReleaseNotesSource,
-  ShowCurrentReleaseNotesActionId,
-  ShowCurrentReleaseNotesFromCurrentFileActionId,
-} from "../common/update.js";
-import { IsWebContext } from "@vswork/platform/contextkey/common/contextkeys.js";
-import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
-import { IProductService } from "@vswork/platform/product/common/productService.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { AccessibleViewRegistry } from "@vswork/platform/accessibility/browser/accessibleViewRegistry.js";
-import { ReleaseNotesAccessibilityHelp } from "./releaseNotesAccessibilityHelp.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import '@vswork/platform/update/common/update.config.contribution.js';
+import { mnemonicButtonLabel } from '@vswork/core/common/labels.js';
+import { isWeb, isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
+import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import product from '@vswork/platform/product/common/product.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
 
+import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import {
+    PostUpdateReleaseNotesSource,
+    ShowCurrentReleaseNotesActionId,
+    ShowCurrentReleaseNotesFromCurrentFileActionId
+} from '../common/update.js';
+import { OutdatedBuildReminderContribution } from './outdatedBuildReminder.js';
+import { PostUpdateWidgetContribution } from './postUpdateWidget.js';
+import { ReleaseNotesAccessibilityHelp } from './releaseNotesAccessibilityHelp.js';
+import { WorkbenchUnattendedRestartParticipants } from './unattendedRestartParticipants.js';
+import {
+    CONTEXT_UPDATE_STATE,
+    DefaultAccountUpdateContribution,
+    ProductContribution,
+    showReleaseNotesInEditor,
+    SwitchProductQualityContribution,
+    UpdateContribution
+} from './update.js';
+import { UpdateExperimentsContribution } from './updateExperiments.js';
+import { UpdateTitleBarContribution } from './updateTitleBarEntry.js';
+
+registerWorkbenchContribution2(ProductContribution.ID, ProductContribution, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(UpdateContribution.ID, UpdateContribution, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(
-  ProductContribution.ID,
-  ProductContribution,
-  WorkbenchPhase.AfterRestored,
+    SwitchProductQualityContribution.ID,
+    SwitchProductQualityContribution,
+    WorkbenchPhase.AfterRestored
 );
 registerWorkbenchContribution2(
-  UpdateContribution.ID,
-  UpdateContribution,
-  WorkbenchPhase.AfterRestored,
+    DefaultAccountUpdateContribution.ID,
+    DefaultAccountUpdateContribution,
+    WorkbenchPhase.Eventually
+);
+registerWorkbenchContribution2(UpdateTitleBarContribution.ID, UpdateTitleBarContribution, WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(
+    PostUpdateWidgetContribution.ID,
+    PostUpdateWidgetContribution,
+    WorkbenchPhase.AfterRestored
 );
 registerWorkbenchContribution2(
-  SwitchProductQualityContribution.ID,
-  SwitchProductQualityContribution,
-  WorkbenchPhase.AfterRestored,
-);
-registerWorkbenchContribution2(
-  DefaultAccountUpdateContribution.ID,
-  DefaultAccountUpdateContribution,
-  WorkbenchPhase.Eventually,
-);
-registerWorkbenchContribution2(
-  UpdateTitleBarContribution.ID,
-  UpdateTitleBarContribution,
-  WorkbenchPhase.AfterRestored,
-);
-registerWorkbenchContribution2(
-  PostUpdateWidgetContribution.ID,
-  PostUpdateWidgetContribution,
-  WorkbenchPhase.AfterRestored,
-);
-registerWorkbenchContribution2(
-  WorkbenchUnattendedRestartParticipants.ID,
-  WorkbenchUnattendedRestartParticipants,
-  WorkbenchPhase.BlockRestore,
+    WorkbenchUnattendedRestartParticipants.ID,
+    WorkbenchUnattendedRestartParticipants,
+    WorkbenchPhase.BlockRestore
 );
 
 if (!isWeb) {
-  registerWorkbenchContribution2(
-    UpdateExperimentsContribution.ID,
-    UpdateExperimentsContribution,
-    WorkbenchPhase.AfterRestored,
-  );
-  registerWorkbenchContribution2(
-    OutdatedBuildReminderContribution.ID,
-    OutdatedBuildReminderContribution,
-    WorkbenchPhase.Eventually,
-  );
+    registerWorkbenchContribution2(
+        UpdateExperimentsContribution.ID,
+        UpdateExperimentsContribution,
+        WorkbenchPhase.AfterRestored
+    );
+    registerWorkbenchContribution2(
+        OutdatedBuildReminderContribution.ID,
+        OutdatedBuildReminderContribution,
+        WorkbenchPhase.Eventually
+    );
 }
 
 // Release notes
@@ -109,212 +85,179 @@ if (!isWeb) {
 AccessibleViewRegistry.register(new ReleaseNotesAccessibilityHelp());
 
 export class ShowReleaseNotesAction extends Action2 {
-  static readonly AVAILABLE = !!product.releaseNotesUrl;
+    static readonly AVAILABLE = !!product.releaseNotesUrl;
 
-  constructor() {
-    super({
-      id: ShowCurrentReleaseNotesActionId,
-      title: {
-        ...localize2("showReleaseNotes", "Show Release Notes"),
-        mnemonicTitle: localize(
-          { key: "mshowReleaseNotes", comment: ["&& denotes a mnemonic"] },
-          "Show &&Release Notes",
-        ),
-      },
-      category: { value: product.nameShort, original: product.nameShort },
-      f1: true,
-      menu: [
-        {
-          id: MenuId.MenubarHelpMenu,
-          group: "1_welcome",
-          order: 5,
-        },
-      ],
-    });
-  }
-
-  async run(
-    accessor: ServicesAccessor,
-    version?: string,
-    source?: symbol,
-  ): Promise<void> {
-    const instantiationService = accessor.get(IInstantiationService);
-    const productService = accessor.get(IProductService);
-    const openerService = accessor.get(IOpenerService);
-    const targetVersion = version ?? productService.version;
-
-    try {
-      await showReleaseNotesInEditor(
-        instantiationService,
-        targetVersion,
-        false,
-        source === PostUpdateReleaseNotesSource
-          ? "postUpdateWidget"
-          : "command",
-      );
-    } catch {
-      if (productService.releaseNotesUrl) {
-        await openerService.open(URI.parse(productService.releaseNotesUrl));
-      } else {
-        throw new Error(
-          localize(
-            "update.noReleaseNotesOnline",
-            "This version of {0} does not have release notes online",
-            productService.nameLong,
-          ),
-        );
-      }
+    constructor() {
+        super({
+            id: ShowCurrentReleaseNotesActionId,
+            title: {
+                ...localize2('showReleaseNotes', 'Show Release Notes'),
+                mnemonicTitle: localize(
+                    { key: 'mshowReleaseNotes', comment: ['&& denotes a mnemonic'] },
+                    'Show &&Release Notes'
+                )
+            },
+            category: { value: product.nameShort, original: product.nameShort },
+            f1: true,
+            menu: [{ id: MenuId.MenubarHelpMenu, group: '1_welcome', order: 5 }]
+        });
     }
-  }
+
+    async run(accessor: ServicesAccessor, version?: string, source?: symbol): Promise<void> {
+        const instantiationService = accessor.get(IInstantiationService);
+        const productService = accessor.get(IProductService);
+        const openerService = accessor.get(IOpenerService);
+        const targetVersion = version ?? productService.version;
+
+        try {
+            await showReleaseNotesInEditor(
+                instantiationService,
+                targetVersion,
+                false,
+                source === PostUpdateReleaseNotesSource ? 'postUpdateWidget' : 'command'
+            );
+        } catch {
+            if (productService.releaseNotesUrl) {
+                await openerService.open(URI.parse(productService.releaseNotesUrl));
+            } else {
+                throw new Error(
+                    localize(
+                        'update.noReleaseNotesOnline',
+                        'This version of {0} does not have release notes online',
+                        productService.nameLong
+                    )
+                );
+            }
+        }
+    }
 }
 
 export class ShowCurrentReleaseNotesFromCurrentFileAction extends Action2 {
-  constructor() {
-    super({
-      id: ShowCurrentReleaseNotesFromCurrentFileActionId,
-      title: {
-        ...localize2(
-          "showReleaseNotesCurrentFile",
-          "Open Current File as Release Notes",
-        ),
-        mnemonicTitle: localize(
-          { key: "mshowReleaseNotes", comment: ["&& denotes a mnemonic"] },
-          "Show &&Release Notes",
-        ),
-      },
-      category: localize2("developerCategory", "Developer"),
-      f1: true,
-    });
-  }
-
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const instantiationService = accessor.get(IInstantiationService);
-    const productService = accessor.get(IProductService);
-
-    try {
-      await showReleaseNotesInEditor(
-        instantiationService,
-        productService.version,
-        true,
-      );
-    } catch {
-      throw new Error(
-        localize(
-          "releaseNotesFromFileNone",
-          "Cannot open the current file as Release Notes",
-        ),
-      );
+    constructor() {
+        super({
+            id: ShowCurrentReleaseNotesFromCurrentFileActionId,
+            title: {
+                ...localize2('showReleaseNotesCurrentFile', 'Open Current File as Release Notes'),
+                mnemonicTitle: localize(
+                    { key: 'mshowReleaseNotes', comment: ['&& denotes a mnemonic'] },
+                    'Show &&Release Notes'
+                )
+            },
+            category: localize2('developerCategory', 'Developer'),
+            f1: true
+        });
     }
-  }
+
+    async run(accessor: ServicesAccessor): Promise<void> {
+        const instantiationService = accessor.get(IInstantiationService);
+        const productService = accessor.get(IProductService);
+
+        try {
+            await showReleaseNotesInEditor(instantiationService, productService.version, true);
+        } catch {
+            throw new Error(localize('releaseNotesFromFileNone', 'Cannot open the current file as Release Notes'));
+        }
+    }
 }
 
 if (ShowReleaseNotesAction.AVAILABLE) {
-  registerAction2(ShowReleaseNotesAction);
+    registerAction2(ShowReleaseNotesAction);
 }
 registerAction2(ShowCurrentReleaseNotesFromCurrentFileAction);
 
 // Update
 
 export class CheckForUpdateAction extends Action2 {
-  constructor() {
-    super({
-      id: "update.checkForUpdate",
-      title: localize2("checkForUpdates", "Check for Updates..."),
-      category: { value: product.nameShort, original: product.nameShort },
-      f1: true,
-      precondition: CONTEXT_UPDATE_STATE.isEqualTo(StateType.Idle),
-    });
-  }
+    constructor() {
+        super({
+            id: 'update.checkForUpdate',
+            title: localize2('checkForUpdates', 'Check for Updates...'),
+            category: { value: product.nameShort, original: product.nameShort },
+            f1: true,
+            precondition: CONTEXT_UPDATE_STATE.isEqualTo(StateType.Idle)
+        });
+    }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const updateService = accessor.get(IUpdateService);
-    return updateService.checkForUpdates(true);
-  }
+    async run(accessor: ServicesAccessor): Promise<void> {
+        const updateService = accessor.get(IUpdateService);
+        return updateService.checkForUpdates(true);
+    }
 }
 
 class DownloadUpdateAction extends Action2 {
-  constructor() {
-    super({
-      id: "update.downloadUpdate",
-      title: localize2("downloadUpdate", "Download Update"),
-      category: { value: product.nameShort, original: product.nameShort },
-      f1: true,
-      precondition: CONTEXT_UPDATE_STATE.isEqualTo(
-        StateType.AvailableForDownload,
-      ),
-    });
-  }
+    constructor() {
+        super({
+            id: 'update.downloadUpdate',
+            title: localize2('downloadUpdate', 'Download Update'),
+            category: { value: product.nameShort, original: product.nameShort },
+            f1: true,
+            precondition: CONTEXT_UPDATE_STATE.isEqualTo(StateType.AvailableForDownload)
+        });
+    }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    await accessor.get(IUpdateService).downloadUpdate(true);
-  }
+    async run(accessor: ServicesAccessor): Promise<void> {
+        await accessor.get(IUpdateService).downloadUpdate(true);
+    }
 }
 
 class InstallUpdateAction extends Action2 {
-  constructor() {
-    super({
-      id: "update.installUpdate",
-      title: localize2("installUpdate", "Install Update"),
-      category: { value: product.nameShort, original: product.nameShort },
-      f1: true,
-      precondition: CONTEXT_UPDATE_STATE.isEqualTo(StateType.Downloaded),
-    });
-  }
+    constructor() {
+        super({
+            id: 'update.installUpdate',
+            title: localize2('installUpdate', 'Install Update'),
+            category: { value: product.nameShort, original: product.nameShort },
+            f1: true,
+            precondition: CONTEXT_UPDATE_STATE.isEqualTo(StateType.Downloaded)
+        });
+    }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    await accessor.get(IUpdateService).applyUpdate();
-  }
+    async run(accessor: ServicesAccessor): Promise<void> {
+        await accessor.get(IUpdateService).applyUpdate();
+    }
 }
 
 class RestartToUpdateAction extends Action2 {
-  constructor() {
-    super({
-      id: "update.restartToUpdate",
-      title: localize2("restartToUpdate", "Restart to Update"),
-      category: { value: product.nameShort, original: product.nameShort },
-      f1: true,
-      precondition: CONTEXT_UPDATE_STATE.isEqualTo(StateType.Ready),
-    });
-  }
+    constructor() {
+        super({
+            id: 'update.restartToUpdate',
+            title: localize2('restartToUpdate', 'Restart to Update'),
+            category: { value: product.nameShort, original: product.nameShort },
+            f1: true,
+            precondition: CONTEXT_UPDATE_STATE.isEqualTo(StateType.Ready)
+        });
+    }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    await accessor.get(IUpdateService).quitAndInstall();
-  }
+    async run(accessor: ServicesAccessor): Promise<void> {
+        await accessor.get(IUpdateService).quitAndInstall();
+    }
 }
 
 class DownloadAction extends Action2 {
-  static readonly ID = "workbench.action.download";
-  static readonly AVAILABLE = !!product.downloadUrl;
+    static readonly ID = 'workbench.action.download';
+    static readonly AVAILABLE = !!product.downloadUrl;
 
-  constructor() {
-    super({
-      id: DownloadAction.ID,
-      title: localize2("openDownloadPage", "Download {0}", product.nameLong),
-      precondition: IsWebContext, // Only show when running in a web browser
-      f1: true,
-      menu: [
-        {
-          id: MenuId.StatusBarWindowIndicatorMenu,
-          when: IsWebContext,
-        },
-      ],
-    });
-  }
-
-  run(accessor: ServicesAccessor): void {
-    const productService = accessor.get(IProductService);
-    const openerService = accessor.get(IOpenerService);
-
-    if (productService.downloadUrl) {
-      openerService
-        .open(URI.parse(productService.downloadUrl))
-        ?.catch(onUnexpectedError);
+    constructor() {
+        super({
+            id: DownloadAction.ID,
+            title: localize2('openDownloadPage', 'Download {0}', product.nameLong),
+            precondition: IsWebContext, // Only show when running in a web browser
+            f1: true,
+            menu: [{ id: MenuId.StatusBarWindowIndicatorMenu, when: IsWebContext }]
+        });
     }
-  }
+
+    run(accessor: ServicesAccessor): void {
+        const productService = accessor.get(IProductService);
+        const openerService = accessor.get(IOpenerService);
+
+        if (productService.downloadUrl) {
+            openerService.open(URI.parse(productService.downloadUrl))?.catch(onUnexpectedError);
+        }
+    }
 }
 
 if (DownloadAction.AVAILABLE) {
-  registerAction2(DownloadAction);
+    registerAction2(DownloadAction);
 }
 registerAction2(CheckForUpdateAction);
 registerAction2(DownloadUpdateAction);
@@ -322,72 +265,66 @@ registerAction2(InstallUpdateAction);
 registerAction2(RestartToUpdateAction);
 
 if (isWindows) {
-  class DeveloperApplyUpdateAction extends Action2 {
-    constructor() {
-      super({
-        id: "_update.applyupdate",
-        title: localize2("applyUpdate", "Apply Update from File..."),
-        category: Categories.Developer,
-        f1: true,
-        precondition: CONTEXT_UPDATE_STATE.isEqualTo(StateType.Idle),
-      });
+    class DeveloperApplyUpdateAction extends Action2 {
+        constructor() {
+            super({
+                id: '_update.applyupdate',
+                title: localize2('applyUpdate', 'Apply Update from File...'),
+                category: Categories.Developer,
+                f1: true,
+                precondition: CONTEXT_UPDATE_STATE.isEqualTo(StateType.Idle)
+            });
+        }
+
+        async run(accessor: ServicesAccessor): Promise<void> {
+            const updateService = accessor.get(IUpdateService);
+            const fileDialogService = accessor.get(IFileDialogService);
+
+            const updatePath = await fileDialogService.showOpenDialog({
+                title: localize('pickUpdate', 'Apply Update from File'),
+                filters: [{ name: 'Setup', extensions: ['exe'] }],
+                canSelectFiles: true,
+                openLabel: mnemonicButtonLabel(
+                    localize({ key: 'updateButton', comment: ['&& denotes a mnemonic'] }, '&&Update')
+                )
+            });
+
+            if (!updatePath || !updatePath[0]) {
+                return;
+            }
+
+            await updateService._applySpecificUpdate(updatePath[0].fsPath);
+        }
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const updateService = accessor.get(IUpdateService);
-      const fileDialogService = accessor.get(IFileDialogService);
-
-      const updatePath = await fileDialogService.showOpenDialog({
-        title: localize("pickUpdate", "Apply Update from File"),
-        filters: [{ name: "Setup", extensions: ["exe"] }],
-        canSelectFiles: true,
-        openLabel: mnemonicButtonLabel(
-          localize(
-            { key: "updateButton", comment: ["&& denotes a mnemonic"] },
-            "&&Update",
-          ),
-        ),
-      });
-
-      if (!updatePath || !updatePath[0]) {
-        return;
-      }
-
-      await updateService._applySpecificUpdate(updatePath[0].fsPath);
-    }
-  }
-
-  registerAction2(DeveloperApplyUpdateAction);
+    registerAction2(DeveloperApplyUpdateAction);
 }
 
 registerAction2(
-  class ShowUpdateInfoAction extends Action2 {
-    constructor() {
-      super({
-        id: "update.showUpdateInfo",
-        title: localize2("showUpdateInfo", "Show Update Info"),
-        category: Categories.Developer,
-        f1: true,
-        precondition: IsWebContext.negate(),
-      });
-    }
+    class ShowUpdateInfoAction extends Action2 {
+        constructor() {
+            super({
+                id: 'update.showUpdateInfo',
+                title: localize2('showUpdateInfo', 'Show Update Info'),
+                category: Categories.Developer,
+                f1: true,
+                precondition: IsWebContext.negate()
+            });
+        }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const commandService = accessor.get(ICommandService);
-      const quickInputService = accessor.get(IQuickInputService);
-      const markdown = await quickInputService.input({
-        prompt: localize(
-          "showUpdateInfo.prompt",
-          "Enter markdown to render, or JSON with markdown/buttons (leave empty to load from URL)",
-        ),
-      });
-      if (markdown === undefined) {
-        return; // cancelled
-      }
-      await commandService.executeCommand(
-        "_update.showUpdateInfo",
-        markdown || undefined,
-      );
+        async run(accessor: ServicesAccessor): Promise<void> {
+            const commandService = accessor.get(ICommandService);
+            const quickInputService = accessor.get(IQuickInputService);
+            const markdown = await quickInputService.input({
+                prompt: localize(
+                    'showUpdateInfo.prompt',
+                    'Enter markdown to render, or JSON with markdown/buttons (leave empty to load from URL)'
+                )
+            });
+            if (markdown === undefined) {
+                return; // cancelled
+            }
+            await commandService.executeCommand('_update.showUpdateInfo', markdown || undefined);
+        }
     }
-  },
 );

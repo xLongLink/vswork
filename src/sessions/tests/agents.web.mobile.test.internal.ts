@@ -6,27 +6,21 @@
 // Test entry point for the mobile Agents workbench with mock services.
 // Mirrors agents.web.mobile.main.internal.ts but uses TestSessionsBrowserMain.
 
-import "../src/agents.web.mobile.main.js";
-import { create as createTestSessionsWorkbench } from "./web.test.factory.js";
-import { createMobileSessionsWorkbench } from "../src/browser/mobile/mobileWorkbench.js";
-import { IWorkbenchConstructionOptions } from "@vswork/workbench/browser/web.api.js";
-import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { Event, Emitter } from "@vswork/core/common/event.js";
-import { LogLevel } from "@vswork/platform/log/common/log.js";
+import '../src/agents.web.mobile.main.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { LogLevel } from '@vswork/platform/log/common/log.js';
+import { IWorkbenchConstructionOptions } from '@vswork/workbench/browser/web.api.js';
+
+import { createMobileSessionsWorkbench } from '../src/browser/mobile/mobileWorkbench.js';
+import { create as createTestSessionsWorkbench } from './web.test.factory.js';
 
 /**
  * Creates the mobile Sessions workbench with mock services for E2E testing.
  */
-function create(
-  domElement: HTMLElement,
-  options: IWorkbenchConstructionOptions,
-): IDisposable {
-  return createTestSessionsWorkbench(
-    domElement,
-    options,
-    createMobileSessionsWorkbench,
-  );
+function create(domElement: HTMLElement, options: IWorkbenchConstructionOptions): IDisposable {
+    return createTestSessionsWorkbench(domElement, options, createMobileSessionsWorkbench);
 }
 
 export { create, URI, Event, Emitter, Disposable, LogLevel };

@@ -3,86 +3,81 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as assert from "assert";
-import { mkdtemp, rm, writeFile } from "fs/promises";
-import * as os from "os";
-import * as path from "path";
-import * as vscode from "vscode";
-import { asPromise, isRecord } from "../utils";
+import * as assert from 'assert';
+import { mkdtemp, rm, writeFile } from 'fs/promises';
+import * as os from 'os';
+import * as path from 'path';
 
-suite("vscode API - webview", () => {
-  const disposables: vscode.Disposable[] = [];
-  const webviewViewType = "webview-resource-load-test";
-  const resourceCount = 625;
-  const resourceSize = 128 * 1024;
+import * as vscode from 'vscode';
 
-  suiteSetup(async () => {
-    await vscode.extensions.getExtension("vscode.vscode-api-tests")?.activate();
-  });
+import { asPromise, isRecord } from '../utils';
 
-  teardown(() => {
-    vscode.Disposable.from(...disposables).dispose();
-    disposables.length = 0;
-  });
+suite('vscode API - webview', () => {
+    const disposables: vscode.Disposable[] = [];
+    const webviewViewType = 'webview-resource-load-test';
+    const resourceCount = 625;
+    const resourceSize = 128 * 1024;
 
-  test("loads many local resources concurrently without crashing", async function () {
-    if (vscode.env.uiKind !== vscode.UIKind.Desktop) {
-      this.skip();
-    }
+    suiteSetup(async () => {
+        await vscode.extensions.getExtension('vscode.vscode-api-tests')?.activate();
+    });
 
-    const timeout = 60_000;
-    this.timeout(timeout);
+    teardown(() => {
+        vscode.Disposable.from(...disposables).dispose();
+        disposables.length = 0;
+    });
 
-    const tempDir = await mkdtemp(
-      path.join(os.tmpdir(), "vscode-webview-resource-load-"),
-    );
-    try {
-      const panel = vscode.window.createWebviewPanel(
-        webviewViewType,
-        "Webview Resource Load Test",
-        vscode.ViewColumn.Active,
-        {
-          enableScripts: true,
-          localResourceRoots: [vscode.Uri.file(tempDir)],
-        },
-      );
-      disposables.push(panel);
+    test('loads many local resources concurrently without crashing', async function () {
+        if (vscode.env.uiKind !== vscode.UIKind.Desktop) {
+            this.skip();
+        }
 
-      const didDispose = asPromise(panel.onDidDispose, timeout);
-      const didReceiveMessage = new Promise<{
-        readonly type: "done";
-        readonly count: number;
-        readonly totalBytes: number;
-      }>((resolve, reject) => {
-        disposables.push(
-          panel.webview.onDidReceiveMessage((message: unknown) => {
-            if (!isRecord(message)) return;
-            if (message.type === "done") {
-              const { count, totalBytes } = message;
-              if (typeof count !== "number" || typeof totalBytes !== "number") {
-                reject(new Error("Invalid webview transfer counts"));
-                return;
-              }
-              resolve({ ...message, type: "done", count, totalBytes });
-            } else if (message.type === "error") {
-              reject(new Error(String(message.message)));
+        const timeout = 60_000;
+        this.timeout(timeout);
+
+        const tempDir = await mkdtemp(path.join(os.tmpdir(), 'vscode-webview-resource-load-'));
+        try {
+            const panel = vscode.window.createWebviewPanel(
+                webviewViewType,
+                'Webview Resource Load Test',
+                vscode.ViewColumn.Active,
+                { enableScripts: true, localResourceRoots: [vscode.Uri.file(tempDir)] }
+            );
+            disposables.push(panel);
+
+            const didDispose = asPromise(panel.onDidDispose, timeout);
+            const didReceiveMessage = new Promise<{
+                readonly type: 'done';
+                readonly count: number;
+                readonly totalBytes: number;
+            }>((resolve, reject) => {
+                disposables.push(
+                    panel.webview.onDidReceiveMessage((message: unknown) => {
+                        if (!isRecord(message)) return;
+                        if (message.type === 'done') {
+                            const { count, totalBytes } = message;
+                            if (typeof count !== 'number' || typeof totalBytes !== 'number') {
+                                reject(new Error('Invalid webview transfer counts'));
+                                return;
+                            }
+                            resolve({ ...message, type: 'done', count, totalBytes });
+                        } else if (message.type === 'error') {
+                            reject(new Error(String(message.message)));
+                        }
+                    })
+                );
+            });
+
+            const expectedTotalBytes = resourceCount * resourceSize;
+            const resources: string[] = [];
+            for (let index = 0; index < resourceCount; index++) {
+                const filePath = path.join(tempDir, `resource-${index}.bin`);
+                await writeFile(filePath, Buffer.alloc(resourceSize, index));
+                resources.push(panel.webview.asWebviewUri(vscode.Uri.file(filePath)).toString());
             }
-          }),
-        );
-      });
 
-      const expectedTotalBytes = resourceCount * resourceSize;
-      const resources: string[] = [];
-      for (let index = 0; index < resourceCount; index++) {
-        const filePath = path.join(tempDir, `resource-${index}.bin`);
-        await writeFile(filePath, Buffer.alloc(resourceSize, index));
-        resources.push(
-          panel.webview.asWebviewUri(vscode.Uri.file(filePath)).toString(),
-        );
-      }
-
-      const nonce = String(Date.now());
-      panel.webview.html = `<!DOCTYPE html>
+            const nonce = String(Date.now());
+            panel.webview.html = `<!DOCTYPE html>
 <html lang="en">
 <head>
 	<meta charset="UTF-8">
@@ -126,22 +121,14 @@ suite("vscode API - webview", () => {
 </body>
 </html>`;
 
-      const result = await Promise.race([
-        didReceiveMessage,
-        didDispose.then(() =>
-          Promise.reject(
-            new Error("Webview disposed before resources finished loading"),
-          ),
-        ),
-      ]);
+            const result = await Promise.race([
+                didReceiveMessage,
+                didDispose.then(() => Promise.reject(new Error('Webview disposed before resources finished loading')))
+            ]);
 
-      assert.deepStrictEqual(result, {
-        type: "done",
-        count: resourceCount,
-        totalBytes: expectedTotalBytes,
-      });
-    } finally {
-      await rm(tempDir, { recursive: true, force: true });
-    }
-  });
+            assert.deepStrictEqual(result, { type: 'done', count: resourceCount, totalBytes: expectedTotalBytes });
+        } finally {
+            await rm(tempDir, { recursive: true, force: true });
+        }
+    });
 });

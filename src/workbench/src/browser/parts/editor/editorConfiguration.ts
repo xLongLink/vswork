@@ -3,347 +3,291 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { localize } from "@vswork/core/nls.js";
-import { Registry } from "@vswork/platform/registry/common/platform.js";
-import { IWorkbenchContribution } from "../../../common/contributions.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IConfigurationService, isConfigured } from '@vswork/platform/configuration/common/configuration.js';
 import {
-  IConfigurationRegistry,
-  Extensions as ConfigurationExtensions,
-  IConfigurationNode,
-  ConfigurationScope,
-} from "@vswork/platform/configuration/common/configurationRegistry.js";
-import { workbenchConfigurationNodeBase } from "../../../common/configuration.js";
+    ConfigurationScope,
+    Extensions as ConfigurationExtensions,
+    IConfigurationNode,
+    IConfigurationRegistry
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ByteSize, getLargeFileConfirmationLimit } from '@vswork/platform/files/common/files.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+
+import { workbenchConfigurationNodeBase } from '../../../common/configuration.js';
+import { IWorkbenchContribution } from '../../../common/contributions.js';
 import {
-  diffEditorsAssociationsAgentsWindowDefault,
-  diffEditorsAssociationsSettingId,
-  editorsAssociationsAgentsWindowDefault,
-  editorsAssociationsSettingId,
-  IEditorResolverService,
-  markdownDefaultEditorAgentsWindowSettingId,
-  MarkdownDefaultEditorMode,
-  RegisteredEditorInfo,
-  RegisteredEditorPriority,
-  toRegisteredEditorPriorityInfo,
-} from "../../../services/editor/common/editorResolverService.js";
-import { IJSONSchemaMap } from "@vswork/core/common/jsonSchema.js";
-import { IExtensionService } from "../../../services/extensions/common/extensions.js";
-import { coalesce } from "@vswork/core/common/arrays.js";
-import { Event } from "@vswork/core/common/event.js";
-import { IWorkbenchEnvironmentService } from "../../../services/environment/common/environmentService.js";
-import {
-  ByteSize,
-  getLargeFileConfirmationLimit,
-} from "@vswork/platform/files/common/files.js";
-import {
-  IConfigurationService,
-  isConfigured,
-} from "@vswork/platform/configuration/common/configuration.js";
-import { IAccessibilityService } from "@vswork/platform/accessibility/common/accessibility.js";
+    diffEditorsAssociationsAgentsWindowDefault,
+    diffEditorsAssociationsSettingId,
+    editorsAssociationsAgentsWindowDefault,
+    editorsAssociationsSettingId,
+    IEditorResolverService,
+    markdownDefaultEditorAgentsWindowSettingId,
+    MarkdownDefaultEditorMode,
+    RegisteredEditorInfo,
+    RegisteredEditorPriority,
+    toRegisteredEditorPriorityInfo
+} from '../../../services/editor/common/editorResolverService.js';
+import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
+import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 
-export class DynamicEditorConfigurations
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.dynamicEditorConfigurations";
+export class DynamicEditorConfigurations extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.dynamicEditorConfigurations';
 
-  private static readonly AUTO_LOCK_DEFAULT_ENABLED = new Set<string>([
-    "terminalEditor",
-    "mainThreadWebview-simpleBrowser.view",
-    "mainThreadWebview-browserPreview",
-    "workbench.editor.processExplorer",
-  ]);
+    private static readonly AUTO_LOCK_DEFAULT_ENABLED = new Set<string>([
+        'terminalEditor',
+        'mainThreadWebview-simpleBrowser.view',
+        'mainThreadWebview-browserPreview',
+        'workbench.editor.processExplorer'
+    ]);
 
-  private static readonly AUTO_LOCK_EXTRA_EDITORS: RegisteredEditorInfo[] = [
-    // List some editor input identifiers that are not
-    // registered yet via the editor resolver infrastructure
+    private static readonly AUTO_LOCK_EXTRA_EDITORS: RegisteredEditorInfo[] = [
+        // List some editor input identifiers that are not
+        // registered yet via the editor resolver infrastructure
 
-    {
-      id: "workbench.input.interactive",
-      label: localize("interactiveWindow", "Interactive Window"),
-      priority: toRegisteredEditorPriorityInfo(
-        RegisteredEditorPriority.builtin,
-      ),
-    },
-    {
-      id: "mainThreadWebview-markdown.preview",
-      label: localize("markdownPreview", "Markdown Preview"),
-      priority: toRegisteredEditorPriorityInfo(
-        RegisteredEditorPriority.builtin,
-      ),
-    },
-    {
-      id: "mainThreadWebview-simpleBrowser.view",
-      label: localize("simpleBrowser", "Simple Browser"),
-      priority: toRegisteredEditorPriorityInfo(
-        RegisteredEditorPriority.builtin,
-      ),
-    },
-    {
-      id: "mainThreadWebview-browserPreview",
-      label: localize("livePreview", "Live Preview"),
-      priority: toRegisteredEditorPriorityInfo(
-        RegisteredEditorPriority.builtin,
-      ),
-    },
-  ];
-
-  private static readonly AUTO_LOCK_REMOVE_EDITORS = new Set<string>([
-    // List some editor types that the above `AUTO_LOCK_EXTRA_EDITORS`
-    // already covers to avoid duplicates.
-
-    "vscode-interactive-input",
-    "interactive",
-    "vscode.markdown.preview.editor",
-  ]);
-
-  private readonly configurationRegistry = Registry.as<IConfigurationRegistry>(
-    ConfigurationExtensions.Configuration,
-  );
-
-  private autoLockConfigurationNode: IConfigurationNode | undefined;
-  private defaultBinaryEditorConfigurationNode: IConfigurationNode | undefined;
-  private editorAssociationsConfigurationNode: IConfigurationNode | undefined;
-  private diffEditorAssociationsConfigurationNode:
-    IConfigurationNode | undefined;
-  private editorLargeFileConfirmationConfigurationNode:
-    IConfigurationNode | undefined;
-
-  constructor(
-    @IEditorResolverService
-    private readonly editorResolverService: IEditorResolverService,
-    @IExtensionService extensionService: IExtensionService,
-    @IWorkbenchEnvironmentService
-    private readonly environmentService: IWorkbenchEnvironmentService,
-    @IConfigurationService
-    private readonly configurationService: IConfigurationService,
-    @IAccessibilityService
-    private readonly accessibilityService: IAccessibilityService,
-  ) {
-    super();
-
-    // Editor configurations are getting updated very aggressively
-    // (atleast 20 times) while the extensions are getting registered.
-    // As such push out the dynamic configuration until after extensions
-    // are registered.
-    (async () => {
-      await extensionService.whenInstalledExtensionsRegistered();
-
-      this.updateDynamicEditorConfigurations();
-      this.registerListeners();
-    })().catch(onUnexpectedError);
-  }
-
-  private registerListeners(): void {
-    // Registered editors (debounced to reduce perf overhead)
-    this._register(
-      Event.debounce(
-        this.editorResolverService.onDidChangeEditorRegistrations,
-        (_, e) => e,
-      )(() => this.updateDynamicEditorConfigurations()),
-    );
-
-    // Re-register when the Agents window Markdown default editor setting changes
-    this._register(
-      this.configurationService.onDidChangeConfiguration((e) => {
-        if (
-          e.affectsConfiguration(markdownDefaultEditorAgentsWindowSettingId)
-        ) {
-          this.updateDynamicEditorConfigurations();
+        {
+            id: 'workbench.input.interactive',
+            label: localize('interactiveWindow', 'Interactive Window'),
+            priority: toRegisteredEditorPriorityInfo(RegisteredEditorPriority.builtin)
+        },
+        {
+            id: 'mainThreadWebview-markdown.preview',
+            label: localize('markdownPreview', 'Markdown Preview'),
+            priority: toRegisteredEditorPriorityInfo(RegisteredEditorPriority.builtin)
+        },
+        {
+            id: 'mainThreadWebview-simpleBrowser.view',
+            label: localize('simpleBrowser', 'Simple Browser'),
+            priority: toRegisteredEditorPriorityInfo(RegisteredEditorPriority.builtin)
+        },
+        {
+            id: 'mainThreadWebview-browserPreview',
+            label: localize('livePreview', 'Live Preview'),
+            priority: toRegisteredEditorPriorityInfo(RegisteredEditorPriority.builtin)
         }
-      }),
-    );
-    this._register(
-      this.accessibilityService.onDidChangeScreenReaderOptimized(() =>
-        this.updateDynamicEditorConfigurations(),
-      ),
-    );
-  }
+    ];
 
-  private updateDynamicEditorConfigurations(): void {
-    const lockableEditors = [
-      ...this.editorResolverService.getEditors(),
-      ...DynamicEditorConfigurations.AUTO_LOCK_EXTRA_EDITORS,
-    ].filter(
-      (e) => !DynamicEditorConfigurations.AUTO_LOCK_REMOVE_EDITORS.has(e.id),
-    );
-    const binaryEditorCandidates = this.editorResolverService
-      .getEditors({ excludeExclusiveEditors: true })
-      .map((e) => e.id);
+    private static readonly AUTO_LOCK_REMOVE_EDITORS = new Set<string>([
+        // List some editor types that the above `AUTO_LOCK_EXTRA_EDITORS`
+        // already covers to avoid duplicates.
 
-    // Build config from registered editors
-    const autoLockGroupConfiguration = Object.create(null) as IJSONSchemaMap;
-    for (const editor of lockableEditors) {
-      autoLockGroupConfiguration[editor.id] = {
-        type: "boolean",
-        default: DynamicEditorConfigurations.AUTO_LOCK_DEFAULT_ENABLED.has(
-          editor.id,
-        ),
-        description: editor.label,
-      };
+        'vscode-interactive-input',
+        'interactive',
+        'vscode.markdown.preview.editor'
+    ]);
+
+    private readonly configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
+
+    private autoLockConfigurationNode: IConfigurationNode | undefined;
+    private defaultBinaryEditorConfigurationNode: IConfigurationNode | undefined;
+    private editorAssociationsConfigurationNode: IConfigurationNode | undefined;
+    private diffEditorAssociationsConfigurationNode: IConfigurationNode | undefined;
+    private editorLargeFileConfirmationConfigurationNode: IConfigurationNode | undefined;
+
+    constructor(
+        @IEditorResolverService
+        private readonly editorResolverService: IEditorResolverService,
+        @IExtensionService extensionService: IExtensionService,
+        @IWorkbenchEnvironmentService
+        private readonly environmentService: IWorkbenchEnvironmentService,
+        @IConfigurationService
+        private readonly configurationService: IConfigurationService,
+        @IAccessibilityService
+        private readonly accessibilityService: IAccessibilityService
+    ) {
+        super();
+
+        // Editor configurations are getting updated very aggressively
+        // (atleast 20 times) while the extensions are getting registered.
+        // As such push out the dynamic configuration until after extensions
+        // are registered.
+        (async () => {
+            await extensionService.whenInstalledExtensionsRegistered();
+
+            this.updateDynamicEditorConfigurations();
+            this.registerListeners();
+        })().catch(onUnexpectedError);
     }
 
-    // Build default config too
-    const defaultAutoLockGroupConfiguration = Object.create(null) as Record<
-      string,
-      boolean
-    >;
-    for (const editor of lockableEditors) {
-      defaultAutoLockGroupConfiguration[editor.id] =
-        DynamicEditorConfigurations.AUTO_LOCK_DEFAULT_ENABLED.has(editor.id);
+    private registerListeners(): void {
+        // Registered editors (debounced to reduce perf overhead)
+        this._register(
+            Event.debounce(
+                this.editorResolverService.onDidChangeEditorRegistrations,
+                (_, e) => e
+            )(() => this.updateDynamicEditorConfigurations())
+        );
+
+        // Re-register when the Agents window Markdown default editor setting changes
+        this._register(
+            this.configurationService.onDidChangeConfiguration((e) => {
+                if (e.affectsConfiguration(markdownDefaultEditorAgentsWindowSettingId)) {
+                    this.updateDynamicEditorConfigurations();
+                }
+            })
+        );
+        this._register(
+            this.accessibilityService.onDidChangeScreenReaderOptimized(() => this.updateDynamicEditorConfigurations())
+        );
     }
 
-    // Register setting for auto locking groups
-    const oldAutoLockConfigurationNode = this.autoLockConfigurationNode;
-    this.autoLockConfigurationNode = {
-      ...workbenchConfigurationNodeBase,
-      properties: {
-        "workbench.editor.autoLockGroups": {
-          type: "object",
-          description: localize(
-            "workbench.editor.autoLockGroups",
-            "If an editor matching one of the listed types is opened as the first in an editor group and more than one group is open, the group is automatically locked. Locked groups will only be used for opening editors when explicitly chosen by a user gesture (for example drag and drop), but not by default. Consequently, the active editor in a locked group is less likely to be replaced accidentally with a different editor.",
-          ),
-          properties: autoLockGroupConfiguration,
-          default: defaultAutoLockGroupConfiguration,
-          additionalProperties: false,
-        },
-      },
-    };
+    private updateDynamicEditorConfigurations(): void {
+        const lockableEditors = [
+            ...this.editorResolverService.getEditors(),
+            ...DynamicEditorConfigurations.AUTO_LOCK_EXTRA_EDITORS
+        ].filter((e) => !DynamicEditorConfigurations.AUTO_LOCK_REMOVE_EDITORS.has(e.id));
+        const binaryEditorCandidates = this.editorResolverService
+            .getEditors({ excludeExclusiveEditors: true })
+            .map((e) => e.id);
 
-    // Registers setting for default binary editors
-    const oldDefaultBinaryEditorConfigurationNode =
-      this.defaultBinaryEditorConfigurationNode;
-    this.defaultBinaryEditorConfigurationNode = {
-      ...workbenchConfigurationNodeBase,
-      properties: {
-        "workbench.editor.defaultBinaryEditor": {
-          type: "string",
-          default: "",
-          // This allows for intellisense autocompletion
-          enum: [...binaryEditorCandidates, ""],
-          description: localize(
-            "workbench.editor.defaultBinaryEditor",
-            "The default editor for files detected as binary. If undefined, the user will be presented with a picker.",
-          ),
-        },
-      },
-    };
+        // Build config from registered editors
+        const autoLockGroupConfiguration = Object.create(null) as IJSONSchemaMap;
+        for (const editor of lockableEditors) {
+            autoLockGroupConfiguration[editor.id] = {
+                type: 'boolean',
+                default: DynamicEditorConfigurations.AUTO_LOCK_DEFAULT_ENABLED.has(editor.id),
+                description: editor.label
+            };
+        }
 
-    // Registers setting for editorAssociations
-    const oldEditorAssociationsConfigurationNode =
-      this.editorAssociationsConfigurationNode;
-    const markdownConfiguration = this.configurationService.inspect<
-      MarkdownDefaultEditorMode | boolean
-    >(markdownDefaultEditorAgentsWindowSettingId);
-    const markdownDefaultEditor = markdownConfiguration.value;
-    // Preserve stored boolean preferences before migration; only legacy defaults use automatic behavior.
-    const legacyEnabledMode =
-      isConfigured(markdownConfiguration) ||
-      markdownConfiguration.policyValue !== undefined ||
-      markdownConfiguration.memoryValue !== undefined
-        ? "on"
-        : "auto";
-    const markdownDefaultEditorMode: MarkdownDefaultEditorMode | undefined =
-      typeof markdownDefaultEditor === "boolean"
-        ? markdownDefaultEditor
-          ? legacyEnabledMode
-          : "off"
-        : markdownDefaultEditor;
-    const markdownEditorOptions = {
-      markdownDefaultEditor: markdownDefaultEditorMode,
-      screenReaderOptimized:
-        this.accessibilityService.isScreenReaderOptimized(),
-    };
-    this.editorAssociationsConfigurationNode = {
-      ...workbenchConfigurationNodeBase,
-      properties: {
-        [editorsAssociationsSettingId]: {
-          type: "object",
-          markdownDescription: localize(
-            "editor.editorAssociations",
-            'Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors (for example `"*.hex": "hexEditor.hexedit"`). These have precedence over the default behavior.',
-          ),
-          patternProperties: {
-            ".*": {
-              type: "string",
-              enum: binaryEditorCandidates,
-            },
-          },
-          agentsWindow: {
-            default: editorsAssociationsAgentsWindowDefault(
-              markdownEditorOptions,
-            ),
-          },
-        },
-      },
-    };
+        // Build default config too
+        const defaultAutoLockGroupConfiguration = Object.create(null) as Record<string, boolean>;
+        for (const editor of lockableEditors) {
+            defaultAutoLockGroupConfiguration[editor.id] = DynamicEditorConfigurations.AUTO_LOCK_DEFAULT_ENABLED.has(
+                editor.id
+            );
+        }
 
-    // Registers setting for diffEditorAssociations
-    const oldDiffEditorAssociationsConfigurationNode =
-      this.diffEditorAssociationsConfigurationNode;
-    this.diffEditorAssociationsConfigurationNode = {
-      ...workbenchConfigurationNodeBase,
-      properties: {
-        [diffEditorsAssociationsSettingId]: {
-          type: "object",
-          markdownDescription: localize(
-            "editor.diffEditorAssociations",
-            'Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors for diff views (for example `"*.md": "vscode.markdown.preview.editor"`). These override `workbench.editorAssociations` for diffs.',
-          ),
-          patternProperties: {
-            ".*": {
-              type: "string",
-              enum: binaryEditorCandidates,
-            },
-          },
-          agentsWindow: {
-            default: diffEditorsAssociationsAgentsWindowDefault(
-              markdownEditorOptions,
-            ),
-          },
-        },
-      },
-    };
+        // Register setting for auto locking groups
+        const oldAutoLockConfigurationNode = this.autoLockConfigurationNode;
+        this.autoLockConfigurationNode = {
+            ...workbenchConfigurationNodeBase,
+            properties: {
+                'workbench.editor.autoLockGroups': {
+                    type: 'object',
+                    description: localize(
+                        'workbench.editor.autoLockGroups',
+                        'If an editor matching one of the listed types is opened as the first in an editor group and more than one group is open, the group is automatically locked. Locked groups will only be used for opening editors when explicitly chosen by a user gesture (for example drag and drop), but not by default. Consequently, the active editor in a locked group is less likely to be replaced accidentally with a different editor.'
+                    ),
+                    properties: autoLockGroupConfiguration,
+                    default: defaultAutoLockGroupConfiguration,
+                    additionalProperties: false
+                }
+            }
+        };
 
-    // Registers setting for large file confirmation based on environment
-    const oldEditorLargeFileConfirmationConfigurationNode =
-      this.editorLargeFileConfirmationConfigurationNode;
-    this.editorLargeFileConfirmationConfigurationNode = {
-      ...workbenchConfigurationNodeBase,
-      properties: {
-        "workbench.editorLargeFileConfirmation": {
-          type: "number",
-          default:
-            getLargeFileConfirmationLimit(
-              this.environmentService.remoteAuthority,
-            ) / ByteSize.MB,
-          minimum: 1,
-          scope: ConfigurationScope.RESOURCE,
-          markdownDescription: localize(
-            "editorLargeFileSizeConfirmation",
-            "Controls the minimum size of a file in MB before asking for confirmation when opening in the editor. Note that this setting may not apply to all editor types and environments.",
-          ),
-        },
-      },
-    };
+        // Registers setting for default binary editors
+        const oldDefaultBinaryEditorConfigurationNode = this.defaultBinaryEditorConfigurationNode;
+        this.defaultBinaryEditorConfigurationNode = {
+            ...workbenchConfigurationNodeBase,
+            properties: {
+                'workbench.editor.defaultBinaryEditor': {
+                    type: 'string',
+                    default: '',
+                    // This allows for intellisense autocompletion
+                    enum: [...binaryEditorCandidates, ''],
+                    description: localize(
+                        'workbench.editor.defaultBinaryEditor',
+                        'The default editor for files detected as binary. If undefined, the user will be presented with a picker.'
+                    )
+                }
+            }
+        };
 
-    this.configurationRegistry.updateConfigurations({
-      add: [
-        this.autoLockConfigurationNode,
-        this.defaultBinaryEditorConfigurationNode,
-        this.editorAssociationsConfigurationNode,
-        this.diffEditorAssociationsConfigurationNode,
-        this.editorLargeFileConfirmationConfigurationNode,
-      ],
-      remove: coalesce([
-        oldAutoLockConfigurationNode,
-        oldDefaultBinaryEditorConfigurationNode,
-        oldEditorAssociationsConfigurationNode,
-        oldDiffEditorAssociationsConfigurationNode,
-        oldEditorLargeFileConfirmationConfigurationNode,
-      ]),
-    });
-  }
+        // Registers setting for editorAssociations
+        const oldEditorAssociationsConfigurationNode = this.editorAssociationsConfigurationNode;
+        const markdownConfiguration = this.configurationService.inspect<MarkdownDefaultEditorMode | boolean>(
+            markdownDefaultEditorAgentsWindowSettingId
+        );
+        const markdownDefaultEditor = markdownConfiguration.value;
+        // Preserve stored boolean preferences before migration; only legacy defaults use automatic behavior.
+        const legacyEnabledMode =
+            isConfigured(markdownConfiguration) ||
+            markdownConfiguration.policyValue !== undefined ||
+            markdownConfiguration.memoryValue !== undefined
+                ? 'on'
+                : 'auto';
+        const markdownDefaultEditorMode: MarkdownDefaultEditorMode | undefined =
+            typeof markdownDefaultEditor === 'boolean'
+                ? markdownDefaultEditor
+                    ? legacyEnabledMode
+                    : 'off'
+                : markdownDefaultEditor;
+        const markdownEditorOptions = {
+            markdownDefaultEditor: markdownDefaultEditorMode,
+            screenReaderOptimized: this.accessibilityService.isScreenReaderOptimized()
+        };
+        this.editorAssociationsConfigurationNode = {
+            ...workbenchConfigurationNodeBase,
+            properties: {
+                [editorsAssociationsSettingId]: {
+                    type: 'object',
+                    markdownDescription: localize(
+                        'editor.editorAssociations',
+                        'Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors (for example `"*.hex": "hexEditor.hexedit"`). These have precedence over the default behavior.'
+                    ),
+                    patternProperties: { '.*': { type: 'string', enum: binaryEditorCandidates } },
+                    agentsWindow: { default: editorsAssociationsAgentsWindowDefault(markdownEditorOptions) }
+                }
+            }
+        };
+
+        // Registers setting for diffEditorAssociations
+        const oldDiffEditorAssociationsConfigurationNode = this.diffEditorAssociationsConfigurationNode;
+        this.diffEditorAssociationsConfigurationNode = {
+            ...workbenchConfigurationNodeBase,
+            properties: {
+                [diffEditorsAssociationsSettingId]: {
+                    type: 'object',
+                    markdownDescription: localize(
+                        'editor.diffEditorAssociations',
+                        'Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors for diff views (for example `"*.md": "vscode.markdown.preview.editor"`). These override `workbench.editorAssociations` for diffs.'
+                    ),
+                    patternProperties: { '.*': { type: 'string', enum: binaryEditorCandidates } },
+                    agentsWindow: { default: diffEditorsAssociationsAgentsWindowDefault(markdownEditorOptions) }
+                }
+            }
+        };
+
+        // Registers setting for large file confirmation based on environment
+        const oldEditorLargeFileConfirmationConfigurationNode = this.editorLargeFileConfirmationConfigurationNode;
+        this.editorLargeFileConfirmationConfigurationNode = {
+            ...workbenchConfigurationNodeBase,
+            properties: {
+                'workbench.editorLargeFileConfirmation': {
+                    type: 'number',
+                    default: getLargeFileConfirmationLimit(this.environmentService.remoteAuthority) / ByteSize.MB,
+                    minimum: 1,
+                    scope: ConfigurationScope.RESOURCE,
+                    markdownDescription: localize(
+                        'editorLargeFileSizeConfirmation',
+                        'Controls the minimum size of a file in MB before asking for confirmation when opening in the editor. Note that this setting may not apply to all editor types and environments.'
+                    )
+                }
+            }
+        };
+
+        this.configurationRegistry.updateConfigurations({
+            add: [
+                this.autoLockConfigurationNode,
+                this.defaultBinaryEditorConfigurationNode,
+                this.editorAssociationsConfigurationNode,
+                this.diffEditorAssociationsConfigurationNode,
+                this.editorLargeFileConfirmationConfigurationNode
+            ],
+            remove: coalesce([
+                oldAutoLockConfigurationNode,
+                oldDefaultBinaryEditorConfigurationNode,
+                oldEditorAssociationsConfigurationNode,
+                oldDiffEditorAssociationsConfigurationNode,
+                oldEditorLargeFileConfirmationConfigurationNode
+            ])
+        });
+    }
 }

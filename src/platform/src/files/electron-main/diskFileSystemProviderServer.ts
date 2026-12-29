@@ -3,117 +3,107 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { shell } from "electron";
-import { localize } from "@vswork/core/nls.js";
-import { isWindows } from "@vswork/core/common/platform.js";
-import { Emitter } from "@vswork/core/common/event.js";
-import { URI, UriComponents } from "@vswork/core/common/uri.js";
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { basename, normalize } from '@vswork/core/common/path.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { DefaultURITransformer, IURITransformer } from '@vswork/core/common/uriIpc.js';
+import { localize } from '@vswork/core/nls.js';
+import { shell } from 'electron';
+
+import { IEnvironmentService } from '../../environment/common/environment.js';
+import { ILogService } from '../../log/common/log.js';
 import {
-  IFileDeleteOptions,
-  IFileChange,
-  IWatchOptions,
-  createFileSystemProviderError,
-  FileSystemProviderErrorCode,
-} from "../common/files.js";
-import { DiskFileSystemProvider } from "../node/diskFileSystemProvider.js";
-import { basename, normalize } from "@vswork/core/common/path.js";
-import { IDisposable } from "@vswork/core/common/lifecycle.js";
-import { ILogService } from "../../log/common/log.js";
+    createFileSystemProviderError,
+    FileSystemProviderErrorCode,
+    IFileChange,
+    IFileDeleteOptions,
+    IWatchOptions
+} from '../common/files.js';
+import { DiskFileSystemProvider } from '../node/diskFileSystemProvider.js';
 import {
-  AbstractDiskFileSystemProviderChannel,
-  AbstractSessionFileWatcher,
-  ISessionFileWatcher,
-} from "../node/diskFileSystemProviderServer.js";
-import {
-  DefaultURITransformer,
-  IURITransformer,
-} from "@vswork/core/common/uriIpc.js";
-import { IEnvironmentService } from "../../environment/common/environment.js";
-import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
+    AbstractDiskFileSystemProviderChannel,
+    AbstractSessionFileWatcher,
+    ISessionFileWatcher
+} from '../node/diskFileSystemProviderServer.js';
 
 export class DiskFileSystemProviderChannel extends AbstractDiskFileSystemProviderChannel<unknown> {
-  constructor(
-    provider: DiskFileSystemProvider,
-    logService: ILogService,
-    private readonly environmentService: IEnvironmentService,
-  ) {
-    super(provider, logService);
-  }
-
-  protected override getUriTransformer(_ctx: unknown): IURITransformer {
-    return DefaultURITransformer;
-  }
-
-  protected override transformIncoming(
-    uriTransformer: IURITransformer,
-    _resource: UriComponents,
-  ): URI {
-    return URI.revive(_resource);
-  }
-
-  //#region Delete: override to support Electron's trash support
-
-  protected override async delete(
-    uriTransformer: IURITransformer,
-    _resource: UriComponents,
-    opts: IFileDeleteOptions,
-  ): Promise<void> {
-    if (!opts.useTrash) {
-      return super.delete(uriTransformer, _resource, opts);
+    constructor(
+        provider: DiskFileSystemProvider,
+        logService: ILogService,
+        private readonly environmentService: IEnvironmentService
+    ) {
+        super(provider, logService);
     }
 
-    const resource = this.transformIncoming(uriTransformer, _resource);
-    const filePath = normalize(resource.fsPath);
-    try {
-      await shell.trashItem(filePath);
-    } catch (error) {
-      throw createFileSystemProviderError(
-        isWindows
-          ? localize(
-              "binFailed",
-              "Failed to move '{0}' to the recycle bin ({1})",
-              basename(filePath),
-              toErrorMessage(error),
-            )
-          : localize(
-              "trashFailed",
-              "Failed to move '{0}' to the trash ({1})",
-              basename(filePath),
-              toErrorMessage(error),
-            ),
-        FileSystemProviderErrorCode.Unknown,
-      );
+    protected override getUriTransformer(_ctx: unknown): IURITransformer {
+        return DefaultURITransformer;
     }
-  }
 
-  //#endregion
+    protected override transformIncoming(uriTransformer: IURITransformer, _resource: UriComponents): URI {
+        return URI.revive(_resource);
+    }
 
-  //#region File Watching
+    //#region Delete: override to support Electron's trash support
 
-  protected createSessionFileWatcher(
-    uriTransformer: IURITransformer,
-    emitter: Emitter<IFileChange[] | string>,
-  ): ISessionFileWatcher {
-    return new SessionFileWatcher(
-      uriTransformer,
-      emitter,
-      this.logService,
-      this.environmentService,
-    );
-  }
+    protected override async delete(
+        uriTransformer: IURITransformer,
+        _resource: UriComponents,
+        opts: IFileDeleteOptions
+    ): Promise<void> {
+        if (!opts.useTrash) {
+            return super.delete(uriTransformer, _resource, opts);
+        }
 
-  //#endregion
+        const resource = this.transformIncoming(uriTransformer, _resource);
+        const filePath = normalize(resource.fsPath);
+        try {
+            await shell.trashItem(filePath);
+        } catch (error) {
+            throw createFileSystemProviderError(
+                isWindows
+                    ? localize(
+                          'binFailed',
+                          "Failed to move '{0}' to the recycle bin ({1})",
+                          basename(filePath),
+                          toErrorMessage(error)
+                      )
+                    : localize(
+                          'trashFailed',
+                          "Failed to move '{0}' to the trash ({1})",
+                          basename(filePath),
+                          toErrorMessage(error)
+                      ),
+                FileSystemProviderErrorCode.Unknown
+            );
+        }
+    }
+
+    //#endregion
+
+    //#region File Watching
+
+    protected createSessionFileWatcher(
+        uriTransformer: IURITransformer,
+        emitter: Emitter<IFileChange[] | string>
+    ): ISessionFileWatcher {
+        return new SessionFileWatcher(uriTransformer, emitter, this.logService, this.environmentService);
+    }
+
+    //#endregion
 }
 
 class SessionFileWatcher extends AbstractSessionFileWatcher {
-  override watch(req: number, resource: URI, opts: IWatchOptions): IDisposable {
-    if (opts.recursive) {
-      throw createFileSystemProviderError(
-        "Recursive file watching is not supported from main process for performance reasons.",
-        FileSystemProviderErrorCode.Unavailable,
-      );
-    }
+    override watch(req: number, resource: URI, opts: IWatchOptions): IDisposable {
+        if (opts.recursive) {
+            throw createFileSystemProviderError(
+                'Recursive file watching is not supported from main process for performance reasons.',
+                FileSystemProviderErrorCode.Unavailable
+            );
+        }
 
-    return super.watch(req, resource, opts);
-  }
+        return super.watch(req, resource, opts);
+    }
 }

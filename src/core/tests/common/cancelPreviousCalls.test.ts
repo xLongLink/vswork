@@ -3,336 +3,271 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "../../src/common/errors.js";
-import assert from "assert";
-import { Disposable } from "../../src/common/lifecycle.js";
-import { CancellationToken } from "../../src/common/cancellation.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "./utils.js";
-import { cancelPreviousCalls } from "../../src/common/decorators/cancelPreviousCalls.js";
+import assert from 'assert';
 
-suite("cancelPreviousCalls decorator", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+import { CancellationToken } from '../../src/common/cancellation.js';
+import { cancelPreviousCalls } from '../../src/common/decorators/cancelPreviousCalls.js';
+import { onUnexpectedError } from '../../src/common/errors.js';
+import { Disposable } from '../../src/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
-  class MockDisposable extends Disposable {
-    /**
-     * Arguments that the {@linkcode doSomethingAsync} method was called with.
-     */
-    private readonly callArgs1: [
-      number,
-      string,
-      CancellationToken | undefined,
-    ][] = [];
+suite('cancelPreviousCalls decorator', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-    /**
-     * Arguments that the {@linkcode doSomethingElseAsync} method was called with.
-     */
-    private readonly callArgs2: [
-      number,
-      string,
-      CancellationToken | undefined,
-    ][] = [];
+    class MockDisposable extends Disposable {
+        /**
+         * Arguments that the {@linkcode doSomethingAsync} method was called with.
+         */
+        private readonly callArgs1: [number, string, CancellationToken | undefined][] = [];
 
-    /**
-     * Returns the arguments that the {@linkcode doSomethingAsync} method was called with.
-     */
-    public get callArguments1() {
-      return this.callArgs1;
+        /**
+         * Arguments that the {@linkcode doSomethingElseAsync} method was called with.
+         */
+        private readonly callArgs2: [number, string, CancellationToken | undefined][] = [];
+
+        /**
+         * Returns the arguments that the {@linkcode doSomethingAsync} method was called with.
+         */
+        public get callArguments1() {
+            return this.callArgs1;
+        }
+
+        /**
+         * Returns the arguments that the {@linkcode doSomethingElseAsync} method was called with.
+         */
+        public get callArguments2() {
+            return this.callArgs2;
+        }
+
+        @cancelPreviousCalls
+        async doSomethingAsync(arg1: number, arg2: string, cancellationToken?: CancellationToken): Promise<void> {
+            this.callArgs1.push([arg1, arg2, cancellationToken]);
+
+            await new Promise((resolve) => {
+                setTimeout(resolve, 25);
+            });
+        }
+
+        @cancelPreviousCalls
+        async doSomethingElseAsync(arg1: number, arg2: string, cancellationToken?: CancellationToken): Promise<void> {
+            this.callArgs2.push([arg1, arg2, cancellationToken]);
+
+            await new Promise((resolve) => {
+                setTimeout(resolve, 25);
+            });
+        }
     }
 
-    /**
-     * Returns the arguments that the {@linkcode doSomethingElseAsync} method was called with.
-     */
-    public get callArguments2() {
-      return this.callArgs2;
-    }
+    test('should call method with CancellationToken', async () => {
+        const instance = disposables.add(new MockDisposable());
 
-    @cancelPreviousCalls
-    async doSomethingAsync(
-      arg1: number,
-      arg2: string,
-      cancellationToken?: CancellationToken,
-    ): Promise<void> {
-      this.callArgs1.push([arg1, arg2, cancellationToken]);
+        await instance.doSomethingAsync(1, 'foo');
 
-      await new Promise((resolve) => {
-        setTimeout(resolve, 25);
-      });
-    }
+        const callArguments = instance.callArguments1;
+        assert.strictEqual(callArguments.length, 1, `The 'doSomethingAsync' method must be called just once.`);
 
-    @cancelPreviousCalls
-    async doSomethingElseAsync(
-      arg1: number,
-      arg2: string,
-      cancellationToken?: CancellationToken,
-    ): Promise<void> {
-      this.callArgs2.push([arg1, arg2, cancellationToken]);
+        const args = callArguments[0];
+        assert(
+            args.length === 3,
+            `The 'doSomethingAsync' method must be called with '3' arguments, got '${args.length}'.`
+        );
 
-      await new Promise((resolve) => {
-        setTimeout(resolve, 25);
-      });
-    }
-  }
+        const arg1 = args[0];
+        const arg2 = args[1];
+        const arg3 = args[2];
 
-  test("should call method with CancellationToken", async () => {
-    const instance = disposables.add(new MockDisposable());
+        assert.strictEqual(arg1, 1, `The 'doSomethingAsync' method call must have the correct 1st argument.`);
 
-    await instance.doSomethingAsync(1, "foo");
+        assert.strictEqual(arg2, 'foo', `The 'doSomethingAsync' method call must have the correct 2nd argument.`);
 
-    const callArguments = instance.callArguments1;
-    assert.strictEqual(
-      callArguments.length,
-      1,
-      `The 'doSomethingAsync' method must be called just once.`,
-    );
+        assert(
+            CancellationToken.isCancellationToken(arg3),
+            `The last argument of the 'doSomethingAsync' method must be a 'CancellationToken'.`
+        );
 
-    const args = callArguments[0];
-    assert(
-      args.length === 3,
-      `The 'doSomethingAsync' method must be called with '3' arguments, got '${args.length}'.`,
-    );
+        assert(arg3.isCancellationRequested === false, `The 'CancellationToken' argument must not yet be cancelled.`);
 
-    const arg1 = args[0];
-    const arg2 = args[1];
-    const arg3 = args[2];
-
-    assert.strictEqual(
-      arg1,
-      1,
-      `The 'doSomethingAsync' method call must have the correct 1st argument.`,
-    );
-
-    assert.strictEqual(
-      arg2,
-      "foo",
-      `The 'doSomethingAsync' method call must have the correct 2nd argument.`,
-    );
-
-    assert(
-      CancellationToken.isCancellationToken(arg3),
-      `The last argument of the 'doSomethingAsync' method must be a 'CancellationToken'.`,
-    );
-
-    assert(
-      arg3.isCancellationRequested === false,
-      `The 'CancellationToken' argument must not yet be cancelled.`,
-    );
-
-    assert(
-      instance.callArguments2.length === 0,
-      `The 'doSomethingElseAsync' method must not be called.`,
-    );
-  });
-
-  test("cancel token of the previous call when method is called again", async () => {
-    const instance = disposables.add(new MockDisposable());
-
-    Promise.resolve(instance.doSomethingAsync(1, "foo")).catch(
-      onUnexpectedError,
-    );
-    await new Promise((resolve) => {
-      setTimeout(resolve, 10);
+        assert(instance.callArguments2.length === 0, `The 'doSomethingElseAsync' method must not be called.`);
     });
-    Promise.resolve(instance.doSomethingAsync(2, "bar")).catch(
-      onUnexpectedError,
-    );
 
-    const callArguments = instance.callArguments1;
-    assert.strictEqual(
-      callArguments.length,
-      2,
-      `The 'doSomethingAsync' method must be called twice.`,
-    );
+    test('cancel token of the previous call when method is called again', async () => {
+        const instance = disposables.add(new MockDisposable());
 
-    const call1Args = callArguments[0];
-    assert(
-      call1Args.length === 3,
-      `The first call of the 'doSomethingAsync' method must have '3' arguments, got '${call1Args.length}'.`,
-    );
+        Promise.resolve(instance.doSomethingAsync(1, 'foo')).catch(onUnexpectedError);
+        await new Promise((resolve) => {
+            setTimeout(resolve, 10);
+        });
+        Promise.resolve(instance.doSomethingAsync(2, 'bar')).catch(onUnexpectedError);
 
-    assert.strictEqual(
-      call1Args[0],
-      1,
-      `The first call of the 'doSomethingAsync' method must have the correct 1st argument.`,
-    );
+        const callArguments = instance.callArguments1;
+        assert.strictEqual(callArguments.length, 2, `The 'doSomethingAsync' method must be called twice.`);
 
-    assert.strictEqual(
-      call1Args[1],
-      "foo",
-      `The first call of the 'doSomethingAsync' method must have the correct 2nd argument.`,
-    );
+        const call1Args = callArguments[0];
+        assert(
+            call1Args.length === 3,
+            `The first call of the 'doSomethingAsync' method must have '3' arguments, got '${call1Args.length}'.`
+        );
 
-    assert(
-      CancellationToken.isCancellationToken(call1Args[2]),
-      `The first call of the 'doSomethingAsync' method must have the 'CancellationToken' as the 3rd argument.`,
-    );
+        assert.strictEqual(
+            call1Args[0],
+            1,
+            `The first call of the 'doSomethingAsync' method must have the correct 1st argument.`
+        );
 
-    assert(
-      call1Args[2].isCancellationRequested === true,
-      `The 'CancellationToken' of the first call must be cancelled.`,
-    );
+        assert.strictEqual(
+            call1Args[1],
+            'foo',
+            `The first call of the 'doSomethingAsync' method must have the correct 2nd argument.`
+        );
 
-    const call2Args = callArguments[1];
-    assert(
-      call2Args.length === 3,
-      `The second call of the 'doSomethingAsync' method must have '3' arguments, got '${call1Args.length}'.`,
-    );
+        assert(
+            CancellationToken.isCancellationToken(call1Args[2]),
+            `The first call of the 'doSomethingAsync' method must have the 'CancellationToken' as the 3rd argument.`
+        );
 
-    assert.strictEqual(
-      call2Args[0],
-      2,
-      `The second call of the 'doSomethingAsync' method must have the correct 1st argument.`,
-    );
+        assert(
+            call1Args[2].isCancellationRequested === true,
+            `The 'CancellationToken' of the first call must be cancelled.`
+        );
 
-    assert.strictEqual(
-      call2Args[1],
-      "bar",
-      `The second call of the 'doSomethingAsync' method must have the correct 2nd argument.`,
-    );
+        const call2Args = callArguments[1];
+        assert(
+            call2Args.length === 3,
+            `The second call of the 'doSomethingAsync' method must have '3' arguments, got '${call1Args.length}'.`
+        );
 
-    assert(
-      CancellationToken.isCancellationToken(call2Args[2]),
-      `The second call of the 'doSomethingAsync' method must have the 'CancellationToken' as the 3rd argument.`,
-    );
+        assert.strictEqual(
+            call2Args[0],
+            2,
+            `The second call of the 'doSomethingAsync' method must have the correct 1st argument.`
+        );
 
-    assert(
-      call2Args[2].isCancellationRequested === false,
-      `The 'CancellationToken' of the second call must be cancelled.`,
-    );
+        assert.strictEqual(
+            call2Args[1],
+            'bar',
+            `The second call of the 'doSomethingAsync' method must have the correct 2nd argument.`
+        );
 
-    assert(
-      instance.callArguments2.length === 0,
-      `The 'doSomethingElseAsync' method must not be called.`,
-    );
-  });
+        assert(
+            CancellationToken.isCancellationToken(call2Args[2]),
+            `The second call of the 'doSomethingAsync' method must have the 'CancellationToken' as the 3rd argument.`
+        );
 
-  test("different method calls must not interfere with each other", async () => {
-    const instance = disposables.add(new MockDisposable());
+        assert(
+            call2Args[2].isCancellationRequested === false,
+            `The 'CancellationToken' of the second call must be cancelled.`
+        );
 
-    Promise.resolve(instance.doSomethingAsync(10, "baz")).catch(
-      onUnexpectedError,
-    );
-    await new Promise((resolve) => {
-      setTimeout(resolve, 10);
+        assert(instance.callArguments2.length === 0, `The 'doSomethingElseAsync' method must not be called.`);
     });
-    Promise.resolve(instance.doSomethingElseAsync(25, "qux")).catch(
-      onUnexpectedError,
-    );
 
-    assert.strictEqual(
-      instance.callArguments1.length,
-      1,
-      `The 'doSomethingAsync' method must be called once.`,
-    );
+    test('different method calls must not interfere with each other', async () => {
+        const instance = disposables.add(new MockDisposable());
 
-    const call1Args = instance.callArguments1[0];
-    assert(
-      call1Args.length === 3,
-      `The first call of the 'doSomethingAsync' method must have '3' arguments, got '${call1Args.length}'.`,
-    );
+        Promise.resolve(instance.doSomethingAsync(10, 'baz')).catch(onUnexpectedError);
+        await new Promise((resolve) => {
+            setTimeout(resolve, 10);
+        });
+        Promise.resolve(instance.doSomethingElseAsync(25, 'qux')).catch(onUnexpectedError);
 
-    assert.strictEqual(
-      call1Args[0],
-      10,
-      `The first call of the 'doSomethingAsync' method must have the correct 1st argument.`,
-    );
+        assert.strictEqual(instance.callArguments1.length, 1, `The 'doSomethingAsync' method must be called once.`);
 
-    assert.strictEqual(
-      call1Args[1],
-      "baz",
-      `The first call of the 'doSomethingAsync' method must have the correct 2nd argument.`,
-    );
+        const call1Args = instance.callArguments1[0];
+        assert(
+            call1Args.length === 3,
+            `The first call of the 'doSomethingAsync' method must have '3' arguments, got '${call1Args.length}'.`
+        );
 
-    assert(
-      CancellationToken.isCancellationToken(call1Args[2]),
-      `The first call of the 'doSomethingAsync' method must have the 'CancellationToken' as the 3rd argument.`,
-    );
+        assert.strictEqual(
+            call1Args[0],
+            10,
+            `The first call of the 'doSomethingAsync' method must have the correct 1st argument.`
+        );
 
-    assert(
-      call1Args[2].isCancellationRequested === false,
-      `The 'CancellationToken' of the first call must not be cancelled.`,
-    );
+        assert.strictEqual(
+            call1Args[1],
+            'baz',
+            `The first call of the 'doSomethingAsync' method must have the correct 2nd argument.`
+        );
 
-    assert.strictEqual(
-      instance.callArguments2.length,
-      1,
-      `The 'doSomethingElseAsync' method must be called once.`,
-    );
+        assert(
+            CancellationToken.isCancellationToken(call1Args[2]),
+            `The first call of the 'doSomethingAsync' method must have the 'CancellationToken' as the 3rd argument.`
+        );
 
-    const call2Args = instance.callArguments2[0];
-    assert(
-      call2Args.length === 3,
-      `The first call of the 'doSomethingElseAsync' method must have '3' arguments, got '${call1Args.length}'.`,
-    );
+        assert(
+            call1Args[2].isCancellationRequested === false,
+            `The 'CancellationToken' of the first call must not be cancelled.`
+        );
 
-    assert.strictEqual(
-      call2Args[0],
-      25,
-      `The first call of the 'doSomethingElseAsync' method must have the correct 1st argument.`,
-    );
+        assert.strictEqual(instance.callArguments2.length, 1, `The 'doSomethingElseAsync' method must be called once.`);
 
-    assert.strictEqual(
-      call2Args[1],
-      "qux",
-      `The first call of the 'doSomethingElseAsync' method must have the correct 2nd argument.`,
-    );
+        const call2Args = instance.callArguments2[0];
+        assert(
+            call2Args.length === 3,
+            `The first call of the 'doSomethingElseAsync' method must have '3' arguments, got '${call1Args.length}'.`
+        );
 
-    assert(
-      CancellationToken.isCancellationToken(call2Args[2]),
-      `The first call of the 'doSomethingElseAsync' method must have the 'CancellationToken' as the 3rd argument.`,
-    );
+        assert.strictEqual(
+            call2Args[0],
+            25,
+            `The first call of the 'doSomethingElseAsync' method must have the correct 1st argument.`
+        );
 
-    assert(
-      call2Args[2].isCancellationRequested === false,
-      `The 'CancellationToken' of the second call must be cancelled.`,
-    );
+        assert.strictEqual(
+            call2Args[1],
+            'qux',
+            `The first call of the 'doSomethingElseAsync' method must have the correct 2nd argument.`
+        );
 
-    Promise.resolve(instance.doSomethingElseAsync(105, "uxi")).catch(
-      onUnexpectedError,
-    );
+        assert(
+            CancellationToken.isCancellationToken(call2Args[2]),
+            `The first call of the 'doSomethingElseAsync' method must have the 'CancellationToken' as the 3rd argument.`
+        );
 
-    assert.strictEqual(
-      instance.callArguments1.length,
-      1,
-      `The 'doSomethingAsync' method must be called once.`,
-    );
+        assert(
+            call2Args[2].isCancellationRequested === false,
+            `The 'CancellationToken' of the second call must be cancelled.`
+        );
 
-    assert.strictEqual(
-      instance.callArguments2.length,
-      2,
-      `The 'doSomethingElseAsync' method must be called twice.`,
-    );
+        Promise.resolve(instance.doSomethingElseAsync(105, 'uxi')).catch(onUnexpectedError);
 
-    assert(
-      call1Args[2].isCancellationRequested === false,
-      `The 'CancellationToken' of the first call must not be cancelled.`,
-    );
+        assert.strictEqual(instance.callArguments1.length, 1, `The 'doSomethingAsync' method must be called once.`);
 
-    const call3Args = instance.callArguments2[1];
-    assert(
-      CancellationToken.isCancellationToken(call3Args[2]),
-      `The last argument of the second call of the 'doSomethingElseAsync' method must be a 'CancellationToken'.`,
-    );
+        assert.strictEqual(
+            instance.callArguments2.length,
+            2,
+            `The 'doSomethingElseAsync' method must be called twice.`
+        );
 
-    assert(
-      call2Args[2].isCancellationRequested,
-      `The 'CancellationToken' of the first call must be cancelled.`,
-    );
+        assert(
+            call1Args[2].isCancellationRequested === false,
+            `The 'CancellationToken' of the first call must not be cancelled.`
+        );
 
-    assert(
-      call3Args[2].isCancellationRequested === false,
-      `The 'CancellationToken' of the second call must not be cancelled.`,
-    );
+        const call3Args = instance.callArguments2[1];
+        assert(
+            CancellationToken.isCancellationToken(call3Args[2]),
+            `The last argument of the second call of the 'doSomethingElseAsync' method must be a 'CancellationToken'.`
+        );
 
-    assert.strictEqual(
-      call3Args[0],
-      105,
-      `The second call of the 'doSomethingElseAsync' method must have the correct 1st argument.`,
-    );
+        assert(call2Args[2].isCancellationRequested, `The 'CancellationToken' of the first call must be cancelled.`);
 
-    assert.strictEqual(
-      call3Args[1],
-      "uxi",
-      `The second call of the 'doSomethingElseAsync' method must have the correct 2nd argument.`,
-    );
-  });
+        assert(
+            call3Args[2].isCancellationRequested === false,
+            `The 'CancellationToken' of the second call must not be cancelled.`
+        );
+
+        assert.strictEqual(
+            call3Args[0],
+            105,
+            `The second call of the 'doSomethingElseAsync' method must have the correct 1st argument.`
+        );
+
+        assert.strictEqual(
+            call3Args[1],
+            'uxi',
+            `The second call of the 'doSomethingElseAsync' method must have the correct 2nd argument.`
+        );
+    });
 });

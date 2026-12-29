@@ -3,37 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from "../base.js";
-import { Event, IValueWithChangeEvent } from "../commonFacade/deps.js";
-import { DebugOwner } from "../debugName.js";
-import { observableFromEvent } from "../observables/observableFromEvent.js";
+import { IObservable } from '../base.js';
+import { Event, IValueWithChangeEvent } from '../commonFacade/deps.js';
+import { DebugOwner } from '../debugName.js';
+import { observableFromEvent } from '../observables/observableFromEvent.js';
 
-export class ValueWithChangeEventFromObservable<
-  T,
-> implements IValueWithChangeEvent<T> {
-  constructor(public readonly observable: IObservable<T>) {}
+export class ValueWithChangeEventFromObservable<T> implements IValueWithChangeEvent<T> {
+    constructor(public readonly observable: IObservable<T>) {}
 
-  get onDidChange(): Event<void> {
-    return Event.fromObservableLight(this.observable);
-  }
+    get onDidChange(): Event<void> {
+        return Event.fromObservableLight(this.observable);
+    }
 
-  get value(): T {
-    return this.observable.get();
-  }
+    get value(): T {
+        return this.observable.get();
+    }
 }
 
 export function observableFromValueWithChangeEvent<T>(
-  owner: DebugOwner,
-  value: IValueWithChangeEvent<T>,
+    owner: DebugOwner,
+    value: IValueWithChangeEvent<T>
 ): IObservable<T> {
-  if (isObservableWrapper(value)) {
-    return value.observable;
-  }
-  return observableFromEvent(owner, value.onDidChange, () => value.value);
+    if (isObservableWrapper(value)) {
+        return value.observable;
+    }
+    return observableFromEvent(owner, value.onDidChange, () => value.value);
 }
 
-function isObservableWrapper<T>(
-  value: IValueWithChangeEvent<T>,
-): value is ValueWithChangeEventFromObservable<T> {
-  return value instanceof ValueWithChangeEventFromObservable;
+function isObservableWrapper<T>(value: IValueWithChangeEvent<T>): value is ValueWithChangeEventFromObservable<T> {
+    return value instanceof ValueWithChangeEventFromObservable;
 }

@@ -3,18 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { Event } from "@vswork/core/common/event.js";
-import { OperatingSystem } from "@vswork/core/common/platform.js";
-import { upcast } from "@vswork/core/common/types.js";
-import { createDecorator } from "../../instantiation/common/instantiation.js";
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { upcast } from '@vswork/core/common/types.js';
+
+import { createDecorator } from '../../instantiation/common/instantiation.js';
 
 export interface IUpdate {
-  version: string; // Build commit ID
-  productVersion?: string; // Product version like 1.2.3
-  timestamp?: number;
-  url?: string;
-  sha256hash?: string;
+    version: string; // Build commit ID
+    productVersion?: string; // Product version like 1.2.3
+    timestamp?: number;
+    url?: string;
+    sha256hash?: string;
 }
 
 /**
@@ -40,193 +41,147 @@ export interface IUpdate {
  */
 
 export const enum StateType {
-  Uninitialized = "uninitialized",
-  Idle = "idle",
-  Disabled = "disabled",
-  CheckingForUpdates = "checking for updates",
-  AvailableForDownload = "available for download",
-  Downloading = "downloading",
-  Downloaded = "downloaded",
-  Updating = "updating",
-  Ready = "ready",
-  Overwriting = "overwriting",
-  Cancelling = "cancelling",
-  Restarting = "restarting",
+    Uninitialized = 'uninitialized',
+    Idle = 'idle',
+    Disabled = 'disabled',
+    CheckingForUpdates = 'checking for updates',
+    AvailableForDownload = 'available for download',
+    Downloading = 'downloading',
+    Downloaded = 'downloaded',
+    Updating = 'updating',
+    Ready = 'ready',
+    Overwriting = 'overwriting',
+    Cancelling = 'cancelling',
+    Restarting = 'restarting'
 }
 
 export const enum UpdateType {
-  Setup,
-  Archive,
-  Snap,
+    Setup,
+    Archive,
+    Snap
 }
 
 export const enum DisablementReason {
-  NotBuilt,
-  DisabledByEnvironment,
-  ManuallyDisabled,
-  Policy,
-  MissingConfiguration,
-  InvalidConfiguration,
-  RunningAsAdmin,
+    NotBuilt,
+    DisabledByEnvironment,
+    ManuallyDisabled,
+    Policy,
+    MissingConfiguration,
+    InvalidConfiguration,
+    RunningAsAdmin
 }
 
 export type Uninitialized = { type: StateType.Uninitialized };
 export type Disabled = { type: StateType.Disabled; reason: DisablementReason };
-export type Idle = {
-  type: StateType.Idle;
-  updateType: UpdateType;
-  error?: string;
-  notAvailable?: boolean;
-};
-export type CheckingForUpdates = {
-  type: StateType.CheckingForUpdates;
-  explicit: boolean;
-};
-export type AvailableForDownload = {
-  type: StateType.AvailableForDownload;
-  update: IUpdate;
-  canInstall?: boolean;
-};
+export type Idle = { type: StateType.Idle; updateType: UpdateType; error?: string; notAvailable?: boolean };
+export type CheckingForUpdates = { type: StateType.CheckingForUpdates; explicit: boolean };
+export type AvailableForDownload = { type: StateType.AvailableForDownload; update: IUpdate; canInstall?: boolean };
 export type Downloading = {
-  type: StateType.Downloading;
-  update?: IUpdate;
-  explicit: boolean;
-  overwrite: boolean;
-  downloadedBytes?: number;
-  totalBytes?: number;
-  startTime?: number;
+    type: StateType.Downloading;
+    update?: IUpdate;
+    explicit: boolean;
+    overwrite: boolean;
+    downloadedBytes?: number;
+    totalBytes?: number;
+    startTime?: number;
 };
-export type Downloaded = {
-  type: StateType.Downloaded;
-  update: IUpdate;
-  explicit: boolean;
-  overwrite: boolean;
-};
+export type Downloaded = { type: StateType.Downloaded; update: IUpdate; explicit: boolean; overwrite: boolean };
 export type Updating = {
-  type: StateType.Updating;
-  update: IUpdate;
-  currentProgress?: number;
-  maxProgress?: number;
-  explicit: boolean;
+    type: StateType.Updating;
+    update: IUpdate;
+    currentProgress?: number;
+    maxProgress?: number;
+    explicit: boolean;
 };
-export type Ready = {
-  type: StateType.Ready;
-  update: IUpdate;
-  explicit: boolean;
-  overwrite: boolean;
-};
-export type Overwriting = {
-  type: StateType.Overwriting;
-  update: IUpdate;
-  explicit: boolean;
-};
+export type Ready = { type: StateType.Ready; update: IUpdate; explicit: boolean; overwrite: boolean };
+export type Overwriting = { type: StateType.Overwriting; update: IUpdate; explicit: boolean };
 export type Cancelling = { type: StateType.Cancelling };
 export type Restarting = { type: StateType.Restarting; update: IUpdate };
 
 export type State =
-  | Uninitialized
-  | Disabled
-  | Idle
-  | CheckingForUpdates
-  | AvailableForDownload
-  | Downloading
-  | Downloaded
-  | Updating
-  | Ready
-  | Overwriting
-  | Cancelling
-  | Restarting;
+    | Uninitialized
+    | Disabled
+    | Idle
+    | CheckingForUpdates
+    | AvailableForDownload
+    | Downloading
+    | Downloaded
+    | Updating
+    | Ready
+    | Overwriting
+    | Cancelling
+    | Restarting;
 
 export const State = {
-  Uninitialized: upcast<Uninitialized>({ type: StateType.Uninitialized }),
-  Disabled: (reason: DisablementReason): Disabled => ({
-    type: StateType.Disabled,
-    reason,
-  }),
-  Idle: (
-    updateType: UpdateType,
-    error?: string,
-    notAvailable?: boolean,
-  ): Idle => ({ type: StateType.Idle, updateType, error, notAvailable }),
-  CheckingForUpdates: (explicit: boolean): CheckingForUpdates => ({
-    type: StateType.CheckingForUpdates,
-    explicit,
-  }),
-  AvailableForDownload: (
-    update: IUpdate,
-    canInstall?: boolean,
-  ): AvailableForDownload => ({
-    type: StateType.AvailableForDownload,
-    update,
-    canInstall,
-  }),
-  Downloading: (
-    update: IUpdate | undefined,
-    explicit: boolean,
-    overwrite: boolean,
-    downloadedBytes?: number,
-    totalBytes?: number,
-    startTime?: number,
-  ): Downloading => ({
-    type: StateType.Downloading,
-    update,
-    explicit,
-    overwrite,
-    downloadedBytes,
-    totalBytes,
-    startTime,
-  }),
-  Downloaded: (
-    update: IUpdate,
-    explicit: boolean,
-    overwrite: boolean,
-  ): Downloaded => ({
-    type: StateType.Downloaded,
-    update,
-    explicit,
-    overwrite,
-  }),
-  Updating: (
-    update: IUpdate,
-    explicit: boolean,
-    currentProgress?: number,
-    maxProgress?: number,
-  ): Updating => ({
-    type: StateType.Updating,
-    update,
-    explicit,
-    currentProgress,
-    maxProgress,
-  }),
-  Ready: (update: IUpdate, explicit: boolean, overwrite: boolean): Ready => ({
-    type: StateType.Ready,
-    update,
-    explicit,
-    overwrite,
-  }),
-  Overwriting: (update: IUpdate, explicit: boolean): Overwriting => ({
-    type: StateType.Overwriting,
-    update,
-    explicit,
-  }),
-  Cancelling: upcast<Cancelling>({ type: StateType.Cancelling }),
-  Restarting: (update: IUpdate): Restarting => ({
-    type: StateType.Restarting,
-    update,
-  }),
+    Uninitialized: upcast<Uninitialized>({ type: StateType.Uninitialized }),
+    Disabled: (reason: DisablementReason): Disabled => ({ type: StateType.Disabled, reason }),
+    Idle: (updateType: UpdateType, error?: string, notAvailable?: boolean): Idle => ({
+        type: StateType.Idle,
+        updateType,
+        error,
+        notAvailable
+    }),
+    CheckingForUpdates: (explicit: boolean): CheckingForUpdates => ({ type: StateType.CheckingForUpdates, explicit }),
+    AvailableForDownload: (update: IUpdate, canInstall?: boolean): AvailableForDownload => ({
+        type: StateType.AvailableForDownload,
+        update,
+        canInstall
+    }),
+    Downloading: (
+        update: IUpdate | undefined,
+        explicit: boolean,
+        overwrite: boolean,
+        downloadedBytes?: number,
+        totalBytes?: number,
+        startTime?: number
+    ): Downloading => ({
+        type: StateType.Downloading,
+        update,
+        explicit,
+        overwrite,
+        downloadedBytes,
+        totalBytes,
+        startTime
+    }),
+    Downloaded: (update: IUpdate, explicit: boolean, overwrite: boolean): Downloaded => ({
+        type: StateType.Downloaded,
+        update,
+        explicit,
+        overwrite
+    }),
+    Updating: (update: IUpdate, explicit: boolean, currentProgress?: number, maxProgress?: number): Updating => ({
+        type: StateType.Updating,
+        update,
+        explicit,
+        currentProgress,
+        maxProgress
+    }),
+    Ready: (update: IUpdate, explicit: boolean, overwrite: boolean): Ready => ({
+        type: StateType.Ready,
+        update,
+        explicit,
+        overwrite
+    }),
+    Overwriting: (update: IUpdate, explicit: boolean): Overwriting => ({
+        type: StateType.Overwriting,
+        update,
+        explicit
+    }),
+    Cancelling: upcast<Cancelling>({ type: StateType.Cancelling }),
+    Restarting: (update: IUpdate): Restarting => ({ type: StateType.Restarting, update })
 };
 
 export interface IAutoUpdater extends Event.NodeEventEmitter {
-  setFeedURL(url: string): void;
-  checkForUpdates(): void;
-  applyUpdate?(): Promise<void>;
-  quitAndInstall(): void;
+    setFeedURL(url: string): void;
+    checkForUpdates(): void;
+    applyUpdate?(): Promise<void>;
+    quitAndInstall(): void;
 }
 
-export const IUpdateService = createDecorator<IUpdateService>("updateService");
+export const IUpdateService = createDecorator<IUpdateService>('updateService');
 
-export const RESTART_WHEN_IDLE_SETTING = "update.restartWhenIdle";
-export const ENABLE_EARLY_STAGING_SETTING = "update.enableEarlyStaging";
+export const RESTART_WHEN_IDLE_SETTING = 'update.restartWhenIdle';
+export const ENABLE_EARLY_STAGING_SETTING = 'update.enableEarlyStaging';
 
 /**
  * Whether a downloaded update can be applied by restarting while the screen is locked. Windows
@@ -234,50 +189,50 @@ export const ENABLE_EARLY_STAGING_SETTING = "update.enableEarlyStaging";
  * Linux reports no screen locks and does not install updates on restart.
  */
 export function isUnattendedRestartSupported(os: OperatingSystem): boolean {
-  return os === OperatingSystem.Macintosh;
+    return os === OperatingSystem.Macintosh;
 }
 
 export function isEarlyStagingSupported(os: OperatingSystem): boolean {
-  return os === OperatingSystem.Macintosh;
+    return os === OperatingSystem.Macintosh;
 }
 
 export interface IQuitAndInstallOptions {
-  /**
-   * The user did not ask for the restart, so like the checks in the background, the
-   * check for a newer update before restarting skips metered connections.
-   */
-  readonly unattended?: boolean;
+    /**
+     * The user did not ask for the restart, so like the checks in the background, the
+     * check for a newer update before restarting skips metered connections.
+     */
+    readonly unattended?: boolean;
 
-  /**
-   * Relaunch without activating the application, so that the restart does not take
-   * focus. Only macOS activates a relaunched application, the windows restore without
-   * focus on every platform (see `IWindowsMainService.restoreExactlyOnNextStartup`).
-   */
-  readonly relaunchInBackground?: boolean;
+    /**
+     * Relaunch without activating the application, so that the restart does not take
+     * focus. Only macOS activates a relaunched application, the windows restore without
+     * focus on every platform (see `IWindowsMainService.restoreExactlyOnNextStartup`).
+     */
+    readonly relaunchInBackground?: boolean;
 
-  /**
-   * Cancels the restart until the shutdown starts, for example when the user returns
-   * while checking for a newer update.
-   */
-  readonly token?: CancellationToken;
+    /**
+     * Cancels the restart until the shutdown starts, for example when the user returns
+     * while checking for a newer update.
+     */
+    readonly token?: CancellationToken;
 }
 
 export interface IUpdateService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  readonly onStateChange: Event<State>;
-  readonly state: State;
+    readonly onStateChange: Event<State>;
+    readonly state: State;
 
-  checkForUpdates(explicit: boolean): Promise<void>;
-  downloadUpdate(explicit: boolean): Promise<void>;
-  applyUpdate(): Promise<void>;
-  quitAndInstall(options?: IQuitAndInstallOptions): Promise<void>;
+    checkForUpdates(explicit: boolean): Promise<void>;
+    downloadUpdate(explicit: boolean): Promise<void>;
+    applyUpdate(): Promise<void>;
+    quitAndInstall(options?: IQuitAndInstallOptions): Promise<void>;
 
-  /**
-   * @deprecated This method should not be used any more. It will be removed in a future release.
-   */
-  isLatestVersion(): Promise<boolean | undefined>;
-  _applySpecificUpdate(packagePath: string): Promise<void>;
-  setInternalOrg(internalOrg: string | undefined): Promise<void>;
-  setEarlyStagingDefault(enabled: boolean): Promise<void>;
+    /**
+     * @deprecated This method should not be used any more. It will be removed in a future release.
+     */
+    isLatestVersion(): Promise<boolean | undefined>;
+    _applySpecificUpdate(packagePath: string): Promise<void>;
+    setInternalOrg(internalOrg: string | undefined): Promise<void>;
+    setEarlyStagingDefault(enabled: boolean): Promise<void>;
 }

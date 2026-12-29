@@ -3,111 +3,88 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asPromise } from "@vswork/core/common/async.js";
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
-import "./media/chatPlanAwareness.css";
-import * as dom from "@vswork/core/browser/dom.js";
-import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
-import { status } from "@vswork/core/browser/ui/aria/aria.js";
-import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
-import { Button } from "@vswork/core/browser/ui/button/button.js";
-import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
-import { Action } from "@vswork/core/common/actions.js";
-import { Codicon } from "@vswork/core/common/codicons.js";
-import { KeyCode } from "@vswork/core/common/keyCodes.js";
+import { asPromise } from '@vswork/core/common/async.js';
+import { handleAsync, onUnexpectedError } from '@vswork/core/common/errors.js';
+import './media/chatPlanAwareness.css';
+import * as dom from '@vswork/core/browser/dom.js';
+import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
+import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { getDefaultHoverDelegate } from '@vswork/core/browser/ui/hover/hoverDelegateFactory.js';
+import { Action } from '@vswork/core/common/actions.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+
+import { IWorkbenchContribution } from '../../../../common/contributions.js';
+import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
+import { AccessibilityCommandId } from '../../../accessibility/common/accessibilityCommands.js';
+import { IPlanFact } from '../../common/planAwareness/chatPlanAwareness.js';
+import { CHAT_CATEGORY } from '../actions/chatActions.js';
 import {
-  Disposable,
-  MutableDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import { autorun } from "@vswork/core/common/observable.js";
-import { ThemeIcon } from "@vswork/core/common/themables.js";
-import { localize, localize2 } from "@vswork/core/nls.js";
-import {
-  Action2,
-  registerAction2,
-} from "@vswork/platform/actions/common/actions.js";
-import {
-  CommandsRegistry,
-  ICommandService,
-} from "@vswork/platform/commands/common/commands.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
-import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
-import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
-import { ILayoutService } from "@vswork/platform/layout/browser/layoutService.js";
-import { defaultButtonStyles } from "@vswork/platform/theme/browser/defaultStyles.js";
-import { IWorkbenchContribution } from "../../../../common/contributions.js";
-import { AccessibilityVerbositySettingId } from "../../../accessibility/browser/accessibilityConfiguration.js";
-import { AccessibilityCommandId } from "../../../accessibility/common/accessibilityCommands.js";
-import { IPlanFact } from "../../common/planAwareness/chatPlanAwareness.js";
-import { CHAT_CATEGORY } from "../actions/chatActions.js";
-import {
-  ChatPlanAwarenessContextKeys,
-  FOCUS_PLAN_MOMENT_COMMAND_ID,
-  IChatPlanAwarenessService,
-  IPlanMoment,
-} from "./chatPlanAwarenessService.js";
+    ChatPlanAwarenessContextKeys,
+    FOCUS_PLAN_MOMENT_COMMAND_ID,
+    IChatPlanAwarenessService,
+    IPlanMoment
+} from './chatPlanAwarenessService.js';
 
 const $ = dom.$;
 
-const FOCUS_PLAN_CARD_COMMAND_ID = "_chat.planAwareness.focusCard";
+const FOCUS_PLAN_CARD_COMMAND_ID = '_chat.planAwareness.focusCard';
 
 registerAction2(
-  class extends Action2 {
-    constructor() {
-      super({
-        id: FOCUS_PLAN_MOMENT_COMMAND_ID,
-        title: localize2(
-          "planAwareness.moment.focus",
-          "Focus Copilot Plan Suggestion",
-        ),
-        category: CHAT_CATEGORY,
-        f1: true,
-        precondition: ChatPlanAwarenessContextKeys.momentVisible,
-      });
-    }
+    class extends Action2 {
+        constructor() {
+            super({
+                id: FOCUS_PLAN_MOMENT_COMMAND_ID,
+                title: localize2('planAwareness.moment.focus', 'Focus Copilot Plan Suggestion'),
+                category: CHAT_CATEGORY,
+                f1: true,
+                precondition: ChatPlanAwarenessContextKeys.momentVisible
+            });
+        }
 
-    run(accessor: ServicesAccessor): void {
-      const configurationService = accessor.get(IConfigurationService);
-      const keybindingService = accessor.get(IKeybindingService);
-      accessor
-        .get(ICommandService)
-        .executeCommand(FOCUS_PLAN_CARD_COMMAND_ID)
-        ?.catch(onUnexpectedError);
-      const helpKeybinding = keybindingService
-        .lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)
-        ?.getAriaLabel();
-      if (
-        helpKeybinding &&
-        configurationService.getValue(
-          AccessibilityVerbositySettingId.ChatPlanNudge,
-        )
-      ) {
-        status(
-          localize(
-            "planAwareness.moment.focus.help",
-            "Press {0} for accessibility help.",
-            helpKeybinding,
-          ),
-        );
-      }
+        run(accessor: ServicesAccessor): void {
+            const configurationService = accessor.get(IConfigurationService);
+            const keybindingService = accessor.get(IKeybindingService);
+            accessor.get(ICommandService).executeCommand(FOCUS_PLAN_CARD_COMMAND_ID)?.catch(onUnexpectedError);
+            const helpKeybinding = keybindingService
+                .lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)
+                ?.getAriaLabel();
+            if (helpKeybinding && configurationService.getValue(AccessibilityVerbositySettingId.ChatPlanNudge)) {
+                status(
+                    localize('planAwareness.moment.focus.help', 'Press {0} for accessibility help.', helpKeybinding)
+                );
+            }
+        }
     }
-  },
 );
 
 interface IPlanCardDelegate {
-  run(): void;
-  close(): void;
-  dismiss(): void;
-  onFocusChange(focused: boolean): void;
+    run(): void;
+    close(): void;
+    dismiss(): void;
+    onFocusChange(focused: boolean): void;
 }
 
 let cardCount = 0;
 
 function appendIcon(container: HTMLElement, icon: ThemeIcon): void {
-  const element = dom.append(container, $("span.chat-plan-card-icon"));
-  element.classList.add(...ThemeIcon.asClassNameArray(icon));
-  element.setAttribute("aria-hidden", "true");
+    const element = dom.append(container, $('span.chat-plan-card-icon'));
+    element.classList.add(...ThemeIcon.asClassNameArray(icon));
+    element.setAttribute('aria-hidden', 'true');
 }
 
 /**
@@ -115,198 +92,160 @@ function appendIcon(container: HTMLElement, icon: ThemeIcon): void {
  * over, and lists what the plan includes. It never takes focus by itself.
  */
 class ChatPlanCardWidget extends Disposable {
-  private readonly element: HTMLElement;
-  private readonly primaryButton: Button;
-  private previouslyFocused: HTMLElement | undefined;
+    private readonly element: HTMLElement;
+    private readonly primaryButton: Button;
+    private previouslyFocused: HTMLElement | undefined;
 
-  constructor(
-    container: HTMLElement,
-    moment: IPlanMoment,
-    facts: readonly IPlanFact[],
-    delegate: IPlanCardDelegate,
-  ) {
-    super();
+    constructor(container: HTMLElement, moment: IPlanMoment, facts: readonly IPlanFact[], delegate: IPlanCardDelegate) {
+        super();
 
-    const id = `chat-plan-card-${++cardCount}`;
-    this.element = dom.append(
-      container,
-      $("div.chat-plan-card", {
-        role: "dialog",
-        "aria-modal": "false",
-        "aria-labelledby": `${id}-title`,
-        "aria-describedby": `${id}-body`,
-        tabindex: "-1",
-      }),
-    );
-    this._register({
-      dispose: () => {
-        // Give focus back to where the user was when they focused the card
-        const restore = this.hasFocus() ? this.previouslyFocused : undefined;
-        this.element.remove();
-        if (restore?.isConnected) {
-          restore.focus();
-        }
-      },
-    });
-
-    const header = dom.append(this.element, $("div.chat-plan-card-header"));
-    appendIcon(header, Codicon.copilot);
-    dom.append(
-      header,
-      $("span.chat-plan-card-title", { id: `${id}-title` }, moment.title),
-    );
-    const toolbar = this._register(
-      new ActionBar(dom.append(header, $("div.chat-plan-card-toolbar")), {
-        hoverDelegate: getDefaultHoverDelegate("element"),
-      }),
-    );
-    toolbar.push(
-      [
-        this._register(
-          new Action(
-            "chatPlanCard.dismiss",
-            localize("planAwareness.card.dismiss", "Don't Show Again"),
-            ThemeIcon.asClassName(Codicon.bellSlash),
-            true,
-            () => asPromise(() => delegate.dismiss()),
-          ),
-        ),
-        this._register(
-          new Action(
-            "chatPlanCard.close",
-            localize("planAwareness.card.close", "Close"),
-            ThemeIcon.asClassName(Codicon.close),
-            true,
-            () => asPromise(() => delegate.close()),
-          ),
-        ),
-      ],
-      { icon: true, label: false },
-    );
-
-    const body = dom.append(
-      this.element,
-      $("div.chat-plan-card-body", { id: `${id}-body` }),
-    );
-    dom.append(body, $("p.chat-plan-card-message", undefined, moment.message));
-    if (facts.length > 0) {
-      const list = dom.append(
-        body,
-        $("ul.chat-plan-card-facts", {
-          "aria-label": localize(
-            "planAwareness.card.plan",
-            "Your Copilot plan",
-          ),
-        }),
-      );
-      for (const fact of facts) {
-        const item = dom.append(list, $("li"));
-        appendIcon(item, Codicon.check);
-        dom.append(
-          item,
-          $(
-            "span",
-            undefined,
-            fact.before,
-            $("strong", undefined, fact.emphasis),
-            fact.after,
-          ),
+        const id = `chat-plan-card-${++cardCount}`;
+        this.element = dom.append(
+            container,
+            $('div.chat-plan-card', {
+                role: 'dialog',
+                'aria-modal': 'false',
+                'aria-labelledby': `${id}-title`,
+                'aria-describedby': `${id}-body`,
+                tabindex: '-1'
+            })
         );
-      }
-    }
+        this._register({
+            dispose: () => {
+                // Give focus back to where the user was when they focused the card
+                const restore = this.hasFocus() ? this.previouslyFocused : undefined;
+                this.element.remove();
+                if (restore?.isConnected) {
+                    restore.focus();
+                }
+            }
+        });
 
-    const actions = dom.append(this.element, $("div.chat-plan-card-actions"));
-    this.primaryButton = this._register(
-      new Button(actions, {
-        ...defaultButtonStyles,
-        title: moment.primary.tooltip ?? false,
-      }),
-    );
-    this.primaryButton.label = moment.primary.label;
-    this._register(this.primaryButton.onDidClick(() => delegate.run()));
+        const header = dom.append(this.element, $('div.chat-plan-card-header'));
+        appendIcon(header, Codicon.copilot);
+        dom.append(header, $('span.chat-plan-card-title', { id: `${id}-title` }, moment.title));
+        const toolbar = this._register(
+            new ActionBar(dom.append(header, $('div.chat-plan-card-toolbar')), {
+                hoverDelegate: getDefaultHoverDelegate('element')
+            })
+        );
+        toolbar.push(
+            [
+                this._register(
+                    new Action(
+                        'chatPlanCard.dismiss',
+                        localize('planAwareness.card.dismiss', "Don't Show Again"),
+                        ThemeIcon.asClassName(Codicon.bellSlash),
+                        true,
+                        () => asPromise(() => delegate.dismiss())
+                    )
+                ),
+                this._register(
+                    new Action(
+                        'chatPlanCard.close',
+                        localize('planAwareness.card.close', 'Close'),
+                        ThemeIcon.asClassName(Codicon.close),
+                        true,
+                        () => asPromise(() => delegate.close())
+                    )
+                )
+            ],
+            { icon: true, label: false }
+        );
 
-    this._register(
-      dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, (e) => {
-        const event = new StandardKeyboardEvent(e);
-        if (event.equals(KeyCode.Escape)) {
-          event.preventDefault();
-          event.stopPropagation();
-          delegate.close();
+        const body = dom.append(this.element, $('div.chat-plan-card-body', { id: `${id}-body` }));
+        dom.append(body, $('p.chat-plan-card-message', undefined, moment.message));
+        if (facts.length > 0) {
+            const list = dom.append(
+                body,
+                $('ul.chat-plan-card-facts', { 'aria-label': localize('planAwareness.card.plan', 'Your Copilot plan') })
+            );
+            for (const fact of facts) {
+                const item = dom.append(list, $('li'));
+                appendIcon(item, Codicon.check);
+                dom.append(item, $('span', undefined, fact.before, $('strong', undefined, fact.emphasis), fact.after));
+            }
         }
-      }),
-    );
 
-    const focusTracker = this._register(dom.trackFocus(this.element));
-    this._register(focusTracker.onDidFocus(() => delegate.onFocusChange(true)));
-    this._register(focusTracker.onDidBlur(() => delegate.onFocusChange(false)));
-  }
+        const actions = dom.append(this.element, $('div.chat-plan-card-actions'));
+        this.primaryButton = this._register(
+            new Button(actions, { ...defaultButtonStyles, title: moment.primary.tooltip ?? false })
+        );
+        this.primaryButton.label = moment.primary.label;
+        this._register(this.primaryButton.onDidClick(() => delegate.run()));
 
-  focus(): void {
-    if (!this.hasFocus()) {
-      const active = dom.getActiveElement();
-      this.previouslyFocused = dom.isHTMLElement(active) ? active : undefined;
+        this._register(
+            dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, (e) => {
+                const event = new StandardKeyboardEvent(e);
+                if (event.equals(KeyCode.Escape)) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    delegate.close();
+                }
+            })
+        );
+
+        const focusTracker = this._register(dom.trackFocus(this.element));
+        this._register(focusTracker.onDidFocus(() => delegate.onFocusChange(true)));
+        this._register(focusTracker.onDidBlur(() => delegate.onFocusChange(false)));
     }
-    this.primaryButton.focus();
-  }
 
-  hasFocus(): boolean {
-    return dom.isAncestorOfActiveElement(this.element);
-  }
+    focus(): void {
+        if (!this.hasFocus()) {
+            const active = dom.getActiveElement();
+            this.previouslyFocused = dom.isHTMLElement(active) ? active : undefined;
+        }
+        this.primaryButton.focus();
+    }
+
+    hasFocus(): boolean {
+        return dom.isAncestorOfActiveElement(this.element);
+    }
 }
 
 /**
  * Shows the offered moment as a card in the bottom right corner of the window.
  */
-export class ChatPlanCardContribution
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.chatPlanCard";
+export class ChatPlanCardContribution extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.chatPlanCard';
 
-  private readonly card = this._register(
-    new MutableDisposable<ChatPlanCardWidget>(),
-  );
+    private readonly card = this._register(new MutableDisposable<ChatPlanCardWidget>());
 
-  constructor(
-    @IChatPlanAwarenessService planAwarenessService: IChatPlanAwarenessService,
-    @ILayoutService layoutService: ILayoutService,
-    @IContextKeyService contextKeyService: IContextKeyService,
-  ) {
-    super();
+    constructor(
+        @IChatPlanAwarenessService planAwarenessService: IChatPlanAwarenessService,
+        @ILayoutService layoutService: ILayoutService,
+        @IContextKeyService contextKeyService: IContextKeyService
+    ) {
+        super();
 
-    const focusedContext =
-      ChatPlanAwarenessContextKeys.momentFocused.bindTo(contextKeyService);
-    this._register(
-      autorun((reader) => {
-        const moment = planAwarenessService.moment.read(reader);
-        // A moment that changes in place, like a usage limit that is reached after it was close, keeps the focus
-        const hadFocus = !!this.card.value?.hasFocus();
-        this.card.clear();
-        focusedContext.set(false);
-        if (!moment) {
-          return;
-        }
-        this.card.value = new ChatPlanCardWidget(
-          layoutService.mainContainer,
-          moment,
-          moment.showPlan ? planAwarenessService.getPlanFacts() : [],
-          {
-            run: handleAsync(() => planAwarenessService.runMoment()),
-            close: () => planAwarenessService.closeMoment(false),
-            dismiss: () => planAwarenessService.closeMoment(true),
-            onFocusChange: (focused) => focusedContext.set(focused),
-          },
+        const focusedContext = ChatPlanAwarenessContextKeys.momentFocused.bindTo(contextKeyService);
+        this._register(
+            autorun((reader) => {
+                const moment = planAwarenessService.moment.read(reader);
+                // A moment that changes in place, like a usage limit that is reached after it was close, keeps the focus
+                const hadFocus = !!this.card.value?.hasFocus();
+                this.card.clear();
+                focusedContext.set(false);
+                if (!moment) {
+                    return;
+                }
+                this.card.value = new ChatPlanCardWidget(
+                    layoutService.mainContainer,
+                    moment,
+                    moment.showPlan ? planAwarenessService.getPlanFacts() : [],
+                    {
+                        run: handleAsync(() => planAwarenessService.runMoment()),
+                        close: () => planAwarenessService.closeMoment(false),
+                        dismiss: () => planAwarenessService.closeMoment(true),
+                        onFocusChange: (focused) => focusedContext.set(focused)
+                    }
+                );
+                if (hadFocus) {
+                    this.card.value.focus();
+                }
+            })
         );
-        if (hadFocus) {
-          this.card.value.focus();
-        }
-      }),
-    );
 
-    this._register(
-      CommandsRegistry.registerCommand(FOCUS_PLAN_CARD_COMMAND_ID, () =>
-        this.card.value?.focus(),
-      ),
-    );
-  }
+        this._register(CommandsRegistry.registerCommand(FOCUS_PLAN_CARD_COMMAND_ID, () => this.card.value?.focus()));
+    }
 }

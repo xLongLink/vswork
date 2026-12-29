@@ -3,14 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { PromptFileSource, PromptsType } from "../promptTypes.js";
-import {
-  getPromptFileDefaultLocations,
-  IPromptSourceFolder,
-} from "./promptFileLocations.js";
-import { PromptsStorage } from "../service/promptsService.js";
+import { URI } from '@vswork/core/common/uri.js';
+import type { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+
+import { PromptFileSource, PromptsType } from '../promptTypes.js';
+import { PromptsStorage } from '../service/promptsService.js';
+import { getPromptFileDefaultLocations, IPromptSourceFolder } from './promptFileLocations.js';
 
 /**
  * Configuration helper for the `reusable prompts` feature.
@@ -51,187 +49,174 @@ import { PromptsStorage } from "../service/promptsService.js";
 /**
  * Configuration key for the locations of reusable prompt files.
  */
-const PROMPT_LOCATIONS_KEY = "chat.promptFilesLocations";
+const PROMPT_LOCATIONS_KEY = 'chat.promptFilesLocations';
 
 /**
  * Configuration key for the locations of instructions files.
  */
-const INSTRUCTIONS_LOCATION_KEY = "chat.instructionsFilesLocations";
+const INSTRUCTIONS_LOCATION_KEY = 'chat.instructionsFilesLocations';
 /**
  * Configuration key for the locations of mode files.
  * @deprecated Use {@link AGENTS_LOCATION_KEY} instead
  */
-const MODE_LOCATION_KEY = "chat.modeFilesLocations";
+const MODE_LOCATION_KEY = 'chat.modeFilesLocations';
 
 /**
  * Configuration key for the locations of agent files (with simplified path support).
  */
-const AGENTS_LOCATION_KEY = "chat.agentFilesLocations";
+const AGENTS_LOCATION_KEY = 'chat.agentFilesLocations';
 
 /**
  * Configuration key for the locations of skill folders.
  */
-const SKILLS_LOCATION_KEY = "chat.agentSkillsLocations";
+const SKILLS_LOCATION_KEY = 'chat.agentSkillsLocations';
 
 /**
  * Configuration key for the locations of hook files.
  */
-const HOOKS_LOCATION_KEY = "chat.hookFilesLocations";
+const HOOKS_LOCATION_KEY = 'chat.hookFilesLocations';
 
 /**
  * Configuration key for prompt file suggestions.
  */
-const PROMPT_FILES_SUGGEST_KEY = "chat.promptFilesRecommendations";
+const PROMPT_FILES_SUGGEST_KEY = 'chat.promptFilesRecommendations';
 
 /**
  * Configuration key for use of the copilot instructions file.
  */
-const USE_COPILOT_INSTRUCTION_FILES =
-  "github.copilot.chat.codeGeneration.useInstructionFiles";
+const USE_COPILOT_INSTRUCTION_FILES = 'github.copilot.chat.codeGeneration.useInstructionFiles';
 
 /**
  * Configuration key for the AGENTS.md.
  */
-const USE_AGENT_MD = "chat.useAgentsMdFile";
+const USE_AGENT_MD = 'chat.useAgentsMdFile';
 
 /**
  * Configuration key for nested AGENTS.md files.
  */
-const USE_NESTED_AGENT_MD = "chat.useNestedAgentsMdFiles";
+const USE_NESTED_AGENT_MD = 'chat.useNestedAgentsMdFiles';
 
 /**
  * Configuration key for the CLAUDE.md.
  */
-const USE_CLAUDE_MD = "chat.useClaudeMdFile";
+const USE_CLAUDE_MD = 'chat.useClaudeMdFile';
 
 /**
  * Configuration key for agent skills usage.
  */
-const USE_AGENT_SKILLS = "chat.useAgentSkills";
+const USE_AGENT_SKILLS = 'chat.useAgentSkills';
 
 /**
  * Configuration key for chat hooks usage.
  */
-const USE_CHAT_HOOKS = "chat.useHooks";
+const USE_CHAT_HOOKS = 'chat.useHooks';
 
 /**
  * Configuration key for enabling Claude hooks.
  */
-const USE_CLAUDE_HOOKS = "chat.useClaudeHooks";
+const USE_CLAUDE_HOOKS = 'chat.useClaudeHooks';
 
 /**
  * Configuration key for enabling stronger skill adherence prompt (experimental).
  */
-const USE_SKILL_ADHERENCE_PROMPT = "chat.experimental.useSkillAdherencePrompt";
+const USE_SKILL_ADHERENCE_PROMPT = 'chat.experimental.useSkillAdherencePrompt';
 
 /**
  * Configuration key for including applying instructions.
  */
-const INCLUDE_APPLYING_INSTRUCTIONS = "chat.includeApplyingInstructions";
+const INCLUDE_APPLYING_INSTRUCTIONS = 'chat.includeApplyingInstructions';
 
 /**
  * Configuration key for including referenced instructions.
  */
-const INCLUDE_REFERENCED_INSTRUCTIONS = "chat.includeReferencedInstructions";
+const INCLUDE_REFERENCED_INSTRUCTIONS = 'chat.includeReferencedInstructions';
 
 /**
  * Search for configuration files in parent repositories of the workspace folder
  */
-const USE_CUSTOMIZATIONS_IN_PARENT_REPOS =
-  "chat.useCustomizationsInParentRepositories";
+const USE_CUSTOMIZATIONS_IN_PARENT_REPOS = 'chat.useCustomizationsInParentRepositories';
 
 /**
  * Get value of the `reusable prompt locations` configuration setting.
  * @see {@link PROMPT_LOCATIONS_CONFIG_KEY}, {@link INSTRUCTIONS_LOCATIONS_CONFIG_KEY}, {@link MODE_LOCATIONS_CONFIG_KEY}, {@link SKILLS_LOCATION_KEY}.
  */
 function getLocationsValue(
-  configService: IConfigurationService,
-  type: PromptsType,
+    configService: IConfigurationService,
+    type: PromptsType
 ): Record<string, boolean> | undefined {
-  const key = getPromptFileLocationsConfigKey(type);
-  const configValue = configService.getValue(key);
+    const key = getPromptFileLocationsConfigKey(type);
+    const configValue = configService.getValue(key);
 
-  if (
-    configValue === undefined ||
-    configValue === null ||
-    Array.isArray(configValue)
-  ) {
-    return undefined;
-  }
-
-  // note! this would be also true for `null` and `array`,
-  // 		 but those cases are already handled above
-  if (typeof configValue === "object") {
-    const paths: Record<string, boolean> = {};
-
-    for (const [path, value] of Object.entries(configValue)) {
-      const cleanPath = path.trim();
-      const booleanValue = asBoolean(value);
-
-      // if value can be mapped to a boolean, and the clean
-      // path is not empty, add it to the map
-      if (booleanValue !== undefined && cleanPath) {
-        paths[cleanPath] = booleanValue;
-      }
+    if (configValue === undefined || configValue === null || Array.isArray(configValue)) {
+        return undefined;
     }
 
-    return paths;
-  }
+    // note! this would be also true for `null` and `array`,
+    // 		 but those cases are already handled above
+    if (typeof configValue === 'object') {
+        const paths: Record<string, boolean> = {};
 
-  return undefined;
+        for (const [path, value] of Object.entries(configValue)) {
+            const cleanPath = path.trim();
+            const booleanValue = asBoolean(value);
+
+            // if value can be mapped to a boolean, and the clean
+            // path is not empty, add it to the map
+            if (booleanValue !== undefined && cleanPath) {
+                paths[cleanPath] = booleanValue;
+            }
+        }
+
+        return paths;
+    }
+
+    return undefined;
 }
 
 /**
  * Gets list of source folders for prompt files.
  * Defaults to {@link PROMPT_DEFAULT_SOURCE_FOLDER}, {@link INSTRUCTIONS_DEFAULT_SOURCE_FOLDER}, {@link MODE_DEFAULT_SOURCE_FOLDER} or {@link SKILLS_LOCATION_KEY}.
  */
-function promptSourceFolders(
-  configService: IConfigurationService,
-  type: PromptsType,
-): IPromptSourceFolder[] {
-  const value = getLocationsValue(configService, type);
-  const defaultSourceFolders = getPromptFileDefaultLocations(type);
+function promptSourceFolders(configService: IConfigurationService, type: PromptsType): IPromptSourceFolder[] {
+    const value = getLocationsValue(configService, type);
+    const defaultSourceFolders = getPromptFileDefaultLocations(type);
 
-  // note! the `value &&` part handles the `undefined`, `null`, and `false` cases
-  if (value && typeof value === "object") {
-    const paths: IPromptSourceFolder[] = [];
-    const defaultFolderPathsSet = new Set(
-      defaultSourceFolders.map((f) => f.path),
-    );
+    // note! the `value &&` part handles the `undefined`, `null`, and `false` cases
+    if (value && typeof value === 'object') {
+        const paths: IPromptSourceFolder[] = [];
+        const defaultFolderPathsSet = new Set(defaultSourceFolders.map((f) => f.path));
 
-    // add default source folders that are not explicitly disabled
-    for (const defaultFolder of defaultSourceFolders) {
-      if (value[defaultFolder.path] !== false) {
-        paths.push(defaultFolder);
-      }
+        // add default source folders that are not explicitly disabled
+        for (const defaultFolder of defaultSourceFolders) {
+            if (value[defaultFolder.path] !== false) {
+                paths.push(defaultFolder);
+            }
+        }
+
+        // copy all the enabled paths to the result list
+        for (const [path, enabledValue] of Object.entries(value)) {
+            // we already added the default source folders, so skip them
+            if (enabledValue === false || defaultFolderPathsSet.has(path)) {
+                continue;
+            }
+
+            // determine location type in the general case
+            const storage = isTildePath(path) ? PromptsStorage.user : PromptsStorage.local;
+            paths.push({
+                path,
+                source:
+                    storage === PromptsStorage.local
+                        ? PromptFileSource.ConfigWorkspace
+                        : PromptFileSource.ConfigPersonal,
+                storage
+            });
+        }
+
+        return paths;
     }
 
-    // copy all the enabled paths to the result list
-    for (const [path, enabledValue] of Object.entries(value)) {
-      // we already added the default source folders, so skip them
-      if (enabledValue === false || defaultFolderPathsSet.has(path)) {
-        continue;
-      }
-
-      // determine location type in the general case
-      const storage = isTildePath(path)
-        ? PromptsStorage.user
-        : PromptsStorage.local;
-      paths.push({
-        path,
-        source:
-          storage === PromptsStorage.local
-            ? PromptFileSource.ConfigWorkspace
-            : PromptFileSource.ConfigPersonal,
-        storage,
-      });
-    }
-
-    return paths;
-  }
-
-  // `undefined`, `null`, and `false` cases
-  return [];
+    // `undefined`, `null`, and `false` cases
+    return [];
 }
 
 /**
@@ -241,97 +226,90 @@ function promptSourceFolders(
  * @see {@link PROMPT_FILES_SUGGEST_KEY}.
  */
 function getPromptFilesRecommendationsValue(
-  configService: IConfigurationService,
-  resource?: URI,
+    configService: IConfigurationService,
+    resource?: URI
 ): Record<string, boolean | string> | undefined {
-  // Get the merged configuration value (VS Code automatically merges all levels: default → user → workspace → folder)
-  const configValue = configService.getValue(
-    PromptsConfig.PROMPT_FILES_SUGGEST_KEY,
-    { resource },
-  );
+    // Get the merged configuration value (VS Code automatically merges all levels: default → user → workspace → folder)
+    const configValue = configService.getValue(PromptsConfig.PROMPT_FILES_SUGGEST_KEY, { resource });
 
-  if (
-    !configValue ||
-    typeof configValue !== "object" ||
-    Array.isArray(configValue)
-  ) {
-    return undefined;
-  }
-
-  const suggestions: Record<string, boolean | string> = {};
-
-  for (const [promptName, value] of Object.entries(configValue)) {
-    const cleanPromptName = promptName.trim();
-
-    // Skip empty prompt names
-    if (!cleanPromptName) {
-      continue;
+    if (!configValue || typeof configValue !== 'object' || Array.isArray(configValue)) {
+        return undefined;
     }
 
-    // Accept boolean values directly
-    if (typeof value === "boolean") {
-      suggestions[cleanPromptName] = value;
-      continue;
+    const suggestions: Record<string, boolean | string> = {};
+
+    for (const [promptName, value] of Object.entries(configValue)) {
+        const cleanPromptName = promptName.trim();
+
+        // Skip empty prompt names
+        if (!cleanPromptName) {
+            continue;
+        }
+
+        // Accept boolean values directly
+        if (typeof value === 'boolean') {
+            suggestions[cleanPromptName] = value;
+            continue;
+        }
+
+        // Accept string values as when clauses
+        if (typeof value === 'string') {
+            const cleanValue = value.trim();
+            if (cleanValue) {
+                suggestions[cleanPromptName] = cleanValue;
+            }
+            continue;
+        }
+
+        // Convert other truthy/falsy values to boolean
+        const booleanValue = asBoolean(value);
+        if (booleanValue !== undefined) {
+            suggestions[cleanPromptName] = booleanValue;
+        }
     }
 
-    // Accept string values as when clauses
-    if (typeof value === "string") {
-      const cleanValue = value.trim();
-      if (cleanValue) {
-        suggestions[cleanPromptName] = cleanValue;
-      }
-      continue;
-    }
-
-    // Convert other truthy/falsy values to boolean
-    const booleanValue = asBoolean(value);
-    if (booleanValue !== undefined) {
-      suggestions[cleanPromptName] = booleanValue;
-    }
-  }
-
-  // Return undefined if no valid suggestions were found
-  return Object.keys(suggestions).length > 0 ? suggestions : undefined;
+    // Return undefined if no valid suggestions were found
+    return Object.keys(suggestions).length > 0 ? suggestions : undefined;
 }
 export const PromptsConfig = {
-  PROMPT_LOCATIONS_KEY,
-  INSTRUCTIONS_LOCATION_KEY,
-  MODE_LOCATION_KEY,
-  AGENTS_LOCATION_KEY,
-  SKILLS_LOCATION_KEY,
-  HOOKS_LOCATION_KEY,
-  PROMPT_FILES_SUGGEST_KEY,
-  USE_COPILOT_INSTRUCTION_FILES,
-  USE_AGENT_MD,
-  USE_NESTED_AGENT_MD,
-  USE_CLAUDE_MD,
-  USE_AGENT_SKILLS,
-  USE_CHAT_HOOKS,
-  USE_CLAUDE_HOOKS,
-  USE_SKILL_ADHERENCE_PROMPT,
-  INCLUDE_APPLYING_INSTRUCTIONS,
-  INCLUDE_REFERENCED_INSTRUCTIONS,
-  USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
-  getLocationsValue,
-  promptSourceFolders,
-  getPromptFilesRecommendationsValue,
+    PROMPT_LOCATIONS_KEY,
+    INSTRUCTIONS_LOCATION_KEY,
+    MODE_LOCATION_KEY,
+    AGENTS_LOCATION_KEY,
+    SKILLS_LOCATION_KEY,
+    HOOKS_LOCATION_KEY,
+    PROMPT_FILES_SUGGEST_KEY,
+    USE_COPILOT_INSTRUCTION_FILES,
+    USE_AGENT_MD,
+    USE_NESTED_AGENT_MD,
+    USE_CLAUDE_MD,
+    USE_AGENT_SKILLS,
+    USE_CHAT_HOOKS,
+    USE_CLAUDE_HOOKS,
+    USE_SKILL_ADHERENCE_PROMPT,
+    INCLUDE_APPLYING_INSTRUCTIONS,
+    INCLUDE_REFERENCED_INSTRUCTIONS,
+    USE_CUSTOMIZATIONS_IN_PARENT_REPOS,
+    getLocationsValue,
+    promptSourceFolders,
+    getPromptFilesRecommendationsValue
 };
 
 export function getPromptFileLocationsConfigKey(type: PromptsType): string {
-  switch (type) {
-    case PromptsType.instructions:
-      return PromptsConfig.INSTRUCTIONS_LOCATION_KEY;
-    case PromptsType.prompt:
-      return PromptsConfig.PROMPT_LOCATIONS_KEY;
-    case PromptsType.agent:
-      return PromptsConfig.AGENTS_LOCATION_KEY;
-    case PromptsType.skill:
-      return PromptsConfig.SKILLS_LOCATION_KEY;
-    case PromptsType.hook:
-      return PromptsConfig.HOOKS_LOCATION_KEY;
-    default:
-      throw new Error("Unknown prompt type");
-  }
+    switch (type) {
+        case PromptsType.instructions:
+            return PromptsConfig.INSTRUCTIONS_LOCATION_KEY;
+        case PromptsType.prompt:
+            return PromptsConfig.PROMPT_LOCATIONS_KEY;
+        case PromptsType.agent:
+            return PromptsConfig.AGENTS_LOCATION_KEY;
+        case PromptsType.skill:
+            return PromptsConfig.SKILLS_LOCATION_KEY;
+        case PromptsType.hook:
+            return PromptsConfig.HOOKS_LOCATION_KEY;
+        default:
+            throw new Error('Unknown prompt type');
+    }
 }
 
 /**
@@ -343,24 +321,24 @@ export function getPromptFileLocationsConfigKey(type: PromptsType): string {
  * 			`undefined` for rest of the values
  */
 export function asBoolean(value: unknown): boolean | undefined {
-  if (typeof value === "boolean") {
-    return value;
-  }
-
-  if (typeof value === "string") {
-    const cleanValue = value.trim().toLowerCase();
-    if (cleanValue === "true") {
-      return true;
+    if (typeof value === 'boolean') {
+        return value;
     }
 
-    if (cleanValue === "false") {
-      return false;
+    if (typeof value === 'string') {
+        const cleanValue = value.trim().toLowerCase();
+        if (cleanValue === 'true') {
+            return true;
+        }
+
+        if (cleanValue === 'false') {
+            return false;
+        }
+
+        return undefined;
     }
 
     return undefined;
-  }
-
-  return undefined;
 }
 
 /**
@@ -372,5 +350,5 @@ export function asBoolean(value: unknown): boolean | undefined {
  * @returns `true` if the path starts with `~/`
  */
 export function isTildePath(path: string): boolean {
-  return path.startsWith("~/");
+    return path.startsWith('~/');
 }

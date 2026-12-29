@@ -4,8 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 export {
-  readAgentToolFullReferenceName,
-  withAgentToolFullReferenceName,
-  readAgentToolOrigin,
-  withAgentToolOrigin,
-} from "./vscode/agentToolDefinitionMeta.js";
+    readAgentToolFullReferenceName,
+    withAgentToolFullReferenceName,
+    readAgentToolOrigin,
+    withAgentToolOrigin
+} from './vscode/agentToolDefinitionMeta.js';

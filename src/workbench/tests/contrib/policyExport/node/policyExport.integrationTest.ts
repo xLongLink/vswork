@@ -3,38 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as cp from "child_process";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { dirname, join } from "@vswork/core/common/path.js";
-import { FileAccess } from "@vswork/core/common/network.js";
-import * as util from "util";
+import * as cp from 'child_process';
+import * as util from 'util';
+
+import { FileAccess } from '@vswork/core/common/network.js';
+import { dirname, join } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
 const execFile = util.promisify(cp.execFile);
 
-suite("PolicyExport Integration Tests", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('PolicyExport Integration Tests', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("exported policy data matches checked-in file", async function () {
-    if (process.env["TF_BUILD"]) {
-      this.skip();
-    }
+    test('exported policy data matches checked-in file', async function () {
+        if (process.env['TF_BUILD']) {
+            this.skip();
+        }
 
-    this.timeout(120000);
+        this.timeout(120000);
 
-    // FileAccess.asFileUri('') points to the 'out' directory.
-    const rootPath = dirname(FileAccess.asFileUri("").fsPath);
-    const exportScript = join(
-      rootPath,
-      "build/lib/policies/exportPolicyData.ts",
-    );
-    await execFile("node", [exportScript, "--check", "--skip-transpile"], {
-      cwd: rootPath,
-      env: {
-        ...process.env,
-        DISTRO_PRODUCT_JSON: "",
-        VSCODE_SKIP_PRELAUNCH: "1",
-      },
-      maxBuffer: 10 * 1024 * 1024,
+        // FileAccess.asFileUri('') points to the 'out' directory.
+        const rootPath = dirname(FileAccess.asFileUri('').fsPath);
+        const exportScript = join(rootPath, 'build/lib/policies/exportPolicyData.ts');
+        await execFile('node', [exportScript, '--check', '--skip-transpile'], {
+            cwd: rootPath,
+            env: { ...process.env, DISTRO_PRODUCT_JSON: '', VSCODE_SKIP_PRELAUNCH: '1' },
+            maxBuffer: 10 * 1024 * 1024
+        });
     });
-  });
 });

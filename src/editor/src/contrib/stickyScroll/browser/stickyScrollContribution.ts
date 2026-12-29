@@ -3,25 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { registerAction2 } from '@vswork/platform/actions/common/actions.js';
+
+import { EditorContributionInstantiation, registerEditorContribution } from '../../../browser/editorExtensions.js';
 import {
-  EditorContributionInstantiation,
-  registerEditorContribution,
-} from "../../../browser/editorExtensions.js";
-import {
-  ToggleStickyScroll,
-  FocusStickyScroll,
-  SelectEditor,
-  SelectPreviousStickyScrollLine,
-  SelectNextStickyScrollLine,
-  GoToStickyScrollLine,
-} from "./stickyScrollActions.js";
-import { StickyScrollController } from "./stickyScrollController.js";
-import { registerAction2 } from "@vswork/platform/actions/common/actions.js";
+    FocusStickyScroll,
+    GoToStickyScrollLine,
+    SelectEditor,
+    SelectNextStickyScrollLine,
+    SelectPreviousStickyScrollLine,
+    ToggleStickyScroll
+} from './stickyScrollActions.js';
+import { StickyScrollController } from './stickyScrollController.js';
 
 registerEditorContribution(
-  StickyScrollController.ID,
-  StickyScrollController,
-  EditorContributionInstantiation.AfterFirstRender,
+    StickyScrollController.ID,
+    StickyScrollController,
+    EditorContributionInstantiation.AfterFirstRender
 );
 registerAction2(ToggleStickyScroll);
 registerAction2(FocusStickyScroll);

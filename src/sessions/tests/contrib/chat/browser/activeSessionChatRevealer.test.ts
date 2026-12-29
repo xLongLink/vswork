@@ -3,184 +3,155 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asPromise } from "@vswork/core/common/async.js";
-import assert from "assert";
-import { Emitter, Event } from "@vswork/core/common/event.js";
-import { observableValue } from "@vswork/core/common/observable.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { upcastPartial } from "@vswork/core/tests/common/mock.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
-import { ILayoutService } from "@vswork/platform/layout/browser/layoutService.js";
+import assert from 'assert';
+
+import { asPromise } from '@vswork/core/common/async.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { observableValue } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/tests/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { TestInstantiationService } from '@vswork/platform/tests/instantiation/common/instantiationServiceMock.js';
 import {
-  ILogService,
-  NullLogService,
-} from "@vswork/platform/log/common/log.js";
-import {
-  IChatWidget,
-  IChatWidgetService,
-  IChatWidgetViewModelChangeEvent,
-  IQuickChatService,
-} from "@vswork/workbench/contrib/chat/browser/chat.js";
-import { IChatViewHostService } from "@vswork/workbench/contrib/chat/browser/chatViewHost.js";
-import { ChatWidgetService } from "@vswork/workbench/contrib/chat/browser/widget/chatWidgetService.js";
-import { IChatService } from "@vswork/workbench/contrib/chat/common/chatService/chatService.js";
-import { IChatViewModel } from "@vswork/workbench/contrib/chat/common/model/chatViewModel.js";
-import { IEditorGroupsService } from "@vswork/workbench/services/editor/common/editorGroupsService.js";
-import { IEditorService } from "@vswork/workbench/services/editor/common/editorService.js";
-import {
-  IFocusedSessionHostService,
-  ISessionHost,
-} from "@vswork/workbench/services/sessions/browser/sessionHost.js";
-import { IChat } from "@vswork/workbench/services/sessions/common/session.js";
-import { IViewsService } from "@vswork/workbench/services/views/common/viewsService.js";
-import { ActiveSessionChatRevealerContribution } from "../../../../src/contrib/chat/browser/activeSessionChatRevealer.js";
+    IChatWidget,
+    IChatWidgetService,
+    IChatWidgetViewModelChangeEvent,
+    IQuickChatService
+} from '@vswork/workbench/contrib/chat/browser/chat.js';
+import { IChatViewHostService } from '@vswork/workbench/contrib/chat/browser/chatViewHost.js';
+import { ChatWidgetService } from '@vswork/workbench/contrib/chat/browser/widget/chatWidgetService.js';
+import { IChatService } from '@vswork/workbench/contrib/chat/common/chatService/chatService.js';
+import { IChatViewModel } from '@vswork/workbench/contrib/chat/common/model/chatViewModel.js';
+import { IEditorGroupsService } from '@vswork/workbench/services/editor/common/editorGroupsService.js';
+import { IEditorService } from '@vswork/workbench/services/editor/common/editorService.js';
+import { IFocusedSessionHostService, ISessionHost } from '@vswork/workbench/services/sessions/browser/sessionHost.js';
+import { IChat } from '@vswork/workbench/services/sessions/common/session.js';
+import { IViewsService } from '@vswork/workbench/services/views/common/viewsService.js';
 
-suite("ActiveSessionChatRevealer", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
-  const activeResource = URI.parse("test:/active");
+import { ActiveSessionChatRevealerContribution } from '../../../../src/contrib/chat/browser/activeSessionChatRevealer.js';
 
-  /**
-   * The revealer on a chat widget service whose focused host shows the chat of `activeResource`, with a log of the widgets
-   * whose input it focused and of how often it fell back to the Chat view.
-   */
-  function createRevealer() {
-    const instantiationService = store.add(new TestInstantiationService());
-    const log = { focused: [] as string[], chatViewReveals: 0 };
-    instantiationService.stub(
-      IEditorGroupsService,
-      upcastPartial<IEditorGroupsService>({ groups: [] }),
-    );
-    instantiationService.stub(IViewsService, {});
-    instantiationService.stub(
-      IChatViewHostService,
-      upcastPartial<IChatViewHostService>({
-        revealIfShowing: () => Promise.resolve(undefined),
-        reveal: () =>
-          asPromise(() => {
-            log.chatViewReveals++;
-            return undefined;
-          }),
-      }),
-    );
-    instantiationService.stub(IQuickChatService, {});
-    instantiationService.stub(ILayoutService, {});
-    instantiationService.stub(IEditorService, {});
-    instantiationService.stub(IChatService, {});
-    instantiationService.stub(ILogService, new NullLogService());
-    const chatWidgetService = store.add(
-      instantiationService.createInstance(ChatWidgetService),
-    );
-    instantiationService.stub(IChatWidgetService, chatWidgetService);
+suite('ActiveSessionChatRevealer', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
+    const activeResource = URI.parse('test:/active');
 
-    const shownChat = observableValue<IChat | undefined>(
-      "shownChat",
-      upcastPartial<IChat>({ resource: activeResource }),
-    );
-    instantiationService.stub(
-      IFocusedSessionHostService,
-      upcastPartial<IFocusedSessionHostService>({
-        getFocusedHost: () => upcastPartial<ISessionHost>({ chat: shownChat }),
-      }),
-    );
-    const contribution = store.add(
-      instantiationService.createInstance(
-        ActiveSessionChatRevealerContribution,
-      ),
-    );
+    /**
+     * The revealer on a chat widget service whose focused host shows the chat of `activeResource`, with a log of the widgets
+     * whose input it focused and of how often it fell back to the Chat view.
+     */
+    function createRevealer() {
+        const instantiationService = store.add(new TestInstantiationService());
+        const log = { focused: [] as string[], chatViewReveals: 0 };
+        instantiationService.stub(IEditorGroupsService, upcastPartial<IEditorGroupsService>({ groups: [] }));
+        instantiationService.stub(IViewsService, {});
+        instantiationService.stub(
+            IChatViewHostService,
+            upcastPartial<IChatViewHostService>({
+                revealIfShowing: () => Promise.resolve(undefined),
+                reveal: () =>
+                    asPromise(() => {
+                        log.chatViewReveals++;
+                        return undefined;
+                    })
+            })
+        );
+        instantiationService.stub(IQuickChatService, {});
+        instantiationService.stub(ILayoutService, {});
+        instantiationService.stub(IEditorService, {});
+        instantiationService.stub(IChatService, {});
+        instantiationService.stub(ILogService, new NullLogService());
+        const chatWidgetService = store.add(instantiationService.createInstance(ChatWidgetService));
+        instantiationService.stub(IChatWidgetService, chatWidgetService);
 
-    /** Registers a widget that shows the chat of `sessionResource`, or none until it loads one. */
-    const registerWidget = (
-      name: string,
-      sessionResource: URI | undefined,
-      supportsInputRequests: boolean,
-    ) => {
-      const onDidChangeViewModel = store.add(
-        new Emitter<IChatWidgetViewModelChangeEvent>(),
-      );
-      let viewModel =
-        sessionResource && upcastPartial<IChatViewModel>({ sessionResource });
-      const widget = upcastPartial<IChatWidget>({
-        supportsInputRequests,
-        viewContext: {},
-        get viewModel() {
-          return viewModel;
-        },
-        focusInput: () => {
-          log.focused.push(name);
-        },
-        onDidFocus: Event.None,
-        onDidShow: Event.None,
-        onDidHide: Event.None,
-        onDidChangeViewModel: onDidChangeViewModel.event,
-      });
-      store.add(chatWidgetService.register(widget));
-      return {
-        widget,
-        load: (resource: URI) => {
-          viewModel = upcastPartial<IChatViewModel>({
-            sessionResource: resource,
-          });
-          onDidChangeViewModel.fire({
-            previousSessionResource: undefined,
-            currentSessionResource: resource,
-          });
-        },
-      };
-    };
+        const shownChat = observableValue<IChat | undefined>(
+            'shownChat',
+            upcastPartial<IChat>({ resource: activeResource })
+        );
+        instantiationService.stub(
+            IFocusedSessionHostService,
+            upcastPartial<IFocusedSessionHostService>({
+                getFocusedHost: () => upcastPartial<ISessionHost>({ chat: shownChat })
+            })
+        );
+        const contribution = store.add(instantiationService.createInstance(ActiveSessionChatRevealerContribution));
 
-    return { chatWidgetService, shownChat, contribution, registerWidget, log };
-  }
+        /** Registers a widget that shows the chat of `sessionResource`, or none until it loads one. */
+        const registerWidget = (name: string, sessionResource: URI | undefined, supportsInputRequests: boolean) => {
+            const onDidChangeViewModel = store.add(new Emitter<IChatWidgetViewModelChangeEvent>());
+            let viewModel = sessionResource && upcastPartial<IChatViewModel>({ sessionResource });
+            const widget = upcastPartial<IChatWidget>({
+                supportsInputRequests,
+                viewContext: {},
+                get viewModel() {
+                    return viewModel;
+                },
+                focusInput: () => {
+                    log.focused.push(name);
+                },
+                onDidFocus: Event.None,
+                onDidShow: Event.None,
+                onDidHide: Event.None,
+                onDidChangeViewModel: onDidChangeViewModel.event
+            });
+            store.add(chatWidgetService.register(widget));
+            return {
+                widget,
+                load: (resource: URI) => {
+                    viewModel = upcastPartial<IChatViewModel>({ sessionResource: resource });
+                    onDidChangeViewModel.fire({ previousSessionResource: undefined, currentSessionResource: resource });
+                }
+            };
+        };
 
-  test("reveals the chat of the focused host before the last focused widget or the Chat view", async () => {
-    const { chatWidgetService, shownChat, contribution, registerWidget, log } =
-      createRevealer();
-    // Registered first, so it is the last focused widget.
-    registerWidget("other", URI.parse("test:/other"), true);
-    registerWidget("inbox", activeResource, false);
-    const active = registerWidget("active", activeResource, true).widget;
+        return { chatWidgetService, shownChat, contribution, registerWidget, log };
+    }
 
-    const revealed = await chatWidgetService.revealWidget();
-    const revealedPreservingFocus = await chatWidgetService.revealWidget(true);
-    shownChat.set(undefined, undefined);
-    const withoutShownChat = await chatWidgetService.revealWidget();
-    shownChat.set(
-      upcastPartial<IChat>({ resource: activeResource }),
-      undefined,
-    );
-    contribution.dispose();
-    const afterDispose = await chatWidgetService.revealWidget();
+    test('reveals the chat of the focused host before the last focused widget or the Chat view', async () => {
+        const { chatWidgetService, shownChat, contribution, registerWidget, log } = createRevealer();
+        // Registered first, so it is the last focused widget.
+        registerWidget('other', URI.parse('test:/other'), true);
+        registerWidget('inbox', activeResource, false);
+        const active = registerWidget('active', activeResource, true).widget;
 
-    assert.deepStrictEqual(
-      {
-        revealed: revealed === active,
-        revealedPreservingFocus: revealedPreservingFocus === active,
-        withoutShownChat,
-        afterDispose,
-        ...log,
-      },
-      {
-        revealed: true,
-        revealedPreservingFocus: true,
-        withoutShownChat: undefined,
-        afterDispose: undefined,
-        focused: ["active"],
-        chatViewReveals: 2,
-      },
-    );
-  });
+        const revealed = await chatWidgetService.revealWidget();
+        const revealedPreservingFocus = await chatWidgetService.revealWidget(true);
+        shownChat.set(undefined, undefined);
+        const withoutShownChat = await chatWidgetService.revealWidget();
+        shownChat.set(upcastPartial<IChat>({ resource: activeResource }), undefined);
+        contribution.dispose();
+        const afterDispose = await chatWidgetService.revealWidget();
 
-  test("waits for the view of the focused host to load its chat rather than revealing its row in the Inbox", async () => {
-    const { chatWidgetService, registerWidget, log } = createRevealer();
-    registerWidget("inbox", activeResource, false);
-    const active = registerWidget("active", undefined, true);
+        assert.deepStrictEqual(
+            {
+                revealed: revealed === active,
+                revealedPreservingFocus: revealedPreservingFocus === active,
+                withoutShownChat,
+                afterDispose,
+                ...log
+            },
+            {
+                revealed: true,
+                revealedPreservingFocus: true,
+                withoutShownChat: undefined,
+                afterDispose: undefined,
+                focused: ['active'],
+                chatViewReveals: 2
+            }
+        );
+    });
 
-    const revealing = chatWidgetService.revealWidget();
-    active.load(activeResource);
+    test('waits for the view of the focused host to load its chat rather than revealing its row in the Inbox', async () => {
+        const { chatWidgetService, registerWidget, log } = createRevealer();
+        registerWidget('inbox', activeResource, false);
+        const active = registerWidget('active', undefined, true);
 
-    assert.deepStrictEqual(
-      { revealed: (await revealing) === active.widget, ...log },
-      { revealed: true, focused: ["active"], chatViewReveals: 0 },
-    );
-  });
+        const revealing = chatWidgetService.revealWidget();
+        active.load(activeResource);
+
+        assert.deepStrictEqual(
+            { revealed: (await revealing) === active.widget, ...log },
+            { revealed: true, focused: ['active'], chatViewReveals: 0 }
+        );
+    });
 });

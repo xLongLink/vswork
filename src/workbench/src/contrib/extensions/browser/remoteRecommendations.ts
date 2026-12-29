@@ -3,43 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  ExtensionRecommendations,
-  GalleryExtensionRecommendation,
-} from "./extensionRecommendations.js";
-import { IProductService } from "@vswork/platform/product/common/productService.js";
-import { ExtensionRecommendationReason } from "../../../services/extensionRecommendations/common/extensionRecommendations.js";
-import { PlatformToString, platform } from "@vswork/core/common/platform.js";
+import { platform, PlatformToString } from '@vswork/core/common/platform.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+
+import { ExtensionRecommendationReason } from '../../../services/extensionRecommendations/common/extensionRecommendations.js';
+import { ExtensionRecommendations, GalleryExtensionRecommendation } from './extensionRecommendations.js';
 
 export class RemoteRecommendations extends ExtensionRecommendations {
-  private _recommendations: GalleryExtensionRecommendation[] = [];
-  get recommendations(): ReadonlyArray<GalleryExtensionRecommendation> {
-    return this._recommendations;
-  }
+    private _recommendations: GalleryExtensionRecommendation[] = [];
+    get recommendations(): ReadonlyArray<GalleryExtensionRecommendation> {
+        return this._recommendations;
+    }
 
-  constructor(
-    @IProductService private readonly productService: IProductService,
-  ) {
-    super();
-  }
+    constructor(@IProductService private readonly productService: IProductService) {
+        super();
+    }
 
-  protected doActivate(): void {
-    const extensionTips = {
-      ...this.productService.remoteExtensionTips,
-      ...this.productService.virtualWorkspaceExtensionTips,
-    };
-    const currentPlatform = PlatformToString(platform);
-    this._recommendations = Object.values(extensionTips)
-      .filter(
-        ({ supportedPlatforms }) =>
-          !supportedPlatforms || supportedPlatforms.includes(currentPlatform),
-      )
-      .map((extension) => ({
-        extension: extension.extensionId.toLowerCase(),
-        reason: {
-          reasonId: ExtensionRecommendationReason.Application,
-          reasonText: "",
-        },
-      }));
-  }
+    protected doActivate(): void {
+        const extensionTips = {
+            ...this.productService.remoteExtensionTips,
+            ...this.productService.virtualWorkspaceExtensionTips
+        };
+        const currentPlatform = PlatformToString(platform);
+        this._recommendations = Object.values(extensionTips)
+            .filter(({ supportedPlatforms }) => !supportedPlatforms || supportedPlatforms.includes(currentPlatform))
+            .map((extension) => ({
+                extension: extension.extensionId.toLowerCase(),
+                reason: { reasonId: ExtensionRecommendationReason.Application, reasonText: '' }
+            }));
+    }
 }

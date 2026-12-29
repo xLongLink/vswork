@@ -9,6 +9,6 @@
  * them, so both sides refer to the same literals.
  */
 export const enum CopilotConnectorToolName {
-  List = "listConnectors",
-  Suggest = "suggestConnector",
+    List = 'listConnectors',
+    Suggest = 'suggestConnector'
 }

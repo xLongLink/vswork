@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ContextKeyExpr } from "@vswork/platform/contextkey/common/contextkey.js";
-import { ChatConfiguration } from "./constants.js";
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 
-export type ChatCustomizationsLocation =
-  "sidebar" | "sessionsHeader" | "chatToolbar" | "chatInput";
+import { ChatConfiguration } from './constants.js';
+
+export type ChatCustomizationsLocation = 'sidebar' | 'sessionsHeader' | 'chatToolbar' | 'chatInput';
 
 export const ChatCustomizationsInChatInputContext = ContextKeyExpr.equals(
-  `config.${ChatConfiguration.ChatCustomizationsShowInChatInput}`,
-  true,
+    `config.${ChatConfiguration.ChatCustomizationsShowInChatInput}`,
+    true
 );

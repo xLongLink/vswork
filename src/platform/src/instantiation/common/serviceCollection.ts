@@ -3,42 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ServiceIdentifier } from "./instantiation.js";
-import { SyncDescriptor } from "./descriptors.js";
+import { SyncDescriptor } from './descriptors.js';
+import { ServiceIdentifier } from './instantiation.js';
 
 export class ServiceCollection {
-  private _entries = new Map<ServiceIdentifier<unknown>, unknown>();
+    private _entries = new Map<ServiceIdentifier<unknown>, unknown>();
 
-  constructor(...entries: [ServiceIdentifier<unknown>, unknown][]) {
-    for (const [id, service] of entries) {
-      this.set(id, service);
+    constructor(...entries: [ServiceIdentifier<unknown>, unknown][]) {
+        for (const [id, service] of entries) {
+            this.set(id, service);
+        }
     }
-  }
 
-  set<T>(
-    id: ServiceIdentifier<T>,
-    instanceOrDescriptor: T | SyncDescriptor<T>,
-  ): T | SyncDescriptor<T> {
-    const result = this.get(id);
-    this._entries.set(id, instanceOrDescriptor);
-    return result;
-  }
+    set<T>(id: ServiceIdentifier<T>, instanceOrDescriptor: T | SyncDescriptor<T>): T | SyncDescriptor<T> {
+        const result = this.get(id);
+        this._entries.set(id, instanceOrDescriptor);
+        return result;
+    }
 
-  has(id: ServiceIdentifier<unknown>): boolean {
-    return this._entries.has(id);
-  }
+    has(id: ServiceIdentifier<unknown>): boolean {
+        return this._entries.has(id);
+    }
 
-  get<T>(id: ServiceIdentifier<T>): T | SyncDescriptor<T>;
-  get(id: ServiceIdentifier<unknown>): unknown {
-    return this._entries.get(id);
-  }
+    get<T>(id: ServiceIdentifier<T>): T | SyncDescriptor<T>;
+    get(id: ServiceIdentifier<unknown>): unknown {
+        return this._entries.get(id);
+    }
 
-  /**
-   * A collection of the same services. An instantiation service adds itself
-   * to the collection it is created with, so that instantiation services
-   * created from the same services each need a collection of their own.
-   */
-  clone(): ServiceCollection {
-    return new ServiceCollection(...this._entries);
-  }
+    /**
+     * A collection of the same services. An instantiation service adds itself
+     * to the collection it is created with, so that instantiation services
+     * created from the same services each need a collection of their own.
+     */
+    clone(): ServiceCollection {
+        return new ServiceCollection(...this._entries);
+    }
 }

@@ -3,87 +3,72 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asPromise } from "@vswork/core/common/async.js";
-import type { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { localize } from "@vswork/core/nls.js";
-import { IAgentNetworkFilterService } from "@vswork/platform/networkFilter/common/networkFilterService.js";
-import { IEditorService } from "../../../../services/editor/common/editorService.js";
+import { asPromise } from '@vswork/core/common/async.js';
+import type { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
+
+import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import {
-  CountTokensCallback,
-  IToolData,
-  IToolImpl,
-  IToolInvocation,
-  IToolResult,
-  ToolDataSource,
-  ToolProgress,
-} from "../../../chat/common/tools/languageModelToolsService.js";
-import { IBrowserViewWorkbenchService } from "../../common/browserView.js";
-import { getBrowserPagesContext } from "./browserToolHelpers.js";
+    CountTokensCallback,
+    IToolData,
+    IToolImpl,
+    IToolInvocation,
+    IToolResult,
+    ToolDataSource,
+    ToolProgress
+} from '../../../chat/common/tools/languageModelToolsService.js';
+import { IBrowserViewWorkbenchService } from '../../common/browserView.js';
+import { getBrowserPagesContext } from './browserToolHelpers.js';
 
 export const ListBrowserPagesToolData: IToolData = {
-  id: "list_browser_pages",
-  displayName: localize(
-    "listBrowserPagesTool.displayName",
-    "List Browser Pages",
-  ),
-  userDescription: localize(
-    "listBrowserPagesTool.userDescription",
-    "List browser pages that are shared with the agent",
-  ),
-  modelDescription:
-    "Lists the browser pages that are currently shared with the agent.",
-  source: ToolDataSource.Internal,
+    id: 'list_browser_pages',
+    displayName: localize('listBrowserPagesTool.displayName', 'List Browser Pages'),
+    userDescription: localize(
+        'listBrowserPagesTool.userDescription',
+        'List browser pages that are shared with the agent'
+    ),
+    modelDescription: 'Lists the browser pages that are currently shared with the agent.',
+    source: ToolDataSource.Internal,
 
-  // Note: this tool has no toolReferenceName and cannot be referenced in prompts.
-  // It is not intended to be used by models directly since browser pages are supplied as context.
-  canBeReferencedInPrompt: false,
+    // Note: this tool has no toolReferenceName and cannot be referenced in prompts.
+    // It is not intended to be used by models directly since browser pages are supplied as context.
+    canBeReferencedInPrompt: false,
 
-  inputSchema: {
-    type: "object",
-    properties: {},
-  },
+    inputSchema: { type: 'object', properties: {} }
 };
 
 export class ListBrowserPagesTool implements IToolImpl {
-  constructor(
-    @IEditorService private readonly editorService: IEditorService,
-    @IBrowserViewWorkbenchService
-    private readonly browserViewService: IBrowserViewWorkbenchService,
-    @IAgentNetworkFilterService
-    private readonly agentNetworkFilterService: IAgentNetworkFilterService,
-  ) {}
+    constructor(
+        @IEditorService private readonly editorService: IEditorService,
+        @IBrowserViewWorkbenchService
+        private readonly browserViewService: IBrowserViewWorkbenchService,
+        @IAgentNetworkFilterService
+        private readonly agentNetworkFilterService: IAgentNetworkFilterService
+    ) {}
 
-  invoke(
-    invocation: IToolInvocation,
-    _countTokens: CountTokensCallback,
-    _progress: ToolProgress,
-    _token: CancellationToken,
-  ): Promise<IToolResult> {
-    return asPromise(() => {
-      const activeSessionId = invocation.context?.sessionResource.toString();
-      const value = getBrowserPagesContext(
-        this.editorService,
-        this.browserViewService,
-        this.agentNetworkFilterService,
-        {
-          activeSessionId,
-          sandboxSessionId: invocation.context?.sandboxNetworkRestrictions
-            ?.sandboxEnabled
-            ? activeSessionId
-            : undefined,
-          canPromptUser:
-            activeSessionId !== undefined &&
-            !invocation.context?.sandboxNetworkRestrictions?.sandboxEnabled,
-        },
-      );
-      return {
-        content: [
-          {
-            kind: "text",
-            value: value ?? "No browser pages are currently open.",
-          },
-        ],
-      };
-    });
-  }
+    invoke(
+        invocation: IToolInvocation,
+        _countTokens: CountTokensCallback,
+        _progress: ToolProgress,
+        _token: CancellationToken
+    ): Promise<IToolResult> {
+        return asPromise(() => {
+            const activeSessionId = invocation.context?.sessionResource.toString();
+            const value = getBrowserPagesContext(
+                this.editorService,
+                this.browserViewService,
+                this.agentNetworkFilterService,
+                {
+                    activeSessionId,
+                    sandboxSessionId: invocation.context?.sandboxNetworkRestrictions?.sandboxEnabled
+                        ? activeSessionId
+                        : undefined,
+                    canPromptUser:
+                        activeSessionId !== undefined && !invocation.context?.sandboxNetworkRestrictions?.sandboxEnabled
+                }
+            );
+            return { content: [{ kind: 'text', value: value ?? 'No browser pages are currently open.' }] };
+        });
+    }
 }

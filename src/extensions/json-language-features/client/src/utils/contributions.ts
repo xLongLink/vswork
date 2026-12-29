@@ -4,13 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+    return typeof value === 'object' && value !== null;
 }
 
 export function getContributions(manifest: unknown, key: string) {
-  if (!isRecord(manifest) || !isRecord(manifest.contributes)) {
-    return [];
-  }
-  const entries: unknown = manifest.contributes[key];
-  return Array.isArray(entries) ? entries.filter(isRecord) : [];
+    if (!isRecord(manifest) || !isRecord(manifest.contributes)) {
+        return [];
+    }
+    const entries: unknown = manifest.contributes[key];
+    return Array.isArray(entries) ? entries.filter(isRecord) : [];
 }

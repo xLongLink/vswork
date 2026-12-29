@@ -3,31 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { WillSaveStateReason } from "@vswork/platform/storage/common/storage.js";
-import { TestStorageService } from "../../../../../common/workbenchTestServices.js";
+import assert from 'assert';
+
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { WillSaveStateReason } from '@vswork/platform/storage/common/storage.js';
+
 import {
-  ChatOutputPartStateCache,
-  IOutputPartState,
-} from "../../../../../../src/contrib/chat/browser/widget/chatContentParts/chatOutputPartStateCache.js";
+    ChatOutputPartStateCache,
+    IOutputPartState
+} from '../../../../../../src/contrib/chat/browser/widget/chatContentParts/chatOutputPartStateCache.js';
+import { TestStorageService } from '../../../../../common/workbenchTestServices.js';
 
-suite("ChatOutputPartStateCache", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+suite('ChatOutputPartStateCache', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("restores the state of an output part in the next window session", () => {
-    const storageService = disposables.add(new TestStorageService());
-    const state: IOutputPartState = {
-      height: 600,
-      webviewState: "state",
-      showingSource: true,
-      heightHold: { width: 500, layoutHash: 42 },
-    };
-    new ChatOutputPartStateCache(storageService).set("key", state);
-    storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
+    test('restores the state of an output part in the next window session', () => {
+        const storageService = disposables.add(new TestStorageService());
+        const state: IOutputPartState = {
+            height: 600,
+            webviewState: 'state',
+            showingSource: true,
+            heightHold: { width: 500, layoutHash: 42 }
+        };
+        new ChatOutputPartStateCache(storageService).set('key', state);
+        storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
 
-    const restored = new ChatOutputPartStateCache(storageService).get("key");
-    storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
-    assert.deepStrictEqual(restored, state);
-  });
+        const restored = new ChatOutputPartStateCache(storageService).get('key');
+        storageService.testEmitWillSaveState(WillSaveStateReason.SHUTDOWN);
+        assert.deepStrictEqual(restored, state);
+    });
 });

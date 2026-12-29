@@ -4,15 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 interface PersistedState {
-  mermaidSource?: string;
-  panZoom?: {
-    readonly scale: number;
-    readonly translateX: number;
-    readonly translateY: number;
-  };
+    mermaidSource?: string;
+    panZoom?: { readonly scale: number; readonly translateX: number; readonly translateY: number };
 }
 export interface VsCodeApi {
-  getState(): PersistedState | undefined;
-  setState(state: PersistedState): void;
-  postMessage(message: unknown): void;
+    getState(): PersistedState | undefined;
+    setState(state: PersistedState): void;
+    postMessage(message: unknown): void;
 }

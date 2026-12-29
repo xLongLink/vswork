@@ -3,107 +3,101 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { workspace, extensions, Uri, EventEmitter, Disposable } from "vscode";
-import { Utils } from "vscode-uri";
+import { Disposable, EventEmitter, extensions, Uri, workspace } from 'vscode';
+import { Utils } from 'vscode-uri';
 
 export function getCustomDataSource(toDispose: Disposable[]) {
-  let pathsInWorkspace = getCustomDataPathsInAllWorkspaces();
-  let pathsInExtensions = getCustomDataPathsFromAllExtensions();
+    let pathsInWorkspace = getCustomDataPathsInAllWorkspaces();
+    let pathsInExtensions = getCustomDataPathsFromAllExtensions();
 
-  const onChange = new EventEmitter<void>();
+    const onChange = new EventEmitter<void>();
 
-  toDispose.push(
-    extensions.onDidChange((_) => {
-      const newPathsInExtensions = getCustomDataPathsFromAllExtensions();
-      if (
-        newPathsInExtensions.length !== pathsInExtensions.length ||
-        !newPathsInExtensions.every(
-          (val, idx) => val === pathsInExtensions[idx],
-        )
-      ) {
-        pathsInExtensions = newPathsInExtensions;
-        onChange.fire();
-      }
-    }),
-  );
-  toDispose.push(
-    workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration("css.customData")) {
-        pathsInWorkspace = getCustomDataPathsInAllWorkspaces();
-        onChange.fire();
-      }
-    }),
-  );
+    toDispose.push(
+        extensions.onDidChange((_) => {
+            const newPathsInExtensions = getCustomDataPathsFromAllExtensions();
+            if (
+                newPathsInExtensions.length !== pathsInExtensions.length ||
+                !newPathsInExtensions.every((val, idx) => val === pathsInExtensions[idx])
+            ) {
+                pathsInExtensions = newPathsInExtensions;
+                onChange.fire();
+            }
+        })
+    );
+    toDispose.push(
+        workspace.onDidChangeConfiguration((e) => {
+            if (e.affectsConfiguration('css.customData')) {
+                pathsInWorkspace = getCustomDataPathsInAllWorkspaces();
+                onChange.fire();
+            }
+        })
+    );
 
-  return {
-    get uris() {
-      return pathsInWorkspace.concat(pathsInExtensions);
-    },
-    get onDidChange() {
-      return onChange.event;
-    },
-  };
+    return {
+        get uris() {
+            return pathsInWorkspace.concat(pathsInExtensions);
+        },
+        get onDidChange() {
+            return onChange.event;
+        }
+    };
 }
 
 function getCustomDataPathsInAllWorkspaces(): string[] {
-  const workspaceFolders = workspace.workspaceFolders;
+    const workspaceFolders = workspace.workspaceFolders;
 
-  const dataPaths: string[] = [];
+    const dataPaths: string[] = [];
 
-  if (!workspaceFolders) {
+    if (!workspaceFolders) {
+        return dataPaths;
+    }
+
+    const collect = (paths: string[] | undefined, rootFolder: Uri) => {
+        if (Array.isArray(paths)) {
+            for (const path of paths) {
+                if (typeof path === 'string') {
+                    dataPaths.push(Utils.resolvePath(rootFolder, path).toString());
+                }
+            }
+        }
+    };
+
+    for (let i = 0; i < workspaceFolders.length; i++) {
+        const folderUri = workspaceFolders[i].uri;
+        const allCssConfig = workspace.getConfiguration('css', folderUri);
+        const customDataInspect = allCssConfig.inspect<string[]>('customData');
+        if (customDataInspect) {
+            collect(customDataInspect.workspaceFolderValue, folderUri);
+            if (i === 0) {
+                if (workspace.workspaceFile) {
+                    collect(customDataInspect.workspaceValue, workspace.workspaceFile);
+                }
+                collect(customDataInspect.globalValue, folderUri);
+            }
+        }
+    }
     return dataPaths;
-  }
-
-  const collect = (paths: string[] | undefined, rootFolder: Uri) => {
-    if (Array.isArray(paths)) {
-      for (const path of paths) {
-        if (typeof path === "string") {
-          dataPaths.push(Utils.resolvePath(rootFolder, path).toString());
-        }
-      }
-    }
-  };
-
-  for (let i = 0; i < workspaceFolders.length; i++) {
-    const folderUri = workspaceFolders[i].uri;
-    const allCssConfig = workspace.getConfiguration("css", folderUri);
-    const customDataInspect = allCssConfig.inspect<string[]>("customData");
-    if (customDataInspect) {
-      collect(customDataInspect.workspaceFolderValue, folderUri);
-      if (i === 0) {
-        if (workspace.workspaceFile) {
-          collect(customDataInspect.workspaceValue, workspace.workspaceFile);
-        }
-        collect(customDataInspect.globalValue, folderUri);
-      }
-    }
-  }
-  return dataPaths;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+    return typeof value === 'object' && value !== null;
 }
 
 function getCustomDataPathsFromAllExtensions(): string[] {
-  const dataPaths: string[] = [];
-  for (const extension of extensions.all) {
-    const manifest: unknown = extension.packageJSON;
-    if (
-      !isRecord(manifest) ||
-      !isRecord(manifest.contributes) ||
-      !isRecord(manifest.contributes.css)
-    ) {
-      continue;
-    }
-    const { customData } = manifest.contributes.css;
-    if (Array.isArray(customData)) {
-      for (const rp of customData) {
-        if (typeof rp === "string") {
-          dataPaths.push(Utils.joinPath(extension.extensionUri, rp).toString());
+    const dataPaths: string[] = [];
+    for (const extension of extensions.all) {
+        const manifest: unknown = extension.packageJSON;
+        if (!isRecord(manifest) || !isRecord(manifest.contributes) || !isRecord(manifest.contributes.css)) {
+            continue;
         }
-      }
+        const { customData } = manifest.contributes.css;
+        if (Array.isArray(customData)) {
+            for (const rp of customData) {
+                if (typeof rp === 'string') {
+                    dataPaths.push(Utils.joinPath(extension.extensionUri, rp).toString());
+                }
+            }
+        }
     }
-  }
-  return dataPaths;
+    return dataPaths;
 }

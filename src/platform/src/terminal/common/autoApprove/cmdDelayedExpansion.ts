@@ -11,5 +11,5 @@ const cmdDelayedExpansionRegex = /![^!\r\n]+!/;
  */
 // TODO: Consolidate with shared terminal command helpers when `runInTerminalHelpers` moves to platform. https://github.com/microsoft/vscode/issues/329028
 export function containsCmdDelayedExpansion(value: string): boolean {
-  return cmdDelayedExpansionRegex.test(value);
+    return cmdDelayedExpansionRegex.test(value);
 }

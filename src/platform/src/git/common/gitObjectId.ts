@@ -8,5 +8,5 @@
  * in a SHA-1 repository, or 64 in a SHA-256 repository.
  */
 export function isGitObjectId(value: string): boolean {
-  return /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(value);
+    return /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/i.test(value);
 }

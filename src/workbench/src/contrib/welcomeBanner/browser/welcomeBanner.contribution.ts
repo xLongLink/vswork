@@ -3,73 +3,62 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  registerWorkbenchContribution2,
-  WorkbenchPhase,
-} from "../../../common/contributions.js";
-import { IBannerService } from "../../../services/banner/browser/bannerService.js";
-import {
-  IStorageService,
-  StorageScope,
-  StorageTarget,
-} from "@vswork/platform/storage/common/storage.js";
-import { IBrowserWorkbenchEnvironmentService } from "../../../services/environment/browser/environmentService.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ThemeIcon } from "@vswork/core/common/themables.js";
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+
+import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { IBannerService } from '../../../services/banner/browser/bannerService.js';
+import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
 
 class WelcomeBannerContribution {
-  static readonly ID = "workbench.contrib.welcomeBanner.banner";
+    static readonly ID = 'workbench.contrib.welcomeBanner.banner';
 
-  private static readonly WELCOME_BANNER_DISMISSED_KEY =
-    "workbench.banner.welcome.dismissed";
+    private static readonly WELCOME_BANNER_DISMISSED_KEY = 'workbench.banner.welcome.dismissed';
 
-  constructor(
-    @IBannerService bannerService: IBannerService,
-    @IStorageService storageService: IStorageService,
-    @IBrowserWorkbenchEnvironmentService
-    environmentService: IBrowserWorkbenchEnvironmentService,
-  ) {
-    const welcomeBanner = environmentService.options?.welcomeBanner;
-    if (!welcomeBanner) {
-      return; // welcome banner is not enabled
-    }
-
-    if (
-      storageService.getBoolean(
-        WelcomeBannerContribution.WELCOME_BANNER_DISMISSED_KEY,
-        StorageScope.PROFILE,
-        false,
-      )
+    constructor(
+        @IBannerService bannerService: IBannerService,
+        @IStorageService storageService: IStorageService,
+        @IBrowserWorkbenchEnvironmentService
+        environmentService: IBrowserWorkbenchEnvironmentService
     ) {
-      return; // welcome banner dismissed
-    }
+        const welcomeBanner = environmentService.options?.welcomeBanner;
+        if (!welcomeBanner) {
+            return; // welcome banner is not enabled
+        }
 
-    let icon: ThemeIcon | URI | undefined = undefined;
-    if (typeof welcomeBanner.icon === "string") {
-      icon = ThemeIcon.fromId(welcomeBanner.icon);
-    } else if (welcomeBanner.icon) {
-      icon = URI.revive(welcomeBanner.icon);
-    }
+        if (
+            storageService.getBoolean(
+                WelcomeBannerContribution.WELCOME_BANNER_DISMISSED_KEY,
+                StorageScope.PROFILE,
+                false
+            )
+        ) {
+            return; // welcome banner dismissed
+        }
 
-    bannerService.show({
-      id: "welcome.banner",
-      message: welcomeBanner.message,
-      icon,
-      actions: welcomeBanner.actions,
-      onClose: () => {
-        storageService.store(
-          WelcomeBannerContribution.WELCOME_BANNER_DISMISSED_KEY,
-          true,
-          StorageScope.PROFILE,
-          StorageTarget.MACHINE,
-        );
-      },
-    });
-  }
+        let icon: ThemeIcon | URI | undefined = undefined;
+        if (typeof welcomeBanner.icon === 'string') {
+            icon = ThemeIcon.fromId(welcomeBanner.icon);
+        } else if (welcomeBanner.icon) {
+            icon = URI.revive(welcomeBanner.icon);
+        }
+
+        bannerService.show({
+            id: 'welcome.banner',
+            message: welcomeBanner.message,
+            icon,
+            actions: welcomeBanner.actions,
+            onClose: () => {
+                storageService.store(
+                    WelcomeBannerContribution.WELCOME_BANNER_DISMISSED_KEY,
+                    true,
+                    StorageScope.PROFILE,
+                    StorageTarget.MACHINE
+                );
+            }
+        });
+    }
 }
 
-registerWorkbenchContribution2(
-  WelcomeBannerContribution.ID,
-  WelcomeBannerContribution,
-  WorkbenchPhase.AfterRestored,
-);
+registerWorkbenchContribution2(WelcomeBannerContribution.ID, WelcomeBannerContribution, WorkbenchPhase.AfterRestored);

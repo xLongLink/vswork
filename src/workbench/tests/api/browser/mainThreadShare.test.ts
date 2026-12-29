@@ -3,35 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { SingleProxyRPCProtocol } from "../common/testRPCProtocol.js";
-import assert from "assert";
-import { toDisposable } from "@vswork/core/common/lifecycle.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import {
-  IShareProvider,
-  IShareService,
-} from "../../../src/contrib/share/common/share.js";
-import { mock } from "../../common/workbenchTestServices.js";
-import { MainThreadShare } from "../../../src/api/browser/mainThreadShare.js";
+import assert from 'assert';
 
-suite("MainThreadShare", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("disposes share provider registrations when they are unregistered", () => {
-    let registrationDisposed = false;
-    const shareService = new (class extends mock<IShareService>() {
-      override registerShareProvider(_provider: IShareProvider) {
-        return toDisposable(() => (registrationDisposed = true));
-      }
-    })();
-    const extHostContext = SingleProxyRPCProtocol({});
-    const service = store.add(
-      new MainThreadShare(extHostContext, shareService),
-    );
+import { MainThreadShare } from '../../../src/api/browser/mainThreadShare.js';
+import { IShareProvider, IShareService } from '../../../src/contrib/share/common/share.js';
+import { mock } from '../../common/workbenchTestServices.js';
+import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
-    service.$registerShareProvider(1, [], "test", "Test", 1);
-    service.$unregisterShareProvider(1);
+suite('MainThreadShare', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-    assert.strictEqual(registrationDisposed, true);
-  });
+    test('disposes share provider registrations when they are unregistered', () => {
+        let registrationDisposed = false;
+        const shareService = new (class extends mock<IShareService>() {
+            override registerShareProvider(_provider: IShareProvider) {
+                return toDisposable(() => (registrationDisposed = true));
+            }
+        })();
+        const extHostContext = SingleProxyRPCProtocol({});
+        const service = store.add(new MainThreadShare(extHostContext, shareService));
+
+        service.$registerShareProvider(1, [], 'test', 'Test', 1);
+        service.$unregisterShareProvider(1);
+
+        assert.strictEqual(registrationDisposed, true);
+    });
 });

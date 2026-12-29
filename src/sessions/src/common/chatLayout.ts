@@ -3,175 +3,134 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import {
-  autorun,
-  IObservable,
-  ISettableObservable,
-  observableValue,
-} from "@vswork/core/common/observable.js";
-import { isEqual } from "@vswork/core/common/resources.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import {
-  IChat,
-  ISession,
-} from "@vswork/workbench/services/sessions/common/session.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun, IObservable, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IChat, ISession } from '@vswork/workbench/services/sessions/common/session.js';
 
-export const SESSIONS_LAYOUT_SCOPE_SETTING =
-  "sessions.experimental.layoutScope";
-export type ChatLayoutMode = "session-shared" | "chat-shared" | "chat";
+export const SESSIONS_LAYOUT_SCOPE_SETTING = 'sessions.experimental.layoutScope';
+export type ChatLayoutMode = 'session-shared' | 'chat-shared' | 'chat';
 
 export interface IChatLayoutOwner {
-  readonly sessionResource: URI;
-  readonly chatResource: URI;
+    readonly sessionResource: URI;
+    readonly chatResource: URI;
 }
 
-export function chatLayoutOwnersEqual(
-  a: IChatLayoutOwner | undefined,
-  b: IChatLayoutOwner | undefined,
-): boolean {
-  return (
-    a === b ||
-    (!!a &&
-      !!b &&
-      isEqual(a.sessionResource, b.sessionResource) &&
-      isEqual(a.chatResource, b.chatResource))
-  );
+export function chatLayoutOwnersEqual(a: IChatLayoutOwner | undefined, b: IChatLayoutOwner | undefined): boolean {
+    return (
+        a === b ||
+        (!!a && !!b && isEqual(a.sessionResource, b.sessionResource) && isEqual(a.chatResource, b.chatResource))
+    );
 }
 
 export function getChatLayoutOwnerAfterReplacement(
-  owner: IChatLayoutOwner,
-  replacement: { readonly from: ISession; readonly to: ISession },
+    owner: IChatLayoutOwner,
+    replacement: { readonly from: ISession; readonly to: ISession }
 ): IChatLayoutOwner {
-  if (!isEqual(owner.sessionResource, replacement.from.resource)) {
-    return owner;
-  }
-  return Object.freeze({
-    sessionResource: replacement.to.resource,
-    chatResource: isEqual(
-      owner.chatResource,
-      replacement.from.mainChat.get().resource,
-    )
-      ? replacement.to.mainChat.get().resource
-      : owner.chatResource,
-  });
+    if (!isEqual(owner.sessionResource, replacement.from.resource)) {
+        return owner;
+    }
+    return Object.freeze({
+        sessionResource: replacement.to.resource,
+        chatResource: isEqual(owner.chatResource, replacement.from.mainChat.get().resource)
+            ? replacement.to.mainChat.get().resource
+            : owner.chatResource
+    });
 }
 
 export interface IChatLayoutPresentationSnapshot {
-  readonly mode: ChatLayoutMode;
-  readonly active: boolean;
-  readonly generation: number;
+    readonly mode: ChatLayoutMode;
+    readonly active: boolean;
+    readonly generation: number;
 }
 
 export class ChatLayoutPresentation extends Disposable {
-  readonly configured: ChatLayoutMode;
-  readonly enabled: boolean;
-  private readonly _state: ISettableObservable<IChatLayoutPresentationSnapshot>;
-  readonly state: IObservable<IChatLayoutPresentationSnapshot>;
+    readonly configured: ChatLayoutMode;
+    readonly enabled: boolean;
+    private readonly _state: ISettableObservable<IChatLayoutPresentationSnapshot>;
+    readonly state: IObservable<IChatLayoutPresentationSnapshot>;
 
-  constructor(
-    configurationService: IConfigurationService,
-    startupDesktop: boolean,
-    isPhoneLayout: IObservable<boolean>,
-  ) {
-    super();
-    const configured = configurationService.getValue<string>(
-      SESSIONS_LAYOUT_SCOPE_SETTING,
-    );
-    this.configured =
-      configured === "chat-shared" || configured === "chat"
-        ? configured
-        : "session-shared";
-    this.enabled = startupDesktop && this.configured !== "session-shared";
-    this._state = observableValue<IChatLayoutPresentationSnapshot>(
-      this,
-      Object.freeze({ mode: this.configured, active: false, generation: 0 }),
-    );
-    this.state = this._state;
-    this._register(
-      autorun((reader) => {
-        const active = this.enabled && !isPhoneLayout.read(reader);
-        const previous = this._state.read(undefined);
-        if (active !== previous.active) {
-          this._state.set(
-            Object.freeze({
-              mode: this.configured,
-              active,
-              generation: previous.generation + 1,
-            }),
-            undefined,
-          );
-        }
-      }),
-    );
-  }
+    constructor(
+        configurationService: IConfigurationService,
+        startupDesktop: boolean,
+        isPhoneLayout: IObservable<boolean>
+    ) {
+        super();
+        const configured = configurationService.getValue<string>(SESSIONS_LAYOUT_SCOPE_SETTING);
+        this.configured = configured === 'chat-shared' || configured === 'chat' ? configured : 'session-shared';
+        this.enabled = startupDesktop && this.configured !== 'session-shared';
+        this._state = observableValue<IChatLayoutPresentationSnapshot>(
+            this,
+            Object.freeze({ mode: this.configured, active: false, generation: 0 })
+        );
+        this.state = this._state;
+        this._register(
+            autorun((reader) => {
+                const active = this.enabled && !isPhoneLayout.read(reader);
+                const previous = this._state.read(undefined);
+                if (active !== previous.active) {
+                    this._state.set(
+                        Object.freeze({ mode: this.configured, active, generation: previous.generation + 1 }),
+                        undefined
+                    );
+                }
+            })
+        );
+    }
 
-  isCurrent(snapshot: IChatLayoutPresentationSnapshot): boolean {
-    return snapshot.active && snapshot === this._state.get();
-  }
+    isCurrent(snapshot: IChatLayoutPresentationSnapshot): boolean {
+        return snapshot.active && snapshot === this._state.get();
+    }
 }
 
 export interface IChatLayoutSnapshot {
-  readonly owner: IChatLayoutOwner | undefined;
-  readonly presentation: IChatLayoutPresentationSnapshot;
-  readonly generation: number;
+    readonly owner: IChatLayoutOwner | undefined;
+    readonly presentation: IChatLayoutPresentationSnapshot;
+    readonly generation: number;
 }
 
 export class ChatLayoutContext extends Disposable {
-  private readonly _state: ISettableObservable<IChatLayoutSnapshot>;
-  readonly state: IObservable<IChatLayoutSnapshot>;
+    private readonly _state: ISettableObservable<IChatLayoutSnapshot>;
+    readonly state: IObservable<IChatLayoutSnapshot>;
 
-  constructor(
-    presentation: ChatLayoutPresentation,
-    session: IObservable<ISession | undefined>,
-    chat: IObservable<IChat | undefined>,
-  ) {
-    super();
-    this._state = observableValue<IChatLayoutSnapshot>(
-      this,
-      Object.freeze({
-        owner: undefined,
-        presentation: presentation.state.get(),
-        generation: 0,
-      }),
-    );
-    this.state = this._state;
-    this._register(
-      autorun((reader) => {
-        const shownSession = session.read(reader);
-        const shownChat = chat.read(reader);
-        const owner =
-          shownSession && shownChat
-            ? Object.freeze({
-                sessionResource: shownSession.resource,
-                chatResource: shownChat.resource,
-              })
-            : undefined;
-        const currentPresentation = presentation.state.read(reader);
-        const previous = this._state.read(undefined);
-        if (
-          !chatLayoutOwnersEqual(owner, previous.owner) ||
-          currentPresentation !== previous.presentation
-        ) {
-          this._state.set(
-            Object.freeze({
-              owner,
-              presentation: currentPresentation,
-              generation: previous.generation + 1,
-            }),
-            undefined,
-          );
-        }
-      }),
-    );
-  }
+    constructor(
+        presentation: ChatLayoutPresentation,
+        session: IObservable<ISession | undefined>,
+        chat: IObservable<IChat | undefined>
+    ) {
+        super();
+        this._state = observableValue<IChatLayoutSnapshot>(
+            this,
+            Object.freeze({ owner: undefined, presentation: presentation.state.get(), generation: 0 })
+        );
+        this.state = this._state;
+        this._register(
+            autorun((reader) => {
+                const shownSession = session.read(reader);
+                const shownChat = chat.read(reader);
+                const owner =
+                    shownSession && shownChat
+                        ? Object.freeze({ sessionResource: shownSession.resource, chatResource: shownChat.resource })
+                        : undefined;
+                const currentPresentation = presentation.state.read(reader);
+                const previous = this._state.read(undefined);
+                if (!chatLayoutOwnersEqual(owner, previous.owner) || currentPresentation !== previous.presentation) {
+                    this._state.set(
+                        Object.freeze({
+                            owner,
+                            presentation: currentPresentation,
+                            generation: previous.generation + 1
+                        }),
+                        undefined
+                    );
+                }
+            })
+        );
+    }
 
-  isCurrent(snapshot: IChatLayoutSnapshot): boolean {
-    return (
-      snapshot.owner !== undefined &&
-      snapshot.presentation.active &&
-      snapshot === this._state.get()
-    );
-  }
+    isCurrent(snapshot: IChatLayoutSnapshot): boolean {
+        return snapshot.owner !== undefined && snapshot.presentation.active && snapshot === this._state.get();
+    }
 }

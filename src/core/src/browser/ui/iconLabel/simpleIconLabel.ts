@@ -3,36 +3,36 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "../../../common/errors.js";
-import { reset } from "../../dom.js";
-import type { IManagedHover } from "../hover/hover.js";
-import { getBaseLayerHoverDelegate } from "../hover/hoverDelegate2.js";
-import { getDefaultHoverDelegate } from "../hover/hoverDelegateFactory.js";
-import { renderLabelWithIcons } from "./iconLabels.js";
-import { IDisposable } from "../../../common/lifecycle.js";
+import { onUnexpectedError } from '../../../common/errors.js';
+import { IDisposable } from '../../../common/lifecycle.js';
+import { reset } from '../../dom.js';
+import type { IManagedHover } from '../hover/hover.js';
+import { getBaseLayerHoverDelegate } from '../hover/hoverDelegate2.js';
+import { getDefaultHoverDelegate } from '../hover/hoverDelegateFactory.js';
+import { renderLabelWithIcons } from './iconLabels.js';
 
 export class SimpleIconLabel implements IDisposable {
-  private hover?: IManagedHover;
+    private hover?: IManagedHover;
 
-  constructor(private readonly _container: HTMLElement) {}
+    constructor(private readonly _container: HTMLElement) {}
 
-  set text(text: string) {
-    reset(this._container, ...renderLabelWithIcons(text ?? ""));
-  }
-
-  set title(title: string) {
-    if (!this.hover && title) {
-      this.hover = getBaseLayerHoverDelegate().setupManagedHover(
-        getDefaultHoverDelegate("mouse"),
-        this._container,
-        title,
-      );
-    } else if (this.hover) {
-      Promise.resolve(this.hover.update(title)).catch(onUnexpectedError);
+    set text(text: string) {
+        reset(this._container, ...renderLabelWithIcons(text ?? ''));
     }
-  }
 
-  dispose(): void {
-    this.hover?.dispose();
-  }
+    set title(title: string) {
+        if (!this.hover && title) {
+            this.hover = getBaseLayerHoverDelegate().setupManagedHover(
+                getDefaultHoverDelegate('mouse'),
+                this._container,
+                title
+            );
+        } else if (this.hover) {
+            Promise.resolve(this.hover.update(title)).catch(onUnexpectedError);
+        }
+    }
+
+    dispose(): void {
+        this.hover?.dispose();
+    }
 }

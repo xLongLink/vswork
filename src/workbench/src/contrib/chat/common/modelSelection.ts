@@ -3,150 +3,128 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { localize } from '@vswork/core/nls.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
-  ILanguageModelChatMetadata,
-  ILanguageModelChatMetadataAndIdentifier,
-  ILanguageModelsService,
-  isLanguageModelVendorAbsenceConclusive,
-} from "./languageModels.js";
-import { isAgentHostTarget } from "./chatSessionsService.js";
-import { ChatConfiguration } from "./constants.js";
-import { localize } from "@vswork/core/nls.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+    getManagedDefaultModelId,
+    getManagedModelDefaultMode,
+    ManagedModelDefaultMode,
+    ManagedSettingsData
+} from '@vswork/platform/policy/common/copilotManagedSettings.js';
+
+import { isAgentHostTarget } from './chatSessionsService.js';
+import { ChatConfiguration } from './constants.js';
 import {
-  getManagedDefaultModelId,
-  getManagedModelDefaultMode,
-  ManagedModelDefaultMode,
-  ManagedSettingsData,
-} from "@vswork/platform/policy/common/copilotManagedSettings.js";
+    ILanguageModelChatMetadata,
+    ILanguageModelChatMetadataAndIdentifier,
+    ILanguageModelsService,
+    isLanguageModelVendorAbsenceConclusive
+} from './languageModels.js';
 
 /** Names a configured model value as the model it selects, or `undefined` when it selects no published model. */
 export type ConfiguredModelNamer = (value: string) => string | undefined;
 
-function nameConfiguredModel(
-  value: string,
-  nameModel: ConfiguredModelNamer | undefined,
-): string {
-  return nameModel?.(value) ?? value;
+function nameConfiguredModel(value: string, nameModel: ConfiguredModelNamer | undefined): string {
+    return nameModel?.(value) ?? value;
 }
 
 /** Explains a policy-locked `chat.defaultModel`. A saved preference is irrelevant while it applies, so it is not mentioned. */
-export function getDefaultModelPolicyDescription(
-  policyValue: unknown,
-  nameModel?: ConfiguredModelNamer,
-): string {
-  return localize(
-    "chat.defaultModel.policyValueDescription",
-    'Your organization sets "{0}" as the default for new conversations. You can choose another model for each conversation.',
-    nameConfiguredModel(String(policyValue).trim(), nameModel),
-  );
+export function getDefaultModelPolicyDescription(policyValue: unknown, nameModel?: ConfiguredModelNamer): string {
+    return localize(
+        'chat.defaultModel.policyValueDescription',
+        'Your organization sets "{0}" as the default for new conversations. You can choose another model for each conversation.',
+        nameConfiguredModel(String(policyValue).trim(), nameModel)
+    );
 }
 
 export type ModelIdentifierResolution =
-  | { readonly kind: "notRequested" }
-  | { readonly kind: "pending"; readonly identifier: string }
-  | {
-      readonly kind: "available";
-      readonly model: ILanguageModelChatMetadataAndIdentifier;
-    }
-  | { readonly kind: "unavailable"; readonly identifier: string };
+    | { readonly kind: 'notRequested' }
+    | { readonly kind: 'pending'; readonly identifier: string }
+    | { readonly kind: 'available'; readonly model: ILanguageModelChatMetadataAndIdentifier }
+    | { readonly kind: 'unavailable'; readonly identifier: string };
 
 export interface IModelVendorResolution {
-  hasLiveModels(vendor: string): boolean;
-  hasResolved(vendor: string): boolean;
+    hasLiveModels(vendor: string): boolean;
+    hasResolved(vendor: string): boolean;
 }
 
 /** Resolves a requested model identifier against the current model catalog. */
 export function resolveModelIdentifier(
-  models: readonly ILanguageModelChatMetadataAndIdentifier[],
-  identifier: string | undefined,
-  isAbsenceConclusive: boolean,
+    models: readonly ILanguageModelChatMetadataAndIdentifier[],
+    identifier: string | undefined,
+    isAbsenceConclusive: boolean
 ): ModelIdentifierResolution {
-  if (!identifier) {
-    return { kind: "notRequested" };
-  }
+    if (!identifier) {
+        return { kind: 'notRequested' };
+    }
 
-  const model = models.find((model) => model.identifier === identifier);
-  if (model) {
-    return { kind: "available", model };
-  }
+    const model = models.find((model) => model.identifier === identifier);
+    if (model) {
+        return { kind: 'available', model };
+    }
 
-  return isAbsenceConclusive
-    ? { kind: "unavailable", identifier }
-    : { kind: "pending", identifier };
+    return isAbsenceConclusive ? { kind: 'unavailable', identifier } : { kind: 'pending', identifier };
 }
 
 /** Resolves a model identifier using vendor-level catalog readiness. */
 export function resolveModelIdentifierFromCatalog(
-  models: readonly ILanguageModelChatMetadataAndIdentifier[],
-  identifier: string | undefined,
-  vendorResolution: IModelVendorResolution,
+    models: readonly ILanguageModelChatMetadataAndIdentifier[],
+    identifier: string | undefined,
+    vendorResolution: IModelVendorResolution
 ): ModelIdentifierResolution {
-  if (!identifier) {
-    return { kind: "notRequested" };
-  }
+    if (!identifier) {
+        return { kind: 'notRequested' };
+    }
 
-  const separator = identifier.search(/[/:]/);
-  const vendor =
-    separator === -1 ? undefined : identifier.substring(0, separator);
-  const hasLive = vendor ? vendorResolution.hasLiveModels(vendor) : false;
-  // Agent-host vendors publish their models asynchronously after the agent host connects, so an
-  // empty (not-yet-populated) list is transient: keep the remembered/restored model `pending`
-  // (wait) rather than `unavailable` (give up). The same holds while the host has only mirrored
-  // the workbench's BYOK models into its pool and its own catalog is still in flight, which is
-  // why `hasLiveModels` reports whether the vendor published models of its OWN (see
-  // `hasOwnLiveModels`). Once it has, an absent model is genuinely gone, so stay conclusive.
-  // This grace is scoped to restore *resolution* only — cache-retention (`mergeModelsWithCache`)
-  // and send-availability keep treating a resolved-empty list as authoritative. The vendor id
-  // equals the session type for agent-host models, so `isAgentHostTarget` classifies it directly.
-  const isAbsenceConclusive =
-    !vendor ||
-    (isLanguageModelVendorAbsenceConclusive(
-      vendor,
-      hasLive,
-      vendorResolution.hasResolved(vendor),
-    ) &&
-      (hasLive || !isAgentHostTarget(vendor)));
-  return resolveModelIdentifier(models, identifier, isAbsenceConclusive);
+    const separator = identifier.search(/[/:]/);
+    const vendor = separator === -1 ? undefined : identifier.substring(0, separator);
+    const hasLive = vendor ? vendorResolution.hasLiveModels(vendor) : false;
+    // Agent-host vendors publish their models asynchronously after the agent host connects, so an
+    // empty (not-yet-populated) list is transient: keep the remembered/restored model `pending`
+    // (wait) rather than `unavailable` (give up). The same holds while the host has only mirrored
+    // the workbench's BYOK models into its pool and its own catalog is still in flight, which is
+    // why `hasLiveModels` reports whether the vendor published models of its OWN (see
+    // `hasOwnLiveModels`). Once it has, an absent model is genuinely gone, so stay conclusive.
+    // This grace is scoped to restore *resolution* only — cache-retention (`mergeModelsWithCache`)
+    // and send-availability keep treating a resolved-empty list as authoritative. The vendor id
+    // equals the session type for agent-host models, so `isAgentHostTarget` classifies it directly.
+    const isAbsenceConclusive =
+        !vendor ||
+        (isLanguageModelVendorAbsenceConclusive(vendor, hasLive, vendorResolution.hasResolved(vendor)) &&
+            (hasLive || !isAgentHostTarget(vendor)));
+    return resolveModelIdentifier(models, identifier, isAbsenceConclusive);
 }
 
 export function getRegisteredLanguageModels(
-  languageModelsService: Pick<
-    ILanguageModelsService,
-    "getLanguageModelIds" | "lookupLanguageModel"
-  >,
+    languageModelsService: Pick<ILanguageModelsService, 'getLanguageModelIds' | 'lookupLanguageModel'>
 ): ILanguageModelChatMetadataAndIdentifier[] {
-  return languageModelsService
-    .getLanguageModelIds()
-    .map((identifier) => {
-      const metadata = languageModelsService.lookupLanguageModel(identifier);
-      return metadata ? { identifier, metadata } : undefined;
-    })
-    .filter((model) => model !== undefined);
+    return languageModelsService
+        .getLanguageModelIds()
+        .map((identifier) => {
+            const metadata = languageModelsService.lookupLanguageModel(identifier);
+            return metadata ? { identifier, metadata } : undefined;
+        })
+        .filter((model) => model !== undefined);
 }
 
 /** Filters a target's model catalog using both host-specific and underlying BYOK visibility. */
 export function getVisibleLanguageModelsForTarget(
-  models: readonly ILanguageModelChatMetadataAndIdentifier[],
-  targetChatSessionType: string,
-  languageModelsService: Pick<ILanguageModelsService, "isModelHidden">,
+    models: readonly ILanguageModelChatMetadataAndIdentifier[],
+    targetChatSessionType: string,
+    languageModelsService: Pick<ILanguageModelsService, 'isModelHidden'>
 ): ILanguageModelChatMetadataAndIdentifier[] {
-  return models.filter((model) => {
-    if (
-      model.metadata.targetChatSessionType !== targetChatSessionType ||
-      languageModelsService.isModelHidden(model.identifier)
-    ) {
-      return false;
-    }
-    const manageModelsIdentifier =
-      ILanguageModelChatMetadata.getAgentHostByokManageModelsIdentifier(
-        model.metadata,
-      );
-    return (
-      manageModelsIdentifier === undefined ||
-      !languageModelsService.isModelHidden(manageModelsIdentifier)
-    );
-  });
+    return models.filter((model) => {
+        if (
+            model.metadata.targetChatSessionType !== targetChatSessionType ||
+            languageModelsService.isModelHidden(model.identifier)
+        ) {
+            return false;
+        }
+        const manageModelsIdentifier = ILanguageModelChatMetadata.getAgentHostByokManageModelsIdentifier(
+            model.metadata
+        );
+        return manageModelsIdentifier === undefined || !languageModelsService.isModelHidden(manageModelsIdentifier);
+    });
 }
 
 /**
@@ -156,86 +134,65 @@ export function getVisibleLanguageModelsForTarget(
  * that is nothing but bridged copies is a half-published catalog. Counting it as live makes a
  * restored session's model look permanently gone and swaps it for an arbitrary bridged model.
  */
-function hasOwnLiveModels(
-  models: readonly ILanguageModelChatMetadataAndIdentifier[],
-  vendor: string,
-): boolean {
-  return models.some(
-    (model) =>
-      model.metadata.vendor === vendor &&
-      model.metadata.byokModelIdentifier === undefined,
-  );
+function hasOwnLiveModels(models: readonly ILanguageModelChatMetadataAndIdentifier[], vendor: string): boolean {
+    return models.some((model) => model.metadata.vendor === vendor && model.metadata.byokModelIdentifier === undefined);
 }
 
 export function resolveModelIdentifierFromLanguageModels(
-  models: readonly ILanguageModelChatMetadataAndIdentifier[],
-  identifier: string | undefined,
-  languageModelsService: Pick<ILanguageModelsService, "hasResolvedVendor">,
-  allModels: readonly ILanguageModelChatMetadataAndIdentifier[],
+    models: readonly ILanguageModelChatMetadataAndIdentifier[],
+    identifier: string | undefined,
+    languageModelsService: Pick<ILanguageModelsService, 'hasResolvedVendor'>,
+    allModels: readonly ILanguageModelChatMetadataAndIdentifier[]
 ): ModelIdentifierResolution {
-  return resolveModelIdentifierFromCatalog(models, identifier, {
-    hasLiveModels: (vendor) => hasOwnLiveModels(allModels, vendor),
-    hasResolved: (vendor) => languageModelsService.hasResolvedVendor(vendor),
-  });
+    return resolveModelIdentifierFromCatalog(models, identifier, {
+        hasLiveModels: (vendor) => hasOwnLiveModels(allModels, vendor),
+        hasResolved: (vendor) => languageModelsService.hasResolvedVendor(vendor)
+    });
 }
 
-const AUTO_MODEL_ID = "auto";
+const AUTO_MODEL_ID = 'auto';
 
-function compareModelVersions(
-  a: string | undefined,
-  b: string | undefined,
-): number {
-  const rawA = a ?? "";
-  const rawB = b ?? "";
-  const segmentsA = rawA.match(/\d+/g)?.map(Number) ?? [];
-  const segmentsB = rawB.match(/\d+/g)?.map(Number) ?? [];
-  const length = Math.max(segmentsA.length, segmentsB.length);
-  for (let index = 0; index < length; index++) {
-    const numberA = segmentsA[index] ?? 0;
-    const numberB = segmentsB[index] ?? 0;
-    if (numberA !== numberB) {
-      return numberA - numberB;
+function compareModelVersions(a: string | undefined, b: string | undefined): number {
+    const rawA = a ?? '';
+    const rawB = b ?? '';
+    const segmentsA = rawA.match(/\d+/g)?.map(Number) ?? [];
+    const segmentsB = rawB.match(/\d+/g)?.map(Number) ?? [];
+    const length = Math.max(segmentsA.length, segmentsB.length);
+    for (let index = 0; index < length; index++) {
+        const numberA = segmentsA[index] ?? 0;
+        const numberB = segmentsB[index] ?? 0;
+        if (numberA !== numberB) {
+            return numberA - numberB;
+        }
     }
-  }
-  return rawA.localeCompare(rawB);
+    return rawA.localeCompare(rawB);
 }
 
 /** Resolves a configured model id, family, or `auto` value against a model pool. */
 export function resolveConfiguredModel(
-  configuredValue: string | undefined,
-  models: readonly ILanguageModelChatMetadataAndIdentifier[],
+    configuredValue: string | undefined,
+    models: readonly ILanguageModelChatMetadataAndIdentifier[]
 ): ILanguageModelChatMetadataAndIdentifier | undefined {
-  const value = configuredValue?.trim().toLowerCase();
-  if (!value) {
-    return undefined;
-  }
+    const value = configuredValue?.trim().toLowerCase();
+    if (!value) {
+        return undefined;
+    }
 
-  if (value === AUTO_MODEL_ID) {
-    return models.find(
-      (model) => model.metadata.id?.trim().toLowerCase() === AUTO_MODEL_ID,
-    );
-  }
+    if (value === AUTO_MODEL_ID) {
+        return models.find((model) => model.metadata.id?.trim().toLowerCase() === AUTO_MODEL_ID);
+    }
 
-  const byId = models.find(
-    (model) => model.metadata.id?.trim().toLowerCase() === value,
-  );
-  if (byId) {
-    return byId;
-  }
+    const byId = models.find((model) => model.metadata.id?.trim().toLowerCase() === value);
+    if (byId) {
+        return byId;
+    }
 
-  const family = models.filter(
-    (model) => model.metadata.family?.trim().toLowerCase() === value,
-  );
-  return family.length > 0
-    ? family.reduce((latest, candidate) =>
-        compareModelVersions(
-          candidate.metadata.version,
-          latest.metadata.version,
-        ) > 0
-          ? candidate
-          : latest,
-      )
-    : undefined;
+    const family = models.filter((model) => model.metadata.family?.trim().toLowerCase() === value);
+    return family.length > 0
+        ? family.reduce((latest, candidate) =>
+              compareModelVersions(candidate.metadata.version, latest.metadata.version) > 0 ? candidate : latest
+          )
+        : undefined;
 }
 
 /**
@@ -244,41 +201,38 @@ export function resolveConfiguredModel(
  * named as the Copilot Fusion a harness presents it as, like the model picker does.
  */
 export function getConfiguredModelDisplayName(
-  value: string,
-  models: readonly ILanguageModelChatMetadataAndIdentifier[],
+    value: string,
+    models: readonly ILanguageModelChatMetadataAndIdentifier[]
 ): string | undefined {
-  const pools = new Map<
-    string | undefined,
-    ILanguageModelChatMetadataAndIdentifier[]
-  >();
-  for (const model of models) {
-    const pool = pools.get(model.metadata.targetChatSessionType);
-    if (pool) {
-      pool.push(model);
-    } else {
-      pools.set(model.metadata.targetChatSessionType, [model]);
+    const pools = new Map<string | undefined, ILanguageModelChatMetadataAndIdentifier[]>();
+    for (const model of models) {
+        const pool = pools.get(model.metadata.targetChatSessionType);
+        if (pool) {
+            pool.push(model);
+        } else {
+            pools.set(model.metadata.targetChatSessionType, [model]);
+        }
     }
-  }
-  const selected = [...pools.values()]
-    .map((pool) => resolveConfiguredModel(value, pool))
-    .filter((model) => model !== undefined);
-  return (
-    selected.find((model) => model.metadata.autoModelFusion) ??
-    selected.find((model) => !model.metadata.targetChatSessionType) ??
-    selected[0]
-  )?.metadata.name;
+    const selected = [...pools.values()]
+        .map((pool) => resolveConfiguredModel(value, pool))
+        .filter((model) => model !== undefined);
+    return (
+        selected.find((model) => model.metadata.autoModelFusion) ??
+        selected.find((model) => !model.metadata.targetChatSessionType) ??
+        selected[0]
+    )?.metadata.name;
 }
 
 /** A `chat.defaultModel` value, which settings files do not validate, so anything but a non-blank string is unset. */
 function readConfiguredModel(value: unknown): string | undefined {
-  return typeof value === "string" ? value.trim() || undefined : undefined;
+    return typeof value === 'string' ? value.trim() || undefined : undefined;
 }
 
 /** The model the organization sets as the default for new chats, and how it ranks against the user's own preferences. */
 export interface IOrganizationDefaultModelValue {
-  /** `auto`, a model family name, or a full model id. */
-  readonly value: string;
-  readonly mode: ManagedModelDefaultMode;
+    /** `auto`, a model family name, or a full model id. */
+    readonly value: string;
+    readonly mode: ManagedModelDefaultMode;
 }
 
 /**
@@ -287,20 +241,17 @@ export interface IOrganizationDefaultModelValue {
  * mode come from managed settings.
  */
 export function getOrganizationDefaultModelValue(
-  configurationService: Pick<IConfigurationService, "inspect">,
-  managedSettings: ManagedSettingsData,
+    configurationService: Pick<IConfigurationService, 'inspect'>,
+    managedSettings: ManagedSettingsData
 ): IOrganizationDefaultModelValue | undefined {
-  const policyValue = readConfiguredModel(
-    configurationService.inspect<unknown>(ChatConfiguration.DefaultModel)
-      .policyValue,
-  );
-  if (policyValue) {
-    return { value: policyValue, mode: "enforced" };
-  }
-  const value = getManagedDefaultModelId(managedSettings);
-  return value
-    ? { value, mode: getManagedModelDefaultMode(managedSettings) }
-    : undefined;
+    const policyValue = readConfiguredModel(
+        configurationService.inspect<unknown>(ChatConfiguration.DefaultModel).policyValue
+    );
+    if (policyValue) {
+        return { value: policyValue, mode: 'enforced' };
+    }
+    const value = getManagedDefaultModelId(managedSettings);
+    return value ? { value, mode: getManagedModelDefaultMode(managedSettings) } : undefined;
 }
 
 /**
@@ -308,26 +259,26 @@ export function getOrganizationDefaultModelValue(
  * shows it without being locked. Nothing in `enforced` mode, where the policy indicator explains it.
  */
 export function getDefaultModelManagedDefaultDescription(
-  managedSettings: ManagedSettingsData,
-  nameModel?: ConfiguredModelNamer,
+    managedSettings: ManagedSettingsData,
+    nameModel?: ConfiguredModelNamer
 ): string | undefined {
-  const value = getManagedDefaultModelId(managedSettings);
-  const mode = getManagedModelDefaultMode(managedSettings);
-  if (!value || mode === "enforced") {
-    return undefined;
-  }
-  const name = nameConfiguredModel(value, nameModel);
-  return mode === "soft"
-    ? localize(
-        "chat.defaultModel.organizationDefaultSoft",
-        'Your organization sets "{0}" as the default for new chats. If you set a model here, new chats start on it instead.',
-        name,
-      )
-    : localize(
-        "chat.defaultModel.organizationDefaultLastUsed",
-        'Your organization sets "{0}" as the default for new chats. If you set a model here, new chats start on it instead. Otherwise, they start on the model you last chose, if you have one.',
-        name,
-      );
+    const value = getManagedDefaultModelId(managedSettings);
+    const mode = getManagedModelDefaultMode(managedSettings);
+    if (!value || mode === 'enforced') {
+        return undefined;
+    }
+    const name = nameConfiguredModel(value, nameModel);
+    return mode === 'soft'
+        ? localize(
+              'chat.defaultModel.organizationDefaultSoft',
+              'Your organization sets "{0}" as the default for new chats. If you set a model here, new chats start on it instead.',
+              name
+          )
+        : localize(
+              'chat.defaultModel.organizationDefaultLastUsed',
+              'Your organization sets "{0}" as the default for new chats. If you set a model here, new chats start on it instead. Otherwise, they start on the model you last chose, if you have one.',
+              name
+          );
 }
 
 /**
@@ -336,19 +287,19 @@ export function getDefaultModelManagedDefaultDescription(
  * {@link organizationFallback}.
  */
 export interface IDefaultModelPreference {
-  /**
-   * The user's own saved `chat.defaultModel`, set only when the organization lets it outrank the
-   * organization's model (`soft` and `last-used` modes). The organization's model still applies when
-   * it is unset or names a model the pool does not offer.
-   */
-  readonly personal: string | undefined;
-  /**
-   * The organization's model in `soft` mode, nothing in `last-used` mode, else the effective
-   * `chat.defaultModel` (policy-forced in `enforced` mode).
-   */
-  readonly configured: string | undefined;
-  /** The organization's model in `last-used` mode, where it applies only once nothing else does. */
-  readonly organizationFallback: string | undefined;
+    /**
+     * The user's own saved `chat.defaultModel`, set only when the organization lets it outrank the
+     * organization's model (`soft` and `last-used` modes). The organization's model still applies when
+     * it is unset or names a model the pool does not offer.
+     */
+    readonly personal: string | undefined;
+    /**
+     * The organization's model in `soft` mode, nothing in `last-used` mode, else the effective
+     * `chat.defaultModel` (policy-forced in `enforced` mode).
+     */
+    readonly configured: string | undefined;
+    /** The organization's model in `last-used` mode, where it applies only once nothing else does. */
+    readonly organizationFallback: string | undefined;
 }
 
 /**
@@ -359,43 +310,36 @@ export interface IDefaultModelPreference {
  * default.
  */
 export function getDefaultModelPreference(
-  configurationService: Pick<IConfigurationService, "getValue" | "inspect">,
-  managedSettings: ManagedSettingsData,
+    configurationService: Pick<IConfigurationService, 'getValue' | 'inspect'>,
+    managedSettings: ManagedSettingsData
 ): IDefaultModelPreference {
-  const organization = getOrganizationDefaultModelValue(
-    configurationService,
-    managedSettings,
-  );
-  if (organization && organization.mode !== "enforced") {
+    const organization = getOrganizationDefaultModelValue(configurationService, managedSettings);
+    if (organization && organization.mode !== 'enforced') {
+        return {
+            personal: readConfiguredModel(
+                configurationService.inspect<unknown>(ChatConfiguration.DefaultModel).userValue
+            ),
+            configured: organization.mode === 'soft' ? organization.value : undefined,
+            organizationFallback: organization.mode === 'last-used' ? organization.value : undefined
+        };
+    }
     return {
-      personal: readConfiguredModel(
-        configurationService.inspect<unknown>(ChatConfiguration.DefaultModel)
-          .userValue,
-      ),
-      configured: organization.mode === "soft" ? organization.value : undefined,
-      organizationFallback:
-        organization.mode === "last-used" ? organization.value : undefined,
+        personal: undefined,
+        configured: readConfiguredModel(configurationService.getValue<unknown>(ChatConfiguration.DefaultModel)),
+        organizationFallback: undefined
     };
-  }
-  return {
-    personal: undefined,
-    configured: readConfiguredModel(
-      configurationService.getValue<unknown>(ChatConfiguration.DefaultModel),
-    ),
-    organizationFallback: undefined,
-  };
 }
 
 export const enum ModelSelectionReason {
-  ConfiguredDefault = "configuredDefault",
-  FirstAvailable = "firstAvailable",
-  ProgrammaticSelection = "programmaticSelection",
-  Remembered = "remembered",
-  /** A model carried onto the conversation rather than chosen inside it. */
-  SessionRestore = "sessionRestore",
-  /** A model the conversation chose, restored onto it. Outranks `chat.defaultModel`. */
-  RestoredChoice = "restoredChoice",
-  UserSelection = "userSelection",
+    ConfiguredDefault = 'configuredDefault',
+    FirstAvailable = 'firstAvailable',
+    ProgrammaticSelection = 'programmaticSelection',
+    Remembered = 'remembered',
+    /** A model carried onto the conversation rather than chosen inside it. */
+    SessionRestore = 'sessionRestore',
+    /** A model the conversation chose, restored onto it. Outranks `chat.defaultModel`. */
+    RestoredChoice = 'restoredChoice',
+    UserSelection = 'userSelection'
 }
 
 /**
@@ -407,17 +351,11 @@ export const enum ModelSelectionReason {
  * because it was inherited from the chat this one branched off, or because an input picked it in
  * the absence of anything better. Each surface knows which of those happened and says so.
  */
-export type RestoredModelReason =
-  ModelSelectionReason.RestoredChoice | ModelSelectionReason.SessionRestore;
+export type RestoredModelReason = ModelSelectionReason.RestoredChoice | ModelSelectionReason.SessionRestore;
 
 /** Whether a reason describes a model restored onto a conversation, whoever chose it. */
-export function isRestoredModelReason(
-  reason: ModelSelectionReason | undefined,
-): boolean {
-  return (
-    reason === ModelSelectionReason.SessionRestore ||
-    reason === ModelSelectionReason.RestoredChoice
-  );
+export function isRestoredModelReason(reason: ModelSelectionReason | undefined): boolean {
+    return reason === ModelSelectionReason.SessionRestore || reason === ModelSelectionReason.RestoredChoice;
 }
 
 /**
@@ -429,12 +367,12 @@ export function isRestoredModelReason(
  * selected model in the conversation's draft state.
  */
 export interface IIntendedModelSelection {
-  readonly modelId: string;
-  /** Present when the model itself was seen; absent when only an id was restored from storage. */
-  readonly model?: ILanguageModelChatMetadataAndIdentifier;
-  readonly reason: ModelSelectionReason;
-  readonly configuration?: Record<string, unknown>;
-  readonly configurationIsTransient?: boolean;
+    readonly modelId: string;
+    /** Present when the model itself was seen; absent when only an id was restored from storage. */
+    readonly model?: ILanguageModelChatMetadataAndIdentifier;
+    readonly reason: ModelSelectionReason;
+    readonly configuration?: Record<string, unknown>;
+    readonly configurationIsTransient?: boolean;
 }
 
 /**
@@ -444,67 +382,47 @@ export interface IIntendedModelSelection {
  * empty session came from the previous one. A restore the surface can vouch for arrives as
  * {@link ModelSelectionReason.RestoredChoice} instead and does block the default.
  */
-export function isInConversationModelChoice(
-  reason: ModelSelectionReason | undefined,
-): boolean {
-  return (
-    reason === ModelSelectionReason.UserSelection ||
-    reason === ModelSelectionReason.ProgrammaticSelection ||
-    reason === ModelSelectionReason.RestoredChoice
-  );
+export function isInConversationModelChoice(reason: ModelSelectionReason | undefined): boolean {
+    return (
+        reason === ModelSelectionReason.UserSelection ||
+        reason === ModelSelectionReason.ProgrammaticSelection ||
+        reason === ModelSelectionReason.RestoredChoice
+    );
 }
 
 export interface IPendingModelSelection {
-  readonly reference: string;
+    readonly reference: string;
 }
 
 export type InitialModelSelectionResult =
-  | { readonly kind: "none" }
-  | { readonly kind: "pending"; readonly selection: IPendingModelSelection }
-  | {
-      readonly kind: "apply";
-      readonly model: ILanguageModelChatMetadataAndIdentifier;
-      readonly reason: ModelSelectionReason;
-    };
+    | { readonly kind: 'none' }
+    | { readonly kind: 'pending'; readonly selection: IPendingModelSelection }
+    | {
+          readonly kind: 'apply';
+          readonly model: ILanguageModelChatMetadataAndIdentifier;
+          readonly reason: ModelSelectionReason;
+      };
 
 export interface IInitialModelSelectionInput {
-  readonly configuredModel: ILanguageModelChatMetadataAndIdentifier | undefined;
-  readonly desiredModelResolution: ModelIdentifierResolution;
-  readonly desiredReason:
-    ModelSelectionReason.SessionRestore | ModelSelectionReason.Remembered;
-  readonly fallbackModel: ILanguageModelChatMetadataAndIdentifier | undefined;
-  readonly fallbackReason: ModelSelectionReason.FirstAvailable;
+    readonly configuredModel: ILanguageModelChatMetadataAndIdentifier | undefined;
+    readonly desiredModelResolution: ModelIdentifierResolution;
+    readonly desiredReason: ModelSelectionReason.SessionRestore | ModelSelectionReason.Remembered;
+    readonly fallbackModel: ILanguageModelChatMetadataAndIdentifier | undefined;
+    readonly fallbackReason: ModelSelectionReason.FirstAvailable;
 }
 
 /** Applies the shared configured, desired, pending, then fallback precedence. */
-export function resolveInitialModelSelection(
-  input: IInitialModelSelectionInput,
-): InitialModelSelectionResult {
-  if (input.configuredModel) {
-    return {
-      kind: "apply",
-      model: input.configuredModel,
-      reason: ModelSelectionReason.ConfiguredDefault,
-    };
-  }
-  if (input.desiredModelResolution.kind === "available") {
-    return {
-      kind: "apply",
-      model: input.desiredModelResolution.model,
-      reason: input.desiredReason,
-    };
-  }
-  if (input.desiredModelResolution.kind === "pending") {
-    return {
-      kind: "pending",
-      selection: { reference: input.desiredModelResolution.identifier },
-    };
-  }
-  return input.fallbackModel
-    ? {
-        kind: "apply",
-        model: input.fallbackModel,
-        reason: input.fallbackReason,
-      }
-    : { kind: "none" };
+export function resolveInitialModelSelection(input: IInitialModelSelectionInput): InitialModelSelectionResult {
+    if (input.configuredModel) {
+        return { kind: 'apply', model: input.configuredModel, reason: ModelSelectionReason.ConfiguredDefault };
+    }
+    if (input.desiredModelResolution.kind === 'available') {
+        return { kind: 'apply', model: input.desiredModelResolution.model, reason: input.desiredReason };
+    }
+    if (input.desiredModelResolution.kind === 'pending') {
+        return { kind: 'pending', selection: { reference: input.desiredModelResolution.identifier } };
+    }
+    return input.fallbackModel
+        ? { kind: 'apply', model: input.fallbackModel, reason: input.fallbackReason }
+        : { kind: 'none' };
 }

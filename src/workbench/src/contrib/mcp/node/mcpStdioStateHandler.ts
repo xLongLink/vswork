@@ -3,18 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
-import { ChildProcessWithoutNullStreams } from "child_process";
-import { TimeoutTimer } from "@vswork/core/common/async.js";
-import { IDisposable } from "@vswork/core/common/lifecycle.js";
-import { killTree } from "@vswork/core/node/processes.js";
-import { isWindows } from "@vswork/core/common/platform.js";
+import { ChildProcessWithoutNullStreams } from 'child_process';
+
+import { TimeoutTimer } from '@vswork/core/common/async.js';
+import { handleAsync, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { killTree } from '@vswork/core/node/processes.js';
 
 const enum McpProcessState {
-  Running,
-  StdinEnded,
-  KilledPolite,
-  KilledForceful,
+    Running,
+    StdinEnded,
+    KilledPolite,
+    KilledForceful
 }
 
 /**
@@ -27,83 +28,83 @@ const enum McpProcessState {
  * 4. Allow forceful killing if called twice
  */
 export class McpStdioStateHandler implements IDisposable {
-  private static readonly GRACE_TIME_MS = 10_000;
+    private static readonly GRACE_TIME_MS = 10_000;
 
-  private _procState = McpProcessState.Running;
-  private _nextTimeout?: IDisposable;
+    private _procState = McpProcessState.Running;
+    private _nextTimeout?: IDisposable;
 
-  public get stopped() {
-    return this._procState !== McpProcessState.Running;
-  }
-
-  constructor(
-    private readonly _child: ChildProcessWithoutNullStreams,
-    private readonly _log: (message: string) => void,
-    private readonly _graceTimeMs: number = McpStdioStateHandler.GRACE_TIME_MS,
-  ) {}
-
-  /**
-   * Initiates graceful shutdown. If called while shutdown is already in progress,
-   * forces immediate termination.
-   */
-  public stop(): void {
-    if (this._procState === McpProcessState.Running) {
-      let graceTime = this._graceTimeMs;
-      try {
-        this._child.stdin.end();
-      } catch {
-        // If stdin.end() fails, continue with termination sequence
-        // This can happen if the stream is already in an error state
-        graceTime = 1;
-      }
-      this._procState = McpProcessState.StdinEnded;
-      this._nextTimeout = new TimeoutTimer(
-        handleAsync(() => this.killPolite()),
-        graceTime,
-      );
-    } else {
-      this._nextTimeout?.dispose();
-      this.killForceful()?.catch(onUnexpectedError);
+    public get stopped() {
+        return this._procState !== McpProcessState.Running;
     }
-  }
 
-  private async killPolite() {
-    this._procState = McpProcessState.KilledPolite;
-    this._nextTimeout = new TimeoutTimer(
-      handleAsync(() => this.killForceful()),
-      this._graceTimeMs,
-    );
+    constructor(
+        private readonly _child: ChildProcessWithoutNullStreams,
+        private readonly _log: (message: string) => void,
+        private readonly _graceTimeMs: number = McpStdioStateHandler.GRACE_TIME_MS
+    ) {}
 
-    if (this._child.pid) {
-      if (!isWindows) {
-        await killTree(this._child.pid, false, this._log).catch(() => {
-          this._child.kill("SIGTERM");
-        });
-      }
-    } else {
-      this._child.kill("SIGTERM");
+    /**
+     * Initiates graceful shutdown. If called while shutdown is already in progress,
+     * forces immediate termination.
+     */
+    public stop(): void {
+        if (this._procState === McpProcessState.Running) {
+            let graceTime = this._graceTimeMs;
+            try {
+                this._child.stdin.end();
+            } catch {
+                // If stdin.end() fails, continue with termination sequence
+                // This can happen if the stream is already in an error state
+                graceTime = 1;
+            }
+            this._procState = McpProcessState.StdinEnded;
+            this._nextTimeout = new TimeoutTimer(
+                handleAsync(() => this.killPolite()),
+                graceTime
+            );
+        } else {
+            this._nextTimeout?.dispose();
+            this.killForceful()?.catch(onUnexpectedError);
+        }
     }
-  }
 
-  private async killForceful() {
-    this._procState = McpProcessState.KilledForceful;
+    private async killPolite() {
+        this._procState = McpProcessState.KilledPolite;
+        this._nextTimeout = new TimeoutTimer(
+            handleAsync(() => this.killForceful()),
+            this._graceTimeMs
+        );
 
-    if (this._child.pid) {
-      await killTree(this._child.pid, true, this._log).catch(() => {
-        this._child.kill("SIGKILL");
-      });
-    } else {
-      this._child.kill();
+        if (this._child.pid) {
+            if (!isWindows) {
+                await killTree(this._child.pid, false, this._log).catch(() => {
+                    this._child.kill('SIGTERM');
+                });
+            }
+        } else {
+            this._child.kill('SIGTERM');
+        }
     }
-  }
 
-  public write(message: string): void {
-    if (!this.stopped) {
-      this._child.stdin.write(message + "\n");
+    private async killForceful() {
+        this._procState = McpProcessState.KilledForceful;
+
+        if (this._child.pid) {
+            await killTree(this._child.pid, true, this._log).catch(() => {
+                this._child.kill('SIGKILL');
+            });
+        } else {
+            this._child.kill();
+        }
     }
-  }
 
-  public dispose() {
-    this._nextTimeout?.dispose();
-  }
+    public write(message: string): void {
+        if (!this.stopped) {
+            this._child.stdin.write(message + '\n');
+        }
+    }
+
+    public dispose() {
+        this._nextTimeout?.dispose();
+    }
 }

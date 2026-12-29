@@ -3,90 +3,86 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getErrorCode } from "@vswork/core/common/errors.js";
-import { promises as fs } from "fs";
-import { dirname } from "@vswork/core/common/path.js";
-import { isWindows } from "@vswork/core/common/platform.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { generateUuid } from "@vswork/core/common/uuid.js";
-import {
-  ArtifactStorageCommitError,
-  IArtifactIntegrationStorage,
-} from "../common/artifactRuntime.js";
+import { promises as fs } from 'fs';
+
+import { getErrorCode } from '@vswork/core/common/errors.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { dirname } from '@vswork/core/common/path.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+
+import { ArtifactStorageCommitError, IArtifactIntegrationStorage } from '../common/artifactRuntime.js';
 
 export class FileArtifactIntegrationStorage implements IArtifactIntegrationStorage {
-  private value: string | undefined;
+    private value: string | undefined;
 
-  constructor(
-    private readonly resource: URI | undefined,
-    private readonly fileSystem: Pick<
-      typeof fs,
-      "readFile" | "mkdir" | "open" | "rename" | "unlink"
-    > = fs,
-  ) {
-    if (resource && resource.scheme !== Schemas.file) {
-      throw new Error("Artifact file storage requires a local file URI");
+    constructor(
+        private readonly resource: URI | undefined,
+        private readonly fileSystem: Pick<typeof fs, 'readFile' | 'mkdir' | 'open' | 'rename' | 'unlink'> = fs
+    ) {
+        if (resource && resource.scheme !== Schemas.file) {
+            throw new Error('Artifact file storage requires a local file URI');
+        }
     }
-  }
 
-  async read(): Promise<string | undefined> {
-    if (!this.resource) {
-      return this.value;
-    }
-    try {
-      return await this.fileSystem.readFile(this.resource.fsPath, "utf8");
-    } catch (error) {
-      if (getErrorCode(error) === "ENOENT") {
-        return undefined;
-      }
-      throw error;
-    }
-  }
-
-  async write(value: string): Promise<void> {
-    if (!this.resource) {
-      this.value = value;
-      return;
-    }
-    const path = this.resource.fsPath;
-    await this.fileSystem.mkdir(dirname(path), { recursive: true });
-    const temporary = `${path}.${generateUuid()}.tmp`;
-    let renamed = false;
-    try {
-      const handle = await this.fileSystem.open(temporary, "wx", 0o600);
-      try {
-        await handle.writeFile(value, "utf8");
-        await handle.sync();
-      } finally {
-        await handle.close();
-      }
-      await this.fileSystem.rename(temporary, path);
-      renamed = true;
-      if (!isWindows) {
-        const directory = await this.fileSystem.open(dirname(path), "r");
+    async read(): Promise<string | undefined> {
+        if (!this.resource) {
+            return this.value;
+        }
         try {
-          await directory.sync();
-        } finally {
-          await directory.close();
+            return await this.fileSystem.readFile(this.resource.fsPath, 'utf8');
+        } catch (error) {
+            if (getErrorCode(error) === 'ENOENT') {
+                return undefined;
+            }
+            throw error;
         }
-      }
-    } catch (error) {
-      if (renamed) {
-        throw new ArtifactStorageCommitError(error);
-      }
-      try {
-        await this.fileSystem.unlink(temporary);
-      } catch (cleanupError) {
-        if (getErrorCode(cleanupError) !== "ENOENT") {
-          throw new AggregateError(
-            [error, cleanupError],
-            "Artifact ledger write and temporary-file cleanup failed",
-            { cause: cleanupError },
-          );
-        }
-      }
-      throw error;
     }
-  }
+
+    async write(value: string): Promise<void> {
+        if (!this.resource) {
+            this.value = value;
+            return;
+        }
+        const path = this.resource.fsPath;
+        await this.fileSystem.mkdir(dirname(path), { recursive: true });
+        const temporary = `${path}.${generateUuid()}.tmp`;
+        let renamed = false;
+        try {
+            const handle = await this.fileSystem.open(temporary, 'wx', 0o600);
+            try {
+                await handle.writeFile(value, 'utf8');
+                await handle.sync();
+            } finally {
+                await handle.close();
+            }
+            await this.fileSystem.rename(temporary, path);
+            renamed = true;
+            if (!isWindows) {
+                const directory = await this.fileSystem.open(dirname(path), 'r');
+                try {
+                    await directory.sync();
+                } finally {
+                    await directory.close();
+                }
+            }
+        } catch (error) {
+            if (renamed) {
+                throw new ArtifactStorageCommitError(error);
+            }
+            try {
+                await this.fileSystem.unlink(temporary);
+            } catch (cleanupError) {
+                if (getErrorCode(cleanupError) !== 'ENOENT') {
+                    throw new AggregateError(
+                        [error, cleanupError],
+                        'Artifact ledger write and temporary-file cleanup failed',
+                        { cause: cleanupError }
+                    );
+                }
+            }
+            throw error;
+        }
+    }
 }

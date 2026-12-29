@@ -3,36 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { withTestCodeEditor } from "../../../browser/testCodeEditor.js";
-import { ZoneWidget } from "../../../../src/contrib/zoneWidget/browser/zoneWidget.js";
+import assert from 'assert';
+
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+
+import { ZoneWidget } from '../../../../src/contrib/zoneWidget/browser/zoneWidget.js';
+import { withTestCodeEditor } from '../../../browser/testCodeEditor.js';
 
 class TestZoneWidget extends ZoneWidget {
-  protected _fillContainer(_container: HTMLElement): void {}
+    protected _fillContainer(_container: HTMLElement): void {}
 }
 
-suite("ZoneWidget", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('ZoneWidget', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("issue #343610: sash top is a number before the widget is shown", () => {
-    withTestCodeEditor("hello", {}, (editor) => {
-      const widget = new TestZoneWidget(editor, {
-        showFrame: true,
-        isResizeable: true,
-      });
-      widget.create();
-      const sashTop =
-        widget.domNode.querySelector<HTMLElement>(".monaco-sash")?.style.top;
-      const result = {
-        horizontalSashTopIsNaN: Number.isNaN(widget.getHorizontalSashTop()),
-        sashTopIsSet: !!sashTop && sashTop.endsWith("px"),
-      };
-      widget.dispose();
-      assert.deepStrictEqual(result, {
-        horizontalSashTopIsNaN: false,
-        sashTopIsSet: true,
-      });
+    test('issue #343610: sash top is a number before the widget is shown', () => {
+        withTestCodeEditor('hello', {}, (editor) => {
+            const widget = new TestZoneWidget(editor, { showFrame: true, isResizeable: true });
+            widget.create();
+            const sashTop = widget.domNode.querySelector<HTMLElement>('.monaco-sash')?.style.top;
+            const result = {
+                horizontalSashTopIsNaN: Number.isNaN(widget.getHorizontalSashTop()),
+                sashTopIsSet: !!sashTop && sashTop.endsWith('px')
+            };
+            widget.dispose();
+            assert.deepStrictEqual(result, { horizontalSashTopIsNaN: false, sashTopIsSet: true });
+        });
     });
-  });
 });

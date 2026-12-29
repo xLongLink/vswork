@@ -3,58 +3,52 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { fail, strictEqual } from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { TestInstantiationService } from "../../instantiation/common/instantiationServiceMock.js";
-import { ConsoleLogger, ILogService } from "../../../src/log/common/log.js";
-import { LogService } from "../../../src/log/common/logService.js";
-import { RequestStore } from "../../../src/terminal/common/requestStore.js";
+import { fail, strictEqual } from 'assert';
 
-suite("RequestStore", () => {
-  let instantiationService: TestInstantiationService;
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  setup(() => {
-    instantiationService = new TestInstantiationService();
-    instantiationService.stub(ILogService, new LogService(new ConsoleLogger()));
-  });
+import { ConsoleLogger, ILogService } from '../../../src/log/common/log.js';
+import { LogService } from '../../../src/log/common/logService.js';
+import { RequestStore } from '../../../src/terminal/common/requestStore.js';
+import { TestInstantiationService } from '../../instantiation/common/instantiationServiceMock.js';
 
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+suite('RequestStore', () => {
+    let instantiationService: TestInstantiationService;
 
-  test("should resolve requests", async () => {
-    const requestStore: RequestStore<{ data: string }, { arg: string }> =
-      store.add(
-        instantiationService.createInstance(
-          RequestStore<{ data: string }, { arg: string }>,
-          undefined,
-        ),
-      );
-    let eventArgs: { requestId: number; arg: string } | undefined;
-    store.add(requestStore.onCreateRequest((e) => (eventArgs = e)));
-    const request = requestStore.createRequest({ arg: "foo" });
-    strictEqual(typeof eventArgs?.requestId, "number");
-    strictEqual(eventArgs?.arg, "foo");
-    requestStore.acceptReply(eventArgs.requestId, { data: "bar" });
-    const result = await request;
-    strictEqual(result.data, "bar");
-  });
+    setup(() => {
+        instantiationService = new TestInstantiationService();
+        instantiationService.stub(ILogService, new LogService(new ConsoleLogger()));
+    });
 
-  test("should reject the promise when the request times out", async () => {
-    const requestStore: RequestStore<{ data: string }, { arg: string }> =
-      store.add(
-        instantiationService.createInstance(
-          RequestStore<{ data: string }, { arg: string }>,
-          1,
-        ),
-      );
-    const request = requestStore.createRequest({ arg: "foo" });
-    let threw = false;
-    try {
-      await request;
-    } catch {
-      threw = true;
-    }
-    if (!threw) {
-      fail();
-    }
-  });
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('should resolve requests', async () => {
+        const requestStore: RequestStore<{ data: string }, { arg: string }> = store.add(
+            instantiationService.createInstance(RequestStore<{ data: string }, { arg: string }>, undefined)
+        );
+        let eventArgs: { requestId: number; arg: string } | undefined;
+        store.add(requestStore.onCreateRequest((e) => (eventArgs = e)));
+        const request = requestStore.createRequest({ arg: 'foo' });
+        strictEqual(typeof eventArgs?.requestId, 'number');
+        strictEqual(eventArgs?.arg, 'foo');
+        requestStore.acceptReply(eventArgs.requestId, { data: 'bar' });
+        const result = await request;
+        strictEqual(result.data, 'bar');
+    });
+
+    test('should reject the promise when the request times out', async () => {
+        const requestStore: RequestStore<{ data: string }, { arg: string }> = store.add(
+            instantiationService.createInstance(RequestStore<{ data: string }, { arg: string }>, 1)
+        );
+        const request = requestStore.createRequest({ arg: 'foo' });
+        let threw = false;
+        try {
+            await request;
+        } catch {
+            threw = true;
+        }
+        if (!threw) {
+            fail();
+        }
+    });
 });

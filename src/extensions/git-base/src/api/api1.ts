@@ -3,53 +3,47 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, commands } from "vscode";
-import { Model } from "../model";
-import { getRemoteSourceActions, pickRemoteSource } from "../remoteSource";
-import { GitBaseExtensionImpl } from "./extension";
+import { commands, Disposable } from 'vscode';
+
+import { Model } from '../model';
+import { getRemoteSourceActions, pickRemoteSource } from '../remoteSource';
+import { GitBaseExtensionImpl } from './extension';
 import {
-  API,
-  PickRemoteSourceOptions,
-  PickRemoteSourceResult,
-  RemoteSourceAction,
-  RemoteSourceProvider,
-} from "./git-base";
+    API,
+    PickRemoteSourceOptions,
+    PickRemoteSourceResult,
+    RemoteSourceAction,
+    RemoteSourceProvider
+} from './git-base';
 
 export class ApiImpl implements API {
-  constructor(private _model: Model) {}
+    constructor(private _model: Model) {}
 
-  pickRemoteSource(
-    options: PickRemoteSourceOptions,
-  ): Promise<PickRemoteSourceResult | string | undefined> {
-    return pickRemoteSource(this._model, options);
-  }
+    pickRemoteSource(options: PickRemoteSourceOptions): Promise<PickRemoteSourceResult | string | undefined> {
+        return pickRemoteSource(this._model, options);
+    }
 
-  getRemoteSourceActions(url: string): Promise<RemoteSourceAction[]> {
-    return getRemoteSourceActions(this._model, url);
-  }
+    getRemoteSourceActions(url: string): Promise<RemoteSourceAction[]> {
+        return getRemoteSourceActions(this._model, url);
+    }
 
-  registerRemoteSourceProvider(provider: RemoteSourceProvider): Disposable {
-    return this._model.registerRemoteSourceProvider(provider);
-  }
+    registerRemoteSourceProvider(provider: RemoteSourceProvider): Disposable {
+        return this._model.registerRemoteSourceProvider(provider);
+    }
 }
 
-export function registerAPICommands(
-  extension: GitBaseExtensionImpl,
-): Disposable {
-  const disposables: Disposable[] = [];
+export function registerAPICommands(extension: GitBaseExtensionImpl): Disposable {
+    const disposables: Disposable[] = [];
 
-  disposables.push(
-    commands.registerCommand(
-      "git-base.api.getRemoteSources",
-      (opts?: PickRemoteSourceOptions) => {
-        if (!extension.model || !opts) {
-          return;
-        }
+    disposables.push(
+        commands.registerCommand('git-base.api.getRemoteSources', (opts?: PickRemoteSourceOptions) => {
+            if (!extension.model || !opts) {
+                return;
+            }
 
-        return pickRemoteSource(extension.model, opts);
-      },
-    ),
-  );
+            return pickRemoteSource(extension.model, opts);
+        })
+    );
 
-  return Disposable.from(...disposables);
+    return Disposable.from(...disposables);
 }

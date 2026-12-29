@@ -3,23 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from "@vswork/core/common/uri.js";
-import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
-import type { IAgentCreateSessionConfig } from "@vswork/platform/agentHost/common/agent.js";
+import { URI } from '@vswork/core/common/uri.js';
+import type { IAgentCreateSessionConfig } from '@vswork/platform/agentHost/common/agent.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
-export const IAgentHostImportConversationStore =
-  createDecorator<IAgentHostImportConversationStore>(
-    "agentHostImportConversationStore",
-  );
+export const IAgentHostImportConversationStore = createDecorator<IAgentHostImportConversationStore>(
+    'agentHostImportConversationStore'
+);
 
 /**
  * A conversation being imported ("Continue in…") into a new agent-host session:
  * the translated {@link Turn}s, original title and selected model, so the
  * new session resumes on the same model instead of the host's default.
  */
-export type IAgentHostImportConversation = NonNullable<
-  IAgentCreateSessionConfig["importConversation"]
->;
+export type IAgentHostImportConversation = NonNullable<IAgentCreateSessionConfig['importConversation']>;
 
 /**
  * Short-lived hand-off for a conversation being imported ("Continue in…") into a
@@ -32,44 +29,44 @@ export type IAgentHostImportConversation = NonNullable<
  * once the turns become real backend events the store has no further role.
  */
 export interface IAgentHostImportConversationStore {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  /** Stash the imported conversation for a session resource (no-op when it has no turns). */
-  set(resource: URI, conversation: IAgentHostImportConversation): void;
+    /** Stash the imported conversation for a session resource (no-op when it has no turns). */
+    set(resource: URI, conversation: IAgentHostImportConversation): void;
 
-  /** Read and remove the imported conversation for a session resource, if any. */
-  take(resource: URI): IAgentHostImportConversation | undefined;
+    /** Read and remove the imported conversation for a session resource, if any. */
+    take(resource: URI): IAgentHostImportConversation | undefined;
 
-  /**
-   * Move a stashed entry from one resource to another. Used when a session
-   * graduates from its provisional (`untitled-…`) resource to the real
-   * backend resource before it has been consumed.
-   */
-  rename(oldResource: URI, newResource: URI): void;
+    /**
+     * Move a stashed entry from one resource to another. Used when a session
+     * graduates from its provisional (`untitled-…`) resource to the real
+     * backend resource before it has been consumed.
+     */
+    rename(oldResource: URI, newResource: URI): void;
 }
 
 export class AgentHostImportConversationStore implements IAgentHostImportConversationStore {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  private readonly _pending = new Map<string, IAgentHostImportConversation>();
+    private readonly _pending = new Map<string, IAgentHostImportConversation>();
 
-  set(resource: URI, conversation: IAgentHostImportConversation): void {
-    if (conversation.turns.length > 0) {
-      this._pending.set(resource.toString(), conversation);
+    set(resource: URI, conversation: IAgentHostImportConversation): void {
+        if (conversation.turns.length > 0) {
+            this._pending.set(resource.toString(), conversation);
+        }
     }
-  }
 
-  take(resource: URI): IAgentHostImportConversation | undefined {
-    const key = resource.toString();
-    const conversation = this._pending.get(key);
-    this._pending.delete(key);
-    return conversation;
-  }
-
-  rename(oldResource: URI, newResource: URI): void {
-    const conversation = this.take(oldResource);
-    if (conversation) {
-      this._pending.set(newResource.toString(), conversation);
+    take(resource: URI): IAgentHostImportConversation | undefined {
+        const key = resource.toString();
+        const conversation = this._pending.get(key);
+        this._pending.delete(key);
+        return conversation;
     }
-  }
+
+    rename(oldResource: URI, newResource: URI): void {
+        const conversation = this.take(oldResource);
+        if (conversation) {
+            this._pending.set(newResource.toString(), conversation);
+        }
+    }
 }

@@ -3,856 +3,699 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
+import { $, addDisposableListener, getWindow } from '@vswork/core/browser/dom.js';
+import { safeSetInnerHtml, sanitizeHtml } from '@vswork/core/browser/domSanitize.js';
+import { allowedMarkdownHtmlAttributes, allowedMarkdownHtmlTags } from '@vswork/core/browser/markdownRenderer.js';
+import { status } from '@vswork/core/browser/ui/aria/aria.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { escapeMarkdownSyntaxTokens } from '@vswork/core/common/htmlContent.js';
+import { UILabelProvider } from '@vswork/core/common/keybindingLabels.js';
+import { KeybindingParser } from '@vswork/core/common/keybindingParser.js';
+import { Modifiers } from '@vswork/core/common/keybindings.js';
+import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import * as marked from '@vswork/core/common/marked/marked.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isWeb, OperatingSystem, OS } from '@vswork/core/common/platform.js';
+import { dirname } from '@vswork/core/common/resources.js';
+import { escape } from '@vswork/core/common/strings.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import * as nls from '@vswork/core/nls.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { generateTokensCSSForColorMap } from '@vswork/editor/common/languages/supports/tokenization.js';
+import { tokenizeToString } from '@vswork/editor/common/languages/textToHtmlTokenizer.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import {
-  $,
-  addDisposableListener,
-  getWindow,
-} from "@vswork/core/browser/dom.js";
+    IConfigurationChangeEvent,
+    IConfigurationService,
+    isConfigured
+} from '@vswork/platform/configuration/common/configuration.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { asTextOrError, IRequestService } from '@vswork/platform/request/common/request.js';
+import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
+import { ITelemetryService, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { getTelemetryLevel, supportsTelemetry } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+
+import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
+import { ACTIVE_GROUP, IEditorService } from '../../../services/editor/common/editorService.js';
+import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
+import { IExtensionService } from '../../../services/extensions/common/extensions.js';
+import { IHostService } from '../../../services/host/browser/host.js';
+import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.js';
+import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
+import { AccessibilityCommandId } from '../../accessibility/common/accessibilityCommands.js';
+import { DEFAULT_MARKDOWN_STYLES, renderMarkdownDocument } from '../../markdown/browser/markdownDocumentRenderer.js';
+import { SimpleSettingRenderer } from '../../markdown/browser/markdownSettingRenderer.js';
+import { RUN_ONBOARDING_TRYOUT_COMMAND_ID } from '../../onboarding/common/onboardingTryout.js';
+import { asWebviewUri } from '../../webview/common/webview.js';
+import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
+import { IWebviewWorkbenchService } from '../../webviewPanel/browser/webviewWorkbenchService.js';
 import {
-  safeSetInnerHtml,
-  sanitizeHtml,
-} from "@vswork/core/browser/domSanitize.js";
-import { mainWindow } from "@vswork/core/browser/window.js";
-import {
-  allowedMarkdownHtmlAttributes,
-  allowedMarkdownHtmlTags,
-} from "@vswork/core/browser/markdownRenderer.js";
-import { status } from "@vswork/core/browser/ui/aria/aria.js";
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
-import { Codicon } from "@vswork/core/common/codicons.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { Event } from "@vswork/core/common/event.js";
-import { escapeMarkdownSyntaxTokens } from "@vswork/core/common/htmlContent.js";
-import { UILabelProvider } from "@vswork/core/common/keybindingLabels.js";
-import { KeybindingParser } from "@vswork/core/common/keybindingParser.js";
-import { Modifiers } from "@vswork/core/common/keybindings.js";
-import * as marked from "@vswork/core/common/marked/marked.js";
-import { escape } from "@vswork/core/common/strings.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { generateUuid } from "@vswork/core/common/uuid.js";
-import { TokenizationRegistry } from "@vswork/editor/common/languages.js";
-import { generateTokensCSSForColorMap } from "@vswork/editor/common/languages/supports/tokenization.js";
-import { ILanguageService } from "@vswork/editor/common/languages/language.js";
-import { tokenizeToString } from "@vswork/editor/common/languages/textToHtmlTokenizer.js";
-import * as nls from "@vswork/core/nls.js";
-import { IWorkbenchEnvironmentService } from "../../../services/environment/common/environmentService.js";
-import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
-import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
-import { IProductService } from "@vswork/platform/product/common/productService.js";
-import {
-  asTextOrError,
-  IRequestService,
-} from "@vswork/platform/request/common/request.js";
-import {
-  DEFAULT_MARKDOWN_STYLES,
-  renderMarkdownDocument,
-} from "../../markdown/browser/markdownDocumentRenderer.js";
-import { WebviewInput } from "../../webviewPanel/browser/webviewEditorInput.js";
-import { IWebviewWorkbenchService } from "../../webviewPanel/browser/webviewWorkbenchService.js";
-import { IEditorGroupsService } from "../../../services/editor/common/editorGroupsService.js";
-import {
-  ACTIVE_GROUP,
-  IEditorService,
-} from "../../../services/editor/common/editorService.js";
-import { IExtensionService } from "../../../services/extensions/common/extensions.js";
-import {
-  getTelemetryLevel,
-  supportsTelemetry,
-} from "@vswork/platform/telemetry/common/telemetryUtils.js";
-import {
-  IConfigurationChangeEvent,
-  IConfigurationService,
-  isConfigured,
-} from "@vswork/platform/configuration/common/configuration.js";
-import {
-  ITelemetryService,
-  TelemetryLevel,
-} from "@vswork/platform/telemetry/common/telemetry.js";
-import { logSettingExperimentTrigger } from "@vswork/platform/telemetry/common/experimentTrigger.js";
-import {
-  Disposable,
-  DisposableStore,
-  IDisposable,
-  MutableDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import { SimpleSettingRenderer } from "../../markdown/browser/markdownSettingRenderer.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { ICodeEditorService } from "@vswork/editor/browser/services/codeEditorService.js";
-import { dirname } from "@vswork/core/common/resources.js";
-import { asWebviewUri } from "../../webview/common/webview.js";
-import { IAccessibilityService } from "@vswork/platform/accessibility/common/accessibility.js";
-import { AccessibilityVerbositySettingId } from "../../accessibility/browser/accessibilityConfiguration.js";
-import { AccessibilityCommandId } from "../../accessibility/common/accessibilityCommands.js";
-import { RUN_ONBOARDING_TRYOUT_COMMAND_ID } from "../../onboarding/common/onboardingTryout.js";
-import { ReleaseNotesTryouts } from "./releaseNotesTryouts.js";
-import {
-  indexReleaseNotesContent,
-  initializeReleaseNotesTelemetry,
-  ReleaseNotesSource,
-  ReleaseNotesTelemetry,
-} from "./releaseNotesTelemetry.js";
-import { IHostService } from "../../../services/host/browser/host.js";
-import { ILifecycleService } from "../../../services/lifecycle/common/lifecycle.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { encodeHex, VSBuffer } from "@vswork/core/common/buffer.js";
-import { isWeb, OperatingSystem, OS } from "@vswork/core/common/platform.js";
+    indexReleaseNotesContent,
+    initializeReleaseNotesTelemetry,
+    ReleaseNotesSource,
+    ReleaseNotesTelemetry
+} from './releaseNotesTelemetry.js';
+import { ReleaseNotesTryouts } from './releaseNotesTryouts.js';
 
 interface IReleaseNotesCodeBlock {
-  readonly id: string;
-  readonly text: string;
-  readonly language: string | undefined;
+    readonly id: string;
+    readonly text: string;
+    readonly language: string | undefined;
 }
 
 interface IReleaseNotesTokenization {
-  readonly value: string;
-  readonly codeBlocks: readonly {
-    readonly id: string;
-    readonly html: string;
-  }[];
+    readonly value: string;
+    readonly codeBlocks: readonly { readonly id: string; readonly html: string }[];
 }
 
 interface IReleaseNotesTelemetryDocument extends IDisposable {
-  readonly tracker: ReleaseNotesTelemetry;
-  refresh(): void;
+    readonly tracker: ReleaseNotesTelemetry;
+    refresh(): void;
 }
 
 interface IHighlightsVideoOptions {
-  readonly enabled: boolean;
-  readonly onDidResolve?: (available: boolean) => void;
-  readonly onInvalid?: () => void;
+    readonly enabled: boolean;
+    readonly onDidResolve?: (available: boolean) => void;
+    readonly onInvalid?: () => void;
 }
 
-const highlightsVideoSetting = "update.showReleaseHighlightsVideo";
+const highlightsVideoSetting = 'update.showReleaseHighlightsVideo';
 
 export class ReleaseNotesManager extends Disposable {
-  private readonly _simpleSettingRenderer: SimpleSettingRenderer;
-  private readonly _releaseNotesCache = new Map<
-    string,
-    Promise<{ text: string; revision: string }>
-  >();
+    private readonly _simpleSettingRenderer: SimpleSettingRenderer;
+    private readonly _releaseNotesCache = new Map<string, Promise<{ text: string; revision: string }>>();
 
-  private _currentReleaseNotes: WebviewInput | undefined = undefined;
-  private readonly _currentDocument = this._register(
-    new MutableDisposable<ReleaseNotesTryouts>(),
-  );
-  private readonly _pendingDocument = this._register(
-    new MutableDisposable<ReleaseNotesTryouts>(),
-  );
-  private readonly _webviewDisposables = this._register(
-    new MutableDisposable<DisposableStore>(),
-  );
-  private _showRequest = 0;
-  private _tokenizationRequest = 0;
-  private _codeBlocks: readonly IReleaseNotesCodeBlock[] = [];
-  private readonly _telemetryDocument = this._register(
-    new MutableDisposable<IReleaseNotesTelemetryDocument>(),
-  );
+    private _currentReleaseNotes: WebviewInput | undefined = undefined;
+    private readonly _currentDocument = this._register(new MutableDisposable<ReleaseNotesTryouts>());
+    private readonly _pendingDocument = this._register(new MutableDisposable<ReleaseNotesTryouts>());
+    private readonly _webviewDisposables = this._register(new MutableDisposable<DisposableStore>());
+    private _showRequest = 0;
+    private _tokenizationRequest = 0;
+    private _codeBlocks: readonly IReleaseNotesCodeBlock[] = [];
+    private readonly _telemetryDocument = this._register(new MutableDisposable<IReleaseNotesTelemetryDocument>());
 
-  constructor(
-    @IWorkbenchEnvironmentService
-    private readonly _environmentService: IWorkbenchEnvironmentService,
-    @IKeybindingService private readonly _keybindingService: IKeybindingService,
-    @ILanguageService private readonly _languageService: ILanguageService,
-    @IOpenerService private readonly _openerService: IOpenerService,
-    @IRequestService private readonly _requestService: IRequestService,
-    @IConfigurationService
-    private readonly _configurationService: IConfigurationService,
-    @IEditorService private readonly _editorService: IEditorService,
-    @IEditorGroupsService
-    private readonly _editorGroupService: IEditorGroupsService,
-    @ICodeEditorService private readonly _codeEditorService: ICodeEditorService,
-    @IWebviewWorkbenchService
-    private readonly _webviewWorkbenchService: IWebviewWorkbenchService,
-    @IExtensionService private readonly _extensionService: IExtensionService,
-    @IProductService private readonly _productService: IProductService,
-    @IInstantiationService
-    private readonly _instantiationService: IInstantiationService,
-    @IAccessibilityService
-    private readonly _accessibilityService: IAccessibilityService,
-    @IHostService private readonly _hostService: IHostService,
-    @ILifecycleService private readonly _lifecycleService: ILifecycleService,
-    @ILogService private readonly _logService: ILogService,
-    @ITelemetryService private readonly _telemetryService: ITelemetryService,
-  ) {
-    super();
-
-    this._register(
-      TokenizationRegistry.onDidChange(() => {
-        this.updateTokenization().catch(onUnexpectedError);
-      }),
-    );
-
-    this._register(
-      _configurationService.onDidChangeConfiguration((e) =>
-        this.onDidChangeConfiguration(e),
-      ),
-    );
-    this._register(
-      _webviewWorkbenchService.onDidChangeActiveWebviewEditor((e) =>
-        this.onDidChangeActiveWebviewEditor(e),
-      ),
-    );
-    this._simpleSettingRenderer = this._instantiationService.createInstance(
-      SimpleSettingRenderer,
-    );
-  }
-
-  private async updateTokenization(): Promise<void> {
-    const input = this._currentReleaseNotes;
-    const document = this._currentDocument.value;
-    if (!input || !document) {
-      return;
-    }
-    const request = ++this._tokenizationRequest;
-    const codeBlocks = await Promise.all(
-      this._codeBlocks.map(async (block) => {
-        const languageId = block.language
-          ? (this._languageService.getLanguageIdByLanguageName(
-              block.language,
-            ) ??
-            this._languageService.getLanguageIdByLanguageName(
-              block.language.split(/\s+|:|,|(?!^)\{|\?]/, 1)[0],
-            ))
-          : null;
-        const html =
-          block.language === undefined
-            ? escape(block.text)
-            : await tokenizeToString(
-                this._languageService,
-                block.text,
-                languageId,
-              );
-        return { id: block.id, html: html.replace(/\n$/, "") + "\n" };
-      }),
-    );
-    if (
-      request !== this._tokenizationRequest ||
-      this._currentDocument.value !== document ||
-      this._store.isDisposed
+    constructor(
+        @IWorkbenchEnvironmentService
+        private readonly _environmentService: IWorkbenchEnvironmentService,
+        @IKeybindingService private readonly _keybindingService: IKeybindingService,
+        @ILanguageService private readonly _languageService: ILanguageService,
+        @IOpenerService private readonly _openerService: IOpenerService,
+        @IRequestService private readonly _requestService: IRequestService,
+        @IConfigurationService
+        private readonly _configurationService: IConfigurationService,
+        @IEditorService private readonly _editorService: IEditorService,
+        @IEditorGroupsService
+        private readonly _editorGroupService: IEditorGroupsService,
+        @ICodeEditorService private readonly _codeEditorService: ICodeEditorService,
+        @IWebviewWorkbenchService
+        private readonly _webviewWorkbenchService: IWebviewWorkbenchService,
+        @IExtensionService private readonly _extensionService: IExtensionService,
+        @IProductService private readonly _productService: IProductService,
+        @IInstantiationService
+        private readonly _instantiationService: IInstantiationService,
+        @IAccessibilityService
+        private readonly _accessibilityService: IAccessibilityService,
+        @IHostService private readonly _hostService: IHostService,
+        @ILifecycleService private readonly _lifecycleService: ILifecycleService,
+        @ILogService private readonly _logService: ILogService,
+        @ITelemetryService private readonly _telemetryService: ITelemetryService
     ) {
-      return;
-    }
-    const colorMap = TokenizationRegistry.getColorMap();
-    await input.webview.postMessage({
-      type: "releaseNotesTokenization",
-      documentId: document.documentId,
-      value: colorMap ? generateTokensCSSForColorMap(colorMap) : "",
-      codeBlocks,
-    });
-  }
+        super();
 
-  private getBase(useCurrentFile: boolean) {
-    if (useCurrentFile) {
-      const currentFileUri = this._codeEditorService
-        .getActiveCodeEditor()
-        ?.getModel()?.uri;
-      if (currentFileUri) {
-        return Promise.resolve(dirname(currentFileUri));
-      }
-    }
-    return Promise.resolve(URI.parse("https://code.visualstudio.com/raw"));
-  }
-
-  public async show(
-    version: string,
-    useCurrentFile: boolean,
-    source: ReleaseNotesSource = "other",
-  ): Promise<boolean> {
-    const context: { tryouts?: ReleaseNotesTryouts } = {};
-    const telemetry = useCurrentFile
-      ? undefined
-      : this._instantiationService.createInstance(
-          ReleaseNotesTelemetry,
-          version,
-          this._productService.quality,
-          source,
-          {
-            now: () => performance.now(),
-            getTryout: (index) => context.tryouts?.getTelemetryState(index),
-          },
+        this._register(
+            TokenizationRegistry.onDidChange(() => {
+                this.updateTokenization().catch(onUnexpectedError);
+            })
         );
-    try {
-      const result = await this.showContent(
-        version,
-        useCurrentFile,
-        telemetry,
-        context,
-      );
-      telemetry?.opened(result ? "rendered" : "superseded");
-      if (!result) {
-        telemetry?.dispose();
-      }
-      return result;
-    } catch (error) {
-      telemetry?.opened("failed");
-      telemetry?.dispose();
-      throw error;
+
+        this._register(_configurationService.onDidChangeConfiguration((e) => this.onDidChangeConfiguration(e)));
+        this._register(
+            _webviewWorkbenchService.onDidChangeActiveWebviewEditor((e) => this.onDidChangeActiveWebviewEditor(e))
+        );
+        this._simpleSettingRenderer = this._instantiationService.createInstance(SimpleSettingRenderer);
     }
-  }
 
-  private async showContent(
-    version: string,
-    useCurrentFile: boolean,
-    telemetry: ReleaseNotesTelemetry | undefined,
-    context: { tryouts?: ReleaseNotesTryouts },
-  ): Promise<boolean> {
-    const request = ++this._showRequest;
-    this._pendingDocument.clear();
-    const releaseNotes = await this.loadReleaseNotes(version, useCurrentFile);
-    if (telemetry) {
-      telemetry.metadata.notesRevision = releaseNotes.revision;
-      telemetry.failureStage = "render";
-    }
-    const base = await this.getBase(useCurrentFile);
-    if (request !== this._showRequest || this._store.isDisposed) {
-      return false;
-    }
-    const tryouts =
-      this._instantiationService.createInstance(ReleaseNotesTryouts);
-    context.tryouts = tryouts;
-    this._pendingDocument.value = tryouts;
-    const codeBlocks: IReleaseNotesCodeBlock[] = [];
-    let html: string;
-    try {
-      html = await this.renderBody(
-        {
-          text: releaseNotes.text,
-          base,
-          mediaBaseUrl: useCurrentFile
-            ? undefined
-            : "https://code.visualstudio.com/assets/updates/",
-          isPreview: useCurrentFile,
-        },
-        tryouts,
-        codeBlocks,
-        telemetry,
-      );
-    } catch (error) {
-      if (this._pendingDocument.value === tryouts) {
-        this._pendingDocument.clear();
-      }
-      throw error;
-    }
-    if (
-      request !== this._showRequest ||
-      this._pendingDocument.value !== tryouts
-    ) {
-      if (this._pendingDocument.value === tryouts) {
-        this._pendingDocument.clear();
-      }
-      return false;
-    }
-    const title = nls.localize(
-      "releaseNotesInputName",
-      "Release Notes: {0}",
-      version,
-    );
-
-    const activeEditorPane = this._editorService.activeEditorPane;
-    const reuseWebview = !!this._currentReleaseNotes;
-    if (this._currentReleaseNotes) {
-      this._currentReleaseNotes.setWebviewTitle(title);
-    } else {
-      this._currentReleaseNotes = this._webviewWorkbenchService.openWebview(
-        {
-          title,
-          options: {
-            tryRestoreScrollPosition: true,
-            enableFindWidget: true,
-            disableServiceWorker: !useCurrentFile,
-            allowFullscreen: true,
-          },
-          contentOptions: {
-            localResourceRoots: useCurrentFile ? [base] : [],
-            allowScripts: true,
-          },
-          extension: undefined,
-        },
-        "releaseNotes",
-        title,
-        Codicon.vscode,
-        { group: ACTIVE_GROUP, preserveFocus: false },
-      );
-
-      const input = this._currentReleaseNotes;
-      const disposables = new DisposableStore();
-      this._webviewDisposables.value = disposables;
-
-      const onDispose = () => {
-        if (this._currentReleaseNotes === input) {
-          this._telemetryDocument.value?.tracker.finish("closed");
-          this._telemetryDocument.clear();
-          this._showRequest++;
-          this._currentReleaseNotes = undefined;
-          this._codeBlocks = [];
-          this._currentDocument.clear();
-          this._pendingDocument.clear();
-          this._webviewDisposables.clear();
-        }
-      };
-      disposables.add(Event.once(input.webview.onDidDispose)(onDispose));
-      disposables.add(Event.once(input.onWillDispose)(onDispose));
-
-      disposables.add(
-        input.webview.onDidClickLink((uri) =>
-          this.onDidClickLink(URI.parse(uri)).catch(onUnexpectedError),
-        ),
-      );
-
-      disposables.add(
-        input.webview.onMessage((e) => {
-          const message: unknown = e.message;
-          if (!isMessageRecord(message)) return;
-          if (
-            this._currentReleaseNotes !== input ||
-            message.documentId !== this._currentDocument.value?.documentId
-          ) {
+    private async updateTokenization(): Promise<void> {
+        const input = this._currentReleaseNotes;
+        const document = this._currentDocument.value;
+        if (!input || !document) {
             return;
-          }
-          if (message.type === "releaseNotesReady") {
-            this._telemetryDocument.value?.tracker.waitForPresentation();
-            if (this._telemetryDocument.value) {
-              void input.webview.postMessage({
-                type: "releaseNotesTelemetryMeasure",
-                documentId: message.documentId,
-              });
-            }
-            this.updateCheckboxWebview();
-            this.updateTokenization().catch(onUnexpectedError);
-          } else if (message.type === "showReleaseNotes") {
-            if (typeof message.value === "boolean") {
-              this._telemetryDocument.value?.tracker.checkbox(message.value);
-              this._configurationService
-                .updateValue("update.showReleaseNotes", message.value)
-                ?.catch(onUnexpectedError);
-            }
-          } else if (message.type === "clickSetting") {
-            const value = message.value;
-            if (
-              !isMessageRecord(value) ||
-              typeof value.uri !== "string" ||
-              typeof value.x !== "number" ||
-              typeof value.y !== "number"
-            )
-              return;
-            if (
-              this._telemetryDocument.value &&
-              !this._telemetryDocument.value.tracker.setting(
-                value.uri,
-                value.index,
-              )
-            ) {
-              this._logService.warn(
-                "[ReleaseNotes] Rejected invalid setting engagement occurrence",
-              );
-            }
-            const x = input.webview.container.offsetLeft + value.x;
-            const y = input.webview.container.offsetTop + value.y;
-            this._simpleSettingRenderer
-              .updateSetting(URI.parse(value.uri), x, y)
-              ?.catch(onUnexpectedError);
-          } else if (
-            typeof message.type === "string" &&
-            message.type.startsWith("releaseNotesTelemetry")
-          ) {
-            if (
-              this._telemetryDocument.value &&
-              !this._telemetryDocument.value.tracker.receive(message)
-            ) {
-              this._logService.warn(
-                "[ReleaseNotes] Rejected invalid engagement message",
-              );
-            }
-            this._telemetryDocument.value?.refresh();
-          }
-        }),
-      );
-
-      let accessibilityHintAnnounced = false;
-      const hint = disposables.add(
-        new RunOnceScheduler(() => {
-          if (
-            !accessibilityHintAnnounced &&
-            input.webview.isFocused &&
-            this._accessibilityService.isScreenReaderOptimized() &&
-            this._configurationService.getValue(
-              AccessibilityVerbositySettingId.ReleaseNotes,
-            )
-          ) {
-            const keybinding = this._keybindingService
-              .lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)
-              ?.getAriaLabel();
-            if (keybinding) {
-              accessibilityHintAnnounced = true;
-              status(
-                nls.localize(
-                  "releaseNotes.accessibilityHint",
-                  "Press {0} for release notes accessibility help.",
-                  keybinding,
-                ),
-              );
-            }
-          }
-        }, 1000),
-      );
-      disposables.add(input.webview.onDidFocus(() => hint.schedule()));
-      disposables.add(input.webview.onDidBlur(() => hint.cancel()));
-      hint.schedule();
-    }
-
-    const input = this._currentReleaseNotes;
-    this._telemetryDocument.value?.tracker.finish("replaced");
-    this._telemetryDocument.clear();
-    this._currentDocument.value = this._pendingDocument.clearAndLeak();
-    this._codeBlocks = codeBlocks;
-    if (telemetry) {
-      this.attachTelemetry(input, telemetry);
-      tryouts.onInteraction = (index, action, runId) =>
-        telemetry.tryout(index, action, runId);
-    }
-    tryouts.attach(
-      input.webview,
-      () =>
-        this._currentReleaseNotes === input &&
-        this._editorService.activeEditor === input &&
-        getWindow(input.webview.container).document.hasFocus(),
-    );
-    input.webview.setHtml(html);
-    if (reuseWebview) {
-      this._webviewWorkbenchService.revealWebview(
-        input,
-        activeEditorPane
-          ? activeEditorPane.group
-          : this._editorGroupService.activeGroup,
-        false,
-      );
-    }
-    return true;
-  }
-
-  private attachTelemetry(
-    input: WebviewInput,
-    telemetry: ReleaseNotesTelemetry,
-  ): void {
-    const store = new DisposableStore();
-    store.add(telemetry);
-    const scheduler = store.add(new RunOnceScheduler(() => refresh(), 250));
-    let wasVisible = false;
-    const refresh = () => {
-      const targetWindow = getWindow(input.webview.container);
-      const bounds = input.webview.container.getBoundingClientRect();
-      const visible =
-        this._editorService.visibleEditorPanes.some(
-          (pane) => pane.input === input,
-        ) &&
-        targetWindow.document.visibilityState === "visible" &&
-        targetWindow.document.hasFocus() &&
-        bounds.width > 0 &&
-        bounds.height > 0 &&
-        bounds.bottom > 0 &&
-        bounds.right > 0 &&
-        bounds.top < targetWindow.innerHeight &&
-        bounds.left < targetWindow.innerWidth;
-      const active =
-        this._editorService.activeEditor === input &&
-        (input.webview.isFocused ||
-          input.webview.container.contains(
-            targetWindow.document.activeElement,
-          ));
-      if (visible && !wasVisible) {
-        telemetry.waitForPresentation();
-      }
-      telemetry.setVisibility(visible, active);
-      if (visible && !wasVisible) {
-        void input.webview.postMessage({
-          type: "releaseNotesTelemetryMeasure",
-          documentId: this._currentDocument.value?.documentId,
+        }
+        const request = ++this._tokenizationRequest;
+        const codeBlocks = await Promise.all(
+            this._codeBlocks.map(async (block) => {
+                const languageId = block.language
+                    ? (this._languageService.getLanguageIdByLanguageName(block.language) ??
+                      this._languageService.getLanguageIdByLanguageName(
+                          block.language.split(/\s+|:|,|(?!^)\{|\?]/, 1)[0]
+                      ))
+                    : null;
+                const html =
+                    block.language === undefined
+                        ? escape(block.text)
+                        : await tokenizeToString(this._languageService, block.text, languageId);
+                return { id: block.id, html: html.replace(/\n$/, '') + '\n' };
+            })
+        );
+        if (
+            request !== this._tokenizationRequest ||
+            this._currentDocument.value !== document ||
+            this._store.isDisposed
+        ) {
+            return;
+        }
+        const colorMap = TokenizationRegistry.getColorMap();
+        await input.webview.postMessage({
+            type: 'releaseNotesTokenization',
+            documentId: document.documentId,
+            value: colorMap ? generateTokensCSSForColorMap(colorMap) : '',
+            codeBlocks
         });
-      }
-      wasVisible = visible;
-      if (telemetry.isTracking) {
-        scheduler.schedule();
-      } else {
-        scheduler.cancel();
-      }
-    };
-    this._telemetryDocument.value = {
-      tracker: telemetry,
-      refresh,
-      dispose: () => store.dispose(),
-    };
-    store.add(this._editorService.onDidActiveEditorChange(refresh));
-    store.add(this._editorService.onDidVisibleEditorsChange(refresh));
-    store.add(this._hostService.onDidChangeFocus(refresh));
-    store.add(this._hostService.onDidChangeActiveWindow(refresh));
-    store.add(input.webview.onDidFocus(refresh));
-    store.add(input.webview.onDidBlur(refresh));
-    store.add(this._configurationService.onDidChangeConfiguration(refresh));
-    store.add(
-      this._lifecycleService.onWillShutdown(() => telemetry.finish("shutdown")),
-    );
-    const targetWindow = getWindow(input.webview.container);
-    store.add(
-      addDisposableListener(targetWindow.document, "visibilitychange", refresh),
-    );
-    for (const type of ["keydown", "pointerdown", "wheel"]) {
-      store.add(
-        addDisposableListener(input.webview.container, type, (event) => {
-          if (event.isTrusted) {
-            telemetry.activity();
-          }
-        }),
-      );
-    }
-    refresh();
-  }
-
-  private async loadReleaseNotes(
-    version: string,
-    useCurrentFile: boolean,
-  ): Promise<{ text: string; revision: string }> {
-    const match = /^(\d+\.\d+)\./.exec(version);
-    if (!match) {
-      throw new Error("not found");
     }
 
-    const versionLabel = match[1].replace(/\./g, "_");
-    const baseUrl = "https://code.visualstudio.com/raw";
-    const url = `${baseUrl}/v${versionLabel}.md`;
-    const unassigned = nls.localize("unassigned", "unassigned");
-
-    const escapeMdHtml = (text: string): string => {
-      return escape(text).replace(/\\/g, "\\\\");
-    };
-
-    const patchKeybindings = (text: string): string => {
-      const kb = (match: string, kb: string) => {
-        const keybinding = this._keybindingService.lookupKeybinding(kb);
-
-        if (!keybinding) {
-          return kb;
-        }
-
-        return keybinding.getLabel() || kb;
-      };
-
-      const kbstyle = (match: string, kb: string) => {
-        const modifierLabel = getStandaloneModifierLabel(kb, OS);
-        if (modifierLabel) {
-          return modifierLabel;
-        }
-
-        const keybinding = KeybindingParser.parseKeybinding(kb);
-
-        if (!keybinding) {
-          return unassigned;
-        }
-
-        const resolvedKeybindings =
-          this._keybindingService.resolveKeybinding(keybinding);
-
-        if (resolvedKeybindings.length === 0) {
-          return unassigned;
-        }
-
-        return resolvedKeybindings[0].getLabel() || unassigned;
-      };
-
-      const kbCode = (match: string, binding: string) => {
-        const resolved = kb(match, binding);
-        return resolved
-          ? `<code title="${binding}">${escapeMdHtml(resolved)}</code>`
-          : resolved;
-      };
-
-      const kbstyleCode = (match: string, binding: string) => {
-        const resolved = kbstyle(match, binding);
-        return resolved
-          ? `<code title="${binding}">${escapeMdHtml(resolved)}</code>`
-          : resolved;
-      };
-
-      return text
-        .replace(/`kb\(([a-z.\d-]+)\)`/gi, kbCode)
-        .replace(/`kbstyle\(([^)]+)\)`/gi, kbstyleCode)
-        .replace(/kb\(([a-z.\d-]+)\)/gi, (match, binding: string) =>
-          escapeMarkdownSyntaxTokens(kb(match, binding)),
-        )
-        .replace(/kbstyle\(([^)]+)\)/gi, (match, binding: string) =>
-          escapeMarkdownSyntaxTokens(kbstyle(match, binding)),
-        );
-    };
-
-    const fetchReleaseNotes = async () => {
-      let text;
-      try {
+    private getBase(useCurrentFile: boolean) {
         if (useCurrentFile) {
-          const file = this._codeEditorService
-            .getActiveCodeEditor()
-            ?.getModel()
-            ?.getValue();
-          text = file ? file.substring(file.indexOf("#")) : undefined;
-        } else {
-          text = await asTextOrError(
-            await this._requestService.request(
-              { url, callSite: "releaseNotesEditor.fetchReleaseNotes" },
-              CancellationToken.None,
-            ),
-          );
+            const currentFileUri = this._codeEditorService.getActiveCodeEditor()?.getModel()?.uri;
+            if (currentFileUri) {
+                return Promise.resolve(dirname(currentFileUri));
+            }
         }
-      } catch {
-        throw new Error("Failed to fetch release notes");
-      }
-
-      if (!text || (!/^#\s/.test(text) && !useCurrentFile)) {
-        // release notes always starts with `#` followed by whitespace, except when using the current file
-        throw new Error("Invalid release notes");
-      }
-
-      const revision = useCurrentFile
-        ? ""
-        : encodeHex(
-            VSBuffer.wrap(
-              new Uint8Array(
-                await crypto.subtle.digest(
-                  "SHA-256",
-                  new TextEncoder().encode(text),
-                ),
-              ),
-            ),
-          );
-      return { text: patchKeybindings(text), revision };
-    };
-
-    // Don't cache the current file
-    if (useCurrentFile) {
-      return fetchReleaseNotes();
-    }
-    if (!this._releaseNotesCache.has(version)) {
-      this._releaseNotesCache.set(
-        version,
-        (async () => {
-          try {
-            return await fetchReleaseNotes();
-          } catch (err) {
-            this._releaseNotesCache.delete(version);
-            throw err;
-          }
-        })(),
-      );
+        return Promise.resolve(URI.parse('https://code.visualstudio.com/raw'));
     }
 
-    return this._releaseNotesCache.get(version)!;
-  }
-
-  private async onDidClickLink(uri: URI) {
-    if (uri.scheme === Schemas.codeSetting) {
-      // handled in receive message
-    } else if (
-      uri.scheme === Schemas.command &&
-      uri.path === RUN_ONBOARDING_TRYOUT_COMMAND_ID
-    ) {
-      await this._currentDocument.value?.openLink(uri);
-    } else {
-      const updated = await this.addGAParameters(uri, "ReleaseNotes");
-      await this._openerService.open(updated, {
-        allowCommands: [
-          "workbench.action.openSettings",
-          "summarize.release.notes",
-          RUN_ONBOARDING_TRYOUT_COMMAND_ID,
-        ],
-      });
+    public async show(
+        version: string,
+        useCurrentFile: boolean,
+        source: ReleaseNotesSource = 'other'
+    ): Promise<boolean> {
+        const context: { tryouts?: ReleaseNotesTryouts } = {};
+        const telemetry = useCurrentFile
+            ? undefined
+            : this._instantiationService.createInstance(
+                  ReleaseNotesTelemetry,
+                  version,
+                  this._productService.quality,
+                  source,
+                  { now: () => performance.now(), getTryout: (index) => context.tryouts?.getTelemetryState(index) }
+              );
+        try {
+            const result = await this.showContent(version, useCurrentFile, telemetry, context);
+            telemetry?.opened(result ? 'rendered' : 'superseded');
+            if (!result) {
+                telemetry?.dispose();
+            }
+            return result;
+        } catch (error) {
+            telemetry?.opened('failed');
+            telemetry?.dispose();
+            throw error;
+        }
     }
-  }
 
-  private addGAParameters(
-    uri: URI,
-    origin: string,
-    experiment = "1",
-  ): Promise<URI> {
-    if (
-      supportsTelemetry(this._productService, this._environmentService) &&
-      getTelemetryLevel(this._configurationService) === TelemetryLevel.USAGE
-    ) {
-      if (uri.scheme === "https" && uri.authority === "code.visualstudio.com") {
-        return Promise.resolve(
-          uri.with({
-            query: `${uri.query ? uri.query + "&" : ""}utm_source=VsCode&utm_medium=${encodeURIComponent(origin)}&utm_content=${encodeURIComponent(experiment)}`,
-          }),
-        );
-      }
-    }
-    return Promise.resolve(uri);
-  }
-
-  private async renderBody(
-    fileContent: {
-      text: string;
-      base: URI;
-      mediaBaseUrl?: string;
-      isPreview: boolean;
-    },
-    tryouts: ReleaseNotesTryouts,
-    codeBlocks: IReleaseNotesCodeBlock[],
-    telemetry?: ReleaseNotesTelemetry,
-  ) {
-    const nonce = generateUuid();
-
-    const supported = !isWeb && !this._environmentService.isSessionsWindow;
-    const preference = this._configurationService.inspect<boolean>(
-      highlightsVideoSetting,
-    );
-    const processedContent = await renderReleaseNotesMarkdown(
-      fileContent.text,
-      this._extensionService,
-      this._languageService,
-      this._simpleSettingRenderer,
-      this._productService.quality,
-      tryouts,
-      codeBlocks,
-      telemetry,
-      fileContent.mediaBaseUrl,
-      {
-        enabled:
-          supported &&
-          this._configurationService.getValue<boolean>(
-            highlightsVideoSetting,
-          ) === true,
-        onDidResolve: (available) => {
-          if (
-            available &&
-            supported &&
-            !fileContent.isPreview &&
-            !isConfigured(preference) &&
-            preference.policyValue === undefined &&
-            preference.memoryValue === undefined
-          ) {
-            logSettingExperimentTrigger(
-              this._telemetryService,
-              highlightsVideoSetting,
+    private async showContent(
+        version: string,
+        useCurrentFile: boolean,
+        telemetry: ReleaseNotesTelemetry | undefined,
+        context: { tryouts?: ReleaseNotesTryouts }
+    ): Promise<boolean> {
+        const request = ++this._showRequest;
+        this._pendingDocument.clear();
+        const releaseNotes = await this.loadReleaseNotes(version, useCurrentFile);
+        if (telemetry) {
+            telemetry.metadata.notesRevision = releaseNotes.revision;
+            telemetry.failureStage = 'render';
+        }
+        const base = await this.getBase(useCurrentFile);
+        if (request !== this._showRequest || this._store.isDisposed) {
+            return false;
+        }
+        const tryouts = this._instantiationService.createInstance(ReleaseNotesTryouts);
+        context.tryouts = tryouts;
+        this._pendingDocument.value = tryouts;
+        const codeBlocks: IReleaseNotesCodeBlock[] = [];
+        let html: string;
+        try {
+            html = await this.renderBody(
+                {
+                    text: releaseNotes.text,
+                    base,
+                    mediaBaseUrl: useCurrentFile ? undefined : 'https://code.visualstudio.com/assets/updates/',
+                    isPreview: useCurrentFile
+                },
+                tryouts,
+                codeBlocks,
+                telemetry
             );
-          }
-        },
-        onInvalid: () =>
-          this._logService.warn(
-            "[ReleaseNotes] Invalid highlights video candidate",
-          ),
-      },
-    );
+        } catch (error) {
+            if (this._pendingDocument.value === tryouts) {
+                this._pendingDocument.clear();
+            }
+            throw error;
+        }
+        if (request !== this._showRequest || this._pendingDocument.value !== tryouts) {
+            if (this._pendingDocument.value === tryouts) {
+                this._pendingDocument.clear();
+            }
+            return false;
+        }
+        const title = nls.localize('releaseNotesInputName', 'Release Notes: {0}', version);
 
-    const colorMap = TokenizationRegistry.getColorMap();
-    const css = colorMap ? generateTokensCSSForColorMap(colorMap) : "";
-    const showReleaseNotes = Boolean(
-      this._configurationService.getValue<boolean>("update.showReleaseNotes"),
-    );
+        const activeEditorPane = this._editorService.activeEditorPane;
+        const reuseWebview = !!this._currentReleaseNotes;
+        if (this._currentReleaseNotes) {
+            this._currentReleaseNotes.setWebviewTitle(title);
+        } else {
+            this._currentReleaseNotes = this._webviewWorkbenchService.openWebview(
+                {
+                    title,
+                    options: {
+                        tryRestoreScrollPosition: true,
+                        enableFindWidget: true,
+                        disableServiceWorker: !useCurrentFile,
+                        allowFullscreen: true
+                    },
+                    contentOptions: { localResourceRoots: useCurrentFile ? [base] : [], allowScripts: true },
+                    extension: undefined
+                },
+                'releaseNotes',
+                title,
+                Codicon.vscode,
+                { group: ACTIVE_GROUP, preserveFocus: false }
+            );
 
-    return `<!DOCTYPE html>
+            const input = this._currentReleaseNotes;
+            const disposables = new DisposableStore();
+            this._webviewDisposables.value = disposables;
+
+            const onDispose = () => {
+                if (this._currentReleaseNotes === input) {
+                    this._telemetryDocument.value?.tracker.finish('closed');
+                    this._telemetryDocument.clear();
+                    this._showRequest++;
+                    this._currentReleaseNotes = undefined;
+                    this._codeBlocks = [];
+                    this._currentDocument.clear();
+                    this._pendingDocument.clear();
+                    this._webviewDisposables.clear();
+                }
+            };
+            disposables.add(Event.once(input.webview.onDidDispose)(onDispose));
+            disposables.add(Event.once(input.onWillDispose)(onDispose));
+
+            disposables.add(
+                input.webview.onDidClickLink((uri) => this.onDidClickLink(URI.parse(uri)).catch(onUnexpectedError))
+            );
+
+            disposables.add(
+                input.webview.onMessage((e) => {
+                    const message: unknown = e.message;
+                    if (!isMessageRecord(message)) return;
+                    if (
+                        this._currentReleaseNotes !== input ||
+                        message.documentId !== this._currentDocument.value?.documentId
+                    ) {
+                        return;
+                    }
+                    if (message.type === 'releaseNotesReady') {
+                        this._telemetryDocument.value?.tracker.waitForPresentation();
+                        if (this._telemetryDocument.value) {
+                            void input.webview.postMessage({
+                                type: 'releaseNotesTelemetryMeasure',
+                                documentId: message.documentId
+                            });
+                        }
+                        this.updateCheckboxWebview();
+                        this.updateTokenization().catch(onUnexpectedError);
+                    } else if (message.type === 'showReleaseNotes') {
+                        if (typeof message.value === 'boolean') {
+                            this._telemetryDocument.value?.tracker.checkbox(message.value);
+                            this._configurationService
+                                .updateValue('update.showReleaseNotes', message.value)
+                                ?.catch(onUnexpectedError);
+                        }
+                    } else if (message.type === 'clickSetting') {
+                        const value = message.value;
+                        if (
+                            !isMessageRecord(value) ||
+                            typeof value.uri !== 'string' ||
+                            typeof value.x !== 'number' ||
+                            typeof value.y !== 'number'
+                        )
+                            return;
+                        if (
+                            this._telemetryDocument.value &&
+                            !this._telemetryDocument.value.tracker.setting(value.uri, value.index)
+                        ) {
+                            this._logService.warn('[ReleaseNotes] Rejected invalid setting engagement occurrence');
+                        }
+                        const x = input.webview.container.offsetLeft + value.x;
+                        const y = input.webview.container.offsetTop + value.y;
+                        this._simpleSettingRenderer.updateSetting(URI.parse(value.uri), x, y)?.catch(onUnexpectedError);
+                    } else if (typeof message.type === 'string' && message.type.startsWith('releaseNotesTelemetry')) {
+                        if (this._telemetryDocument.value && !this._telemetryDocument.value.tracker.receive(message)) {
+                            this._logService.warn('[ReleaseNotes] Rejected invalid engagement message');
+                        }
+                        this._telemetryDocument.value?.refresh();
+                    }
+                })
+            );
+
+            let accessibilityHintAnnounced = false;
+            const hint = disposables.add(
+                new RunOnceScheduler(() => {
+                    if (
+                        !accessibilityHintAnnounced &&
+                        input.webview.isFocused &&
+                        this._accessibilityService.isScreenReaderOptimized() &&
+                        this._configurationService.getValue(AccessibilityVerbositySettingId.ReleaseNotes)
+                    ) {
+                        const keybinding = this._keybindingService
+                            .lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)
+                            ?.getAriaLabel();
+                        if (keybinding) {
+                            accessibilityHintAnnounced = true;
+                            status(
+                                nls.localize(
+                                    'releaseNotes.accessibilityHint',
+                                    'Press {0} for release notes accessibility help.',
+                                    keybinding
+                                )
+                            );
+                        }
+                    }
+                }, 1000)
+            );
+            disposables.add(input.webview.onDidFocus(() => hint.schedule()));
+            disposables.add(input.webview.onDidBlur(() => hint.cancel()));
+            hint.schedule();
+        }
+
+        const input = this._currentReleaseNotes;
+        this._telemetryDocument.value?.tracker.finish('replaced');
+        this._telemetryDocument.clear();
+        this._currentDocument.value = this._pendingDocument.clearAndLeak();
+        this._codeBlocks = codeBlocks;
+        if (telemetry) {
+            this.attachTelemetry(input, telemetry);
+            tryouts.onInteraction = (index, action, runId) => telemetry.tryout(index, action, runId);
+        }
+        tryouts.attach(
+            input.webview,
+            () =>
+                this._currentReleaseNotes === input &&
+                this._editorService.activeEditor === input &&
+                getWindow(input.webview.container).document.hasFocus()
+        );
+        input.webview.setHtml(html);
+        if (reuseWebview) {
+            this._webviewWorkbenchService.revealWebview(
+                input,
+                activeEditorPane ? activeEditorPane.group : this._editorGroupService.activeGroup,
+                false
+            );
+        }
+        return true;
+    }
+
+    private attachTelemetry(input: WebviewInput, telemetry: ReleaseNotesTelemetry): void {
+        const store = new DisposableStore();
+        store.add(telemetry);
+        const scheduler = store.add(new RunOnceScheduler(() => refresh(), 250));
+        let wasVisible = false;
+        const refresh = () => {
+            const targetWindow = getWindow(input.webview.container);
+            const bounds = input.webview.container.getBoundingClientRect();
+            const visible =
+                this._editorService.visibleEditorPanes.some((pane) => pane.input === input) &&
+                targetWindow.document.visibilityState === 'visible' &&
+                targetWindow.document.hasFocus() &&
+                bounds.width > 0 &&
+                bounds.height > 0 &&
+                bounds.bottom > 0 &&
+                bounds.right > 0 &&
+                bounds.top < targetWindow.innerHeight &&
+                bounds.left < targetWindow.innerWidth;
+            const active =
+                this._editorService.activeEditor === input &&
+                (input.webview.isFocused || input.webview.container.contains(targetWindow.document.activeElement));
+            if (visible && !wasVisible) {
+                telemetry.waitForPresentation();
+            }
+            telemetry.setVisibility(visible, active);
+            if (visible && !wasVisible) {
+                void input.webview.postMessage({
+                    type: 'releaseNotesTelemetryMeasure',
+                    documentId: this._currentDocument.value?.documentId
+                });
+            }
+            wasVisible = visible;
+            if (telemetry.isTracking) {
+                scheduler.schedule();
+            } else {
+                scheduler.cancel();
+            }
+        };
+        this._telemetryDocument.value = { tracker: telemetry, refresh, dispose: () => store.dispose() };
+        store.add(this._editorService.onDidActiveEditorChange(refresh));
+        store.add(this._editorService.onDidVisibleEditorsChange(refresh));
+        store.add(this._hostService.onDidChangeFocus(refresh));
+        store.add(this._hostService.onDidChangeActiveWindow(refresh));
+        store.add(input.webview.onDidFocus(refresh));
+        store.add(input.webview.onDidBlur(refresh));
+        store.add(this._configurationService.onDidChangeConfiguration(refresh));
+        store.add(this._lifecycleService.onWillShutdown(() => telemetry.finish('shutdown')));
+        const targetWindow = getWindow(input.webview.container);
+        store.add(addDisposableListener(targetWindow.document, 'visibilitychange', refresh));
+        for (const type of ['keydown', 'pointerdown', 'wheel']) {
+            store.add(
+                addDisposableListener(input.webview.container, type, (event) => {
+                    if (event.isTrusted) {
+                        telemetry.activity();
+                    }
+                })
+            );
+        }
+        refresh();
+    }
+
+    private async loadReleaseNotes(
+        version: string,
+        useCurrentFile: boolean
+    ): Promise<{ text: string; revision: string }> {
+        const match = /^(\d+\.\d+)\./.exec(version);
+        if (!match) {
+            throw new Error('not found');
+        }
+
+        const versionLabel = match[1].replace(/\./g, '_');
+        const baseUrl = 'https://code.visualstudio.com/raw';
+        const url = `${baseUrl}/v${versionLabel}.md`;
+        const unassigned = nls.localize('unassigned', 'unassigned');
+
+        const escapeMdHtml = (text: string): string => {
+            return escape(text).replace(/\\/g, '\\\\');
+        };
+
+        const patchKeybindings = (text: string): string => {
+            const kb = (match: string, kb: string) => {
+                const keybinding = this._keybindingService.lookupKeybinding(kb);
+
+                if (!keybinding) {
+                    return kb;
+                }
+
+                return keybinding.getLabel() || kb;
+            };
+
+            const kbstyle = (match: string, kb: string) => {
+                const modifierLabel = getStandaloneModifierLabel(kb, OS);
+                if (modifierLabel) {
+                    return modifierLabel;
+                }
+
+                const keybinding = KeybindingParser.parseKeybinding(kb);
+
+                if (!keybinding) {
+                    return unassigned;
+                }
+
+                const resolvedKeybindings = this._keybindingService.resolveKeybinding(keybinding);
+
+                if (resolvedKeybindings.length === 0) {
+                    return unassigned;
+                }
+
+                return resolvedKeybindings[0].getLabel() || unassigned;
+            };
+
+            const kbCode = (match: string, binding: string) => {
+                const resolved = kb(match, binding);
+                return resolved ? `<code title="${binding}">${escapeMdHtml(resolved)}</code>` : resolved;
+            };
+
+            const kbstyleCode = (match: string, binding: string) => {
+                const resolved = kbstyle(match, binding);
+                return resolved ? `<code title="${binding}">${escapeMdHtml(resolved)}</code>` : resolved;
+            };
+
+            return text
+                .replace(/`kb\(([a-z.\d-]+)\)`/gi, kbCode)
+                .replace(/`kbstyle\(([^)]+)\)`/gi, kbstyleCode)
+                .replace(/kb\(([a-z.\d-]+)\)/gi, (match, binding: string) =>
+                    escapeMarkdownSyntaxTokens(kb(match, binding))
+                )
+                .replace(/kbstyle\(([^)]+)\)/gi, (match, binding: string) =>
+                    escapeMarkdownSyntaxTokens(kbstyle(match, binding))
+                );
+        };
+
+        const fetchReleaseNotes = async () => {
+            let text;
+            try {
+                if (useCurrentFile) {
+                    const file = this._codeEditorService.getActiveCodeEditor()?.getModel()?.getValue();
+                    text = file ? file.substring(file.indexOf('#')) : undefined;
+                } else {
+                    text = await asTextOrError(
+                        await this._requestService.request(
+                            { url, callSite: 'releaseNotesEditor.fetchReleaseNotes' },
+                            CancellationToken.None
+                        )
+                    );
+                }
+            } catch {
+                throw new Error('Failed to fetch release notes');
+            }
+
+            if (!text || (!/^#\s/.test(text) && !useCurrentFile)) {
+                // release notes always starts with `#` followed by whitespace, except when using the current file
+                throw new Error('Invalid release notes');
+            }
+
+            const revision = useCurrentFile
+                ? ''
+                : encodeHex(
+                      VSBuffer.wrap(
+                          new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))
+                      )
+                  );
+            return { text: patchKeybindings(text), revision };
+        };
+
+        // Don't cache the current file
+        if (useCurrentFile) {
+            return fetchReleaseNotes();
+        }
+        if (!this._releaseNotesCache.has(version)) {
+            this._releaseNotesCache.set(
+                version,
+                (async () => {
+                    try {
+                        return await fetchReleaseNotes();
+                    } catch (err) {
+                        this._releaseNotesCache.delete(version);
+                        throw err;
+                    }
+                })()
+            );
+        }
+
+        return this._releaseNotesCache.get(version)!;
+    }
+
+    private async onDidClickLink(uri: URI) {
+        if (uri.scheme === Schemas.codeSetting) {
+            // handled in receive message
+        } else if (uri.scheme === Schemas.command && uri.path === RUN_ONBOARDING_TRYOUT_COMMAND_ID) {
+            await this._currentDocument.value?.openLink(uri);
+        } else {
+            const updated = await this.addGAParameters(uri, 'ReleaseNotes');
+            await this._openerService.open(updated, {
+                allowCommands: [
+                    'workbench.action.openSettings',
+                    'summarize.release.notes',
+                    RUN_ONBOARDING_TRYOUT_COMMAND_ID
+                ]
+            });
+        }
+    }
+
+    private addGAParameters(uri: URI, origin: string, experiment = '1'): Promise<URI> {
+        if (
+            supportsTelemetry(this._productService, this._environmentService) &&
+            getTelemetryLevel(this._configurationService) === TelemetryLevel.USAGE
+        ) {
+            if (uri.scheme === 'https' && uri.authority === 'code.visualstudio.com') {
+                return Promise.resolve(
+                    uri.with({
+                        query: `${uri.query ? uri.query + '&' : ''}utm_source=VsCode&utm_medium=${encodeURIComponent(origin)}&utm_content=${encodeURIComponent(experiment)}`
+                    })
+                );
+            }
+        }
+        return Promise.resolve(uri);
+    }
+
+    private async renderBody(
+        fileContent: { text: string; base: URI; mediaBaseUrl?: string; isPreview: boolean },
+        tryouts: ReleaseNotesTryouts,
+        codeBlocks: IReleaseNotesCodeBlock[],
+        telemetry?: ReleaseNotesTelemetry
+    ) {
+        const nonce = generateUuid();
+
+        const supported = !isWeb && !this._environmentService.isSessionsWindow;
+        const preference = this._configurationService.inspect<boolean>(highlightsVideoSetting);
+        const processedContent = await renderReleaseNotesMarkdown(
+            fileContent.text,
+            this._extensionService,
+            this._languageService,
+            this._simpleSettingRenderer,
+            this._productService.quality,
+            tryouts,
+            codeBlocks,
+            telemetry,
+            fileContent.mediaBaseUrl,
+            {
+                enabled: supported && this._configurationService.getValue<boolean>(highlightsVideoSetting) === true,
+                onDidResolve: (available) => {
+                    if (
+                        available &&
+                        supported &&
+                        !fileContent.isPreview &&
+                        !isConfigured(preference) &&
+                        preference.policyValue === undefined &&
+                        preference.memoryValue === undefined
+                    ) {
+                        logSettingExperimentTrigger(this._telemetryService, highlightsVideoSetting);
+                    }
+                },
+                onInvalid: () => this._logService.warn('[ReleaseNotes] Invalid highlights video candidate')
+            }
+        );
+
+        const colorMap = TokenizationRegistry.getColorMap();
+        const css = colorMap ? generateTokensCSSForColorMap(colorMap) : '';
+        const showReleaseNotes = Boolean(this._configurationService.getValue<boolean>('update.showReleaseNotes'));
+
+        return `<!DOCTYPE html>
 		<html>
 			<head>
 				<base href="${asWebviewUri(fileContent.base).toString(true)}/" >
-				${telemetry ? `<meta name="release-notes-revision" content="${telemetry.metadata.notesRevision}"><meta name="release-notes-version" content="${telemetry.metadata.notesVersion}"><meta name="release-notes-variant" content="${telemetry.metadata.contentVariant}">` : ""}
+				${telemetry ? `<meta name="release-notes-revision" content="${telemetry.metadata.notesRevision}"><meta name="release-notes-version" content="${telemetry.metadata.notesVersion}"><meta name="release-notes-variant" content="${telemetry.metadata.contentVariant}">` : ''}
 				<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
 				<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; media-src https:; style-src 'nonce-${nonce}' https://code.visualstudio.com; script-src 'nonce-${nonce}';">
 				<style nonce="${nonce}">
@@ -1330,7 +1173,7 @@ export class ReleaseNotesManager extends Disposable {
 
 					const label = document.createElement('label');
 					label.htmlFor = 'showReleaseNotes';
-					label.textContent = ${JSON.stringify(nls.localize("showOnUpdate", "Show release notes after an update")).replace(/</g, "\\u003c")};
+					label.textContent = ${JSON.stringify(nls.localize('showOnUpdate', 'Show release notes after an update')).replace(/</g, '\\u003c')};
 					container.appendChild(label);
 
 					const beforeElement = document.querySelector("body > h1")?.nextElementSibling;
@@ -1373,7 +1216,7 @@ export class ReleaseNotesManager extends Disposable {
 					input.addEventListener('change', event => {
 						vscode.postMessage({ type: 'showReleaseNotes', documentId, value: input.checked }, '*');
 					});
-					${telemetry ? `(${initializeReleaseNotesTelemetry.toString()})(document, window, documentId, ${JSON.stringify(telemetry.manifest.regions)}, vscode, ${JSON.stringify(telemetry.manifest.tryouts.map((tryout) => tryout.index))}, ${!!telemetry.manifest.highlightsVideo});` : ""}
+					${telemetry ? `(${initializeReleaseNotesTelemetry.toString()})(document, window, documentId, ${JSON.stringify(telemetry.manifest.regions)}, vscode, ${JSON.stringify(telemetry.manifest.tryouts.map((tryout) => tryout.index))}, ${!!telemetry.manifest.highlightsVideo});` : ''}
 					vscode.postMessage({ type: 'releaseNotesReady', documentId });
 					(${initializeReleaseNotesNavigation.toString()})(document, window);
 					(${initializeReleaseNotesHighlightsVideo.toString()})(document, window);
@@ -1383,44 +1226,40 @@ export class ReleaseNotesManager extends Disposable {
 				</script>
 			</body>
 		</html>`;
-  }
-
-  private onDidChangeConfiguration(e: IConfigurationChangeEvent): void {
-    if (e.affectsConfiguration("update.showReleaseNotes")) {
-      this.updateCheckboxWebview();
     }
-  }
 
-  private onDidChangeActiveWebviewEditor(
-    input: WebviewInput | undefined,
-  ): void {
-    if (input && input === this._currentReleaseNotes) {
-      this.updateCheckboxWebview();
+    private onDidChangeConfiguration(e: IConfigurationChangeEvent): void {
+        if (e.affectsConfiguration('update.showReleaseNotes')) {
+            this.updateCheckboxWebview();
+        }
     }
-  }
 
-  private updateCheckboxWebview() {
-    if (this._currentReleaseNotes) {
-      this._currentReleaseNotes.webview
-        .postMessage({
-          type: "showReleaseNotes",
-          documentId: this._currentDocument.value?.documentId,
-          value: this._configurationService.getValue<boolean>(
-            "update.showReleaseNotes",
-          ),
-        })
-        ?.catch(onUnexpectedError);
+    private onDidChangeActiveWebviewEditor(input: WebviewInput | undefined): void {
+        if (input && input === this._currentReleaseNotes) {
+            this.updateCheckboxWebview();
+        }
     }
-  }
+
+    private updateCheckboxWebview() {
+        if (this._currentReleaseNotes) {
+            this._currentReleaseNotes.webview
+                .postMessage({
+                    type: 'showReleaseNotes',
+                    documentId: this._currentDocument.value?.documentId,
+                    value: this._configurationService.getValue<boolean>('update.showReleaseNotes')
+                })
+                ?.catch(onUnexpectedError);
+        }
+    }
 }
 
 const standaloneModifiers: ReadonlyMap<string, keyof Modifiers> = new Map([
-  ["ctrl", "ctrlKey"],
-  ["shift", "shiftKey"],
-  ["alt", "altKey"],
-  ["meta", "metaKey"],
-  ["win", "metaKey"],
-  ["cmd", "metaKey"],
+    ['ctrl', 'ctrlKey'],
+    ['shift', 'shiftKey'],
+    ['alt', 'altKey'],
+    ['meta', 'metaKey'],
+    ['win', 'metaKey'],
+    ['cmd', 'metaKey']
 ]);
 
 /**
@@ -1428,12 +1267,9 @@ const standaloneModifiers: ReadonlyMap<string, keyof Modifiers> = new Map([
  * {@link KeybindingParser} reads these names as modifiers only before a key. On their own, they resolve to the
  * key's name, such as `Ctrl` instead of the macOS Control symbol, or to nothing for `cmd` and `win`.
  */
-export function getStandaloneModifierLabel(
-  binding: string,
-  os: OperatingSystem,
-): string | undefined {
-  const modifier = standaloneModifiers.get(binding.trim().toLowerCase());
-  return modifier && UILabelProvider.modifierLabels[os][modifier];
+export function getStandaloneModifierLabel(binding: string, os: OperatingSystem): string | undefined {
+    const modifier = standaloneModifiers.get(binding.trim().toLowerCase());
+    return modifier && UILabelProvider.modifierLabels[os][modifier];
 }
 
 /**
@@ -1458,558 +1294,462 @@ export function getStandaloneModifierLabel(
  * content is hidden by default. The website renderer would activate
  * `WEB` blocks by stripping the comment markers.
  */
-export function processConditionalBlocks(
-  text: string,
-  activeConditions: ReadonlySet<string>,
-): string {
-  return text.replace(
-    /<!--\s*%IF\s+(\w+)\s*%([\s\S]*?)%ENDIF\s*%\s*-->/gi,
-    (_match, condition: string, content: string) => {
-      if (activeConditions.has(condition.toUpperCase())) {
-        // Strip comment markers, reveal content
-        return content;
-      }
-      // Remove the entire block
-      return "";
-    },
-  );
+export function processConditionalBlocks(text: string, activeConditions: ReadonlySet<string>): string {
+    return text.replace(
+        /<!--\s*%IF\s+(\w+)\s*%([\s\S]*?)%ENDIF\s*%\s*-->/gi,
+        (_match, condition: string, content: string) => {
+            if (activeConditions.has(condition.toUpperCase())) {
+                // Strip comment markers, reveal content
+                return content;
+            }
+            // Remove the entire block
+            return '';
+        }
+    );
 }
 
 /** Renders release notes, optionally resolving images/ media paths against mediaBaseUrl without changing links. */
 function isMessageRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object";
+    return value !== null && typeof value === 'object';
 }
 export async function renderReleaseNotesMarkdown(
-  text: string,
-  extensionService: IExtensionService,
-  languageService: ILanguageService,
-  simpleSettingRenderer: SimpleSettingRenderer,
-  quality?: string,
-  tryouts?: ReleaseNotesTryouts,
-  codeBlocks?: IReleaseNotesCodeBlock[],
-  telemetry?: ReleaseNotesTelemetry,
-  mediaBaseUrl?: string,
-  highlightsVideo?: IHighlightsVideoOptions,
+    text: string,
+    extensionService: IExtensionService,
+    languageService: ILanguageService,
+    simpleSettingRenderer: SimpleSettingRenderer,
+    quality?: string,
+    tryouts?: ReleaseNotesTryouts,
+    codeBlocks?: IReleaseNotesCodeBlock[],
+    telemetry?: ReleaseNotesTelemetry,
+    mediaBaseUrl?: string,
+    highlightsVideo?: IHighlightsVideoOptions
 ): Promise<TrustedHTML & { toString(): string }> {
-  // Remove HTML comment markers around table of contents navigation
-  text = text
-    .toString()
-    .replace(/<!--\s*TOC\s*/gi, "")
-    .replace(/\s*Navigation End\s*-->/gi, "");
+    // Remove HTML comment markers around table of contents navigation
+    text = text
+        .toString()
+        .replace(/<!--\s*TOC\s*/gi, '')
+        .replace(/\s*Navigation End\s*-->/gi, '');
 
-  let videoAvailable = false;
-  // Inspect only authored release-note HTML in an inert document.
-  text = text.replace(
-    /<!--\s*%IF\s+HIGHLIGHTS_VIDEO\s*%([\s\S]*?)%ENDIF\s*%\s*-->/gi,
-    (_match, block: string) => {
-      if (!block.trim()) {
-        return "";
-      }
-      // A document without a browsing context keeps media inert while checking both arms.
-      const candidate =
-        mainWindow.document.implementation.createHTMLDocument().body;
-      safeSetInnerHtml(candidate, block, {
-        allowedTags: {
-          override: [
-            "details",
-            "summary",
-            "video",
-            "source",
-            "track",
-            "p",
-            "a",
-          ],
-        },
-        allowedAttributes: {
-          override: [
-            "class",
-            "open",
-            "src",
-            "poster",
-            "title",
-            "aria-label",
-            "controls",
-            "preload",
-            "playsinline",
-            "crossorigin",
-            "kind",
-            "srclang",
-            "label",
-            "default",
-            "href",
-          ],
-        },
-        allowedLinkProtocols: { override: [Schemas.https] },
-        allowedMediaProtocols: { override: [Schemas.https] },
-        allowRelativeMediaPaths: true,
-      });
-      if (!candidate.children.length && !candidate.textContent?.trim()) {
-        return "";
-      }
-      const video = candidate.querySelector("video");
-      const validMedia = (value: string | null | undefined) =>
-        !!value &&
-        !/[<>]/.test(value) &&
-        /^(?:https:\/\/|(?:\.\/)?images\/)/.test(value);
-      if (
-        videoAvailable ||
-        !video ||
-        !validMedia(
-          video.getAttribute("src") ??
-            video.querySelector("source")?.getAttribute("src"),
-        )
-      ) {
-        highlightsVideo?.onInvalid?.();
-        return "";
-      }
-      videoAvailable = true;
-      const authored = video.closest("details") ?? candidate;
-      const summary = authored.querySelector(":scope > summary");
-      const caption = candidate.ownerDocument.createElement("figcaption");
-      caption.className = "release-highlights-video-caption";
-      if (summary?.textContent?.trim()) {
-        caption.append(...Array.from(summary.childNodes));
-      } else {
-        caption.textContent = nls.localize(
-          "releaseNotes.highlightsVideoSummary",
-          "Watch release highlights",
-        );
-      }
-      summary?.remove();
-      const media = candidate.ownerDocument.createElement("figure");
-      media.className = "release-highlights-video";
-      media.append(
-        caption,
-        ...Array.from(authored.childNodes).filter(
-          (node) =>
-            node.nodeType !== node.TEXT_NODE || !!node.textContent?.trim(),
-        ),
-      );
-      const player = candidate.ownerDocument.createElement("div");
-      player.className = "release-highlights-player";
-      video.replaceWith(player);
-      player.append(video);
-      if (
-        !video.getAttribute("title")?.trim() &&
-        !video.getAttribute("aria-label")?.trim()
-      ) {
-        video.setAttribute(
-          "aria-label",
-          nls.localize(
-            "releaseNotes.highlightsVideoLabel",
-            "Release highlights video",
-          ),
-        );
-      }
-      video.setAttribute("controls", "");
-      video.setAttribute("preload", "none");
-      video.setAttribute("playsinline", "");
-      highlightsVideo?.onDidResolve?.(true);
-      return highlightsVideo?.enabled ? `\n\n${media.outerHTML}\n\n` : "";
-    },
-  );
-  if (!videoAvailable) {
-    highlightsVideo?.onDidResolve?.(false);
-  }
-  if (telemetry) {
-    telemetry.metadata.highlightsVideoVariant = videoAvailable
-      ? highlightsVideo?.enabled
-        ? "video"
-        : "text"
-      : "unavailable";
-  }
-
-  // Process conditional blocks based on active conditions
-  const activeConditions = new Set<string>(["IN_PRODUCT"]);
-  if (quality === "stable") {
-    activeConditions.add("STABLE");
-  } else if (quality === "insider") {
-    activeConditions.add("INSIDERS");
-  }
-  if (tryouts) {
-    activeConditions.add("TRYOUTS");
-  }
-  text = processConditionalBlocks(text, activeConditions);
-  text = text.replace(
-    /<!--\s*RELEASE_HIGHLIGHTS_START\s*-->([\s\S]*?)<!--\s*RELEASE_HIGHLIGHTS_END\s*-->/g,
-    (_match, highlights: string) =>
-      `<div class="release-notes-highlights">\n\n${highlights.trim()}\n\n</div>\n\n`,
-  );
-
-  const sanitizerConfig = {
-    allowRelativeMediaPaths: true,
-    allowedLinkProtocols: {
-      override: [
-        Schemas.http,
-        Schemas.https,
-        Schemas.command,
-        Schemas.codeSetting,
-      ],
-    },
-    allowedTags: { augment: ["nav", "svg", "path", "track"] },
-    allowedAttributes: {
-      augment: [
-        "aria-role",
-        "viewBox",
-        "fill",
-        "xmlns",
-        "d",
-        "open",
-        "preload",
-        "crossorigin",
-        "kind",
-        "srclang",
-        "label",
-        "default",
-        "aria-label",
-      ],
-    },
-  };
-  const codeBlockIds = new WeakMap<marked.Token, string>();
-  const tryoutCodeSpans = new WeakSet<marked.Tokens.Codespan>();
-  const renderCodeSpan = simpleSettingRenderer.getCodeSpanRenderer();
-  const renderer = new marked.Renderer();
-  const content: TrustedHTML & { toString(): string } =
-    await renderMarkdownDocument(text, extensionService, languageService, {
-      sanitizerConfig,
-      markedExtensions: [
-        {
-          tokenizer: {
-            codespan(source) {
-              const token = marked.Tokenizer.prototype.codespan.call(
-                this,
-                source,
-              );
-              if (
-                token &&
-                !this.lexer.state.inLink &&
-                !this.lexer.state.inRawBlock
-              ) {
-                tryoutCodeSpans.add(token);
-              }
-              return token;
-            },
-          },
-          walkTokens: (token) => {
-            if (
-              codeBlocks &&
-              token.type === "code" &&
-              typeof token.text === "string"
-            ) {
-              const id = `release-notes-code-${generateUuid()}`;
-              codeBlockIds.set(token, id);
-              codeBlocks.push({
-                id,
-                text: token.text,
-                language:
-                  typeof token.lang === "string" ? token.lang : undefined,
-              });
-            }
-          },
-          renderer: {
-            html: simpleSettingRenderer.getHtmlRenderer(),
-            codespan: (token) =>
-              (tryoutCodeSpans.has(token)
-                ? tryouts?.renderCodeSpan(token.text)
-                : undefined) ?? renderCodeSpan(token),
-            code: (token) =>
-              codeBlocks
-                ? renderer
-                    .code(token)
-                    .replace("<code", `<code id="${codeBlockIds.get(token)}"`)
-                : false,
-          },
-        },
-      ],
-    });
-  const hasHighlightsVideo =
-    videoAvailable && highlightsVideo?.enabled === true;
-  if (
-    !hasHighlightsVideo &&
-    !mediaBaseUrl &&
-    !telemetry &&
-    (!tryouts || !tryouts.needsRender(content))
-  ) {
-    return content;
-  }
-  const tryoutSanitizerConfig = {
-    ...sanitizerConfig,
-    allowedTags: {
-      override: allowedMarkdownHtmlTags,
-      augment: [...sanitizerConfig.allowedTags.augment, "button"],
-    },
-    allowedAttributes: {
-      override: [
-        ...allowedMarkdownHtmlAttributes,
-        "name",
-        "id",
-        "class",
-        "role",
-        "tabindex",
-        "placeholder",
-      ],
-      augment: [
-        ...sanitizerConfig.allowedAttributes.augment,
-        "type",
-        "hidden",
-        "aria-label",
-        "aria-disabled",
-        "data-release-notes-tryout-id",
-        "data-release-notes-tryout-index",
-        "data-release-notes-content-index",
-        "data-release-notes-link-index",
-      ],
-    },
-  };
-  const container = $("div");
-  safeSetInnerHtml(container, content.toString(), tryoutSanitizerConfig);
-  if (hasHighlightsVideo) {
-    layoutReleaseHighlights(container);
-  }
-  if (mediaBaseUrl) {
-    // These media elements are authored in the release note Markdown.
-    for (const element of container.querySelectorAll(
-      "img, video, source, track",
-    )) {
-      for (const attribute of ["src", "poster"]) {
-        const value = element.getAttribute(attribute);
-        if (value) {
-          element.setAttribute(
-            attribute,
-            value.replace(/^(?:\.\/)?images\//, mediaBaseUrl),
-          );
+    let videoAvailable = false;
+    // Inspect only authored release-note HTML in an inert document.
+    text = text.replace(/<!--\s*%IF\s+HIGHLIGHTS_VIDEO\s*%([\s\S]*?)%ENDIF\s*%\s*-->/gi, (_match, block: string) => {
+        if (!block.trim()) {
+            return '';
         }
-      }
+        // A document without a browsing context keeps media inert while checking both arms.
+        const candidate = mainWindow.document.implementation.createHTMLDocument().body;
+        safeSetInnerHtml(candidate, block, {
+            allowedTags: { override: ['details', 'summary', 'video', 'source', 'track', 'p', 'a'] },
+            allowedAttributes: {
+                override: [
+                    'class',
+                    'open',
+                    'src',
+                    'poster',
+                    'title',
+                    'aria-label',
+                    'controls',
+                    'preload',
+                    'playsinline',
+                    'crossorigin',
+                    'kind',
+                    'srclang',
+                    'label',
+                    'default',
+                    'href'
+                ]
+            },
+            allowedLinkProtocols: { override: [Schemas.https] },
+            allowedMediaProtocols: { override: [Schemas.https] },
+            allowRelativeMediaPaths: true
+        });
+        if (!candidate.children.length && !candidate.textContent?.trim()) {
+            return '';
+        }
+        const video = candidate.querySelector('video');
+        const validMedia = (value: string | null | undefined) =>
+            !!value && !/[<>]/.test(value) && /^(?:https:\/\/|(?:\.\/)?images\/)/.test(value);
+        if (
+            videoAvailable ||
+            !video ||
+            !validMedia(video.getAttribute('src') ?? video.querySelector('source')?.getAttribute('src'))
+        ) {
+            highlightsVideo?.onInvalid?.();
+            return '';
+        }
+        videoAvailable = true;
+        const authored = video.closest('details') ?? candidate;
+        const summary = authored.querySelector(':scope > summary');
+        const caption = candidate.ownerDocument.createElement('figcaption');
+        caption.className = 'release-highlights-video-caption';
+        if (summary?.textContent?.trim()) {
+            caption.append(...Array.from(summary.childNodes));
+        } else {
+            caption.textContent = nls.localize('releaseNotes.highlightsVideoSummary', 'Watch release highlights');
+        }
+        summary?.remove();
+        const media = candidate.ownerDocument.createElement('figure');
+        media.className = 'release-highlights-video';
+        media.append(
+            caption,
+            ...Array.from(authored.childNodes).filter(
+                (node) => node.nodeType !== node.TEXT_NODE || !!node.textContent?.trim()
+            )
+        );
+        const player = candidate.ownerDocument.createElement('div');
+        player.className = 'release-highlights-player';
+        video.replaceWith(player);
+        player.append(video);
+        if (!video.getAttribute('title')?.trim() && !video.getAttribute('aria-label')?.trim()) {
+            video.setAttribute(
+                'aria-label',
+                nls.localize('releaseNotes.highlightsVideoLabel', 'Release highlights video')
+            );
+        }
+        video.setAttribute('controls', '');
+        video.setAttribute('preload', 'none');
+        video.setAttribute('playsinline', '');
+        highlightsVideo?.onDidResolve?.(true);
+        return highlightsVideo?.enabled ? `\n\n${media.outerHTML}\n\n` : '';
+    });
+    if (!videoAvailable) {
+        highlightsVideo?.onDidResolve?.(false);
     }
-  }
-  tryouts?.render(container);
-  if (telemetry) {
-    telemetry.manifest = indexReleaseNotesContent(container);
-  }
-  return sanitizeHtml(container.innerHTML, tryoutSanitizerConfig);
+    if (telemetry) {
+        telemetry.metadata.highlightsVideoVariant = videoAvailable
+            ? highlightsVideo?.enabled
+                ? 'video'
+                : 'text'
+            : 'unavailable';
+    }
+
+    // Process conditional blocks based on active conditions
+    const activeConditions = new Set<string>(['IN_PRODUCT']);
+    if (quality === 'stable') {
+        activeConditions.add('STABLE');
+    } else if (quality === 'insider') {
+        activeConditions.add('INSIDERS');
+    }
+    if (tryouts) {
+        activeConditions.add('TRYOUTS');
+    }
+    text = processConditionalBlocks(text, activeConditions);
+    text = text.replace(
+        /<!--\s*RELEASE_HIGHLIGHTS_START\s*-->([\s\S]*?)<!--\s*RELEASE_HIGHLIGHTS_END\s*-->/g,
+        (_match, highlights: string) => `<div class="release-notes-highlights">\n\n${highlights.trim()}\n\n</div>\n\n`
+    );
+
+    const sanitizerConfig = {
+        allowRelativeMediaPaths: true,
+        allowedLinkProtocols: { override: [Schemas.http, Schemas.https, Schemas.command, Schemas.codeSetting] },
+        allowedTags: { augment: ['nav', 'svg', 'path', 'track'] },
+        allowedAttributes: {
+            augment: [
+                'aria-role',
+                'viewBox',
+                'fill',
+                'xmlns',
+                'd',
+                'open',
+                'preload',
+                'crossorigin',
+                'kind',
+                'srclang',
+                'label',
+                'default',
+                'aria-label'
+            ]
+        }
+    };
+    const codeBlockIds = new WeakMap<marked.Token, string>();
+    const tryoutCodeSpans = new WeakSet<marked.Tokens.Codespan>();
+    const renderCodeSpan = simpleSettingRenderer.getCodeSpanRenderer();
+    const renderer = new marked.Renderer();
+    const content: TrustedHTML & { toString(): string } = await renderMarkdownDocument(
+        text,
+        extensionService,
+        languageService,
+        {
+            sanitizerConfig,
+            markedExtensions: [
+                {
+                    tokenizer: {
+                        codespan(source) {
+                            const token = marked.Tokenizer.prototype.codespan.call(this, source);
+                            if (token && !this.lexer.state.inLink && !this.lexer.state.inRawBlock) {
+                                tryoutCodeSpans.add(token);
+                            }
+                            return token;
+                        }
+                    },
+                    walkTokens: (token) => {
+                        if (codeBlocks && token.type === 'code' && typeof token.text === 'string') {
+                            const id = `release-notes-code-${generateUuid()}`;
+                            codeBlockIds.set(token, id);
+                            codeBlocks.push({
+                                id,
+                                text: token.text,
+                                language: typeof token.lang === 'string' ? token.lang : undefined
+                            });
+                        }
+                    },
+                    renderer: {
+                        html: simpleSettingRenderer.getHtmlRenderer(),
+                        codespan: (token) =>
+                            (tryoutCodeSpans.has(token) ? tryouts?.renderCodeSpan(token.text) : undefined) ??
+                            renderCodeSpan(token),
+                        code: (token) =>
+                            codeBlocks
+                                ? renderer.code(token).replace('<code', `<code id="${codeBlockIds.get(token)}"`)
+                                : false
+                    }
+                }
+            ]
+        }
+    );
+    const hasHighlightsVideo = videoAvailable && highlightsVideo?.enabled === true;
+    if (!hasHighlightsVideo && !mediaBaseUrl && !telemetry && (!tryouts || !tryouts.needsRender(content))) {
+        return content;
+    }
+    const tryoutSanitizerConfig = {
+        ...sanitizerConfig,
+        allowedTags: { override: allowedMarkdownHtmlTags, augment: [...sanitizerConfig.allowedTags.augment, 'button'] },
+        allowedAttributes: {
+            override: [...allowedMarkdownHtmlAttributes, 'name', 'id', 'class', 'role', 'tabindex', 'placeholder'],
+            augment: [
+                ...sanitizerConfig.allowedAttributes.augment,
+                'type',
+                'hidden',
+                'aria-label',
+                'aria-disabled',
+                'data-release-notes-tryout-id',
+                'data-release-notes-tryout-index',
+                'data-release-notes-content-index',
+                'data-release-notes-link-index'
+            ]
+        }
+    };
+    const container = $('div');
+    safeSetInnerHtml(container, content.toString(), tryoutSanitizerConfig);
+    if (hasHighlightsVideo) {
+        layoutReleaseHighlights(container);
+    }
+    if (mediaBaseUrl) {
+        // These media elements are authored in the release note Markdown.
+        for (const element of container.querySelectorAll('img, video, source, track')) {
+            for (const attribute of ['src', 'poster']) {
+                const value = element.getAttribute(attribute);
+                if (value) {
+                    element.setAttribute(attribute, value.replace(/^(?:\.\/)?images\//, mediaBaseUrl));
+                }
+            }
+        }
+    }
+    tryouts?.render(container);
+    if (telemetry) {
+        telemetry.manifest = indexReleaseNotesContent(container);
+    }
+    return sanitizeHtml(container.innerHTML, tryoutSanitizerConfig);
 }
 
 // Inspect only sanitized release-note HTML.
 function layoutReleaseHighlights(container: HTMLElement): void {
-  for (const highlights of container.querySelectorAll<HTMLElement>(
-    ".release-notes-highlights",
-  )) {
-    const media = highlights.querySelector(
-      ":scope > .release-highlights-video",
-    );
-    if (!media) {
-      continue;
-    }
-    const list = highlights.querySelector(":scope > ul, :scope > ol");
-    if (!list) {
-      const heading = highlights.querySelector(":scope > h2");
-      if (!heading) {
-        continue;
-      }
-      const introduction = $("div.release-highlights-text");
-      let node = heading.nextSibling;
-      introduction.append(heading);
-      while (
-        node &&
-        (node.nodeType !== node.ELEMENT_NODE || node.nodeName === "P")
-      ) {
-        const next = node.nextSibling;
-        introduction.append(node);
-        node = next;
-      }
-      const layout = $("div.release-highlights-layout");
-      layout.append(introduction, media);
-      const body = $("div.release-highlights-body");
-      body.append(...Array.from(highlights.childNodes));
-      highlights.append(layout);
-      if (body.children.length || body.textContent?.trim()) {
-        highlights.append(body);
-      }
-      continue;
-    }
+    for (const highlights of container.querySelectorAll<HTMLElement>('.release-notes-highlights')) {
+        const media = highlights.querySelector(':scope > .release-highlights-video');
+        if (!media) {
+            continue;
+        }
+        const list = highlights.querySelector(':scope > ul, :scope > ol');
+        if (!list) {
+            const heading = highlights.querySelector(':scope > h2');
+            if (!heading) {
+                continue;
+            }
+            const introduction = $('div.release-highlights-text');
+            let node = heading.nextSibling;
+            introduction.append(heading);
+            while (node && (node.nodeType !== node.ELEMENT_NODE || node.nodeName === 'P')) {
+                const next = node.nextSibling;
+                introduction.append(node);
+                node = next;
+            }
+            const layout = $('div.release-highlights-layout');
+            layout.append(introduction, media);
+            const body = $('div.release-highlights-body');
+            body.append(...Array.from(highlights.childNodes));
+            highlights.append(layout);
+            if (body.children.length || body.textContent?.trim()) {
+                highlights.append(body);
+            }
+            continue;
+        }
 
-    const introduction = $("div.release-highlights-intro");
-    let node = highlights.firstChild;
-    while (node && node !== list) {
-      const next = node.nextSibling;
-      if (node !== media) {
-        introduction.append(node);
-      }
-      node = next;
+        const introduction = $('div.release-highlights-intro');
+        let node = highlights.firstChild;
+        while (node && node !== list) {
+            const next = node.nextSibling;
+            if (node !== media) {
+                introduction.append(node);
+            }
+            node = next;
+        }
+        const listColumn = $('div.release-highlights-text');
+        listColumn.append(list);
+        const layout = $('div.release-highlights-layout');
+        layout.append(listColumn, media);
+        const body = $('div.release-highlights-body');
+        body.append(...Array.from(highlights.childNodes));
+        if (introduction.children.length || introduction.textContent?.trim()) {
+            highlights.append(introduction);
+        }
+        highlights.append(layout);
+        if (body.children.length || body.textContent?.trim()) {
+            highlights.append(body);
+        }
     }
-    const listColumn = $("div.release-highlights-text");
-    listColumn.append(list);
-    const layout = $("div.release-highlights-layout");
-    layout.append(listColumn, media);
-    const body = $("div.release-highlights-body");
-    body.append(...Array.from(highlights.childNodes));
-    if (introduction.children.length || introduction.textContent?.trim()) {
-      highlights.append(introduction);
-    }
-    highlights.append(layout);
-    if (body.children.length || body.textContent?.trim()) {
-      highlights.append(body);
-    }
-  }
 }
 
 // These serialized functions access IDs owned by the isolated release notes webview.
 export function initializeReleaseNotesNavigation(
-  targetDocument: Document,
-  targetWindow: Window & typeof globalThis,
+    targetDocument: Document,
+    targetWindow: Window & typeof globalThis
 ): () => void {
-  const navigation = targetDocument.getElementById("toc-nav");
-  if (!navigation) {
-    return () => {};
-  }
-
-  const sections: { link: HTMLAnchorElement; target: HTMLElement }[] = [];
-  for (const link of navigation.querySelectorAll<HTMLAnchorElement>(
-    'a[href^="#"]',
-  )) {
-    link.removeAttribute("aria-current");
-    const fragment = link.getAttribute("href")!.slice(1);
-    let id: string;
-    try {
-      id = decodeURIComponent(fragment);
-    } catch (error) {
-      targetWindow.console.warn(
-        "Invalid release notes section fragment",
-        fragment,
-        error,
-      );
-      continue;
+    const navigation = targetDocument.getElementById('toc-nav');
+    if (!navigation) {
+        return () => {};
     }
-    const target = targetDocument.getElementById(id);
-    if (target && !sections.some((section) => section.target === target)) {
-      sections.push({ link, target });
-    }
-  }
-  sections.sort((a, b) =>
-    a.target.compareDocumentPosition(b.target) &
-    targetWindow.Node.DOCUMENT_POSITION_FOLLOWING
-      ? -1
-      : 1,
-  );
-  if (!sections.length) {
-    return () => {};
-  }
 
-  // Includes the scroll margin left above headings by native anchor navigation.
-  const headingActivationOffset = 32;
-  // scrollTop can be fractional while the other scroll dimensions are rounded.
-  const bottomScrollTolerance = 1;
-  let current: HTMLAnchorElement | undefined;
-  let frame: number | undefined;
-  const update = () => {
-    frame = undefined;
-    let next: HTMLAnchorElement | undefined;
-    const scrollingElement = targetDocument.scrollingElement;
-    if (
-      scrollingElement &&
-      scrollingElement.scrollTop > 0 &&
-      scrollingElement.scrollTop + scrollingElement.clientHeight >=
-        scrollingElement.scrollHeight - bottomScrollTolerance
-    ) {
-      next = sections[sections.length - 1].link;
-    } else {
-      // Search live positions so content resizing cannot leave cached offsets stale.
-      let start = 0;
-      let end = sections.length;
-      while (start < end) {
-        const index = Math.floor((start + end) / 2);
-        if (
-          sections[index].target.getBoundingClientRect().top >
-          headingActivationOffset
-        ) {
-          end = index;
-        } else {
-          start = index + 1;
+    const sections: { link: HTMLAnchorElement; target: HTMLElement }[] = [];
+    for (const link of navigation.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')) {
+        link.removeAttribute('aria-current');
+        const fragment = link.getAttribute('href')!.slice(1);
+        let id: string;
+        try {
+            id = decodeURIComponent(fragment);
+        } catch (error) {
+            targetWindow.console.warn('Invalid release notes section fragment', fragment, error);
+            continue;
         }
-      }
-      next = sections[start - 1]?.link;
+        const target = targetDocument.getElementById(id);
+        if (target && !sections.some((section) => section.target === target)) {
+            sections.push({ link, target });
+        }
     }
-    if (next !== current) {
-      current?.removeAttribute("aria-current");
-      next?.setAttribute("aria-current", "location");
-      current = next;
+    sections.sort((a, b) =>
+        a.target.compareDocumentPosition(b.target) & targetWindow.Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+    );
+    if (!sections.length) {
+        return () => {};
     }
-  };
-  const scheduleUpdate = () => {
-    frame ??= targetWindow.requestAnimationFrame(update);
-  };
-  const observer = new targetWindow.ResizeObserver(scheduleUpdate);
-  observer.observe(targetDocument.body);
-  const content = targetDocument.querySelector(".notes-main");
-  if (content) {
-    observer.observe(content);
-  }
-  targetWindow.addEventListener("scroll", scheduleUpdate, { passive: true });
-  targetWindow.addEventListener("resize", scheduleUpdate);
-  targetWindow.addEventListener("hashchange", scheduleUpdate);
-  targetWindow.addEventListener("pageshow", scheduleUpdate);
-  const dispose = () => {
-    targetWindow.removeEventListener("scroll", scheduleUpdate);
-    targetWindow.removeEventListener("resize", scheduleUpdate);
-    targetWindow.removeEventListener("hashchange", scheduleUpdate);
-    targetWindow.removeEventListener("pageshow", scheduleUpdate);
-    targetWindow.removeEventListener("pagehide", dispose);
-    observer.disconnect();
-    if (frame !== undefined) {
-      targetWindow.cancelAnimationFrame(frame);
+
+    // Includes the scroll margin left above headings by native anchor navigation.
+    const headingActivationOffset = 32;
+    // scrollTop can be fractional while the other scroll dimensions are rounded.
+    const bottomScrollTolerance = 1;
+    let current: HTMLAnchorElement | undefined;
+    let frame: number | undefined;
+    const update = () => {
+        frame = undefined;
+        let next: HTMLAnchorElement | undefined;
+        const scrollingElement = targetDocument.scrollingElement;
+        if (
+            scrollingElement &&
+            scrollingElement.scrollTop > 0 &&
+            scrollingElement.scrollTop + scrollingElement.clientHeight >=
+                scrollingElement.scrollHeight - bottomScrollTolerance
+        ) {
+            next = sections[sections.length - 1].link;
+        } else {
+            // Search live positions so content resizing cannot leave cached offsets stale.
+            let start = 0;
+            let end = sections.length;
+            while (start < end) {
+                const index = Math.floor((start + end) / 2);
+                if (sections[index].target.getBoundingClientRect().top > headingActivationOffset) {
+                    end = index;
+                } else {
+                    start = index + 1;
+                }
+            }
+            next = sections[start - 1]?.link;
+        }
+        if (next !== current) {
+            current?.removeAttribute('aria-current');
+            next?.setAttribute('aria-current', 'location');
+            current = next;
+        }
+    };
+    const scheduleUpdate = () => {
+        frame ??= targetWindow.requestAnimationFrame(update);
+    };
+    const observer = new targetWindow.ResizeObserver(scheduleUpdate);
+    observer.observe(targetDocument.body);
+    const content = targetDocument.querySelector('.notes-main');
+    if (content) {
+        observer.observe(content);
     }
-  };
-  targetWindow.addEventListener("pagehide", dispose, { once: true });
-  scheduleUpdate();
-  return dispose;
+    targetWindow.addEventListener('scroll', scheduleUpdate, { passive: true });
+    targetWindow.addEventListener('resize', scheduleUpdate);
+    targetWindow.addEventListener('hashchange', scheduleUpdate);
+    targetWindow.addEventListener('pageshow', scheduleUpdate);
+    const dispose = () => {
+        targetWindow.removeEventListener('scroll', scheduleUpdate);
+        targetWindow.removeEventListener('resize', scheduleUpdate);
+        targetWindow.removeEventListener('hashchange', scheduleUpdate);
+        targetWindow.removeEventListener('pageshow', scheduleUpdate);
+        targetWindow.removeEventListener('pagehide', dispose);
+        observer.disconnect();
+        if (frame !== undefined) {
+            targetWindow.cancelAnimationFrame(frame);
+        }
+    };
+    targetWindow.addEventListener('pagehide', dispose, { once: true });
+    scheduleUpdate();
+    return dispose;
 }
 
 export function initializeReleaseNotesHighlightsVideo(
-  targetDocument: Document,
-  targetWindow: Window & typeof globalThis,
+    targetDocument: Document,
+    targetWindow: Window & typeof globalThis
 ): () => void {
-  const video = targetDocument.querySelector(".release-highlights-video video");
-  if (!(video instanceof targetWindow.HTMLVideoElement)) {
-    return () => {};
-  }
-  const onClick = (event: MouseEvent) => {
-    if (event.button !== 0 || event.detail === 0 || event.defaultPrevented) {
-      return;
+    const video = targetDocument.querySelector('.release-highlights-video video');
+    if (!(video instanceof targetWindow.HTMLVideoElement)) {
+        return () => {};
     }
-    event.preventDefault();
-    if (video.paused) {
-      void video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
-  };
-  video.addEventListener("click", onClick);
-  const dispose = () => {
-    video.removeEventListener("click", onClick);
-    targetWindow.removeEventListener("pagehide", dispose);
-  };
-  targetWindow.addEventListener("pagehide", dispose, { once: true });
-  return dispose;
+    const onClick = (event: MouseEvent) => {
+        if (event.button !== 0 || event.detail === 0 || event.defaultPrevented) {
+            return;
+        }
+        event.preventDefault();
+        if (video.paused) {
+            void video.play().catch(() => {});
+        } else {
+            video.pause();
+        }
+    };
+    video.addEventListener('click', onClick);
+    const dispose = () => {
+        video.removeEventListener('click', onClick);
+        targetWindow.removeEventListener('pagehide', dispose);
+    };
+    targetWindow.addEventListener('pagehide', dispose, { once: true });
+    return dispose;
 }
 
-export function applyReleaseNotesTokenization(
-  targetDocument: Document,
-  update: IReleaseNotesTokenization,
-): void {
-  const scrollingElement = targetDocument.scrollingElement;
-  const scrollTop = scrollingElement?.scrollTop ?? 0;
-  const scrollLeft = scrollingElement?.scrollLeft ?? 0;
-  for (const block of update.codeBlocks) {
-    const code = targetDocument.getElementById(block.id);
-    if (code) {
-      // The host generates this markup with tokenizeToString, which escapes all source text.
-      code.innerHTML = block.html;
+export function applyReleaseNotesTokenization(targetDocument: Document, update: IReleaseNotesTokenization): void {
+    const scrollingElement = targetDocument.scrollingElement;
+    const scrollTop = scrollingElement?.scrollTop ?? 0;
+    const scrollLeft = scrollingElement?.scrollLeft ?? 0;
+    for (const block of update.codeBlocks) {
+        const code = targetDocument.getElementById(block.id);
+        if (code) {
+            // The host generates this markup with tokenizeToString, which escapes all source text.
+            code.innerHTML = block.html;
+        }
     }
-  }
-  targetDocument.getElementById("release-notes-tokenization")!.textContent =
-    update.value;
-  if (scrollingElement) {
-    scrollingElement.scrollTop = scrollTop;
-    scrollingElement.scrollLeft = scrollLeft;
-  }
+    targetDocument.getElementById('release-notes-tokenization')!.textContent = update.value;
+    if (scrollingElement) {
+        scrollingElement.scrollTop = scrollTop;
+        scrollingElement.scrollLeft = scrollLeft;
+    }
 }

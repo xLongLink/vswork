@@ -3,130 +3,116 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import * as collections from "../../src/common/collections.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "./utils.js";
+import assert from 'assert';
 
-suite("Collections", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import * as collections from '../../src/common/collections.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
-  test("groupBy", () => {
-    const group1 = "a";
-    const group2 = "b";
-    const value1 = 1;
-    const value2 = 2;
-    const value3 = 3;
-    const source = [
-      { key: group1, value: value1 },
-      { key: group1, value: value2 },
-      { key: group2, value: value3 },
-    ];
+suite('Collections', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-    const grouped = collections.groupBy(source, (x) => x.key);
+    test('groupBy', () => {
+        const group1 = 'a';
+        const group2 = 'b';
+        const value1 = 1;
+        const value2 = 2;
+        const value3 = 3;
+        const source = [
+            { key: group1, value: value1 },
+            { key: group1, value: value2 },
+            { key: group2, value: value3 }
+        ];
 
-    // Group 1
-    assert.strictEqual(grouped[group1]?.length, 2);
-    assert.strictEqual(grouped[group1][0].value, value1);
-    assert.strictEqual(grouped[group1][1].value, value2);
+        const grouped = collections.groupBy(source, (x) => x.key);
 
-    // Group 2
-    assert.strictEqual(grouped[group2]?.length, 1);
-    assert.strictEqual(grouped[group2][0].value, value3);
-  });
+        // Group 1
+        assert.strictEqual(grouped[group1]?.length, 2);
+        assert.strictEqual(grouped[group1][0].value, value1);
+        assert.strictEqual(grouped[group1][1].value, value2);
 
-  test("equalSets", () => {
-    assert.strictEqual(collections.equalSets(new Set(), new Set()), true);
-    assert.strictEqual(
-      collections.equalSets(new Set(["a", "b"]), new Set(["b", "a"])),
-      true,
-    );
-
-    const same = new Set(["a"]);
-    assert.strictEqual(collections.equalSets(same, same), true);
-
-    assert.strictEqual(
-      collections.equalSets(new Set(["a"]), new Set(["a", "b"])),
-      false,
-    );
-    assert.strictEqual(
-      collections.equalSets(new Set(["a", "b"]), new Set(["a"])),
-      false,
-    );
-    assert.strictEqual(
-      collections.equalSets(new Set(["a", "b"]), new Set(["a", "c"])),
-      false,
-    );
-  });
-
-  suite("SetWithKey", () => {
-    let setWithKey: collections.SetWithKey<{ someProp: string }>;
-
-    const initialValues = ["a", "b", "c"].map((s) => ({ someProp: s }));
-    setup(() => {
-      setWithKey = new collections.SetWithKey<{ someProp: string }>(
-        initialValues,
-        (value) => value.someProp,
-      );
+        // Group 2
+        assert.strictEqual(grouped[group2]?.length, 1);
+        assert.strictEqual(grouped[group2][0].value, value3);
     });
 
-    test("size", () => {
-      assert.strictEqual(setWithKey.size, 3);
+    test('equalSets', () => {
+        assert.strictEqual(collections.equalSets(new Set(), new Set()), true);
+        assert.strictEqual(collections.equalSets(new Set(['a', 'b']), new Set(['b', 'a'])), true);
+
+        const same = new Set(['a']);
+        assert.strictEqual(collections.equalSets(same, same), true);
+
+        assert.strictEqual(collections.equalSets(new Set(['a']), new Set(['a', 'b'])), false);
+        assert.strictEqual(collections.equalSets(new Set(['a', 'b']), new Set(['a'])), false);
+        assert.strictEqual(collections.equalSets(new Set(['a', 'b']), new Set(['a', 'c'])), false);
     });
 
-    test("add", () => {
-      setWithKey.add({ someProp: "d" });
-      assert.strictEqual(setWithKey.size, 4);
-      assert.strictEqual(setWithKey.has({ someProp: "d" }), true);
-    });
+    suite('SetWithKey', () => {
+        let setWithKey: collections.SetWithKey<{ someProp: string }>;
 
-    test("delete", () => {
-      assert.strictEqual(setWithKey.has({ someProp: "b" }), true);
-      setWithKey.delete({ someProp: "b" });
-      assert.strictEqual(setWithKey.size, 2);
-      assert.strictEqual(setWithKey.has({ someProp: "b" }), false);
-    });
+        const initialValues = ['a', 'b', 'c'].map((s) => ({ someProp: s }));
+        setup(() => {
+            setWithKey = new collections.SetWithKey<{ someProp: string }>(initialValues, (value) => value.someProp);
+        });
 
-    test("has", () => {
-      assert.strictEqual(setWithKey.has({ someProp: "a" }), true);
-      assert.strictEqual(setWithKey.has({ someProp: "b" }), true);
-    });
+        test('size', () => {
+            assert.strictEqual(setWithKey.size, 3);
+        });
 
-    test("entries", () => {
-      const entries = Array.from(setWithKey.entries());
-      assert.deepStrictEqual(
-        entries,
-        initialValues.map((value) => [value, value]),
-      );
-    });
+        test('add', () => {
+            setWithKey.add({ someProp: 'd' });
+            assert.strictEqual(setWithKey.size, 4);
+            assert.strictEqual(setWithKey.has({ someProp: 'd' }), true);
+        });
 
-    test("keys and values", () => {
-      const keys = Array.from(setWithKey.keys());
-      const values = Array.from(setWithKey.values());
-      assert.deepStrictEqual(keys, initialValues);
-      assert.deepStrictEqual(values, initialValues);
-    });
+        test('delete', () => {
+            assert.strictEqual(setWithKey.has({ someProp: 'b' }), true);
+            setWithKey.delete({ someProp: 'b' });
+            assert.strictEqual(setWithKey.size, 2);
+            assert.strictEqual(setWithKey.has({ someProp: 'b' }), false);
+        });
 
-    test("clear", () => {
-      setWithKey.clear();
-      assert.strictEqual(setWithKey.size, 0);
-    });
+        test('has', () => {
+            assert.strictEqual(setWithKey.has({ someProp: 'a' }), true);
+            assert.strictEqual(setWithKey.has({ someProp: 'b' }), true);
+        });
 
-    test("forEach", () => {
-      const values: unknown[] = [];
-      setWithKey.forEach((value) => values.push(value));
-      assert.deepStrictEqual(values, initialValues);
-    });
+        test('entries', () => {
+            const entries = Array.from(setWithKey.entries());
+            assert.deepStrictEqual(
+                entries,
+                initialValues.map((value) => [value, value])
+            );
+        });
 
-    test("iterator", () => {
-      const values: unknown[] = [];
-      for (const value of setWithKey) {
-        values.push(value);
-      }
-      assert.deepStrictEqual(values, initialValues);
-    });
+        test('keys and values', () => {
+            const keys = Array.from(setWithKey.keys());
+            const values = Array.from(setWithKey.values());
+            assert.deepStrictEqual(keys, initialValues);
+            assert.deepStrictEqual(values, initialValues);
+        });
 
-    test("toStringTag", () => {
-      assert.strictEqual(setWithKey[Symbol.toStringTag], "SetWithKey");
+        test('clear', () => {
+            setWithKey.clear();
+            assert.strictEqual(setWithKey.size, 0);
+        });
+
+        test('forEach', () => {
+            const values: unknown[] = [];
+            setWithKey.forEach((value) => values.push(value));
+            assert.deepStrictEqual(values, initialValues);
+        });
+
+        test('iterator', () => {
+            const values: unknown[] = [];
+            for (const value of setWithKey) {
+                values.push(value);
+            }
+            assert.deepStrictEqual(values, initialValues);
+        });
+
+        test('toStringTag', () => {
+            assert.strictEqual(setWithKey[Symbol.toStringTag], 'SetWithKey');
+        });
     });
-  });
 });

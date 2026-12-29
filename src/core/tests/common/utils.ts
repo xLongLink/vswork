@@ -3,58 +3,49 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  DisposableStore,
-  DisposableTracker,
-  IDisposable,
-  setDisposableTracker,
-} from "../../src/common/lifecycle.js";
-import { join } from "../../src/common/path.js";
-import { isWindows } from "../../src/common/platform.js";
-import { URI } from "../../src/common/uri.js";
+import { DisposableStore, DisposableTracker, IDisposable, setDisposableTracker } from '../../src/common/lifecycle.js';
+import { join } from '../../src/common/path.js';
+import { isWindows } from '../../src/common/platform.js';
+import { URI } from '../../src/common/uri.js';
 
 export type ValueCallback<T = unknown> = (value: T | Promise<T>) => void;
 
 export function toResource(this: Mocha.Context, path: string): URI {
-  if (isWindows) {
-    return URI.file(join("C:\\", btoa(this.test!.fullTitle()), path));
-  }
+    if (isWindows) {
+        return URI.file(join('C:\\', btoa(this.test!.fullTitle()), path));
+    }
 
-  return URI.file(join("/", btoa(this.test!.fullTitle()), path));
+    return URI.file(join('/', btoa(this.test!.fullTitle()), path));
 }
 
-export function suiteRepeat(
-  n: number,
-  description: string,
-  callback: (this: Mocha.Suite) => void,
-): void {
-  for (let i = 0; i < n; i++) {
-    suite(`${description} (iteration ${i})`, callback);
-  }
+export function suiteRepeat(n: number, description: string, callback: (this: Mocha.Suite) => void): void {
+    for (let i = 0; i < n; i++) {
+        suite(`${description} (iteration ${i})`, callback);
+    }
 }
 
 export function testRepeat(
-  n: number,
-  description: string,
-  callback: (this: Mocha.Context) => void | Promise<unknown>,
+    n: number,
+    description: string,
+    callback: (this: Mocha.Context) => void | Promise<unknown>
 ): void {
-  for (let i = 0; i < n; i++) {
-    test(`${description} (iteration ${i})`, callback);
-  }
+    for (let i = 0; i < n; i++) {
+        test(`${description} (iteration ${i})`, callback);
+    }
 }
 
 export async function assertThrowsAsync(
-  block: () => unknown,
-  message: string | Error = "Missing expected exception",
+    block: () => unknown,
+    message: string | Error = 'Missing expected exception'
 ): Promise<void> {
-  try {
-    await block();
-  } catch {
-    return;
-  }
+    try {
+        await block();
+    } catch {
+        return;
+    }
 
-  const err = message instanceof Error ? message : new Error(message);
-  throw err;
+    const err = message instanceof Error ? message : new Error(message);
+    throw err;
 }
 
 /**
@@ -66,73 +57,58 @@ export async function assertThrowsAsync(
  * @returns A {@link DisposableStore} that can optionally be used to track disposables in the test.
  * This will be automatically disposed on test teardown.
  */
-export function ensureNoDisposablesAreLeakedInTestSuite(): Pick<
-  DisposableStore,
-  "add"
-> {
-  let tracker: DisposableTracker | undefined;
-  let store: DisposableStore;
-  setup(() => {
-    store = new DisposableStore();
-    tracker = new DisposableTracker();
+export function ensureNoDisposablesAreLeakedInTestSuite(): Pick<DisposableStore, 'add'> {
+    let tracker: DisposableTracker | undefined;
+    let store: DisposableStore;
+    setup(() => {
+        store = new DisposableStore();
+        tracker = new DisposableTracker();
+        setDisposableTracker(tracker);
+    });
+
+    teardown(function (this: import('mocha').Context) {
+        store.dispose();
+        setDisposableTracker(null);
+        if (this.currentTest?.state !== 'failed') {
+            const result = tracker!.computeLeakingDisposables();
+            if (result) {
+                console.error(result.details);
+                throw new Error(`There are ${result.leaks.length} undisposed disposables!${result.details}`);
+            }
+        }
+    });
+
+    // Wrap store as the suite function is called before it's initialized
+    const testContext = {
+        add<T extends IDisposable>(o: T): T {
+            return store.add(o);
+        }
+    };
+    return testContext;
+}
+
+export function throwIfDisposablesAreLeaked(body: () => void, logToConsole = true): void {
+    const tracker = new DisposableTracker();
     setDisposableTracker(tracker);
-  });
-
-  teardown(function (this: import("mocha").Context) {
-    store.dispose();
+    body();
     setDisposableTracker(null);
-    if (this.currentTest?.state !== "failed") {
-      const result = tracker!.computeLeakingDisposables();
-      if (result) {
-        console.error(result.details);
-        throw new Error(
-          `There are ${result.leaks.length} undisposed disposables!${result.details}`,
-        );
-      }
+    computeLeakingDisposables(tracker, logToConsole);
+}
+
+export async function throwIfDisposablesAreLeakedAsync(body: () => Promise<void>): Promise<void> {
+    const tracker = new DisposableTracker();
+    setDisposableTracker(tracker);
+    await body();
+    setDisposableTracker(null);
+    computeLeakingDisposables(tracker);
+}
+
+function computeLeakingDisposables(tracker: DisposableTracker, logToConsole = true) {
+    const result = tracker.computeLeakingDisposables();
+    if (result) {
+        if (logToConsole) {
+            console.error(result.details);
+        }
+        throw new Error(`There are ${result.leaks.length} undisposed disposables!${result.details}`);
     }
-  });
-
-  // Wrap store as the suite function is called before it's initialized
-  const testContext = {
-    add<T extends IDisposable>(o: T): T {
-      return store.add(o);
-    },
-  };
-  return testContext;
-}
-
-export function throwIfDisposablesAreLeaked(
-  body: () => void,
-  logToConsole = true,
-): void {
-  const tracker = new DisposableTracker();
-  setDisposableTracker(tracker);
-  body();
-  setDisposableTracker(null);
-  computeLeakingDisposables(tracker, logToConsole);
-}
-
-export async function throwIfDisposablesAreLeakedAsync(
-  body: () => Promise<void>,
-): Promise<void> {
-  const tracker = new DisposableTracker();
-  setDisposableTracker(tracker);
-  await body();
-  setDisposableTracker(null);
-  computeLeakingDisposables(tracker);
-}
-
-function computeLeakingDisposables(
-  tracker: DisposableTracker,
-  logToConsole = true,
-) {
-  const result = tracker.computeLeakingDisposables();
-  if (result) {
-    if (logToConsole) {
-      console.error(result.details);
-    }
-    throw new Error(
-      `There are ${result.leaks.length} undisposed disposables!${result.details}`,
-    );
-  }
 }

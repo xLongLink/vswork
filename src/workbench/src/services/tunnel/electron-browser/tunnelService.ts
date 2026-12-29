@@ -3,199 +3,185 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { IWorkbenchEnvironmentService } from "../../environment/common/environmentService.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { OS } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IAddressProvider } from '@vswork/platform/remote/common/remoteAgentConnection.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { ISharedProcessTunnelService } from '@vswork/platform/remote/common/sharedProcessTunnelService.js';
 import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import {
-  ITunnelService,
-  AbstractTunnelService,
-  RemoteTunnel,
-  TunnelPrivacyId,
-  isPortPrivileged,
-  ITunnelProvider,
-  isTunnelProvider,
-} from "@vswork/platform/tunnel/common/tunnel.js";
-import { IDisposable } from "@vswork/core/common/lifecycle.js";
-import { IAddressProvider } from "@vswork/platform/remote/common/remoteAgentConnection.js";
-import { ISharedProcessTunnelService } from "@vswork/platform/remote/common/sharedProcessTunnelService.js";
-import { ILifecycleService } from "../../lifecycle/common/lifecycle.js";
-import { IRemoteAuthorityResolverService } from "@vswork/platform/remote/common/remoteAuthorityResolver.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { INativeWorkbenchEnvironmentService } from "../../environment/electron-browser/environmentService.js";
-import { OS } from "@vswork/core/common/platform.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+    AbstractTunnelService,
+    isPortPrivileged,
+    isTunnelProvider,
+    ITunnelProvider,
+    ITunnelService,
+    RemoteTunnel,
+    TunnelPrivacyId
+} from '@vswork/platform/tunnel/common/tunnel.js';
+
+import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
+import { INativeWorkbenchEnvironmentService } from '../../environment/electron-browser/environmentService.js';
+import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
 
 class SharedProcessTunnel implements RemoteTunnel {
-  private readonly connectionListener: IDisposable;
-  public readonly privacy = TunnelPrivacyId.Private;
-  public readonly protocol: string | undefined = undefined;
+    private readonly connectionListener: IDisposable;
+    public readonly privacy = TunnelPrivacyId.Private;
+    public readonly protocol: string | undefined = undefined;
 
-  constructor(
-    private readonly _id: string,
-    private readonly _addressProvider: IAddressProvider,
-    public readonly tunnelRemoteHost: string,
-    public readonly tunnelRemotePort: number,
-    public readonly tunnelLocalPort: number | undefined,
-    public readonly localAddress: string,
-    private readonly _onBeforeDispose: () => void,
-    @ISharedProcessTunnelService
-    private readonly _sharedProcessTunnelService: ISharedProcessTunnelService,
-    @IRemoteAuthorityResolverService
-    private readonly _remoteAuthorityResolverService: IRemoteAuthorityResolverService,
-  ) {
-    this._updateAddress();
-    this.connectionListener =
-      this._remoteAuthorityResolverService.onDidChangeConnectionData(() =>
-        this._updateAddress(),
-      );
-  }
+    constructor(
+        private readonly _id: string,
+        private readonly _addressProvider: IAddressProvider,
+        public readonly tunnelRemoteHost: string,
+        public readonly tunnelRemotePort: number,
+        public readonly tunnelLocalPort: number | undefined,
+        public readonly localAddress: string,
+        private readonly _onBeforeDispose: () => void,
+        @ISharedProcessTunnelService
+        private readonly _sharedProcessTunnelService: ISharedProcessTunnelService,
+        @IRemoteAuthorityResolverService
+        private readonly _remoteAuthorityResolverService: IRemoteAuthorityResolverService
+    ) {
+        this._updateAddress();
+        this.connectionListener = this._remoteAuthorityResolverService.onDidChangeConnectionData(() =>
+            this._updateAddress()
+        );
+    }
 
-  private _updateAddress(): void {
-    this._addressProvider
-      .getAddress()
-      .then((address) => {
-        this._sharedProcessTunnelService
-          .setAddress(this._id, address)
-          ?.catch(onUnexpectedError);
-      })
-      .catch(onUnexpectedError);
-  }
+    private _updateAddress(): void {
+        this._addressProvider
+            .getAddress()
+            .then((address) => {
+                this._sharedProcessTunnelService.setAddress(this._id, address)?.catch(onUnexpectedError);
+            })
+            .catch(onUnexpectedError);
+    }
 
-  public async dispose(): Promise<void> {
-    this._onBeforeDispose();
-    this.connectionListener.dispose();
-    await this._sharedProcessTunnelService.destroyTunnel(this._id);
-  }
+    public async dispose(): Promise<void> {
+        this._onBeforeDispose();
+        this.connectionListener.dispose();
+        await this._sharedProcessTunnelService.destroyTunnel(this._id);
+    }
 }
 
 export class TunnelService extends AbstractTunnelService {
-  private readonly _activeSharedProcessTunnels = new Set<string>();
+    private readonly _activeSharedProcessTunnels = new Set<string>();
 
-  public constructor(
-    @ILogService logService: ILogService,
-    @IWorkbenchEnvironmentService
-    private readonly _environmentService: IWorkbenchEnvironmentService,
-    @ISharedProcessTunnelService
-    private readonly _sharedProcessTunnelService: ISharedProcessTunnelService,
-    @IInstantiationService
-    private readonly _instantiationService: IInstantiationService,
-    @ILifecycleService lifecycleService: ILifecycleService,
-    @INativeWorkbenchEnvironmentService
-    private readonly _nativeWorkbenchEnvironmentService: INativeWorkbenchEnvironmentService,
-    @IConfigurationService configurationService: IConfigurationService,
-  ) {
-    super(logService, configurationService);
+    public constructor(
+        @ILogService logService: ILogService,
+        @IWorkbenchEnvironmentService
+        private readonly _environmentService: IWorkbenchEnvironmentService,
+        @ISharedProcessTunnelService
+        private readonly _sharedProcessTunnelService: ISharedProcessTunnelService,
+        @IInstantiationService
+        private readonly _instantiationService: IInstantiationService,
+        @ILifecycleService lifecycleService: ILifecycleService,
+        @INativeWorkbenchEnvironmentService
+        private readonly _nativeWorkbenchEnvironmentService: INativeWorkbenchEnvironmentService,
+        @IConfigurationService configurationService: IConfigurationService
+    ) {
+        super(logService, configurationService);
 
-    // Destroy any shared process tunnels that might still be active
-    this.disposables.add(
-      lifecycleService.onDidShutdown(() => {
-        this._activeSharedProcessTunnels.forEach((id) => {
-          this._sharedProcessTunnelService
-            .destroyTunnel(id)
-            ?.catch(onUnexpectedError);
-        });
-      }),
-    );
-  }
-
-  public isPortPrivileged(port: number): boolean {
-    return isPortPrivileged(
-      port,
-      this.defaultTunnelHost,
-      OS,
-      this._nativeWorkbenchEnvironmentService.os.release,
-    );
-  }
-
-  protected retainOrCreateTunnel(
-    addressOrTunnelProvider: IAddressProvider | ITunnelProvider,
-    remoteHost: string,
-    remotePort: number,
-    localHost: string,
-    localPort: number | undefined,
-    elevateIfNeeded: boolean,
-    privacy?: string,
-    protocol?: string,
-  ): Promise<RemoteTunnel | string | undefined> | undefined {
-    const existing = this.getTunnelFromMap(remoteHost, remotePort);
-    if (existing) {
-      ++existing.refcount;
-      return existing.value;
+        // Destroy any shared process tunnels that might still be active
+        this.disposables.add(
+            lifecycleService.onDidShutdown(() => {
+                this._activeSharedProcessTunnels.forEach((id) => {
+                    this._sharedProcessTunnelService.destroyTunnel(id)?.catch(onUnexpectedError);
+                });
+            })
+        );
     }
 
-    if (isTunnelProvider(addressOrTunnelProvider)) {
-      return this.createWithProvider(
-        addressOrTunnelProvider,
-        remoteHost,
-        remotePort,
-        localPort,
-        elevateIfNeeded,
-        privacy,
-        protocol,
-      );
-    } else {
-      this.logService.trace(
-        `ForwardedPorts: (TunnelService) Creating tunnel without provider ${remoteHost}:${remotePort} on local port ${localPort}.`,
-      );
-
-      const tunnel = this._createSharedProcessTunnel(
-        addressOrTunnelProvider,
-        remoteHost,
-        remotePort,
-        localHost,
-        localPort,
-        elevateIfNeeded,
-      );
-      this.logService.trace(
-        "ForwardedPorts: (TunnelService) Tunnel created without provider.",
-      );
-      return this.addTunnelToMap(remoteHost, remotePort, tunnel);
+    public isPortPrivileged(port: number): boolean {
+        return isPortPrivileged(port, this.defaultTunnelHost, OS, this._nativeWorkbenchEnvironmentService.os.release);
     }
-  }
 
-  private async _createSharedProcessTunnel(
-    addressProvider: IAddressProvider,
-    tunnelRemoteHost: string,
-    tunnelRemotePort: number,
-    tunnelLocalHost: string,
-    tunnelLocalPort: number | undefined,
-    elevateIfNeeded: boolean | undefined,
-  ): Promise<RemoteTunnel> {
-    const { id } = await this._sharedProcessTunnelService.createTunnel();
-    this._activeSharedProcessTunnels.add(id);
-    const authority = this._environmentService.remoteAuthority!;
-    const result = await this._sharedProcessTunnelService.startTunnel(
-      authority,
-      id,
-      tunnelRemoteHost,
-      tunnelRemotePort,
-      tunnelLocalHost,
-      tunnelLocalPort,
-      elevateIfNeeded,
-    );
-    const tunnel = this._instantiationService.createInstance(
-      SharedProcessTunnel,
-      id,
-      addressProvider,
-      tunnelRemoteHost,
-      tunnelRemotePort,
-      result.tunnelLocalPort,
-      result.localAddress,
-      () => {
-        this._activeSharedProcessTunnels.delete(id);
-      },
-    );
-    return tunnel;
-  }
+    protected retainOrCreateTunnel(
+        addressOrTunnelProvider: IAddressProvider | ITunnelProvider,
+        remoteHost: string,
+        remotePort: number,
+        localHost: string,
+        localPort: number | undefined,
+        elevateIfNeeded: boolean,
+        privacy?: string,
+        protocol?: string
+    ): Promise<RemoteTunnel | string | undefined> | undefined {
+        const existing = this.getTunnelFromMap(remoteHost, remotePort);
+        if (existing) {
+            ++existing.refcount;
+            return existing.value;
+        }
 
-  override canTunnel(uri: URI): boolean {
-    return super.canTunnel(uri) && !!this._environmentService.remoteAuthority;
-  }
+        if (isTunnelProvider(addressOrTunnelProvider)) {
+            return this.createWithProvider(
+                addressOrTunnelProvider,
+                remoteHost,
+                remotePort,
+                localPort,
+                elevateIfNeeded,
+                privacy,
+                protocol
+            );
+        } else {
+            this.logService.trace(
+                `ForwardedPorts: (TunnelService) Creating tunnel without provider ${remoteHost}:${remotePort} on local port ${localPort}.`
+            );
+
+            const tunnel = this._createSharedProcessTunnel(
+                addressOrTunnelProvider,
+                remoteHost,
+                remotePort,
+                localHost,
+                localPort,
+                elevateIfNeeded
+            );
+            this.logService.trace('ForwardedPorts: (TunnelService) Tunnel created without provider.');
+            return this.addTunnelToMap(remoteHost, remotePort, tunnel);
+        }
+    }
+
+    private async _createSharedProcessTunnel(
+        addressProvider: IAddressProvider,
+        tunnelRemoteHost: string,
+        tunnelRemotePort: number,
+        tunnelLocalHost: string,
+        tunnelLocalPort: number | undefined,
+        elevateIfNeeded: boolean | undefined
+    ): Promise<RemoteTunnel> {
+        const { id } = await this._sharedProcessTunnelService.createTunnel();
+        this._activeSharedProcessTunnels.add(id);
+        const authority = this._environmentService.remoteAuthority!;
+        const result = await this._sharedProcessTunnelService.startTunnel(
+            authority,
+            id,
+            tunnelRemoteHost,
+            tunnelRemotePort,
+            tunnelLocalHost,
+            tunnelLocalPort,
+            elevateIfNeeded
+        );
+        const tunnel = this._instantiationService.createInstance(
+            SharedProcessTunnel,
+            id,
+            addressProvider,
+            tunnelRemoteHost,
+            tunnelRemotePort,
+            result.tunnelLocalPort,
+            result.localAddress,
+            () => {
+                this._activeSharedProcessTunnels.delete(id);
+            }
+        );
+        return tunnel;
+    }
+
+    override canTunnel(uri: URI): boolean {
+        return super.canTunnel(uri) && !!this._environmentService.remoteAuthority;
+    }
 }
 
 registerSingleton(ITunnelService, TunnelService, InstantiationType.Delayed);

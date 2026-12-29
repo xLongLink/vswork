@@ -7,9 +7,5 @@
  * IDs of the tools that list and suggest Copilot connectors. They live in `chat/common` so the
  * tools service can refer to them without depending on the tool implementations.
  */
-export const CopilotConnectorToolId = {
-  List: "vscode_listConnectors",
-  Suggest: "vscode_suggestConnector",
-} as const;
-export type CopilotConnectorToolId =
-  (typeof CopilotConnectorToolId)[keyof typeof CopilotConnectorToolId];
+export const CopilotConnectorToolId = { List: 'vscode_listConnectors', Suggest: 'vscode_suggestConnector' } as const;
+export type CopilotConnectorToolId = (typeof CopilotConnectorToolId)[keyof typeof CopilotConnectorToolId];

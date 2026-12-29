@@ -10,8 +10,5 @@
  * reads it back as the literal character.
  */
 export function escapeGlobCharacters(value: string): string {
-  return value.replace(
-    /[*?{}[\],\\]/g,
-    (c) => `\\x${c.charCodeAt(0).toString(16)}`,
-  );
+    return value.replace(/[*?{}[\],\\]/g, (c) => `\\x${c.charCodeAt(0).toString(16)}`);
 }

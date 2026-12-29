@@ -3,44 +3,36 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from "@vswork/core/common/event.js";
-import { parse } from "@vswork/core/common/json.js";
-import { IDisposable } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Event } from '@vswork/core/common/event.js';
+import { parse } from '@vswork/core/common/json.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
-  IFileDeleteOptions,
-  IFileOverwriteOptions,
-  FileSystemProviderCapabilities,
-  FileType,
-  IFileWriteOptions,
-  IFileService,
-  IStat,
-  IWatchOptions,
-  IFileSystemProviderWithFileReadWriteCapability,
-} from "@vswork/platform/files/common/files.js";
-import {
-  IStorageService,
-  StorageScope,
-  StorageTarget,
-} from "@vswork/platform/storage/common/storage.js";
-import { IWorkbenchContribution } from "../../../common/contributions.js";
-import { VSBuffer } from "@vswork/core/common/buffer.js";
-import {
-  readTrustedDomains,
-  TRUSTED_DOMAINS_CONTENT_STORAGE_KEY,
-  TRUSTED_DOMAINS_STORAGE_KEY,
-} from "./trustedDomains.js";
-import { assertReturnsDefined } from "@vswork/core/common/types.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
+    FileSystemProviderCapabilities,
+    FileType,
+    IFileDeleteOptions,
+    IFileOverwriteOptions,
+    IFileService,
+    IFileSystemProviderWithFileReadWriteCapability,
+    IFileWriteOptions,
+    IStat,
+    IWatchOptions
+} from '@vswork/platform/files/common/files.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
-const TRUSTED_DOMAINS_SCHEMA = "trustedDomains";
+import { IWorkbenchContribution } from '../../../common/contributions.js';
+import {
+    readTrustedDomains,
+    TRUSTED_DOMAINS_CONTENT_STORAGE_KEY,
+    TRUSTED_DOMAINS_STORAGE_KEY
+} from './trustedDomains.js';
 
-const TRUSTED_DOMAINS_STAT: IStat = {
-  type: FileType.File,
-  ctime: Date.now(),
-  mtime: Date.now(),
-  size: 0,
-};
+const TRUSTED_DOMAINS_SCHEMA = 'trustedDomains';
+
+const TRUSTED_DOMAINS_STAT: IStat = { type: FileType.File, ctime: Date.now(), mtime: Date.now(), size: 0 };
 
 const CONFIG_HELP_TEXT_PRE = `// Links matching one or more entries in the list below can be opened without link protection.
 // The following examples show what entries can look like:
@@ -67,135 +59,117 @@ const CONFIG_PLACEHOLDER_TEXT = `[
 	// "https://microsoft.com"
 ]`;
 
-function computeTrustedDomainContent(
-  defaultTrustedDomains: string[],
-  trustedDomains: string[],
-  configuring?: string,
-) {
-  let content = CONFIG_HELP_TEXT_PRE;
+function computeTrustedDomainContent(defaultTrustedDomains: string[], trustedDomains: string[], configuring?: string) {
+    let content = CONFIG_HELP_TEXT_PRE;
 
-  if (defaultTrustedDomains.length > 0) {
-    content += `// By default, VS Code trusts "localhost" as well as the following domains:\n`;
-    defaultTrustedDomains.forEach((d) => {
-      content += `// - "${d}"\n`;
-    });
-  } else {
-    content += `// By default, VS Code trusts "localhost".\n`;
-  }
+    if (defaultTrustedDomains.length > 0) {
+        content += `// By default, VS Code trusts "localhost" as well as the following domains:\n`;
+        defaultTrustedDomains.forEach((d) => {
+            content += `// - "${d}"\n`;
+        });
+    } else {
+        content += `// By default, VS Code trusts "localhost".\n`;
+    }
 
-  content += CONFIG_HELP_TEXT_AFTER;
+    content += CONFIG_HELP_TEXT_AFTER;
 
-  content += configuring
-    ? `\n// Currently configuring trust for ${configuring}\n`
-    : "";
+    content += configuring ? `\n// Currently configuring trust for ${configuring}\n` : '';
 
-  if (trustedDomains.length === 0) {
-    content += CONFIG_PLACEHOLDER_TEXT;
-  } else {
-    content += JSON.stringify(trustedDomains, null, 2);
-  }
+    if (trustedDomains.length === 0) {
+        content += CONFIG_PLACEHOLDER_TEXT;
+    } else {
+        content += JSON.stringify(trustedDomains, null, 2);
+    }
 
-  return content;
+    return content;
 }
 
 export class TrustedDomainsFileSystemProvider
-  implements
-    IFileSystemProviderWithFileReadWriteCapability,
-    IWorkbenchContribution
+    implements IFileSystemProviderWithFileReadWriteCapability, IWorkbenchContribution
 {
-  static readonly ID = "workbench.contrib.trustedDomainsFileSystemProvider";
+    static readonly ID = 'workbench.contrib.trustedDomainsFileSystemProvider';
 
-  readonly capabilities = FileSystemProviderCapabilities.FileReadWrite;
+    readonly capabilities = FileSystemProviderCapabilities.FileReadWrite;
 
-  readonly onDidChangeCapabilities = Event.None;
-  readonly onDidChangeFile = Event.None;
+    readonly onDidChangeCapabilities = Event.None;
+    readonly onDidChangeFile = Event.None;
 
-  constructor(
-    @IFileService private readonly fileService: IFileService,
-    @IStorageService private readonly storageService: IStorageService,
-    @IInstantiationService
-    private readonly instantiationService: IInstantiationService,
-  ) {
-    this.fileService.registerProvider(TRUSTED_DOMAINS_SCHEMA, this);
-  }
-
-  stat(_resource: URI): Promise<IStat> {
-    return Promise.resolve(TRUSTED_DOMAINS_STAT);
-  }
-
-  async readFile(resource: URI): Promise<Uint8Array> {
-    let trustedDomainsContent = this.storageService.get(
-      TRUSTED_DOMAINS_CONTENT_STORAGE_KEY,
-      StorageScope.APPLICATION,
-    );
-
-    const configuring: string | undefined = resource.fragment;
-
-    const { defaultTrustedDomains, trustedDomains } =
-      await this.instantiationService.invokeFunction(readTrustedDomains);
-    if (
-      !trustedDomainsContent ||
-      trustedDomainsContent.indexOf(CONFIG_HELP_TEXT_PRE) === -1 ||
-      trustedDomainsContent.indexOf(CONFIG_HELP_TEXT_AFTER) === -1 ||
-      trustedDomainsContent.indexOf(configuring ?? "") === -1 ||
-      [...defaultTrustedDomains, ...trustedDomains].some(
-        (d) => !assertReturnsDefined(trustedDomainsContent).includes(d),
-      )
+    constructor(
+        @IFileService private readonly fileService: IFileService,
+        @IStorageService private readonly storageService: IStorageService,
+        @IInstantiationService
+        private readonly instantiationService: IInstantiationService
     ) {
-      trustedDomainsContent = computeTrustedDomainContent(
-        defaultTrustedDomains,
-        trustedDomains,
-        configuring,
-      );
+        this.fileService.registerProvider(TRUSTED_DOMAINS_SCHEMA, this);
     }
 
-    const buffer = VSBuffer.fromString(trustedDomainsContent).buffer;
-    return buffer;
-  }
-
-  writeFile(
-    resource: URI,
-    content: Uint8Array,
-    _opts: IFileWriteOptions,
-  ): Promise<void> {
-    try {
-      const trustedDomainsContent = VSBuffer.wrap(content).toString();
-      const trustedDomains = parse(trustedDomainsContent);
-
-      this.storageService.store(
-        TRUSTED_DOMAINS_CONTENT_STORAGE_KEY,
-        trustedDomainsContent,
-        StorageScope.APPLICATION,
-        StorageTarget.USER,
-      );
-      this.storageService.store(
-        TRUSTED_DOMAINS_STORAGE_KEY,
-        JSON.stringify(trustedDomains) || "",
-        StorageScope.APPLICATION,
-        StorageTarget.USER,
-      );
-    } catch {
-      // Leave the stored domains unchanged while the document is invalid.
+    stat(_resource: URI): Promise<IStat> {
+        return Promise.resolve(TRUSTED_DOMAINS_STAT);
     }
 
-    return Promise.resolve();
-  }
+    async readFile(resource: URI): Promise<Uint8Array> {
+        let trustedDomainsContent = this.storageService.get(
+            TRUSTED_DOMAINS_CONTENT_STORAGE_KEY,
+            StorageScope.APPLICATION
+        );
 
-  watch(_resource: URI, _opts: IWatchOptions): IDisposable {
-    return {
-      dispose() {},
-    };
-  }
-  mkdir(_resource: URI): Promise<void> {
-    return Promise.resolve(undefined!);
-  }
-  readdir(_resource: URI): Promise<[string, FileType][]> {
-    return Promise.resolve(undefined!);
-  }
-  delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {
-    return Promise.resolve(undefined!);
-  }
-  rename(_from: URI, _to: URI, _opts: IFileOverwriteOptions): Promise<void> {
-    return Promise.resolve(undefined!);
-  }
+        const configuring: string | undefined = resource.fragment;
+
+        const { defaultTrustedDomains, trustedDomains } =
+            await this.instantiationService.invokeFunction(readTrustedDomains);
+        if (
+            !trustedDomainsContent ||
+            trustedDomainsContent.indexOf(CONFIG_HELP_TEXT_PRE) === -1 ||
+            trustedDomainsContent.indexOf(CONFIG_HELP_TEXT_AFTER) === -1 ||
+            trustedDomainsContent.indexOf(configuring ?? '') === -1 ||
+            [...defaultTrustedDomains, ...trustedDomains].some(
+                (d) => !assertReturnsDefined(trustedDomainsContent).includes(d)
+            )
+        ) {
+            trustedDomainsContent = computeTrustedDomainContent(defaultTrustedDomains, trustedDomains, configuring);
+        }
+
+        const buffer = VSBuffer.fromString(trustedDomainsContent).buffer;
+        return buffer;
+    }
+
+    writeFile(resource: URI, content: Uint8Array, _opts: IFileWriteOptions): Promise<void> {
+        try {
+            const trustedDomainsContent = VSBuffer.wrap(content).toString();
+            const trustedDomains = parse(trustedDomainsContent);
+
+            this.storageService.store(
+                TRUSTED_DOMAINS_CONTENT_STORAGE_KEY,
+                trustedDomainsContent,
+                StorageScope.APPLICATION,
+                StorageTarget.USER
+            );
+            this.storageService.store(
+                TRUSTED_DOMAINS_STORAGE_KEY,
+                JSON.stringify(trustedDomains) || '',
+                StorageScope.APPLICATION,
+                StorageTarget.USER
+            );
+        } catch {
+            // Leave the stored domains unchanged while the document is invalid.
+        }
+
+        return Promise.resolve();
+    }
+
+    watch(_resource: URI, _opts: IWatchOptions): IDisposable {
+        return { dispose() {} };
+    }
+    mkdir(_resource: URI): Promise<void> {
+        return Promise.resolve(undefined!);
+    }
+    readdir(_resource: URI): Promise<[string, FileType][]> {
+        return Promise.resolve(undefined!);
+    }
+    delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {
+        return Promise.resolve(undefined!);
+    }
+    rename(_from: URI, _to: URI, _opts: IFileOverwriteOptions): Promise<void> {
+        return Promise.resolve(undefined!);
+    }
 }

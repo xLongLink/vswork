@@ -3,39 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable } from "@vswork/core/common/observable.js";
-import { DiffEditorViewMode } from "@vswork/editor/common/config/editorOptions.js";
-import { localize } from "@vswork/core/nls.js";
-import { RawContextKey } from "@vswork/platform/contextkey/common/contextkey.js";
-import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
+import { IObservable } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { DiffEditorViewMode } from '@vswork/editor/common/config/editorOptions.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
-export const IDiffEditorOptionsService =
-  createDecorator<IDiffEditorOptionsService>("diffEditorOptionsService");
+export const IDiffEditorOptionsService = createDecorator<IDiffEditorOptionsService>('diffEditorOptionsService');
 
-export const SESSIONS_DIFF_EDITOR_WORD_WRAP_SETTING =
-  "sessions.diffEditor.wordWrap";
-export const SESSIONS_EDITOR_WORD_WRAP_SETTING = "sessions.editor.wordWrap";
+export const SESSIONS_DIFF_EDITOR_WORD_WRAP_SETTING = 'sessions.diffEditor.wordWrap';
+export const SESSIONS_EDITOR_WORD_WRAP_SETTING = 'sessions.editor.wordWrap';
 
-export type SessionsWordWrap = "off" | "on" | "inherit";
+export type SessionsWordWrap = 'off' | 'on' | 'inherit';
 
 export interface IDiffEditorOptionsService {
-  readonly _serviceBrand: undefined;
-  readonly viewMode: IObservable<DiffEditorViewMode>;
-  readonly renderSideBySide: IObservable<boolean>;
-  readonly diffEditorWordWrap: IObservable<SessionsWordWrap>;
-  readonly editorWordWrap: IObservable<SessionsWordWrap>;
-  setViewMode(mode: DiffEditorViewMode): void;
-  toggleRenderSideBySide(): void;
-  setDiffEditorWordWrap(wordWrap: SessionsWordWrap): Promise<void>;
-  setEditorWordWrap(wordWrap: SessionsWordWrap): Promise<void>;
+    readonly _serviceBrand: undefined;
+    readonly viewMode: IObservable<DiffEditorViewMode>;
+    readonly renderSideBySide: IObservable<boolean>;
+    readonly diffEditorWordWrap: IObservable<SessionsWordWrap>;
+    readonly editorWordWrap: IObservable<SessionsWordWrap>;
+    setViewMode(mode: DiffEditorViewMode): void;
+    toggleRenderSideBySide(): void;
+    setDiffEditorWordWrap(wordWrap: SessionsWordWrap): Promise<void>;
+    setEditorWordWrap(wordWrap: SessionsWordWrap): Promise<void>;
 }
 
-export const SessionsDiffViewModeContext =
-  new RawContextKey<DiffEditorViewMode>(
-    "sessionsDiffViewMode",
-    "automatic",
-    localize(
-      "sessionsDiffViewMode",
-      "The preferred layout mode for diffs in the Agents window",
-    ),
-  );
+export const SessionsDiffViewModeContext = new RawContextKey<DiffEditorViewMode>(
+    'sessionsDiffViewMode',
+    'automatic',
+    localize('sessionsDiffViewMode', 'The preferred layout mode for diffs in the Agents window')
+);

@@ -3,466 +3,364 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isSyncData } from "../../../src/userDataSync/common/abstractSynchronizer.js";
-import assert from "assert";
-import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { IUserDataProfilesService } from "../../../src/userDataProfile/common/userDataProfile.js";
+import assert from 'assert';
+
+import { runWithFakedTimers } from '@vswork/core/tests/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+
+import { IUserDataProfilesService } from '../../../src/userDataProfile/common/userDataProfile.js';
+import { isSyncData } from '../../../src/userDataSync/common/abstractSynchronizer.js';
 import {
-  UserDataProfilesManifestSynchroniser,
-  parseUserDataProfilesManifest,
-} from "../../../src/userDataSync/common/userDataProfilesManifestSync.js";
+    parseUserDataProfilesManifest,
+    UserDataProfilesManifestSynchroniser
+} from '../../../src/userDataSync/common/userDataProfilesManifestSync.js';
 import {
-  ISyncUserDataProfile,
-  IUserDataSyncStoreService,
-  SyncResource,
-  SyncStatus,
-} from "../../../src/userDataSync/common/userDataSync.js";
-import {
-  UserDataSyncClient,
-  UserDataSyncTestServer,
-} from "./userDataSyncClient.js";
+    ISyncUserDataProfile,
+    IUserDataSyncStoreService,
+    SyncResource,
+    SyncStatus
+} from '../../../src/userDataSync/common/userDataSync.js';
+import { UserDataSyncClient, UserDataSyncTestServer } from './userDataSyncClient.js';
 
-suite("UserDataProfilesManifestSync", () => {
-  const server = new UserDataSyncTestServer();
-  let testClient: UserDataSyncClient;
-  let client2: UserDataSyncClient;
+suite('UserDataProfilesManifestSync', () => {
+    const server = new UserDataSyncTestServer();
+    let testClient: UserDataSyncClient;
+    let client2: UserDataSyncClient;
 
-  let testObject: UserDataProfilesManifestSynchroniser;
+    let testObject: UserDataProfilesManifestSynchroniser;
 
-  teardown(async () => {
-    await testClient.instantiationService
-      .get(IUserDataSyncStoreService)
-      .clear();
-  });
-
-  const disposableStore = ensureNoDisposablesAreLeakedInTestSuite();
-
-  setup(async () => {
-    testClient = disposableStore.add(new UserDataSyncClient(server));
-    await testClient.setUp(true);
-    testObject = testClient.getSynchronizer(
-      SyncResource.Profiles,
-    ) as UserDataProfilesManifestSynchroniser;
-
-    client2 = disposableStore.add(new UserDataSyncClient(server));
-    await client2.setUp(true);
-  });
-
-  test("when profiles does not exist", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      assert.deepStrictEqual(await testObject.getLastSyncUserData(), null);
-      let manifest = await testClient.getLatestRef(SyncResource.Profiles);
-      server.reset();
-      await testObject.sync(manifest);
-
-      assert.deepStrictEqual(server.requests, []);
-
-      const lastSyncUserData = await testObject.getLastSyncUserData();
-      const remoteUserData = await testObject.getRemoteUserData(null);
-      assert.deepStrictEqual(lastSyncUserData!.ref, remoteUserData.ref);
-      assert.deepStrictEqual(
-        lastSyncUserData!.syncData,
-        remoteUserData.syncData,
-      );
-      assert.strictEqual(lastSyncUserData!.syncData, null);
-
-      manifest = await testClient.getLatestRef(SyncResource.Profiles);
-      server.reset();
-      await testObject.sync(manifest);
-      assert.deepStrictEqual(server.requests, []);
-
-      manifest = await testClient.getLatestRef(SyncResource.Profiles);
-      server.reset();
-      await testObject.sync(manifest);
-      assert.deepStrictEqual(server.requests, []);
+    teardown(async () => {
+        await testClient.instantiationService.get(IUserDataSyncStoreService).clear();
     });
-  });
 
-  test("when profile is created after first sync", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "1");
+    const disposableStore = ensureNoDisposablesAreLeakedInTestSuite();
 
-      let lastSyncUserData = await testObject.getLastSyncUserData();
-      const manifest = await testClient.getLatestRef(SyncResource.Profiles);
-      server.reset();
-      await testObject.sync(manifest);
+    setup(async () => {
+        testClient = disposableStore.add(new UserDataSyncClient(server));
+        await testClient.setUp(true);
+        testObject = testClient.getSynchronizer(SyncResource.Profiles) as UserDataProfilesManifestSynchroniser;
 
-      assert.deepStrictEqual(server.requests, [
-        { type: "POST", url: `${server.url}/v1/collection`, headers: {} },
-        {
-          type: "POST",
-          url: `${server.url}/v1/resource/${testObject.resource}`,
-          headers: { "If-Match": lastSyncUserData?.ref },
-        },
-      ]);
-
-      lastSyncUserData = await testObject.getLastSyncUserData();
-      const remoteUserData = await testObject.getRemoteUserData(null);
-      assert.deepStrictEqual(lastSyncUserData!.ref, remoteUserData.ref);
-      assert.deepStrictEqual(
-        lastSyncUserData!.syncData,
-        remoteUserData.syncData,
-      );
-      assert.deepStrictEqual(JSON.parse(lastSyncUserData!.syncData!.content), [
-        { name: "1", id: "1", collection: "1" },
-      ]);
+        client2 = disposableStore.add(new UserDataSyncClient(server));
+        await client2.setUp(true);
     });
-  });
 
-  test("first time sync - outgoing to server (no state)", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "1");
+    test('when profiles does not exist', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            assert.deepStrictEqual(await testObject.getLastSyncUserData(), null);
+            let manifest = await testClient.getLatestRef(SyncResource.Profiles);
+            server.reset();
+            await testObject.sync(manifest);
 
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      assert.strictEqual(testObject.status, SyncStatus.Idle);
-      assert.deepStrictEqual(testObject.conflicts.conflicts, []);
+            assert.deepStrictEqual(server.requests, []);
 
-      const { content } = await testClient.read(testObject.resource);
-      assert.ok(content !== null);
-      assert.deepStrictEqual(parseRemoteProfiles(content), [
-        { name: "1", id: "1", collection: "1" },
-      ]);
-    });
-  });
+            const lastSyncUserData = await testObject.getLastSyncUserData();
+            const remoteUserData = await testObject.getRemoteUserData(null);
+            assert.deepStrictEqual(lastSyncUserData!.ref, remoteUserData.ref);
+            assert.deepStrictEqual(lastSyncUserData!.syncData, remoteUserData.syncData);
+            assert.strictEqual(lastSyncUserData!.syncData, null);
 
-  test("first time sync - incoming from server (no state)", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      await client2.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "name 1");
-      await client2.sync();
+            manifest = await testClient.getLatestRef(SyncResource.Profiles);
+            server.reset();
+            await testObject.sync(manifest);
+            assert.deepStrictEqual(server.requests, []);
 
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      assert.strictEqual(testObject.status, SyncStatus.Idle);
-      assert.deepStrictEqual(testObject.conflicts.conflicts, []);
-
-      const profiles = getLocalProfiles(testClient);
-      assert.deepStrictEqual(profiles, [
-        { id: "1", name: "name 1", useDefaultFlags: undefined },
-      ]);
-    });
-  });
-
-  test("first time sync when profiles exists", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      await client2.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "name 1");
-      await client2.sync();
-
-      await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("2", "name 2");
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      assert.strictEqual(testObject.status, SyncStatus.Idle);
-      assert.deepStrictEqual(testObject.conflicts.conflicts, []);
-
-      const profiles = getLocalProfiles(testClient);
-      assert.deepStrictEqual(profiles, [
-        { id: "1", name: "name 1", useDefaultFlags: undefined },
-        { id: "2", name: "name 2", useDefaultFlags: undefined },
-      ]);
-
-      const { content } = await testClient.read(testObject.resource);
-      assert.ok(content !== null);
-      const actual = parseRemoteProfiles(content);
-      assert.deepStrictEqual(actual, [
-        { id: "1", name: "name 1", collection: "1" },
-        { id: "2", name: "name 2", collection: "2" },
-      ]);
-    });
-  });
-
-  test("first time sync when storage exists - has conflicts", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      await client2.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "name 1");
-      await client2.sync();
-
-      await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "name 2");
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-
-      assert.strictEqual(testObject.status, SyncStatus.Idle);
-      assert.deepStrictEqual(testObject.conflicts.conflicts, []);
-
-      const profiles = getLocalProfiles(testClient);
-      assert.deepStrictEqual(profiles, [
-        { id: "1", name: "name 1", useDefaultFlags: undefined },
-      ]);
-
-      const { content } = await testClient.read(testObject.resource);
-      assert.ok(content !== null);
-      const actual = parseRemoteProfiles(content);
-      assert.deepStrictEqual(actual, [
-        { id: "1", name: "name 1", collection: "1" },
-      ]);
-    });
-  });
-
-  test("sync adding a profile", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "name 1");
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      await client2.sync();
-
-      await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("2", "name 2");
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      assert.strictEqual(testObject.status, SyncStatus.Idle);
-      assert.deepStrictEqual(testObject.conflicts.conflicts, []);
-      assert.deepStrictEqual(getLocalProfiles(testClient), [
-        { id: "1", name: "name 1", useDefaultFlags: undefined },
-        { id: "2", name: "name 2", useDefaultFlags: undefined },
-      ]);
-
-      await client2.sync();
-      assert.deepStrictEqual(getLocalProfiles(client2), [
-        { id: "1", name: "name 1", useDefaultFlags: undefined },
-        { id: "2", name: "name 2", useDefaultFlags: undefined },
-      ]);
-
-      const { content } = await testClient.read(testObject.resource);
-      assert.ok(content !== null);
-      const actual = parseRemoteProfiles(content);
-      assert.deepStrictEqual(actual, [
-        { id: "1", name: "name 1", collection: "1" },
-        { id: "2", name: "name 2", collection: "2" },
-      ]);
-    });
-  });
-
-  test("sync updating a profile", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      const profile = await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "name 1");
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      await client2.sync();
-
-      await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .updateProfile(profile, { name: "name 2" });
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      assert.strictEqual(testObject.status, SyncStatus.Idle);
-      assert.deepStrictEqual(testObject.conflicts.conflicts, []);
-      assert.deepStrictEqual(getLocalProfiles(testClient), [
-        { id: "1", name: "name 2", useDefaultFlags: undefined },
-      ]);
-
-      await client2.sync();
-      assert.deepStrictEqual(getLocalProfiles(client2), [
-        { id: "1", name: "name 2", useDefaultFlags: undefined },
-      ]);
-
-      const { content } = await testClient.read(testObject.resource);
-      assert.ok(content !== null);
-      const actual = parseRemoteProfiles(content);
-      assert.deepStrictEqual(actual, [
-        { id: "1", name: "name 2", collection: "1" },
-      ]);
-    });
-  });
-
-  test("sync removing a profile", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      const profile = await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "name 1");
-      await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("2", "name 2");
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      await client2.sync();
-
-      await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .removeProfile(profile);
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      assert.strictEqual(testObject.status, SyncStatus.Idle);
-      assert.deepStrictEqual(testObject.conflicts.conflicts, []);
-      assert.deepStrictEqual(getLocalProfiles(testClient), [
-        { id: "2", name: "name 2", useDefaultFlags: undefined },
-      ]);
-
-      await client2.sync();
-      assert.deepStrictEqual(getLocalProfiles(client2), [
-        { id: "2", name: "name 2", useDefaultFlags: undefined },
-      ]);
-
-      const { content } = await testClient.read(testObject.resource);
-      assert.ok(content !== null);
-      const actual = parseRemoteProfiles(content);
-      assert.deepStrictEqual(actual, [
-        { id: "2", name: "name 2", collection: "2" },
-      ]);
-    });
-  });
-
-  test("sync profile that uses default profile", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      await client2.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "name 1", {
-          useDefaultFlags: { keybindings: true },
+            manifest = await testClient.getLatestRef(SyncResource.Profiles);
+            server.reset();
+            await testObject.sync(manifest);
+            assert.deepStrictEqual(server.requests, []);
         });
-      await client2.sync();
-
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      assert.strictEqual(testObject.status, SyncStatus.Idle);
-      assert.deepStrictEqual(testObject.conflicts.conflicts, []);
-
-      const { content } = await testClient.read(testObject.resource);
-      assert.ok(content !== null);
-      const actual = parseRemoteProfiles(content);
-      assert.deepStrictEqual(actual, [
-        {
-          id: "1",
-          name: "name 1",
-          collection: "1",
-          useDefaultFlags: { keybindings: true },
-        },
-      ]);
-
-      assert.deepStrictEqual(getLocalProfiles(testClient), [
-        { id: "1", name: "name 1", useDefaultFlags: { keybindings: true } },
-      ]);
     });
-  });
 
-  test("sync profile when the profile is updated to use default profile locally", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      await client2.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "name 1");
-      await client2.sync();
+    test('when profile is created after first sync', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            await testClient.instantiationService.get(IUserDataProfilesService).createProfile('1', '1');
 
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
+            let lastSyncUserData = await testObject.getLastSyncUserData();
+            const manifest = await testClient.getLatestRef(SyncResource.Profiles);
+            server.reset();
+            await testObject.sync(manifest);
 
-      const profile = testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .profiles.find((p) => p.id === "1")!;
-      await testClient.instantiationService
-        .get(IUserDataProfilesService)
-        .updateProfile(profile, { useDefaultFlags: { keybindings: true } });
+            assert.deepStrictEqual(server.requests, [
+                { type: 'POST', url: `${server.url}/v1/collection`, headers: {} },
+                {
+                    type: 'POST',
+                    url: `${server.url}/v1/resource/${testObject.resource}`,
+                    headers: { 'If-Match': lastSyncUserData?.ref }
+                }
+            ]);
 
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      assert.strictEqual(testObject.status, SyncStatus.Idle);
-      assert.deepStrictEqual(testObject.conflicts.conflicts, []);
-
-      const { content } = await testClient.read(testObject.resource);
-      assert.ok(content !== null);
-      const actual = parseRemoteProfiles(content);
-      assert.deepStrictEqual(actual, [
-        {
-          id: "1",
-          name: "name 1",
-          collection: "1",
-          useDefaultFlags: { keybindings: true },
-        },
-      ]);
-      assert.deepStrictEqual(getLocalProfiles(testClient), [
-        { id: "1", name: "name 1", useDefaultFlags: { keybindings: true } },
-      ]);
+            lastSyncUserData = await testObject.getLastSyncUserData();
+            const remoteUserData = await testObject.getRemoteUserData(null);
+            assert.deepStrictEqual(lastSyncUserData!.ref, remoteUserData.ref);
+            assert.deepStrictEqual(lastSyncUserData!.syncData, remoteUserData.syncData);
+            assert.deepStrictEqual(JSON.parse(lastSyncUserData!.syncData!.content), [
+                { name: '1', id: '1', collection: '1' }
+            ]);
+        });
     });
-  });
 
-  test("sync profile when the profile is updated to use default profile remotely", async () => {
-    await runWithFakedTimers<void>({}, async () => {
-      const profile = await client2.instantiationService
-        .get(IUserDataProfilesService)
-        .createProfile("1", "name 1");
-      await client2.sync();
+    test('first time sync - outgoing to server (no state)', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            await testClient.instantiationService.get(IUserDataProfilesService).createProfile('1', '1');
 
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            assert.strictEqual(testObject.status, SyncStatus.Idle);
+            assert.deepStrictEqual(testObject.conflicts.conflicts, []);
 
-      await client2.instantiationService
-        .get(IUserDataProfilesService)
-        .updateProfile(profile, { useDefaultFlags: { keybindings: true } });
-      await client2.sync();
-
-      await testObject.sync(
-        await testClient.getLatestRef(SyncResource.Profiles),
-      );
-      assert.strictEqual(testObject.status, SyncStatus.Idle);
-      assert.deepStrictEqual(testObject.conflicts.conflicts, []);
-
-      const { content } = await testClient.read(testObject.resource);
-      assert.ok(content !== null);
-      const actual = parseRemoteProfiles(content);
-      assert.deepStrictEqual(actual, [
-        {
-          id: "1",
-          name: "name 1",
-          collection: "1",
-          useDefaultFlags: { keybindings: true },
-        },
-      ]);
-
-      assert.deepStrictEqual(getLocalProfiles(testClient), [
-        { id: "1", name: "name 1", useDefaultFlags: { keybindings: true } },
-      ]);
+            const { content } = await testClient.read(testObject.resource);
+            assert.ok(content !== null);
+            assert.deepStrictEqual(parseRemoteProfiles(content), [{ name: '1', id: '1', collection: '1' }]);
+        });
     });
-  });
 
-  function parseRemoteProfiles(content: string): ISyncUserDataProfile[] {
-    const syncData: unknown = JSON.parse(content);
-    assert.ok(isSyncData(syncData));
-    return parseUserDataProfilesManifest(syncData);
-  }
+    test('first time sync - incoming from server (no state)', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            await client2.instantiationService.get(IUserDataProfilesService).createProfile('1', 'name 1');
+            await client2.sync();
 
-  function getLocalProfiles(
-    client: UserDataSyncClient,
-  ): { id: string; name: string }[] {
-    return client.instantiationService
-      .get(IUserDataProfilesService)
-      .profiles.slice(1)
-      .sort((a, b) => a.name.localeCompare(b.name))
-      .map((profile) => ({
-        id: profile.id,
-        name: profile.name,
-        useDefaultFlags: profile.useDefaultFlags,
-      }));
-  }
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            assert.strictEqual(testObject.status, SyncStatus.Idle);
+            assert.deepStrictEqual(testObject.conflicts.conflicts, []);
+
+            const profiles = getLocalProfiles(testClient);
+            assert.deepStrictEqual(profiles, [{ id: '1', name: 'name 1', useDefaultFlags: undefined }]);
+        });
+    });
+
+    test('first time sync when profiles exists', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            await client2.instantiationService.get(IUserDataProfilesService).createProfile('1', 'name 1');
+            await client2.sync();
+
+            await testClient.instantiationService.get(IUserDataProfilesService).createProfile('2', 'name 2');
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            assert.strictEqual(testObject.status, SyncStatus.Idle);
+            assert.deepStrictEqual(testObject.conflicts.conflicts, []);
+
+            const profiles = getLocalProfiles(testClient);
+            assert.deepStrictEqual(profiles, [
+                { id: '1', name: 'name 1', useDefaultFlags: undefined },
+                { id: '2', name: 'name 2', useDefaultFlags: undefined }
+            ]);
+
+            const { content } = await testClient.read(testObject.resource);
+            assert.ok(content !== null);
+            const actual = parseRemoteProfiles(content);
+            assert.deepStrictEqual(actual, [
+                { id: '1', name: 'name 1', collection: '1' },
+                { id: '2', name: 'name 2', collection: '2' }
+            ]);
+        });
+    });
+
+    test('first time sync when storage exists - has conflicts', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            await client2.instantiationService.get(IUserDataProfilesService).createProfile('1', 'name 1');
+            await client2.sync();
+
+            await testClient.instantiationService.get(IUserDataProfilesService).createProfile('1', 'name 2');
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+
+            assert.strictEqual(testObject.status, SyncStatus.Idle);
+            assert.deepStrictEqual(testObject.conflicts.conflicts, []);
+
+            const profiles = getLocalProfiles(testClient);
+            assert.deepStrictEqual(profiles, [{ id: '1', name: 'name 1', useDefaultFlags: undefined }]);
+
+            const { content } = await testClient.read(testObject.resource);
+            assert.ok(content !== null);
+            const actual = parseRemoteProfiles(content);
+            assert.deepStrictEqual(actual, [{ id: '1', name: 'name 1', collection: '1' }]);
+        });
+    });
+
+    test('sync adding a profile', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            await testClient.instantiationService.get(IUserDataProfilesService).createProfile('1', 'name 1');
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            await client2.sync();
+
+            await testClient.instantiationService.get(IUserDataProfilesService).createProfile('2', 'name 2');
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            assert.strictEqual(testObject.status, SyncStatus.Idle);
+            assert.deepStrictEqual(testObject.conflicts.conflicts, []);
+            assert.deepStrictEqual(getLocalProfiles(testClient), [
+                { id: '1', name: 'name 1', useDefaultFlags: undefined },
+                { id: '2', name: 'name 2', useDefaultFlags: undefined }
+            ]);
+
+            await client2.sync();
+            assert.deepStrictEqual(getLocalProfiles(client2), [
+                { id: '1', name: 'name 1', useDefaultFlags: undefined },
+                { id: '2', name: 'name 2', useDefaultFlags: undefined }
+            ]);
+
+            const { content } = await testClient.read(testObject.resource);
+            assert.ok(content !== null);
+            const actual = parseRemoteProfiles(content);
+            assert.deepStrictEqual(actual, [
+                { id: '1', name: 'name 1', collection: '1' },
+                { id: '2', name: 'name 2', collection: '2' }
+            ]);
+        });
+    });
+
+    test('sync updating a profile', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            const profile = await testClient.instantiationService
+                .get(IUserDataProfilesService)
+                .createProfile('1', 'name 1');
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            await client2.sync();
+
+            await testClient.instantiationService
+                .get(IUserDataProfilesService)
+                .updateProfile(profile, { name: 'name 2' });
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            assert.strictEqual(testObject.status, SyncStatus.Idle);
+            assert.deepStrictEqual(testObject.conflicts.conflicts, []);
+            assert.deepStrictEqual(getLocalProfiles(testClient), [
+                { id: '1', name: 'name 2', useDefaultFlags: undefined }
+            ]);
+
+            await client2.sync();
+            assert.deepStrictEqual(getLocalProfiles(client2), [
+                { id: '1', name: 'name 2', useDefaultFlags: undefined }
+            ]);
+
+            const { content } = await testClient.read(testObject.resource);
+            assert.ok(content !== null);
+            const actual = parseRemoteProfiles(content);
+            assert.deepStrictEqual(actual, [{ id: '1', name: 'name 2', collection: '1' }]);
+        });
+    });
+
+    test('sync removing a profile', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            const profile = await testClient.instantiationService
+                .get(IUserDataProfilesService)
+                .createProfile('1', 'name 1');
+            await testClient.instantiationService.get(IUserDataProfilesService).createProfile('2', 'name 2');
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            await client2.sync();
+
+            await testClient.instantiationService.get(IUserDataProfilesService).removeProfile(profile);
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            assert.strictEqual(testObject.status, SyncStatus.Idle);
+            assert.deepStrictEqual(testObject.conflicts.conflicts, []);
+            assert.deepStrictEqual(getLocalProfiles(testClient), [
+                { id: '2', name: 'name 2', useDefaultFlags: undefined }
+            ]);
+
+            await client2.sync();
+            assert.deepStrictEqual(getLocalProfiles(client2), [
+                { id: '2', name: 'name 2', useDefaultFlags: undefined }
+            ]);
+
+            const { content } = await testClient.read(testObject.resource);
+            assert.ok(content !== null);
+            const actual = parseRemoteProfiles(content);
+            assert.deepStrictEqual(actual, [{ id: '2', name: 'name 2', collection: '2' }]);
+        });
+    });
+
+    test('sync profile that uses default profile', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            await client2.instantiationService
+                .get(IUserDataProfilesService)
+                .createProfile('1', 'name 1', { useDefaultFlags: { keybindings: true } });
+            await client2.sync();
+
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            assert.strictEqual(testObject.status, SyncStatus.Idle);
+            assert.deepStrictEqual(testObject.conflicts.conflicts, []);
+
+            const { content } = await testClient.read(testObject.resource);
+            assert.ok(content !== null);
+            const actual = parseRemoteProfiles(content);
+            assert.deepStrictEqual(actual, [
+                { id: '1', name: 'name 1', collection: '1', useDefaultFlags: { keybindings: true } }
+            ]);
+
+            assert.deepStrictEqual(getLocalProfiles(testClient), [
+                { id: '1', name: 'name 1', useDefaultFlags: { keybindings: true } }
+            ]);
+        });
+    });
+
+    test('sync profile when the profile is updated to use default profile locally', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            await client2.instantiationService.get(IUserDataProfilesService).createProfile('1', 'name 1');
+            await client2.sync();
+
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+
+            const profile = testClient.instantiationService
+                .get(IUserDataProfilesService)
+                .profiles.find((p) => p.id === '1')!;
+            await testClient.instantiationService
+                .get(IUserDataProfilesService)
+                .updateProfile(profile, { useDefaultFlags: { keybindings: true } });
+
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            assert.strictEqual(testObject.status, SyncStatus.Idle);
+            assert.deepStrictEqual(testObject.conflicts.conflicts, []);
+
+            const { content } = await testClient.read(testObject.resource);
+            assert.ok(content !== null);
+            const actual = parseRemoteProfiles(content);
+            assert.deepStrictEqual(actual, [
+                { id: '1', name: 'name 1', collection: '1', useDefaultFlags: { keybindings: true } }
+            ]);
+            assert.deepStrictEqual(getLocalProfiles(testClient), [
+                { id: '1', name: 'name 1', useDefaultFlags: { keybindings: true } }
+            ]);
+        });
+    });
+
+    test('sync profile when the profile is updated to use default profile remotely', async () => {
+        await runWithFakedTimers<void>({}, async () => {
+            const profile = await client2.instantiationService
+                .get(IUserDataProfilesService)
+                .createProfile('1', 'name 1');
+            await client2.sync();
+
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+
+            await client2.instantiationService
+                .get(IUserDataProfilesService)
+                .updateProfile(profile, { useDefaultFlags: { keybindings: true } });
+            await client2.sync();
+
+            await testObject.sync(await testClient.getLatestRef(SyncResource.Profiles));
+            assert.strictEqual(testObject.status, SyncStatus.Idle);
+            assert.deepStrictEqual(testObject.conflicts.conflicts, []);
+
+            const { content } = await testClient.read(testObject.resource);
+            assert.ok(content !== null);
+            const actual = parseRemoteProfiles(content);
+            assert.deepStrictEqual(actual, [
+                { id: '1', name: 'name 1', collection: '1', useDefaultFlags: { keybindings: true } }
+            ]);
+
+            assert.deepStrictEqual(getLocalProfiles(testClient), [
+                { id: '1', name: 'name 1', useDefaultFlags: { keybindings: true } }
+            ]);
+        });
+    });
+
+    function parseRemoteProfiles(content: string): ISyncUserDataProfile[] {
+        const syncData: unknown = JSON.parse(content);
+        assert.ok(isSyncData(syncData));
+        return parseUserDataProfilesManifest(syncData);
+    }
+
+    function getLocalProfiles(client: UserDataSyncClient): { id: string; name: string }[] {
+        return client.instantiationService
+            .get(IUserDataProfilesService)
+            .profiles.slice(1)
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((profile) => ({ id: profile.id, name: profile.name, useDefaultFlags: profile.useDefaultFlags }));
+    }
 });

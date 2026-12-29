@@ -3,20 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { sanitizeHtml } from "@vswork/core/browser/domSanitize.js";
-import {
-  allowedMarkdownHtmlAttributes,
-  allowedMarkdownHtmlTags,
-} from "@vswork/core/browser/markdownRenderer.js";
-import { raceCancellationError } from "@vswork/core/common/async.js";
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import * as marked from "@vswork/core/common/marked/marked.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { escape } from "@vswork/core/common/strings.js";
-import { ILanguageService } from "@vswork/editor/common/languages/language.js";
-import { tokenizeToString } from "@vswork/editor/common/languages/textToHtmlTokenizer.js";
-import { IExtensionService } from "../../../services/extensions/common/extensions.js";
-import { markedGfmHeadingIdPlugin } from "./markedGfmHeadingIdPlugin.js";
+import { sanitizeHtml } from '@vswork/core/browser/domSanitize.js';
+import { allowedMarkdownHtmlAttributes, allowedMarkdownHtmlTags } from '@vswork/core/browser/markdownRenderer.js';
+import { raceCancellationError } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import * as marked from '@vswork/core/common/marked/marked.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { escape } from '@vswork/core/common/strings.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { tokenizeToString } from '@vswork/editor/common/languages/textToHtmlTokenizer.js';
+
+import { IExtensionService } from '../../../services/extensions/common/extensions.js';
+import { markedGfmHeadingIdPlugin } from './markedGfmHeadingIdPlugin.js';
 
 export const DEFAULT_MARKDOWN_STYLES = `
 body {
@@ -160,66 +158,42 @@ pre code {
 }
 `;
 
-const defaultAllowedLinkProtocols = Object.freeze([
-  Schemas.http,
-  Schemas.https,
-]);
+const defaultAllowedLinkProtocols = Object.freeze([Schemas.http, Schemas.https]);
 
 function sanitize(
-  documentContent: string,
-  sanitizerConfig: MarkdownDocumentSanitizerConfig | undefined,
+    documentContent: string,
+    sanitizerConfig: MarkdownDocumentSanitizerConfig | undefined
 ): ReturnType<typeof sanitizeHtml> {
-  return sanitizeHtml(documentContent, {
-    allowedLinkProtocols: {
-      override:
-        sanitizerConfig?.allowedLinkProtocols?.override ??
-        defaultAllowedLinkProtocols,
-    },
-    allowRelativeLinkPaths: sanitizerConfig?.allowRelativeLinkPaths,
-    allowedMediaProtocols: sanitizerConfig?.allowedMediaProtocols,
-    allowRelativeMediaPaths: sanitizerConfig?.allowRelativeMediaPaths,
-    allowedTags: {
-      override: allowedMarkdownHtmlTags,
-      augment: sanitizerConfig?.allowedTags?.augment,
-    },
-    allowedAttributes: {
-      override: [
-        ...allowedMarkdownHtmlAttributes,
-        "name",
-        "id",
-        "class",
-        "role",
-        "tabindex",
-        "placeholder",
-      ],
-      augment: sanitizerConfig?.allowedAttributes?.augment ?? [],
-    },
-  });
+    return sanitizeHtml(documentContent, {
+        allowedLinkProtocols: {
+            override: sanitizerConfig?.allowedLinkProtocols?.override ?? defaultAllowedLinkProtocols
+        },
+        allowRelativeLinkPaths: sanitizerConfig?.allowRelativeLinkPaths,
+        allowedMediaProtocols: sanitizerConfig?.allowedMediaProtocols,
+        allowRelativeMediaPaths: sanitizerConfig?.allowRelativeMediaPaths,
+        allowedTags: { override: allowedMarkdownHtmlTags, augment: sanitizerConfig?.allowedTags?.augment },
+        allowedAttributes: {
+            override: [...allowedMarkdownHtmlAttributes, 'name', 'id', 'class', 'role', 'tabindex', 'placeholder'],
+            augment: sanitizerConfig?.allowedAttributes?.augment ?? []
+        }
+    });
 }
 
 interface MarkdownDocumentSanitizerConfig {
-  readonly allowedLinkProtocols?: {
-    readonly override: readonly string[] | "*";
-  };
-  readonly allowRelativeLinkPaths?: boolean;
+    readonly allowedLinkProtocols?: { readonly override: readonly string[] | '*' };
+    readonly allowRelativeLinkPaths?: boolean;
 
-  readonly allowedMediaProtocols?: {
-    readonly override: readonly string[] | "*";
-  };
-  readonly allowRelativeMediaPaths?: boolean;
+    readonly allowedMediaProtocols?: { readonly override: readonly string[] | '*' };
+    readonly allowRelativeMediaPaths?: boolean;
 
-  readonly allowedTags?: {
-    readonly augment: readonly string[];
-  };
+    readonly allowedTags?: { readonly augment: readonly string[] };
 
-  readonly allowedAttributes?: {
-    readonly augment: readonly string[];
-  };
+    readonly allowedAttributes?: { readonly augment: readonly string[] };
 }
 
 interface IRenderMarkdownDocumentOptions {
-  readonly sanitizerConfig?: MarkdownDocumentSanitizerConfig;
-  readonly markedExtensions?: readonly marked.MarkedExtension[];
+    readonly sanitizerConfig?: MarkdownDocumentSanitizerConfig;
+    readonly markedExtensions?: readonly marked.MarkedExtension[];
 }
 
 /**
@@ -229,132 +203,121 @@ interface IRenderMarkdownDocumentOptions {
  * markdown renderer.
  */
 export async function renderMarkdownDocument(
-  text: string,
-  extensionService: IExtensionService,
-  languageService: ILanguageService,
-  options?: IRenderMarkdownDocumentOptions,
-  token: CancellationToken = CancellationToken.None,
+    text: string,
+    extensionService: IExtensionService,
+    languageService: ILanguageService,
+    options?: IRenderMarkdownDocumentOptions,
+    token: CancellationToken = CancellationToken.None
 ): Promise<ReturnType<typeof sanitizeHtml>> {
-  const m = new marked.Marked(
-    markedHighlight({
-      async: true,
-      async highlight(code: string, lang?: string): Promise<string> {
-        if (typeof lang !== "string") {
-          return escape(code);
-        }
+    const m = new marked.Marked(
+        markedHighlight({
+            async: true,
+            async highlight(code: string, lang?: string): Promise<string> {
+                if (typeof lang !== 'string') {
+                    return escape(code);
+                }
 
-        await extensionService.whenInstalledExtensionsRegistered();
-        if (token?.isCancellationRequested) {
-          return "";
-        }
+                await extensionService.whenInstalledExtensionsRegistered();
+                if (token?.isCancellationRequested) {
+                    return '';
+                }
 
-        const languageId =
-          languageService.getLanguageIdByLanguageName(lang) ??
-          languageService.getLanguageIdByLanguageName(
-            lang.split(/\s+|:|,|(?!^)\{|\?]/, 1)[0],
-          );
-        return tokenizeToString(languageService, code, languageId);
-      },
-    }),
-    markedGfmHeadingIdPlugin(),
-    ...(options?.markedExtensions ?? []),
-  );
+                const languageId =
+                    languageService.getLanguageIdByLanguageName(lang) ??
+                    languageService.getLanguageIdByLanguageName(lang.split(/\s+|:|,|(?!^)\{|\?]/, 1)[0]);
+                return tokenizeToString(languageService, code, languageId);
+            }
+        }),
+        markedGfmHeadingIdPlugin(),
+        ...(options?.markedExtensions ?? [])
+    );
 
-  const raw = await raceCancellationError(
-    m.parse(text, { async: true }),
-    token ?? CancellationToken.None,
-  );
-  return sanitize(raw, options?.sanitizerConfig);
+    const raw = await raceCancellationError(m.parse(text, { async: true }), token ?? CancellationToken.None);
+    return sanitize(raw, options?.sanitizerConfig);
 }
 
 // Copied from https://github.com/markedjs/marked-highlight/blob/main/src/index.js
 
 function markedHighlight(
-  options: marked.MarkedOptions & {
-    highlight: (code: string, lang?: string) => string | Promise<string>;
-  },
+    options: marked.MarkedOptions & { highlight: (code: string, lang?: string) => string | Promise<string> }
 ): marked.MarkedExtension {
-  if (typeof options === "function") {
-    options = {
-      highlight: options,
+    if (typeof options === 'function') {
+        options = { highlight: options };
+    }
+
+    if (!options || typeof options.highlight !== 'function') {
+        throw new Error('Must provide highlight function');
+    }
+
+    return {
+        async: !!options.async,
+        walkTokens(token: marked.Token): Promise<void> | void {
+            if (!isCodeToken(token)) {
+                return;
+            }
+
+            if (options.async) {
+                return Promise.resolve(options.highlight(token.text, token.lang)).then(updateToken(token));
+            }
+
+            const code = options.highlight(token.text, token.lang);
+            if (code instanceof Promise) {
+                throw new Error(
+                    'markedHighlight is not set to async but the highlight function is async. Set the async option to true on markedHighlight to await the async highlight function.'
+                );
+            }
+            updateToken(token)(code);
+        },
+        renderer: {
+            code({ text, lang, escaped }: marked.Tokens.Code) {
+                const classAttr = lang ? ` class="language-${escapeHtml(lang)}"` : '';
+                text = text.replace(/\n$/, '');
+                return `<pre><code${classAttr}>${escaped ? text : escapeHtml(text, true)}\n</code></pre>`;
+            }
+        }
     };
-  }
-
-  if (!options || typeof options.highlight !== "function") {
-    throw new Error("Must provide highlight function");
-  }
-
-  return {
-    async: !!options.async,
-    walkTokens(token: marked.Token): Promise<void> | void {
-      if (!isCodeToken(token)) {
-        return;
-      }
-
-      if (options.async) {
-        return Promise.resolve(options.highlight(token.text, token.lang)).then(
-          updateToken(token),
-        );
-      }
-
-      const code = options.highlight(token.text, token.lang);
-      if (code instanceof Promise) {
-        throw new Error(
-          "markedHighlight is not set to async but the highlight function is async. Set the async option to true on markedHighlight to await the async highlight function.",
-        );
-      }
-      updateToken(token)(code);
-    },
-    renderer: {
-      code({ text, lang, escaped }: marked.Tokens.Code) {
-        const classAttr = lang ? ` class="language-${escapeHtml(lang)}"` : "";
-        text = text.replace(/\n$/, "");
-        return `<pre><code${classAttr}>${escaped ? text : escapeHtml(text, true)}\n</code></pre>`;
-      },
-    },
-  };
 }
 
 function isCodeToken(token: marked.Token): token is marked.Tokens.Code {
-  return (
-    token.type === "code" &&
-    typeof token.text === "string" &&
-    (token.lang === undefined || typeof token.lang === "string")
-  );
+    return (
+        token.type === 'code' &&
+        typeof token.text === 'string' &&
+        (token.lang === undefined || typeof token.lang === 'string')
+    );
 }
 
 function updateToken(token: marked.Tokens.Code) {
-  return (code: string) => {
-    if (typeof code === "string" && code !== token.text) {
-      token.escaped = true;
-      token.text = code;
-    }
-  };
+    return (code: string) => {
+        if (typeof code === 'string' && code !== token.text) {
+            token.escaped = true;
+            token.text = code;
+        }
+    };
 }
 
 // copied from marked helpers
 const escapeTest = /[&<>"']/;
-const escapeReplace = new RegExp(escapeTest.source, "g");
+const escapeReplace = new RegExp(escapeTest.source, 'g');
 const escapeTestNoEncode = /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/;
-const escapeReplaceNoEncode = new RegExp(escapeTestNoEncode.source, "g");
+const escapeReplaceNoEncode = new RegExp(escapeTestNoEncode.source, 'g');
 const escapeReplacement: Record<string, string> = {
-  "&": "&amp;",
-  "<": "&lt;",
-  ">": "&gt;",
-  '"': "&quot;",
-  [`'`]: "&#39;",
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    [`'`]: '&#39;'
 };
 const getEscapeReplacement = (ch: string) => escapeReplacement[ch];
 function escapeHtml(html: string, encode?: boolean) {
-  if (encode) {
-    if (escapeTest.test(html)) {
-      return html.replace(escapeReplace, getEscapeReplacement);
+    if (encode) {
+        if (escapeTest.test(html)) {
+            return html.replace(escapeReplace, getEscapeReplacement);
+        }
+    } else {
+        if (escapeTestNoEncode.test(html)) {
+            return html.replace(escapeReplaceNoEncode, getEscapeReplacement);
+        }
     }
-  } else {
-    if (escapeTestNoEncode.test(html)) {
-      return html.replace(escapeReplaceNoEncode, getEscapeReplacement);
-    }
-  }
 
-  return html;
+    return html;
 }

@@ -3,105 +3,86 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertFn, checkAdjacentItems } from "@vswork/core/common/assert.js";
-import { IReader } from "@vswork/core/common/observable.js";
-import { RangeMapping as DiffRangeMapping } from "@vswork/editor/common/diff/rangeMapping.js";
-import { ITextModel } from "@vswork/editor/common/model.js";
-import { IEditorWorkerService } from "@vswork/editor/common/services/editorWorker.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import { MergeEditorLineRange } from "./lineRange.js";
-import { DetailedLineRangeMapping, RangeMapping } from "./mapping.js";
-import { observableConfigValue } from "@vswork/platform/observable/common/platformObservableUtils.js";
-import { LineRange } from "@vswork/editor/common/core/ranges/lineRange.js";
+import { assertFn, checkAdjacentItems } from '@vswork/core/common/assert.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { LineRange } from '@vswork/editor/common/core/ranges/lineRange.js';
+import { RangeMapping as DiffRangeMapping } from '@vswork/editor/common/diff/rangeMapping.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorker.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { observableConfigValue } from '@vswork/platform/observable/common/platformObservableUtils.js';
+
+import { MergeEditorLineRange } from './lineRange.js';
+import { DetailedLineRangeMapping, RangeMapping } from './mapping.js';
 
 export interface IMergeDiffComputer {
-  computeDiff(
-    textModel1: ITextModel,
-    textModel2: ITextModel,
-    reader: IReader,
-  ): Promise<IMergeDiffComputerResult>;
+    computeDiff(textModel1: ITextModel, textModel2: ITextModel, reader: IReader): Promise<IMergeDiffComputerResult>;
 }
 
 export interface IMergeDiffComputerResult {
-  diffs: DetailedLineRangeMapping[] | null;
+    diffs: DetailedLineRangeMapping[] | null;
 }
 
 export class MergeDiffComputer implements IMergeDiffComputer {
-  private readonly mergeAlgorithm;
+    private readonly mergeAlgorithm;
 
-  constructor(
-    @IEditorWorkerService
-    private readonly editorWorkerService: IEditorWorkerService,
-    @IConfigurationService
-    private readonly configurationService: IConfigurationService,
-  ) {
-    this.mergeAlgorithm = observableConfigValue<
-      | "smart"
-      | "experimental"
-      | "legacy"
-      | "advanced"
-      | "advanced-external"
-      | "advanced-wasm"
-    >(
-      "mergeEditor.diffAlgorithm",
-      "advanced-wasm",
-      this.configurationService,
-    ).map((v) =>
-      v === "smart" ? "legacy" : v === "experimental" ? "advanced" : v,
-    );
-  }
-
-  async computeDiff(
-    textModel1: ITextModel,
-    textModel2: ITextModel,
-    reader: IReader,
-  ): Promise<IMergeDiffComputerResult> {
-    const diffAlgorithm = this.mergeAlgorithm.read(reader);
-    const inputVersion = textModel1.getVersionId();
-    const outputVersion = textModel2.getVersionId();
-
-    const result = await this.editorWorkerService.computeDiff(
-      textModel1.uri,
-      textModel2.uri,
-      {
-        ignoreTrimWhitespace: false,
-        maxComputationTimeMs: 0,
-        computeMoves: false,
-      },
-      diffAlgorithm,
-    );
-
-    if (!result) {
-      throw new Error("Diff computation failed");
-    }
-
-    if (textModel1.isDisposed() || textModel2.isDisposed()) {
-      return { diffs: null };
-    }
-
-    const changes = result.changes.map(
-      (c) =>
-        new DetailedLineRangeMapping(
-          toLineRange(c.original),
-          textModel1,
-          toLineRange(c.modified),
-          textModel2,
-          c.innerChanges?.map((ic) => toRangeMapping(ic)),
-        ),
-    );
-
-    const newInputVersion = textModel1.getVersionId();
-    const newOutputVersion = textModel2.getVersionId();
-
-    if (
-      inputVersion !== newInputVersion ||
-      outputVersion !== newOutputVersion
+    constructor(
+        @IEditorWorkerService
+        private readonly editorWorkerService: IEditorWorkerService,
+        @IConfigurationService
+        private readonly configurationService: IConfigurationService
     ) {
-      return { diffs: null };
+        this.mergeAlgorithm = observableConfigValue<
+            'smart' | 'experimental' | 'legacy' | 'advanced' | 'advanced-external' | 'advanced-wasm'
+        >('mergeEditor.diffAlgorithm', 'advanced-wasm', this.configurationService).map((v) =>
+            v === 'smart' ? 'legacy' : v === 'experimental' ? 'advanced' : v
+        );
     }
 
-    assertFn(() => {
-      /*
+    async computeDiff(
+        textModel1: ITextModel,
+        textModel2: ITextModel,
+        reader: IReader
+    ): Promise<IMergeDiffComputerResult> {
+        const diffAlgorithm = this.mergeAlgorithm.read(reader);
+        const inputVersion = textModel1.getVersionId();
+        const outputVersion = textModel2.getVersionId();
+
+        const result = await this.editorWorkerService.computeDiff(
+            textModel1.uri,
+            textModel2.uri,
+            { ignoreTrimWhitespace: false, maxComputationTimeMs: 0, computeMoves: false },
+            diffAlgorithm
+        );
+
+        if (!result) {
+            throw new Error('Diff computation failed');
+        }
+
+        if (textModel1.isDisposed() || textModel2.isDisposed()) {
+            return { diffs: null };
+        }
+
+        const changes = result.changes.map(
+            (c) =>
+                new DetailedLineRangeMapping(
+                    toLineRange(c.original),
+                    textModel1,
+                    toLineRange(c.modified),
+                    textModel2,
+                    c.innerChanges?.map((ic) => toRangeMapping(ic))
+                )
+        );
+
+        const newInputVersion = textModel1.getVersionId();
+        const newOutputVersion = textModel2.getVersionId();
+
+        if (inputVersion !== newInputVersion || outputVersion !== newOutputVersion) {
+            return { diffs: null };
+        }
+
+        assertFn(() => {
+            /*
 			// This does not hold (see https://github.com/microsoft/vscode-copilot/issues/10610)
 			// TODO@hediet the diff algorithm should just use compute a string edit that transforms the input to the output, nothing else
 
@@ -136,36 +117,29 @@ export class MergeDiffComputer implements IMergeDiffComputer {
 				}
 			}*/
 
-      return (
-        changes.length === 0 ||
-        (changes[0].inputRange.startLineNumber ===
-          changes[0].outputRange.startLineNumber &&
-          checkAdjacentItems(
-            changes,
-            (m1, m2) =>
-              m2.inputRange.startLineNumber -
-                m1.inputRange.endLineNumberExclusive ===
-                m2.outputRange.startLineNumber -
-                  m1.outputRange.endLineNumberExclusive &&
-              // There has to be an unchanged line in between (otherwise both diffs should have been joined)
-              m1.inputRange.endLineNumberExclusive <
-                m2.inputRange.startLineNumber &&
-              m1.outputRange.endLineNumberExclusive <
-                m2.outputRange.startLineNumber,
-          ))
-      );
-    });
+            return (
+                changes.length === 0 ||
+                (changes[0].inputRange.startLineNumber === changes[0].outputRange.startLineNumber &&
+                    checkAdjacentItems(
+                        changes,
+                        (m1, m2) =>
+                            m2.inputRange.startLineNumber - m1.inputRange.endLineNumberExclusive ===
+                                m2.outputRange.startLineNumber - m1.outputRange.endLineNumberExclusive &&
+                            // There has to be an unchanged line in between (otherwise both diffs should have been joined)
+                            m1.inputRange.endLineNumberExclusive < m2.inputRange.startLineNumber &&
+                            m1.outputRange.endLineNumberExclusive < m2.outputRange.startLineNumber
+                    ))
+            );
+        });
 
-    return {
-      diffs: changes,
-    };
-  }
+        return { diffs: changes };
+    }
 }
 
 export function toLineRange(range: LineRange): MergeEditorLineRange {
-  return MergeEditorLineRange.fromLength(range.startLineNumber, range.length);
+    return MergeEditorLineRange.fromLength(range.startLineNumber, range.length);
 }
 
 export function toRangeMapping(mapping: DiffRangeMapping): RangeMapping {
-  return new RangeMapping(mapping.originalRange, mapping.modifiedRange);
+    return new RangeMapping(mapping.originalRange, mapping.modifiedRange);
 }

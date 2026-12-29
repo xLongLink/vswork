@@ -3,114 +3,92 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import {
-  decodeBase64,
-  encodeBase64,
-  VSBuffer,
-} from "@vswork/core/common/buffer.js";
-import { Emitter } from "@vswork/core/common/event.js";
+import assert from 'assert';
 
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { MemoryRangeType } from "../../../../src/contrib/debug/common/debug.js";
-import { MemoryRegion } from "../../../../src/contrib/debug/common/debugModel.js";
-import { MockSession } from "../common/mockDebug.js";
+import { decodeBase64, encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-suite("Debug - Memory", () => {
-  const dapResponseCommon = {
-    command: "someCommand",
-    type: "response",
-    seq: 1,
-    request_seq: 1,
-    success: true,
-  };
+import { MemoryRangeType } from '../../../../src/contrib/debug/common/debug.js';
+import { MemoryRegion } from '../../../../src/contrib/debug/common/debugModel.js';
+import { MockSession } from '../common/mockDebug.js';
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('Debug - Memory', () => {
+    const dapResponseCommon = { command: 'someCommand', type: 'response', seq: 1, request_seq: 1, success: true };
 
-  suite("MemoryRegion", () => {
-    let memory: VSBuffer;
-    let unreadable: number;
-    let invalidateMemoryEmitter: Emitter<DebugProtocol.MemoryEvent>;
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-    let region: MemoryRegion;
+    suite('MemoryRegion', () => {
+        let memory: VSBuffer;
+        let unreadable: number;
+        let invalidateMemoryEmitter: Emitter<DebugProtocol.MemoryEvent>;
 
-    setup(() => {
-      const memoryBuf = new Uint8Array(1024);
-      for (let i = 0; i < memoryBuf.length; i++) {
-        memoryBuf[i] = i; // will be 0-255
-      }
-      memory = VSBuffer.wrap(memoryBuf);
-      invalidateMemoryEmitter = new Emitter();
-      unreadable = 0;
+        let region: MemoryRegion;
 
-      const session = new (class extends MockSession {
-        override get onDidInvalidateMemory() {
-          return invalidateMemoryEmitter.event;
-        }
-      })();
-      session.readMemory = (ref: string, fromOffset: number, count: number) => {
-        const res: DebugProtocol.ReadMemoryResponse = {
-          ...dapResponseCommon,
-          body: {
-            address: "0",
-            data: encodeBase64(
-              memory.slice(
-                fromOffset,
-                fromOffset + Math.max(0, count - unreadable),
-              ),
-            ),
-            unreadableBytes: unreadable,
-          },
-        };
+        setup(() => {
+            const memoryBuf = new Uint8Array(1024);
+            for (let i = 0; i < memoryBuf.length; i++) {
+                memoryBuf[i] = i; // will be 0-255
+            }
+            memory = VSBuffer.wrap(memoryBuf);
+            invalidateMemoryEmitter = new Emitter();
+            unreadable = 0;
 
-        unreadable = 0;
+            const session = new (class extends MockSession {
+                override get onDidInvalidateMemory() {
+                    return invalidateMemoryEmitter.event;
+                }
+            })();
+            session.readMemory = (ref: string, fromOffset: number, count: number) => {
+                const res: DebugProtocol.ReadMemoryResponse = {
+                    ...dapResponseCommon,
+                    body: {
+                        address: '0',
+                        data: encodeBase64(memory.slice(fromOffset, fromOffset + Math.max(0, count - unreadable))),
+                        unreadableBytes: unreadable
+                    }
+                };
 
-        return Promise.resolve(res);
-      };
-      session.writeMemory = (ref: string, fromOffset: number, data: string) => {
-        const decoded = decodeBase64(data);
-        for (let i = 0; i < decoded.byteLength; i++) {
-          memory.buffer[fromOffset + i] = decoded.buffer[i];
-        }
+                unreadable = 0;
 
-        return Promise.resolve({
-          ...dapResponseCommon,
-          body: {
-            bytesWritten: decoded.byteLength,
-            offset: fromOffset,
-          },
+                return Promise.resolve(res);
+            };
+            session.writeMemory = (ref: string, fromOffset: number, data: string) => {
+                const decoded = decodeBase64(data);
+                for (let i = 0; i < decoded.byteLength; i++) {
+                    memory.buffer[fromOffset + i] = decoded.buffer[i];
+                }
+
+                return Promise.resolve({
+                    ...dapResponseCommon,
+                    body: { bytesWritten: decoded.byteLength, offset: fromOffset }
+                });
+            };
+
+            region = new MemoryRegion('ref', session);
         });
-      };
 
-      region = new MemoryRegion("ref", session);
-    });
+        teardown(() => {
+            region.dispose();
+        });
 
-    teardown(() => {
-      region.dispose();
-    });
+        test('reads a simple range', async () => {
+            assert.deepStrictEqual(await region.read(10, 14), [
+                {
+                    type: MemoryRangeType.Valid,
+                    offset: 10,
+                    length: 4,
+                    data: VSBuffer.wrap(new Uint8Array([10, 11, 12, 13]))
+                }
+            ]);
+        });
 
-    test("reads a simple range", async () => {
-      assert.deepStrictEqual(await region.read(10, 14), [
-        {
-          type: MemoryRangeType.Valid,
-          offset: 10,
-          length: 4,
-          data: VSBuffer.wrap(new Uint8Array([10, 11, 12, 13])),
-        },
-      ]);
+        test('reads a non-contiguous range', async () => {
+            unreadable = 3;
+            assert.deepStrictEqual(await region.read(10, 14), [
+                { type: MemoryRangeType.Valid, offset: 10, length: 1, data: VSBuffer.wrap(new Uint8Array([10])) },
+                { type: MemoryRangeType.Unreadable, offset: 11, length: 3 }
+            ]);
+        });
     });
-
-    test("reads a non-contiguous range", async () => {
-      unreadable = 3;
-      assert.deepStrictEqual(await region.read(10, 14), [
-        {
-          type: MemoryRangeType.Valid,
-          offset: 10,
-          length: 1,
-          data: VSBuffer.wrap(new Uint8Array([10])),
-        },
-        { type: MemoryRangeType.Unreadable, offset: 11, length: 3 },
-      ]);
-    });
-  });
 });

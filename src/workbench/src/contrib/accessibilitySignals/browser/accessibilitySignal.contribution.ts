@@ -4,41 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  AccessibilitySignalService,
-  IAccessibilitySignalService,
-} from "@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js";
-import { registerAction2 } from "@vswork/platform/actions/common/actions.js";
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import {
-  registerWorkbenchContribution2,
-  WorkbenchPhase,
-} from "../../../common/contributions.js";
-import { AccessibilitySignalLineDebuggerContribution } from "./accessibilitySignalDebuggerContribution.js";
-import {
-  ShowAccessibilityAnnouncementHelp,
-  ShowSignalSoundHelp,
-} from "./commands.js";
-import { EditorTextPropertySignalsContribution } from "./editorTextPropertySignalsContribution.js";
-import { wrapInReloadableClass0 } from "@vswork/platform/observable/common/wrapInReloadableClass.js";
+    AccessibilitySignalService,
+    IAccessibilitySignalService
+} from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import { registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { wrapInReloadableClass0 } from '@vswork/platform/observable/common/wrapInReloadableClass.js';
 
-registerSingleton(
-  IAccessibilitySignalService,
-  AccessibilitySignalService,
-  InstantiationType.Delayed,
-);
+import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { AccessibilitySignalLineDebuggerContribution } from './accessibilitySignalDebuggerContribution.js';
+import { ShowAccessibilityAnnouncementHelp, ShowSignalSoundHelp } from './commands.js';
+import { EditorTextPropertySignalsContribution } from './editorTextPropertySignalsContribution.js';
+
+registerSingleton(IAccessibilitySignalService, AccessibilitySignalService, InstantiationType.Delayed);
 
 registerWorkbenchContribution2(
-  "EditorTextPropertySignalsContribution",
-  wrapInReloadableClass0(() => EditorTextPropertySignalsContribution),
-  WorkbenchPhase.AfterRestored,
+    'EditorTextPropertySignalsContribution',
+    wrapInReloadableClass0(() => EditorTextPropertySignalsContribution),
+    WorkbenchPhase.AfterRestored
 );
 registerWorkbenchContribution2(
-  "AccessibilitySignalLineDebuggerContribution",
-  AccessibilitySignalLineDebuggerContribution,
-  WorkbenchPhase.AfterRestored,
+    'AccessibilitySignalLineDebuggerContribution',
+    AccessibilitySignalLineDebuggerContribution,
+    WorkbenchPhase.AfterRestored
 );
 
 registerAction2(ShowSignalSoundHelp);

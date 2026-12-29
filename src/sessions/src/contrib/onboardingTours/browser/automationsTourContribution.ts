@@ -3,32 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
-  IWorkbenchContribution,
-  registerWorkbenchContribution2,
-  WorkbenchPhase,
-} from "@vswork/workbench/common/contributions.js";
-import { onboardingScenarioRegistry } from "@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js";
-import { createAutomationsTour } from "./tours/automationsTour.js";
+    IWorkbenchContribution,
+    registerWorkbenchContribution2,
+    WorkbenchPhase
+} from '@vswork/workbench/common/contributions.js';
+import { onboardingScenarioRegistry } from '@vswork/workbench/contrib/onboarding/common/onboardingRegistry.js';
 
-export class AutomationsTourContribution
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "sessions.contrib.onboardingTours.automationsTour";
+import { createAutomationsTour } from './tours/automationsTour.js';
 
-  constructor() {
-    super();
+export class AutomationsTourContribution extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'sessions.contrib.onboardingTours.automationsTour';
 
-    this._register(
-      onboardingScenarioRegistry.register(createAutomationsTour()),
-    );
-  }
+    constructor() {
+        super();
+
+        this._register(onboardingScenarioRegistry.register(createAutomationsTour()));
+    }
 }
 
 registerWorkbenchContribution2(
-  AutomationsTourContribution.ID,
-  AutomationsTourContribution,
-  WorkbenchPhase.AfterRestored,
+    AutomationsTourContribution.ID,
+    AutomationsTourContribution,
+    WorkbenchPhase.AfterRestored
 );

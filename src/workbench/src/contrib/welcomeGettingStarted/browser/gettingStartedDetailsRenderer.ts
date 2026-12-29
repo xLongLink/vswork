@@ -3,50 +3,46 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { generateUuid } from "@vswork/core/common/uuid.js";
-import { generateTokensCSSForColorMap } from "@vswork/editor/common/languages/supports/tokenization.js";
-import { TokenizationRegistry } from "@vswork/editor/common/languages.js";
-import {
-  DEFAULT_MARKDOWN_STYLES,
-  renderMarkdownDocument,
-} from "../../markdown/browser/markdownDocumentRenderer.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { language } from "@vswork/core/common/platform.js";
-import { joinPath } from "@vswork/core/common/resources.js";
-import { assertReturnsDefined } from "@vswork/core/common/types.js";
-import { asWebviewUri } from "../../webview/common/webview.js";
-import { ResourceMap } from "@vswork/core/common/map.js";
-import { IFileService } from "@vswork/platform/files/common/files.js";
-import { INotificationService } from "@vswork/platform/notification/common/notification.js";
-import { ILanguageService } from "@vswork/editor/common/languages/language.js";
-import { IExtensionService } from "../../../services/extensions/common/extensions.js";
-import { gettingStartedContentRegistry } from "../common/gettingStartedContent.js";
+import { ResourceMap } from '@vswork/core/common/map.js';
+import { language } from '@vswork/core/common/platform.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+import { TokenizationRegistry } from '@vswork/editor/common/languages.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { generateTokensCSSForColorMap } from '@vswork/editor/common/languages/supports/tokenization.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+
+import { IExtensionService } from '../../../services/extensions/common/extensions.js';
+import { DEFAULT_MARKDOWN_STYLES, renderMarkdownDocument } from '../../markdown/browser/markdownDocumentRenderer.js';
+import { asWebviewUri } from '../../webview/common/webview.js';
+import { gettingStartedContentRegistry } from '../common/gettingStartedContent.js';
 
 export class GettingStartedDetailsRenderer {
-  private mdCache = new ResourceMap<TrustedHTML>();
-  private svgCache = new ResourceMap<string>();
+    private mdCache = new ResourceMap<TrustedHTML>();
+    private svgCache = new ResourceMap<string>();
 
-  constructor(
-    @IFileService private readonly fileService: IFileService,
-    @INotificationService
-    private readonly notificationService: INotificationService,
-    @IExtensionService private readonly extensionService: IExtensionService,
-    @ILanguageService private readonly languageService: ILanguageService,
-  ) {}
+    constructor(
+        @IFileService private readonly fileService: IFileService,
+        @INotificationService
+        private readonly notificationService: INotificationService,
+        @IExtensionService private readonly extensionService: IExtensionService,
+        @ILanguageService private readonly languageService: ILanguageService
+    ) {}
 
-  async renderMarkdown(path: URI, base: URI): Promise<string> {
-    const content = await this.readAndCacheStepMarkdown(path, base);
-    const nonce = generateUuid();
-    const colorMap = TokenizationRegistry.getColorMap();
+    async renderMarkdown(path: URI, base: URI): Promise<string> {
+        const content = await this.readAndCacheStepMarkdown(path, base);
+        const nonce = generateUuid();
+        const colorMap = TokenizationRegistry.getColorMap();
 
-    const css = colorMap ? generateTokensCSSForColorMap(colorMap) : "";
+        const css = colorMap ? generateTokensCSSForColorMap(colorMap) : '';
 
-    const inDev = document.location.protocol === "http:";
-    const imgSrcCsp = inDev
-      ? "img-src https: data: http:"
-      : "img-src https: data:";
+        const inDev = document.location.protocol === 'http:';
+        const imgSrcCsp = inDev ? 'img-src https: data: http:' : 'img-src https: data:';
 
-    return `<!DOCTYPE html>
+        return `<!DOCTYPE html>
 		<html>
 			<head>
 				<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
@@ -172,15 +168,15 @@ export class GettingStartedDetailsRenderer {
 				});
 		</script>
 		</html>`;
-  }
+    }
 
-  async renderSVG(path: URI): Promise<string> {
-    const content = await this.readAndCacheSVGFile(path);
-    const nonce = generateUuid();
-    const colorMap = TokenizationRegistry.getColorMap();
+    async renderSVG(path: URI): Promise<string> {
+        const content = await this.readAndCacheSVGFile(path);
+        const nonce = generateUuid();
+        const colorMap = TokenizationRegistry.getColorMap();
 
-    const css = colorMap ? generateTokensCSSForColorMap(colorMap) : "";
-    return `<!DOCTYPE html>
+        const css = colorMap ? generateTokensCSSForColorMap(colorMap) : '';
+        return `<!DOCTYPE html>
 		<html>
 			<head>
 				<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
@@ -204,12 +200,12 @@ export class GettingStartedDetailsRenderer {
 				${content}
 			</body>
 		</html>`;
-  }
+    }
 
-  renderVideo(path: URI, poster?: URI, description?: string): Promise<string> {
-    const nonce = generateUuid();
+    renderVideo(path: URI, poster?: URI, description?: string): Promise<string> {
+        const nonce = generateUuid();
 
-    return Promise.resolve(`<!DOCTYPE html>
+        return Promise.resolve(`<!DOCTYPE html>
 		<html>
 			<head>
 				<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
@@ -223,128 +219,103 @@ export class GettingStartedDetailsRenderer {
 				</style>
 			</head>
 			<body>
-				<video controls autoplay ${poster ? `poster="${poster.toString(true)}"` : ""} muted ${description ? `aria-label="${description}"` : ""}>
+				<video controls autoplay ${poster ? `poster="${poster.toString(true)}"` : ''} muted ${description ? `aria-label="${description}"` : ''}>
 					<source src="${path.toString(true)}" type="video/mp4">
 				</video>
 			</body>
 		</html>`);
-  }
-
-  private async readAndCacheSVGFile(path: URI): Promise<string> {
-    if (!this.svgCache.has(path)) {
-      const contents = await this.readContentsOfPath(path, false);
-      this.svgCache.set(path, contents);
     }
-    return assertReturnsDefined(this.svgCache.get(path));
-  }
 
-  private async readAndCacheStepMarkdown(
-    path: URI,
-    base: URI,
-  ): Promise<TrustedHTML & { toString(): string }> {
-    if (!this.mdCache.has(path)) {
-      const contents = await this.readContentsOfPath(path);
-      const markdownContents = await renderMarkdownDocument(
-        transformUris(contents, base),
-        this.extensionService,
-        this.languageService,
-        {
-          sanitizerConfig: {
-            allowedLinkProtocols: {
-              override: "*",
-            },
-            allowedTags: {
-              augment: ["select", "checkbox", "checklist"],
-            },
-            allowedAttributes: {
-              augment: [
-                "x-dispatch",
-                "data-command",
-                "when-checked",
-                "checked-on",
-                "checked",
-              ],
-            },
-          },
-        },
-      );
-      this.mdCache.set(path, markdownContents);
-    }
-    return assertReturnsDefined(this.mdCache.get(path));
-  }
-
-  private async readContentsOfPath(
-    path: URI,
-    useModuleId = true,
-  ): Promise<string> {
-    try {
-      const { moduleId } = JSON.parse(path.query) as { moduleId?: string };
-      if (useModuleId && moduleId) {
-        const provider = gettingStartedContentRegistry.getProvider(moduleId);
-        if (provider) {
-          return provider();
+    private async readAndCacheSVGFile(path: URI): Promise<string> {
+        if (!this.svgCache.has(path)) {
+            const contents = await this.readContentsOfPath(path, false);
+            this.svgCache.set(path, contents);
         }
-      }
-    } catch {
-      // Fall back to reading the document from disk.
+        return assertReturnsDefined(this.svgCache.get(path));
     }
 
-    try {
-      const localizedPath = path.with({
-        path: path.path.replace(/\.md$/, `.nls.${language}.md`),
-      });
-
-      const generalizedLocale = language?.replace(/-.*$/, "");
-      const generalizedLocalizedPath = path.with({
-        path: path.path.replace(/\.md$/, `.nls.${generalizedLocale}.md`),
-      });
-
-      const fileExists = (file: URI) =>
-        this.fileService
-          .stat(file)
-          .then((stat) => !!stat.size) // Double check the file actually has content for fileSystemProviders that fake `stat`. #131809
-          .catch(() => false);
-
-      const [localizedFileExists, generalizedLocalizedFileExists] =
-        await Promise.all([
-          fileExists(localizedPath),
-          fileExists(generalizedLocalizedPath),
-        ]);
-
-      const bytes = await this.fileService.readFile(
-        localizedFileExists
-          ? localizedPath
-          : generalizedLocalizedFileExists
-            ? generalizedLocalizedPath
-            : path,
-      );
-
-      return bytes.value.toString();
-    } catch (e) {
-      this.notificationService.error(
-        `Error reading markdown document at \`${path.toString()}\`: ${String(e)}`,
-      );
-      return "";
+    private async readAndCacheStepMarkdown(path: URI, base: URI): Promise<TrustedHTML & { toString(): string }> {
+        if (!this.mdCache.has(path)) {
+            const contents = await this.readContentsOfPath(path);
+            const markdownContents = await renderMarkdownDocument(
+                transformUris(contents, base),
+                this.extensionService,
+                this.languageService,
+                {
+                    sanitizerConfig: {
+                        allowedLinkProtocols: { override: '*' },
+                        allowedTags: { augment: ['select', 'checkbox', 'checklist'] },
+                        allowedAttributes: {
+                            augment: ['x-dispatch', 'data-command', 'when-checked', 'checked-on', 'checked']
+                        }
+                    }
+                }
+            );
+            this.mdCache.set(path, markdownContents);
+        }
+        return assertReturnsDefined(this.mdCache.get(path));
     }
-  }
+
+    private async readContentsOfPath(path: URI, useModuleId = true): Promise<string> {
+        try {
+            const { moduleId } = JSON.parse(path.query) as { moduleId?: string };
+            if (useModuleId && moduleId) {
+                const provider = gettingStartedContentRegistry.getProvider(moduleId);
+                if (provider) {
+                    return provider();
+                }
+            }
+        } catch {
+            // Fall back to reading the document from disk.
+        }
+
+        try {
+            const localizedPath = path.with({ path: path.path.replace(/\.md$/, `.nls.${language}.md`) });
+
+            const generalizedLocale = language?.replace(/-.*$/, '');
+            const generalizedLocalizedPath = path.with({
+                path: path.path.replace(/\.md$/, `.nls.${generalizedLocale}.md`)
+            });
+
+            const fileExists = (file: URI) =>
+                this.fileService
+                    .stat(file)
+                    .then((stat) => !!stat.size) // Double check the file actually has content for fileSystemProviders that fake `stat`. #131809
+                    .catch(() => false);
+
+            const [localizedFileExists, generalizedLocalizedFileExists] = await Promise.all([
+                fileExists(localizedPath),
+                fileExists(generalizedLocalizedPath)
+            ]);
+
+            const bytes = await this.fileService.readFile(
+                localizedFileExists ? localizedPath : generalizedLocalizedFileExists ? generalizedLocalizedPath : path
+            );
+
+            return bytes.value.toString();
+        } catch (e) {
+            this.notificationService.error(`Error reading markdown document at \`${path.toString()}\`: ${String(e)}`);
+            return '';
+        }
+    }
 }
 
 const transformUri = (src: string, base: URI) => {
-  const path = joinPath(base, src);
-  return asWebviewUri(path).toString(true);
+    const path = joinPath(base, src);
+    return asWebviewUri(path).toString(true);
 };
 
 const transformUris = (content: string, base: URI): string =>
-  content
-    .replace(/src="([^"]*)"/g, (_, src: string) => {
-      if (src.startsWith("https://")) {
-        return `src="${src}"`;
-      }
-      return `src="${transformUri(src, base)}"`;
-    })
-    .replace(/!\[([^\]]*)\]\(([^)]*)\)/g, (_, title: string, src: string) => {
-      if (src.startsWith("https://")) {
-        return `![${title}](${src})`;
-      }
-      return `![${title}](${transformUri(src, base)})`;
-    });
+    content
+        .replace(/src="([^"]*)"/g, (_, src: string) => {
+            if (src.startsWith('https://')) {
+                return `src="${src}"`;
+            }
+            return `src="${transformUri(src, base)}"`;
+        })
+        .replace(/!\[([^\]]*)\]\(([^)]*)\)/g, (_, title: string, src: string) => {
+            if (src.startsWith('https://')) {
+                return `![${title}](${src})`;
+            }
+            return `![${title}](${transformUri(src, base)})`;
+        });

@@ -3,111 +3,89 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from "@vswork/core/nls.js";
-import { registerAction2 } from "@vswork/platform/actions/common/actions.js";
-import {
-  Extensions,
-  IConfigurationRegistry,
-} from "@vswork/platform/configuration/common/configurationRegistry.js";
-import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
-import { Registry } from "@vswork/platform/registry/common/platform.js";
-import {
-  EditorPaneDescriptor,
-  IEditorPaneRegistry,
-} from "../../../browser/editor.js";
-import {
-  WorkbenchPhase,
-  registerWorkbenchContribution2,
-} from "../../../common/contributions.js";
-import {
-  EditorExtensions,
-  IEditorFactoryRegistry,
-} from "../../../common/editor.js";
-import {
-  AcceptAllInput1,
-  AcceptAllInput2,
-  AcceptMerge,
-  CompareInput1WithBaseCommand,
-  CompareInput2WithBaseCommand,
-  GoToNextUnhandledConflict,
-  GoToPreviousUnhandledConflict,
-  OpenBaseFile,
-  OpenMergeEditor,
-  OpenResultResource,
-  ResetToBaseAndAutoMergeCommand,
-  SetColumnLayout,
-  SetMixedLayout,
-  ShowHideTopBase,
-  ShowHideCenterBase,
-  ShowHideBase,
-  ShowNonConflictingChanges,
-  ToggleActiveConflictInput1,
-  ToggleActiveConflictInput2,
-  ResetCloseWithConflictsChoice,
-  AcceptAllCombination,
-  ToggleBetweenInputs,
-} from "./commands/commands.js";
-import {
-  MergeEditorCopyContentsToJSON,
-  MergeEditorLoadContentsFromFolder,
-  MergeEditorSaveContentsToFolder,
-} from "./commands/devCommands.js";
-import { MergeEditorInput } from "./mergeEditorInput.js";
-import {
-  MergeEditor,
-  MergeEditorOpenHandlerContribution,
-  MergeEditorResolverContribution,
-} from "./view/mergeEditor.js";
-import { MergeEditorSerializer } from "./mergeEditorSerializer.js";
-import { AccessibleViewRegistry } from "@vswork/platform/accessibility/browser/accessibleViewRegistry.js";
-import { MergeEditorAccessibilityHelpProvider } from "./mergeEditorAccessibilityHelp.js";
+import { localize } from '@vswork/core/nls.js';
+import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { Extensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 
-Registry.as<IEditorPaneRegistry>(
-  EditorExtensions.EditorPane,
-).registerEditorPane(
-  EditorPaneDescriptor.create(
+import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { EditorExtensions, IEditorFactoryRegistry } from '../../../common/editor.js';
+import {
+    AcceptAllCombination,
+    AcceptAllInput1,
+    AcceptAllInput2,
+    AcceptMerge,
+    CompareInput1WithBaseCommand,
+    CompareInput2WithBaseCommand,
+    GoToNextUnhandledConflict,
+    GoToPreviousUnhandledConflict,
+    OpenBaseFile,
+    OpenMergeEditor,
+    OpenResultResource,
+    ResetCloseWithConflictsChoice,
+    ResetToBaseAndAutoMergeCommand,
+    SetColumnLayout,
+    SetMixedLayout,
+    ShowHideBase,
+    ShowHideCenterBase,
+    ShowHideTopBase,
+    ShowNonConflictingChanges,
+    ToggleActiveConflictInput1,
+    ToggleActiveConflictInput2,
+    ToggleBetweenInputs
+} from './commands/commands.js';
+import {
+    MergeEditorCopyContentsToJSON,
+    MergeEditorLoadContentsFromFolder,
+    MergeEditorSaveContentsToFolder
+} from './commands/devCommands.js';
+import { MergeEditorAccessibilityHelpProvider } from './mergeEditorAccessibilityHelp.js';
+import { MergeEditorInput } from './mergeEditorInput.js';
+import { MergeEditorSerializer } from './mergeEditorSerializer.js';
+import {
     MergeEditor,
-    MergeEditor.ID,
-    localize("name", "Merge Editor"),
-  ),
-  [new SyncDescriptor(MergeEditorInput)],
+    MergeEditorOpenHandlerContribution,
+    MergeEditorResolverContribution
+} from './view/mergeEditor.js';
+
+Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
+    EditorPaneDescriptor.create(MergeEditor, MergeEditor.ID, localize('name', 'Merge Editor')),
+    [new SyncDescriptor(MergeEditorInput)]
 );
 
-Registry.as<IEditorFactoryRegistry>(
-  EditorExtensions.EditorFactory,
-).registerEditorSerializer(MergeEditorInput.ID, MergeEditorSerializer);
+Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(
+    MergeEditorInput.ID,
+    MergeEditorSerializer
+);
 
-Registry.as<IConfigurationRegistry>(
-  Extensions.Configuration,
-).registerConfiguration({
-  properties: {
-    "mergeEditor.diffAlgorithm": {
-      type: "string",
-      enum: ["legacy", "advanced", "advanced-external", "advanced-wasm"],
-      default: "advanced-wasm",
-      markdownEnumDescriptions: [
-        localize("diffAlgorithm.legacy", "Uses the legacy diffing algorithm."),
-        localize(
-          "diffAlgorithm.advanced",
-          "Uses the advanced diffing algorithm.",
-        ),
-        localize(
-          "diffAlgorithm.advancedExternal",
-          "Uses the advanced diffing algorithm from the external `@vscode/diff` package (pure JavaScript).",
-        ),
-        localize(
-          "diffAlgorithm.advancedWasm",
-          "Uses the advanced diffing algorithm from the external `@vscode/diff` package (WebAssembly).",
-        ),
-      ],
-    },
-    "mergeEditor.showDeletionMarkers": {
-      type: "boolean",
-      default: true,
-      description:
-        "Controls if deletions in base or one of the inputs should be indicated by a vertical bar.",
-    },
-  },
+Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration({
+    properties: {
+        'mergeEditor.diffAlgorithm': {
+            type: 'string',
+            enum: ['legacy', 'advanced', 'advanced-external', 'advanced-wasm'],
+            default: 'advanced-wasm',
+            markdownEnumDescriptions: [
+                localize('diffAlgorithm.legacy', 'Uses the legacy diffing algorithm.'),
+                localize('diffAlgorithm.advanced', 'Uses the advanced diffing algorithm.'),
+                localize(
+                    'diffAlgorithm.advancedExternal',
+                    'Uses the advanced diffing algorithm from the external `@vscode/diff` package (pure JavaScript).'
+                ),
+                localize(
+                    'diffAlgorithm.advancedWasm',
+                    'Uses the advanced diffing algorithm from the external `@vscode/diff` package (WebAssembly).'
+                )
+            ]
+        },
+        'mergeEditor.showDeletionMarkers': {
+            type: 'boolean',
+            default: true,
+            description: 'Controls if deletions in base or one of the inputs should be indicated by a vertical bar.'
+        }
+    }
 });
 
 registerAction2(OpenResultResource);
@@ -146,15 +124,15 @@ registerAction2(MergeEditorSaveContentsToFolder);
 registerAction2(MergeEditorLoadContentsFromFolder);
 
 registerWorkbenchContribution2(
-  MergeEditorOpenHandlerContribution.ID,
-  MergeEditorOpenHandlerContribution,
-  WorkbenchPhase.AfterRestored,
+    MergeEditorOpenHandlerContribution.ID,
+    MergeEditorOpenHandlerContribution,
+    WorkbenchPhase.AfterRestored
 );
 
 registerWorkbenchContribution2(
-  MergeEditorResolverContribution.ID,
-  MergeEditorResolverContribution,
-  WorkbenchPhase.BlockStartup /* only registers an editor resolver */,
+    MergeEditorResolverContribution.ID,
+    MergeEditorResolverContribution,
+    WorkbenchPhase.BlockStartup /* only registers an editor resolver */
 );
 
 AccessibleViewRegistry.register(new MergeEditorAccessibilityHelpProvider());

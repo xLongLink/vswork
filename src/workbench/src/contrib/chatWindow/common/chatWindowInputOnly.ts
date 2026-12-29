@@ -15,13 +15,13 @@ export const STACKED_CHAT_DRAG_SHOW_INPUT = 4;
  * does not flicker between the two.
  */
 export function decideStackedChatInputOnlyWhileDragging(context: {
-  readonly groupHeight: number;
-  readonly collapsedHeight: number;
-  readonly inputOnly: boolean;
+    readonly groupHeight: number;
+    readonly collapsedHeight: number;
+    readonly inputOnly: boolean;
 }): boolean {
-  const { groupHeight, collapsedHeight, inputOnly } = context;
-  if (inputOnly) {
-    return groupHeight <= collapsedHeight + STACKED_CHAT_DRAG_SHOW_CONVERSATION;
-  }
-  return groupHeight <= collapsedHeight + STACKED_CHAT_DRAG_SHOW_INPUT;
+    const { groupHeight, collapsedHeight, inputOnly } = context;
+    if (inputOnly) {
+        return groupHeight <= collapsedHeight + STACKED_CHAT_DRAG_SHOW_CONVERSATION;
+    }
+    return groupHeight <= collapsedHeight + STACKED_CHAT_DRAG_SHOW_INPUT;
 }

@@ -3,17 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BrowserWindow, screen } from "electron";
-import { release } from "os";
-import { DeferredPromise } from "@vswork/core/common/async.js";
-import {
-  Disposable,
-  IDisposable,
-  toDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import { isMacintosh } from "@vswork/core/common/platform.js";
-import { ILogService } from "../../log/common/log.js";
-import { IRectangle } from "../../window/common/window.js";
+import { release } from 'os';
+
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { BrowserWindow, screen } from 'electron';
+
+import { ILogService } from '../../log/common/log.js';
+import { IRectangle } from '../../window/common/window.js';
 
 /** How long the feedback stays at most, should the window that showed it never end it. */
 const FEEDBACK_TIMEOUT = 20000;
@@ -137,26 +135,26 @@ async function dim() {
 </html>`;
 
 export interface IAppWindowCaptureFeedbackOptions {
-  /** Whether to flash less, and keep the screenshot from moving. */
-  readonly reduceMotion: boolean;
+    /** Whether to flash less, and keep the screenshot from moving. */
+    readonly reduceMotion: boolean;
 }
 
 /** How the feedback ends, see {@link AppWindowCaptureFeedback.end}. */
 export interface IAppWindowCaptureFeedbackEnd {
-  /** The screenshot as a `data:` URL, which the feedback needs when the capture didn't show it. */
-  readonly image?: string;
-  /** The rectangle that the screenshot flies into, in screen coordinates. */
-  readonly destination?: IRectangle;
-  /** The corner radius of the destination. */
-  readonly radius?: number;
+    /** The screenshot as a `data:` URL, which the feedback needs when the capture didn't show it. */
+    readonly image?: string;
+    /** The rectangle that the screenshot flies into, in screen coordinates. */
+    readonly destination?: IRectangle;
+    /** The corner radius of the destination. */
+    readonly radius?: number;
 }
 
 /** The feedback of a capture, which the capture shows the screenshot in. */
 export interface IAppWindowCaptureOverlay {
-  /** Turns the window into its screenshot, a PNG, which lifts off the window. Resolves once the screenshot shows. */
-  reveal(image: Buffer): Promise<void>;
-  /** Puts out the flash when the capture has no screenshot to show yet, so that the window shows meanwhile. */
-  dim(): Promise<void>;
+    /** Turns the window into its screenshot, a PNG, which lifts off the window. Resolves once the screenshot shows. */
+    reveal(image: Buffer): Promise<void>;
+    /** Puts out the flash when the capture has no screenshot to show yet, so that the window shows meanwhile. */
+    dim(): Promise<void>;
 }
 
 /**
@@ -166,244 +164,223 @@ export interface IAppWindowCaptureOverlay {
  * even above applications in full screen. The panel ignores the mouse and never takes focus.
  */
 export class AppWindowCaptureFeedback extends Disposable {
-  /** The feedback of the capture that is under way, until the capture ends it. */
-  private current: CaptureOverlay | undefined;
+    /** The feedback of the capture that is under way, until the capture ends it. */
+    private current: CaptureOverlay | undefined;
 
-  private readonly overlays = new Set<CaptureOverlay>();
+    private readonly overlays = new Set<CaptureOverlay>();
 
-  constructor(private readonly logService: ILogService) {
-    super();
-    this._register(
-      toDisposable(() => {
-        for (const overlay of this.overlays) {
-          overlay.dispose();
-        }
-      }),
-    );
-  }
+    constructor(private readonly logService: ILogService) {
+        super();
+        this._register(
+            toDisposable(() => {
+                for (const overlay of this.overlays) {
+                    overlay.dispose();
+                }
+            })
+        );
+    }
 
-  /** Flashes the window at the given bounds, in screen coordinates, and ends the feedback that showed before. */
-  show(
-    bounds: IRectangle,
-    options: IAppWindowCaptureFeedbackOptions,
-  ): IAppWindowCaptureOverlay {
-    this.current?.dispose();
-    const overlay = new CaptureOverlay(bounds, options, this.logService, () => {
-      this.overlays.delete(overlay);
-      if (this.current === overlay) {
+    /** Flashes the window at the given bounds, in screen coordinates, and ends the feedback that showed before. */
+    show(bounds: IRectangle, options: IAppWindowCaptureFeedbackOptions): IAppWindowCaptureOverlay {
+        this.current?.dispose();
+        const overlay = new CaptureOverlay(bounds, options, this.logService, () => {
+            this.overlays.delete(overlay);
+            if (this.current === overlay) {
+                this.current = undefined;
+            }
+        });
+        this.overlays.add(overlay);
+        this.current = overlay;
+        return overlay;
+    }
+
+    /**
+     * Ends the feedback. Given a destination on the display of the window, the screenshot flies into it, then fades as
+     * the destination shows under it; without one, it shrinks where the window is. Without a screenshot, the flash
+     * fades. Resolves once the screenshot covers the destination, or once the feedback is gone.
+     */
+    async end(screenshot: IAppWindowCaptureFeedbackEnd | undefined): Promise<void> {
+        const overlay = this.current;
         this.current = undefined;
-      }
-    });
-    this.overlays.add(overlay);
-    this.current = overlay;
-    return overlay;
-  }
-
-  /**
-   * Ends the feedback. Given a destination on the display of the window, the screenshot flies into it, then fades as
-   * the destination shows under it; without one, it shrinks where the window is. Without a screenshot, the flash
-   * fades. Resolves once the screenshot covers the destination, or once the feedback is gone.
-   */
-  async end(
-    screenshot: IAppWindowCaptureFeedbackEnd | undefined,
-  ): Promise<void> {
-    const overlay = this.current;
-    this.current = undefined;
-    if (!overlay) {
-      return;
+        if (!overlay) {
+            return;
+        }
+        if (screenshot && (await overlay.fly(screenshot))) {
+            void overlay.land().finally(() => overlay.dispose());
+            return;
+        }
+        if (!screenshot) {
+            await overlay.fade();
+        }
+        overlay.dispose();
     }
-    if (screenshot && (await overlay.fly(screenshot))) {
-      void overlay.land().finally(() => overlay.dispose());
-      return;
-    }
-    if (!screenshot) {
-      await overlay.fade();
-    }
-    overlay.dispose();
-  }
 }
 
 class CaptureOverlay implements IAppWindowCaptureOverlay, IDisposable {
-  private readonly window: BrowserWindow;
+    private readonly window: BrowserWindow;
 
-  /** The display that the overlay covers, in screen coordinates. */
-  private readonly display: IRectangle;
+    /** The display that the overlay covers, in screen coordinates. */
+    private readonly display: IRectangle;
 
-  /** Resolves whether the overlay shows. */
-  private readonly ready: Promise<boolean>;
+    /** Resolves whether the overlay shows. */
+    private readonly ready: Promise<boolean>;
 
-  /** Completes once the overlay is gone, when Electron leaves the page's functions that were running unsettled. */
-  private readonly disposed = new DeferredPromise<void>();
+    /** Completes once the overlay is gone, when Electron leaves the page's functions that were running unsettled. */
+    private readonly disposed = new DeferredPromise<void>();
 
-  private readonly timeout: ReturnType<typeof setTimeout>;
+    private readonly timeout: ReturnType<typeof setTimeout>;
 
-  constructor(
-    bounds: IRectangle,
-    options: IAppWindowCaptureFeedbackOptions,
-    private readonly logService: ILogService,
-    private readonly onDidDispose: () => void,
-  ) {
-    this.display = screen.getDisplayMatching(bounds).bounds;
-    this.window = new BrowserWindow({
-      ...this.display,
-      // Unlike other windows, a panel shows above applications in full screen.
-      ...(isMacintosh ? { type: "panel" } : {}),
-      show: false,
-      frame: false,
-      transparent: true,
-      backgroundColor: "#00000000",
-      hasShadow: false,
-      resizable: false,
-      movable: false,
-      minimizable: false,
-      maximizable: false,
-      fullscreenable: false,
-      focusable: false,
-      skipTaskbar: true,
-      alwaysOnTop: true,
-      hiddenInMissionControl: true,
-      enableLargerThanScreen: true,
-      webPreferences: {
-        sandbox: true,
-        contextIsolation: true,
-        nodeIntegration: false,
-        spellcheck: false,
-        backgroundThrottling: false,
-      },
-    });
-    this.window.setIgnoreMouseEvents(true);
-    this.window.setAlwaysOnTop(true, "screen-saver");
-    // The captured window can be on another Space than VS Code, or in full screen.
-    this.window.setVisibleOnAllWorkspaces(true, {
-      visibleOnFullScreen: true,
-      skipTransformProcessType: true,
-    });
-    if (isMacintosh) {
-      this.window.excludedFromShownWindowsMenu = true;
-    }
+    constructor(
+        bounds: IRectangle,
+        options: IAppWindowCaptureFeedbackOptions,
+        private readonly logService: ILogService,
+        private readonly onDidDispose: () => void
+    ) {
+        this.display = screen.getDisplayMatching(bounds).bounds;
+        this.window = new BrowserWindow({
+            ...this.display,
+            // Unlike other windows, a panel shows above applications in full screen.
+            ...(isMacintosh ? { type: 'panel' } : {}),
+            show: false,
+            frame: false,
+            transparent: true,
+            backgroundColor: '#00000000',
+            hasShadow: false,
+            resizable: false,
+            movable: false,
+            minimizable: false,
+            maximizable: false,
+            fullscreenable: false,
+            focusable: false,
+            skipTaskbar: true,
+            alwaysOnTop: true,
+            hiddenInMissionControl: true,
+            enableLargerThanScreen: true,
+            webPreferences: {
+                sandbox: true,
+                contextIsolation: true,
+                nodeIntegration: false,
+                spellcheck: false,
+                backgroundThrottling: false
+            }
+        });
+        this.window.setIgnoreMouseEvents(true);
+        this.window.setAlwaysOnTop(true, 'screen-saver');
+        // The captured window can be on another Space than VS Code, or in full screen.
+        this.window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
+        if (isMacintosh) {
+            this.window.excludedFromShownWindowsMenu = true;
+        }
 
-    const target = {
-      x: bounds.x - this.display.x,
-      y: bounds.y - this.display.y,
-      width: bounds.width,
-      height: bounds.height,
-    };
-    this.ready = this.load(
-      `flash(${JSON.stringify(target)}, ${getWindowRadius(bounds, this.display)}, ${JSON.stringify(!!options.reduceMotion)})`,
-    );
-    this.timeout = setTimeout(() => this.dispose(), FEEDBACK_TIMEOUT);
-  }
-
-  async reveal(image: Buffer): Promise<void> {
-    await this.run(
-      `reveal(${JSON.stringify(`data:image/png;base64,${image.toString("base64")}`)})`,
-    );
-  }
-
-  async dim(): Promise<void> {
-    await this.run("dim()");
-  }
-
-  /** Flies the screenshot into the destination, or shrinks it where the window is. Resolves whether it covers the destination. */
-  async fly(screenshot: IAppWindowCaptureFeedbackEnd): Promise<boolean> {
-    const destination = this.toOverlay(screenshot.destination);
-    const flown = await this.run(
-      `fly(${JSON.stringify(destination ?? null)}, ${JSON.stringify(Number(screenshot.radius) || 0)}, ${JSON.stringify(screenshot.image ?? null)})`,
-    );
-    return flown && !!destination;
-  }
-
-  land(): Promise<boolean> {
-    return this.run("land()");
-  }
-
-  fade(): Promise<boolean> {
-    return this.run("fade()");
-  }
-
-  dispose(): void {
-    clearTimeout(this.timeout);
-    void this.disposed.complete();
-    if (!this.window.isDestroyed()) {
-      this.window.destroy();
-    }
-    this.onDidDispose();
-  }
-
-  private async load(script: string): Promise<boolean> {
-    try {
-      await this.window.loadURL(
-        `data:text/html;charset=utf-8,${encodeURIComponent(OVERLAY_PAGE)}`,
-      );
-      if (this.window.isDestroyed()) {
-        return false;
-      }
-      this.window.showInactive();
-      return await this.execute(script);
-    } catch (error) {
-      if (!this.window.isDestroyed()) {
-        this.logService.error(
-          "[AppWindowCaptureFeedback] Showing the feedback failed:",
-          error,
+        const target = {
+            x: bounds.x - this.display.x,
+            y: bounds.y - this.display.y,
+            width: bounds.width,
+            height: bounds.height
+        };
+        this.ready = this.load(
+            `flash(${JSON.stringify(target)}, ${getWindowRadius(bounds, this.display)}, ${JSON.stringify(!!options.reduceMotion)})`
         );
-      }
-      return false;
+        this.timeout = setTimeout(() => this.dispose(), FEEDBACK_TIMEOUT);
     }
-  }
 
-  /** Runs a function of the page, and resolves whether it ran. */
-  private async run(script: string): Promise<boolean> {
-    try {
-      if (!(await this.ready) || this.window.isDestroyed()) {
-        return false;
-      }
-      return await this.execute(script);
-    } catch (error) {
-      if (!this.window.isDestroyed()) {
-        this.logService.error(
-          "[AppWindowCaptureFeedback] The feedback failed:",
-          error,
+    async reveal(image: Buffer): Promise<void> {
+        await this.run(`reveal(${JSON.stringify(`data:image/png;base64,${image.toString('base64')}`)})`);
+    }
+
+    async dim(): Promise<void> {
+        await this.run('dim()');
+    }
+
+    /** Flies the screenshot into the destination, or shrinks it where the window is. Resolves whether it covers the destination. */
+    async fly(screenshot: IAppWindowCaptureFeedbackEnd): Promise<boolean> {
+        const destination = this.toOverlay(screenshot.destination);
+        const flown = await this.run(
+            `fly(${JSON.stringify(destination ?? null)}, ${JSON.stringify(Number(screenshot.radius) || 0)}, ${JSON.stringify(screenshot.image ?? null)})`
         );
-      }
-      return false;
+        return flown && !!destination;
     }
-  }
 
-  /** Runs a script in the page, and resolves whether it ran, or `false` once the overlay is gone. */
-  private execute(script: string): Promise<boolean> {
-    return Promise.race([
-      this.window.webContents.executeJavaScript(script).then(() => true),
-      this.disposed.p.then(() => false),
-    ]);
-  }
-
-  /** The rectangle in the coordinates of the overlay, when its center is on the display of the overlay. */
-  private toOverlay(rect: IRectangle | undefined): IRectangle | undefined {
-    if (!rect) {
-      return undefined;
+    land(): Promise<boolean> {
+        return this.run('land()');
     }
-    const x = rect.x - this.display.x;
-    const y = rect.y - this.display.y;
-    const centerX = x + rect.width / 2;
-    const centerY = y + rect.height / 2;
-    return centerX >= 0 &&
-      centerY >= 0 &&
-      centerX <= this.display.width &&
-      centerY <= this.display.height
-      ? { x, y, width: rect.width, height: rect.height }
-      : undefined;
-  }
+
+    fade(): Promise<boolean> {
+        return this.run('fade()');
+    }
+
+    dispose(): void {
+        clearTimeout(this.timeout);
+        void this.disposed.complete();
+        if (!this.window.isDestroyed()) {
+            this.window.destroy();
+        }
+        this.onDidDispose();
+    }
+
+    private async load(script: string): Promise<boolean> {
+        try {
+            await this.window.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(OVERLAY_PAGE)}`);
+            if (this.window.isDestroyed()) {
+                return false;
+            }
+            this.window.showInactive();
+            return await this.execute(script);
+        } catch (error) {
+            if (!this.window.isDestroyed()) {
+                this.logService.error('[AppWindowCaptureFeedback] Showing the feedback failed:', error);
+            }
+            return false;
+        }
+    }
+
+    /** Runs a function of the page, and resolves whether it ran. */
+    private async run(script: string): Promise<boolean> {
+        try {
+            if (!(await this.ready) || this.window.isDestroyed()) {
+                return false;
+            }
+            return await this.execute(script);
+        } catch (error) {
+            if (!this.window.isDestroyed()) {
+                this.logService.error('[AppWindowCaptureFeedback] The feedback failed:', error);
+            }
+            return false;
+        }
+    }
+
+    /** Runs a script in the page, and resolves whether it ran, or `false` once the overlay is gone. */
+    private execute(script: string): Promise<boolean> {
+        return Promise.race([
+            this.window.webContents.executeJavaScript(script).then(() => true),
+            this.disposed.p.then(() => false)
+        ]);
+    }
+
+    /** The rectangle in the coordinates of the overlay, when its center is on the display of the overlay. */
+    private toOverlay(rect: IRectangle | undefined): IRectangle | undefined {
+        if (!rect) {
+            return undefined;
+        }
+        const x = rect.x - this.display.x;
+        const y = rect.y - this.display.y;
+        const centerX = x + rect.width / 2;
+        const centerY = y + rect.height / 2;
+        return centerX >= 0 && centerY >= 0 && centerX <= this.display.width && centerY <= this.display.height
+            ? { x, y, width: rect.width, height: rect.height }
+            : undefined;
+    }
 }
 
 /** The corner radius of a window of macOS, which macOS 26 (Darwin 25) rounds more. A window in full screen has none. */
 function getWindowRadius(bounds: IRectangle, display: IRectangle): number {
-  if (
-    bounds.x <= display.x &&
-    bounds.y <= display.y &&
-    bounds.x + bounds.width >= display.x + display.width &&
-    bounds.y + bounds.height >= display.y + display.height
-  ) {
-    return 0;
-  }
-  return parseInt(release(), 10) >= 25 ? 16 : 10;
+    if (
+        bounds.x <= display.x &&
+        bounds.y <= display.y &&
+        bounds.x + bounds.width >= display.x + display.width &&
+        bounds.y + bounds.height >= display.y + display.height
+    ) {
+        return 0;
+    }
+    return parseInt(release(), 10) >= 25 ? 16 : 10;
 }

@@ -3,31 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from "@vswork/core/common/event.js";
+import { IAgentConnection } from '@vswork/agents/common/agentService.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { constObservable, IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { AgentHostOutputChannel } from '@vswork/workbench/contrib/terminal/browser/agentHostOutputChannel.js';
 import {
-  Disposable,
-  DisposableStore,
-  IDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import {
-  constObservable,
-  IObservable,
-} from "@vswork/core/common/observable.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { localize } from "@vswork/core/nls.js";
-import { IAgentConnection } from "@vswork/agents/common/agentService.js";
-import { AgentHostOutputChannel } from "@vswork/workbench/contrib/terminal/browser/agentHostOutputChannel.js";
-import {
-  ITerminalChatService,
-  ITerminalInstance,
-} from "@vswork/workbench/contrib/terminal/browser/terminal.js";
-import {
-  IAgentHostEntry,
-  IAgentHostEntryRegistration,
-  IAgentHostTerminalCreateOptions,
-  IAgentHostTerminalProfileInfo,
-  IAgentHostTerminalService,
-} from "@vswork/workbench/contrib/terminal/browser/agentHostTerminalService.js";
+    IAgentHostEntry,
+    IAgentHostEntryRegistration,
+    IAgentHostTerminalCreateOptions,
+    IAgentHostTerminalProfileInfo,
+    IAgentHostTerminalService
+} from '@vswork/workbench/contrib/terminal/browser/agentHostTerminalService.js';
+import { ITerminalChatService, ITerminalInstance } from '@vswork/workbench/contrib/terminal/browser/terminal.js';
 
 /**
  * Phone implementation of {@link IAgentHostTerminalService}.
@@ -44,118 +34,87 @@ import {
  * keeps that path so a user following along can see the output of commands,
  * even though they cannot type into a shell.
  */
-export class MobileNullAgentHostTerminalService
-  extends Disposable
-  implements IAgentHostTerminalService
-{
-  declare readonly _serviceBrand: undefined;
+export class MobileNullAgentHostTerminalService extends Disposable implements IAgentHostTerminalService {
+    declare readonly _serviceBrand: undefined;
 
-  constructor(
-    @ITerminalChatService
-    private readonly _terminalChatService: ITerminalChatService,
-  ) {
-    super();
-  }
+    constructor(
+        @ITerminalChatService
+        private readonly _terminalChatService: ITerminalChatService
+    ) {
+        super();
+    }
 
-  readonly profiles: IObservable<readonly IAgentHostTerminalProfileInfo[]> =
-    constObservable([]);
+    readonly profiles: IObservable<readonly IAgentHostTerminalProfileInfo[]> = constObservable([]);
 
-  getProfileForConnection(
-    _address: string,
-  ): IAgentHostTerminalProfileInfo | undefined {
-    return undefined;
-  }
+    getProfileForConnection(_address: string): IAgentHostTerminalProfileInfo | undefined {
+        return undefined;
+    }
 
-  registerEntry(_entry: IAgentHostEntry): IAgentHostEntryRegistration {
-    return { setName: () => {}, dispose: () => {} };
-  }
+    registerEntry(_entry: IAgentHostEntry): IAgentHostEntryRegistration {
+        return { setName: () => {}, dispose: () => {} };
+    }
 
-  createTerminal(
-    _connection: IAgentConnection,
-    _options?: IAgentHostTerminalCreateOptions,
-  ): Promise<ITerminalInstance> {
-    return Promise.reject(
-      new Error(
-        localize(
-          "mobile.terminalUnavailable",
-          "Terminals are not available on this device.",
-        ),
-      ),
-    );
-  }
+    createTerminal(
+        _connection: IAgentConnection,
+        _options?: IAgentHostTerminalCreateOptions
+    ): Promise<ITerminalInstance> {
+        return Promise.reject(
+            new Error(localize('mobile.terminalUnavailable', 'Terminals are not available on this device.'))
+        );
+    }
 
-  createTerminalForEntry(
-    _address: string,
-    _options?: IAgentHostTerminalCreateOptions,
-  ): Promise<ITerminalInstance | undefined> {
-    return Promise.resolve(undefined);
-  }
+    createTerminalForEntry(
+        _address: string,
+        _options?: IAgentHostTerminalCreateOptions
+    ): Promise<ITerminalInstance | undefined> {
+        return Promise.resolve(undefined);
+    }
 
-  reconnectTerminals(
-    _newConnection: IAgentConnection,
-    _oldClientId: string,
-  ): Promise<{ recovered: number; total: number }> {
-    return Promise.resolve({ recovered: 0, total: 0 });
-  }
+    reconnectTerminals(
+        _newConnection: IAgentConnection,
+        _oldClientId: string
+    ): Promise<{ recovered: number; total: number }> {
+        return Promise.resolve({ recovered: 0, total: 0 });
+    }
 
-  reviveTerminal(
-    _connection: IAgentConnection,
-    _terminalUri: URI,
-    _terminalToolSessionId: string,
-  ): Promise<ITerminalInstance> {
-    return Promise.reject(
-      new Error(
-        localize(
-          "mobile.terminalUnavailable",
-          "Terminals are not available on this device.",
-        ),
-      ),
-    );
-  }
+    reviveTerminal(
+        _connection: IAgentConnection,
+        _terminalUri: URI,
+        _terminalToolSessionId: string
+    ): Promise<ITerminalInstance> {
+        return Promise.reject(
+            new Error(localize('mobile.terminalUnavailable', 'Terminals are not available on this device.'))
+        );
+    }
 
-  attachOutputTerminal(
-    connection: IAgentConnection,
-    terminalUri: URI,
-    terminalToolSessionId: string,
-  ): IDisposable {
-    const store = new DisposableStore();
-    const source = store.add(
-      new AgentHostOutputChannel(connection, terminalUri),
-    );
-    store.add(
-      this._terminalChatService.registerOutputSource(
-        terminalToolSessionId,
-        source,
-      ),
-    );
-    return store;
-  }
+    attachOutputTerminal(connection: IAgentConnection, terminalUri: URI, terminalToolSessionId: string): IDisposable {
+        const store = new DisposableStore();
+        const source = store.add(new AgentHostOutputChannel(connection, terminalUri));
+        store.add(this._terminalChatService.registerOutputSource(terminalToolSessionId, source));
+        return store;
+    }
 
-  setDefaultCwd(_cwd: URI | undefined): void {}
+    setDefaultCwd(_cwd: URI | undefined): void {}
 
-  getAgentHostAddress(_instance: ITerminalInstance): string | undefined {
-    return undefined;
-  }
+    getAgentHostAddress(_instance: ITerminalInstance): string | undefined {
+        return undefined;
+    }
 
-  isCommandExecuting(_instance: ITerminalInstance): boolean | undefined {
-    return undefined;
-  }
+    isCommandExecuting(_instance: ITerminalInstance): boolean | undefined {
+        return undefined;
+    }
 
-  markCommandPending(_instance: ITerminalInstance): void {}
+    markCommandPending(_instance: ITerminalInstance): void {}
 
-  onDidFinishCommand(
-    _instance: ITerminalInstance,
-  ): Event<number | undefined> | undefined {
-    return undefined;
-  }
+    onDidFinishCommand(_instance: ITerminalInstance): Event<number | undefined> | undefined {
+        return undefined;
+    }
 
-  getCwd(
-    _instance: ITerminalInstance,
-  ): { readonly initial: string; readonly current: string } | undefined {
-    return undefined;
-  }
+    getCwd(_instance: ITerminalInstance): { readonly initial: string; readonly current: string } | undefined {
+        return undefined;
+    }
 
-  getRequestedCwd(_instance: ITerminalInstance): URI | undefined {
-    return undefined;
-  }
+    getRequestedCwd(_instance: ITerminalInstance): URI | undefined {
+        return undefined;
+    }
 }

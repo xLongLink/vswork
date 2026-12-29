@@ -3,47 +3,42 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { KeybindingEditorDecorationsRenderer } from "../../../../src/contrib/preferences/browser/keybindingsEditorContribution.js";
+import assert from 'assert';
 
-suite("KeybindingsEditorContribution", () => {
-  function assertUserSettingsFuzzyEquals(
-    a: string,
-    b: string,
-    expected: boolean,
-  ): void {
-    const actual = KeybindingEditorDecorationsRenderer._userSettingsFuzzyEquals(
-      a,
-      b,
-    );
-    const message = expected ? `${a} == ${b}` : `${a} != ${b}`;
-    assert.strictEqual(actual, expected, "fuzzy: " + message);
-  }
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  function assertEqual(a: string, b: string): void {
-    assertUserSettingsFuzzyEquals(a, b, true);
-  }
+import { KeybindingEditorDecorationsRenderer } from '../../../../src/contrib/preferences/browser/keybindingsEditorContribution.js';
 
-  function assertDifferent(a: string, b: string): void {
-    assertUserSettingsFuzzyEquals(a, b, false);
-  }
+suite('KeybindingsEditorContribution', () => {
+    function assertUserSettingsFuzzyEquals(a: string, b: string, expected: boolean): void {
+        const actual = KeybindingEditorDecorationsRenderer._userSettingsFuzzyEquals(a, b);
+        const message = expected ? `${a} == ${b}` : `${a} != ${b}`;
+        assert.strictEqual(actual, expected, 'fuzzy: ' + message);
+    }
 
-  test("_userSettingsFuzzyEquals", () => {
-    assertEqual("a", "a");
-    assertEqual("a", "A");
-    assertEqual("ctrl+a", "CTRL+A");
-    assertEqual("ctrl+a", " CTRL+A ");
+    function assertEqual(a: string, b: string): void {
+        assertUserSettingsFuzzyEquals(a, b, true);
+    }
 
-    assertEqual("ctrl+shift+a", "shift+ctrl+a");
-    assertEqual("ctrl+shift+a ctrl+alt+b", "shift+ctrl+a alt+ctrl+b");
+    function assertDifferent(a: string, b: string): void {
+        assertUserSettingsFuzzyEquals(a, b, false);
+    }
 
-    assertDifferent("ctrl+[KeyA]", "ctrl+a");
+    test('_userSettingsFuzzyEquals', () => {
+        assertEqual('a', 'a');
+        assertEqual('a', 'A');
+        assertEqual('ctrl+a', 'CTRL+A');
+        assertEqual('ctrl+a', ' CTRL+A ');
 
-    // issue #23335
-    assertEqual("cmd+shift+p", "shift+cmd+p");
-    assertEqual("cmd+shift+p", "shift-cmd-p");
-  });
+        assertEqual('ctrl+shift+a', 'shift+ctrl+a');
+        assertEqual('ctrl+shift+a ctrl+alt+b', 'shift+ctrl+a alt+ctrl+b');
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+        assertDifferent('ctrl+[KeyA]', 'ctrl+a');
+
+        // issue #23335
+        assertEqual('cmd+shift+p', 'shift+cmd+p');
+        assertEqual('cmd+shift+p', 'shift-cmd-p');
+    });
+
+    ensureNoDisposablesAreLeakedInTestSuite();
 });

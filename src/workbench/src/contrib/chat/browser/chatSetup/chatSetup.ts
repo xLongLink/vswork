@@ -3,162 +3,154 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ThemeIcon } from "@vswork/core/common/themables.js";
-import { IDisposable } from "@vswork/core/common/lifecycle.js";
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { ICommandService } from "@vswork/platform/commands/common/commands.js";
-import { RawContextKey } from "@vswork/platform/contextkey/common/contextkey.js";
-import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import product from "@vswork/platform/product/common/product.js";
-import { localize } from "@vswork/core/nls.js";
-import { EnablementState } from "../../../../services/extensionManagement/common/extensionManagement.js";
-import { IExtensionsWorkbenchService } from "../../../extensions/common/extensions.js";
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import product from '@vswork/platform/product/common/product.js';
+
+import { EnablementState } from '../../../../services/extensionManagement/common/extensionManagement.js';
+import { IExtensionsWorkbenchService } from '../../../extensions/common/extensions.js';
 
 const defaultChat = {
-  chatRefreshTokenCommand:
-    product.defaultChatAgent?.chatRefreshTokenCommand ?? "",
-  providerExtensionId: product.defaultChatAgent?.providerExtensionId ?? "",
+    chatRefreshTokenCommand: product.defaultChatAgent?.chatRefreshTokenCommand ?? '',
+    providerExtensionId: product.defaultChatAgent?.providerExtensionId ?? ''
 };
 
-export const ChatSetupDialogVisibleContext = new RawContextKey<boolean>(
-  "chatSetupDialogVisible",
-  false,
-);
+export const ChatSetupDialogVisibleContext = new RawContextKey<boolean>('chatSetupDialogVisible', false);
 
 export type InstallChatClassification = {
-  owner: "bpasero";
-  comment: "Provides insight into chat installation.";
-  installResult: {
-    classification: "SystemMetaData";
-    purpose: "FeatureInsight";
-    comment: "Whether the extension was installed successfully, cancelled or failed to install.";
-  };
-  installDuration: {
-    classification: "SystemMetaData";
-    purpose: "FeatureInsight";
-    comment: "The duration it took to install the extension.";
-  };
-  signUpErrorCode: {
-    classification: "SystemMetaData";
-    purpose: "FeatureInsight";
-    comment: "The error code in case of an error signing up.";
-  };
-  provider: {
-    classification: "SystemMetaData";
-    purpose: "FeatureInsight";
-    comment: "The provider used for the chat installation.";
-  };
+    owner: 'bpasero';
+    comment: 'Provides insight into chat installation.';
+    installResult: {
+        classification: 'SystemMetaData';
+        purpose: 'FeatureInsight';
+        comment: 'Whether the extension was installed successfully, cancelled or failed to install.';
+    };
+    installDuration: {
+        classification: 'SystemMetaData';
+        purpose: 'FeatureInsight';
+        comment: 'The duration it took to install the extension.';
+    };
+    signUpErrorCode: {
+        classification: 'SystemMetaData';
+        purpose: 'FeatureInsight';
+        comment: 'The error code in case of an error signing up.';
+    };
+    provider: {
+        classification: 'SystemMetaData';
+        purpose: 'FeatureInsight';
+        comment: 'The provider used for the chat installation.';
+    };
 };
 export type InstallChatEvent = {
-  installResult:
-    | "installed"
-    | "alreadyInstalled"
-    | "cancelled"
-    | "failedInstall"
-    | "failedNotSignedIn"
-    | "failedSignUp"
-    | "failedNotTrusted"
-    | "failedNoSession"
-    | "failedMaybeLater"
-    | "failedEnterpriseSetup";
-  installDuration: number;
-  signUpErrorCode: number | undefined;
-  provider: string | undefined;
+    installResult:
+        | 'installed'
+        | 'alreadyInstalled'
+        | 'cancelled'
+        | 'failedInstall'
+        | 'failedNotSignedIn'
+        | 'failedSignUp'
+        | 'failedNotTrusted'
+        | 'failedNoSession'
+        | 'failedMaybeLater'
+        | 'failedEnterpriseSetup';
+    installDuration: number;
+    signUpErrorCode: number | undefined;
+    provider: string | undefined;
 };
 
 export enum ChatSetupAnonymous {
-  Disabled = 0,
-  EnabledWithDialog = 1,
-  EnabledWithoutDialog = 2,
+    Disabled = 0,
+    EnabledWithDialog = 1,
+    EnabledWithoutDialog = 2
 }
 
 export enum ChatSetupStep {
-  Initial = 1,
-  SigningIn,
-  Installing,
+    Initial = 1,
+    SigningIn,
+    Installing
 }
 
 export enum ChatSetupStrategy {
-  Canceled = 0,
-  DefaultSetup = 1,
-  SetupWithoutEnterpriseProvider = 2,
-  SetupWithEnterpriseProvider = 3,
-  SetupWithGoogleProvider = 4,
-  SetupWithAppleProvider = 5,
-  SetupWithMicrosoftProvider = 6,
+    Canceled = 0,
+    DefaultSetup = 1,
+    SetupWithoutEnterpriseProvider = 2,
+    SetupWithEnterpriseProvider = 3,
+    SetupWithGoogleProvider = 4,
+    SetupWithAppleProvider = 5,
+    SetupWithMicrosoftProvider = 6
 }
 
-export type ChatSetupResultValue =
-  boolean /* success */ | undefined; /* canceled */
+export type ChatSetupResultValue = boolean /* success */ | undefined; /* canceled */
 
 export interface IChatSetupResult {
-  readonly success: ChatSetupResultValue;
-  readonly dialogSkipped: boolean;
-  readonly error?: Error;
-  readonly errorAlreadyHandled?: boolean;
+    readonly success: ChatSetupResultValue;
+    readonly dialogSkipped: boolean;
+    readonly error?: Error;
+    readonly errorAlreadyHandled?: boolean;
 }
 
 export class ChatSetupError extends Error {
-  constructor(
-    readonly originalError: Error,
-    readonly userNotified: boolean,
-  ) {
-    super(originalError.message, { cause: originalError });
-    this.name = originalError.name;
-  }
+    constructor(
+        readonly originalError: Error,
+        readonly userNotified: boolean
+    ) {
+        super(originalError.message, { cause: originalError });
+        this.name = originalError.name;
+    }
 }
 
 export enum ChatSetupSource {
-  Unknown = "unknown",
-  Command = "command",
-  AnonymousCommand = "anonymousCommand",
-  ForcedSignInCommand = "forcedSignInCommand",
-  Accounts = "accounts",
-  TitleBar = "titleBar",
-  Url = "url",
-  Chat = "chat",
-  InlineRename = "inlineRename",
-  SessionsSetup = "sessionsSetup",
-  AgentHost = "agentHost",
-  Scm = "scm",
-  CodeReview = "codeReview",
+    Unknown = 'unknown',
+    Command = 'command',
+    AnonymousCommand = 'anonymousCommand',
+    ForcedSignInCommand = 'forcedSignInCommand',
+    Accounts = 'accounts',
+    TitleBar = 'titleBar',
+    Url = 'url',
+    Chat = 'chat',
+    InlineRename = 'inlineRename',
+    SessionsSetup = 'sessionsSetup',
+    AgentHost = 'agentHost',
+    Scm = 'scm',
+    CodeReview = 'codeReview'
 }
 
 export interface IChatSetupRunOptions {
-  /** Categorical setup entry point, used only for dialog impression telemetry. */
-  readonly telemetrySource?: ChatSetupSource;
-  readonly disableChatViewReveal?: boolean;
-  readonly forceSignInDialog?: boolean;
-  /** Continue setup with the default account if sign-in completes while the dialog is open. */
-  readonly autoDismissOnSignIn?: boolean;
-  readonly cancellationToken?: CancellationToken;
-  readonly additionalScopes?: readonly string[];
-  readonly forceAnonymous?: ChatSetupAnonymous;
-  readonly dialogIcon?: ThemeIcon;
-  readonly dialogTitle?: string;
-  readonly setupStrategy?: ChatSetupStrategy;
-  readonly disableCloseButton?: boolean;
-  readonly dialogExtraClasses?: readonly string[];
-  readonly allowContinueWithoutSignIn?: boolean;
-  readonly renderDialogFooter?: (
-    container: HTMLElement,
-  ) => IDisposable | undefined;
-  readonly onDidDismissDialog?: () => void;
-  readonly onSignInStarted?: (cancel: () => void) => void;
+    /** Categorical setup entry point, used only for dialog impression telemetry. */
+    readonly telemetrySource?: ChatSetupSource;
+    readonly disableChatViewReveal?: boolean;
+    readonly forceSignInDialog?: boolean;
+    /** Continue setup with the default account if sign-in completes while the dialog is open. */
+    readonly autoDismissOnSignIn?: boolean;
+    readonly cancellationToken?: CancellationToken;
+    readonly additionalScopes?: readonly string[];
+    readonly forceAnonymous?: ChatSetupAnonymous;
+    readonly dialogIcon?: ThemeIcon;
+    readonly dialogTitle?: string;
+    readonly setupStrategy?: ChatSetupStrategy;
+    readonly disableCloseButton?: boolean;
+    readonly dialogExtraClasses?: readonly string[];
+    readonly allowContinueWithoutSignIn?: boolean;
+    readonly renderDialogFooter?: (container: HTMLElement) => IDisposable | undefined;
+    readonly onDidDismissDialog?: () => void;
+    readonly onSignInStarted?: (cancel: () => void) => void;
 }
 
 export interface IChatSetupCommandOptions extends IChatSetupRunOptions {
-  readonly inputValue?: string;
-  readonly returnResult?: boolean;
+    readonly inputValue?: string;
+    readonly returnResult?: boolean;
 }
 
 export function refreshTokens(commandService: ICommandService): void {
-  // ugly, but we need to signal to the extension that entitlements changed
-  commandService
-    .executeCommand(defaultChat.chatRefreshTokenCommand)
-    .catch(() => {
-      /* command may not be registered */
+    // ugly, but we need to signal to the extension that entitlements changed
+    commandService.executeCommand(defaultChat.chatRefreshTokenCommand).catch(() => {
+        /* command may not be registered */
     });
 }
 
@@ -173,21 +165,20 @@ export function refreshTokens(commandService: ICommandService): void {
  * @returns The upgrade URL with a `return_to` query parameter appended.
  */
 export function buildUpgradeUrlWithRedirect(
-  baseUpgradeUrl: string,
-  urlProtocol: string,
-  quality: string | undefined,
-  chatExtensionId: string,
+    baseUpgradeUrl: string,
+    urlProtocol: string,
+    quality: string | undefined,
+    chatExtensionId: string
 ): string {
-  if (!chatExtensionId) {
-    return baseUpgradeUrl;
-  }
-  const vscodeUri = `${urlProtocol}://${chatExtensionId}/upgrade-success`;
-  const redirectHost =
-    quality === "stable" ? "vscode.dev" : "insiders.vscode.dev";
-  const returnTo = `https://${redirectHost}/redirect?url=${encodeURIComponent(vscodeUri)}`;
+    if (!chatExtensionId) {
+        return baseUpgradeUrl;
+    }
+    const vscodeUri = `${urlProtocol}://${chatExtensionId}/upgrade-success`;
+    const redirectHost = quality === 'stable' ? 'vscode.dev' : 'insiders.vscode.dev';
+    const returnTo = `https://${redirectHost}/redirect?url=${encodeURIComponent(vscodeUri)}`;
 
-  const separator = baseUpgradeUrl.includes("?") ? "&" : "?";
-  return `${baseUpgradeUrl}${separator}return_to=${encodeURIComponent(returnTo)}`;
+    const separator = baseUpgradeUrl.includes('?') ? '&' : '?';
+    return `${baseUpgradeUrl}${separator}return_to=${encodeURIComponent(returnTo)}`;
 }
 
 /**
@@ -198,48 +189,42 @@ export function buildUpgradeUrlWithRedirect(
  * @returns `true` if the extension was re-enabled, `false` otherwise.
  */
 export async function maybeEnableAuthExtension(
-  extensionsWorkbenchService: IExtensionsWorkbenchService,
-  logService: ILogService,
+    extensionsWorkbenchService: IExtensionsWorkbenchService,
+    logService: ILogService
 ): Promise<boolean> {
-  if (!defaultChat.providerExtensionId) {
-    return false;
-  }
-
-  const providerExtension = extensionsWorkbenchService.local.find((e) =>
-    ExtensionIdentifier.equals(
-      e.identifier.id,
-      defaultChat.providerExtensionId,
-    ),
-  );
-
-  if (!providerExtension) {
-    return false;
-  }
-
-  if (
-    providerExtension.enablementState === EnablementState.DisabledGlobally ||
-    providerExtension.enablementState === EnablementState.DisabledWorkspace
-  ) {
-    logService.info(
-      `[chat setup] auth provider extension '${defaultChat.providerExtensionId}' is disabled, re-enabling it`,
-    );
-    try {
-      await extensionsWorkbenchService.setEnablement(
-        [providerExtension],
-        EnablementState.EnabledGlobally,
-      );
-      await extensionsWorkbenchService.updateRunningExtensions(
-        localize("enableAuthExtension", "Enabling GitHub Authentication"),
-      );
-      return true;
-    } catch (error) {
-      logService.error(
-        `[chat setup] failed to re-enable auth provider extension '${defaultChat.providerExtensionId}'`,
-        error,
-      );
-      return false;
+    if (!defaultChat.providerExtensionId) {
+        return false;
     }
-  }
 
-  return false;
+    const providerExtension = extensionsWorkbenchService.local.find((e) =>
+        ExtensionIdentifier.equals(e.identifier.id, defaultChat.providerExtensionId)
+    );
+
+    if (!providerExtension) {
+        return false;
+    }
+
+    if (
+        providerExtension.enablementState === EnablementState.DisabledGlobally ||
+        providerExtension.enablementState === EnablementState.DisabledWorkspace
+    ) {
+        logService.info(
+            `[chat setup] auth provider extension '${defaultChat.providerExtensionId}' is disabled, re-enabling it`
+        );
+        try {
+            await extensionsWorkbenchService.setEnablement([providerExtension], EnablementState.EnabledGlobally);
+            await extensionsWorkbenchService.updateRunningExtensions(
+                localize('enableAuthExtension', 'Enabling GitHub Authentication')
+            );
+            return true;
+        } catch (error) {
+            logService.error(
+                `[chat setup] failed to re-enable auth provider extension '${defaultChat.providerExtensionId}'`,
+                error
+            );
+            return false;
+        }
+    }
+
+    return false;
 }

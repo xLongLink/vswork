@@ -3,224 +3,193 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { isWeb } from "@vswork/core/common/platform.js";
-import { escape } from "@vswork/core/common/strings.js";
-import { URI, UriComponents } from "@vswork/core/common/uri.js";
-import { localize } from "@vswork/core/nls.js";
-import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
-import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
-import { IProductService } from "@vswork/platform/product/common/productService.js";
-import {
-  IWebview,
-  WebviewContentOptions,
-  WebviewExtensionDescription,
-} from "../../contrib/webview/browser/webview.js";
-import { IExtHostContext } from "../../services/extensions/common/extHostCustomers.js";
-import { SerializableObjectWithBuffers } from "../../services/extensions/common/proxyIdentifier.js";
-import * as extHostProtocol from "../common/extHost.protocol.js";
-import {
-  deserializeWebviewMessage,
-  serializeWebviewMessage,
-} from "../common/extHostWebviewMessaging.js";
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isWeb } from '@vswork/core/common/platform.js';
+import { escape } from '@vswork/core/common/strings.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
 
-export class MainThreadWebviews
-  extends Disposable
-  implements extHostProtocol.MainThreadWebviewsShape
-{
-  private static readonly standardSupportedLinkSchemes = new Set([
-    Schemas.http,
-    Schemas.https,
-    Schemas.mailto,
-    Schemas.vscode,
-    "vscode-insider",
-  ]);
+import { IWebview, WebviewContentOptions, WebviewExtensionDescription } from '../../contrib/webview/browser/webview.js';
+import { IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
+import { SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
+import * as extHostProtocol from '../common/extHost.protocol.js';
+import { deserializeWebviewMessage, serializeWebviewMessage } from '../common/extHostWebviewMessaging.js';
 
-  private readonly _proxy: extHostProtocol.ExtHostWebviewsShape;
+export class MainThreadWebviews extends Disposable implements extHostProtocol.MainThreadWebviewsShape {
+    private static readonly standardSupportedLinkSchemes = new Set([
+        Schemas.http,
+        Schemas.https,
+        Schemas.mailto,
+        Schemas.vscode,
+        'vscode-insider'
+    ]);
 
-  private readonly _webviews = new Map<string, IWebview>();
+    private readonly _proxy: extHostProtocol.ExtHostWebviewsShape;
 
-  constructor(
-    context: IExtHostContext,
-    @IOpenerService private readonly _openerService: IOpenerService,
-    @IProductService private readonly _productService: IProductService,
-  ) {
-    super();
+    private readonly _webviews = new Map<string, IWebview>();
 
-    this._proxy = context.getProxy(
-      extHostProtocol.ExtHostContext.ExtHostWebviews,
-    );
-  }
+    constructor(
+        context: IExtHostContext,
+        @IOpenerService private readonly _openerService: IOpenerService,
+        @IProductService private readonly _productService: IProductService
+    ) {
+        super();
 
-  public addWebview(
-    handle: extHostProtocol.WebviewHandle,
-    webview: IWebview,
-    options: { serializeBuffersForPostMessage: boolean },
-  ): void {
-    if (this._webviews.has(handle)) {
-      throw new Error("Webview already registered");
+        this._proxy = context.getProxy(extHostProtocol.ExtHostContext.ExtHostWebviews);
     }
 
-    this._webviews.set(handle, webview);
-    this.hookupWebviewEventDelegate(handle, webview, options);
-  }
+    public addWebview(
+        handle: extHostProtocol.WebviewHandle,
+        webview: IWebview,
+        options: { serializeBuffersForPostMessage: boolean }
+    ): void {
+        if (this._webviews.has(handle)) {
+            throw new Error('Webview already registered');
+        }
 
-  public $setHtml(handle: extHostProtocol.WebviewHandle, value: string): void {
-    this.tryGetWebview(handle)?.setHtml(value);
-  }
-
-  public $setOptions(
-    handle: extHostProtocol.WebviewHandle,
-    options: extHostProtocol.IWebviewContentOptions,
-  ): void {
-    const webview = this.tryGetWebview(handle);
-    if (webview) {
-      webview.contentOptions = reviveWebviewContentOptions(options);
+        this._webviews.set(handle, webview);
+        this.hookupWebviewEventDelegate(handle, webview, options);
     }
-  }
 
-  public async $postMessage(
-    handle: extHostProtocol.WebviewHandle,
-    jsonMessage: string,
-    ...buffers: VSBuffer[]
-  ): Promise<boolean> {
-    const webview = this.tryGetWebview(handle);
-    if (!webview) {
-      return false;
+    public $setHtml(handle: extHostProtocol.WebviewHandle, value: string): void {
+        this.tryGetWebview(handle)?.setHtml(value);
     }
-    const { message, arrayBuffers } = deserializeWebviewMessage(
-      jsonMessage,
-      buffers,
-    );
-    return webview.postMessage(message, arrayBuffers);
-  }
 
-  private hookupWebviewEventDelegate(
-    handle: extHostProtocol.WebviewHandle,
-    webview: IWebview,
-    options: { serializeBuffersForPostMessage: boolean },
-  ) {
-    const disposables = new DisposableStore();
+    public $setOptions(handle: extHostProtocol.WebviewHandle, options: extHostProtocol.IWebviewContentOptions): void {
+        const webview = this.tryGetWebview(handle);
+        if (webview) {
+            webview.contentOptions = reviveWebviewContentOptions(options);
+        }
+    }
 
-    disposables.add(
-      webview.onDidClickLink((uri) => this.onDidClickLink(handle, uri)),
-    );
+    public async $postMessage(
+        handle: extHostProtocol.WebviewHandle,
+        jsonMessage: string,
+        ...buffers: VSBuffer[]
+    ): Promise<boolean> {
+        const webview = this.tryGetWebview(handle);
+        if (!webview) {
+            return false;
+        }
+        const { message, arrayBuffers } = deserializeWebviewMessage(jsonMessage, buffers);
+        return webview.postMessage(message, arrayBuffers);
+    }
 
-    disposables.add(
-      webview.onMessage((message) => {
-        const serialized = serializeWebviewMessage(message.message, options);
-        this._proxy.$onMessage(
-          handle,
-          serialized.message,
-          new SerializableObjectWithBuffers(serialized.buffers),
+    private hookupWebviewEventDelegate(
+        handle: extHostProtocol.WebviewHandle,
+        webview: IWebview,
+        options: { serializeBuffersForPostMessage: boolean }
+    ) {
+        const disposables = new DisposableStore();
+
+        disposables.add(webview.onDidClickLink((uri) => this.onDidClickLink(handle, uri)));
+
+        disposables.add(
+            webview.onMessage((message) => {
+                const serialized = serializeWebviewMessage(message.message, options);
+                this._proxy.$onMessage(
+                    handle,
+                    serialized.message,
+                    new SerializableObjectWithBuffers(serialized.buffers)
+                );
+            })
         );
-      }),
-    );
 
-    disposables.add(
-      webview.onMissingCsp((extension: ExtensionIdentifier) =>
-        this._proxy.$onMissingCsp(handle, extension.value),
-      ),
-    );
+        disposables.add(
+            webview.onMissingCsp((extension: ExtensionIdentifier) => this._proxy.$onMissingCsp(handle, extension.value))
+        );
 
-    disposables.add(
-      webview.onDidDispose(() => {
-        disposables.dispose();
-        this._webviews.delete(handle);
-      }),
-    );
-  }
-
-  private onDidClickLink(
-    handle: extHostProtocol.WebviewHandle,
-    link: string,
-  ): void {
-    const webview = this.getWebview(handle);
-    if (this.isSupportedLink(webview, URI.parse(link))) {
-      this._openerService
-        .open(link, {
-          fromUserGesture: true,
-          allowContributedOpeners: true,
-          allowCommands:
-            Array.isArray(webview.contentOptions.enableCommandUris) ||
-            webview.contentOptions.enableCommandUris === true,
-          fromWorkspace: true,
-        })
-        ?.catch(onUnexpectedError);
-    }
-  }
-
-  private isSupportedLink(webview: IWebview, link: URI): boolean {
-    if (MainThreadWebviews.standardSupportedLinkSchemes.has(link.scheme)) {
-      return true;
+        disposables.add(
+            webview.onDidDispose(() => {
+                disposables.dispose();
+                this._webviews.delete(handle);
+            })
+        );
     }
 
-    if (!isWeb && this._productService.urlProtocol === link.scheme) {
-      return true;
+    private onDidClickLink(handle: extHostProtocol.WebviewHandle, link: string): void {
+        const webview = this.getWebview(handle);
+        if (this.isSupportedLink(webview, URI.parse(link))) {
+            this._openerService
+                .open(link, {
+                    fromUserGesture: true,
+                    allowContributedOpeners: true,
+                    allowCommands:
+                        Array.isArray(webview.contentOptions.enableCommandUris) ||
+                        webview.contentOptions.enableCommandUris === true,
+                    fromWorkspace: true
+                })
+                ?.catch(onUnexpectedError);
+        }
     }
 
-    if (link.scheme === Schemas.command) {
-      if (Array.isArray(webview.contentOptions.enableCommandUris)) {
-        return webview.contentOptions.enableCommandUris.includes(link.path);
-      }
+    private isSupportedLink(webview: IWebview, link: URI): boolean {
+        if (MainThreadWebviews.standardSupportedLinkSchemes.has(link.scheme)) {
+            return true;
+        }
 
-      return webview.contentOptions.enableCommandUris === true;
+        if (!isWeb && this._productService.urlProtocol === link.scheme) {
+            return true;
+        }
+
+        if (link.scheme === Schemas.command) {
+            if (Array.isArray(webview.contentOptions.enableCommandUris)) {
+                return webview.contentOptions.enableCommandUris.includes(link.path);
+            }
+
+            return webview.contentOptions.enableCommandUris === true;
+        }
+
+        return false;
     }
 
-    return false;
-  }
-
-  private tryGetWebview(
-    handle: extHostProtocol.WebviewHandle,
-  ): IWebview | undefined {
-    return this._webviews.get(handle);
-  }
-
-  private getWebview(handle: extHostProtocol.WebviewHandle): IWebview {
-    const webview = this.tryGetWebview(handle);
-    if (!webview) {
-      throw new Error(`Unknown webview handle:${handle}`);
+    private tryGetWebview(handle: extHostProtocol.WebviewHandle): IWebview | undefined {
+        return this._webviews.get(handle);
     }
-    return webview;
-  }
 
-  public getWebviewResolvedFailedContent(viewType: string) {
-    return `<!DOCTYPE html>
+    private getWebview(handle: extHostProtocol.WebviewHandle): IWebview {
+        const webview = this.tryGetWebview(handle);
+        if (!webview) {
+            throw new Error(`Unknown webview handle:${handle}`);
+        }
+        return webview;
+    }
+
+    public getWebviewResolvedFailedContent(viewType: string) {
+        return `<!DOCTYPE html>
 		<html>
 			<head>
 				<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
 				<meta http-equiv="Content-Security-Policy" content="default-src 'none';">
 			</head>
-			<body>${localize("errorMessage", "An error occurred while loading view: {0}", escape(viewType))}</body>
+			<body>${localize('errorMessage', 'An error occurred while loading view: {0}', escape(viewType))}</body>
 		</html>`;
-  }
+    }
 }
 
 export function reviveWebviewExtension(
-  extensionData: extHostProtocol.WebviewExtensionDescription,
+    extensionData: extHostProtocol.WebviewExtensionDescription
 ): WebviewExtensionDescription {
-  return {
-    id: extensionData.id,
-    location: URI.revive(extensionData.location),
-  };
+    return { id: extensionData.id, location: URI.revive(extensionData.location) };
 }
 
 export function reviveWebviewContentOptions(
-  webviewOptions: extHostProtocol.IWebviewContentOptions,
+    webviewOptions: extHostProtocol.IWebviewContentOptions
 ): WebviewContentOptions {
-  return {
-    allowScripts: webviewOptions.enableScripts,
-    allowForms: webviewOptions.enableForms,
-    forwardUntrustedKeypressEvents: true, // This is always enabled for extensions
-    enableCommandUris: webviewOptions.enableCommandUris,
-    localResourceRoots: Array.isArray(webviewOptions.localResourceRoots)
-      ? webviewOptions.localResourceRoots.map((r: UriComponents) =>
-          URI.revive(r),
-        )
-      : undefined,
-    portMapping: webviewOptions.portMapping,
-  };
+    return {
+        allowScripts: webviewOptions.enableScripts,
+        allowForms: webviewOptions.enableForms,
+        forwardUntrustedKeypressEvents: true, // This is always enabled for extensions
+        enableCommandUris: webviewOptions.enableCommandUris,
+        localResourceRoots: Array.isArray(webviewOptions.localResourceRoots)
+            ? webviewOptions.localResourceRoots.map((r: UriComponents) => URI.revive(r))
+            : undefined,
+        portMapping: webviewOptions.portMapping
+    };
 }

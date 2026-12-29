@@ -3,34 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ProgressBar } from "../../src/browser/ui/progressbar/progressbar.js";
-import { mainWindow } from "../../src/browser/window.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "../common/utils.js";
+import assert from 'assert';
 
-suite("ProgressBar", () => {
-  let fixture: HTMLElement;
+import { ProgressBar } from '../../src/browser/ui/progressbar/progressbar.js';
+import { mainWindow } from '../../src/browser/window.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
 
-  setup(() => {
-    fixture = document.createElement("div");
-    mainWindow.document.body.appendChild(fixture);
-  });
+suite('ProgressBar', () => {
+    let fixture: HTMLElement;
 
-  teardown(() => {
-    fixture.remove();
-  });
+    setup(() => {
+        fixture = document.createElement('div');
+        mainWindow.document.body.appendChild(fixture);
+    });
 
-  test("Progress Bar", function () {
-    const bar = new ProgressBar(fixture);
-    assert(bar.infinite());
-    assert(bar.total(100));
-    assert(bar.worked(50));
-    assert(bar.setWorked(70));
-    assert(bar.worked(30));
-    assert(bar.done());
+    teardown(() => {
+        fixture.remove();
+    });
 
-    bar.dispose();
-  });
+    test('Progress Bar', function () {
+        const bar = new ProgressBar(fixture);
+        assert(bar.infinite());
+        assert(bar.total(100));
+        assert(bar.worked(50));
+        assert(bar.setWorked(70));
+        assert(bar.worked(30));
+        assert(bar.done());
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+        bar.dispose();
+    });
+
+    ensureNoDisposablesAreLeakedInTestSuite();
 });

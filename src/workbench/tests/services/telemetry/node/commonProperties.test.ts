@@ -3,117 +3,115 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { release, hostname } from "os";
-import { resolveWorkbenchCommonProperties } from "../../../../src/services/telemetry/common/workbenchCommonProperties.js";
-import {
-  StorageScope,
-  InMemoryStorageService,
-  StorageTarget,
-} from "@vswork/platform/storage/common/storage.js";
-import { timeout } from "@vswork/core/common/async.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { hasKey } from "@vswork/core/common/types.js";
-import { IWorkbenchEnvironmentService } from "../../../../src/services/environment/common/environmentService.js";
+import assert from 'assert';
+import { hostname, release } from 'os';
 
-suite("Telemetry - common properties", function () {
-  let testStorageService: InMemoryStorageService;
+import { timeout } from '@vswork/core/common/async.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
-  teardown(() => {
-    testStorageService.dispose();
-  });
+import { IWorkbenchEnvironmentService } from '../../../../src/services/environment/common/environmentService.js';
+import { resolveWorkbenchCommonProperties } from '../../../../src/services/telemetry/common/workbenchCommonProperties.js';
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('Telemetry - common properties', function () {
+    let testStorageService: InMemoryStorageService;
 
-  setup(() => {
-    testStorageService = new InMemoryStorageService();
-  });
+    teardown(() => {
+        testStorageService.dispose();
+    });
 
-  test("default", function () {
-    const props = resolveWorkbenchCommonProperties(
-      testStorageService,
-      undefined!,
-      { isSessionsWindow: false } as IWorkbenchEnvironmentService,
-      release(),
-      hostname(),
-      "someMachineId",
-      "someSqmId",
-      "somedevDeviceId",
-      false,
-      process,
-    );
-    assert.ok(
-      hasKey(props, {
-        commitHash: true,
-        sessionID: true,
-        timestamp: true,
-        "common.platform": true,
-        "common.nodePlatform": true,
-        "common.nodeArch": true,
-        "common.timesincesessionstart": true,
-        "common.sequence": true,
-        // 'common.version.shell': true, // only when running on electron
-        // 'common.version.renderer': true,
-        "common.platformVersion": true,
-        version: true,
-        "common.releaseDate": true,
-        "common.firstSessionDate": true,
-        "common.lastSessionDate": true,
-        "common.isNewSession": true,
-        "common.machineId": true,
-      }),
-    );
-  });
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("lastSessionDate when available", function () {
-    testStorageService.store(
-      "telemetry.lastSessionDate",
-      new Date().toUTCString(),
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
+    setup(() => {
+        testStorageService = new InMemoryStorageService();
+    });
 
-    const props = resolveWorkbenchCommonProperties(
-      testStorageService,
-      undefined!,
-      { isSessionsWindow: false } as IWorkbenchEnvironmentService,
-      release(),
-      hostname(),
-      "someMachineId",
-      "someSqmId",
-      "somedevDeviceId",
-      false,
-      process,
-    );
-    assert.ok(props["common.lastSessionDate"]); // conditional, see below
-    assert.ok(props["common.isNewSession"]);
-    assert.strictEqual(props["common.isNewSession"], "0");
-  });
+    test('default', function () {
+        const props = resolveWorkbenchCommonProperties(
+            testStorageService,
+            undefined!,
+            { isSessionsWindow: false } as IWorkbenchEnvironmentService,
+            release(),
+            hostname(),
+            'someMachineId',
+            'someSqmId',
+            'somedevDeviceId',
+            false,
+            process
+        );
+        assert.ok(
+            hasKey(props, {
+                commitHash: true,
+                sessionID: true,
+                timestamp: true,
+                'common.platform': true,
+                'common.nodePlatform': true,
+                'common.nodeArch': true,
+                'common.timesincesessionstart': true,
+                'common.sequence': true,
+                // 'common.version.shell': true, // only when running on electron
+                // 'common.version.renderer': true,
+                'common.platformVersion': true,
+                version: true,
+                'common.releaseDate': true,
+                'common.firstSessionDate': true,
+                'common.lastSessionDate': true,
+                'common.isNewSession': true,
+                'common.machineId': true
+            })
+        );
+    });
 
-  test("values chance on ask", async function () {
-    const props = resolveWorkbenchCommonProperties(
-      testStorageService,
-      undefined!,
-      { isSessionsWindow: false } as IWorkbenchEnvironmentService,
-      release(),
-      hostname(),
-      "someMachineId",
-      "someSqmId",
-      "somedevDeviceId",
-      false,
-      process,
-    );
-    let value1 = props["common.sequence"];
-    let value2 = props["common.sequence"];
-    assert.ok(value1 !== value2, "seq");
+    test('lastSessionDate when available', function () {
+        testStorageService.store(
+            'telemetry.lastSessionDate',
+            new Date().toUTCString(),
+            StorageScope.APPLICATION,
+            StorageTarget.MACHINE
+        );
 
-    value1 = props.timestamp;
-    value2 = props.timestamp;
-    assert.ok(value1 !== value2, "timestamp");
+        const props = resolveWorkbenchCommonProperties(
+            testStorageService,
+            undefined!,
+            { isSessionsWindow: false } as IWorkbenchEnvironmentService,
+            release(),
+            hostname(),
+            'someMachineId',
+            'someSqmId',
+            'somedevDeviceId',
+            false,
+            process
+        );
+        assert.ok(props['common.lastSessionDate']); // conditional, see below
+        assert.ok(props['common.isNewSession']);
+        assert.strictEqual(props['common.isNewSession'], '0');
+    });
 
-    value1 = props["common.timesincesessionstart"];
-    await timeout(10);
-    value2 = props["common.timesincesessionstart"];
-    assert.ok(value1 !== value2, "timesincesessionstart");
-  });
+    test('values chance on ask', async function () {
+        const props = resolveWorkbenchCommonProperties(
+            testStorageService,
+            undefined!,
+            { isSessionsWindow: false } as IWorkbenchEnvironmentService,
+            release(),
+            hostname(),
+            'someMachineId',
+            'someSqmId',
+            'somedevDeviceId',
+            false,
+            process
+        );
+        let value1 = props['common.sequence'];
+        let value2 = props['common.sequence'];
+        assert.ok(value1 !== value2, 'seq');
+
+        value1 = props.timestamp;
+        value2 = props.timestamp;
+        assert.ok(value1 !== value2, 'timestamp');
+
+        value1 = props['common.timesincesessionstart'];
+        await timeout(10);
+        value2 = props['common.timesincesessionstart'];
+        assert.ok(value1 !== value2, 'timesincesessionstart');
+    });
 });

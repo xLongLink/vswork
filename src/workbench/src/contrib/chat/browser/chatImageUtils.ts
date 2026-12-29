@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeBase64, VSBuffer } from "@vswork/core/common/buffer.js";
-import { joinPath } from "@vswork/core/common/resources.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { IFileService } from "@vswork/platform/files/common/files.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
+import { decodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
 /**
  * Resizes an image provided as a UInt8Array string. Resizing is based on Open AI's algorithm for tokenzing images.
@@ -17,164 +17,152 @@ import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
  * @returns A promise that resolves to the UInt8Array string of the resized image.
  */
 
-export async function resizeImage(
-  data: Uint8Array | string,
-  mimeType?: string,
-): Promise<Uint8Array> {
-  const isGif = mimeType === "image/gif";
+export async function resizeImage(data: Uint8Array | string, mimeType?: string): Promise<Uint8Array> {
+    const isGif = mimeType === 'image/gif';
 
-  if (typeof data === "string") {
-    data = convertStringToUInt8Array(data);
-  }
+    if (typeof data === 'string') {
+        data = convertStringToUInt8Array(data);
+    }
 
-  return new Promise((resolve, reject) => {
-    const blob = new Blob([data as Uint8Array<ArrayBuffer>], {
-      type: mimeType,
+    return new Promise((resolve, reject) => {
+        const blob = new Blob([data as Uint8Array<ArrayBuffer>], { type: mimeType });
+        const img = new Image();
+        const url = URL.createObjectURL(blob);
+        img.src = url;
+
+        img.onload = () => {
+            URL.revokeObjectURL(url);
+            let { width, height } = img;
+
+            if ((width <= 768 || height <= 768) && !isGif) {
+                resolve(data);
+                return;
+            }
+
+            // Calculate the new dimensions while maintaining the aspect ratio
+            if (width > 2048 || height > 2048) {
+                const scaleFactor = 2048 / Math.max(width, height);
+                width = Math.round(width * scaleFactor);
+                height = Math.round(height * scaleFactor);
+            }
+
+            const scaleFactor = 768 / Math.min(width, height);
+            width = Math.round(width * scaleFactor);
+            height = Math.round(height * scaleFactor);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                ctx.drawImage(img, 0, 0, width, height);
+
+                const jpegTypes = ['image/jpeg', 'image/jpg'];
+                const outputMimeType = mimeType && jpegTypes.includes(mimeType) ? 'image/jpeg' : 'image/png';
+
+                canvas.toBlob((blob) => {
+                    if (blob) {
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            resolve(new Uint8Array(reader.result as ArrayBuffer));
+                        };
+                        reader.onerror = reject;
+                        reader.readAsArrayBuffer(blob);
+                    } else {
+                        reject(new Error('Failed to create blob from canvas'));
+                    }
+                }, outputMimeType);
+            } else {
+                reject(new Error('Failed to get canvas context'));
+            }
+        };
+        img.addEventListener('error', () => URL.revokeObjectURL(url), { once: true });
+        img.onerror = reject;
     });
-    const img = new Image();
-    const url = URL.createObjectURL(blob);
-    img.src = url;
-
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      let { width, height } = img;
-
-      if ((width <= 768 || height <= 768) && !isGif) {
-        resolve(data);
-        return;
-      }
-
-      // Calculate the new dimensions while maintaining the aspect ratio
-      if (width > 2048 || height > 2048) {
-        const scaleFactor = 2048 / Math.max(width, height);
-        width = Math.round(width * scaleFactor);
-        height = Math.round(height * scaleFactor);
-      }
-
-      const scaleFactor = 768 / Math.min(width, height);
-      width = Math.round(width * scaleFactor);
-      height = Math.round(height * scaleFactor);
-
-      const canvas = document.createElement("canvas");
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext("2d");
-      if (ctx) {
-        ctx.drawImage(img, 0, 0, width, height);
-
-        const jpegTypes = ["image/jpeg", "image/jpg"];
-        const outputMimeType =
-          mimeType && jpegTypes.includes(mimeType) ? "image/jpeg" : "image/png";
-
-        canvas.toBlob((blob) => {
-          if (blob) {
-            const reader = new FileReader();
-            reader.onload = () => {
-              resolve(new Uint8Array(reader.result as ArrayBuffer));
-            };
-            reader.onerror = reject;
-            reader.readAsArrayBuffer(blob);
-          } else {
-            reject(new Error("Failed to create blob from canvas"));
-          }
-        }, outputMimeType);
-      } else {
-        reject(new Error("Failed to get canvas context"));
-      }
-    };
-    img.addEventListener("error", () => URL.revokeObjectURL(url), {
-      once: true,
-    });
-    img.onerror = reject;
-  });
 }
 
 export function convertStringToUInt8Array(data: string): Uint8Array {
-  const base64Data = data.includes(",") ? data.split(",")[1] : data;
-  if (isValidBase64(base64Data)) {
-    try {
-      return decodeBase64(base64Data).buffer;
-    } catch {
-      // fall through to TextEncoder
+    const base64Data = data.includes(',') ? data.split(',')[1] : data;
+    if (isValidBase64(base64Data)) {
+        try {
+            return decodeBase64(base64Data).buffer;
+        } catch {
+            // fall through to TextEncoder
+        }
     }
-  }
-  return new TextEncoder().encode(data);
+    return new TextEncoder().encode(data);
 }
 
 function isValidBase64(str: string): boolean {
-  // checks if the string is a valid base64 string that is NOT encoded
-  return str.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(str);
+    // checks if the string is a valid base64 string that is NOT encoded
+    return str.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(str);
 }
 
 export async function createFileForMedia(
-  fileService: IFileService,
-  imagesFolder: URI,
-  dataTransfer: Uint8Array,
-  mimeType: string,
+    fileService: IFileService,
+    imagesFolder: URI,
+    dataTransfer: Uint8Array,
+    mimeType: string
 ): Promise<URI | undefined> {
-  const exists = await fileService.exists(imagesFolder);
-  if (!exists) {
-    await fileService.createFolder(imagesFolder);
-  }
+    const exists = await fileService.exists(imagesFolder);
+    if (!exists) {
+        await fileService.createFolder(imagesFolder);
+    }
 
-  const ext = mimeType.split("/")[1] || "png";
-  const filename = `image-${Date.now()}.${ext}`;
-  const fileUri = joinPath(imagesFolder, filename);
+    const ext = mimeType.split('/')[1] || 'png';
+    const filename = `image-${Date.now()}.${ext}`;
+    const fileUri = joinPath(imagesFolder, filename);
 
-  const buffer = VSBuffer.wrap(dataTransfer);
-  await fileService.writeFile(fileUri, buffer);
+    const buffer = VSBuffer.wrap(dataTransfer);
+    await fileService.writeFile(fileUri, buffer);
 
-  return fileUri;
+    return fileUri;
 }
 
 export async function cleanupOldImages(
-  fileService: IFileService,
-  logService: ILogService,
-  imagesFolder: URI,
+    fileService: IFileService,
+    logService: ILogService,
+    imagesFolder: URI
 ): Promise<void> {
-  const exists = await fileService.exists(imagesFolder);
-  if (!exists) {
-    return;
-  }
+    const exists = await fileService.exists(imagesFolder);
+    if (!exists) {
+        return;
+    }
 
-  const duration = 7 * 24 * 60 * 60 * 1000; // 7 days
-  const files = await fileService.resolve(imagesFolder);
-  if (!files.children) {
-    return;
-  }
+    const duration = 7 * 24 * 60 * 60 * 1000; // 7 days
+    const files = await fileService.resolve(imagesFolder);
+    if (!files.children) {
+        return;
+    }
 
-  await Promise.all(
-    files.children.map(async (file) => {
-      try {
-        const timestamp = getTimestampFromFilename(file.name);
-        if (timestamp && Date.now() - timestamp > duration) {
-          await fileService.del(file.resource);
-        }
-      } catch (err) {
-        logService.error("Failed to clean up old images", err);
-      }
-    }),
-  );
+    await Promise.all(
+        files.children.map(async (file) => {
+            try {
+                const timestamp = getTimestampFromFilename(file.name);
+                if (timestamp && Date.now() - timestamp > duration) {
+                    await fileService.del(file.resource);
+                }
+            } catch (err) {
+                logService.error('Failed to clean up old images', err);
+            }
+        })
+    );
 }
 
 function getTimestampFromFilename(filename: string): number | undefined {
-  const match = filename.match(/image-(\d+)\./);
-  if (match) {
-    return parseInt(match[1], 10);
-  }
-  return undefined;
+    const match = filename.match(/image-(\d+)\./);
+    if (match) {
+        return parseInt(match[1], 10);
+    }
+    return undefined;
 }
 
 CommandsRegistry.registerCommand(
-  "_chat.resizeImage",
-  async (
-    _accessor,
-    data: Uint8Array | VSBuffer,
-    mimeType?: string,
-  ): Promise<Uint8Array> => {
-    if (data instanceof VSBuffer) {
-      data = data.buffer;
+    '_chat.resizeImage',
+    async (_accessor, data: Uint8Array | VSBuffer, mimeType?: string): Promise<Uint8Array> => {
+        if (data instanceof VSBuffer) {
+            data = data.buffer;
+        }
+        return resizeImage(data, mimeType);
     }
-    return resizeImage(data, mimeType);
-  },
 );

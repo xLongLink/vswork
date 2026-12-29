@@ -3,43 +3,42 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { INotebookCellStatusBarItemProvider } from "../../../src/contrib/notebook/common/notebookCommon.js";
-import { INotebookCellStatusBarService } from "../../../src/contrib/notebook/common/notebookCellStatusBarService.js";
-import { INotebookService } from "../../../src/contrib/notebook/common/notebookService.js";
-import { mock } from "../../common/workbenchTestServices.js";
-import { MainThreadNotebooks } from "../../../src/api/browser/mainThreadNotebook.js";
-import { ExtHostNotebookShape } from "../../../src/api/common/extHost.protocol.js";
-import { AnyCallRPCProtocol } from "../common/testRPCProtocol.js";
+import assert from 'assert';
 
-suite("MainThreadNotebooks", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
-  test("disposes and clears cell status bar provider registrations", async () => {
-    let registrationDisposals = 0;
-    const cellStatusBarService =
-      new (class extends mock<INotebookCellStatusBarService>() {
-        override registerCellStatusBarItemProvider(
-          _provider: INotebookCellStatusBarItemProvider,
-        ) {
-          return { dispose: () => registrationDisposals++ };
-        }
-      })();
-    const service = store.add(
-      new MainThreadNotebooks(
-        AnyCallRPCProtocol<ExtHostNotebookShape>(),
-        new (class extends mock<INotebookService>() {})(),
-        cellStatusBarService,
-        new (class extends mock<ILogService>() {})(),
-      ),
-    );
+import { MainThreadNotebooks } from '../../../src/api/browser/mainThreadNotebook.js';
+import { ExtHostNotebookShape } from '../../../src/api/common/extHost.protocol.js';
+import { INotebookCellStatusBarService } from '../../../src/contrib/notebook/common/notebookCellStatusBarService.js';
+import { INotebookCellStatusBarItemProvider } from '../../../src/contrib/notebook/common/notebookCommon.js';
+import { INotebookService } from '../../../src/contrib/notebook/common/notebookService.js';
+import { mock } from '../../common/workbenchTestServices.js';
+import { AnyCallRPCProtocol } from '../common/testRPCProtocol.js';
 
-    await service.$registerNotebookCellStatusBarItemProvider(1, undefined, "*");
-    service.dispose();
-    await service.$unregisterNotebookCellStatusBarItemProvider(1, undefined);
+suite('MainThreadNotebooks', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-    assert.strictEqual(registrationDisposals, 1);
-  });
+    test('disposes and clears cell status bar provider registrations', async () => {
+        let registrationDisposals = 0;
+        const cellStatusBarService = new (class extends mock<INotebookCellStatusBarService>() {
+            override registerCellStatusBarItemProvider(_provider: INotebookCellStatusBarItemProvider) {
+                return { dispose: () => registrationDisposals++ };
+            }
+        })();
+        const service = store.add(
+            new MainThreadNotebooks(
+                AnyCallRPCProtocol<ExtHostNotebookShape>(),
+                new (class extends mock<INotebookService>() {})(),
+                cellStatusBarService,
+                new (class extends mock<ILogService>() {})()
+            )
+        );
+
+        await service.$registerNotebookCellStatusBarItemProvider(1, undefined, '*');
+        service.dispose();
+        await service.$unregisterNotebookCellStatusBarItemProvider(1, undefined);
+
+        assert.strictEqual(registrationDisposals, 1);
+    });
 });

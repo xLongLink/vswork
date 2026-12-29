@@ -3,82 +3,67 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import {
-  InMemoryStorageService,
-  StorageScope,
-  StorageTarget,
-} from "@vswork/platform/storage/common/storage.js";
-import { SessionsWindowUsageService } from "../../../../src/services/sessions/browser/sessionsWindowUsageService.js";
+import assert from 'assert';
 
-suite("SessionsWindowUsageService", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { InMemoryStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
-  test("snapshots prior use before recording each window open", () => {
-    const storageService = disposables.add(new InMemoryStorageService());
-    const firstWindow = new SessionsWindowUsageService(storageService);
-    const secondWindow = new SessionsWindowUsageService(storageService);
+import { SessionsWindowUsageService } from '../../../../src/services/sessions/browser/sessionsWindowUsageService.js';
 
-    assert.deepStrictEqual(
-      {
-        firstWindow: {
-          hadPriorWindowOpen: firstWindow.hadPriorWindowOpen,
-          windowOpenCount: firstWindow.windowOpenCount,
-        },
-        secondWindow: {
-          hadPriorWindowOpen: secondWindow.hadPriorWindowOpen,
-          windowOpenCount: secondWindow.windowOpenCount,
-        },
-        storedCount: storageService.getNumber(
-          "agentSessions.telemetry.summary.appLaunchCount",
-          StorageScope.APPLICATION,
-        ),
-        machineKeys: storageService.keys(
-          StorageScope.APPLICATION,
-          StorageTarget.MACHINE,
-        ),
-      },
-      {
-        firstWindow: {
-          hadPriorWindowOpen: false,
-          windowOpenCount: 1,
-        },
-        secondWindow: {
-          hadPriorWindowOpen: true,
-          windowOpenCount: 2,
-        },
-        storedCount: 2,
-        machineKeys: ["agentSessions.telemetry.summary.appLaunchCount"],
-      },
-    );
-  });
+suite('SessionsWindowUsageService', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("recognizes launches recorded before the badge without session history", () => {
-    const storageService = disposables.add(new InMemoryStorageService());
-    storageService.store(
-      "agentSessions.telemetry.summary.appLaunchCount",
-      7,
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
+    test('snapshots prior use before recording each window open', () => {
+        const storageService = disposables.add(new InMemoryStorageService());
+        const firstWindow = new SessionsWindowUsageService(storageService);
+        const secondWindow = new SessionsWindowUsageService(storageService);
 
-    const usage = new SessionsWindowUsageService(storageService);
+        assert.deepStrictEqual(
+            {
+                firstWindow: {
+                    hadPriorWindowOpen: firstWindow.hadPriorWindowOpen,
+                    windowOpenCount: firstWindow.windowOpenCount
+                },
+                secondWindow: {
+                    hadPriorWindowOpen: secondWindow.hadPriorWindowOpen,
+                    windowOpenCount: secondWindow.windowOpenCount
+                },
+                storedCount: storageService.getNumber(
+                    'agentSessions.telemetry.summary.appLaunchCount',
+                    StorageScope.APPLICATION
+                ),
+                machineKeys: storageService.keys(StorageScope.APPLICATION, StorageTarget.MACHINE)
+            },
+            {
+                firstWindow: { hadPriorWindowOpen: false, windowOpenCount: 1 },
+                secondWindow: { hadPriorWindowOpen: true, windowOpenCount: 2 },
+                storedCount: 2,
+                machineKeys: ['agentSessions.telemetry.summary.appLaunchCount']
+            }
+        );
+    });
 
-    assert.deepStrictEqual(
-      {
-        hadPriorWindowOpen: usage.hadPriorWindowOpen,
-        windowOpenCount: usage.windowOpenCount,
-        storedCount: storageService.getNumber(
-          "agentSessions.telemetry.summary.appLaunchCount",
-          StorageScope.APPLICATION,
-        ),
-      },
-      {
-        hadPriorWindowOpen: true,
-        windowOpenCount: 8,
-        storedCount: 8,
-      },
-    );
-  });
+    test('recognizes launches recorded before the badge without session history', () => {
+        const storageService = disposables.add(new InMemoryStorageService());
+        storageService.store(
+            'agentSessions.telemetry.summary.appLaunchCount',
+            7,
+            StorageScope.APPLICATION,
+            StorageTarget.MACHINE
+        );
+
+        const usage = new SessionsWindowUsageService(storageService);
+
+        assert.deepStrictEqual(
+            {
+                hadPriorWindowOpen: usage.hadPriorWindowOpen,
+                windowOpenCount: usage.windowOpenCount,
+                storedCount: storageService.getNumber(
+                    'agentSessions.telemetry.summary.appLaunchCount',
+                    StorageScope.APPLICATION
+                )
+            },
+            { hadPriorWindowOpen: true, windowOpenCount: 8, storedCount: 8 }
+        );
+    });
 });

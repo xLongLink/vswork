@@ -20,55 +20,49 @@ export type INumberDictionary<V> = Record<number, V>;
  * group function.
  */
 export function groupBy<K extends string | number | symbol, V>(
-  data: readonly V[],
-  groupFn: (element: V) => K,
+    data: readonly V[],
+    groupFn: (element: V) => K
 ): Partial<Record<K, V[]>> {
-  const result = Object.create(null) as Partial<Record<K, V[]>>;
-  for (const element of data) {
-    const key = groupFn(element);
-    let target = result[key];
-    if (!target) {
-      target = result[key] = [];
+    const result = Object.create(null) as Partial<Record<K, V[]>>;
+    for (const element of data) {
+        const key = groupFn(element);
+        let target = result[key];
+        if (!target) {
+            target = result[key] = [];
+        }
+        target.push(element);
     }
-    target.push(element);
-  }
-  return result;
+    return result;
 }
 
-export function groupByMap<K, V>(
-  data: V[],
-  groupFn: (element: V) => K,
-): Map<K, V[]> {
-  const result = new Map<K, V[]>();
-  for (const element of data) {
-    const key = groupFn(element);
-    let target = result.get(key);
-    if (!target) {
-      target = [];
-      result.set(key, target);
+export function groupByMap<K, V>(data: V[], groupFn: (element: V) => K): Map<K, V[]> {
+    const result = new Map<K, V[]>();
+    for (const element of data) {
+        const key = groupFn(element);
+        let target = result.get(key);
+        if (!target) {
+            target = [];
+            result.set(key, target);
+        }
+        target.push(element);
     }
-    target.push(element);
-  }
-  return result;
+    return result;
 }
 
-export function diffSets<T>(
-  before: ReadonlySet<T>,
-  after: ReadonlySet<T>,
-): { removed: T[]; added: T[] } {
-  const removed: T[] = [];
-  const added: T[] = [];
-  for (const element of before) {
-    if (!after.has(element)) {
-      removed.push(element);
+export function diffSets<T>(before: ReadonlySet<T>, after: ReadonlySet<T>): { removed: T[]; added: T[] } {
+    const removed: T[] = [];
+    const added: T[] = [];
+    for (const element of before) {
+        if (!after.has(element)) {
+            removed.push(element);
+        }
     }
-  }
-  for (const element of after) {
-    if (!before.has(element)) {
-      added.push(element);
+    for (const element of after) {
+        if (!before.has(element)) {
+            added.push(element);
+        }
     }
-  }
-  return { removed, added };
+    return { removed, added };
 }
 
 /**
@@ -79,37 +73,34 @@ export function diffSets<T>(
  * @returns `true` if both sets have the same size and every element of `a` is also in `b`.
  */
 export function equalSets<T>(a: ReadonlySet<T>, b: ReadonlySet<T>): boolean {
-  if (a === b) {
-    return true;
-  }
-  if (a.size !== b.size) {
-    return false;
-  }
-  for (const element of a) {
-    if (!b.has(element)) {
-      return false;
+    if (a === b) {
+        return true;
     }
-  }
-  return true;
+    if (a.size !== b.size) {
+        return false;
+    }
+    for (const element of a) {
+        if (!b.has(element)) {
+            return false;
+        }
+    }
+    return true;
 }
 
-export function diffMaps<K, V>(
-  before: Map<K, V>,
-  after: Map<K, V>,
-): { removed: V[]; added: V[] } {
-  const removed: V[] = [];
-  const added: V[] = [];
-  for (const [index, value] of before) {
-    if (!after.has(index)) {
-      removed.push(value);
+export function diffMaps<K, V>(before: Map<K, V>, after: Map<K, V>): { removed: V[]; added: V[] } {
+    const removed: V[] = [];
+    const added: V[] = [];
+    for (const [index, value] of before) {
+        if (!after.has(index)) {
+            removed.push(value);
+        }
     }
-  }
-  for (const [index, value] of after) {
-    if (!before.has(index)) {
-      added.push(value);
+    for (const [index, value] of after) {
+        if (!before.has(index)) {
+            added.push(value);
+        }
     }
-  }
-  return { removed, added };
+    return { removed, added };
 }
 
 /**
@@ -120,75 +111,72 @@ export function diffMaps<K, V>(
  * @returns A new set containing the elements that are in both `setA` and `setB`.
  */
 export function intersection<T>(setA: Set<T>, setB: Iterable<T>): Set<T> {
-  const result = new Set<T>();
-  for (const elem of setB) {
-    if (setA.has(elem)) {
-      result.add(elem);
+    const result = new Set<T>();
+    for (const elem of setB) {
+        if (setA.has(elem)) {
+            result.add(elem);
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 export class SetWithKey<T> implements Set<T> {
-  private _map = new Map<unknown, T>();
+    private _map = new Map<unknown, T>();
 
-  constructor(
-    values: T[],
-    private toKey: (t: T) => unknown,
-  ) {
-    for (const value of values) {
-      this.add(value);
+    constructor(
+        values: T[],
+        private toKey: (t: T) => unknown
+    ) {
+        for (const value of values) {
+            this.add(value);
+        }
     }
-  }
 
-  get size(): number {
-    return this._map.size;
-  }
-
-  add(value: T): this {
-    const key = this.toKey(value);
-    this._map.set(key, value);
-    return this;
-  }
-
-  delete(value: T): boolean {
-    return this._map.delete(this.toKey(value));
-  }
-
-  has(value: T): boolean {
-    return this._map.has(this.toKey(value));
-  }
-
-  *entries(): SetIterator<[T, T]> {
-    for (const entry of this._map.values()) {
-      yield [entry, entry];
+    get size(): number {
+        return this._map.size;
     }
-  }
 
-  keys(): SetIterator<T> {
-    return this.values();
-  }
-
-  *values(): SetIterator<T> {
-    for (const entry of this._map.values()) {
-      yield entry;
+    add(value: T): this {
+        const key = this.toKey(value);
+        this._map.set(key, value);
+        return this;
     }
-  }
 
-  clear(): void {
-    this._map.clear();
-  }
+    delete(value: T): boolean {
+        return this._map.delete(this.toKey(value));
+    }
 
-  forEach(
-    callbackfn: (value: T, value2: T, set: Set<T>) => void,
-    thisArg?: unknown,
-  ): void {
-    this._map.forEach((entry) => callbackfn.call(thisArg, entry, entry, this));
-  }
+    has(value: T): boolean {
+        return this._map.has(this.toKey(value));
+    }
 
-  [Symbol.iterator](): SetIterator<T> {
-    return this.values();
-  }
+    *entries(): SetIterator<[T, T]> {
+        for (const entry of this._map.values()) {
+            yield [entry, entry];
+        }
+    }
 
-  [Symbol.toStringTag]: string = "SetWithKey";
+    keys(): SetIterator<T> {
+        return this.values();
+    }
+
+    *values(): SetIterator<T> {
+        for (const entry of this._map.values()) {
+            yield entry;
+        }
+    }
+
+    clear(): void {
+        this._map.clear();
+    }
+
+    forEach(callbackfn: (value: T, value2: T, set: Set<T>) => void, thisArg?: unknown): void {
+        this._map.forEach((entry) => callbackfn.call(thisArg, entry, entry, this));
+    }
+
+    [Symbol.iterator](): SetIterator<T> {
+        return this.values();
+    }
+
+    [Symbol.toStringTag]: string = 'SetWithKey';
 }

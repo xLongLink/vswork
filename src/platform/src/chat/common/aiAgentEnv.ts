@@ -9,7 +9,7 @@
  * the value in its `User-Agent`, which lets downstream activity be attributed to
  * the originating AI experience without touching the user's global environment.
  */
-export const AiAgentEnvVar = "AI_AGENT";
+export const AiAgentEnvVar = 'AI_AGENT';
 
 /**
  * The value VS Code announces for processes it spawns on behalf of an agent
@@ -21,4 +21,4 @@ export const AiAgentEnvVar = "AI_AGENT";
  * (in-workbench) harness terminal tool, the agent host process and every agent
  * SDK subprocess it launches — otherwise the surface is under-counted.
  */
-export const AiAgentEnvValue = "github_copilot_vscode_agent";
+export const AiAgentEnvValue = 'github_copilot_vscode_agent';

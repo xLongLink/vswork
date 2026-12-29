@@ -3,47 +3,42 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as assert from "assert";
-import * as fs from "fs";
-import { tmpdir } from "os";
-import { join } from "../../src/common/path.js";
-import { checksum } from "../../src/node/crypto.js";
-import { Promises } from "../../src/node/pfs.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "../common/utils.js";
-import { flakySuite, getRandomTestPath } from "./testUtils.js";
+import * as assert from 'assert';
+import * as fs from 'fs';
+import { tmpdir } from 'os';
 
-flakySuite("Crypto", () => {
-  let testDir: string;
+import { join } from '../../src/common/path.js';
+import { checksum } from '../../src/node/crypto.js';
+import { Promises } from '../../src/node/pfs.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
+import { flakySuite, getRandomTestPath } from './testUtils.js';
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+flakySuite('Crypto', () => {
+    let testDir: string;
 
-  setup(function () {
-    testDir = getRandomTestPath(tmpdir(), "vsctests", "crypto");
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-    return fs.promises.mkdir(testDir, { recursive: true });
-  });
+    setup(function () {
+        testDir = getRandomTestPath(tmpdir(), 'vsctests', 'crypto');
 
-  teardown(function () {
-    return Promises.rm(testDir);
-  });
+        return fs.promises.mkdir(testDir, { recursive: true });
+    });
 
-  test("checksum", async () => {
-    const testFile = join(testDir, "checksum.txt");
-    await Promises.writeFile(testFile, "Hello World");
+    teardown(function () {
+        return Promises.rm(testDir);
+    });
 
-    await checksum(
-      testFile,
-      "a591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e",
-    );
-  });
+    test('checksum', async () => {
+        const testFile = join(testDir, 'checksum.txt');
+        await Promises.writeFile(testFile, 'Hello World');
 
-  test("checksum mismatch rejects", async () => {
-    const testFile = join(testDir, "checksum-mismatch.txt");
-    await Promises.writeFile(testFile, "Hello World");
+        await checksum(testFile, 'a591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e');
+    });
 
-    await assert.rejects(
-      () => checksum(testFile, "wrong-hash"),
-      /Hash mismatch/,
-    );
-  });
+    test('checksum mismatch rejects', async () => {
+        const testFile = join(testDir, 'checksum-mismatch.txt');
+        await Promises.writeFile(testFile, 'Hello World');
+
+        await assert.rejects(() => checksum(testFile, 'wrong-hash'), /Hash mismatch/);
+    });
 });

@@ -3,279 +3,212 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import assert from 'assert';
+
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+
 import {
-  EditorResourceAccessor,
-  IResourceSideBySideEditorInput,
-  isResourceSideBySideEditorInput,
-  isSideBySideEditorInput,
-  IUntypedEditorInput,
-} from "../../../../src/common/editor.js";
-import { EditorInput } from "../../../../src/common/editor/editorInput.js";
-import { SideBySideEditorInput } from "../../../../src/common/editor/sideBySideEditorInput.js";
-import {
-  TestFileEditorInput,
-  workbenchInstantiationService,
-} from "../../workbenchTestServices.js";
+    EditorResourceAccessor,
+    IResourceSideBySideEditorInput,
+    isResourceSideBySideEditorInput,
+    isSideBySideEditorInput,
+    IUntypedEditorInput
+} from '../../../../src/common/editor.js';
+import { EditorInput } from '../../../../src/common/editor/editorInput.js';
+import { SideBySideEditorInput } from '../../../../src/common/editor/sideBySideEditorInput.js';
+import { TestFileEditorInput, workbenchInstantiationService } from '../../workbenchTestServices.js';
 
-suite("SideBySideEditorInput", () => {
-  const disposables = new DisposableStore();
+suite('SideBySideEditorInput', () => {
+    const disposables = new DisposableStore();
 
-  teardown(() => {
-    disposables.clear();
-  });
+    teardown(() => {
+        disposables.clear();
+    });
 
-  class MyEditorInput extends EditorInput {
-    constructor(public resource: URI | undefined = undefined) {
-      super();
+    class MyEditorInput extends EditorInput {
+        constructor(public resource: URI | undefined = undefined) {
+            super();
+        }
+
+        fireCapabilitiesChangeEvent(): void {
+            this._onDidChangeCapabilities.fire();
+        }
+
+        fireDirtyChangeEvent(): void {
+            this._onDidChangeDirty.fire();
+        }
+
+        fireLabelChangeEvent(): void {
+            this._onDidChangeLabel.fire();
+        }
+
+        override get typeId(): string {
+            return 'myEditorInput';
+        }
+        override resolve() {
+            return Promise.resolve(null);
+        }
+
+        override toUntyped() {
+            return { resource: this.resource, options: { override: this.typeId } };
+        }
+
+        override matches(otherInput: EditorInput | IUntypedEditorInput): boolean {
+            if (super.matches(otherInput)) {
+                return true;
+            }
+
+            const resource = EditorResourceAccessor.getCanonicalUri(otherInput);
+            return resource?.toString() === this.resource?.toString();
+        }
     }
 
-    fireCapabilitiesChangeEvent(): void {
-      this._onDidChangeCapabilities.fire();
-    }
+    test('basics', () => {
+        const instantiationService = workbenchInstantiationService(undefined, disposables);
 
-    fireDirtyChangeEvent(): void {
-      this._onDidChangeDirty.fire();
-    }
+        let counter = 0;
+        const input = disposables.add(new MyEditorInput(URI.file('/fake')));
+        disposables.add(
+            input.onWillDispose(() => {
+                assert(true);
+                counter++;
+            })
+        );
 
-    fireLabelChangeEvent(): void {
-      this._onDidChangeLabel.fire();
-    }
+        const otherInput = disposables.add(new MyEditorInput(URI.file('/fake2')));
+        disposables.add(
+            otherInput.onWillDispose(() => {
+                assert(true);
+                counter++;
+            })
+        );
 
-    override get typeId(): string {
-      return "myEditorInput";
-    }
-    override resolve() {
-      return Promise.resolve(null);
-    }
+        const sideBySideInput = disposables.add(
+            instantiationService.createInstance(SideBySideEditorInput, 'name', 'description', input, otherInput)
+        );
+        assert.strictEqual(sideBySideInput.getName(), 'name');
+        assert.strictEqual(sideBySideInput.getDescription(), 'description');
 
-    override toUntyped() {
-      return { resource: this.resource, options: { override: this.typeId } };
-    }
+        assert.ok(isSideBySideEditorInput(sideBySideInput));
+        assert.ok(!isSideBySideEditorInput(input));
 
-    override matches(otherInput: EditorInput | IUntypedEditorInput): boolean {
-      if (super.matches(otherInput)) {
-        return true;
-      }
+        assert.strictEqual(sideBySideInput.secondary, input);
+        assert.strictEqual(sideBySideInput.primary, otherInput);
+        assert(sideBySideInput.matches(sideBySideInput));
+        assert(!sideBySideInput.matches(otherInput));
 
-      const resource = EditorResourceAccessor.getCanonicalUri(otherInput);
-      return resource?.toString() === this.resource?.toString();
-    }
-  }
+        sideBySideInput.dispose();
+        assert.strictEqual(counter, 0);
 
-  test("basics", () => {
-    const instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
+        const sideBySideInputSame = disposables.add(
+            instantiationService.createInstance(SideBySideEditorInput, undefined, undefined, input, input)
+        );
+        assert.strictEqual(sideBySideInputSame.getName(), input.getName());
+        assert.strictEqual(sideBySideInputSame.getDescription(), input.getDescription());
+        assert.strictEqual(sideBySideInputSame.getTitle(), input.getTitle());
+        assert.strictEqual(sideBySideInputSame.resource?.toString(), input.resource?.toString());
+    });
 
-    let counter = 0;
-    const input = disposables.add(new MyEditorInput(URI.file("/fake")));
-    disposables.add(
-      input.onWillDispose(() => {
-        assert(true);
-        counter++;
-      }),
-    );
+    test('events dispatching', () => {
+        const instantiationService = workbenchInstantiationService(undefined, disposables);
 
-    const otherInput = disposables.add(new MyEditorInput(URI.file("/fake2")));
-    disposables.add(
-      otherInput.onWillDispose(() => {
-        assert(true);
-        counter++;
-      }),
-    );
+        const input = disposables.add(new MyEditorInput());
+        const otherInput = disposables.add(new MyEditorInput());
 
-    const sideBySideInput = disposables.add(
-      instantiationService.createInstance(
-        SideBySideEditorInput,
-        "name",
-        "description",
-        input,
-        otherInput,
-      ),
-    );
-    assert.strictEqual(sideBySideInput.getName(), "name");
-    assert.strictEqual(sideBySideInput.getDescription(), "description");
+        const sideBySideInut = disposables.add(
+            instantiationService.createInstance(SideBySideEditorInput, 'name', 'description', otherInput, input)
+        );
 
-    assert.ok(isSideBySideEditorInput(sideBySideInput));
-    assert.ok(!isSideBySideEditorInput(input));
+        assert.ok(isSideBySideEditorInput(sideBySideInut));
 
-    assert.strictEqual(sideBySideInput.secondary, input);
-    assert.strictEqual(sideBySideInput.primary, otherInput);
-    assert(sideBySideInput.matches(sideBySideInput));
-    assert(!sideBySideInput.matches(otherInput));
+        let capabilitiesChangeCounter = 0;
+        disposables.add(sideBySideInut.onDidChangeCapabilities(() => capabilitiesChangeCounter++));
 
-    sideBySideInput.dispose();
-    assert.strictEqual(counter, 0);
+        let dirtyChangeCounter = 0;
+        disposables.add(sideBySideInut.onDidChangeDirty(() => dirtyChangeCounter++));
 
-    const sideBySideInputSame = disposables.add(
-      instantiationService.createInstance(
-        SideBySideEditorInput,
-        undefined,
-        undefined,
-        input,
-        input,
-      ),
-    );
-    assert.strictEqual(sideBySideInputSame.getName(), input.getName());
-    assert.strictEqual(
-      sideBySideInputSame.getDescription(),
-      input.getDescription(),
-    );
-    assert.strictEqual(sideBySideInputSame.getTitle(), input.getTitle());
-    assert.strictEqual(
-      sideBySideInputSame.resource?.toString(),
-      input.resource?.toString(),
-    );
-  });
+        let labelChangeCounter = 0;
+        disposables.add(sideBySideInut.onDidChangeLabel(() => labelChangeCounter++));
 
-  test("events dispatching", () => {
-    const instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
+        input.fireCapabilitiesChangeEvent();
+        assert.strictEqual(capabilitiesChangeCounter, 1);
 
-    const input = disposables.add(new MyEditorInput());
-    const otherInput = disposables.add(new MyEditorInput());
+        otherInput.fireCapabilitiesChangeEvent();
+        assert.strictEqual(capabilitiesChangeCounter, 2);
 
-    const sideBySideInut = disposables.add(
-      instantiationService.createInstance(
-        SideBySideEditorInput,
-        "name",
-        "description",
-        otherInput,
-        input,
-      ),
-    );
+        input.fireDirtyChangeEvent();
+        otherInput.fireDirtyChangeEvent();
+        assert.strictEqual(dirtyChangeCounter, 1);
 
-    assert.ok(isSideBySideEditorInput(sideBySideInut));
+        input.fireLabelChangeEvent();
+        otherInput.fireLabelChangeEvent();
+        assert.strictEqual(labelChangeCounter, 2);
+    });
 
-    let capabilitiesChangeCounter = 0;
-    disposables.add(
-      sideBySideInut.onDidChangeCapabilities(() => capabilitiesChangeCounter++),
-    );
+    test('toUntyped', () => {
+        const instantiationService = workbenchInstantiationService(undefined, disposables);
 
-    let dirtyChangeCounter = 0;
-    disposables.add(
-      sideBySideInut.onDidChangeDirty(() => dirtyChangeCounter++),
-    );
+        const primaryInput = disposables.add(new MyEditorInput(URI.file('/fake')));
+        const secondaryInput = disposables.add(new MyEditorInput(URI.file('/fake2')));
 
-    let labelChangeCounter = 0;
-    disposables.add(
-      sideBySideInut.onDidChangeLabel(() => labelChangeCounter++),
-    );
+        const sideBySideInput = disposables.add(
+            instantiationService.createInstance(
+                SideBySideEditorInput,
+                'Side By Side Test',
+                undefined,
+                secondaryInput,
+                primaryInput
+            )
+        );
 
-    input.fireCapabilitiesChangeEvent();
-    assert.strictEqual(capabilitiesChangeCounter, 1);
+        const untypedSideBySideInput = sideBySideInput.toUntyped();
+        assert.ok(isResourceSideBySideEditorInput(untypedSideBySideInput));
+    });
 
-    otherInput.fireCapabilitiesChangeEvent();
-    assert.strictEqual(capabilitiesChangeCounter, 2);
+    test('untyped matches', () => {
+        const instantiationService = workbenchInstantiationService(undefined, disposables);
 
-    input.fireDirtyChangeEvent();
-    otherInput.fireDirtyChangeEvent();
-    assert.strictEqual(dirtyChangeCounter, 1);
+        const primaryInput = disposables.add(new TestFileEditorInput(URI.file('/fake'), 'primaryId'));
+        const secondaryInput = disposables.add(new TestFileEditorInput(URI.file('/fake2'), 'secondaryId'));
+        const sideBySideInput = disposables.add(
+            instantiationService.createInstance(
+                SideBySideEditorInput,
+                'Side By Side Test',
+                undefined,
+                secondaryInput,
+                primaryInput
+            )
+        );
 
-    input.fireLabelChangeEvent();
-    otherInput.fireLabelChangeEvent();
-    assert.strictEqual(labelChangeCounter, 2);
-  });
+        const primaryUntypedInput = { resource: URI.file('/fake'), options: { override: 'primaryId' } };
+        const secondaryUntypedInput = { resource: URI.file('/fake2'), options: { override: 'secondaryId' } };
+        const sideBySideUntyped: IResourceSideBySideEditorInput = {
+            primary: primaryUntypedInput,
+            secondary: secondaryUntypedInput
+        };
 
-  test("toUntyped", () => {
-    const instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
+        assert.ok(sideBySideInput.matches(sideBySideUntyped));
 
-    const primaryInput = disposables.add(new MyEditorInput(URI.file("/fake")));
-    const secondaryInput = disposables.add(
-      new MyEditorInput(URI.file("/fake2")),
-    );
+        const primaryUntypedInput2 = { resource: URI.file('/fake'), options: { override: 'primaryIdWrong' } };
+        const secondaryUntypedInput2 = { resource: URI.file('/fake2'), options: { override: 'secondaryId' } };
+        const sideBySideUntyped2: IResourceSideBySideEditorInput = {
+            primary: primaryUntypedInput2,
+            secondary: secondaryUntypedInput2
+        };
 
-    const sideBySideInput = disposables.add(
-      instantiationService.createInstance(
-        SideBySideEditorInput,
-        "Side By Side Test",
-        undefined,
-        secondaryInput,
-        primaryInput,
-      ),
-    );
+        assert.ok(!sideBySideInput.matches(sideBySideUntyped2));
 
-    const untypedSideBySideInput = sideBySideInput.toUntyped();
-    assert.ok(isResourceSideBySideEditorInput(untypedSideBySideInput));
-  });
+        const primaryUntypedInput3 = { resource: URI.file('/fake'), options: { override: 'primaryId' } };
+        const secondaryUntypedInput3 = { resource: URI.file('/fake2Wrong'), options: { override: 'secondaryId' } };
+        const sideBySideUntyped3: IResourceSideBySideEditorInput = {
+            primary: primaryUntypedInput3,
+            secondary: secondaryUntypedInput3
+        };
 
-  test("untyped matches", () => {
-    const instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
+        assert.ok(!sideBySideInput.matches(sideBySideUntyped3));
+    });
 
-    const primaryInput = disposables.add(
-      new TestFileEditorInput(URI.file("/fake"), "primaryId"),
-    );
-    const secondaryInput = disposables.add(
-      new TestFileEditorInput(URI.file("/fake2"), "secondaryId"),
-    );
-    const sideBySideInput = disposables.add(
-      instantiationService.createInstance(
-        SideBySideEditorInput,
-        "Side By Side Test",
-        undefined,
-        secondaryInput,
-        primaryInput,
-      ),
-    );
-
-    const primaryUntypedInput = {
-      resource: URI.file("/fake"),
-      options: { override: "primaryId" },
-    };
-    const secondaryUntypedInput = {
-      resource: URI.file("/fake2"),
-      options: { override: "secondaryId" },
-    };
-    const sideBySideUntyped: IResourceSideBySideEditorInput = {
-      primary: primaryUntypedInput,
-      secondary: secondaryUntypedInput,
-    };
-
-    assert.ok(sideBySideInput.matches(sideBySideUntyped));
-
-    const primaryUntypedInput2 = {
-      resource: URI.file("/fake"),
-      options: { override: "primaryIdWrong" },
-    };
-    const secondaryUntypedInput2 = {
-      resource: URI.file("/fake2"),
-      options: { override: "secondaryId" },
-    };
-    const sideBySideUntyped2: IResourceSideBySideEditorInput = {
-      primary: primaryUntypedInput2,
-      secondary: secondaryUntypedInput2,
-    };
-
-    assert.ok(!sideBySideInput.matches(sideBySideUntyped2));
-
-    const primaryUntypedInput3 = {
-      resource: URI.file("/fake"),
-      options: { override: "primaryId" },
-    };
-    const secondaryUntypedInput3 = {
-      resource: URI.file("/fake2Wrong"),
-      options: { override: "secondaryId" },
-    };
-    const sideBySideUntyped3: IResourceSideBySideEditorInput = {
-      primary: primaryUntypedInput3,
-      secondary: secondaryUntypedInput3,
-    };
-
-    assert.ok(!sideBySideInput.matches(sideBySideUntyped3));
-  });
-
-  ensureNoDisposablesAreLeakedInTestSuite();
+    ensureNoDisposablesAreLeakedInTestSuite();
 });

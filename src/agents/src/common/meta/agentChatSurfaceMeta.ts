@@ -4,14 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 export type {
-  ITerminalChatSurfaceMeta,
-  IEditorInlineChatSurfaceMeta,
-  IChatSurfaceMeta,
-} from "./vscode/agentChatSurfaceMeta.js";
+    ITerminalChatSurfaceMeta,
+    IEditorInlineChatSurfaceMeta,
+    IChatSurfaceMeta
+} from './vscode/agentChatSurfaceMeta.js';
 export {
-  VSCODE_CHAT_SURFACE_META_KEY,
-  readChatSurfaceMeta,
-  withChatSurfaceMeta,
-  createTerminalChatInstruction,
-  createEditorInlineChatInstruction,
-} from "./vscode/agentChatSurfaceMeta.js";
+    VSCODE_CHAT_SURFACE_META_KEY,
+    readChatSurfaceMeta,
+    withChatSurfaceMeta,
+    createTerminalChatInstruction,
+    createEditorInlineChatInstruction
+} from './vscode/agentChatSurfaceMeta.js';

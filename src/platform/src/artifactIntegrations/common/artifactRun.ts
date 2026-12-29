@@ -4,35 +4,34 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  ArtifactJsonValue,
-  ArtifactPrompt,
-  ArtifactPromptReceipt,
-  ArtifactRequestPresentation,
-  ArtifactRun,
-  ArtifactRunState,
-} from "./artifactIntegration.js";
+    ArtifactJsonValue,
+    ArtifactPrompt,
+    ArtifactPromptReceipt,
+    ArtifactRequestPresentation,
+    ArtifactRun,
+    ArtifactRunState
+} from './artifactIntegration.js';
 
 type ArtifactRunStateTransition = {
-  readonly state: ArtifactRunState;
-  readonly reason?: string;
-  readonly receipt?: ArtifactPromptReceipt;
-  readonly dispatched?: boolean;
-  readonly indeterminate?: boolean;
-  readonly result?: ArtifactJsonValue;
+    readonly state: ArtifactRunState;
+    readonly reason?: string;
+    readonly receipt?: ArtifactPromptReceipt;
+    readonly dispatched?: boolean;
+    readonly indeterminate?: boolean;
+    readonly result?: ArtifactJsonValue;
 };
 
 type ArtifactRunPreparationTransition = {
-  readonly prompt: ArtifactPrompt;
-  readonly presentation: ArtifactRequestPresentation;
+    readonly prompt: ArtifactPrompt;
+    readonly presentation: ArtifactRequestPresentation;
 };
 
-export type ArtifactRunTransition =
-  ArtifactRunStateTransition | ArtifactRunPreparationTransition;
+export type ArtifactRunTransition = ArtifactRunStateTransition | ArtifactRunPreparationTransition;
 
 export function applyArtifactRunTransition(
-  run: ArtifactRun,
-  transition: ArtifactRunTransition,
-  updatedAt: number,
+    run: ArtifactRun,
+    transition: ArtifactRunTransition,
+    updatedAt: number
 ): ArtifactRun {
-  return { ...run, ...transition, updatedAt };
+    return { ...run, ...transition, updatedAt };
 }

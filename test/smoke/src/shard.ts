@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Suite } from "mocha";
+import { Suite } from 'mocha';
 
 /**
  * A `--shard <index>/<total>` selection, with a 1-based index.
  */
 export interface Shard {
-  readonly index: number;
-  readonly total: number;
+    readonly index: number;
+    readonly total: number;
 }
 
 /**
@@ -20,11 +20,11 @@ export interface Shard {
  * a suite. Unlisted suites count as about one app launch.
  */
 const suiteDurations = new Map<string, number>([
-  ["Terminal", process.platform === "linux" ? 10 : 135],
-  ["Data Loss (insiders -> insiders)", 100],
-  ["Integrated Browser", 40],
-  ["Extension Host Restart", 30],
-  ["Task", 25],
+    ['Terminal', process.platform === 'linux' ? 10 : 135],
+    ['Data Loss (insiders -> insiders)', 100],
+    ['Integrated Browser', 40],
+    ['Extension Host Restart', 30],
+    ['Task', 25]
 ]);
 const defaultSuiteDuration = 20;
 
@@ -32,29 +32,24 @@ const defaultSuiteDuration = 20;
  * Parses a `--shard` value of the form `<index>/<total>`, e.g. `1/2`.
  */
 export function parseShard(value: string): Shard {
-  const match = /^(?<index>\d+)\/(?<total>\d+)$/.exec(value.trim());
-  const index = Number(match?.groups?.index);
-  const total = Number(match?.groups?.total);
-  if (!match || index < 1 || index > total) {
-    throw new Error(
-      `Invalid --shard value '${value}'. Expected <index>/<total> with 1 <= index <= total, for example 1/2.`,
-    );
-  }
+    const match = /^(?<index>\d+)\/(?<total>\d+)$/.exec(value.trim());
+    const index = Number(match?.groups?.index);
+    const total = Number(match?.groups?.total);
+    if (!match || index < 1 || index > total) {
+        throw new Error(
+            `Invalid --shard value '${value}'. Expected <index>/<total> with 1 <= index <= total, for example 1/2.`
+        );
+    }
 
-  return { index, total };
+    return { index, total };
 }
 
 function hasRunnableTests(suite: Suite): boolean {
-  return (
-    suite.tests.some((test) => !test.isPending()) ||
-    suite.suites.some(hasRunnableTests)
-  );
+    return suite.tests.some((test) => !test.isPending()) || suite.suites.some(hasRunnableTests);
 }
 
 function estimateDuration(suite: Suite): number {
-  return hasRunnableTests(suite)
-    ? (suiteDurations.get(suite.title) ?? defaultSuiteDuration)
-    : 0;
+    return hasRunnableTests(suite) ? (suiteDurations.get(suite.title) ?? defaultSuiteDuration) : 0;
 }
 
 /**
@@ -62,23 +57,16 @@ function estimateDuration(suite: Suite): number {
  * longest first to the shard with the least estimated time. Every shard
  * computes the same assignment, so each suite runs exactly once.
  */
-export function selectShardSuites(
-  suites: readonly Suite[],
-  shard: Shard,
-): Suite[] {
-  const durations = suites.map(estimateDuration);
-  const shardDurations = new Array<number>(shard.total).fill(0);
-  const assignments = new Array<number>(suites.length);
-  const order = suites
-    .map((_, index) => index)
-    .sort((a, b) => durations[b] - durations[a] || a - b);
-  for (const suiteIndex of order) {
-    const target = shardDurations.indexOf(Math.min(...shardDurations));
-    assignments[suiteIndex] = target;
-    shardDurations[target] += durations[suiteIndex];
-  }
+export function selectShardSuites(suites: readonly Suite[], shard: Shard): Suite[] {
+    const durations = suites.map(estimateDuration);
+    const shardDurations = new Array<number>(shard.total).fill(0);
+    const assignments = new Array<number>(suites.length);
+    const order = suites.map((_, index) => index).sort((a, b) => durations[b] - durations[a] || a - b);
+    for (const suiteIndex of order) {
+        const target = shardDurations.indexOf(Math.min(...shardDurations));
+        assignments[suiteIndex] = target;
+        shardDurations[target] += durations[suiteIndex];
+    }
 
-  return suites.filter(
-    (_, suiteIndex) => assignments[suiteIndex] === shard.index - 1,
-  );
+    return suites.filter((_, suiteIndex) => assignments[suiteIndex] === shard.index - 1);
 }

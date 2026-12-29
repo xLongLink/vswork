@@ -3,122 +3,94 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isEqual } from "@vswork/core/common/resources.js";
-import { URI } from "@vswork/core/common/uri.js";
-import {
-  isRemoteAgentHostSessionType,
-  LOCAL_AGENT_HOST_SCHEME_PREFIX,
-} from "../../agentHostSessionType.js";
-import {
-  readSessionSpawnDepth,
-  withSessionSpawnDepth,
-} from "@vswork/platform/agentHost/common/state/sessionState.js";
-import { toAgentMessageDelegationMeta } from "./agentMessageDelegationMeta.js";
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { readSessionSpawnDepth, withSessionSpawnDepth } from '@vswork/platform/agentHost/common/state/sessionState.js';
 
-export const REMOTE_SESSION_ORIGIN_METADATA_KEY = "vscode.remoteSession.origin";
-const remoteSessionsCapabilityKey = "vscode.remoteSessions";
-export const SendRemoteMessageToolReferenceName = "send_remote_message";
+import { isRemoteAgentHostSessionType, LOCAL_AGENT_HOST_SCHEME_PREFIX } from '../../agentHostSessionType.js';
+import { toAgentMessageDelegationMeta } from './agentMessageDelegationMeta.js';
+
+export const REMOTE_SESSION_ORIGIN_METADATA_KEY = 'vscode.remoteSession.origin';
+const remoteSessionsCapabilityKey = 'vscode.remoteSessions';
+export const SendRemoteMessageToolReferenceName = 'send_remote_message';
 
 export interface IRemoteSessionOrigin {
-  readonly session: string;
-  readonly chat: string;
-  readonly depth: number;
+    readonly session: string;
+    readonly chat: string;
+    readonly depth: number;
 }
 
-export function supportsRemoteSessions(
-  source: { readonly _meta?: Record<string, unknown> } | undefined,
-): boolean {
-  return source?._meta?.[remoteSessionsCapabilityKey] === true;
+export function supportsRemoteSessions(source: { readonly _meta?: Record<string, unknown> } | undefined): boolean {
+    return source?._meta?.[remoteSessionsCapabilityKey] === true;
 }
 
-export function withRemoteSessionsCapability(
-  meta: Record<string, unknown> | undefined,
-): Record<string, unknown> {
-  return { ...meta, [remoteSessionsCapabilityKey]: true };
+export function withRemoteSessionsCapability(meta: Record<string, unknown> | undefined): Record<string, unknown> {
+    return { ...meta, [remoteSessionsCapabilityKey]: true };
 }
 
 /** Reads an origin whose session and exact chat retain their workbench host identity. */
 export function readRemoteSessionOrigin(
-  source: { readonly _meta?: Record<string, unknown> } | undefined,
+    source: { readonly _meta?: Record<string, unknown> } | undefined
 ): IRemoteSessionOrigin | undefined {
-  const value = source?._meta?.[REMOTE_SESSION_ORIGIN_METADATA_KEY];
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return undefined;
-  }
-  const {
-    session: rawSession,
-    chat: rawChat,
-    depth,
-  } = value as Record<string, unknown>;
-  if (
-    typeof rawSession !== "string" ||
-    typeof rawChat !== "string" ||
-    typeof depth !== "number" ||
-    !Number.isSafeInteger(depth) ||
-    depth < 0
-  ) {
-    return undefined;
-  }
-  try {
-    const session = URI.parse(rawSession, true);
-    const chat = URI.parse(rawChat, true);
-    if (
-      (!session.scheme.startsWith(LOCAL_AGENT_HOST_SCHEME_PREFIX) &&
-        !isRemoteAgentHostSessionType(session.scheme)) ||
-      session.scheme === LOCAL_AGENT_HOST_SCHEME_PREFIX ||
-      session.authority ||
-      session.query ||
-      session.fragment ||
-      !session.path.startsWith("/") ||
-      session.path.length <= 1 ||
-      !isEqual(session, chat.with({ fragment: "" }))
-    ) {
-      return undefined;
+    const value = source?._meta?.[REMOTE_SESSION_ORIGIN_METADATA_KEY];
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return undefined;
     }
-    return { session: session.toString(), chat: chat.toString(), depth };
-  } catch {
-    return undefined;
-  }
+    const { session: rawSession, chat: rawChat, depth } = value as Record<string, unknown>;
+    if (
+        typeof rawSession !== 'string' ||
+        typeof rawChat !== 'string' ||
+        typeof depth !== 'number' ||
+        !Number.isSafeInteger(depth) ||
+        depth < 0
+    ) {
+        return undefined;
+    }
+    try {
+        const session = URI.parse(rawSession, true);
+        const chat = URI.parse(rawChat, true);
+        if (
+            (!session.scheme.startsWith(LOCAL_AGENT_HOST_SCHEME_PREFIX) &&
+                !isRemoteAgentHostSessionType(session.scheme)) ||
+            session.scheme === LOCAL_AGENT_HOST_SCHEME_PREFIX ||
+            session.authority ||
+            session.query ||
+            session.fragment ||
+            !session.path.startsWith('/') ||
+            session.path.length <= 1 ||
+            !isEqual(session, chat.with({ fragment: '' }))
+        ) {
+            return undefined;
+        }
+        return { session: session.toString(), chat: chat.toString(), depth };
+    } catch {
+        return undefined;
+    }
 }
 
 export function parseRemoteSessionOrigin(value: string): IRemoteSessionOrigin {
-  const parsed: unknown = JSON.parse(value);
-  const origin = readRemoteSessionOrigin({
-    _meta: { [REMOTE_SESSION_ORIGIN_METADATA_KEY]: parsed },
-  });
-  if (!origin) {
-    throw new Error("Invalid persisted remote session origin.");
-  }
-  return origin;
+    const parsed: unknown = JSON.parse(value);
+    const origin = readRemoteSessionOrigin({ _meta: { [REMOTE_SESSION_ORIGIN_METADATA_KEY]: parsed } });
+    if (!origin) {
+        throw new Error('Invalid persisted remote session origin.');
+    }
+    return origin;
 }
 
 /** Reads the cumulative depth across native and remote session creation. */
-export function readRemoteSessionDepth(
-  source: { readonly _meta?: Record<string, unknown> } | undefined,
-): number {
-  return Math.max(
-    0,
-    readSessionSpawnDepth(source?._meta),
-    readRemoteSessionOrigin(source)?.depth ?? 0,
-  );
+export function readRemoteSessionDepth(source: { readonly _meta?: Record<string, unknown> } | undefined): number {
+    return Math.max(0, readSessionSpawnDepth(source?._meta), readRemoteSessionOrigin(source)?.depth ?? 0);
 }
 
 /** Records the remote origin and preserves the native server tools' recursion bound. */
 export function withRemoteSessionOrigin(
-  meta: Record<string, unknown> | undefined,
-  origin: IRemoteSessionOrigin,
+    meta: Record<string, unknown> | undefined,
+    origin: IRemoteSessionOrigin
 ): Record<string, unknown> {
-  return {
-    ...withSessionSpawnDepth(
-      meta,
-      Math.max(readRemoteSessionDepth({ _meta: meta }), origin.depth),
-    ),
-    [REMOTE_SESSION_ORIGIN_METADATA_KEY]: {
-      session: origin.session,
-      chat: origin.chat,
-      depth: origin.depth,
-    },
-  };
+    return {
+        ...withSessionSpawnDepth(meta, Math.max(readRemoteSessionDepth({ _meta: meta }), origin.depth)),
+        [REMOTE_SESSION_ORIGIN_METADATA_KEY]: { session: origin.session, chat: origin.chat, depth: origin.depth }
+    };
 }
 
 /**
@@ -127,13 +99,13 @@ export function withRemoteSessionOrigin(
  * source session's chat list; without one the metadata names no source chat.
  */
 export function toRemoteSessionMessageMetadata(
-  sourceSession: string,
-  sourceChat: string | undefined,
-  sourceTurnId?: string,
+    sourceSession: string,
+    sourceChat: string | undefined,
+    sourceTurnId?: string
 ): Record<string, unknown> {
-  return toAgentMessageDelegationMeta({
-    sourceSession,
-    ...(sourceChat !== undefined ? { sourceChat } : {}),
-    ...(sourceTurnId !== undefined ? { sourceTurnId } : {}),
-  });
+    return toAgentMessageDelegationMeta({
+        sourceSession,
+        ...(sourceChat !== undefined ? { sourceChat } : {}),
+        ...(sourceTurnId !== undefined ? { sourceTurnId } : {})
+    });
 }

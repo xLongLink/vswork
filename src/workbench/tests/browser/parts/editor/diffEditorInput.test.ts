@@ -3,223 +3,184 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { EditorInput } from "../../../../src/common/editor/editorInput.js";
-import { DiffEditorInput } from "../../../../src/common/editor/diffEditorInput.js";
-import { workbenchInstantiationService } from "../../workbenchTestServices.js";
+import assert from 'assert';
+
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+
 import {
-  EditorInputCapabilities,
-  EditorResourceAccessor,
-  isDiffEditorInput,
-  isResourceDiffEditorInput,
-  isResourceSideBySideEditorInput,
-  IUntypedEditorInput,
-} from "../../../../src/common/editor.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+    EditorInputCapabilities,
+    EditorResourceAccessor,
+    isDiffEditorInput,
+    isResourceDiffEditorInput,
+    isResourceSideBySideEditorInput,
+    IUntypedEditorInput
+} from '../../../../src/common/editor.js';
+import { DiffEditorInput } from '../../../../src/common/editor/diffEditorInput.js';
+import { EditorInput } from '../../../../src/common/editor/editorInput.js';
+import { workbenchInstantiationService } from '../../workbenchTestServices.js';
 
-suite("Diff editor input", () => {
-  class MyEditorInput extends EditorInput {
-    constructor(
-      public resource: URI | undefined = undefined,
-      private readonly _description?: string,
-    ) {
-      super();
+suite('Diff editor input', () => {
+    class MyEditorInput extends EditorInput {
+        constructor(
+            public resource: URI | undefined = undefined,
+            private readonly _description?: string
+        ) {
+            super();
+        }
+
+        override get typeId(): string {
+            return 'myEditorInput';
+        }
+        override resolve() {
+            return Promise.resolve(null);
+        }
+        override getDescription(): string | undefined {
+            return this._description;
+        }
+
+        override toUntyped() {
+            return { resource: this.resource, options: { override: this.typeId } };
+        }
+
+        override matches(otherInput: EditorInput | IUntypedEditorInput): boolean {
+            if (super.matches(otherInput)) {
+                return true;
+            }
+
+            const resource = EditorResourceAccessor.getCanonicalUri(otherInput);
+            return resource?.toString() === this.resource?.toString();
+        }
     }
 
-    override get typeId(): string {
-      return "myEditorInput";
-    }
-    override resolve() {
-      return Promise.resolve(null);
-    }
-    override getDescription(): string | undefined {
-      return this._description;
-    }
+    const disposables = new DisposableStore();
 
-    override toUntyped() {
-      return { resource: this.resource, options: { override: this.typeId } };
-    }
+    teardown(() => {
+        disposables.clear();
+    });
 
-    override matches(otherInput: EditorInput | IUntypedEditorInput): boolean {
-      if (super.matches(otherInput)) {
-        return true;
-      }
+    test('basics', () => {
+        const instantiationService = workbenchInstantiationService(undefined, disposables);
 
-      const resource = EditorResourceAccessor.getCanonicalUri(otherInput);
-      return resource?.toString() === this.resource?.toString();
-    }
-  }
+        let counter = 0;
+        const input = disposables.add(new MyEditorInput());
+        disposables.add(
+            input.onWillDispose(() => {
+                assert(true);
+                counter++;
+            })
+        );
 
-  const disposables = new DisposableStore();
+        const otherInput = disposables.add(new MyEditorInput());
+        disposables.add(
+            otherInput.onWillDispose(() => {
+                assert(true);
+                counter++;
+            })
+        );
 
-  teardown(() => {
-    disposables.clear();
-  });
+        const diffInput = instantiationService.createInstance(
+            DiffEditorInput,
+            'name',
+            'description',
+            input,
+            otherInput,
+            undefined
+        );
 
-  test("basics", () => {
-    const instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
+        assert.ok(isDiffEditorInput(diffInput));
+        assert.ok(!isDiffEditorInput(input));
 
-    let counter = 0;
-    const input = disposables.add(new MyEditorInput());
-    disposables.add(
-      input.onWillDispose(() => {
-        assert(true);
-        counter++;
-      }),
-    );
+        assert.strictEqual(diffInput.original, input);
+        assert.strictEqual(diffInput.modified, otherInput);
+        assert(diffInput.matches(diffInput));
+        assert(!diffInput.matches(otherInput));
 
-    const otherInput = disposables.add(new MyEditorInput());
-    disposables.add(
-      otherInput.onWillDispose(() => {
-        assert(true);
-        counter++;
-      }),
-    );
+        diffInput.dispose();
+        assert.strictEqual(counter, 0);
+    });
 
-    const diffInput = instantiationService.createInstance(
-      DiffEditorInput,
-      "name",
-      "description",
-      input,
-      otherInput,
-      undefined,
-    );
+    test('forces descriptions only when they distinguish identical names', () => {
+        const instantiationService = workbenchInstantiationService(undefined, disposables);
+        const hasForceDescription = (
+            originalDescription: string | undefined,
+            modifiedDescription: string | undefined
+        ) => {
+            const input = disposables.add(new MyEditorInput(undefined, originalDescription));
+            const otherInput = disposables.add(new MyEditorInput(undefined, modifiedDescription));
+            const diffInput = disposables.add(
+                instantiationService.createInstance(DiffEditorInput, undefined, undefined, input, otherInput, undefined)
+            );
+            return diffInput.hasCapability(EditorInputCapabilities.ForceDescription);
+        };
 
-    assert.ok(isDiffEditorInput(diffInput));
-    assert.ok(!isDiffEditorInput(input));
+        assert.deepStrictEqual(
+            {
+                identical: hasForceDescription('folder', 'folder'),
+                different: hasForceDescription('folder-a', 'folder-b'),
+                missing: hasForceDescription(undefined, undefined)
+            },
+            { identical: false, different: true, missing: false }
+        );
+    });
 
-    assert.strictEqual(diffInput.original, input);
-    assert.strictEqual(diffInput.modified, otherInput);
-    assert(diffInput.matches(diffInput));
-    assert(!diffInput.matches(otherInput));
+    test('toUntyped', () => {
+        const instantiationService = workbenchInstantiationService(undefined, disposables);
 
-    diffInput.dispose();
-    assert.strictEqual(counter, 0);
-  });
+        const input = disposables.add(new MyEditorInput(URI.file('foo/bar1')));
+        const otherInput = disposables.add(new MyEditorInput(URI.file('foo/bar2')));
 
-  test("forces descriptions only when they distinguish identical names", () => {
-    const instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
-    const hasForceDescription = (
-      originalDescription: string | undefined,
-      modifiedDescription: string | undefined,
-    ) => {
-      const input = disposables.add(
-        new MyEditorInput(undefined, originalDescription),
-      );
-      const otherInput = disposables.add(
-        new MyEditorInput(undefined, modifiedDescription),
-      );
-      const diffInput = disposables.add(
-        instantiationService.createInstance(
-          DiffEditorInput,
-          undefined,
-          undefined,
-          input,
-          otherInput,
-          undefined,
-        ),
-      );
-      return diffInput.hasCapability(EditorInputCapabilities.ForceDescription);
-    };
+        const diffInput = instantiationService.createInstance(
+            DiffEditorInput,
+            'name',
+            'description',
+            input,
+            otherInput,
+            undefined
+        );
 
-    assert.deepStrictEqual(
-      {
-        identical: hasForceDescription("folder", "folder"),
-        different: hasForceDescription("folder-a", "folder-b"),
-        missing: hasForceDescription(undefined, undefined),
-      },
-      {
-        identical: false,
-        different: true,
-        missing: false,
-      },
-    );
-  });
+        const untypedDiffInput = diffInput.toUntyped();
+        assert.ok(isResourceDiffEditorInput(untypedDiffInput));
+        assert.ok(!isResourceSideBySideEditorInput(untypedDiffInput));
+        assert.ok(diffInput.matches(untypedDiffInput));
+    });
 
-  test("toUntyped", () => {
-    const instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
+    test('disposes when input inside disposes', function () {
+        const instantiationService = workbenchInstantiationService(undefined, disposables);
 
-    const input = disposables.add(new MyEditorInput(URI.file("foo/bar1")));
-    const otherInput = disposables.add(new MyEditorInput(URI.file("foo/bar2")));
+        let counter = 0;
+        let input = disposables.add(new MyEditorInput());
+        let otherInput = disposables.add(new MyEditorInput());
 
-    const diffInput = instantiationService.createInstance(
-      DiffEditorInput,
-      "name",
-      "description",
-      input,
-      otherInput,
-      undefined,
-    );
+        const diffInput = disposables.add(
+            instantiationService.createInstance(DiffEditorInput, 'name', 'description', input, otherInput, undefined)
+        );
+        disposables.add(
+            diffInput.onWillDispose(() => {
+                counter++;
+                assert(true);
+            })
+        );
 
-    const untypedDiffInput = diffInput.toUntyped();
-    assert.ok(isResourceDiffEditorInput(untypedDiffInput));
-    assert.ok(!isResourceSideBySideEditorInput(untypedDiffInput));
-    assert.ok(diffInput.matches(untypedDiffInput));
-  });
+        input.dispose();
 
-  test("disposes when input inside disposes", function () {
-    const instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
+        input = disposables.add(new MyEditorInput());
+        otherInput = disposables.add(new MyEditorInput());
 
-    let counter = 0;
-    let input = disposables.add(new MyEditorInput());
-    let otherInput = disposables.add(new MyEditorInput());
+        const diffInput2 = disposables.add(
+            instantiationService.createInstance(DiffEditorInput, 'name', 'description', input, otherInput, undefined)
+        );
+        disposables.add(
+            diffInput2.onWillDispose(() => {
+                counter++;
+                assert(true);
+            })
+        );
 
-    const diffInput = disposables.add(
-      instantiationService.createInstance(
-        DiffEditorInput,
-        "name",
-        "description",
-        input,
-        otherInput,
-        undefined,
-      ),
-    );
-    disposables.add(
-      diffInput.onWillDispose(() => {
-        counter++;
-        assert(true);
-      }),
-    );
+        otherInput.dispose();
+        assert.strictEqual(counter, 2);
+    });
 
-    input.dispose();
-
-    input = disposables.add(new MyEditorInput());
-    otherInput = disposables.add(new MyEditorInput());
-
-    const diffInput2 = disposables.add(
-      instantiationService.createInstance(
-        DiffEditorInput,
-        "name",
-        "description",
-        input,
-        otherInput,
-        undefined,
-      ),
-    );
-    disposables.add(
-      diffInput2.onWillDispose(() => {
-        counter++;
-        assert(true);
-      }),
-    );
-
-    otherInput.dispose();
-    assert.strictEqual(counter, 2);
-  });
-
-  ensureNoDisposablesAreLeakedInTestSuite();
+    ensureNoDisposablesAreLeakedInTestSuite();
 });

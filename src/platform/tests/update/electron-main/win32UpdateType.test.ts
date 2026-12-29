@@ -3,52 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { UpdateType } from "../../../src/update/common/update.js";
-import {
-  getWin32UpdateType,
-  isInnoSetupInstall,
-} from "../../../src/update/electron-main/win32UpdateType.js";
+import assert from 'assert';
 
-suite("Win32UpdateType", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  for (const target of ["user", "system"]) {
-    test(`detects ${target} setup from its product target`, () => {
-      assert.deepStrictEqual(
-        {
-          setupInstall: isInnoSetupInstall(target),
-          updateType: getWin32UpdateType(target),
-        },
-        {
-          setupInstall: true,
-          updateType: UpdateType.Setup,
-        },
-      );
-    });
-  }
+import { UpdateType } from '../../../src/update/common/update.js';
+import { getWin32UpdateType, isInnoSetupInstall } from '../../../src/update/electron-main/win32UpdateType.js';
 
-  for (const target of [
-    undefined,
-    "",
-    "archive",
-    "portable",
-    "unknown",
-    "USER",
-    "SYSTEM",
-  ]) {
-    test(`treats product target ${JSON.stringify(target)} as an archive`, () => {
-      assert.deepStrictEqual(
-        {
-          setupInstall: isInnoSetupInstall(target),
-          updateType: getWin32UpdateType(target),
-        },
-        {
-          setupInstall: false,
-          updateType: UpdateType.Archive,
-        },
-      );
-    });
-  }
+suite('Win32UpdateType', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
+
+    for (const target of ['user', 'system']) {
+        test(`detects ${target} setup from its product target`, () => {
+            assert.deepStrictEqual(
+                { setupInstall: isInnoSetupInstall(target), updateType: getWin32UpdateType(target) },
+                { setupInstall: true, updateType: UpdateType.Setup }
+            );
+        });
+    }
+
+    for (const target of [undefined, '', 'archive', 'portable', 'unknown', 'USER', 'SYSTEM']) {
+        test(`treats product target ${JSON.stringify(target)} as an archive`, () => {
+            assert.deepStrictEqual(
+                { setupInstall: isInnoSetupInstall(target), updateType: getWin32UpdateType(target) },
+                { setupInstall: false, updateType: UpdateType.Archive }
+            );
+        });
+    }
 });

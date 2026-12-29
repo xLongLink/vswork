@@ -3,71 +3,65 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from "@vswork/core/common/event.js";
+import { Event } from '@vswork/core/common/event.js';
+
+import { InstantiationType, registerSingleton } from '../../instantiation/common/extensions.js';
 import {
-  InstantiationType,
-  registerSingleton,
-} from "../../instantiation/common/extensions.js";
-import {
-  ActiveTunnelMode,
-  INACTIVE_TUNNEL_MODE,
-  IRemoteTunnelService,
-  IRemoteTunnelSession,
-  TunnelMode,
-  TunnelStates,
-  TunnelStatus,
-} from "../common/remoteTunnel.js";
+    ActiveTunnelMode,
+    INACTIVE_TUNNEL_MODE,
+    IRemoteTunnelService,
+    IRemoteTunnelSession,
+    TunnelMode,
+    TunnelStates,
+    TunnelStatus
+} from '../common/remoteTunnel.js';
 
 /**
  * Browser-safe Remote Tunnel service. Tunnel hosting requires the local CLI,
  * but discovery consumers still need the authoritative inactive state.
  */
 export class BrowserRemoteTunnelService implements IRemoteTunnelService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  readonly onDidChangeTunnelStatus = Event.None;
-  readonly onDidChangeMode = Event.None;
-  readonly onDidTokenFailed = Event.None;
+    readonly onDidChangeTunnelStatus = Event.None;
+    readonly onDidChangeMode = Event.None;
+    readonly onDidTokenFailed = Event.None;
 
-  getTunnelStatus(): Promise<TunnelStatus> {
-    return Promise.resolve(TunnelStates.uninitialized);
-  }
+    getTunnelStatus(): Promise<TunnelStatus> {
+        return Promise.resolve(TunnelStates.uninitialized);
+    }
 
-  getMode(): Promise<TunnelMode> {
-    return Promise.resolve(INACTIVE_TUNNEL_MODE);
-  }
+    getMode(): Promise<TunnelMode> {
+        return Promise.resolve(INACTIVE_TUNNEL_MODE);
+    }
 
-  initialize(_mode: TunnelMode): Promise<TunnelStatus> {
-    return Promise.resolve(TunnelStates.uninitialized);
-  }
+    initialize(_mode: TunnelMode): Promise<TunnelStatus> {
+        return Promise.resolve(TunnelStates.uninitialized);
+    }
 
-  startTunnel(_mode: ActiveTunnelMode): Promise<TunnelStatus> {
-    return Promise.resolve(TunnelStates.uninitialized);
-  }
+    startTunnel(_mode: ActiveTunnelMode): Promise<TunnelStatus> {
+        return Promise.resolve(TunnelStates.uninitialized);
+    }
 
-  startSecondaryTunnel(_session: IRemoteTunnelSession): Promise<TunnelStatus> {
-    return Promise.resolve(TunnelStates.uninitialized);
-  }
+    startSecondaryTunnel(_session: IRemoteTunnelSession): Promise<TunnelStatus> {
+        return Promise.resolve(TunnelStates.uninitialized);
+    }
 
-  stopTunnel(): Promise<void> {
-    return Promise.resolve();
-  }
+    stopTunnel(): Promise<void> {
+        return Promise.resolve();
+    }
 
-  promoteSecondaryTunnel(): Promise<TunnelMode> {
-    return Promise.resolve(INACTIVE_TUNNEL_MODE);
-  }
+    promoteSecondaryTunnel(): Promise<TunnelMode> {
+        return Promise.resolve(INACTIVE_TUNNEL_MODE);
+    }
 
-  stopSecondaryTunnel(): Promise<void> {
-    return Promise.resolve();
-  }
+    stopSecondaryTunnel(): Promise<void> {
+        return Promise.resolve();
+    }
 
-  getTunnelName(): Promise<string | undefined> {
-    return Promise.resolve(undefined);
-  }
+    getTunnelName(): Promise<string | undefined> {
+        return Promise.resolve(undefined);
+    }
 }
 
-registerSingleton(
-  IRemoteTunnelService,
-  BrowserRemoteTunnelService,
-  InstantiationType.Delayed,
-);
+registerSingleton(IRemoteTunnelService, BrowserRemoteTunnelService, InstantiationType.Delayed);

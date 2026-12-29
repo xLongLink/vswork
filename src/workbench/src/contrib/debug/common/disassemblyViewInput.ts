@@ -3,51 +3,46 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { EditorInput } from "../../../common/editor/editorInput.js";
-import { localize } from "@vswork/core/nls.js";
-import { ThemeIcon } from "@vswork/core/common/themables.js";
-import { Codicon } from "@vswork/core/common/codicons.js";
-import { registerIcon } from "@vswork/platform/theme/common/iconRegistry.js";
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
+
+import { EditorInput } from '../../../common/editor/editorInput.js';
 
 const DisassemblyEditorIcon = registerIcon(
-  "disassembly-editor-label-icon",
-  Codicon.debug,
-  localize(
-    "disassemblyEditorLabelIcon",
-    "Icon of the disassembly editor label.",
-  ),
+    'disassembly-editor-label-icon',
+    Codicon.debug,
+    localize('disassemblyEditorLabelIcon', 'Icon of the disassembly editor label.')
 );
 
 export class DisassemblyViewInput extends EditorInput {
-  static readonly ID = "debug.disassemblyView.input";
+    static readonly ID = 'debug.disassemblyView.input';
 
-  override get typeId(): string {
-    return DisassemblyViewInput.ID;
-  }
-
-  static _instance: DisassemblyViewInput;
-  static get instance() {
-    if (
-      !DisassemblyViewInput._instance ||
-      DisassemblyViewInput._instance.isDisposed()
-    ) {
-      DisassemblyViewInput._instance = new DisassemblyViewInput();
+    override get typeId(): string {
+        return DisassemblyViewInput.ID;
     }
 
-    return DisassemblyViewInput._instance;
-  }
+    static _instance: DisassemblyViewInput;
+    static get instance() {
+        if (!DisassemblyViewInput._instance || DisassemblyViewInput._instance.isDisposed()) {
+            DisassemblyViewInput._instance = new DisassemblyViewInput();
+        }
 
-  readonly resource = undefined;
+        return DisassemblyViewInput._instance;
+    }
 
-  override getName(): string {
-    return localize("disassemblyInputName", "Disassembly");
-  }
+    readonly resource = undefined;
 
-  override getIcon(): ThemeIcon {
-    return DisassemblyEditorIcon;
-  }
+    override getName(): string {
+        return localize('disassemblyInputName', 'Disassembly');
+    }
 
-  override matches(other: unknown): boolean {
-    return other instanceof DisassemblyViewInput;
-  }
+    override getIcon(): ThemeIcon {
+        return DisassemblyEditorIcon;
+    }
+
+    override matches(other: unknown): boolean {
+        return other instanceof DisassemblyViewInput;
+    }
 }

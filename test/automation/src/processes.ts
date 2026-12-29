@@ -3,40 +3,34 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ChildProcess } from "child_process";
-import { promisify } from "util";
-import treekill from "tree-kill";
-import { Logger } from "./logger";
+import { ChildProcess } from 'child_process';
+import { promisify } from 'util';
 
-export async function teardown(
-  p: ChildProcess,
-  logger: Logger,
-  retryCount = 3,
-): Promise<void> {
-  const pid = p.pid;
-  if (typeof pid !== "number") {
-    return;
-  }
+import treekill from 'tree-kill';
 
-  let retries = 0;
-  while (retries < retryCount) {
-    retries++;
+import { Logger } from './logger';
 
-    try {
-      return await promisify(treekill)(pid);
-    } catch (error) {
-      try {
-        process.kill(pid, 0); // throws an exception if the process doesn't exist anymore
-        logger.log(
-          `Error tearing down process (pid: ${pid}, attempt: ${retries}): ${String(error)}`,
-        );
-      } catch {
-        return; // Expected when process is gone
-      }
+export async function teardown(p: ChildProcess, logger: Logger, retryCount = 3): Promise<void> {
+    const pid = p.pid;
+    if (typeof pid !== 'number') {
+        return;
     }
-  }
 
-  logger.log(
-    `Gave up tearing down process client after ${retries} attempts...`,
-  );
+    let retries = 0;
+    while (retries < retryCount) {
+        retries++;
+
+        try {
+            return await promisify(treekill)(pid);
+        } catch (error) {
+            try {
+                process.kill(pid, 0); // throws an exception if the process doesn't exist anymore
+                logger.log(`Error tearing down process (pid: ${pid}, attempt: ${retries}): ${String(error)}`);
+            } catch {
+                return; // Expected when process is gone
+            }
+        }
+    }
+
+    logger.log(`Gave up tearing down process client after ${retries} attempts...`);
 }

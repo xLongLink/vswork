@@ -3,15 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $ } from "@vswork/core/browser/dom.js";
-import { IManagedHoverContent } from "@vswork/core/browser/ui/hover/hover.js";
-import {
-  IMarkdownString,
-  MarkdownString,
-} from "@vswork/core/common/htmlContent.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { localize } from "@vswork/core/nls.js";
-import { IChatSpeechToTextService } from "./chatSpeechToTextService.js";
+import { $ } from '@vswork/core/browser/dom.js';
+import { IManagedHoverContent } from '@vswork/core/browser/ui/hover/hover.js';
+import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+
+import { IChatSpeechToTextService } from './chatSpeechToTextService.js';
 
 /** Radius of the progress ring in the 16×16 viewBox used for the toolbar icon. */
 const RING_RADIUS = 7;
@@ -22,64 +20,56 @@ const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
  * on-device model downloads, so the wait reads as a determinate download.
  */
 export class DictationDownloadRing extends Disposable {
-  private readonly _ringElement: SVGSVGElement;
-  private readonly _progressCircle: SVGCircleElement;
+    private readonly _ringElement: SVGSVGElement;
+    private readonly _progressCircle: SVGCircleElement;
 
-  constructor(
-    container: HTMLElement,
-    private readonly _speechToTextService: IChatSpeechToTextService,
-  ) {
-    super();
+    constructor(
+        container: HTMLElement,
+        private readonly _speechToTextService: IChatSpeechToTextService
+    ) {
+        super();
 
-    const svg = $.SVG<SVGSVGElement>("svg");
-    svg.classList.add("dictation-download-ring");
-    svg.setAttribute("viewBox", "0 0 16 16");
-    svg.setAttribute("aria-hidden", "true");
+        const svg = $.SVG<SVGSVGElement>('svg');
+        svg.classList.add('dictation-download-ring');
+        svg.setAttribute('viewBox', '0 0 16 16');
+        svg.setAttribute('aria-hidden', 'true');
 
-    const track = $.SVG<SVGCircleElement>("circle");
-    track.classList.add("dictation-download-ring-track");
-    track.setAttribute("cx", "8");
-    track.setAttribute("cy", "8");
-    track.setAttribute("r", String(RING_RADIUS));
+        const track = $.SVG<SVGCircleElement>('circle');
+        track.classList.add('dictation-download-ring-track');
+        track.setAttribute('cx', '8');
+        track.setAttribute('cy', '8');
+        track.setAttribute('r', String(RING_RADIUS));
 
-    const progress = $.SVG<SVGCircleElement>("circle");
-    progress.classList.add("dictation-download-ring-progress");
-    progress.setAttribute("cx", "8");
-    progress.setAttribute("cy", "8");
-    progress.setAttribute("r", String(RING_RADIUS));
-    progress.setAttribute("stroke-dasharray", String(RING_CIRCUMFERENCE));
+        const progress = $.SVG<SVGCircleElement>('circle');
+        progress.classList.add('dictation-download-ring-progress');
+        progress.setAttribute('cx', '8');
+        progress.setAttribute('cy', '8');
+        progress.setAttribute('r', String(RING_RADIUS));
+        progress.setAttribute('stroke-dasharray', String(RING_CIRCUMFERENCE));
 
-    svg.appendChild(track);
-    svg.appendChild(progress);
-    container.appendChild(svg);
+        svg.appendChild(track);
+        svg.appendChild(progress);
+        container.appendChild(svg);
 
-    this._ringElement = svg;
-    this._progressCircle = progress;
+        this._ringElement = svg;
+        this._progressCircle = progress;
 
-    this._register(
-      this._speechToTextService.onDidChangeModelDownloadProgress(() =>
-        this.update(),
-      ),
-    );
-    this.update();
-  }
-
-  update(): void {
-    const progress = this._speechToTextService.modelDownloadProgress;
-    if (progress === undefined) {
-      // Fraction unknown or model loading: spin a fixed arc so the ring
-      // still reads as active rather than stuck empty.
-      this._ringElement.classList.add("indeterminate");
-      this._progressCircle.style.strokeDashoffset = String(
-        RING_CIRCUMFERENCE * 0.75,
-      );
-    } else {
-      this._ringElement.classList.remove("indeterminate");
-      this._progressCircle.style.strokeDashoffset = String(
-        RING_CIRCUMFERENCE * (1 - progress),
-      );
+        this._register(this._speechToTextService.onDidChangeModelDownloadProgress(() => this.update()));
+        this.update();
     }
-  }
+
+    update(): void {
+        const progress = this._speechToTextService.modelDownloadProgress;
+        if (progress === undefined) {
+            // Fraction unknown or model loading: spin a fixed arc so the ring
+            // still reads as active rather than stuck empty.
+            this._ringElement.classList.add('indeterminate');
+            this._progressCircle.style.strokeDashoffset = String(RING_CIRCUMFERENCE * 0.75);
+        } else {
+            this._ringElement.classList.remove('indeterminate');
+            this._progressCircle.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
+        }
+    }
 }
 
 /**
@@ -90,36 +80,26 @@ export class DictationDownloadRing extends Disposable {
  * text stays fixed to avoid churning on every tick.
  */
 export function getDictationDownloadHoverMarkdown(
-  service: Pick<IChatSpeechToTextService, "currentBackend">,
+    service: Pick<IChatSpeechToTextService, 'currentBackend'>
 ): IMarkdownString {
-  const markdown = new MarkdownString("", { supportThemeIcons: true });
-  if (service.currentBackend === "mai") {
+    const markdown = new MarkdownString('', { supportThemeIcons: true });
+    if (service.currentBackend === 'mai') {
+        markdown.appendMarkdown(localize('chatStt.hover.connectingTitle', '**Connecting to dictation service**'));
+        markdown.appendMarkdown('\n\n');
+        markdown.appendMarkdown(
+            localize(
+                'chatStt.hover.connecting',
+                'Establishing a connection. This happens each time you start cloud dictation. Click to cancel.'
+            )
+        );
+        return markdown;
+    }
+    markdown.appendMarkdown(localize('chatStt.hover.title', '**Downloading local model**'));
+    markdown.appendMarkdown('\n\n');
     markdown.appendMarkdown(
-      localize(
-        "chatStt.hover.connectingTitle",
-        "**Connecting to dictation service**",
-      ),
-    );
-    markdown.appendMarkdown("\n\n");
-    markdown.appendMarkdown(
-      localize(
-        "chatStt.hover.connecting",
-        "Establishing a connection. This happens each time you start cloud dictation. Click to cancel.",
-      ),
+        localize('chatStt.hover.preparing', 'This happens only the first time you dictate. Click to cancel.')
     );
     return markdown;
-  }
-  markdown.appendMarkdown(
-    localize("chatStt.hover.title", "**Downloading local model**"),
-  );
-  markdown.appendMarkdown("\n\n");
-  markdown.appendMarkdown(
-    localize(
-      "chatStt.hover.preparing",
-      "This happens only the first time you dictate. Click to cancel.",
-    ),
-  );
-  return markdown;
 }
 
 /**
@@ -127,10 +107,10 @@ export function getDictationDownloadHoverMarkdown(
  * managed hover content for toolbar affordances.
  */
 export function getDictationDownloadHoverContent(
-  service: Pick<IChatSpeechToTextService, "currentBackend">,
+    service: Pick<IChatSpeechToTextService, 'currentBackend'>
 ): IManagedHoverContent {
-  const markdown = getDictationDownloadHoverMarkdown(service);
-  return { markdown, markdownNotSupportedFallback: markdown.value };
+    const markdown = getDictationDownloadHoverMarkdown(service);
+    return { markdown, markdownNotSupportedFallback: markdown.value };
 }
 
 /**
@@ -139,28 +119,16 @@ export function getDictationDownloadHoverContent(
  * Reads out the download percentage when known, otherwise a generic preparing
  * message (indeterminate download or loading into memory).
  */
-export function getDictationPreparingLabel(
-  service: IChatSpeechToTextService,
-): string {
-  // The cloud backend connects rather than downloading a model, so describe it
-  // as connecting; there is no percentage to report.
-  if (service.currentBackend === "mai") {
-    return localize(
-      "chatStt.preparing.connecting",
-      "Connecting to dictation service…",
-    );
-  }
-  const progress = service.modelDownloadProgress;
-  if (typeof progress === "number") {
-    const percent = Math.max(0, Math.min(100, Math.round(progress * 100)));
-    return localize(
-      "chatStt.preparing.downloading",
-      "Downloading speech-to-text model… {0}%",
-      percent,
-    );
-  }
-  return localize(
-    "chatStt.preparing.preparing",
-    "Preparing speech-to-text model…",
-  );
+export function getDictationPreparingLabel(service: IChatSpeechToTextService): string {
+    // The cloud backend connects rather than downloading a model, so describe it
+    // as connecting; there is no percentage to report.
+    if (service.currentBackend === 'mai') {
+        return localize('chatStt.preparing.connecting', 'Connecting to dictation service…');
+    }
+    const progress = service.modelDownloadProgress;
+    if (typeof progress === 'number') {
+        const percent = Math.max(0, Math.min(100, Math.round(progress * 100)));
+        return localize('chatStt.preparing.downloading', 'Downloading speech-to-text model… {0}%', percent);
+    }
+    return localize('chatStt.preparing.preparing', 'Preparing speech-to-text model…');
 }

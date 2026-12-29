@@ -4,15 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 export function startServer(_: unknown): never {
-  throw new Error("Not implemented");
+    throw new Error('Not implemented');
 }
 
 export function createServer(_: unknown): never {
-  throw new Error("Not implemented");
+    throw new Error('Not implemented');
 }
 
 export class LoopbackAuthServer {
-  constructor(..._args: unknown[]) {
-    throw new Error("Not implemented");
-  }
+    constructor(..._args: unknown[]) {
+        throw new Error('Not implemented');
+    }
 }

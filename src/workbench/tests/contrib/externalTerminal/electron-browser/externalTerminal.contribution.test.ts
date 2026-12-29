@@ -3,235 +3,180 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asPromise } from "@vswork/core/common/async.js";
-import assert from "assert";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
-import { mock } from "@vswork/core/tests/common/mock.js";
-import { IHistoryService } from "../../../../src/services/history/common/history.js";
-import { IExternalTerminalService } from "@vswork/platform/externalTerminal/electron-browser/externalTerminalService.js";
-import { IExternalTerminalSettings } from "@vswork/platform/externalTerminal/common/externalTerminal.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
-import { IRemoteAuthorityResolverService } from "@vswork/platform/remote/common/remoteAuthorityResolver.js";
-import {
-  IWorkspace,
-  IWorkspaceContextService,
-  IWorkspaceFolder,
-} from "@vswork/platform/workspace/common/workspace.js";
-import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
-import {
-  IQuickInputService,
-  IQuickPickItem,
-} from "@vswork/platform/quickinput/common/quickInput.js";
-import { ILabelService } from "@vswork/platform/label/common/label.js";
-import "../../../../src/contrib/externalTerminal/electron-browser/externalTerminal.contribution.js";
-import { testIWorkspace } from "@vswork/platform/tests/workspace/common/testWorkspace.js";
+import assert from 'assert';
 
-suite("ExternalTerminal contribution", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { asPromise } from '@vswork/core/common/async.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/tests/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IExternalTerminalSettings } from '@vswork/platform/externalTerminal/common/externalTerminal.js';
+import { IExternalTerminalService } from '@vswork/platform/externalTerminal/electron-browser/externalTerminalService.js';
+import { ILabelService } from '@vswork/platform/label/common/label.js';
+import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
+import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
+import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
+import { TestInstantiationService } from '@vswork/platform/tests/instantiation/common/instantiationServiceMock.js';
+import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '@vswork/platform/workspace/common/workspace.js';
 
-  let instantiationService: TestInstantiationService;
-  let openTerminalCalls: { cwd: string | undefined }[];
-  let pickCalls: IQuickPickItem[][];
+import { IHistoryService } from '../../../../src/services/history/common/history.js';
+import '../../../../src/contrib/externalTerminal/electron-browser/externalTerminal.contribution.js';
+import { testIWorkspace } from '@vswork/platform/tests/workspace/common/testWorkspace.js';
 
-  function createWorkspaceFolder(
-    uri: URI,
-    name: string,
-    index: number,
-  ): IWorkspaceFolder {
-    return {
-      uri,
-      name,
-      index,
-      toResource: (relativePath: string) => URI.joinPath(uri, relativePath),
-    };
-  }
+suite('ExternalTerminal contribution', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-  function setupServices(options: {
-    folders: IWorkspaceFolder[];
-    lastActiveRoot?: URI;
-    lastActiveFile?: URI;
-    pickedFolder?: IWorkspaceFolder | undefined;
-  }) {
-    instantiationService = store.add(new TestInstantiationService());
+    let instantiationService: TestInstantiationService;
+    let openTerminalCalls: { cwd: string | undefined }[];
+    let pickCalls: IQuickPickItem[][];
 
-    openTerminalCalls = [];
-    pickCalls = [];
+    function createWorkspaceFolder(uri: URI, name: string, index: number): IWorkspaceFolder {
+        return { uri, name, index, toResource: (relativePath: string) => URI.joinPath(uri, relativePath) };
+    }
 
-    instantiationService.stub(
-      IHistoryService,
-      new (class extends mock<IHistoryService>() {
-        override getLastActiveWorkspaceRoot() {
-          return options.lastActiveRoot;
-        }
-        override getLastActiveFile(_schemeFilter: string) {
-          return options.lastActiveFile;
-        }
-      })(),
-    );
+    function setupServices(options: {
+        folders: IWorkspaceFolder[];
+        lastActiveRoot?: URI;
+        lastActiveFile?: URI;
+        pickedFolder?: IWorkspaceFolder | undefined;
+    }) {
+        instantiationService = store.add(new TestInstantiationService());
 
-    instantiationService.stub(
-      IExternalTerminalService,
-      new (class extends mock<IExternalTerminalService>() {
-        override openTerminal(
-          _config: IExternalTerminalSettings,
-          cwd: string | undefined,
-        ) {
-          return asPromise(() => {
-            openTerminalCalls.push({ cwd });
-          });
-        }
-      })(),
-    );
+        openTerminalCalls = [];
+        pickCalls = [];
 
-    instantiationService.stub(
-      IConfigurationService,
-      new TestConfigurationService({
-        terminal: {
-          external: {
-            linuxExec: "xterm",
-            osxExec: "Terminal.app",
-            windowsExec: "cmd",
-          },
-        },
-      }),
-    );
+        instantiationService.stub(
+            IHistoryService,
+            new (class extends mock<IHistoryService>() {
+                override getLastActiveWorkspaceRoot() {
+                    return options.lastActiveRoot;
+                }
+                override getLastActiveFile(_schemeFilter: string) {
+                    return options.lastActiveFile;
+                }
+            })()
+        );
 
-    instantiationService.stub(
-      IRemoteAuthorityResolverService,
-      new (class extends mock<IRemoteAuthorityResolverService>() {})(),
-    );
+        instantiationService.stub(
+            IExternalTerminalService,
+            new (class extends mock<IExternalTerminalService>() {
+                override openTerminal(_config: IExternalTerminalSettings, cwd: string | undefined) {
+                    return asPromise(() => {
+                        openTerminalCalls.push({ cwd });
+                    });
+                }
+            })()
+        );
 
-    instantiationService.stub(
-      IWorkspaceContextService,
-      new (class extends mock<IWorkspaceContextService>() {
-        override getWorkspace(): IWorkspace {
-          return testIWorkspace({
-            id: "test-workspace",
-            folders: options.folders,
-          });
-        }
-      })(),
-    );
+        instantiationService.stub(
+            IConfigurationService,
+            new TestConfigurationService({
+                terminal: { external: { linuxExec: 'xterm', osxExec: 'Terminal.app', windowsExec: 'cmd' } }
+            })
+        );
 
-    instantiationService.stub(
-      IQuickInputService,
-      new (class extends mock<IQuickInputService>() {
-        override pick<T extends IQuickPickItem>(
-          picks: T[],
-        ): Promise<T | undefined> {
-          return asPromise(() => {
-            pickCalls.push(picks);
-            if (options.pickedFolder) {
-              const index = options.folders.indexOf(options.pickedFolder);
-              return picks[index];
-            }
-            return undefined;
-          });
-        }
-      })(),
-    );
+        instantiationService.stub(
+            IRemoteAuthorityResolverService,
+            new (class extends mock<IRemoteAuthorityResolverService>() {})()
+        );
 
-    instantiationService.stub(
-      ILabelService,
-      new (class extends mock<ILabelService>() {
-        override getUriLabel(uri: URI) {
-          return uri.fsPath;
-        }
-      })(),
-    );
-  }
+        instantiationService.stub(
+            IWorkspaceContextService,
+            new (class extends mock<IWorkspaceContextService>() {
+                override getWorkspace(): IWorkspace {
+                    return testIWorkspace({ id: 'test-workspace', folders: options.folders });
+                }
+            })()
+        );
 
-  test("single folder - uses last active workspace root", async () => {
-    const folderUri = URI.file("/workspace/project");
-    const folder = createWorkspaceFolder(folderUri, "project", 0);
+        instantiationService.stub(
+            IQuickInputService,
+            new (class extends mock<IQuickInputService>() {
+                override pick<T extends IQuickPickItem>(picks: T[]): Promise<T | undefined> {
+                    return asPromise(() => {
+                        pickCalls.push(picks);
+                        if (options.pickedFolder) {
+                            const index = options.folders.indexOf(options.pickedFolder);
+                            return picks[index];
+                        }
+                        return undefined;
+                    });
+                }
+            })()
+        );
 
-    setupServices({
-      folders: [folder],
-      lastActiveRoot: folderUri,
+        instantiationService.stub(
+            ILabelService,
+            new (class extends mock<ILabelService>() {
+                override getUriLabel(uri: URI) {
+                    return uri.fsPath;
+                }
+            })()
+        );
+    }
+
+    test('single folder - uses last active workspace root', async () => {
+        const folderUri = URI.file('/workspace/project');
+        const folder = createWorkspaceFolder(folderUri, 'project', 0);
+
+        setupServices({ folders: [folder], lastActiveRoot: folderUri });
+
+        const handler = CommandsRegistry.getCommand('workbench.action.terminal.openNativeConsole')!.handler;
+        await instantiationService.invokeFunction(handler);
+
+        assert.deepStrictEqual(openTerminalCalls, [{ cwd: folderUri.fsPath }]);
+        assert.deepStrictEqual(pickCalls, []);
     });
 
-    const handler = CommandsRegistry.getCommand(
-      "workbench.action.terminal.openNativeConsole",
-    )!.handler;
-    await instantiationService.invokeFunction(handler);
+    test('multiple folders - shows picker and opens selected folder', async () => {
+        const folder1Uri = URI.file('/workspace/project1');
+        const folder2Uri = URI.file('/workspace/project2');
+        const folder1 = createWorkspaceFolder(folder1Uri, 'project1', 0);
+        const folder2 = createWorkspaceFolder(folder2Uri, 'project2', 1);
 
-    assert.deepStrictEqual(openTerminalCalls, [{ cwd: folderUri.fsPath }]);
-    assert.deepStrictEqual(pickCalls, []);
-  });
+        setupServices({ folders: [folder1, folder2], pickedFolder: folder2 });
 
-  test("multiple folders - shows picker and opens selected folder", async () => {
-    const folder1Uri = URI.file("/workspace/project1");
-    const folder2Uri = URI.file("/workspace/project2");
-    const folder1 = createWorkspaceFolder(folder1Uri, "project1", 0);
-    const folder2 = createWorkspaceFolder(folder2Uri, "project2", 1);
+        const handler = CommandsRegistry.getCommand('workbench.action.terminal.openNativeConsole')!.handler;
+        await instantiationService.invokeFunction(handler);
 
-    setupServices({
-      folders: [folder1, folder2],
-      pickedFolder: folder2,
+        assert.strictEqual(pickCalls.length, 1);
+        assert.deepStrictEqual(openTerminalCalls, [{ cwd: folder2Uri.fsPath }]);
     });
 
-    const handler = CommandsRegistry.getCommand(
-      "workbench.action.terminal.openNativeConsole",
-    )!.handler;
-    await instantiationService.invokeFunction(handler);
+    test('multiple folders - picker cancelled does not open terminal', async () => {
+        const folder1Uri = URI.file('/workspace/project1');
+        const folder2Uri = URI.file('/workspace/project2');
+        const folder1 = createWorkspaceFolder(folder1Uri, 'project1', 0);
+        const folder2 = createWorkspaceFolder(folder2Uri, 'project2', 1);
 
-    assert.strictEqual(pickCalls.length, 1);
-    assert.deepStrictEqual(openTerminalCalls, [{ cwd: folder2Uri.fsPath }]);
-  });
+        setupServices({ folders: [folder1, folder2], pickedFolder: undefined });
 
-  test("multiple folders - picker cancelled does not open terminal", async () => {
-    const folder1Uri = URI.file("/workspace/project1");
-    const folder2Uri = URI.file("/workspace/project2");
-    const folder1 = createWorkspaceFolder(folder1Uri, "project1", 0);
-    const folder2 = createWorkspaceFolder(folder2Uri, "project2", 1);
+        const handler = CommandsRegistry.getCommand('workbench.action.terminal.openNativeConsole')!.handler;
+        await instantiationService.invokeFunction(handler);
 
-    setupServices({
-      folders: [folder1, folder2],
-      pickedFolder: undefined,
+        assert.strictEqual(pickCalls.length, 1);
+        assert.deepStrictEqual(openTerminalCalls, []);
     });
 
-    const handler = CommandsRegistry.getCommand(
-      "workbench.action.terminal.openNativeConsole",
-    )!.handler;
-    await instantiationService.invokeFunction(handler);
+    test('no workspace root - falls back to active file directory', async () => {
+        const fileUri = URI.file('/workspace/project/src/file.ts');
+        const expectedDir = URI.file('/workspace/project/src').fsPath;
 
-    assert.strictEqual(pickCalls.length, 1);
-    assert.deepStrictEqual(openTerminalCalls, []);
-  });
+        setupServices({ folders: [], lastActiveRoot: undefined, lastActiveFile: fileUri });
 
-  test("no workspace root - falls back to active file directory", async () => {
-    const fileUri = URI.file("/workspace/project/src/file.ts");
-    const expectedDir = URI.file("/workspace/project/src").fsPath;
+        const handler = CommandsRegistry.getCommand('workbench.action.terminal.openNativeConsole')!.handler;
+        await instantiationService.invokeFunction(handler);
 
-    setupServices({
-      folders: [],
-      lastActiveRoot: undefined,
-      lastActiveFile: fileUri,
+        assert.deepStrictEqual(openTerminalCalls, [{ cwd: expectedDir }]);
     });
 
-    const handler = CommandsRegistry.getCommand(
-      "workbench.action.terminal.openNativeConsole",
-    )!.handler;
-    await instantiationService.invokeFunction(handler);
+    test('no workspace, no file - opens terminal without cwd', async () => {
+        setupServices({ folders: [], lastActiveRoot: undefined, lastActiveFile: undefined });
 
-    assert.deepStrictEqual(openTerminalCalls, [{ cwd: expectedDir }]);
-  });
+        const handler = CommandsRegistry.getCommand('workbench.action.terminal.openNativeConsole')!.handler;
+        await instantiationService.invokeFunction(handler);
 
-  test("no workspace, no file - opens terminal without cwd", async () => {
-    setupServices({
-      folders: [],
-      lastActiveRoot: undefined,
-      lastActiveFile: undefined,
+        assert.deepStrictEqual(openTerminalCalls, [{ cwd: undefined }]);
     });
-
-    const handler = CommandsRegistry.getCommand(
-      "workbench.action.terminal.openNativeConsole",
-    )!.handler;
-    await instantiationService.invokeFunction(handler);
-
-    assert.deepStrictEqual(openTerminalCalls, [{ cwd: undefined }]);
-  });
 });

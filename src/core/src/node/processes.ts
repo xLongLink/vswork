@@ -3,32 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toError } from "../common/errors.js";
-import * as cp from "child_process";
-import { Stats, promises } from "fs";
-import { getCaseInsensitive } from "../common/objects.js";
-import * as path from "../common/path.js";
-import * as Platform from "../common/platform.js";
-import * as processCommon from "../common/process.js";
+import * as cp from 'child_process';
+import { promises, Stats } from 'fs';
+import Stream from 'stream';
+
+import { toError } from '../common/errors.js';
+import { FileAccess } from '../common/network.js';
+import { getCaseInsensitive } from '../common/objects.js';
+import * as path from '../common/path.js';
+import * as Platform from '../common/platform.js';
+import * as processCommon from '../common/process.js';
 import {
-  CommandOptions,
-  ForkOptions,
-  Source,
-  SuccessData,
-  TerminateResponse,
-  TerminateResponseCode,
-} from "../common/processes.js";
-import * as Types from "../common/types.js";
-import * as pfs from "./pfs.js";
-import { FileAccess } from "../common/network.js";
-import Stream from "stream";
+    CommandOptions,
+    ForkOptions,
+    Source,
+    SuccessData,
+    TerminateResponse,
+    TerminateResponseCode
+} from '../common/processes.js';
+import * as Types from '../common/types.js';
+import * as pfs from './pfs.js';
 export {
-  Source,
-  TerminateResponseCode,
-  type CommandOptions,
-  type ForkOptions,
-  type SuccessData,
-  type TerminateResponse,
+    Source,
+    TerminateResponseCode,
+    type CommandOptions,
+    type ForkOptions,
+    type SuccessData,
+    type TerminateResponse
 };
 
 export type ValueCallback<T> = (value: T | Promise<T>) => void;
@@ -36,11 +37,11 @@ export type ErrorCallback = (error?: unknown) => void;
 export type ProgressCallback<T> = (progress: T) => void;
 
 export function getWindowsShell(env = processCommon.env): string {
-  return env.comspec || "cmd.exe";
+    return env.comspec || 'cmd.exe';
 }
 
 export interface IQueuedSender {
-  send: (msg: cp.Serializable) => void;
+    send: (msg: cp.Serializable) => void;
 }
 
 // Wrapper around process.send() that will queue any messages if the internal node.js
@@ -49,124 +50,117 @@ export interface IQueuedSender {
 // On Windows we always wait for the send() method to return before sending the next message
 // to workaround https://github.com/nodejs/node/issues/7657 (IPC can freeze process)
 export function createQueuedSender(childProcess: {
-  send(
-    message: cp.Serializable,
-    callback: (error: Error | null) => void,
-  ): boolean;
+    send(message: cp.Serializable, callback: (error: Error | null) => void): boolean;
 }): IQueuedSender {
-  let msgQueue: cp.Serializable[] = [];
-  let useQueue = false;
+    let msgQueue: cp.Serializable[] = [];
+    let useQueue = false;
 
-  const send = function (msg: cp.Serializable): void {
-    if (useQueue) {
-      msgQueue.push(msg); // add to the queue if the process cannot handle more messages
-      return;
-    }
+    const send = function (msg: cp.Serializable): void {
+        if (useQueue) {
+            msgQueue.push(msg); // add to the queue if the process cannot handle more messages
+            return;
+        }
 
-    const result = childProcess.send(msg, (error: Error | null) => {
-      if (error) {
-        console.error(error); // unlikely to happen, best we can do is log this error
-      }
+        const result = childProcess.send(msg, (error: Error | null) => {
+            if (error) {
+                console.error(error); // unlikely to happen, best we can do is log this error
+            }
 
-      useQueue = false; // we are good again to send directly without queue
+            useQueue = false; // we are good again to send directly without queue
 
-      // now send all the messages that we have in our queue and did not send yet
-      if (msgQueue.length > 0) {
-        const msgQueueCopy = msgQueue.slice(0);
-        msgQueue = [];
-        msgQueueCopy.forEach((entry) => send(entry));
-      }
-    });
+            // now send all the messages that we have in our queue and did not send yet
+            if (msgQueue.length > 0) {
+                const msgQueueCopy = msgQueue.slice(0);
+                msgQueue = [];
+                msgQueueCopy.forEach((entry) => send(entry));
+            }
+        });
 
-    if (
-      !result ||
-      Platform.isWindows /* workaround https://github.com/nodejs/node/issues/7657 */
-    ) {
-      useQueue = true;
-    }
-  };
+        if (!result || Platform.isWindows /* workaround https://github.com/nodejs/node/issues/7657 */) {
+            useQueue = true;
+        }
+    };
 
-  return { send };
+    return { send };
 }
 
 async function fileExistsDefault(path: string): Promise<boolean> {
-  if (await pfs.Promises.exists(path)) {
-    let statValue: Stats | undefined;
-    try {
-      statValue = await promises.stat(path);
-    } catch (e) {
-      if (e instanceof Error && e.message.startsWith("EACCES")) {
-        // it might be symlink
-        statValue = await promises.lstat(path);
-      }
+    if (await pfs.Promises.exists(path)) {
+        let statValue: Stats | undefined;
+        try {
+            statValue = await promises.stat(path);
+        } catch (e) {
+            if (e instanceof Error && e.message.startsWith('EACCES')) {
+                // it might be symlink
+                statValue = await promises.lstat(path);
+            }
+        }
+        return statValue ? !statValue.isDirectory() : false;
     }
-    return statValue ? !statValue.isDirectory() : false;
-  }
-  return false;
+    return false;
 }
 
 export async function findExecutable(
-  command: string,
-  cwd?: string,
-  paths?: string[],
-  env: Platform.IProcessEnvironment = processCommon.env,
-  fileExists: (path: string) => Promise<boolean> = fileExistsDefault,
+    command: string,
+    cwd?: string,
+    paths?: string[],
+    env: Platform.IProcessEnvironment = processCommon.env,
+    fileExists: (path: string) => Promise<boolean> = fileExistsDefault
 ): Promise<string | undefined> {
-  // If we have an absolute path then we take it.
-  if (path.isAbsolute(command)) {
-    return (await fileExists(command)) ? command : undefined;
-  }
-  if (cwd === undefined) {
-    cwd = processCommon.cwd();
-  }
-  const dir = path.dirname(command);
-  if (dir !== ".") {
-    // We have a directory and the directory is relative (see above). Make the path absolute
-    // to the current working directory.
-    const fullPath = path.join(cwd, command);
-    return (await fileExists(fullPath)) ? fullPath : undefined;
-  }
-  const envPath = getCaseInsensitive(env, "PATH");
-  if (paths === undefined && Types.isString(envPath)) {
-    paths = envPath.split(path.delimiter);
-  }
-  // No PATH environment. Make path absolute to the cwd.
-  if (paths === undefined || paths.length === 0) {
-    const fullPath = path.join(cwd, command);
-    return (await fileExists(fullPath)) ? fullPath : undefined;
-  }
-
-  // We have a simple file name. We get the path variable from the env
-  // and try to find the executable on the path.
-  for (const pathEntry of paths) {
-    // The path entry is absolute.
-    let fullPath: string;
-    if (path.isAbsolute(pathEntry)) {
-      fullPath = path.join(pathEntry, command);
-    } else {
-      fullPath = path.join(cwd, pathEntry, command);
+    // If we have an absolute path then we take it.
+    if (path.isAbsolute(command)) {
+        return (await fileExists(command)) ? command : undefined;
     }
-    if (Platform.isWindows) {
-      const pathExt =
-        (getCaseInsensitive(env, "PATHEXT") as string) || ".COM;.EXE;.BAT;.CMD";
-      const pathExtsFound = pathExt.split(";").map(async (ext) => {
-        const withExtension = fullPath + ext;
-        return (await fileExists(withExtension)) ? withExtension : undefined;
-      });
-      for (const foundPromise of pathExtsFound) {
-        const found = await foundPromise;
-        if (found) {
-          return found;
+    if (cwd === undefined) {
+        cwd = processCommon.cwd();
+    }
+    const dir = path.dirname(command);
+    if (dir !== '.') {
+        // We have a directory and the directory is relative (see above). Make the path absolute
+        // to the current working directory.
+        const fullPath = path.join(cwd, command);
+        return (await fileExists(fullPath)) ? fullPath : undefined;
+    }
+    const envPath = getCaseInsensitive(env, 'PATH');
+    if (paths === undefined && Types.isString(envPath)) {
+        paths = envPath.split(path.delimiter);
+    }
+    // No PATH environment. Make path absolute to the cwd.
+    if (paths === undefined || paths.length === 0) {
+        const fullPath = path.join(cwd, command);
+        return (await fileExists(fullPath)) ? fullPath : undefined;
+    }
+
+    // We have a simple file name. We get the path variable from the env
+    // and try to find the executable on the path.
+    for (const pathEntry of paths) {
+        // The path entry is absolute.
+        let fullPath: string;
+        if (path.isAbsolute(pathEntry)) {
+            fullPath = path.join(pathEntry, command);
+        } else {
+            fullPath = path.join(cwd, pathEntry, command);
         }
-      }
-    }
+        if (Platform.isWindows) {
+            const pathExt = (getCaseInsensitive(env, 'PATHEXT') as string) || '.COM;.EXE;.BAT;.CMD';
+            const pathExtsFound = pathExt.split(';').map(async (ext) => {
+                const withExtension = fullPath + ext;
+                return (await fileExists(withExtension)) ? withExtension : undefined;
+            });
+            for (const foundPromise of pathExtsFound) {
+                const found = await foundPromise;
+                if (found) {
+                    return found;
+                }
+            }
+        }
 
-    if (await fileExists(fullPath)) {
-      return fullPath;
+        if (await fileExists(fullPath)) {
+            return fullPath;
+        }
     }
-  }
-  const fullPath = path.join(cwd, command);
-  return (await fileExists(fullPath)) ? fullPath : undefined;
+    const fullPath = path.join(cwd, command);
+    return (await fileExists(fullPath)) ? fullPath : undefined;
 }
 
 /**
@@ -181,79 +175,71 @@ export async function findExecutable(
  * of this command is ignored when the process is no longer running afterwards.
  */
 export async function killTree(
-  pid: number,
-  forceful = false,
-  log: (message: string) => void,
-  spawnTerminator = spawnProcessTreeTerminator,
+    pid: number,
+    forceful = false,
+    log: (message: string) => void,
+    spawnTerminator = spawnProcessTreeTerminator
 ) {
-  const child = spawnTerminator(pid, forceful);
-  return new Promise<void>((resolve, reject) => {
-    const stdout: Buffer[] = [];
-    child.stdout.on("data", (data: Buffer) => stdout.push(data));
-    child.stderr.on("data", (data: Buffer) => stdout.push(data));
-    child.on("error", reject);
-    child.on("exit", (code, signal) => {
-      if (code === 0) {
-        resolve();
-      } else if (!isProcessRunning(pid)) {
-        // Killing the children can make the root exit before the termination command reaches it.
-        try {
-          log(
-            `killTree: ignoring termination command failure for root PID ${pid}, which is no longer running (exit code: ${code}, signal: ${signal}): ${Buffer.concat(stdout).toString()}`,
-          );
-        } catch (error) {
-          reject(toError(error));
-          return;
-        }
-        resolve();
-      } else {
-        reject(
-          new Error(
-            `taskkill exited with code ${code}: ${Buffer.concat(stdout).toString()}`,
-          ),
-        );
-      }
+    const child = spawnTerminator(pid, forceful);
+    return new Promise<void>((resolve, reject) => {
+        const stdout: Buffer[] = [];
+        child.stdout.on('data', (data: Buffer) => stdout.push(data));
+        child.stderr.on('data', (data: Buffer) => stdout.push(data));
+        child.on('error', reject);
+        child.on('exit', (code, signal) => {
+            if (code === 0) {
+                resolve();
+            } else if (!isProcessRunning(pid)) {
+                // Killing the children can make the root exit before the termination command reaches it.
+                try {
+                    log(
+                        `killTree: ignoring termination command failure for root PID ${pid}, which is no longer running (exit code: ${code}, signal: ${signal}): ${Buffer.concat(stdout).toString()}`
+                    );
+                } catch (error) {
+                    reject(toError(error));
+                    return;
+                }
+                resolve();
+            } else {
+                reject(new Error(`taskkill exited with code ${code}: ${Buffer.concat(stdout).toString()}`));
+            }
+        });
     });
-  });
 }
 
 /**
  * Spawns `taskkill` on Windows and `terminateProcess.sh` elsewhere to kill a process and all its children.
  */
 function spawnProcessTreeTerminator(
-  pid: number,
-  forceful: boolean,
+    pid: number,
+    forceful: boolean
 ): cp.ChildProcessByStdio<null, Stream.Readable, Stream.Readable> {
-  if (Platform.isWindows) {
-    const windir = process.env["WINDIR"] || "C:\\Windows";
-    const taskKill = path.join(windir, "System32", "taskkill.exe");
+    if (Platform.isWindows) {
+        const windir = process.env['WINDIR'] || 'C:\\Windows';
+        const taskKill = path.join(windir, 'System32', 'taskkill.exe');
 
-    const args = ["/T"];
-    if (forceful) {
-      args.push("/F");
+        const args = ['/T'];
+        if (forceful) {
+            args.push('/F');
+        }
+        args.push('/PID', String(pid));
+        return cp.spawn(taskKill, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+    } else {
+        const killScript = FileAccess.asFileUri('vs/base/node/terminateProcess.sh').fsPath;
+        return cp.spawn('/bin/sh', [killScript, String(pid), forceful ? '9' : '15'], {
+            stdio: ['ignore', 'pipe', 'pipe']
+        });
     }
-    args.push("/PID", String(pid));
-    return cp.spawn(taskKill, args, { stdio: ["ignore", "pipe", "pipe"] });
-  } else {
-    const killScript = FileAccess.asFileUri(
-      "vs/base/node/terminateProcess.sh",
-    ).fsPath;
-    return cp.spawn(
-      "/bin/sh",
-      [killScript, String(pid), forceful ? "9" : "15"],
-      { stdio: ["ignore", "pipe", "pipe"] },
-    );
-  }
 }
 
 /**
  * Returns whether a process with the given id is running. Only a missing process (`ESRCH`) counts as not running.
  */
 function isProcessRunning(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code !== "ESRCH";
-  }
+    try {
+        process.kill(pid, 0);
+        return true;
+    } catch (error) {
+        return (error as NodeJS.ErrnoException).code !== 'ESRCH';
+    }
 }

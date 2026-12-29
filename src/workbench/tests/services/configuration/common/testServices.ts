@@ -3,18 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from "@vswork/core/common/uri.js";
-import {
-  IJSONEditingService,
-  IJSONValue,
-} from "../../../../src/services/configuration/common/jsonEditing.js";
+import { URI } from '@vswork/core/common/uri.js';
+
+import { IJSONEditingService, IJSONValue } from '../../../../src/services/configuration/common/jsonEditing.js';
 
 export class TestJSONEditingService implements IJSONEditingService {
-  _serviceBrand: undefined;
+    _serviceBrand: undefined;
 
-  async write(
-    _resource: URI,
-    _values: IJSONValue[],
-    _save: boolean,
-  ): Promise<void> {}
+    async write(_resource: URI, _values: IJSONValue[], _save: boolean): Promise<void> {}
 }

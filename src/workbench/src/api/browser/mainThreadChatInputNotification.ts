@@ -3,55 +3,48 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+
 import {
-  ChatInputNotificationActionKind,
-  IChatInputNotificationCommandAction,
-  IChatInputNotificationService,
-} from "../../contrib/chat/browser/widget/input/chatInputNotificationService.js";
+    ChatInputNotificationActionKind,
+    IChatInputNotificationCommandAction,
+    IChatInputNotificationService
+} from '../../contrib/chat/browser/widget/input/chatInputNotificationService.js';
+import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import {
-  IExtHostContext,
-  extHostNamedCustomer,
-} from "../../services/extensions/common/extHostCustomers.js";
-import {
-  ChatInputNotificationDto,
-  MainContext,
-  MainThreadChatInputNotificationShape,
-} from "../common/extHost.protocol.js";
+    ChatInputNotificationDto,
+    MainContext,
+    MainThreadChatInputNotificationShape
+} from '../common/extHost.protocol.js';
 
 @extHostNamedCustomer(MainContext.MainThreadChatInputNotification)
-export class MainThreadChatInputNotification
-  extends Disposable
-  implements MainThreadChatInputNotificationShape
-{
-  constructor(
-    _extHostContext: IExtHostContext,
-    @IChatInputNotificationService
-    private readonly _chatInputNotificationService: IChatInputNotificationService,
-  ) {
-    super();
-  }
+export class MainThreadChatInputNotification extends Disposable implements MainThreadChatInputNotificationShape {
+    constructor(
+        _extHostContext: IExtHostContext,
+        @IChatInputNotificationService
+        private readonly _chatInputNotificationService: IChatInputNotificationService
+    ) {
+        super();
+    }
 
-  $setNotification(notification: ChatInputNotificationDto): void {
-    const severity: number = notification.severity;
-    this._chatInputNotificationService.setNotification({
-      id: notification.id,
-      severity,
-      message: notification.message,
-      description: notification.description,
-      actions: notification.actions.map<IChatInputNotificationCommandAction>(
-        (action) => ({
-          ...action,
-          kind: ChatInputNotificationActionKind.Command,
-        }),
-      ),
-      dismissible: notification.dismissible,
-      autoDismissOnMessage: notification.autoDismissOnMessage,
-      sessionTypes: notification.sessionTypes,
-    });
-  }
+    $setNotification(notification: ChatInputNotificationDto): void {
+        const severity: number = notification.severity;
+        this._chatInputNotificationService.setNotification({
+            id: notification.id,
+            severity,
+            message: notification.message,
+            description: notification.description,
+            actions: notification.actions.map<IChatInputNotificationCommandAction>((action) => ({
+                ...action,
+                kind: ChatInputNotificationActionKind.Command
+            })),
+            dismissible: notification.dismissible,
+            autoDismissOnMessage: notification.autoDismissOnMessage,
+            sessionTypes: notification.sessionTypes
+        });
+    }
 
-  $disposeNotification(id: string): void {
-    this._chatInputNotificationService.deleteNotification(id);
-  }
+    $disposeNotification(id: string): void {
+        this._chatInputNotificationService.deleteNotification(id);
+    }
 }

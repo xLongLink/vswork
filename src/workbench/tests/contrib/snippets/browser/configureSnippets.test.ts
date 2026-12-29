@@ -3,71 +3,62 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { promoteActiveLanguage } from "../../../../src/contrib/snippets/browser/commands/configureSnippets.js";
+import assert from 'assert';
 
-suite("Configure Snippets", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  type TestPick = { label: string; filepath: URI };
+import { promoteActiveLanguage } from '../../../../src/contrib/snippets/browser/commands/configureSnippets.js';
 
-  function file(name: string): TestPick {
-    return { label: name, filepath: URI.file(`/snippets/${name}`) };
-  }
+suite('Configure Snippets', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  function lang(id: string): TestPick {
-    return { label: id, filepath: URI.file(`/snippets/${id}.json`) };
-  }
+    type TestPick = { label: string; filepath: URI };
 
-  function reorder(
-    existing: TestPick[],
-    future: TestPick[],
-    activeLanguageId: string | undefined,
-  ) {
-    promoteActiveLanguage(existing, future, activeLanguageId);
-    return {
-      existing: existing.map((p) => p.label),
-      future: future.map((p) => p.label),
-    };
-  }
+    function file(name: string): TestPick {
+        return { label: name, filepath: URI.file(`/snippets/${name}`) };
+    }
 
-  test("promotes the active language in both groups", () => {
-    // existing file for python, and a new-language entry for python -> both jump to front
-    const existing = [
-      file("global.code-snippets"),
-      file("javascript.json"),
-      file("python.json"),
-    ];
-    const future = [lang("csharp"), lang("go"), lang("python")];
+    function lang(id: string): TestPick {
+        return { label: id, filepath: URI.file(`/snippets/${id}.json`) };
+    }
 
-    assert.deepStrictEqual(reorder(existing, future, "python"), {
-      existing: ["python.json", "global.code-snippets", "javascript.json"],
-      future: ["python", "csharp", "go"],
-    });
-  });
+    function reorder(existing: TestPick[], future: TestPick[], activeLanguageId: string | undefined) {
+        promoteActiveLanguage(existing, future, activeLanguageId);
+        return { existing: existing.map((p) => p.label), future: future.map((p) => p.label) };
+    }
 
-  test("no-op cases: no active language, already first, or not present", () => {
-    const existing = () => [file("javascript.json"), file("python.json")];
-    const future = () => [lang("go"), lang("python")];
+    test('promotes the active language in both groups', () => {
+        // existing file for python, and a new-language entry for python -> both jump to front
+        const existing = [file('global.code-snippets'), file('javascript.json'), file('python.json')];
+        const future = [lang('csharp'), lang('go'), lang('python')];
 
-    // undefined active language leaves order untouched
-    assert.deepStrictEqual(reorder(existing(), future(), undefined), {
-      existing: ["javascript.json", "python.json"],
-      future: ["go", "python"],
+        assert.deepStrictEqual(reorder(existing, future, 'python'), {
+            existing: ['python.json', 'global.code-snippets', 'javascript.json'],
+            future: ['python', 'csharp', 'go']
+        });
     });
 
-    // already first in the existing group -> untouched
-    assert.deepStrictEqual(reorder(existing(), future(), "javascript"), {
-      existing: ["javascript.json", "python.json"],
-      future: ["go", "python"], // no future entry for javascript, so future untouched too
-    });
+    test('no-op cases: no active language, already first, or not present', () => {
+        const existing = () => [file('javascript.json'), file('python.json')];
+        const future = () => [lang('go'), lang('python')];
 
-    // language absent from both groups -> untouched
-    assert.deepStrictEqual(reorder(existing(), future(), "rust"), {
-      existing: ["javascript.json", "python.json"],
-      future: ["go", "python"],
+        // undefined active language leaves order untouched
+        assert.deepStrictEqual(reorder(existing(), future(), undefined), {
+            existing: ['javascript.json', 'python.json'],
+            future: ['go', 'python']
+        });
+
+        // already first in the existing group -> untouched
+        assert.deepStrictEqual(reorder(existing(), future(), 'javascript'), {
+            existing: ['javascript.json', 'python.json'],
+            future: ['go', 'python'] // no future entry for javascript, so future untouched too
+        });
+
+        // language absent from both groups -> untouched
+        assert.deepStrictEqual(reorder(existing(), future(), 'rust'), {
+            existing: ['javascript.json', 'python.json'],
+            future: ['go', 'python']
+        });
     });
-  });
 });

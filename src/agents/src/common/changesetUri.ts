@@ -3,31 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from "@vswork/core/nls.js";
+import { decodeBase64, encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { URI as ResourceURI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { getWorkingDirectoryKey } from '@vswork/platform/agentHost/common/agentHostWorkingDirectories.js';
 import {
-  decodeBase64,
-  encodeBase64,
-  VSBuffer,
-} from "@vswork/core/common/buffer.js";
-import { URI as ResourceURI } from "@vswork/core/common/uri.js";
-import { getBaseBranchLabel } from "./agentHostGitService.js";
-import { readAgentMergeFolderState } from "./agentMerge.js";
-import { getWorkingDirectoryKey } from "@vswork/platform/agentHost/common/agentHostWorkingDirectories.js";
-import { isAgentMergeMessage } from "./meta/agentMergeMessageMeta.js";
-import {
-  AgentSystemNotificationKind,
-  readAgentSystemNotificationMeta,
-} from "./meta/agentSystemNotificationMeta.js";
-import {
-  isAhpChatChannel,
-  MessageKind,
-  readSessionGitState,
-  ResponsePartKind,
-  SessionLifecycle,
-  type Changeset,
-  type ISessionWithDefaultChat,
-  type URI,
-} from "@vswork/platform/agentHost/common/state/sessionState.js";
+    type Changeset,
+    isAhpChatChannel,
+    type ISessionWithDefaultChat,
+    MessageKind,
+    readSessionGitState,
+    ResponsePartKind,
+    SessionLifecycle,
+    type URI
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
+
+import { getBaseBranchLabel } from './agentHostGitService.js';
+import { readAgentMergeFolderState } from './agentMerge.js';
+import { isAgentMergeMessage } from './meta/agentMergeMessageMeta.js';
+import { AgentSystemNotificationKind, readAgentSystemNotificationMeta } from './meta/agentSystemNotificationMeta.js';
 
 /**
  * Helpers for building / parsing the URI clients subscribe to in order to
@@ -52,128 +46,104 @@ import {
  */
 
 /** /** Stable id of the catalogue entry for the branch changeset. */
-const BRANCH_CHANGESET_ID = "branch";
+const BRANCH_CHANGESET_ID = 'branch';
 
 /** Stable id of the catalogue entry for the uncommitted-changes changeset. */
-const UNCOMMITTED_CHANGESET_ID = "uncommitted";
+const UNCOMMITTED_CHANGESET_ID = 'uncommitted';
 
 /** Stable id of the catalogue entry for the session-wide changeset. */
-const SESSION_CHANGESET_ID = "session";
+const SESSION_CHANGESET_ID = 'session';
 
 /** Stable id of the catalogue entry for the working-set changeset. */
-const WORKING_SET_CHANGESET_ID = "working-set";
+const WORKING_SET_CHANGESET_ID = 'working-set';
 
 /** Stable id and change kind of the Agent Merge changeset. */
-export const AGENT_MERGE_CHANGESET_ID = "agent-merge";
+export const AGENT_MERGE_CHANGESET_ID = 'agent-merge';
 
 /** Path prefix used by per-turn changeset URIs (`turn/<turnId>`). */
-const TURN_CHANGESET_PREFIX = "turn/";
+const TURN_CHANGESET_PREFIX = 'turn/';
 
 /** Template variable name used inside the per-turn URI template. */
-const TURN_TEMPLATE_VARIABLE = "{turnId}";
+const TURN_TEMPLATE_VARIABLE = '{turnId}';
 
 /** Path prefix used by compare-turns changeset URIs (`compare/<originalTurnId>/<modifiedTurnId>`). */
-const COMPARE_CHANGESET_PREFIX = "compare/";
+const COMPARE_CHANGESET_PREFIX = 'compare/';
 
 /** Template variable name for the original turn in the compare-turns URI template. */
-const COMPARE_ORIGINAL_TEMPLATE_VARIABLE = "{originalTurnId}";
+const COMPARE_ORIGINAL_TEMPLATE_VARIABLE = '{originalTurnId}';
 
 /** Template variable name for the modified turn in the compare-turns URI template. */
-const COMPARE_MODIFIED_TEMPLATE_VARIABLE = "{modifiedTurnId}";
+const COMPARE_MODIFIED_TEMPLATE_VARIABLE = '{modifiedTurnId}';
 
 /** Localized human-readable label for the branch changeset entry. */
-export const branchChangesetLabel = (): string =>
-  localize("branchChangeset.label", "Branch");
+export const branchChangesetLabel = (): string => localize('branchChangeset.label', 'Branch');
 
 /** Localized human-readable label for the session-wide changeset entry. */
-export const sessionChangesetLabel = (): string =>
-  localize("sessionChangeset.label", "Session");
+export const sessionChangesetLabel = (): string => localize('sessionChangeset.label', 'Session');
 
 /** Localized human-readable description for the session-wide changeset entry. */
 export const sessionChangesetDescription = (): string =>
-  localize(
-    "sessionChangeset.description",
-    "Show all changes made in this session",
-  );
+    localize('sessionChangeset.description', 'Show all changes made in this session');
 
 /** Localized human-readable label for the working-set changeset entry. */
-const workingSetChangesetLabel = (): string =>
-  localize("workingSetChangeset.label", "Working Set");
+const workingSetChangesetLabel = (): string => localize('workingSetChangeset.label', 'Working Set');
 
 /** Localized human-readable description for the working-set changeset entry. */
 const workingSetChangesetDescription = (): string =>
-  localize(
-    "workingSetChangeset.description",
-    "Show changes made in this session that have not been accepted",
-  );
+    localize('workingSetChangeset.description', 'Show changes made in this session that have not been accepted');
 
 /** Localized human-readable label for the uncommitted-changes changeset entry. */
-export const uncommittedChangesetLabel = (): string =>
-  localize("uncommittedChangeset.label", "Uncommitted");
+export const uncommittedChangesetLabel = (): string => localize('uncommittedChangeset.label', 'Uncommitted');
 
 /** Localized human-readable description for the uncommitted-changes changeset entry. */
 export const uncommittedChangesetDescription = (): string =>
-  localize(
-    "uncommittedChangeset.description",
-    "Show uncommitted changes in this session",
-  );
+    localize('uncommittedChangeset.description', 'Show uncommitted changes in this session');
 
 /** Localized human-readable label for the per-turn changeset template entry. */
-export const thisTurnChangesetLabel = (): string =>
-  localize("thisTurnChangeset.label", "This Turn");
+export const thisTurnChangesetLabel = (): string => localize('thisTurnChangeset.label', 'This Turn');
 
 /** Localized human-readable description for the per-turn changeset template entry. */
 export const thisTurnChangesetDescription = (): string =>
-  localize("thisTurnChangeset.description", "Show changes made in this turn");
+    localize('thisTurnChangeset.description', 'Show changes made in this turn');
 
 /** Localized human-readable label for the compare-turns changeset template entry. */
-export const compareTurnsChangesetLabel = (): string =>
-  localize("compareTurnsChangeset.label", "Compare Turns");
+export const compareTurnsChangesetLabel = (): string => localize('compareTurnsChangeset.label', 'Compare Turns');
 
 /** Localized human-readable description for the compare-turns changeset template entry. */
 export const compareTurnsChangesetDescription = (): string =>
-  localize(
-    "compareTurnsChangeset.description",
-    "Show changes made between different turns",
-  );
+    localize('compareTurnsChangeset.description', 'Show changes made between different turns');
 
 /** Localized human-readable label for the Agent Merge changeset entry. */
-const agentMergeChangesetLabel = (): string =>
-  localize("agentMergeChangeset.label", "Agent Merge");
+const agentMergeChangesetLabel = (): string => localize('agentMergeChangeset.label', 'Agent Merge');
 
 /** Localized human-readable description for the Agent Merge changeset entry. */
 const agentMergeChangesetDescription = (): string =>
-  localize(
-    "agentMergeChangeset.description",
-    "Show changes made by Agent Merge since the last user message",
-  );
+    localize('agentMergeChangeset.description', 'Show changes made by Agent Merge since the last user message');
 
 /**
  * Describes Branch Changes using the explicitly resolved base rather than inferring it from Git state, shown as
  * {@link getBaseBranchLabel} shows it.
  */
 export function formatBranchChangesetDescription(
-  branchName: string | undefined,
-  baseBranch: string | undefined,
+    branchName: string | undefined,
+    baseBranch: string | undefined
 ): string | undefined {
-  return branchName && baseBranch
-    ? `${branchName} → ${getBaseBranchLabel(baseBranch)}`
-    : branchName;
+    return branchName && baseBranch ? `${branchName} → ${getBaseBranchLabel(baseBranch)}` : branchName;
 }
 
 /** Marker injected into a changeset URI's path. */
-const CHANGESET_PATH_SEGMENT = "/changeset/";
+const CHANGESET_PATH_SEGMENT = '/changeset/';
 
 /** Discriminates the well-known changeset URI shapes. */
 export const ChangesetKind = {
-  Branch: "branch",
-  Uncommitted: "uncommitted",
-  Session: "session",
-  Turn: "turn",
-  Compare: "compare-turns",
-  WorkingSet: "working-set",
-  /** Producer-defined id we don't recognise (single-segment only). */
-  Unknown: "unknown",
+    Branch: 'branch',
+    Uncommitted: 'uncommitted',
+    Session: 'session',
+    Turn: 'turn',
+    Compare: 'compare-turns',
+    WorkingSet: 'working-set',
+    /** Producer-defined id we don't recognise (single-segment only). */
+    Unknown: 'unknown'
 } as const;
 export type ChangesetKind = (typeof ChangesetKind)[keyof typeof ChangesetKind];
 
@@ -187,96 +157,73 @@ export type ChangesetKind = (typeof ChangesetKind)[keyof typeof ChangesetKind];
  * chat (`SessionState.defaultChat`).
  */
 export function resolveChatChangesetCatalogue(
-  chatUri: URI,
-  chatChangesets: readonly Changeset[] | undefined,
-  allSessionChangesets: readonly Changeset[] | undefined,
-  defaultChatUri: URI | undefined,
-):
-  | readonly {
-      readonly changeset: Changeset;
-      readonly owner: "chat" | "session";
-    }[]
-  | undefined {
-  if (allSessionChangesets === undefined) {
-    return chatChangesets?.map((changeset) => ({
-      changeset,
-      owner: "chat" as const,
-    }));
-  }
-
-  // Older hosts don't advertise the Working Set, so it doesn't tell their catalogues apart either.
-  const sessionChangesets = allSessionChangesets.filter(
-    (changeset) => changeset.changeKind !== ChangesetKind.WorkingSet,
-  );
-  const sessionChangeset = sessionChangesets.find(
-    (changeset) => changeset.changeKind === ChangesetKind.Session,
-  );
-  if (chatChangesets === undefined) {
-    const legacyChangesets = sessionChangesets.filter(
-      (changeset) => changeset.changeKind !== ChangesetKind.Session,
-    );
-    if (legacyChangesets.length === 0) {
-      return undefined;
+    chatUri: URI,
+    chatChangesets: readonly Changeset[] | undefined,
+    allSessionChangesets: readonly Changeset[] | undefined,
+    defaultChatUri: URI | undefined
+): readonly { readonly changeset: Changeset; readonly owner: 'chat' | 'session' }[] | undefined {
+    if (allSessionChangesets === undefined) {
+        return chatChangesets?.map((changeset) => ({ changeset, owner: 'chat' as const }));
     }
-    // Older hosts compute per-turn changes from session-keyed checkpoints, so
-    // peer chats share the session's Turn and Compare entries; its Branch and
-    // Uncommitted entries describe the session folder only.
-    const isDefaultChat = chatUri === defaultChatUri;
-    const changesets = isDefaultChat
-      ? sessionChangesets
-      : sessionChangesets.filter(
-          (changeset) =>
-            changeset.changeKind === ChangesetKind.Session ||
-            changeset.changeKind === ChangesetKind.Turn ||
-            changeset.changeKind === ChangesetKind.Compare,
-        );
-    return changesets.map((changeset) => ({
-      changeset,
-      owner: "session" as const,
-    }));
-  }
 
-  const resolved: { changeset: Changeset; owner: "chat" | "session" }[] =
-    chatChangesets.map((changeset) => ({ changeset, owner: "chat" as const }));
-  if (
-    sessionChangeset &&
-    !chatChangesets.some(
-      (changeset) => changeset.changeKind === ChangesetKind.Session,
-    )
-  ) {
-    const turnIndex = resolved.findIndex(
-      ({ changeset }) => changeset.changeKind === ChangesetKind.Turn,
+    // Older hosts don't advertise the Working Set, so it doesn't tell their catalogues apart either.
+    const sessionChangesets = allSessionChangesets.filter(
+        (changeset) => changeset.changeKind !== ChangesetKind.WorkingSet
     );
-    resolved.splice(turnIndex < 0 ? resolved.length : turnIndex, 0, {
-      changeset: sessionChangeset,
-      owner: "session",
-    });
-  }
-  return resolved;
+    const sessionChangeset = sessionChangesets.find((changeset) => changeset.changeKind === ChangesetKind.Session);
+    if (chatChangesets === undefined) {
+        const legacyChangesets = sessionChangesets.filter(
+            (changeset) => changeset.changeKind !== ChangesetKind.Session
+        );
+        if (legacyChangesets.length === 0) {
+            return undefined;
+        }
+        // Older hosts compute per-turn changes from session-keyed checkpoints, so
+        // peer chats share the session's Turn and Compare entries; its Branch and
+        // Uncommitted entries describe the session folder only.
+        const isDefaultChat = chatUri === defaultChatUri;
+        const changesets = isDefaultChat
+            ? sessionChangesets
+            : sessionChangesets.filter(
+                  (changeset) =>
+                      changeset.changeKind === ChangesetKind.Session ||
+                      changeset.changeKind === ChangesetKind.Turn ||
+                      changeset.changeKind === ChangesetKind.Compare
+              );
+        return changesets.map((changeset) => ({ changeset, owner: 'session' as const }));
+    }
+
+    const resolved: { changeset: Changeset; owner: 'chat' | 'session' }[] = chatChangesets.map((changeset) => ({
+        changeset,
+        owner: 'chat' as const
+    }));
+    if (sessionChangeset && !chatChangesets.some((changeset) => changeset.changeKind === ChangesetKind.Session)) {
+        const turnIndex = resolved.findIndex(({ changeset }) => changeset.changeKind === ChangesetKind.Turn);
+        resolved.splice(turnIndex < 0 ? resolved.length : turnIndex, 0, {
+            changeset: sessionChangeset,
+            owner: 'session'
+        });
+    }
+    return resolved;
 }
 
 /** Changeset kinds that can represent a session's default changes view. */
 export type DefaultChangesetKind =
-  | typeof ChangesetKind.Branch
-  | typeof ChangesetKind.Uncommitted
-  | typeof ChangesetKind.Session;
+    typeof ChangesetKind.Branch | typeof ChangesetKind.Uncommitted | typeof ChangesetKind.Session;
 
 /** Selects the configured default changeset, falling back to the first catalogue entry. */
-export function selectDefaultChangeset<T extends Pick<Changeset, "changeKind">>(
-  changesets: readonly T[] | undefined,
-  defaultKind: DefaultChangesetKind = ChangesetKind.Branch,
+export function selectDefaultChangeset<T extends Pick<Changeset, 'changeKind'>>(
+    changesets: readonly T[] | undefined,
+    defaultKind: DefaultChangesetKind = ChangesetKind.Branch
 ): T | undefined {
-  return (
-    changesets?.find((changeset) => changeset.changeKind === defaultKind) ??
-    changesets?.[0]
-  );
+    return changesets?.find((changeset) => changeset.changeKind === defaultKind) ?? changesets?.[0];
 }
 
 /** RFC 3986 scheme prefix, e.g. the `ahp-session:` in `ahp-session:/abc`. */
 const URI_SCHEME_PREFIX = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
 
-const AHP_FOLDER_CHANGESET_SCHEME = "ahp-folder-changeset";
-const AHP_FOLDER_CHANGESET_AUTHORITY = "scope";
+const AHP_FOLDER_CHANGESET_SCHEME = 'ahp-folder-changeset';
+const AHP_FOLDER_CHANGESET_AUTHORITY = 'scope';
 
 /**
  * Resolve a {@link Changeset.uriTemplate} from a session's catalogue into a
@@ -286,90 +233,73 @@ const AHP_FOLDER_CHANGESET_AUTHORITY = "scope";
  * (`changeset/branch`); used verbatim that addresses the client's own
  * filesystem. Templates that already carry a scheme are returned unchanged.
  */
-export function resolveChangesetUriTemplate(
-  sessionUri: URI,
-  uriTemplate: string,
-): string {
-  if (URI_SCHEME_PREFIX.test(uriTemplate)) {
-    return uriTemplate;
-  }
-  return `${sessionUri.replace(/\/+$/, "")}/${uriTemplate.replace(/^\/+/, "")}`;
+export function resolveChangesetUriTemplate(sessionUri: URI, uriTemplate: string): string {
+    if (URI_SCHEME_PREFIX.test(uriTemplate)) {
+        return uriTemplate;
+    }
+    return `${sessionUri.replace(/\/+$/, '')}/${uriTemplate.replace(/^\/+/, '')}`;
 }
 
 export function buildBranchChangesetUri(sessionUri: URI): URI {
-  return `${sessionUri}${CHANGESET_PATH_SEGMENT}${BRANCH_CHANGESET_ID}`;
+    return `${sessionUri}${CHANGESET_PATH_SEGMENT}${BRANCH_CHANGESET_ID}`;
 }
 
 /** Builds the session-scoped owner URI for one effective folder/worktree scope. */
-export function buildFolderChangesetOwnerUri(
-  sessionUri: URI,
-  scopeId: string,
-): URI {
-  if (!scopeId || scopeId.includes("/")) {
-    throw new Error(
-      `buildFolderChangesetOwnerUri: scopeId must be non-empty and not contain '/' (got ${JSON.stringify(scopeId)})`,
-    );
-  }
-  const encodedSession = encodeBase64(
-    VSBuffer.fromString(sessionUri),
-    false,
-    true,
-  );
-  return `${AHP_FOLDER_CHANGESET_SCHEME}://${AHP_FOLDER_CHANGESET_AUTHORITY}/${encodedSession}/${scopeId}`;
+export function buildFolderChangesetOwnerUri(sessionUri: URI, scopeId: string): URI {
+    if (!scopeId || scopeId.includes('/')) {
+        throw new Error(
+            `buildFolderChangesetOwnerUri: scopeId must be non-empty and not contain '/' (got ${JSON.stringify(scopeId)})`
+        );
+    }
+    const encodedSession = encodeBase64(VSBuffer.fromString(sessionUri), false, true);
+    return `${AHP_FOLDER_CHANGESET_SCHEME}://${AHP_FOLDER_CHANGESET_AUTHORITY}/${encodedSession}/${scopeId}`;
 }
 
 /** Parses a folder changeset owner URI into its containing session and opaque scope id. */
-export function parseFolderChangesetOwnerUri(
-  ownerUri: URI,
-): { sessionUri: URI; scopeId: string } | undefined {
-  let parsed: ResourceURI;
-  try {
-    parsed = ResourceURI.parse(ownerUri);
-  } catch {
-    return undefined;
-  }
-  if (
-    parsed.scheme !== AHP_FOLDER_CHANGESET_SCHEME ||
-    parsed.authority !== AHP_FOLDER_CHANGESET_AUTHORITY
-  ) {
-    return undefined;
-  }
-  const [encodedSession, scopeId, ...extra] = parsed.path
-    .replace(/^\//, "")
-    .split("/");
-  if (!encodedSession || !scopeId || extra.length > 0) {
-    return undefined;
-  }
-  try {
-    return { sessionUri: decodeBase64(encodedSession).toString(), scopeId };
-  } catch {
-    return undefined;
-  }
+export function parseFolderChangesetOwnerUri(ownerUri: URI): { sessionUri: URI; scopeId: string } | undefined {
+    let parsed: ResourceURI;
+    try {
+        parsed = ResourceURI.parse(ownerUri);
+    } catch {
+        return undefined;
+    }
+    if (parsed.scheme !== AHP_FOLDER_CHANGESET_SCHEME || parsed.authority !== AHP_FOLDER_CHANGESET_AUTHORITY) {
+        return undefined;
+    }
+    const [encodedSession, scopeId, ...extra] = parsed.path.replace(/^\//, '').split('/');
+    if (!encodedSession || !scopeId || extra.length > 0) {
+        return undefined;
+    }
+    try {
+        return { sessionUri: decodeBase64(encodedSession).toString(), scopeId };
+    } catch {
+        return undefined;
+    }
 }
 
 /** Returns the subscribable URI for the session-wide changeset. */
 export function buildSessionChangesetUri(sessionUri: URI): URI {
-  return `${sessionUri}${CHANGESET_PATH_SEGMENT}${SESSION_CHANGESET_ID}`;
+    return `${sessionUri}${CHANGESET_PATH_SEGMENT}${SESSION_CHANGESET_ID}`;
 }
 
 /** Returns the subscribable URI for the working-set changeset of a session or chat. */
 export function buildWorkingSetChangesetUri(ownerUri: URI): URI {
-  return `${ownerUri}${CHANGESET_PATH_SEGMENT}${WORKING_SET_CHANGESET_ID}`;
+    return `${ownerUri}${CHANGESET_PATH_SEGMENT}${WORKING_SET_CHANGESET_ID}`;
 }
 
 /** Returns the subscribable URI for the uncommitted-changes changeset. */
 export function buildUncommittedChangesetUri(sessionUri: URI): URI {
-  return `${sessionUri}${CHANGESET_PATH_SEGMENT}${UNCOMMITTED_CHANGESET_ID}`;
+    return `${sessionUri}${CHANGESET_PATH_SEGMENT}${UNCOMMITTED_CHANGESET_ID}`;
 }
 
 /** Returns the catalogue entry of the uncommitted-changes changeset of a session, chat or folder scope. */
 export function buildUncommittedChangeset(ownerUri: URI): Changeset {
-  return {
-    label: uncommittedChangesetLabel(),
-    description: uncommittedChangesetDescription(),
-    uriTemplate: buildUncommittedChangesetUri(ownerUri),
-    changeKind: ChangesetKind.Uncommitted,
-  };
+    return {
+        label: uncommittedChangesetLabel(),
+        description: uncommittedChangesetDescription(),
+        uriTemplate: buildUncommittedChangesetUri(ownerUri),
+        changeKind: ChangesetKind.Uncommitted
+    };
 }
 
 /**
@@ -378,17 +308,17 @@ export function buildUncommittedChangeset(ownerUri: URI): Changeset {
  * subscribable URI via {@link buildTurnChangesetUri}.
  */
 export function buildTurnChangesetUriTemplate(chatUri: URI): URI {
-  return `${chatUri}${CHANGESET_PATH_SEGMENT}${TURN_CHANGESET_PREFIX}${TURN_TEMPLATE_VARIABLE}`;
+    return `${chatUri}${CHANGESET_PATH_SEGMENT}${TURN_CHANGESET_PREFIX}${TURN_TEMPLATE_VARIABLE}`;
 }
 
 /** Returns the subscribable URI for the per-turn changeset of `turnId`. */
 export function buildTurnChangesetUri(chatUri: URI, turnId: string): URI {
-  if (!turnId || turnId.includes("/")) {
-    throw new Error(
-      `buildTurnChangesetUri: turnId must be non-empty and not contain '/' (got ${JSON.stringify(turnId)})`,
-    );
-  }
-  return `${chatUri}${CHANGESET_PATH_SEGMENT}${TURN_CHANGESET_PREFIX}${turnId}`;
+    if (!turnId || turnId.includes('/')) {
+        throw new Error(
+            `buildTurnChangesetUri: turnId must be non-empty and not contain '/' (got ${JSON.stringify(turnId)})`
+        );
+    }
+    return `${chatUri}${CHANGESET_PATH_SEGMENT}${TURN_CHANGESET_PREFIX}${turnId}`;
 }
 
 /**
@@ -398,7 +328,7 @@ export function buildTurnChangesetUri(chatUri: URI, turnId: string): URI {
  * {@link buildCompareTurnsChangesetUri}.
  */
 export function buildCompareTurnsChangesetUriTemplate(sessionUri: URI): URI {
-  return `${sessionUri}${CHANGESET_PATH_SEGMENT}${COMPARE_CHANGESET_PREFIX}${COMPARE_ORIGINAL_TEMPLATE_VARIABLE}/${COMPARE_MODIFIED_TEMPLATE_VARIABLE}`;
+    return `${sessionUri}${CHANGESET_PATH_SEGMENT}${COMPARE_CHANGESET_PREFIX}${COMPARE_ORIGINAL_TEMPLATE_VARIABLE}/${COMPARE_MODIFIED_TEMPLATE_VARIABLE}`;
 }
 
 /**
@@ -406,22 +336,18 @@ export function buildCompareTurnsChangesetUriTemplate(sessionUri: URI): URI {
  * `originalTurnId` (the "from" endpoint) and `modifiedTurnId` (the "to"
  * endpoint). Diff direction is `originalTurnId → modifiedTurnId`.
  */
-export function buildCompareTurnsChangesetUri(
-  sessionUri: URI,
-  originalTurnId: string,
-  modifiedTurnId: string,
-): URI {
-  if (!originalTurnId || originalTurnId.includes("/")) {
-    throw new Error(
-      `buildCompareTurnsChangesetUri: originalTurnId must be non-empty and not contain '/' (got ${JSON.stringify(originalTurnId)})`,
-    );
-  }
-  if (!modifiedTurnId || modifiedTurnId.includes("/")) {
-    throw new Error(
-      `buildCompareTurnsChangesetUri: modifiedTurnId must be non-empty and not contain '/' (got ${JSON.stringify(modifiedTurnId)})`,
-    );
-  }
-  return `${sessionUri}${CHANGESET_PATH_SEGMENT}${COMPARE_CHANGESET_PREFIX}${originalTurnId}/${modifiedTurnId}`;
+export function buildCompareTurnsChangesetUri(sessionUri: URI, originalTurnId: string, modifiedTurnId: string): URI {
+    if (!originalTurnId || originalTurnId.includes('/')) {
+        throw new Error(
+            `buildCompareTurnsChangesetUri: originalTurnId must be non-empty and not contain '/' (got ${JSON.stringify(originalTurnId)})`
+        );
+    }
+    if (!modifiedTurnId || modifiedTurnId.includes('/')) {
+        throw new Error(
+            `buildCompareTurnsChangesetUri: modifiedTurnId must be non-empty and not contain '/' (got ${JSON.stringify(modifiedTurnId)})`
+        );
+    }
+    return `${sessionUri}${CHANGESET_PATH_SEGMENT}${COMPARE_CHANGESET_PREFIX}${originalTurnId}/${modifiedTurnId}`;
 }
 
 /**
@@ -430,183 +356,138 @@ export function buildCompareTurnsChangesetUri(
  * shapes have dedicated builders (e.g. {@link buildTurnChangesetUri}).
  */
 export function buildChangesetUri(sessionUri: URI, changesetId: string): URI {
-  if (!changesetId) {
-    throw new Error("buildChangesetUri: changesetId must be non-empty");
-  }
-  if (changesetId.includes("/")) {
-    throw new Error(
-      `buildChangesetUri: changesetId must not contain '/' (got ${JSON.stringify(changesetId)})`,
-    );
-  }
-  return `${sessionUri}${CHANGESET_PATH_SEGMENT}${changesetId}`;
+    if (!changesetId) {
+        throw new Error('buildChangesetUri: changesetId must be non-empty');
+    }
+    if (changesetId.includes('/')) {
+        throw new Error(`buildChangesetUri: changesetId must not contain '/' (got ${JSON.stringify(changesetId)})`);
+    }
+    return `${sessionUri}${CHANGESET_PATH_SEGMENT}${changesetId}`;
 }
 
 interface IChangesetAddress {
-  readonly ownerUri: URI;
-  readonly sessionUri: URI | undefined;
-  readonly changesetId: string;
+    readonly ownerUri: URI;
+    readonly sessionUri: URI | undefined;
+    readonly changesetId: string;
 }
 
 type ParsedChangesetUri = IChangesetAddress &
-  (
-    | {
-        readonly kind: typeof ChangesetKind.Turn;
-        readonly sessionUri: undefined;
-        readonly turnId: string;
-      }
-    | {
-        readonly kind: typeof ChangesetKind.Compare;
-        readonly originalTurnId: string;
-        readonly modifiedTurnId: string;
-      }
-    | {
-        readonly kind: Exclude<
-          ChangesetKind,
-          typeof ChangesetKind.Turn | typeof ChangesetKind.Compare
-        >;
-      }
-  );
+    (
+        | { readonly kind: typeof ChangesetKind.Turn; readonly sessionUri: undefined; readonly turnId: string }
+        | {
+              readonly kind: typeof ChangesetKind.Compare;
+              readonly originalTurnId: string;
+              readonly modifiedTurnId: string;
+          }
+        | { readonly kind: Exclude<ChangesetKind, typeof ChangesetKind.Turn | typeof ChangesetKind.Compare> }
+    );
 
 /** Whether the URI is in the changeset namespace, even if it is not a valid changeset. */
 export function hasChangesetPath(uri: URI): boolean {
-  return uri.includes(CHANGESET_PATH_SEGMENT);
+    return uri.includes(CHANGESET_PATH_SEGMENT);
 }
 
 /** Parses a changeset URI. For a turn, `ownerUri` is always a chat URI. */
 export function parseChangesetUri(uri: URI): ParsedChangesetUri | undefined {
-  const idx = uri.lastIndexOf(CHANGESET_PATH_SEGMENT);
-  if (idx < 0) {
-    return undefined;
-  }
-  const changesetId = uri.slice(idx + CHANGESET_PATH_SEGMENT.length);
-  if (!changesetId) {
-    return undefined;
-  }
-  const ownerUri = uri.slice(0, idx);
-  if (changesetId.startsWith(TURN_CHANGESET_PREFIX)) {
-    const turnId = changesetId.slice(TURN_CHANGESET_PREFIX.length);
-    if (
-      !turnId ||
-      turnId.includes("/") ||
-      turnId === TURN_TEMPLATE_VARIABLE ||
-      !isAhpChatChannel(ownerUri) ||
-      ResourceURI.parse(ownerUri).path.length <= 1
-    ) {
-      return undefined;
+    const idx = uri.lastIndexOf(CHANGESET_PATH_SEGMENT);
+    if (idx < 0) {
+        return undefined;
     }
-    return {
-      ownerUri,
-      sessionUri: undefined,
-      changesetId,
-      kind: ChangesetKind.Turn,
-      turnId,
-    };
-  }
-  const sessionUri =
-    parseFolderChangesetOwnerUri(ownerUri)?.sessionUri ??
-    (isAhpChatChannel(ownerUri) ? undefined : ownerUri);
-  if (changesetId === BRANCH_CHANGESET_ID) {
-    return { ownerUri, sessionUri, changesetId, kind: ChangesetKind.Branch };
-  }
-  if (changesetId === UNCOMMITTED_CHANGESET_ID) {
-    return {
-      ownerUri,
-      sessionUri,
-      changesetId,
-      kind: ChangesetKind.Uncommitted,
-    };
-  }
-  if (changesetId === SESSION_CHANGESET_ID) {
-    return { ownerUri, sessionUri, changesetId, kind: ChangesetKind.Session };
-  }
-  if (changesetId === WORKING_SET_CHANGESET_ID) {
-    return {
-      ownerUri,
-      sessionUri,
-      changesetId,
-      kind: ChangesetKind.WorkingSet,
-    };
-  }
-  if (changesetId.startsWith(COMPARE_CHANGESET_PREFIX)) {
-    const tail = changesetId.slice(COMPARE_CHANGESET_PREFIX.length);
-    const parts = tail.split("/");
-    // Reject anything that isn't exactly `<originalTurnId>/<modifiedTurnId>`,
-    // and reject unexpanded template variables on either side.
-    if (parts.length !== 2) {
-      return undefined;
+    const changesetId = uri.slice(idx + CHANGESET_PATH_SEGMENT.length);
+    if (!changesetId) {
+        return undefined;
     }
-    const [originalTurnId, modifiedTurnId] = parts;
-    if (
-      !originalTurnId ||
-      !modifiedTurnId ||
-      originalTurnId === COMPARE_ORIGINAL_TEMPLATE_VARIABLE ||
-      modifiedTurnId === COMPARE_MODIFIED_TEMPLATE_VARIABLE
-    ) {
-      return undefined;
+    const ownerUri = uri.slice(0, idx);
+    if (changesetId.startsWith(TURN_CHANGESET_PREFIX)) {
+        const turnId = changesetId.slice(TURN_CHANGESET_PREFIX.length);
+        if (
+            !turnId ||
+            turnId.includes('/') ||
+            turnId === TURN_TEMPLATE_VARIABLE ||
+            !isAhpChatChannel(ownerUri) ||
+            ResourceURI.parse(ownerUri).path.length <= 1
+        ) {
+            return undefined;
+        }
+        return { ownerUri, sessionUri: undefined, changesetId, kind: ChangesetKind.Turn, turnId };
     }
-    return {
-      ownerUri,
-      sessionUri,
-      changesetId,
-      kind: ChangesetKind.Compare,
-      originalTurnId,
-      modifiedTurnId,
-    };
-  }
-  if (changesetId.includes("/")) {
-    return undefined;
-  }
-  return { ownerUri, sessionUri, changesetId, kind: ChangesetKind.Unknown };
+    const sessionUri =
+        parseFolderChangesetOwnerUri(ownerUri)?.sessionUri ?? (isAhpChatChannel(ownerUri) ? undefined : ownerUri);
+    if (changesetId === BRANCH_CHANGESET_ID) {
+        return { ownerUri, sessionUri, changesetId, kind: ChangesetKind.Branch };
+    }
+    if (changesetId === UNCOMMITTED_CHANGESET_ID) {
+        return { ownerUri, sessionUri, changesetId, kind: ChangesetKind.Uncommitted };
+    }
+    if (changesetId === SESSION_CHANGESET_ID) {
+        return { ownerUri, sessionUri, changesetId, kind: ChangesetKind.Session };
+    }
+    if (changesetId === WORKING_SET_CHANGESET_ID) {
+        return { ownerUri, sessionUri, changesetId, kind: ChangesetKind.WorkingSet };
+    }
+    if (changesetId.startsWith(COMPARE_CHANGESET_PREFIX)) {
+        const tail = changesetId.slice(COMPARE_CHANGESET_PREFIX.length);
+        const parts = tail.split('/');
+        // Reject anything that isn't exactly `<originalTurnId>/<modifiedTurnId>`,
+        // and reject unexpanded template variables on either side.
+        if (parts.length !== 2) {
+            return undefined;
+        }
+        const [originalTurnId, modifiedTurnId] = parts;
+        if (
+            !originalTurnId ||
+            !modifiedTurnId ||
+            originalTurnId === COMPARE_ORIGINAL_TEMPLATE_VARIABLE ||
+            modifiedTurnId === COMPARE_MODIFIED_TEMPLATE_VARIABLE
+        ) {
+            return undefined;
+        }
+        return { ownerUri, sessionUri, changesetId, kind: ChangesetKind.Compare, originalTurnId, modifiedTurnId };
+    }
+    if (changesetId.includes('/')) {
+        return undefined;
+    }
+    return { ownerUri, sessionUri, changesetId, kind: ChangesetKind.Unknown };
 }
 
 /** The session containing a parsed changeset's owner, resolving a chat owner through its recorded owner. */
 export function changesetSession(
-  parsed: { readonly ownerUri: URI; readonly sessionUri: URI | undefined },
-  getChatOwner: (chat: URI) => URI | undefined,
+    parsed: { readonly ownerUri: URI; readonly sessionUri: URI | undefined },
+    getChatOwner: (chat: URI) => URI | undefined
 ): URI | undefined {
-  return parsed.sessionUri ?? getChatOwner(parsed.ownerUri);
+    return parsed.sessionUri ?? getChatOwner(parsed.ownerUri);
 }
 
 /** Returns `true` iff `uri` looks like a changeset URI we recognise. */
 export function isChangesetUri(uri: URI): boolean {
-  return parseChangesetUri(uri) !== undefined;
+    return parseChangesetUri(uri) !== undefined;
 }
 
 /** Returns `true` iff `uri` is the session-wide changeset URI. */
 export function isSessionChangesetUri(uri: URI): boolean {
-  return parseChangesetUri(uri)?.kind === ChangesetKind.Session;
+    return parseChangesetUri(uri)?.kind === ChangesetKind.Session;
 }
 
 /** Returns `true` iff `uri` is the uncommitted-changes changeset URI. */
 export function isUncommittedChangesetUri(uri: URI): boolean {
-  return parseChangesetUri(uri)?.kind === ChangesetKind.Uncommitted;
+    return parseChangesetUri(uri)?.kind === ChangesetKind.Uncommitted;
 }
 
 /** Returns the chat URI and turn id when `uri` is a per-turn changeset URI. */
-export function parseTurnChangesetUri(
-  uri: URI,
-): { chatUri: URI; turnId: string } | undefined {
-  const parsed = parseChangesetUri(uri);
-  return parsed?.kind === ChangesetKind.Turn
-    ? { chatUri: parsed.ownerUri, turnId: parsed.turnId }
-    : undefined;
+export function parseTurnChangesetUri(uri: URI): { chatUri: URI; turnId: string } | undefined {
+    const parsed = parseChangesetUri(uri);
+    return parsed?.kind === ChangesetKind.Turn ? { chatUri: parsed.ownerUri, turnId: parsed.turnId } : undefined;
 }
 
 /** Returns the parsed turn ids when `uri` is a compare-turns changeset URI. */
 export function parseCompareTurnsChangesetUri(
-  uri: URI,
-):
-  | { ownerUri: URI; originalTurnId: string; modifiedTurnId: string }
-  | undefined {
-  const parsed = parseChangesetUri(uri);
-  if (parsed?.kind !== ChangesetKind.Compare) {
-    return undefined;
-  }
-  return {
-    ownerUri: parsed.ownerUri,
-    originalTurnId: parsed.originalTurnId,
-    modifiedTurnId: parsed.modifiedTurnId,
-  };
+    uri: URI
+): { ownerUri: URI; originalTurnId: string; modifiedTurnId: string } | undefined {
+    const parsed = parseChangesetUri(uri);
+    if (parsed?.kind !== ChangesetKind.Compare) {
+        return undefined;
+    }
+    return { ownerUri: parsed.ownerUri, originalTurnId: parsed.originalTurnId, modifiedTurnId: parsed.modifiedTurnId };
 }
 
 /**
@@ -640,169 +521,148 @@ export function parseCompareTurnsChangesetUri(
  * `branchChangesetBaseBranch` is resolved by the host using the same precedence as the branch diff.
  */
 export function buildDefaultChangesetCatalog(
-  ownerUri: URI,
-  isDefaultChat: boolean,
-  workspaceless: boolean,
-  state?: ISessionWithDefaultChat,
-  branchChangesetOwnerUri: URI = ownerUri,
-  resolveAgentMergeOwner?: (
-    folderKey: string,
-    recordedChat: URI | undefined,
-  ) => URI | undefined,
-  branchChangesetBaseBranch?: string,
-  hasNestedRepositories = false,
+    ownerUri: URI,
+    isDefaultChat: boolean,
+    workspaceless: boolean,
+    state?: ISessionWithDefaultChat,
+    branchChangesetOwnerUri: URI = ownerUri,
+    resolveAgentMergeOwner?: (folderKey: string, recordedChat: URI | undefined) => URI | undefined,
+    branchChangesetBaseBranch?: string,
+    hasNestedRepositories = false
 ): Changeset[] {
-  // Session that failed to create
-  if (!state || state.lifecycle === SessionLifecycle.Failed) {
-    return [];
-  }
-
-  if (!isAhpChatChannel(ownerUri.toString())) {
-    if (state.lifecycle === SessionLifecycle.Creating || workspaceless) {
-      return [];
+    // Session that failed to create
+    if (!state || state.lifecycle === SessionLifecycle.Failed) {
+        return [];
     }
+
+    if (!isAhpChatChannel(ownerUri.toString())) {
+        if (state.lifecycle === SessionLifecycle.Creating || workspaceless) {
+            return [];
+        }
+        return [
+            {
+                label: sessionChangesetLabel(),
+                description: sessionChangesetDescription(),
+                uriTemplate: buildSessionChangesetUri(ownerUri),
+                changeKind: ChangesetKind.Session
+            },
+            {
+                label: workingSetChangesetLabel(),
+                description: workingSetChangesetDescription(),
+                uriTemplate: buildWorkingSetChangesetUri(ownerUri),
+                changeKind: ChangesetKind.WorkingSet
+            }
+        ];
+    }
+
+    // New Session
+    if (state.lifecycle === SessionLifecycle.Creating) {
+        if (workspaceless) {
+            // Quick chat
+            return [];
+        }
+
+        // Uncommitted changes
+        return [buildUncommittedChangeset(ownerUri)];
+    }
+
+    const gitState = readSessionGitState(state._meta);
+    const agentMergeChangeset = shouldAdvertiseAgentMergeChangeset(
+        ownerUri,
+        state,
+        isDefaultChat,
+        resolveAgentMergeOwner
+    )
+        ? ([
+              {
+                  label: agentMergeChangesetLabel(),
+                  description: agentMergeChangesetDescription(),
+                  uriTemplate: buildCompareTurnsChangesetUriTemplate(ownerUri),
+                  changeKind: AGENT_MERGE_CHANGESET_ID
+              }
+          ] satisfies Changeset[])
+        : [];
+    const chatSessionChangeset =
+        !isDefaultChat && !workspaceless
+            ? ([
+                  {
+                      label: sessionChangesetLabel(),
+                      description: sessionChangesetDescription(),
+                      uriTemplate: buildSessionChangesetUri(ownerUri),
+                      changeKind: ChangesetKind.Session
+                  }
+              ] satisfies Changeset[])
+            : [];
+
+    if (!gitState) {
+        // No git repository, or only repositories inside its folders
+        return [
+            ...chatSessionChangeset,
+            {
+                label: thisTurnChangesetLabel(),
+                description: thisTurnChangesetDescription(),
+                uriTemplate: buildTurnChangesetUriTemplate(ownerUri),
+                changeKind: ChangesetKind.Turn
+            },
+            ...(hasNestedRepositories ? [buildUncommittedChangeset(ownerUri)] : []),
+            ...agentMergeChangeset
+        ] satisfies Changeset[];
+    }
+
     return [
-      {
-        label: sessionChangesetLabel(),
-        description: sessionChangesetDescription(),
-        uriTemplate: buildSessionChangesetUri(ownerUri),
-        changeKind: ChangesetKind.Session,
-      },
-      {
-        label: workingSetChangesetLabel(),
-        description: workingSetChangesetDescription(),
-        uriTemplate: buildWorkingSetChangesetUri(ownerUri),
-        changeKind: ChangesetKind.WorkingSet,
-      },
-    ];
-  }
-
-  // New Session
-  if (state.lifecycle === SessionLifecycle.Creating) {
-    if (workspaceless) {
-      // Quick chat
-      return [];
-    }
-
-    // Uncommitted changes
-    return [buildUncommittedChangeset(ownerUri)];
-  }
-
-  const gitState = readSessionGitState(state._meta);
-  const agentMergeChangeset = shouldAdvertiseAgentMergeChangeset(
-    ownerUri,
-    state,
-    isDefaultChat,
-    resolveAgentMergeOwner,
-  )
-    ? ([
         {
-          label: agentMergeChangesetLabel(),
-          description: agentMergeChangesetDescription(),
-          uriTemplate: buildCompareTurnsChangesetUriTemplate(ownerUri),
-          changeKind: AGENT_MERGE_CHANGESET_ID,
+            label: branchChangesetLabel(),
+            description: formatBranchChangesetDescription(gitState.branchName, branchChangesetBaseBranch),
+            uriTemplate: buildBranchChangesetUri(branchChangesetOwnerUri),
+            changeKind: ChangesetKind.Branch,
+            capabilities: { review: {} }
         },
-      ] satisfies Changeset[])
-    : [];
-  const chatSessionChangeset =
-    !isDefaultChat && !workspaceless
-      ? ([
-          {
-            label: sessionChangesetLabel(),
-            description: sessionChangesetDescription(),
-            uriTemplate: buildSessionChangesetUri(ownerUri),
-            changeKind: ChangesetKind.Session,
-          },
-        ] satisfies Changeset[])
-      : [];
-
-  if (!gitState) {
-    // No git repository, or only repositories inside its folders
-    return [
-      ...chatSessionChangeset,
-      {
-        label: thisTurnChangesetLabel(),
-        description: thisTurnChangesetDescription(),
-        uriTemplate: buildTurnChangesetUriTemplate(ownerUri),
-        changeKind: ChangesetKind.Turn,
-      },
-      ...(hasNestedRepositories ? [buildUncommittedChangeset(ownerUri)] : []),
-      ...agentMergeChangeset,
+        buildUncommittedChangeset(ownerUri),
+        ...chatSessionChangeset,
+        {
+            label: thisTurnChangesetLabel(),
+            description: thisTurnChangesetDescription(),
+            uriTemplate: buildTurnChangesetUriTemplate(ownerUri),
+            changeKind: ChangesetKind.Turn
+        },
+        {
+            label: compareTurnsChangesetLabel(),
+            description: compareTurnsChangesetDescription(),
+            uriTemplate: buildCompareTurnsChangesetUriTemplate(ownerUri),
+            changeKind: ChangesetKind.Compare
+        },
+        ...agentMergeChangeset
     ] satisfies Changeset[];
-  }
-
-  return [
-    {
-      label: branchChangesetLabel(),
-      description: formatBranchChangesetDescription(
-        gitState.branchName,
-        branchChangesetBaseBranch,
-      ),
-      uriTemplate: buildBranchChangesetUri(branchChangesetOwnerUri),
-      changeKind: ChangesetKind.Branch,
-      capabilities: { review: {} },
-    },
-    buildUncommittedChangeset(ownerUri),
-    ...chatSessionChangeset,
-    {
-      label: thisTurnChangesetLabel(),
-      description: thisTurnChangesetDescription(),
-      uriTemplate: buildTurnChangesetUriTemplate(ownerUri),
-      changeKind: ChangesetKind.Turn,
-    },
-    {
-      label: compareTurnsChangesetLabel(),
-      description: compareTurnsChangesetDescription(),
-      uriTemplate: buildCompareTurnsChangesetUriTemplate(ownerUri),
-      changeKind: ChangesetKind.Compare,
-    },
-    ...agentMergeChangeset,
-  ] satisfies Changeset[];
 }
 
 function shouldAdvertiseAgentMergeChangeset(
-  ownerUri: URI,
-  state: ISessionWithDefaultChat,
-  isDefaultChat: boolean,
-  resolveAgentMergeOwner:
-    | ((folderKey: string, recordedChat: URI | undefined) => URI | undefined)
-    | undefined,
+    ownerUri: URI,
+    state: ISessionWithDefaultChat,
+    isDefaultChat: boolean,
+    resolveAgentMergeOwner: ((folderKey: string, recordedChat: URI | undefined) => URI | undefined) | undefined
 ): boolean {
-  const folderKey = state.workingDirectories?.[0]
-    ? getWorkingDirectoryKey(state.workingDirectories[0])
-    : undefined;
-  if (!isDefaultChat && folderKey === undefined) {
-    return false;
-  }
-  const sessionFolderKey = isDefaultChat ? folderKey : undefined;
-  const folderState = readAgentMergeFolderState(
-    state.config?.values,
-    folderKey,
-    sessionFolderKey,
-  );
-  const ownsEnabledFolder =
-    folderState?.enabled === true &&
-    (folderKey === undefined ||
-      !resolveAgentMergeOwner ||
-      resolveAgentMergeOwner(folderKey, folderState.chat) === ownerUri);
-  if (
-    ownsEnabledFolder ||
-    state.changesets?.some(
-      (changeset) => changeset.changeKind === AGENT_MERGE_CHANGESET_ID,
-    )
-  ) {
-    return true;
-  }
+    const folderKey = state.workingDirectories?.[0] ? getWorkingDirectoryKey(state.workingDirectories[0]) : undefined;
+    if (!isDefaultChat && folderKey === undefined) {
+        return false;
+    }
+    const sessionFolderKey = isDefaultChat ? folderKey : undefined;
+    const folderState = readAgentMergeFolderState(state.config?.values, folderKey, sessionFolderKey);
+    const ownsEnabledFolder =
+        folderState?.enabled === true &&
+        (folderKey === undefined ||
+            !resolveAgentMergeOwner ||
+            resolveAgentMergeOwner(folderKey, folderState.chat) === ownerUri);
+    if (ownsEnabledFolder || state.changesets?.some((changeset) => changeset.changeKind === AGENT_MERGE_CHANGESET_ID)) {
+        return true;
+    }
 
-  return state.turns.some(
-    (turn) =>
-      (turn.message.origin.kind === MessageKind.SystemNotification &&
-        isAgentMergeMessage(turn.message)) ||
-      turn.responseParts.some(
-        (part) =>
-          part.kind === ResponsePartKind.SystemNotification &&
-          readAgentSystemNotificationMeta(part).kind ===
-            AgentSystemNotificationKind.AgentMergeEnabled,
-      ),
-  );
+    return state.turns.some(
+        (turn) =>
+            (turn.message.origin.kind === MessageKind.SystemNotification && isAgentMergeMessage(turn.message)) ||
+            turn.responseParts.some(
+                (part) =>
+                    part.kind === ResponsePartKind.SystemNotification &&
+                    readAgentSystemNotificationMeta(part).kind === AgentSystemNotificationKind.AgentMergeEnabled
+            )
+    );
 }

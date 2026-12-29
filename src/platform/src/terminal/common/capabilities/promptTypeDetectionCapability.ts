@@ -3,31 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from "@vswork/core/common/event.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import {
-  IPromptTypeDetectionCapability,
-  TerminalCapability,
-} from "./capabilities.js";
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
-export class PromptTypeDetectionCapability
-  extends Disposable
-  implements IPromptTypeDetectionCapability
-{
-  readonly type = TerminalCapability.PromptTypeDetection;
+import { IPromptTypeDetectionCapability, TerminalCapability } from './capabilities.js';
 
-  private _promptType: string | undefined;
-  get promptType(): string | undefined {
-    return this._promptType;
-  }
+export class PromptTypeDetectionCapability extends Disposable implements IPromptTypeDetectionCapability {
+    readonly type = TerminalCapability.PromptTypeDetection;
 
-  private readonly _onPromptTypeChanged = this._register(
-    new Emitter<string | undefined>(),
-  );
-  readonly onPromptTypeChanged = this._onPromptTypeChanged.event;
+    private _promptType: string | undefined;
+    get promptType(): string | undefined {
+        return this._promptType;
+    }
 
-  setPromptType(value: string): void {
-    this._promptType = value;
-    this._onPromptTypeChanged.fire(value);
-  }
+    private readonly _onPromptTypeChanged = this._register(new Emitter<string | undefined>());
+    readonly onPromptTypeChanged = this._onPromptTypeChanged.event;
+
+    setPromptType(value: string): void {
+        this._promptType = value;
+        this._onPromptTypeChanged.fire(value);
+    }
 }
