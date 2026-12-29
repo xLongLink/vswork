@@ -1841,8 +1841,9 @@ export class PluginMarketplaceService
         const definitionUri = joinPath(repoDir, defPath);
         try {
           const contents = await this._fileService.readFile(definitionUri);
-          return parseJSONC(contents.value.toString()) as
-            IMarketplaceJson | undefined;
+          return parseJSONC<IMarketplaceJson | undefined>(
+            contents.value.toString(),
+          );
         } catch (error) {
           if (!(
             error instanceof Error &&

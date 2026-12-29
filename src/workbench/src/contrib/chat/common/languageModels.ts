@@ -3385,7 +3385,7 @@ export class LanguageModelsService implements ILanguageModelsService {
           this._quickInputService.createQuickPick(),
         );
         quickPick.title = `${groupName}: ${propertySchema.title ?? property}`;
-        quickPick.items = items.map((item: string) => ({ label: item }));
+        quickPick.items = items.map((item) => ({ label: String(item) }));
         quickPick.placeholder =
           this.getDescriptionPlaintext(propertySchema) ??
           localize("selectValue", "Select value for {0}", property);
