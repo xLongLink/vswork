@@ -120,7 +120,7 @@ export function validateArtifactOptions(
 }
 
 // Integration text reaches agent instructions, so it stays on one line without control characters.
-const controlCharacters = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
+const controlCharacters = /[\p{Cc}\u2028\u2029]/u;
 
 /** A single line of plain text, short enough for compact surfaces and agent guidance. */
 export function isArtifactIntegrationLabel(value: unknown): value is string {
@@ -210,7 +210,7 @@ export function isArtifactAutomationOption(
     Array.isArray(value.choices) &&
     value.choices.length > 0 &&
     value.choices.every(
-      (choice) =>
+      (choice: unknown): choice is { value: string } =>
         isRecord(choice) &&
         typeof choice.value === "string" &&
         typeof choice.label === "string" &&

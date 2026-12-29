@@ -138,7 +138,7 @@ suite("PlaywrightTab", () => {
 
     const result = await tab
       .safeRunAgainstPage(() => Promise.resolve("clicked"))
-      .catch((error) => error.name);
+      .catch((error: Error) => error.name);
 
     assert.deepStrictEqual(
       {

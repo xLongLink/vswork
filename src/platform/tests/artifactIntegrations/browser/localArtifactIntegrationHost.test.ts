@@ -225,7 +225,8 @@ suite("Local artifact integration host", () => {
             `vscode-artifact-integrations:${scope}`,
           );
           request.onsuccess = () => resolve();
-          request.onerror = () => reject(request.error);
+          request.onerror = () =>
+            reject(request.error ?? new Error("IndexedDB request failed"));
         });
       }
     });

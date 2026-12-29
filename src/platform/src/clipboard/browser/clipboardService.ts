@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isSafari, isWebkitWebView } from "@vswork/core/browser/browser.js";
 import {
   $,
@@ -170,7 +170,7 @@ export class BrowserClipboardService
               err.name !== "NotAllowedError" ||
               !currentWritePromise.isRejected
             ) {
-              this.logService.error(err);
+              this.logService.error(toError(err));
             }
           }),
         );
@@ -224,7 +224,7 @@ export class BrowserClipboardService
       this.logService.trace("before navigator.clipboard.writeText");
       return await getActiveWindow().navigator.clipboard.writeText(text);
     } catch (error) {
-      console.error(error);
+      console.error(toError(error));
     }
 
     // Fallback to textarea and execCommand solution
@@ -282,7 +282,7 @@ export class BrowserClipboardService
       );
       return readText;
     } catch (error) {
-      console.error(error);
+      console.error(toError(error));
     }
 
     return "";

@@ -15,7 +15,7 @@ import { IRemoteService } from "./services.js";
 export const IMainProcessService =
   createDecorator<IMainProcessService>("mainProcessService");
 
-export interface IMainProcessService extends IRemoteService {}
+export type IMainProcessService = IRemoteService;
 
 /**
  * An implementation of `IMainProcessService` that leverages `IPCServer`.

@@ -175,7 +175,9 @@ export class MultiSelectDropdown extends Disposable {
           }
           const label = [
             item.label,
-            item.description,
+            typeof item.description === "string"
+              ? item.description
+              : item.description?.value,
             options.sections.find((section) =>
               section.items.includes(item.item!),
             )?.label,

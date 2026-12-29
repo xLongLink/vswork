@@ -676,7 +676,9 @@ export async function extractNodeData(
         computedStyle += "\n\n/* CSS variables */\n" + varLines.join("\n");
       }
     }
-  } catch {}
+  } catch {
+    // Computed styles are best-effort.
+  }
 
   return {
     outerHTML,

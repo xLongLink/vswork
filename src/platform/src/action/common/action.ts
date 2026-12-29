@@ -6,7 +6,6 @@
 import { URI, UriDto } from "@vswork/core/common/uri.js";
 import { ContextKeyExpression } from "../../contextkey/common/contextkey.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
-import { Categories } from "./actionCommonCategories.js";
 import { ICommandMetadata } from "../../commands/common/commands.js";
 
 export interface ILocalizedString {
@@ -84,7 +83,7 @@ export interface ICommandAction {
    * - when searching for commands in the Command Palette
    */
   metadata?: ICommandMetadata;
-  category?: keyof typeof Categories | ILocalizedString | string;
+  category?: ILocalizedString | string;
   tooltip?: string | ILocalizedString;
   icon?: Icon;
   source?: ICommandActionSource;

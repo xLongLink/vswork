@@ -23,11 +23,11 @@ export interface IFolderBackupInfo extends IBaseBackupInfo {
 export function isFolderBackupInfo(
   curr: IWorkspaceBackupInfo | IFolderBackupInfo,
 ): curr is IFolderBackupInfo {
-  return curr?.hasOwnProperty("folderUri");
+  return curr != null && Object.hasOwn(curr, "folderUri");
 }
 
 export function isWorkspaceBackupInfo(
   curr: IWorkspaceBackupInfo | IFolderBackupInfo,
 ): curr is IWorkspaceBackupInfo {
-  return curr?.hasOwnProperty("workspace");
+  return curr != null && Object.hasOwn(curr, "workspace");
 }

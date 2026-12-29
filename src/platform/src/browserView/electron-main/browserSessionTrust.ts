@@ -263,7 +263,7 @@ export class BrowserSessionTrust implements IBrowserSessionTrust {
     const now = Date.now();
     let pruned = false;
     try {
-      const all: PersistedTrustData = JSON.parse(raw);
+      const all = JSON.parse(raw) as PersistedTrustData;
       const certs = all[this._session.id]?.trustedCerts;
       if (certs) {
         for (const { host, fingerprint, expiresAt } of certs) {
@@ -305,7 +305,7 @@ export class BrowserSessionTrust implements IBrowserSessionTrust {
     try {
       const raw = storage.get(STORAGE_KEY, StorageScope.APPLICATION);
       if (raw) {
-        all = JSON.parse(raw);
+        all = JSON.parse(raw) as PersistedTrustData;
       }
     } catch {
       // Overwrite corrupt data

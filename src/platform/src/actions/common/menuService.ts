@@ -136,9 +136,9 @@ class PersistedMenuHideState implements IDisposable {
         StorageScope.PROFILE,
         "{}",
       );
-      this._data = JSON.parse(raw);
+      this._data = JSON.parse(raw) as typeof this._data;
     } catch {
-      this._data = Object.create(null);
+      this._data = Object.create(null) as typeof this._data;
     }
 
     this._disposables.add(
@@ -154,7 +154,7 @@ class PersistedMenuHideState implements IDisposable {
               StorageScope.PROFILE,
               "{}",
             );
-            this._data = JSON.parse(raw);
+            this._data = JSON.parse(raw) as typeof this._data;
           } catch (err) {
             console.log("FAILED to read storage after UPDATE", err);
           }
@@ -229,7 +229,7 @@ class PersistedMenuHideState implements IDisposable {
   reset(menus?: MenuId[]): void {
     if (menus === undefined) {
       // reset all
-      this._data = Object.create(null);
+      this._data = Object.create(null) as typeof this._data;
       this._persist();
     } else {
       // reset only for a specific menu
@@ -457,10 +457,9 @@ class MenuInfoSnapshot {
       if (this._collectContextKeysForSubmenus) {
         // recursively collect context keys from submenus so that this
         // menu fires events when context key changes affect submenus
-        MenuRegistry.getMenuItems(item.submenu).forEach(
-          this._collectContextKeysAndSubmenuIds,
-          this,
-        );
+        for (const child of MenuRegistry.getMenuItems(item.submenu)) {
+          this._collectContextKeysAndSubmenuIds(child);
+        }
 
         this._allMenuIds.add(item.submenu);
       }
@@ -521,6 +520,7 @@ class MenuInfo extends MenuInfoSnapshot {
   }
 
   static compareMenuItems(
+    this: void,
     a: IMenuItem | ISubmenuItem,
     b: IMenuItem | ISubmenuItem,
   ): number {

@@ -33,7 +33,7 @@ export interface ISerializedBrowserHistoryEntry {
  * on-disk shape; the split exists so future in-memory-only fields can be
  * added here without changing the wire format.
  */
-export interface IBrowserHistoryEntry extends ISerializedBrowserHistoryEntry {}
+export type IBrowserHistoryEntry = ISerializedBrowserHistoryEntry;
 
 export interface IBrowserHistoryUpdate {
   /** URL may be updated e.g. during a redirect or in-page navigation. */

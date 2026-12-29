@@ -132,7 +132,7 @@ export function parseArtifactIntegrationState(
   }
   const bindings = value.bindings;
   // Runs persisted before they recorded their integration take it from their binding.
-  const runs: unknown[] = value.runs.map((run) =>
+  const runs: unknown[] = value.runs.map((run: unknown) =>
     isRecord(run) && run.integrationId === undefined
       ? {
           ...run,

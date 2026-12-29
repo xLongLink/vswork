@@ -23,7 +23,7 @@ import {
   extUriIgnorePathCase,
   type IExtUri,
 } from "@vswork/core/common/resources.js";
-import { hasKey } from "@vswork/core/common/types.js";
+import { hasKey, isArrayOf } from "@vswork/core/common/types.js";
 import { isUUID } from "@vswork/core/common/uuid.js";
 import { URI as ResourceURI } from "@vswork/core/common/uri.js";
 import { getPullRequestUrlKey } from "../../../github/common/githubUrls.js";
@@ -2630,7 +2630,7 @@ export function parseSessionCreationReference(
   }
   try {
     return readSessionCreationReference({
-      [SESSION_META_CREATED_BY_SESSION_KEY]: JSON.parse(value),
+      [SESSION_META_CREATED_BY_SESSION_KEY]: JSON.parse(value) as unknown,
     });
   } catch {
     return undefined;
@@ -2837,8 +2837,11 @@ export function readSessionScratchFolders(
 ): readonly string[] {
   const value = meta?.[SessionScratchFoldersMetaKey];
   if (
-    !Array.isArray(value) ||
-    !value.every((folder) => typeof folder === "string" && folder.length > 0)
+    !isArrayOf(
+      value,
+      (folder): folder is string =>
+        typeof folder === "string" && folder.length > 0,
+    )
   ) {
     return [];
   }

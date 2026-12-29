@@ -102,11 +102,7 @@ export class PlaywrightChannel
     }
 
     const methodArgs = Array.isArray(arg) ? arg : [];
-    let res = target.apply(instance, methodArgs);
-    if (!(res instanceof Promise)) {
-      res = Promise.resolve(res);
-    }
-    return res;
+    return Promise.resolve(target.apply(instance, methodArgs) as T);
   }
 }
 

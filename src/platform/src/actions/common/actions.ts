@@ -47,7 +47,7 @@ export interface IMenuItem {
    * Menu item is hidden if this expression returns false.
    */
   when?: ContextKeyExpression;
-  group?: "navigation" | string;
+  group?: string;
   order?: number;
   isHiddenByDefault?: boolean;
 }
@@ -59,7 +59,7 @@ export interface ISubmenuItem {
   when?: ContextKeyExpression;
   /** Submenu item is checked if this expression returns true. */
   toggled?: ContextKeyExpression;
-  group?: "navigation" | string;
+  group?: string;
   order?: number;
   isSelection?: boolean;
   /**
@@ -717,7 +717,10 @@ class MenuRegistryChangeEvent {
     return value;
   }
 
-  static merge(events: IMenuRegistryChangeEvent[]): IMenuRegistryChangeEvent {
+  static merge(
+    this: void,
+    events: IMenuRegistryChangeEvent[],
+  ): IMenuRegistryChangeEvent {
     const ids = new Set<MenuId>();
     for (const item of events) {
       if (item instanceof MenuRegistryChangeEvent) {

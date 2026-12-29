@@ -691,7 +691,7 @@ export class BrowserViewMainService
           electronOptions,
         );
       },
-      (v, params) => this.showContextMenu(v, params),
+      (v, params) => void this.showContextMenu(v, params),
       options,
     );
     this.browserViews.set(id, view);

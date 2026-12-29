@@ -108,11 +108,11 @@ export const CommandsRegistry: ICommandRegistry =
       }
 
       // add argument validation if rich command metadata is provided
-      if (idOrCommand.metadata && Array.isArray(idOrCommand.metadata.args)) {
-        const constraints: Array<TypeConstraint | undefined> = [];
-        for (const arg of idOrCommand.metadata.args) {
-          constraints.push(arg.constraint);
-        }
+      const args = idOrCommand.metadata?.args;
+      if (Array.isArray(args)) {
+        const constraints = args.map(
+          (arg: { constraint?: TypeConstraint }) => arg.constraint,
+        );
         const actualHandler = idOrCommand.handler;
         idOrCommand.handler = function (accessor, ...args: unknown[]) {
           validateConstraints(args, constraints);

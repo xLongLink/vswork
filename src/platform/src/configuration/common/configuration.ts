@@ -317,7 +317,7 @@ export function toValuesTree(
   properties: IStringDictionary<unknown>,
   conflictReporter: (message: string) => void,
 ): IStringDictionary<unknown> {
-  const root = Object.create(null);
+  const root = Object.create(null) as IStringDictionary<unknown>;
 
   for (const key in properties) {
     if (Object.hasOwn(properties, key)) {
@@ -386,10 +386,7 @@ export function removeFromValueTree(
   doRemoveFromValueTree(valueTree, segments);
 }
 
-function doRemoveFromValueTree(
-  valueTree: IStringDictionary<unknown> | unknown,
-  segments: string[],
-): void {
+function doRemoveFromValueTree(valueTree: unknown, segments: string[]): void {
   if (!valueTree) {
     return;
   }

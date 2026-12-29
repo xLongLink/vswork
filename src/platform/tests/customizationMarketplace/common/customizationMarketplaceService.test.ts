@@ -585,7 +585,7 @@ suite("CustomizationMarketplaceService", () => {
     for (const changedSources of [
       [...sources].reverse(),
       sources.slice(1),
-      [...sources, { id: "third", query: sources[0].query }],
+      [...sources, { id: "third", query: sources[0].query.bind(sources[0]) }],
     ]) {
       await assert.rejects(
         new CustomizationMarketplaceService(changedSources).query(

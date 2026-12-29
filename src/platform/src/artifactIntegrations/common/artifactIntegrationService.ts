@@ -1636,7 +1636,9 @@ class ArtifactBinding extends Disposable {
   async requestAuthentication(
     modelLifetime: CancellationToken,
   ): Promise<ArtifactAuthenticationRequest | undefined> {
-    const { getAuthenticationRequest, signIn } = this.registration;
+    const getAuthenticationRequest =
+      this.registration.getAuthenticationRequest?.bind(this.registration);
+    const signIn = this.registration.signIn?.bind(this.registration);
     const canContinue = () => {
       const session = this.sessionState.get();
       return (

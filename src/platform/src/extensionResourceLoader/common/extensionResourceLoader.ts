@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { isWeb } from "@vswork/core/common/platform.js";
 import { format2 } from "@vswork/core/common/strings.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -121,7 +122,7 @@ export abstract class AbstractExtensionResourceLoaderService
         ),
       );
     } catch (error) {
-      this._logService.error(error);
+      this._logService.error(toError(error));
     }
   }
 

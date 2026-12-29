@@ -493,7 +493,7 @@ suite("Artifact Integration Protocol", () => {
     );
     reference.dispose();
     assert.deepStrictEqual(
-      { counts: f.counts(), loadMore: details.loadMore },
+      { counts: f.counts(), loadMore: details.loadMore?.bind(details) },
       { counts: { references: 1, detailReferences: 1 }, loadMore: undefined },
     );
     details.dispose();

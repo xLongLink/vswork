@@ -91,6 +91,10 @@ export function isArtifactActionAvailability(value: unknown): boolean {
   );
 }
 
+function hasUniqueIds(items: readonly { id: string }[]): boolean {
+  return new Set(items.map((item) => item.id)).size === items.length;
+}
+
 export function isArtifactContributionView(
   value: unknown,
 ): value is ArtifactContributionView {
@@ -110,8 +114,7 @@ export function isArtifactContributionView(
       (section) =>
         isRecord(section) && strings(section, "id") && isPart(section),
     ) &&
-    new Set(value.sections.map((section) => section.id)).size ===
-      value.sections.length &&
+    hasUniqueIds(value.sections) &&
     (value.lists === undefined ||
       (Array.isArray(value.lists) &&
         value.lists.every(
@@ -120,8 +123,7 @@ export function isArtifactContributionView(
             strings(list, "id", "label", "detailsId") &&
             (list.icon === undefined || isArtifactIcon(list.icon)),
         ) &&
-        new Set(value.lists.map((list) => list.id)).size ===
-          value.lists.length)) &&
+        hasUniqueIds(value.lists))) &&
     Array.isArray(value.stateActions) &&
     Array.isArray(value.generalActions) &&
     [value.stateActions, value.generalActions].every((actions) =>
@@ -138,12 +140,7 @@ export function isArtifactContributionView(
               ))),
       ),
     ) &&
-    new Set(
-      [...value.stateActions, ...value.generalActions].map(
-        (action) => action.id,
-      ),
-    ).size ===
-      value.stateActions.length + value.generalActions.length &&
+    hasUniqueIds(value.stateActions.concat(value.generalActions)) &&
     Array.isArray(value.automationAvailability) &&
     value.automationAvailability.every(
       (option) =>
@@ -155,8 +152,7 @@ export function isArtifactContributionView(
         (option.enablement === undefined ||
           isArtifactActionAvailability(option.enablement)),
     ) &&
-    new Set(value.automationAvailability.map((option) => option.id)).size ===
-      value.automationAvailability.length
+    hasUniqueIds(value.automationAvailability)
   );
 }
 
@@ -241,7 +237,7 @@ export function isArtifactDetails(value: unknown): value is ArtifactDetails {
           (isUniqueStringList(item.actions) &&
             item.actions.every((action) => itemActions.has(action)))),
     ) &&
-    new Set(value.items.map((item) => item.id)).size === value.items.length
+    hasUniqueIds(value.items)
   );
 }
 

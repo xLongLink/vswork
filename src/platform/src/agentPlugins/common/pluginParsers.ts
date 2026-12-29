@@ -71,8 +71,8 @@ export interface IParsedHookCommand {
   readonly sourceUri?: URI;
 }
 
-export namespace IParsedHookCommand {
-  export function isEquals(
+export const IParsedHookCommand = {
+  isEquals(
     a: IParsedHookCommand | undefined,
     b: IParsedHookCommand | undefined,
   ): boolean {
@@ -92,8 +92,8 @@ export namespace IParsedHookCommand {
       a.timeout === b.timeout &&
       isURLEquals(a.sourceUri, b.sourceUri)
     );
-  }
-}
+  },
+};
 
 /** A group of hooks for a single lifecycle event. */
 export interface IParsedHookGroup {
@@ -958,7 +958,7 @@ function interpolateHookCommandRoot(
     typeof value === "string"
       ? value.replaceAll(root.token, fsPath)
       : undefined,
-  ) as Record<string, unknown>;
+  );
   for (const field of [
     "command",
     "windows",
@@ -1413,7 +1413,7 @@ export function interpolateHookPluginRoot(
 export async function readJsonFile(
   uri: URI,
   fileService: IFileService,
-): Promise<unknown | undefined> {
+): Promise<unknown> {
   try {
     const fileContents = await fileService.readFile(uri);
     return parseJSONC(fileContents.value.toString());

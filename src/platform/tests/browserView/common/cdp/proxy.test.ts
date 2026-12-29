@@ -38,9 +38,9 @@ class TestConnection extends Disposable implements ICDPConnection {
     super();
   }
 
-  async sendCommand(method: string, params: unknown = {}): Promise<unknown> {
+  sendCommand(method: string, params: unknown = {}): Promise<unknown> {
     this.commands.push({ method, params });
-    return { forwarded: method };
+    return Promise.resolve({ forwarded: method });
   }
 
   fireEvent(method: string, params: unknown, sessionId?: string): void {

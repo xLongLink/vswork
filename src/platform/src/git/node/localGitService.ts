@@ -6,7 +6,7 @@
 import { asPromise } from "@vswork/core/common/async.js";
 import * as cp from "child_process";
 import { rm } from "fs/promises";
-import { CancellationError } from "@vswork/core/common/errors.js";
+import { CancellationError, toError } from "@vswork/core/common/errors.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { localize } from "@vswork/core/nls.js";
 import { ILogService } from "../../log/common/log.js";
@@ -90,7 +90,7 @@ export class LocalGitService implements ILocalGitService {
             if (options?.logErrors !== false) {
               this._logGitError(args, err);
             }
-            reject(err);
+            reject(toError(gitError));
             return;
           }
           resolve(stdout);
@@ -221,6 +221,7 @@ export class LocalGitService implements ILocalGitService {
               "Failed to prepare and clean up the plugin repository at '{0}'.",
               targetPath,
             ),
+            { cause: cleanupError },
           );
         }
         throw error;
@@ -256,9 +257,8 @@ export class LocalGitService implements ILocalGitService {
         throw err;
       }
 
-      const error = err as { message?: string };
       this._logService.warn(
-        `[LocalGitService] Fast-forward pull failed for ${repoPath}: ${error?.message ?? String(err)}. Retrying after fetch.`,
+        `[LocalGitService] Fast-forward pull failed for ${repoPath}: ${err.message}. Retrying after fetch.`,
       );
       await this._exec(operationId, ["fetch", "--prune"], repoPath, options);
 

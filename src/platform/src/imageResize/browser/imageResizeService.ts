@@ -81,7 +81,10 @@ export class ImageResizeService implements IImageResizeService {
               reader.onload = () => {
                 resolve(new Uint8Array(reader.result as ArrayBuffer));
               };
-              reader.onerror = (error) => reject(error);
+              reader.onerror = () =>
+                reject(
+                  reader.error ?? new Error("Failed to read resized image"),
+                );
               reader.readAsArrayBuffer(blob);
             } else {
               reject(new Error("Failed to create blob from canvas"));
@@ -93,7 +96,7 @@ export class ImageResizeService implements IImageResizeService {
       };
       img.onerror = (error) => {
         URL.revokeObjectURL(url);
-        reject(error);
+        reject(new Error("Failed to load image", { cause: error }));
       };
     });
   }

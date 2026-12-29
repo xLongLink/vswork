@@ -4302,7 +4302,7 @@ suite("ActionListWidget", () => {
     ]);
   });
 
-  test("mousedown on submenu remove toolbar keeps focus in the picker", async () => {
+  test("mousedown on submenu remove toolbar keeps focus in the picker", () => {
     const widget = createActionListWidget(disposables, {
       items: [
         {

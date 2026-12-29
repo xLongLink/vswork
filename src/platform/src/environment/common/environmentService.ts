@@ -470,7 +470,7 @@ export function parseDebugParams(
   let env: Record<string, string> | undefined;
   if (environmentString) {
     try {
-      env = JSON.parse(environmentString);
+      env = JSON.parse(environmentString) as Record<string, string>;
     } catch {
       // ignore
     }

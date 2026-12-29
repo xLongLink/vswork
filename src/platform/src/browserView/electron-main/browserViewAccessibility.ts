@@ -126,7 +126,9 @@ export function formatBrowserViewAccessibility(
               typeof property.value.value,
             ),
         )
-        .map((property) => `${property.name}=${property.value.value}`) ?? [];
+        .map(
+          (property) => `${property.name}=${String(property.value.value)}`,
+        ) ?? [];
     const line = `${role}: ${name.replace(/\s+/g, " ")}${states.length > 0 ? ` (${states.join(", ")})` : ""}`;
     if (length + line.length + 1 > maxLength) {
       truncated = true;

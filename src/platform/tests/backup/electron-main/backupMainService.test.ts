@@ -133,7 +133,10 @@ flakySuite("BackupMainService", () => {
     if (!data) {
       stateMainService.removeItem("backupWorkspaces");
     } else {
-      stateMainService.setItem("backupWorkspaces", JSON.parse(data));
+      stateMainService.setItem(
+        "backupWorkspaces",
+        JSON.parse(data) as ISerializedBackupWorkspaces,
+      );
     }
   }
 

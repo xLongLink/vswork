@@ -166,7 +166,7 @@ suite("ConfigurationModelParser", () => {
     >;
     assert.deepStrictEqual(
       {
-        prototype: Object.getPrototypeOf(raw),
+        prototype: Object.getPrototypeOf(raw) as unknown,
         fontSize: raw["editor.fontSize"],
         promotedFontSize:
           testObject.configurationModel.getValue("editor.fontSize"),
@@ -1443,7 +1443,9 @@ suite("ConfigurationModel", () => {
       new NullLogService(),
     );
     const add = new ConfigurationModel(
-      JSON.parse('{ "a": { "__proto__": { "pollutedByMerge": true } } }'),
+      JSON.parse(
+        '{ "a": { "__proto__": { "pollutedByMerge": true } } }',
+      ) as Record<string, unknown>,
       ["a.__proto__"],
       [],
       undefined,
@@ -1458,7 +1460,7 @@ suite("ConfigurationModel", () => {
           pollutedPrototype: (Object.prototype as Record<string, unknown>)
             .pollutedByMerge,
           pollutedObject: ({} as Record<string, unknown>).pollutedByMerge,
-          prototype: Object.getPrototypeOf(result.getValue("a")),
+          prototype: Object.getPrototypeOf(result.getValue("a")) as unknown,
           b: result.getValue("a.b"),
         },
         {
@@ -1489,7 +1491,7 @@ suite("ConfigurationModel", () => {
           identifiers: ["c"],
           contents: JSON.parse(
             '{ "a": { "__proto__": { "pollutedByOverrideMerge": true } } }',
-          ),
+          ) as Record<string, unknown>,
           keys: [],
         },
       ],
@@ -1528,7 +1530,7 @@ suite("ConfigurationModel", () => {
     const hostile = new ConfigurationModel(
       JSON.parse(
         '{ "__proto__": { "pollutedByChain": { "v": true } }, "a": { "__proto__": { "pollutedByChainNested": true } } }',
-      ),
+      ) as Record<string, unknown>,
       [],
       [],
       undefined,
@@ -1570,7 +1572,10 @@ suite("ConfigurationModel", () => {
 
   test("override does not set prototype from __proto__ contents", () => {
     const testObject = new ConfigurationModel(
-      JSON.parse('{ "__proto__": { "inherited": 1 }, "a": 1 }'),
+      JSON.parse('{ "__proto__": { "inherited": 1 }, "a": 1 }') as Record<
+        string,
+        unknown
+      >,
       [],
       [{ identifiers: ["c"], contents: { a: 2 }, keys: ["a"] }],
       undefined,
@@ -1581,7 +1586,7 @@ suite("ConfigurationModel", () => {
 
     assert.deepStrictEqual(
       {
-        prototype: Object.getPrototypeOf(override.contents),
+        prototype: Object.getPrototypeOf(override.contents) as unknown,
         inherited: (override.contents as Record<string, unknown>).inherited,
         a: override.getValue("a"),
       },

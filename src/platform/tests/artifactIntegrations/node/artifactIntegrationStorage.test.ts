@@ -115,7 +115,7 @@ suite("Artifact file storage", () => {
         assert.deepStrictEqual(
           {
             revision: ledger.state.get().revision,
-            stored: JSON.parse((await storage.read())!),
+            stored: JSON.parse((await storage.read())!) as unknown,
             restored: restored.state.get(),
             files: await fs.readdir(directory),
           },

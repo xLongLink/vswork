@@ -338,7 +338,7 @@ suite("PolicyConfiguration", () => {
 
     assert.deepStrictEqual(
       {
-        prototype: Object.getPrototypeOf(value),
+        prototype: Object.getPrototypeOf(value) as unknown,
         hasOwnProto: Object.hasOwn(value, "__proto__"),
         polluted: value.polluted,
       },

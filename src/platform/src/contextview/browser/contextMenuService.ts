@@ -93,20 +93,14 @@ export class ContextMenuService
   }
 }
 
-export namespace ContextMenuMenuDelegate {
-  function is(
-    thing: IContextMenuDelegate | IContextMenuMenuDelegate,
-  ): thing is IContextMenuMenuDelegate {
-    return thing && (<IContextMenuMenuDelegate>thing).menuId instanceof MenuId;
-  }
-
-  export function transform(
+export const ContextMenuMenuDelegate = {
+  transform(
     delegate: IContextMenuDelegate | IContextMenuMenuDelegate,
     menuService: IMenuService,
     globalContextKeyService: IContextKeyService,
   ): IContextMenuDelegate {
-    if (!is(delegate)) {
-      return delegate;
+    if (!("menuId" in delegate && delegate.menuId instanceof MenuId)) {
+      return delegate as IContextMenuDelegate;
     }
     const { menuId, menuActionOptions, contextKeyService } = delegate;
     return {
@@ -128,5 +122,5 @@ export namespace ContextMenuMenuDelegate {
         }
       },
     };
-  }
-}
+  },
+};

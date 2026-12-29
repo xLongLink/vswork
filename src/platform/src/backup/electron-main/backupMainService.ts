@@ -182,7 +182,7 @@ export class BackupMainService implements IBackupMainService {
         await Promises.rename(moveFromPath, backupPath, false /* no retry */);
       } catch (error) {
         this.logService.error(
-          `Backup: Could not move backup folder to new location: ${error.toString()}`,
+          `Backup: Could not move backup folder to new location: ${String(error)}`,
         );
       }
     }
@@ -340,7 +340,7 @@ export class BackupMainService implements IBackupMainService {
       await Promises.rm(backupPath, RimRafMode.MOVE);
     } catch (error) {
       this.logService.error(
-        `Backup: Could not delete stale backup: ${error.toString()}`,
+        `Backup: Could not delete stale backup: ${String(error)}`,
       );
     }
   }
@@ -386,7 +386,7 @@ export class BackupMainService implements IBackupMainService {
       );
     } catch (error) {
       this.logService.error(
-        `Backup: Could not rename backup folder: ${error.toString()}`,
+        `Backup: Could not rename backup folder: ${String(error)}`,
       );
       return false;
     }

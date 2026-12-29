@@ -58,7 +58,7 @@ export class CSSDevelopmentService implements ICSSDevelopmentService {
         {},
       );
 
-      process.stdout.on("data", (data) => {
+      process.stdout.on("data", (data: Buffer) => {
         chunks.push(data);
       });
       process.on("error", (err) => {

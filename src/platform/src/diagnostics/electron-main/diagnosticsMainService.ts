@@ -155,7 +155,7 @@ export class DiagnosticsMainService implements IDiagnosticsMainService {
       windows,
       pidToNames,
       screenReader: !!app.accessibilitySupportEnabled,
-      gpuFeatureStatus: app.getGPUFeatureStatus(),
+      gpuFeatureStatus: { ...app.getGPUFeatureStatus() },
       gpuLogMessages,
     };
   }

@@ -75,16 +75,16 @@ export class ConfigurationModel implements IConfigurationModel {
   get rawConfiguration(): ConfigurationModel {
     if (!this._rawConfiguration) {
       if (this._raw) {
-        const rawConfigurationModels = (
-          Array.isArray(this._raw) ? this._raw : [this._raw]
-        ).map((raw) => {
-          if (raw instanceof ConfigurationModel) {
-            return raw;
-          }
-          const parser = new ConfigurationModelParser("", this.logService);
-          parser.parseRaw(raw);
-          return parser.configurationModel;
-        });
+        const rawConfigurationModels = arrays
+          .asArray<IStringDictionary<unknown> | ConfigurationModel>(this._raw)
+          .map((raw) => {
+            if (raw instanceof ConfigurationModel) {
+              return raw;
+            }
+            const parser = new ConfigurationModelParser("", this.logService);
+            parser.parseRaw(raw);
+            return parser.configurationModel;
+          });
         this._rawConfiguration = rawConfigurationModels.reduce(
           (previous, current) =>
             current === previous ? current : previous.merge(current),
@@ -143,15 +143,16 @@ export class ConfigurationModel implements IConfigurationModel {
     section: string | undefined,
     overrideIdentifier?: string | null,
   ): InspectValue<V> {
-    const that = this;
+    const rawConfiguration = () => this.rawConfiguration;
+    const { logService } = this;
     return {
       get value() {
-        return freeze(that.rawConfiguration.getValue<V>(section));
+        return freeze(rawConfiguration().getValue<V>(section));
       },
       get override() {
         return overrideIdentifier
           ? freeze(
-              that.rawConfiguration.getOverrideValue<V>(
+              rawConfiguration().getOverrideValue<V>(
                 section,
                 overrideIdentifier,
               ),
@@ -161,10 +162,10 @@ export class ConfigurationModel implements IConfigurationModel {
       get merged() {
         return freeze(
           overrideIdentifier
-            ? that.rawConfiguration
+            ? rawConfiguration()
                 .override(overrideIdentifier)
                 .getValue<V>(section)
-            : that.rawConfiguration.getValue<V>(section),
+            : rawConfiguration().getValue<V>(section),
         );
       },
       get overrides() {
@@ -172,14 +173,14 @@ export class ConfigurationModel implements IConfigurationModel {
           readonly identifiers: string[];
           readonly value: V;
         }[] = [];
-        for (const { contents, identifiers, keys } of that.rawConfiguration
+        for (const { contents, identifiers, keys } of rawConfiguration()
           .overrides) {
           const value = new ConfigurationModel(
             contents,
             keys,
             [],
             undefined,
-            that.logService,
+            logService,
           ).getValue<V>(section);
           if (value !== undefined) {
             overrides.push({ identifiers, value });
@@ -236,19 +237,16 @@ export class ConfigurationModel implements IConfigurationModel {
     const contents = objects.deepClone(this.contents);
     const overrides = objects.deepClone(this.overrides);
     const keys = [...this.keys];
-    const raws = this._raw
-      ? Array.isArray(this._raw)
-        ? [...this._raw]
-        : [this._raw]
-      : [this];
-
+    const raws = [
+      ...arrays.asArray<IStringDictionary<unknown> | ConfigurationModel>(
+        this._raw ?? this,
+      ),
+    ];
     for (const other of others) {
       raws.push(
-        ...(other._raw
-          ? Array.isArray(other._raw)
-            ? other._raw
-            : [other._raw]
-          : [other]),
+        ...arrays.asArray<IStringDictionary<unknown> | ConfigurationModel>(
+          other._raw ?? other,
+        ),
       );
       if (other.isEmpty()) {
         continue;

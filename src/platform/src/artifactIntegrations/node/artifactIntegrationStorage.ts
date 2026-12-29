@@ -3,11 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { getErrorCode } from "@vswork/core/common/errors.js";
 import { promises as fs } from "fs";
 import { dirname } from "@vswork/core/common/path.js";
 import { isWindows } from "@vswork/core/common/platform.js";
 import { Schemas } from "@vswork/core/common/network.js";
-import { hasKey } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import {
@@ -37,12 +37,7 @@ export class FileArtifactIntegrationStorage implements IArtifactIntegrationStora
     try {
       return await this.fileSystem.readFile(this.resource.fsPath, "utf8");
     } catch (error) {
-      if (
-        error &&
-        typeof error === "object" &&
-        hasKey(error, { code: true }) &&
-        error.code === "ENOENT"
-      ) {
+      if (getErrorCode(error) === "ENOENT") {
         return undefined;
       }
       throw error;
@@ -83,15 +78,11 @@ export class FileArtifactIntegrationStorage implements IArtifactIntegrationStora
       try {
         await this.fileSystem.unlink(temporary);
       } catch (cleanupError) {
-        if (
-          !cleanupError ||
-          typeof cleanupError !== "object" ||
-          !hasKey(cleanupError, { code: true }) ||
-          cleanupError.code !== "ENOENT"
-        ) {
+        if (getErrorCode(cleanupError) !== "ENOENT") {
           throw new AggregateError(
             [error, cleanupError],
             "Artifact ledger write and temporary-file cleanup failed",
+            { cause: cleanupError },
           );
         }
       }

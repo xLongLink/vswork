@@ -56,7 +56,7 @@ export interface IDiagnosticInfo {
 }
 export interface SystemInfo extends IMachineInfo {
   processArgs: string;
-  gpuStatus: any;
+  gpuStatus: Record<string, string>;
   screenReader: string;
   remoteData: (IRemoteDiagnosticInfo | IRemoteDiagnosticError)[];
   load?: string;
@@ -129,7 +129,7 @@ export class NullDiagnosticsService implements IDiagnosticsService {
   ): Promise<SystemInfo> {
     return Promise.resolve({
       processArgs: "nullProcessArgs",
-      gpuStatus: "nullGpuStatus",
+      gpuStatus: {},
       screenReader: "nullScreenReader",
       remoteData: [],
       os: "nullOs",
@@ -180,6 +180,6 @@ export interface IMainProcessDiagnostics {
   readonly windows: IWindowDiagnostics[];
   readonly pidToNames: IProcessDiagnostics[];
   readonly screenReader: boolean;
-  readonly gpuFeatureStatus: any;
+  readonly gpuFeatureStatus: Record<string, string>;
   readonly gpuLogMessages: IGPULogMessage[];
 }

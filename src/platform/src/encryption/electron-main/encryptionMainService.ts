@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { asPromise } from "@vswork/core/common/async.js";
 import { safeStorage as safeStorageElectron, app } from "electron";
 import { isMacintosh, isWindows } from "@vswork/core/common/platform.js";
@@ -50,7 +51,7 @@ export class EncryptionMainService implements IEncryptionMainService {
         this.logService.trace("[EncryptionMainService] Encrypted value.");
         return result;
       } catch (e) {
-        this.logService.error(e);
+        this.logService.error(toError(e));
         throw e;
       }
     });
@@ -60,7 +61,7 @@ export class EncryptionMainService implements IEncryptionMainService {
     return asPromise(() => {
       let parsedValue: { data: string };
       try {
-        parsedValue = JSON.parse(value);
+        parsedValue = JSON.parse(value) as { data: string };
         if (!parsedValue.data) {
           throw new Error(
             `[EncryptionMainService] Invalid encrypted value: ${value}`,
@@ -73,7 +74,7 @@ export class EncryptionMainService implements IEncryptionMainService {
         this.logService.trace("[EncryptionMainService] Decrypted value.");
         return result;
       } catch (e) {
-        this.logService.error(e);
+        this.logService.error(toError(e));
         throw e;
       }
     });
@@ -111,7 +112,7 @@ export class EncryptionMainService implements IEncryptionMainService {
         );
         return Promise.resolve(result);
       } catch (e) {
-        this.logService.error(e);
+        this.logService.error(toError(e));
       }
     }
     return Promise.resolve(KnownStorageProvider.unknown);

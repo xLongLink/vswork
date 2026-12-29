@@ -274,7 +274,7 @@ export class DialogMainService implements IDialogMainService {
         this.productService,
       );
 
-      let result: electron.MessageBoxReturnValue | undefined = undefined;
+      let result: electron.MessageBoxReturnValue | undefined;
       if (window) {
         result = await electron.dialog.showMessageBox(window, options);
       } else {

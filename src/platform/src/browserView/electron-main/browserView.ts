@@ -1618,10 +1618,12 @@ export class BrowserView extends Disposable {
     }
     try {
       // Uses our preloaded contextBridge-exposed API.
-      return await this._view.webContents.executeJavaScriptInIsolatedWorld(
-        browserViewIsolatedWorldId,
-        [{ code: 'window.browserViewAPI?.getSelectedText?.() ?? ""' }],
-      );
+      const text: unknown =
+        await this._view.webContents.executeJavaScriptInIsolatedWorld(
+          browserViewIsolatedWorldId,
+          [{ code: 'window.browserViewAPI?.getSelectedText?.() ?? ""' }],
+        );
+      return typeof text === "string" ? text : "";
     } catch {
       return "";
     }

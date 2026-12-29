@@ -1125,7 +1125,7 @@ class ConfigurationRegistry
         }
 
         const excluded =
-          properties[key].hasOwnProperty("included") &&
+          Object.hasOwn(properties[key], "included") &&
           !properties[key].included;
         const policyName = properties[key].policy?.name;
         const policyReferenceName = properties[key].policyReference?.name;

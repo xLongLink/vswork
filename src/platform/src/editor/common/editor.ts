@@ -618,7 +618,7 @@ export interface ITextEditorOptions extends IEditorOptions {
   /**
    * Source of the call that caused the selection.
    */
-  selectionSource?: TextEditorSelectionSource | string;
+  selectionSource?: string;
 }
 
 export type ITextEditorChange = [

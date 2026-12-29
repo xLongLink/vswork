@@ -58,6 +58,7 @@ suite("ExtensionLockMainService", () => {
       log,
       /** Asks for the lock and logs how the request ends. */
       acquire(
+        this: void,
         windowId: number,
         requestId: string,
         extensionId = "publisher.extension",

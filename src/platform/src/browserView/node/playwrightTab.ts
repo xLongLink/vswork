@@ -191,7 +191,9 @@ export class PlaywrightTab {
     let uri: URI | undefined;
     try {
       uri = URI.parse(url);
-    } catch {}
+    } catch {
+      return undefined;
+    }
     if (uri && !this.agentNetworkFilterService.isUriAllowed(uri)) {
       return this.agentNetworkFilterService.formatError(uri);
     }

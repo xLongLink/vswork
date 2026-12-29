@@ -30,7 +30,8 @@ export class TestConfigurationService implements IConfigurationService {
     this.onDidChangeConfigurationEmitter.event;
 
   constructor(configuration?: Record<string, unknown>) {
-    this.configuration = configuration || Object.create(null);
+    this.configuration =
+      configuration || (Object.create(null) as Record<string, unknown>);
   }
 
   private configurationByRoot: TernarySearchTree<
@@ -78,7 +79,8 @@ export class TestConfigurationService implements IConfigurationService {
   ): Promise<void> {
     if (root) {
       const configForRoot =
-        this.configurationByRoot.get(root.fsPath) || Object.create(null);
+        this.configurationByRoot.get(root.fsPath) ||
+        (Object.create(null) as Record<string, unknown>);
       configForRoot[key] = value;
       this.configurationByRoot.set(root.fsPath, configForRoot);
     } else {
