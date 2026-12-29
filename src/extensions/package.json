@@ -12,7 +12,6 @@
     "check": "bun build/index.mts check",
     "test": "bun run --cwd ../.. test:integration --only-extension-host-tests",
     "lint": "bun run --cwd ../.. lint src/extensions",
-    "ci": "bun run --cwd ../.. transpile-client && bun run build && bun run --cwd ../.. electron && bun run test",
     "clean": "bun build/index.mts clean"
   },
   "dependencies": {

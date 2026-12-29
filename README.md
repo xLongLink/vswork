@@ -102,14 +102,12 @@ For a same-origin reverse proxy, leave `remote-authority` empty and add `?remote
 ### Work on a module
 
 Run `bun run --cwd src/editor test` to test the editor.
-Replace `editor` with the workspace name and `test` with `build`, `check`, `lint`, `clean`, or `ci`.
+Replace `editor` with the workspace name and `test` with `build`, `check`, `lint`, or `clean`.
 The [workspace resolver](src/core/build/layout.ts) follows production dependencies when staging bundles.
-The [CI selector](.github/scripts/affected.ts) follows dependencies in reverse to test affected consumers.
-Shared changes trigger all component workflows.
+Every pull request runs all component workflows.
 
-For Node and Electron workspaces, `ci` checks types and runs isolated Node tests.
-Run `bun run transpile-client` once before `bun run --cwd src/editor ci:electron`.
-The [component workflow](.github/workflows/component.yml) shares that assembly across selected Electron suites.
+Run `bun run transpile-client` once before `bun run --cwd src/editor test:electron`.
+The [build workflow](.github/workflows/build.yml) shares that assembly across Electron suites.
 Scheduled builds also verify native installers, Chromium tests, both server packages, and Docker.
 
 Run `bun run format:check` to verify formatting.

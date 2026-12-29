@@ -7,7 +7,6 @@
     "check": "cargo check --locked && bun build/build.ts --check",
     "test": "cargo test --locked && bun build/verify.ts",
     "lint": "cargo clippy --locked -- -D warnings",
-    "ci": "bun run lint && bun run test",
     "clean": "cargo clean && rm -rf dist"
   },
   "devDependencies": {
