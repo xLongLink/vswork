@@ -883,11 +883,13 @@ suite("MainThreadCustomEditors", () => {
 
   test("asks the extension again when a new editor opens a document that failed to open (#250622)", async () => {
     const customEditors = createCustomEditors({
-      createCustomDocument: async ({ attempt }) => {
-        if (attempt === 1) {
-          throw new Error("Could not open the document");
-        }
-        return { editable: false };
+      createCustomDocument: ({ attempt }) => {
+        return asPromise(() => {
+          if (attempt === 1) {
+            throw new Error("Could not open the document");
+          }
+          return { editable: false };
+        });
       },
     });
 
@@ -918,11 +920,13 @@ suite("MainThreadCustomEditors", () => {
 
   test("asks the extension again when retrying an editor whose document failed to open (#250622)", async () => {
     const customEditors = createCustomEditors({
-      createCustomDocument: async ({ attempt }) => {
-        if (attempt === 1) {
-          throw new Error("Could not open the document");
-        }
-        return { editable: false };
+      createCustomDocument: ({ attempt }) => {
+        return asPromise(() => {
+          if (attempt === 1) {
+            throw new Error("Could not open the document");
+          }
+          return { editable: false };
+        });
       },
     });
 
@@ -1002,11 +1006,13 @@ suite("MainThreadCustomEditors", () => {
     const originalResource = URI.file("/workspace/original.custom");
     const customEditors = createCustomEditors({
       capabilities: { supportsInlineDiff: true },
-      createCustomDocument: async ({ path, attempt }) => {
-        if (path === originalResource.path && attempt === 1) {
-          throw new Error("Could not open the original document");
-        }
-        return { editable: false };
+      createCustomDocument: ({ path, attempt }) => {
+        return asPromise(() => {
+          if (path === originalResource.path && attempt === 1) {
+            throw new Error("Could not open the original document");
+          }
+          return { editable: false };
+        });
       },
     });
 

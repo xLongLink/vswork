@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   Disposable,
@@ -46,42 +47,46 @@ export class MainThreadProfileContentHandlers
     this.proxy = context.getProxy(ExtHostContext.ExtHostProfileContentHandlers);
   }
 
-  async $registerProfileContentHandler(
+  $registerProfileContentHandler(
     id: string,
     name: string,
     description: string | undefined,
     extensionId: string,
   ): Promise<void> {
-    this.registeredHandlers.set(
-      id,
-      this.userDataProfileImportExportService.registerProfileContentHandler(
+    return asPromise(() => {
+      this.registeredHandlers.set(
         id,
-        {
-          name,
-          description,
-          extensionId,
-          saveProfile: async (
-            name: string,
-            content: string,
-            token: CancellationToken,
-          ) => {
-            const result = await this.proxy.$saveProfile(
-              id,
-              name,
-              content,
-              token,
-            );
-            return result ? revive<ISaveProfileResult>(result) : null;
+        this.userDataProfileImportExportService.registerProfileContentHandler(
+          id,
+          {
+            name,
+            description,
+            extensionId,
+            saveProfile: async (
+              name: string,
+              content: string,
+              token: CancellationToken,
+            ) => {
+              const result = await this.proxy.$saveProfile(
+                id,
+                name,
+                content,
+                token,
+              );
+              return result ? revive<ISaveProfileResult>(result) : null;
+            },
+            readProfile: async (uri: URI, token: CancellationToken) => {
+              return this.proxy.$readProfile(id, uri, token);
+            },
           },
-          readProfile: async (uri: URI, token: CancellationToken) => {
-            return this.proxy.$readProfile(id, uri, token);
-          },
-        },
-      ),
-    );
+        ),
+      );
+    });
   }
 
-  async $unregisterProfileContentHandler(id: string): Promise<void> {
-    this.registeredHandlers.deleteAndDispose(id);
+  $unregisterProfileContentHandler(id: string): Promise<void> {
+    return asPromise(() => {
+      this.registeredHandlers.deleteAndDispose(id);
+    });
   }
 }

@@ -56,7 +56,7 @@ suite("MainThreadTimeline", () => {
     const emitters: DisposableMap<
       string,
       Emitter<readonly URI[] | undefined>
-    > = Reflect.get(customer, "_providerEmitters");
+    > = customer["_providerEmitters"];
     // Cleanup the unfixed allocations after red assertions, without hiding their observed lifetime.
     store.add({
       dispose: () => {

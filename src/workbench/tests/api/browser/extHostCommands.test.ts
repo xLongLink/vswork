@@ -38,7 +38,7 @@ suite("ExtHostCommands", function () {
         }
       })(),
     );
-    commands.registerCommand(true, "foo", (): any => {}).dispose();
+    commands.registerCommand(true, "foo", () => {}).dispose();
     assert.strictEqual(lastUnregister!, "foo");
     assert.strictEqual(CommandsRegistry.getCommand("foo"), undefined);
   });
@@ -64,7 +64,7 @@ suite("ExtHostCommands", function () {
         }
       })(),
     );
-    const reg = commands.registerCommand(true, "foo", (): any => {});
+    const reg = commands.registerCommand(true, "foo", () => {});
     reg.dispose();
     reg.dispose();
     reg.dispose();
@@ -80,7 +80,7 @@ suite("ExtHostCommands", function () {
       }
       override $executeCommand<T>(
         id: string,
-        args: any[],
+        args: unknown[],
         retry: boolean,
       ): Promise<T | undefined> {
         return asPromise(() => {
@@ -91,7 +91,7 @@ suite("ExtHostCommands", function () {
             throw new Error("$executeCommand:retry");
           } else {
             assert.strictEqual(retry, false);
-            return <any>17;
+            return 17 as T;
           }
         });
       }
@@ -133,7 +133,7 @@ suite("ExtHostCommands", function () {
       })(),
     );
 
-    commands.registerCommand(true, "extCmd", (args: any): any => args);
+    commands.registerCommand(true, "extCmd", (args: unknown) => args);
 
     const result: unknown = await commands.executeCommand("extCmd", this);
     assert.strictEqual(result, this);

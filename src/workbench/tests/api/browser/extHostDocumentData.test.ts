@@ -51,18 +51,18 @@ suite("ExtHostDocumentData", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();
 
   test("readonly-ness", () => {
-    assert.throws(() => ((data as any).document.uri = null));
-    assert.throws(() => ((data as any).document.fileName = "foofile"));
-    assert.throws(() => ((data as any).document.isDirty = false));
-    assert.throws(() => ((data as any).document.isReadonly = true));
+    assert.throws(() => Object.assign(data.document, { uri: null }));
+    assert.throws(() => Object.assign(data.document, { fileName: "foofile" }));
+    assert.throws(() => Object.assign(data.document, { isDirty: false }));
+    assert.throws(() => Object.assign(data.document, { isReadonly: true }));
     assert.strictEqual(data.document.isReadonly, false);
     data._acceptIsReadonly(true);
     assert.strictEqual(data.document.isReadonly, true);
     data._acceptIsReadonly(false);
     assert.strictEqual(data.document.isReadonly, false);
-    assert.throws(() => ((data as any).document.isUntitled = false));
-    assert.throws(() => ((data as any).document.languageId = "dddd"));
-    assert.throws(() => ((data as any).document.lineCount = 9));
+    assert.throws(() => Object.assign(data.document, { isUntitled: false }));
+    assert.throws(() => Object.assign(data.document, { languageId: "dddd" }));
+    assert.throws(() => Object.assign(data.document, { lineCount: 9 }));
   });
 
   test("save, when disposed", function () {

@@ -48,6 +48,7 @@ import {
 } from "../common/extHost.protocol.js";
 import { INotebookService } from "../../contrib/notebook/common/notebookService.js";
 import {
+  asPromise,
   AsyncIterableEmitter,
   AsyncIterableProducer,
 } from "@vswork/core/common/async.js";
@@ -105,7 +106,10 @@ abstract class MainThreadKernel implements INotebookKernel {
   }
 
   update(data: Partial<INotebookKernelDto2>) {
-    const event: INotebookKernelChangeEvent = Object.create(null);
+    const event: INotebookKernelChangeEvent = Object.create(null) as Record<
+      string,
+      never
+    >;
     if (data.label !== undefined) {
       this.label = data.label;
       event.label = true;
@@ -203,15 +207,15 @@ export class MainThreadNotebookKernels implements MainThreadNotebookKernelsShape
 
     notebookEditorService
       .listNotebookEditors()
-      .forEach(this._onEditorAdd, this);
+      .forEach(this._onEditorAdd.bind(this));
     notebookEditorService.onDidAddNotebookEditor(
-      this._onEditorAdd,
-      this,
+      this._onEditorAdd.bind(this),
+      undefined,
       this._disposables,
     );
     notebookEditorService.onDidRemoveNotebookEditor(
-      this._onEditorRemove,
-      this,
+      this._onEditorRemove.bind(this),
+      undefined,
       this._disposables,
     );
 
@@ -283,40 +287,42 @@ export class MainThreadNotebookKernels implements MainThreadNotebookKernelsShape
     this._editors.deleteAndDispose(editor);
   }
 
-  async $postMessage(
+  $postMessage(
     handle: number,
     editorId: string | undefined,
     message: unknown,
   ): Promise<boolean> {
-    const tuple = this._kernels.get(handle);
-    if (!tuple) {
-      throw new Error("kernel already disposed");
-    }
-    const [kernel] = tuple;
-    let didSend = false;
-    for (const [editor] of this._editors) {
-      if (!editor.hasModel()) {
-        continue;
+    return asPromise(() => {
+      const tuple = this._kernels.get(handle);
+      if (!tuple) {
+        throw new Error("kernel already disposed");
       }
-      if (
-        this._notebookKernelService.getMatchingKernel(editor.textModel)
-          .selected !== kernel
-      ) {
-        // different kernel
-        continue;
+      const [kernel] = tuple;
+      let didSend = false;
+      for (const [editor] of this._editors) {
+        if (!editor.hasModel()) {
+          continue;
+        }
+        if (
+          this._notebookKernelService.getMatchingKernel(editor.textModel)
+            .selected !== kernel
+        ) {
+          // different kernel
+          continue;
+        }
+        if (editorId === undefined) {
+          // all editors
+          editor.postMessage(message);
+          didSend = true;
+        } else if (editor.getId() === editorId) {
+          // selected editors
+          editor.postMessage(message);
+          didSend = true;
+          break;
+        }
       }
-      if (editorId === undefined) {
-        // all editors
-        editor.postMessage(message);
-        didSend = true;
-      } else if (editor.getId() === editorId) {
-        // selected editors
-        editor.postMessage(message);
-        didSend = true;
-        break;
-      }
-    }
-    return didSend;
+      return didSend;
+    });
   }
 
   private variableRequestIndex = 0;
@@ -333,54 +339,57 @@ export class MainThreadNotebookKernels implements MainThreadNotebookKernelsShape
 
   // --- kernel adding/updating/removal
 
-  async $addKernel(handle: number, data: INotebookKernelDto2): Promise<void> {
-    const that = this;
-    const kernel = new (class extends MainThreadKernel {
-      async executeNotebookCellsRequest(
-        uri: URI,
-        handles: number[],
-      ): Promise<void> {
-        await that._proxy.$executeCells(handle, uri, handles);
-      }
-      async cancelNotebookCellExecution(
-        uri: URI,
-        handles: number[],
-      ): Promise<void> {
-        await that._proxy.$cancelCells(handle, uri, handles);
-      }
-      provideVariables(
-        notebookUri: URI,
-        parentId: number | undefined,
-        kind: "named" | "indexed",
-        start: number,
-        token: CancellationToken,
-      ): AsyncIterableProducer<VariablesResult> {
-        const requestId = `${handle}variables${that.variableRequestIndex++}`;
+  $addKernel(handle: number, data: INotebookKernelDto2): Promise<void> {
+    return asPromise(() => {
+      const { _proxy, variableRequestMap } = this;
+      const nextRequestId = () => this.variableRequestIndex++;
+      const kernel = new (class extends MainThreadKernel {
+        async executeNotebookCellsRequest(
+          uri: URI,
+          handles: number[],
+        ): Promise<void> {
+          await _proxy.$executeCells(handle, uri, handles);
+        }
+        async cancelNotebookCellExecution(
+          uri: URI,
+          handles: number[],
+        ): Promise<void> {
+          await _proxy.$cancelCells(handle, uri, handles);
+        }
+        provideVariables(
+          notebookUri: URI,
+          parentId: number | undefined,
+          kind: "named" | "indexed",
+          start: number,
+          token: CancellationToken,
+        ): AsyncIterableProducer<VariablesResult> {
+          const requestId = `${handle}variables${nextRequestId()}`;
 
-        return new AsyncIterableProducer<VariablesResult>(async (emitter) => {
-          that.variableRequestMap.set(requestId, emitter);
+          return new AsyncIterableProducer<VariablesResult>(async (emitter) => {
+            variableRequestMap.set(requestId, emitter);
 
-          try {
-            await that._proxy.$provideVariables(
-              handle,
-              requestId,
-              notebookUri,
-              parentId,
-              kind,
-              start,
-              token,
-            );
-          } finally {
-            that.variableRequestMap.delete(requestId);
-          }
-        });
-      }
-    })(data, this._languageService);
+            try {
+              await _proxy.$provideVariables(
+                handle,
+                requestId,
+                notebookUri,
+                parentId,
+                kind,
+                start,
+                token,
+              );
+            } finally {
+              variableRequestMap.delete(requestId);
+            }
+          });
+        }
+      })(data, this._languageService);
 
-    const disposables = this._disposables.add(new DisposableStore());
-    // Ensure _kernels is up to date before we register a kernel.
-    this._kernels.set(handle, [kernel, disposables]);
-    disposables.add(this._notebookKernelService.registerKernel(kernel));
+      const disposables = this._disposables.add(new DisposableStore());
+      // Ensure _kernels is up to date before we register a kernel.
+      this._kernels.set(handle, [kernel, disposables]);
+      disposables.add(this._notebookKernelService.registerKernel(kernel));
+    });
   }
 
   $updateKernel(handle: number, data: Partial<INotebookKernelDto2>): void {
@@ -513,16 +522,20 @@ export class MainThreadNotebookKernels implements MainThreadNotebookKernelsShape
   }
 
   // --- notebook kernel detection task
-  async $addKernelDetectionTask(
-    handle: number,
-    notebookType: string,
-  ): Promise<void> {
-    const kernelDetectionTask = new MainThreadKernelDetectionTask(notebookType);
-    const registration =
-      this._notebookKernelService.registerNotebookKernelDetectionTask(
-        kernelDetectionTask,
+  $addKernelDetectionTask(handle: number, notebookType: string): Promise<void> {
+    return asPromise(() => {
+      const kernelDetectionTask = new MainThreadKernelDetectionTask(
+        notebookType,
       );
-    this._kernelDetectionTasks.set(handle, [kernelDetectionTask, registration]);
+      const registration =
+        this._notebookKernelService.registerNotebookKernelDetectionTask(
+          kernelDetectionTask,
+        );
+      this._kernelDetectionTasks.set(handle, [
+        kernelDetectionTask,
+        registration,
+      ]);
+    });
   }
 
   $removeKernelDetectionTask(handle: number): void {
@@ -535,57 +548,59 @@ export class MainThreadNotebookKernels implements MainThreadNotebookKernelsShape
 
   // --- notebook kernel source action provider
 
-  async $addKernelSourceActionProvider(
+  $addKernelSourceActionProvider(
     handle: number,
     eventHandle: number,
     notebookType: string,
   ): Promise<void> {
-    const kernelSourceActionProvider: IKernelSourceActionProvider = {
-      viewType: notebookType,
-      provideKernelSourceActions: async () => {
-        const actions = await this._proxy.$provideKernelSourceActions(
-          handle,
-          CancellationToken.None,
+    return asPromise(() => {
+      const kernelSourceActionProvider: IKernelSourceActionProvider = {
+        viewType: notebookType,
+        provideKernelSourceActions: async () => {
+          const actions = await this._proxy.$provideKernelSourceActions(
+            handle,
+            CancellationToken.None,
+          );
+
+          return actions.map((action) => {
+            let documentation = action.documentation;
+            if (
+              action.documentation &&
+              typeof action.documentation !== "string"
+            ) {
+              documentation = URI.revive(action.documentation);
+            }
+
+            return {
+              label: action.label,
+              command: action.command,
+              description: action.description,
+              detail: action.detail,
+              documentation,
+            };
+          });
+        },
+      };
+
+      if (typeof eventHandle === "number") {
+        const emitter = new Emitter<void>();
+        this._kernelSourceActionProvidersEventRegistrations.set(
+          eventHandle,
+          emitter,
         );
+        kernelSourceActionProvider.onDidChangeSourceActions = emitter.event;
+      }
 
-        return actions.map((action) => {
-          let documentation = action.documentation;
-          if (
-            action.documentation &&
-            typeof action.documentation !== "string"
-          ) {
-            documentation = URI.revive(action.documentation);
-          }
-
-          return {
-            label: action.label,
-            command: action.command,
-            description: action.description,
-            detail: action.detail,
-            documentation,
-          };
-        });
-      },
-    };
-
-    if (typeof eventHandle === "number") {
-      const emitter = new Emitter<void>();
-      this._kernelSourceActionProvidersEventRegistrations.set(
-        eventHandle,
-        emitter,
-      );
-      kernelSourceActionProvider.onDidChangeSourceActions = emitter.event;
-    }
-
-    const registration =
-      this._notebookKernelService.registerKernelSourceActionProvider(
-        notebookType,
+      const registration =
+        this._notebookKernelService.registerKernelSourceActionProvider(
+          notebookType,
+          kernelSourceActionProvider,
+        );
+      this._kernelSourceActionProviders.set(handle, [
         kernelSourceActionProvider,
-      );
-    this._kernelSourceActionProviders.set(handle, [
-      kernelSourceActionProvider,
-      registration,
-    ]);
+        registration,
+      ]);
+    });
   }
 
   $removeKernelSourceActionProvider(handle: number, eventHandle: number): void {

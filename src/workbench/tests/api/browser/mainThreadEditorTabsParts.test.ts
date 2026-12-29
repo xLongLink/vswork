@@ -115,11 +115,18 @@ suite("MainThreadEditorTabs with several editor parts", () => {
     ensureCodeWindow(otherWindow, windowId);
     disposables.add(registerWindow(otherWindow));
 
-    const mainHasFocus = mainWindow.document.hasFocus;
+    const mainHasFocus = Object.getOwnPropertyDescriptor(
+      mainWindow.document,
+      "hasFocus",
+    );
     mainWindow.document.hasFocus = () => false;
     otherWindow.document.hasFocus = () => true;
     disposables.add({
-      dispose: () => (mainWindow.document.hasFocus = mainHasFocus),
+      dispose: () => {
+        if (mainHasFocus)
+          Object.defineProperty(mainWindow.document, "hasFocus", mainHasFocus);
+        else Reflect.deleteProperty(mainWindow.document, "hasFocus");
+      },
     });
 
     const focusIn = (element: HTMLElement) => {

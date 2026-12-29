@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   extHostNamedCustomer,
@@ -62,29 +63,31 @@ export class MainThreadLoggerService implements MainThreadLoggerShape {
     }
   }
 
-  async $createLogger(
-    file: UriComponents,
-    options?: ILoggerOptions,
-  ): Promise<void> {
-    this.loggerService.createLogger(URI.revive(file), options);
-  }
-
-  async $registerLogger(logResource: UriDto<ILoggerResource>): Promise<void> {
-    this.loggerService.registerLogger({
-      ...logResource,
-      resource: URI.revive(logResource.resource),
+  $createLogger(file: UriComponents, options?: ILoggerOptions): Promise<void> {
+    return asPromise(() => {
+      this.loggerService.createLogger(URI.revive(file), options);
     });
   }
 
-  async $deregisterLogger(resource: UriComponents): Promise<void> {
-    this.loggerService.deregisterLogger(URI.revive(resource));
+  $registerLogger(logResource: UriDto<ILoggerResource>): Promise<void> {
+    return asPromise(() => {
+      this.loggerService.registerLogger({
+        ...logResource,
+        resource: URI.revive(logResource.resource),
+      });
+    });
   }
 
-  async $setVisibility(
-    resource: UriComponents,
-    visible: boolean,
-  ): Promise<void> {
-    this.loggerService.setVisibility(URI.revive(resource), visible);
+  $deregisterLogger(resource: UriComponents): Promise<void> {
+    return asPromise(() => {
+      this.loggerService.deregisterLogger(URI.revive(resource));
+    });
+  }
+
+  $setVisibility(resource: UriComponents, visible: boolean): Promise<void> {
+    return asPromise(() => {
+      this.loggerService.setVisibility(URI.revive(resource), visible);
+    });
   }
 
   $flush(file: UriComponents): void {

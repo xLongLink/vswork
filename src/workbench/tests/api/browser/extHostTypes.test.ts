@@ -13,9 +13,9 @@ import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import * as types from "../../../src/api/common/extHostTypes.js";
 
-function assertToJSON(a: any, expected: any) {
+function assertToJSON(a: unknown, expected: unknown) {
   const raw = JSON.stringify(a);
-  const actual = JSON.parse(raw);
+  const actual: unknown = JSON.parse(raw);
   assert.deepStrictEqual(actual, expected);
 }
 
@@ -83,9 +83,9 @@ suite("ExtHostTypes", function () {
     assert.throws(() => new types.Position(0, -1));
 
     const pos = new types.Position(0, 0);
-    assert.throws(() => ((pos as any).line = -1));
-    assert.throws(() => ((pos as any).character = -1));
-    assert.throws(() => ((pos as any).line = 12));
+    assert.throws(() => Object.assign(pos, { line: -1 }));
+    assert.throws(() => Object.assign(pos, { character: -1 }));
+    assert.throws(() => Object.assign(pos, { line: 12 }));
 
     const { line, character } = pos.toJSON();
     assert.strictEqual(line, 0);
@@ -203,10 +203,10 @@ suite("ExtHostTypes", function () {
 
     const range = new types.Range(1, 0, 0, 0);
     assert.throws(() => {
-      (range as any).start = null;
+      Object.assign(range, { start: null });
     });
     assert.throws(() => {
-      (range as any).start = new types.Position(0, 3);
+      Object.assign(range, { start: new types.Position(0, 3) });
     });
   });
 

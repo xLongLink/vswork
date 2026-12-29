@@ -455,7 +455,9 @@ export class MainThreadTextEditor {
       return;
     }
 
-    const newSelections = selections.map(Selection.liftSelection);
+    const newSelections = selections.map((item) =>
+      Selection.liftSelection(item),
+    );
     this._setProperties(
       new MainThreadTextEditorProperties(
         newSelections,
@@ -595,7 +597,7 @@ export class MainThreadTextEditor {
         this._codeEditor.revealRangeAtTop(range, ScrollType.Smooth);
         break;
       default:
-        console.warn(`Unknown revealType: ${revealType}`);
+        console.warn(`Unknown revealType: ${String(revealType)}`);
         break;
     }
   }

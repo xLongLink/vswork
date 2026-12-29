@@ -137,17 +137,23 @@ suite("MainThreadDocumentsAndEditors", () => {
       override isDirty() {
         return false;
       }
-      override files = <any>{
-        onDidSave: Event.None,
-        onDidRevert: Event.None,
-        onDidChangeDirty: Event.None,
-        onDidChangeReadonly: onDidChangeTextFileReadonly.event,
-        onDidChangeEncoding: Event.None,
-        get: () => undefined,
-      };
-      override untitled = <any>{
-        onDidChangeEncoding: Event.None,
-      };
+      override files = Object.assign(
+        new (class extends mock<ITextFileService["files"]>() {})(),
+        {
+          onDidSave: Event.None,
+          onDidRevert: Event.None,
+          onDidChangeDirty: Event.None,
+          onDidChangeReadonly: onDidChangeTextFileReadonly.event,
+          onDidChangeEncoding: Event.None,
+          get: () => undefined,
+        },
+      );
+      override untitled = Object.assign(
+        new (class extends mock<ITextFileService["untitled"]>() {})(),
+        {
+          onDidChangeEncoding: Event.None,
+        },
+      );
       override getEncoding() {
         return "utf8";
       }

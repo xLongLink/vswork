@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
@@ -91,7 +92,7 @@ export class MainThreadTreeViews
     this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostTreeViews);
   }
 
-  async $registerTreeViewDataProvider(
+  $registerTreeViewDataProvider(
     treeViewId: string,
     options: {
       showCollapseAll: boolean;
@@ -103,56 +104,58 @@ export class MainThreadTreeViews
       manuallyManageCheckboxes: boolean;
     },
   ): Promise<void> {
-    this.logService.trace(
-      "MainThreadTreeViews#$registerTreeViewDataProvider",
-      treeViewId,
-      options,
-    );
+    return asPromise(() => {
+      this.logService.trace(
+        "MainThreadTreeViews#$registerTreeViewDataProvider",
+        treeViewId,
+        options,
+      );
 
-    this.extensionService
-      .whenInstalledExtensionsRegistered()
-      .then(() => {
-        const dataProvider = new TreeViewDataProvider(
-          treeViewId,
-          this._proxy,
-          this.notificationService,
-        );
-        const disposables = new DisposableStore();
-        this._dataProviders.set(treeViewId, {
-          dataProvider,
-          dispose: () => disposables.dispose(),
-        });
-        const dndController =
-          options.hasHandleDrag || options.hasHandleDrop
-            ? new TreeViewDragAndDropController(
-                treeViewId,
-                options.dropMimeTypes,
-                options.dragMimeTypes,
-                options.hasHandleDrag,
-                this._proxy,
-              )
-            : undefined;
-        const viewer = this.getTreeView(treeViewId);
-        if (viewer) {
-          // Order is important here. The internal tree isn't created until the dataProvider is set.
-          // Set all other properties first!
-          viewer.showCollapseAllAction = options.showCollapseAll;
-          viewer.canSelectMany = options.canSelectMany;
-          viewer.manuallyManageCheckboxes = options.manuallyManageCheckboxes;
-          viewer.dragAndDropController = dndController;
-          if (dndController) {
-            this._dndControllers.set(treeViewId, dndController);
-          }
-          viewer.dataProvider = dataProvider;
-          this.registerListeners(treeViewId, viewer, disposables);
-          this._proxy.$setVisible(treeViewId, viewer.visible);
-        } else {
-          this.notificationService.error(
-            "No view is registered with id: " + treeViewId,
+      this.extensionService
+        .whenInstalledExtensionsRegistered()
+        .then(() => {
+          const dataProvider = new TreeViewDataProvider(
+            treeViewId,
+            this._proxy,
+            this.notificationService,
           );
-        }
-      })
-      .catch(onUnexpectedError);
+          const disposables = new DisposableStore();
+          this._dataProviders.set(treeViewId, {
+            dataProvider,
+            dispose: () => disposables.dispose(),
+          });
+          const dndController =
+            options.hasHandleDrag || options.hasHandleDrop
+              ? new TreeViewDragAndDropController(
+                  treeViewId,
+                  options.dropMimeTypes,
+                  options.dragMimeTypes,
+                  options.hasHandleDrag,
+                  this._proxy,
+                )
+              : undefined;
+          const viewer = this.getTreeView(treeViewId);
+          if (viewer) {
+            // Order is important here. The internal tree isn't created until the dataProvider is set.
+            // Set all other properties first!
+            viewer.showCollapseAllAction = options.showCollapseAll;
+            viewer.canSelectMany = options.canSelectMany;
+            viewer.manuallyManageCheckboxes = options.manuallyManageCheckboxes;
+            viewer.dragAndDropController = dndController;
+            if (dndController) {
+              this._dndControllers.set(treeViewId, dndController);
+            }
+            viewer.dataProvider = dataProvider;
+            this.registerListeners(treeViewId, viewer, disposables);
+            this._proxy.$setVisible(treeViewId, viewer.visible);
+          } else {
+            this.notificationService.error(
+              "No view is registered with id: " + treeViewId,
+            );
+          }
+        })
+        .catch(onUnexpectedError);
+    });
   }
 
   $reveal(
@@ -213,7 +216,7 @@ export class MainThreadTreeViews
     this.logService.trace(
       "MainThreadTreeViews#$setMessage",
       treeViewId,
-      message.toString(),
+      typeof message === "string" ? message : message.value,
     );
 
     const viewer = this.getTreeView(treeViewId);
@@ -267,15 +270,17 @@ export class MainThreadTreeViews
     return controller.resolveDropFileData(requestId, dataItemId);
   }
 
-  public async $disposeTree(treeViewId: string): Promise<void> {
-    const viewer = this.getTreeView(treeViewId);
-    if (viewer) {
-      viewer.dragAndDropController = undefined;
-      viewer.dataProvider = undefined;
-    }
+  public $disposeTree(treeViewId: string): Promise<void> {
+    return asPromise(() => {
+      const viewer = this.getTreeView(treeViewId);
+      if (viewer) {
+        viewer.dragAndDropController = undefined;
+        viewer.dataProvider = undefined;
+      }
 
-    this._dndControllers.delete(treeViewId);
-    this._dataProviders.deleteAndDispose(treeViewId);
+      this._dndControllers.delete(treeViewId);
+      this._dataProviders.deleteAndDispose(treeViewId);
+    });
   }
 
   $logResolveTreeNodeFailure(extensionId: string): void {
@@ -556,7 +561,9 @@ class TreeViewDataProvider implements ITreeViewDataProvider {
           // It can happen that a tree view is disposed right as `getChildren` is called. This results in an error because the data provider gets removed.
           // The tree will shortly get cleaned up in this case. We just need to handle the error here.
           if (!NoTreeViewError.is(err)) {
-            this.notificationService.error(err);
+            this.notificationService.error(
+              err instanceof Error ? err : String(err),
+            );
           }
           return [];
         },

@@ -68,7 +68,7 @@ suite("NotebookKernel", function () {
   const cellExecuteUpdates: ICellExecuteUpdateDto[] = [];
   const cellExecuteComplete: ICellExecutionCompleteDto[] = [];
 
-  setup(async function () {
+  setup(function () {
     cellExecuteCreate.length = 0;
     cellExecuteUpdates.length = 0;
     cellExecuteComplete.length = 0;
@@ -240,8 +240,8 @@ suite("NotebookKernel", function () {
       "Foo",
     );
 
-    assert.throws(() => ((<any>kernel).id = "dd"));
-    assert.throws(() => ((<any>kernel).notebookType = "dd"));
+    assert.throws(() => Object.assign(kernel, { id: "dd" }));
+    assert.throws(() => Object.assign(kernel, { notebookType: "dd" }));
 
     assert.ok(kernel);
     assert.strictEqual(kernel.id, "foo");

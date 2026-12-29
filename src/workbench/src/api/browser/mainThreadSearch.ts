@@ -314,9 +314,9 @@ class RemoteSearchProvider implements ISearchResultProvider, IDisposable {
 
     const searchP = this._provideSearchResults(query, search.id, token);
 
-    return Promise.resolve(searchP).then(
-      (result: ISearchCompleteStats) => {
-        this._searches.delete(search.id);
+    return Promise.resolve(searchP)
+      .finally(() => this._searches.delete(search.id))
+      .then((result: ISearchCompleteStats) => {
         return {
           results: search.getResults(),
           aiKeywords: Array.from(search.keywords),
@@ -324,12 +324,7 @@ class RemoteSearchProvider implements ISearchResultProvider, IDisposable {
           limitHit: result.limitHit,
           messages: result.messages,
         };
-      },
-      (err) => {
-        this._searches.delete(search.id);
-        return Promise.reject(err);
-      },
-    );
+      });
   }
 
   clearCache(cacheKey: string): Promise<void> {

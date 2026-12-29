@@ -33,7 +33,9 @@ suite("MainThreadUriOpeners", () => {
     const proxy = upcastPartial<ExtHostUriOpenersShape>({
       $openUri: (id, context) =>
         asPromise(() => {
-          calls.push(`open ${id} ${context.resolvedUri.toString()}`);
+          calls.push(
+            `open ${id} ${URI.revive(context.resolvedUri).toString()}`,
+          );
         }),
     });
     const hostService = new (class extends mock<IHostService>() {

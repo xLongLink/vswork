@@ -176,13 +176,13 @@ export class MainThreadNotebooksAndEditors {
       this._disposables,
     );
     this._notebookEditorService.onDidAddNotebookEditor(
-      this._handleEditorAdd,
-      this,
+      this._handleEditorAdd.bind(this),
+      undefined,
       this._disposables,
     );
     this._notebookEditorService.onDidRemoveNotebookEditor(
-      this._handleEditorRemove,
-      this,
+      this._handleEditorRemove.bind(this),
+      undefined,
       this._disposables,
     );
     this._updateState();
@@ -266,10 +266,10 @@ export class MainThreadNotebooksAndEditors {
       removedEditors: delta.removedEditors,
       newActiveEditor: delta.newActiveEditor,
       visibleEditors: delta.visibleEditors,
-      addedDocuments: delta.addedDocuments.map(
-        MainThreadNotebooksAndEditors._asModelAddData,
+      addedDocuments: delta.addedDocuments.map((item) =>
+        MainThreadNotebooksAndEditors._asModelAddData(item),
       ),
-      addedEditors: delta.addedEditors.map(this._asEditorAddData, this),
+      addedEditors: delta.addedEditors.map(this._asEditorAddData.bind(this)),
     };
 
     // send to extension FIRST

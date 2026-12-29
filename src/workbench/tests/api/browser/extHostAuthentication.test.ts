@@ -310,7 +310,14 @@ suite("DynamicAuthProvider", () => {
       const fetcher: typeof fetch = (_input, init) =>
         asPromise(() => {
           bodies.push(
-            Object.fromEntries(new URLSearchParams(String(init?.body))),
+            Object.fromEntries(
+              new URLSearchParams(
+                typeof init?.body === "string" ||
+                  init?.body instanceof URLSearchParams
+                  ? init.body
+                  : undefined,
+              ),
+            ),
           );
           return new Response(
             JSON.stringify({

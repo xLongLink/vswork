@@ -85,7 +85,7 @@ export class MainThreadTelemetry
 
   $publicLog(
     eventName: string,
-    data: ITelemetryData = Object.create(null),
+    data: ITelemetryData = Object.create(null) as Record<string, never>,
   ): void {
     // __GDPR__COMMON__ "pluginHostTelemetry" : { "classification": "SystemMetaData", "purpose": "FeatureInsight", "isMeasurement": true }
     data[MainThreadTelemetry._name] = true;

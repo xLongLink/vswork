@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import {
@@ -196,17 +195,23 @@ suite("MainThreadEditors", () => {
         override isDirty() {
           return false;
         }
-        override files = <any>{
-          onDidSave: Event.None,
-          onDidRevert: Event.None,
-          onDidChangeDirty: Event.None,
-          onDidChangeReadonly: Event.None,
-          onDidChangeEncoding: Event.None,
-          get: () => undefined,
-        };
-        override untitled = <any>{
-          onDidChangeEncoding: Event.None,
-        };
+        override files = Object.assign(
+          new (class extends mock<ITextFileService["files"]>() {})(),
+          {
+            onDidSave: Event.None,
+            onDidRevert: Event.None,
+            onDidChangeDirty: Event.None,
+            onDidChangeReadonly: Event.None,
+            onDidChangeEncoding: Event.None,
+            get: () => undefined,
+          },
+        );
+        override untitled = Object.assign(
+          new (class extends mock<ITextFileService["untitled"]>() {})(),
+          {
+            onDidChangeEncoding: Event.None,
+          },
+        );
         override create(operations: { resource: URI }[]) {
           for (const o of operations) {
             createdResources.add(o.resource);
@@ -216,8 +221,8 @@ suite("MainThreadEditors", () => {
         override getEncodedReadable(
           _resource: URI,
           _value?: string | ITextSnapshot,
-        ): Promise<any> {
-          return Promise.resolve(undefined);
+        ) {
+          return Promise.resolve({ read: () => null });
         }
       })(),
     );
@@ -225,8 +230,8 @@ suite("MainThreadEditors", () => {
       IWorkingCopyFileService,
       new (class extends mock<IWorkingCopyFileService>() {
         override onDidRunWorkingCopyFileOperation = Event.None;
-        override createFolder(operations: ICreateOperation[]): any {
-          Promise.resolve(this.create(operations)).catch(onUnexpectedError);
+        override createFolder(operations: ICreateOperation[]) {
+          return this.create(operations);
         }
         override create(operations: ICreateFileOperation[]) {
           for (const operation of operations) {

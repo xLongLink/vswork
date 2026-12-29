@@ -532,7 +532,9 @@ export class MainThreadDebugService
       );
     } catch (err) {
       throw new ErrorNoTelemetry(
-        err && err.message ? err.message : "cannot start debugging",
+        err instanceof Error && err.message
+          ? err.message
+          : "cannot start debugging",
       );
     }
   }
@@ -549,7 +551,7 @@ export class MainThreadDebugService
   ): Promise<unknown> {
     const session = this.debugService.getModel().getSession(sessionId, true);
     if (session) {
-      return session.customRequest(request, args).then((response) => {
+      return session.customRequest(request, args).then((response): unknown => {
         if (response && response.success) {
           return response.body;
         } else {

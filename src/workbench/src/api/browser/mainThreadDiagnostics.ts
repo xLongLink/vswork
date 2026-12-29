@@ -42,8 +42,7 @@ export class MainThreadDiagnostics implements MainThreadDiagnosticsShape {
     this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostDiagnostics);
 
     this._markerListener = this._markerService.onMarkerChanged(
-      this._forwardMarkers,
-      this,
+      this._forwardMarkers.bind(this),
     );
     this.extHostId = `extHost${MainThreadDiagnostics.ExtHostCounter++}`;
   }

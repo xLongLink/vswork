@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   ExtHostContext,
   MainContext,
@@ -64,43 +65,49 @@ export class MainThreadUrls extends Disposable implements MainThreadUrlsShape {
     this.proxy = context.getProxy(ExtHostContext.ExtHostUrls);
   }
 
-  async $registerUriHandler(
+  $registerUriHandler(
     handle: number,
     extensionId: ExtensionIdentifier,
     extensionDisplayName: string,
   ): Promise<void> {
-    const handler = new ExtensionUrlHandler(
-      this.proxy,
-      handle,
-      extensionId,
-      extensionDisplayName,
-    );
-    const disposable = this.urlService.registerHandler(handler);
+    return asPromise(() => {
+      const handler = new ExtensionUrlHandler(
+        this.proxy,
+        handle,
+        extensionId,
+        extensionDisplayName,
+      );
+      const disposable = this.urlService.registerHandler(handler);
 
-    this.handlers.set(handle, { extensionId, disposable });
-    this.extensionUrlHandler.registerExtensionHandler(extensionId, handler);
+      this.handlers.set(handle, { extensionId, disposable });
+      this.extensionUrlHandler.registerExtensionHandler(extensionId, handler);
 
-    return undefined;
-  }
-
-  async $unregisterUriHandler(handle: number): Promise<void> {
-    const tuple = this.handlers.get(handle);
-
-    if (!tuple) {
       return undefined;
-    }
-
-    const { extensionId, disposable } = tuple;
-
-    this.extensionUrlHandler.unregisterExtensionHandler(extensionId);
-    this.handlers.delete(handle);
-    disposable.dispose();
-
-    return undefined;
+    });
   }
 
-  async $createAppUri(uri: UriComponents): Promise<URI> {
-    return this.urlService.create(uri);
+  $unregisterUriHandler(handle: number): Promise<void> {
+    return asPromise(() => {
+      const tuple = this.handlers.get(handle);
+
+      if (!tuple) {
+        return undefined;
+      }
+
+      const { extensionId, disposable } = tuple;
+
+      this.extensionUrlHandler.unregisterExtensionHandler(extensionId);
+      this.handlers.delete(handle);
+      disposable.dispose();
+
+      return undefined;
+    });
+  }
+
+  $createAppUri(uri: UriComponents): Promise<URI> {
+    return asPromise(() => {
+      return this.urlService.create(uri);
+    });
   }
 
   override dispose(): void {

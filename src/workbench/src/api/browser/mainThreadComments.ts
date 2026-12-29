@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -615,30 +616,34 @@ export class MainThreadCommentController
     };
   }
 
-  async getNotebookComments(resource: URI, _token: CancellationToken) {
-    if (resource.scheme !== Schemas.vscodeNotebookCell) {
+  getNotebookComments(resource: URI, _token: CancellationToken) {
+    return asPromise(() => {
+      if (resource.scheme !== Schemas.vscodeNotebookCell) {
+        return {
+          uniqueOwner: this._uniqueId,
+          label: this.label,
+          threads: [],
+        };
+      }
+
+      const ret: languages.CommentThread<ICellRange>[] = [];
+      for (const thread of [...this._threads.keys()]) {
+        const commentThread = this._threads.get(thread)!;
+        if (commentThread.thread.resource === resource.toString()) {
+          if (!commentThread.thread.isDocumentCommentThread()) {
+            ret.push(
+              commentThread.thread as languages.CommentThread<ICellRange>,
+            );
+          }
+        }
+      }
+
       return {
         uniqueOwner: this._uniqueId,
         label: this.label,
-        threads: [],
+        threads: ret,
       };
-    }
-
-    const ret: languages.CommentThread<ICellRange>[] = [];
-    for (const thread of [...this._threads.keys()]) {
-      const commentThread = this._threads.get(thread)!;
-      if (commentThread.thread.resource === resource.toString()) {
-        if (!commentThread.thread.isDocumentCommentThread()) {
-          ret.push(commentThread.thread as languages.CommentThread<ICellRange>);
-        }
-      }
-    }
-
-    return {
-      uniqueOwner: this._uniqueId,
-      label: this.label,
-      threads: ret,
-    };
+    });
   }
 
   async toggleReaction(
@@ -743,8 +748,8 @@ export class MainThreadComments
     this._commentService.unregisterCommentController();
 
     this._register(
-      this._commentService.onDidChangeActiveEditingCommentThread(
-        async (thread) => {
+      this._commentService.onDidChangeActiveEditingCommentThread((thread) => {
+        return asPromise(() => {
           const handle = (
             thread as MainThreadCommentThread<IRange | ICellRange>
           ).controllerHandle;
@@ -760,8 +765,8 @@ export class MainThreadComments
           >;
           controller.activeEditingCommentThread =
             this._activeEditingCommentThread;
-        },
-      ),
+        });
+      }),
     );
 
     this._register(

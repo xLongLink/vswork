@@ -68,7 +68,7 @@ import {
 import { IRemoteAgentService } from "../../services/remote/common/remoteAgentService.js";
 import { OperatingSystem, OS } from "@vswork/core/common/platform.js";
 import { TerminalEditorLocationOptions } from "vscode";
-import { Promises } from "@vswork/core/common/async.js";
+import { asPromise, Promises } from "@vswork/core/common/async.js";
 import {
   ISerializableEnvironmentDescriptionMap,
   ISerializableEnvironmentVariableCollection,
@@ -271,9 +271,11 @@ export class MainThreadTerminalService
     }
     remoteAgentService
       .getEnvironment()
-      .then(async (env) => {
-        this._os = env?.os || OS;
-        this._updateDefaultProfile()?.catch(onUnexpectedError);
+      .then((env) => {
+        return asPromise(() => {
+          this._os = env?.os || OS;
+          this._updateDefaultProfile()?.catch(onUnexpectedError);
+        });
       })
       .catch(onUnexpectedError);
     this._register(
@@ -594,65 +596,69 @@ export class MainThreadTerminalService
     this._profileProviders.deleteAndDispose(id);
   }
 
-  public async $registerQuickFixProvider(
+  public $registerQuickFixProvider(
     id: string,
     extensionId: string,
   ): Promise<void> {
-    this._quickFixProviders.set(
-      id,
-      this._terminalQuickFixService.registerQuickFixProvider(id, {
-        provideTerminalQuickFixes: async (
-          terminalCommand,
-          lines,
-          options,
-          token,
-        ) => {
-          if (token.isCancellationRequested) {
-            return;
-          }
-          if (
-            options.outputMatcher?.length &&
-            options.outputMatcher.length > 40
-          ) {
-            options.outputMatcher.length = 40;
-            this._logService.warn("Cannot exceed output matcher length of 40");
-          }
-          const commandLineMatch = terminalCommand.command.match(
-            options.commandLineMatcher,
-          );
-          if (!commandLineMatch || !lines) {
-            return;
-          }
-          const outputMatcher = options.outputMatcher;
-          let outputMatch;
-          if (outputMatcher) {
-            outputMatch = getOutputMatchForLines(lines, outputMatcher);
-          }
-          if (!outputMatch) {
-            return;
-          }
-          const matchResult = {
-            commandLineMatch,
-            outputMatch,
-            commandLine: terminalCommand.command,
-          };
-
-          if (matchResult) {
-            const result = await this._proxy.$provideTerminalQuickFixes(
-              id,
-              matchResult,
-              token,
-            );
-            if (result && Array.isArray(result)) {
-              return result.map((r) => parseQuickFix(id, extensionId, r));
-            } else if (result) {
-              return parseQuickFix(id, extensionId, result);
+    return asPromise(() => {
+      this._quickFixProviders.set(
+        id,
+        this._terminalQuickFixService.registerQuickFixProvider(id, {
+          provideTerminalQuickFixes: async (
+            terminalCommand,
+            lines,
+            options,
+            token,
+          ) => {
+            if (token.isCancellationRequested) {
+              return;
             }
-          }
-          return undefined;
-        },
-      }),
-    );
+            if (
+              options.outputMatcher?.length &&
+              options.outputMatcher.length > 40
+            ) {
+              options.outputMatcher.length = 40;
+              this._logService.warn(
+                "Cannot exceed output matcher length of 40",
+              );
+            }
+            const commandLineMatch = terminalCommand.command.match(
+              options.commandLineMatcher,
+            );
+            if (!commandLineMatch || !lines) {
+              return;
+            }
+            const outputMatcher = options.outputMatcher;
+            let outputMatch;
+            if (outputMatcher) {
+              outputMatch = getOutputMatchForLines(lines, outputMatcher);
+            }
+            if (!outputMatch) {
+              return;
+            }
+            const matchResult = {
+              commandLineMatch,
+              outputMatch,
+              commandLine: terminalCommand.command,
+            };
+
+            if (matchResult) {
+              const result = await this._proxy.$provideTerminalQuickFixes(
+                id,
+                matchResult,
+                token,
+              );
+              if (result && Array.isArray(result)) {
+                return result.map((r) => parseQuickFix(id, extensionId, r));
+              } else if (result) {
+                return parseQuickFix(id, extensionId, result);
+              }
+            }
+            return undefined;
+          },
+        }),
+      );
+    });
   }
 
   public $unregisterQuickFixProvider(id: string): void {

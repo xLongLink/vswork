@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import Severity from "@vswork/core/common/severity.js";
 import { localize } from "@vswork/core/nls.js";
@@ -197,16 +198,18 @@ export class MainThreadWebviewPanels
         this._register(
           _webviewWorkbenchService.registerResolver({
             canResolve: (webview) => !!this.getUnavailableExtension(webview),
-            resolveWebview: async (webview) => {
-              throw createEditorOpenError(
-                localize(
-                  "webviewPanel.extensionUnavailable",
-                  "This view can't be restored because the extension that created it ('{0}') is not installed or enabled.",
-                  webview.extension?.id.value,
-                ),
-                [],
-                { forceMessage: true, forceSeverity: Severity.Info },
-              );
+            resolveWebview: (webview) => {
+              return asPromise(() => {
+                throw createEditorOpenError(
+                  localize(
+                    "webviewPanel.extensionUnavailable",
+                    "This view can't be restored because the extension that created it ('{0}') is not installed or enabled.",
+                    webview.extension?.id.value,
+                  ),
+                  [],
+                  { forceMessage: true, forceSeverity: Severity.Info },
+                );
+              });
             },
           }),
         );
@@ -416,7 +419,7 @@ export class MainThreadWebviewPanels
 
           this.addWebviewInput(handle, webviewInput, options);
 
-          let state = undefined;
+          let state: unknown;
           if (webviewInput.webview.state) {
             try {
               state = JSON.parse(webviewInput.webview.state);

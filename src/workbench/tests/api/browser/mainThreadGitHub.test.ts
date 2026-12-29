@@ -318,113 +318,115 @@ suite("MainThreadGitHub", () => {
           scopes: ["repo", "workflow", "read:user", "user:email"],
         },
       ],
-      respond: async (request) => {
-        const url = new URL(request.path, "https://api.github.com");
-        if (url.pathname === "/") {
-          const body = parse.object({
-            query: parse.string,
-            variables: parse.jsonObject,
-          })(JSON.parse(JSON.stringify(request.body)));
-          const operation = /^query (?<name>\w+)/.exec(body.query)?.groups
-            ?.name;
-          if (!operation) {
-            return assert.fail("Expected a named GraphQL query");
-          }
-          graphql.push({
-            operation,
-            variables: body.variables,
-            priority: request.options?.priority,
-          });
-          switch (operation) {
-            case "RepositoryViewerInfo":
-              return {
-                data: {
-                  repository: {
-                    viewerPermission: "WRITE",
-                    defaultBranchRef: { name: "main" },
+      respond: (request) => {
+        return asPromise(() => {
+          const url = new URL(request.path, "https://api.github.com");
+          if (url.pathname === "/") {
+            const body = parse.object({
+              query: parse.string,
+              variables: parse.jsonObject,
+            })(JSON.parse(JSON.stringify(request.body)));
+            const operation = /^query (?<name>\w+)/.exec(body.query)?.groups
+              ?.name;
+            if (!operation) {
+              return assert.fail("Expected a named GraphQL query");
+            }
+            graphql.push({
+              operation,
+              variables: body.variables,
+              priority: request.options?.priority,
+            });
+            switch (operation) {
+              case "RepositoryViewerInfo":
+                return {
+                  data: {
+                    repository: {
+                      viewerPermission: "WRITE",
+                      defaultBranchRef: { name: "main" },
+                    },
                   },
-                },
-              };
-            case "RepositoryRulesets":
-              return {
-                data: {
-                  repository: {
-                    rulesets: {
-                      nodes: body.variables.after ? [ruleset] : [null],
-                      pageInfo: {
-                        hasNextPage: !body.variables.after,
-                        endCursor: body.variables.after ? null : "next",
+                };
+              case "RepositoryRulesets":
+                return {
+                  data: {
+                    repository: {
+                      rulesets: {
+                        nodes: body.variables.after ? [ruleset] : [null],
+                        pageInfo: {
+                          hasNextPage: !body.variables.after,
+                          endCursor: body.variables.after ? null : "next",
+                        },
                       },
                     },
                   },
-                },
-              };
-            case "RepositoryAssignableUsers":
-              return {
-                data: {
-                  repository: {
-                    assignableUsers: {
-                      nodes: [null, user],
-                      pageInfo: { hasNextPage: false, endCursor: null },
-                    },
-                  },
-                },
-              };
-            case "RepositoryCommitAuthor":
-              return {
-                data: {
-                  repository: {
-                    object: {
-                      author: {
-                        name: "Author",
-                        email: "author@example.test",
-                        avatarUrl: user.avatarUrl,
-                        user: { id: user.id, login: user.login },
+                };
+              case "RepositoryAssignableUsers":
+                return {
+                  data: {
+                    repository: {
+                      assignableUsers: {
+                        nodes: [null, user],
+                        pageInfo: { hasNextPage: false, endCursor: null },
                       },
                     },
                   },
-                },
-              };
-            default:
-              return assert.fail(`Unexpected query ${operation}`);
+                };
+              case "RepositoryCommitAuthor":
+                return {
+                  data: {
+                    repository: {
+                      object: {
+                        author: {
+                          name: "Author",
+                          email: "author@example.test",
+                          avatarUrl: user.avatarUrl,
+                          user: { id: user.id, login: user.login },
+                        },
+                      },
+                    },
+                  },
+                };
+              default:
+                return assert.fail(`Unexpected query ${operation}`);
+            }
           }
-        }
-        if (url.pathname === "/user") {
-          return {
-            ...repositoryResponse().owner,
-            name: null,
-            email: null,
-            bio: null,
-            location: null,
-          };
-        }
-        if (url.pathname === "/search/repositories") {
-          return {
-            total_count: 1,
-            incomplete_results: false,
-            items: [{ ...repositoryResponse(), score: 1 }],
-          };
-        }
-        if (url.pathname.endsWith("/branches")) {
-          return [
-            {
-              name: "main",
-              commit: {
-                sha: "a".repeat(40),
-                url: "https://api.github.com/commits/main",
+          if (url.pathname === "/user") {
+            return {
+              ...repositoryResponse().owner,
+              name: null,
+              email: null,
+              bio: null,
+              location: null,
+            };
+          }
+          if (url.pathname === "/search/repositories") {
+            return {
+              total_count: 1,
+              incomplete_results: false,
+              items: [{ ...repositoryResponse(), score: 1 }],
+            };
+          }
+          if (url.pathname.endsWith("/branches")) {
+            return [
+              {
+                name: "main",
+                commit: {
+                  sha: "a".repeat(40),
+                  url: "https://api.github.com/commits/main",
+                },
+                protected: false,
               },
-              protected: false,
-            },
-          ];
-        }
-        if (url.pathname.endsWith("/pulls")) {
-          return request.method === "GET"
-            ? [pullRequestResponse()]
-            : pullRequestResponse();
-        }
-        return request.method === "GET" && url.pathname === "/user/repos"
-          ? [repositoryResponse()]
-          : repositoryResponse();
+            ];
+          }
+          if (url.pathname.endsWith("/pulls")) {
+            return request.method === "GET"
+              ? [pullRequestResponse()]
+              : pullRequestResponse();
+          }
+          return request.method === "GET" && url.pathname === "/user/repos"
+            ? [repositoryResponse()]
+            : repositoryResponse();
+        });
       },
     });
     allow("alice", true, "vscode.github");
@@ -1079,7 +1081,9 @@ suite("MainThreadGitHub", () => {
       sessions: [session("alice-session", "alice")],
       respond: () =>
         asPromise(() => {
-          throw failures.shift();
+          const failure = failures.shift();
+          assert.ok(failure);
+          throw failure;
         }),
     });
     allow("alice");

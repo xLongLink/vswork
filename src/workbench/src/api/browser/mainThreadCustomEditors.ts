@@ -5,6 +5,7 @@
 
 import { multibyteAwareBtoa } from "@vswork/core/common/strings.js";
 import {
+  asPromise,
   CancelablePromise,
   createCancelablePromise,
   DeferredPromise,
@@ -939,65 +940,71 @@ export class MainThreadCustomEditors
   }
 
   //#region Working Copy
-  private async onWillRunWorkingCopyFileOperation(e: WorkingCopyFileEvent) {
-    if (e.operation !== FileOperation.MOVE) {
-      return;
-    }
-    e.waitUntil(
-      (async () => {
-        const models = [];
-        for (const file of e.files) {
-          if (file.source) {
-            models.push(
-              ...(await this._customEditorService.models.getAllModels(
-                file.source,
-              )),
-            );
-          }
-        }
-        for (const model of models) {
-          if (model instanceof MainThreadCustomEditorModel && model.isDirty()) {
-            const workingCopy = await model.backup(CancellationToken.None);
-            if (workingCopy.meta) {
-              // This cast is safe because we do an instanceof check above and a custom document backup data is always returned
-              this._editorRenameBackups.set(
-                model.editorResource.toString(),
-                workingCopy.meta as CustomDocumentBackupData,
+  private onWillRunWorkingCopyFileOperation(e: WorkingCopyFileEvent) {
+    return asPromise(() => {
+      if (e.operation !== FileOperation.MOVE) {
+        return;
+      }
+      e.waitUntil(
+        (async () => {
+          const models = [];
+          for (const file of e.files) {
+            if (file.source) {
+              models.push(
+                ...(await this._customEditorService.models.getAllModels(
+                  file.source,
+                )),
               );
             }
           }
-        }
-      })(),
-    );
+          for (const model of models) {
+            if (
+              model instanceof MainThreadCustomEditorModel &&
+              model.isDirty()
+            ) {
+              const workingCopy = await model.backup(CancellationToken.None);
+              if (workingCopy.meta) {
+                // This cast is safe because we do an instanceof check above and a custom document backup data is always returned
+                this._editorRenameBackups.set(
+                  model.editorResource.toString(),
+                  workingCopy.meta as CustomDocumentBackupData,
+                );
+              }
+            }
+          }
+        })(),
+      );
+    });
   }
   //#endregion
 }
 
-namespace HotExitState {
-  export const enum Type {
-    Allowed,
-    NotAllowed,
-    Pending,
-  }
-
-  export const Allowed = Object.freeze({ type: Type.Allowed } as const);
-  export const NotAllowed = Object.freeze({ type: Type.NotAllowed } as const);
-
-  export class Pending {
-    readonly type = Type.Pending;
-
-    constructor(public readonly operation: CancelablePromise<string>) {}
-  }
-
-  export type State = typeof Allowed | typeof NotAllowed | Pending;
+const enum HotExitType {
+  Allowed,
+  NotAllowed,
+  Pending,
 }
+
+const hotExitAllowed = Object.freeze({ type: HotExitType.Allowed } as const);
+const hotExitNotAllowed = Object.freeze({
+  type: HotExitType.NotAllowed,
+} as const);
+
+class PendingHotExit {
+  readonly type = HotExitType.Pending;
+
+  constructor(public readonly operation: CancelablePromise<string>) {}
+}
+
+type HotExitState =
+  typeof hotExitAllowed | typeof hotExitNotAllowed | PendingHotExit;
 
 class MainThreadCustomEditorModel
   extends ResourceWorkingCopy
   implements ICustomEditorModel
 {
   private _fromBackup: boolean = false;
-  private _hotExitState: HotExitState.State = HotExitState.Allowed;
+  private _hotExitState: HotExitState = hotExitAllowed;
   private _backupId: string | undefined;
 
   private _currentEditIndex: number = -1;
@@ -1300,30 +1307,32 @@ class MainThreadCustomEditorModel
     }
   }
 
-  public async revert(options?: IRevertOptions) {
-    if (!this._editable) {
-      return;
-    }
+  public revert(options?: IRevertOptions) {
+    return asPromise(() => {
+      if (!this._editable) {
+        return;
+      }
 
-    if (
-      this._currentEditIndex === this._savePoint &&
-      !this._isDirtyFromContentChange &&
-      !this._fromBackup
-    ) {
-      return;
-    }
+      if (
+        this._currentEditIndex === this._savePoint &&
+        !this._isDirtyFromContentChange &&
+        !this._fromBackup
+      ) {
+        return;
+      }
 
-    if (!options?.soft) {
-      this._proxy
-        .$revert(this._editorResource, this.viewType, CancellationToken.None)
-        ?.catch(onUnexpectedError);
-    }
+      if (!options?.soft) {
+        this._proxy
+          .$revert(this._editorResource, this.viewType, CancellationToken.None)
+          ?.catch(onUnexpectedError);
+      }
 
-    this.change(() => {
-      this._isDirtyFromContentChange = false;
-      this._fromBackup = false;
-      this._currentEditIndex = this._savePoint;
-      this.spliceEdits();
+      this.change(() => {
+        this._isDirtyFromContentChange = false;
+        this._fromBackup = false;
+        this._currentEditIndex = this._savePoint;
+        this.spliceEdits();
+      });
     });
   }
 
@@ -1440,7 +1449,7 @@ class MainThreadCustomEditorModel
   public get canHotExit() {
     return (
       typeof this._backupId === "string" &&
-      this._hotExitState.type === HotExitState.Type.Allowed
+      this._hotExitState.type === HotExitType.Allowed
     );
   }
 
@@ -1478,11 +1487,11 @@ class MainThreadCustomEditorModel
       return backupData;
     }
 
-    if (this._hotExitState.type === HotExitState.Type.Pending) {
+    if (this._hotExitState.type === HotExitType.Pending) {
       this._hotExitState.operation.cancel();
     }
 
-    const pendingState = new HotExitState.Pending(
+    const pendingState = new PendingHotExit(
       createCancelablePromise((token) =>
         this._proxy.$backup(
           this._editorResource.toJSON(),
@@ -1502,7 +1511,7 @@ class MainThreadCustomEditorModel
       const backupId = await pendingState.operation;
       // Make sure state has not changed in the meantime
       if (this._hotExitState === pendingState) {
-        this._hotExitState = HotExitState.Allowed;
+        this._hotExitState = hotExitAllowed;
         backupData.meta!.backupId = backupId;
         this._backupId = backupId;
       }
@@ -1514,14 +1523,14 @@ class MainThreadCustomEditorModel
 
       // Otherwise it could be a real error. Make sure state has not changed in the meantime.
       if (this._hotExitState === pendingState) {
-        this._hotExitState = HotExitState.NotAllowed;
+        this._hotExitState = hotExitNotAllowed;
       }
-      if (e.message) {
+      if (e instanceof Error && e.message) {
         errorMessage = e.message;
       }
     }
 
-    if (this._hotExitState === HotExitState.Allowed) {
+    if (this._hotExitState === hotExitAllowed) {
       return backupData;
     }
 

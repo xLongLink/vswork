@@ -78,7 +78,7 @@ suite("MainThreadQuickOpen pending item lifetime", () => {
         new (class extends mock<ILanguageService>() {})(),
       ),
     );
-    const pending = () => Object.keys(Reflect.get(service, "_items"));
+    const pending = () => Object.keys(service["_items"]);
     return { service, operations, pending };
   }
 

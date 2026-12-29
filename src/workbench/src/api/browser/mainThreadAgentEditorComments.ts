@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   DisposableMap,
   DisposableStore,
@@ -47,52 +48,56 @@ export class MainThreadAgentEditorComments implements MainThreadAgentEditorComme
     );
   }
 
-  async $createAgentEditorComments(
+  $createAgentEditorComments(
     handle: number,
     uri: UriComponents,
   ): Promise<void> {
-    const resource = URI.revive(uri);
-    this._resources.set(handle, resource);
+    return asPromise(() => {
+      const resource = URI.revive(uri);
+      this._resources.set(handle, resource);
 
-    const store = new DisposableStore();
-    store.add(
-      this._bridge.onDidChangeComments(() => this._sendComments(handle)),
-    );
-    store.add(
-      this._bridge.onDidRevealComment((event) => {
-        if (isEqual(event.resource, resource)) {
-          this._proxy.$revealAgentEditorComment(handle, event.id);
-        }
-      }),
-    );
-    this._disposables.set(handle, store);
+      const store = new DisposableStore();
+      store.add(
+        this._bridge.onDidChangeComments(() => this._sendComments(handle)),
+      );
+      store.add(
+        this._bridge.onDidRevealComment((event) => {
+          if (isEqual(event.resource, resource)) {
+            this._proxy.$revealAgentEditorComment(handle, event.id);
+          }
+        }),
+      );
+      this._disposables.set(handle, store);
 
-    this._sendComments(handle);
+      this._sendComments(handle);
+    });
   }
 
-  async $addComment(
-    handle: number,
-    range: IRange,
-    body: string,
-  ): Promise<void> {
-    const resource = this._resources.get(handle);
-    if (!resource) {
-      return;
-    }
-    this._bridge.addComment(resource, range, body);
+  $addComment(handle: number, range: IRange, body: string): Promise<void> {
+    return asPromise(() => {
+      const resource = this._resources.get(handle);
+      if (!resource) {
+        return;
+      }
+      this._bridge.addComment(resource, range, body);
+    });
   }
 
-  async $deleteComment(handle: number, id: string): Promise<void> {
-    const resource = this._resources.get(handle);
-    if (!resource) {
-      return;
-    }
-    this._bridge.deleteComment(resource, id);
+  $deleteComment(handle: number, id: string): Promise<void> {
+    return asPromise(() => {
+      const resource = this._resources.get(handle);
+      if (!resource) {
+        return;
+      }
+      this._bridge.deleteComment(resource, id);
+    });
   }
 
-  async $disposeAgentEditorComments(handle: number): Promise<void> {
-    this._resources.delete(handle);
-    this._disposables.deleteAndDispose(handle);
+  $disposeAgentEditorComments(handle: number): Promise<void> {
+    return asPromise(() => {
+      this._resources.delete(handle);
+      this._disposables.deleteAndDispose(handle);
+    });
   }
 
   private _sendComments(handle: number): void {

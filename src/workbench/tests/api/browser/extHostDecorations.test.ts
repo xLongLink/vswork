@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { SingleProxyRPCProtocol } from "../common/testRPCProtocol.js";
 import assert from "assert";
 import { timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -12,7 +13,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/comm
 import { NullLogService } from "@vswork/platform/log/common/log.js";
 import { MainThreadDecorationsShape } from "../../../src/api/common/extHost.protocol.js";
 import { ExtHostDecorations } from "../../../src/api/common/extHostDecorations.js";
-import { IExtHostRpcService } from "../../../src/api/common/extHostRpcService.js";
 import { nullExtensionDescription } from "../../../src/services/extensions/common/extensions.js";
 
 suite("ExtHostDecorations", function () {
@@ -32,11 +32,7 @@ suite("ExtHostDecorations", function () {
     })();
 
     extHostDecorations = new ExtHostDecorations(
-      new (class extends mock<IExtHostRpcService>() {
-        override getProxy(): any {
-          return mainThreadShape;
-        }
-      })(),
+      SingleProxyRPCProtocol(mainThreadShape),
       new NullLogService(),
     );
   });

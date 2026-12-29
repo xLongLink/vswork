@@ -27,7 +27,7 @@ suite("MainThreadNotebookKernelVariableProvider", function () {
 
   const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-  setup(async function () {
+  setup(function () {
     const proxy = new (class extends mock<ExtHostNotebookKernelsShape>() {
       override async $provideVariables(
         handle: number,

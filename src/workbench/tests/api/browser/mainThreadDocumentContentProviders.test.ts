@@ -54,7 +54,7 @@ suite("MainThreadDocumentContentProviders", function () {
           try {
             assert.ok(expectedEvents >= 0);
           } catch (err) {
-            reject(err);
+            reject(err instanceof Error ? err : new Error(String(err)));
           }
           if (model.getValue() === "1\n2\n3") {
             model.dispose();

@@ -9,7 +9,7 @@ import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { isWeb } from "@vswork/core/common/platform.js";
 import { escape } from "@vswork/core/common/strings.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { localize } from "@vswork/core/nls.js";
 import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
 import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
@@ -217,7 +217,9 @@ export function reviveWebviewContentOptions(
     forwardUntrustedKeypressEvents: true, // This is always enabled for extensions
     enableCommandUris: webviewOptions.enableCommandUris,
     localResourceRoots: Array.isArray(webviewOptions.localResourceRoots)
-      ? webviewOptions.localResourceRoots.map((r) => URI.revive(r))
+      ? webviewOptions.localResourceRoots.map((r: UriComponents) =>
+          URI.revive(r),
+        )
       : undefined,
     portMapping: webviewOptions.portMapping,
   };

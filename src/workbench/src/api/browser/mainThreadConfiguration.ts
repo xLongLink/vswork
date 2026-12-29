@@ -191,7 +191,7 @@ export class MainThreadConfiguration implements MainThreadConfigurationShape {
     key: string,
     value: unknown,
     configurationTarget: ConfigurationTarget,
-    overriddenValue: unknown | undefined,
+    overriddenValue: unknown,
     overrides: IConfigurationOverrides,
     scopeToLanguage: boolean | undefined,
   ): Promise<void> {

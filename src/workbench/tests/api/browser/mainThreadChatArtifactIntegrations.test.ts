@@ -131,10 +131,10 @@ class TestObservation
   ];
 
   acquireDetails(detailsId: string): vscode.ChatArtifactDetailsModel {
-    const self = this;
+    const getDetails = () => this.details[detailsId];
     const model: vscode.ChatArtifactDetailsModel = {
       get details() {
-        return self.details[detailsId];
+        return getDetails();
       },
       onDidChange: this.detailsChanged.event,
       dispose: () => {
@@ -154,10 +154,12 @@ class TestObservation
     }
     return {
       get details() {
-        return self.details[detailsId];
+        return getDetails();
       },
       onDidChange: this.detailsChanged.event,
-      dispose: model.dispose,
+      dispose: () => {
+        model.dispose();
+      },
       loadMore: () =>
         asPromise(() => {
           this.loadMoreCalls++;
@@ -674,8 +676,8 @@ suite("Chat artifact integration extension bridge", () => {
       "main",
     );
     await timeout(0);
-    assert.ok(details.loadMore);
-    await details.loadMore(CancellationToken.None);
+    assert.strictEqual(typeof details.loadMore, "function");
+    await details.loadMore!(CancellationToken.None);
     await waitForState(
       details.details,
       (value) => !!value.facts?.some((fact) => fact.id === "next"),

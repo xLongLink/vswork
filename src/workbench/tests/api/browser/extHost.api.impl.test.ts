@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { URI } from "@vswork/core/common/uri.js";
+import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { originalFSPath } from "@vswork/core/common/resources.js";
 import { isWindows } from "@vswork/core/common/platform.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -19,13 +19,17 @@ suite("ExtHost API", function () {
 
       assert.strictEqual(
         originalFSPath(
-          URI.revive(JSON.parse(JSON.stringify(URI.file("C:\\test")))),
+          URI.revive(
+            JSON.parse(JSON.stringify(URI.file("C:\\test"))) as UriComponents,
+          ),
         ).charAt(0),
         "C",
       );
       assert.strictEqual(
         originalFSPath(
-          URI.revive(JSON.parse(JSON.stringify(URI.file("c:\\test")))),
+          URI.revive(
+            JSON.parse(JSON.stringify(URI.file("c:\\test"))) as UriComponents,
+          ),
         ).charAt(0),
         "c",
       );

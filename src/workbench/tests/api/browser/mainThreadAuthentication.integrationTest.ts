@@ -102,7 +102,7 @@ suite("MainThreadAuthentication", () => {
   let instantiationService: TestInstantiationService;
   let rpcProtocol: TestRPCProtocol;
 
-  setup(async () => {
+  setup(() => {
     // services
     const services = new ServiceCollection();
     services.set(ILogService, new SyncDescriptor(NullLogService));
@@ -272,7 +272,7 @@ suite("MainThreadAuthentication", () => {
   });
 
   test("event suppression during explicit unregistration", async () => {
-    let unregisterEventFired = false;
+    let unregisterEventFired: boolean;
     let eventProviderId: string | undefined;
 
     // Mock the ext host to capture unregister events
@@ -283,14 +283,26 @@ suite("MainThreadAuthentication", () => {
         return Promise.resolve();
       },
       $getSessions: () => Promise.resolve([]),
-      $createSession: () => Promise.resolve({} as any),
+      $createSession: () =>
+        Promise.resolve({
+          id: "test",
+          account: { id: "test", label: "Test" },
+          scopes: [],
+          accessToken: "test",
+        }),
       $removeSession: () => Promise.resolve(),
       $onDidChangeAuthenticationSessions: () => Promise.resolve(),
       $registerDynamicAuthProvider: () => Promise.resolve("test"),
       $registerXaaAuthProvider: () => Promise.resolve("test"),
       $onDidChangeDynamicAuthProviderTokens: () => Promise.resolve(),
       $getSessionsFromChallenges: () => Promise.resolve([]),
-      $createSessionFromChallenges: () => Promise.resolve({} as any),
+      $createSessionFromChallenges: () =>
+        Promise.resolve({
+          id: "test",
+          account: { id: "test", label: "Test" },
+          scopes: [],
+          accessToken: "test",
+        }),
     };
     rpcProtocol.set(ExtHostContext.ExtHostAuthentication, mockExtHost);
 

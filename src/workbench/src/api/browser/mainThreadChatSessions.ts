@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellationError } from "@vswork/core/common/async.js";
+import { asPromise, raceCancellationError } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   onUnexpectedError,
@@ -313,7 +313,7 @@ export class ObservableChatSession extends Disposable implements IChatSession {
                 // User canceled interruption - cancel the deferred disposal
                 if (this._disposalPending) {
                   this._logService.info(
-                    `Canceling deferred disposal for session ${this.sessionResource} (user canceled interruption)`,
+                    `Canceling deferred disposal for session ${String(this.sessionResource)} (user canceled interruption)`,
                   );
                   this._disposalPending = false;
                 }
@@ -430,7 +430,7 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 
       for (const [requestId, chunks] of this._pendingProgressChunks) {
         this._logService.debug(
-          `Processing ${chunks.length} pending progress chunks for session ${this.sessionResource}, requestId ${requestId}`,
+          `Processing ${chunks.length} pending progress chunks for session ${String(this.sessionResource)}, requestId ${requestId}`,
         );
         this._addProgress(chunks);
       }
@@ -442,7 +442,7 @@ export class ObservableChatSession extends Disposable implements IChatSession {
       }
     } catch (error) {
       this._logService.error(
-        `Failed to initialize chat session ${this.sessionResource}:`,
+        `Failed to initialize chat session ${String(this.sessionResource)}:`,
         error,
       );
       throw error;
@@ -458,7 +458,7 @@ export class ObservableChatSession extends Disposable implements IChatSession {
       const existing = this._pendingProgressChunks.get(requestId) || [];
       this._pendingProgressChunks.set(requestId, [...existing, ...progress]);
       this._logService.debug(
-        `Queuing ${progress.length} progress chunks for session ${this.sessionResource}, requestId ${requestId} (session not initialized)`,
+        `Queuing ${progress.length} progress chunks for session ${String(this.sessionResource)}, requestId ${requestId} (session not initialized)`,
       );
       return;
     }
@@ -726,12 +726,14 @@ class MainThreadChatSessionItemController
     return updated;
   }
 
-  private async tryUpdateItemForModel(model: IChatModel): Promise<void> {
-    const resource = model.sessionResource;
-    const existing = this._items.get(resource);
-    if (existing) {
-      this.addOrUpdateItem(existing)?.catch(onUnexpectedError);
-    }
+  private tryUpdateItemForModel(model: IChatModel): Promise<void> {
+    return asPromise(() => {
+      const resource = model.sessionResource;
+      const existing = this._items.get(resource);
+      if (existing) {
+        this.addOrUpdateItem(existing)?.catch(onUnexpectedError);
+      }
+    });
   }
 
   async getNewChatSessionInputState(
@@ -1092,30 +1094,34 @@ export class MainThreadChatSessions
     return registration.controller;
   }
 
-  async $updateChatSessionItems(
+  $updateChatSessionItems(
     controllerHandle: number,
     change: IChatSessionItemsChange,
   ): Promise<void> {
-    const controller = this.getController(controllerHandle);
-    controller
-      .acceptChange({
-        addedOrUpdated: change.addedOrUpdated,
-        removed: change.removed.map((uri) => URI.revive(uri)),
-      })
-      ?.catch(onUnexpectedError);
+    return asPromise(() => {
+      const controller = this.getController(controllerHandle);
+      controller
+        .acceptChange({
+          addedOrUpdated: change.addedOrUpdated,
+          removed: change.removed.map((uri) => URI.revive(uri)),
+        })
+        ?.catch(onUnexpectedError);
+    });
   }
 
-  async $addOrUpdateChatSessionItem(
+  $addOrUpdateChatSessionItem(
     controllerHandle: number,
     item: Dto<IChatSessionItem>,
   ): Promise<void> {
-    const controller = this.getController(controllerHandle);
-    controller
-      .acceptChange({
-        addedOrUpdated: [item],
-        removed: [],
-      })
-      ?.catch(onUnexpectedError);
+    return asPromise(() => {
+      const controller = this.getController(controllerHandle);
+      controller
+        .acceptChange({
+          addedOrUpdated: [item],
+          removed: [],
+        })
+        ?.catch(onUnexpectedError);
+    });
   }
 
   $onDidChangeChatSessionOptions(
@@ -1139,7 +1145,7 @@ export class MainThreadChatSessions
     const modifiedResource = URI.revive(modifiedCompoennts);
 
     this._logService.trace(
-      `$onDidCommitChatSessionItem: handle(${handle}), original(${originalResource}), modified(${modifiedResource})`,
+      `$onDidCommitChatSessionItem: handle(${handle}), original(${String(originalResource)}), modified(${String(modifiedResource)})`,
     );
     const chatSessionType =
       this._itemControllerRegistrations.get(handle)?.chatSessionType;
@@ -1267,27 +1273,29 @@ export class MainThreadChatSessions
     }
   }
 
-  async $handleProgressChunk(
+  $handleProgressChunk(
     handle: number,
     sessionResource: UriComponents,
     requestId: string,
     chunks: (IChatProgressDto | [IChatProgressDto, number])[],
   ): Promise<void> {
-    const resource = URI.revive(sessionResource);
-    const observableSession = this._activeSessions.get(resource);
-    if (!observableSession) {
-      this._logService.warn(
-        `No session found for progress chunks: handle ${handle}, sessionResource ${resource}, requestId ${requestId}`,
-      );
-      return;
-    }
+    return asPromise(() => {
+      const resource = URI.revive(sessionResource);
+      const observableSession = this._activeSessions.get(resource);
+      if (!observableSession) {
+        this._logService.warn(
+          `No session found for progress chunks: handle ${handle}, sessionResource ${String(resource)}, requestId ${requestId}`,
+        );
+        return;
+      }
 
-    const chatProgressParts: IChatProgress[] = chunks.map((chunk) => {
-      const [progress] = Array.isArray(chunk) ? chunk : [chunk];
-      return revive(progress) as IChatProgress;
+      const chatProgressParts: IChatProgress[] = chunks.map((chunk) => {
+        const [progress] = Array.isArray(chunk) ? chunk : [chunk];
+        return revive(progress) as IChatProgress;
+      });
+
+      observableSession.handleProgressChunk(requestId, chatProgressParts);
     });
-
-    observableSession.handleProgressChunk(requestId, chatProgressParts);
   }
 
   $handleProgressComplete(
@@ -1299,7 +1307,7 @@ export class MainThreadChatSessions
     const observableSession = this._activeSessions.get(resource);
     if (!observableSession) {
       this._logService.warn(
-        `No session found for progress completion: handle ${handle}, sessionResource ${resource}, requestId ${requestId}`,
+        `No session found for progress completion: handle ${handle}, sessionResource ${String(resource)}, requestId ${requestId}`,
       );
       return;
     }
@@ -1406,7 +1414,7 @@ export class MainThreadChatSessions
     >,
   ): Promise<void> {
     this._logService.trace(
-      `[MainThreadChatSessions] notifyOptionsChange: starting proxy call for handle ${handle}, sessionResource ${sessionResource}`,
+      `[MainThreadChatSessions] notifyOptionsChange: starting proxy call for handle ${handle}, sessionResource ${String(sessionResource)}`,
     );
     try {
       await this._proxy.$provideHandleOptionsChange(
@@ -1416,11 +1424,11 @@ export class MainThreadChatSessions
         CancellationToken.None,
       );
       this._logService.trace(
-        `[MainThreadChatSessions] notifyOptionsChange: proxy call completed for handle ${handle}, sessionResource ${sessionResource}`,
+        `[MainThreadChatSessions] notifyOptionsChange: proxy call completed for handle ${handle}, sessionResource ${String(sessionResource)}`,
       );
     } catch (error) {
       this._logService.error(
-        `[MainThreadChatSessions] notifyOptionsChange: error for handle ${handle}, sessionResource ${sessionResource}:`,
+        `[MainThreadChatSessions] notifyOptionsChange: error for handle ${handle}, sessionResource ${String(sessionResource)}:`,
         error,
       );
     }

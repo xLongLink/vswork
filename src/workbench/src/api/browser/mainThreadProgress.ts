@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   IProgress,
   IProgressService,
@@ -67,63 +68,65 @@ export class MainThreadProgress implements MainThreadProgressShape {
     this._progress.clear();
   }
 
-  async $startProgress(
+  $startProgress(
     handle: number,
     options: IProgressOptionsDto,
     extensionId?: string,
   ): Promise<void> {
-    const task = this._createTask(handle);
-    let progressOptions: IProgressOptions = {
-      ...options,
-      legacyExtensionLinkParsing,
-      telemetry:
-        options.telemetryId ??
-        extensionNotificationTelemetry(
-          extensionId,
-          "progress",
-          options.notificationId,
-        ),
-    };
-
-    if (options.location === ProgressLocation.Notification && extensionId) {
-      const sourceIsUrgent =
-        MainThreadProgress.URGENT_PROGRESS_SOURCES.includes(extensionId);
-      const notificationOptions: IProgressNotificationOptions = {
-        ...progressOptions,
-        priority: sourceIsUrgent
-          ? NotificationPriority.URGENT
-          : NotificationPriority.DEFAULT,
-        location: ProgressLocation.Notification,
-        secondaryActions: [
-          withNotificationActionTelemetry(
-            toAction({
-              id: extensionId,
-              label: localize("manageExtension", "Manage Extension"),
-              run: () =>
-                this._commandService.executeCommand(
-                  MANAGE_EXTENSION_COMMAND_ID,
-                  extensionId,
-                ),
-            }),
-            NotificationActionTelemetryId.ManageExtension,
+    return asPromise(() => {
+      const task = this._createTask(handle);
+      let progressOptions: IProgressOptions = {
+        ...options,
+        legacyExtensionLinkParsing,
+        telemetry:
+          options.telemetryId ??
+          extensionNotificationTelemetry(
+            extensionId,
+            "progress",
+            options.notificationId,
           ),
-        ],
       };
 
-      progressOptions = notificationOptions;
-    }
+      if (options.location === ProgressLocation.Notification && extensionId) {
+        const sourceIsUrgent =
+          MainThreadProgress.URGENT_PROGRESS_SOURCES.includes(extensionId);
+        const notificationOptions: IProgressNotificationOptions = {
+          ...progressOptions,
+          priority: sourceIsUrgent
+            ? NotificationPriority.URGENT
+            : NotificationPriority.DEFAULT,
+          location: ProgressLocation.Notification,
+          secondaryActions: [
+            withNotificationActionTelemetry(
+              toAction({
+                id: extensionId,
+                label: localize("manageExtension", "Manage Extension"),
+                run: () =>
+                  this._commandService.executeCommand(
+                    MANAGE_EXTENSION_COMMAND_ID,
+                    extensionId,
+                  ),
+              }),
+              NotificationActionTelemetryId.ManageExtension,
+            ),
+          ],
+        };
 
-    try {
-      this._progressService
-        .withProgress(progressOptions, task, () =>
-          this._proxy.$acceptProgressCanceled(handle),
-        )
-        ?.catch(onUnexpectedError);
-    } catch (err) {
-      // the withProgress-method will throw synchronously when invoked with bad options
-      // which is then an enternal/extension error
-      onUnexpectedExternalError(err);
-    }
+        progressOptions = notificationOptions;
+      }
+
+      try {
+        this._progressService
+          .withProgress(progressOptions, task, () =>
+            this._proxy.$acceptProgressCanceled(handle),
+          )
+          ?.catch(onUnexpectedError);
+      } catch (err) {
+        // the withProgress-method will throw synchronously when invoked with bad options
+        // which is then an enternal/extension error
+        onUnexpectedExternalError(err);
+      }
+    });
   }
 
   $progressReport(handle: number, message: IProgressStepDto): void {

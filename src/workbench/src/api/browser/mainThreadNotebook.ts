@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -173,7 +174,9 @@ export class MainThreadNotebooks implements MainThreadNotebookShape {
             const globPattern =
               (selector as INotebookExclusiveDocumentFilter).include ||
               (selector as IRelativePattern | string);
-            return globPattern.toString();
+            return typeof globPattern === "string"
+              ? globPattern
+              : globPattern.pattern;
           });
 
           if (!includes.length) {
@@ -244,62 +247,66 @@ export class MainThreadNotebooks implements MainThreadNotebookShape {
     }
   }
 
-  async $registerNotebookCellStatusBarItemProvider(
+  $registerNotebookCellStatusBarItemProvider(
     handle: number,
     eventHandle: number | undefined,
     viewType: string,
   ): Promise<void> {
-    const that = this;
-    const provider: INotebookCellStatusBarItemProvider = {
-      async provideCellStatusBarItems(
-        uri: URI,
-        index: number,
-        token: CancellationToken,
-      ) {
-        const result = await that._proxy.$provideNotebookCellStatusBarItems(
-          handle,
-          uri,
-          index,
-          token,
-        );
-        return {
-          items: result?.items ?? [],
-          dispose() {
-            if (result) {
-              that._proxy.$releaseNotebookCellStatusBarItems(result.cacheId);
-            }
-          },
-        };
-      },
-      viewType,
-    };
+    return asPromise(() => {
+      const { _proxy } = this;
+      const provider: INotebookCellStatusBarItemProvider = {
+        async provideCellStatusBarItems(
+          uri: URI,
+          index: number,
+          token: CancellationToken,
+        ) {
+          const result = await _proxy.$provideNotebookCellStatusBarItems(
+            handle,
+            uri,
+            index,
+            token,
+          );
+          return {
+            items: result?.items ?? [],
+            dispose() {
+              if (result) {
+                _proxy.$releaseNotebookCellStatusBarItems(result.cacheId);
+              }
+            },
+          };
+        },
+        viewType,
+      };
 
-    if (typeof eventHandle === "number") {
-      const emitter = new Emitter<void>();
-      this._notebookCellStatusBarRegistrations.set(eventHandle, emitter);
-      provider.onDidChangeStatusBarItems = emitter.event;
-    }
+      if (typeof eventHandle === "number") {
+        const emitter = new Emitter<void>();
+        this._notebookCellStatusBarRegistrations.set(eventHandle, emitter);
+        provider.onDidChangeStatusBarItems = emitter.event;
+      }
 
-    const disposable =
-      this._cellStatusBarService.registerCellStatusBarItemProvider(provider);
-    this._notebookCellStatusBarRegistrations.set(handle, disposable);
+      const disposable =
+        this._cellStatusBarService.registerCellStatusBarItemProvider(provider);
+      this._notebookCellStatusBarRegistrations.set(handle, disposable);
+    });
   }
 
-  async $unregisterNotebookCellStatusBarItemProvider(
+  $unregisterNotebookCellStatusBarItemProvider(
     handle: number,
     eventHandle: number | undefined,
   ): Promise<void> {
-    const unregisterThing = (handle: number) => {
-      const entry = this._notebookCellStatusBarRegistrations.get(handle);
-      if (entry) {
-        this._notebookCellStatusBarRegistrations.get(handle)?.dispose();
-        this._notebookCellStatusBarRegistrations.delete(handle);
+    return asPromise(() => {
+      const unregisterThing = (handle: number) => {
+        const entry = this._notebookCellStatusBarRegistrations.get(handle);
+        if (entry) {
+          this._notebookCellStatusBarRegistrations.get(handle)?.dispose();
+          this._notebookCellStatusBarRegistrations.delete(handle);
+        }
+      };
+      unregisterThing(handle);
+      if (typeof eventHandle === "number") {
+        unregisterThing(eventHandle);
       }
-    };
-    unregisterThing(handle);
-    if (typeof eventHandle === "number") {
-      unregisterThing(eventHandle);
-    }
+    });
   }
 }
 

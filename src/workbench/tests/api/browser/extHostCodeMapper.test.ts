@@ -38,7 +38,7 @@ suite("ExtHostCodeMapper provider lifetime", () => {
     return {
       mapper,
       unregistered,
-      register(provider: vscode.MappedEditsProvider2) {
+      register(this: void, provider: vscode.MappedEditsProvider2) {
         const registration = disposables.add(
           mapper.registerMappedEditsProvider(
             nullExtensionDescription,
@@ -129,7 +129,7 @@ suite("ExtHostCodeMapper provider lifetime", () => {
     const { registration, handle } = register({
       provideMappedEdits: () => result,
     });
-    const disposal = registration.dispose();
+    const disposal: unknown = registration.dispose();
     try {
       assert.deepStrictEqual(
         await mapper.$mapCode(handle, request, CancellationToken.None),
@@ -152,7 +152,7 @@ suite("ExtHostCodeMapper provider lifetime", () => {
       provideMappedEdits: () => ({}),
     });
     const failure = new Error("Unregistration failed");
-    const disposal = registration.dispose();
+    const disposal: unknown = registration.dispose();
     const rejected = assert.rejects(
       Promise.resolve(disposal),
       (error) => error === failure,

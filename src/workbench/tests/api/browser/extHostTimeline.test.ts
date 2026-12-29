@@ -105,7 +105,7 @@ suite("ExtHostTimeline", function () {
       processArgument: (
         arg: unknown,
         extension: IExtensionDescription | undefined,
-      ) => argumentProcessor.processArgument(arg, extension),
+      ): unknown => argumentProcessor.processArgument(arg, extension),
     };
   }
 

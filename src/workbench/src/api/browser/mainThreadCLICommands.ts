@@ -140,7 +140,7 @@ CommandsRegistry.registerCommand(
               !!args.force,
             );
           } catch (e) {
-            lines.push(e.message);
+            lines.push(e instanceof Error ? e.message : String(e));
           }
         }
         if (Array.isArray(args.uninstall) && args.uninstall.length) {
@@ -151,7 +151,7 @@ CommandsRegistry.registerCommand(
               undefined,
             );
           } catch (e) {
-            lines.push(e.message);
+            lines.push(e instanceof Error ? e.message : String(e));
           }
         }
       }

@@ -65,7 +65,11 @@ import {
   Proxied,
 } from "../../services/extensions/common/proxyIdentifier.js";
 import { IURLService } from "@vswork/platform/url/common/url.js";
-import { DeferredPromise, raceTimeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  raceTimeout,
+} from "@vswork/core/common/async.js";
 import {
   fetchAuthorizationServerMetadata,
   IAuthorizationTokenResponse,
@@ -415,7 +419,7 @@ export class MainThreadAuthentication
     );
   }
 
-  async $registerAuthenticationProvider({
+  $registerAuthenticationProvider({
     id,
     label,
     supportsMultipleAccounts,
@@ -423,68 +427,72 @@ export class MainThreadAuthentication
     supportedAuthorizationServers,
     supportsChallenges,
   }: IRegisterAuthenticationProviderDetails): Promise<void> {
-    if (
-      !this.authenticationService.declaredProviders.find((p) => p.id === id)
-    ) {
-      // If telemetry shows that this is not happening much, we can instead throw an error here.
-      this.logService.warn(
-        `Authentication provider ${id} was not declared in the Extension Manifest.`,
-      );
-      type AuthProviderNotDeclaredClassification = {
-        owner: "TylerLeonhardt";
-        comment: "An authentication provider was not declared in the Extension Manifest.";
-        id: {
-          classification: "SystemMetaData";
-          purpose: "FeatureInsight";
-          comment: "The provider id.";
-        };
-      };
-      this.telemetryService.publicLog2<
-        { id: string },
-        AuthProviderNotDeclaredClassification
-      >("authentication.providerNotDeclared", { id });
-    }
-    const emitter = new Emitter<AuthenticationSessionsChangeEvent>();
-    const supportedAuthorizationServerUris = (
-      supportedAuthorizationServers ?? []
-    ).map((i) => URI.revive(i));
-    const provider = supportsChallenges
-      ? new MainThreadAuthenticationProviderWithChallenges(
-          this._proxy,
-          id,
-          label,
-          supportsMultipleAccounts,
-          supportedAuthorizationServerUris,
-          resourceServer ? URI.revive(resourceServer) : undefined,
-          emitter,
-        )
-      : new MainThreadAuthenticationProvider(
-          this._proxy,
-          id,
-          label,
-          supportsMultipleAccounts,
-          supportedAuthorizationServerUris,
-          resourceServer ? URI.revive(resourceServer) : undefined,
-          emitter,
+    return asPromise(() => {
+      if (
+        !this.authenticationService.declaredProviders.find((p) => p.id === id)
+      ) {
+        // If telemetry shows that this is not happening much, we can instead throw an error here.
+        this.logService.warn(
+          `Authentication provider ${id} was not declared in the Extension Manifest.`,
         );
-    this._registrations.set(id, {
-      emitter,
-      dispose: () => {
-        emitter.dispose();
-        // Suppress the owning host's unregister event during cleanup.
-        this._suppressUnregisterEvent = true;
-        try {
-          this.authenticationService.unregisterAuthenticationProvider(id);
-        } finally {
-          this._suppressUnregisterEvent = false;
-        }
-      },
+        type AuthProviderNotDeclaredClassification = {
+          owner: "TylerLeonhardt";
+          comment: "An authentication provider was not declared in the Extension Manifest.";
+          id: {
+            classification: "SystemMetaData";
+            purpose: "FeatureInsight";
+            comment: "The provider id.";
+          };
+        };
+        this.telemetryService.publicLog2<
+          { id: string },
+          AuthProviderNotDeclaredClassification
+        >("authentication.providerNotDeclared", { id });
+      }
+      const emitter = new Emitter<AuthenticationSessionsChangeEvent>();
+      const supportedAuthorizationServerUris = (
+        supportedAuthorizationServers ?? []
+      ).map((i) => URI.revive(i));
+      const provider = supportsChallenges
+        ? new MainThreadAuthenticationProviderWithChallenges(
+            this._proxy,
+            id,
+            label,
+            supportsMultipleAccounts,
+            supportedAuthorizationServerUris,
+            resourceServer ? URI.revive(resourceServer) : undefined,
+            emitter,
+          )
+        : new MainThreadAuthenticationProvider(
+            this._proxy,
+            id,
+            label,
+            supportsMultipleAccounts,
+            supportedAuthorizationServerUris,
+            resourceServer ? URI.revive(resourceServer) : undefined,
+            emitter,
+          );
+      this._registrations.set(id, {
+        emitter,
+        dispose: () => {
+          emitter.dispose();
+          // Suppress the owning host's unregister event during cleanup.
+          this._suppressUnregisterEvent = true;
+          try {
+            this.authenticationService.unregisterAuthenticationProvider(id);
+          } finally {
+            this._suppressUnregisterEvent = false;
+          }
+        },
+      });
+      this.authenticationService.registerAuthenticationProvider(id, provider);
     });
-    this.authenticationService.registerAuthenticationProvider(id, provider);
   }
 
-  async $unregisterAuthenticationProvider(id: string): Promise<void> {
-    this._registrations.deleteAndDispose(id);
+  $unregisterAuthenticationProvider(id: string): Promise<void> {
+    return asPromise(() => {
+      this._registrations.deleteAndDispose(id);
+    });
   }
 
   async $ensureProvider(id: string): Promise<void> {
@@ -496,18 +504,20 @@ export class MainThreadAuthentication
     }
   }
 
-  async $sendDidChangeSessions(
+  $sendDidChangeSessions(
     providerId: string,
     event: Dto<AuthenticationSessionsChangeEvent>,
   ): Promise<void> {
-    const registration = this._registrations.get(providerId);
-    if (registration) {
-      registration.emitter.fire({
-        added: event.added?.map(reviveAuthenticationSession),
-        removed: event.removed?.map(reviveAuthenticationSession),
-        changed: event.changed?.map(reviveAuthenticationSession),
-      });
-    }
+    return asPromise(() => {
+      const registration = this._registrations.get(providerId);
+      if (registration) {
+        registration.emitter.fire({
+          added: event.added?.map(reviveAuthenticationSession),
+          removed: event.removed?.map(reviveAuthenticationSession),
+          changed: event.changed?.map(reviveAuthenticationSession),
+        });
+      }
+    });
   }
 
   $removeSession(providerId: string, sessionId: string): Promise<void> {
@@ -517,17 +527,19 @@ export class MainThreadAuthentication
   async $waitForUriHandler(expectedUri: UriComponents): Promise<UriComponents> {
     const deferredPromise = new DeferredPromise<UriComponents>();
     const disposable = this.urlService.registerHandler({
-      handleURL: async (uri: URI) => {
-        if (
-          uri.scheme !== expectedUri.scheme ||
-          uri.authority !== expectedUri.authority ||
-          uri.path !== expectedUri.path
-        ) {
-          return false;
-        }
-        void deferredPromise.complete(uri);
-        disposable.dispose();
-        return true;
+      handleURL: (uri: URI) => {
+        return asPromise(() => {
+          if (
+            uri.scheme !== expectedUri.scheme ||
+            uri.authority !== expectedUri.authority ||
+            uri.path !== expectedUri.path
+          ) {
+            return false;
+          }
+          void deferredPromise.complete(uri);
+          disposable.dispose();
+          return true;
+        });
       },
     });
     const result = await raceTimeout(deferredPromise.p, 5 * 60 * 1000); // 5 minutes
@@ -1170,11 +1182,13 @@ export class MainThreadAuthentication
         "OAuth client ID (azye39d...)",
       ),
       ignoreFocusLost: true,
-      validateInput: async (value: string) => {
-        if (!value || value.trim().length === 0) {
-          return nls.localize("clientIdRequired", "Client ID is required");
-        }
-        return undefined;
+      validateInput: (value: string) => {
+        return asPromise(() => {
+          if (!value || value.trim().length === 0) {
+            return nls.localize("clientIdRequired", "Client ID is required");
+          }
+          return undefined;
+        });
       },
     });
 

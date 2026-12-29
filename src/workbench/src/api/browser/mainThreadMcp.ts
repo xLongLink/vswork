@@ -930,7 +930,7 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
           clientSecret,
         );
       } catch (e) {
-        if (UserInteractionRequiredError.is(e)) {
+        if (e instanceof Error && UserInteractionRequiredError.is(e)) {
           // Session is no longer valid, stop the server
           server.pushLog(
             LogLevel.Warning,
@@ -1029,6 +1029,38 @@ export class MainThreadMcp extends Disposable implements MainThreadMcpShape {
   }
 }
 
+function isRpcMessage(value: unknown): value is MCP.JSONRPCMessage {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    !("jsonrpc" in value) ||
+    value.jsonrpc !== MCP.JSONRPC_VERSION
+  ) {
+    return false;
+  }
+  if ("method" in value) {
+    return typeof value.method === "string";
+  }
+  if ("error" in value) {
+    const error = value.error;
+    return (
+      !!error &&
+      typeof error === "object" &&
+      "code" in error &&
+      typeof error.code === "number" &&
+      "message" in error &&
+      typeof error.message === "string"
+    );
+  }
+  return (
+    "id" in value &&
+    (typeof value.id === "number" || typeof value.id === "string") &&
+    "result" in value &&
+    !!value.result &&
+    typeof value.result === "object"
+  );
+}
+
 class ExtHostMcpServerLaunch
   extends Disposable
   implements IMcpMessageTransport
@@ -1053,7 +1085,7 @@ class ExtHostMcpServerLaunch
   }
 
   pushMessage(message: string): void {
-    let parsed: MCP.JSONRPCMessage | undefined;
+    let parsed: unknown;
     try {
       parsed = JSON.parse(message);
     } catch {
@@ -1061,14 +1093,14 @@ class ExtHostMcpServerLaunch
         LogLevel.Warning,
         `Failed to parse message: ${JSON.stringify(message)}`,
       );
+      return;
     }
 
-    if (parsed) {
-      if (Array.isArray(parsed)) {
-        // streamable HTTP supports batching
-        parsed.forEach((p) => this._onDidReceiveMessage.fire(p));
-      } else {
-        this._onDidReceiveMessage.fire(parsed);
+    // Streamable HTTP supports batching.
+    const messages: unknown[] = Array.isArray(parsed) ? parsed : [parsed];
+    for (const item of messages) {
+      if (isRpcMessage(item)) {
+        this._onDidReceiveMessage.fire(item);
       }
     }
   }

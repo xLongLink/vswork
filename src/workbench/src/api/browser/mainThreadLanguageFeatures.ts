@@ -203,11 +203,16 @@ export class MainThreadLanguageFeatures
 
   //#region --- revive functions
 
-  private static _reviveLocationDto(data?: ILocationDto): languages.Location;
   private static _reviveLocationDto(
+    this: void,
+    data?: ILocationDto,
+  ): languages.Location;
+  private static _reviveLocationDto(
+    this: void,
     data?: ILocationDto[],
   ): languages.Location[];
   private static _reviveLocationDto(
+    this: void,
     data: ILocationDto | ILocationDto[] | undefined,
   ): languages.Location | languages.Location[] | undefined {
     if (!data) {
@@ -222,12 +227,15 @@ export class MainThreadLanguageFeatures
   }
 
   private static _reviveLocationLinkDto(
+    this: void,
     data: ILocationLinkDto,
   ): languages.LocationLink;
   private static _reviveLocationLinkDto(
+    this: void,
     data: ILocationLinkDto[],
   ): languages.LocationLink[];
   private static _reviveLocationLinkDto(
+    this: void,
     data: ILocationLinkDto | ILocationLinkDto[],
   ): languages.LocationLink | languages.LocationLink[] {
     if (!data) {
@@ -242,13 +250,19 @@ export class MainThreadLanguageFeatures
   }
 
   private static _reviveWorkspaceSymbolDto(
+    this: void,
     data: IWorkspaceSymbolDto,
   ): search.IWorkspaceSymbol;
   private static _reviveWorkspaceSymbolDto(
+    this: void,
     data: IWorkspaceSymbolDto[],
   ): search.IWorkspaceSymbol[];
-  private static _reviveWorkspaceSymbolDto(data: undefined): undefined;
   private static _reviveWorkspaceSymbolDto(
+    this: void,
+    data: undefined,
+  ): undefined;
+  private static _reviveWorkspaceSymbolDto(
+    this: void,
     data: IWorkspaceSymbolDto | IWorkspaceSymbolDto[] | undefined,
   ): search.IWorkspaceSymbol | search.IWorkspaceSymbol[] | undefined {
     if (!data) {
@@ -272,7 +286,7 @@ export class MainThreadLanguageFeatures
     return <languages.CodeAction[]>data;
   }
 
-  private static _reviveLinkDTO(data: ILinkDto): languages.ILink {
+  private static _reviveLinkDTO(this: void, data: ILinkDto): languages.ILink {
     if (data.url && typeof data.url !== "string") {
       data.url = URI.revive(data.url);
     }
@@ -280,6 +294,7 @@ export class MainThreadLanguageFeatures
   }
 
   private static _reviveCallHierarchyItemDto(
+    this: void,
     data: ICallHierarchyItemDto | undefined,
   ): callh.CallHierarchyItem {
     if (data) {
@@ -289,6 +304,7 @@ export class MainThreadLanguageFeatures
   }
 
   private static _reviveTypeHierarchyItemDto(
+    this: void,
     data: ITypeHierarchyItemDto | undefined,
   ): typeh.TypeHierarchyItem {
     if (data) {
@@ -1700,13 +1716,12 @@ export class MainThreadLanguageFeatures
           if (!outgoing) {
             return outgoing;
           }
-          outgoing.forEach((value) => {
-            value.to = MainThreadLanguageFeatures._reviveCallHierarchyItemDto(
+          return outgoing.map((value) => ({
+            ...value,
+            to: MainThreadLanguageFeatures._reviveCallHierarchyItemDto(
               value.to,
-            );
-          });
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return <any>outgoing;
+            ),
+          }));
         },
         provideIncomingCalls: async (item, token) => {
           const incoming = await this._proxy.$provideCallHierarchyIncomingCalls(
@@ -1718,13 +1733,12 @@ export class MainThreadLanguageFeatures
           if (!incoming) {
             return incoming;
           }
-          incoming.forEach((value) => {
-            value.from = MainThreadLanguageFeatures._reviveCallHierarchyItemDto(
+          return incoming.map((value) => ({
+            ...value,
+            from: MainThreadLanguageFeatures._reviveCallHierarchyItemDto(
               value.from,
-            );
-          });
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          return <any>incoming;
+            ),
+          }));
         },
       }),
     );
@@ -1759,7 +1773,10 @@ export class MainThreadLanguageFeatures
     };
   }
 
-  private static _reviveOnEnterRule(onEnterRule: IOnEnterRuleDto): OnEnterRule {
+  private static _reviveOnEnterRule(
+    this: void,
+    onEnterRule: IOnEnterRuleDto,
+  ): OnEnterRule {
     return {
       beforeText: MainThreadLanguageFeatures._reviveRegExp(
         onEnterRule.beforeText,
@@ -2717,10 +2734,11 @@ function extractEngineFromCorrelationId(
     return undefined;
   }
   try {
-    const parsed = JSON.parse(correlationId);
+    const parsed: unknown = JSON.parse(correlationId);
     if (
       typeof parsed === "object" &&
       parsed !== null &&
+      "engine" in parsed &&
       typeof parsed.engine === "string"
     ) {
       return parsed.engine;

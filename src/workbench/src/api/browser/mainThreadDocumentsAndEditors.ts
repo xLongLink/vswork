@@ -171,13 +171,13 @@ class MainThreadDocumentAndEditorStateComputer {
     private readonly _paneCompositeService: IPaneCompositePartService,
   ) {
     this._modelService.onModelAdded(
-      this._updateStateOnModelAdd,
-      this,
+      this._updateStateOnModelAdd.bind(this),
+      undefined,
       this._toDispose,
     );
     this._modelService.onModelRemoved(
-      this._updateStateOnModelRemove,
-      this,
+      this._updateStateOnModelRemove.bind(this),
+      undefined,
       this._toDispose,
     );
     this._editorService.onDidActiveEditorChange(
@@ -187,18 +187,18 @@ class MainThreadDocumentAndEditorStateComputer {
     );
 
     this._codeEditorService.onCodeEditorAdd(
-      this._onDidAddEditor,
-      this,
+      this._onDidAddEditor.bind(this),
+      undefined,
       this._toDispose,
     );
     this._codeEditorService.onCodeEditorRemove(
-      this._onDidRemoveEditor,
-      this,
+      this._onDidRemoveEditor.bind(this),
+      undefined,
       this._toDispose,
     );
     this._codeEditorService
       .listCodeEditors()
-      .forEach(this._onDidAddEditor, this);
+      .forEach(this._onDidAddEditor.bind(this));
 
     Event.filter(
       this._paneCompositeService.onDidPaneCompositeOpen,
@@ -532,7 +532,9 @@ export class MainThreadDocumentsAndEditors
       }
     }
 
-    const extHostDelta: IDocumentsAndEditorsDelta = Object.create(null);
+    const extHostDelta: IDocumentsAndEditorsDelta = Object.create(
+      null,
+    ) as Record<string, never>;
     let empty = true;
     if (delta.newActiveEditor !== undefined) {
       empty = false;
@@ -565,8 +567,9 @@ export class MainThreadDocumentsAndEditors
 
       // second update dependent document/editor states
       removedDocuments.forEach(
-        this._mainThreadDocuments.handleModelRemoved,
-        this._mainThreadDocuments,
+        this._mainThreadDocuments.handleModelRemoved.bind(
+          this._mainThreadDocuments,
+        ),
       );
       delta.addedDocuments.forEach((model, index) => {
         this._mainThreadDocuments.handleModelAdded(
@@ -576,12 +579,14 @@ export class MainThreadDocumentsAndEditors
       });
 
       removedEditors.forEach(
-        this._mainThreadEditors.handleTextEditorRemoved,
-        this._mainThreadEditors,
+        this._mainThreadEditors.handleTextEditorRemoved.bind(
+          this._mainThreadEditors,
+        ),
       );
       addedEditors.forEach(
-        this._mainThreadEditors.handleTextEditorAdded,
-        this._mainThreadEditors,
+        this._mainThreadEditors.handleTextEditorAdded.bind(
+          this._mainThreadEditors,
+        ),
       );
     }
   }

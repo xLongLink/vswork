@@ -37,6 +37,7 @@ import {
   IInputBoxOptions,
   MainContext,
   MainThreadQuickOpenShape,
+  TransferQuickPick,
   TransferQuickInput,
   TransferQuickInputButton,
   TransferQuickPickItem,
@@ -155,7 +156,10 @@ export class MainThreadQuickOpen implements MainThreadQuickOpenShape {
     validateInput: boolean,
     token: CancellationToken,
   ): Promise<string | undefined> {
-    const inputOptions: IInputOptions = Object.create(null);
+    const inputOptions: IInputOptions = Object.create(null) as Record<
+      string,
+      never
+    >;
 
     if (options) {
       inputOptions.title = options.title;
@@ -256,8 +260,14 @@ export class MainThreadQuickOpen implements MainThreadQuickOpenShape {
     }
 
     const { input, handlesToItems } = session;
-    const quickPick = input as IQuickPick<IQuickPickItem>;
-    for (const param in params) {
+    const quickPick = input as Partial<
+      IQuickPick<IQuickPickItem, { useSeparators: true }>
+    >;
+    const pickParams: Pick<
+      TransferQuickPick,
+      "id" | "items" | "activeItems" | "selectedItems"
+    > = params;
+    for (const param of Object.keys(params)) {
       switch (param) {
         case "id":
         case "type":
@@ -273,27 +283,29 @@ export class MainThreadQuickOpen implements MainThreadQuickOpenShape {
 
         case "items": {
           handlesToItems.clear();
-          params.items?.forEach((item: TransferQuickPickItemOrSeparator) => {
-            this.expandItemProps(item);
-            if (item.type !== "separator") {
-              item.buttons?.forEach((button) => this.expandIconPath(button));
-              handlesToItems.set(item.handle, item);
-            }
-          });
-          quickPick.items = params.items;
+          pickParams.items?.forEach(
+            (item: TransferQuickPickItemOrSeparator) => {
+              this.expandItemProps(item);
+              if (item.type !== "separator") {
+                item.buttons?.forEach((button) => this.expandIconPath(button));
+                handlesToItems.set(item.handle, item);
+              }
+            },
+          );
+          quickPick.items = pickParams.items;
           break;
         }
 
         case "activeItems":
-          quickPick.activeItems = params.activeItems
-            ?.map((handle: number) => handlesToItems.get(handle))
-            .filter(Boolean);
+          quickPick.activeItems = pickParams.activeItems
+            ?.map((handle) => handlesToItems.get(handle))
+            .filter((item) => item !== undefined);
           break;
 
         case "selectedItems":
-          quickPick.selectedItems = params.selectedItems
-            ?.map((handle: number) => handlesToItems.get(handle))
-            .filter(Boolean);
+          quickPick.selectedItems = pickParams.selectedItems
+            ?.map((handle) => handlesToItems.get(handle))
+            .filter((item) => item !== undefined);
           break;
 
         case "buttons": {
@@ -311,8 +323,9 @@ export class MainThreadQuickOpen implements MainThreadQuickOpenShape {
         }
 
         default:
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (input as any)[param] = params[param];
+          Object.assign(input, {
+            [param]: (params as Record<string, unknown>)[param],
+          });
           break;
       }
     }

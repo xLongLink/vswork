@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { SingleProxyRPCProtocol } from "../common/testRPCProtocol.js";
 import assert from "assert";
 import { Event } from "@vswork/core/common/event.js";
 import { toDisposable } from "@vswork/core/common/lifecycle.js";
@@ -18,8 +19,6 @@ import {
   IViewModel,
 } from "../../../src/contrib/debug/common/debug.js";
 import { IDebugVisualizerService } from "../../../src/contrib/debug/common/debugVisualizers.js";
-import { IExtHostContext } from "../../../src/services/extensions/common/extHostCustomers.js";
-import { ExtensionHostKind } from "../../../src/services/extensions/common/extensionHostKind.js";
 import { mock } from "../../common/workbenchTestServices.js";
 import { MainThreadDebugService } from "../../../src/api/browser/mainThreadDebugService.js";
 
@@ -70,13 +69,7 @@ suite("MainThreadDebugService", () => {
         return viewModel;
       }
     })();
-    const extHostContext = new (class extends mock<IExtHostContext>() {
-      override readonly remoteAuthority = "";
-      override readonly extensionHostKind = ExtensionHostKind.LocalProcess;
-      override getProxy(): any {
-        return {};
-      }
-    })();
+    const extHostContext = SingleProxyRPCProtocol({});
     const service = store.add(
       new MainThreadDebugService(
         extHostContext,
@@ -141,13 +134,7 @@ suite("MainThreadDebugService", () => {
         return viewModel;
       }
     })();
-    const extHostContext = new (class extends mock<IExtHostContext>() {
-      override readonly remoteAuthority = "";
-      override readonly extensionHostKind = ExtensionHostKind.LocalProcess;
-      override getProxy(): any {
-        return {};
-      }
-    })();
+    const extHostContext = SingleProxyRPCProtocol({});
     const service = store.add(
       new MainThreadDebugService(
         extHostContext,

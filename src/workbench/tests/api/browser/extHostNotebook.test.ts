@@ -53,7 +53,7 @@ suite("NotebookCell#Document", function () {
   const notebookUri = URI.parse("test:///notebook.file");
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  setup(async function () {
+  setup(function () {
     rpcProtocol = new TestRPCProtocol();
     rpcProtocol.set(
       MainContext.MainThreadCommands,
@@ -223,7 +223,7 @@ suite("NotebookCell#Document", function () {
 
             resolve();
           } catch (err) {
-            reject(err);
+            reject(err instanceof Error ? err : new Error(String(err)));
           }
         }),
       );
@@ -271,7 +271,7 @@ suite("NotebookCell#Document", function () {
     await p;
   });
 
-  test("cell document stays open when notebook is still open", async function () {
+  test("cell document stays open when notebook is still open", function () {
     const docs: vscode.TextDocument[] = [];
     const addData: IModelAddedData[] = [];
     for (const cell of notebook.apiNotebook.getCells()) {

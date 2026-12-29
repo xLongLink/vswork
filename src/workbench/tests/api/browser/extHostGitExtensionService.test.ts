@@ -25,8 +25,8 @@ suite("ExtHostGitExtensionService", () => {
 
   interface IFakeRepositoryOptions {
     readonly stagedPaths?: readonly string[];
-    readonly addError?: unknown;
-    readonly commitError?: unknown;
+    readonly addError?: Error;
+    readonly commitError?: Error;
   }
 
   async function commitFiles(

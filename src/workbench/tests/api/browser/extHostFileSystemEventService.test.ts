@@ -391,7 +391,11 @@ suite("ExtHostFileSystemEventService", () => {
     const first = watch(file.fsPath, "file");
     watch("/workspace/src/", "folder");
     const later = watch("/workspace/src", "disposed");
-    disposables.add(first.onDidChange(() => later.dispose()));
+    disposables.add(
+      first.onDidChange(() => {
+        later.dispose();
+      }),
+    );
     watch(file.fsPath, "second file watcher");
     watch("/workspace/s", "non-parent");
 

@@ -123,7 +123,7 @@ suite("ExtHostDocumentSaveParticipant", () => {
 
         assert.ok(event);
         assert.throws(() => {
-          (event.document as any) = null!;
+          Object.assign(event, { document: null });
         });
       });
   });
@@ -312,7 +312,7 @@ suite("ExtHostDocumentSaveParticipant", () => {
               assert.throws(() => event.waitUntil(timeout(10)));
               resolve(undefined);
             } catch (e) {
-              reject(e);
+              reject(e instanceof Error ? e : new Error(String(e)));
             }
           }, 10);
         }),

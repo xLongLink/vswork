@@ -16,11 +16,7 @@ import { errorHandler } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import { URI } from "@vswork/core/common/uri.js";
-import {
-  mock,
-  mockObject,
-  MockObject,
-} from "@vswork/core/tests/common/mock.js";
+import { mock, mockObject } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import * as editorRange from "@vswork/editor/common/core/range.js";
 import {
@@ -90,53 +86,7 @@ import type {
   TestRunRequest,
 } from "vscode";
 
-const simplify = (item: TestItem) => ({
-  id: item.id,
-  label: item.label,
-  uri: item.uri,
-  range: item.range,
-});
-
-const assertTreesEqual = (
-  a: TestItemImpl | undefined,
-  b: TestItemImpl | undefined,
-) => {
-  if (!a) {
-    throw new assert.AssertionError({
-      message: "Expected a to be defined",
-      actual: a,
-    });
-  }
-
-  if (!b) {
-    throw new assert.AssertionError({
-      message: "Expected b to be defined",
-      actual: b,
-    });
-  }
-
-  assert.deepStrictEqual(simplify(a), simplify(b));
-
-  const aChildren = [...a.children].map(([_, c]) => c.id).sort();
-  const bChildren = [...b.children].map(([_, c]) => c.id).sort();
-  assert.strictEqual(
-    aChildren.length,
-    bChildren.length,
-    `expected ${a.label}.children.length == ${b.label}.children.length`,
-  );
-  aChildren.forEach((key) =>
-    assertTreesEqual(
-      a.children.get(key) as TestItemImpl,
-      b.children.get(key) as TestItemImpl,
-    ),
-  );
-};
-
-// const assertTreeListEqual = (a: ReadonlyArray<TestItem>, b: ReadonlyArray<TestItem>) => {
-// 	assert.strictEqual(a.length, b.length, `expected a.length == n.length`);
-// 	a.forEach((_, i) => assertTreesEqual(a[i], b[i]));
-// };
-
+type MockObject<T> = sinon.SinonStubbedInstance<T>;
 // class TestMirroredCollection extends MirroredTestCollection {
 // 	public changeEvent!: TestChangeEvent;
 
@@ -1369,7 +1319,8 @@ suite("ExtHost Testing", () => {
   });
 
   test("flushes controller boundaries in call order within a shared run", () => {
-    const proxy = mockObject<MainThreadTestingShape>()();
+    const proxy =
+      mockObject<MainThreadTestingShape>()() as MockObject<MainThreadTestingShape>;
     const rpc = ds.add(new BatchedTestRunRpc(proxy));
     rpc.add("first", "run", { type: "output", taskId: "one", output: "one" });
     rpc.add("second", "run", { type: "output", taskId: "two", output: "two" });
@@ -1465,7 +1416,7 @@ suite("ExtHost Testing", () => {
 
     let dto: TestRunDto;
     let clock: sinon.SinonFakeTimers;
-    const ext: IExtensionDescription = {} as any;
+    const ext: IExtensionDescription = nullExtensionDescription;
 
     teardown(() => {
       for (const { id } of c.trackers) {
@@ -1475,7 +1426,8 @@ suite("ExtHost Testing", () => {
     });
 
     setup(async () => {
-      proxy = mockObject<MainThreadTestingShape>()();
+      proxy =
+        mockObject<MainThreadTestingShape>()() as MockObject<MainThreadTestingShape>;
       proxy.$applyTestRunUpdates.callsFake(
         (
           controllerId: string,
@@ -1598,8 +1550,10 @@ suite("ExtHost Testing", () => {
           .getCall(1)
           .calledAfter(proxy.$applyTestRunUpdates.getCall(0)),
       );
+      const update = proxy.$applyTestRunUpdates.firstCall.args[2].value[0];
+      assert.ok("taskId" in update);
       assert.strictEqual(
-        proxy.$applyTestRunUpdates.firstCall.args[2].value[0].taskId,
+        update.taskId,
         proxy.$startedTestRunTask.firstCall.args[1].id,
       );
       first.end();
@@ -2628,7 +2582,9 @@ suite("ExtHost Testing", () => {
     }
 
     setup(() => {
-      proxy = mockObject<MainThreadTestingShape & MainThreadCommandsShape>()();
+      proxy = mockObject<
+        MainThreadTestingShape & MainThreadCommandsShape
+      >()() as MockObject<MainThreadTestingShape & MainThreadCommandsShape>;
       const rpcProtocol = SingleProxyRPCProtocol(proxy);
       commands = new ExtHostCommands(
         rpcProtocol,

@@ -118,7 +118,10 @@ export class MainThreadNotebookEditors implements MainThreadNotebookEditorsShape
   }
 
   private _updateEditorViewColumns(): void {
-    const result: INotebookEditorViewColumnInfo = Object.create(null);
+    const result: INotebookEditorViewColumnInfo = Object.create(null) as Record<
+      string,
+      never
+    >;
     for (const editorPane of this._editorService.visibleEditorPanes) {
       const candidate = getNotebookEditorFromEditorPane(editorPane);
       if (candidate && this._mainThreadEditors.has(candidate.getId())) {

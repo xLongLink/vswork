@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -56,75 +57,81 @@ export class MainThreadManagedSockets
     this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostManagedSockets);
   }
 
-  async $registerSocketFactory(socketFactoryId: number): Promise<void> {
-    const that = this;
-    const store = new DisposableStore();
-    const socketFactory =
-      new (class implements ISocketFactory<RemoteConnectionType.Managed> {
-        supports(connectTo: ManagedRemoteConnection): boolean {
-          return connectTo.id === socketFactoryId;
-        }
+  $registerSocketFactory(socketFactoryId: number): Promise<void> {
+    return asPromise(() => {
+      const { _proxy, _remoteSockets } = this;
+      const store = new DisposableStore();
+      const socketFactory =
+        new (class implements ISocketFactory<RemoteConnectionType.Managed> {
+          supports(connectTo: ManagedRemoteConnection): boolean {
+            return connectTo.id === socketFactoryId;
+          }
 
-        connect(
-          connectTo: ManagedRemoteConnection,
-          path: string,
-          query: string,
-          debugLabel: string,
-        ): Promise<ISocket> {
-          return new Promise<ISocket>((resolve, reject) => {
-            if (connectTo.id !== socketFactoryId) {
-              reject(new Error("Invalid connectTo"));
-              return;
-            }
+          connect(
+            connectTo: ManagedRemoteConnection,
+            path: string,
+            query: string,
+            debugLabel: string,
+          ): Promise<ISocket> {
+            return new Promise<ISocket>((resolve, reject) => {
+              if (connectTo.id !== socketFactoryId) {
+                reject(new Error("Invalid connectTo"));
+                return;
+              }
 
-            const factoryId = connectTo.id;
-            that._proxy
-              .$openRemoteSocket(factoryId)
-              .then((socketId) => {
-                const half: RemoteSocketHalf = {
-                  onClose: new Emitter(),
-                  onData: new Emitter(),
-                  onEnd: new Emitter(),
-                };
-                that._remoteSockets.set(socketId, half);
+              const factoryId = connectTo.id;
+              _proxy
+                .$openRemoteSocket(factoryId)
+                .then((socketId) => {
+                  const half: RemoteSocketHalf = {
+                    onClose: new Emitter(),
+                    onData: new Emitter(),
+                    onEnd: new Emitter(),
+                  };
+                  _remoteSockets.set(socketId, half);
 
-                MainThreadManagedSocket.connect(
-                  socketId,
-                  that._proxy,
-                  path,
-                  query,
-                  debugLabel,
-                  half,
-                ).then(
-                  (socket) => {
-                    store.add(
-                      Event.once(socket.onDidDispose)(() =>
-                        that._remoteSockets.delete(socketId),
-                      ),
-                    );
-                    resolve(socket);
-                  },
-                  (err) => {
-                    that._remoteSockets.delete(socketId);
-                    reject(err);
-                  },
-                );
-              })
-              .catch(reject);
-          });
-        }
-      })();
-    store.add(
-      this._remoteSocketFactoryService.register(
-        RemoteConnectionType.Managed,
-        socketFactory,
-      ),
-    );
-    this._registrations.set(socketFactoryId, store);
+                  MainThreadManagedSocket.connect(
+                    socketId,
+                    _proxy,
+                    path,
+                    query,
+                    debugLabel,
+                    half,
+                  ).then(
+                    (socket) => {
+                      store.add(
+                        Event.once(socket.onDidDispose)(() =>
+                          _remoteSockets.delete(socketId),
+                        ),
+                      );
+                      resolve(socket);
+                    },
+                    (err: unknown) => {
+                      _remoteSockets.delete(socketId);
+                      reject(
+                        err instanceof Error ? err : new Error(String(err)),
+                      );
+                    },
+                  );
+                })
+                .catch(reject);
+            });
+          }
+        })();
+      store.add(
+        this._remoteSocketFactoryService.register(
+          RemoteConnectionType.Managed,
+          socketFactory,
+        ),
+      );
+      this._registrations.set(socketFactoryId, store);
+    });
   }
 
-  async $unregisterSocketFactory(socketFactoryId: number): Promise<void> {
-    this._registrations.deleteAndDispose(socketFactoryId);
+  $unregisterSocketFactory(socketFactoryId: number): Promise<void> {
+    return asPromise(() => {
+      this._registrations.deleteAndDispose(socketFactoryId);
+    });
   }
 
   $onDidManagedSocketHaveData(socketId: number, data: VSBuffer): void {

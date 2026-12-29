@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { getWindow } from "@vswork/core/browser/dom.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -87,7 +88,7 @@ export class MainThreadEditorInsets implements MainThreadEditorInsetsShape {
     this._disposables.dispose();
   }
 
-  async $createEditorInset(
+  $createEditorInset(
     handle: number,
     id: string,
     uri: UriComponents,
@@ -97,55 +98,57 @@ export class MainThreadEditorInsets implements MainThreadEditorInsetsShape {
     extensionId: ExtensionIdentifier,
     extensionLocation: UriComponents,
   ): Promise<void> {
-    let editor: IActiveCodeEditor | undefined;
-    id = id.substr(0, id.indexOf(",")); //todo@jrieken HACK
+    return asPromise(() => {
+      let editor: IActiveCodeEditor | undefined;
+      id = id.substr(0, id.indexOf(",")); //todo@jrieken HACK
 
-    for (const candidate of this._editorService.listCodeEditors()) {
-      if (
-        candidate.getId() === id &&
-        candidate.hasModel() &&
-        isEqual(candidate.getModel().uri, URI.revive(uri))
-      ) {
-        editor = candidate;
-        break;
+      for (const candidate of this._editorService.listCodeEditors()) {
+        if (
+          candidate.getId() === id &&
+          candidate.hasModel() &&
+          isEqual(candidate.getModel().uri, URI.revive(uri))
+        ) {
+          editor = candidate;
+          break;
+        }
       }
-    }
 
-    if (!editor) {
-      setTimeout(() => this._proxy.$onDidDispose(handle));
-      return;
-    }
+      if (!editor) {
+        setTimeout(() => this._proxy.$onDidDispose(handle));
+        return;
+      }
 
-    const disposables = new DisposableStore();
+      const disposables = new DisposableStore();
 
-    const webview = this._webviewService.createWebviewElement({
-      title: undefined,
-      options: {
-        enableFindWidget: false,
-      },
-      contentOptions: reviveWebviewContentOptions(options),
-      extension: { id: extensionId, location: URI.revive(extensionLocation) },
+      const webview = this._webviewService.createWebviewElement({
+        title: undefined,
+        options: {
+          enableFindWidget: false,
+        },
+        contentOptions: reviveWebviewContentOptions(options),
+        extension: { id: extensionId, location: URI.revive(extensionLocation) },
+      });
+
+      const webviewZone = new EditorWebviewZone(editor, line, height, webview);
+
+      const remove = () => {
+        disposables.dispose();
+        this._proxy.$onDidDispose(handle);
+        this._insets.delete(handle);
+      };
+
+      disposables.add(editor.onDidChangeModel(remove));
+      disposables.add(editor.onDidDispose(remove));
+      disposables.add(webviewZone);
+      disposables.add(webview);
+      disposables.add(
+        webview.onMessage((msg) =>
+          this._proxy.$onDidReceiveMessage(handle, msg.message),
+        ),
+      );
+
+      this._insets.set(handle, webviewZone);
     });
-
-    const webviewZone = new EditorWebviewZone(editor, line, height, webview);
-
-    const remove = () => {
-      disposables.dispose();
-      this._proxy.$onDidDispose(handle);
-      this._insets.delete(handle);
-    };
-
-    disposables.add(editor.onDidChangeModel(remove));
-    disposables.add(editor.onDidDispose(remove));
-    disposables.add(webviewZone);
-    disposables.add(webview);
-    disposables.add(
-      webview.onMessage((msg) =>
-        this._proxy.$onDidReceiveMessage(handle, msg.message),
-      ),
-    );
-
-    this._insets.set(handle, webviewZone);
   }
 
   $disposeEditorInset(handle: number): void {
@@ -164,10 +167,12 @@ export class MainThreadEditorInsets implements MainThreadEditorInsetsShape {
     inset.webview.contentOptions = reviveWebviewContentOptions(options);
   }
 
-  async $postMessage(handle: number, value: unknown): Promise<boolean> {
-    const inset = this.getInset(handle);
-    inset.webview.postMessage(value)?.catch(onUnexpectedError);
-    return true;
+  $postMessage(handle: number, value: unknown): Promise<boolean> {
+    return asPromise(() => {
+      const inset = this.getInset(handle);
+      inset.webview.postMessage(value)?.catch(onUnexpectedError);
+      return true;
+    });
   }
 
   private getInset(handle: number): EditorWebviewZone {

@@ -90,16 +90,15 @@ suite("ExtHostWebview", () => {
       new ExtHostWebviewPanels(rpcProtocol!, extHostWebviews, undefined),
     );
 
-    let lastInvokedDeserializer: vscode.WebviewPanelSerializer | undefined =
-      undefined;
+    const invoked: vscode.WebviewPanelSerializer[] = [];
 
     class NoopSerializer implements vscode.WebviewPanelSerializer {
       deserializeWebviewPanel(
         webview: vscode.WebviewPanel,
-        _state: any,
+        _state: unknown,
       ): Promise<void> {
         return asPromise(() => {
-          lastInvokedDeserializer = this;
+          invoked.push(this);
           disposables.add(webview);
         });
       }
@@ -129,7 +128,7 @@ suite("ExtHostWebview", () => {
       },
       0,
     );
-    assert.strictEqual(lastInvokedDeserializer, serializerA);
+    assert.strictEqual(invoked.at(-1), serializerA);
 
     assert.throws(
       () =>
@@ -165,7 +164,7 @@ suite("ExtHostWebview", () => {
       },
       0,
     );
-    assert.strictEqual(lastInvokedDeserializer, serializerB);
+    assert.strictEqual(invoked.at(-1), serializerB);
   });
 
   test("asWebviewUri for local file paths", () => {

@@ -202,11 +202,8 @@ suite("MainThreadSearch", () => {
             session,
             resources.map((uri) => uri.toJSON()),
           );
-          const searches: Map<
-            number,
-            { matches: Map<string, IFileMatch | string | undefined> }
-          > = Reflect.get(provider, "_searches");
-          retainedTypes = [...searches.get(session)!.matches.values()].map(
+          const searches = customer["_searchProvider"].get(0)!["_searches"];
+          retainedTypes = [...searches.get(session)!["matches"].values()].map(
             (value) => typeof value,
           );
           return { messages: [] };
