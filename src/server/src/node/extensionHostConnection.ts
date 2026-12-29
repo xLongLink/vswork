@@ -69,7 +69,7 @@ export async function buildUserEnvironment(
 
     const binFolder = environmentService.isBuilt
         ? join(environmentService.appRoot, 'bin')
-        : join(environmentService.appRoot, 'src', 'resources', 'server', 'bin-dev');
+        : join(environmentService.appRoot, 'src', 'server', 'resources', 'bin-dev');
     const remoteCliBinFolder = join(binFolder, 'remote-cli'); // contains the `code` command that can talk to the remote server
 
     let PATH = readCaseInsensitive(env, 'PATH');

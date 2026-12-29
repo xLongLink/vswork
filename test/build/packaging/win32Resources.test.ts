@@ -65,7 +65,7 @@ test('updater icon replacement retains the original icon group and application m
     const cwd = await mkdtemp(path.join(tmpdir(), 'updater-'));
     t.after(() => rm(cwd, { recursive: true, force: true }));
     const file = path.join(cwd, 'updater.exe');
-    const icon = path.join(root, 'src/resources/win32/code.ico');
+    const icon = path.join(root, 'src/desktop/resources/win32/code.ico');
     await copyFile(path.join(root, 'src/desktop/packaging/win32/inno_updater.exe'), file);
     const before = await resources(file);
     await updateExecutableIcon(file, icon);

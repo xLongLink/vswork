@@ -34,7 +34,7 @@ export type ApiProposalName = keyof typeof _allApiProposals;
 function createFixture(context: TestContext, registry = expectedRegistry) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-api-proposal-names-'));
     context.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    const declarationsPath = path.join(root, 'src', 'vscode-dts');
+    const declarationsPath = path.join(root, 'src', 'workbench', 'src', 'api', 'vscode-dts');
     const registryPath = path.join(root, 'src', 'platform', 'src', 'extensions', 'common', 'extensionsApiProposals.ts');
     fs.mkdirSync(declarationsPath, { recursive: true });
     fs.mkdirSync(path.dirname(registryPath), { recursive: true });

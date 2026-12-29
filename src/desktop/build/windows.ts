@@ -132,6 +132,6 @@ export async function installUpdater(arch: string, sourcePath = buildPath(arch))
     );
     await updateExecutableIcon(
         path.join(tools, 'inno_updater.exe'),
-        path.join(repoPath, 'src/resources/win32/code.ico')
+        path.join(repoPath, 'src/desktop/resources/win32/code.ico')
     );
 }

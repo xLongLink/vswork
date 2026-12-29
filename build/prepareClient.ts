@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { copyCodicons } from '../src/core/build/codicons.ts';
-import { writeApiProposalNames } from '../src/platform/build/apiProposalNames.ts';
+import { apiDeclarations, writeApiProposalNames } from '../src/platform/build/apiProposalNames.ts';
 
 const proposals = 'src/platform/src/extensions/common/extensionsApiProposals.ts';
 const prerequisites: { name: string; output?: string; run: () => void | Promise<void> }[] = [
@@ -21,7 +21,7 @@ const prerequisites: { name: string; output?: string; run: () => void | Promise<
 
 export function createBuildFastPrerequisites(fullBuild: boolean, changedPaths: readonly string[]) {
     const paths = new Set(changedPaths);
-    if (changedPaths.some((file) => file.startsWith('src/vscode-dts/'))) {
+    if (changedPaths.some((file) => file.startsWith(`${apiDeclarations}/`))) {
         paths.add(proposals);
     }
     const tasks = [];

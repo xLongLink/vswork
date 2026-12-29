@@ -12,8 +12,8 @@
 	},
 	"include": [
 		"src/**/*",
-		"../../vscode-dts/vscode.d.ts",
-		"../../vscode-dts/vscode.proposed.tunnels.d.ts",
-		"../../vscode-dts/vscode.proposed.resolvers.d.ts"
+		"../../workbench/src/api/vscode-dts/vscode.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.tunnels.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.resolvers.d.ts"
 	]
 }

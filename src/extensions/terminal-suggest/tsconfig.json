@@ -15,8 +15,8 @@
 	"include": [
 		"src/**/*",
 		"src/completions/index.d.ts",
-		"../../vscode-dts/vscode.d.ts",
-		"../../vscode-dts/vscode.proposed.terminalCompletionProvider.d.ts",
-		"../../vscode-dts/vscode.proposed.terminalShellEnv.d.ts"
+		"../../workbench/src/api/vscode-dts/vscode.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.terminalCompletionProvider.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.terminalShellEnv.d.ts"
 	]
 }

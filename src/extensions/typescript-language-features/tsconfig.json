@@ -12,12 +12,12 @@
 	},
 	"include": [
 		"src/**/*",
-		"../../vscode-dts/vscode.d.ts",
-		"../../vscode-dts/vscode.proposed.codeActionAI.d.ts",
-		"../../vscode-dts/vscode.proposed.codeActionRanges.d.ts",
-		"../../vscode-dts/vscode.proposed.multiDocumentHighlightProvider.d.ts",
-		"../../vscode-dts/vscode.proposed.notificationTelemetry.d.ts",
-		"../../vscode-dts/vscode.proposed.workspaceTrust.d.ts",
-		"../../vscode-dts/vscode.proposed.editorHoverVerbosityLevel.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.codeActionAI.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.codeActionRanges.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.multiDocumentHighlightProvider.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.notificationTelemetry.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.workspaceTrust.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.editorHoverVerbosityLevel.d.ts",
 	]
 }
