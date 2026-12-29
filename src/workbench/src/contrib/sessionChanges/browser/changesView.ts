@@ -34,9 +34,10 @@ import {
   MutableDisposable,
 } from "@vswork/core/common/lifecycle.js";
 import { cancelOnDispose } from "@vswork/core/common/cancellation.js";
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { asPromise, RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
+  toError,
   handleAsync,
   onUnexpectedError,
   isCancellationError,
@@ -1894,16 +1895,18 @@ export class ChangesViewPane extends ViewPane {
       }
       this.splitView.resizeView(1, getCIMinimumHeight());
     };
-    const thisView = this;
+
+    const getTreePaneMinimumSize = this.getTreePaneMinimumSize.bind(this);
+    const getTreePaneMaximumSize = this.getTreePaneMaximumSize.bind(this);
 
     // Top pane: file tree
     const treePane: IView = {
       element: this.contentContainer,
       get minimumSize() {
-        return thisView.getTreePaneMinimumSize(getReservedSectionHeight());
+        return getTreePaneMinimumSize(getReservedSectionHeight());
       },
       get maximumSize() {
-        return thisView.getTreePaneMaximumSize();
+        return getTreePaneMaximumSize();
       },
       onDidChange: this.treePaneSizeChange.event,
       layout: (height) => {
@@ -3387,7 +3390,7 @@ export class ChangesViewPane extends ViewPane {
     this.ciStatusWidget.focus();
   }
 
-  private async _openFileItem(
+  private _openFileItem(
     item: IChangesFileItem,
     changesByKind: ISessionChangesByKind<IChangesFileItem>,
     sideBySide: boolean,
@@ -3395,111 +3398,121 @@ export class ChangesViewPane extends ViewPane {
     pinned: boolean,
     includeSidebar: boolean,
   ): Promise<void> {
-    const items = [...changesByKind.files, ...changesByKind.testFiles];
-    const { uri: modifiedFileUri, originalUri, isDeletion } = item;
-    // By URI: the rows of a repository's files are copies of the items, with its root
-    const currentIndex = items.findIndex((candidate) =>
-      isEqual(candidate.uri, item.uri),
-    );
+    return asPromise(() => {
+      const items = [...changesByKind.files, ...changesByKind.testFiles];
+      const { uri: modifiedFileUri, originalUri, isDeletion } = item;
+      // By URI: the rows of a repository's files are copies of the items, with its root
+      const currentIndex = items.findIndex((candidate) =>
+        isEqual(candidate.uri, item.uri),
+      );
 
-    const sidebar = includeSidebar
-      ? {
-          render: (
-            container: unknown,
-            onDidLayout: Event<{
-              readonly height: number;
-              readonly width: number;
-            }>,
-            contextKeyService: IContextKeyService,
-          ) => {
-            return this.renderSidebarList(
-              container as HTMLElement,
-              onDidLayout,
-              contextKeyService,
-              changesByKind,
-              handleAsync(
-                (
-                  file,
-                  nextChangesByKind,
-                  nextSideBySide,
-                  nextPreserveFocus,
-                  nextPinned,
-                  nextIncludeSidebar,
-                ) =>
-                  this._openFileItem(
+      const sidebar = includeSidebar
+        ? {
+            render: (
+              container: unknown,
+              onDidLayout: Event<{
+                readonly height: number;
+                readonly width: number;
+              }>,
+              contextKeyService: IContextKeyService,
+            ) => {
+              return this.renderSidebarList(
+                container as HTMLElement,
+                onDidLayout,
+                contextKeyService,
+                changesByKind,
+                handleAsync(
+                  (
                     file,
                     nextChangesByKind,
                     nextSideBySide,
                     nextPreserveFocus,
                     nextPinned,
                     nextIncludeSidebar,
-                  ),
-              ),
-            );
-          },
-        }
-      : undefined;
+                  ) =>
+                    this._openFileItem(
+                      file,
+                      nextChangesByKind,
+                      nextSideBySide,
+                      nextPreserveFocus,
+                      nextPinned,
+                      nextIncludeSidebar,
+                    ),
+                ),
+              );
+            },
+          }
+        : undefined;
 
-    const navigation = {
-      total: items.length,
-      current: currentIndex,
-      navigate: (index: number) => {
-        const target = items[index];
-        if (target) {
-          this._openFileItem(
-            target,
-            changesByKind,
-            false,
-            false,
-            false,
-            includeSidebar,
-          )?.catch(onUnexpectedError);
-        }
-      },
-    };
-
-    const group = sideBySide ? SIDE_GROUP : ACTIVE_GROUP;
-    const labels = getChangesEditorLabels(item.uri, this.labelService);
-
-    if (isDeletion && originalUri) {
-      this.editorService
-        .openEditor(
-          {
-            resource: originalUri,
-            ...labels,
-            options: { preserveFocus, pinned, modal: { sidebar, navigation } },
-          },
-          group,
-        )
-        ?.catch(onUnexpectedError);
-      return;
-    }
-
-    if (originalUri) {
-      this.editorService
-        .openEditor(
-          {
-            original: { resource: originalUri },
-            modified: { resource: modifiedFileUri },
-            ...labels,
-            options: { preserveFocus, pinned, modal: { sidebar, navigation } },
-          },
-          group,
-        )
-        ?.catch(onUnexpectedError);
-      return;
-    }
-
-    this.editorService
-      .openEditor(
-        {
-          resource: modifiedFileUri,
-          ...labels,
-          options: { preserveFocus, pinned, modal: { sidebar, navigation } },
+      const navigation = {
+        total: items.length,
+        current: currentIndex,
+        navigate: (index: number) => {
+          const target = items[index];
+          if (target) {
+            this._openFileItem(
+              target,
+              changesByKind,
+              false,
+              false,
+              false,
+              includeSidebar,
+            )?.catch(onUnexpectedError);
+          }
         },
-        group,
-      )
-      ?.catch(onUnexpectedError);
+      };
+
+      const group = sideBySide ? SIDE_GROUP : ACTIVE_GROUP;
+      const labels = getChangesEditorLabels(item.uri, this.labelService);
+
+      if (isDeletion && originalUri) {
+        this.editorService
+          .openEditor(
+            {
+              resource: originalUri,
+              ...labels,
+              options: {
+                preserveFocus,
+                pinned,
+                modal: { sidebar, navigation },
+              },
+            },
+            group,
+          )
+          ?.catch(onUnexpectedError);
+        return;
+      }
+
+      if (originalUri) {
+        this.editorService
+          .openEditor(
+            {
+              original: { resource: originalUri },
+              modified: { resource: modifiedFileUri },
+              ...labels,
+              options: {
+                preserveFocus,
+                pinned,
+                modal: { sidebar, navigation },
+              },
+            },
+            group,
+          )
+          ?.catch(onUnexpectedError);
+        return;
+      }
+
+      this.editorService
+        .openEditor(
+          {
+            resource: modifiedFileUri,
+            ...labels,
+            options: { preserveFocus, pinned, modal: { sidebar, navigation } },
+          },
+          group,
+        )
+        ?.catch(onUnexpectedError);
+    });
   }
 
   private async _openSingleFileDiffEditor(
@@ -3780,15 +3793,14 @@ export class SetChangesListViewModeAction extends ViewAction<ChangesViewPane> {
     });
   }
 
-  async runInView(
-    accessor: ServicesAccessor,
-    _view: ChangesViewPane,
-  ): Promise<void> {
-    logChangesViewViewModeChange(
-      accessor.get(ITelemetryService),
-      ChangesViewMode.List,
-    );
-    accessor.get(IChangesViewService).setViewMode(ChangesViewMode.List);
+  runInView(accessor: ServicesAccessor, _view: ChangesViewPane): Promise<void> {
+    return asPromise(() => {
+      logChangesViewViewModeChange(
+        accessor.get(ITelemetryService),
+        ChangesViewMode.List,
+      );
+      accessor.get(IChangesViewService).setViewMode(ChangesViewMode.List);
+    });
   }
 }
 
@@ -3809,15 +3821,14 @@ export class SetChangesTreeViewModeAction extends ViewAction<ChangesViewPane> {
     });
   }
 
-  async runInView(
-    accessor: ServicesAccessor,
-    _view: ChangesViewPane,
-  ): Promise<void> {
-    logChangesViewViewModeChange(
-      accessor.get(ITelemetryService),
-      ChangesViewMode.Tree,
-    );
-    accessor.get(IChangesViewService).setViewMode(ChangesViewMode.Tree);
+  runInView(accessor: ServicesAccessor, _view: ChangesViewPane): Promise<void> {
+    return asPromise(() => {
+      logChangesViewViewModeChange(
+        accessor.get(ITelemetryService),
+        ChangesViewMode.Tree,
+      );
+      accessor.get(IChangesViewService).setViewMode(ChangesViewMode.Tree);
+    });
   }
 }
 
@@ -4051,26 +4062,28 @@ export class ChangesPickerActionItem extends ActionWidgetDropdownActionViewItem 
               ...(changeset.id === BRANCH_CHANGES_CHANGESET_ID
                 ? this._getBaseBranchSubmenu()
                 : undefined),
-              run: async () => {
-                if (
-                  changes.changesetsLoadingObs.get() ||
-                  !isEqual(changes.resourceObs.get(), sessionResource)
-                ) {
-                  return;
-                }
-                // An explicit scope without a session must never write to the active session.
-                if (scope && !session) {
-                  return;
-                }
-                changesViewService.setChangesetId(
-                  changeset.id,
-                  session,
-                  scope?.chat.get(),
-                );
-                logChangesViewVersionModeChange(
-                  this.telemetryService,
-                  changeset.id,
-                );
+              run: () => {
+                return asPromise(() => {
+                  if (
+                    changes.changesetsLoadingObs.get() ||
+                    !isEqual(changes.resourceObs.get(), sessionResource)
+                  ) {
+                    return;
+                  }
+                  // An explicit scope without a session must never write to the active session.
+                  if (scope && !session) {
+                    return;
+                  }
+                  changesViewService.setChangesetId(
+                    changeset.id,
+                    session,
+                    scope?.chat.get(),
+                  );
+                  logChangesViewVersionModeChange(
+                    this.telemetryService,
+                    changeset.id,
+                  );
+                });
               },
             }) satisfies IActionWidgetDropdownAction,
         );
@@ -4348,7 +4361,7 @@ export class ChangesPickerActionItem extends ActionWidgetDropdownActionViewItem 
               return;
             }
             if (!isCancellationError(error)) {
-              this.notificationService.error(error);
+              this.notificationService.error(toError(error));
             }
             this._setBaseBranchCandidates({
               selection,

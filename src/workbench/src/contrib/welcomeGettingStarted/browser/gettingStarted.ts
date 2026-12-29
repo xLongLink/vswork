@@ -19,7 +19,7 @@ import { renderLabelWithIcons } from "@vswork/core/browser/ui/iconLabel/iconLabe
 import { DomScrollableElement } from "@vswork/core/browser/ui/scrollbar/scrollableElement.js";
 import { Toggle } from "@vswork/core/browser/ui/toggle/toggle.js";
 import { coalesce, equals } from "@vswork/core/common/arrays.js";
-import { Delayer, Throttler } from "@vswork/core/common/async.js";
+import { asPromise, Delayer, Throttler } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
@@ -592,8 +592,10 @@ export class GettingStartedPage extends EditorPane {
     }
   }
 
-  async makeCategoryVisibleWhenAvailable(categoryID: string, stepId?: string) {
-    this.scrollToCategory(categoryID, stepId)?.catch(onUnexpectedError);
+  makeCategoryVisibleWhenAvailable(categoryID: string, stepId?: string) {
+    return asPromise(() => {
+      this.scrollToCategory(categoryID, stepId)?.catch(onUnexpectedError);
+    });
   }
 
   private registerDispatchListeners() {
@@ -837,7 +839,7 @@ export class GettingStartedPage extends EditorPane {
           StorageScope.PROFILE,
           "[]",
         ),
-      ),
+      ) as string[],
     );
   }
 
@@ -1229,17 +1231,19 @@ export class GettingStartedPage extends EditorPane {
     }
   }
 
-  async selectStepLoose(id: string) {
-    if (!this.editorInput) {
-      return;
-    }
-    // Allow passing in id with a category appended or with just the id of the step
-    if (id.startsWith(`${this.editorInput.selectedCategory}#`)) {
-      this.selectStep(id)?.catch(onUnexpectedError);
-    } else {
-      const toSelect = this.editorInput.selectedCategory + "#" + id;
-      this.selectStep(toSelect)?.catch(onUnexpectedError);
-    }
+  selectStepLoose(id: string) {
+    return asPromise(() => {
+      if (!this.editorInput) {
+        return;
+      }
+      // Allow passing in id with a category appended or with just the id of the step
+      if (id.startsWith(`${this.editorInput.selectedCategory}#`)) {
+        this.selectStep(id)?.catch(onUnexpectedError);
+      } else {
+        const toSelect = this.editorInput.selectedCategory + "#" + id;
+        this.selectStep(toSelect)?.catch(onUnexpectedError);
+      }
+    });
   }
 
   private provideScreenReaderUpdate(): string {
@@ -1265,72 +1269,74 @@ export class GettingStartedPage extends EditorPane {
     return "";
   }
 
-  private async selectStep(
+  private selectStep(
     id: string | undefined,
     delayFocus = true,
     preserveFocus?: boolean,
   ) {
-    if (!this.editorInput) {
-      return;
-    }
-    if (id) {
-      let stepElement = this.container.querySelector<HTMLDivElement>(
-        `[data-step-id="${id}"]`,
-      );
-      if (!stepElement) {
-        // Selected an element that is not in-context, just fallback to whatever.
-        stepElement =
-          this.container.querySelector<HTMLDivElement>(`[data-step-id]`);
+    return asPromise(() => {
+      if (!this.editorInput) {
+        return;
+      }
+      if (id) {
+        let stepElement = this.container.querySelector<HTMLDivElement>(
+          `[data-step-id="${id}"]`,
+        );
         if (!stepElement) {
-          // No steps around... just ignore.
-          return;
-        }
-        id = assertReturnsDefined(stepElement.getAttribute("data-step-id"));
-      }
-      stepElement.parentElement
-        ?.querySelectorAll<HTMLElement>(".expanded")
-        .forEach((node) => {
-          if (node.getAttribute("data-step-id") !== id) {
-            node.classList.remove("expanded");
-            node.setAttribute("aria-expanded", "false");
-            const codiconElement = node.querySelector(".codicon");
-            if (codiconElement) {
-              codiconElement.removeAttribute("tabindex");
-            }
+          // Selected an element that is not in-context, just fallback to whatever.
+          stepElement =
+            this.container.querySelector<HTMLDivElement>(`[data-step-id]`);
+          if (!stepElement) {
+            // No steps around... just ignore.
+            return;
           }
-        });
-      if (!preserveFocus) {
-        setTimeout(
-          () => (stepElement as HTMLElement).focus(),
-          delayFocus && this.shouldAnimate() ? SLIDE_TRANSITION_TIME_MS : 0,
+          id = assertReturnsDefined(stepElement.getAttribute("data-step-id"));
+        }
+        stepElement.parentElement
+          ?.querySelectorAll<HTMLElement>(".expanded")
+          .forEach((node) => {
+            if (node.getAttribute("data-step-id") !== id) {
+              node.classList.remove("expanded");
+              node.setAttribute("aria-expanded", "false");
+              const codiconElement = node.querySelector(".codicon");
+              if (codiconElement) {
+                codiconElement.removeAttribute("tabindex");
+              }
+            }
+          });
+        if (!preserveFocus) {
+          setTimeout(
+            () => (stepElement as HTMLElement).focus(),
+            delayFocus && this.shouldAnimate() ? SLIDE_TRANSITION_TIME_MS : 0,
+          );
+        }
+
+        this.editorInput.selectedStep = id;
+
+        stepElement.classList.add("expanded");
+        stepElement.setAttribute("aria-expanded", "true");
+        this.buildMediaComponent(id, true)?.catch(onUnexpectedError);
+        const codiconElement = stepElement.querySelector(".codicon");
+        if (codiconElement) {
+          codiconElement.setAttribute("tabindex", "0");
+        }
+        this.gettingStartedService.progressByEvent("stepSelected:" + id);
+        const step = this.currentWalkthrough?.steps?.find(
+          (step) => step.id === id,
         );
+        if (step) {
+          stepElement.setAttribute(
+            "aria-label",
+            `${this.provideScreenReaderUpdate()} ${step.title}`,
+          );
+        }
+      } else {
+        this.editorInput.selectedStep = undefined;
       }
 
-      this.editorInput.selectedStep = id;
-
-      stepElement.classList.add("expanded");
-      stepElement.setAttribute("aria-expanded", "true");
-      this.buildMediaComponent(id, true)?.catch(onUnexpectedError);
-      const codiconElement = stepElement.querySelector(".codicon");
-      if (codiconElement) {
-        codiconElement.setAttribute("tabindex", "0");
-      }
-      this.gettingStartedService.progressByEvent("stepSelected:" + id);
-      const step = this.currentWalkthrough?.steps?.find(
-        (step) => step.id === id,
-      );
-      if (step) {
-        stepElement.setAttribute(
-          "aria-label",
-          `${this.provideScreenReaderUpdate()} ${step.title}`,
-        );
-      }
-    } else {
-      this.editorInput.selectedStep = undefined;
-    }
-
-    this.detailsPageScrollbar?.scanDomNode();
-    this.detailsScrollbar.value?.scanDomNode();
+      this.detailsPageScrollbar?.scanDomNode();
+      this.detailsScrollbar.value?.scanDomNode();
+    });
   }
 
   private updateMediaSourceForColorMode(
@@ -1397,157 +1403,168 @@ export class GettingStartedPage extends EditorPane {
     parent.appendChild(this.container);
   }
 
-  private async buildCategoriesSlide(preserveFocus?: boolean) {
-    this.categoriesSlideDisposables.clear();
-    const showOnStartupCheckbox = new Toggle({
-      icon: Codicon.check,
-      actionClassName: "getting-started-checkbox",
-      isChecked:
-        this.configurationService.getValue(configurationKey) === "welcomePage",
-      title: localize(
-        "checkboxTitle",
-        "When checked, this page will be shown on startup.",
-      ),
-      ...defaultToggleStyles,
-    });
-    showOnStartupCheckbox.domNode.id = "showOnStartup";
-    const showOnStartupLabel = $(
-      "label.caption",
-      { for: "showOnStartup" },
-      localize("welcomePage.showOnStartup", "Show welcome page on startup"),
-    );
-    const onShowOnStartupChanged = () => {
-      if (showOnStartupCheckbox.checked) {
-        this.telemetryService.publicLog2<
-          GettingStartedActionEvent,
-          GettingStartedActionClassification
-        >("gettingStarted.ActionExecuted", {
-          command: "showOnStartupChecked",
-          argument: undefined,
-          walkthroughId: this.currentWalkthrough?.id,
-        });
-        this.configurationService
-          .updateValue(configurationKey, "welcomePage")
-          ?.catch(onUnexpectedError);
-      } else {
-        this.telemetryService.publicLog2<
-          GettingStartedActionEvent,
-          GettingStartedActionClassification
-        >("gettingStarted.ActionExecuted", {
-          command: "showOnStartupUnchecked",
-          argument: undefined,
-          walkthroughId: this.currentWalkthrough?.id,
-        });
-        this.configurationService
-          .updateValue(configurationKey, "none")
-          ?.catch(onUnexpectedError);
-      }
-    };
-    this.categoriesSlideDisposables.add(showOnStartupCheckbox);
-    this.categoriesSlideDisposables.add(
-      showOnStartupCheckbox.onChange(() => {
-        onShowOnStartupChanged();
-      }),
-    );
-    this.categoriesSlideDisposables.add(
-      addDisposableListener(showOnStartupLabel, "click", () => {
-        showOnStartupCheckbox.checked = !showOnStartupCheckbox.checked;
-        onShowOnStartupChanged();
-      }),
-    );
-
-    const header = $(
-      ".header",
-      {},
-      $("h1.product-name.caption", {}, this.productService.nameLong),
-      $(
-        "p.subtitle.description",
-        {},
-        localize(
-          {
-            key: "gettingStarted.editingEvolved",
-            comment: ["Shown as subtitle on the Welcome page."],
-          },
-          "Editing evolved",
+  private buildCategoriesSlide(preserveFocus?: boolean) {
+    return asPromise(() => {
+      this.categoriesSlideDisposables.clear();
+      const showOnStartupCheckbox = new Toggle({
+        icon: Codicon.check,
+        actionClassName: "getting-started-checkbox",
+        isChecked:
+          this.configurationService.getValue(configurationKey) ===
+          "welcomePage",
+        title: localize(
+          "checkboxTitle",
+          "When checked, this page will be shown on startup.",
         ),
-      ),
-    );
-
-    const leftColumn = $(".categories-column.categories-column-left", {});
-    const rightColumn = $(".categories-column.categories-column-right", {});
-
-    const startList = this.buildStartList();
-    const recentList = this.buildRecentlyOpenedList();
-    const gettingStartedList = this.buildGettingStartedWalkthroughsList();
-
-    const footer = $(
-      ".footer",
-      {},
-      $(
-        "p.showOnStartup",
-        {},
-        showOnStartupCheckbox.domNode,
-        showOnStartupLabel,
-      ),
-    );
-
-    const categoriesContainer = $(
-      ".gettingStartedCategoriesContainer",
-      {},
-      header,
-      leftColumn,
-      rightColumn,
-      footer,
-    );
-    const layoutLists = () => {
-      if (gettingStartedList.itemCount) {
-        this.container.classList.remove("noWalkthroughs");
-        reset(rightColumn, gettingStartedList.getDomElement());
-      } else {
-        this.container.classList.add("noWalkthroughs");
-        reset(rightColumn);
-      }
-      setTimeout(() => this.categoriesPageScrollbar?.scanDomNode(), 50);
-      layoutRecentList();
-    };
-
-    const layoutRecentList = () => {
-      if (this.container.classList.contains("noWalkthroughs")) {
-        recentList.setLimit(10);
-        reset(leftColumn, startList.getDomElement());
-        reset(rightColumn, recentList.getDomElement());
-      } else {
-        recentList.setLimit(5);
-        reset(
-          leftColumn,
-          startList.getDomElement(),
-          recentList.getDomElement(),
-        );
-      }
-    };
-
-    gettingStartedList.onDidChange(layoutLists);
-    layoutLists();
-
-    reset(this.categoriesSlide, categoriesContainer);
-    this.categoriesPageScrollbar?.scanDomNode();
-
-    this.updateCategoryProgress();
-    this.registerDispatchListeners();
-
-    const editorInput = this.editorInput;
-    if (editorInput?.selectedCategory) {
-      this.currentWalkthrough = this.gettingStartedCategories.find(
-        (category) => category.id === editorInput.selectedCategory,
+        ...defaultToggleStyles,
+      });
+      showOnStartupCheckbox.domNode.id = "showOnStartup";
+      const showOnStartupLabel = $(
+        "label.caption",
+        { for: "showOnStartup" },
+        localize("welcomePage.showOnStartup", "Show welcome page on startup"),
+      );
+      const onShowOnStartupChanged = () => {
+        if (showOnStartupCheckbox.checked) {
+          this.telemetryService.publicLog2<
+            GettingStartedActionEvent,
+            GettingStartedActionClassification
+          >("gettingStarted.ActionExecuted", {
+            command: "showOnStartupChecked",
+            argument: undefined,
+            walkthroughId: this.currentWalkthrough?.id,
+          });
+          this.configurationService
+            .updateValue(configurationKey, "welcomePage")
+            ?.catch(onUnexpectedError);
+        } else {
+          this.telemetryService.publicLog2<
+            GettingStartedActionEvent,
+            GettingStartedActionClassification
+          >("gettingStarted.ActionExecuted", {
+            command: "showOnStartupUnchecked",
+            argument: undefined,
+            walkthroughId: this.currentWalkthrough?.id,
+          });
+          this.configurationService
+            .updateValue(configurationKey, "none")
+            ?.catch(onUnexpectedError);
+        }
+      };
+      this.categoriesSlideDisposables.add(showOnStartupCheckbox);
+      this.categoriesSlideDisposables.add(
+        showOnStartupCheckbox.onChange(() => {
+          onShowOnStartupChanged();
+        }),
+      );
+      this.categoriesSlideDisposables.add(
+        addDisposableListener(showOnStartupLabel, "click", () => {
+          showOnStartupCheckbox.checked = !showOnStartupCheckbox.checked;
+          onShowOnStartupChanged();
+        }),
       );
 
-      if (!this.currentWalkthrough) {
-        this.gettingStartedCategories =
-          this.gettingStartedService.getWalkthroughs();
+      const header = $(
+        ".header",
+        {},
+        $("h1.product-name.caption", {}, this.productService.nameLong),
+        $(
+          "p.subtitle.description",
+          {},
+          localize(
+            {
+              key: "gettingStarted.editingEvolved",
+              comment: ["Shown as subtitle on the Welcome page."],
+            },
+            "Editing evolved",
+          ),
+        ),
+      );
+
+      const leftColumn = $(".categories-column.categories-column-left", {});
+      const rightColumn = $(".categories-column.categories-column-right", {});
+
+      const startList = this.buildStartList();
+      const recentList = this.buildRecentlyOpenedList();
+      const gettingStartedList = this.buildGettingStartedWalkthroughsList();
+
+      const footer = $(
+        ".footer",
+        {},
+        $(
+          "p.showOnStartup",
+          {},
+          showOnStartupCheckbox.domNode,
+          showOnStartupLabel,
+        ),
+      );
+
+      const categoriesContainer = $(
+        ".gettingStartedCategoriesContainer",
+        {},
+        header,
+        leftColumn,
+        rightColumn,
+        footer,
+      );
+      const layoutLists = () => {
+        if (gettingStartedList.itemCount) {
+          this.container.classList.remove("noWalkthroughs");
+          reset(rightColumn, gettingStartedList.getDomElement());
+        } else {
+          this.container.classList.add("noWalkthroughs");
+          reset(rightColumn);
+        }
+        setTimeout(() => this.categoriesPageScrollbar?.scanDomNode(), 50);
+        layoutRecentList();
+      };
+
+      const layoutRecentList = () => {
+        if (this.container.classList.contains("noWalkthroughs")) {
+          recentList.setLimit(10);
+          reset(leftColumn, startList.getDomElement());
+          reset(rightColumn, recentList.getDomElement());
+        } else {
+          recentList.setLimit(5);
+          reset(
+            leftColumn,
+            startList.getDomElement(),
+            recentList.getDomElement(),
+          );
+        }
+      };
+
+      gettingStartedList.onDidChange(layoutLists);
+      layoutLists();
+
+      reset(this.categoriesSlide, categoriesContainer);
+      this.categoriesPageScrollbar?.scanDomNode();
+
+      this.updateCategoryProgress();
+      this.registerDispatchListeners();
+
+      const editorInput = this.editorInput;
+      if (editorInput?.selectedCategory) {
         this.currentWalkthrough = this.gettingStartedCategories.find(
           (category) => category.id === editorInput.selectedCategory,
         );
-        if (this.currentWalkthrough) {
+
+        if (!this.currentWalkthrough) {
+          this.gettingStartedCategories =
+            this.gettingStartedService.getWalkthroughs();
+          this.currentWalkthrough = this.gettingStartedCategories.find(
+            (category) => category.id === editorInput.selectedCategory,
+          );
+          if (this.currentWalkthrough) {
+            this.buildCategorySlide(
+              editorInput.selectedCategory,
+              editorInput.selectedStep,
+              preserveFocus,
+            );
+            this.setSlide("details");
+            return;
+          }
+        } else {
           this.buildCategorySlide(
             editorInput.selectedCategory,
             editorInput.selectedStep,
@@ -1556,61 +1573,57 @@ export class GettingStartedPage extends EditorPane {
           this.setSlide("details");
           return;
         }
-      } else {
-        this.buildCategorySlide(
-          editorInput.selectedCategory,
-          editorInput.selectedStep,
-          preserveFocus,
-        );
-        this.setSlide("details");
-        return;
       }
-    }
 
-    if (
-      this.editorInput?.showTelemetryNotice &&
-      this.productService.openToWelcomeMainPage
-    ) {
-      const telemetryNotice = $("p.telemetry-notice");
-      this.buildTelemetryFooter(telemetryNotice);
-      footer.appendChild(telemetryNotice);
-    } else if (
-      !this.productService.openToWelcomeMainPage &&
-      this.storageService.isNew(StorageScope.APPLICATION)
-    ) {
-      const firstSessionDateString =
-        this.storageService.get(
-          firstSessionDateStorageKey,
-          StorageScope.APPLICATION,
-        ) || new Date().toUTCString();
-      const daysSinceFirstSession =
-        (+new Date() - +new Date(firstSessionDateString)) / 1000 / 60 / 60 / 24;
-      const fistContentBehaviour =
-        daysSinceFirstSession < 1 ? "openToFirstCategory" : "index";
+      if (
+        this.editorInput?.showTelemetryNotice &&
+        this.productService.openToWelcomeMainPage
+      ) {
+        const telemetryNotice = $("p.telemetry-notice");
+        this.buildTelemetryFooter(telemetryNotice);
+        footer.appendChild(telemetryNotice);
+      } else if (
+        !this.productService.openToWelcomeMainPage &&
+        this.storageService.isNew(StorageScope.APPLICATION)
+      ) {
+        const firstSessionDateString =
+          this.storageService.get(
+            firstSessionDateStorageKey,
+            StorageScope.APPLICATION,
+          ) || new Date().toUTCString();
+        const daysSinceFirstSession =
+          (+new Date() - +new Date(firstSessionDateString)) /
+          1000 /
+          60 /
+          60 /
+          24;
+        const fistContentBehaviour =
+          daysSinceFirstSession < 1 ? "openToFirstCategory" : "index";
 
-      if (fistContentBehaviour === "openToFirstCategory") {
-        const first = this.gettingStartedCategories.filter(
-          (c) =>
-            !c.command &&
-            (!c.when || this.contextService.contextMatchesRules(c.when)),
-        )[0];
-        if (first && this.editorInput) {
-          this.currentWalkthrough = first;
-          this.editorInput.selectedCategory = this.currentWalkthrough?.id;
-          this.editorInput.walkthroughPageTitle =
-            this.currentWalkthrough.walkthroughPageTitle;
-          this.buildCategorySlide(
-            this.editorInput.selectedCategory,
-            undefined,
-            preserveFocus,
-          );
-          this.setSlide("details", true /* firstLaunch */);
-          return;
+        if (fistContentBehaviour === "openToFirstCategory") {
+          const first = this.gettingStartedCategories.filter(
+            (c) =>
+              !c.command &&
+              (!c.when || this.contextService.contextMatchesRules(c.when)),
+          )[0];
+          if (first && this.editorInput) {
+            this.currentWalkthrough = first;
+            this.editorInput.selectedCategory = this.currentWalkthrough?.id;
+            this.editorInput.walkthroughPageTitle =
+              this.currentWalkthrough.walkthroughPageTitle;
+            this.buildCategorySlide(
+              this.editorInput.selectedCategory,
+              undefined,
+              preserveFocus,
+            );
+            this.setSlide("details", true /* firstLaunch */);
+            return;
+          }
         }
       }
-    }
 
-    this.setSlide("categories");
+      this.setSlide("categories");
+    });
   }
 
   private buildRecentlyOpenedList(): GettingStartedIndexList<RecentEntry> {
@@ -2094,30 +2107,33 @@ export class GettingStartedPage extends EditorPane {
       });
   }
 
-  private async scrollToCategory(categoryID: string, stepId?: string) {
-    if (!this.gettingStartedCategories.some((c) => c.id === categoryID)) {
-      this.gettingStartedCategories =
-        this.gettingStartedService.getWalkthroughs();
-    }
-
-    const ourCategory = this.gettingStartedCategories.find(
-      (c) => c.id === categoryID,
-    );
-    if (!ourCategory) {
-      throw Error("Could not find category with ID: " + categoryID);
-    }
-
-    this.inProgressScroll = this.inProgressScroll.then(async () => {
-      if (!this.editorInput) {
-        return;
+  private scrollToCategory(categoryID: string, stepId?: string) {
+    return asPromise(() => {
+      if (!this.gettingStartedCategories.some((c) => c.id === categoryID)) {
+        this.gettingStartedCategories =
+          this.gettingStartedService.getWalkthroughs();
       }
-      reset(this.stepsContent);
-      this.editorInput.selectedCategory = categoryID;
-      this.editorInput.selectedStep = stepId;
-      this.editorInput.walkthroughPageTitle = ourCategory.walkthroughPageTitle;
-      this.currentWalkthrough = ourCategory;
-      this.buildCategorySlide(categoryID, stepId);
-      this.setSlide("details");
+
+      const ourCategory = this.gettingStartedCategories.find(
+        (c) => c.id === categoryID,
+      );
+      if (!ourCategory) {
+        throw Error("Could not find category with ID: " + categoryID);
+      }
+
+      this.inProgressScroll = this.inProgressScroll.then(() => {
+        if (!this.editorInput) {
+          return;
+        }
+        reset(this.stepsContent);
+        this.editorInput.selectedCategory = categoryID;
+        this.editorInput.selectedStep = stepId;
+        this.editorInput.walkthroughPageTitle =
+          ourCategory.walkthroughPageTitle;
+        this.currentWalkthrough = ourCategory;
+        this.buildCategorySlide(categoryID, stepId);
+        this.setSlide("details");
+      });
     });
   }
 
@@ -2672,44 +2688,46 @@ export class GettingStartedPage extends EditorPane {
     return this.keybindingService.lookupKeybinding(command);
   }
 
-  private async scrollPrev() {
-    this.inProgressScroll = this.inProgressScroll.then(async () => {
-      if (
-        this.prevWalkthrough &&
-        this.prevWalkthrough !== this.currentWalkthrough
-      ) {
-        this.currentWalkthrough = this.prevWalkthrough;
-        this.prevWalkthrough = undefined;
-        this.makeCategoryVisibleWhenAvailable(
-          this.currentWalkthrough.id,
-        )?.catch(onUnexpectedError);
-      } else if (this.editorInput?.returnToCommand) {
-        // Execute the specified command to return to the origin page
-        this.commandService
-          .executeCommand(this.editorInput.returnToCommand)
-          ?.catch(onUnexpectedError);
-      } else {
-        this.currentWalkthrough = undefined;
-        if (this.editorInput) {
-          this.editorInput.selectedCategory = undefined;
-          this.editorInput.selectedStep = undefined;
-          this.editorInput.showTelemetryNotice = false;
-          this.editorInput.walkthroughPageTitle = undefined;
-        }
-
+  private scrollPrev() {
+    return asPromise(() => {
+      this.inProgressScroll = this.inProgressScroll.then(() => {
         if (
-          this.gettingStartedCategories.length !==
-          this.gettingStartedList.value?.itemCount
+          this.prevWalkthrough &&
+          this.prevWalkthrough !== this.currentWalkthrough
         ) {
-          // extensions may have changed in the time since we last displayed the walkthrough list
-          // rebuild the list
-          this.buildCategoriesSlide()?.catch(onUnexpectedError);
-        }
+          this.currentWalkthrough = this.prevWalkthrough;
+          this.prevWalkthrough = undefined;
+          this.makeCategoryVisibleWhenAvailable(
+            this.currentWalkthrough.id,
+          )?.catch(onUnexpectedError);
+        } else if (this.editorInput?.returnToCommand) {
+          // Execute the specified command to return to the origin page
+          this.commandService
+            .executeCommand(this.editorInput.returnToCommand)
+            ?.catch(onUnexpectedError);
+        } else {
+          this.currentWalkthrough = undefined;
+          if (this.editorInput) {
+            this.editorInput.selectedCategory = undefined;
+            this.editorInput.selectedStep = undefined;
+            this.editorInput.showTelemetryNotice = false;
+            this.editorInput.walkthroughPageTitle = undefined;
+          }
 
-        this.selectStep(undefined)?.catch(onUnexpectedError);
-        this.setSlide("categories");
-        this.container.focus();
-      }
+          if (
+            this.gettingStartedCategories.length !==
+            this.gettingStartedList.value?.itemCount
+          ) {
+            // extensions may have changed in the time since we last displayed the walkthrough list
+            // rebuild the list
+            this.buildCategoriesSlide()?.catch(onUnexpectedError);
+          }
+
+          this.selectStep(undefined)?.catch(onUnexpectedError);
+          this.setSlide("categories");
+          this.container.focus();
+        }
+      });
     });
   }
 
@@ -2824,10 +2842,11 @@ export class GettingStartedInputSerializer implements IEditorSerializer {
       try {
         const { selectedCategory, selectedStep } = JSON.parse(
           serializedEditorInput,
-        );
+        ) as { selectedCategory?: string; selectedStep?: string };
         return new GettingStartedInput({ selectedCategory, selectedStep });
-      } catch {}
-      return new GettingStartedInput({});
+      } catch {
+        return new GettingStartedInput({});
+      }
     });
   }
 }

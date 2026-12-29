@@ -247,7 +247,7 @@ export class OutlinePane extends ViewPane implements IOutlinePane {
       }
       if (oldOutline && uri) {
         this._treeStates.set(
-          `${oldOutline.outlineKind}/${uri}`,
+          `${oldOutline.outlineKind}/${uri.toString()}`,
           this._tree.getViewState(),
         );
         return true;
@@ -373,7 +373,7 @@ export class OutlinePane extends ViewPane implements IOutlinePane {
         // first: init tree
         this._domNode.classList.remove("message");
         const state = this._treeStates.get(
-          `${newOutline.outlineKind}/${newOutline.uri}`,
+          `${newOutline.outlineKind}/${String(newOutline.uri)}`,
         );
         tree.setInput(newOutline, state && AbstractTreeViewState.lift(state));
       } else {
@@ -433,7 +433,7 @@ export class OutlinePane extends ViewPane implements IOutlinePane {
       if (!this._outlineViewState.followCursor || !newOutline.activeElement) {
         return;
       }
-      let item = newOutline.activeElement;
+      let item: unknown = newOutline.activeElement;
       while (item) {
         const top = tree.getRelativeTop(item);
         if (top === null) {

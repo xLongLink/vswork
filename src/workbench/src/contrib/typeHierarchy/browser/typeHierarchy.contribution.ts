@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -122,7 +123,7 @@ class TypeHierarchyController implements IEditorContribution {
       this._contextKeyService,
     );
     this._disposables.add(
-      Event.any<any>(
+      Event.any<unknown>(
         _editor.onDidChangeModel,
         _editor.onDidChangeModelLanguage,
         TypeHierarchyProviderRegistry.onDidChange,
@@ -141,30 +142,32 @@ class TypeHierarchyController implements IEditorContribution {
   }
 
   // Peek
-  async startTypeHierarchyFromEditor(): Promise<void> {
-    this._sessionDisposables.clear();
+  startTypeHierarchyFromEditor(): Promise<void> {
+    return asPromise(() => {
+      this._sessionDisposables.clear();
 
-    if (!this._editor.hasModel()) {
-      return;
-    }
+      if (!this._editor.hasModel()) {
+        return;
+      }
 
-    const document = this._editor.getModel();
-    const position = this._editor.getPosition();
-    if (!TypeHierarchyProviderRegistry.has(document)) {
-      return;
-    }
+      const document = this._editor.getModel();
+      const position = this._editor.getPosition();
+      if (!TypeHierarchyProviderRegistry.has(document)) {
+        return;
+      }
 
-    const cts = new CancellationTokenSource();
-    const model = TypeHierarchyModel.create(document, position, cts.token);
-    const direction = sanitizedDirection(
-      this._storageService.get(
-        TypeHierarchyController._storageDirectionKey,
-        StorageScope.PROFILE,
-        TypeHierarchyDirection.Subtypes,
-      ),
-    );
+      const cts = new CancellationTokenSource();
+      const model = TypeHierarchyModel.create(document, position, cts.token);
+      const direction = sanitizedDirection(
+        this._storageService.get(
+          TypeHierarchyController._storageDirectionKey,
+          StorageScope.PROFILE,
+          TypeHierarchyDirection.Subtypes,
+        ),
+      );
 
-    this._showTypeHierarchyWidget(position, direction, model, cts);
+      this._showTypeHierarchyWidget(position, direction, model, cts);
+    });
   }
 
   private _showTypeHierarchyWidget(
@@ -175,10 +178,10 @@ class TypeHierarchyController implements IEditorContribution {
   ) {
     this._ctxIsVisible.set(true);
     this._ctxDirection.set(direction);
-    Event.any<any>(
+    Event.any<unknown>(
       this._editor.onDidChangeModel,
       this._editor.onDidChangeModelLanguage,
-    )(this.endTypeHierarchy, this, this._sessionDisposables);
+    )(this.endTypeHierarchy.bind(this), undefined, this._sessionDisposables);
     this._widget = this._instantiationService.createInstance(
       TypeHierarchyTreePeekWidget,
       this._editor,

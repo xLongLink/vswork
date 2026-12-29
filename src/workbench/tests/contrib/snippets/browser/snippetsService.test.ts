@@ -60,7 +60,7 @@ class SimpleSnippetService implements ISnippetsService {
     }
     return this.snippets;
   }
-  getSnippetFiles(): any {
+  getSnippetFiles(): never {
     throw new Error();
   }
   isEnabled(): boolean {

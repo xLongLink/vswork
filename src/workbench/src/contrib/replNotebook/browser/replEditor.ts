@@ -256,8 +256,7 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 
     this._register(
       this._keybindingService.onDidUpdateKeybindings(
-        this._updateInputHint,
-        this,
+        this._updateInputHint.bind(this),
       ),
     );
     this._register(
@@ -510,7 +509,9 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 
     this._notebookWidget = <IBorrowValue<NotebookEditorWidget>>(
       this._instantiationService.invokeFunction(
-        this._notebookWidgetService.retrieveWidget,
+        this._notebookWidgetService.retrieveWidget.bind(
+          this._notebookWidgetService,
+        ),
         this.group.id,
         input,
         {
@@ -706,14 +707,12 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 
     this._widgetDisposableStore.add(
       this._notebookKernelService.onDidChangeNotebookAffinity(
-        this._syncWithKernel,
-        this,
+        this._syncWithKernel.bind(this),
       ),
     );
     this._widgetDisposableStore.add(
       this._notebookKernelService.onDidChangeSelectedNotebooks(
-        this._syncWithKernel,
-        this,
+        this._syncWithKernel.bind(this),
       ),
     );
 
@@ -801,8 +800,7 @@ export class ReplEditor extends EditorPane implements IEditorPaneWithScrolling {
 
     this._widgetDisposableStore.add(
       this._notebookWidget.value!.onDidChangeViewCells(
-        this.handleViewCellChange,
-        this,
+        this.handleViewCellChange.bind(this),
       ),
     );
 

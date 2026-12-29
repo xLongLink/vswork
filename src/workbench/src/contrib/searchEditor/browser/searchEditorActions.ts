@@ -193,7 +193,7 @@ export const openNewSearchEditor = async (
   }
 
   telemetryService.publicLog2<
-    {},
+    Record<string, never>,
     {
       owner: "roblourens";
       comment: "Fired when a search editor is opened";
@@ -211,13 +211,15 @@ export const openNewSearchEditor = async (
     const name = entry[0];
     const value = entry[1];
     if (value !== undefined) {
-      (args as any)[name as any] =
-        typeof value === "string"
-          ? await configurationResolverService.resolveAsync(
-              lastActiveWorkspaceRoot,
-              value,
-            )
-          : value;
+      Object.assign(args, {
+        [name]:
+          typeof value === "string"
+            ? await configurationResolverService.resolveAsync(
+                lastActiveWorkspaceRoot,
+                value,
+              )
+            : value,
+      });
     }
   }
   const existing = editorService
@@ -294,7 +296,7 @@ export const createEditorFromSearchResult = async (
     ).sortOrder;
 
   telemetryService.publicLog2<
-    {},
+    Record<string, never>,
     {
       owner: "roblourens";
       comment: "Fired when a search editor is opened from the search view";

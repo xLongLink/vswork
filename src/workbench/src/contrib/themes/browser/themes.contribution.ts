@@ -251,7 +251,7 @@ class MarketplaceThemesPicker implements IDisposable {
     } catch (e) {
       if (!isCancellationError(e)) {
         this.logService.error(`Error while searching for themes:`, e);
-        this._searchError = e?.message ?? String(e);
+        this._searchError = e instanceof Error ? e.message : String(e);
       }
     } finally {
       this._searchOngoing = false;
@@ -1112,8 +1112,7 @@ interface ThemeItem extends IQuickPickItem {
 }
 
 function isItem(i: QuickPickInput<ThemeItem>): i is ThemeItem {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (<any>i).type !== "separator";
+  return !("type" in i) || i.type !== "separator";
 }
 
 const defaultThemeDescriptions: Record<string, string> = {

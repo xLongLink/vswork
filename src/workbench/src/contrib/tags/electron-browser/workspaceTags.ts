@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
@@ -64,24 +65,26 @@ export class WorkspaceTags implements IWorkbenchContribution {
     }
   }
 
-  private async report(): Promise<void> {
-    // Windows-only Edition Event
-    this.reportWindowsEdition()?.catch(onUnexpectedError);
+  private report(): Promise<void> {
+    return asPromise(() => {
+      // Windows-only Edition Event
+      this.reportWindowsEdition()?.catch(onUnexpectedError);
 
-    // Workspace Tags
-    this.workspaceTagsService.getTags().then(
-      (tags) => this.reportWorkspaceTags(tags),
-      (error) => onUnexpectedError(error),
-    );
+      // Workspace Tags
+      this.workspaceTagsService.getTags().then(
+        (tags) => this.reportWorkspaceTags(tags),
+        (error) => onUnexpectedError(error),
+      );
 
-    // Cloud Stats
-    this.reportCloudStats();
+      // Cloud Stats
+      this.reportCloudStats();
 
-    this.reportProxyStats();
+      this.reportProxyStats();
 
-    this.getWorkspaceInformation()
-      .then((stats) => this.diagnosticsService.reportWorkspaceStats(stats))
-      .catch(onUnexpectedError);
+      this.getWorkspaceInformation()
+        .then((stats) => this.diagnosticsService.reportWorkspaceStats(stats))
+        .catch(onUnexpectedError);
+    });
   }
 
   private async reportWindowsEdition(): Promise<void> {
@@ -264,7 +267,7 @@ export class WorkspaceTags implements IWorkbenchContribution {
   }
 
   private reportAzure(uris: URI[]) {
-    const tags: Tags = Object.create(null);
+    const tags = Object.create(null) as Tags;
     this.reportAzureNode(uris, tags)
       .then((tags) => {
         return this.reportAzureJava(uris, tags);
@@ -301,16 +304,6 @@ export class WorkspaceTags implements IWorkbenchContribution {
     if (!downloadUrl) {
       return;
     }
-    this.requestService
-      .resolveProxy(downloadUrl)
-      .then((proxy) => {
-        let type = proxy ? String(proxy).trim().split(/\s+/, 1)[0] : "EMPTY";
-        if (
-          ["DIRECT", "PROXY", "HTTPS", "SOCKS", "EMPTY"].indexOf(type) === -1
-        ) {
-          type = "UNKNOWN";
-        }
-      })
-      .then(undefined, onUnexpectedError);
+    this.requestService.resolveProxy(downloadUrl).catch(onUnexpectedError);
   }
 }

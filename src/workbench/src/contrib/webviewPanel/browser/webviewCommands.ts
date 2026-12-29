@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { EditorContextKeys } from "@vswork/editor/common/editorContextKeys.js";
 import * as nls from "@vswork/core/nls.js";
@@ -155,11 +156,13 @@ export class ReloadWebviewAction extends Action2 {
     });
   }
 
-  public async run(accessor: ServicesAccessor): Promise<void> {
-    const webviewService = accessor.get(IWebviewService);
-    for (const webview of webviewService.webviews) {
-      webview.reload();
-    }
+  public run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const webviewService = accessor.get(IWebviewService);
+      for (const webview of webviewService.webviews) {
+        webview.reload();
+      }
+    });
   }
 }
 

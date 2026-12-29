@@ -116,7 +116,7 @@ suite("NamedLayoutsService", () => {
         "workbench.namedLayouts.defaultLayout",
         StorageScope.WORKSPACE,
       ) ?? "null",
-    );
+    ) as { editorGroups?: EditorGroupLayout } | null;
   }
 
   /** A configuration service with the settings of the named layout that the window got last. */
@@ -405,7 +405,7 @@ suite("NamedLayoutsService", () => {
         const value = storageService.get(key, StorageScope.APPLICATION)!;
         layouts.set(id, {
           ...layouts.get(id),
-          [part]: part === "name" ? value : JSON.parse(value),
+          [part]: part === "name" ? value : (JSON.parse(value) as unknown),
         });
       }
       return [...layouts.values()];
@@ -626,7 +626,7 @@ suite("NamedLayoutsService", () => {
           "workbench.namedLayouts.defaultLayout",
           StorageScope.WORKSPACE,
         )!,
-      ),
+      ) as unknown,
     };
 
     const debugParts = partsState(
@@ -967,7 +967,7 @@ suite("NamedLayoutsService", () => {
     await service.switchLayout(debug);
     const stored = Object.fromEntries(
       storedLayouts().map((layout) => [
-        layout.name,
+        String(layout.name),
         layout.sideBarPinnedViewContainers,
       ]),
     );
@@ -1772,7 +1772,10 @@ suite("NamedLayoutsService", () => {
     await service.createLayout("Other");
 
     const editorGroups = Object.fromEntries(
-      storedLayouts().map((layout) => [layout.name, layout.editorGroups]),
+      storedLayouts().map((layout) => [
+        String(layout.name),
+        layout.editorGroups,
+      ]),
     );
     assert.deepStrictEqual(
       { editorGroups, groupMaximized: window.groupMaximized },

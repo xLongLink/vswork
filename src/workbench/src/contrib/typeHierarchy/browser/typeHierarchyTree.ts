@@ -83,7 +83,7 @@ export class Sorter implements ITreeSorter<Type> {
 export class IdentityProvider implements IIdentityProvider<Type> {
   constructor(public getDirection: () => TypeHierarchyDirection) {}
 
-  getId(element: Type): { toString(): string } {
+  getId(element: Type): string {
     let res =
       this.getDirection() +
       JSON.stringify(element.item.uri) +

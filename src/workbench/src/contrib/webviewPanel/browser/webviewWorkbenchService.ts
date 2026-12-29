@@ -37,11 +37,7 @@ import {
   IEditorGroup,
   IEditorGroupsService,
 } from "../../../services/editor/common/editorGroupsService.js";
-import {
-  ACTIVE_GROUP_TYPE,
-  IEditorService,
-  SIDE_GROUP_TYPE,
-} from "../../../services/editor/common/editorService.js";
+import { IEditorService } from "../../../services/editor/common/editorService.js";
 import {
   IOverlayWebview,
   IWebviewService,
@@ -55,8 +51,7 @@ import {
 } from "./webviewEditorInput.js";
 
 export interface IWebViewShowOptions {
-  readonly group?:
-    IEditorGroup | GroupIdentifier | ACTIVE_GROUP_TYPE | SIDE_GROUP_TYPE;
+  readonly group?: IEditorGroup | GroupIdentifier;
   readonly preserveFocus?: boolean;
 }
 
@@ -95,7 +90,7 @@ export interface IWebviewWorkbenchService {
     viewType: string;
     title: string;
     iconPath: WebviewIconPath | undefined;
-    state: any;
+    state: string | undefined;
     group: number | undefined;
   }): WebviewInput;
 
@@ -104,7 +99,7 @@ export interface IWebviewWorkbenchService {
    */
   revealWebview(
     webview: WebviewInput,
-    group: IEditorGroup | GroupIdentifier | ACTIVE_GROUP_TYPE | SIDE_GROUP_TYPE,
+    group: IEditorGroup | GroupIdentifier,
     preserveFocus: boolean,
   ): void;
 
@@ -394,7 +389,7 @@ export class WebviewEditorService
 
   public revealWebview(
     webview: WebviewInput,
-    group: IEditorGroup | GroupIdentifier | ACTIVE_GROUP_TYPE | SIDE_GROUP_TYPE,
+    group: IEditorGroup | GroupIdentifier,
     preserveFocus: boolean,
   ): void {
     const topLevelEditor = this.findTopLevelEditorForWebview(webview);
@@ -432,7 +427,7 @@ export class WebviewEditorService
     viewType: string;
     title: string;
     iconPath: WebviewIconPath | undefined;
-    state: any;
+    state: string | undefined;
     group: number | undefined;
   }): WebviewInput {
     const webview = this._webviewService.createWebviewOverlay(

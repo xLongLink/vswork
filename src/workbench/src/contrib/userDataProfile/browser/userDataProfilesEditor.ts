@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/userDataProfilesEditor.css";
 import {
@@ -497,55 +498,59 @@ export class UserDataProfilesEditor
     return actions;
   }
 
-  private async importProfile(): Promise<void> {
-    const disposables = new DisposableStore();
-    const quickPick = disposables.add(this.quickInputService.createQuickPick());
+  private importProfile(): Promise<void> {
+    return asPromise(() => {
+      const disposables = new DisposableStore();
+      const quickPick = disposables.add(
+        this.quickInputService.createQuickPick(),
+      );
 
-    const updateQuickPickItems = (value?: string) => {
-      const quickPickItems: IQuickPickItem[] = [];
-      if (value) {
+      const updateQuickPickItems = (value?: string) => {
+        const quickPickItems: IQuickPickItem[] = [];
+        if (value) {
+          quickPickItems.push({
+            label: quickPick.value,
+            description: localize("import from url", "Import from URL"),
+          });
+        }
         quickPickItems.push({
-          label: quickPick.value,
-          description: localize("import from url", "Import from URL"),
+          label: localize("import from file", "Select File..."),
         });
-      }
-      quickPickItems.push({
-        label: localize("import from file", "Select File..."),
-      });
-      quickPick.items = quickPickItems;
-    };
+        quickPick.items = quickPickItems;
+      };
 
-    quickPick.title = localize(
-      "import profile quick pick title",
-      "Import from Profile Template...",
-    );
-    quickPick.placeholder = localize(
-      "import profile placeholder",
-      "Provide Profile Template URL",
-    );
-    quickPick.ignoreFocusOut = true;
-    disposables.add(quickPick.onDidChangeValue(updateQuickPickItems));
-    updateQuickPickItems();
-    quickPick.matchOnLabel = false;
-    quickPick.matchOnDescription = false;
-    disposables.add(
-      quickPick.onDidAccept(async () => {
-        quickPick.hide();
-        const selectedItem = quickPick.selectedItems[0];
-        if (!selectedItem) {
-          return;
-        }
-        const url =
-          selectedItem.label === quickPick.value
-            ? URI.parse(quickPick.value)
-            : await this.getProfileUriFromFileSystem();
-        if (url) {
-          this.createNewProfile(url)?.catch(onUnexpectedError);
-        }
-      }),
-    );
-    disposables.add(quickPick.onDidHide(() => disposables.dispose()));
-    quickPick.show();
+      quickPick.title = localize(
+        "import profile quick pick title",
+        "Import from Profile Template...",
+      );
+      quickPick.placeholder = localize(
+        "import profile placeholder",
+        "Provide Profile Template URL",
+      );
+      quickPick.ignoreFocusOut = true;
+      disposables.add(quickPick.onDidChangeValue(updateQuickPickItems));
+      updateQuickPickItems();
+      quickPick.matchOnLabel = false;
+      quickPick.matchOnDescription = false;
+      disposables.add(
+        quickPick.onDidAccept(async () => {
+          quickPick.hide();
+          const selectedItem = quickPick.selectedItems[0];
+          if (!selectedItem) {
+            return;
+          }
+          const url =
+            selectedItem.label === quickPick.value
+              ? URI.parse(quickPick.value)
+              : await this.getProfileUriFromFileSystem();
+          if (url) {
+            this.createNewProfile(url)?.catch(onUnexpectedError);
+          }
+        }),
+      );
+      disposables.add(quickPick.onDidHide(() => disposables.dispose()));
+      quickPick.show();
+    });
   }
 
   async createNewProfile(copyFrom?: URI | IUserDataProfile): Promise<void> {
@@ -1135,28 +1140,30 @@ class ProfileTreeDataSource implements IAsyncDataSource<
     return element instanceof AbstractUserDataProfileElement;
   }
 
-  async getChildren(
+  getChildren(
     element: AbstractUserDataProfileElement | ProfileTreeElement,
   ): Promise<ProfileTreeElement[]> {
-    if (element instanceof AbstractUserDataProfileElement) {
-      const children: ProfileTreeElement[] = [];
-      if (element instanceof NewProfileElement) {
-        children.push({ element: "name", root: element });
-        children.push({ element: "icon", root: element });
-        children.push({ element: "copyFrom", root: element });
-        children.push({ element: "contents", root: element });
-      } else if (element instanceof UserDataProfileElement) {
-        if (!element.profile.isDefault) {
+    return asPromise(() => {
+      if (element instanceof AbstractUserDataProfileElement) {
+        const children: ProfileTreeElement[] = [];
+        if (element instanceof NewProfileElement) {
           children.push({ element: "name", root: element });
           children.push({ element: "icon", root: element });
+          children.push({ element: "copyFrom", root: element });
+          children.push({ element: "contents", root: element });
+        } else if (element instanceof UserDataProfileElement) {
+          if (!element.profile.isDefault) {
+            children.push({ element: "name", root: element });
+            children.push({ element: "icon", root: element });
+          }
+          children.push({ element: "useAsDefault", root: element });
+          children.push({ element: "contents", root: element });
+          children.push({ element: "workspaces", root: element });
         }
-        children.push({ element: "useAsDefault", root: element });
-        children.push({ element: "contents", root: element });
-        children.push({ element: "workspaces", root: element });
+        return children;
       }
-      return children;
-    }
-    return [];
+      return [];
+    });
   }
 }
 
@@ -1716,13 +1723,14 @@ class UseForCurrentWindowPropertyRenderer extends ProfilePropertyRenderer {
       }
     };
 
-    const that = this;
+    const { userDataProfileService } = this;
+
     return {
       set element(element: ProfileTreeElement) {
         profileElement = element;
         renderUseCurrentProfile(profileElement);
         elementDisposables.add(
-          that.userDataProfileService.onDidChangeCurrentProfile((_e) => {
+          userDataProfileService.onDidChangeCurrentProfile((_e) => {
             renderUseCurrentProfile(element);
           }),
         );
@@ -1896,13 +1904,14 @@ class CopyFromProfileRenderer extends ProfilePropertyRenderer {
       copyFromSelectBox.select(index);
     };
 
-    const that = this;
+    const getCopyFromOptions = this.getCopyFromOptions.bind(this);
+
     return {
       set element(element: ProfileTreeElement) {
         profileElement = element;
         if (profileElement.root instanceof NewProfileElement) {
           const newProfileElement = profileElement.root;
-          let copyFromOptions = that.getCopyFromOptions(newProfileElement);
+          let copyFromOptions = getCopyFromOptions(newProfileElement);
           render(newProfileElement, copyFromOptions);
           copyFromSelectBox.setEnabled(
             !newProfileElement.previewProfile && !newProfileElement.disabled,
@@ -1910,7 +1919,7 @@ class CopyFromProfileRenderer extends ProfilePropertyRenderer {
           elementDisposables.add(
             profileElement.root.onDidChange((e) => {
               if (e.copyFrom || e.copyFromInfo) {
-                copyFromOptions = that.getCopyFromOptions(newProfileElement);
+                copyFromOptions = getCopyFromOptions(newProfileElement);
                 render(newProfileElement, copyFromOptions);
               }
               if (e.preview || e.disabled) {
@@ -2154,7 +2163,7 @@ class ContentsProfileRenderer extends ProfilePropertyRenderer {
     );
 
     disposables.add(
-      this.profilesContentTree.onContextMenu(async (e) => {
+      this.profilesContentTree.onContextMenu((e) => {
         if (!e.element?.element.actions?.contextMenu?.length) {
           return;
         }
@@ -2222,7 +2231,8 @@ class ContentsProfileRenderer extends ProfilePropertyRenderer {
       );
     };
 
-    const that = this;
+    const { _onDidChangeContentHeight } = this;
+
     return {
       set element(element: ProfileTreeElement) {
         profileElement = element;
@@ -2254,7 +2264,7 @@ class ContentsProfileRenderer extends ProfilePropertyRenderer {
             }
             if (e.copyFromInfo) {
               updateDescription(element);
-              that._onDidChangeContentHeight.fire(element);
+              _onDidChangeContentHeight.fire(element);
             }
           }),
         );
@@ -2514,7 +2524,8 @@ class ProfileWorkspacesRenderer extends ProfilePropertyRenderer {
       }
     };
 
-    const that = this;
+    const { _onDidChangeContentHeight } = this;
+
     return {
       set element(element: ProfileTreeElement) {
         profileElement = element;
@@ -2525,7 +2536,7 @@ class ProfileWorkspacesRenderer extends ProfilePropertyRenderer {
           profileElement.root.onDidChange((e) => {
             if (profileElement && e.workspaces) {
               updateTable();
-              that._onDidChangeContentHeight.fire(profileElement);
+              _onDidChangeContentHeight.fire(profileElement);
             }
           }),
         );
@@ -2992,20 +3003,20 @@ class ProfileResourceChildTreeItemRenderer
 
 class WorkspaceUriEmptyColumnRenderer implements ITableRenderer<
   WorkspaceTableElement,
-  {}
+  Record<string, never>
 > {
   static readonly TEMPLATE_ID = "empty";
 
   readonly templateId: string = WorkspaceUriEmptyColumnRenderer.TEMPLATE_ID;
 
-  renderTemplate(_container: HTMLElement): {} {
+  renderTemplate(_container: HTMLElement): Record<string, never> {
     return {};
   }
 
   renderElement(
     _item: WorkspaceTableElement,
     _index: number,
-    _templateData: {},
+    _templateData: Record<string, never>,
   ): void {}
 
   disposeTemplate(): void {}
@@ -3403,8 +3414,8 @@ export class UserDataProfilesEditorInput extends EditorInput {
     return this;
   }
 
-  override async revert(): Promise<void> {
-    this.model.revert();
+  override revert(): Promise<void> {
+    return asPromise(() => this.model.revert());
   }
 
   override matches(otherInput: EditorInput | IUntypedEditorInput): boolean {

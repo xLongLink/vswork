@@ -886,7 +886,7 @@ export class OnboardingScenarioService
       return new Set<string>();
     }
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       return Array.isArray(parsed)
         ? new Set<string>(
             parsed.filter((id): id is string => typeof id === "string"),

@@ -122,17 +122,17 @@ class TestAuthenticationService extends mock<IAuthenticationService>() {
     });
   }
 
-  override async getSessions(
+  override getSessions(
     ...[providerId, scopes]: Parameters<IAuthenticationService["getSessions"]>
   ): Promise<readonly AuthenticationSession[]> {
     this.requestedSessions.push({
       providerId,
       scopes: Array.isArray(scopes) ? scopes : undefined,
     });
-    return this.sessions;
+    return Promise.resolve(this.sessions);
   }
 
-  override async createSession(
+  override createSession(
     ...[providerId, scopes, options]: Parameters<
       IAuthenticationService["createSession"]
     >
@@ -142,7 +142,7 @@ class TestAuthenticationService extends mock<IAuthenticationService>() {
       scopes: Array.isArray(scopes) ? scopes : [],
       ...(options?.account ? { account: options.account.id } : {}),
     });
-    return this.createdSession;
+    return Promise.resolve(this.createdSession);
   }
 }
 
@@ -155,7 +155,7 @@ class TestQuickInputService extends mock<IQuickInputService>() {
   override createQuickPick<T extends IQuickPickItem>(options?: {
     useSeparators: boolean;
   }): IQuickPick<T, { useSeparators: false }>;
-  override createQuickPick<T extends IQuickPickItem>(): never {
+  override createQuickPick(): never {
     this.createQuickPickCalls++;
     throw new Error("Unexpected quick pick");
   }

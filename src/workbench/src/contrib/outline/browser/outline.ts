@@ -18,9 +18,7 @@ export interface IOutlineViewState {
   sortBy: OutlineSortOrder;
 }
 
-export namespace IOutlinePane {
-  export const Id = "outline";
-}
+export const IOutlinePane = { Id: "outline" } as const;
 
 export interface IOutlinePane extends IView {
   outlineViewState: IOutlineViewState;

@@ -273,7 +273,7 @@ class NotebookDiffEditorSerializer implements IEditorSerializer {
       textDiffName: string | undefined;
       group: number;
     };
-    const data = <Data>parse(raw);
+    const data = parse<Data>(raw);
     if (!data) {
       return undefined;
     }
@@ -341,7 +341,7 @@ class NotebookEditorSerializer implements IEditorSerializer {
     return JSON.stringify(data);
   }
   deserialize(instantiationService: IInstantiationService, raw: string) {
-    const data = <SerializedNotebookEditorData>parse(raw);
+    const data = parse<SerializedNotebookEditorData>(raw);
     if (!data) {
       return undefined;
     }
@@ -384,7 +384,7 @@ class NotebookOutputEditorSerializer implements IEditorSerializer {
     instantiationService: IInstantiationService,
     raw: string,
   ): EditorInput | undefined {
-    const data = <SerializedNotebookOutputEditorData>parse(raw);
+    const data = parse<SerializedNotebookOutputEditorData>(raw);
     if (!data) {
       return undefined;
     }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import {
   autorun,
@@ -102,7 +103,11 @@ export class ChangesMultiDiffSourceResolver
     return this._sessionChangesService.getSessionResource(uri) !== undefined;
   }
 
-  async resolveDiffSource(uri: URI): Promise<IResolvedMultiDiffSource> {
+  resolveDiffSource(uri: URI): Promise<IResolvedMultiDiffSource> {
+    return asPromise(() => this.createSource(uri));
+  }
+
+  private createSource(uri: URI): IResolvedMultiDiffSource {
     const sessionResource =
       this._sessionChangesService.getSessionResource(uri)!;
     const chatResource = this._sessionChangesService.getChatResource(uri);

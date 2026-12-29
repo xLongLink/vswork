@@ -369,7 +369,8 @@ suite("Onboarding tryout presentations", () => {
       return;
     }
     const result = await prepared.run();
-    const input: IResourceDiffEditorInput = sample.openEditor.firstCall.args[0];
+    const input = sample.openEditor.firstCall
+      .args[0] as IResourceDiffEditorInput;
     context.store.dispose();
 
     assert.deepStrictEqual(

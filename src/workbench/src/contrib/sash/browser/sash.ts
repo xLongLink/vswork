@@ -51,14 +51,18 @@ export class SashSettingsController
       configurationService.onDidChangeConfiguration,
       (e) => e.affectsConfiguration("workbench.sash.size"),
     );
-    onDidChangeSize(this.onDidChangeSize, this, this._store);
+    onDidChangeSize(this.onDidChangeSize.bind(this), undefined, this._store);
     this.onDidChangeSize();
 
     const onDidChangeHoverDelay = Event.filter(
       configurationService.onDidChangeConfiguration,
       (e) => e.affectsConfiguration("workbench.sash.hoverDelay"),
     );
-    onDidChangeHoverDelay(this.onDidChangeHoverDelay, this, this._store);
+    onDidChangeHoverDelay(
+      this.onDidChangeHoverDelay.bind(this),
+      undefined,
+      this._store,
+    );
     this.onDidChangeHoverDelay();
   }
 
@@ -194,8 +198,8 @@ export class SashGrippersController
               e instanceof CustomEvent ||
               e instanceof targetWindow.CustomEvent
             ) {
-              const detail: Partial<WebviewMouseActivity> | null | undefined =
-                e.detail;
+              const detail = e.detail as
+                Partial<WebviewMouseActivity> | null | undefined;
               if (
                 typeof detail === "object" &&
                 detail !== null &&

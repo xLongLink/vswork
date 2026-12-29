@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
@@ -219,15 +220,10 @@ export interface IStaticTrustedDomains {
   readonly trustedDomains: string[];
 }
 
-export async function readTrustedDomains(
+export function readTrustedDomains(
   accessor: ServicesAccessor,
 ): Promise<IStaticTrustedDomains> {
-  const { defaultTrustedDomains, trustedDomains } =
-    readStaticTrustedDomains(accessor);
-  return {
-    defaultTrustedDomains,
-    trustedDomains,
-  };
+  return asPromise(() => readStaticTrustedDomains(accessor));
 }
 
 export function readStaticTrustedDomains(
@@ -249,9 +245,11 @@ export function readStaticTrustedDomains(
       StorageScope.APPLICATION,
     );
     if (trustedDomainsSrc) {
-      trustedDomains = JSON.parse(trustedDomainsSrc);
+      trustedDomains = JSON.parse(trustedDomainsSrc) as string[];
     }
-  } catch {}
+  } catch {
+    trustedDomains = [];
+  }
 
   return {
     defaultTrustedDomains,

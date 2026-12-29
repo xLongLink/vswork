@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "./media/changesEditorActions.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
@@ -843,19 +844,18 @@ class ExpandFullFileAction extends Action2 {
     });
   }
 
-  override async run(
-    accessor: ServicesAccessor,
-    ...args: unknown[]
-  ): Promise<void> {
-    const resource = args[0];
-    if (!(resource instanceof URI)) {
-      return;
-    }
+  override run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+    return asPromise(() => {
+      const resource = args[0];
+      if (!(resource instanceof URI)) {
+        return;
+      }
 
-    getExpandedChangesDiffEditor(
-      getFileActionEditorPane(accessor.get(IEditorService), args),
-      resource,
-    )?.showAllUnchangedRegions();
+      getExpandedChangesDiffEditor(
+        getFileActionEditorPane(accessor.get(IEditorService), args),
+        resource,
+      )?.showAllUnchangedRegions();
+    });
   }
 }
 registerAction2(ExpandFullFileAction);
@@ -895,19 +895,18 @@ class CollapseUnchangedRegionsAction extends Action2 {
     });
   }
 
-  override async run(
-    accessor: ServicesAccessor,
-    ...args: unknown[]
-  ): Promise<void> {
-    const resource = args[0];
-    if (!(resource instanceof URI)) {
-      return;
-    }
+  override run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+    return asPromise(() => {
+      const resource = args[0];
+      if (!(resource instanceof URI)) {
+        return;
+      }
 
-    getExpandedChangesDiffEditor(
-      getFileActionEditorPane(accessor.get(IEditorService), args),
-      resource,
-    )?.collapseAllUnchangedRegions();
+      getExpandedChangesDiffEditor(
+        getFileActionEditorPane(accessor.get(IEditorService), args),
+        resource,
+      )?.collapseAllUnchangedRegions();
+    });
   }
 }
 registerAction2(CollapseUnchangedRegionsAction);

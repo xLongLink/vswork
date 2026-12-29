@@ -659,7 +659,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
 
   private readonly _onLineData = this._register(
     new Emitter<string>({
-      onDidAddFirstListener: async () => {
+      onDidAddFirstListener: handleAsync(async () => {
         const xterm = this.xterm ?? (await this._xtermReadyPromise);
         if (
           xterm &&
@@ -669,7 +669,7 @@ export class TerminalInstance extends Disposable implements ITerminalInstance {
           xterm.raw.loadAddon(this._lineDataEventAddon);
           this._lineDataEventAddonLoaded = true;
         }
-      },
+      }),
     }),
   );
   readonly onLineData = this._onLineData.event;

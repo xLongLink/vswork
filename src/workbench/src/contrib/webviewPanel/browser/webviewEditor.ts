@@ -76,7 +76,7 @@ export class WebviewEditor extends EditorPane {
   );
 
   private readonly _onDidFocusWebview = this._register(new Emitter<void>());
-  public override get onDidFocus(): Event<any> {
+  public override get onDidFocus(): Event<void> {
     return this._onDidFocusWebview.event;
   }
 

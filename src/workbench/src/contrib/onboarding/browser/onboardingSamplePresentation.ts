@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   Disposable,
   thenRegisterOrDispose,
@@ -135,61 +136,63 @@ export class EditorSampleTryoutPresentation
     };
   }
 
-  async provideTextContent(resource: URI): Promise<ITextModel> {
-    const [, id, part, ...extra] = resource.path.split("/");
-    if (
-      resource.scheme !== Schemas.vscodeOnboardingSample ||
-      resource.authority ||
-      resource.query ||
-      resource.fragment ||
-      extra.length ||
-      !isOnboardingTryoutId(id) ||
-      (part !== "text" && part !== "original" && part !== "modified")
-    ) {
-      throw new Error(
-        localize(
-          "onboarding.tryout.sampleUnavailable",
-          "This sample is no longer available. Open its feature example from the release notes again.",
-        ),
+  provideTextContent(resource: URI): Promise<ITextModel> {
+    return asPromise(() => {
+      const [, id, part, ...extra] = resource.path.split("/");
+      if (
+        resource.scheme !== Schemas.vscodeOnboardingSample ||
+        resource.authority ||
+        resource.query ||
+        resource.fragment ||
+        extra.length ||
+        !isOnboardingTryoutId(id) ||
+        (part !== "text" && part !== "original" && part !== "modified")
+      ) {
+        throw new Error(
+          localize(
+            "onboarding.tryout.sampleUnavailable",
+            "This sample is no longer available. Open its feature example from the release notes again.",
+          ),
+        );
+      }
+      const model = this.modelService.getModel(resource);
+      if (model) {
+        return model;
+      }
+      const scenario = this.tryoutService.getTryout(id);
+      const payload = scenario?.presentation.payload;
+      if (
+        scenario?.presentation.kind !== this.kind ||
+        !isEditorSampleTryoutPayload(payload)
+      ) {
+        throw new Error(
+          localize(
+            "onboarding.tryout.sampleUnavailable",
+            "This sample is no longer available. Open its feature example from the release notes again.",
+          ),
+        );
+      }
+      const text =
+        payload.type === "text" && part === "text"
+          ? payload.text
+          : payload.type === "diff" && part === "original"
+            ? payload.original
+            : payload.type === "diff" && part === "modified"
+              ? payload.modified
+              : undefined;
+      if (text === undefined) {
+        throw new Error(
+          localize(
+            "onboarding.tryout.sampleUnavailable",
+            "This sample is no longer available. Open its feature example from the release notes again.",
+          ),
+        );
+      }
+      return this.modelService.createModel(
+        text,
+        this.languageService.createById(payload.languageId ?? "plaintext"),
+        resource,
       );
-    }
-    const model = this.modelService.getModel(resource);
-    if (model) {
-      return model;
-    }
-    const scenario = this.tryoutService.getTryout(id);
-    const payload = scenario?.presentation.payload;
-    if (
-      scenario?.presentation.kind !== this.kind ||
-      !isEditorSampleTryoutPayload(payload)
-    ) {
-      throw new Error(
-        localize(
-          "onboarding.tryout.sampleUnavailable",
-          "This sample is no longer available. Open its feature example from the release notes again.",
-        ),
-      );
-    }
-    const text =
-      payload.type === "text" && part === "text"
-        ? payload.text
-        : payload.type === "diff" && part === "original"
-          ? payload.original
-          : payload.type === "diff" && part === "modified"
-            ? payload.modified
-            : undefined;
-    if (text === undefined) {
-      throw new Error(
-        localize(
-          "onboarding.tryout.sampleUnavailable",
-          "This sample is no longer available. Open its feature example from the release notes again.",
-        ),
-      );
-    }
-    return this.modelService.createModel(
-      text,
-      this.languageService.createById(payload.languageId ?? "plaintext"),
-      resource,
-    );
+    });
   }
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   $,
   addDisposableListener,
@@ -814,7 +815,7 @@ class TrustedUriPathColumnRenderer implements ITableRenderer<
 
     this.currentItem = item;
     templateData.renderDisposables.add(
-      this.table.onEdit(async (e) => {
+      this.table.onEdit((e) => {
         if (item === e) {
           templateData.element.classList.add("input-mode");
           templateData.pathInput.focus();
@@ -1277,139 +1278,141 @@ export class WorkspaceTrustEditor extends EditorPane {
   );
   private readonly actionButtons = new Map<string, IButton>();
   @debounce(100)
-  private async render() {
-    // The debounced render can fire after the editor pane (and its scoped
-    // instantiation service) has been disposed. Bail out so we never call
-    // createInstance on a disposed InstantiationService.
-    if (this._store.isDisposed) {
-      return;
-    }
-
-    if (this.rendering) {
-      return;
-    }
-
-    this.rendering = true;
-    const focusedAction = Array.from(this.actionButtons).find(([, button]) =>
-      button.hasFocus(),
-    )?.[0];
-    this.rerenderDisposables.clear();
-    this.actionButtons.clear();
-
-    const isWorkspaceTrusted =
-      this.workspaceTrustManagementService.isWorkspaceTrusted();
-    this.rootElement.classList.toggle("trusted", isWorkspaceTrusted);
-    this.rootElement.classList.toggle("untrusted", !isWorkspaceTrusted);
-
-    // Header Section
-    this.headerTitleText.innerText =
-      this.getHeaderTitleText(isWorkspaceTrusted);
-    this.headerTitleIcon.className = "workspace-trust-title-icon";
-    this.headerTitleIcon.classList.add(
-      ...this.getHeaderTitleIconClassNames(isWorkspaceTrusted),
-    );
-    this.headerDescription.innerText = "";
-
-    const headerDescriptionText = append(this.headerDescription, $("div"));
-    headerDescriptionText.innerText = isWorkspaceTrusted
-      ? localize(
-          "trustedDescription",
-          "All features are enabled because trust has been granted to the workspace.",
-        )
-      : localize(
-          "untrustedDescription",
-          "{0} is in a restricted mode intended for safe code browsing.",
-          this.productService.nameShort,
-        );
-
-    const headerDescriptionActions = append(this.headerDescription, $("div"));
-    const headerDescriptionActionsText = localize(
-      {
-        key: "workspaceTrustEditorHeaderActions",
-        comment: [
-          "Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)",
-        ],
-      },
-      "[Configure your settings]({0}) or [learn more](https://aka.ms/vscode-workspace-trust).",
-      `command:workbench.trust.configure`,
-    );
-    for (const node of parseLinkedText(headerDescriptionActionsText).nodes) {
-      if (typeof node === "string") {
-        append(headerDescriptionActions, document.createTextNode(node));
-      } else {
-        this.rerenderDisposables.add(
-          this.instantiationService.createInstance(
-            Link,
-            headerDescriptionActions,
-            { ...node, tabIndex: -1 },
-            {},
-          ),
-        );
+  private render() {
+    return asPromise(() => {
+      // The debounced render can fire after the editor pane (and its scoped
+      // instantiation service) has been disposed. Bail out so we never call
+      // createInstance on a disposed InstantiationService.
+      if (this._store.isDisposed) {
+        return;
       }
-    }
 
-    this.headerContainer.className =
-      this.getHeaderContainerClass(isWorkspaceTrusted);
-    this.rootElement.setAttribute(
-      "aria-label",
-      `${localize("root element label", "Manage Workspace Trust")}:  ${this.headerContainer.innerText}`,
-    );
+      if (this.rendering) {
+        return;
+      }
 
-    // Settings
-    const restrictedSettings = this.configurationService.restrictedSettings;
-    const configurationRegistry = Registry.as<IConfigurationRegistry>(
-      Extensions.Configuration,
-    );
-    const settingsRequiringTrustedWorkspaceCount =
-      restrictedSettings.default.filter((key) => {
-        const property =
-          configurationRegistry.getConfigurationProperties()[key];
+      this.rendering = true;
+      const focusedAction = Array.from(this.actionButtons).find(([, button]) =>
+        button.hasFocus(),
+      )?.[0];
+      this.rerenderDisposables.clear();
+      this.actionButtons.clear();
 
-        // cannot be configured in workspace
-        if (
-          property.scope &&
-          (APPLICATION_SCOPES.includes(property.scope) ||
-            property.scope === ConfigurationScope.MACHINE)
-        ) {
-          return false;
+      const isWorkspaceTrusted =
+        this.workspaceTrustManagementService.isWorkspaceTrusted();
+      this.rootElement.classList.toggle("trusted", isWorkspaceTrusted);
+      this.rootElement.classList.toggle("untrusted", !isWorkspaceTrusted);
+
+      // Header Section
+      this.headerTitleText.innerText =
+        this.getHeaderTitleText(isWorkspaceTrusted);
+      this.headerTitleIcon.className = "workspace-trust-title-icon";
+      this.headerTitleIcon.classList.add(
+        ...this.getHeaderTitleIconClassNames(isWorkspaceTrusted),
+      );
+      this.headerDescription.innerText = "";
+
+      const headerDescriptionText = append(this.headerDescription, $("div"));
+      headerDescriptionText.innerText = isWorkspaceTrusted
+        ? localize(
+            "trustedDescription",
+            "All features are enabled because trust has been granted to the workspace.",
+          )
+        : localize(
+            "untrustedDescription",
+            "{0} is in a restricted mode intended for safe code browsing.",
+            this.productService.nameShort,
+          );
+
+      const headerDescriptionActions = append(this.headerDescription, $("div"));
+      const headerDescriptionActionsText = localize(
+        {
+          key: "workspaceTrustEditorHeaderActions",
+          comment: [
+            "Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)",
+          ],
+        },
+        "[Configure your settings]({0}) or [learn more](https://aka.ms/vscode-workspace-trust).",
+        `command:workbench.trust.configure`,
+      );
+      for (const node of parseLinkedText(headerDescriptionActionsText).nodes) {
+        if (typeof node === "string") {
+          append(headerDescriptionActions, document.createTextNode(node));
+        } else {
+          this.rerenderDisposables.add(
+            this.instantiationService.createInstance(
+              Link,
+              headerDescriptionActions,
+              { ...node, tabIndex: -1 },
+              {},
+            ),
+          );
         }
+      }
 
-        // If deprecated include only those configured in the workspace
-        if (
-          property.deprecationMessage ||
-          property.markdownDeprecationMessage
-        ) {
-          if (restrictedSettings.workspace?.includes(key)) {
-            return true;
+      this.headerContainer.className =
+        this.getHeaderContainerClass(isWorkspaceTrusted);
+      this.rootElement.setAttribute(
+        "aria-label",
+        `${localize("root element label", "Manage Workspace Trust")}:  ${this.headerContainer.innerText}`,
+      );
+
+      // Settings
+      const restrictedSettings = this.configurationService.restrictedSettings;
+      const configurationRegistry = Registry.as<IConfigurationRegistry>(
+        Extensions.Configuration,
+      );
+      const settingsRequiringTrustedWorkspaceCount =
+        restrictedSettings.default.filter((key) => {
+          const property =
+            configurationRegistry.getConfigurationProperties()[key];
+
+          // cannot be configured in workspace
+          if (
+            property.scope &&
+            (APPLICATION_SCOPES.includes(property.scope) ||
+              property.scope === ConfigurationScope.MACHINE)
+          ) {
+            return false;
           }
-          if (restrictedSettings.workspaceFolder) {
-            for (const workspaceFolderSettings of restrictedSettings.workspaceFolder.values()) {
-              if (workspaceFolderSettings.includes(key)) {
-                return true;
+
+          // If deprecated include only those configured in the workspace
+          if (
+            property.deprecationMessage ||
+            property.markdownDeprecationMessage
+          ) {
+            if (restrictedSettings.workspace?.includes(key)) {
+              return true;
+            }
+            if (restrictedSettings.workspaceFolder) {
+              for (const workspaceFolderSettings of restrictedSettings.workspaceFolder.values()) {
+                if (workspaceFolderSettings.includes(key)) {
+                  return true;
+                }
               }
             }
+            return false;
           }
-          return false;
-        }
 
-        return true;
-      }).length;
+          return true;
+        }).length;
 
-    // Features List
-    this.renderAffectedFeatures(
-      settingsRequiringTrustedWorkspaceCount,
-      this.getExtensionCount(),
-    )?.catch(onUnexpectedError);
+      // Features List
+      this.renderAffectedFeatures(
+        settingsRequiringTrustedWorkspaceCount,
+        this.getExtensionCount(),
+      )?.catch(onUnexpectedError);
 
-    // Configuration Tree
-    this.workspaceTrustedUrisTable.updateTable();
+      // Configuration Tree
+      this.workspaceTrustedUrisTable.updateTable();
 
-    this.bodyScrollBar.getDomNode().style.height = `calc(100% - ${this.headerContainer.clientHeight}px)`;
-    this.bodyScrollBar.scanDomNode();
-    if (focusedAction) {
-      (this.actionButtons.get(focusedAction) ?? this.headerContainer).focus();
-    }
-    this.rendering = false;
+      this.bodyScrollBar.getDomNode().style.height = `calc(100% - ${this.headerContainer.clientHeight}px)`;
+      this.bodyScrollBar.scanDomNode();
+      if (focusedAction) {
+        (this.actionButtons.get(focusedAction) ?? this.headerContainer).focus();
+      }
+      this.rendering = false;
+    });
   }
 
   private getExtensionCount(): number {
@@ -1529,152 +1532,156 @@ export class WorkspaceTrustEditor extends EditorPane {
     );
   }
 
-  private async renderAffectedFeatures(
+  private renderAffectedFeatures(
     numSettings: number,
     numExtensions: number,
   ): Promise<void> {
-    clearNode(this.trustedContainer);
-    clearNode(this.untrustedContainer);
+    return asPromise(() => {
+      clearNode(this.trustedContainer);
+      clearNode(this.untrustedContainer);
 
-    // Trusted features
-    const [trustedTitle, trustedSubTitle] = this.getFeaturesHeaderText(true);
+      // Trusted features
+      const [trustedTitle, trustedSubTitle] = this.getFeaturesHeaderText(true);
 
-    this.renderLimitationsHeaderElement(
-      this.trustedContainer,
-      trustedTitle,
-      trustedSubTitle,
-    );
-    const trustedContainerItems =
-      this.workspaceService.getWorkbenchState() === WorkbenchState.EMPTY
-        ? [
-            localize("trustedTasks", "Tasks are allowed to run"),
-            localize("trustedDebugging", "Debugging is enabled"),
-            localize(
-              "trustedExtensions",
-              "All enabled extensions are activated",
-            ),
-          ]
-        : [
-            localize("trustedTasks", "Tasks are allowed to run"),
-            localize("trustedDebugging", "Debugging is enabled"),
-            localize("trustedSettings", "All workspace settings are applied"),
-            localize(
-              "trustedExtensions",
-              "All enabled extensions are activated",
-            ),
-          ];
-    this.renderLimitationsListElement(
-      this.trustedContainer,
-      trustedContainerItems,
-      ThemeIcon.asClassNameArray(checkListIcon),
-    );
-
-    // Restricted Mode features
-    const [untrustedTitle, untrustedSubTitle] =
-      this.getFeaturesHeaderText(false);
-
-    this.renderLimitationsHeaderElement(
-      this.untrustedContainer,
-      untrustedTitle,
-      untrustedSubTitle,
-    );
-    const untrustedContainerItems =
-      this.workspaceService.getWorkbenchState() === WorkbenchState.EMPTY
-        ? [
-            localize("untrustedTasks", "Tasks are not allowed to run"),
-            localize("untrustedDebugging", "Debugging is disabled"),
-            fixBadLocalizedLinks(
+      this.renderLimitationsHeaderElement(
+        this.trustedContainer,
+        trustedTitle,
+        trustedSubTitle,
+      );
+      const trustedContainerItems =
+        this.workspaceService.getWorkbenchState() === WorkbenchState.EMPTY
+          ? [
+              localize("trustedTasks", "Tasks are allowed to run"),
+              localize("trustedDebugging", "Debugging is enabled"),
               localize(
-                {
-                  key: "untrustedExtensions",
-                  comment: [
-                    "Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)",
-                  ],
-                },
-                "[{0} extensions]({1}) are disabled or have limited functionality",
-                numExtensions,
-                `command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`,
+                "trustedExtensions",
+                "All enabled extensions are activated",
               ),
-            ),
-          ]
-        : [
-            localize("untrustedTasks", "Tasks are not allowed to run"),
-            localize("untrustedDebugging", "Debugging is disabled"),
-            fixBadLocalizedLinks(
-              numSettings
-                ? localize(
-                    {
-                      key: "untrustedSettings",
-                      comment: [
-                        "Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)",
-                      ],
-                    },
-                    "[{0} workspace settings]({1}) are not applied",
-                    numSettings,
-                    "command:settings.filterUntrusted",
-                  )
-                : localize(
-                    "no untrustedSettings",
-                    "Workspace settings requiring trust are not applied",
-                  ),
-            ),
-            fixBadLocalizedLinks(
+            ]
+          : [
+              localize("trustedTasks", "Tasks are allowed to run"),
+              localize("trustedDebugging", "Debugging is enabled"),
+              localize("trustedSettings", "All workspace settings are applied"),
               localize(
-                {
-                  key: "untrustedExtensions",
-                  comment: [
-                    "Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)",
-                  ],
-                },
-                "[{0} extensions]({1}) are disabled or have limited functionality",
-                numExtensions,
-                `command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`,
+                "trustedExtensions",
+                "All enabled extensions are activated",
               ),
-            ),
-          ];
-    this.renderLimitationsListElement(
-      this.untrustedContainer,
-      untrustedContainerItems,
-      ThemeIcon.asClassNameArray(xListIcon),
-    );
+            ];
+      this.renderLimitationsListElement(
+        this.trustedContainer,
+        trustedContainerItems,
+        ThemeIcon.asClassNameArray(checkListIcon),
+      );
 
-    if (this.workspaceTrustManagementService.isWorkspaceTrusted()) {
-      if (this.workspaceTrustManagementService.canSetWorkspaceTrust()) {
-        this.addDontTrustButtonToElement(this.untrustedContainer);
+      // Restricted Mode features
+      const [untrustedTitle, untrustedSubTitle] =
+        this.getFeaturesHeaderText(false);
+
+      this.renderLimitationsHeaderElement(
+        this.untrustedContainer,
+        untrustedTitle,
+        untrustedSubTitle,
+      );
+      const untrustedContainerItems =
+        this.workspaceService.getWorkbenchState() === WorkbenchState.EMPTY
+          ? [
+              localize("untrustedTasks", "Tasks are not allowed to run"),
+              localize("untrustedDebugging", "Debugging is disabled"),
+              fixBadLocalizedLinks(
+                localize(
+                  {
+                    key: "untrustedExtensions",
+                    comment: [
+                      "Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)",
+                    ],
+                  },
+                  "[{0} extensions]({1}) are disabled or have limited functionality",
+                  numExtensions,
+                  `command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`,
+                ),
+              ),
+            ]
+          : [
+              localize("untrustedTasks", "Tasks are not allowed to run"),
+              localize("untrustedDebugging", "Debugging is disabled"),
+              fixBadLocalizedLinks(
+                numSettings
+                  ? localize(
+                      {
+                        key: "untrustedSettings",
+                        comment: [
+                          "Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)",
+                        ],
+                      },
+                      "[{0} workspace settings]({1}) are not applied",
+                      numSettings,
+                      "command:settings.filterUntrusted",
+                    )
+                  : localize(
+                      "no untrustedSettings",
+                      "Workspace settings requiring trust are not applied",
+                    ),
+              ),
+              fixBadLocalizedLinks(
+                localize(
+                  {
+                    key: "untrustedExtensions",
+                    comment: [
+                      "Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)",
+                    ],
+                  },
+                  "[{0} extensions]({1}) are disabled or have limited functionality",
+                  numExtensions,
+                  `command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`,
+                ),
+              ),
+            ];
+      this.renderLimitationsListElement(
+        this.untrustedContainer,
+        untrustedContainerItems,
+        ThemeIcon.asClassNameArray(xListIcon),
+      );
+
+      if (this.workspaceTrustManagementService.isWorkspaceTrusted()) {
+        if (this.workspaceTrustManagementService.canSetWorkspaceTrust()) {
+          this.addDontTrustButtonToElement(this.untrustedContainer);
+        } else {
+          this.addTrustedTextToElement(this.untrustedContainer);
+        }
       } else {
-        this.addTrustedTextToElement(this.untrustedContainer);
-      }
-    } else {
-      if (
-        !this.workspaceTrustManagementService.isWorkspaceTrustSourceResolved()
-      ) {
-        const description = append(
-          this.trustedContainer,
-          $(".workspace-trust-untrusted-description"),
-        );
-        description.innerText = localize(
-          "unresolvedTrustSource",
-          "The source repository for this workspace could not be verified. You can keep reviewing files in Restricted Mode. Make sure the repository extension is enabled and you are signed in, then retry.",
-        );
-        this.createButtonRow(this.trustedContainer, [
-          {
-            action: this.rerenderDisposables.add(
-              new Action(
-                "workspace.trust.button.action.retry",
-                localize("retryTrustSource", "Retry Source Check"),
-                undefined,
-                true,
-                async () => {
-                  await this.workspaceTrustManagementService.resolveWorkspaceTrust();
-                },
+        if (
+          !this.workspaceTrustManagementService.isWorkspaceTrustSourceResolved()
+        ) {
+          const description = append(
+            this.trustedContainer,
+            $(".workspace-trust-untrusted-description"),
+          );
+          description.innerText = localize(
+            "unresolvedTrustSource",
+            "The source repository for this workspace could not be verified. You can keep reviewing files in Restricted Mode. Make sure the repository extension is enabled and you are signed in, then retry.",
+          );
+          this.createButtonRow(this.trustedContainer, [
+            {
+              action: this.rerenderDisposables.add(
+                new Action(
+                  "workspace.trust.button.action.retry",
+                  localize("retryTrustSource", "Retry Source Check"),
+                  undefined,
+                  true,
+                  async () => {
+                    await this.workspaceTrustManagementService.resolveWorkspaceTrust();
+                  },
+                ),
               ),
-            ),
-          },
-        ]);
-      } else if (this.workspaceTrustManagementService.canSetWorkspaceTrust()) {
-        this.addTrustButtonToElement(this.trustedContainer);
+            },
+          ]);
+        } else if (
+          this.workspaceTrustManagementService.canSetWorkspaceTrust()
+        ) {
+          this.addTrustButtonToElement(this.trustedContainer);
+        }
       }
-    }
+    });
   }
 
   private createButtonRow(

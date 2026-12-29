@@ -321,13 +321,14 @@ function createProvidersService(
 function createConfigurationService(
   defaultModel?: string,
 ): IConfigurationService {
+  const onDidChangeConfiguration: Event<IConfigurationChangeEvent> = Event.None;
   return {
     getValue: (key) =>
       key === ChatConfiguration.DefaultModel ? defaultModel : undefined,
     inspect: (key) => ({
       value: key === ChatConfiguration.DefaultModel ? defaultModel : undefined,
     }),
-    onDidChangeConfiguration: Event.None as Event<IConfigurationChangeEvent>,
+    onDidChangeConfiguration,
   } as IConfigurationService;
 }
 

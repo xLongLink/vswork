@@ -51,9 +51,12 @@ suite("Color Registry", function () {
     ).fsPath;
     const content = (await fs.promises.readFile(varFilePath)).toString();
 
-    const variablesInfo = JSON.parse(content);
+    const variablesInfo = JSON.parse(content) as {
+      colors: string[];
+      sizes?: string[];
+    };
 
-    const colorsArray = variablesInfo.colors as string[];
+    const colorsArray = variablesInfo.colors;
 
     assert.ok(
       colorsArray && colorsArray.length > 0,
@@ -84,13 +87,13 @@ suite("Color Registry", function () {
 
     let errorText = "";
     if (missing.length > 0) {
-      errorText += `\n\Adding the following colors:\n\n${JSON.stringify(missing, undefined, "\t")}\n`;
+      errorText += `\nAdding the following colors:\n\n${JSON.stringify(missing, undefined, "\t")}\n`;
     }
     if (superfluousKeys.length > 0) {
-      errorText += `\n\Removing the following colors:\n\n${superfluousKeys.join("\n")}\n`;
+      errorText += `\nRemoving the following colors:\n\n${superfluousKeys.join("\n")}\n`;
     }
 
-    const sizesArray = (variablesInfo.sizes as string[]) || [];
+    const sizesArray = variablesInfo.sizes || [];
     const sizes = new Set(sizesArray);
     const updatedSizes = [];
     const missingSizes = [];
@@ -113,10 +116,10 @@ suite("Color Registry", function () {
     const superfluousSizes = [...sizes.keys()];
 
     if (missingSizes.length > 0) {
-      errorText += `\n\Adding the following sizes:\n\n${JSON.stringify(missingSizes, undefined, "\t")}\n`;
+      errorText += `\nAdding the following sizes:\n\n${JSON.stringify(missingSizes, undefined, "\t")}\n`;
     }
     if (superfluousSizes.length > 0) {
-      errorText += `\n\Removing the following sizes:\n\n${superfluousSizes.join("\n")}\n`;
+      errorText += `\nRemoving the following sizes:\n\n${superfluousSizes.join("\n")}\n`;
     }
 
     if (errorText.length > 0) {
@@ -130,7 +133,7 @@ suite("Color Registry", function () {
       );
 
       assert.fail(
-        `\n\Updating ${path.normalize(varFilePath)}.\nPlease verify and commit.\n\n${errorText}\n`,
+        `\nUpdating ${path.normalize(varFilePath)}.\nPlease verify and commit.\n\n${errorText}\n`,
       );
     }
   });
@@ -159,7 +162,7 @@ suite("Color Registry", function () {
     const expression = /-\s*`([\w.]+)`: (.*)/g;
 
     let m: RegExpExecArray | null;
-    const colorsInDoc: { [id: string]: ColorInfo } = Object.create(null);
+    const colorsInDoc = Object.create(null) as Record<string, ColorInfo>;
     let nColorsInDoc = 0;
     while ((m = expression.exec(content))) {
       colorsInDoc[m[1]] = {
@@ -174,9 +177,11 @@ suite("Color Registry", function () {
       "theme-color.md contains to color descriptions",
     );
 
-    const missing = Object.create(null);
-    const descriptionDiffs: { [id: string]: DescriptionDiff } =
-      Object.create(null);
+    const missing = Object.create(null) as Record<string, string>;
+    const descriptionDiffs = Object.create(null) as Record<
+      string,
+      DescriptionDiff
+    >;
 
     const themingRegistry = Registry.as<IColorRegistry>(
       Extensions.ColorContribution,
@@ -223,7 +228,7 @@ suite("Color Registry", function () {
       errorText += `\n\nAdd the following colors:\n\n${undocumentedKeys.join("\n")}\n`;
     }
     if (superfluousKeys.length > 0) {
-      errorText += `\n\Remove the following colors:\n\n${superfluousKeys.join("\n")}\n`;
+      errorText += `\nRemove the following colors:\n\n${superfluousKeys.join("\n")}\n`;
     }
 
     if (errorText.length > 0) {
@@ -245,14 +250,14 @@ function getDescription(color: ColorContribution) {
 async function getColorsFromExtension(): Promise<{ [id: string]: string }> {
   const extPath = FileAccess.asFileUri("vs/../../extensions").fsPath;
   const extFolders = await pfs.Promises.readDirsInDir(extPath);
-  const result: { [id: string]: string } = Object.create(null);
+  const result = Object.create(null) as Record<string, string>;
   for (const folder of extFolders) {
     try {
       const packageJSON = JSON.parse(
         (
           await fs.promises.readFile(path.join(extPath, folder, "package.json"))
         ).toString(),
-      );
+      ) as { contributes?: { colors?: { id: string; description: string }[] } };
       const contributes = packageJSON.contributes;
       if (contributes) {
         const colors = contributes.colors;

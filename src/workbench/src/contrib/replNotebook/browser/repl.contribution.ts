@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event } from "@vswork/core/common/event.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -126,7 +127,7 @@ class ReplEditorSerializer implements IEditorSerializer {
     return JSON.stringify(data);
   }
   deserialize(instantiationService: IInstantiationService, raw: string) {
-    const data = <SerializedNotebookEditorData>parse(raw);
+    const data = parse<SerializedNotebookEditorData>(raw);
     if (!data) {
       return undefined;
     }
@@ -233,23 +234,26 @@ export class ReplDocumentContribution
 
           return { editor, options };
         },
-        createEditorInput: async ({ resource, options }) => {
-          if (this.editorInputCache.has(resource)) {
-            return { editor: this.editorInputCache.get(resource)!, options };
-          }
+        createEditorInput: ({ resource, options }) => {
+          return asPromise(() => {
+            if (this.editorInputCache.has(resource)) {
+              return { editor: this.editorInputCache.get(resource)!, options };
+            }
 
-          const label = (options as INotebookEditorOptions)?.label ?? undefined;
-          const editor = this.instantiationService.createInstance(
-            ReplEditorInput,
-            resource,
-            label,
-          );
-          this.editorInputCache.set(resource, editor);
-          Event.once(editor.onWillDispose)(() =>
-            this.editorInputCache.delete(resource),
-          );
+            const label =
+              (options as INotebookEditorOptions)?.label ?? undefined;
+            const editor = this.instantiationService.createInstance(
+              ReplEditorInput,
+              resource,
+              label,
+            );
+            this.editorInputCache.set(resource, editor);
+            Event.once(editor.onWillDispose)(() =>
+              this.editorInputCache.delete(resource),
+            );
 
-          return { editor, options };
+            return { editor, options };
+          });
         },
       },
     );

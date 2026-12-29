@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   IQuickPickSeparator,
@@ -310,10 +311,12 @@ export class OpenViewPickerAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    accessor
-      .get(IQuickInputService)
-      .quickAccess.show(ViewQuickAccessProvider.PREFIX);
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() =>
+      accessor
+        .get(IQuickInputService)
+        .quickAccess.show(ViewQuickAccessProvider.PREFIX),
+    );
   }
 }
 
@@ -339,17 +342,19 @@ export class QuickAccessViewPickerAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const keybindingService = accessor.get(IKeybindingService);
-    const quickInputService = accessor.get(IQuickInputService);
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const keybindingService = accessor.get(IKeybindingService);
+      const quickInputService = accessor.get(IQuickInputService);
 
-    const keys = keybindingService.lookupKeybindings(
-      QuickAccessViewPickerAction.ID,
-    );
+      const keys = keybindingService.lookupKeybindings(
+        QuickAccessViewPickerAction.ID,
+      );
 
-    quickInputService.quickAccess.show(ViewQuickAccessProvider.PREFIX, {
-      quickNavigateConfiguration: { keybindings: keys },
-      itemActivation: ItemActivation.FIRST,
+      quickInputService.quickAccess.show(ViewQuickAccessProvider.PREFIX, {
+        quickNavigateConfiguration: { keybindings: keys },
+        itemActivation: ItemActivation.FIRST,
+      });
     });
   }
 }

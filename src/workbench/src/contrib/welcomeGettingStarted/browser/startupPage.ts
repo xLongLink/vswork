@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ICommandService } from "@vswork/platform/commands/common/commands.js";
 import * as arrays from "@vswork/core/common/arrays.js";
@@ -225,8 +226,9 @@ export class StartupPageRunnerContribution
     if (!toRestore) {
       return false;
     } else {
-      const restoreData: RestoreWalkthroughsConfigurationValue =
-        JSON.parse(toRestore);
+      const restoreData = JSON.parse(
+        toRestore,
+      ) as RestoreWalkthroughsConfigurationValue;
       const currentWorkspace = this.contextService.getWorkspace();
       if (
         restoreData.folder === UNKNOWN_EMPTY_WINDOW_WORKSPACE.id ||
@@ -294,7 +296,7 @@ export class StartupPageRunnerContribution
                 localize(
                   "startupPage.markdownPreviewError",
                   "Could not open markdown preview: {0}.\n\nPlease make sure the markdown extension is enabled.",
-                  error.message,
+                  error instanceof Error ? error.message : String(error),
                 ),
               );
             }),
@@ -314,31 +316,33 @@ export class StartupPageRunnerContribution
     }
   }
 
-  private async openGettingStarted(showTelemetryNotice?: boolean) {
-    const startupEditorTypeID = gettingStartedInputTypeId;
-    const editor = this.editorService.activeEditor;
+  private openGettingStarted(showTelemetryNotice?: boolean) {
+    return asPromise(() => {
+      const startupEditorTypeID = gettingStartedInputTypeId;
+      const editor = this.editorService.activeEditor;
 
-    // Ensure that the welcome editor won't get opened more than once
-    if (
-      editor?.typeId === startupEditorTypeID ||
-      this.editorService.editors.some((e) => e.typeId === startupEditorTypeID)
-    ) {
-      return;
-    }
+      // Ensure that the welcome editor won't get opened more than once
+      if (
+        editor?.typeId === startupEditorTypeID ||
+        this.editorService.editors.some((e) => e.typeId === startupEditorTypeID)
+      ) {
+        return;
+      }
 
-    if (startupEditorTypeID === gettingStartedInputTypeId) {
-      this.editorService
-        .openEditor({
-          resource: GettingStartedInput.RESOURCE,
-          options: {
-            index: editor ? 0 : undefined,
-            pinned: false,
-            preserveFocus: this.shouldPreserveFocus(),
-            ...{ showTelemetryNotice },
-          },
-        })
-        ?.catch(onUnexpectedError);
-    }
+      if (startupEditorTypeID === gettingStartedInputTypeId) {
+        this.editorService
+          .openEditor({
+            resource: GettingStartedInput.RESOURCE,
+            options: {
+              index: editor ? 0 : undefined,
+              pinned: false,
+              preserveFocus: this.shouldPreserveFocus(),
+              ...{ showTelemetryNotice },
+            },
+          })
+          ?.catch(onUnexpectedError);
+      }
+    });
   }
 
   private shouldPreserveFocus(): boolean {

@@ -9,7 +9,7 @@ import {
   ServicesAccessor,
 } from "@vswork/platform/instantiation/common/instantiation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IStorageService,
   StorageScope,
@@ -84,10 +84,12 @@ export const hiddenEntriesConfigurationKey =
 
 export const walkthroughMetadataConfigurationKey =
   "workbench.welcomePage.walkthroughMetadata";
-export type WalkthroughMetaDataType = Map<
-  string,
-  { firstSeen: number; stepIDs: string[]; manaullyOpened: boolean }
->;
+type WalkthroughMetadata = {
+  firstSeen: number;
+  stepIDs: string[];
+  manaullyOpened: boolean;
+};
+export type WalkthroughMetaDataType = Map<string, WalkthroughMetadata>;
 
 const BUILT_IN_SOURCE = localize("builtin", "Built-In");
 
@@ -251,7 +253,7 @@ export class WalkthroughsService
           StorageScope.PROFILE,
           "[]",
         ),
-      ),
+      ) as [string, WalkthroughMetadata][],
     );
 
     this.memento = new Memento("gettingStartedService", this.storageService);
@@ -277,8 +279,8 @@ export class WalkthroughsService
       );
     }
 
-    walkthroughs.forEach(
-      handleAsync(async (category) => {
+    for (const category of walkthroughs) {
+      try {
         this._registerWalkthrough({
           ...category,
           icon: { type: "icon", icon: category.icon },
@@ -377,8 +379,10 @@ export class WalkthroughsService
                   };
                 }),
         });
-      }),
-    );
+      } catch (error) {
+        onUnexpectedError(error);
+      }
+    }
 
     walkthroughsExtensionPoint.setHandler((_, { added, removed }) => {
       for (const e of added) {
@@ -937,7 +941,7 @@ export class WalkthroughsService
   }
 
   private registerDoneListeners(step: IWalkthroughStep) {
-    if ((step as any).doneOn) {
+    if ("doneOn" in step && step.doneOn) {
       console.error(
         `wakthrough step`,
         step,

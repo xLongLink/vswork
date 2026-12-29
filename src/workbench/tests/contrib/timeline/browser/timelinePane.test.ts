@@ -85,7 +85,7 @@ suite("TimelinePane", () => {
     let selection: TimelineItem[] = [];
     let children: Parameters<TimelinePane["tree"]["setChildren"]>[1] = [];
     const pane: TestTimelinePane = Object.assign(
-      Object.create(TimelinePane.prototype),
+      Object.create(TimelinePane.prototype) as TestTimelinePane,
       {
         uri,
         pendingRequests: new Map(),

@@ -211,13 +211,13 @@ export class NativeStartupTimings
     let duration = 0;
 
     try {
-      const traceContents: { traceEvents: ITracingData[] } = JSON.parse(
+      const traceContents = JSON.parse(
         (
           await this._fileService.readFile(
             URI.file(this._environmentService.args["trace-startup-file"]),
           )
         ).value.toString(),
-      );
+      ) as { traceEvents: ITracingData[] };
       for (const event of traceContents.traceEvents) {
         if (event.pid !== windowProcessId) {
           continue;

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
@@ -129,44 +130,50 @@ export class LayoutSettingsFileSystemProvider
     return Disposable.None;
   }
 
-  async stat(resource: URI): Promise<IStat> {
-    const layoutId = toLayoutId(resource);
-    if (layoutId === undefined) {
-      return { type: FileType.Directory, ctime: 0, mtime: 0, size: 0 };
-    }
+  stat(resource: URI): Promise<IStat> {
+    return asPromise(() => {
+      const layoutId = toLayoutId(resource);
+      if (layoutId === undefined) {
+        return { type: FileType.Directory, ctime: 0, mtime: 0, size: 0 };
+      }
 
-    const { content, ctime, mtime } = this.getFile(layoutId);
-    return {
-      type: FileType.File,
-      ctime,
-      mtime,
-      size: VSBuffer.fromString(content).byteLength,
-    };
+      const { content, ctime, mtime } = this.getFile(layoutId);
+      return {
+        type: FileType.File,
+        ctime,
+        mtime,
+        size: VSBuffer.fromString(content).byteLength,
+      };
+    });
   }
 
-  async readFile(resource: URI): Promise<Uint8Array> {
-    const layoutId = toLayoutId(resource);
-    if (layoutId === undefined) {
-      throw createFileSystemProviderError(
-        localize("layoutSettingsFolder", "The resource is a folder."),
-        FileSystemProviderErrorCode.FileIsADirectory,
-      );
-    }
+  readFile(resource: URI): Promise<Uint8Array> {
+    return asPromise(() => {
+      const layoutId = toLayoutId(resource);
+      if (layoutId === undefined) {
+        throw createFileSystemProviderError(
+          localize("layoutSettingsFolder", "The resource is a folder."),
+          FileSystemProviderErrorCode.FileIsADirectory,
+        );
+      }
 
-    return VSBuffer.fromString(this.getFile(layoutId).content).buffer;
+      return VSBuffer.fromString(this.getFile(layoutId).content).buffer;
+    });
   }
 
-  async writeFile(resource: URI, content: Uint8Array): Promise<void> {
-    const layoutId = toLayoutId(resource);
-    if (layoutId === undefined) {
-      throw createFileSystemProviderError(
-        localize("layoutSettingsFolder", "The resource is a folder."),
-        FileSystemProviderErrorCode.FileIsADirectory,
-      );
-    }
+  writeFile(resource: URI, content: Uint8Array): Promise<void> {
+    return asPromise(() => {
+      const layoutId = toLayoutId(resource);
+      if (layoutId === undefined) {
+        throw createFileSystemProviderError(
+          localize("layoutSettingsFolder", "The resource is a folder."),
+          FileSystemProviderErrorCode.FileIsADirectory,
+        );
+      }
 
-    this.track(layoutId);
-    this.store.setSettings(layoutId, VSBuffer.wrap(content).toString());
+      this.track(layoutId);
+      this.store.setSettings(layoutId, VSBuffer.wrap(content).toString());
+    });
   }
 
   async mkdir(): Promise<void> {
@@ -177,23 +184,27 @@ export class LayoutSettingsFileSystemProvider
     return Promise.resolve([]);
   }
 
-  async delete(): Promise<void> {
-    throw createFileSystemProviderError(
-      localize(
-        "layoutSettingsDelete",
-        "The settings of a layout are deleted with the layout.",
+  delete(): Promise<void> {
+    return Promise.reject(
+      createFileSystemProviderError(
+        localize(
+          "layoutSettingsDelete",
+          "The settings of a layout are deleted with the layout.",
+        ),
+        FileSystemProviderErrorCode.NoPermissions,
       ),
-      FileSystemProviderErrorCode.NoPermissions,
     );
   }
 
-  async rename(): Promise<void> {
-    throw createFileSystemProviderError(
-      localize(
-        "layoutSettingsRename",
-        "The settings of a layout cannot be moved.",
+  rename(): Promise<void> {
+    return Promise.reject(
+      createFileSystemProviderError(
+        localize(
+          "layoutSettingsRename",
+          "The settings of a layout cannot be moved.",
+        ),
+        FileSystemProviderErrorCode.NoPermissions,
       ),
-      FileSystemProviderErrorCode.NoPermissions,
     );
   }
 

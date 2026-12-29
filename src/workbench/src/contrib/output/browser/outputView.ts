@@ -51,6 +51,7 @@ import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
 import { Dimension } from "@vswork/core/browser/dom.js";
 import { ITextEditorOptions } from "@vswork/platform/editor/common/editor.js";
 import {
+  asPromise,
   CancelablePromise,
   createCancelablePromise,
 } from "@vswork/core/common/async.js";
@@ -286,12 +287,7 @@ export class OutputViewPane extends FilterViewPane {
     if (!this.editor.input || !input.matches(this.editor.input)) {
       this.editorPromise?.cancel();
       this.editorPromise = createCancelablePromise((token) =>
-        this.editor.setInput(
-          input,
-          { preserveFocus: true },
-          Object.create(null),
-          token,
-        ),
+        this.editor.setInput(input, { preserveFocus: true }, {}, token),
       );
     }
   }
@@ -581,7 +577,8 @@ export class FilterController
       this.decorationsCollection.append(findMatches);
     }
     if (sources.size) {
-      const that = this;
+      const { outputService } = this;
+
       for (const [categoryFilter, categoryName] of sources) {
         if (this.categories.has(categoryFilter)) {
           continue;
@@ -609,8 +606,10 @@ export class FilterController
                   },
                 });
               }
-              async run(): Promise<void> {
-                that.outputService.filters.toggleCategory(categoryFilter);
+              run(): Promise<void> {
+                return asPromise(() =>
+                  outputService.filters.toggleCategory(categoryFilter),
+                );
               }
             },
           ),

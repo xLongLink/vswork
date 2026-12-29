@@ -607,7 +607,7 @@ suite("EditorWindowSessionsList", () => {
           return [
             key,
             property && {
-              default: property.default as unknown,
+              default: property.default,
               experiment: property.experiment?.mode,
             },
           ];

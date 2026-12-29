@@ -1551,7 +1551,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 		}
 	*/
   private async resolveWorkspaceTags(): Promise<Tags> {
-    const tags: Tags = Object.create(null);
+    const tags = Object.create(null) as Tags;
 
     const state = this.contextService.getWorkbenchState();
     const workspace = this.contextService.getWorkspace();
@@ -1817,7 +1817,10 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
           this.textFileService,
           (content) => {
             try {
-              const packageJsonContents = JSON.parse(content.value);
+              const packageJsonContents = JSON.parse(content.value) as {
+                dependencies?: Record<string, unknown>;
+                devDependencies?: Record<string, unknown>;
+              };
               const dependencies = Object.keys(
                 packageJsonContents.dependencies || {},
               ).concat(Object.keys(packageJsonContents.devDependencies || {}));

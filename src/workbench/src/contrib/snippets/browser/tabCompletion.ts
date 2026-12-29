@@ -46,7 +46,7 @@ export class TabCompletionController implements IEditorContribution {
     undefined,
   );
 
-  static get(editor: ICodeEditor): TabCompletionController | null {
+  static get(this: void, editor: ICodeEditor): TabCompletionController | null {
     return editor.getContribution<TabCompletionController>(
       TabCompletionController.ID,
     );

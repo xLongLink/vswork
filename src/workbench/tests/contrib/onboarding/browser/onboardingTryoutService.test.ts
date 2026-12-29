@@ -151,13 +151,14 @@ suite("OnboardingTryoutService", () => {
       onboardingTryoutPresentationRegistry.register({
         kind: AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND,
         getAvailability: () => ({ kind: "ready" }),
-        prepare: async (scenario) => ({
-          kind: "ready",
-          run: async () => {
-            await open(scenario.id);
-            return { kind: "routed" };
-          },
-        }),
+        prepare: (scenario) =>
+          Promise.resolve({
+            kind: "ready",
+            run: async () => {
+              await open(scenario.id);
+              return { kind: "routed" };
+            },
+          }),
       }),
     );
   }
@@ -219,22 +220,24 @@ suite("OnboardingTryoutService", () => {
     const finish = new DeferredPromise<void>();
     const runId = "01234567-89ab-4cde-8fab-0123456789ab";
     registerTryout();
-    registerPresentation(async (context) => ({
-      kind: "ready",
-      run: async () => {
-        context.onDidLaunch?.("opened");
-        void launched.complete();
-        await finish.p;
-        context.onDidFinishGuidance?.({
-          outcome: OnboardingOutcome.Skipped,
-          shown: true,
-          dismissReason: OnboardingDismissReason.EscapeKey,
-          lastStepIndex: 0,
-          stepCount: 2,
-        });
-        return { kind: "opened" };
-      },
-    }));
+    registerPresentation((context) =>
+      Promise.resolve({
+        kind: "ready",
+        run: async () => {
+          context.onDidLaunch?.("opened");
+          void launched.complete();
+          await finish.p;
+          context.onDidFinishGuidance?.({
+            outcome: OnboardingOutcome.Skipped,
+            shown: true,
+            dismissReason: OnboardingDismissReason.EscapeKey,
+            lastStepIndex: 0,
+            stepCount: 2,
+          });
+          return { kind: "opened" };
+        },
+      }),
+    );
 
     const pending = service.run("test.tryout", CancellationToken.None, {
       source: "externalLink",
