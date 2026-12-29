@@ -7,12 +7,12 @@
 		"./*": "./src/*"
 	},
 	"scripts": {
-		"build": "bun build/index.ts",
+		"build": "bun ../core/build/compile.ts",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun ../sessions/build/checkMobileBoundary.ts",
 		"lint": "bun run --cwd ../.. lint src/web",
 		"clean": "bun ../core/build/clean.ts",
-		"dev": "bun build/index.ts assemble && bun build/dev.mts",
+		"dev": "bun ../core/build/compile.ts assemble && bun build/dev.mts",
 		"bundle": "bun run --cwd ../.. src/workbench/build/bundle.ts web",
 		"package": "bun run --cwd ../.. build:client"
 	},

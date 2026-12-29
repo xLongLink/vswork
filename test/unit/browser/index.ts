@@ -15,7 +15,6 @@ import * as playwright from '@playwright/test';
 import MochaJUnitReporter from 'mocha-junit-reporter';
 import createStatsCollector from 'mocha/lib/stats-collector.js';
 
-import { runtimePath } from '../../../src/core/build/layout.ts';
 import { parseTestArgs } from '../arguments.mts';
 import { findFiles } from '../glob.mts';
 import {
@@ -30,6 +29,7 @@ import {
     writeWorkerReport
 } from '../parallel.mts';
 import { applyReporter, importMochaReporter } from '../reporter.ts';
+import { discoverTestFiles, readRunList, resolveRunFile } from '../testFiles.mts';
 
 const args = parseTestArgs('browser');
 
@@ -54,17 +54,7 @@ Options:
     process.exit(0);
 }
 
-// --runList: the listed test files as compiled modules relative to the output folder (src/editor/src/a.test.ts is vs/editor/a.test.js)
-const runList = args.runList
-    ? new Set(
-          fs
-              .readFileSync(args.runList, 'utf8')
-              .split(/\r?\n/)
-              .map((line) => line.trim().replace(/\\/g, '/'))
-              .filter((line) => line.length > 0)
-              .map((line) => runtimePath(line.replace(/^src\//, '')).replace(/\.ts$/, '.js'))
-      )
-    : undefined;
+const runList = await readRunList(args.runList);
 
 const isDebug = !!args.debug;
 const stallTimeoutMs = isDebug ? 0 : Math.max(0, Number(args['stall-timeout']) || 0) * 1000;
@@ -131,34 +121,15 @@ const out = path.join(rootDir, '.build', outdir);
 
 function findTestModules() {
     const excludeGlob = '**/{node,electron-browser,electron-main,electron-utility}/**/*.test.js';
-    let isDefaultModules: boolean;
-    let files: string[];
-
-    if (args.run) {
-        // use file list (--run)
-        isDefaultModules = false;
-        files = args.run.map((file) => {
-            file = file.replace(/^src\/(.*)$/, (_, name: string) => path.join(out, runtimePath(name)));
-            file = file.replace(/\.ts$/, '.js');
-            return path.relative(out, file);
-        });
-    } else {
-        // glob patterns (--glob)
-        const defaultGlob = '**/*.test.js';
-        const pattern = args.runGlob || defaultGlob;
-        isDefaultModules = pattern === defaultGlob;
-
-        files = findFiles(pattern, out);
-        if (runList) {
-            files = files.filter((file) => runList.has(file));
-        }
-    }
+    const defaultGlob = '**/*.test.js';
+    const pattern = args.runGlob || defaultGlob;
+    const files = args.run?.map((file) => resolveRunFile(file, out)) ?? discoverTestFiles(out, runList, pattern);
 
     const modules = [];
     for (const file of files) {
         if (!path.matchesGlob(file, excludeGlob)) {
             modules.push(file.replace(/\.js$/, ''));
-        } else if (!isDefaultModules) {
+        } else if (args.run || pattern !== defaultGlob) {
             console.warn(`DROPPING ${file} because it cannot be run inside a browser`);
         }
     }

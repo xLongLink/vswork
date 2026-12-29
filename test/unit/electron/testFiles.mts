@@ -3,10 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { readFile } from 'node:fs/promises';
-
-import { runtimePath } from '../../../src/core/build/layout.ts';
 import { findFiles } from '../glob.mts';
+import { discoverTestFiles, readRunList } from '../testFiles.mts';
 
 /**
  * Finds the test files that a run of the Electron unit tests without `--run` loads, in the order in
@@ -20,22 +18,11 @@ export async function findTestFiles(
     opts: { runGlob?: string; excludeRunGlob?: string; runList?: string },
     out: string
 ): Promise<{ files: string[]; listed: number | undefined }> {
-    const pattern = opts.runGlob || '**/test/**/*.test.js';
-    let files = findFiles(pattern, out);
+    const runList = await readRunList(opts.runList);
+    let files = discoverTestFiles(out, runList, opts.runGlob);
     if (opts.excludeRunGlob) {
         const excludedFiles = new Set(findFiles(opts.excludeRunGlob, out));
         files = files.filter((file) => !excludedFiles.has(file));
     }
-    if (!opts.runList) {
-        return { files, listed: undefined };
-    }
-    // --runList: the listed test files as compiled modules relative to the output folder (src/editor/src/a.test.ts is vs/editor/a.test.js)
-    const runList = new Set(
-        (await readFile(opts.runList, 'utf8'))
-            .split(/\r?\n/)
-            .map((line) => line.trim().replace(/\\/g, '/'))
-            .filter((line) => line.length > 0)
-            .map((line) => runtimePath(line.replace(/^src\//, '')).replace(/\.ts$/, '.js'))
-    );
-    return { files: files.filter((file) => runList.has(file)), listed: runList.size };
+    return { files, listed: runList?.size };
 }

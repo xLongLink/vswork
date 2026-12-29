@@ -10,7 +10,7 @@
 		"./build/startServer.mts": "./build/startServer.mts"
 	},
 	"scripts": {
-		"build": "bun build/index.ts",
+		"build": "bun ../core/build/compile.ts",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun ../../test/unit/component.mts node",
 		"lint": "bun run --cwd ../.. lint src/server",

@@ -32,8 +32,26 @@ function fingerprint(files: string[]) {
     return hash.digest('hex');
 }
 
-function distFingerprint(dist: string) {
-    return fingerprint([...new Bun.Glob('**/*').scanSync({ cwd: dist, absolute: true, dot: true })]);
+interface BuildStamp {
+    file: string;
+    input: string;
+    outputs: string | string[];
+}
+
+function outputFingerprint(outputs: string | string[]) {
+    return fingerprint(
+        typeof outputs === 'string'
+            ? [...new Bun.Glob('**/*').scanSync({ cwd: outputs, absolute: true, dot: true })]
+            : outputs
+    );
+}
+
+function isCurrent({ file, input, outputs }: BuildStamp) {
+    if (!existsSync(file)) return false;
+    const saved = readFileSync(file, 'utf8');
+    if (!saved.startsWith(input)) return false;
+    if (typeof outputs === 'string' ? !existsSync(outputs) : !outputs.every(existsSync)) return false;
+    return saved === input + outputFingerprint(outputs);
 }
 
 export async function buildComponents(
@@ -64,10 +82,11 @@ export async function buildComponents(
         }
         return path.join(repoRoot, dist);
     }
+    const relative = (file: string) => path.relative(root, file).replaceAll('\\', '/');
+    const files = [...sources, ...resources];
     const reused = new Set<string>();
     const rebuild = new Set(names);
-    const stamps = [];
-    let assembly: { stamp: string; input: string; outputs: string[] } | undefined;
+    const stamps: BuildStamp[] = [];
     if (!compile) {
         const recipe =
             Bun.version +
@@ -80,82 +99,65 @@ export async function buildComponents(
                     '../../../build/config/tsconfig.base.json'
                 ].map((file) => path.resolve(import.meta.dirname, file))
             );
-        const files = [...sources, ...resources];
-        const productionHashes = [];
+        const cache = path.join(repoRoot, '.build/components');
+        const groups = Map.groupBy(files, (file) => {
+            const [name, tree] = relative(file).split('/', 2);
+            return tree === 'src' && moduleRoots.has(name) ? name : undefined;
+        });
+        let assemblyInput = recipe;
         for (const name of names) {
-            const prefix = path.join(root, name, 'src') + path.sep;
-            const production = files.filter((file) => file.startsWith(prefix));
-            const dist = path.join(root, name, 'dist');
-            const stamp = path.join(repoRoot, '.build/components', `${name}.sha`);
+            const production = groups.get(name);
+            if (!production) continue;
             const hash = fingerprint(production);
-            productionHashes.push(hash);
-            const input = recipe + hash;
-            if (
-                components.length < moduleRoots.size &&
-                existsSync(stamp) &&
-                existsSync(dist) &&
-                readFileSync(stamp, 'utf8') === input + distFingerprint(dist)
-            ) {
+            assemblyInput += hash;
+            const stamp = {
+                file: path.join(cache, `${name}.sha`),
+                input: recipe + hash,
+                outputs: path.join(root, name, 'dist')
+            };
+            if (components.length < moduleRoots.size && isCurrent(stamp)) {
                 rebuild.delete(name);
                 for (const file of production) reused.add(file);
-            } else if (production.length) {
-                stamps.push({ dist, stamp, input });
+            } else {
+                stamps.push(stamp);
             }
         }
         if (tests && outDir === clientOutput && components.length === 1 && !bundle) {
-            const stamp = path.join(repoRoot, '.build/components', `${components[0]}.tests.sha`);
-            const testInputs: string[] = [];
-            const outputs = files.map((file) => {
-                const source = path.relative(root, file).replaceAll('\\', '/');
-                if (!workspaceOutput(source)) testInputs.push(file);
-                return path.join(repoRoot, outDir, runtimePath(getOutputRelativePath(source)));
-            });
-            const input = recipe + productionHashes.join('') + fingerprint(testInputs);
-            if (
-                !rebuild.size &&
-                existsSync(stamp) &&
-                outputs.every(existsSync) &&
-                readFileSync(stamp, 'utf8') === input + fingerprint(outputs)
-            )
-                return;
-            assembly = { stamp, input, outputs };
+            const stamp = {
+                file: path.join(cache, `${components[0]}.tests.sha`),
+                input: assemblyInput + fingerprint(groups.get(undefined) ?? []),
+                outputs: files.map((file) =>
+                    path.join(repoRoot, outDir, runtimePath(getOutputRelativePath(relative(file))))
+                )
+            };
+            if (!rebuild.size && isCurrent(stamp)) return;
+            stamps.push(stamp);
         }
     }
+    const pending = (files: string[]) => (reused.size ? files.filter((file) => !reused.has(file)) : files);
+    const pendingSources = pending(sources);
     await Promise.all([...rebuild].map((name) => rm(path.join(root, name, 'dist'), { recursive: true, force: true })));
     // Localization needs the linked TypeScript before Bun strips types and decorators.
     if (!compile) {
-        await mapWithConcurrency(sources, MAX_CONCURRENT_FILE_OPERATIONS, async (file) => {
-            if (reused.has(file)) return;
-            const source = path.relative(root, file).replaceAll('\\', '/');
-            await emitBundleInput(repoRoot, source);
-        });
+        await mapWithConcurrency(pendingSources, MAX_CONCURRENT_FILE_OPERATIONS, (file) =>
+            emitBundleInput(repoRoot, relative(file))
+        );
     }
-    await transpileFiles(
-        root,
-        destination,
-        sources.filter((file) => !reused.has(file)),
-        compile
-    );
-    await mapWithConcurrency(
-        resources.filter((file) => !reused.has(file)),
-        MAX_CONCURRENT_FILE_OPERATIONS,
-        (file) => {
-            const source = path.relative(root, file).replaceAll('\\', '/');
-            return copyFile(file, destination(getOutputRelativePath(source)), compile);
-        }
+    await transpileFiles(root, destination, pendingSources, compile);
+    await mapWithConcurrency(pending(resources), MAX_CONCURRENT_FILE_OPERATIONS, (file) =>
+        copyFile(file, destination(getOutputRelativePath(relative(file))), compile)
     );
     if (outDir) {
-        await mapWithConcurrency([...sources, ...resources], MAX_CONCURRENT_FILE_OPERATIONS, async (file) => {
-            const source = path.relative(root, file).replaceAll('\\', '/');
+        await mapWithConcurrency(files, MAX_CONCURRENT_FILE_OPERATIONS, async (file) => {
+            const source = relative(file);
             const entry = bundle ? source : getOutputRelativePath(source);
             const output = workspaceOutput(entry);
             if (output) await copyFile(path.join(repoRoot, output), path.resolve(repoRoot, outDir, runtimePath(entry)));
         });
     }
-    for (const { stamp, input, dist } of stamps) {
-        await Bun.write(stamp, input + distFingerprint(dist));
+    for (const { file, input, outputs } of stamps) {
+        await Bun.write(file, input + outputFingerprint(outputs));
     }
-    if (assembly) await Bun.write(assembly.stamp, assembly.input + fingerprint(assembly.outputs));
 }
 
 export async function assembleBundle(target: string, repoRoot = path.resolve(import.meta.dirname, '../../..')) {

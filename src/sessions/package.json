@@ -8,8 +8,8 @@
 		"./build/mobile.ts": "./build/mobile.ts"
 	},
 	"scripts": {
-		"build": "bun build/index.ts",
-		"dev": "bun build/index.ts assemble && bun build/dev.mts",
+		"build": "bun ../core/build/compile.ts",
+		"dev": "bun ../core/build/compile.ts assemble && bun build/dev.mts",
 		"check": "bun check --no-script -p tsconfig.json && bun check --no-script -p tests/e2e/tsconfig.json",
 		"test": "bun ../../test/unit/component.mts node",
 		"lint": "bun run --cwd ../.. lint src/sessions",
