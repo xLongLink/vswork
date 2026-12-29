@@ -11,6 +11,7 @@ import { ITableRenderer } from '@vswork/core/browser/ui/table/table.js';
 import { IAction, toAction } from '@vswork/core/common/actions.js';
 import { asPromise, timeout } from '@vswork/core/common/async.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
+import { Event as CoreEvent } from '@vswork/core/common/event.js';
 import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { mock } from '@vswork/core/tests/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
@@ -931,22 +932,29 @@ suite('ManagementModalWidget', () => {
             group: actions.inert,
             inert: [...actions.querySelectorAll<HTMLElement>('.action-item')].map((item) => item.inert)
         });
+        const coverageChanged = dom.sharedMutationObserver.observe(actions, store.add(new DisposableStore()), {
+            attributeFilter: ['inert'],
+            subtree: true
+        });
         const second = actions.querySelectorAll<HTMLElement>('.test-action-part')[1];
         second.focus();
+        const opened = CoreEvent.toPromise(coverageChanged);
         widget.openDetails('one');
-        await timeout(50);
+        await opened;
         const focused = {
             placements: [...actions.querySelectorAll<HTMLElement>('.action-item')].map(placement),
             ...state()
         };
+        const focusMoved = CoreEvent.toPromise(coverageChanged);
         outside.focus();
         // The test window never has focus, so the browser sends no focus events; send the one it would.
         second.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
-        await timeout(0);
+        await focusMoved;
         const movedOn = state();
         // A wide action comes first and reaches out from under the details.
+        const menuRebuilt = CoreEvent.toPromise(coverageChanged);
         addTestAction(store, 'wide', 0);
-        await timeout(150);
+        await menuRebuilt;
         const items = [...actions.querySelectorAll<HTMLElement>('.action-item')];
         const rebuilt = {
             placements: items.map(placement),

@@ -26,6 +26,7 @@ import { IAccessibilitySignalService } from '@vswork/platform/accessibilitySigna
 import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { emptyProgressRunner, IEditorProgressService } from '@vswork/platform/progress/common/progress.js';
 import { TestThemeService } from '@vswork/platform/tests/theme/common/testThemeService.js';
+import * as sinon from 'sinon';
 
 import { registerEdgeScrollbar } from '../../../../src/contrib/modernUI/browser/edgeScrollbar.js';
 import { INotebookTextDiffEditor } from '../../../../src/contrib/notebook/browser/diff/notebookDiffEditorBrowser.js';
@@ -182,26 +183,29 @@ suite('Floating panel edge scrollbar', () => {
         );
     });
 
-    test('repeats an edge arrow press until the pointer is released', async () => {
-        const { root, scrollable, scrollableNode } = createFixture(true);
-        const arrows = scrollableNode.querySelectorAll<HTMLElement>('.scrollbar.vertical > .arrow-background');
-        assert.strictEqual(arrows.length, 2);
-        const bounds = arrows[1].getBoundingClientRect();
-        const x = root.getBoundingClientRect().right - 0.5;
-        const y = bounds.top + bounds.height / 2;
-        scrollable.setScrollPosition({ scrollTop: 400 });
-        const down = pointerDown(x, y);
-        assert.ok(down.target);
-        const initial = scrollable.getScrollPosition().scrollTop;
-        await timeout(350);
-        const repeated = scrollable.getScrollPosition().scrollTop;
-        pointer(down.target, 'pointerup', x, y);
-        await timeout(120);
-        const stopped = scrollable.getScrollPosition().scrollTop;
-        assert.deepStrictEqual(
-            { activated: initial > 400, repeated: repeated > initial, stopped: stopped === repeated },
-            { activated: true, repeated: true, stopped: true }
-        );
+    test('repeats an edge arrow press until the pointer is released', () => {
+        const clock = sinon.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] });
+        try {
+            const { root, scrollable, scrollableNode } = createFixture(true);
+            const arrows = scrollableNode.querySelectorAll<HTMLElement>('.scrollbar.vertical > .arrow-background');
+            assert.strictEqual(arrows.length, 2);
+            const bounds = arrows[1].getBoundingClientRect();
+            const x = root.getBoundingClientRect().right - 0.5;
+            const y = bounds.top + bounds.height / 2;
+            scrollable.setScrollPosition({ scrollTop: 400 });
+            const down = pointerDown(x, y);
+            assert.ok(down.target);
+            const initial = scrollable.getScrollPosition().scrollTop;
+            assert.ok(initial > 400);
+            clock.tick(350);
+            const repeated = scrollable.getScrollPosition().scrollTop;
+            assert.ok(repeated > initial);
+            pointer(down.target, 'pointerup', x, y);
+            clock.tick(120);
+            assert.strictEqual(scrollable.getScrollPosition().scrollTop, repeated);
+        } finally {
+            clock.restore();
+        }
     });
 
     test('does not intercept overlays, disabled scrollbars or non-outer cards', () => {
