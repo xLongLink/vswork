@@ -37,10 +37,12 @@ import {
 import { basename } from "@vswork/core/common/resources.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import {
+  isArrayOf,
   isDefined,
   isEmptyObject,
   isNumber,
   isString,
+  isStringArray,
   isUndefinedOrNull,
 } from "@vswork/core/common/types.js";
 import {
@@ -5164,7 +5166,7 @@ export const ChatAgentResult = (() => {
   function to(result: IChatAgentResult): vscode.ChatResult {
     return {
       errorDetails: result.errorDetails,
-      metadata: reviveMetadata(result.metadata),
+      metadata: cloneAndChange(result.metadata, revivePart),
       nextQuestion: result.nextQuestion,
       details: result.details,
     };
@@ -5178,76 +5180,75 @@ export const ChatAgentResult = (() => {
     };
   }
 
-  type SerializedPart =
-    | { $mid: MarshalledId.LanguageModelToolResult; content: unknown[] }
-    | { $mid: MarshalledId.LanguageModelTextPart; value: string }
-    | {
-        $mid: MarshalledId.LanguageModelThinkingPart;
-        value: string | string[];
-        id?: string;
-        metadata?: Record<string, unknown>;
-      }
-    | { $mid: MarshalledId.LanguageModelPromptTsxPart; value: unknown }
-    | {
-        $mid: MarshalledId.LanguageModelDataPart;
-        data: string | { type: "Buffer"; data: number[] };
-        mimeType: string;
-        audience?: vscode.LanguageModelPartAudience[];
-      };
-  function reviveMetadata(
-    metadata: IChatAgentResult["metadata"],
-  ): IChatAgentResult["metadata"] {
-    const result: unknown = cloneAndChange(
-      metadata,
-      (value: SerializedPart) => {
-        if (value.$mid === MarshalledId.LanguageModelToolResult) {
-          return new types.LanguageModelToolResult(
-            cloneAndChange(
-              value.content,
-              reviveMetadata,
-            ) as ConstructorParameters<typeof types.LanguageModelToolResult>[0],
-          );
-        } else if (value.$mid === MarshalledId.LanguageModelTextPart) {
-          return new types.LanguageModelTextPart(value.value);
-        } else if (value.$mid === MarshalledId.LanguageModelThinkingPart) {
-          return new types.LanguageModelThinkingPart(
-            value.value,
-            value.id,
-            value.metadata,
-          );
-        } else if (value.$mid === MarshalledId.LanguageModelPromptTsxPart) {
-          return new types.LanguageModelPromptTsxPart(value.value);
-        } else if (value.$mid === MarshalledId.LanguageModelDataPart) {
-          let buffer: Uint8Array;
-          // correction for old data serialized pre-303151
-          if (
-            value.data &&
-            typeof value.data === "object" &&
-            value.data.type === "Buffer" &&
-            Array.isArray(value.data.data)
-          ) {
-            buffer = new Uint8Array(value.data.data);
-          } else if (typeof value.data === "string") {
-            try {
-              buffer = decodeBase64(value.data).buffer;
-            } catch {
-              buffer = new Uint8Array(0);
-            }
-          } else {
-            buffer = new Uint8Array(0);
-          }
+  function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === "object" && value !== null && !Array.isArray(value);
+  }
 
-          return new types.LanguageModelDataPart(
-            buffer,
-            value.mimeType,
-            value.audience,
+  function revivePart(part: unknown): unknown {
+    if (!isRecord(part)) {
+      return undefined;
+    }
+    switch (part.$mid) {
+      case MarshalledId.LanguageModelToolResult: {
+        const content = cloneAndChange(part.content, revivePart);
+        if (
+          isArrayOf(
+            content,
+            (item) =>
+              item instanceof types.LanguageModelTextPart ||
+              item instanceof types.LanguageModelPromptTsxPart ||
+              item instanceof types.LanguageModelDataPart,
+          )
+        ) {
+          return new types.LanguageModelToolResult(content);
+        }
+        break;
+      }
+      case MarshalledId.LanguageModelTextPart:
+        if (isString(part.value)) {
+          return new types.LanguageModelTextPart(part.value);
+        }
+        break;
+      case MarshalledId.LanguageModelThinkingPart:
+        if (isString(part.value) || isStringArray(part.value)) {
+          return new types.LanguageModelThinkingPart(
+            part.value,
+            isString(part.id) ? part.id : undefined,
+            isRecord(part.metadata) ? part.metadata : undefined,
           );
         }
+        break;
+      case MarshalledId.LanguageModelPromptTsxPart:
+        return new types.LanguageModelPromptTsxPart(part.value);
+      case MarshalledId.LanguageModelDataPart:
+        if (isString(part.mimeType)) {
+          return new types.LanguageModelDataPart(
+            reviveData(part.data),
+            part.mimeType,
+            isArrayOf(part.audience, isNumber) ? part.audience : undefined,
+          );
+        }
+    }
+    return undefined;
+  }
 
-        return undefined;
-      },
-    );
-    return result as IChatAgentResult["metadata"];
+  function reviveData(data: unknown): Uint8Array {
+    // Older serialized data used Node's Buffer JSON representation.
+    if (
+      isRecord(data) &&
+      data.type === "Buffer" &&
+      isArrayOf(data.data, isNumber)
+    ) {
+      return new Uint8Array(data.data);
+    }
+    if (isString(data)) {
+      try {
+        return decodeBase64(data).buffer;
+      } catch {
+        return new Uint8Array(0);
+      }
+    }
+    return new Uint8Array(0);
   }
   return { to, from };
 })();

@@ -156,35 +156,26 @@ export class ExtHostCommands implements ExtHostCommandsShape {
       },
       {
         processArgument(arg) {
-          const converted: unknown = cloneAndChange(
-            arg,
-            function (obj: unknown) {
-              // Reverse of https://github.com/microsoft/vscode/blob/1f28c5fc681f4c01226460b6d1c7e91b8acb4a5b/src/vs/workbench/api/node/extHostCommands.ts#L112-L127
-              if (Range.isIRange(obj)) {
-                return extHostTypeConverter.Range.to(obj);
-              }
-              if (Position.isIPosition(obj)) {
-                return extHostTypeConverter.Position.to(obj);
-              }
-              if (
-                Range.isIRange((obj as languages.Location).range) &&
-                URI.isUri((obj as languages.Location).uri)
-              ) {
-                return extHostTypeConverter.location.to(
-                  obj as languages.Location,
-                );
-              }
-              if (obj instanceof VSBuffer) {
-                // Create a copy of the buffer since the original buffer is owned by the extension host and might be reused for other commands
-                return obj.buffer.buffer.slice(
-                  obj.buffer.byteOffset,
-                  obj.buffer.byteOffset + obj.buffer.byteLength,
-                );
-              }
-              return Array.isArray(obj) ? undefined : obj;
-            },
-          );
-          return converted;
+          return cloneAndChange(arg, (obj) => {
+            // Reverse of https://github.com/microsoft/vscode/blob/1f28c5fc681f4c01226460b6d1c7e91b8acb4a5b/src/vs/workbench/api/node/extHostCommands.ts#L112-L127
+            if (Range.isIRange(obj)) {
+              return extHostTypeConverter.Range.to(obj);
+            }
+            if (Position.isIPosition(obj)) {
+              return extHostTypeConverter.Position.to(obj);
+            }
+            if (languages.isLocation(obj)) {
+              return extHostTypeConverter.location.to(obj);
+            }
+            if (obj instanceof VSBuffer) {
+              // Create a copy of the buffer since the original buffer is owned by the extension host and might be reused for other commands
+              return obj.buffer.buffer.slice(
+                obj.buffer.byteOffset,
+                obj.buffer.byteOffset + obj.buffer.byteLength,
+              );
+            }
+            return Array.isArray(obj) ? undefined : obj;
+          });
         },
       },
     ];
@@ -303,7 +294,7 @@ export class ExtHostCommands implements ExtHostCommandsShape {
     } else {
       // automagically convert some argument types
       let hasBuffers = false;
-      const toArgs: unknown = cloneAndChange(args, function (value: unknown) {
+      const toArgs = cloneAndChange(args, (value) => {
         if (value instanceof extHostTypes.Position) {
           return extHostTypeConverter.Position.from(value);
         } else if (value instanceof extHostTypes.Range) {
@@ -325,8 +316,6 @@ export class ExtHostCommands implements ExtHostCommandsShape {
         return Array.isArray(value) ? undefined : value;
       });
 
-      if (!Array.isArray(toArgs))
-        throw new TypeError("Expected command arguments");
       try {
         const result = await this.#proxy.$executeCommand(
           id,
