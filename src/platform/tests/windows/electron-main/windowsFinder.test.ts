@@ -52,6 +52,9 @@ suite('WindowsFinder', () => {
         openedWorkspace?: IWorkspaceIdentifier;
     }): ICodeWindow {
         return new (class implements ICodeWindow {
+            declare readonly webContents: Electron.WebContents;
+            declare readonly projects: ICodeWindow['projects'];
+            async closeProject(): Promise<void> {}
             readonly onWillLoad: Event<ILoadEvent> = Event.None;
             onDidMaximize = Event.None;
             onDidUnmaximize = Event.None;

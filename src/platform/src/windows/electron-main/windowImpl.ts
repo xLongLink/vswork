@@ -72,6 +72,7 @@ import {
     ILoadEvent,
     IWindowState,
     LoadReason,
+    UnloadReason,
     WindowError,
     WindowMode
 } from '../../window/electron-main/window.js';
@@ -84,6 +85,7 @@ import {
 } from '../../workspace/common/workspace.js';
 import { IWorkspacesManagementMainService } from '../../workspaces/electron-main/workspacesManagementMainService.js';
 import { IFolderLocationsMainService } from './folderLocationsMainService.js';
+import { ProjectViews } from './projectViews.js';
 import {
     defaultBrowserWindowOptions,
     getAllWindowsExcludingOffscreen,
@@ -94,6 +96,7 @@ import {
 } from './windows.js';
 
 export interface IWindowCreationOptions {
+    readonly projectHost?: ICodeWindow;
     readonly state: IWindowState;
     readonly extensionDevelopmentPath?: string[];
     readonly isExtensionTestHost?: boolean;
@@ -193,7 +196,7 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 
     //#region Events
 
-    private readonly _onDidClose = this._register(new Emitter<void>());
+    protected readonly _onDidClose = this._register(new Emitter<void>());
     readonly onDidClose = this._onDidClose.event;
 
     private readonly _onDidMaximize = this._register(new Emitter<void>());
@@ -232,6 +235,7 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 
     private hasWindowControlOverlay = false;
 
+    abstract readonly webContents: electron.WebContents;
     protected _win: electron.BrowserWindow | null = null;
     get win() {
         return this._win;
@@ -296,7 +300,9 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
             )(() => {
                 this.clearNotifyFocus();
 
-                this._lastFocusTime = Date.now();
+                if (this.matches(electron.webContents.getFocusedWebContents() ?? win.webContents)) {
+                    this._lastFocusTime = Date.now();
+                }
             })
         );
         this._register(
@@ -366,7 +372,7 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
             this.environmentMainService.args['open-devtools'] === true &&
             !isHiddenWindowMode(this.environmentMainService)
         ) {
-            win.webContents.openDevTools();
+            this.webContents.openDevTools();
         }
 
         // macOS: Window Fullscreen Transitions
@@ -499,15 +505,14 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
     private representedFilename: string | undefined;
 
     setRepresentedFilename(filename: string): void {
-        if (isMacintosh) {
+        this.representedFilename = filename;
+        if (isMacintosh && this.isActiveView) {
             this.win?.setRepresentedFilename(filename);
-        } else {
-            this.representedFilename = filename;
         }
     }
 
     getRepresentedFilename(): string | undefined {
-        if (isMacintosh) {
+        if (isMacintosh && this.isActiveView) {
             return this.win?.getRepresentedFilename();
         }
 
@@ -516,8 +521,12 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 
     private documentEdited: boolean | undefined;
 
+    protected get isActiveView(): boolean {
+        return true;
+    }
+
     setDocumentEdited(edited: boolean): void {
-        if (isMacintosh) {
+        if (isMacintosh && this.isActiveView) {
             this.win?.setDocumentEdited(edited);
         }
 
@@ -525,7 +534,7 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
     }
 
     isDocumentEdited(): boolean {
-        if (isMacintosh) {
+        if (isMacintosh && this.isActiveView) {
             return Boolean(this.win?.isDocumentEdited());
         }
 
@@ -626,7 +635,7 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
         // However, in scenarios where the window has multiple child views (e.g. browser WebContentsViews),
         // the last focused view in the window may not be the workbench.
         // So we explicitly focus the workbench web contents here to ensure it gets focus.
-        win.webContents.focus();
+        this.webContents.focus();
     }
 
     //#region Window Control Overlays
@@ -836,7 +845,7 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
         }
 
         win?.setSimpleFullScreen(fullscreen);
-        win?.webContents.focus(); // workaround issue where focus is not going into window
+        this.webContents.focus(); // workaround issue where focus is not going into window
     }
 
     //#endregion
@@ -858,6 +867,41 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 
     private readonly _onDidSignalReady = this._register(new Emitter<void>());
     readonly onDidSignalReady = this._onDidSignalReady.event;
+
+    readonly projects: ProjectViews;
+    readonly webContents: electron.WebContents;
+
+    protected override get isActiveView(): boolean {
+        return this.projects.active === this;
+    }
+
+    override focus(options?: { mode: FocusMode }): void {
+        if (this.win && options?.mode !== FocusMode.Notify) {
+            this.projects.select(this);
+            this._lastFocusTime = Date.now();
+        }
+        super.focus(options);
+    }
+
+    async closeProject(): Promise<void> {
+        if (!this.win || this.id === this.win.id) {
+            return;
+        }
+        if (this.isDocumentEdited()) {
+            this.focus();
+        }
+        if (!(await this.lifecycleMainService.unload(this, UnloadReason.CLOSE))) {
+            this.disposeProject();
+        }
+    }
+
+    private disposeProject(): void {
+        if (this.win) {
+            this.projects.remove(this);
+            this._onDidClose.fire();
+            this.dispose();
+        }
+    }
 
     private readonly _onDidDestroy = this._register(new Emitter<void>());
     readonly onDidDestroy = this._onDidDestroy.event;
@@ -1012,16 +1056,49 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
                 options.show = false; // a window that is created visible takes focus
             }
 
-            // Create the browser window
-            mark('code/willCreateCodeBrowserWindow');
-            this._win = new electron.BrowserWindow(options);
-            mark('code/didCreateCodeBrowserWindow');
-
-            this._id = this._win.id;
-            this.setWin(this._win, options);
-
-            // Apply some state after window creation
-            this.applyState(this.windowState, hasMultipleDisplays, config.minimized);
+            if (config.projectHost) {
+                const host = config.projectHost.win;
+                if (!host || host.isDestroyed()) {
+                    throw new Error('Project host closed during startup');
+                }
+                const view = new electron.WebContentsView({ webPreferences: options.webPreferences });
+                this.webContents = view.webContents;
+                // Reserve a separate range from native and auxiliary window IDs.
+                this._id = 0x40000000 + this.webContents.id;
+                this.projects = config.projectHost.projects;
+                this._win = host;
+                this.setWin(host, options);
+                this.projects.add(this, view);
+                this._register(
+                    Event.fromNodeEventEmitter(
+                        this.webContents,
+                        'page-title-updated'
+                    )(() => {
+                        if (this.projects.active === this) {
+                            host.setTitle(this.webContents.getTitle());
+                        }
+                    })
+                );
+            } else {
+                mark('code/willCreateCodeBrowserWindow');
+                this._win = new electron.BrowserWindow(options);
+                mark('code/didCreateCodeBrowserWindow');
+                this.webContents = this._win.webContents;
+                this._id = this._win.id;
+                this.projects = this._register(new ProjectViews(this, this._win));
+                this._register(
+                    Event.fromNodeEventEmitter<electron.Event>(
+                        this._win,
+                        'page-title-updated'
+                    )((event) => {
+                        if (this.projects.active !== this) {
+                            event.preventDefault();
+                        }
+                    })
+                );
+                this.setWin(this._win, options);
+                this.applyState(this.windowState, hasMultipleDisplays, config.minimized);
+            }
 
             this._lastFocusTime = Date.now(); // since we show directly, we need to set the last focus time too
         }
@@ -1075,6 +1152,9 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
         this.logService.trace(`window#load: window reported ready (id: ${this._id})`);
 
         this.readyState = ReadyState.READY;
+        if (this.projects.active === this && this.win?.isFocused() && this.win.id !== this.id) {
+            this.webContents.focus();
+        }
 
         // inform all waiting promises that we are ready now
         while (this.whenReadyCallbacks.length) {
@@ -1127,20 +1207,23 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
     private registerListeners(): void {
         // Window error conditions to handle
         this._register(
-            Event.fromNodeEventEmitter(this._win, 'unresponsive')(() => this.onWindowError(WindowError.UNRESPONSIVE))
+            Event.fromNodeEventEmitter(
+                this.webContents,
+                'unresponsive'
+            )(() => this.onWindowError(WindowError.UNRESPONSIVE))
         );
         this._register(
-            Event.fromNodeEventEmitter(this._win, 'responsive')(() => this.onWindowError(WindowError.RESPONSIVE))
+            Event.fromNodeEventEmitter(this.webContents, 'responsive')(() => this.onWindowError(WindowError.RESPONSIVE))
         );
         this._register(
             Event.fromNodeEventEmitter(
-                this._win.webContents,
+                this.webContents,
                 'render-process-gone',
                 (event, details: Electron.RenderProcessGoneDetails) => details
             )((details) => this.onWindowError(WindowError.PROCESS_GONE, { ...details }))
         );
         this._register(
-            Event.fromNodeEventEmitter(this._win.webContents, 'did-fail-load', (event, exitCode, reason) => ({
+            Event.fromNodeEventEmitter(this.webContents, 'did-fail-load', (event, exitCode, reason) => ({
                 exitCode,
                 reason
             }))(({ exitCode, reason }) => this.onWindowError(WindowError.LOAD, { reason, exitCode }))
@@ -1153,7 +1236,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
         // (https://github.com/microsoft/vscode/issues/122736)
         this._register(
             Event.fromNodeEventEmitter<electron.Event>(
-                this._win.webContents,
+                this.webContents,
                 'will-prevent-unload'
             )((event) => event.preventDefault())
         );
@@ -1161,7 +1244,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
         // Remember that we loaded
         this._register(
             Event.fromNodeEventEmitter(
-                this._win.webContents,
+                this.webContents,
                 'did-finish-load'
             )(() => {
                 // Associate properties from the load request if provided
@@ -1219,7 +1302,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
             const serviceUrl = URI.parse(this.productService.extensionsGallery.serviceUrl);
             urls.push(`${serviceUrl.scheme}://${serviceUrl.authority}/*`);
         }
-        this._win.webContents.session.webRequest.onBeforeSendHeaders(
+        this.webContents.session.webRequest.onBeforeSendHeaders(
             { urls },
             handleAsync(async (details, cb) => {
                 const headers = await this.getMarketplaceHeaders();
@@ -1342,7 +1425,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
                     if (
                         this.isExtensionDevelopmentHost ||
                         this.isExtensionTestHost ||
-                        this._win?.webContents?.isDevToolsOpened()
+                        this.webContents?.isDevToolsOpened()
                     ) {
                         // TODO@electron Workaround for https://github.com/microsoft/vscode/issues/56994
                         // In certain cases the window can report unresponsiveness because a breakpoint was hit
@@ -1460,6 +1543,22 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
             }
         }
 
+        // Keep peer workbenches alive even when the original renderer crashes.
+        if (this.id !== this._win.id || this.projects.windows.length > 1) {
+            if (reopen && this._config) {
+                this.load(this._config, { isReload: true });
+            } else if (this.id === this._win.id) {
+                this.readyState = ReadyState.NONE;
+                await this.windowsMainService.openEmptyWindow(
+                    { context: OpenContext.API, contextWindowId: this.id },
+                    { forceReuseWindow: true }
+                );
+            } else {
+                this.disposeProject();
+            }
+            return;
+        }
+
         // 'close' event will not be fired on destroy(), so signal crash via explicit event
         this._onDidDestroy.fire();
 
@@ -1571,7 +1670,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
                 const proxyRules = newHttpProxy || '';
                 const proxyBypassRules = newNoProxy ? `${newNoProxy},<local>` : '<local>';
                 this.logService.trace(`Setting proxy to '${proxyRules}', bypassing '${proxyBypassRules}'`);
-                this._win.webContents.session
+                this.webContents.session
                     .setProxy({ proxyRules, proxyBypassRules, pacScript: '' })
                     .catch(onUnexpectedError);
                 electron.app.setProxy({ proxyRules, proxyBypassRules, pacScript: '' }).catch(onUnexpectedError);
@@ -1621,7 +1720,9 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
                 this.setRepresentedFilename('');
             }
 
-            this._win.setTitle(this.productService.nameLong);
+            if (this.isActiveView) {
+                this._win.setTitle(this.productService.nameLong);
+            }
         }
 
         // Update configuration values based on our window context
@@ -1647,7 +1748,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 
         // Load URL
         const workbench = this.environmentMainService.isBuilt ? 'workbench.html' : 'workbench-dev.html';
-        this._win
+        this.webContents
             .loadURL(FileAccess.asBrowserUri(`vs/code/electron-browser/workbench/${workbench}`).toString(true))
             .catch(onUnexpectedError);
 
@@ -1663,7 +1764,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
                     if (this._win && !this._win.isVisible() && !this._win.isMinimized()) {
                         this._win.show();
                         this.focus({ mode: FocusMode.Force });
-                        this._win.webContents.openDevTools();
+                        this.webContents.openDevTools();
                     }
                 }, 10000)
             ).schedule();
@@ -2046,13 +2147,13 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 
     send(channel: string, ...args: unknown[]): void {
         if (this._win) {
-            if (this._win.isDestroyed() || this._win.webContents.isDestroyed()) {
+            if (this._win.isDestroyed() || this.webContents.isDestroyed()) {
                 this.logService.warn(`Sending IPC message to channel '${channel}' for window that is destroyed`);
                 return;
             }
 
             try {
-                this._win.webContents.send(channel, ...args);
+                this.webContents.send(channel, ...args);
             } catch (error) {
                 this.logService.warn(
                     `Error sending IPC message to channel '${channel}' of window ${this._id}: ${toErrorMessage(error)}`
@@ -2135,7 +2236,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 
     private async startCollectingJScallStacks(): Promise<void> {
         if (!this.jsCallStackCollector.isTriggered()) {
-            const stack = await this._win?.webContents.mainFrame.collectJavaScriptCallStack();
+            const stack = await this.webContents.mainFrame.collectJavaScriptCallStack();
 
             // Increment the count for this stack trace
             if (stack) {
@@ -2162,7 +2263,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
                 // If the stack appears more than 20 percent of the time, log it
                 // to the error telemetry as UnresponsiveSampleError.
                 if (Math.round((count * 100) / this.jsCallStackEffectiveSampleCount) > 20) {
-                    const fakeError = new UnresponsiveError(stack, this.id, this._win?.webContents.getOSProcessId());
+                    const fakeError = new UnresponsiveError(stack, this.id, this.webContents.getOSProcessId());
                     errorHandler.onUnexpectedError(fakeError);
                 }
                 logMessage += `<${count}> ${stack}\n`;
@@ -2178,7 +2279,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
     }
 
     matches(webContents: electron.WebContents): boolean {
-        return this._win?.webContents.id === webContents.id;
+        return this.webContents.id === webContents.id;
     }
 
     override dispose(): void {

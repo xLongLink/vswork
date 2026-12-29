@@ -36,7 +36,7 @@ export class AuxiliaryWindow extends BaseWindow implements IAuxiliaryWindow {
     private stateApplied = false;
 
     constructor(
-        private readonly webContents: WebContents,
+        readonly webContents: WebContents,
         private readonly windowOptions: BrowserWindowConstructorOptions | undefined,
         private readonly windowMode: WindowMode | undefined,
         private readonly disableMaximize: boolean,

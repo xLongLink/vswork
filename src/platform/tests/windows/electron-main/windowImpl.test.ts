@@ -38,6 +38,9 @@ const displayBounds = { x: 0, y: 0, width: 1440, height: 900 };
 const workArea = { x: 0, y: 25, width: 1440, height: 875 };
 
 class TestWindow extends BaseWindow {
+    get webContents(): WebContents {
+        return this.win!.webContents;
+    }
     readonly id = 1;
 
     override setWin(win: BrowserWindow, options?: BrowserWindowConstructorOptions): void {

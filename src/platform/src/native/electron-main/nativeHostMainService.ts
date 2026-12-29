@@ -247,11 +247,17 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
                 }))
             );
 
-            this.onDidBlurMainWindow = Event.filter(
-                Event.fromNodeEventEmitter(app, 'browser-window-blur', (event, window: BrowserWindow) => window.id),
-                (windowId) => !!this.windowsMainService.getWindowById(windowId)
+            const activeId = (_event: unknown, window: BrowserWindow) =>
+                this.windowsMainService.getWindowById(window.id)?.projects.active.id ?? window.id;
+            this.onDidBlurMainWindow = Event.any(
+                Event.map(this.windowsMainService.onDidSwitchProject, (e) => e.previous),
+                Event.filter(
+                    Event.fromNodeEventEmitter(app, 'browser-window-blur', activeId),
+                    (windowId) => !!this.windowsMainService.getWindowById(windowId)
+                )
             );
             this.onDidFocusMainWindow = Event.any(
+                Event.map(this.windowsMainService.onDidSwitchProject, (e) => e.current),
                 Event.map(
                     Event.filter(
                         Event.map(this.windowsMainService.onDidChangeWindowsCount, () =>
@@ -262,11 +268,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
                     (window) => window!.id
                 ),
                 Event.filter(
-                    Event.fromNodeEventEmitter(
-                        app,
-                        'browser-window-focus',
-                        (event, window: BrowserWindow) => window.id
-                    ),
+                    Event.fromNodeEventEmitter(app, 'browser-window-focus', activeId),
                     (windowId) => !!this.windowsMainService.getWindowById(windowId)
                 )
             );
@@ -407,25 +409,26 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
     ): Promise<Array<IOpenedMainWindow | IOpenedAuxiliaryWindow>>;
     getWindows(
         windowId: number | undefined,
-        options: { includeAuxiliaryWindows: false }
+        options: { includeAuxiliaryWindows: false; currentWindowProjects?: boolean }
     ): Promise<Array<IOpenedMainWindow>>;
     getWindows(
         windowId: number | undefined,
-        options: { includeAuxiliaryWindows: boolean }
+        options: { includeAuxiliaryWindows: boolean; currentWindowProjects?: boolean }
     ): Promise<Array<IOpenedMainWindow | IOpenedAuxiliaryWindow>> {
         return asPromise(() => {
-            const mainWindows = this.windowsMainService
-                .getWindows()
-                .map((window) => ({
-                    id: window.id,
-                    workspace:
-                        window.openedWorkspace ??
-                        toWorkspaceIdentifier(window.backupPath, window.isExtensionDevelopmentHost),
-                    title: window.win?.getTitle() ?? '',
-                    filename: window.getRepresentedFilename(),
-                    dirty: window.isDocumentEdited(),
-                    iconPath: window.iconPath
-                }));
+            const windows = options.currentWindowProjects
+                ? (this.codeWindowById(windowId)?.projects.windows ?? [])
+                : this.windowsMainService.getWindows().filter((window) => window.projects.active === window);
+            const mainWindows = windows.map((window) => ({
+                id: window.id,
+                workspace:
+                    window.openedWorkspace ??
+                    toWorkspaceIdentifier(window.backupPath, window.isExtensionDevelopmentHost),
+                title: window.webContents.getTitle(),
+                filename: window.getRepresentedFilename(),
+                dirty: window.isDocumentEdited(),
+                iconPath: window.iconPath
+            }));
 
             const auxiliaryWindows = [];
             if (options.includeAuxiliaryWindows) {
@@ -505,6 +508,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
             await this.windowsMainService.open({
                 context: OpenContext.API,
                 contextWindowId: windowId,
+                projectHost: options.openAsProject ? this.codeWindowById(windowId) : undefined,
                 urisToOpen: toOpen,
                 cli: this.environmentMainService.args,
                 forceNewWindow: options.forceNewWindow,
@@ -845,7 +849,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
             this.logService.trace(`Setting background throttling for window ${windowId} to '${allowed}'`);
 
-            window?.win?.webContents?.setBackgroundThrottling(
+            window?.webContents?.setBackgroundThrottling(
                 isBackgroundThrottlingAllowed(this.environmentMainService, allowed)
             );
         });
@@ -1070,7 +1074,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
         }
         // macOS requires an image under the cursor; the file's own icon shows what the drop adds.
         const icon = await app.getFileIcon(path, { size: 'normal' });
-        window.win.webContents.startDrag({ file: path, icon });
+        window.webContents.startDrag({ file: path, icon });
     }
 
     setRepresentedFilename(windowId: number | undefined, path: string, options?: INativeHostOptions): Promise<void> {
@@ -1506,7 +1510,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
         options?: INativeHostOptions
     ): Promise<VSBuffer | undefined> {
         const window = this.windowById(options?.targetWindowId, windowId);
-        const captured = await window?.win?.webContents.capturePage(rect);
+        const captured = await window?.webContents.capturePage(rect);
 
         const buf = captured?.toJPEG(95);
         return buf && VSBuffer.wrap(buf);
@@ -1610,7 +1614,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
     getProcessId(windowId: number | undefined): Promise<number | undefined> {
         return asPromise(() => {
             const window = this.windowById(undefined, windowId);
-            return window?.win?.webContents.getOSProcessId();
+            return window?.webContents.getOSProcessId();
         });
     }
 
@@ -1636,7 +1640,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
     async triggerPaste(windowId: number | undefined, options?: INativeHostOptions): Promise<void> {
         this.logService.trace(`Triggering paste in window ${windowId} with options:`, options);
         const window = this.windowById(options?.targetWindowId, windowId);
-        return window?.win?.webContents.paste() ?? Promise.resolve();
+        return window?.webContents.paste() ?? Promise.resolve();
     }
 
     readImage(): Promise<Uint8Array> {
@@ -1772,6 +1776,18 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
         }
     }
 
+    async closeProject(windowId: number | undefined, targetWindowId: number): Promise<void> {
+        const target = this.codeWindowById(targetWindowId);
+        if (!target || target.win !== this.codeWindowById(windowId)?.win) {
+            return;
+        }
+        if (target.id === target.win?.id) {
+            await this.openWindow(target.id, { forceReuseWindow: true });
+        } else {
+            await target.closeProject();
+        }
+    }
+
     closeWindow(windowId: number | undefined, options?: INativeHostOptions): Promise<void> {
         return asPromise(() => {
             const window = this.windowById(options?.targetWindowId, windowId);
@@ -1820,7 +1836,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
     async resolveProxy(windowId: number | undefined, url: string): Promise<string | undefined> {
         const window = this.codeWindowById(windowId);
-        const session = window?.win?.webContents?.session;
+        const session = window?.webContents?.session;
 
         return session ? session.resolveProxy(url) : app.resolveProxy(url);
     }
@@ -1878,7 +1894,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
             }
 
             const window = this.windowById(options?.targetWindowId, windowId);
-            window?.win?.webContents.openDevTools(
+            window?.webContents.openDevTools(
                 options?.mode ? { mode: options.mode, activate: options.activate } : undefined
             );
         });
@@ -1891,7 +1907,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
             }
 
             const window = this.windowById(options?.targetWindowId, windowId);
-            window?.win?.webContents.toggleDevTools();
+            window?.webContents.toggleDevTools();
         });
     }
 

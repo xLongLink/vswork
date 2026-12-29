@@ -437,9 +437,6 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
     registerWindow(window: ICodeWindow): void {
         const windowListeners = new DisposableStore();
 
-        // track window count
-        this.windowCounter++;
-
         // Window Will Load
         windowListeners.add(
             window.onWillLoad((e) => this._onWillLoadWindow.fire({ window, workspace: e.workspace, reason: e.reason }))
@@ -447,6 +444,12 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
 
         // Window Before Closing: Main -> Renderer
         const win = assertReturnsDefined(window.win);
+        if (window.id !== win.id) {
+            windowListeners.add(window.onDidClose(() => windowListeners.dispose()));
+            return;
+        }
+        this.windowCounter++;
+        let closing = false;
         windowListeners.add(
             Event.fromNodeEventEmitter<electron.Event>(
                 win,
@@ -462,7 +465,11 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
 
                 // Otherwise prevent unload and handle it from window
                 e.preventDefault();
-                this.unload(window, UnloadReason.CLOSE)
+                if (closing) {
+                    return;
+                }
+                closing = true;
+                this.unloadProjects(window)
                     .then((veto) => {
                         if (veto) {
                             this.windowToCloseRequest.delete(windowId);
@@ -478,7 +485,10 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
                         // No veto, close window now
                         window.close();
                     })
-                    .catch(onUnexpectedError);
+                    .catch(onUnexpectedError)
+                    .finally(() => {
+                        closing = false;
+                    });
             })
         );
         windowListeners.add(
@@ -550,6 +560,31 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
         if (!veto) {
             Promise.resolve(window.reload(cli)).catch(onUnexpectedError);
         }
+    }
+
+    private async unloadProjects(window: ICodeWindow): Promise<boolean> {
+        const projects = window.projects?.windows ?? [window];
+        if (projects.length === 1) {
+            return this.unload(window, UnloadReason.CLOSE);
+        }
+        const reason = this._quitRequested ? UnloadReason.QUIT : UnloadReason.CLOSE;
+        const ready = projects.filter((project) => project.isReady);
+        const active = window.projects.active;
+        // All projects must agree before any renderer tears down its services.
+        for (const project of ready) {
+            if (project.isDocumentEdited()) {
+                project.focus();
+            }
+            if (await this.onBeforeUnloadWindowInRenderer(project, reason)) {
+                project.focus();
+                return this.handleWindowUnloadVeto(true);
+            }
+        }
+        if (window.projects.active !== active) {
+            active.focus();
+        }
+        await Promise.all(ready.map((project) => this.onWillUnloadWindowInRenderer(project, reason)));
+        return false;
     }
 
     unload(window: ICodeWindow, reason: UnloadReason): Promise<boolean /* veto */> {

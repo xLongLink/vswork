@@ -245,6 +245,15 @@ export class BrowserView extends Disposable {
         }
         this._register(this._ownerWindow.onDidClose(() => this.dispose()));
         this._register(
+            this._ownerWindow.projects.onDidChange(({ current }) => {
+                if (this._currentWindow === this._ownerWindow) {
+                    this._view.setVisible(
+                        current === this._ownerWindow.id && this._hasBeenLaidOut && this._wantsVisibility
+                    );
+                }
+            })
+        );
+        this._register(
             this._ownerWindow.onWillLoad((e) => {
                 if (e.reason === LoadReason.LOAD) {
                     this.dispose(); // Dispose when switching workspaces.
@@ -956,7 +965,7 @@ export class BrowserView extends Disposable {
     }
 
     private _layout(bounds: IBrowserViewBounds): void {
-        if (this._currentWindow?.win?.id !== bounds.windowId) {
+        if (this._currentWindow?.id !== bounds.windowId) {
             const newWindow = this._windowById(bounds.windowId);
             if (newWindow) {
                 this._currentWindow?.win?.contentView.removeChildView(this._view);
@@ -980,7 +989,7 @@ export class BrowserView extends Disposable {
         });
 
         this._hasBeenLaidOut = true;
-        if (this._wantsVisibility && !this._view.getVisible()) {
+        if (this._wantsVisibility && this.isProjectVisible && !this._view.getVisible()) {
             this._view.setVisible(true);
         }
     }
@@ -1004,6 +1013,10 @@ export class BrowserView extends Disposable {
         this._captureGate.applyChange(() => this._setVisible(visible), visible);
     }
 
+    private get isProjectVisible(): boolean {
+        return this._currentWindow !== this._ownerWindow || this._ownerWindow.projects.active === this._ownerWindow;
+    }
+
     private _setVisible(visible: boolean): void {
         if (this._wantsVisibility === visible) {
             return;
@@ -1011,11 +1024,11 @@ export class BrowserView extends Disposable {
 
         // If the view is focused, pass focus back to the window when hiding
         if (!visible && this._view.webContents.isFocused()) {
-            this._currentWindow?.win?.webContents.focus();
+            this._currentWindow?.webContents.focus();
         }
 
         if (this._hasBeenLaidOut || !visible) {
-            this._view.setVisible(visible);
+            this._view.setVisible(visible && this.isProjectVisible);
         }
 
         this._wantsVisibility = visible;

@@ -873,7 +873,7 @@ export class Menubar extends Disposable {
     private getFocusedWindow() {
         const window = BrowserWindow.getFocusedWindow();
         return window
-            ? (this.windowsMainService.getWindowById(window.id) ??
+            ? (this.windowsMainService.getFocusedWindow() ??
                   this.auxiliaryWindowsMainService.getWindowByWebContents(window.webContents))
             : undefined;
     }
@@ -1030,19 +1030,20 @@ export class Menubar extends Disposable {
                 return contextSpecificHandlers.inNoWindow();
             }
 
+            const contents = this.windowsMainService.getFocusedWindow()?.webContents ?? activeWindow.webContents;
             // DevTools focused
-            if (activeWindow.webContents.isDevToolsFocused() && activeWindow.webContents.devToolsWebContents) {
-                return contextSpecificHandlers.inDevTools(activeWindow.webContents.devToolsWebContents);
+            if (contents.isDevToolsFocused() && contents.devToolsWebContents) {
+                return contextSpecificHandlers.inDevTools(contents.devToolsWebContents);
             }
 
             // Focus is not in the workbench webContents
-            if (!activeWindow.webContents.isFocused()) {
+            if (!contents.isFocused()) {
                 return contextSpecificHandlers.inNoWindow();
             }
 
             // Focus is in a frame nested in a webview, which the workbench can't reach
-            if (isFocusInFrameNestedInWebview(activeWindow.webContents)) {
-                return contextSpecificHandlers.inFrameNestedInWebview(activeWindow.webContents);
+            if (isFocusInFrameNestedInWebview(contents)) {
+                return contextSpecificHandlers.inFrameNestedInWebview(contents);
             }
 
             // Finally execute command in Window
@@ -1078,7 +1079,7 @@ export class Menubar extends Disposable {
         }
 
         const activeWindow = activeBrowserWindow
-            ? this.windowsMainService.getWindowById(activeBrowserWindow.id)
+            ? this.windowsMainService.getWindowById(activeBrowserWindow.id)?.projects.active
             : undefined;
         if (activeWindow) {
             this.logService.trace('menubar#runActionInRenderer', invocation);

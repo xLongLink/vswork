@@ -57,6 +57,7 @@ export interface IBaseOpenWindowsOptions {
 }
 
 export interface IOpenWindowOptions extends IBaseOpenWindowsOptions {
+    readonly openAsProject?: boolean;
     readonly forceNewWindow?: boolean;
     readonly preferNewWindow?: boolean;
 

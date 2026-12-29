@@ -19,6 +19,7 @@ import './workbench.common.main.js';
 
 import './electron-browser/desktop.main.js';
 import './electron-browser/desktop.contribution.js';
+import './contrib/projects/electron-browser/projects.contribution.js';
 
 //#endregion
 

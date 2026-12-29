@@ -328,7 +328,10 @@ export interface ICommonNativeHostService {
 
     // Window
     getWindows(options: { includeAuxiliaryWindows: true }): Promise<Array<IOpenedMainWindow | IOpenedAuxiliaryWindow>>;
-    getWindows(options: { includeAuxiliaryWindows: false }): Promise<Array<IOpenedMainWindow>>;
+    getWindows(options: {
+        includeAuxiliaryWindows: false;
+        currentWindowProjects?: boolean;
+    }): Promise<Array<IOpenedMainWindow>>;
     getWindowCount(): Promise<number>;
     getActiveWindowId(): Promise<number | undefined>;
     getActiveWindowPosition(): Promise<IRectangle | undefined>;
@@ -551,6 +554,7 @@ export interface ICommonNativeHostService {
     notifyReady(): Promise<void>;
     relaunch(options?: { addArgs?: string[]; removeArgs?: string[] }): Promise<void>;
     reload(options?: { disableExtensions?: boolean }): Promise<void>;
+    closeProject(targetWindowId: number): Promise<void>;
     closeWindow(options?: INativeHostOptions): Promise<void>;
     quit(): Promise<void>;
     exit(code: number): Promise<void>;

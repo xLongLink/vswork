@@ -1,0 +1,115 @@
+.monaco-workbench .project-switcher {
+	width: min(312px, 90vw);
+	max-height: 75vh;
+	padding: 0;
+	color: var(--vscode-quickInput-foreground);
+	background: var(--vscode-quickInput-background);
+	border: 1px solid var(--vscode-widget-border, transparent);
+	border-radius: 12px;
+	box-shadow: 0 8px 32px var(--vscode-widget-shadow);
+}
+
+.project-switcher::backdrop {
+	background: rgb(0 0 0 / 25%);
+}
+
+.project-switcher .project-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 16px 4px;
+	padding: 18px 12px;
+}
+
+.project-switcher .project-item {
+	position: relative;
+}
+
+.project-switcher button {
+	cursor: pointer;
+	color: inherit;
+	font: inherit;
+	background: none;
+	border: 0;
+	padding: 0;
+}
+
+.project-switcher .project-tile {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 5px;
+	width: 100%;
+}
+
+.project-switcher .project-icon {
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: 56px;
+	height: 56px;
+	font-size: 23px;
+	color: var(--project-color, inherit);
+	border: 1px solid var(--vscode-contrastBorder, color-mix(in srgb, var(--vscode-foreground) 25%, transparent));
+	border-radius: 11px;
+}
+
+.project-switcher .running .project-icon {
+	border: 2px solid var(--vscode-textLink-foreground);
+}
+
+.project-switcher .active .project-icon {
+	border-color: var(--vscode-testing-iconPassed);
+}
+
+.project-switcher .project-tile:hover .project-icon {
+	background: var(--vscode-list-hoverBackground);
+}
+
+.monaco-workbench .project-switcher .project-tile:focus {
+	outline: none;
+}
+
+.project-switcher .project-tile:focus-visible .project-icon {
+	outline: 1px solid var(--vscode-focusBorder);
+	outline-offset: 3px;
+}
+
+.project-switcher .project-name,
+.project-switcher .project-host {
+	max-width: 100%;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 12px;
+}
+
+.project-switcher .project-host {
+	font-size: 10px;
+	color: var(--vscode-descriptionForeground);
+}
+
+.project-switcher .project-close {
+	position: absolute;
+	top: -5px;
+	right: 4px;
+	background: var(--vscode-button-background);
+	color: var(--vscode-button-foreground);
+	border-radius: 50%;
+	padding: 2px;
+	opacity: 0;
+}
+
+.project-switcher .project-dirty {
+	position: absolute;
+	top: 44px;
+	left: calc(50% + 15px);
+	width: 7px;
+	height: 7px;
+	background: var(--vscode-editorWarning-foreground);
+	border-radius: 50%;
+}
+
+.project-switcher .project-item:hover .project-close,
+.project-switcher .project-close:focus-visible {
+	opacity: 1;
+}
