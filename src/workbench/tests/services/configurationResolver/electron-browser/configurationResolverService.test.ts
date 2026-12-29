@@ -58,7 +58,7 @@ import { ConfigurationResolverExpression } from "../../../../src/services/config
 
 const mockLineNumber = 10;
 class TestEditorServiceWithActiveEditor extends TestEditorService {
-  override get activeTextEditorControl(): any {
+  override get activeTextEditorControl() {
     return {
       getEditorType() {
         return EditorType.ICodeEditor;
@@ -66,14 +66,14 @@ class TestEditorServiceWithActiveEditor extends TestEditorService {
       getSelection() {
         return new Selection(mockLineNumber, 1, mockLineNumber, 10);
       },
-    };
+    } as TestEditorService["activeTextEditorControl"];
   }
-  override get activeEditor(): any {
+  override get activeEditor() {
     return {
-      get resource(): any {
+      get resource(): URI {
         return URI.parse("file:///VSCode/workspaceLocation/file");
       },
-    };
+    } as TestEditorService["activeEditor"];
   }
 }
 
@@ -163,10 +163,10 @@ suite("Configuration Resolver Service", () => {
         program: "linux.sh",
       },
     };
-    const config: any = await configurationResolverService!.resolveAsync(
+    const config = (await configurationResolverService!.resolveAsync(
       workspace,
       obj,
-    );
+    )) as Record<string, unknown>;
 
     const expected = isWindows
       ? "windows.exe"
@@ -202,10 +202,10 @@ suite("Configuration Resolver Service", () => {
       },
     };
     const originalObj = JSON.stringify(obj);
-    const config: any = await configurationResolverService!.resolveAsync(
+    const config = (await configurationResolverService!.resolveAsync(
       workspace,
       obj,
-    );
+    )) as Record<string, unknown>;
 
     assert.strictEqual(config.program, expected);
     assert.strictEqual(config.windows, undefined);
@@ -901,7 +901,7 @@ suite("Configuration Resolver Service", () => {
       sourceMaps: false,
       outDir: null,
     };
-    const commandVariables = Object.create(null);
+    const commandVariables = Object.create(null) as Record<string, string>;
     commandVariables.commandVariable1 = "command1";
 
     return configurationResolverService!
@@ -942,7 +942,7 @@ suite("Configuration Resolver Service", () => {
         processId: "__${command:command2}__",
       },
     };
-    const commandVariables = Object.create(null);
+    const commandVariables = Object.create(null) as Record<string, string>;
     commandVariables.commandVariable1 = "command1";
 
     return configurationResolverService!
@@ -981,7 +981,7 @@ suite("Configuration Resolver Service", () => {
       processId: "${command:commandVariable1}",
       value: "${env:key1}",
     };
-    const commandVariables = Object.create(null);
+    const commandVariables = Object.create(null) as Record<string, string>;
     commandVariables.commandVariable1 = "command1";
 
     return configurationResolverService!
@@ -1349,17 +1349,15 @@ class MockCommandService implements ICommandService {
 
   onWillExecuteCommand = () => Disposable.None;
   onDidExecuteCommand = () => Disposable.None;
-  public executeCommand(commandId: string, ...args: any[]): Promise<any> {
+  public executeCommand<T>(commandId: string, ...args: unknown[]): Promise<T> {
     this.callCount++;
 
     let result = `${commandId}-result`;
-    if (args.length >= 1) {
-      if (args[0] && args[0].value) {
-        result = args[0].value;
-      }
+    const arg = args[0] as { value?: string } | undefined;
+    if (arg?.value) {
+      result = arg.value;
     }
-
-    return Promise.resolve(result);
+    return Promise.resolve(result as T);
   }
 }
 
@@ -1456,7 +1454,7 @@ class MockPathService implements IPathService {
 }
 
 class MockInputsConfigurationService extends TestConfigurationService {
-  public override getValue(arg1?: any, _arg2?: any): any {
+  public override getValue<T>(arg1?: unknown, _arg2?: unknown): T {
     let configuration;
     if (arg1 === "tasks") {
       configuration = {
@@ -1493,7 +1491,7 @@ class MockInputsConfigurationService extends TestConfigurationService {
         ],
       };
     }
-    return configuration;
+    return configuration as T;
   }
 
   public override inspect<T>(

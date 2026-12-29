@@ -280,35 +280,35 @@ suite("keybindingIO", () => {
 
   test("issue #10452 - invalid command", () => {
     const strJSON = `[{ "key": "ctrl+k ctrl+f", "command": ["firstcommand", "seccondcommand"] }]`;
-    const userKeybinding = <Object>JSON.parse(strJSON)[0];
+    const userKeybinding = (JSON.parse(strJSON) as object[])[0];
     const keybindingItem = KeybindingIO.readUserKeybindingItem(userKeybinding);
     assert.strictEqual(keybindingItem.command, null);
   });
 
   test("issue #10452 - invalid when", () => {
     const strJSON = `[{ "key": "ctrl+k ctrl+f", "command": "firstcommand", "when": [] }]`;
-    const userKeybinding = <Object>JSON.parse(strJSON)[0];
+    const userKeybinding = (JSON.parse(strJSON) as object[])[0];
     const keybindingItem = KeybindingIO.readUserKeybindingItem(userKeybinding);
     assert.strictEqual(keybindingItem.when, undefined);
   });
 
   test("issue #10452 - invalid key", () => {
     const strJSON = `[{ "key": [], "command": "firstcommand" }]`;
-    const userKeybinding = <Object>JSON.parse(strJSON)[0];
+    const userKeybinding = (JSON.parse(strJSON) as object[])[0];
     const keybindingItem = KeybindingIO.readUserKeybindingItem(userKeybinding);
     assert.deepStrictEqual(keybindingItem.keybinding, null);
   });
 
   test("issue #10452 - invalid key 2", () => {
     const strJSON = `[{ "key": "", "command": "firstcommand" }]`;
-    const userKeybinding = <Object>JSON.parse(strJSON)[0];
+    const userKeybinding = (JSON.parse(strJSON) as object[])[0];
     const keybindingItem = KeybindingIO.readUserKeybindingItem(userKeybinding);
     assert.deepStrictEqual(keybindingItem.keybinding, null);
   });
 
   test("test commands args", () => {
     const strJSON = `[{ "key": "ctrl+k ctrl+f", "command": "firstcommand", "when": [], "args": { "text": "theText" } }]`;
-    const userKeybinding = <Object>JSON.parse(strJSON)[0];
+    const userKeybinding = (JSON.parse(strJSON) as object[])[0];
     const keybindingItem = KeybindingIO.readUserKeybindingItem(userKeybinding);
     assert.strictEqual(
       (keybindingItem.commandArgs as { text: string }).text,
@@ -318,12 +318,12 @@ suite("keybindingIO", () => {
 
   test("systemWide - read defaults to false when absent or invalid", () => {
     const absent = KeybindingIO.readUserKeybindingItem(
-      <Object>JSON.parse(`{ "key": "ctrl+cmd+a", "command": "firstcommand" }`),
+      <object>JSON.parse(`{ "key": "ctrl+cmd+a", "command": "firstcommand" }`),
     );
     assert.strictEqual(absent.systemWide, false);
 
     const invalid = KeybindingIO.readUserKeybindingItem(
-      <Object>(
+      <object>(
         JSON.parse(
           `{ "key": "ctrl+cmd+a", "command": "firstcommand", "systemWide": "yes" }`,
         )
@@ -334,7 +334,7 @@ suite("keybindingIO", () => {
 
   test("systemWide - read parses boolean value", () => {
     const item = KeybindingIO.readUserKeybindingItem(
-      <Object>(
+      <object>(
         JSON.parse(
           `{ "key": "ctrl+cmd+a", "command": "firstcommand", "systemWide": true }`,
         )
@@ -368,7 +368,7 @@ suite("keybindingIO", () => {
     );
 
     const readBack = KeybindingIO.readUserKeybindingItem(
-      <Object>JSON.parse(serialized),
+      <object>JSON.parse(serialized),
     );
     assert.strictEqual(readBack.systemWide, true);
     assert.strictEqual(readBack.command, "workbench.action.openAgentsWindow");

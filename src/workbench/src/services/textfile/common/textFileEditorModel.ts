@@ -603,7 +603,8 @@ export class TextFileEditorModel
 
       // Apply orphaned state based on error code
       this.setOrphaned(
-        error.fileOperationResult === FileOperationResult.FILE_NOT_FOUND,
+        (error as FileOperationError).fileOperationResult ===
+          FileOperationResult.FILE_NOT_FOUND,
       );
     }
 
@@ -760,7 +761,7 @@ export class TextFileEditorModel
         options,
       );
     } catch (error) {
-      const result = error.fileOperationResult;
+      const result = (error as FileOperationError).fileOperationResult;
 
       // Apply orphaned state based on error code
       this.setOrphaned(result === FileOperationResult.FILE_NOT_FOUND);
@@ -1059,7 +1060,9 @@ export class TextFileEditorModel
   //#region Save
 
   async save(
-    options: ITextFileSaveAsOptions = Object.create(null),
+    options: ITextFileSaveAsOptions = Object.create(
+      null,
+    ) as ITextFileSaveAsOptions,
   ): Promise<boolean> {
     if (!this.isResolved()) {
       return false;
@@ -1264,7 +1267,7 @@ export class TextFileEditorModel
             }
           } catch (error) {
             this.logService.error(
-              `[text file model] runSaveParticipants(${versionId}) - resulted in an error: ${error.toString()}`,
+              `[text file model] runSaveParticipants(${versionId}) - resulted in an error: ${(error as Error).toString()}`,
               this.resource.toString(),
             );
           }
@@ -1313,7 +1316,7 @@ export class TextFileEditorModel
         const lastResolvedFileStat = assertReturnsDefined(
           this.lastResolvedFileStat,
         );
-        const resolvedTextFileEditorModel = this;
+
         const savedContent =
           this.resolvedContentRetainers > 0 &&
           !this.textEditorModel.isTooLargeForSyncing()
@@ -1325,7 +1328,7 @@ export class TextFileEditorModel
             try {
               const stat = await this.textFileService.write(
                 lastResolvedFileStat.resource,
-                resolvedTextFileEditorModel.createSnapshot(),
+                this.createSnapshot(),
                 {
                   mtime: lastResolvedFileStat.mtime,
                   encoding: this.getEncoding(),
@@ -1333,7 +1336,7 @@ export class TextFileEditorModel
                     options.ignoreModifiedSince ||
                     !this.filesConfigurationService.preventSaveConflicts(
                       lastResolvedFileStat.resource,
-                      resolvedTextFileEditorModel.getLanguageId(),
+                      this.getLanguageId(),
                     )
                       ? ETAG_DISABLED
                       : lastResolvedFileStat.etag,
@@ -1344,7 +1347,7 @@ export class TextFileEditorModel
 
               this.handleSaveSuccess(stat, versionId, options, savedContent);
             } catch (error) {
-              this.handleSaveError(error, versionId, options);
+              this.handleSaveError(error as Error, versionId, options);
             }
           })(),
         );
@@ -1396,13 +1399,10 @@ export class TextFileEditorModel
     versionId: number,
     options: ITextFileSaveAsOptions,
   ): void {
-    (options.ignoreErrorHandler
-      ? this.logService.trace
-      : this.logService.error
-    ).apply(this.logService, [
+    this.logService[options.ignoreErrorHandler ? "trace" : "error"](
       `[text file model] handleSaveError(${versionId}) - exit - resulted in a save error: ${error.toString()}`,
       this.resource.toString(),
-    ]);
+    );
 
     // Return early if the save() call was made asking to
     // handle the save error itself.

@@ -1256,7 +1256,7 @@ suite("StoredFileWorkingCopy", function () {
 
       await workingCopy.save({ force: true, ignoreErrorHandler: true });
     } catch (e) {
-      error = e;
+      error = e as Error;
     } finally {
       accessor.fileService.writeShouldThrowError = undefined;
     }
@@ -1381,7 +1381,7 @@ suite("StoredFileWorkingCopy", function () {
             assert.strictEqual(context.reason, SaveReason.EXPLICIT);
             assert.strictEqual(context.savedFrom?.toString(), from.toString());
           } catch (error) {
-            e = error;
+            e = error as Error;
           }
         }),
     });
@@ -1393,9 +1393,7 @@ suite("StoredFileWorkingCopy", function () {
 
     await workingCopy.save({ force: true, from });
 
-    if (e) {
-      throw e;
-    }
+    assert.ifError(e);
 
     disposable.dispose();
   });

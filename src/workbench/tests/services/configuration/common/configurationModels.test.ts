@@ -80,10 +80,14 @@ suite("FolderSettingsModelParser", () => {
       { scopes: [ConfigurationScope.RESOURCE, ConfigurationScope.WINDOW] },
     );
 
-    const expected = Object.create(null);
-    expected.FolderSettingsModelParser = Object.create(null);
-    expected.FolderSettingsModelParser.window = "window";
-    expected.FolderSettingsModelParser.resource = "resource";
+    const expected = {
+      __proto__: null,
+      FolderSettingsModelParser: {
+        __proto__: null,
+        window: "window",
+        resource: "resource",
+      },
+    };
     assert.deepStrictEqual(testObject.configurationModel.contents, expected);
   });
 
@@ -103,9 +107,10 @@ suite("FolderSettingsModelParser", () => {
       { scopes: [ConfigurationScope.RESOURCE] },
     );
 
-    const expected = Object.create(null);
-    expected.FolderSettingsModelParser = Object.create(null);
-    expected.FolderSettingsModelParser.resource = "resource";
+    const expected = {
+      __proto__: null,
+      FolderSettingsModelParser: { __proto__: null, resource: "resource" },
+    };
     assert.deepStrictEqual(testObject.configurationModel.contents, expected);
   });
 
@@ -133,10 +138,14 @@ suite("FolderSettingsModelParser", () => {
       },
     );
 
-    const expected = Object.create(null);
-    expected.FolderSettingsModelParser = Object.create(null);
-    expected.FolderSettingsModelParser.resource = "resource";
-    expected.FolderSettingsModelParser.resourceLanguage = "resourceLanguage";
+    const expected = {
+      __proto__: null,
+      FolderSettingsModelParser: {
+        __proto__: null,
+        resource: "resource",
+        resourceLanguage: "resourceLanguage",
+      },
+    };
     assert.deepStrictEqual(testObject.configurationModel.overrides, [
       {
         contents: expected,
@@ -166,10 +175,14 @@ suite("FolderSettingsModelParser", () => {
       parseOptions,
     );
 
-    let expected = Object.create(null);
-    expected.FolderSettingsModelParser = Object.create(null);
-    expected.FolderSettingsModelParser.resource = "resource";
-    expected.FolderSettingsModelParser.anotherApplicationSetting = "executable";
+    const expected = {
+      __proto__: null,
+      FolderSettingsModelParser: {
+        __proto__: null,
+        resource: "resource",
+        anotherApplicationSetting: "executable",
+      },
+    };
     assert.deepStrictEqual(testObject.configurationModel.contents, expected);
 
     const configurationRegistry = Registry.as<IConfigurationRegistry>(
@@ -194,10 +207,10 @@ suite("FolderSettingsModelParser", () => {
 
     testObject.reparse(parseOptions);
 
-    expected = Object.create(null);
-    expected.FolderSettingsModelParser = Object.create(null);
-    expected.FolderSettingsModelParser.resource = "resource";
-    assert.deepStrictEqual(testObject.configurationModel.contents, expected);
+    assert.deepStrictEqual(testObject.configurationModel.contents, {
+      __proto__: null,
+      FolderSettingsModelParser: { __proto__: null, resource: "resource" },
+    });
   });
 });
 
@@ -213,10 +226,10 @@ suite("StandaloneConfigurationModelParser", () => {
 
     testObject.parse(JSON.stringify({ version: "1.1.1", tasks: [] }));
 
-    const expected = Object.create(null);
-    expected.tasks = Object.create(null);
-    expected.tasks.version = "1.1.1";
-    expected.tasks.tasks = [];
+    const expected = {
+      __proto__: null,
+      tasks: { __proto__: null, version: "1.1.1", tasks: [] },
+    };
     assert.deepStrictEqual(testObject.configurationModel.contents, expected);
   });
 
@@ -249,7 +262,9 @@ suite("StandaloneConfigurationModelParser", () => {
             .pollutedByStandaloneMerge,
           pollutedObject: ({} as Record<string, unknown>)
             .pollutedByStandaloneMerge,
-          mergedPrototype: Object.getPrototypeOf(merged.getValue("mcp")),
+          mergedPrototype: Object.getPrototypeOf(
+            merged.getValue("mcp"),
+          ) as unknown,
           servers: merged.getValue("mcp.servers"),
           container: merged.getValue("mcp.container"),
         },

@@ -443,7 +443,7 @@ export class ViewsService extends Disposable implements IViewsService {
     return null;
   }
 
-  async closeViewContainer(id: string): Promise<void> {
+  closeViewContainer(id: string): Promise<void> {
     const viewContainer = this.viewDescriptorService.getViewContainerById(id);
     if (viewContainer) {
       const viewContainerLocation =
@@ -452,14 +452,17 @@ export class ViewsService extends Disposable implements IViewsService {
         viewContainerLocation !== null &&
         this.paneCompositeService.getActivePaneComposite(viewContainerLocation);
       if (viewContainerLocation !== null) {
-        return isActive
-          ? this.layoutService.setPartHidden(
-              true,
-              this.paneCompositeService.getPartId(viewContainerLocation),
-            )
-          : undefined;
+        return Promise.resolve(
+          isActive
+            ? this.layoutService.setPartHidden(
+                true,
+                this.paneCompositeService.getPartId(viewContainerLocation),
+              )
+            : undefined,
+        );
       }
     }
+    return Promise.resolve();
   }
 
   isViewVisible(id: string): boolean {
@@ -648,7 +651,7 @@ export class ViewsService extends Disposable implements IViewsService {
         viewContainer.openCommandActionDescriptor ?? { id: viewContainer.id };
       const title =
         viewContainer.openCommandActionDescriptor.title ?? viewContainer.title;
-      const that = this;
+      const { viewDescriptorService } = this;
       disposables.add(
         registerAction2(
           class OpenViewContainerAction extends Action2 {
@@ -657,7 +660,7 @@ export class ViewsService extends Disposable implements IViewsService {
                 id,
                 get title(): ICommandActionTitle {
                   const viewContainerLocation =
-                    that.viewDescriptorService.getViewContainerLocation(
+                    viewDescriptorService.getViewContainerLocation(
                       viewContainer,
                     );
                   const localizedTitle =
@@ -786,7 +789,7 @@ export class ViewsService extends Disposable implements IViewsService {
     const commandId =
       viewDescriptor.openCommandActionDescriptor?.id ??
       `${viewDescriptor.id}.open`;
-    const that = this;
+    const { viewDescriptorService, paneCompositeService } = this;
     disposables.add(
       registerAction2(
         class OpenViewAction extends Action2 {
@@ -795,9 +798,7 @@ export class ViewsService extends Disposable implements IViewsService {
               id: commandId,
               get title(): ICommandActionTitle {
                 const viewContainerLocation =
-                  that.viewDescriptorService.getViewLocationById(
-                    viewDescriptor.id,
-                  );
+                  viewDescriptorService.getViewLocationById(viewDescriptor.id);
                 const localizedTitle =
                   typeof title === "string" ? title : title.value;
                 const originalTitle =
@@ -887,7 +888,7 @@ export class ViewsService extends Disposable implements IViewsService {
                 // otherwise hide the part where the view lives if focused
                 layoutService.setPartHidden(
                   true,
-                  that.paneCompositeService.getPartId(viewLocation),
+                  paneCompositeService.getPartId(viewLocation),
                 );
               }
             } else {
@@ -1071,7 +1072,7 @@ export class ViewsService extends Disposable implements IViewsService {
     viewContainer: ViewContainer,
     viewContainerLocation: ViewContainerLocation,
   ): void {
-    const that = this;
+    const createViewPaneContainer = this.createViewPaneContainer.bind(this);
     class PaneContainer extends PaneComposite {
       constructor(
         @ITelemetryService telemetryService: ITelemetryService,
@@ -1102,7 +1103,7 @@ export class ViewsService extends Disposable implements IViewsService {
         );
 
         // Use composite's instantiation service to get the editor progress service for any editors instantiated within the composite
-        const viewPaneContainer = that.createViewPaneContainer(
+        const viewPaneContainer = createViewPaneContainer(
           element,
           viewContainer,
           viewContainerLocation,

@@ -32,7 +32,6 @@ import {
   IProgressMessage,
   IRawFileMatch,
   IRawFileQuery,
-  IRawQuery,
   IRawSearchService,
   IRawTextQuery,
   ISearchEngine,
@@ -54,7 +53,10 @@ export class SearchService implements IRawSearchService {
   private static readonly BATCH_SIZE = 512;
   private static readonly MAX_CACHED_RANKING_SIZE = 512;
 
-  private caches: { [cacheKey: string]: Cache } = Object.create(null);
+  private caches: { [cacheKey: string]: Cache } = Object.create(null) as Record<
+    string,
+    Cache
+  >;
 
   constructor(
     private readonly processType: IFileSearchStats["type"] = "searchProcess",
@@ -85,7 +87,7 @@ export class SearchService implements IRawSearchService {
 
         promise.then(
           (c) => emitter.fire(c),
-          (err) =>
+          (err: { message: string; stack: string }) =>
             emitter.fire({
               type: "error",
               error: { message: err.message, stack: err.stack },
@@ -116,7 +118,7 @@ export class SearchService implements IRawSearchService {
 
         promise.then(
           (c) => emitter.fire(c),
-          (err) =>
+          (err: { message: string; stack: string }) =>
             emitter.fire({
               type: "error",
               error: { message: err.message, stack: err.stack },
@@ -562,21 +564,23 @@ export class SearchService implements IRawSearchService {
   ): CancelablePromise<C> {
     return new (class implements CancelablePromise<C> {
       get [Symbol.toStringTag]() {
-        return this.toString();
+        return promise[Symbol.toStringTag];
       }
       cancel() {
         // Do nothing
       }
       then<TResult1 = C, TResult2 = never>(
         resolve?: ((value: C) => TResult1 | Promise<TResult1>) | null,
-        reject?: ((reason: any) => TResult2 | Promise<TResult2>) | null,
+        reject?: ((reason: unknown) => TResult2 | Promise<TResult2>) | null,
       ): Promise<TResult1 | TResult2> {
         return promise.then(resolve, reject);
       }
-      catch(reject?: any) {
-        return this.then(undefined, reject);
+      catch<TResult = never>(
+        reject?: ((reason: unknown) => TResult | PromiseLike<TResult>) | null,
+      ) {
+        return promise.catch(reject);
       }
-      finally(onFinally: any) {
+      finally(onFinally?: (() => void) | null) {
         return promise.finally(onFinally);
       }
     })();
@@ -599,8 +603,9 @@ interface ICachedRanking {
 }
 
 class Cache {
-  resultsToSearchCache: { [searchValue: string]: ICacheRow } =
-    Object.create(null);
+  resultsToSearchCache: { [searchValue: string]: ICacheRow } = Object.create(
+    null,
+  ) as Record<string, ICacheRow>;
 }
 
 const FileMatchItemAccessor =
@@ -618,18 +623,17 @@ const FileMatchItemAccessor =
     }
   })();
 
-function reviveQuery<U extends IRawQuery>(
-  rawQuery: U,
-): U extends IRawTextQuery ? ITextQuery : IFileQuery {
+function reviveQuery(rawQuery: IRawTextQuery): ITextQuery;
+function reviveQuery(rawQuery: IRawFileQuery): IFileQuery;
+function reviveQuery(
+  rawQuery: IRawTextQuery | IRawFileQuery,
+): ITextQuery | IFileQuery {
   return {
-    ...(<any>rawQuery), // TODO
-    ...{
-      folderQueries:
-        rawQuery.folderQueries && rawQuery.folderQueries.map(reviveFolderQuery),
-      extraFileResources:
-        rawQuery.extraFileResources &&
-        rawQuery.extraFileResources.map((components) => URI.revive(components)),
-    },
+    ...rawQuery,
+    folderQueries: rawQuery.folderQueries?.map(reviveFolderQuery),
+    extraFileResources: rawQuery.extraFileResources?.map((components) =>
+      URI.revive(components),
+    ),
   };
 }
 

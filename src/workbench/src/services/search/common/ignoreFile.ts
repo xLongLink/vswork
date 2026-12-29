@@ -94,7 +94,9 @@ export class IgnoreFile {
       this.gitignoreLineToGlob(line, dirPath),
     );
 
-    const includeExpression: glob.IExpression = Object.create(null);
+    const includeExpression: glob.IExpression = Object.create(
+      null,
+    ) as glob.IExpression;
     for (const line of includeLines) {
       includeExpression[line] = true;
     }

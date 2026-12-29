@@ -133,7 +133,7 @@ export class RipgrepTextSearchEngine {
     // ripgrep globs can match more than VS Code globs, for example `**.js` matches at any depth, so results are checked
     // against the exceptions. Folders of the query that are inside this folder are searched on their own and skipped.
     const ignoreCase = !!options.folderOptions.ignoreGlobCase;
-    const { isExcepted } = parseExcludeExpression(
+    const excludes = parseExcludeExpression(
       Object.fromEntries(
         excludeExceptions.map((exception) => [`!${exception}`, true]),
       ),
@@ -141,7 +141,7 @@ export class RipgrepTextSearchEngine {
     );
     const nestedFolders = options.folderOptions.nestedFolders ?? [];
     const isReincluded = (path: string) =>
-      isExcepted(path) &&
+      excludes.isExcepted(path) &&
       !nestedFolders.some((folder) =>
         isEqualOrParent(path, folder, ignoreCase, true),
       );
@@ -268,10 +268,10 @@ export class RipgrepTextSearchEngine {
       });
 
       let dataWithoutResult = "";
-      rgProc.stdout!.on("data", (data) => {
+      rgProc.stdout!.on("data", (data: Buffer) => {
         ripgrepParser.handleData(data);
         if (!gotResult) {
-          dataWithoutResult += data;
+          dataWithoutResult += data.toString();
         }
       });
 
@@ -279,7 +279,7 @@ export class RipgrepTextSearchEngine {
       rgProc.stdout!.once("data", () => (gotData = true));
 
       let stderr = "";
-      rgProc.stderr!.on("data", (data) => {
+      rgProc.stderr!.on("data", (data: Buffer) => {
         const message = data.toString();
         this.outputChannel.appendLine(message);
 
@@ -495,7 +495,10 @@ export class RipgrepParser extends EventEmitter {
     listener: (result: TextSearchResult2) => void,
   ): this;
   override on(event: "hitLimit", listener: () => void): this;
-  override on(event: string, listener: (...args: any[]) => void): this {
+  override on(
+    event: string,
+    listener: (result: TextSearchResult2) => void,
+  ): this {
     super.on(event, listener);
     return this;
   }
@@ -542,7 +545,7 @@ export class RipgrepParser extends EventEmitter {
 
     let parsedLine: IRgMessage;
     try {
-      parsedLine = JSON.parse(outputLine);
+      parsedLine = JSON.parse(outputLine) as IRgMessage;
     } catch {
       throw new Error(`malformed line from rg: ${outputLine}`);
     }
@@ -658,8 +661,10 @@ export class RipgrepParser extends EventEmitter {
   }
 }
 
-function bytesOrTextToString(obj: any): string {
-  return obj.bytes ? Buffer.from(obj.bytes, "base64").toString() : obj.text;
+function bytesOrTextToString(obj: IRgBytesOrText): string {
+  return "bytes" in obj
+    ? Buffer.from(obj.bytes, "base64").toString()
+    : obj.text;
 }
 
 function getNumLinesAndLastNewlineLength(text: string): {
@@ -910,7 +915,7 @@ export function unicodeEscapesToPCRE2(pattern: string): string {
 }
 
 export interface IRgMessage {
-  type: "match" | "context" | string;
+  type: string;
   data: IRgMatch;
 }
 

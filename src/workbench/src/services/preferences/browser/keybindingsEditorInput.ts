@@ -59,8 +59,8 @@ export class KeybindingsEditorInput extends EditorInput {
     return KeybindingsEditorIcon;
   }
 
-  override async resolve(): Promise<KeybindingsEditorModel> {
-    return this.keybindingsModel;
+  override resolve(): Promise<KeybindingsEditorModel> {
+    return Promise.resolve(this.keybindingsModel);
   }
 
   override matches(otherInput: EditorInput | IUntypedEditorInput): boolean {

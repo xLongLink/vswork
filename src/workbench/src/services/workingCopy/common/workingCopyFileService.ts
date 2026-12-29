@@ -161,7 +161,7 @@ export interface IMoveOperation {
   overwrite?: boolean;
 }
 
-export interface ICopyOperation extends IMoveOperation {}
+export type ICopyOperation = IMoveOperation;
 
 /**
  * Rejection of a cancelled move or copy. Operations run in order, so the
@@ -545,7 +545,7 @@ export class WorkingCopyFileService
   }
 
   private async doMoveOrCopy(
-    operations: IMoveOperation[] | ICopyOperation[],
+    operations: IMoveOperation[],
     move: boolean,
     token: CancellationToken,
     undoInfo?: IFileOperationUndoRedoInfo,

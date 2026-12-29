@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { DeferredPromise } from "@vswork/core/common/async.js";
 import {
   onUnexpectedError,
   getErrorMessage,
@@ -518,7 +519,9 @@ export class PreferencesService
           "Open a folder or workspace first to create workspace or folder settings.",
         ),
       );
-      return Promise.reject(null);
+      const unavailable = new DeferredPromise<never>();
+      void unavailable.error(null);
+      return unavailable.p;
     }
 
     options = {
@@ -977,6 +980,7 @@ export class PreferencesService
               this.labelService.getUriLabel(resource, { relative: true }),
               getErrorMessage(error2),
             ),
+            { cause: error2 },
           );
         }
       } else {

@@ -289,7 +289,7 @@ class FileSearchEngine {
   private initDirectoryTree(): IDirectoryTree {
     const tree: IDirectoryTree = {
       rootEntries: [],
-      pathToEntries: Object.create(null),
+      pathToEntries: Object.create(null) as IDirectoryTree["pathToEntries"],
     };
     tree.pathToEntries["."] = tree.rootEntries;
     return tree;
@@ -337,13 +337,12 @@ class FileSearchEngine {
     queryTester: QueryGlobTester,
     onResult: (result: IInternalFileMatch) => void,
   ) {
-    const self = this;
     const filePattern = this.filePattern;
     const ignoreGlobCase = this.config.ignoreGlobCase;
-    function matchDirectory(
+    const matchDirectory = (
       entries: IDirectoryEntry[],
       isParentExcluded: boolean,
-    ) {
+    ) => {
       const hasSibling = hasSiblingFn(() =>
         entries.map((entry) => entry.basename),
       );
@@ -379,14 +378,14 @@ class FileSearchEngine {
             continue; // ignore file if its path matches with the file pattern because that is already matched above
           }
 
-          self.matchFile(onResult, entry);
+          this.matchFile(onResult, entry);
         }
 
-        if (self.isLimitHit) {
+        if (this.isLimitHit) {
           break;
         }
       }
-    }
+    };
     matchDirectory(rootEntries, false);
   }
 
@@ -550,7 +549,7 @@ export class FileSearchManager {
         listener.dispose();
         return result;
       },
-      (error) => {
+      (error: Error) => {
         if (batch.length) {
           onResultBatch(batch);
         }

@@ -76,7 +76,7 @@ suite("FolderQuerySearchTree", () => {
 
   test("iterate over all folderQueryInfo correctly", () => {
     const tree = new FolderQuerySearchTree(folderQueries, getFolderQueryInfo);
-    const results: any[] = [];
+    const results: unknown[] = [];
     tree.forEachFolderQueryInfo((info) => results.push(info));
     assert.equal(results.length, 5);
     assert.deepStrictEqual(

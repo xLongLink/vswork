@@ -241,7 +241,7 @@ export class WindowsKeyboardMapper implements IKeyboardMapper {
 
     this._codeInfo = [];
     for (const strCode in rawMappings) {
-      if (rawMappings.hasOwnProperty(strCode)) {
+      if (Object.hasOwn(rawMappings, strCode)) {
         const scanCode = ScanCodeUtils.toEnum(strCode);
         if (scanCode === ScanCode.None) {
           log(`Unknown scanCode ${strCode} in mapping.`);

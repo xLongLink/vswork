@@ -35,7 +35,7 @@ export const getFileResults = (
 
   const patternIndices: { matchStartIndex: number; matchedText: string }[] = [];
 
-  let patternMatch: RegExpExecArray | null = null;
+  let patternMatch: RegExpExecArray | null;
   let remainingResultQuota = options.remainingResultQuota;
   while (remainingResultQuota >= 0 && (patternMatch = pattern.exec(text))) {
     patternIndices.push({
@@ -54,7 +54,7 @@ export const getFileResults = (
       text.slice(lineRanges[lineNumber].start, lineRanges[lineNumber].end);
 
     let prevLineEnd = 0;
-    let lineEndingMatch: RegExpExecArray | null = null;
+    let lineEndingMatch: RegExpExecArray | null;
     const lineEndRegex = /\r?\n/g;
     while ((lineEndingMatch = lineEndRegex.exec(text))) {
       lineRanges.push({ start: prevLineEnd, end: lineEndingMatch.index });

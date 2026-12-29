@@ -46,7 +46,7 @@ const MULTIROOT_QUERIES: IFolderQuery[] = [
 
 function doSearchTest(
   query: ITextQuery,
-  expectedResultCount: number | Function,
+  expectedResultCount: number | ((count: number) => boolean),
 ): Promise<ISerializedFileMatch[]> {
   const engine = new TextSearchEngineAdapter(query);
 
@@ -197,7 +197,8 @@ flakySuite("TextSearch-integration", function () {
   });
 
   test("Text: e (with excludes)", () => {
-    const config: any = {
+    const config: ITextQuery = {
+      type: QueryType.Text,
       folderQueries: ROOT_FOLDER_QUERY,
       contentPattern: { pattern: "e" },
       excludePattern: { "**/examples": true },
@@ -207,7 +208,8 @@ flakySuite("TextSearch-integration", function () {
   });
 
   test("Text: e (with exclude exception)", () => {
-    const config: any = {
+    const config: ITextQuery = {
+      type: QueryType.Text,
       folderQueries: ROOT_FOLDER_QUERY,
       contentPattern: { pattern: "e" },
       excludePattern: { "**/examples": true, "!examples/small.js": true },
@@ -371,7 +373,8 @@ flakySuite("TextSearch-integration", function () {
   });
 
   test("Text: e (with includes)", () => {
-    const config: any = {
+    const config: ITextQuery = {
+      type: QueryType.Text,
       folderQueries: ROOT_FOLDER_QUERY,
       contentPattern: { pattern: "e" },
       includePattern: { "**/examples/**": true },
@@ -402,7 +405,8 @@ flakySuite("TextSearch-integration", function () {
   // });
 
   test("Text: sibling exclude", () => {
-    const config: any = {
+    const config: ITextQuery = {
+      type: QueryType.Text,
       folderQueries: ROOT_FOLDER_QUERY,
       contentPattern: { pattern: "m" },
       includePattern: makeExpression("**/site*"),
@@ -413,7 +417,8 @@ flakySuite("TextSearch-integration", function () {
   });
 
   test("Text: e (with includes and exclude)", () => {
-    const config: any = {
+    const config: ITextQuery = {
+      type: QueryType.Text,
       folderQueries: ROOT_FOLDER_QUERY,
       contentPattern: { pattern: "e" },
       includePattern: { "**/examples/**": true },
@@ -634,7 +639,7 @@ flakySuite("TextSearch-integration", function () {
           throw new Error("expected fail");
         },
         (err) => {
-          const searchError = deserializeSearchError(err);
+          const searchError = deserializeSearchError(err as Error);
           assert.strictEqual(
             searchError.message,
             "Unknown encoding: invalidEncoding",
@@ -656,7 +661,7 @@ flakySuite("TextSearch-integration", function () {
           throw new Error("expected fail");
         },
         (err) => {
-          const searchError = deserializeSearchError(err);
+          const searchError = deserializeSearchError(err as Error);
           const regexParseErrorForUnclosedParenthesis =
             "Regex parse error: unmatched closing parenthesis";
           assert.strictEqual(
@@ -680,7 +685,7 @@ flakySuite("TextSearch-integration", function () {
           throw new Error("expected fail");
         },
         (err) => {
-          const searchError = deserializeSearchError(err);
+          const searchError = deserializeSearchError(err as Error);
           const regexParseErrorForLookAround =
             "Regex parse error: length of lookbehind assertion is not limited";
           assert.strictEqual(searchError.message, regexParseErrorForLookAround);
@@ -692,10 +697,13 @@ flakySuite("TextSearch-integration", function () {
 });
 
 function makeExpression(...patterns: string[]): glob.IExpression {
-  return patterns.reduce((glob, pattern) => {
-    // glob.ts needs forward slashes
-    pattern = pattern.replace(/\\/g, "/");
-    glob[pattern] = true;
-    return glob;
-  }, Object.create(null));
+  return patterns.reduce(
+    (glob, pattern) => {
+      // glob.ts needs forward slashes
+      pattern = pattern.replace(/\\/g, "/");
+      glob[pattern] = true;
+      return glob;
+    },
+    Object.create(null) as glob.IExpression,
+  );
 }

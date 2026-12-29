@@ -218,7 +218,7 @@ export class LocalFileSearchWorker
           reviveQueryProps(query),
           revivedQuery,
           extUri,
-          async (file) => onGoingProcesses.push(processFile(file)),
+          (file) => Promise.resolve(onGoingProcesses.push(processFile(file))),
           token.token,
         ),
       );
@@ -243,7 +243,7 @@ export class LocalFileSearchWorker
     queryProps: ICommonQueryProps<URI>,
     folderQuery: IFolderQuery<URI>,
     extUri: ExtUri,
-    onFile: (file: FileNode) => Promise<unknown> | unknown,
+    onFile: (file: FileNode) => unknown,
     token: CancellationToken,
   ): Promise<void> {
     const ignoreGlobCase =
@@ -396,7 +396,7 @@ export class LocalFileSearchWorker
 
     const resolveDirectory = async (
       directory: DirNode,
-      onFile: (f: FileNode) => Promise<unknown> | unknown,
+      onFile: (f: FileNode) => unknown,
     ) => {
       if (token.isCancellationRequested) {
         return;

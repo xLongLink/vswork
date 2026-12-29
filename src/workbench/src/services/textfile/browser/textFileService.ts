@@ -781,7 +781,7 @@ export abstract class AbstractTextFileService
       // However, this should not interrupt the "Save As" flow, so
       // we gracefully catch the error and just log it.
 
-      this.logService.error(error);
+      this.logService.error(error as Error);
     }
 
     // Events
@@ -808,7 +808,7 @@ export abstract class AbstractTextFileService
     }
 
     // Prefer an existing model if it is already resolved for the given target resource
-    let targetExists = false;
+    let targetExists: boolean;
     let targetModel = this.files.get(target);
     if (targetModel?.isResolved()) {
       targetExists = true;

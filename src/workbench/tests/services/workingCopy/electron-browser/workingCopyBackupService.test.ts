@@ -124,8 +124,8 @@ export class TestNativeWorkbenchEnvironmentService extends NativeWorkbenchEnviro
 }
 
 export class NodeTestWorkingCopyBackupService extends NativeWorkingCopyBackupService {
-  private backupResourceJoiners: Function[];
-  private discardBackupJoiners: Function[];
+  private backupResourceJoiners: (() => void)[];
+  private discardBackupJoiners: (() => void)[];
   discardedBackups: IWorkingCopyIdentifier[];
   discardedAllBackups: boolean;
   private pendingBackupsArr: Promise<void>[];
@@ -190,7 +190,7 @@ export class NodeTestWorkingCopyBackupService extends NativeWorkingCopyBackupSer
     identifier: IWorkingCopyIdentifier,
     content?: VSBufferReadableStream | VSBufferReadable,
     versionId?: number,
-    meta?: any,
+    meta?: IWorkingCopyBackupMeta,
     token?: CancellationToken,
   ): Promise<void> {
     const p = super.backup(identifier, content, versionId, meta, token);

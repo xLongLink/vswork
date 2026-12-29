@@ -673,7 +673,7 @@ export class WorkingCopyHistoryModel {
         (
           await this.fileService.readFile(historyEntriesListingFile)
         ).value.toString(),
-      );
+      ) as ISerializedWorkingCopyHistoryModel;
     } catch (error) {
       if (!this.isFileNotFound(error)) {
         this.traceError(error);
@@ -724,7 +724,7 @@ export class WorkingCopyHistoryModel {
     );
   }
 
-  private traceError(error: Error): void {
+  private traceError(error: unknown): void {
     this.logService.trace("[Working Copy History Service]", error);
   }
 }
@@ -805,7 +805,7 @@ export abstract class WorkingCopyHistoryService
         historyHome = remoteEnv.localHistoryHome;
       }
     } catch (error) {
-      this.logService.trace(error); // ignore and fallback to local
+      this.logService.trace(String(error)); // ignore and fallback to local
     }
 
     // But fallback to local if there is no remote
@@ -1007,7 +1007,7 @@ export abstract class WorkingCopyHistoryService
                         ),
                       )
                     ).value.toString(),
-                  );
+                  ) as ISerializedWorkingCopyHistoryModel;
                 if (serializedModel.entries.length > 0) {
                   all.set(URI.parse(serializedModel.resource), true);
                 }
@@ -1151,7 +1151,7 @@ export class NativeWorkingCopyHistoryService extends WorkingCopyHistoryService {
           try {
             await model.store(token);
           } catch (error) {
-            this.logService.trace(error);
+            this.logService.trace(String(error));
           }
         }),
       );

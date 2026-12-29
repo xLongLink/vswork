@@ -95,7 +95,7 @@ export class WorkspaceConfigurationModelParser extends ConfigurationModelParser 
       const contents = toValuesTree(data, (message) =>
         console.error(`Conflict in settings file ${this._name}: ${message}`),
       );
-      const scopedContents = Object.create(null);
+      const scopedContents = Object.create(null) as Record<string, unknown>;
       scopedContents[key] = contents;
       const keys = Object.keys(data).map((k) => `${key}.${k}`);
       return new ConfigurationModel(
@@ -126,7 +126,7 @@ export class StandaloneConfigurationModelParser extends ConfigurationModelParser
     const contents = toValuesTree(raw, (message) =>
       console.error(`Conflict in settings file ${this._name}: ${message}`),
     );
-    const scopedContents = Object.create(null);
+    const scopedContents = Object.create(null) as Record<string, unknown>;
     scopedContents[this.scope] = contents;
     const keys = Object.keys(raw).map((key) => `${this.scope}.${key}`);
     return { contents: scopedContents, keys, overrides: [] };

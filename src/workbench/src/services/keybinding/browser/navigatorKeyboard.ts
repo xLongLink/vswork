@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 export interface IKeyboard {
-  getLayoutMap(): Promise<Object>;
+  getLayoutMap(): Promise<ReadonlyMap<string, string>>;
   lock(keyCodes?: string[]): Promise<void>;
   unlock(): void;
   addEventListener?(type: string, listener: () => void): void;

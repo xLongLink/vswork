@@ -7,7 +7,7 @@ import * as nls from "@vswork/core/nls.js";
 import { URI } from "@vswork/core/common/uri.js";
 import * as json from "@vswork/core/common/json.js";
 import { setProperty } from "@vswork/core/common/jsonEdit.js";
-import { Queue } from "@vswork/core/common/async.js";
+import { Queue, asPromise } from "@vswork/core/common/async.js";
 import { Edit, FormattingOptions } from "@vswork/core/common/jsonFormatter.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import {
@@ -256,7 +256,11 @@ export class ConfigurationEditing {
         if (options.donotNotifyError) {
           throw error;
         }
-        await this.onError(error, operation, options.scopes);
+        await this.onError(
+          error as ConfigurationEditingError,
+          operation,
+          options.scopes,
+        );
       }
     });
   }
@@ -265,11 +269,13 @@ export class ConfigurationEditing {
     operation: IConfigurationEditOperation,
     options: IConfigurationEditingOptions,
   ): Promise<void> {
-    await this.validate(
-      operation.target,
-      operation,
-      !options.handleDirtyFile,
-      options.scopes || {},
+    await asPromise(() =>
+      this.validate(
+        operation.target,
+        operation,
+        !options.handleDirtyFile,
+        options.scopes || {},
+      ),
     );
     const resource: URI = operation.resource!;
     const reference = await this.resolveModelReference(resource);
@@ -360,7 +366,7 @@ export class ConfigurationEditing {
           "fsError",
           "Error while writing to {0}. {1}",
           this.stringifyTarget(operation.target),
-          error.message,
+          (error as Error).message,
         ),
         ConfigurationEditingErrorCode.ERROR_INTERNAL,
       );
@@ -952,12 +958,12 @@ export class ConfigurationEditing {
     return parseErrors.length > 0;
   }
 
-  private async validate(
+  private validate(
     target: EditableConfigurationTarget,
     operation: IConfigurationEditOperation,
     checkDirty: boolean,
     overrides: IConfigurationUpdateOverrides,
-  ): Promise<void> {
+  ): void {
     if (
       this.configurationService.inspect(operation.key).policyValue !== undefined
     ) {

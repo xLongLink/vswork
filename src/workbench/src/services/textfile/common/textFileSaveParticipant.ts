@@ -106,7 +106,7 @@ export class TextFileSaveParticipant extends Disposable {
             await raceCancellation(promise, cts.token);
           } catch (err) {
             if (!isCancellationError(err)) {
-              this.logService.error(err);
+              this.logService.error(err as Error);
             } else if (!cts.token.isCancellationRequested) {
               // we see a cancellation error BUT the token didn't signal it
               // this means the participant wants the save operation to be cancelled

@@ -15,13 +15,13 @@ suite("Preferences Validation", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
   class Tester {
-    private validator: (value: any) => string | null;
+    private validator: (value: unknown) => string | null;
 
     constructor(private settings: IConfigurationPropertySchema) {
       this.validator = createValidator(settings)!;
     }
 
-    public accepts(input: any) {
+    public accepts(input: unknown) {
       assert.strictEqual(
         this.validator(input),
         "",
@@ -29,7 +29,7 @@ suite("Preferences Validation", () => {
       );
     }
 
-    public rejects(input: any) {
+    public rejects(input: unknown) {
       assert.notStrictEqual(
         this.validator(input),
         "",
@@ -41,7 +41,7 @@ suite("Preferences Validation", () => {
           assert.ok(actual);
           assert(
             actual.indexOf(message) > -1,
-            `Expected error of ${JSON.stringify(this.settings)} on \`${input}\` to contain ${message}. Got ${this.validator(input)}.`,
+            `Expected error of ${JSON.stringify(this.settings)} on \`${String(input)}\` to contain ${message}. Got ${this.validator(input)}.`,
           );
         },
       };
@@ -401,7 +401,7 @@ suite("Preferences Validation", () => {
   });
 
   class ArrayTester {
-    private validator: (value: any) => string | null;
+    private validator: (value: unknown) => string | null;
 
     constructor(private settings: IConfigurationPropertySchema) {
       this.validator = createValidator(settings)!;
@@ -415,7 +415,7 @@ suite("Preferences Validation", () => {
       );
     }
 
-    public rejects(input: any) {
+    public rejects(input: unknown) {
       assert.notStrictEqual(
         this.validator(input),
         "",
@@ -427,7 +427,7 @@ suite("Preferences Validation", () => {
           assert.ok(actual);
           assert(
             actual.indexOf(message) > -1,
-            `Expected error of ${JSON.stringify(this.settings)} on \`${input}\` to contain ${message}. Got ${this.validator(input)}.`,
+            `Expected error of ${JSON.stringify(this.settings)} on \`${String(input)}\` to contain ${message}. Got ${this.validator(input)}.`,
           );
         },
       };
@@ -575,11 +575,11 @@ suite("Preferences Validation", () => {
 
   test("getInvalidTypeError", () => {
     function testInvalidTypeError(
-      value: any,
+      value: unknown,
       type: string | string[],
       shouldValidate: boolean,
     ) {
-      const message = `value: ${value}, type: ${JSON.stringify(type)}, expected: ${shouldValidate ? "valid" : "invalid"}`;
+      const message = `value: ${String(value)}, type: ${JSON.stringify(type)}, expected: ${shouldValidate ? "valid" : "invalid"}`;
       if (shouldValidate) {
         assert.ok(!getInvalidTypeError(value, type), message);
       } else {

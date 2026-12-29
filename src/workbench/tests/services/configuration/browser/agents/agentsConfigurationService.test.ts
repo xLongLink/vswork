@@ -101,6 +101,8 @@ import "../../../../../src/browser/actions/layoutDensityActions.js";
 
 const ROOT = URI.file("tests").with({ scheme: "vscode-tests" });
 
+type WorkspaceSettingsFile = { settings: Record<string, unknown> };
+
 suite("AgentsConfigurationService", () => {
   let testObject: AgentsConfigurationService;
   let workspaceService: AgentsWorkspaceContextService;
@@ -714,8 +716,12 @@ suite("AgentsConfigurationService", () => {
             value: inspected.value,
             user: inspected.userValue,
             agentsWindow: inspected.workspaceValue,
-            savedUser: JSON.parse(userContent)[key],
-            savedAgentsWindow: JSON.parse(workspaceContent).settings[key],
+            savedUser: (JSON.parse(userContent) as Record<string, unknown>)[
+              key
+            ],
+            savedAgentsWindow: (
+              JSON.parse(workspaceContent) as WorkspaceSettingsFile
+            ).settings[key],
           },
           {
             value: density,
@@ -751,7 +757,8 @@ suite("AgentsConfigurationService", () => {
 
       assert.deepStrictEqual(
         {
-          saved: JSON.parse(workspaceContent).settings[key],
+          saved: (JSON.parse(workspaceContent) as WorkspaceSettingsFile)
+            .settings[key],
           restored: {
             value: restored.value,
             user: restored.userValue,
@@ -808,7 +815,7 @@ suite("AgentsConfigurationService", () => {
       const content = (
         await fileService.readFile(workspaceConfigResource)
       ).value.toString();
-      const parsed = JSON.parse(content);
+      const parsed = JSON.parse(content) as WorkspaceSettingsFile;
       assert.strictEqual(
         parsed.settings["sessionsConfigurationService.testSetting"],
         "writtenWorkspaceValue",
@@ -1895,7 +1902,10 @@ suite("AgentsConfigurationService", () => {
         const readSettings = () =>
           elements.map((element) => {
             element.inspectSelf();
-            return { value: element.value, configured: element.isConfigured };
+            return {
+              value: element.value as unknown,
+              configured: element.isConfigured,
+            };
           });
         const defaults = readSettings();
         await testObject.updateValue(
@@ -1909,13 +1919,13 @@ suite("AgentsConfigurationService", () => {
         await testObject.reloadConfiguration();
         const configured = readSettings();
         const effective = keys.map((key) => testObject.getValue(key));
-        const persisted: Record<string, boolean | number> = JSON.parse(
+        const persisted = JSON.parse(
           (
             await fileService.readFile(
               userDataProfileService.currentProfile.settingsResource,
             )
           ).value.toString(),
-        );
+        ) as Record<string, boolean | number>;
         for (const key of keys) {
           await testObject.updateValue(key, undefined);
         }
@@ -2189,7 +2199,7 @@ suite("AgentsConfigurationService", () => {
       const content = (
         await fileService.readFile(workspaceConfigResource)
       ).value.toString();
-      const parsed = JSON.parse(content);
+      const parsed = JSON.parse(content) as WorkspaceSettingsFile;
       assert.strictEqual(
         parsed.settings["sessionsConfigurationService.testSetting"],
         "updatedValue",
@@ -2269,7 +2279,7 @@ suite("AgentsConfigurationService", () => {
       const workspaceContent = (
         await fileService.readFile(workspaceConfigResource)
       ).value.toString();
-      const parsed = JSON.parse(workspaceContent);
+      const parsed = JSON.parse(workspaceContent) as WorkspaceSettingsFile;
       assert.strictEqual(
         parsed.settings?.["sessionsConfigurationService.testSetting"],
         undefined,
@@ -2350,7 +2360,7 @@ suite("AgentsConfigurationService", () => {
         )
         .then(
           () => undefined,
-          (error) => error,
+          (error: unknown) => error,
         );
 
       assert.deepStrictEqual(
@@ -2413,7 +2423,7 @@ suite("AgentsConfigurationService", () => {
         )
         .then(
           () => undefined,
-          (error) => error,
+          (error: unknown) => error,
         );
 
       assert.deepStrictEqual(

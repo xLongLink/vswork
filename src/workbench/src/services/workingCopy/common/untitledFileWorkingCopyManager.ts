@@ -215,7 +215,9 @@ export class UntitledFileWorkingCopyManager<
   }
 
   private doCreateOrGet(
-    options: IInternalUntitledFileWorkingCopyOptions = Object.create(null),
+    options: IInternalUntitledFileWorkingCopyOptions = Object.create(
+      null,
+    ) as IInternalUntitledFileWorkingCopyOptions,
   ): IUntitledFileWorkingCopy<M> {
     const massagedOptions = this.massageOptions(options);
 
@@ -235,7 +237,7 @@ export class UntitledFileWorkingCopyManager<
     options: IInternalUntitledFileWorkingCopyOptions,
   ): IInternalUntitledFileWorkingCopyOptions {
     const massagedOptions: IInternalUntitledFileWorkingCopyOptions =
-      Object.create(null);
+      Object.create(null) as IInternalUntitledFileWorkingCopyOptions;
 
     // Handle associated resource
     if (options.associatedResource) {

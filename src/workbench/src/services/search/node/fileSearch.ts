@@ -220,9 +220,7 @@ export class FileWalker {
         folderQuery: IFolderQuery,
         rootFolderDone: (err: Error | null, result: void) => void,
       ) => {
-        this.call(
-          this.folderTraversal,
-          this,
+        void this.folderTraversal(
           folderQuery,
           numThreads,
           onResult,
@@ -253,9 +251,9 @@ export class FileWalker {
       item: T,
       callback: (err: Error | null, result: E | null) => void,
     ) => void,
-    callback: (err: Array<Error | null> | null, result: E[]) => void,
+    callback: (err: Array<Error | null> | null, result: (E | null)[]) => void,
   ): void {
-    const results = new Array(list.length);
+    const results = new Array<E | null>(list.length);
     const errors = new Array<Error | null>(list.length);
     let didErrorOccur = false;
     let doneCount = 0;
@@ -280,14 +278,6 @@ export class FileWalker {
         }
       });
     });
-  }
-
-  private call<F extends Function>(fun: F, that: any, ...args: any[]): void {
-    try {
-      fun.apply(that, args);
-    } catch (e) {
-      args[args.length - 1](e);
-    }
   }
 
   /**
@@ -732,7 +722,7 @@ export class FileWalker {
   private initDirectoryTree(): IDirectoryTree {
     const tree: IDirectoryTree = {
       rootEntries: [],
-      pathToEntries: Object.create(null),
+      pathToEntries: Object.create(null) as IDirectoryTree["pathToEntries"],
     };
     tree.pathToEntries["."] = tree.rootEntries;
     return tree;
@@ -782,15 +772,14 @@ export class FileWalker {
     rootFolder: string,
     onResult: (result: IRawFileMatch) => void,
   ) {
-    const self = this;
     const excludePattern = this.folderExcludePatterns.get(rootFolder)!;
     const filePattern = this.filePattern;
     const ignoreGlobCase = this.config.ignoreGlobCase;
-    function matchDirectory(
+    const matchDirectory = (
       entries: IDirectoryEntry[],
       isParentExcluded: boolean,
-    ) {
-      self.directoriesWalked++;
+    ) => {
+      this.directoriesWalked++;
       const hasSibling = hasSiblingFn(() =>
         entries.map((entry) => entry.basename),
       );
@@ -822,19 +811,19 @@ export class FileWalker {
         if (sub) {
           matchDirectory(sub, isExcluded);
         } else {
-          self.filesWalked++;
+          this.filesWalked++;
           if (strings.equals(relativePath, filePattern, ignoreGlobCase)) {
             continue; // ignore file if its path matches with the file pattern because that is already matched above
           }
 
-          self.matchFile(onResult, entry);
+          this.matchFile(onResult, entry);
         }
 
-        if (self.isLimitHit) {
+        if (this.isLimitHit) {
           break;
         }
       }
-    }
+    };
     matchDirectory(rootEntries, false);
   }
 

@@ -16,13 +16,17 @@ export class ReplacePattern {
 
   constructor(replaceString: string, searchPatternInfo: IPatternInfo);
   constructor(replaceString: string, parseParameters: boolean, regEx: RegExp);
-  constructor(replaceString: string, arg2: any, arg3?: any) {
+  constructor(
+    replaceString: string,
+    arg2: boolean | IPatternInfo,
+    arg3?: RegExp,
+  ) {
     this._replacePattern = replaceString;
     let searchPatternInfo: IPatternInfo;
     let parseParameters: boolean;
     if (typeof arg2 === "boolean") {
       parseParameters = arg2;
-      this._regExp = arg3;
+      this._regExp = arg3!;
     } else {
       searchPatternInfo = arg2;
       parseParameters = !!searchPatternInfo.isRegExp;

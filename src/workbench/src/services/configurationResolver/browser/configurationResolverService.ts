@@ -33,7 +33,7 @@ export class ConfigurationResolverService extends BaseConfigurationResolverServi
   ) {
     super(
       { getAppRoot: () => undefined, getExecPath: () => undefined },
-      Promise.resolve(Object.create(null)),
+      Promise.resolve(Object.create(null) as Record<string, string>),
       editorService,
       configurationService,
       commandService,

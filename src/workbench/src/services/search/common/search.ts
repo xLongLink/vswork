@@ -540,7 +540,7 @@ export interface ISearchConfigurationProperties {
     reusePriorSearchConfiguration: boolean;
     defaultNumberOfContextLines: number | null;
     focusResultsOnSearch: boolean;
-    experimental: {};
+    experimental: NonNullable<unknown>;
   };
   sortOrder: SearchSortOrder;
   decorations: {
@@ -587,7 +587,7 @@ export function getExcludes(
     return fileExcludes || searchExcludes || undefined;
   }
 
-  let allExcludes: glob.IExpression = Object.create(null);
+  let allExcludes: glob.IExpression = Object.create(null) as glob.IExpression;
   // clone the config as it could be frozen
   allExcludes = objects.mixin(allExcludes, objects.deepClone(fileExcludes));
   allExcludes = objects.mixin(
@@ -726,7 +726,10 @@ export function deserializeSearchError(error: Error): SearchError {
   }
 
   try {
-    const details = JSON.parse(errorMsg);
+    const details = JSON.parse(errorMsg) as {
+      message: string;
+      code: SearchErrorCode;
+    };
     return new SearchError(details.message, details.code);
   } catch {
     return new SearchError(errorMsg, SearchErrorCode.other);
@@ -805,13 +808,7 @@ export type ISerializedSearchComplete =
 export function isSerializedSearchComplete(
   arg: ISerializedSearchProgressItem | ISerializedSearchComplete,
 ): arg is ISerializedSearchComplete {
-  if ((arg as any).type === "error") {
-    return true;
-  } else if ((arg as any).type === "success") {
-    return true;
-  } else {
-    return false;
-  }
+  return "type" in arg && (arg.type === "error" || arg.type === "success");
 }
 
 export function isSerializedSearchSuccess(

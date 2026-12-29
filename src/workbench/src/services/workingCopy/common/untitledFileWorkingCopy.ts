@@ -21,7 +21,7 @@ import { URI } from "@vswork/core/common/uri.js";
 import { IWorkingCopyService } from "./workingCopyService.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { ISaveOptions } from "../../../common/editor.js";
-import { raceCancellation } from "@vswork/core/common/async.js";
+import { asPromise, raceCancellation } from "@vswork/core/common/async.js";
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import { IWorkingCopyBackupService } from "./workingCopyBackup.js";
 import { emptyStream } from "@vswork/core/common/stream.js";
@@ -29,9 +29,9 @@ import { emptyStream } from "@vswork/core/common/stream.js";
 /**
  * Untitled file specific working copy model factory.
  */
-export interface IUntitledFileWorkingCopyModelFactory<
+export type IUntitledFileWorkingCopyModelFactory<
   M extends IUntitledFileWorkingCopyModel,
-> extends IFileWorkingCopyModelFactory<M> {}
+> = IFileWorkingCopyModelFactory<M>;
 
 /**
  * The underlying model of a untitled file working copy provides
@@ -342,19 +342,21 @@ export class UntitledFileWorkingCopy<M extends IUntitledFileWorkingCopyModel>
 
   //#region Revert
 
-  async revert(): Promise<void> {
-    this.trace("revert()");
+  revert(): Promise<void> {
+    return asPromise(() => {
+      this.trace("revert()");
 
-    // No longer modified
-    this.setModified(false);
+      // No longer modified
+      this.setModified(false);
 
-    // Emit as event
-    this._onDidRevert.fire();
+      // Emit as event
+      this._onDidRevert.fire();
 
-    // A reverted untitled file working copy is invalid
-    // because it has no actual source on disk to revert to.
-    // As such we dispose the model.
-    this.dispose();
+      // A reverted untitled file working copy is invalid
+      // because it has no actual source on disk to revert to.
+      // As such we dispose the model.
+      this.dispose();
+    });
   }
 
   //#endregion

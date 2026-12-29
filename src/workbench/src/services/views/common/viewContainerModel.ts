@@ -299,7 +299,7 @@ class ViewDescriptorsState extends Disposable {
         StorageScope.WORKSPACE,
         "{}",
       ),
-    );
+    ) as IStringDictionary<IStoredWorkspaceViewState>;
   }
 
   private getStoredGlobalState(): Map<string, IStoredGlobalViewState> {
@@ -318,8 +318,9 @@ class ViewDescriptorsState extends Disposable {
     state: Map<string, IStoredGlobalViewState>;
     hasDuplicates: boolean;
   } {
-    const storedValue: Array<string | IStoredGlobalViewState> =
-      JSON.parse(value);
+    const storedValue: Array<string | IStoredGlobalViewState> = JSON.parse(
+      value,
+    ) as Array<string | IStoredGlobalViewState>;
     let hasDuplicates = false;
     const state = storedValue.reduce((result, storedState) => {
       if (typeof storedState === "string" /* migration */) {

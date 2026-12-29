@@ -148,7 +148,9 @@ export class FileSystemFileSearchProvider
       !query.shouldGlobMatchFilePattern
     ) {
       const prepared = prepareQuery(query.filePattern);
-      const scorerCache: FuzzyScorerCache = Object.create(null);
+      const scorerCache: FuzzyScorerCache = Object.create(
+        null,
+      ) as FuzzyScorerCache;
       const accessor: IItemAccessor<{ resource: URI; relativePath: string }> = {
         getItemLabel: (item) => basename(item.resource),
         getItemDescription: (item) => item.relativePath,
@@ -273,15 +275,18 @@ export class FileSystemFileSearchProvider
     }
   }
 
-  async clearCache(cacheKey: string): Promise<void> {
+  clearCache(cacheKey: string): Promise<void> {
     this.caches.deleteAndDispose(cacheKey);
+    return Promise.resolve();
   }
 
   getAIName(): Promise<undefined> {
     return Promise.resolve(undefined);
   }
 
-  async textSearch(_query: ITextQuery): Promise<ISearchComplete> {
-    throw new Error("File system file search does not provide text search");
+  textSearch(_query: ITextQuery): Promise<ISearchComplete> {
+    return Promise.reject(
+      new Error("File system file search does not provide text search"),
+    );
   }
 }

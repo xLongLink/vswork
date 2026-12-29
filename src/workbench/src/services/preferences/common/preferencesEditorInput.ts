@@ -62,8 +62,8 @@ export class SettingsEditor2Input extends EditorInput {
     return SettingsEditorIcon;
   }
 
-  override async resolve(): Promise<Settings2EditorModel> {
-    return this._settingsModel;
+  override resolve(): Promise<Settings2EditorModel> {
+    return Promise.resolve(this._settingsModel);
   }
 
   override dispose(): void {

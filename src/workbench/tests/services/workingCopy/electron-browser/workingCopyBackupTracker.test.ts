@@ -1250,7 +1250,7 @@ suite("WorkingCopyBackupTracker (native)", function () {
     });
 
     async function hotExitTest(
-      this: any,
+      this: Mocha.Context,
       setting: string,
       shutdownReason: ShutdownReason,
       multipleWindows: boolean,
@@ -1307,7 +1307,7 @@ suite("WorkingCopyBackupTracker (native)", function () {
     }
 
     async function scratchpadHotExitTest(
-      this: any,
+      this: Mocha.Context,
       setting: string,
       shutdownReason: ShutdownReason,
       multipleWindows: boolean,

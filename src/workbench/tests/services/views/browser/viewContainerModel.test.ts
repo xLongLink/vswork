@@ -16,6 +16,7 @@ import {
   IViewContainerModel,
   IViewDescriptorService,
   ViewContainer,
+  IViewPaneContainer,
 } from "../../../../src/common/views.js";
 import { IDisposable, dispose } from "@vswork/core/common/lifecycle.js";
 import { move } from "@vswork/core/common/arrays.js";
@@ -28,6 +29,7 @@ import { TestInstantiationService } from "@vswork/platform/tests/instantiation/c
 import { ContextKeyService } from "@vswork/platform/contextkey/browser/contextKeyService.js";
 import { ViewDescriptorService } from "../../../../src/services/views/browser/viewDescriptorService.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
+import { mock } from "@vswork/core/tests/common/mock.js";
 import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
 import {
   IStorageService,
@@ -110,7 +112,7 @@ suite("ViewContainerModel", () => {
       {
         id: "test",
         title: nls.localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.Sidebar,
     );
@@ -123,7 +125,7 @@ suite("ViewContainerModel", () => {
       {
         id: "test",
         title: nls.localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.Sidebar,
     );
@@ -161,7 +163,7 @@ suite("ViewContainerModel", () => {
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -248,7 +250,7 @@ suite("ViewContainerModel", () => {
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -316,7 +318,7 @@ suite("ViewContainerModel", () => {
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -383,7 +385,7 @@ suite("ViewContainerModel", () => {
       {
         id: "test",
         title: nls.localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.Sidebar,
     );
@@ -482,7 +484,7 @@ suite("ViewContainerModel", () => {
       {
         id: "test",
         title: nls.localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.Sidebar,
     );
@@ -562,7 +564,7 @@ suite("ViewContainerModel", () => {
           {
             id: "test",
             title: nls.localize2("test", "test"),
-            ctorDescriptor: new SyncDescriptor(<any>{}),
+            ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
           },
           ViewContainerLocation.Sidebar,
         );
@@ -603,7 +605,7 @@ suite("ViewContainerModel", () => {
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -662,7 +664,7 @@ suite("ViewContainerModel", () => {
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -737,7 +739,7 @@ suite("ViewContainerModel", () => {
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -795,7 +797,7 @@ suite("ViewContainerModel", () => {
           {
             id: "test",
             title: nls.localize2("test", "test"),
-            ctorDescriptor: new SyncDescriptor(<any>{}),
+            ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
           },
           ViewContainerLocation.Sidebar,
         );
@@ -840,7 +842,7 @@ suite("ViewContainerModel", () => {
           {
             id: "test",
             title: nls.localize2("test", "test"),
-            ctorDescriptor: new SyncDescriptor(<any>{}),
+            ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
           },
           ViewContainerLocation.Sidebar,
         );
@@ -885,7 +887,7 @@ suite("ViewContainerModel", () => {
           {
             id: "test",
             title: nls.localize2("test", "test"),
-            ctorDescriptor: new SyncDescriptor(<any>{}),
+            ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
           },
           ViewContainerLocation.Sidebar,
         );
@@ -928,12 +930,12 @@ suite("ViewContainerModel", () => {
     ));
 
   test("added view descriptors are in ascending order in the event", () =>
-    runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+    runWithFakedTimers<void>({ useFakeTimers: true }, () => {
       container = ViewContainerRegistry.registerViewContainer(
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -999,6 +1001,7 @@ suite("ViewContainerModel", () => {
       assert.strictEqual(target.elements[2].id, "view3");
       assert.strictEqual(target.elements[3].id, "view4");
       assert.strictEqual(target.elements[4].id, "view5");
+      return Promise.resolve();
     }));
 
   test("add event is triggered only once when view is set visible while it is set active", () =>
@@ -1007,7 +1010,7 @@ suite("ViewContainerModel", () => {
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -1056,7 +1059,7 @@ suite("ViewContainerModel", () => {
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -1104,7 +1107,7 @@ suite("ViewContainerModel", () => {
           {
             id: "test",
             title: nls.localize2("test", "test"),
-            ctorDescriptor: new SyncDescriptor(<any>{}),
+            ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
           },
           ViewContainerLocation.Sidebar,
         );
@@ -1142,12 +1145,12 @@ suite("ViewContainerModel", () => {
     ));
 
   test("remove event is triggered properly if multiple views are hidden at the same time", () =>
-    runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+    runWithFakedTimers<void>({ useFakeTimers: true }, () => {
       container = ViewContainerRegistry.registerViewContainer(
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -1224,15 +1227,16 @@ suite("ViewContainerModel", () => {
       ]);
       assert.strictEqual(target.elements.length, 1);
       assert.strictEqual(target.elements[0].id, viewDescriptor1.id);
+      return Promise.resolve();
     }));
 
   test("add event is triggered properly if multiple views are hidden at the same time", () =>
-    runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+    runWithFakedTimers<void>({ useFakeTimers: true }, () => {
       container = ViewContainerRegistry.registerViewContainer(
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -1319,15 +1323,16 @@ suite("ViewContainerModel", () => {
       assert.strictEqual(target.elements[0].id, viewDescriptor1.id);
       assert.strictEqual(target.elements[1].id, viewDescriptor2.id);
       assert.strictEqual(target.elements[2].id, viewDescriptor3.id);
+      return Promise.resolve();
     }));
 
   test("add and remove events are triggered properly if multiple views are hidden and added at the same time", () =>
-    runWithFakedTimers<void>({ useFakeTimers: true }, async () => {
+    runWithFakedTimers<void>({ useFakeTimers: true }, () => {
       container = ViewContainerRegistry.registerViewContainer(
         {
           id: "test",
           title: nls.localize2("test", "test"),
-          ctorDescriptor: new SyncDescriptor(<any>{}),
+          ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
         },
         ViewContainerLocation.Sidebar,
       );
@@ -1426,6 +1431,7 @@ suite("ViewContainerModel", () => {
       assert.strictEqual(target.elements.length, 2);
       assert.strictEqual(target.elements[0].id, viewDescriptor1.id);
       assert.strictEqual(target.elements[1].id, viewDescriptor3.id);
+      return Promise.resolve();
     }));
 
   test("newly added view descriptor is hidden if it was toggled hidden in storage before adding", () =>
@@ -1435,7 +1441,7 @@ suite("ViewContainerModel", () => {
           {
             id: "test",
             title: nls.localize2("test", "test"),
-            ctorDescriptor: new SyncDescriptor(<any>{}),
+            ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
           },
           ViewContainerLocation.Sidebar,
         );

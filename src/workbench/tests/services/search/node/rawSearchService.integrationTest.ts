@@ -78,10 +78,9 @@ class TestSearchEngine implements ISearchEngine<IRawFileMatch> {
     onProgress: (progress: IProgressMessage) => void,
     done: (error: Error, complete: ISearchEngineSuccess) => void,
   ): void {
-    const self = this;
-    (function next() {
+    const next = () => {
       process.nextTick(() => {
-        if (self.isCanceled) {
+        if (this.isCanceled) {
           done(null!, {
             limitHit: false,
             stats: stats,
@@ -89,7 +88,7 @@ class TestSearchEngine implements ISearchEngine<IRawFileMatch> {
           });
           return;
         }
-        const result = self.result();
+        const result = this.result();
         if (!result) {
           done(null!, {
             limitHit: false,
@@ -101,7 +100,8 @@ class TestSearchEngine implements ISearchEngine<IRawFileMatch> {
           next();
         }
       });
-    })();
+    };
+    next();
   }
 
   cancel(): void {
@@ -199,7 +199,8 @@ flakySuite("RawSearchService", () => {
               )
               .then(
                 (c) => emitter.fire(c),
-                (err) => emitter.fire({ type: "error", error: err }),
+                (err: { message: string; stack: string }) =>
+                  emitter.fire({ type: "error", error: err }),
               ),
           );
         },
@@ -283,7 +284,7 @@ flakySuite("RawSearchService", () => {
     const Engine = TestSearchEngine.bind(null, () => matches.shift()!);
     const service = new RawSearchService();
 
-    const results: any[] = [];
+    const results: string[] = [];
     const cb: IProgressCallback = (value) => {
       if ((<IProgressMessage>value).message) {
         return;
@@ -476,7 +477,7 @@ flakySuite("RawSearchService", () => {
     const Engine = TestSearchEngine.bind(null, () => matches.shift()!);
     const service = new RawSearchService();
 
-    const results: any[] = [];
+    const results: string[] = [];
     const cb: IProgressCallback = (value) => {
       if ((<IProgressMessage>value).message) {
         return;
@@ -510,7 +511,7 @@ flakySuite("RawSearchService", () => {
         ]);
       })
       .then(async () => {
-        const results: any[] = [];
+        const results: string[] = [];
         const cb: IProgressCallback = (value) => {
           if (Array.isArray(value)) {
             results.push(...value.map((v) => v.path));
@@ -518,26 +519,25 @@ flakySuite("RawSearchService", () => {
             assert.fail(JSON.stringify(value));
           }
         };
-        try {
-          const complete = await service.doFileSearchWithEngine(
-            Engine,
-            {
-              type: QueryType.File,
-              folderQueries: TEST_FOLDER_QUERIES,
-              filePattern: "bc",
-              sortByScore: true,
-              cacheKey: "x",
-            },
-            cb,
-            undefined,
-            -1,
-          );
-          assert.ok((<IFileSearchStats>complete.stats).fromCache);
-          assert.deepStrictEqual(results, [
-            path.normalize("/some/where/bcb"),
-            path.normalize("/some/where/bbc"),
-          ]);
-        } catch {}
+
+        const complete = await service.doFileSearchWithEngine(
+          Engine,
+          {
+            type: QueryType.File,
+            folderQueries: TEST_FOLDER_QUERIES,
+            filePattern: "bc",
+            sortByScore: true,
+            cacheKey: "x",
+          },
+          cb,
+          undefined,
+          -1,
+        );
+        assert.ok((<IFileSearchStats>complete.stats).fromCache);
+        assert.deepStrictEqual(results, [
+          path.normalize("/some/where/bcb"),
+          path.normalize("/some/where/bbc"),
+        ]);
       })
       .then(() => {
         return service.clearCache("x");
@@ -548,7 +548,7 @@ flakySuite("RawSearchService", () => {
           relativePath: "bc",
           searchPath: undefined,
         });
-        const results: any[] = [];
+        const results: string[] = [];
         const cb: IProgressCallback = (value) => {
           if ((<IProgressMessage>value).message) {
             return;
@@ -590,7 +590,7 @@ function collectResultsFromEvent(
         if (isSerializedSearchSuccess(ev)) {
           c({ files, limitHit: ev.limitHit });
         } else {
-          e(ev.error);
+          e(Object.assign(new Error(ev.error.message), ev.error));
         }
 
         listener.dispose();

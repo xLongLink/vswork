@@ -142,7 +142,9 @@ export class DefaultConfiguration extends BaseDefaultConfiguration {
           ) {
             const content = await this.configurationCache.read(this.cacheKey);
             if (content) {
-              this.cachedConfigurationDefaultsOverrides = JSON.parse(content);
+              this.cachedConfigurationDefaultsOverrides = JSON.parse(
+                content,
+              ) as IStringDictionary<unknown>;
             }
           }
         } catch {
@@ -573,7 +575,7 @@ class FileServiceBasedConfiguration extends Disposable {
               (<FileOperationError>error).fileOperationResult !==
                 FileOperationResult.FILE_NOT_DIRECTORY
             ) {
-              this.logService.error(error);
+              this.logService.error(error as Error);
             }
           }
           return "{}";
@@ -1052,7 +1054,7 @@ class CachedRemoteUserConfiguration extends Disposable {
   async reload(): Promise<ConfigurationModel> {
     try {
       const content = await this.configurationCache.read(this.key);
-      const parsed: { content: string } = JSON.parse(content);
+      const parsed = JSON.parse(content) as { content: string };
       if (parsed.content) {
         this.parser.parse(parsed.content, this.parseOptions);
         this.configurationModel = this.parser.configurationModel;
@@ -1375,7 +1377,7 @@ class FileServiceBasedWorkspaceConfiguration extends Disposable {
     } catch (error) {
       const exists = await this.fileService.exists(identifier.configPath);
       if (exists) {
-        this.logService.error(error);
+        this.logService.error(error as Error);
       }
     }
     if (parser !== this.workspaceConfigurationModelParser) {
@@ -1455,7 +1457,7 @@ class CachedWorkspaceConfiguration {
     try {
       const key = this.getKey(workspaceIdentifier);
       const contents = await this.configurationCache.read(key);
-      const parsed: { content: string } = JSON.parse(contents);
+      const parsed = JSON.parse(contents) as { content: string };
       if (parsed.content) {
         this.workspaceConfigurationModelParser =
           new WorkspaceConfigurationModelParser(key.key, this.logService);
@@ -1465,7 +1467,9 @@ class CachedWorkspaceConfiguration {
         );
         this.consolidate();
       }
-    } catch {}
+    } catch {
+      /* Ignore cache failures. */
+    }
   }
 
   get workspaceIdentifier(): IWorkspaceIdentifier | null {
@@ -1521,7 +1525,9 @@ class CachedWorkspaceConfiguration {
       } else {
         await this.configurationCache.remove(key);
       }
-    } catch {}
+    } catch {
+      /* Ignore cache failures. */
+    }
   }
 
   private getKey(workspaceIdentifier: IWorkspaceIdentifier): ConfigurationKey {
@@ -1566,11 +1572,9 @@ class CachedFolderConfiguration {
   async loadConfiguration(): Promise<ConfigurationModel> {
     try {
       const contents = await this.configurationCache.read(this.key);
-      const {
-        content: configurationContents,
-      }: { content: IStringDictionary<string> } = JSON.parse(
+      const { content: configurationContents } = JSON.parse(
         contents.toString(),
-      );
+      ) as { content: IStringDictionary<string> };
       if (configurationContents) {
         for (const key of Object.keys(configurationContents)) {
           if (key === FOLDER_SETTINGS_NAME) {
@@ -1591,7 +1595,9 @@ class CachedFolderConfiguration {
         }
       }
       this.consolidate();
-    } catch {}
+    } catch {
+      /* Ignore cache failures. */
+    }
     return this.configurationModel;
   }
 
