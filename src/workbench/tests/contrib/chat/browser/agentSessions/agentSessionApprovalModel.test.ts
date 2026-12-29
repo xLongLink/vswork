@@ -1044,7 +1044,7 @@ suite("AgentSessionApprovalModel", () => {
       );
     }
     response.setResult({});
-    const historyReads = sinon.spy(response.response, "value", ["get"]).get;
+    const historyReads = sinon.spy(response.response, "value", ["get"]);
     const tool = pendingSubagentTool("approval");
     response.updateContent(tool);
     const firstApproval = getApproval(approvalModel, chatModel);
@@ -1063,7 +1063,7 @@ suite("AgentSessionApprovalModel", () => {
 
     assert.deepStrictEqual(
       {
-        historyReads: historyReads.callCount,
+        historyReads: historyReads.get.callCount,
         first: firstApproval?.label,
         stableApproval,
         updated: getApproval(approvalModel, chatModel)?.label,

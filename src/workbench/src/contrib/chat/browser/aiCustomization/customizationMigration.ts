@@ -253,7 +253,7 @@ function formatMigratedDescription(
   value: string,
   sourceAttribute: IHeaderAttribute | undefined,
 ): string {
-  if (/[\u0000-\u001F\u007F-\u009F]/.test(value)) {
+  if (/\p{Cc}/u.test(value)) {
     return quoteYamlString(value);
   }
 

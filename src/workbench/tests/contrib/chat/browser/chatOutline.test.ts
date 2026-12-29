@@ -272,7 +272,9 @@ suite("ChatOutline", () => {
     const container = await createContainer(".monaco-breadcrumbs");
     const breadcrumb = append(container, $(".monaco-breadcrumb-item"));
     const renderer = outline.config.renderers[0];
-    const template = renderer.renderTemplate(breadcrumb);
+    const template = renderer.renderTemplate(breadcrumb) as {
+      iconClass: HTMLElement;
+    };
     store.add(toDisposable(() => renderer.disposeTemplate(template)));
     renderer.renderElement(
       {

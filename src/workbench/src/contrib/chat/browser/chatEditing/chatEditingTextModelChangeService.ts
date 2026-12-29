@@ -284,7 +284,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
     metadata: IChatEditMetadata,
   ): Promise<{ rewriteRatio: number; maxLineNumber: number }> {
     assertType(
-      textEdits.every(TextEdit.isTextEdit),
+      textEdits.every((edit) => TextEdit.isTextEdit(edit)),
       "INVALID args, can only handle text edits",
     );
     assert(
@@ -305,7 +305,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
           this.modifiedModel.uri,
           textEdits,
         )) ?? textEdits;
-      const ops = minimalEdits.map(TextEdit.asEditOperation);
+      const ops = minimalEdits.map((edit) => TextEdit.asEditOperation(edit));
       const undoEdits = this._applyEdits(ops, source);
 
       if (undoEdits.length > 0) {
@@ -349,7 +349,7 @@ export class ChatEditingTextModelChangeService extends Disposable {
       }
     } else {
       // EDIT a bit, then DONE
-      const ops = textEdits.map(TextEdit.asEditOperation);
+      const ops = textEdits.map((edit) => TextEdit.asEditOperation(edit));
       const undoEdits = this._applyEdits(ops, source);
       maxLineNumber = undoEdits.reduce(
         (max, op) => Math.max(max, op.range.startLineNumber),

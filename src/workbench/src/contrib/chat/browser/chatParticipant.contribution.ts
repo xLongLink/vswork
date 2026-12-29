@@ -492,7 +492,9 @@ export class ChatExtensionPointHandler implements IWorkbenchContribution {
                 fullName: providerDescriptor.fullName,
                 isDefault: providerDescriptor.isDefault,
                 locations: isNonEmptyArray(providerDescriptor.locations)
-                  ? providerDescriptor.locations.map(ChatAgentLocation.fromRaw)
+                  ? providerDescriptor.locations.map((location) =>
+                      ChatAgentLocation.fromRaw(location),
+                    )
                   : [ChatAgentLocation.Chat],
                 modes: providerDescriptor.isDefault
                   ? (providerDescriptor.modes ?? [ChatModeKind.Ask])
@@ -593,7 +595,7 @@ export class ChatCompatibilityNotifier
       "Chat failed to load because the installed version of the Copilot Chat extension is not compatible with this version of {0}. Please ensure that the Copilot Chat extension is up to date.",
       this.productService.nameLong,
     );
-    const commandButton = `[${showExtensionLabel}](${createCommandUri(showExtensionsWithIdsCommandId, [this.productService.defaultChatAgent?.chatExtensionId])})`;
+    const commandButton = `[${showExtensionLabel}](${String(createCommandUri(showExtensionsWithIdsCommandId, [this.productService.defaultChatAgent?.chatExtensionId]))})`;
     const versionMessage = `Copilot Chat version: ${chatExtension.version}`;
     const viewsRegistry = Registry.as<IViewsRegistry>(
       ViewExtensions.ViewsRegistry,

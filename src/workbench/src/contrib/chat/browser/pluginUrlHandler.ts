@@ -97,7 +97,7 @@ export class PluginUrlHandler
         uri.path === "/install" &&
         (!pluginName ||
           params.getAll("plugin").length !== 1 ||
-          /[@\u0000-\u001f\u007f]/.test(pluginName))
+          /(?:@|[\p{ASCII}&&\p{Cc}])/v.test(pluginName))
       ) {
         throw new Error(
           localize(

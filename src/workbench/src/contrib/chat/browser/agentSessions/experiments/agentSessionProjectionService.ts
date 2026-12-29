@@ -272,7 +272,9 @@ export class AgentSessionProjectionService
       session.changes.length > 0
     ) {
       // Filter to changes that have both original and modified URIs for diff view
-      const diffResources = session.changes
+      const diffResources = (
+        session.changes as Extract<IAgentSession["changes"], readonly unknown[]>
+      )
         .filter((change) => change.originalUri)
         .map((change) => ({
           originalUri: change.originalUri!,

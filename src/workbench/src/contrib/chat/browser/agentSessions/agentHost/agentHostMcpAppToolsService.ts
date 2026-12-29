@@ -400,18 +400,19 @@ export class AgentHostMcpAppToolsService
         entry.registration.clear();
         entry.data = data;
         entry.registration.value = this._toolsService.registerTool(data, {
-          prepareToolInvocation: async () => ({
-            invocationMessage: localize(
-              "mcpAppTool.running",
-              "Running {0}",
-              displayName,
-            ),
-            pastTenseMessage: localize(
-              "mcpAppTool.ran",
-              "Ran {0}",
-              displayName,
-            ),
-          }),
+          prepareToolInvocation: () =>
+            Promise.resolve({
+              invocationMessage: localize(
+                "mcpAppTool.running",
+                "Running {0}",
+                displayName,
+              ),
+              pastTenseMessage: localize(
+                "mcpAppTool.ran",
+                "Ran {0}",
+                displayName,
+              ),
+            }),
           invoke: (invocation, _countTokens, _progress, token) =>
             this._invokeTool(sessionResource, name, data.id, invocation, token),
         });

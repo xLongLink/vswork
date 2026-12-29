@@ -391,6 +391,7 @@ export interface IAgentHostCustomizationTarget {
   isBundledMcpServer(pluginUri: string, serverName: string): boolean;
   authenticate(request: IAgentHostAuthenticateRequest): Promise<unknown>;
   handleMcpRequest?(
+    this: void,
     channel: string,
     method: string,
     params: Record<string, unknown> | undefined,

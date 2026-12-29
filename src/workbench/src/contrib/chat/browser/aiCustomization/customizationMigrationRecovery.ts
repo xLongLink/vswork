@@ -506,7 +506,8 @@ function isCustomizationMigrationRecoveryManifest(
         Array.isArray(entry.types) &&
         entry.types.every(
           (type) =>
-            type === "mcpServer" || Object.values(PromptsType).includes(type),
+            type === "mcpServer" ||
+            Object.values(PromptsType).some((value) => value === type),
         )
       );
     })

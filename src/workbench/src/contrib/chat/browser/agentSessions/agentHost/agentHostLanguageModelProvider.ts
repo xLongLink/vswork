@@ -12,7 +12,7 @@ import {
   MutableDisposable,
 } from "@vswork/core/common/lifecycle.js";
 import { equals } from "@vswork/core/common/objects.js";
-import { disposableTimeout } from "@vswork/core/common/async.js";
+import { asPromise, disposableTimeout } from "@vswork/core/common/async.js";
 import { localize } from "@vswork/core/nls.js";
 import { readAgentModelNoticesMeta } from "@vswork/agents/common/agentModelNotices.js";
 import { isCopilotHydraFusionModelId } from "@vswork/agents/common/copilotCliConfig.js";
@@ -236,198 +236,211 @@ export class AgentHostLanguageModelProvider
     this._onDidChange.fire();
   }
 
-  async provideLanguageModelChatInfo(
+  provideLanguageModelChatInfo(
     _options: unknown,
     _token: CancellationToken,
   ): Promise<ILanguageModelChatMetadataAndIdentifier[]> {
-    const hostModelIds = new Set(this._models.map((model) => model.id));
-    const additionalModels = new Map(
-      this._additionalModels.map((model) => [model.id, model]),
-    );
-    return [
-      ...this._models,
-      ...this._additionalModels.filter((model) => !hostModelIds.has(model.id)),
-    ]
-      .filter((m) => m.policyState !== PolicyState.Disabled)
-      .map((m) => {
-        const modelGroup = this._modelGroupFor(m);
-        const additional = additionalModels.get(m.id);
-        const matchingAdditional =
-          m.id !== AUTO_RAW_MODEL_ID &&
-          additional?.provider === m.provider &&
-          modelGroup?.id === COPILOT_VENDOR_ID &&
-          this._modelGroupFor(additional)?.id === COPILOT_VENDOR_ID
-            ? additional
+    return asPromise(() => {
+      const hostModelIds = new Set(this._models.map((model) => model.id));
+      const additionalModels = new Map(
+        this._additionalModels.map((model) => [model.id, model]),
+      );
+      return [
+        ...this._models,
+        ...this._additionalModels.filter(
+          (model) => !hostModelIds.has(model.id),
+        ),
+      ]
+        .filter((m) => m.policyState !== PolicyState.Disabled)
+        .map((m) => {
+          const modelGroup = this._modelGroupFor(m);
+          const additional = additionalModels.get(m.id);
+          const matchingAdditional =
+            m.id !== AUTO_RAW_MODEL_ID &&
+            additional?.provider === m.provider &&
+            modelGroup?.id === COPILOT_VENDOR_ID &&
+            this._modelGroupFor(additional)?.id === COPILOT_VENDOR_ID
+              ? additional
+              : undefined;
+          const cloudContextTier =
+            matchingAdditional?.provider === CLOUD_SANDBOX_AGENT_PROVIDER
+              ? matchingAdditional.configSchema?.properties.contextTier
+              : undefined;
+          const pricing = {
+            ...(matchingAdditional
+              ? readAgentModelPricingMeta(matchingAdditional)
+              : undefined),
+            ...readAgentModelPricingMeta(m),
+          };
+          const multiplierNumeric = pricing.multiplierNumeric;
+          // "Auto" advertises the auto-mode discount (detail) + description (tooltip). microsoft/vscode#321778, #321659.
+          const isAuto = m.id === AUTO_RAW_MODEL_ID;
+          const fusion = isAuto && isAgentModelFusion(m);
+          const fusionInlineChatTier = fusion
+            ? readAgentModelFusionInlineChatTier(m)
             : undefined;
-        const cloudContextTier =
-          matchingAdditional?.provider === CLOUD_SANDBOX_AGENT_PROVIDER
-            ? matchingAdditional.configSchema?.properties.contextTier
-            : undefined;
-        const pricing = {
-          ...(matchingAdditional
-            ? readAgentModelPricingMeta(matchingAdditional)
-            : undefined),
-          ...readAgentModelPricingMeta(m),
-        };
-        const multiplierNumeric = pricing.multiplierNumeric;
-        // "Auto" advertises the auto-mode discount (detail) + description (tooltip). microsoft/vscode#321778, #321659.
-        const isAuto = m.id === AUTO_RAW_MODEL_ID;
-        const fusion = isAuto && isAgentModelFusion(m);
-        const fusionInlineChatTier = fusion
-          ? readAgentModelFusionInlineChatTier(m)
-          : undefined;
-        const configurationDefaultKeys = readAgentModelConfigurationDefaults(m);
-        const notices = isAuto ? undefined : readAgentModelNoticesMeta(m);
-        const discountPercent = pricing.discountPercent;
-        // Guard against a non-finite or out-of-range value from the open `_meta` bag so we never render
-        // nonsense like "Infinity% discount"; the documented range is a whole number in (0, 100].
-        const hasDiscount =
-          typeof discountPercent === "number" &&
-          discountPercent > 0 &&
-          discountPercent <= 100;
-        const tierPromotions = fusion
-          ? readAgentModelAutoTierPromotionsMeta(m)
-          : [];
-        const now = Date.now();
-        const promotionDiscount =
-          AgentHostLanguageModelProvider._wholeModelPromotionDiscount(
-            m,
-            tierPromotions,
-            now,
-          );
-        const publishedPromotions = tierPromotions
-          .filter((promotion) =>
-            ILanguageModelChatMetadata.isAutoTierPromotionActive(
-              promotion,
+          const configurationDefaultKeys =
+            readAgentModelConfigurationDefaults(m);
+          const notices = isAuto ? undefined : readAgentModelNoticesMeta(m);
+          const discountPercent = pricing.discountPercent;
+          // Guard against a non-finite or out-of-range value from the open `_meta` bag so we never render
+          // nonsense like "Infinity% discount"; the documented range is a whole number in (0, 100].
+          const hasDiscount =
+            typeof discountPercent === "number" &&
+            discountPercent > 0 &&
+            discountPercent <= 100;
+          const tierPromotions = fusion
+            ? readAgentModelAutoTierPromotionsMeta(m)
+            : [];
+          const now = Date.now();
+          const promotionDiscount =
+            AgentHostLanguageModelProvider._wholeModelPromotionDiscount(
+              m,
+              tierPromotions,
               now,
-            ),
-          )
-          .map(
-            ({ id, message, discountPercent, tierIds, startsAt, endsAt }) => ({
-              id,
-              message,
-              discountPercent,
-              tierIds,
-              startsAt,
-              endsAt,
-            }),
+            );
+          const publishedPromotions = tierPromotions
+            .filter((promotion) =>
+              ILanguageModelChatMetadata.isAutoTierPromotionActive(
+                promotion,
+                now,
+              ),
+            )
+            .map(
+              ({
+                id,
+                message,
+                discountPercent,
+                tierIds,
+                startsAt,
+                endsAt,
+              }) => ({
+                id,
+                message,
+                discountPercent,
+                tierIds,
+                startsAt,
+                endsAt,
+              }),
+            );
+          // Fusion's discount comes only from the service's promotions, never from Auto's own billing discount.
+          const modelDiscount =
+            hasDiscount && !fusion ? discountPercent : undefined;
+          const { detail, description } = this._routingPresentationFor(
+            m,
+            promotionDiscount ?? modelDiscount,
           );
-        // Fusion's discount comes only from the service's promotions, never from Auto's own billing discount.
-        const modelDiscount =
-          hasDiscount && !fusion ? discountPercent : undefined;
-        const { detail, description } = this._routingPresentationFor(
-          m,
-          promotionDiscount ?? modelDiscount,
-        );
-        // A model router keeps its description, and its warning is shown beside it as one.
-        const routerWarning = isModelRouterRow(m)
-          ? notices?.rowWarning
-          : undefined;
-        const tooltip = routerWarning
-          ? description
-          : (notices?.rowWarning ?? description);
-        const warningText = routerWarning
-          ? { modelRouter: routerWarning, ...notices?.warningText }
-          : notices?.warningText;
-        const byokModelIdentifier = readAgentModelByokIdentifier(m);
-        // A host that derives its list from the Copilot SDK advertises no billing and no
-        // token counts, so fall back to the workbench's own catalogue entry for the same
-        // model. See `_catalogueEntryFor`.
-        const known = this._catalogueEntryFor(m, modelGroup);
-        const maxOutputTokens =
-          m.maxOutputTokens ?? known?.maxOutputTokens ?? 0;
-        // BYOK models can advertise only a total window; the workbench expects separate input/output limits.
-        const maxInputTokens =
-          m.maxPromptTokens ??
-          (m.maxContextWindow !== undefined
-            ? Math.max(0, m.maxContextWindow - maxOutputTokens)
-            : undefined) ??
-          known?.maxInputTokens ??
-          0;
-        return {
-          identifier: `${this._vendor}:${m.id}`,
-          metadata: {
-            extension: nullExtensionDescription.identifier,
-            name: m.name,
-            id: m.id,
-            vendor: this._vendor,
-            version: "1.0",
-            family: m.id,
-            ...(tooltip !== undefined && { tooltip }),
-            ...(detail !== undefined && { detail }),
-            ...this._modelRouterDetailsFor(m),
-            ...(isAuto &&
-              modelDiscount !== undefined && {
-                autoModelDiscountPercent: modelDiscount,
+          // A model router keeps its description, and its warning is shown beside it as one.
+          const routerWarning = isModelRouterRow(m)
+            ? notices?.rowWarning
+            : undefined;
+          const tooltip = routerWarning
+            ? description
+            : (notices?.rowWarning ?? description);
+          const warningText = routerWarning
+            ? { modelRouter: routerWarning, ...notices?.warningText }
+            : notices?.warningText;
+          const byokModelIdentifier = readAgentModelByokIdentifier(m);
+          // A host that derives its list from the Copilot SDK advertises no billing and no
+          // token counts, so fall back to the workbench's own catalogue entry for the same
+          // model. See `_catalogueEntryFor`.
+          const known = this._catalogueEntryFor(m, modelGroup);
+          const maxOutputTokens =
+            m.maxOutputTokens ?? known?.maxOutputTokens ?? 0;
+          // BYOK models can advertise only a total window; the workbench expects separate input/output limits.
+          const maxInputTokens =
+            m.maxPromptTokens ??
+            (m.maxContextWindow !== undefined
+              ? Math.max(0, m.maxContextWindow - maxOutputTokens)
+              : undefined) ??
+            known?.maxInputTokens ??
+            0;
+          return {
+            identifier: `${this._vendor}:${m.id}`,
+            metadata: {
+              extension: nullExtensionDescription.identifier,
+              name: m.name,
+              id: m.id,
+              vendor: this._vendor,
+              version: "1.0",
+              family: m.id,
+              ...(tooltip !== undefined && { tooltip }),
+              ...(detail !== undefined && { detail }),
+              ...this._modelRouterDetailsFor(m),
+              ...(isAuto &&
+                modelDiscount !== undefined && {
+                  autoModelDiscountPercent: modelDiscount,
+                }),
+              ...(fusion && { autoModelFusion: true }),
+              ...(fusionInlineChatTier !== undefined && {
+                autoModelFusionInlineChatTier: fusionInlineChatTier,
               }),
-            ...(fusion && { autoModelFusion: true }),
-            ...(fusionInlineChatTier !== undefined && {
-              autoModelFusionInlineChatTier: fusionInlineChatTier,
-            }),
-            ...(publishedPromotions.length && {
-              autoModelTierPromotions: publishedPromotions,
-            }),
-            ...(isAuto &&
-              readAgentModelAutoTiersMeta(m) && {
-                autoModelProviderTiers: true,
+              ...(publishedPromotions.length && {
+                autoModelTierPromotions: publishedPromotions,
               }),
-            maxInputTokens,
-            maxOutputTokens,
-            maxContextWindowTokens:
-              m.maxContextWindow ?? known?.maxContextWindowTokens,
-            isDefaultForLocation: {},
-            isUserSelectable: true,
-            statusIcon: notices?.rowWarning ? Codicon.warning : undefined,
-            warningText,
-            infoText: notices?.infoText,
-            pricing: isAuto
-              ? undefined
-              : multiplierNumeric !== undefined
-                ? `${multiplierNumeric}x`
-                : known?.pricing,
-            multiplierNumeric: isAuto
-              ? undefined
-              : (multiplierNumeric ?? known?.multiplierNumeric),
-            inputCost: pricing.inputCost ?? known?.inputCost,
-            cacheCost: pricing.cacheCost ?? known?.cacheCost,
-            cacheWriteCost: pricing.cacheWriteCost ?? known?.cacheWriteCost,
-            outputCost: pricing.outputCost ?? known?.outputCost,
-            longContextInputCost:
-              pricing.longContextInputCost ?? known?.longContextInputCost,
-            longContextCacheCost:
-              pricing.longContextCacheCost ?? known?.longContextCacheCost,
-            longContextCacheWriteCost:
-              pricing.longContextCacheWriteCost ??
-              known?.longContextCacheWriteCost,
-            longContextOutputCost:
-              pricing.longContextOutputCost ?? known?.longContextOutputCost,
-            priceCategory: pricing.priceCategory ?? known?.priceCategory,
-            category: pricing.category ?? known?.category,
-            promo: pricing.promo ?? known?.promo,
-            targetChatSessionType: this._sessionType,
-            // Group agent-host models in the picker by their upstream provider
-            // (Copilot CLI, OpenAI, a 3p BYOK provider, …). All of a host's
-            // models share one vendor, so without this they'd render as a single
-            // undifferentiated bucket. Presentation-only; routing stays by vendor.
-            ...(modelGroup ? { modelGroup } : {}),
-            ...(byokModelIdentifier !== undefined && { byokModelIdentifier }),
-            capabilities: {
-              vision: m.supportsVision ?? known?.capabilities?.vision ?? false,
-              toolCalling: true,
-              agentMode: true,
+              ...(isAuto &&
+                readAgentModelAutoTiersMeta(m) && {
+                  autoModelProviderTiers: true,
+                }),
+              maxInputTokens,
+              maxOutputTokens,
+              maxContextWindowTokens:
+                m.maxContextWindow ?? known?.maxContextWindowTokens,
+              isDefaultForLocation: {},
+              isUserSelectable: true,
+              statusIcon: notices?.rowWarning ? Codicon.warning : undefined,
+              warningText,
+              infoText: notices?.infoText,
+              pricing: isAuto
+                ? undefined
+                : multiplierNumeric !== undefined
+                  ? `${multiplierNumeric}x`
+                  : known?.pricing,
+              multiplierNumeric: isAuto
+                ? undefined
+                : (multiplierNumeric ?? known?.multiplierNumeric),
+              inputCost: pricing.inputCost ?? known?.inputCost,
+              cacheCost: pricing.cacheCost ?? known?.cacheCost,
+              cacheWriteCost: pricing.cacheWriteCost ?? known?.cacheWriteCost,
+              outputCost: pricing.outputCost ?? known?.outputCost,
+              longContextInputCost:
+                pricing.longContextInputCost ?? known?.longContextInputCost,
+              longContextCacheCost:
+                pricing.longContextCacheCost ?? known?.longContextCacheCost,
+              longContextCacheWriteCost:
+                pricing.longContextCacheWriteCost ??
+                known?.longContextCacheWriteCost,
+              longContextOutputCost:
+                pricing.longContextOutputCost ?? known?.longContextOutputCost,
+              priceCategory: pricing.priceCategory ?? known?.priceCategory,
+              category: pricing.category ?? known?.category,
+              promo: pricing.promo ?? known?.promo,
+              targetChatSessionType: this._sessionType,
+              // Group agent-host models in the picker by their upstream provider
+              // (Copilot CLI, OpenAI, a 3p BYOK provider, …). All of a host's
+              // models share one vendor, so without this they'd render as a single
+              // undifferentiated bucket. Presentation-only; routing stays by vendor.
+              ...(modelGroup ? { modelGroup } : {}),
+              ...(byokModelIdentifier !== undefined && { byokModelIdentifier }),
+              capabilities: {
+                vision:
+                  m.supportsVision ?? known?.capabilities?.vision ?? false,
+                toolCalling: true,
+                agentMode: true,
+              },
+              configurationSchema: this._toLanguageModelConfigurationSchema(
+                m.configSchema,
+                isAuto ? readAgentModelAutoTiersMeta(m) : undefined,
+                cloudContextTier,
+              ),
+              ...(configurationDefaultKeys !== undefined
+                ? { configurationDefaultKeys }
+                : {}),
+              managedModelDefaults: readAgentManagedModelDefaults(m),
             },
-            configurationSchema: this._toLanguageModelConfigurationSchema(
-              m.configSchema,
-              isAuto ? readAgentModelAutoTiersMeta(m) : undefined,
-              cloudContextTier,
-            ),
-            ...(configurationDefaultKeys !== undefined
-              ? { configurationDefaultKeys }
-              : {}),
-            managedModelDefaults: readAgentManagedModelDefaults(m),
-          },
-        };
-      });
+          };
+        });
+    });
   }
 
   /**
@@ -797,8 +810,10 @@ export class AgentHostLanguageModelProvider
     return { id: groupVendorId, ...(sourceId !== undefined && { sourceId }) };
   }
 
-  async sendChatRequest(): Promise<never> {
-    throw new Error("Agent-host models do not support direct chat requests");
+  sendChatRequest(): Promise<never> {
+    return asPromise(() => {
+      throw new Error("Agent-host models do not support direct chat requests");
+    });
   }
 
   provideTokenCount(): Promise<number> {

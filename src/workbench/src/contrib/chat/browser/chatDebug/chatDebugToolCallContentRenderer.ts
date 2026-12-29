@@ -264,7 +264,7 @@ export function toolCallContentToPlainText(
     lines.push("");
     lines.push(`[${localize("chatDebug.toolCall.arguments", "Arguments")}]`);
     try {
-      const parsed = JSON.parse(content.input);
+      const parsed: unknown = JSON.parse(content.input);
       lines.push(JSON.stringify(parsed, null, 2));
     } catch {
       lines.push(content.input);
@@ -275,7 +275,7 @@ export function toolCallContentToPlainText(
     lines.push("");
     lines.push(`[${localize("chatDebug.toolCall.output", "Output")}]`);
     try {
-      const parsed = JSON.parse(content.output);
+      const parsed: unknown = JSON.parse(content.output);
       lines.push(JSON.stringify(parsed, null, 2));
     } catch {
       lines.push(content.output);

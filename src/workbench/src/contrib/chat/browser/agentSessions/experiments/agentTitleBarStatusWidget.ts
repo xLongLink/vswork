@@ -1733,7 +1733,9 @@ export class AgentTitleBarStatusWidget extends BaseActionViewItem {
     );
     if (previousFilterStr) {
       try {
-        const previousFilter = JSON.parse(previousFilterStr);
+        const previousFilter = JSON.parse(
+          previousFilterStr,
+        ) as IStoredAgentSessionsFilter;
         this._storeFilter(previousFilter);
       } catch {
         // Fall back to clearing if parse fails

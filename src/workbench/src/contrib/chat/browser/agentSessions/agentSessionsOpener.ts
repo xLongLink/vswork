@@ -107,7 +107,7 @@ export async function openSessionByResource(
         return undefined;
       }
     } catch (error) {
-      logService.error(error);
+      logService.error(error as Error | string);
     }
   }
 
@@ -160,7 +160,7 @@ export async function openSession(
         return undefined; // Participant handled the session, skip default opening
       }
     } catch (error) {
-      logService.error(error); // log error but continue to support opening from default logic
+      logService.error(error as Error | string); // log error but continue to support opening from default logic
     }
   }
 

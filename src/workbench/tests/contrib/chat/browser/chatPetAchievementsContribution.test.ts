@@ -285,8 +285,8 @@ suite("Chat Pet Achievement Contributions", () => {
     }
 
     assert.deepStrictEqual(attemptedUnlocks, [
-      ...Array(5).fill(ChatPetAchievementIds.AgentChangesReviewed),
-      ...Array(4).fill(ChatPetAchievementIds.UsefulOutputCopied),
+      ...Array<string>(5).fill(ChatPetAchievementIds.AgentChangesReviewed),
+      ...Array<string>(4).fill(ChatPetAchievementIds.UsefulOutputCopied),
     ]);
   });
 });

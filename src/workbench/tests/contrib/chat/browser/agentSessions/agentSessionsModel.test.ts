@@ -68,7 +68,7 @@ suite("AgentSessionsCache", () => {
 
     const serialized = JSON.parse(
       storageService.get(storageKey, StorageScope.WORKSPACE) ?? "[]",
-    );
+    ) as { changes: unknown }[];
     assert.deepStrictEqual(serialized[0].changes, {
       files: 2,
       insertions: 8,
@@ -180,7 +180,7 @@ suite("AgentSessionsCache", () => {
     cache.saveCachedSessions([loaded]);
     const serialized = JSON.parse(
       storageService.get(storageKey, StorageScope.WORKSPACE) ?? "[]",
-    );
+    ) as { changes: unknown }[];
     assert.deepStrictEqual(serialized[0].changes, {
       files: 1,
       insertions: 3,

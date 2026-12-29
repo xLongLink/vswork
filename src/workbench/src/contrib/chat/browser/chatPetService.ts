@@ -623,7 +623,7 @@ export class ChatPetService extends Disposable implements IChatPetService {
 
   unlockAchievement(id: ChatPetAchievementId): boolean {
     if (!isChatPetAchievementId(id)) {
-      throw new Error(`Unknown chat pet achievement: ${id}`);
+      throw new Error(`Unknown chat pet achievement: ${String(id)}`);
     }
     if (!isChatPetAchievementEnabled(id)) {
       return false;
@@ -672,7 +672,7 @@ export class ChatPetService extends Disposable implements IChatPetService {
   ): void {
     if (id !== undefined) {
       if (!isChatPetAccessoryId(id)) {
-        throw new Error(`Unknown chat pet accessory: ${id}`);
+        throw new Error(`Unknown chat pet accessory: ${String(id)}`);
       }
       const achievement = getChatPetAchievementForAccessory(id);
       if (!achievement.enabled) {

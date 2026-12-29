@@ -565,7 +565,7 @@ export function isIChatResourceViewContext(
 }
 
 export type IChatWidgetViewContext =
-  IChatViewViewContext | IChatResourceViewContext | {};
+  IChatViewViewContext | IChatResourceViewContext | Record<string, never>;
 
 export interface IChatAcceptInputOptions {
   noCommandDetection?: boolean;

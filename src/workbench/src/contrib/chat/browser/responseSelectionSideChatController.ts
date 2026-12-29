@@ -90,8 +90,8 @@ registerThemingParticipant((theme, collector) => {
   // paired foreground to keep the text readable.
   const foreground = theme.getColor(editorSelectionForeground);
   collector.addRule(`::highlight(${selectionHighlightName}) {
-		background-color: ${background};
-		${foreground ? `color: ${foreground};` : ""}
+		background-color: ${String(background)};
+		${foreground ? `color: ${String(foreground)};` : ""}
 	}`);
 });
 

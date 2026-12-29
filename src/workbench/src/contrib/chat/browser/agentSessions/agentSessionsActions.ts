@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isAncestorOfActiveElement } from "@vswork/core/browser/dom.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -327,27 +328,26 @@ export class MarkAllAgentSessionsReadAction extends Action2 {
       ],
     });
   }
-  async run(
-    accessor: ServicesAccessor,
-    context?: IMarshalledAgentSessionContext,
-  ) {
-    const agentSessionsService = accessor.get(IAgentSessionsService);
+  run(accessor: ServicesAccessor, context?: IMarshalledAgentSessionContext) {
+    return asPromise(() => {
+      const agentSessionsService = accessor.get(IAgentSessionsService);
 
-    const sessions =
-      isMarshalledAgentSessionContext(context) && context.showAutomationRuns
-        ? (agentSessionsService.model.sessionsIncludingAutomationRuns ??
-          agentSessionsService.model.sessions)
-        : agentSessionsService.model.sessions;
-    const sessionsToMarkRead = sessions.filter(
-      (session) => !session.isArchived() && !session.isRead(),
-    );
-    if (sessionsToMarkRead.length === 0) {
-      return;
-    }
+      const sessions =
+        isMarshalledAgentSessionContext(context) && context.showAutomationRuns
+          ? (agentSessionsService.model.sessionsIncludingAutomationRuns ??
+            agentSessionsService.model.sessions)
+          : agentSessionsService.model.sessions;
+      const sessionsToMarkRead = sessions.filter(
+        (session) => !session.isArchived() && !session.isRead(),
+      );
+      if (sessionsToMarkRead.length === 0) {
+        return;
+      }
 
-    for (const session of sessionsToMarkRead) {
-      session.setRead(true);
-    }
+      for (const session of sessionsToMarkRead) {
+        session.setRead(true);
+      }
+    });
   }
 }
 
@@ -592,17 +592,19 @@ export class MarkAgentSessionSectionReadAction extends Action2 {
     });
   }
 
-  async run(
+  run(
     accessor: ServicesAccessor,
     context?: IAgentSessionSection,
   ): Promise<void> {
-    if (!context || !isAgentSessionSection(context)) {
-      return;
-    }
+    return asPromise(() => {
+      if (!context || !isAgentSessionSection(context)) {
+        return;
+      }
 
-    for (const session of context.sessions) {
-      session.setRead(true);
-    }
+      for (const session of context.sessions) {
+        session.setRead(true);
+      }
+    });
   }
 }
 
@@ -621,12 +623,14 @@ export class CollapseAllAgentSessionSectionsAction extends Action2 {
     });
   }
 
-  async run(
+  run(
     accessor: ServicesAccessor,
     _section: unknown,
     control?: IAgentSessionsControl,
   ): Promise<void> {
-    control?.collapseAllSections();
+    return asPromise(() => {
+      control?.collapseAllSections();
+    });
   }
 }
 
@@ -1745,9 +1749,9 @@ abstract class UpdateChatViewWidthAction extends Action2 {
       return; // we need the chat view
     }
 
-    const configuredOrientation = configurationService.getValue<
-      "stacked" | "sideBySide" | unknown
-    >(ChatConfiguration.ChatViewSessionsOrientation);
+    const configuredOrientation = configurationService.getValue<unknown>(
+      ChatConfiguration.ChatViewSessionsOrientation,
+    );
     let validatedConfiguredOrientation: "stacked" | "sideBySide";
     if (
       configuredOrientation === "stacked" ||
@@ -1978,9 +1982,10 @@ export class FocusAgentSessionsAction extends Action2 {
       return;
     }
 
-    const configuredSessionsViewerOrientation = configurationService.getValue<
-      "stacked" | "sideBySide" | unknown
-    >(ChatConfiguration.ChatViewSessionsOrientation);
+    const configuredSessionsViewerOrientation =
+      configurationService.getValue<unknown>(
+        ChatConfiguration.ChatViewSessionsOrientation,
+      );
     if (configuredSessionsViewerOrientation === "stacked") {
       await commandService.executeCommand(ACTION_ID_NEW_CHAT);
     } else {

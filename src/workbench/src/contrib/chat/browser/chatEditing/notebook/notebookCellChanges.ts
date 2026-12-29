@@ -56,8 +56,8 @@ interface IDocumentDiffWithModelsAndActions {
    * Cell text models load asynchronously, so this is an observable promise.
    */
   modifiedModel: ObservablePromise<ITextModel>;
-  keep(changes: DetailedLineRangeMapping): Promise<boolean>;
-  undo(changes: DetailedLineRangeMapping): Promise<boolean>;
+  keep(this: void, changes: DetailedLineRangeMapping): Promise<boolean>;
+  undo(this: void, changes: DetailedLineRangeMapping): Promise<boolean>;
 }
 
 export function countChanges(changes: ICellDiffInfo[]): number {

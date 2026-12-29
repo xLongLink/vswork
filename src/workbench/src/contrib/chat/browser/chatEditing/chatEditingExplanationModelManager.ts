@@ -377,7 +377,7 @@ Example response format:
             .replace(/^```(?:json)?\n?/, "")
             .replace(/\n?```$/, "");
         }
-        parsed = JSON.parse(jsonText);
+        parsed = JSON.parse(jsonText) as typeof parsed;
       } catch {
         // JSON parsing failed - will use default messages
       }

@@ -67,7 +67,7 @@ suite("PromptHoverProvider", () => {
   let copilotToolInventory: readonly IAgentFileToolInventoryEntry[];
   let copilotSkillInventory: ICustomizationItem[];
 
-  setup(async () => {
+  setup(() => {
     activeTarget = Target.Undefined;
     copilotToolInventory = [];
     copilotSkillInventory = [];

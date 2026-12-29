@@ -590,7 +590,7 @@ export class AgentPluginRepositoryService implements IAgentPluginRepositoryServi
             "pullFailed",
             "Failed to update plugin '{0}': {1}",
             failureLabel,
-            err?.message ?? String(err),
+            (err as { message?: string } | null)?.message ?? String(err),
           ),
           actions: {
             primary: primaryActions,
@@ -683,7 +683,7 @@ export class AgentPluginRepositoryService implements IAgentPluginRepositoryServi
           "purgeMarketplaceFailed",
           "Failed to purge plugin marketplace '{0}': {1}",
           marketplace.displayLabel,
-          err?.message ?? String(err),
+          (err as { message?: string } | null)?.message ?? String(err),
         ),
         actions: {
           primary: [
@@ -823,7 +823,7 @@ export class AgentPluginRepositoryService implements IAgentPluginRepositoryServi
           marketplaceType: entry.marketplaceType,
           lastRefreshedAt: entry.lastRefreshedAt,
         }),
-      );
+      ) as IStoredMarketplaceIndex[string];
     }
 
     if (Object.keys(serialized).length === 0) {
@@ -885,7 +885,7 @@ export class AgentPluginRepositoryService implements IAgentPluginRepositoryServi
             "cloneFailed",
             "Failed to install plugin '{0}': {1}",
             failureLabel,
-            err?.message ?? String(err),
+            (err as { message?: string } | null)?.message ?? String(err),
           ),
           actions: {
             primary: [

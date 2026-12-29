@@ -153,9 +153,8 @@ suite("PromptFileRewriter", () => {
     const toolsAttr = parsed.header!.getAttribute(PromptHeaderAttributes.tools);
     assert.ok(toolsAttr);
 
-    let value = toolsAttr.value;
-    if (value.type === "scalar") {
-      value = parseCommaSeparatedList(value);
+    if (toolsAttr.value.type === "scalar") {
+      parseCommaSeparatedList(toolsAttr.value);
     }
 
     const toolService = instaService.get(ILanguageModelToolsService);

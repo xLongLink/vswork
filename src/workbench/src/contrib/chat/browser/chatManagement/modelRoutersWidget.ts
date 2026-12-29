@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "./media/modelRoutersWidget.css";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
@@ -330,8 +331,10 @@ class ModelRouterRenderer implements ITreeRenderer<
           ),
           ThemeIcon.asClassName(Codicon.ellipsis),
           true,
-          async () =>
-            this.actions.showMenu(item, template.moreActions.getContainer()),
+          () =>
+            asPromise(() =>
+              this.actions.showMenu(item, template.moreActions.getContainer()),
+            ),
         ),
       ),
       { icon: true, label: false },

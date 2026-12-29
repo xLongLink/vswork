@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Event } from "@vswork/core/common/event.js";
 import {
   Disposable,
@@ -151,89 +152,97 @@ export class CustomizationsTelemetryService implements ICustomizationsTelemetryS
     });
   }
 
-  private async report(sessionResource: URI): Promise<void> {
-    const counts = createEmptyCounts();
-    const workingDirectories =
-      this.agentHostCustomizationService.getWorkingDirectories(sessionResource);
-    for (const customization of this.agentHostCustomizationService.getCustomizations(
-      sessionResource,
-    )) {
-      if (customization.type === CustomizationType.Plugin) {
-        const syntheticBundle =
-          URI.parse(customization.uri).scheme === SYNCED_CUSTOMIZATION_SCHEME;
-        if (!syntheticBundle) {
-          incrementSource(counts.plugin, AICustomizationSources.plugin);
-        }
-        for (const child of customization.children ?? []) {
-          const type = toTelemetryType(child.type);
-          if (type && type !== "mcpServer") {
-            const source = syntheticBundle
-              ? this.getSyncedChildSource(sessionResource, customization, child)
-              : AICustomizationSources.plugin;
-            incrementSource(counts[type], source);
-          }
-        }
-      } else if (customization.type === CustomizationType.Directory) {
-        for (const child of customization.children ?? []) {
-          const type = toTelemetryType(child.type);
-          if (type && type !== "mcpServer") {
-            incrementSource(
-              counts[type],
-              getDirectoryChildSource(child, workingDirectories),
-            );
-          }
-        }
-      }
-    }
-
-    const workspaceRoots =
-      this.agentHostCustomizationService.getClientWorkingDirectoryUris(
+  private report(sessionResource: URI): Promise<void> {
+    return asPromise(() => {
+      const counts = createEmptyCounts();
+      const workingDirectories =
+        this.agentHostCustomizationService.getWorkingDirectories(
+          sessionResource,
+        );
+      for (const customization of this.agentHostCustomizationService.getCustomizations(
         sessionResource,
-      );
-    for (const server of this.agentHostCustomizationService.getMcpServers(
-      sessionResource,
-    )) {
-      switch (server.source) {
-        case "workspace":
-          counts.mcpServer.workspaceCount++;
-          break;
-        case "plugin":
-          counts.mcpServer.pluginCount++;
-          break;
-        case "builtin":
-        case "managed":
-          counts.mcpServer.builtinCount++;
-          break;
-        case "user":
-        case "account":
-          counts.mcpServer.userCount++;
-          break;
-        case undefined: {
-          const sourceUri = server.sourceUri;
-          if (server.isPluginProvided) {
-            counts.mcpServer.pluginCount++;
-          } else if (
-            sourceUri &&
-            workspaceRoots.some((root) => isEqualOrParent(sourceUri, root))
-          ) {
-            counts.mcpServer.workspaceCount++;
-          } else {
-            counts.mcpServer.userCount++;
+      )) {
+        if (customization.type === CustomizationType.Plugin) {
+          const syntheticBundle =
+            URI.parse(customization.uri).scheme === SYNCED_CUSTOMIZATION_SCHEME;
+          if (!syntheticBundle) {
+            incrementSource(counts.plugin, AICustomizationSources.plugin);
           }
-          break;
+          for (const child of customization.children ?? []) {
+            const type = toTelemetryType(child.type);
+            if (type && type !== "mcpServer") {
+              const source = syntheticBundle
+                ? this.getSyncedChildSource(
+                    sessionResource,
+                    customization,
+                    child,
+                  )
+                : AICustomizationSources.plugin;
+              incrementSource(counts[type], source);
+            }
+          }
+        } else if (customization.type === CustomizationType.Directory) {
+          for (const child of customization.children ?? []) {
+            const type = toTelemetryType(child.type);
+            if (type && type !== "mcpServer") {
+              incrementSource(
+                counts[type],
+                getDirectoryChildSource(child, workingDirectories),
+              );
+            }
+          }
         }
       }
-    }
 
-    for (const customizationType of customizationTypes) {
-      this.telemetryService.publicLog2<
-        CustomizationsDefinedEvent,
-        CustomizationsDefinedClassification
-      >("agents/customizationsDefined", {
-        customizationType,
-        ...counts[customizationType],
-      });
-    }
+      const workspaceRoots =
+        this.agentHostCustomizationService.getClientWorkingDirectoryUris(
+          sessionResource,
+        );
+      for (const server of this.agentHostCustomizationService.getMcpServers(
+        sessionResource,
+      )) {
+        switch (server.source) {
+          case "workspace":
+            counts.mcpServer.workspaceCount++;
+            break;
+          case "plugin":
+            counts.mcpServer.pluginCount++;
+            break;
+          case "builtin":
+          case "managed":
+            counts.mcpServer.builtinCount++;
+            break;
+          case "user":
+          case "account":
+            counts.mcpServer.userCount++;
+            break;
+          case undefined: {
+            const sourceUri = server.sourceUri;
+            if (server.isPluginProvided) {
+              counts.mcpServer.pluginCount++;
+            } else if (
+              sourceUri &&
+              workspaceRoots.some((root) => isEqualOrParent(sourceUri, root))
+            ) {
+              counts.mcpServer.workspaceCount++;
+            } else {
+              counts.mcpServer.userCount++;
+            }
+            break;
+          }
+        }
+      }
+
+      for (const customizationType of customizationTypes) {
+        this.telemetryService.publicLog2<
+          CustomizationsDefinedEvent,
+          CustomizationsDefinedClassification
+        >("agents/customizationsDefined", {
+          customizationType,
+          ...counts[customizationType],
+        });
+      }
+    });
   }
 
   private getSyncedChildSource(

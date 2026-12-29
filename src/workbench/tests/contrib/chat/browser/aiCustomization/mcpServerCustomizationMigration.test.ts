@@ -549,7 +549,7 @@ suite("McpServerCustomizationMigration", () => {
           ),
           target: JSON.parse(
             (await fileService.readFile(targetUri)).value.toString(),
-          ),
+          ) as unknown,
         },
         {
           candidates: ["demo", "http", "unselected"].map((name) => [
@@ -992,10 +992,12 @@ suite("McpServerCustomizationMigration", () => {
           ),
           target: target.reason
             ? (await fileService.readFile(selected.targetUri)).value.toString()
-            : JSON.parse(
-                (
-                  await fileService.readFile(selected.targetUri)
-                ).value.toString(),
+            : (
+                JSON.parse(
+                  (
+                    await fileService.readFile(selected.targetUri)
+                  ).value.toString(),
+                ) as { metadata: unknown }
               ).metadata,
         },
         {

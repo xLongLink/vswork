@@ -306,7 +306,7 @@ suite("ModelRouterLanguageFeatures", () => {
           .read({ resource })
           .map(
             (marker) =>
-              `${MarkerSeverity[marker.severity]} ${Range.lift(marker)}: ${marker.message}`,
+              `${MarkerSeverity[marker.severity]} ${String(Range.lift(marker))}: ${marker.message}`,
           );
 
       const other = URI.file("/home/project/config.yaml");

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -117,19 +118,21 @@ export class CustomizationMigrationResultTool implements IToolImpl {
     private readonly activeClientService: IAgentHostActiveClientService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    return {
-      pastTenseMessage: new MarkdownString(
-        localize(
-          "customizationMigrationResultTool.complete",
-          "Reported customization migration outcome",
+    return asPromise(() => {
+      return {
+        pastTenseMessage: new MarkdownString(
+          localize(
+            "customizationMigrationResultTool.complete",
+            "Reported customization migration outcome",
+          ),
         ),
-      ),
-      presentation: ToolInvocationPresentation.Hidden,
-    };
+        presentation: ToolInvocationPresentation.Hidden,
+      };
+    });
   }
 
   async invoke(

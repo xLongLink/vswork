@@ -869,7 +869,7 @@ export class VoiceClientService
       this._gptLiveEvents = events;
       events.onmessage = (event) => {
         if (this._isActiveConnectionAttempt(connectionAttempt)) {
-          this._handleGptLiveEvent(event.data);
+          this._handleGptLiveEvent(event.data as string | Blob | ArrayBuffer);
         }
       };
       events.onclose = () => {
@@ -1577,7 +1577,7 @@ export class VoiceClientService
         retryable?: boolean;
       };
       try {
-        msg = JSON.parse(evt.data as string);
+        msg = JSON.parse(evt.data as string) as typeof msg;
       } catch {
         return;
       }
@@ -2143,7 +2143,7 @@ export class VoiceClientService
     );
 
     // Compute per-session field-level patches (JSON Merge Patch style)
-    const upserts: Record<string, unknown>[] = [];
+    const upserts: (Record<string, unknown> & { agent_state?: string })[] = [];
     for (const session of context.sessions) {
       const current = session as unknown as Record<string, unknown>;
       const prev = this._lastSentById.get(session.id);
@@ -2255,7 +2255,7 @@ export class VoiceClientService
       }),
     );
     this._logService.trace(
-      `[voice] _sendDelta upserts=[${upserts.map((u) => `${String(u.id).slice(-8)}:${u.agent_state ?? "(no-state)"}${Object.prototype.hasOwnProperty.call(u, "agent_state_detail") ? "+detail" : ""}${Object.prototype.hasOwnProperty.call(u, "last_response_summary") && u.last_response_summary ? "+summary" : ""}`).join(", ")}] removes=${removes.length}`,
+      `[voice] _sendDelta upserts=[${upserts.map((u) => `${String(u.id).slice(-8)}:${String(u.agent_state ?? "(no-state)")}${Object.prototype.hasOwnProperty.call(u, "agent_state_detail") ? "+detail" : ""}${Object.prototype.hasOwnProperty.call(u, "last_response_summary") && u.last_response_summary ? "+summary" : ""}`).join(", ")}] removes=${removes.length}`,
     );
   }
 

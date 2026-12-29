@@ -89,7 +89,11 @@ suite("ChatModelsWidget", () => {
           const content = (typeof options === "function" ? options() : options)
             .content;
           hovers.push(
-            isMarkdownString(content) ? content.value : String(content),
+            isMarkdownString(content)
+              ? content.value
+              : typeof content === "string"
+                ? content
+                : (content?.textContent ?? ""),
           );
           return Disposable.None;
         },

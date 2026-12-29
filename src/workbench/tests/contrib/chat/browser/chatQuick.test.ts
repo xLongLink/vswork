@@ -318,7 +318,7 @@ suite("Quick Chat session routing", () => {
     sinon.stub(fixture.instantiationService, "createChild").returns(child);
     const createInstance = sinon.spy(child, "createInstance");
     fixture.chat.render(dom.$("div"));
-    return createInstance.firstCall.args[3] as IChatWidgetViewOptions;
+    return createInstance.firstCall.args[3];
   }
 
   function createQuickChatService(fixture: ReturnType<typeof createQuickChat>) {
@@ -561,7 +561,7 @@ suite("Quick Chat session routing", () => {
       new Emitter<{ isUserInitiated: boolean }>(),
     );
     const input: ChatInputPart = Object.assign(
-      Object.create(ChatInputPart.prototype),
+      Object.create(ChatInputPart.prototype) as ChatInputPart,
       {
         options: {},
         _currentChatModesObservable: constObservable(modes),

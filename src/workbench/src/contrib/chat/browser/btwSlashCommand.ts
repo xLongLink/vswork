@@ -106,9 +106,10 @@ export class BtwSlashCommandContribution extends Disposable {
               selection,
               { attachedContext: variables, token },
             );
-            telemetryService.publicLog2<{}, ChatBtwUsedClassification>(
-              "chatBtwUsed",
-            );
+            telemetryService.publicLog2<
+              Record<never, never>,
+              ChatBtwUsedClassification
+            >("chatBtwUsed");
           } catch (error) {
             notificationService.error(
               localize(

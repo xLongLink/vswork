@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import {
@@ -454,7 +455,7 @@ export class ChatSetupContribution
 
       override async run(
         accessor: ServicesAccessor,
-        mode?: ChatModeKind | string,
+        mode?: string,
         options?: IChatSetupCommandOptions,
       ): Promise<boolean | IChatSetupResult> {
         const widgetService = accessor.get(IChatWidgetService);
@@ -773,50 +774,52 @@ export class ChatSetupContribution
         });
       }
 
-      override async run(accessor: ServicesAccessor): Promise<void> {
-        const openerService = accessor.get(IOpenerService);
-        const hostService = accessor.get(IHostService);
-        const commandService = accessor.get(ICommandService);
-        const telemetryService = accessor.get(ITelemetryService);
-        const defaultAccountService = accessor.get(IDefaultAccountService);
-        const productService = accessor.get(IProductService);
+      override run(accessor: ServicesAccessor): Promise<void> {
+        return asPromise(() => {
+          const openerService = accessor.get(IOpenerService);
+          const hostService = accessor.get(IHostService);
+          const commandService = accessor.get(ICommandService);
+          const telemetryService = accessor.get(ITelemetryService);
+          const defaultAccountService = accessor.get(IDefaultAccountService);
+          const productService = accessor.get(IProductService);
 
-        telemetryService.publicLog2<
-          WorkbenchActionExecutedEvent,
-          WorkbenchActionExecutedClassification
-        >("workbenchActionExecuted", {
-          id: "workbench.action.chat.upgradePlan",
-          from: "command",
+          telemetryService.publicLog2<
+            WorkbenchActionExecutedEvent,
+            WorkbenchActionExecutedClassification
+          >("workbenchActionExecuted", {
+            id: "workbench.action.chat.upgradePlan",
+            from: "command",
+          });
+
+          const baseUrl = defaultAccountService.resolveGitHubUrl(
+            GitHubPaths.copilotUpgrade,
+          );
+          if (!baseUrl) {
+            throw new Error(
+              localize(
+                "githubUrlUnavailable",
+                "The GitHub Enterprise URL is unavailable. Sign in and try again.",
+              ),
+            );
+          }
+          const upgradeUrl = buildUpgradeUrlWithRedirect(
+            baseUrl,
+            productService.urlProtocol,
+            productService.quality,
+            defaultChat.chatExtensionId,
+          );
+          openerService.open(upgradeUrl)?.catch(onUnexpectedError);
+
+          const entitlement = context.state.entitlement;
+          if (!isProUser(entitlement)) {
+            // If the user is not yet Pro, we listen to window focus to refresh the token
+            // when the user has come back to the window assuming the user signed up.
+            // This serves as a fallback when the redirect does not fire.
+            windowFocusListener.value = hostService.onDidChangeFocus((focus) =>
+              this.onWindowFocus(focus, commandService),
+            );
+          }
         });
-
-        const baseUrl = defaultAccountService.resolveGitHubUrl(
-          GitHubPaths.copilotUpgrade,
-        );
-        if (!baseUrl) {
-          throw new Error(
-            localize(
-              "githubUrlUnavailable",
-              "The GitHub Enterprise URL is unavailable. Sign in and try again.",
-            ),
-          );
-        }
-        const upgradeUrl = buildUpgradeUrlWithRedirect(
-          baseUrl,
-          productService.urlProtocol,
-          productService.quality,
-          defaultChat.chatExtensionId,
-        );
-        openerService.open(upgradeUrl)?.catch(onUnexpectedError);
-
-        const entitlement = context.state.entitlement;
-        if (!isProUser(entitlement)) {
-          // If the user is not yet Pro, we listen to window focus to refresh the token
-          // when the user has come back to the window assuming the user signed up.
-          // This serves as a fallback when the redirect does not fire.
-          windowFocusListener.value = hostService.onDidChangeFocus((focus) =>
-            this.onWindowFocus(focus, commandService),
-          );
-        }
       }
 
       private async onWindowFocus(

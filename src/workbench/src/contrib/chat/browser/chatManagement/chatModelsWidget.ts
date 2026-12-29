@@ -66,7 +66,7 @@ import {
 import { HighlightedLabel } from "@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js";
 import { Link } from "@vswork/platform/opener/browser/link.js";
 import { SuggestEnabledInput } from "../../../codeEditor/browser/suggestEnabledInput/suggestEnabledInput.js";
-import { Delayer } from "@vswork/core/common/async.js";
+import { asPromise, Delayer } from "@vswork/core/common/async.js";
 import { settingsTextInputBorder } from "../../../preferences/common/settingsEditorColorRegistry.js";
 import {
   IChatEntitlementService,
@@ -2268,20 +2268,22 @@ export class ChatModelsWidget extends Disposable {
     );
 
     this.tableDisposables.add(
-      this.table.onDidOpen(async ({ element, browserEvent }) => {
-        if (!element) {
-          return;
-        }
-        if (isStatusEntry(element)) {
-          return;
-        }
-        if (
-          isLanguageModelProviderEntry(element) ||
-          isLanguageModelGroupEntry(element)
-        ) {
-          this.viewModel.toggleCollapsed(element);
-        }
-      }),
+      this.table.onDidOpen(({ element }) =>
+        asPromise(() => {
+          if (!element) {
+            return;
+          }
+          if (isStatusEntry(element)) {
+            return;
+          }
+          if (
+            isLanguageModelProviderEntry(element) ||
+            isLanguageModelGroupEntry(element)
+          ) {
+            this.viewModel.toggleCollapsed(element);
+          }
+        }),
+      ),
     );
 
     this.tableDisposables.add(

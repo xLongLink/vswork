@@ -42,7 +42,7 @@ import { basename } from "@vswork/core/common/resources.js";
 export const IChatContextService =
   createDecorator<IChatContextService>("chatContextService");
 
-export interface IChatContextService extends ChatContextService {}
+export type IChatContextService = ChatContextService;
 
 /**
  * A selector describing which tabs a resource context provider applies to. Either a

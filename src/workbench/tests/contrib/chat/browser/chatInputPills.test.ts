@@ -94,7 +94,7 @@ suite("StandardChatInputPillSources", () => {
     let hideDropdown: (() => void) | undefined;
     instantiationService.stub(IContextMenuService, {
       showContextMenu: (delegate) => {
-        assert.ok(delegate.getActions);
+        assert.ok(typeof delegate.getActions === "function");
         menuActions = delegate.getActions();
       },
     });

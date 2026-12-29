@@ -72,7 +72,7 @@ export async function resizeImage(
             reader.onload = () => {
               resolve(new Uint8Array(reader.result as ArrayBuffer));
             };
-            reader.onerror = (error) => reject(error);
+            reader.onerror = reject;
             reader.readAsArrayBuffer(blob);
           } else {
             reject(new Error("Failed to create blob from canvas"));
@@ -82,10 +82,10 @@ export async function resizeImage(
         reject(new Error("Failed to get canvas context"));
       }
     };
-    img.onerror = (error) => {
-      URL.revokeObjectURL(url);
-      reject(error);
-    };
+    img.addEventListener("error", () => URL.revokeObjectURL(url), {
+      once: true,
+    });
+    img.onerror = reject;
   });
 }
 

@@ -281,7 +281,7 @@ export class CustomizationMarketplaceSourceWarnings extends Disposable {
         !cancellation.token.isCancellationRequested &&
         !isCancellationError(error)
       ) {
-        this.notificationService.error(error);
+        this.notificationService.error(error as Error | string);
       }
     } finally {
       this.recoveringSourceIds = undefined;

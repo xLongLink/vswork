@@ -994,7 +994,7 @@ suite("hookUtils", () => {
         null,
         "\t",
       );
-      const parsed = JSON.parse(content);
+      const parsed: unknown = JSON.parse(content);
       assert.deepStrictEqual(parsed, {
         hooks: {
           SubagentStart: [
@@ -1019,7 +1019,7 @@ suite("hookUtils", () => {
         null,
         "\t",
       );
-      const parsed = JSON.parse(content);
+      const parsed: unknown = JSON.parse(content);
       assert.deepStrictEqual(parsed, {
         hooks: {
           SubagentStart: [

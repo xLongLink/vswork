@@ -2109,13 +2109,13 @@ suite("CustomizationMigrationService", () => {
           staleFailures: staleResult.failures.map((failure) => failure.reason),
           result,
           target: (await fileService.exists(targetUri))
-            ? JSON.parse(
+            ? (JSON.parse(
                 (await fileService.readFile(targetUri)).value.toString(),
-              )
+              ) as unknown)
             : undefined,
           source: JSON.parse(
             (await fileService.readFile(sourceUri)).value.toString(),
-          ),
+          ) as unknown,
         },
         {
           candidates: copilot
@@ -2303,7 +2303,7 @@ suite("CustomizationMigrationService", () => {
         result,
         target: JSON.parse(
           (await fileService.readFile(targetUri)).value.toString(),
-        ),
+        ) as unknown,
       },
       {
         candidates: [
@@ -2481,12 +2481,14 @@ suite("CustomizationMigrationService", () => {
           exclusion.details,
         ]),
         result,
-        source: JSON.parse(
-          (await fileService.readFile(sourceUri)).value.toString(),
+        source: (
+          JSON.parse(
+            (await fileService.readFile(sourceUri)).value.toString(),
+          ) as { inputs: { id: string }[] }
         ).inputs.map((input: { id: string }) => input.id),
         target: JSON.parse(
           (await fileService.readFile(targetUri)).value.toString(),
-        ),
+        ) as unknown,
       },
       {
         // The setting is not set, so it migrates to an empty variable.
@@ -2732,12 +2734,15 @@ suite("CustomizationMigrationService", () => {
           ]),
         },
         source: Object.keys(
-          JSON.parse((await fileService.readFile(sourceUri)).value.toString())
-            .servers,
+          (
+            JSON.parse(
+              (await fileService.readFile(sourceUri)).value.toString(),
+            ) as { servers: Record<string, unknown> }
+          ).servers,
         ),
         target: JSON.parse(
           (await fileService.readFile(targetUri)).value.toString(),
-        ),
+        ) as unknown,
       },
       {
         candidates: [
@@ -2948,7 +2953,7 @@ suite("CustomizationMigrationService", () => {
         result,
         target: JSON.parse(
           (await fileService.readFile(targetUri)).value.toString(),
-        ),
+        ) as unknown,
       },
       {
         candidates: [
@@ -3179,10 +3184,10 @@ suite("CustomizationMigrationService", () => {
     );
     const source = JSON.parse(
       (await fileService.readFile(sourceUri)).value.toString(),
-    );
+    ) as unknown;
     const target = JSON.parse(
       (await fileService.readFile(targetUri)).value.toString(),
-    );
+    ) as unknown;
 
     assert.deepStrictEqual(
       {
@@ -3345,10 +3350,10 @@ suite("CustomizationMigrationService", () => {
         writes: fileProvider.writeRequests.map((resource) => resource.path),
         source: JSON.parse(
           (await fileService.readFile(sourceUri)).value.toString(),
-        ),
+        ) as unknown,
         target: JSON.parse(
           (await fileService.readFile(targetUri)).value.toString(),
-        ),
+        ) as unknown,
       },
       {
         readsBeforeSupportSettled: [],
@@ -4052,7 +4057,7 @@ suite("CustomizationMigrationService", () => {
     await targetWriteRefreshQueued.p;
     const sourceBeforeSupportSettled = JSON.parse(
       (await fileService.readFile(sourceUri)).value.toString(),
-    );
+    ) as unknown;
     supportScope.settle({
       ...snapshot,
       servers: snapshot.servers.map((server) => ({ ...server })),
@@ -4067,10 +4072,10 @@ suite("CustomizationMigrationService", () => {
         sourceBeforeSupportSettled,
         source: JSON.parse(
           (await fileService.readFile(sourceUri)).value.toString(),
-        ),
+        ) as unknown,
         target: JSON.parse(
           (await fileService.readFile(targetUri)).value.toString(),
-        ),
+        ) as unknown,
       },
       {
         migratedCount: 1,
@@ -4166,23 +4171,25 @@ suite("CustomizationMigrationService", () => {
       {
         result,
         sources: await Promise.all(
-          roots.map(async (root) =>
-            JSON.parse(
-              (
-                await fileService.readFile(
-                  URI.joinPath(root, ".vscode", "mcp.json"),
-                )
-              ).value.toString(),
-            ),
+          roots.map(
+            async (root) =>
+              JSON.parse(
+                (
+                  await fileService.readFile(
+                    URI.joinPath(root, ".vscode", "mcp.json"),
+                  )
+                ).value.toString(),
+              ) as unknown,
           ),
         ),
         targets: await Promise.all(
-          roots.map(async (root) =>
-            JSON.parse(
-              (
-                await fileService.readFile(URI.joinPath(root, ".mcp.json"))
-              ).value.toString(),
-            ),
+          roots.map(
+            async (root) =>
+              JSON.parse(
+                (
+                  await fileService.readFile(URI.joinPath(root, ".mcp.json"))
+                ).value.toString(),
+              ) as unknown,
           ),
         ),
       },
@@ -4665,12 +4672,12 @@ suite("CustomizationMigrationService", () => {
               VSBuffer.wrap(
                 await remoteProvider.readFile(sourceUri),
               ).toString(),
-            ),
+            ) as unknown,
             remoteTarget: disconnected
               ? undefined
-              : JSON.parse(
+              : (JSON.parse(
                   (await fileService.readFile(targetUri)).value.toString(),
-                ),
+                ) as unknown),
           },
           {
             requestedRoots: [remoteRoot.toString()],

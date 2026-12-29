@@ -497,7 +497,10 @@ export function parseAhpTerminalToolSessionId(
   id: string,
 ): { terminal: string; session: string } | undefined {
   try {
-    const parsed = JSON.parse(id);
+    const parsed = JSON.parse(id) as {
+      terminal: string;
+      session: string;
+    } | null;
     if (
       typeof parsed?.terminal === "string" &&
       typeof parsed?.session === "string"
@@ -1887,7 +1890,7 @@ export interface TurnModelLookup {
   /** Resolves the actual model's registered id when available, without falling back to the selected model. */
   toActualModelId(rawModelId: string | undefined): string | undefined;
   /** Returns the registered display name for a raw AHP model id. */
-  toModelDisplayName?(rawModelId: string): string | undefined;
+  toModelDisplayName?(this: void, rawModelId: string): string | undefined;
   /** Resolves response details, optionally naming an orchestration model without rewriting billed usage. */
   toResponseDetails(
     rawModelId: string | undefined,
@@ -3682,7 +3685,9 @@ function getTerminalInput(tc: ToolCallState): string | undefined {
       : getInlineToolInput(tc.toolInput);
   if (toolInput) {
     try {
-      return JSON.parse(toolInput).command || toolInput;
+      return (
+        (JSON.parse(toolInput) as { command?: string }).command || toolInput
+      );
     } catch {
       return toolInput;
     }
@@ -4324,7 +4329,7 @@ function modelComparisonReference(
   }
   let parsed: { comparisonId?: unknown } | null;
   try {
-    parsed = JSON.parse(output);
+    parsed = JSON.parse(output) as typeof parsed;
   } catch (error) {
     if (error instanceof SyntaxError) {
       return undefined;
@@ -5148,7 +5153,7 @@ function addCommentReference(
   }
   let args: { resourceUri?: unknown; range?: unknown; text?: unknown };
   try {
-    args = JSON.parse(toolInput);
+    args = JSON.parse(toolInput) as typeof args;
   } catch {
     return undefined;
   }
@@ -5548,9 +5553,7 @@ export function toolCallStateToStreamingInvocation(
   return invocation;
 }
 
-function getStreamingToolInputForDisplay(
-  tc: ToolCallState,
-): unknown | undefined {
+function getStreamingToolInputForDisplay(tc: ToolCallState): unknown {
   if (tc.status !== ToolCallStatus.Streaming || !tc.partialInput) {
     return undefined;
   }
@@ -5561,7 +5564,7 @@ export function updateStreamingToolInvocation(
   existing: ChatToolInvocation,
   tc: ToolCallState,
   connectionAuthority: string,
-): unknown | undefined {
+): unknown {
   if (tc.status !== ToolCallStatus.Streaming) {
     return undefined;
   }

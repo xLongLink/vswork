@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
+  asPromise,
   DeferredPromise,
   ITask,
   Sequencer,
@@ -453,7 +454,7 @@ export class ChatEditingSession
     } else {
       restoredSessionState = await storage.restoreState().catch((err) => {
         this._logService.error(
-          `Error restoring chat editing session state for ${this.chatSessionResource}`,
+          `Error restoring chat editing session state for ${String(this.chatSessionResource)}`,
           err,
         );
         return undefined;
@@ -709,7 +710,7 @@ export class ChatEditingSession
       applicableEntries.map((entry) =>
         entry[method]().catch((err) => {
           this._logService.error(
-            `Error calling ${method} on entry ${entry.modifiedURI}`,
+            `Error calling ${method} on entry ${String(entry.modifiedURI)}`,
             err,
           );
         }),
@@ -773,22 +774,25 @@ export class ChatEditingSession
       ChatEditingTextModelContentProvider.scheme,
     ];
     await Promise.allSettled(
-      this._editorGroupsService.groups.flatMap(async (g) => {
-        return g.editors.map(async (e) => {
-          if (
-            (e instanceof MultiDiffEditorInput &&
-              e.initialResources?.some(
-                (r) =>
-                  r.originalUri && schemes.indexOf(r.originalUri.scheme) !== -1,
-              )) ||
-            (e instanceof DiffEditorInput &&
-              e.original.resource &&
-              schemes.indexOf(e.original.resource.scheme) !== -1)
-          ) {
-            await g.closeEditor(e);
-          }
-        });
-      }),
+      this._editorGroupsService.groups.flatMap((g) =>
+        asPromise(() => {
+          return g.editors.map(async (e) => {
+            if (
+              (e instanceof MultiDiffEditorInput &&
+                e.initialResources?.some(
+                  (r) =>
+                    r.originalUri &&
+                    schemes.indexOf(r.originalUri.scheme) !== -1,
+                )) ||
+              (e instanceof DiffEditorInput &&
+                e.original.resource &&
+                schemes.indexOf(e.original.resource.scheme) !== -1)
+            ) {
+              await g.closeEditor(e);
+            }
+          });
+        }),
+      ),
     );
   }
 
@@ -1362,7 +1366,7 @@ export class ChatEditingSession
     } else if (entry instanceof ChatEditingDeletedFileEntry) {
       return "";
     } else {
-      throw new Error(`unknown entry type for ${entry.modifiedURI}`);
+      throw new Error(`unknown entry type for ${String(entry.modifiedURI)}`);
     }
   }
 

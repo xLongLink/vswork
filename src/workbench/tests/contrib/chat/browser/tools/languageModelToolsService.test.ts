@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { DisposableStore } from "@vswork/core/common/lifecycle.js";
 import * as assert from "assert";
 import {
   asPromise,
@@ -121,10 +122,15 @@ const noopToolResultCompressor: IToolResultCompressor = {
 };
 
 class TestAccessibilitySignalService implements Partial<IAccessibilitySignalService> {
-  public signalPlayedCalls: { signal: AccessibilitySignal; options?: any }[] =
-    [];
+  public signalPlayedCalls: {
+    signal: AccessibilitySignal;
+    options?: Parameters<IAccessibilitySignalService["playSignal"]>[1];
+  }[] = [];
 
-  playSignal(signal: AccessibilitySignal, options?: any): Promise<void> {
+  playSignal(
+    signal: AccessibilitySignal,
+    options?: Parameters<IAccessibilitySignalService["playSignal"]>[1],
+  ): Promise<void> {
     return asPromise(() => {
       this.signalPlayedCalls.push({ signal, options });
     });
@@ -136,13 +142,14 @@ class TestAccessibilitySignalService implements Partial<IAccessibilitySignalServ
 }
 
 class TestTelemetryService implements Partial<ITelemetryService> {
-  public events: Array<{ eventName: string; data: any }> = [];
+  public events: Array<{ eventName: string; data: Record<string, unknown> }> =
+    [];
 
-  publicLog2<E extends Record<string, any>, T extends Record<string, any>>(
+  publicLog2<E extends Record<string, unknown>>(
     eventName: string,
     data?: E,
   ): void {
-    this.events.push({ eventName, data });
+    this.events.push({ eventName, data: data ?? {} });
   }
 
   reset() {
@@ -212,7 +219,7 @@ class TestChatToolRiskAssessmentService implements IChatToolRiskAssessmentServic
 
 function registerToolForTest(
   service: LanguageModelToolsService,
-  store: any,
+  store: Pick<DisposableStore, "add">,
   id: string,
   impl: IToolImpl,
   data?: Partial<IToolData>,
@@ -228,7 +235,7 @@ function registerToolForTest(
   return {
     id,
     makeDto: (
-      parameters: any,
+      parameters: IToolInvocation["parameters"],
       context?: { sessionId: string },
       callId: string = "1",
     ): IToolInvocation => ({
@@ -250,7 +257,7 @@ function stubGetSession(
   sessionId: string,
   options?: {
     requestId?: string;
-    capture?: { invocation?: any };
+    capture?: { invocation?: ChatToolInvocation };
     modeInfo?: { permissionLevel?: ChatPermissionLevel };
   },
 ): IChatModel {
@@ -266,7 +273,7 @@ function stubGetSession(
   chatService.addSession(fakeModel);
   chatService.appendProgress = (request, progress) => {
     if (capture) {
-      capture.invocation = progress;
+      capture.invocation = progress as ChatToolInvocation;
     }
   };
 
@@ -274,12 +281,13 @@ function stubGetSession(
 }
 
 async function waitForPublishedInvocation(
-  capture: { invocation?: any },
+  capture: { invocation?: ChatToolInvocation },
   tries = 10,
 ): Promise<ChatToolInvocation> {
   for (let i = 0; i < tries && !capture.invocation; i++) {
     await Promise.resolve();
   }
+  assert.ok(capture.invocation);
   return capture.invocation;
 }
 
@@ -430,7 +438,7 @@ function createTestToolsService(
  */
 function setupRiskGateTool(
   setup: TestToolsServiceSetup,
-  store: any,
+  store: Pick<DisposableStore, "add">,
   opts?: {
     withConfirmation?: boolean;
     permissionLevel?: ChatPermissionLevel;
@@ -515,7 +523,10 @@ suite("LanguageModelToolsService", () => {
     contextKeyService = setup.contextKeyService;
   });
 
-  function setupToolsForTest(service: LanguageModelToolsService, store: any) {
+  function setupToolsForTest(
+    service: LanguageModelToolsService,
+    store: Pick<DisposableStore, "add">,
+  ) {
     // Create a variety of tools and tool sets for testing
     // Some with toolReferenceName, some without, some from extensions, mcp and user defined
 
@@ -947,7 +958,7 @@ suite("LanguageModelToolsService", () => {
     });
 
     const sessionId = "sessionId";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId, {
       requestId: "requestId-io",
       capture,
@@ -992,7 +1003,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "sessionId-io";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId, {
       requestId: "requestId-io",
       capture,
@@ -1051,7 +1062,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "sessionId-confirm";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId, {
       requestId: "requestId-confirm",
       capture,
@@ -1122,7 +1133,7 @@ suite("LanguageModelToolsService", () => {
     });
 
     const sessionId = "sessionId-custom-btn";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId, {
       requestId: "requestId-custom-btn",
       capture,
@@ -1162,7 +1173,7 @@ suite("LanguageModelToolsService", () => {
     });
 
     const sessionId = "sessionId-no-custom-btn";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId, {
       requestId: "requestId-no-custom-btn",
       capture,
@@ -1214,7 +1225,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "sessionId-custom-noauto";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId, {
       requestId: "requestId-custom-noauto",
       capture,
@@ -1274,7 +1285,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "sessionId-modified-files-skip";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId, {
       requestId: "requestId-modified-files-skip",
       capture,
@@ -1330,7 +1341,7 @@ suite("LanguageModelToolsService", () => {
       },
     );
     const sessionId = "sessionId-confirmation-declined";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId, {
       requestId: "requestId-confirmation-declined",
       capture,
@@ -3094,7 +3105,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "sessionId-accessibility";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(testChatService, sessionId, {
       requestId: "requestId-accessibility",
       capture,
@@ -3128,11 +3139,11 @@ suite("LanguageModelToolsService", () => {
       "correct signal should be played",
     );
     assert.ok(
-      signalCall.options?.customAlertMessage.includes("Accessibility Test"),
+      signalCall.options?.customAlertMessage?.includes("Accessibility Test"),
       "alert message should include tool title",
     );
     assert.ok(
-      signalCall.options?.customAlertMessage.includes(
+      signalCall.options?.customAlertMessage?.includes(
         "Chat confirmation required",
       ),
       "alert message should include confirmation text",
@@ -3202,7 +3213,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "sessionId-auto-approve";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(testChatService, sessionId, {
       requestId: "requestId-auto-approve",
       capture,
@@ -3984,7 +3995,7 @@ suite("LanguageModelToolsService", () => {
       path: "/" + sessionId,
     });
 
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     const fakeModel = {
       sessionId,
       sessionResource: cliSessionResource,
@@ -3998,7 +4009,7 @@ suite("LanguageModelToolsService", () => {
     } as ChatModel;
     testChatService.addSession(fakeModel);
     testChatService.appendProgress = (_request, progress) => {
-      capture.invocation = progress;
+      capture.invocation = progress as ChatToolInvocation;
     };
 
     const resultPromise = testService.invokeTool(
@@ -4277,7 +4288,7 @@ suite("LanguageModelToolsService", () => {
       },
     );
 
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(testChatService, sessionId + "2", {
       requestId: "req2",
       capture,
@@ -4362,7 +4373,7 @@ suite("LanguageModelToolsService", () => {
       },
     );
 
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(testChatService, sessionId + "2", {
       requestId: "req2",
       capture,
@@ -4450,7 +4461,7 @@ suite("LanguageModelToolsService", () => {
           }),
       },
     );
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(testChatService, "policy-restricted-session", { capture });
 
     const invocation = testService.invokeTool(
@@ -4785,7 +4796,7 @@ suite("LanguageModelToolsService", () => {
     });
 
     const sessionId1 = "sound-test";
-    const capture1: { invocation?: any } = {};
+    const capture1: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId1, {
       requestId: "req1",
       capture: capture1,
@@ -4879,7 +4890,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId2 = "auto-sr-test";
-    const capture2: { invocation?: any } = {};
+    const capture2: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId2, {
       requestId: "req2",
       capture: capture2,
@@ -4970,7 +4981,7 @@ suite("LanguageModelToolsService", () => {
     });
 
     const sessionId3 = "off-test";
-    const capture3: { invocation?: any } = {};
+    const capture3: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId3, {
       requestId: "req3",
       capture: capture3,
@@ -5211,7 +5222,7 @@ suite("LanguageModelToolsService", () => {
         err instanceof Error &&
           (err.message.includes("Tool called for unknown chat session") ||
             err.message.includes("getRequests is not a function")),
-        `Unexpected error: ${err.message}`,
+        `Unexpected error: ${err instanceof Error ? err.message : String(err)}`,
       );
     }
     assert.strictEqual(threwError, true, "Should have thrown an error");
@@ -5247,7 +5258,8 @@ suite("LanguageModelToolsService", () => {
         CancellationToken.None,
       );
       assert.fail("Should have thrown");
-    } catch (err: any) {
+    } catch (err) {
+      assert.ok(err instanceof Error);
       // The error should bubble up, but we need to check if toolResultError is set
       // This tests the internal error handling path
       assert.strictEqual(err.message, "Tool execution failed");
@@ -5649,7 +5661,7 @@ suite("LanguageModelToolsService", () => {
     assert.strictEqual(resultA.content[0].value, "toolA executed");
 
     // Tool B should require confirmation (ineligible)
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(testChatService, sessionId + "2", {
       requestId: "req2",
       capture,
@@ -5757,7 +5769,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "test-legacy-ineligible";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(testChatService, sessionId, { requestId: "req1", capture });
 
     // Tool should be ineligible and require confirmation
@@ -5865,7 +5877,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "test-precedence";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(testChatService, sessionId, { requestId: "req1", capture });
 
     // Current name should take precedence, so tool should be ineligible
@@ -5925,7 +5937,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "test-fullReferenceName-legacy";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(testChatService, sessionId, { requestId: "req1", capture });
 
     // Tool should be ineligible based on legacy full reference name
@@ -6032,7 +6044,7 @@ suite("LanguageModelToolsService", () => {
     assert.strictEqual(result1.content[0].value, "modern executed");
 
     // Tool 2 should be ineligible (legacy name)
-    const capture2: { invocation?: any } = {};
+    const capture2: { invocation?: ChatToolInvocation } = {};
     stubGetSession(testChatService, sessionId + "2", {
       requestId: "req2",
       capture: capture2,
@@ -6092,7 +6104,7 @@ suite("LanguageModelToolsService", () => {
       },
     );
     const sessionId = "test-suggest-connector";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(testChatService, sessionId, { requestId: "req1", capture });
 
     const promise = testService.invokeTool(
@@ -6150,8 +6162,8 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "test-extension-prefix";
-    const capture: { invocation?: any } = {};
-    stubGetSession(chatService, sessionId, { requestId: "req1" });
+    const capture: { invocation?: ChatToolInvocation } = {};
+    stubGetSession(chatService, sessionId, { requestId: "req1", capture });
 
     // Tool should be eligible via legacy extension-prefixed name
     const result = await testService.invokeTool(
@@ -6162,7 +6174,7 @@ suite("LanguageModelToolsService", () => {
 
     const published = await waitForPublishedInvocation(capture);
     assert.strictEqual(
-      published,
+      published.confirmationMessages,
       undefined,
       "tool should not require confirmation when legacy trimmed name is eligible",
     );
@@ -6215,8 +6227,8 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "test-renamed-prefix";
-    const capture: { invocation?: any } = {};
-    stubGetSession(chatService, sessionId, { requestId: "req1" });
+    const capture: { invocation?: ChatToolInvocation } = {};
+    stubGetSession(chatService, sessionId, { requestId: "req1", capture });
 
     // Tool should be eligible via legacy extension-prefixed name
     const result = await testService.invokeTool(
@@ -6227,7 +6239,7 @@ suite("LanguageModelToolsService", () => {
 
     const published = await waitForPublishedInvocation(capture);
     assert.strictEqual(
-      published,
+      published.confirmationMessages,
       undefined,
       "tool should not require confirmation when legacy trimmed name is eligible",
     );
@@ -6284,7 +6296,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "test-extension-prefix-blocked";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId, { requestId: "req1", capture });
 
     // Tool should be ineligible via legacy extension-prefixed name
@@ -6361,7 +6373,7 @@ suite("LanguageModelToolsService", () => {
     );
 
     const sessionId = "test-renamed-prefix-blocked";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId, { requestId: "req1", capture });
 
     // Tool should be ineligible via trimmed legacy name
@@ -6731,7 +6743,7 @@ suite("LanguageModelToolsService", () => {
 
     const sessionId = "correlated-session";
     const requestId = "correlated-request";
-    const capture: { invocation?: any } = {};
+    const capture: { invocation?: ChatToolInvocation } = {};
     stubGetSession(chatService, sessionId, { requestId, capture });
 
     // Start a streaming tool call
@@ -9334,7 +9346,7 @@ suite("LanguageModelToolsService", () => {
         },
       );
 
-      const capture: { invocation?: unknown } = {};
+      const capture: { invocation?: ChatToolInvocation } = {};
       stubGetSession(hookChatService, "hook-test-no-invoke", {
         requestId: "req1",
         capture,
@@ -9478,7 +9490,7 @@ suite("LanguageModelToolsService", () => {
     });
 
     test("when hook returns updatedInput, tool is invoked with replaced parameters", async () => {
-      let receivedParameters: Record<string, any> | undefined;
+      let receivedParameters: Record<string, unknown> | undefined;
 
       const tool = registerToolForTest(
         hookService,
@@ -9547,7 +9559,7 @@ suite("LanguageModelToolsService", () => {
         commandService: mockCommandService as ICommandService,
       });
 
-      let receivedParameters: Record<string, any> | undefined;
+      let receivedParameters: Record<string, unknown> | undefined;
 
       const tool = registerToolForTest(
         setup.service,
@@ -9615,7 +9627,7 @@ suite("LanguageModelToolsService", () => {
         commandService: mockCommandService as ICommandService,
       });
 
-      let receivedParameters: Record<string, any> | undefined;
+      let receivedParameters: Record<string, unknown> | undefined;
 
       const tool = registerToolForTest(
         setup.service,

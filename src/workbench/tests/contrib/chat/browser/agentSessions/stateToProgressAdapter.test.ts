@@ -1312,7 +1312,7 @@ suite("stateToProgressAdapter", () => {
         {
           type: MessageAttachmentKind.Simple as const,
           label: "Notes",
-          modelRepresentation: `${sent[0].value} was merged`,
+          modelRepresentation: `${String(sent[0].value)} was merged`,
         },
       ],
       "local",
@@ -9739,7 +9739,7 @@ suite("stateToProgressAdapter", () => {
           links: links.map((link) => ({
             scheme: link.scheme,
             command: link.path,
-            args: JSON.parse(link.query),
+            args: JSON.parse(link.query) as unknown,
           })),
           text: rendered.element.textContent,
         },
@@ -11350,7 +11350,7 @@ suite("stateToProgressAdapter", () => {
         ],
       };
 
-      let stateChanged = false;
+      let stateChanged: boolean;
       const disposable = autorun((r) => {
         invocation.state.read(r);
         stateChanged = true;
@@ -11592,7 +11592,7 @@ suite("stateToProgressAdapter", () => {
         editable: false,
       });
 
-      let stateChanged = false;
+      let stateChanged: boolean;
       const disposable = autorun((r) => {
         invocation.state.read(r);
         stateChanged = true;

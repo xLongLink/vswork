@@ -341,7 +341,7 @@ export class AgentCustomizationContentExpander {
 }
 
 function isExpectedFileAccessError(
-  error: Error,
+  error: unknown,
   token: CancellationToken,
 ): boolean {
   return (

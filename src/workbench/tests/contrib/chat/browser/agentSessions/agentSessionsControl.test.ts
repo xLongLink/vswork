@@ -475,7 +475,7 @@ suite("AgentSessionsControl", () => {
         override getChatSessionContribution() {
           return undefined;
         }
-        override resolveChatSessionItem = async () => undefined;
+        override resolveChatSessionItem = () => Promise.resolve(undefined);
       })(),
     );
     instantiationService.stub(
@@ -585,7 +585,7 @@ suite("AgentSessionsControl", () => {
         override getChatSessionContribution() {
           return undefined;
         }
-        override resolveChatSessionItem = async () => undefined;
+        override resolveChatSessionItem = () => Promise.resolve(undefined);
       })(),
     );
     instantiationService.stub(
@@ -682,7 +682,7 @@ suite("AgentSessionsControl", () => {
         override getChatSessionContribution() {
           return undefined;
         }
-        override resolveChatSessionItem = async () => undefined;
+        override resolveChatSessionItem = () => Promise.resolve(undefined);
       })(),
     );
     instantiation.stub(
@@ -802,7 +802,7 @@ suite("AgentSessionsControl", () => {
         override getChatSessionContribution() {
           return undefined;
         }
-        override resolveChatSessionItem = async () => undefined;
+        override resolveChatSessionItem = () => Promise.resolve(undefined);
       })(),
     );
     instantiation.stub(
@@ -905,7 +905,7 @@ suite("AgentSessionsControl", () => {
         override getChatSessionContribution() {
           return undefined;
         }
-        override resolveChatSessionItem = async () => undefined;
+        override resolveChatSessionItem = () => Promise.resolve(undefined);
       })(),
     );
     instantiationService.stub(
@@ -1015,7 +1015,7 @@ suite("AgentSessionsControl", () => {
         override getChatSessionContribution() {
           return undefined;
         }
-        override resolveChatSessionItem = async () => undefined;
+        override resolveChatSessionItem = () => Promise.resolve(undefined);
       })(),
     );
     instantiationService.stub(

@@ -1876,8 +1876,8 @@ suite("VoiceSessionController", () => {
       {
         state: controller.voiceState.get(),
         turnsStarted: micCaptureService.pttTurns.length - turnsBeforePlayback,
-        held: Reflect.get(controller, "_pttHeld"),
-        passive: Reflect.get(controller, "_bargeInListenActive"),
+        held: controller["_pttHeld"],
+        passive: controller["_bargeInListenActive"],
       },
       {
         state: "speaking",
@@ -4025,7 +4025,7 @@ suite("VoiceSessionController", () => {
           kind: request.kind,
           pendingId: request.pendingId,
         })),
-        listeningTurnHeld: Reflect.get(controller, "_pttHeld"),
+        listeningTurnHeld: controller["_pttHeld"],
       },
       {
         requests: [
@@ -4247,7 +4247,7 @@ suite("VoiceSessionController", () => {
           kind: request.kind,
           pendingId: request.pendingId,
         })),
-        listeningTurnHeld: Reflect.get(controller, "_pttHeld"),
+        listeningTurnHeld: controller["_pttHeld"],
       },
       {
         requests: [
@@ -8829,7 +8829,7 @@ suite("VoiceSessionController", () => {
         latencyEvents: telemetryService.events.filter(
           (event) => event.name === "voiceLatency",
         ),
-        pendingLatencyStart: Reflect.get(controller, "_telemetryPttUpMs"),
+        pendingLatencyStart: controller["_telemetryPttUpMs"],
       },
       {
         latencyEvents: [
@@ -8907,7 +8907,7 @@ suite("VoiceSessionController", () => {
       responseId: "narration-1",
     });
     voiceClientService.fireSpeechStarted(
-      Reflect.get(controller, "_activePassiveTurnId"),
+      Reflect.get(controller, "_activePassiveTurnId") as string | undefined,
     );
     voiceClientService.fireNarrationInterrupted({
       narrationId: "narration-1",
@@ -8982,7 +8982,7 @@ suite("VoiceSessionController", () => {
       micCaptureService,
     );
     await controller.connect(mainWindow);
-    Reflect.get(controller, "_isConnected").set(true, undefined);
+    controller["_isConnected"].set(true, undefined);
 
     voiceClientService.fireAudioResponse({
       audio: "story-start",
@@ -9025,7 +9025,7 @@ suite("VoiceSessionController", () => {
       new TestConfigurationService({ "agents.voice.handsFree": true }),
     );
     await controller.connect(mainWindow);
-    Reflect.get(controller, "_isConnected").set(true, undefined);
+    controller["_isConnected"].set(true, undefined);
     // Install a focused window so the multi-window hands-free focus gate
     // (#8507) lets the passive barge-in turn open; the headless test window
     // reports `document.hasFocus()` as false.
@@ -9053,8 +9053,7 @@ suite("VoiceSessionController", () => {
         playedAudio: ttsPlaybackService.playedAudio,
         pttTurns: micCaptureService.pttTurns,
         passiveTurnPromoted:
-          Reflect.get(controller, "_pttHeld") &&
-          !Reflect.get(controller, "_bargeInListenActive"),
+          controller["_pttHeld"] && !controller["_bargeInListenActive"],
       },
       {
         playedAudio: ["story-start"],
@@ -9068,7 +9067,7 @@ suite("VoiceSessionController", () => {
     const voiceClientService = new TestVoiceClientService();
     const controller = createController(voiceClientService);
     await controller.connect(mainWindow);
-    Reflect.get(controller, "_isConnected").set(true, undefined);
+    controller["_isConnected"].set(true, undefined);
 
     // Advance off the fake-clock epoch (0) so pttDown records a truthy
     // `_telemetryPttDownMs`; at time 0 the tap/hold split reads the press as
@@ -9081,8 +9080,8 @@ suite("VoiceSessionController", () => {
     controller.pttUp();
     assert.deepStrictEqual(
       {
-        toggle: Reflect.get(controller, "_pttToggleMode"),
-        held: Reflect.get(controller, "_pttHeld"),
+        toggle: controller["_pttToggleMode"],
+        held: controller["_pttHeld"],
       },
       { toggle: true, held: true },
       "short tap enters toggle mode while still recording",
@@ -9094,8 +9093,8 @@ suite("VoiceSessionController", () => {
     controller.pttDown("explicit", true);
     assert.deepStrictEqual(
       {
-        toggle: Reflect.get(controller, "_pttToggleMode"),
-        held: Reflect.get(controller, "_pttHeld"),
+        toggle: controller["_pttToggleMode"],
+        held: controller["_pttHeld"],
       },
       { toggle: false, held: true },
       "forced pttDown bypasses toggle mode and stays recording",
@@ -9106,11 +9105,11 @@ suite("VoiceSessionController", () => {
     const voiceClientService = new TestVoiceClientService();
     const controller = createController(voiceClientService);
     await controller.connect(mainWindow);
-    Reflect.get(controller, "_isConnected").set(true, undefined);
+    controller["_isConnected"].set(true, undefined);
 
     controller.pttDown();
     assert.strictEqual(
-      Reflect.get(controller, "_pttHeld"),
+      controller["_pttHeld"],
       true,
       "pttDown starts recording",
     );
@@ -9121,8 +9120,8 @@ suite("VoiceSessionController", () => {
     controller.pttUp("explicit", true);
     assert.deepStrictEqual(
       {
-        toggle: Reflect.get(controller, "_pttToggleMode"),
-        held: Reflect.get(controller, "_pttHeld"),
+        toggle: controller["_pttToggleMode"],
+        held: controller["_pttHeld"],
       },
       { toggle: false, held: false },
       "forced pttUp finishes the turn rather than entering toggle mode",
@@ -9396,7 +9395,7 @@ suite("VoiceSessionController", () => {
       {
         acceptedInputs: commandService.acceptedInputs,
         toolResults: voiceClientService.toolResults,
-        awaitingReply: Reflect.get(controller, "_awaitingReplyAudio"),
+        awaitingReply: controller["_awaitingReplyAudio"],
       },
       {
         acceptedInputs: ["send this when listening stops"],
@@ -9439,7 +9438,7 @@ suite("VoiceSessionController", () => {
         sent: chatService.sent,
         acceptedInputs: commandService.acceptedInputs,
         toolResults: voiceClientService.toolResults,
-        awaitingReply: Reflect.get(controller, "_awaitingReplyAudio"),
+        awaitingReply: controller["_awaitingReplyAudio"],
       },
       {
         created: 1,
@@ -9640,7 +9639,7 @@ suite("VoiceSessionController", () => {
         acceptedInputs: commandService.acceptedInputs,
         target: target?.toString(),
         toolResults: voiceClientService.toolResults,
-        awaitingReply: Reflect.get(controller, "_awaitingReplyAudio"),
+        awaitingReply: controller["_awaitingReplyAudio"],
         voiceState: controller.voiceState.get(),
         status: controller.statusText.get(),
       },
@@ -9690,7 +9689,7 @@ suite("VoiceSessionController", () => {
         sent: chatService.sent,
         acceptedInputs: commandService.acceptedInputs,
         toolResults: voiceClientService.toolResults,
-        awaitingReply: Reflect.get(controller, "_awaitingReplyAudio"),
+        awaitingReply: controller["_awaitingReplyAudio"],
       },
       {
         created: 0,
@@ -9728,7 +9727,7 @@ suite("VoiceSessionController", () => {
       {
         acceptedInputs: commandService.acceptedInputs,
         toolResults: voiceClientService.toolResults,
-        awaitingReply: Reflect.get(controller, "_awaitingReplyAudio"),
+        awaitingReply: controller["_awaitingReplyAudio"],
         voiceState: controller.voiceState.get(),
         status: controller.statusText.get(),
       },
@@ -9771,7 +9770,7 @@ suite("VoiceSessionController", () => {
       {
         sent: chatService.sent,
         target: controller.targetSession.get()?.toString(),
-        awaitingSession: Reflect.get(controller, "_awaitingReplyForSession"),
+        awaitingSession: controller["_awaitingReplyForSession"],
         results: voiceClientService.toolResults,
       },
       {
@@ -9974,7 +9973,7 @@ suite("VoiceSessionController", () => {
     assert.deepStrictEqual(
       {
         results: voiceClientService.toolResults,
-        awaiting: Reflect.get(controller, "_awaitingReplyAudio"),
+        awaiting: controller["_awaitingReplyAudio"],
       },
       {
         results: [{ callId: "missing-input", result: "error" }],
@@ -10360,7 +10359,7 @@ suite("VoiceSessionController", () => {
           }
           if (id === "_chat.voice.switchToSession") {
             const resource = URI.parse(args[0] as string);
-            calls.push(`show:${resource}`);
+            calls.push(`show:${String(resource)}`);
             if (resource.toString() === materialized.toString()) {
               if (outcome === "error") {
                 throw new Error("materialized switch failed");
@@ -10385,7 +10384,7 @@ suite("VoiceSessionController", () => {
       sinon
         .stub(chatService, "sendRequest")
         .callsFake(async (resource): Promise<ChatSendResult> => {
-          calls.push(`send:${resource}`);
+          calls.push(`send:${String(resource)}`);
           void started.complete();
           return outcome === "queued"
             ? { kind: "queued", deferred: sent.p }
@@ -10464,9 +10463,9 @@ suite("VoiceSessionController", () => {
               : materialized
           ).toString(),
           calls: [
-            `show:${draft}`,
-            `send:${draft}`,
-            ...(!stale ? [`show:${materialized}`] : []),
+            `show:${String(draft)}`,
+            `send:${String(draft)}`,
+            ...(!stale ? [`show:${String(materialized)}`] : []),
           ],
         },
       );
@@ -10874,10 +10873,7 @@ suite("VoiceSessionController", () => {
     );
 
     controller.setTargetSession(URI.parse("chat-session://existing/1"));
-    await Reflect.get(controller, "_sendTranscriptionToChat").call(
-      controller,
-      "review the indexing flow",
-    );
+    await controller["_sendTranscriptionToChat"]("review the indexing flow");
 
     assert.deepStrictEqual(
       {
@@ -11805,7 +11801,7 @@ suite("VoiceSessionController", () => {
       controller,
       persisted,
       client,
-      beginTurn() {
+      beginTurn(this: void) {
         controller.pttDown();
         const turnId = mic.pttTurns.at(-1);
         assert.ok(turnId);

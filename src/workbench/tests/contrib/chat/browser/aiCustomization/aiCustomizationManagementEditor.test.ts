@@ -761,12 +761,14 @@ suite("aiCustomizationManagementEditor", () => {
       },
     };
     const showMcpServerSkills =
-      AICustomizationManagementEditor.prototype.showMcpServerSkills;
-    const opening = showMcpServerSkills.call(editor, "opaque/server");
+      AICustomizationManagementEditor.prototype.showMcpServerSkills.bind(
+        editor,
+      );
+    const opening = showMcpServerSkills("opaque/server");
     const beforeLoaded = [...calls];
     await sectionLoad.complete();
     await opening;
-    const superseded = showMcpServerSkills.call(editor, "old-server");
+    const superseded = showMcpServerSkills("old-server");
     editor.contentNavigationGeneration++;
     await superseded;
     const switchedSession = showMcpServerSkills.call(
@@ -5568,36 +5570,37 @@ suite("aiCustomizationManagementEditor", () => {
       editor.configurationService = createConfigurationServiceStub({
         [ChatConfiguration.ChatCustomizationsMigrationEnabled]: true,
       });
-      editor.customizationMigrationService.computeMigration = async (
+      editor.customizationMigrationService.computeMigration = (
         _session,
         type,
         token = CancellationToken.None,
-      ) => {
-        migrationTokens.push(token);
-        switch (type) {
-          case CustomizationMigrationType.ChatParticipants:
-          case CustomizationMigrationType.ToolSets:
-            return { type, items: [] };
-          case CustomizationMigrationType.UserData:
-            return { type, files: [candidate.uri], candidates: [candidate] };
-          case CustomizationMigrationType.McpServers:
-            return {
-              type,
-              servers: [],
-              candidates: [],
-              exclusions: [],
-              discoveryComplete: true,
-              coverage: {
-                restrictedByMcpAccess: false,
-                restrictedByCustomizationPolicy: false,
-              },
-            };
-          case CustomizationMigrationType.PluginMarketplaces:
-            return { type, candidates: [] };
-          default:
-            return { type, files: [], candidates: [] };
-        }
-      };
+      ) =>
+        asPromise(() => {
+          migrationTokens.push(token);
+          switch (type) {
+            case CustomizationMigrationType.ChatParticipants:
+            case CustomizationMigrationType.ToolSets:
+              return { type, items: [] };
+            case CustomizationMigrationType.UserData:
+              return { type, files: [candidate.uri], candidates: [candidate] };
+            case CustomizationMigrationType.McpServers:
+              return {
+                type,
+                servers: [],
+                candidates: [],
+                exclusions: [],
+                discoveryComplete: true,
+                coverage: {
+                  restrictedByMcpAccess: false,
+                  restrictedByCustomizationPolicy: false,
+                },
+              };
+            case CustomizationMigrationType.PluginMarketplaces:
+              return { type, candidates: [] };
+            default:
+              return { type, files: [], candidates: [] };
+          }
+        });
       editor.harnessService.findHarnessById = () => ({
         id: "agent-host-copilotcli",
         label: "Copilot",
@@ -7172,7 +7175,7 @@ suite("aiCustomizationManagementEditor", () => {
         severity,
         message,
         label: choices[0].label,
-        run: choices[0].run,
+        run: () => choices[0].run(),
       });
     };
     editor.notificationService.error = (message) => errors.push(message);

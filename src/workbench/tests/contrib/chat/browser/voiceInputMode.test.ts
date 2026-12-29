@@ -331,9 +331,10 @@ suite("VoiceInputModeActionViewItem", () => {
       voiceState: observableValue("voiceState", "idle"),
       disconnect: () => events.push("disconnect"),
       setMuted: () => events.push("mute"),
-      setTargetSession: (resource) => events.push(`target:${resource}`),
+      setTargetSession: (resource) => events.push(`target:${String(resource)}`),
       setDraftTarget: () => events.push("draft"),
-      activateSession: (resource) => events.push(`activate:${resource}`),
+      activateSession: (resource) =>
+        events.push(`activate:${String(resource)}`),
       connect: () =>
         asPromise(() => {
           events.push("connect");

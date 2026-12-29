@@ -53,9 +53,9 @@ suite("DictationSession", () => {
   ): {
     service: IChatSpeechToTextService;
     onDidUpdateTranscript: Emitter<IChatDictationTranscript>;
-    setTranscript(text: string): void;
+    setTranscript(this: void, text: string): void;
     starts: ChatDictationSurface[];
-    blockStop(): () => void;
+    blockStop(this: void): () => void;
   } {
     const onDidUpdateTranscript = store.add(
       new Emitter<IChatDictationTranscript>(),
@@ -106,11 +106,13 @@ suite("DictationSession", () => {
       switchMicrophone() {
         return Promise.resolve(undefined);
       },
-      async start(_window, surface = "chat") {
-        currentSurface = surface;
-        starts.push(surface);
-        state = ChatSpeechToTextState.Recording;
-        onDidChangeState.fire(state);
+      start(_window, surface = "chat") {
+        return asPromise(() => {
+          currentSurface = surface;
+          starts.push(surface);
+          state = ChatSpeechToTextState.Recording;
+          onDidChangeState.fire(state);
+        });
       },
       async stopAndTranscribe() {
         // Lets a test hold the finalization open to exercise concurrent stops.

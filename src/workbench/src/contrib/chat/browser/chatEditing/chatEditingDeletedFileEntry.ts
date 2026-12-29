@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   constObservable,
@@ -247,9 +248,11 @@ export class ChatEditingDeletedFileEntry
     return Promise.resolve();
   }
 
-  protected override async _areOriginalAndModifiedIdentical(): Promise<boolean> {
-    // A deleted file is never identical to its original (unless original was empty)
-    return this._originalContent === "";
+  protected override _areOriginalAndModifiedIdentical(): Promise<boolean> {
+    return asPromise(() => {
+      // A deleted file is never identical to its original (unless original was empty)
+      return this._originalContent === "";
+    });
   }
 
   protected override _createUndoRedoElement(
@@ -274,27 +277,31 @@ export class ChatEditingDeletedFileEntry
     };
   }
 
-  async acceptAgentEdits(
+  acceptAgentEdits(
     _uri: URI,
     _edits: (TextEdit | ICellEditOperation)[],
     isLastEdits: boolean,
     _responseModel: IChatResponseModel | undefined,
   ): Promise<void> {
-    // For deleted files, there are no incremental edits - the file is just deleted
-    transaction((tx) => {
-      this._waitsForLastEdits.set(!isLastEdits, tx);
-      this._stateObs.set(ModifiedFileEntryState.Modified, tx);
+    return asPromise(() => {
+      // For deleted files, there are no incremental edits - the file is just deleted
+      transaction((tx) => {
+        this._waitsForLastEdits.set(!isLastEdits, tx);
+        this._stateObs.set(ModifiedFileEntryState.Modified, tx);
 
-      if (isLastEdits) {
-        this._resetEditsState(tx);
-        this._rewriteRatioObs.set(1, tx);
-      }
+        if (isLastEdits) {
+          this._resetEditsState(tx);
+          this._rewriteRatioObs.set(1, tx);
+        }
+      });
     });
   }
 
-  protected override async _doAccept(): Promise<void> {
-    // File deletion is already done - just collapse the entry
-    this._multiDiffEntryDelegate.collapse(undefined);
+  protected override _doAccept(): Promise<void> {
+    return asPromise(() => {
+      // File deletion is already done - just collapse the entry
+      this._multiDiffEntryDelegate.collapse(undefined);
+    });
   }
 
   protected override async _doReject(): Promise<void> {

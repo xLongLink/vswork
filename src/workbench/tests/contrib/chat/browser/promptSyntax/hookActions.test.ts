@@ -167,7 +167,7 @@ suite("hookActions", () => {
         const result = addCopilotHookToText(text, eventName);
         return (
           result.kind === "added" && {
-            json: JSON.parse(result.text),
+            json: JSON.parse(result.text) as unknown,
             commandIndex: result.commandIndex,
           }
         );

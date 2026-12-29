@@ -83,7 +83,7 @@ import {
 } from "@vswork/core/common/lifecycle.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { Throttler } from "@vswork/core/common/async.js";
+import { asPromise, Throttler } from "@vswork/core/common/async.js";
 import {
   autorun,
   derived,
@@ -377,7 +377,7 @@ export class AgentSessionsControl
     );
     if (raw) {
       try {
-        const resources = JSON.parse(raw);
+        const resources: unknown = JSON.parse(raw);
         if (Array.isArray(resources)) {
           return new Set(
             resources.filter((resource) => typeof resource === "string"),
@@ -428,7 +428,7 @@ export class AgentSessionsControl
     );
     if (raw) {
       try {
-        const state: Record<string, boolean> = JSON.parse(raw);
+        const state = JSON.parse(raw) as Record<string, boolean>;
         if (typeof state[section] === "boolean") {
           return state[section];
         }
@@ -450,13 +450,13 @@ export class AgentSessionsControl
     );
     if (raw) {
       try {
-        const parsed = JSON.parse(raw);
+        const parsed: unknown = JSON.parse(raw);
         if (
           typeof parsed === "object" &&
           parsed !== null &&
           !Array.isArray(parsed)
         ) {
-          state = parsed;
+          state = parsed as typeof state;
         }
       } catch {
         // ignore corrupt data
@@ -943,12 +943,14 @@ export class AgentSessionsControl
     const model = this.agentSessionsService.model;
 
     this._register(
-      this.options.filter.onDidChange(async () => {
-        if (this.visible) {
-          this.updateSectionCollapseStates();
-          this.update()?.catch(onUnexpectedError);
-        }
-      }),
+      this.options.filter.onDidChange(() =>
+        asPromise(() => {
+          if (this.visible) {
+            this.updateSectionCollapseStates();
+            this.update()?.catch(onUnexpectedError);
+          }
+        }),
+      ),
     );
 
     this._register(
@@ -1137,134 +1139,140 @@ export class AgentSessionsControl
     }
   }
 
-  private async showContextMenu({
+  private showContextMenu({
     element,
     anchor,
     browserEvent,
   }: ITreeContextMenuEvent<AgentSessionListItem>): Promise<void> {
-    if (
-      !element ||
-      isAgentSessionShowMore(element) ||
-      isAgentSessionShowLess(element)
-    ) {
-      return;
-    }
+    return asPromise(() => {
+      if (
+        !element ||
+        isAgentSessionShowMore(element) ||
+        isAgentSessionShowLess(element)
+      ) {
+        return;
+      }
 
-    EventHelper.stop(browserEvent, true);
+      EventHelper.stop(browserEvent, true);
 
-    if (isAgentSessionSection(element)) {
-      this.showAgentSessionSectionContextMenu(element, anchor)?.catch(
-        onUnexpectedError,
-      );
-    } else {
-      this.showAgentSessionContextMenu(element, anchor)?.catch(
-        onUnexpectedError,
-      );
-    }
+      if (isAgentSessionSection(element)) {
+        this.showAgentSessionSectionContextMenu(element, anchor)?.catch(
+          onUnexpectedError,
+        );
+      } else {
+        this.showAgentSessionContextMenu(element, anchor)?.catch(
+          onUnexpectedError,
+        );
+      }
+    });
   }
 
-  private async showAgentSessionSectionContextMenu(
+  private showAgentSessionSectionContextMenu(
     section: IAgentSessionSection,
     anchor: HTMLElement | IMouseEvent,
   ): Promise<void> {
-    const contextOverlay: Array<[string, boolean | string]> = [];
-    contextOverlay.push([
-      ChatContextKeys.agentSessionSection.key,
-      section.section,
-    ]);
+    return asPromise(() => {
+      const contextOverlay: Array<[string, boolean | string]> = [];
+      contextOverlay.push([
+        ChatContextKeys.agentSessionSection.key,
+        section.section,
+      ]);
 
-    const menu = this.menuService.createMenu(
-      MenuId.AgentSessionSectionContext,
-      this.contextKeyService.createOverlay(contextOverlay),
-    );
+      const menu = this.menuService.createMenu(
+        MenuId.AgentSessionSectionContext,
+        this.contextKeyService.createOverlay(contextOverlay),
+      );
 
-    this.contextMenuService.showContextMenu({
-      getActions: () =>
-        Separator.join(
-          ...menu
-            .getActions({ arg: section, shouldForwardArgs: true })
-            .map(([, actions]) => actions),
-        ),
-      getAnchor: () => anchor,
-      getActionsContext: () => this,
+      this.contextMenuService.showContextMenu({
+        getActions: () =>
+          Separator.join(
+            ...menu
+              .getActions({ arg: section, shouldForwardArgs: true })
+              .map(([, actions]) => actions),
+          ),
+        getAnchor: () => anchor,
+        getActionsContext: () => this,
+      });
+
+      menu.dispose();
     });
-
-    menu.dispose();
   }
 
-  private async showAgentSessionContextMenu(
+  private showAgentSessionContextMenu(
     session: IAgentSession,
     anchor: HTMLElement | IMouseEvent,
   ): Promise<void> {
-    this.chatSessionsService
-      .activateChatSessionItemProvider(session.providerType)
-      ?.catch(onUnexpectedError);
+    return asPromise(() => {
+      this.chatSessionsService
+        .activateChatSessionItemProvider(session.providerType)
+        ?.catch(onUnexpectedError);
 
-    const contextOverlay: Array<[string, boolean | string]> = [];
-    contextOverlay.push([
-      ChatContextKeys.isArchivedAgentSession.key,
-      session.isArchived(),
-    ]);
-    contextOverlay.push([
-      ChatContextKeys.isPinnedAgentSession.key,
-      session.isPinned(),
-    ]);
-    contextOverlay.push([
-      ChatContextKeys.isReadAgentSession.key,
-      session.isRead(),
-    ]);
-    contextOverlay.push([
-      ChatContextKeys.agentSessionType.key,
-      session.providerType,
-    ]);
-    contextOverlay.push([
-      ChatContextKeys.isAgentSessionChild.key,
-      isAgentSessionChild(session),
-    ]);
-    contextOverlay.push([
-      ChatContextKeys.agentSessionChildCanArchive.key,
-      session.canArchive === true,
-    ]);
-    contextOverlay.push([
-      ChatContextKeys.agentSessionPullRequest.key,
-      getAgentSessionPullRequestContextValue(session),
-    ]);
+      const contextOverlay: Array<[string, boolean | string]> = [];
+      contextOverlay.push([
+        ChatContextKeys.isArchivedAgentSession.key,
+        session.isArchived(),
+      ]);
+      contextOverlay.push([
+        ChatContextKeys.isPinnedAgentSession.key,
+        session.isPinned(),
+      ]);
+      contextOverlay.push([
+        ChatContextKeys.isReadAgentSession.key,
+        session.isRead(),
+      ]);
+      contextOverlay.push([
+        ChatContextKeys.agentSessionType.key,
+        session.providerType,
+      ]);
+      contextOverlay.push([
+        ChatContextKeys.isAgentSessionChild.key,
+        isAgentSessionChild(session),
+      ]);
+      contextOverlay.push([
+        ChatContextKeys.agentSessionChildCanArchive.key,
+        session.canArchive === true,
+      ]);
+      contextOverlay.push([
+        ChatContextKeys.agentSessionPullRequest.key,
+        getAgentSessionPullRequestContextValue(session),
+      ]);
 
-    const menu = this.menuService.createMenu(
-      isAgentSessionChild(session)
-        ? AgentSessionChatContextMenu
-        : MenuId.AgentSessionsContext,
-      this.contextKeyService.createOverlay(contextOverlay),
-    );
+      const menu = this.menuService.createMenu(
+        isAgentSessionChild(session)
+          ? AgentSessionChatContextMenu
+          : MenuId.AgentSessionsContext,
+        this.contextKeyService.createOverlay(contextOverlay),
+      );
 
-    const selection = (
-      this.sessionsList?.getSelection().filter(isAgentSession) ?? []
-    ).filter(
-      (candidate) =>
-        isAgentSessionChild(candidate) === isAgentSessionChild(session),
-    );
-    const marshalledContext: IMarshalledAgentSessionContext = {
-      session,
-      sessions:
-        selection.length > 1 && selection.includes(session)
-          ? selection
-          : [session],
-      showAutomationRuns: !this.options.filter.getExcludes().automation,
-      $mid: MarshalledId.AgentSessionContext,
-    };
+      const selection = (
+        this.sessionsList?.getSelection().filter(isAgentSession) ?? []
+      ).filter(
+        (candidate) =>
+          isAgentSessionChild(candidate) === isAgentSessionChild(session),
+      );
+      const marshalledContext: IMarshalledAgentSessionContext = {
+        session,
+        sessions:
+          selection.length > 1 && selection.includes(session)
+            ? selection
+            : [session],
+        showAutomationRuns: !this.options.filter.getExcludes().automation,
+        $mid: MarshalledId.AgentSessionContext,
+      };
 
-    this.contextMenuService.showContextMenu({
-      getActions: () =>
-        Separator.join(
-          ...menu
-            .getActions({ arg: marshalledContext, shouldForwardArgs: true })
-            .map(([, actions]) => actions),
-        ),
-      getAnchor: () => anchor,
-      getActionsContext: () => marshalledContext,
+      this.contextMenuService.showContextMenu({
+        getActions: () =>
+          Separator.join(
+            ...menu
+              .getActions({ arg: marshalledContext, shouldForwardArgs: true })
+              .map(([, actions]) => actions),
+          ),
+        getAnchor: () => anchor,
+        getActionsContext: () => marshalledContext,
+      });
+
+      menu.dispose();
     });
-
-    menu.dispose();
   }
 
   openFind(): void {

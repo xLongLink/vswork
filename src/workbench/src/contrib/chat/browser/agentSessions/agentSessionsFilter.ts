@@ -253,7 +253,9 @@ export class AgentSessionsFilter
     }
   }
 
-  private storeExcludes(excludes: IAgentSessionsFilterExcludes): void {
+  private readonly storeExcludes = (
+    excludes: IAgentSessionsFilterExcludes,
+  ): void => {
     this.excludes = excludes;
 
     // Set guard before storage operation to prevent our own listener from
@@ -273,7 +275,7 @@ export class AgentSessionsFilter
     } finally {
       this.isStoringExcludes = false;
     }
-  }
+  };
 
   private restoreSorting(): void {
     const storedSorting = this.storageService.get(
@@ -328,7 +330,9 @@ export class AgentSessionsFilter
     disposables: DisposableStore,
     menuId: MenuId,
   ): void {
-    const that = this;
+    const setSorting = (sorting: AgentSessionsSorting) =>
+      this.setSorting(sorting);
+    const { currentSorting } = this;
     disposables.add(
       registerAction2(
         class extends Action2 {
@@ -345,13 +349,13 @@ export class AgentSessionsFilter
                 order: 0,
               },
               toggled:
-                that.currentSorting === AgentSessionsSorting.Created
+                currentSorting === AgentSessionsSorting.Created
                   ? ContextKeyExpr.true()
                   : ContextKeyExpr.false(),
             });
           }
           run(): void {
-            that.setSorting(AgentSessionsSorting.Created);
+            setSorting(AgentSessionsSorting.Created);
           }
         },
       ),
@@ -373,13 +377,13 @@ export class AgentSessionsFilter
                 order: 1,
               },
               toggled:
-                that.currentSorting === AgentSessionsSorting.Updated
+                currentSorting === AgentSessionsSorting.Updated
                   ? ContextKeyExpr.true()
                   : ContextKeyExpr.false(),
             });
           }
           run(): void {
-            that.setSorting(AgentSessionsSorting.Updated);
+            setSorting(AgentSessionsSorting.Updated);
           }
         },
       ),
@@ -426,7 +430,7 @@ export class AgentSessionsFilter
       }
     }
 
-    const that = this;
+    const { getExcludes, storeExcludes } = this;
     let counter = 0;
     for (const provider of providers) {
       // Built-in providers keep their id; a remote agent host's or any other contributed type is named by its kind.
@@ -445,19 +449,19 @@ export class AgentSessionsFilter
                   group: "1_providers",
                   order: counter++,
                 },
-                toggled: that.excludes.providers.includes(provider.id)
+                toggled: getExcludes().providers.includes(provider.id)
                   ? ContextKeyExpr.false()
                   : ContextKeyExpr.true(),
               });
             }
             run(): void {
-              const providerExcludes = new Set(that.excludes.providers);
+              const providerExcludes = new Set(getExcludes().providers);
               if (!providerExcludes.delete(provider.id)) {
                 providerExcludes.add(provider.id);
               }
 
-              that.storeExcludes({
-                ...that.excludes,
+              storeExcludes({
+                ...getExcludes(),
                 providers: Array.from(providerExcludes),
               });
             }
@@ -499,7 +503,8 @@ export class AgentSessionsFilter
         order: 1000,
       }),
     );
-    const that = this;
+    const { worktreeActionIds, options } = this;
+    const { getExcludes, storeExcludes } = this;
     const selected = this.getSelectedWorktree();
     disposables.add(
       registerAction2(
@@ -519,7 +524,7 @@ export class AgentSessionsFilter
             });
           }
           run(): void {
-            that.storeExcludes(withWorktree(that.excludes, undefined));
+            storeExcludes(withWorktree(getExcludes(), undefined));
           }
         },
       ),
@@ -530,7 +535,7 @@ export class AgentSessionsFilter
           class extends Action2 {
             constructor() {
               super({
-                id: `agentSessions.filter.selectWorktree.${getOrSet(that.worktreeActionIds, option.key, that.worktreeActionIds.size)}.${menuId.id.toLowerCase()}`,
+                id: `agentSessions.filter.selectWorktree.${getOrSet(worktreeActionIds, option.key, worktreeActionIds.size)}.${menuId.id.toLowerCase()}`,
                 title: option.label,
                 menu: {
                   id: worktreesMenuId,
@@ -544,8 +549,8 @@ export class AgentSessionsFilter
               });
             }
             run(): void {
-              that.storeExcludes(withWorktree(that.excludes, option.key));
-              that.options.onDidPickWorktree?.(option.key);
+              storeExcludes(withWorktree(getExcludes(), option.key));
+              options.onDidPickWorktree?.(option.key);
             }
           },
         ),
@@ -576,7 +581,7 @@ export class AgentSessionsFilter
       },
     ];
 
-    const that = this;
+    const { getExcludes, storeExcludes } = this;
     let counter = 0;
     for (const state of states) {
       disposables.add(
@@ -591,19 +596,19 @@ export class AgentSessionsFilter
                   group: "2_states",
                   order: counter++,
                 },
-                toggled: that.excludes.states.includes(state.id)
+                toggled: getExcludes().states.includes(state.id)
                   ? ContextKeyExpr.false()
                   : ContextKeyExpr.true(),
               });
             }
             run(): void {
-              const stateExcludes = new Set(that.excludes.states);
+              const stateExcludes = new Set(getExcludes().states);
               if (!stateExcludes.delete(state.id)) {
                 stateExcludes.add(state.id);
               }
 
-              that.storeExcludes({
-                ...that.excludes,
+              storeExcludes({
+                ...getExcludes(),
                 states: Array.from(stateExcludes),
               });
             }
@@ -617,7 +622,7 @@ export class AgentSessionsFilter
     disposables: DisposableStore,
     menuId: MenuId,
   ): void {
-    const that = this;
+    const { getExcludes, storeExcludes } = this;
     disposables.add(
       registerAction2(
         class extends Action2 {
@@ -630,15 +635,15 @@ export class AgentSessionsFilter
                 group: "3_props",
                 order: 1000,
               },
-              toggled: that.excludes.archived
+              toggled: getExcludes().archived
                 ? ContextKeyExpr.false()
                 : ContextKeyExpr.true(),
             });
           }
           run(): void {
-            that.storeExcludes({
-              ...that.excludes,
-              archived: !that.excludes.archived,
+            storeExcludes({
+              ...getExcludes(),
+              archived: !getExcludes().archived,
             });
           }
         },
@@ -650,7 +655,7 @@ export class AgentSessionsFilter
     disposables: DisposableStore,
     menuId: MenuId,
   ): void {
-    const that = this;
+    const { getExcludes, storeExcludes } = this;
     disposables.add(
       registerAction2(
         class extends Action2 {
@@ -663,13 +668,13 @@ export class AgentSessionsFilter
                 group: "3_props",
                 order: 0,
               },
-              toggled: that.excludes.read
+              toggled: getExcludes().read
                 ? ContextKeyExpr.false()
                 : ContextKeyExpr.true(),
             });
           }
           run(): void {
-            that.storeExcludes({ ...that.excludes, read: !that.excludes.read });
+            storeExcludes({ ...getExcludes(), read: !getExcludes().read });
           }
         },
       ),
@@ -680,7 +685,7 @@ export class AgentSessionsFilter
     disposables: DisposableStore,
     menuId: MenuId,
   ): void {
-    const that = this;
+    const { getExcludes, storeExcludes } = this;
     disposables.add(
       registerAction2(
         class extends Action2 {
@@ -693,15 +698,15 @@ export class AgentSessionsFilter
                 group: "3_props",
                 order: 1,
               },
-              toggled: that.excludes.automation
+              toggled: getExcludes().automation
                 ? ContextKeyExpr.false()
                 : ContextKeyExpr.true(),
             });
           }
           run(): void {
-            that.storeExcludes({
-              ...that.excludes,
-              automation: !that.excludes.automation,
+            storeExcludes({
+              ...getExcludes(),
+              automation: !getExcludes().automation,
             });
           }
         },
@@ -713,7 +718,7 @@ export class AgentSessionsFilter
     disposables: DisposableStore,
     menuId: MenuId,
   ): void {
-    const that = this;
+    const reset = () => this.reset();
     disposables.add(
       registerAction2(
         class extends Action2 {
@@ -729,7 +734,7 @@ export class AgentSessionsFilter
             });
           }
           run(): void {
-            that.reset();
+            reset();
           }
         },
       ),
@@ -745,9 +750,7 @@ export class AgentSessionsFilter
     );
   }
 
-  getExcludes(): IAgentSessionsFilterExcludes {
-    return this.excludes;
-  }
+  readonly getExcludes = (): IAgentSessionsFilterExcludes => this.excludes;
 
   exclude(session: IAgentSession): boolean {
     // Local chats are not shown while a feature hides them, such as one that opens the chats in the chat part

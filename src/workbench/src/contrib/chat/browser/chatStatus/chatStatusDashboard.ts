@@ -1970,7 +1970,7 @@ export class ChatStatusDashboard extends DomWidget {
             renderState(getState());
             onStateChange();
           }
-          this.notificationService.error(error);
+          this.notificationService.error(error as Error | string);
         });
     };
     renderState(requestedState);
@@ -2064,7 +2064,7 @@ export class ChatStatusDashboard extends DomWidget {
             settingId,
           );
         if (!isObject(result)) {
-          result = Object.create(null);
+          result = Object.create(null) as Record<string, boolean>;
         }
 
         return this.configurationService.updateValue(settingId, {

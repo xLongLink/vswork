@@ -1371,7 +1371,8 @@ export class VoiceSessionController
                     if (Array.isArray(questions) && questions.length > 0) {
                       desc = questions
                         .map((q: Record<string, unknown>) => {
-                          const title = q.header || q.question;
+                          const title = (q.header || q.question) as
+                            string | undefined;
                           if (!title) {
                             return "";
                           }
@@ -1381,7 +1382,7 @@ export class VoiceSessionController
                               .map((o: Record<string, unknown>) => o.label)
                               .filter(Boolean);
                             if (labels.length > 0) {
-                              return `${title}: ${labels.join(", ")}`;
+                              return `${title}: ${labels.map(String).join(", ")}`;
                             }
                           }
                           return title;
@@ -5351,7 +5352,7 @@ export class VoiceSessionController
       if (!isCurrent()) {
         return false;
       }
-      let accepted = false;
+      let accepted: boolean;
       if (currentSession) {
         // There's an active chat widget — send to it
         accepted = await this._acceptVoiceInput(
@@ -9441,7 +9442,7 @@ export class VoiceSessionController
     }
 
     return {
-      questions: parameters.questions.map((rawQuestion) => {
+      questions: parameters.questions.map((rawQuestion: unknown) => {
         if (!isObject(rawQuestion)) {
           return { options: [], allowFreeformInput: true };
         }
@@ -9455,7 +9456,7 @@ export class VoiceSessionController
           hasOwn(rawQuestion, "options") &&
           Array.isArray(rawQuestion.options)
         ) {
-          for (const rawOption of rawQuestion.options) {
+          for (const rawOption of rawQuestion.options as unknown[]) {
             if (
               !isObject(rawOption) ||
               !hasOwn(rawOption, "label") ||

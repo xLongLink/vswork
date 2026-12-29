@@ -268,7 +268,7 @@ export class AgentSessionReadyContribution
       return;
     }
 
-    let hasPendingChanges = false;
+    let hasPendingChanges: boolean;
 
     if (session.providerType === AgentSessionProviders.Local) {
       // Local sessions track undecided edits via the editing service
@@ -318,7 +318,9 @@ export class AgentSessionReadyContribution
       // Cloud/remote sessions: rely on changes array from the session
       this._clearEntriesWatcher();
       const changeCount = Array.isArray(session.changes)
-        ? session.changes.filter((change) => !!change.originalUri).length
+        ? session.changes.filter(
+            (change: { originalUri?: URI }) => !!change.originalUri,
+          ).length
         : 0;
       hasPendingChanges = changeCount > 0;
 

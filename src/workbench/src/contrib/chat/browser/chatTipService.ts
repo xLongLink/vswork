@@ -644,7 +644,7 @@ export class ChatTipService extends Disposable implements IChatTipService {
       return [];
     }
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       this._logService.debug("#ChatTips dismissed:", parsed);
       if (!Array.isArray(parsed)) {
         return [];

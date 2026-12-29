@@ -70,7 +70,7 @@ export function getChatRequestLabel(
     raw =
       message.text ||
       (Array.isArray(message.parts)
-        ? message.parts.map((part) => part.text).join("")
+        ? message.parts.map((part: { text: string }) => part.text).join("")
         : "");
   }
   const text = typeof raw === "string" ? raw.replace(/\s+/g, " ").trim() : "";

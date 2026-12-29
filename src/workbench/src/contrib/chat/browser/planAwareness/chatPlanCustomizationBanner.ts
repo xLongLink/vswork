@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatPlanAwareness.css";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -213,7 +214,7 @@ class CustomizationBannerWidget extends Disposable implements IOverlayWidget {
           localize("planAwareness.fileBanner.dismiss", "Don't Show Again"),
           ThemeIcon.asClassName(Codicon.close),
           true,
-          async () => delegate.dismiss(),
+          () => asPromise(() => delegate.dismiss()),
         ),
       ),
       { icon: true, label: false },

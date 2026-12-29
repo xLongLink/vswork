@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -103,54 +104,57 @@ export class PromptToolsCodeLensProvider
     );
   }
 
-  async provideCodeLenses(
+  provideCodeLenses(
     model: ITextModel,
     _token: CancellationToken,
   ): Promise<undefined | CodeLensList> {
-    const promptType = getPromptsTypeForLanguageId(model.getLanguageId());
-    if (!promptType || promptType === PromptsType.instructions) {
-      // if the model is not a prompt, we don't provide any code actions
-      return undefined;
-    }
+    return asPromise(() => {
+      const promptType = getPromptsTypeForLanguageId(model.getLanguageId());
+      if (!promptType || promptType === PromptsType.instructions) {
+        // if the model is not a prompt, we don't provide any code actions
+        return undefined;
+      }
 
-    const promptAST = this.promptsService.getParsedPromptFile(model);
-    const header = promptAST.header;
-    if (!header) {
-      return undefined;
-    }
+      const promptAST = this.promptsService.getParsedPromptFile(model);
+      const header = promptAST.header;
+      if (!header) {
+        return undefined;
+      }
 
-    const target = getTarget(
-      promptType,
-      header,
-      this.customizationHarnessService.getActiveDescriptor().customAgentTarget,
-    );
-    if (!isVSCodeOrDefaultTarget(target) && target !== Target.GitHubCopilot) {
-      return undefined;
-    }
+      const target = getTarget(
+        promptType,
+        header,
+        this.customizationHarnessService.getActiveDescriptor()
+          .customAgentTarget,
+      );
+      if (!isVSCodeOrDefaultTarget(target) && target !== Target.GitHubCopilot) {
+        return undefined;
+      }
 
-    const toolsAttr = header.getAttribute(PromptHeaderAttributes.tools);
-    if (!toolsAttr) {
-      return undefined;
-    }
-    if (
-      toolsAttr.value.type !== "scalar" &&
-      toolsAttr.value.type !== "sequence"
-    ) {
-      return undefined;
-    }
+      const toolsAttr = header.getAttribute(PromptHeaderAttributes.tools);
+      if (!toolsAttr) {
+        return undefined;
+      }
+      if (
+        toolsAttr.value.type !== "scalar" &&
+        toolsAttr.value.type !== "sequence"
+      ) {
+        return undefined;
+      }
 
-    const codeLens: CodeLens = {
-      range: toolsAttr.range.collapseToStart(),
-      command: {
-        title: localize(
-          "configure-tools.capitalized.ellipsis",
-          "Configure Tools...",
-        ),
-        id: this.cmdId,
-        arguments: [model],
-      },
-    };
-    return { lenses: [codeLens] };
+      const codeLens: CodeLens = {
+        range: toolsAttr.range.collapseToStart(),
+        command: {
+          title: localize(
+            "configure-tools.capitalized.ellipsis",
+            "Configure Tools...",
+          ),
+          id: this.cmdId,
+          arguments: [model],
+        },
+      };
+      return { lenses: [codeLens] };
+    });
   }
 
   private async updateTools(model: ITextModel): Promise<void> {

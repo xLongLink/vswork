@@ -12,7 +12,7 @@ import {
 import { IListContextMenuEvent } from "@vswork/core/browser/ui/list/list.js";
 import { IPagedRenderer } from "@vswork/core/browser/ui/list/listPaging.js";
 import { Action, IAction, Separator } from "@vswork/core/common/actions.js";
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { asPromise, RunOnceScheduler } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -213,8 +213,10 @@ class ManagePluginAction extends Action {
     return this._actionViewItem;
   }
 
-  override async run(): Promise<void> {
-    this._actionViewItem?.showMenu(this.getActionGroups());
+  override run(): Promise<void> {
+    return asPromise(() => {
+      this._actionViewItem?.showMenu(this.getActionGroups());
+    });
   }
 }
 

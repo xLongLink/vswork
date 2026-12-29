@@ -534,9 +534,10 @@ export class ChatDebugEditor extends EditorPane {
   protected override setEditorVisible(visible: boolean): void {
     super.setEditorVisible(visible);
     if (visible) {
-      this.telemetryService.publicLog2<{}, ChatDebugPanelOpenedClassification>(
-        "chatDebugPanelOpened",
-      );
+      this.telemetryService.publicLog2<
+        Record<never, never>,
+        ChatDebugPanelOpenedClassification
+      >("chatDebugPanelOpened");
       // If debug logging is disabled, always reset to the home view
       if (!this._isDebugEnabled()) {
         this.endActiveSession();

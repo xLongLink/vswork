@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { localize } from "@vswork/core/nls.js";
@@ -181,8 +182,10 @@ export class AICustomizationManagementEditorInput
     return undefined;
   }
 
-  override async revert(): Promise<void> {
-    this.setDirty(false);
+  override revert(): Promise<void> {
+    return asPromise(() => {
+      this.setDirty(false);
+    });
   }
 
   setDirty(dirty: boolean): void {

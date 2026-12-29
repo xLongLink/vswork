@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/chatPlanAwareness.css";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -167,7 +168,7 @@ class ChatPlanCardWidget extends Disposable {
             localize("planAwareness.card.dismiss", "Don't Show Again"),
             ThemeIcon.asClassName(Codicon.bellSlash),
             true,
-            async () => delegate.dismiss(),
+            () => asPromise(() => delegate.dismiss()),
           ),
         ),
         this._register(
@@ -176,7 +177,7 @@ class ChatPlanCardWidget extends Disposable {
             localize("planAwareness.card.close", "Close"),
             ThemeIcon.asClassName(Codicon.close),
             true,
-            async () => delegate.close(),
+            () => asPromise(() => delegate.close()),
           ),
         ),
       ],

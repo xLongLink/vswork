@@ -307,7 +307,11 @@ suite("Chat customizations hover", () => {
     const links = Array.from(
       rendered.querySelectorAll<HTMLAnchorElement>("a"),
       (link) =>
-        JSON.parse(decodeURIComponent(link.dataset.href!.split("?")[1]))[0],
+        (
+          JSON.parse(decodeURIComponent(link.dataset.href!.split("?")[1])) as {
+            sessionResource: unknown;
+          }[]
+        )[0],
     ).filter((target) => typeof target === "object");
     assert.deepStrictEqual(
       {
@@ -526,7 +530,7 @@ suite("Chat customizations hover", () => {
           .split("?");
         return {
           command,
-          arguments: JSON.parse(decodeURIComponent(argumentsString)),
+          arguments: JSON.parse(decodeURIComponent(argumentsString)) as unknown,
         };
       },
     );
@@ -895,7 +899,7 @@ suite("Chat customizations hover", () => {
         footerLinks: ["Browse Additional", "Configure Chat Input Button..."],
         gearTooltip: "Configure Chat Input Button...",
         opened: [
-          ...Array(6).fill(
+          ...Array<string>(6).fill(
             `command:${AICustomizationManagementCommands.OpenEditor}`,
           ),
           "command:workbench.action.openSettings",
@@ -956,10 +960,11 @@ suite("Chat customizations hover", () => {
     const content = (await hover.getContent(CancellationToken.None))!;
     const rendered = store.add(renderMarkdown(content)).element;
     const attentionLinks = [...rendered.querySelectorAll("ul a")];
-    const targets = attentionLinks.map((link) =>
-      JSON.parse(
-        decodeURIComponent(link.getAttribute("data-href")!.split("?")[1]),
-      ),
+    const targets = attentionLinks.map(
+      (link) =>
+        JSON.parse(
+          decodeURIComponent(link.getAttribute("data-href")!.split("?")[1]),
+        ) as unknown,
     );
     assert.deepStrictEqual(
       {
@@ -1108,8 +1113,9 @@ suite("Chat customizations hover", () => {
         label: link.textContent?.replace(/\u00a0/g, " "),
         tooltip: link.title,
         commands: opened.map((href) => href.split("?")[0]),
-        arguments: opened.map((href) =>
-          JSON.parse(decodeURIComponent(href.split("?")[1])),
+        arguments: opened.map(
+          (href) =>
+            JSON.parse(decodeURIComponent(href.split("?")[1])) as unknown,
         ),
         trusted:
           typeof content.isTrusted === "object" &&

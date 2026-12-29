@@ -422,25 +422,27 @@ class FakeBundler {
       name: "Open Plugin",
     },
   ) {}
-  async bundle(
+  bundle(
     files: readonly ISyncableFile[],
     mcpServers: readonly ISyncableMcpServer[] = [],
   ) {
-    this.received.push([...files]);
-    this.receivedMcp.push([...mcpServers]);
-    if (!this._result) {
-      return undefined;
-    }
-    return {
-      ref: {
-        type: CustomizationType.Plugin,
-        id: this._result.uri,
-        uri: this._result.uri as never,
-        name: this._result.name,
-        enablement: globalEnablement(true),
-      },
-      paths: [],
-    };
+    return asPromise(() => {
+      this.received.push([...files]);
+      this.receivedMcp.push([...mcpServers]);
+      if (!this._result) {
+        return undefined;
+      }
+      return {
+        ref: {
+          type: CustomizationType.Plugin,
+          id: this._result.uri,
+          uri: this._result.uri as never,
+          name: this._result.name,
+          enablement: globalEnablement(true),
+        },
+        paths: [],
+      };
+    });
   }
 }
 

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -304,12 +305,13 @@ export class PromptsDebugContribution
     this._register(
       chatDebugService.registerProvider({
         provideChatDebugLog: () => Promise.resolve(undefined),
-        resolveChatDebugLogEvent: async (eventId) => {
-          return (
-            this._resolveDiscoveryEvent(eventId) ??
-            this._resolveCustomizationEvent(eventId)
-          );
-        },
+        resolveChatDebugLogEvent: (eventId) =>
+          asPromise(() => {
+            return (
+              this._resolveDiscoveryEvent(eventId) ??
+              this._resolveCustomizationEvent(eventId)
+            );
+          }),
       }),
     );
   }

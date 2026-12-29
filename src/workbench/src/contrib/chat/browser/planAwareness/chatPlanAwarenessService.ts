@@ -136,8 +136,8 @@ export const CLOSE_PLAN_MOMENT_COMMAND_ID = "_chat.planAwareness.closeMoment";
 export const FOCUS_PLAN_MOMENT_COMMAND_ID =
   "workbench.action.chat.planAwareness.focusMoment";
 
-export namespace ChatPlanAwarenessContextKeys {
-  export const searchFallback = new RawContextKey<boolean>(
+export const ChatPlanAwarenessContextKeys = {
+  searchFallback: new RawContextKey<boolean>(
     "chatPlanAwarenessSearchFallback",
     false,
     {
@@ -147,30 +147,22 @@ export namespace ChatPlanAwarenessContextKeys {
         "True when Search and Quick Open offer to ask Copilot when they find nothing.",
       ),
     },
-  );
-  export const momentVisible = new RawContextKey<boolean>(
-    "chatPlanMomentVisible",
-    false,
-    {
-      type: "boolean",
-      description: localize(
-        "chatPlanMomentVisible",
-        "True when a Copilot plan suggestion card is shown.",
-      ),
-    },
-  );
-  export const momentFocused = new RawContextKey<boolean>(
-    "chatPlanMomentFocused",
-    false,
-    {
-      type: "boolean",
-      description: localize(
-        "chatPlanMomentFocused",
-        "True when the Copilot plan suggestion card has focus.",
-      ),
-    },
-  );
-}
+  ),
+  momentVisible: new RawContextKey<boolean>("chatPlanMomentVisible", false, {
+    type: "boolean",
+    description: localize(
+      "chatPlanMomentVisible",
+      "True when a Copilot plan suggestion card is shown.",
+    ),
+  }),
+  momentFocused: new RawContextKey<boolean>("chatPlanMomentFocused", false, {
+    type: "boolean",
+    description: localize(
+      "chatPlanMomentFocused",
+      "True when the Copilot plan suggestion card has focus.",
+    ),
+  }),
+} as const;
 
 export const enum PlanNudgeAction {
   Shown = "shown",

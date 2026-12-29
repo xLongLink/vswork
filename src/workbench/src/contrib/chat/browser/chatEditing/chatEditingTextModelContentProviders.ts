@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { ITextModel } from "@vswork/editor/common/model.js";
@@ -36,32 +37,37 @@ export class ChatEditingTextModelContentProvider implements ITextModelContentPro
   }
 
   constructor(
-    private readonly _chatEditingService: IChatEditingService,
+    private readonly _chatEditingService: Pick<
+      IChatEditingService,
+      "getEditingSession"
+    >,
     @IModelService private readonly _modelService: IModelService,
   ) {}
 
-  async provideTextContent(resource: URI): Promise<ITextModel | null> {
-    const existing = this._modelService.getModel(resource);
-    if (existing && !existing.isDisposed()) {
-      return existing;
-    }
+  provideTextContent(resource: URI): Promise<ITextModel | null> {
+    return asPromise(() => {
+      const existing = this._modelService.getModel(resource);
+      if (existing && !existing.isDisposed()) {
+        return existing;
+      }
 
-    const data: ChatEditingTextModelContentQueryData = JSON.parse(
-      resource.query,
-    );
+      const data = JSON.parse(
+        resource.query,
+      ) as ChatEditingTextModelContentQueryData;
 
-    const session = this._chatEditingService.getEditingSession(
-      URI.revive(data.chatSessionResource),
-    );
+      const session = this._chatEditingService.getEditingSession(
+        URI.revive(data.chatSessionResource),
+      );
 
-    const entry = session?.entries
-      .get()
-      .find((candidate) => candidate.entryId === data.documentId);
-    if (!entry) {
-      return null;
-    }
+      const entry = session?.entries
+        .get()
+        .find((candidate) => candidate.entryId === data.documentId);
+      if (!entry) {
+        return null;
+      }
 
-    return this._modelService.getModel(entry.originalURI);
+      return this._modelService.getModel(entry.originalURI);
+    });
   }
 }
 
@@ -109,7 +115,7 @@ export class ChatEditingSnapshotTextModelContentProvider implements ITextModelCo
 
     let data: Partial<ChatEditingSnapshotTextModelContentQueryData>;
     try {
-      data = JSON.parse(resource.query);
+      data = JSON.parse(resource.query) as typeof data;
     } catch {
       return undefined;
     }
@@ -131,7 +137,10 @@ export class ChatEditingSnapshotTextModelContentProvider implements ITextModelCo
   }
 
   constructor(
-    private readonly _chatEditingService: IChatEditingService,
+    private readonly _chatEditingService: Pick<
+      IChatEditingService,
+      "getEditingSession"
+    >,
     @IModelService private readonly _modelService: IModelService,
   ) {}
 
@@ -141,9 +150,9 @@ export class ChatEditingSnapshotTextModelContentProvider implements ITextModelCo
       return existing;
     }
 
-    const data: ChatEditingSnapshotTextModelContentQueryData = JSON.parse(
+    const data = JSON.parse(
       resource.query,
-    );
+    ) as ChatEditingSnapshotTextModelContentQueryData;
     const session = this._chatEditingService.getEditingSession(
       URI.revive(data.session),
     );

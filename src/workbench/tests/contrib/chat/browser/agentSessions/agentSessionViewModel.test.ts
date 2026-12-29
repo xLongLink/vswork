@@ -1604,7 +1604,6 @@ suite("AgentSessions", () => {
 
     test("should accumulate providers when resolve is called with different provider types", async () => {
       return runWithFakedTimers({}, async () => {
-        let resolveCount = 0;
         const resolvedProviders: (string | undefined)[] = [];
         let _items1: IChatSessionItem[] = [];
         let _items2: IChatSessionItem[] = [];
@@ -1613,7 +1612,6 @@ suite("AgentSessions", () => {
           onDidChangeChatSessionItems: Event.None,
           refresh: () =>
             asPromise(() => {
-              resolveCount++;
               resolvedProviders.push("type-1");
               _items1 = [makeSimpleSessionItem("session-1")];
             }),
@@ -1626,7 +1624,6 @@ suite("AgentSessions", () => {
           onDidChangeChatSessionItems: Event.None,
           refresh: () =>
             asPromise(() => {
-              resolveCount++;
               resolvedProviders.push("type-2");
               _items2 = [
                 {
@@ -1869,7 +1866,7 @@ suite("AgentSessions", () => {
           .filter(isIMenuItem)
           .map(
             (item) =>
-              `${item.command.title}${(item.command.toggled as ContextKeyExpression).serialize() === "true" ? " (checked)" : ""}`,
+              `${typeof item.command.title === "string" ? item.command.title : item.command.title.value}${(item.command.toggled as ContextKeyExpression).serialize() === "true" ? " (checked)" : ""}`,
           );
       const shown = () =>
         [main, first, second]

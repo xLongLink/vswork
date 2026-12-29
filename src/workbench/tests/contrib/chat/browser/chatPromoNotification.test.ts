@@ -217,9 +217,13 @@ suite("ChatPromoNotificationContribution", () => {
 
     const notification = notifService.getNotification();
     assert.ok(notification, "Expected a notification to be shown");
-    assert.ok(notification.message.toString().includes("20% off"));
     assert.ok(
-      notification.description?.toString().includes("2026"),
+      typeof notification.message === "string" &&
+        notification.message.includes("20% off"),
+    );
+    assert.ok(
+      typeof notification.description === "string" &&
+        notification.description.includes("2026"),
       "Expected the end date to be rendered",
     );
     assertPromoAction(notification, "copilot:gpt-5.5", "Try GPT-5.5");
@@ -622,7 +626,7 @@ suite("ChatPromoNotificationContribution", () => {
       StorageScope.APPLICATION,
     );
     assert.ok(stored);
-    const parsed = JSON.parse(stored);
+    const parsed: unknown = JSON.parse(stored);
     assert.ok(Array.isArray(parsed));
     assert.ok(parsed.includes("promo-2"));
   });
@@ -783,7 +787,10 @@ suite("ChatPromoNotificationContribution", () => {
     const notification = notifService.getNotification();
     assert.ok(notification);
     // Should show the first promo, not the second
-    assert.ok(notification.message.toString().includes("First promo"));
+    assert.ok(
+      typeof notification.message === "string" &&
+        notification.message.includes("First promo"),
+    );
   });
 
   test("shows a scoped promo per harness", () => {
@@ -851,17 +858,26 @@ suite("ChatPromoNotificationContribution", () => {
     // Each session only sees the promo for the model that belongs to it.
     const local = notifService.getNotificationForSession("local");
     assert.ok(local, "Expected a local promo");
-    assert.ok(local.message.toString().includes("Local promo"));
+    assert.ok(
+      typeof local.message === "string" &&
+        local.message.includes("Local promo"),
+    );
     assertPromoAction(local, "local:gpt-5.5", "Try GPT-5.5");
 
     const copilot = notifService.getNotificationForSession("copilotcli");
     assert.ok(copilot, "Expected a Copilot promo");
-    assert.ok(copilot.message.toString().includes("Copilot promo"));
+    assert.ok(
+      typeof copilot.message === "string" &&
+        copilot.message.includes("Copilot promo"),
+    );
     assertPromoAction(copilot, "copilot:claude", "Try Claude");
 
     const codex = notifService.getNotificationForSession("openai-codex");
     assert.ok(codex, "Expected a Codex promo");
-    assert.ok(codex.message.toString().includes("Codex promo"));
+    assert.ok(
+      typeof codex.message === "string" &&
+        codex.message.includes("Codex promo"),
+    );
     assertPromoAction(codex, "codex:o4", "Try o4");
   });
 
@@ -963,7 +979,7 @@ suite("ChatPromoNotificationContribution", () => {
 
     // Both notifications carry the same promo id, so dismissing one removes both.
     assert.strictEqual(notifService.getAllNotifications().length, 0);
-    const stored = JSON.parse(
+    const stored: unknown = JSON.parse(
       storageService.get("chat.dismissedPromoIds", StorageScope.APPLICATION) ??
         "[]",
     );

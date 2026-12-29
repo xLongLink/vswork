@@ -8,7 +8,7 @@ import {
   WorkbenchActionExecutedClassification,
   WorkbenchActionExecutedEvent,
 } from "@vswork/core/common/actions.js";
-import { raceTimeout, timeout } from "@vswork/core/common/async.js";
+import { asPromise, raceTimeout, timeout } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
@@ -1178,7 +1178,7 @@ export class SetupAgent extends Disposable implements IChatAgentImplementation {
     try {
       await chatService.activateDefaultAgent(this.location);
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error as Error | string);
     }
   }
 
@@ -1530,68 +1530,71 @@ export class ChatCodeActionsProvider {
 
   constructor(@IMarkerService private readonly markerService: IMarkerService) {}
 
-  async provideCodeActions(
+  provideCodeActions(
     model: ITextModel,
     range: Range | Selection,
   ): Promise<CodeActionList | undefined> {
-    const actions: CodeAction[] = [];
+    return asPromise(() => {
+      const actions: CodeAction[] = [];
 
-    // "Generate" if the line is whitespace only
-    // "Modify" if there is a selection
-    let generateOrModifyTitle: string | undefined;
-    let generateOrModifyCommand: Command | undefined;
-    if (range.isEmpty()) {
-      const textAtLine = model.getLineContent(range.startLineNumber);
-      if (/^\s*$/.test(textAtLine)) {
-        generateOrModifyTitle = localize("generate", "Generate");
-        generateOrModifyCommand = AICodeActionsHelper.generate(range);
+      // "Generate" if the line is whitespace only
+      // "Modify" if there is a selection
+      let generateOrModifyTitle: string | undefined;
+      let generateOrModifyCommand: Command | undefined;
+      if (range.isEmpty()) {
+        const textAtLine = model.getLineContent(range.startLineNumber);
+        if (/^\s*$/.test(textAtLine)) {
+          generateOrModifyTitle = localize("generate", "Generate");
+          generateOrModifyCommand = AICodeActionsHelper.generate(range);
+        }
+      } else {
+        const textInSelection = model.getValueInRange(range);
+        if (!/^\s*$/.test(textInSelection)) {
+          generateOrModifyTitle = localize("modify", "Modify");
+          generateOrModifyCommand = AICodeActionsHelper.modify(range);
+        }
       }
-    } else {
-      const textInSelection = model.getValueInRange(range);
-      if (!/^\s*$/.test(textInSelection)) {
-        generateOrModifyTitle = localize("modify", "Modify");
-        generateOrModifyCommand = AICodeActionsHelper.modify(range);
+
+      if (generateOrModifyTitle && generateOrModifyCommand) {
+        actions.push({
+          kind: CodeActionKind.RefactorRewrite.append("copilot").value,
+          isAI: true,
+          title: generateOrModifyTitle,
+          command: generateOrModifyCommand,
+        });
       }
-    }
 
-    if (generateOrModifyTitle && generateOrModifyCommand) {
-      actions.push({
-        kind: CodeActionKind.RefactorRewrite.append("copilot").value,
-        isAI: true,
-        title: generateOrModifyTitle,
-        command: generateOrModifyCommand,
-      });
-    }
+      const markers = AICodeActionsHelper.warningOrErrorMarkersAtRange(
+        this.markerService,
+        model.uri,
+        range,
+      );
+      if (markers.length > 0) {
+        // "Fix" if there are diagnostics in the range
+        actions.push({
+          kind: CodeActionKind.QuickFix.append("copilot").value,
+          isAI: true,
+          diagnostics: markers,
+          title: localize("fix", "Fix"),
+          command: AICodeActionsHelper.fixMarkers(markers, range),
+        });
 
-    const markers = AICodeActionsHelper.warningOrErrorMarkersAtRange(
-      this.markerService,
-      model.uri,
-      range,
-    );
-    if (markers.length > 0) {
-      // "Fix" if there are diagnostics in the range
-      actions.push({
-        kind: CodeActionKind.QuickFix.append("copilot").value,
-        isAI: true,
-        diagnostics: markers,
-        title: localize("fix", "Fix"),
-        command: AICodeActionsHelper.fixMarkers(markers, range),
-      });
+        // "Explain" if there are diagnostics in the range
+        actions.push({
+          kind: CodeActionKind.QuickFix.append("explain").append("copilot")
+            .value,
+          isAI: true,
+          diagnostics: markers,
+          title: localize("explain", "Explain"),
+          command: AICodeActionsHelper.explainMarkers(markers),
+        });
+      }
 
-      // "Explain" if there are diagnostics in the range
-      actions.push({
-        kind: CodeActionKind.QuickFix.append("explain").append("copilot").value,
-        isAI: true,
-        diagnostics: markers,
-        title: localize("explain", "Explain"),
-        command: AICodeActionsHelper.explainMarkers(markers),
-      });
-    }
-
-    return {
-      actions,
-      dispose() {},
-    };
+      return {
+        actions,
+        dispose() {},
+      };
+    });
   }
 }
 

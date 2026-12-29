@@ -647,7 +647,7 @@ export class AgentSessionRenderer
       }
     }
 
-    let hasAgentSessionChanges = false;
+    let hasAgentSessionChanges: boolean;
     if (
       session.element.providerType === AgentSessionProviders.Background ||
       session.element.providerType === AgentSessionProviders.Cloud

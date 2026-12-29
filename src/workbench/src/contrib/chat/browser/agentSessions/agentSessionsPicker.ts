@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -144,87 +145,89 @@ export class AgentSessionsPicker {
     private readonly configurationService: IConfigurationService,
   ) {}
 
-  async pickAgentSession(): Promise<void> {
-    const disposables = new DisposableStore();
-    const picker = disposables.add(
-      this.quickInputService.createQuickPick<ISessionPickItem>({
-        useSeparators: true,
-      }),
-    );
-    const filter = disposables.add(
-      this.instantiationService.createInstance(AgentSessionsFilter, {}),
-    );
+  pickAgentSession(): Promise<void> {
+    return asPromise(() => {
+      const disposables = new DisposableStore();
+      const picker = disposables.add(
+        this.quickInputService.createQuickPick<ISessionPickItem>({
+          useSeparators: true,
+        }),
+      );
+      const filter = disposables.add(
+        this.instantiationService.createInstance(AgentSessionsFilter, {}),
+      );
 
-    picker.anchor = this.anchor;
-    picker.items = this.createPickerItems(filter);
-    picker.canAcceptInBackground = true;
-    picker.placeholder = localize(
-      "chatAgentPickerPlaceholder",
-      "Search agent sessions by name",
-    );
+      picker.anchor = this.anchor;
+      picker.items = this.createPickerItems(filter);
+      picker.canAcceptInBackground = true;
+      picker.placeholder = localize(
+        "chatAgentPickerPlaceholder",
+        "Search agent sessions by name",
+      );
 
-    disposables.add(
-      picker.onDidAccept((e) => {
-        const pick = picker.selectedItems[0];
-        if (pick) {
-          const openOptions: ISessionOpenOptions = {
-            sideBySide: e.inBackground,
-            editorOptions: {
-              preserveFocus: e.inBackground,
-              pinned: e.inBackground,
-            },
-          };
+      disposables.add(
+        picker.onDidAccept((e) => {
+          const pick = picker.selectedItems[0];
+          if (pick) {
+            const openOptions: ISessionOpenOptions = {
+              sideBySide: e.inBackground,
+              editorOptions: {
+                preserveFocus: e.inBackground,
+                pinned: e.inBackground,
+              },
+            };
 
-          if (this.options?.overrideSessionOpen) {
-            this.options
-              .overrideSessionOpen(pick.session, openOptions)
-              ?.catch(onUnexpectedError);
-          } else {
-            this.instantiationService
-              .invokeFunction(openSession, pick.session, openOptions)
-              ?.catch(onUnexpectedError);
+            if (this.options?.overrideSessionOpen) {
+              this.options
+                .overrideSessionOpen(pick.session, openOptions)
+                ?.catch(onUnexpectedError);
+            } else {
+              this.instantiationService
+                .invokeFunction(openSession, pick.session, openOptions)
+                ?.catch(onUnexpectedError);
+            }
           }
-        }
 
-        if (!e.inBackground) {
-          picker.hide();
-        }
-      }),
-    );
+          if (!e.inBackground) {
+            picker.hide();
+          }
+        }),
+      );
 
-    disposables.add(
-      picker.onDidTriggerItemButton(async (e) => {
-        const session = e.item.session;
+      disposables.add(
+        picker.onDidTriggerItemButton(async (e) => {
+          const session = e.item.session;
 
-        let reopenResolved: boolean = false;
-        if (e.button === renameButton) {
-          reopenResolved = true;
-          await this.commandService.executeCommand(
-            AGENT_SESSION_RENAME_ACTION_ID,
-            session,
-          );
-        } else if (e.button === deleteButton) {
-          reopenResolved = true;
-          await this.commandService.executeCommand(
-            AGENT_SESSION_DELETE_ACTION_ID,
-            session,
-          );
-        } else {
-          const newArchivedState = !session.isArchived();
-          session.setArchived(newArchivedState);
-        }
+          let reopenResolved: boolean = false;
+          if (e.button === renameButton) {
+            reopenResolved = true;
+            await this.commandService.executeCommand(
+              AGENT_SESSION_RENAME_ACTION_ID,
+              session,
+            );
+          } else if (e.button === deleteButton) {
+            reopenResolved = true;
+            await this.commandService.executeCommand(
+              AGENT_SESSION_DELETE_ACTION_ID,
+              session,
+            );
+          } else {
+            const newArchivedState = !session.isArchived();
+            session.setArchived(newArchivedState);
+          }
 
-        if (reopenResolved) {
-          await this.agentSessionsService.model.resolve(session.providerType);
-          this.pickAgentSession()?.catch(onUnexpectedError);
-        } else {
-          picker.items = this.createPickerItems(filter);
-        }
-      }),
-    );
+          if (reopenResolved) {
+            await this.agentSessionsService.model.resolve(session.providerType);
+            this.pickAgentSession()?.catch(onUnexpectedError);
+          } else {
+            picker.items = this.createPickerItems(filter);
+          }
+        }),
+      );
 
-    disposables.add(picker.onDidHide(() => disposables.dispose()));
-    picker.show();
+      disposables.add(picker.onDidHide(() => disposables.dispose()));
+      picker.show();
+    });
   }
 
   private createPickerItems(

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellation } from "@vswork/core/common/async.js";
+import { asPromise, raceCancellation } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -203,7 +203,7 @@ export class ChatSetupController extends Disposable {
 
     this.context.suspend(); // reduces flicker
 
-    let success: ChatSetupResultValue = false;
+    let success: ChatSetupResultValue;
     try {
       let entitlement: ChatEntitlement | undefined;
 
@@ -446,7 +446,7 @@ export class ChatSetupController extends Disposable {
       await this.doInstall();
     } catch (e) {
       this.logService.error(`[chat setup] install: error ${error}`);
-      error = e;
+      error = e as Error;
     }
 
     if (error) {
@@ -603,29 +603,30 @@ export class ChatSetupController extends Disposable {
           ),
           ignoreFocusLost: true,
           value: invalidUri,
-          validateInput: async (value) => {
-            const parsed = parseGheInstanceInput(value);
-            if (parsed.kind === GheParseResultKind.SingleWord) {
-              return {
-                content: localize(
-                  "willResolveTo",
-                  "Will resolve to {0}",
-                  parsed.resolvedUri,
-                ),
-                severity: Severity.Info,
-              };
-            }
-            if (parsed.kind === GheParseResultKind.Invalid) {
-              return {
-                content: localize(
-                  "invalidEnterpriseInstance2",
-                  "Enter a GHE.com instance name or HTTPS URL.",
-                ),
-                severity: Severity.Error,
-              };
-            }
-            return undefined;
-          },
+          validateInput: (value) =>
+            asPromise(() => {
+              const parsed = parseGheInstanceInput(value);
+              if (parsed.kind === GheParseResultKind.SingleWord) {
+                return {
+                  content: localize(
+                    "willResolveTo",
+                    "Will resolve to {0}",
+                    parsed.resolvedUri,
+                  ),
+                  severity: Severity.Info,
+                };
+              }
+              if (parsed.kind === GheParseResultKind.Invalid) {
+                return {
+                  content: localize(
+                    "invalidEnterpriseInstance2",
+                    "Enter a GHE.com instance name or HTTPS URL.",
+                  ),
+                  severity: Severity.Error,
+                };
+              }
+              return undefined;
+            }),
         },
         cancellationToken,
       );

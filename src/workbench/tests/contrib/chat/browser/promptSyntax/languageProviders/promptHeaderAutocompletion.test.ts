@@ -70,7 +70,7 @@ suite("PromptHeaderAutocompletion", () => {
   let copilotSkillInventory: ICustomizationItem[];
   let otherCopilotSkillInventory: ICustomizationItem[];
 
-  setup(async () => {
+  setup(() => {
     activeTarget = Target.Undefined;
     copilotToolInventory = [];
     otherCopilotToolInventory = [];

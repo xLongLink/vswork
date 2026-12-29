@@ -344,7 +344,7 @@ suite("ChatSpeechToTextService", () => {
     service._activeBackend = "nemo";
     service._finalizedText = "streamed transcript";
     service._deltaText = "";
-    service._logService = { warn: (message) => warnings.push(message) };
+    service._logService = { warn: (message: string) => warnings.push(message) };
     service._localTranscription = {
       stop: () => stop.p,
       cancel: () =>
@@ -390,7 +390,7 @@ suite("ChatSpeechToTextService", () => {
     service._maiReceivedFinal = false;
     service._finalizedText = "streamed transcript";
     service._deltaText = "";
-    service._logService = { warn: (message) => warnings.push(message) };
+    service._logService = { warn: (message: string) => warnings.push(message) };
     service._transcriptionClient = {
       sendPttEnd: (turnId) => sentTurns.push(turnId),
     };
@@ -437,7 +437,7 @@ suite("ChatSpeechToTextService", () => {
     service._prepareStartMs = 0;
     service._localSessionDisposables = new DisposableStore();
     service._maiSessionDisposables = new DisposableStore();
-    service._logService = { warn: (message) => warnings.push(message) };
+    service._logService = { warn: (message: string) => warnings.push(message) };
     service._stopCapture = () => {};
     service._setPreparingModel = () => {};
     service._completeDownloadNotification = () => {};
@@ -1438,15 +1438,16 @@ suite("ChatSpeechToTextService", () => {
     };
     service._languageModelsService = {
       selectLanguageModels: () => Promise.resolve(["test-model"]),
-      sendChatRequest: async () => ({
-        stream: (async function* () {
-          await new Promise((resolve) => {
-            setTimeout(resolve, 2000);
-          });
-          yield { type: "text", value: "hello" } as const;
-        })(),
-        result: Promise.resolve(undefined),
-      }),
+      sendChatRequest: () =>
+        Promise.resolve({
+          stream: (async function* () {
+            await new Promise((resolve) => {
+              setTimeout(resolve, 2000);
+            });
+            yield { type: "text", value: "hello" } as const;
+          })(),
+          result: Promise.resolve(undefined),
+        }),
     };
     service._chatUtilityModelService = store.add(
       new ChatUtilityModelService(
@@ -1584,7 +1585,10 @@ suite("ChatSpeechToTextService", () => {
             requestConfigurations.push(options.configuration);
             return {
               stream: (async function* () {
-                yield { type: "text", value: "cleaned transcript" } as const;
+                yield Promise.resolve({
+                  type: "text",
+                  value: "cleaned transcript",
+                } as const);
               })(),
               result: Promise.resolve(undefined),
             };

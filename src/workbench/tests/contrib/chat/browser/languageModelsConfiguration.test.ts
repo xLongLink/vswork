@@ -145,7 +145,7 @@ suite("LanguageModelsConfiguration", () => {
 
     assert.deepStrictEqual(
       {
-        prototype: Object.getPrototypeOf(group),
+        prototype: Object.getPrototypeOf(group) as unknown,
         hasOwnProto: Object.hasOwn(group, "__proto__"),
         protoVendor: group.__proto__.vendor,
         vendor: group.vendor,

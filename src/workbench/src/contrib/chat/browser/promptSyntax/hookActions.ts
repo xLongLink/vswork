@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { ParseError, parse as parseJSONC } from "@vswork/core/common/json.js";
 import { setProperty, applyEdits } from "@vswork/core/common/jsonEdit.js";
 import { FormattingOptions } from "@vswork/core/common/jsonFormatter.js";
@@ -502,31 +503,32 @@ async function pickNewHookFileName(
       labelService.getUriLabel(folder),
     ),
     value: defaultName,
-    validateInput: async (value) => {
-      const fileName = toHookFileName(value);
-      if (!fileName) {
-        return localize("newHook.name.empty", "Enter a file name.");
-      }
-      if (INVALID_FILE_NAME_CHARACTERS.test(fileName)) {
-        return localize(
-          "newHook.name.invalid",
-          "The file name can't contain any of these characters: / \\ : * ? \" < > |",
-        );
-      }
-      if (
-        existingFiles.some(
-          (resource) =>
-            basename(resource).toLowerCase() === fileName.toLowerCase(),
-        )
-      ) {
-        return localize(
-          "newHook.name.exists",
-          "A hook file named {0} already exists.",
-          fileName,
-        );
-      }
-      return undefined;
-    },
+    validateInput: (value) =>
+      asPromise(() => {
+        const fileName = toHookFileName(value);
+        if (!fileName) {
+          return localize("newHook.name.empty", "Enter a file name.");
+        }
+        if (INVALID_FILE_NAME_CHARACTERS.test(fileName)) {
+          return localize(
+            "newHook.name.invalid",
+            "The file name can't contain any of these characters: / \\ : * ? \" < > |",
+          );
+        }
+        if (
+          existingFiles.some(
+            (resource) =>
+              basename(resource).toLowerCase() === fileName.toLowerCase(),
+          )
+        ) {
+          return localize(
+            "newHook.name.exists",
+            "A hook file named {0} already exists.",
+            fileName,
+          );
+        }
+        return undefined;
+      }),
   });
   const fileName = name === undefined ? undefined : toHookFileName(name);
   return fileName ? joinPath(folder, fileName) : undefined;

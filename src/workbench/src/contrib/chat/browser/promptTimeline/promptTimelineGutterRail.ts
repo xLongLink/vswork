@@ -787,7 +787,7 @@ export class PromptTimelineGutterRail
       }
       return;
     }
-    let nextIndex = currentIndex;
+    let nextIndex: number;
     switch (event.keyCode) {
       case KeyCode.DownArrow:
         nextIndex = Math.min(this._rows.length - 1, currentIndex + 1);
