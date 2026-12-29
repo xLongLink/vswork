@@ -455,7 +455,7 @@ export class WorkbenchList<T> extends List<T> {
     user: string,
     container: HTMLElement,
     delegate: IListVirtualDelegate<T>,
-    renderers: IListRenderer<T, any>[],
+    renderers: IListRenderer<T, unknown>[],
     options: IWorkbenchListOptions<T>,
     @IContextKeyService contextKeyService: IContextKeyService,
     @IListService listService: IListService,
@@ -638,7 +638,7 @@ export class WorkbenchPagedList<T> extends PagedList<T> {
     user: string,
     container: HTMLElement,
     delegate: IListVirtualDelegate<number>,
-    renderers: IPagedRenderer<T, any>[],
+    renderers: IPagedRenderer<T, unknown>[],
     options: IWorkbenchPagedListOptions<T>,
     @IContextKeyService contextKeyService: IContextKeyService,
     @IListService listService: IListService,
@@ -801,8 +801,8 @@ export class WorkbenchTable<TRow> extends Table<TRow> {
     user: string,
     container: HTMLElement,
     delegate: ITableVirtualDelegate<TRow>,
-    columns: ITableColumn<TRow, any>[],
-    renderers: ITableRenderer<TRow, any>[],
+    columns: ITableColumn<TRow, unknown>[],
+    renderers: ITableRenderer<TRow, unknown>[],
     options: IWorkbenchTableOptions<TRow>,
     @IContextKeyService contextKeyService: IContextKeyService,
     @IListService listService: IListService,
@@ -1051,7 +1051,7 @@ abstract class ResourceNavigator<T> extends Disposable {
     }
   }
 
-  private onSelectionFromKeyboard(event: ITreeEvent<any>): void {
+  private onSelectionFromKeyboard(event: ITreeEvent<unknown>): void {
     if (event.elements.length !== 1) {
       return;
     }
@@ -1250,7 +1250,7 @@ export class WorkbenchObjectTree<
   T extends NonNullable<any>,
   TFilterData = void,
 > extends ObjectTree<T, TFilterData> {
-  private internals: WorkbenchTreeInternals<any, T, TFilterData>;
+  private internals: WorkbenchTreeInternals<unknown, T, TFilterData>;
   get contextKeyService(): IContextKeyService {
     return this.internals.contextKeyService;
   }
@@ -1265,7 +1265,7 @@ export class WorkbenchObjectTree<
     user: string,
     container: HTMLElement,
     delegate: IListVirtualDelegate<T>,
-    renderers: ITreeRenderer<T, TFilterData, any>[],
+    renderers: ITreeRenderer<T, TFilterData, unknown>[],
     options: IWorkbenchObjectTreeOptions<T, TFilterData>,
     @IInstantiationService instantiationService: IInstantiationService,
     @IContextKeyService contextKeyService: IContextKeyService,
@@ -1277,8 +1277,8 @@ export class WorkbenchObjectTree<
       getTypeNavigationMode,
       disposable,
     } = instantiationService.invokeFunction(
-      workbenchTreeDataPreamble,
-      options as any,
+      workbenchTreeDataPreamble<T, TFilterData, typeof options>,
+      options,
     );
     super(user, container, delegate, renderers, treeOptions);
     this.disposables.add(disposable);
@@ -1326,7 +1326,7 @@ export class WorkbenchCompressibleObjectTree<
   T extends NonNullable<any>,
   TFilterData = void,
 > extends CompressibleObjectTree<T, TFilterData> {
-  private internals: WorkbenchTreeInternals<any, T, TFilterData>;
+  private internals: WorkbenchTreeInternals<unknown, T, TFilterData>;
   get contextKeyService(): IContextKeyService {
     return this.internals.contextKeyService;
   }
@@ -1341,7 +1341,7 @@ export class WorkbenchCompressibleObjectTree<
     user: string,
     container: HTMLElement,
     delegate: IListVirtualDelegate<T>,
-    renderers: ICompressibleTreeRenderer<T, TFilterData, any>[],
+    renderers: ICompressibleTreeRenderer<T, TFilterData, unknown>[],
     options: IWorkbenchCompressibleObjectTreeOptions<T, TFilterData>,
     @IInstantiationService instantiationService: IInstantiationService,
     @IContextKeyService contextKeyService: IContextKeyService,
@@ -1353,8 +1353,8 @@ export class WorkbenchCompressibleObjectTree<
       getTypeNavigationMode,
       disposable,
     } = instantiationService.invokeFunction(
-      workbenchTreeDataPreamble,
-      options as any,
+      workbenchTreeDataPreamble<T, TFilterData, typeof options>,
+      options,
     );
     super(user, container, delegate, renderers, treeOptions);
     this.disposables.add(disposable);
@@ -1418,7 +1418,7 @@ export class WorkbenchDataTree<TInput, T, TFilterData = void> extends DataTree<
     user: string,
     container: HTMLElement,
     delegate: IListVirtualDelegate<T>,
-    renderers: ITreeRenderer<T, TFilterData, any>[],
+    renderers: ITreeRenderer<T, TFilterData, unknown>[],
     dataSource: IDataSource<TInput, T>,
     options: IWorkbenchDataTreeOptions<T, TFilterData>,
     @IInstantiationService instantiationService: IInstantiationService,
@@ -1431,8 +1431,8 @@ export class WorkbenchDataTree<TInput, T, TFilterData = void> extends DataTree<
       getTypeNavigationMode,
       disposable,
     } = instantiationService.invokeFunction(
-      workbenchTreeDataPreamble,
-      options as any,
+      workbenchTreeDataPreamble<T, TFilterData, typeof options>,
+      options,
     );
     super(user, container, delegate, renderers, dataSource, treeOptions);
     this.disposables.add(disposable);
@@ -1496,7 +1496,7 @@ export class WorkbenchAsyncDataTree<
     user: string,
     container: HTMLElement,
     delegate: IListVirtualDelegate<T>,
-    renderers: ITreeRenderer<T, TFilterData, any>[],
+    renderers: ITreeRenderer<T, TFilterData, unknown>[],
     dataSource: IAsyncDataSource<TInput, T>,
     options: IWorkbenchAsyncDataTreeOptions<T, TFilterData>,
     @IInstantiationService instantiationService: IInstantiationService,
@@ -1509,8 +1509,8 @@ export class WorkbenchAsyncDataTree<
       getTypeNavigationMode,
       disposable,
     } = instantiationService.invokeFunction(
-      workbenchTreeDataPreamble,
-      options as any,
+      workbenchTreeDataPreamble<T, TFilterData, typeof options>,
+      options,
     );
     super(user, container, delegate, renderers, dataSource, treeOptions);
     this.disposables.add(disposable);
@@ -1572,7 +1572,7 @@ export class WorkbenchCompressibleAsyncDataTree<
     container: HTMLElement,
     virtualDelegate: IListVirtualDelegate<T>,
     compressionDelegate: ITreeCompressionDelegate<T>,
-    renderers: ICompressibleTreeRenderer<T, TFilterData, any>[],
+    renderers: ICompressibleTreeRenderer<T, TFilterData, unknown>[],
     dataSource: IAsyncDataSource<TInput, T>,
     options: IWorkbenchCompressibleAsyncDataTreeOptions<T, TFilterData>,
     @IInstantiationService instantiationService: IInstantiationService,
@@ -1585,8 +1585,8 @@ export class WorkbenchCompressibleAsyncDataTree<
       getTypeNavigationMode,
       disposable,
     } = instantiationService.invokeFunction(
-      workbenchTreeDataPreamble,
-      options as any,
+      workbenchTreeDataPreamble<T, TFilterData, typeof options>,
+      options,
     );
     super(
       user,

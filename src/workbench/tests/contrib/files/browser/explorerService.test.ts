@@ -277,10 +277,14 @@ suite("Files - ExplorerService", () => {
             {
               templateId: "test",
               renderTemplate: (container) => container,
-              renderElement: (node, _index, container) => {
+              renderElement: (node, _index, container: HTMLElement) => {
                 container.textContent = node.element.name;
               },
-              renderCompressedElements: (node, _index, container) => {
+              renderCompressedElements: (
+                node,
+                _index,
+                container: HTMLElement,
+              ) => {
                 container.textContent = node.element.elements
                   .map((item) => item.name)
                   .join("/");
