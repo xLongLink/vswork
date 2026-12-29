@@ -28,13 +28,19 @@ function dependencyNames(value: unknown, file: string): string[] {
 }
 
 /** Resolve installed sources and their production paths in the packaged layout. */
-export function getProductionDependencies(folderPath: string): IProductionDependency[] {
+export function getProductionDependencies(
+    folderPath: string,
+    entryDependencies?: Record<string, string>
+): IProductionDependency[] {
     const project = fs.realpathSync(folderPath);
     const result = new Map<string, IProductionDependency>();
     const queue = [{ source: project, folder: project }];
     for (const { source, folder } of queue) {
         const file = path.join(source, 'package.json');
-        const manifest: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
+        const manifest: unknown =
+            folder === project && entryDependencies
+                ? { dependencies: entryDependencies }
+                : JSON.parse(fs.readFileSync(file, 'utf8'));
         if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
             throw new Error(`Invalid package manifest: ${file}`);
         }
@@ -168,13 +174,4 @@ export function toFlatProductionDependencies(
         result.set(name, { ...dependency, base: dependency.folder.slice(0, index) });
     }
     return [...result.values()];
-}
-
-/**
- * Returns the production dependencies of the project in `folderPath` (see
- * {@link getProductionDependencies}), to package in a flat layout: the layout of an install of the
- * project on its own, whatever its workspace hoisted next to it.
- */
-export function getFlatProductionDependencies(folderPath: string): IFlatProductionDependency[] {
-    return toFlatProductionDependencies(getProductionDependencies(folderPath));
 }

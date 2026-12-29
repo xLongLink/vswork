@@ -23,8 +23,7 @@
     ]
   },
   "workspaces": [
-    "server",
-    "web"
+    "server"
   ],
   "trustedDependencies": [],
   "overrides": {

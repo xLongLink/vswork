@@ -3,10 +3,6 @@ name: Quality
 on:
   workflow_dispatch:
   workflow_call:
-    inputs:
-      tooling:
-        type: boolean
-        default: true
 
 permissions:
   contents: read
@@ -24,7 +20,6 @@ jobs:
       - name: Check client types
         run: bun run check
       - name: Test build tools
-        if: github.event_name == 'workflow_dispatch' || inputs.tooling
         env:
           TMPDIR: ${{ runner.temp }}
         run: |

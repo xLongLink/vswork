@@ -2,9 +2,6 @@ name: Platform
 
 on:
   workflow_call:
-    inputs:
-      shared-electron:
-        type: boolean
   workflow_dispatch:
 
 permissions:
@@ -12,7 +9,16 @@ permissions:
 
 jobs:
   test:
-    uses: ./.github/workflows/component.yml
-    with:
-      component: platform
-      mode: ${{ inputs.shared-electron && 'node' || 'both' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      VSCODE_SKIP_REMOTE_INSTALL: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run --cwd src/platform check
+      - run: bun run --cwd src/platform test --workers 4
+        env:
+          TMPDIR: ${{ runner.temp }}

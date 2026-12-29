@@ -12,8 +12,7 @@
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun ../../test/unit/component.mts node",
 		"lint": "bun run --cwd ../.. lint src/editor",
-		"ci": "bun run check:monaco && bun run check && bun run test",
-		"ci:electron": "bun ../../test/unit/component.mts electron",
+		"test:electron": "bun ../../test/unit/component.mts electron",
 		"clean": "bun ../core/build/clean.ts",
 		"package": "bun run --cwd ../.. src/editor/build/monaco.ts",
 		"check:monaco": "bun check --no-script -p tsconfig.monaco.json"

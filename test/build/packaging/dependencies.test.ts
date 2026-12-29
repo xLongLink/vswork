@@ -55,6 +55,10 @@ suite('dependencies', () => {
             path.join(root, 'node_modules/a/node_modules/b')
         );
         fs.rmSync(path.join(root, 'node_modules/b'), { recursive: true });
+        assert.deepEqual(
+            getProductionDependencies(root, { a: '1' }).map(({ source }) => path.relative(root, source)),
+            [path.join('node_modules', 'a'), path.join('node_modules', 'a', 'node_modules', 'b')]
+        );
         assert.throws(() => getProductionDependencies(root), /Missing dependency b/);
     });
 

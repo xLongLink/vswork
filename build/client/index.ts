@@ -7,14 +7,15 @@ import { $, file, Glob, write } from 'bun';
 
 import product from '../../product.json' with { type: 'json' };
 import { removeOutput } from '../../src/core/build/buildFiles.ts';
-import { getFlatProductionDependencies } from '../../src/core/build/dependencies.ts';
+import { getProductionDependencies, toFlatProductionDependencies } from '../../src/core/build/dependencies.ts';
 import { createGlobFilter } from '../../src/core/build/glob.ts';
 import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '../../src/core/build/transpile.ts';
 import { prepareDistribution, webAssets } from '../../src/web/build/distribution.ts';
-import webRuntime from '../runtimes/web/package.json' with { type: 'json' };
+import { webDependencies } from '../../src/web/build/runtime.ts';
+import serverRuntime from '../runtimes/server/package.json' with { type: 'json' };
 
 const root = path.resolve(import.meta.dirname, '../..');
-const runtime = path.join(root, 'build/runtimes/web');
+const runtime = path.join(root, 'build/runtimes/server');
 const destination = 'dist/client';
 const assets = new Glob('**/*');
 
@@ -61,7 +62,9 @@ async function packageWeb() {
         ],
         false
     );
-    for (const { source, folder, base } of getFlatProductionDependencies(runtime)) {
+    const dependencies = webDependencies(serverRuntime.dependencies);
+    const packages = getProductionDependencies(runtime, dependencies);
+    for (const { source, folder, base } of toFlatProductionDependencies(packages)) {
         const prefix = path.relative(base, folder);
         for (const relative of assets.scanSync({ cwd: source })) {
             const target = path.join(prefix, relative).replaceAll('\\', '/');
@@ -76,7 +79,7 @@ async function packageWeb() {
     files.set('index.html', path.join(root, 'src/web/src/index.html'));
     files.set(product.licenseFileName, path.join(root, product.licenseFileName));
 
-    const manifest = { ...webRuntime, name: product.nameShort, version, type: 'module' };
+    const manifest = { name: product.nameShort, version, private: true, dependencies, type: 'module' };
     await removeOutput(destination);
     await write(path.join(destination, 'package.json'), JSON.stringify(manifest, null, 2));
     await mapWithConcurrency([...files], MAX_CONCURRENT_FILE_OPERATIONS, async ([relative, source]) => {

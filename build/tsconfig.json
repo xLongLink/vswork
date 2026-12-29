@@ -26,7 +26,6 @@
 		"../src/*/build/*.mts",
 		"../src/core/build/nls/*.ts",
 		"../src/workbench/build/policies/*.ts",
-		"../.github/scripts/affected.ts",
 		"../test/build/**/*.ts",
 		"../test/unit/component.mts",
 		"../tools/install/**/*.ts",

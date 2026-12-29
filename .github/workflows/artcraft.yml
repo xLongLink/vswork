@@ -27,4 +27,6 @@ jobs:
       - name: Verify ArtCraft engines
         env:
           ARTCRAFT_ARCHIVE: .build/artcraft.tar.gz
-        run: bun run --cwd src/artcraft ci
+        run: |
+          bun run --cwd src/artcraft lint
+          bun run --cwd src/artcraft test

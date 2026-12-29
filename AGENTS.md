@@ -92,7 +92,7 @@ rebuild all workspaces and extensions.
 tests. `bun run test-node` runs application tests after a build.
 `bun run package` packages the current desktop platform.
 
-- DO run `bun run transpile-client` once before running workspace `ci:electron` suites.
+- DO run `bun run transpile-client` once before running workspace `test:electron` suites.
 - DON'T add full application assembly to isolated Node tests.
 
 - DON'T edit generated `dist/`, `out/` or `out-src-*` trees.
