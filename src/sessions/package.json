@@ -4,18 +4,19 @@
 	"type": "module",
 	"exports": {
 		"./*.js": "./src/*.ts",
-		"./*.css": "./src/*.css"
+		"./*.css": "./src/*.css",
+		"./build/mobile.ts": "./build/mobile.ts"
 	},
 	"scripts": {
 		"build": "bun build/index.ts",
 		"dev": "bun build/index.ts assemble && bun build/dev.mts",
 		"check": "bun check --no-script -p tsconfig.json && bun check --no-script -p tests/e2e/tsconfig.json",
-		"test": "bun build/index.ts test",
+		"test": "bun ../../test/unit/component.mts node",
 		"lint": "bun run --cwd ../.. lint src/sessions",
 		"ci": "bun run check && bun run test",
-		"ci:electron": "bun build/index.ts ci:electron",
-		"clean": "bun build/index.ts clean",
-		"bundle": "bun build/index.ts bundle"
+		"ci:electron": "bun ../../test/unit/component.mts electron",
+		"clean": "bun ../core/build/clean.ts",
+		"bundle": "bun run --cwd ../.. src/workbench/build/bundle.ts mobile"
 	},
 	"dependencies": {
 		"@vswork/agents": "workspace:*",
@@ -27,9 +28,9 @@
 	"devDependencies": {
 		"@types/bun": "1.5.0",
 		"@types/node": "24.x",
-		"@vswork/build": "workspace:*",
 		"jsonc-parser": "3.3.1",
 		"open": "^10.1.2",
-		"sinon": "^12.0.1"
+		"sinon": "^12.0.1",
+		"vscode-extensions": "workspace:*"
 	}
 }

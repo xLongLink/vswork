@@ -193,8 +193,8 @@ async function main(): Promise<number> {
 
     const repo = path.resolve(options.repo ?? process.cwd());
     const script = process.platform === 'win32' ? 'code.bat' : 'code.sh';
-    const codeScript = existsSync(path.join(repo, 'build/scripts', script))
-        ? path.join(repo, 'build/scripts', script)
+    const codeScript = existsSync(path.join(repo, 'src/desktop/build', script))
+        ? path.join(repo, 'src/desktop/build', script)
         : path.join(repo, 'scripts', script);
     if (!existsSync(codeScript)) {
         throw new UsageError(
@@ -575,7 +575,7 @@ function runPreLaunch(repo: string, logFile: string): Promise<boolean> {
     log('running pre-launch (ensures electron + compiled output + built-ins)...');
     const logFd = openSync(logFile, 'a');
     return new Promise<boolean>((resolve) => {
-        const child = spawn(process.execPath, ['build/shared/launch.ts'], {
+        const child = spawn(process.execPath, ['src/desktop/build/launch.ts'], {
             cwd: repo,
             stdio: ['ignore', logFd, logFd]
         });
@@ -586,7 +586,7 @@ function runPreLaunch(repo: string, logFile: string): Promise<boolean> {
 
 /**
  * Starts Code OSS detached by default, or in the caller's process tree when waiting.
- * On Windows, Electron is started directly as build/scripts/code.bat would after pre-launch, because
+ * On Windows, Electron is started directly as src/desktop/build/code.bat would after pre-launch, because
  * passing arguments through cmd.exe breaks on characters such as `&` and `%`.
  */
 async function startCode(

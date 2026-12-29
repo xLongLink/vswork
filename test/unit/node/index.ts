@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import runtimes from '../../../build/runtimes/package.json' with { type: 'json' };
-import { runtimePath } from '../../../build/shared/layout.ts';
+import { runtimePath } from '../../../src/core/build/layout.ts';
 process.env.MOCHA_COLORS = '1'; // Force colors (note that this must come before any mocha imports)
 
 import * as assert from 'assert';

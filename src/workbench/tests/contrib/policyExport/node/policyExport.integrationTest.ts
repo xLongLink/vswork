@@ -24,7 +24,7 @@ suite('PolicyExport Integration Tests', () => {
 
         // FileAccess.asFileUri('') points to the 'out' directory.
         const rootPath = dirname(FileAccess.asFileUri('').fsPath);
-        const exportScript = join(rootPath, 'build/lib/policies/exportPolicyData.ts');
+        const exportScript = join(rootPath, 'src/workbench/build/policies/exportPolicyData.ts');
         await execFile('node', [exportScript, '--check', '--skip-transpile'], {
             cwd: rootPath,
             env: { ...process.env, DISTRO_PRODUCT_JSON: '', VSCODE_SKIP_PRELAUNCH: '1' },

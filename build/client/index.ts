@@ -1,16 +1,17 @@
 /* SPDX-License-Identifier: MIT */
 
-import { copyFile, mkdir, rm } from 'node:fs/promises';
+import { copyFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
 import { $, file, Glob, write } from 'bun';
 
 import product from '../../product.json' with { type: 'json' };
-import { prepareDistribution, webAssets } from '../bundle/distribution.ts';
-import { getFlatProductionDependencies } from '../lib/dependencies.ts';
-import { createGlobFilter } from '../lib/glob.ts';
+import { removeOutput } from '../../src/core/build/buildFiles.ts';
+import { getFlatProductionDependencies } from '../../src/core/build/dependencies.ts';
+import { createGlobFilter } from '../../src/core/build/glob.ts';
+import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '../../src/core/build/transpile.ts';
+import { prepareDistribution, webAssets } from '../../src/web/build/distribution.ts';
 import webRuntime from '../runtimes/web/package.json' with { type: 'json' };
-import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '../shared/transpile.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const runtime = path.join(root, 'build/runtimes/web');
@@ -79,7 +80,7 @@ async function packageWeb() {
     }
 
     const manifest = { ...webRuntime, name: product.nameShort, version, type: 'module' };
-    await rm(destination, { recursive: true, force: true, maxRetries: 5 });
+    await removeOutput(destination);
     await write(path.join(destination, 'package.json'), JSON.stringify(manifest, null, 2));
     await mapWithConcurrency([...files], MAX_CONCURRENT_FILE_OPERATIONS, async ([relative, source]) => {
         const target = path.join(destination, relative);

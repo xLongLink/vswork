@@ -1,0 +1,191 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+import * as path from 'path';
+
+import { build, type BuildConfig, write } from 'bun';
+import type { RawSourceMap } from 'source-map';
+
+import type { BuildTarget } from './resources.ts';
+import { rewriteSourceMappingURL } from './source-map-url.ts';
+import { desktopWorkbenchEntryPoint, fileHeader } from './startup.ts';
+
+/**
+ * These run in special contexts (Electron preload) and must not be bundled.
+ */
+const desktopStandaloneFiles = [
+    'vs/base/parts/sandbox/electron-browser/preload.ts',
+    'vs/base/parts/sandbox/electron-browser/preload-aux.ts',
+    'vs/platform/browserView/electron-browser/preload-browserView.ts'
+];
+
+export async function compileStandaloneFiles(
+    srcDir: string,
+    outDir: string,
+    target: BuildTarget,
+    minify: boolean,
+    sourceMapBaseUrl?: string
+): Promise<void> {
+    if (target !== 'desktop') {
+        return;
+    }
+
+    console.log(`[standalone] Compiling ${desktopStandaloneFiles.length} standalone files...`);
+
+    await buildNodeScripts(
+        {
+            entrypoints: desktopStandaloneFiles.map((file) => path.resolve(srcDir, file)),
+            root: srcDir,
+            outdir: outDir,
+            external: ['*'],
+            format: 'cjs',
+            sourcemap: 'linked',
+            minify
+        },
+        sourceMapBaseUrl
+    );
+
+    console.log(`[standalone] Done`);
+}
+
+export function compileEarlyBootstraps(
+    entrypoints: string[],
+    outdir: string,
+    minify: boolean,
+    sourceMaps: boolean,
+    sourceMapBaseUrl?: string
+): Promise<void> {
+    return buildNodeScripts(
+        {
+            entrypoints,
+            outdir,
+            packages: 'external',
+            // mainImpl must load after the compile cache is enabled.
+            external: ['*/mainImpl.js'],
+            format: 'esm',
+            sourcemap: sourceMaps ? 'linked' : 'none',
+            minify
+        },
+        sourceMapBaseUrl
+    );
+}
+
+export async function compileWorkbench(
+    entry: string,
+    root: string,
+    outdir: string,
+    minify: boolean,
+    sourceMaps: boolean,
+    plugins: Bun.BunPlugin[]
+) {
+    const assets = new Map<string, string>();
+    const media = path.posix.relative(path.posix.dirname(entry), 'media');
+    const assetPlugin: Bun.BunPlugin = {
+        name: 'workbench-media',
+        setup(builder) {
+            builder.onResolve({ filter: /\.(png|svg|ttf|sh)$/ }, (args) => {
+                const source =
+                    args.path === './codicon.ttf' && path.basename(args.importer) === 'codicon.css'
+                        ? path.resolve(root, '../node_modules/@vscode/codicons/dist/codicon.ttf')
+                        : path.resolve(path.dirname(args.importer), args.path);
+                const name = path.basename(source);
+                if (assets.has(name) && assets.get(name) !== source) {
+                    throw new Error(`Duplicate workbench asset: ${name}`);
+                }
+                assets.set(name, source);
+                return { path: `${media}/${name}`, external: true };
+            });
+        }
+    };
+    const outputs = await compileLocalizedScripts(outdir, sourceMaps, {
+        root,
+        minify,
+        entrypoints: [path.join(root, `${entry}.ts`)],
+        // The Bun printer escapes Unicode, keeping the desktop startup script one-byte.
+        target: minify && entry === desktopWorkbenchEntryPoint ? 'bun' : 'browser',
+        plugins: [...plugins, assetPlugin],
+        cssTarget: 'esnext'
+    });
+    for (const [name, source] of assets) {
+        outputs.push({
+            path: path.join(outdir, 'media', name),
+            contents: Buffer.from(await Bun.file(source).arrayBuffer()),
+            text: ''
+        });
+    }
+    return outputs;
+}
+
+export async function compileLocalizedScripts(
+    outdir: string,
+    sourceMaps: boolean,
+    options: Pick<
+        BuildConfig,
+        'entrypoints' | 'root' | 'target' | 'plugins' | 'minify' | 'cssTarget' | 'files' | 'tsconfig'
+    >
+) {
+    const { outputs, logs, success } = await build({
+        ...options,
+        external: options.cssTarget ? [] : ['*.css'],
+        packages: 'external',
+        banner: fileHeader,
+        sourcemap: sourceMaps ? 'linked' : 'none',
+        inputSourcemaps: sourceMaps,
+        throw: false
+    });
+    // Bun preserves ::highlight with cssTarget esnext but still warns about the selector.
+    const errors = logs.filter(
+        (log) =>
+            !success ||
+            options.cssTarget !== 'esnext' ||
+            log.message !== `Invalid selector. Unsupported pseudo-class or pseudo-element 'highlight'`
+    );
+    if (!success || errors.length) {
+        throw new AggregateError(errors, errors.map((log) => log.message).join('\n'));
+    }
+    return Promise.all(
+        outputs.map(async (output) => {
+            const destination = path.join(outdir, output.path);
+            let text = await output.text();
+            if (output.path.endsWith('.css')) {
+                text = `${fileHeader}\n${text}`;
+            }
+            if (output.kind === 'sourcemap') {
+                // In-memory builds use the working directory as the source map base.
+                const map = JSON.parse(text) as RawSourceMap;
+                if (output.path.endsWith('.css.map')) {
+                    map.mappings = ';'.repeat(fileHeader.split('\n').length) + map.mappings;
+                }
+                map.sources = map.sources.map((source) =>
+                    path.relative(path.dirname(destination), source).replaceAll('\\', '/')
+                );
+                text = JSON.stringify(map);
+            }
+            return { path: destination, text, contents: Buffer.from(text) };
+        })
+    );
+}
+
+async function buildNodeScripts(options: BuildConfig & { outdir: string }, sourceMapBaseUrl?: string): Promise<void> {
+    const { outputs } = await build({ ...options, target: 'node', banner: fileHeader });
+    if (sourceMapBaseUrl && options.sourcemap === 'linked') {
+        // Bun's publicPath also changes the debug ID. Keep it stable across CDN mirrors.
+        const baseUrl = sourceMapBaseUrl.replace(/\/$/, '');
+        await Promise.all(
+            outputs
+                .filter((output) => output.path.endsWith('.js'))
+                .map(async (output) =>
+                    write(
+                        output.path,
+                        rewriteSourceMappingURL(
+                            await output.text(),
+                            path.relative(options.outdir, output.path),
+                            baseUrl
+                        )
+                    )
+                )
+        );
+    }
+}

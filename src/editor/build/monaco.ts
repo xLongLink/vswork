@@ -8,21 +8,20 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import path from 'path';
 
-import { assembleBundle } from '@vswork/build/components';
-import { runtimePath } from '@vswork/build/layout';
+import { BuildFile as File, readFiles, removeOutput, writeFiles } from '@vswork/core/build/buildFiles.ts';
+import { copyCodicons } from '@vswork/core/build/codicons.ts';
+import { assembleBundle } from '@vswork/core/build/components.ts';
+import { filter } from '@vswork/core/build/fileTransforms.ts';
+import { getVersion } from '@vswork/core/build/getVersion.ts';
+import { runtimePath } from '@vswork/core/build/layout.ts';
+import * as i18n from '@vswork/core/build/nls/i18n.ts';
+import { nls } from '@vswork/core/build/nls/nls.ts';
+import { merge, streamToPromise, through } from '@vswork/core/build/streams.ts';
 
-import monacoConfig from '../../../build/config/tsconfig.monaco.json' with { type: 'json' };
-import { BuildFile as File, readFiles, writeFiles } from '../../../build/lib/buildFiles.ts';
-import { filter } from '../../../build/lib/fileTransforms.ts';
-import { getVersion } from '../../../build/lib/getVersion.ts';
-import * as i18n from '../../../build/lib/i18n.ts';
-import { licenseSection } from '../../../build/lib/licenses.ts';
-import { nls } from '../../../build/lib/nls.ts';
-import { copyCodicons } from '../../../build/lib/prepareClient.ts';
-import { merge, through } from '../../../build/lib/streams.ts';
-import * as util from '../../../build/lib/util.ts';
 import rootPackage from '../../../package.json' with { type: 'json' };
+import { licenseSection } from '../../../tools/licenses/licenses.ts';
 import monacoPackage from '../packaging/package.json' with { type: 'json' };
+import monacoConfig from '../tsconfig.monaco.json' with { type: 'json' };
 import { compileEditor } from './compilation.ts';
 import { parseObject } from './json.ts';
 import * as monacoapi from './monaco-api.ts';
@@ -226,12 +225,12 @@ function finalEditorResources() {
 export async function packageEditor(name: string) {
     if (name === '--list') return console.log('editor-distro\nextract-editor-src\nmonacodts\nmonacodts-check');
     if (name === 'extract-editor-src' || name === 'editor-distro') {
-        await util.rimraf('out-editor-src');
+        await removeOutput('out-editor-src');
         await extractEditorSrc();
         if (name === 'extract-editor-src') return;
-        await util.rimraf('out-monaco-editor-core');
+        await removeOutput('out-monaco-editor-core');
         await compileEditorESM();
-        await util.streamToPromise(finalEditorResources());
+        await streamToPromise(finalEditorResources());
         return;
     }
     if (name !== 'monacodts' && name !== 'monacodts-check') throw new Error(`Unknown editor target: ${name}`);
@@ -263,3 +262,5 @@ function setUnsetField(obj: Record<string, unknown>, field: string, value: unkno
     }
     obj[field] = value;
 }
+
+if (import.meta.main) await packageEditor(process.argv[2] ?? 'editor-distro');

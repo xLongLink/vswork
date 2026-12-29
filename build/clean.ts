@@ -8,8 +8,8 @@ import path from 'node:path';
 
 import { $ } from 'bun';
 
-import { bundleOutputs } from './bundle/targets.ts';
-import { moduleRoots } from './shared/layout.ts';
+import { moduleRoots } from '../src/core/build/layout.ts';
+import { bundleOutputs } from '../src/workbench/build/targets.ts';
 
 const root = path.dirname(import.meta.dirname);
 const outputs = [

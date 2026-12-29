@@ -3,7 +3,8 @@
 import { rm } from 'node:fs/promises';
 import path from 'node:path';
 
-import { runTypeScript } from '../../../build/lib/typescript.ts';
+import { runTypeScript } from '@vswork/core/build/typescript.ts';
+
 import { extensionProjects } from './extensionProjects.mts';
 
 const root = path.resolve(import.meta.dirname, '../../..');

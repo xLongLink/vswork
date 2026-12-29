@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { type ChildProcess, spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { existsSync, promises as fs } from 'node:fs';
+import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import { test } from 'node:test';
 import { clearTimeout, setTimeout } from 'node:timers';
@@ -38,7 +39,7 @@ test(
     'managed launcher readiness, lifetime, isolation, forwarding and exact-run cleanup',
     { timeout: 120_000 },
     async (t) => {
-        const root = await fs.mkdtemp(path.join(import.meta.dirname, '.managed-test-'));
+        const root = await fs.mkdtemp(path.join(tmpdir(), 'vswork-managed-test-'));
         const repo = path.join(root, 'repo');
         const source = path.join(root, 'source');
         const shared = path.join(root, 'shared');

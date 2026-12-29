@@ -15,7 +15,7 @@ import * as playwright from '@playwright/test';
 import MochaJUnitReporter from 'mocha-junit-reporter';
 import createStatsCollector from 'mocha/lib/stats-collector.js';
 
-import { runtimePath } from '../../../build/shared/layout.ts';
+import { runtimePath } from '../../../src/core/build/layout.ts';
 import { parseTestArgs } from '../arguments.mts';
 import { findFiles } from '../glob.mts';
 import {

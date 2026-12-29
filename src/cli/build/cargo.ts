@@ -7,9 +7,8 @@ import { existsSync } from 'node:fs';
 import { copyFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 
+import { watchBuild } from '@vswork/core/build/watchBuild.ts';
 import { $ } from 'bun';
-
-import { watchBuild } from '../../../build/lib/watchBuild.ts';
 
 const cli = path.resolve(import.meta.dirname, '..');
 const args = process.argv.slice(2);
@@ -51,7 +50,7 @@ async function runCli() {
         ) {
             throw error;
         }
-        const { materializeNpmPackageVersion } = await import('../../../build/lib/npmPackage.ts');
+        const { materializeNpmPackageVersion } = await import('@vswork/core/build/npmPackage.ts');
         await materializeNpmPackageVersion(
             '@vscode/openssl-prebuilt',
             '0.0.11',

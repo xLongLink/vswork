@@ -6,16 +6,17 @@
 		"./tests/*.js": "./tests/*.ts",
 		"./*.js": "./src/*.ts",
 		"./*.css": "./src/*.css",
-		"./window/common/window.ts": "./src/window/common/window.ts"
+		"./window/common/window.ts": "./src/window/common/window.ts",
+		"./build/apiProposalNames.ts": "./build/apiProposalNames.ts"
 	},
 	"scripts": {
 		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun build/index.ts test",
+		"test": "bun ../../test/unit/component.mts node",
 		"lint": "bun run --cwd ../.. lint src/platform",
 		"ci": "bun run check && bun run test",
-		"ci:electron": "bun build/index.ts ci:electron",
-		"clean": "bun build/index.ts clean"
+		"ci:electron": "bun ../../test/unit/component.mts electron",
+		"clean": "bun ../core/build/clean.ts"
 	},
 	"dependencies": {
 		"@microsoft/1ds-core-js": "^3.2.13",
@@ -57,7 +58,6 @@
 		"yazl": "^2.4.3"
 	},
 	"devDependencies": {
-		"@vswork/build": "workspace:*",
 		"electron": "43.8.13",
 		"events": "^3.3.0",
 		"sinon": "^12.0.1"

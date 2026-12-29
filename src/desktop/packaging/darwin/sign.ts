@@ -8,8 +8,8 @@ import path from 'path';
 import { sign, type SignOptions } from '@electron/osx-sign';
 import { $ } from 'bun';
 
-import { getElectronVersion } from '../../../../build/lib/electronVersion.ts';
 import product from '../../../../product.json' with { type: 'json' };
+import { getElectronVersion } from '../../build/electronVersion.ts';
 
 const root = path.resolve(import.meta.dirname, '../../../..');
 const baseDir = path.dirname(import.meta.dirname);

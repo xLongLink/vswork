@@ -10,5 +10,8 @@
     "lint": "bun build/cargo.ts clippy -- -D warnings",
     "ci": "bun run build && bun run lint && bun run test",
     "clean": "cargo clean"
+  },
+  "devDependencies": {
+    "@vswork/core": "workspace:*"
   }
 }

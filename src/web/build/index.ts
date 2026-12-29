@@ -1,8 +1,5 @@
 /* SPDX-License-Identifier: MIT */
 
-import { bundle, runProject } from '@vswork/build';
+import { compile } from '@vswork/core/build/compile.ts';
 
-await runProject(import.meta.dirname, {
-    bundle: (args) => bundle('web', args),
-    test: () => import('../../sessions/build/checkMobileBoundary.ts')
-});
+await compile('web', process.argv[2] === 'assemble' ? { outDir: 'out' } : {});

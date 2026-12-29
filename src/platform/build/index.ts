@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
 
-import { runProject } from '@vswork/build';
+import { compile } from '@vswork/core/build/compile.ts';
 
-await runProject(import.meta.dirname);
+await compile('platform');

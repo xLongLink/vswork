@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: MIT */
 
-import { bundle, runProject } from '@vswork/build';
+import { compile } from '@vswork/core/build/compile.ts';
 
-await runProject(import.meta.dirname, { bundle: (args) => bundle('mobile', args) });
+await compile('sessions', process.argv[2] === 'assemble' ? { outDir: 'out' } : {});

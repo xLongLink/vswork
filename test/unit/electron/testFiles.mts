@@ -5,7 +5,7 @@
 
 import { readFile } from 'node:fs/promises';
 
-import { runtimePath } from '../../../build/shared/layout.ts';
+import { runtimePath } from '../../../src/core/build/layout.ts';
 import { findFiles } from '../glob.mts';
 
 /**

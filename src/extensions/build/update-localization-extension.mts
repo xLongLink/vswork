@@ -7,8 +7,8 @@ import fs from 'fs';
 import { parseArgs } from 'node:util';
 import path from 'path';
 
-import { readFiles, writeFiles } from '../../../build/lib/buildFiles.ts';
-import * as i18n from '../../../build/lib/i18n.ts';
+import { readFiles, writeFiles } from '@vswork/core/build/buildFiles.ts';
+import * as i18n from '@vswork/core/build/nls/i18n.ts';
 
 interface PackageJson {
     contributes?: { localizations?: Localization[] };

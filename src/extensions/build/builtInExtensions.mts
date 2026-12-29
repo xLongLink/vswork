@@ -8,10 +8,10 @@ import { createHash } from 'node:crypto';
 import os from 'os';
 import path from 'path';
 
+import { fetchGithub, fetchUrl } from '@vswork/core/build/fetch.ts';
+import buildLog, { style } from '@vswork/core/build/log.ts';
 import { type Entry, fromBuffer } from 'yauzl';
 
-import { fetchGithub, fetchUrl } from '../../../build/lib/fetch.ts';
-import buildLog, { style } from '../../../build/lib/log.ts';
 import product from '../../../product.json' with { type: 'json' };
 import { getCurrentExtensionTarget, getPlatformSpecificAssetName } from './extensionTarget.mts';
 import { isJsonObject } from './json.mts';

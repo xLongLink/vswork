@@ -10,13 +10,13 @@
 	"scripts": {
 		"build": "bun build/index.ts",
 		"check": "bun check --no-script -p tsconfig.json",
-		"test": "bun build/index.ts test",
+		"test": "bun ../../test/unit/component.mts node",
 		"lint": "bun run --cwd ../.. lint src/editor",
 		"ci": "bun run check:monaco && bun run check && bun run test",
-		"ci:electron": "bun build/index.ts ci:electron",
-		"clean": "bun build/index.ts clean",
-		"package": "bun build/index.ts package",
-		"check:monaco": "bun check --no-script -p ../../build/config/tsconfig.monaco.json"
+		"ci:electron": "bun ../../test/unit/component.mts electron",
+		"clean": "bun ../core/build/clean.ts",
+		"package": "bun run --cwd ../.. src/editor/build/monaco.ts",
+		"check:monaco": "bun check --no-script -p tsconfig.monaco.json"
 	},
 	"dependencies": {
 		"@vscode/diff": "0.0.2-176",
@@ -25,7 +25,6 @@
 		"@vswork/platform": "workspace:*"
 	},
 	"devDependencies": {
-		"@vswork/build": "workspace:*",
 		"sinon": "^12.0.1",
 		"typescript": "npm:@typescript/typescript6@^6.0.2"
 	}

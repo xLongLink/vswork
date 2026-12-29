@@ -7,16 +7,16 @@ import { statSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
+import { copyCodicons } from '@vswork/core/build/codicons.ts';
+import log from '@vswork/core/build/log.ts';
+import { runTypeScript } from '@vswork/core/build/typescript.ts';
+import { watchBuild } from '@vswork/core/build/watchBuild.ts';
 import ts from 'typescript';
 
-import { BuildLifecycle } from '../../../build/lib/buildEvents.ts';
-import log from '../../../build/lib/log.ts';
-import { copyCodicons } from '../../../build/lib/prepareClient.ts';
-import { readTsConfig } from '../../../build/lib/tsconfigUtils.ts';
-import { runTypeScript } from '../../../build/lib/typescript.ts';
-import { watchBuild } from '../../../build/lib/watchBuild.ts';
+import { BuildLifecycle } from './buildEvents.mts';
 import { buildExtensionMedia } from './extensionMedia.mts';
 import { extensionNames, extensionProjectName, extensionProjects } from './extensionProjects.mts';
+import { readTsConfig } from './tsconfigUtils.mts';
 
 const lifecycle = new BuildLifecycle(
     () => log('Starting compilation'),

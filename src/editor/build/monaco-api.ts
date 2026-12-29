@@ -6,9 +6,9 @@
 import fs from 'fs';
 import path from 'path';
 
+import buildLog, { style } from '@vswork/core/build/log.ts';
 import ts from 'typescript';
 
-import buildLog, { style } from '../../../build/lib/log.ts';
 import { type IFileMap, TypeScriptLanguageServiceHost } from './typeScriptLanguageServiceHost.ts';
 
 const dtsv = '3';

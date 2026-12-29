@@ -53,7 +53,7 @@ jobs:
         if: runner.os == 'Windows'
         with:
           path: .build/native-cache
-          key: native-windows-${{ runner.arch }}-${{ steps.toolchain.outputs.version }}-${{ hashFiles('package.json', 'bun.lock', 'build/runtimes/package.json', 'build/runtimes/bun.lock', 'build/setup/**', '**/*.patch') }}
+          key: native-windows-${{ runner.arch }}-${{ steps.toolchain.outputs.version }}-${{ hashFiles('package.json', 'bun.lock', 'build/runtimes/package.json', 'build/runtimes/bun.lock', 'tools/install/**', 'src/desktop/build/headers/**', 'src/server/build/install.ts', 'src/core/build/browserLibraries.ts', '**/*.patch') }}
       - name: Install desktop dependencies
         env:
           VSWORK_NATIVE_CACHE: ${{ runner.os == 'Windows' && format('{0}/.build/native-cache', github.workspace) || '' }}

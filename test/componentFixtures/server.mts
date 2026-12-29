@@ -6,7 +6,7 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { copyCodicons } from '../../build/lib/prepareClient.ts';
+import { copyCodicons } from '../../src/core/build/codicons.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const {

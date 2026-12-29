@@ -1,8 +1,5 @@
 /* SPDX-License-Identifier: MIT */
 
-import { bundle, runProject } from '@vswork/build';
+import { compile } from '@vswork/core/build/compile.ts';
 
-await runProject(import.meta.dirname, {
-    bundle: (args) => bundle('server', args),
-    'bundle:web': (args) => bundle('server-web', args)
-});
+await compile('server');

@@ -9,11 +9,11 @@ import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-import { assembleBundle } from '@vswork/build/components';
+import { assembleBundle } from '@vswork/core/build/components.ts';
+import { compileWorkbench } from '@vswork/workbench/build/standalone.ts';
 import { parse as parseJsonc, type ParseError } from 'jsonc-parser';
+import { listExtensionFiles } from 'vscode-extensions/build/vsce.mts';
 
-import { compileWorkbench } from '../../../build/bundle/standalone.ts';
-import { listExtensionFiles } from '../../../build/lib/vsce.ts';
 import policy from './mobilePolicy.json' with { type: 'json' };
 
 export const mobileDirectory = 'out-mobile';
@@ -396,7 +396,7 @@ function checkExtensionDependencies(manifests: readonly ExtensionManifest[]): vo
 }
 
 async function packageExtensionNotices(root: string, source: string, output: string): Promise<void> {
-    const { getProductionDependencies } = await import('../../../build/lib/dependencies.ts');
+    const { getProductionDependencies } = await import('@vswork/core/build/dependencies.ts');
     const dependencies = new Set(getProductionDependencies(source).map((dependency) => dependency.source));
     // Source maps also reveal bundled aliases resolved outside the extension's dependency tree.
     for (const file of await fs.readdir(path.join(output, 'dist'), { recursive: true })) {
@@ -495,7 +495,7 @@ export async function packageMobileExtensions(
     );
     checkExtensionDependencies(manifests);
 
-    const { bundleExtensions } = await import('../../extensions/build/extensionMedia.mts');
+    const { bundleExtensions } = await import('vscode-extensions/build/extensionMedia.mts');
     const mobileRoot = path.join(root, mobileDirectory);
     await fs.mkdir(path.join(mobileRoot, 'extensions'), { recursive: true });
     await bundleExtensions(
