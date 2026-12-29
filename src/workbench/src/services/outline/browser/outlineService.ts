@@ -22,7 +22,9 @@ import { Event, Emitter } from "@vswork/core/common/event.js";
 class OutlineService implements IOutlineService {
   declare _serviceBrand: undefined;
 
-  private readonly _factories = new LinkedList<IOutlineCreator<any, any>>();
+  private readonly _factories = new LinkedList<
+    IOutlineCreator<IEditorPane, unknown>
+  >();
 
   private readonly _onDidChange = new Emitter<void>();
   readonly onDidChange: Event<void> = this._onDidChange.event;
@@ -44,7 +46,7 @@ class OutlineService implements IOutlineService {
     pane: IEditorPane,
     target: OutlineTarget,
     token: CancellationToken,
-  ): Promise<IOutline<any> | undefined> {
+  ): Promise<IOutline<unknown> | undefined> {
     for (const factory of this._factories) {
       if (factory.matches(pane)) {
         return await factory.createOutline(pane, target, token);
@@ -53,7 +55,9 @@ class OutlineService implements IOutlineService {
     return undefined;
   }
 
-  registerOutlineCreator(creator: IOutlineCreator<any, any>): IDisposable {
+  registerOutlineCreator(
+    creator: IOutlineCreator<IEditorPane, unknown>,
+  ): IDisposable {
     const rm = this._factories.push(creator);
     this._onDidChange.fire();
     return toDisposable(() => {
