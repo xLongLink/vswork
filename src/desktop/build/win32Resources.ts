@@ -66,7 +66,7 @@ export async function patchWindowsRuntime(runtime: string, version: string, name
         }
     }
     const file = path.join(runtime, 'electron.exe');
-    await updateExecutableIcon(file, 'src/resources/win32/code.ico');
+    await updateExecutableIcon(file, 'src/desktop/resources/win32/code.ico');
     await editResources(file, (resources) => {
         for (const info of Resource.VersionInfo.fromEntries(resources.entries)) {
             for (const translation of info.getAllLanguagesForStringValues()) {

@@ -7,7 +7,8 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-export const apiProposalNamesSource = 'src/vscode-dts/**';
+export const apiDeclarations = 'src/workbench/src/api/vscode-dts';
+const apiProposalNamesSource = `${apiDeclarations}/**`;
 
 function getApiProposalName(filePath: string): string | undefined {
     return /vscode\.proposed\.(?<name>[a-zA-Z\d]+)\.d\.ts$/.exec(path.basename(filePath))?.groups?.name;
@@ -65,7 +66,7 @@ export function writeApiProposalNames(): void {
 }
 
 export function checkApiProposalNames(repoRoot: string): void {
-    const declarationsPath = path.join(repoRoot, 'src', 'vscode-dts');
+    const declarationsPath = path.join(repoRoot, apiDeclarations);
     // Globs allow missing directories, but validation must not silently accept missing inputs.
     fs.readdirSync(declarationsPath);
     const proposalFiles = fs

@@ -10,8 +10,8 @@
 	},
 	"include": [
 		"src/**/*",
-		"../../vscode-dts/vscode.d.ts",
-		"../../vscode-dts/vscode.proposed.profileContentHandlers.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.profileContentHandlers.d.ts",
 		"../../workbench/src/api/common/internal-github.d.ts",
 	]
 }

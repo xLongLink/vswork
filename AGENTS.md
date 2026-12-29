@@ -37,16 +37,18 @@ vswork/                # Repository root
 │   │   └── build/     # Workspace compilation and runtime module paths
 │   ├── desktop/       # Electron entry points and native windows
 │   │   ├── build/     # Desktop development and launcher tasks
-│   │   └── packaging/ # Linux and Windows installer inputs
+│   │   ├── packaging/ # Linux and Windows installer inputs
+│   │   └── resources/ # Desktop icons, launchers, completions and README image
 │   ├── editor/        # Code editor and Monaco
 │   ├── extensions/    # Built-in extensions, themes, and language support
 │   ├── platform/      # Platform services and shared Agent Host contracts
-│   ├── resources/     # Icons, launchers, completions, and README images
 │   ├── server/        # Remote server and server CLI
+│   │   └── resources/ # Server launchers and CLI helpers
 │   ├── sessions/      # Sessions window and mobile application
-│   ├── vscode-dts/    # Stable and proposed extension APIs
 │   ├── web/           # Browser entry points
+│   │   └── resources/ # Web manifest and icons
 │   └── workbench/     # Workspace UI, contributions and extension host
+│       └── src/api/vscode-dts/ # Stable and proposed extension APIs
 ├── test/              # Test suites, fixtures, and automation
 ├── dist/              # Distributions and release archives
 ├── .build/            # Compiled code, bundles, caches, binaries, and logs

@@ -159,7 +159,7 @@ async function packageApp(platform: string, arch: string, out: string, destinati
     const license = readFiles(product.licenseFileName, { base: '.' });
 
     // TODO the API should be copied to `out` during compile, not here
-    const api = readFiles('src/vscode-dts/vscode.d.ts').pipe(rename('out/vscode-dts/vscode.d.ts'));
+    const api = readFiles('src/workbench/src/api/vscode-dts/vscode.d.ts').pipe(rename('out/vscode-dts/vscode.d.ts'));
 
     const telemetry = readFiles('.build/telemetry/**', { base: '.build/telemetry', dot: true });
 
@@ -240,47 +240,20 @@ async function packageApp(platform: string, arch: string, out: string, destinati
             all,
             readFiles(
                 [
-                    'src/resources/win32/bower.ico',
-                    'src/resources/win32/c.ico',
-                    'src/resources/win32/code.ico',
-                    'src/resources/win32/config.ico',
-                    'src/resources/win32/cpp.ico',
-                    'src/resources/win32/csharp.ico',
-                    'src/resources/win32/css.ico',
-                    'src/resources/win32/default.ico',
-                    'src/resources/win32/go.ico',
-                    'src/resources/win32/html.ico',
-                    'src/resources/win32/jade.ico',
-                    'src/resources/win32/java.ico',
-                    'src/resources/win32/javascript.ico',
-                    'src/resources/win32/json.ico',
-                    'src/resources/win32/less.ico',
-                    'src/resources/win32/markdown.ico',
-                    'src/resources/win32/php.ico',
-                    'src/resources/win32/powershell.ico',
-                    'src/resources/win32/python.ico',
-                    'src/resources/win32/react.ico',
-                    'src/resources/win32/ruby.ico',
-                    'src/resources/win32/sass.ico',
-                    'src/resources/win32/shell.ico',
-                    'src/resources/win32/sql.ico',
-                    'src/resources/win32/typescript.ico',
-                    'src/resources/win32/vue.ico',
-                    'src/resources/win32/xml.ico',
-                    'src/resources/win32/yaml.ico',
-                    'src/resources/win32/code_70x70.png',
-                    'src/resources/win32/code_150x150.png'
+                    'src/desktop/resources/win32/*.ico',
+                    'src/desktop/resources/win32/code_70x70.png',
+                    'src/desktop/resources/win32/code_150x150.png'
                 ],
-                { base: 'src' }
+                { base: 'src/desktop' }
             )
         );
     } else if (platform === 'linux') {
         const policyDest = readFiles('.build/policies/linux/**', { base: '.build/policies/linux' }).pipe(
             rename((f) => (f.dirname = `policies/${f.dirname}`))
         );
-        all = merge(all, readFiles('src/resources/linux/code.png', { base: 'src' }), policyDest);
+        all = merge(all, readFiles('src/desktop/resources/linux/code.png', { base: 'src/desktop' }), policyDest);
     } else if (platform === 'darwin') {
-        const shortcut = readFiles('src/resources/darwin/bin/code.sh')
+        const shortcut = readFiles('src/desktop/resources/darwin/bin/code.sh')
             .pipe(replace('@@APPNAME@@', product.applicationName))
             .pipe(replace('@@NAME@@', product.nameShort))
             .pipe(rename('bin/' + product.applicationName));
@@ -297,37 +270,34 @@ async function packageApp(platform: string, arch: string, out: string, destinati
     if (platform === 'linux') {
         result = merge(
             result,
-            readFiles('src/resources/completions/bash/code', { base: '.' })
+            readFiles('src/desktop/resources/completions/bash/code', { base: '.' })
                 .pipe(replace('@@APPNAME@@', product.applicationName))
-                .pipe(
-                    rename(function (f) {
-                        f.basename = product.applicationName;
-                    })
-                )
+                .pipe(rename(`src/resources/completions/bash/${product.applicationName}`))
         );
 
         result = merge(
             result,
-            readFiles('src/resources/completions/zsh/_code', { base: '.' })
+            readFiles('src/desktop/resources/completions/zsh/_code', { base: '.' })
                 .pipe(replace('@@APPNAME@@', product.applicationName))
-                .pipe(
-                    rename(function (f) {
-                        f.basename = '_' + product.applicationName;
-                    })
-                )
+                .pipe(rename(`src/resources/completions/zsh/_${product.applicationName}`))
         );
     }
 
     if (platform === 'win32') {
         result = merge(
             result,
-            readFiles('src/resources/win32/bin/code.js', { base: 'src/resources/win32', allowEmpty: true })
+            readFiles('src/desktop/resources/win32/bin/code.js', {
+                base: 'src/desktop/resources/win32',
+                allowEmpty: true
+            })
         );
 
         if (versionedResourcesFolder) {
             result = merge(
                 result,
-                readFiles('src/resources/win32/versioned/bin/code.cmd', { base: 'src/resources/win32/versioned' })
+                readFiles('src/desktop/resources/win32/versioned/bin/code.cmd', {
+                    base: 'src/desktop/resources/win32/versioned'
+                })
                     .pipe(replace('@@NAME@@', product.nameShort))
                     .pipe(replace('@@VERSIONFOLDER@@', versionedResourcesFolder))
                     .pipe(
@@ -339,7 +309,9 @@ async function packageApp(platform: string, arch: string, out: string, destinati
 
             result = merge(
                 result,
-                readFiles('src/resources/win32/versioned/bin/code.sh', { base: 'src/resources/win32/versioned' })
+                readFiles('src/desktop/resources/win32/versioned/bin/code.sh', {
+                    base: 'src/desktop/resources/win32/versioned'
+                })
                     .pipe(replace('@@NAME@@', product.nameShort))
                     .pipe(replace('@@PRODNAME@@', product.nameLong))
                     .pipe(replace('@@VERSION@@', version))
@@ -358,7 +330,7 @@ async function packageApp(platform: string, arch: string, out: string, destinati
         } else {
             result = merge(
                 result,
-                readFiles('src/resources/win32/bin/code.cmd', { base: 'src/resources/win32' })
+                readFiles('src/desktop/resources/win32/bin/code.cmd', { base: 'src/desktop/resources/win32' })
                     .pipe(replace('@@NAME@@', product.nameShort))
                     .pipe(
                         rename(function (f) {
@@ -369,7 +341,7 @@ async function packageApp(platform: string, arch: string, out: string, destinati
 
             result = merge(
                 result,
-                readFiles('src/resources/win32/bin/code.sh', { base: 'src/resources/win32' })
+                readFiles('src/desktop/resources/win32/bin/code.sh', { base: 'src/desktop/resources/win32' })
                     .pipe(replace('@@NAME@@', product.nameShort))
                     .pipe(replace('@@PRODNAME@@', product.nameLong))
                     .pipe(replace('@@VERSION@@', version))
@@ -439,7 +411,7 @@ async function packageApp(platform: string, arch: string, out: string, destinati
     } else if (platform === 'linux') {
         result = merge(
             result,
-            readFiles('src/resources/linux/bin/code.sh', { base: '.' })
+            readFiles('src/desktop/resources/linux/bin/code.sh', { base: '.' })
                 .pipe(replace('@@PRODNAME@@', product.nameLong))
                 .pipe(replace('@@APPNAME@@', product.applicationName))
                 .pipe(rename('bin/' + product.applicationName))

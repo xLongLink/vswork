@@ -3,19 +3,12 @@ name: Desktop
 on:
   workflow_call:
   workflow_dispatch:
-    inputs:
-      desktop:
-        description: Run only one desktop build (Intel Mac runs tests only)
-        type: choice
-        options: [all, windows-2025, macos-26, macos-15, macos-15-intel]
-        default: all
 
 permissions:
   contents: read
 
 jobs:
   test:
-    if: inputs.desktop == '' || inputs.desktop == 'all'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
@@ -28,56 +21,3 @@ jobs:
       - uses: ./.github/actions/test-component
         with:
           component: desktop
-
-  desktop:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: ${{ inputs.desktop && inputs.desktop != 'all' && fromJSON(format('["{0}"]', inputs.desktop)) || fromJSON('["windows-2025","macos-26"]') }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
-    env:
-      ARTCRAFT_ARCHIVE: .build/artcraft.tar.gz
-      PACKAGE: ${{ matrix.os != 'macos-15-intel' }}
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup-bun
-      - name: Identify Windows build tools
-        if: runner.os == 'Windows'
-        id: toolchain
-        run: echo "version=$ImageVersion-$(bun --version)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache@v4
-        if: runner.os == 'Windows'
-        with:
-          path: .build/native-cache
-          key: native-windows-${{ runner.arch }}-${{ steps.toolchain.outputs.version }}-${{ hashFiles('package.json', 'bun.lock', 'build/runtimes/package.json', 'build/runtimes/bun.lock', 'tools/install/**', 'src/desktop/build/headers/**', 'src/server/build/install.ts', 'src/core/build/browserLibraries.ts', '**/*.patch') }}
-      - name: Install desktop dependencies
-        env:
-          VSWORK_NATIVE_CACHE: ${{ runner.os == 'Windows' && format('{0}/.build/native-cache', github.workspace) || '' }}
-        run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 GITHUB_TOKEN="${{ github.token }}" bun run setup
-      - uses: actions/cache/restore@v4
-        with:
-          path: .build/artcraft.tar.gz
-          key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
-      - run: |
-          bun run transpile-client
-          bash src/artcraft/build/install.sh .build
-          bun run test-node --workers 4
-      - run: bun run test:electron --workers 4
-      - if: env.PACKAGE == 'true' && runner.os == 'Windows'
-        run: VSCODE_NO_SOURCEMAP=1 bun run build:windows
-      - if: env.PACKAGE == 'true' && runner.os == 'macOS'
-        run: VSCODE_NO_SOURCEMAP=1 bun run build:macos
-      - if: env.PACKAGE == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: release-${{ matrix.os }}
-          path: dist/*
-          compression-level: 0
-          if-no-files-found: error

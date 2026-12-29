@@ -14,8 +14,8 @@
 	},
 	"include": [
 		"src/**/*",
-		"../../../vscode-dts/vscode.d.ts",
-		"../../../vscode-dts/vscode.proposed.languageStatus.d.ts",
-		"../../../vscode-dts/vscode.proposed.extensionsAny.d.ts"
+		"../../../workbench/src/api/vscode-dts/vscode.d.ts",
+		"../../../workbench/src/api/vscode-dts/vscode.proposed.languageStatus.d.ts",
+		"../../../workbench/src/api/vscode-dts/vscode.proposed.extensionsAny.d.ts"
 	]
 }

@@ -7,6 +7,6 @@
 	},
 	"include": [
 		"src/**/*",
-		"../../vscode-dts/vscode.d.ts"
+		"../../workbench/src/api/vscode-dts/vscode.d.ts"
 	]
 }

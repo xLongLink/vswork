@@ -63,8 +63,13 @@ async function main() {
     process.on('exit', () => fs.rmSync(sources, { recursive: true, force: true }));
     await fs.promises.mkdir(path.join(sources, '.build'));
     await fs.promises.symlink(path.join(APP_ROOT, clientOutput), path.join(sources, 'out'), 'junction');
-    for (const name of ['build', 'node_modules', '.build/builtInExtensions', 'extensions', 'resources']) {
-        const source = name === 'extensions' || name === 'resources' ? `src/${name}` : name;
+    for (const [name, source] of Object.entries({
+        build: 'build',
+        node_modules: 'node_modules',
+        '.build/builtInExtensions': '.build/builtInExtensions',
+        extensions: 'src/extensions',
+        resources: 'src/web/resources'
+    })) {
         await fs.promises.symlink(path.join(APP_ROOT, source), path.join(sources, name), 'junction');
     }
     for (const name of ['package.json', 'product.json', 'product.overrides.json']) {
