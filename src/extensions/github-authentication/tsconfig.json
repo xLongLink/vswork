@@ -14,11 +14,11 @@
 	},
 	"include": [
 		"src/**/*",
-		"../../vscode-dts/vscode.d.ts",
-		"../../vscode-dts/vscode.proposed.authIssuers.d.ts",
-		"../../vscode-dts/vscode.proposed.authProviderSpecific.d.ts",
-		"../../vscode-dts/vscode.proposed.authSessionAccountIcon.d.ts",
-		"../../vscode-dts/vscode.proposed.authSessionExpiration.d.ts",
-		"../../vscode-dts/vscode.proposed.notificationTelemetry.d.ts"
+		"../../workbench/src/api/vscode-dts/vscode.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.authIssuers.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.authProviderSpecific.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.authSessionAccountIcon.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.authSessionExpiration.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.notificationTelemetry.d.ts"
 	]
 }

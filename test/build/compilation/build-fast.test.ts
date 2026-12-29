@@ -319,7 +319,7 @@ suite('build-fast planning', () => {
         const proposals = 'src/platform/src/extensions/common/extensionsApiProposals.ts';
         const points = 'src/workbench/src/services/extensions/common/extensionPoints.json';
         for (const [input, output, task] of [
-            ['src/vscode-dts/vscode.proposed.example.d.ts', proposals, 'compile-api-proposal-names'],
+            ['src/workbench/src/api/vscode-dts/vscode.proposed.example.d.ts', proposals, 'compile-api-proposal-names'],
             [proposals, proposals, 'compile-api-proposal-names'],
             [points, points, 'compile-extension-point-names']
         ]) {
@@ -450,7 +450,7 @@ suite('build-fast orchestration', () => {
             assert.strictEqual((await loadOutput(repoRoot, 'main')).module.value, 3);
 
             await write(repoRoot, '.build/prerequisite-late', '');
-            await write(repoRoot, 'src/vscode-dts/vscode.proposed.example.d.ts', 'export {};');
+            await write(repoRoot, 'src/workbench/src/api/vscode-dts/vscode.proposed.example.d.ts', 'export {};');
             await runBuildFast(repoRoot, false, true);
             await capture();
             assert.strictEqual(fs.existsSync(path.join(repoRoot, '.build/out/late.js')), false);
@@ -568,18 +568,18 @@ suite('incremental client output', () => {
         const repoRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'vscode-build-fast-'));
         try {
             await write(repoRoot, 'src/sample.ts', 'export const value: number = 1;\n');
-            await write(repoRoot, 'src/sample.d.ts', 'export declare const value: number;\n');
+            const api = 'src/workbench/src/api/vscode-dts/vscode.d.ts';
+            await write(repoRoot, api, 'export declare const value: number;\n');
             await write(repoRoot, 'src/data.json', '{"value":1}\n');
 
-            await applyIncrementalClientChanges(repoRoot, '.build/out', [
-                'src/sample.ts',
-                'src/sample.d.ts',
-                'src/data.json'
-            ]);
+            await applyIncrementalClientChanges(repoRoot, '.build/out', ['src/sample.ts', api, 'src/data.json']);
 
             const initial = {
                 js: await loadOutput(repoRoot, 'sample'),
-                declaration: await fs.promises.readFile(path.join(repoRoot, '.build/out/sample.d.ts'), 'utf8'),
+                declaration: await fs.promises.readFile(
+                    path.join(repoRoot, '.build/out/vscode-dts/vscode.d.ts'),
+                    'utf8'
+                ),
                 resource: await fs.promises.readFile(path.join(repoRoot, '.build/out/data.json'), 'utf8')
             };
             assert.deepStrictEqual(

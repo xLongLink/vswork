@@ -4,7 +4,6 @@
 	"include": [
 		"src/**/*.ts",
 		"tests/**/*.ts",
-		"../vscode-dts/vscode*.d.ts",
 		"../editor/src/monaco.d.ts"
 	]
 }

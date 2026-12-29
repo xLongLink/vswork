@@ -10,10 +10,10 @@ import { watchClientSources } from '../src/core/build/transpile.ts';
 import { runTypeScript } from '../src/core/build/typescript.ts';
 import { watchBuild } from '../src/core/build/watchBuild.ts';
 import { MonacoGenerator } from '../src/editor/build/monacoGenerator.ts';
-import { writeApiProposalNames } from '../src/platform/build/apiProposalNames.ts';
+import { apiDeclarations, writeApiProposalNames } from '../src/platform/build/apiProposalNames.ts';
 import { writeExtensionPointNames } from '../src/workbench/build/extractExtensionPoints.ts';
 
-const watchProposals = () => watchBuild('src/vscode-dts', () => writeApiProposalNames());
+const watchProposals = () => watchBuild(apiDeclarations, () => writeApiProposalNames());
 const watchExtensionPoints = () =>
     watchBuild(
         'src/workbench/src',

@@ -14,9 +14,9 @@
 	"include": [
 		"src/**/*",
 		"../../workbench/src/api/common/internal-github.d.ts",
-		"../../vscode-dts/vscode.d.ts",
-		"../../vscode-dts/vscode.proposed.canonicalUriProvider.d.ts",
-		"../../vscode-dts/vscode.proposed.scmHistoryProvider.d.ts",
-		"../../vscode-dts/vscode.proposed.shareProvider.d.ts"
+		"../../workbench/src/api/vscode-dts/vscode.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.canonicalUriProvider.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.scmHistoryProvider.d.ts",
+		"../../workbench/src/api/vscode-dts/vscode.proposed.shareProvider.d.ts"
 	]
 }

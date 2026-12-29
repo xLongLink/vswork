@@ -107,7 +107,7 @@ export function isClientSource(file: string): boolean {
     const [root, name, dir] = file.split('/');
     return (
         root === 'src' &&
-        !['artcraft', 'cli', 'extensions', 'resources'].includes(name) &&
+        !['artcraft', 'cli', 'extensions'].includes(name) &&
         (!moduleRoots.has(name) || dir === 'src' || dir === 'tests') &&
         !file.includes('/node_modules/')
     );
@@ -139,18 +139,10 @@ export async function emitBundleInput(repoRoot: string, source: string) {
     }
 }
 
-export function clientFiles(
-    exclude: string[] = [],
-    cwd = path.resolve('src'),
-    components = [...moduleRoots.keys()],
-    includeShared = true
-) {
+export function clientFiles(exclude: string[] = [], cwd = path.resolve('src'), components = [...moduleRoots.keys()]) {
     const sources: string[] = [];
     const resources: string[] = [];
     const patterns = components.map((name) => `${name}/{src,tests}/**/*`);
-    if (includeShared) {
-        patterns.push('vscode-dts/**/*');
-    }
     for (const entry of fs.globSync(patterns, {
         cwd,
         withFileTypes: true,

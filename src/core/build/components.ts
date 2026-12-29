@@ -69,8 +69,7 @@ export async function buildComponents(
     const { sources, resources } = clientFiles(
         [...(tests ? [] : ['*/tests/**']), ...(compile ? ['**/*.d.ts', '**/*.tsbuildinfo'] : [])],
         root,
-        names,
-        !!outDir
+        names
     );
     function destination(source: string) {
         const dist = workspaceOutput(source);

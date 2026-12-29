@@ -257,11 +257,11 @@ export function defaultBrowserWindowOptions(
     if (isLinux) {
         options.icon = join(
             environmentMainService.appRoot,
-            environmentMainService.isBuilt ? 'resources/linux/code.png' : 'src/resources/linux/code.png'
+            environmentMainService.isBuilt ? 'resources/linux/code.png' : 'src/desktop/resources/linux/code.png'
         ); // always on Linux
     } else if (isWindows) {
         if (!environmentMainService.isBuilt) {
-            options.icon = join(environmentMainService.appRoot, 'src/resources/win32/code_150x150.png'); // only when running out of sources on Windows
+            options.icon = join(environmentMainService.appRoot, 'src/desktop/resources/win32/code_150x150.png'); // only when running out of sources on Windows
         }
     }
 

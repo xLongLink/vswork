@@ -74,7 +74,7 @@ async function packageWeb() {
         }
     }
     for (const name of webAssets) {
-        files.set(name, path.join(root, 'src/resources/server', name));
+        files.set(name, path.join(root, 'src/web/resources/server', name));
     }
     files.set('index.html', path.join(root, 'src/web/src/index.html'));
     files.set(product.licenseFileName, path.join(root, product.licenseFileName));

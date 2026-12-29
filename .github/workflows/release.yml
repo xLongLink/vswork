@@ -114,15 +114,15 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with:
-          pattern: release-*
+          pattern: release-{linux,server-*}
           path: dist
           merge-multiple: true
       - run: |
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          for file in VSWork-win-x64.exe VSWork-mac-arm64.dmg VSWork-linux-amd64.deb VSWork-server-linux-{amd64,arm64}.{deb,tar.gz}; do test -s "dist/$file"; done
+          for file in VSWork-linux-amd64.deb VSWork-server-linux-{amd64,arm64}.{deb,tar.gz}; do test -s "dist/$file"; done
           docker buildx imagetools create -t "$IMAGE:${GITHUB_REF_NAME#v}" -t "$IMAGE:latest" "$IMAGE:$GITHUB_RUN_ID-amd64" "$IMAGE:$GITHUB_RUN_ID-arm64"
           (cd dist && sha256sum VSWork-* > SHA256SUMS)
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "VSWork $GITHUB_REF_NAME" --generate-notes --notes "Desktop: work. Windows and macOS packages are not publisher-signed. Linux: work-server --host 127.0.0.1 --port 8080. Container: docker run --rm -p 127.0.0.1:8080:8080 $IMAGE:${GITHUB_REF_NAME#v}. Open the private URL printed at startup. Use SSH forwarding for remote access."
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "VSWork $GITHUB_REF_NAME" --generate-notes --notes "Desktop: work. Linux server: work-server --host 127.0.0.1 --port 8080. Container: docker run --rm -p 127.0.0.1:8080:8080 $IMAGE:${GITHUB_REF_NAME#v}. Open the private URL printed at startup. Use SSH forwarding for remote access."
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}

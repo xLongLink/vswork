@@ -18,8 +18,8 @@
 		"../../../src/*/src/**/common/**/*.ts",
 		"../../../src/*/src/**/node/**/*.ts",
 		"../../../src/editor/src/monaco.d.ts",
-		"../../../src/vscode-dts/vscode.proposed.*.d.ts",
-		"../../../src/vscode-dts/vscode.d.ts",
+		"../../../src/workbench/src/api/vscode-dts/vscode.proposed.*.d.ts",
+		"../../../src/workbench/src/api/vscode-dts/vscode.d.ts",
 		"../../../node_modules/@types/trusted-types/index.d.ts",
 	],
 	"exclude": [
