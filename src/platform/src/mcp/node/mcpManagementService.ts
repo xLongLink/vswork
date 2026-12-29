@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IEnvironmentService } from "../../environment/common/environment.js";
 import { IFileService } from "../../files/common/files.js";
@@ -113,7 +114,7 @@ export class McpUserResourceManagementService extends CommonMcpUserResourceManag
         {
           name: server.name,
           source: server,
-          error: e,
+          error: toError(e),
           mcpResource: this.mcpResource,
         },
       ]);

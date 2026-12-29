@@ -3,7 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { toError } from "@vswork/core/common/errors.js";
+import { asPromise, RunOnceScheduler } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -738,7 +739,7 @@ export abstract class AbstractMcpResourceManagementService extends AbstractCommo
       return local;
     } catch (e) {
       this._onDidInstallMcpServers.fire([
-        { name: server.name, error: e, mcpResource: this.mcpResource },
+        { name: server.name, error: toError(e), mcpResource: this.mcpResource },
       ]);
       throw e;
     }
@@ -780,7 +781,7 @@ export abstract class AbstractMcpResourceManagementService extends AbstractCommo
     } catch (e) {
       this._onDidUninstallMcpServer.fire({
         name: server.name,
-        error: e,
+        error: toError(e).message,
         mcpResource: this.mcpResource,
       });
       throw e;
@@ -829,11 +830,13 @@ export class McpUserResourceManagementService extends AbstractMcpResourceManagem
     );
   }
 
-  async installFromGallery(
+  installFromGallery(
     _server: IGalleryMcpServer,
     _options?: InstallOptions,
   ): Promise<ILocalMcpServer> {
-    throw new Error("Not supported");
+    return asPromise(() => {
+      throw new Error("Not supported");
+    });
   }
 
   override async uninstall(

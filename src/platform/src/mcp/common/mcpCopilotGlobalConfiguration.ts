@@ -129,6 +129,7 @@ export function parseCopilotGlobalMcpConfiguration(
         "The Copilot Global MCP configuration must contain valid JSON: {0}",
         error instanceof Error ? error.message : String(error),
       ),
+      { cause: error },
     );
   }
   const mcpServers = isObject(document) ? document.mcpServers : undefined;

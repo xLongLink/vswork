@@ -42,27 +42,36 @@ export class McpManagementCli {
   }
 
   private validateConfiguration(config: string): ValidatedConfig {
-    let parsed: IMcpServerConfiguration & {
-      name: string;
-      inputs?: IMcpServerVariable[];
-    };
+    let parsed: unknown;
     try {
       parsed = JSON.parse(config);
     } catch (e) {
       throw new InvalidMcpOperationError(`Invalid JSON '${config}': ${e}`);
     }
 
-    if (!parsed.name) {
+    if (
+      !parsed ||
+      typeof parsed !== "object" ||
+      !("name" in parsed) ||
+      typeof parsed.name !== "string" ||
+      !parsed.name
+    ) {
       throw new InvalidMcpOperationError(`Missing name property in ${config}`);
     }
 
-    if (!("command" in parsed) && !("url" in parsed)) {
+    if (
+      !("command" in parsed && typeof parsed.command === "string") &&
+      !("url" in parsed && typeof parsed.url === "string")
+    ) {
       throw new InvalidMcpOperationError(
         `Missing command or URL property in ${config}`,
       );
     }
 
-    const { name, inputs, ...rest } = parsed;
+    const { name, inputs, ...rest } = parsed as IMcpServerConfiguration & {
+      name: string;
+      inputs?: IMcpServerVariable[];
+    };
     return { name, inputs, config: rest };
   }
 }

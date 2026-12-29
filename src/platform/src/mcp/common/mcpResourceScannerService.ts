@@ -684,10 +684,14 @@ export class McpResourceScannerService
     try {
       const content = await this.fileService.readFile(mcpResource);
       const errors: ParseError[] = [];
-      scannedWorkspaceMcpServers = parse(content.value.toString(), errors, {
-        allowTrailingComma: true,
-        allowEmptyContent: true,
-      }) as IScannedWorkspaceMcpServers;
+      scannedWorkspaceMcpServers = parse<IScannedWorkspaceMcpServers>(
+        content.value.toString(),
+        errors,
+        {
+          allowTrailingComma: true,
+          allowEmptyContent: true,
+        },
+      );
       if (errors.length > 0) {
         throw new Error(
           "Failed to parse scanned MCP servers: " +
@@ -851,7 +855,7 @@ export function getEditedMcpServerConfiguration(
     const after: unknown = Reflect.get(edited, key);
     if (Array.isArray(before) && Array.isArray(after)) {
       // Each existing item accounts for one unchanged item, so an added duplicate is still validated.
-      const unmatched = [...before];
+      const unmatched: unknown[] = before.slice();
       Reflect.set(
         edited,
         key,

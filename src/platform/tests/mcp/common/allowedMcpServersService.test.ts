@@ -59,25 +59,21 @@ suite("AllowedMcpServersService", () => {
   for (const allowlist of [undefined, [{ serverName: "server" }]]) {
     test(`rejects malformed configuration before policy matching ${allowlist ? "with a matching name rule" : "without policy"}`, () => {
       const service = createService({ [mcpAllowedServersConfig]: allowlist });
-      const servers: IInstallableMcpServer[] = JSON.parse(
-        JSON.stringify(
-          [
-            { type: McpServerType.LOCAL },
-            { type: McpServerType.LOCAL, command: null },
-            { type: McpServerType.LOCAL, command: " " },
-            { type: McpServerType.LOCAL, command: "node", args: [null] },
-            { type: McpServerType.LOCAL, command: "node", args: [42] },
-            { type: McpServerType.LOCAL, command: "node", args: "--bad" },
-            { type: McpServerType.LOCAL, command: "node", args: null },
-            { type: McpServerType.REMOTE },
-            { type: McpServerType.REMOTE, url: 42 },
-            { type: McpServerType.REMOTE, url: "" },
-          ].map((config) => ({ name: "server", config })),
-        ),
-      );
+      const servers: unknown[] = [
+        { type: McpServerType.LOCAL },
+        { type: McpServerType.LOCAL, command: null },
+        { type: McpServerType.LOCAL, command: " " },
+        { type: McpServerType.LOCAL, command: "node", args: [null] },
+        { type: McpServerType.LOCAL, command: "node", args: [42] },
+        { type: McpServerType.LOCAL, command: "node", args: "--bad" },
+        { type: McpServerType.LOCAL, command: "node", args: null },
+        { type: McpServerType.REMOTE },
+        { type: McpServerType.REMOTE, url: 42 },
+        { type: McpServerType.REMOTE, url: "" },
+      ].map((config) => ({ name: "server", config }));
       assert.deepStrictEqual(
         servers.map((server) => {
-          const result = service.isAllowed(server);
+          const result = service.isAllowed(server as IInstallableMcpServer);
           return (
             result !== true && result.value.includes("configuration is invalid")
           );

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Barrier } from "@vswork/core/common/async.js";
+import { asPromise, Barrier } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { IChannelServer } from "@vswork/core/parts/ipc/common/ipc.js";
@@ -44,21 +44,22 @@ export class McpGalleryManifestIPCService
     super();
     server.registerChannel("mcpGalleryManifest", {
       listen: () => Event.None,
-      call: async <T>(
+      call: <T>(
         context: unknown,
         command: string,
         args?: unknown,
-      ): Promise<T> => {
-        switch (command) {
-          case "setMcpGalleryManifest": {
-            const manifest = Array.isArray(args)
-              ? (args[0] as IMcpGalleryManifest | null)
-              : null;
-            return Promise.resolve(this.setMcpGalleryManifest(manifest)) as T;
+      ): Promise<T> =>
+        asPromise(() => {
+          switch (command) {
+            case "setMcpGalleryManifest": {
+              const manifest = Array.isArray(args)
+                ? (args[0] as IMcpGalleryManifest | null)
+                : null;
+              return Promise.resolve(this.setMcpGalleryManifest(manifest)) as T;
+            }
           }
-        }
-        throw new Error("Invalid call");
-      },
+          throw new Error("Invalid call");
+        }),
     });
   }
 

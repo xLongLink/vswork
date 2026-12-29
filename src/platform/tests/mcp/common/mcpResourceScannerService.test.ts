@@ -394,7 +394,7 @@ suite("McpResourceScannerService", () => {
       const content = await read();
       assert.deepStrictEqual(
         {
-          document: JSON.parse(content),
+          document: parse(content),
           lineEndings:
             content.includes("\r\n") &&
             !content.replaceAll("\r\n", "").includes("\n"),
@@ -482,16 +482,17 @@ suite("McpResourceScannerService", () => {
               id: "token",
               type: McpServerVariableType.PROMPT,
               description: "Token",
+              password: false,
             },
           ],
         },
-        JSON.parse(
+        parse<IInstallableMcpServer>(
           '{"name":"bad-args","config":{"type":"stdio","command":"node","args":[1]}}',
         ),
-        JSON.parse(
+        parse<IInstallableMcpServer>(
           '{"name":"bad-env","config":{"type":"stdio","command":"node","env":{"A":{}}}}',
         ),
-        JSON.parse(
+        parse<IInstallableMcpServer>(
           '{"name":"bad-oauth","config":{"type":"http","url":"https://example.com","oauth":{"secret":"lost"}}}',
         ),
       ];
@@ -625,14 +626,17 @@ suite("McpResourceScannerService", () => {
         format,
       );
 
-      assert.deepStrictEqual(JSON.parse(await read()).mcpServers, {
-        server: {
-          type: "local",
-          command: "node",
-          env: { A: "2", PORT: 3000, UNSET: null },
+      assert.deepStrictEqual(
+        parse<{ mcpServers: unknown }>(await read()).mcpServers,
+        {
+          server: {
+            type: "local",
+            command: "node",
+            env: { A: "2", PORT: 3000, UNSET: null },
+          },
+          remote: { type: "stdio", tools: ["*"], command: "node", args: [] },
         },
-        remote: { type: "stdio", tools: ["*"], command: "node", args: [] },
-      });
+      );
     });
 
     test("switching from SSE to HTTP rewrites the type however the file spells SSE", async () => {
@@ -663,7 +667,7 @@ suite("McpResourceScannerService", () => {
 
       assert.deepStrictEqual(
         {
-          document: JSON.parse(await read()).mcpServers,
+          document: parse<{ mcpServers: unknown }>(await read()).mcpServers,
           reloadedTransports: Object.values(reloaded).map((server) =>
             server.type === McpServerType.REMOTE ? server.transport : undefined,
           ),

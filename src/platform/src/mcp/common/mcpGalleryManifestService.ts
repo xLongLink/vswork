@@ -165,7 +165,7 @@ export class McpGalleryManifestService
         `The service at ${url} does not support version ${version}. Service returned status ${context.res.statusCode}.`,
       );
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error instanceof Error ? error : String(error));
     }
     return false;
   }

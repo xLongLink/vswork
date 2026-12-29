@@ -49,6 +49,7 @@ import {
 import { IIterativePager, IIterativePage } from "@vswork/core/common/paging.js";
 import {
   CancellationError,
+  toError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
 import { isObject, isString } from "@vswork/core/common/types.js";
@@ -343,9 +344,9 @@ const enum IconTheme {
   DARK = "dark",
 }
 
-namespace McpServerSchemaVersion_v2025_07_09 {
-  export const VERSION = "v0-2025-07-09";
-  export const SCHEMA = `https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json`;
+const McpServerSchemaVersion_v2025_07_09 = (() => {
+  const VERSION = "v0-2025-07-09";
+  const SCHEMA = `https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json`;
 
   interface RawGalleryMcpServerInput {
     readonly description?: string;
@@ -537,10 +538,7 @@ namespace McpServerSchemaVersion_v2025_07_09 {
         return undefined;
       }
 
-      if (
-        from.$schema &&
-        from.$schema !== McpServerSchemaVersion_v2025_07_09.SCHEMA
-      ) {
+      if (from.$schema && from.$schema !== SCHEMA) {
         return undefined;
       }
 
@@ -719,11 +717,11 @@ namespace McpServerSchemaVersion_v2025_07_09 {
     }
   }
 
-  export const SERIALIZER = new Serializer();
-}
+  return { VERSION, SERIALIZER: new Serializer() };
+})();
 
-namespace McpServerSchemaVersion_v0_1 {
-  export const VERSION = "v0.1";
+const McpServerSchemaVersion_v0_1 = (() => {
+  const VERSION = "v0.1";
 
   interface RawGalleryMcpServerInput {
     readonly choices?: readonly string[];
@@ -934,11 +932,11 @@ namespace McpServerSchemaVersion_v0_1 {
     }
   }
 
-  export const SERIALIZER = new Serializer();
-}
+  return { VERSION, SERIALIZER: new Serializer() };
+})();
 
-namespace McpServerSchemaVersion_v0 {
-  export const VERSION = "v0";
+const McpServerSchemaVersion_v0 = (() => {
+  const VERSION = "v0";
 
   class Serializer implements IGalleryMcpServerDataSerializer {
     public toRawGalleryMcpServerResult(
@@ -1003,8 +1001,8 @@ namespace McpServerSchemaVersion_v0 {
     }
   }
 
-  export const SERIALIZER = new Serializer();
-}
+  return { VERSION, SERIALIZER: new Serializer() };
+})();
 
 const DefaultPageSize = 50;
 
@@ -1303,7 +1301,7 @@ export class McpGalleryService
       );
     }
     if (lastError !== undefined) {
-      throw lastError;
+      throw toError(lastError);
     }
 
     return undefined;
@@ -1324,7 +1322,9 @@ export class McpGalleryService
         const content = await this.fileService.readFile(uri);
         return content.value.toString();
       } catch (error) {
-        this.logService.error(`Failed to read file from ${uri}: ${error}`);
+        this.logService.error(
+          `Failed to read file from ${uri.toString()}: ${String(error)}`,
+        );
       }
     }
 
@@ -1524,9 +1524,25 @@ export class McpGalleryService
       try {
         const content = await this.fileService.readFile(uri);
         const data = content.value.toString();
-        return JSON.parse(data);
+        const result: unknown = JSON.parse(data);
+        if (
+          !isObject(result) ||
+          !("servers" in result) ||
+          !Array.isArray(result.servers) ||
+          !("metadata" in result) ||
+          !isObject(result.metadata) ||
+          !("count" in result.metadata) ||
+          typeof result.metadata.count !== "number"
+        )
+          throw new Error("Invalid MCP gallery file");
+        return {
+          servers: result.servers as IRawGalleryMcpServer[],
+          metadata: { ...result.metadata, count: result.metadata.count },
+        };
       } catch (error) {
-        this.logService.error(`Failed to read file from ${uri}: ${error}`);
+        this.logService.error(
+          `Failed to read file from ${uri.toString()}: ${String(error)}`,
+        );
         if (strict) {
           throw error;
         }

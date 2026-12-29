@@ -241,14 +241,17 @@ export class McpManagementChannel<
     throw new Error("Invalid listen");
   }
 
-  async call<T>(
+  call<T>(context: TContext, command: string, args?: unknown): Promise<T>;
+  async call(
     context: TContext,
-    command: string,
-    args?: unknown,
-  ): Promise<T> {
-    const uriTransformer: IURITransformer | null =
-      this.getUriTransformer(context);
-    const argsArray = Array.isArray(args) ? args : [];
+    ...[command, argsArray]:
+      | ["getInstalled", [UriComponents?]]
+      | ["install", [IInstallableMcpServer, InstallOptions?]]
+      | ["installFromGallery", [IGalleryMcpServer, InstallOptions?]]
+      | ["uninstall", [ILocalMcpServer, UninstallOptions?]]
+      | ["updateMetadata", [ILocalMcpServer, IGalleryMcpServer, UriComponents?]]
+  ): Promise<unknown> {
+    const uriTransformer = this.getUriTransformer(context);
     switch (command) {
       case "getInstalled": {
         const mcpServers = await this.service.getInstalled(
@@ -256,24 +259,24 @@ export class McpManagementChannel<
         );
         return mcpServers.map((e) =>
           transformOutgoingExtension(e, uriTransformer),
-        ) as T;
+        );
       }
       case "install": {
         try {
-          return (await this.service.install(
+          return await this.service.install(
             argsArray[0],
             transformIncomingOptions(argsArray[1], uriTransformer),
-          )) as T;
+          );
         } catch (error) {
           throw toIpcError(error);
         }
       }
       case "installFromGallery": {
         try {
-          return (await this.service.installFromGallery(
+          return await this.service.installFromGallery(
             argsArray[0],
             transformIncomingOptions(argsArray[1], uriTransformer),
-          )) as T;
+          );
         } catch (error) {
           throw toIpcError(error);
         }
@@ -282,18 +285,18 @@ export class McpManagementChannel<
         return this.service.uninstall(
           transformIncomingServer(argsArray[0], uriTransformer),
           transformIncomingOptions(argsArray[1], uriTransformer),
-        ) as T;
+        );
       }
       case "updateMetadata": {
         return this.service.updateMetadata(
           transformIncomingServer(argsArray[0], uriTransformer),
           argsArray[1],
           transformIncomingURI(argsArray[2], uriTransformer),
-        ) as T;
+        );
       }
+      default:
+        throw new Error("Invalid call");
     }
-
-    throw new Error("Invalid call");
   }
 }
 
