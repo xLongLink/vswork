@@ -211,7 +211,7 @@ export function getSessionStatusMessage(
 export interface ISessionPreparationProgress {
   readonly message: string;
   readonly showLog?: () => void;
-  cancel(): void;
+  readonly cancel: () => void;
 }
 
 /**

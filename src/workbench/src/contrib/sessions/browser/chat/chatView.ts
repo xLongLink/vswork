@@ -1477,7 +1477,7 @@ export class ChatView extends AbstractChatView {
                       run: preparation.showLog,
                     }
                   : undefined,
-                onCancel: () => preparation.cancel(),
+                onCancel: preparation.cancel,
                 inTranscript: !!preparationModel,
               }
             : showCompletion
