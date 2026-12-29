@@ -10,14 +10,14 @@ import * as os from 'node:os';
 import path from 'node:path';
 import { setTimeout } from 'node:timers/promises';
 
-import { getPinnedBunVersion } from '../lib/toolchain.ts';
+import { getPinnedBunVersion } from '../../build/lib/toolchain.ts';
 import {
     isCloudSandbox,
     prepareCloudSandbox,
     prepareCloudSandboxBun,
     raiseCloudSandboxFileLimit
 } from './cloudSandbox.ts';
-import { readNativeBuildConfig } from './nativeBuildEnv.ts';
+import { headerOverlayDir, readNativeBuildConfig } from './nativeBuildEnv.ts';
 import { getNodeGypHeadersDirectory } from './nodeGypHeaders.ts';
 
 const root = fs.realpathSync.native(path.dirname(path.dirname(import.meta.dirname)));
@@ -84,9 +84,11 @@ function setupFingerprint(): string {
     );
     for (const file of [
         'build/lib/toolchain.ts',
-        'build/setup/cloudSandbox.ts',
-        'build/setup/cloudSandboxSetup.ts',
-        'build/setup/preinstall.ts'
+        'tools/install/cloudSandbox.ts',
+        'tools/install/cloudSandboxSetup.ts',
+        'tools/install/nativeBuildEnv.ts',
+        'tools/install/nodeGypHeaders.ts',
+        'tools/install/preinstall.ts'
     ]) {
         hash.update(file).update(fs.readFileSync(path.join(root, file)));
     }
@@ -94,10 +96,9 @@ function setupFingerprint(): string {
     for (const dir of ['.', 'build/runtimes']) {
         hash.update(dir).update(JSON.stringify(readNativeBuildConfig(path.join(root, dir)) ?? null));
     }
-    const customHeaders = path.join(root, 'build/setup/headers');
-    if (fs.existsSync(customHeaders)) {
-        for (const file of fs.readdirSync(customHeaders).sort()) {
-            hash.update(file).update(fs.readFileSync(path.join(customHeaders, file)));
+    if (fs.existsSync(headerOverlayDir)) {
+        for (const file of fs.readdirSync(headerOverlayDir).sort()) {
+            hash.update(file).update(fs.readFileSync(path.join(headerOverlayDir, file)));
         }
     }
     return hash.digest('hex');
@@ -132,7 +133,7 @@ if (isCloudSandbox()) {
         raiseCloudSandboxFileLimit(agentPid);
         raiseCloudSandboxFileLimit(process.pid);
         if (!completed) {
-            execFileSync(runtime, ['build/setup/preinstall.ts'], { cwd: root, stdio: 'inherit' });
+            execFileSync(runtime, ['tools/install/preinstall.ts'], { cwd: root, stdio: 'inherit' });
             fs.mkdirSync(path.dirname(stateFile), { recursive: true });
             fs.writeFileSync(stateFile, fingerprint);
         }

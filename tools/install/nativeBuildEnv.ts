@@ -44,7 +44,7 @@ export function readNativeBuildConfig(rootDir: string): NativeBuildConfig | unde
     }
     const fail = (message: string) =>
         new Error(
-            `Invalid nativeBuild field in ${file}: ${message}. See NativeBuildConfig in build/setup/nativeBuildEnv.ts.`
+            `Invalid nativeBuild field in ${file}: ${message}. See NativeBuildConfig in tools/install/nativeBuildEnv.ts.`
         );
     if (typeof value !== 'object' || value === null || Array.isArray(value)) {
         throw fail('expected an object');
@@ -92,11 +92,7 @@ export function getNativeBuildEnv(config?: NativeBuildConfig): NodeJS.ProcessEnv
     };
 }
 
-/**
- * Headers that the root `preinstall` copies over the downloaded Electron headers, to work around
- * upstream issues (see `installHeaders` in `build/setup/preinstall.ts`).
- */
-export const headerOverlayDir = path.join(import.meta.dirname, 'headers');
+export const headerOverlayDir = path.resolve(import.meta.dirname, '../../src/desktop/build/headers');
 
 export function nodeGypArgs(root: string): string[] {
     const local = path.join(root, 'node_modules/node-gyp/bin/node-gyp.js');

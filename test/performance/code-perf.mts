@@ -85,7 +85,7 @@ function getExePath(buildPath: string) {
 }
 
 function getLocalCLIPath() {
-    return path.join(import.meta.dirname, process.platform === 'win32' ? 'code.bat' : 'code.sh');
+    return path.join(VSCODE_FOLDER, 'src/desktop/build', process.platform === 'win32' ? 'code.bat' : 'code.sh');
 }
 
 await main();
