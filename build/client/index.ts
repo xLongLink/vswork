@@ -12,10 +12,10 @@ import { createGlobFilter } from '../../src/core/build/glob.ts';
 import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '../../src/core/build/transpile.ts';
 import { prepareDistribution, webAssets } from '../../src/web/build/distribution.ts';
 import { webDependencies } from '../../src/web/build/runtime.ts';
-import serverRuntime from '../runtimes/server/package.json' with { type: 'json' };
+import serverRuntime from '../runtimes/package.json' with { type: 'json' };
 
 const root = path.resolve(import.meta.dirname, '../..');
-const runtime = path.join(root, 'build/runtimes/server');
+const runtime = path.join(root, 'build/runtimes');
 const destination = 'dist/client';
 const assets = new Glob('**/*');
 

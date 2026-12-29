@@ -616,6 +616,7 @@ void suite('Cloud Sandbox install setup', () => {
             ...inheritedEnv,
             GITHUB_ENVIRONMENT_ID: '',
             VSWORK_NATIVE: 'desktop',
+            VSWORK_NATIVE_CACHE: '',
             npm_config_user_agent: '',
             // The preinstall checks for Visual Studio on Windows; any existing folder passes.
             vs2026_install: root,
@@ -671,10 +672,10 @@ void suite('Cloud Sandbox install setup', () => {
         ]);
         fs.unlinkSync(path.join(root, 'calls'));
         // Bun replaces file: dependencies on install, so exercise the cache on the same installed module.
-        const rebuild = (flags = process.env.CXXFLAGS) => {
+        const rebuild = (flags = process.env.CXXFLAGS, cache = '') => {
             const result = spawnSync('bun', ['tools/install/postinstall.ts'], {
                 ...options,
-                env: { ...env, CXXFLAGS: flags }
+                env: { ...env, CXXFLAGS: flags, VSWORK_NATIVE_CACHE: cache }
             });
             assert.equal(result.status, 0, result.stdout + result.stderr);
             const calls = fs.readFileSync(path.join(root, 'calls'), 'utf8');
@@ -686,7 +687,11 @@ void suite('Cloud Sandbox install setup', () => {
         fs.unlinkSync(binary);
         assert.equal(rebuild(), true);
         assert.equal(fs.readFileSync(binary, 'utf8'), 'native output');
-        assert.equal(rebuild('-DTEST_BUILD=1'), true);
+        const cache = path.join(root, 'native-cache');
+        assert.equal(rebuild('-DTEST_BUILD=1', cache), true);
+        fs.unlinkSync(binary);
+        assert.equal(rebuild('-DTEST_BUILD=1', cache), false);
+        assert.equal(fs.readFileSync(binary, 'utf8'), 'native output');
         assert.equal(rebuild('-DTEST_BUILD=1'), false);
         fs.rmSync(path.join(root, 'node_modules'), { recursive: true, force: true });
 

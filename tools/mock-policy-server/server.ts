@@ -50,19 +50,9 @@ interface EndpointState {
     active: boolean;
 }
 
-const state = new Map<string, EndpointState>();
+let state = createDefaultEndpointState();
 let hasPersistedState = false;
 initializeEndpointState();
-
-interface EndpointUpdate {
-    endpoint: string;
-    preset?: string;
-    status?: number;
-    body?: unknown;
-    mode?: EndpointResponseMode;
-    delayMs?: number;
-    active?: boolean;
-}
 
 interface LogEntry {
     at: number;
@@ -186,8 +176,8 @@ const server = http.createServer((req, res) => {
 
         // Mocked Copilot endpoints. Only these get permissive CORS, so the web
         // build (browser) of Code OSS can call them cross-origin.
-        if (endpoint && state.get(endpoint.id)?.active) {
-            const entry = state.get(endpoint.id)!;
+        const entry = endpoint && state.get(endpoint.id);
+        if (entry?.active) {
             setMockResponseHeaders(res);
             if (req.method === 'OPTIONS') {
                 res.writeHead(204);
@@ -421,7 +411,8 @@ function applyEndpointUpdates(payload: unknown, persist = true): { ok: true } | 
         rawUpdates = [payload];
     }
 
-    const updates: EndpointUpdate[] = [];
+    // Stage replacements so failed batches and in-flight responses keep their original entries.
+    const nextState = new Map(state);
     const seen = new Set<string>();
     for (const [index, rawUpdate] of rawUpdates.entries()) {
         const prefix = rawUpdates.length > 1 ? `endpoints[${index}]` : 'Update';
@@ -456,16 +447,21 @@ function applyEndpointUpdates(payload: unknown, persist = true): { ok: true } | 
         if (!['preset', 'status', 'body', 'mode', 'delayMs', 'active'].some((key) => Object.hasOwn(rawUpdate, key))) {
             return { ok: false, error: `${prefix} must include preset, status, body, mode, delayMs, or active.` };
         }
+        const entry = { ...state.get(def.id)! };
         if (Object.hasOwn(rawUpdate, 'preset')) {
             if (typeof rawUpdate.preset !== 'string') {
                 return { ok: false, error: `${prefix}.preset must be a string.` };
             }
-            if (!def.presets.some((preset) => preset.id === rawUpdate.preset)) {
+            const preset = def.presets.find((candidate) => candidate.id === rawUpdate.preset);
+            if (!preset) {
                 return {
                     ok: false,
                     error: `Unknown preset "${rawUpdate.preset}" for "${def.id}". Valid presets: ${def.presets.map((preset) => preset.id).join(', ')}.`
                 };
             }
+            entry.status = preset.status ?? 200;
+            entry.body = clone(preset.body);
+            entry.active = true;
         }
         if (Object.hasOwn(rawUpdate, 'status')) {
             if (
@@ -476,87 +472,46 @@ function applyEndpointUpdates(payload: unknown, persist = true): { ok: true } | 
             ) {
                 return { ok: false, error: `${prefix}.status must be an integer from 200 to 599.` };
             }
+            entry.status = rawUpdate.status;
         }
-        if (Object.hasOwn(rawUpdate, 'active') && typeof rawUpdate.active !== 'boolean') {
-            return { ok: false, error: `${prefix}.active must be a boolean.` };
+        if (Object.hasOwn(rawUpdate, 'active')) {
+            if (typeof rawUpdate.active !== 'boolean') {
+                return { ok: false, error: `${prefix}.active must be a boolean.` };
+            }
+            entry.active = rawUpdate.active;
         }
-        if (Object.hasOwn(rawUpdate, 'mode') && !isEndpointResponseMode(rawUpdate.mode)) {
-            return { ok: false, error: `${prefix}.mode must be one of: json, malformed-json, disconnect, timeout.` };
+        if (Object.hasOwn(rawUpdate, 'mode')) {
+            if (!isEndpointResponseMode(rawUpdate.mode)) {
+                return {
+                    ok: false,
+                    error: `${prefix}.mode must be one of: json, malformed-json, disconnect, timeout.`
+                };
+            }
+            entry.mode = rawUpdate.mode;
         }
-        if (Object.hasOwn(rawUpdate, 'delayMs') && !isDelayMs(rawUpdate.delayMs)) {
-            return { ok: false, error: `${prefix}.delayMs must be an integer from 0 to ${MAX_DELAY_MS}.` };
-        }
-
-        const update: EndpointUpdate = { endpoint: rawUpdate.endpoint };
-        if (typeof rawUpdate.preset === 'string') {
-            update.preset = rawUpdate.preset;
-        }
-        if (typeof rawUpdate.status === 'number') {
-            update.status = rawUpdate.status;
+        if (Object.hasOwn(rawUpdate, 'delayMs')) {
+            if (!isDelayMs(rawUpdate.delayMs)) {
+                return { ok: false, error: `${prefix}.delayMs must be an integer from 0 to ${MAX_DELAY_MS}.` };
+            }
+            entry.delayMs = rawUpdate.delayMs;
         }
         if (Object.hasOwn(rawUpdate, 'body')) {
-            update.body = rawUpdate.body;
+            entry.body = clone(rawUpdate.body);
         }
-        if (isEndpointResponseMode(rawUpdate.mode)) {
-            update.mode = rawUpdate.mode;
-        }
-        if (isDelayMs(rawUpdate.delayMs)) {
-            update.delayMs = rawUpdate.delayMs;
-        }
-        if (typeof rawUpdate.active === 'boolean') {
-            update.active = rawUpdate.active;
-        }
-        updates.push(update);
-    }
-
-    const nextState = new Map<string, EndpointState>();
-    for (const [id, entry] of state) {
-        nextState.set(id, {
-            status: entry.status,
-            body: clone(entry.body),
-            mode: entry.mode,
-            delayMs: entry.delayMs,
-            active: entry.active
-        });
-    }
-
-    for (const update of updates) {
-        const def = endpoints.find((endpoint) => endpoint.id === update.endpoint)!;
-        const entry = nextState.get(update.endpoint)!;
-        if (update.preset !== undefined) {
-            const preset = def.presets.find((candidate) => candidate.id === update.preset)!;
-            entry.status = preset.status ?? 200;
-            entry.body = clone(preset.body);
-            entry.active = true;
-        }
-        if (update.status !== undefined) {
-            entry.status = update.status;
-        }
-        if (Object.hasOwn(update, 'body')) {
-            entry.body = clone(update.body);
-        }
-        if (update.mode !== undefined) {
-            entry.mode = update.mode;
-        }
-        if (update.delayMs !== undefined) {
-            entry.delayMs = update.delayMs;
-        }
-        if (update.active !== undefined) {
-            entry.active = update.active;
-        }
+        nextState.set(def.id, entry);
     }
 
     if (persist) {
         persistEndpointState(nextState);
     }
-    replaceEndpointState(nextState);
+    state = nextState;
     return { ok: true };
 }
 
 function resetEndpointState(): void {
     const nextState = createDefaultEndpointState();
     persistEndpointState(nextState);
-    replaceEndpointState(nextState);
+    state = nextState;
 }
 
 function createDefaultEndpointState(): Map<string, EndpointState> {
@@ -574,15 +529,7 @@ function createDefaultEndpointState(): Map<string, EndpointState> {
     return result;
 }
 
-function replaceEndpointState(nextState: Map<string, EndpointState>): void {
-    state.clear();
-    for (const [id, entry] of nextState) {
-        state.set(id, entry);
-    }
-}
-
 function initializeEndpointState(): void {
-    replaceEndpointState(createDefaultEndpointState());
     if (!fs.existsSync(STATE_FILE)) {
         return;
     }
@@ -600,19 +547,7 @@ function initializeEndpointState(): void {
 }
 
 function persistEndpointState(endpointState: Map<string, EndpointState>): void {
-    const payload = {
-        endpoints: endpoints.map((endpoint) => {
-            const entry = endpointState.get(endpoint.id)!;
-            return {
-                endpoint: endpoint.id,
-                status: entry.status,
-                body: entry.body,
-                mode: entry.mode,
-                delayMs: entry.delayMs,
-                active: entry.active
-            };
-        })
-    };
+    const payload = { endpoints: endpoints.map(({ id }) => ({ endpoint: id, ...endpointState.get(id)! })) };
     const temporaryFile = `${STATE_FILE}.${process.pid}.tmp`;
     fs.mkdirSync(path.dirname(STATE_FILE), { recursive: true });
     try {
@@ -941,11 +876,7 @@ function getState() {
             schema: e.schema === true,
             url: endpointUrl(e),
             presets: e.presets,
-            status: state.get(e.id)!.status,
-            body: state.get(e.id)!.body,
-            mode: state.get(e.id)!.mode,
-            delayMs: state.get(e.id)!.delayMs,
-            active: state.get(e.id)!.active
+            ...state.get(e.id)!
         })),
         baseUrl: `http://${HOST}:${PORT}`,
         upstream: UPSTREAM,

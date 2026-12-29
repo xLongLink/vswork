@@ -15,13 +15,14 @@ import * as readline from 'node:readline';
 
 import { bootstrapESM } from '@vswork/core/bootstrap-esm.js';
 import { product } from '@vswork/core/bootstrap-meta.js';
-import { devInjectNodeModuleLookupPath, removeGlobalNodeJsModuleLookupPaths } from '@vswork/core/bootstrap-node.js';
+import { removeGlobalNodeJsModuleLookupPaths } from '@vswork/core/bootstrap-node.js';
 import * as perf from '@vswork/core/common/performance.js';
 import { INLSConfiguration } from '@vswork/core/nls.js';
 import { resolveNLSConfiguration } from '@vswork/core/node/nls.js';
 import minimist from 'minimist';
 
 import { IServerAPI } from './node/remoteExtensionHostAgentServer.js';
+import { configureServerModuleLookup } from './node/serverModuleLookup.js';
 
 perf.mark('code/server/start');
 (globalThis as { vscodeServerStartTime?: number }).vscodeServerStartTime = performance.now();
@@ -426,21 +427,7 @@ async function bootstrapCode(nlsConfiguration: INLSConfiguration) {
     // so logging SIGPIPE to the console will cause an infinite async loop
     process.env['VSCODE_HANDLES_SIGPIPE'] = 'true';
 
-    if (process.env['VSCODE_DEV']) {
-        // When running out of sources, we need to load node modules from build/runtimes/server/node_modules,
-        // which are compiled against nodejs, not electron
-        process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] =
-            process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] ||
-            path.join(
-                import.meta.dirname,
-                import.meta.url.endsWith('.ts') ? '../../..' : '..',
-                'build/runtimes/server',
-                'node_modules'
-            );
-        devInjectNodeModuleLookupPath(process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH']);
-    } else {
-        delete process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'];
-    }
+    configureServerModuleLookup(import.meta);
 
     // Remove global paths from the node module lookup (node.js only)
     removeGlobalNodeJsModuleLookupPaths();

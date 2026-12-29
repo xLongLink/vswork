@@ -7,14 +7,12 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { copyCodicons } from '../src/core/build/codicons.ts';
 import { buildComponents } from '../src/core/build/components.ts';
 import { moduleRoots } from '../src/core/build/layout.ts';
 import { runTypeScript } from '../src/core/build/typescript.ts';
 import { MonacoGenerator } from '../src/editor/build/monacoGenerator.ts';
 import { buildExtensions } from '../src/extensions/build/compile.mts';
-import { writeApiProposalNames } from '../src/platform/build/apiProposalNames.ts';
-import { writeExtensionPointNames } from '../src/workbench/build/extractExtensionPoints.ts';
+import { prepareClient } from './prepareClient.ts';
 
 const project = path.resolve('build/config/tsconfig.json');
 
@@ -23,9 +21,7 @@ async function compileClient() {
         throw new Error('compilation requires 4GB of RAM');
     }
     await fs.rm('out', { recursive: true, force: true, maxRetries: 5 });
-    copyCodicons();
-    writeApiProposalNames();
-    writeExtensionPointNames();
+    await prepareClient();
     new MonacoGenerator(false).execute();
     await Promise.all([
         buildComponents([...moduleRoots.keys()], { outDir: 'out', tests: true, compile: true }),

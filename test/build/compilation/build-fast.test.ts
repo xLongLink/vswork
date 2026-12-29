@@ -23,7 +23,8 @@ import {
     parseNullSeparatedPaths,
     type StateReadResult
 } from '../../../build/incremental.ts';
-import { createBuildFastPrerequisites, runBuildFast } from '../../../build/index.ts';
+import { runBuildFast } from '../../../build/index.ts';
+import { createBuildFastPrerequisites } from '../../../build/prepareClient.ts';
 import { assembleBundle, buildComponents } from '../../../src/core/build/components.ts';
 import { applyIncrementalClientChanges, getOutputRelativePath } from '../../../src/core/build/transpile.ts';
 
