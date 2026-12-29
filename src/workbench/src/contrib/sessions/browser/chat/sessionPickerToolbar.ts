@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { ActionViewItem } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
 import { IManagedHoverContent } from "@vswork/core/browser/ui/hover/hover.js";
 import { IHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegate.js";
@@ -26,7 +27,7 @@ class SessionPickerActionViewItem extends ActionViewItem {
     const tooltipProvider = this.tooltipProvider;
     return tooltipProvider
       ? {
-          markdown: async () => tooltipProvider(),
+          markdown: () => asPromise(() => tooltipProvider()),
           markdownNotSupportedFallback: undefined,
         }
       : super.getHoverContents();

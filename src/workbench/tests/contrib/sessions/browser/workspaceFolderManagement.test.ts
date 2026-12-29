@@ -152,9 +152,8 @@ function makeWorkspace(
   folderOrFolders: ISessionFolder | readonly ISessionFolder[],
   requiresWorkspaceTrust: boolean,
 ): ISessionWorkspace {
-  const folders = Array.isArray(folderOrFolders)
-    ? folderOrFolders
-    : [folderOrFolders];
+  const folders =
+    "root" in folderOrFolders ? [folderOrFolders] : [...folderOrFolders];
   const folder = folders[0];
   return {
     uri: folder.root,
@@ -1871,13 +1870,15 @@ suite("WorkspaceFolderManagementContribution", () => {
     disposables.add(
       agentsWorkspace.onWillChangeWorkspaceFolders((e) =>
         changes.push(
-          `will:${e.changes.added.map((folder) => folder.uri.path)}`,
+          `will:${e.changes.added.map((folder) => folder.uri.path).join(",")}`,
         ),
       ),
     );
     disposables.add(
       agentsWorkspace.onDidChangeWorkspaceFolders((e) =>
-        changes.push(`did:${e.added.map((folder) => folder.uri.path)}`),
+        changes.push(
+          `did:${e.added.map((folder) => folder.uri.path).join(",")}`,
+        ),
       ),
     );
     activeSession.set(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IObservable } from "@vswork/core/common/observable.js";
 import { localize } from "@vswork/core/nls.js";
@@ -185,13 +186,15 @@ export class SessionsServiceNavigationService implements ISessionsNavigationServ
   }
 
   /** In the new-session view of the grid, picking No Workspace, where a quick chat can start. */
-  async openNewQuickChat(): Promise<void> {
-    this.newSessionComposerService.notifyUserNavigation();
-    if (this.sessionsManagementService.isQuickChatTargetAvailable()) {
-      this.sessionsService.unsetNewSession();
-      this.sessionsPartService.getSessionView(undefined)?.selectNoWorkspace();
-    }
-    this.revealNewSession();
+  openNewQuickChat(): Promise<void> {
+    return asPromise(() => {
+      this.newSessionComposerService.notifyUserNavigation();
+      if (this.sessionsManagementService.isQuickChatTargetAvailable()) {
+        this.sessionsService.unsetNewSession();
+        this.sessionsPartService.getSessionView(undefined)?.selectNoWorkspace();
+      }
+      this.revealNewSession();
+    });
   }
 
   private revealNewSession(): void {
@@ -224,22 +227,26 @@ export class SessionsServiceNavigationService implements ISessionsNavigationServ
     }
   }
 
-  async closeSession(session: ISession): Promise<void> {
-    // Reopen Closed Chat or Session must not bring back a session that is going away, nor lose what it reopens instead.
-    this.sessionsService.forgetClosedSession(session);
-    const panes = () =>
-      this.sessionsService.panes
-        .get()
-        .filter((pane) => pane.session.get()?.sessionId === session.sessionId);
-    // A detached pane closes by returning its chat to the session's slot, which then leaves the grid with the session.
-    for (const pane of panes()) {
-      if (pane.kind === SessionGridPaneKind.Detached) {
-        this.sessionsService.closePane(pane);
+  closeSession(session: ISession): Promise<void> {
+    return asPromise(() => {
+      // Reopen Closed Chat or Session must not bring back a session that is going away, nor lose what it reopens instead.
+      this.sessionsService.forgetClosedSession(session);
+      const panes = () =>
+        this.sessionsService.panes
+          .get()
+          .filter(
+            (pane) => pane.session.get()?.sessionId === session.sessionId,
+          );
+      // A detached pane closes by returning its chat to the session's slot, which then leaves the grid with the session.
+      for (const pane of panes()) {
+        if (pane.kind === SessionGridPaneKind.Detached) {
+          this.sessionsService.closePane(pane);
+        }
       }
-    }
-    // Closing a session the grid does not show would still cancel a pending open or restore.
-    if (panes().length > 0) {
-      this.sessionsService.closeSession(session, { skipHistory: true });
-    }
+      // Closing a session the grid does not show would still cancel a pending open or restore.
+      if (panes().length > 0) {
+        this.sessionsService.closeSession(session, { skipHistory: true });
+      }
+    });
   }
 }

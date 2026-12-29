@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../common/sessionErrors.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
@@ -266,7 +267,9 @@ export class SessionsListUndoService
       if (change.commit) {
         const commit = change
           .commit()
-          .catch((error) => this.notificationService.error(error));
+          .catch((error) =>
+            this.notificationService.error(toNotificationError(error)),
+          );
         this.pendingCommits.add(commit);
         commit
           .finally(() => this.pendingCommits.delete(commit))

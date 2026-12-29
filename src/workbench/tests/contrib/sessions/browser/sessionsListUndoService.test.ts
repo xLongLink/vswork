@@ -191,7 +191,7 @@ suite("SessionsListUndoService", () => {
         }),
       );
       const failedAttempt = await test.shown[0].notice.undo!().catch(
-        (reason) => reason,
+        (reason: unknown) => reason,
       );
       await test.shown[0].notice.undo!();
       const failing = new DeferredPromise<void>();
@@ -201,7 +201,7 @@ suite("SessionsListUndoService", () => {
         }),
       );
       const replacedAttempt = test.shown[1].notice.undo!().catch(
-        (reason) => reason,
+        (reason: unknown) => reason,
       );
       test.service.offerUndo(change("groups deleted", 1, log, "other"));
       await failing.error(error);

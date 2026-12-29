@@ -783,9 +783,10 @@ export class NestedChatWorkspaceControls extends Disposable {
         const state: IBranchPickerState = {
           label:
             branch ?? localize("nestedChat.branch.default", "Default Branch"),
-          branches: Array.isArray(branches)
-            ? branches.map((name) => ({ name, selected: name === branch }))
-            : [],
+          branches:
+            typeof branches !== "string"
+              ? branches.map((name) => ({ name, selected: name === branch }))
+              : [],
           status:
             branches === "loading"
               ? "loading"

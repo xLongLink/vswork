@@ -8,13 +8,12 @@ import {
   ContextKeyExpr,
   RawContextKey,
 } from "@vswork/platform/contextkey/common/contextkey.js";
-import type { ISessionPortItem } from "../../../services/sessions/common/sessionPorts.js";
 import { ChatContextKeys } from "../../chat/common/actions/chatContextKeys.js";
 
 /** The ID of the view that lists the forwarded ports of the current session. Each window registers it in its own container. */
 export const SESSION_PORTS_VIEW_ID = "workbench.view.sessionPorts";
 
-/** The commands of the session Ports view. Row commands take the {@link ISessionPortItem} of their row. */
+/** The commands of the session Ports view. Row commands take the `ISessionPortItem` of their row. */
 export const enum SessionPortsCommandId {
   Forward = "sessions.ports.forward",
   Refresh = "sessions.ports.refresh",

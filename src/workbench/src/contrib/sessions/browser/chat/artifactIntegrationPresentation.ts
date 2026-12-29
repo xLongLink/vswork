@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "./media/artifactIntegrations.css";
 import {
   $,
@@ -271,7 +272,7 @@ export class ArtifactIntegrationPresentation extends Disposable {
         model.snapshot.get().artifact.label,
         undefined,
         true,
-        async () => this.open(),
+        () => asPromise(() => this.open()),
       ),
     );
     this.inlinePill = this.createPill(constObservable(undefined));

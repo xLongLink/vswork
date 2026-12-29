@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isRecord } from "../../../../src/contrib/sessions/common/sessionStorage.js";
 import assert from "assert";
 import { parse as parseJson, ParseError } from "@vswork/core/common/json.js";
 import { isWindows } from "@vswork/core/common/platform.js";
@@ -11,6 +12,12 @@ import { URI } from "@vswork/core/common/uri.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { SessionWorkspaceFile } from "../../../../src/contrib/sessions/common/sessionWorkspaceFile.js";
 import { localDrive, localFile, pathOf } from "./sessionWorkspaceTestPaths.js";
+
+function storedFolders(content: string): unknown[] {
+  const file: unknown = JSON.parse(content);
+  assert.ok(isRecord(file) && Array.isArray(file.folders));
+  return file.folders;
+}
 
 suite("SessionWorkspaceFile", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
@@ -132,10 +139,10 @@ suite("SessionWorkspaceFile", () => {
       {
         relative: JSON.parse(
           workspaceFile.stringify(file, { name: "Platform", folders }),
-        ),
+        ) as unknown,
         absolute: JSON.parse(
           workspaceFile.stringify(file, { folders }, { forceAbsolute: true }),
-        ),
+        ) as unknown,
       },
       {
         relative: {
@@ -177,8 +184,8 @@ suite("SessionWorkspaceFile", () => {
 
     assert.deepStrictEqual(
       {
-        written: JSON.parse(written).folders,
-        recent: JSON.parse(recent).folders,
+        written: storedFolders(written),
+        recent: storedFolders(recent),
       },
       {
         written: [
@@ -222,7 +229,10 @@ suite("SessionWorkspaceFile", () => {
     );
 
     assert.deepStrictEqual(
-      { local: JSON.parse(local).folders, remote: JSON.parse(remote).folders },
+      {
+        local: storedFolders(local),
+        remote: storedFolders(remote),
+      },
       {
         local: [
           { name: "Docs", path: "vscode-docs" },
@@ -382,7 +392,11 @@ suite("SessionWorkspaceFile", () => {
     );
 
     assert.deepStrictEqual(
-      { read, editedFolders: JSON.parse(edited).folders, roundTripped },
+      {
+        read,
+        editedFolders: storedFolders(edited),
+        roundTripped,
+      },
       {
         read: {
           name: "platform",
@@ -529,13 +543,13 @@ suite("SessionWorkspaceFile", () => {
 
     assert.deepStrictEqual(
       {
-        sameDirWritten: JSON.parse(sameDirWritten).folders,
+        sameDirWritten: storedFolders(sameDirWritten),
         trailingRead: trailingRead.folders,
-        uncSameShare: JSON.parse(uncSameShare).folders,
-        uncFromLocal: JSON.parse(uncFromLocal).folders,
-        remoteRelative: JSON.parse(remoteRelative).folders,
-        remoteAbsolute: JSON.parse(remoteAbsolute).folders,
-        newLocalForRemote: JSON.parse(newLocalForRemote).folders,
+        uncSameShare: storedFolders(uncSameShare),
+        uncFromLocal: storedFolders(uncFromLocal),
+        remoteRelative: storedFolders(remoteRelative),
+        remoteAbsolute: storedFolders(remoteAbsolute),
+        newLocalForRemote: storedFolders(newLocalForRemote),
       },
       {
         sameDirWritten: [{ path: "." }, { path: "vscode" }],
@@ -564,7 +578,7 @@ suite("SessionWorkspaceFile", () => {
       const crossDriveRead = workspaceFile.parse(crossDriveWritten, cWorkspace);
       assert.deepStrictEqual(
         {
-          written: JSON.parse(crossDriveWritten).folders,
+          written: storedFolders(crossDriveWritten),
           read: crossDriveRead.folders.map((uri) => uri.fsPath),
         },
         {
@@ -610,7 +624,8 @@ suite("SessionWorkspaceFile", () => {
     );
 
     const errors: ParseError[] = [];
-    const parsedJson = parseJson(edited, errors);
+    const parsedJson: unknown = parseJson(edited, errors);
+    assert.ok(isRecord(parsedJson));
 
     assert.deepStrictEqual(
       {
@@ -728,7 +743,7 @@ suite("SessionWorkspaceFile", () => {
       { existing },
     );
 
-    assert.deepStrictEqual(JSON.parse(written).folders, [
+    assert.deepStrictEqual(storedFolders(written), [
       { name: "Code", path: "vscode" },
       { name: "Docs", path: "docs" },
       { path: "chat" },

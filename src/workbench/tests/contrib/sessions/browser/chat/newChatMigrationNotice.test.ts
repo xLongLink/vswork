@@ -86,7 +86,8 @@ class TestMigrationService extends mock<ICustomizationMigrationService>() {
   result: (
     resource: URI,
     ignoredGroups: readonly ICustomizationMigrationIgnoredGroup[],
-  ) => Promise<ICustomizationMigrationHint | undefined> = async () => undefined;
+  ) => Promise<ICustomizationMigrationHint | undefined> = () =>
+    Promise.resolve(undefined);
 
   constructor(override readonly onDidChangeCustomizations: Event<void>) {
     super();

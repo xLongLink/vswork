@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parseStoredObject } from "../common/sessionStorageTestUtils.js";
 import assert from "assert";
 import {
   asPromise,
@@ -480,7 +481,7 @@ suite("SessionsRecentWorkspacesService", () => {
       {
         restored,
         repaired: Object.keys(
-          JSON.parse(
+          parseStoredObject(
             storage.get(
               "sessions.recentlyPickedWorkspacesLastUsed",
               StorageScope.PROFILE,

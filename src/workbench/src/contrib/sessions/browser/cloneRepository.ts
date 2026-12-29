@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../common/sessionErrors.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize } from "@vswork/core/nls.js";
@@ -36,7 +37,7 @@ export async function cloneRepository(
     return repositoryPath ? URI.file(repositoryPath) : undefined;
   } catch (error) {
     if (!isCancellationError(error)) {
-      notificationService.error(error);
+      notificationService.error(toNotificationError(error));
     }
     return undefined;
   }

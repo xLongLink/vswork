@@ -139,11 +139,11 @@ suite("Chat window composer", () => {
     const actions: IAction[] = [];
     const notifications = new (class extends TestNotificationService {
       override error(message: NotificationMessage): INotificationHandle {
-        events.push(`error: ${message}`);
+        events.push(`error: ${String(message)}`);
         return super.error(message);
       }
       override info(message: NotificationMessage): INotificationHandle {
-        events.push(`info: ${message}`);
+        events.push(`info: ${String(message)}`);
         return super.info(message);
       }
       override notify(notification: INotification): INotificationHandle {
@@ -155,7 +155,7 @@ suite("Chat window composer", () => {
             ...(notification.actions.primary ?? []),
           );
           events.push(
-            `notify: ${notification.message} [${actions.map((action) => action.label).join(", ")}]`,
+            `notify: ${String(notification.message)} [${actions.map((action) => action.label).join(", ")}]`,
           );
         }
         return super.notify(notification);
@@ -168,7 +168,7 @@ suite("Chat window composer", () => {
       IAccessibilityService,
       new (class extends mock<IAccessibilityService>() {
         override status(message: string) {
-          events.push(`status: ${message}`);
+          events.push(`status: ${String(message)}`);
         }
       })(),
     );
@@ -844,7 +844,9 @@ suite("Chat window composer", () => {
     };
     const sending = observableValue("sending", false);
     const input = Object.assign(
-      Object.create(SharedChatInputComposer.prototype),
+      Object.create(
+        SharedChatInputComposer.prototype,
+      ) as SharedChatInputComposer,
       {
         _widget: widget,
         _sending: sending,
@@ -855,12 +857,7 @@ suite("Chat window composer", () => {
         },
       },
     ) as SharedChatInputComposer;
-    store.add(
-      Reflect.get(
-        SharedChatInputComposer.prototype,
-        "_trackInputSnapshot",
-      ).call(input, widget) as IDisposable,
-    );
+    store.add(input["_trackInputSnapshot"](input["_widget"]!));
 
     const attachment = upcastPartial<IChatRequestVariableEntry>({
       id: "file",
@@ -1814,13 +1811,11 @@ suite("Chat window composer", () => {
 
     assert.deepStrictEqual(
       {
-        stored: (
-          parse(
-            storageService.get(
-              CHAT_WINDOW_COMPOSERS_STORAGE_KEY,
-              StorageScope.WORKSPACE,
-            )!,
-          ) as { resource: URI }[]
+        stored: parse<{ resource: URI }[]>(
+          storageService.get(
+            CHAT_WINDOW_COMPOSERS_STORAGE_KEY,
+            StorageScope.WORKSPACE,
+          )!,
         ).map((entry) => entry.resource.path),
         opened: open2.resource.path,
       },
@@ -1843,7 +1838,7 @@ suite("Chat window composer", () => {
         StorageScope.WORKSPACE,
       );
       return raw
-        ? (parse(raw) as { input: { inputText: string } }[]).map(
+        ? parse<{ input: { inputText: string } }[]>(raw).map(
             (entry) => entry.input.inputText,
           )
         : [];

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isRecord } from "../../common/sessionStorage.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { getPullRequestUrlKey } from "@vswork/platform/github/common/githubUrls.js";
@@ -172,7 +173,7 @@ export class PullRequestIconCache implements IPullRequestIconCache {
       return;
     }
 
-    let entries: readonly IStoredEntry[];
+    let entries: unknown;
     try {
       entries = JSON.parse(raw);
     } catch {
@@ -185,11 +186,11 @@ export class PullRequestIconCache implements IPullRequestIconCache {
     }
 
     for (const entry of entries) {
-      if (entry && typeof entry.link === "string") {
+      if (isRecord(entry) && typeof entry.link === "string") {
         const icon = ThemeIcon.isThemeIcon(entry.icon) ? entry.icon : undefined;
         const candidate = entry.pullRequest;
         const pullRequest =
-          candidate &&
+          isRecord(candidate) &&
           (candidate.state === GitHubPullRequestState.Open ||
             candidate.state === GitHubPullRequestState.Closed ||
             candidate.state === GitHubPullRequestState.Merged) &&

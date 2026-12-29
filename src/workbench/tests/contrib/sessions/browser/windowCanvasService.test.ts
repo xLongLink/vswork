@@ -770,10 +770,11 @@ suite("WindowCanvasService", () => {
         @IInstantiationService instantiationService: IInstantiationService,
       ) {
         super();
-        const disposeServices = instantiationService.dispose;
+        const disposeServices =
+          instantiationService.dispose.bind(instantiationService);
         instantiationService.dispose = () => {
           events.push("dispose services");
-          disposeServices.apply(instantiationService);
+          disposeServices();
         };
       }
       override dispose(): void {

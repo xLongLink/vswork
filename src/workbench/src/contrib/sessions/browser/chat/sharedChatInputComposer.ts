@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import "./media/chatInput.css";
 import "./media/sharedChatInputComposer.css";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -1900,7 +1901,7 @@ export class SharedChatInputComposer
             "[SharedChatInputComposer] Failed to submit request",
             error,
           );
-          this.notificationService.error(error);
+          this.notificationService.error(toNotificationError(error));
         }
         return false;
       }

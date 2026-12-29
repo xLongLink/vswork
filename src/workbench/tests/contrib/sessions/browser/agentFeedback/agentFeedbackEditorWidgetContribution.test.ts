@@ -640,7 +640,7 @@ suite("AgentFeedbackEditorWidgetContribution", () => {
             override showContextMenu(
               delegate: Parameters<IContextMenuService["showContextMenu"]>[0],
             ): void {
-              assert.ok(delegate.getActions);
+              assert.ok(typeof delegate.getActions === "function");
               menuActions = delegate.getActions();
             }
           })(),

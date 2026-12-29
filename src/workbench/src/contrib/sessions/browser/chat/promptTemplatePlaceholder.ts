@@ -164,10 +164,8 @@ export class PromptTemplatePlaceholderController extends Disposable {
     const active =
       this._editor.hasTextFocus() && !!position && this._contains(position);
     this._focusedContextKey.set(active);
-    if (active) {
-      activePromptTemplatePlaceholderController = this;
-    } else if (activePromptTemplatePlaceholderController === this) {
-      activePromptTemplatePlaceholderController = undefined;
+    if (active || activePromptTemplatePlaceholderController === this) {
+      activePromptTemplatePlaceholderController = active ? this : undefined;
     }
   }
 

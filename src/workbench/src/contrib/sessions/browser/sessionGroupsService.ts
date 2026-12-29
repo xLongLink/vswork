@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isRecord } from "../common/sessionStorage.js";
 import { equals } from "@vswork/core/common/arrays.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import {
@@ -1792,7 +1793,7 @@ export class SessionGroupsService
       if (Array.isArray(parsed.groups)) {
         for (const group of parsed.groups) {
           if (
-            group &&
+            isRecord(group) &&
             typeof group.id === "string" &&
             typeof group.name === "string"
           ) {

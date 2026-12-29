@@ -403,9 +403,8 @@ suite("SessionsListModelService", () => {
   // -- Inbox --
 
   test("historical unread completions only bypass the cutoff when modified within the last 7 days", () =>
-    runWithFakedTimers(
-      { startTime: new Date(2026, 0, 1, 12).getTime() },
-      async () => {
+    runWithFakedTimers({ startTime: new Date(2026, 0, 1, 12).getTime() }, () =>
+      asPromise(() => {
         const cases = [
           {
             id: "yesterday-unread",
@@ -497,13 +496,12 @@ suite("SessionsListModelService", () => {
             ["after-cutoff-yesterday", undefined],
           ],
         );
-      },
+      }),
     ));
 
   test("historical unread completions remain in Inbox after reading and reload until dismissed", () =>
-    runWithFakedTimers(
-      { startTime: new Date(2026, 0, 1, 12).getTime() },
-      async () => {
+    runWithFakedTimers({ startTime: new Date(2026, 0, 1, 12).getTime() }, () =>
+      asPromise(() => {
         const isRead = observableValue("historicalRead", false);
         const updatedAt = observableValue(
           "historicalUpdatedAt",
@@ -557,7 +555,7 @@ suite("SessionsListModelService", () => {
             dismissed: "done",
           },
         );
-      },
+      }),
     ));
 
   test("a malformed stored Inbox entry does not discard the other triage decisions", () => {
@@ -798,7 +796,7 @@ suite("SessionsListModelService", () => {
               "sessionsListControl.inboxState",
               StorageScope.PROFILE,
             )!,
-          ),
+          ) as unknown,
         },
         {
           migrated: undefined,

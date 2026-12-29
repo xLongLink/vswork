@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import "./media/sessionWorkspaceEditor.css";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -25,7 +26,7 @@ import {
   ITableVirtualDelegate,
 } from "@vswork/core/browser/ui/table/table.js";
 import { Action, IAction } from "@vswork/core/common/actions.js";
-import { Sequencer } from "@vswork/core/common/async.js";
+import { asPromise, Sequencer } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Color } from "@vswork/core/common/color.js";
@@ -351,7 +352,7 @@ class FolderPathColumnRenderer implements ITableRenderer<
             localize("workspaceEditor.setDefault", "Set as Default"),
             ThemeIcon.asClassName(Codicon.target),
             row.enabled,
-            async () => this.actions.setDefault(row.folder),
+            () => asPromise(() => this.actions.setDefault(row.folder)),
           ),
         ),
         { icon: true, label: false },
@@ -365,7 +366,7 @@ class FolderPathColumnRenderer implements ITableRenderer<
           localize("workspaceEditor.removeFolder", "Remove Folder"),
           ThemeIcon.asClassName(Codicon.closeSmall),
           row.enabled,
-          async () => this.actions.remove(row.folder),
+          () => asPromise(() => this.actions.remove(row.folder)),
         ),
       ),
       { icon: true, label: false },
@@ -1567,7 +1568,7 @@ export class SessionWorkspaceEditorWidget extends Disposable {
         if (isCancellationError(error)) {
           return;
         }
-        this.logService.error(error);
+        this.logService.error(toNotificationError(error));
         this.notificationService.error(
           error instanceof SessionWorkspaceError
             ? error.message
@@ -2472,7 +2473,7 @@ export class SessionWorkspaceEditorWidget extends Disposable {
         "failed",
         error instanceof SessionWorkspaceError ? error.code : "unknown",
       );
-      this.logService.error(error);
+      this.logService.error(toNotificationError(error));
       // A refusal of the workspaces service explains itself; any other error stays in the log. The fields keep what the
       // user changed, to fix and save again, which is compared with the workspace as saved, as the editor follows it
       this.notificationService.error(

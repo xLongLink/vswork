@@ -105,6 +105,12 @@ import {
   IChatSubmitRequestResult,
 } from "../../../../../src/contrib/chat/browser/chatSubmitRequestHandlerService.js";
 
+function createComposerStub(): SharedChatInputComposer {
+  return Object.create(
+    SharedChatInputComposer.prototype,
+  ) as SharedChatInputComposer;
+}
+
 suite("SharedChatInputComposer", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -169,7 +175,7 @@ suite("SharedChatInputComposer", () => {
       },
       notify: (notification: INotification) => {
         offers.push(
-          `${Severity.toString(notification.severity)}: ${notification.message} [${notification.actions?.primary?.map((action) => action.label).join(", ")}]`,
+          `${Severity.toString(notification.severity)}: ${String(notification.message)} [${notification.actions?.primary?.map((action) => action.label).join(", ")}]`,
         );
       },
     };
@@ -271,7 +277,7 @@ suite("SharedChatInputComposer", () => {
       },
     };
     const composer: SharedChatInputComposer = Object.assign(
-      Object.create(SharedChatInputComposer.prototype),
+      createComposerStub(),
       {
         _store: store.add(new DisposableStore()),
         _widget: widget,
@@ -642,10 +648,7 @@ suite("SharedChatInputComposer", () => {
               text: "",
               attachments: [],
             }).composer;
-            Reflect.get(
-              SharedChatInputComposer.prototype,
-              "_restoreDraftState",
-            ).call(next);
+            next["_restoreDraftState"]();
             restored = next.getDraft();
             next.setInputValue(nextInput);
             next.saveState();
@@ -758,26 +761,37 @@ suite("SharedChatInputComposer", () => {
           }
         },
       });
-      const input: ChatInputPart = Object.assign(Object.create(widget.input!), {
-        inputEnabled: true,
-        _inputEditor: {
-          hasWidgetFocus: () =>
-            dom.getWindow(editor).document.activeElement === editor,
-          updateOptions: ({ readOnly }: { readOnly: boolean }) => {
-            editor.readOnly = readOnly;
+      const input: ChatInputPart = Object.assign(
+        Object.create(widget.input!) as ChatInputPart,
+        {
+          inputEnabled: true,
+          _inputEditor: {
+            hasWidgetFocus: () =>
+              dom.getWindow(editor).document.activeElement === editor,
+            updateOptions: ({ readOnly }: { readOnly: boolean }) => {
+              editor.readOnly = readOnly;
+            },
+            focus: () => editor.focus(),
           },
-          focus: () => editor.focus(),
+          _inputEditorElement: editorHost,
+          attachmentsContainer: dom.append(root, dom.$("div")),
+          inputActionsToolbar: { getElement: () => inputActions },
+          secondaryToolbarContainer: dom.append(root, dom.$("div")),
+          dnd: { setDisabledOverlay: () => {} },
+          executeToolbar: { focus: () => sendControl.focus() },
+          setInputEnabled(
+            ...args: Parameters<ChatInputPart["setInputEnabled"]>
+          ) {
+            return ChatInputPart.prototype.setInputEnabled.apply(input, args);
+          },
+          hasFocus() {
+            return ChatInputPart.prototype.hasFocus.call(input);
+          },
+          focus() {
+            return ChatInputPart.prototype.focus.call(input);
+          },
         },
-        _inputEditorElement: editorHost,
-        attachmentsContainer: dom.append(root, dom.$("div")),
-        inputActionsToolbar: { getElement: () => inputActions },
-        secondaryToolbarContainer: dom.append(root, dom.$("div")),
-        dnd: { setDisabledOverlay: () => {} },
-        executeToolbar: { focus: () => sendControl.focus() },
-        setInputEnabled: ChatInputPart.prototype.setInputEnabled,
-        hasFocus: ChatInputPart.prototype.hasFocus,
-        focus: ChatInputPart.prototype.focus,
-      });
+      );
       widget.domNode = root;
       widget.input = input;
       editor.focus();
@@ -853,25 +867,36 @@ suite("SharedChatInputComposer", () => {
         // Like the new session view without a workspace, which opens the workspace picker instead of sending.
         onSend: () => picker.focus(),
       });
-      const input: ChatInputPart = Object.assign(Object.create(widget.input!), {
-        inputEnabled: true,
-        _inputEditor: {
-          hasWidgetFocus,
-          updateOptions: ({ readOnly }: { readOnly: boolean }) => {
-            editor.readOnly = readOnly;
+      const input: ChatInputPart = Object.assign(
+        Object.create(widget.input!) as ChatInputPart,
+        {
+          inputEnabled: true,
+          _inputEditor: {
+            hasWidgetFocus,
+            updateOptions: ({ readOnly }: { readOnly: boolean }) => {
+              editor.readOnly = readOnly;
+            },
+            focus: () => editor.focus(),
           },
-          focus: () => editor.focus(),
+          _inputEditorElement: editorHost,
+          attachmentsContainer: dom.append(root, dom.$("div")),
+          inputActionsToolbar: { getElement: () => inputActions },
+          secondaryToolbarContainer: dom.append(root, dom.$("div")),
+          dnd: { setDisabledOverlay: () => {} },
+          executeToolbar: { focus: () => sendControl.focus() },
+          setInputEnabled(
+            ...args: Parameters<ChatInputPart["setInputEnabled"]>
+          ) {
+            return ChatInputPart.prototype.setInputEnabled.apply(input, args);
+          },
+          hasFocus() {
+            return ChatInputPart.prototype.hasFocus.call(input);
+          },
+          focus() {
+            return ChatInputPart.prototype.focus.call(input);
+          },
         },
-        _inputEditorElement: editorHost,
-        attachmentsContainer: dom.append(root, dom.$("div")),
-        inputActionsToolbar: { getElement: () => inputActions },
-        secondaryToolbarContainer: dom.append(root, dom.$("div")),
-        dnd: { setDisabledOverlay: () => {} },
-        executeToolbar: { focus: () => sendControl.focus() },
-        setInputEnabled: ChatInputPart.prototype.setInputEnabled,
-        hasFocus: ChatInputPart.prototype.hasFocus,
-        focus: ChatInputPart.prototype.focus,
-      });
+      );
       widget.domNode = root;
       widget.input = input;
       widget.inputEditor = {
@@ -942,7 +967,7 @@ suite("SharedChatInputComposer", () => {
           {
             sent,
             requests: state().requests.length,
-            sending: Reflect.get(composer, "_sending").get(),
+            sending: composer["_sending"].get(),
           },
           { sent: sendResult === true, requests: 1, sending: false },
         );
@@ -1130,7 +1155,7 @@ suite("SharedChatInputComposer", () => {
     const empty = createComposer({ text: "", attachments: [] });
     const typed = createComposer({ text: "Typed", attachments: [] });
     const sending = createComposer({ text: "", attachments: [] });
-    Reflect.get(sending.composer, "_sending").set(true, undefined);
+    sending.composer["_sending"].set(true, undefined);
 
     assert.deepStrictEqual(
       {
@@ -1255,10 +1280,9 @@ suite("SharedChatInputComposer", () => {
     const previous = createWidget();
     previous.focusInput();
     const widget = createWidget();
-    const composer = Object.assign(
-      Object.create(SharedChatInputComposer.prototype),
-      { _widget: widget },
-    ) as SharedChatInputComposer;
+    const composer = Object.assign(createComposerStub(), {
+      _widget: widget,
+    }) as SharedChatInputComposer;
     const before = widgets.lastFocusedWidget === previous;
 
     composer.focus();
@@ -1320,9 +1344,7 @@ suite("SharedChatInputComposer", () => {
         attachments: [],
         inputSnapshot: withAttempt,
       });
-      Reflect.get(SharedChatInputComposer.prototype, "_restoreDraftState").call(
-        restoredWithAttempt.composer,
-      );
+      restoredWithAttempt.composer["_restoreDraftState"]();
       const withoutAttempt = new ComposerInputSnapshot({
         input: { inputText: "typed", attachments: [context] },
       });
@@ -1331,21 +1353,16 @@ suite("SharedChatInputComposer", () => {
         attachments: [],
         inputSnapshot: withoutAttempt,
       });
-      Reflect.get(SharedChatInputComposer.prototype, "_restoreDraftState").call(
-        restored.composer,
-      );
+      restored.composer["_restoreDraftState"]();
 
       const writing = new ComposerInputSnapshot();
-      const { composer, widget } = createComposer({
+      const { composer } = createComposer({
         text: "live",
         attachments: [],
         inputSnapshot: writing,
       });
-      const write = Reflect.get(
-        SharedChatInputComposer.prototype,
-        "_writeInputSnapshot",
-      ) as (this: SharedChatInputComposer, widget: object) => void;
-      write.call(composer, widget);
+      const originalWidget = composer["_widget"]!;
+      composer["_writeInputSnapshot"](originalWidget);
       const written = writing.get().input.inputText;
       // Another widget is bound now, such as after the input was rendered again: the earlier one no longer writes.
       Reflect.set(composer, "_widget", {
@@ -1353,7 +1370,7 @@ suite("SharedChatInputComposer", () => {
         attachmentModel: { attachments: [] },
         input: {},
       });
-      write.call(composer, widget);
+      composer["_writeInputSnapshot"](originalWidget);
 
       assert.deepStrictEqual(
         {
@@ -1458,7 +1475,7 @@ suite("SharedChatInputComposer", () => {
       pendingAttachments: IChatRequestVariableEntry[] = [],
     ): SharedChatInputComposer {
       const disposables = store.add(new DisposableStore());
-      return Object.assign(Object.create(SharedChatInputComposer.prototype), {
+      return Object.assign(createComposerStub(), {
         _widget: widget,
         _pendingAttachments: pendingAttachments,
         _register: <T extends IDisposable>(value: T) => disposables.add(value),
@@ -1484,10 +1501,7 @@ suite("SharedChatInputComposer", () => {
       const { widget, state, referencesChanged, pillsChanged } =
         createEventfulWidget("typed", [context], [reference("a")]);
       const composer = createSnapshotComposer(widget, snapshot);
-      const tracking = Reflect.get(
-        SharedChatInputComposer.prototype,
-        "_trackInputSnapshot",
-      ).call(composer, widget) as IDisposable;
+      const tracking = composer["_trackInputSnapshot"](composer["_widget"]!);
       const initially = ids(snapshot.get().input);
       state.references = [reference("a"), reference("b")];
       referencesChanged.fire();
@@ -1521,13 +1535,13 @@ suite("SharedChatInputComposer", () => {
       const snapshot = new ComposerInputSnapshot();
       const { widget, state } = createEventfulWidget("", [], []);
       const sending = observableValue("sending", false);
-      const composer = Object.assign(createSnapshotComposer(widget, snapshot), {
-        _sending: sending,
-      });
-      const tracking = Reflect.get(
-        SharedChatInputComposer.prototype,
-        "_trackInputSnapshot",
-      ).call(composer, widget) as IDisposable;
+      const composer: SharedChatInputComposer = Object.assign(
+        createSnapshotComposer(widget, snapshot),
+        {
+          _sending: sending,
+        },
+      );
+      const tracking = composer["_trackInputSnapshot"](composer["_widget"]!);
       const tookIt = snapshot.restore({
         inputText: "given back",
         attachments: [context],
@@ -1596,10 +1610,7 @@ suite("SharedChatInputComposer", () => {
       });
       const { widget, state } = createEventfulWidget("", [], []);
       const composer = createSnapshotComposer(widget, snapshot, [context]);
-      Reflect.get(SharedChatInputComposer.prototype, "_restoreInput").call(
-        composer,
-        widget,
-      );
+      composer["_restoreInput"](composer["_widget"]!);
 
       assert.deepStrictEqual(
         {
@@ -1676,15 +1687,9 @@ suite("SharedChatInputComposer", () => {
         },
       );
 
-      Reflect.get(SharedChatInputComposer.prototype, "_restoreInput").call(
-        composer,
-        widget,
-      );
+      composer["_restoreInput"](composer["_widget"]!);
       const beforeBinding = snapshot.get().input;
-      const binding = Reflect.get(
-        SharedChatInputComposer.prototype,
-        "_bindModel",
-      ).call(composer, URI.parse("draft:/chat")) as Promise<void>;
+      const binding = composer["_bindModel"](URI.parse("draft:/chat"));
       state.text = "Fix \uFFFC";
       state.references = [];
       widget.getInput = () => state.text.replace("\uFFFC", "#a.ts");
@@ -1754,12 +1759,7 @@ suite("SharedChatInputComposer", () => {
         ],
       );
       const composer = createSnapshotComposer(widget, snapshot);
-      store.add(
-        Reflect.get(
-          SharedChatInputComposer.prototype,
-          "_trackInputSnapshot",
-        ).call(composer, widget) as IDisposable,
-      );
+      store.add(composer["_trackInputSnapshot"](composer["_widget"]!));
       composer.remapDraftResources(mapResource);
       const queued = [toFileVariableEntry(wsl("/b.ts")), context];
       const unrendered = createSnapshotComposer({}, snapshot, queued);
@@ -1839,10 +1839,7 @@ suite("SharedChatInputComposer", () => {
           : undefined,
       );
       Reflect.set(composer, "_widget", widget);
-      Reflect.get(SharedChatInputComposer.prototype, "_restoreInput").call(
-        composer,
-        widget,
-      );
+      composer["_restoreInput"](composer["_widget"]!);
 
       const env = (path: string) =>
         `vscode-agent-host://env/file/-/project${path}`;
@@ -2368,8 +2365,8 @@ suite("SharedChatInputComposer", () => {
       update?: () => void,
     ) => {
       const bound: (string | undefined)[] = [];
-      const composer = Object.assign(
-        Object.create(SharedChatInputComposer.prototype),
+      const composer: SharedChatInputComposer = Object.assign(
+        createComposerStub(),
         {
           _store: store.add(new DisposableStore()),
           options,
@@ -2379,9 +2376,7 @@ suite("SharedChatInputComposer", () => {
             }),
         },
       );
-      Reflect.get(SharedChatInputComposer.prototype, "_bindChatModel").call(
-        composer,
-      );
+      composer["_bindChatModel"]();
       update?.();
       return bound;
     };
@@ -2428,7 +2423,7 @@ suite("SharedChatInputComposer", () => {
       clearAndSetContext: () => {},
     };
     const composer: SharedChatInputComposer = Object.assign(
-      Object.create(SharedChatInputComposer.prototype),
+      createComposerStub(),
       {
         _store: store.add(new DisposableStore()),
         _modelRef: store.add(new MutableDisposable()),
@@ -2466,16 +2461,8 @@ suite("SharedChatInputComposer", () => {
       },
     );
 
-    store.add(
-      Reflect.get(
-        SharedChatInputComposer.prototype,
-        "_trackInputSnapshot",
-      ).call(composer, composer.widget),
-    );
-    await Reflect.get(SharedChatInputComposer.prototype, "_bindModel").call(
-      composer,
-      URI.parse("draft:/replacement"),
-    );
+    store.add(composer["_trackInputSnapshot"](composer["_widget"]!));
+    await composer["_bindModel"](URI.parse("draft:/replacement"));
 
     assert.deepStrictEqual(
       { input, references: dynamicVariables.variables, snapshots },
@@ -2505,7 +2492,7 @@ suite("SharedChatInputComposer", () => {
     const bound: string[] = [];
     const modelRef = store.add(new MutableDisposable());
     const composer: { _bindModel(resource: URI): Promise<void> } =
-      Object.assign(Object.create(SharedChatInputComposer.prototype), {
+      Object.assign(createComposerStub(), {
         _store: store.add(new DisposableStore()),
         _modelRef: modelRef,
         _modelBinding: 0,
@@ -2569,7 +2556,7 @@ suite("SharedChatInputComposer", () => {
       const busy: string[] = [];
       const composer: {
         _renderBusyState(key: { set(value: string): void }): void;
-      } = Object.assign(Object.create(SharedChatInputComposer.prototype), {
+      } = Object.assign(createComposerStub(), {
         _store: busyStore,
         _sending: sending,
         _suppressSendProgress: constObservable(false),
@@ -2601,7 +2588,7 @@ suite("SharedChatInputComposer", () => {
       const busy: string[] = [];
       const composer: {
         _renderBusyState(key: { set(value: string): void }): void;
-      } = Object.assign(Object.create(SharedChatInputComposer.prototype), {
+      } = Object.assign(createComposerStub(), {
         _store: busyStore,
         _sending: sending,
         _suppressSendProgress: suppressSendProgress,
@@ -2634,7 +2621,7 @@ suite("SharedChatInputComposer", () => {
       const composer: {
         schedule(): Promise<void>;
         _renderBusyState(key: { set(value: string): void }): void;
-      } = Object.assign(Object.create(SharedChatInputComposer.prototype), {
+      } = Object.assign(createComposerStub(), {
         _store: store.add(new DisposableStore()),
         _sending: sending,
         _suppressSendProgress: observableValue("suppressSendProgress", false),
@@ -2684,7 +2671,7 @@ suite("SharedChatInputComposer", () => {
       const busy: string[] = [];
       const composer: {
         _renderBusyState(key: { set(value: string): void }): void;
-      } = Object.assign(Object.create(SharedChatInputComposer.prototype), {
+      } = Object.assign(createComposerStub(), {
         _store: busyStore,
         _sending: sending,
         _suppressSendProgress: constObservable(false),
@@ -2731,7 +2718,7 @@ suite("SharedChatInputComposer", () => {
       dispose: () => {},
     };
     const composer: SharedChatInputComposer = Object.assign(
-      Object.create(SharedChatInputComposer.prototype),
+      createComposerStub(),
       {
         _store: renderStore,
         options: { session: constObservable(undefined), voiceTarget },

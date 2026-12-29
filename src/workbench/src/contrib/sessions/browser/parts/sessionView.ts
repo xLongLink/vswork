@@ -95,7 +95,7 @@ import {
  * Options passed to {@link SessionView.openSession}. Extends the chat view
  * options so they can be forwarded to the new-chat views the host creates.
  */
-export interface ISessionViewOptions extends IChatViewOptions {}
+export type ISessionViewOptions = IChatViewOptions;
 
 /**
  * A stable single-slot grid leaf for the Sessions Part. `SessionsPart`

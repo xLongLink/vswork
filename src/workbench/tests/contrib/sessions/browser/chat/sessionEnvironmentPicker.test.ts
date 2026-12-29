@@ -10,6 +10,7 @@ import { Codicon } from "@vswork/core/common/codicons.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
 import {
   constObservable,
+  IObservable,
   observableValue,
 } from "@vswork/core/common/observable.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -67,6 +68,11 @@ import {
   SessionEnvironmentPicker,
 } from "../../../../../src/contrib/sessions/browser/chat/sessionEnvironmentPicker.js";
 
+function ariaLabel(
+  label: string | IObservable<string> | null | undefined,
+): string | undefined {
+  return typeof label === "string" ? label : label?.get();
+}
 suite("SessionEnvironmentPicker", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();
   const folder = URI.file("/project");
@@ -547,7 +553,7 @@ suite("SessionEnvironmentPicker", () => {
           labels = items.map((item) => item.label);
           hovers = items.map((item) => item.hover?.content);
           ariaLabels = items.map((item) =>
-            accessibilityProvider?.getAriaLabel?.(item)?.toString(),
+            ariaLabel(accessibilityProvider?.getAriaLabel?.(item)),
           );
           hide = () => delegate.onHide();
           accept = (index) => delegate.onSelect(items[index].item);
@@ -735,7 +741,7 @@ suite("SessionEnvironmentPicker", () => {
           const [, , shown, , , , , accessibilityProvider] = args;
           items = shown;
           ariaLabels = shown.map((item) =>
-            accessibilityProvider?.getAriaLabel?.(item)?.toString(),
+            ariaLabel(accessibilityProvider?.getAriaLabel?.(item)),
           );
         },
       }),
@@ -896,7 +902,7 @@ suite("SessionEnvironmentPicker", () => {
             .filter((item) => item.kind === ActionListItemKind.Action)
             .map((item) => ({
               hover: item.hover?.content,
-              aria: accessibilityProvider?.getAriaLabel?.(item)?.toString(),
+              aria: ariaLabel(accessibilityProvider?.getAriaLabel?.(item)),
             }));
         },
       }),

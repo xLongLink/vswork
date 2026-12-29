@@ -3561,7 +3561,8 @@ suite("Session Artifacts", () => {
     const content = render(first);
     mainWindow.document.body.appendChild(content);
     disposables.add(toDisposable(() => content.remove()));
-    const control = first.getTabbableElements?.()[0]!;
+    const control = first.getTabbableElements?.()[0];
+    assert.ok(control);
     control.focus();
     const updated = build("new");
     const whileOpen = {

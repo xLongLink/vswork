@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
+import { isRecord } from "../../common/sessionStorage.js";
 import { ConfirmationOptionKind } from "@vswork/platform/agentHost/common/state/protocol/channels-chat/state.js";
 import {
   getPendingSessionActions,
@@ -2624,7 +2626,8 @@ export class SessionsList extends Disposable implements ISessionsList {
           new PendingSessionRenderer(
             instantiationService,
             (item, anchor) => this.showPendingSessionContextMenu(item, anchor),
-            (error) => this.notificationService.error(error),
+            (error) =>
+              this.notificationService.error(toNotificationError(error)),
           ),
         ].map((renderer: ITreeRenderer<SessionListItem, FuzzyScore, unknown>) =>
           indentGuides.wrapRenderer(renderer),
@@ -3028,11 +3031,12 @@ export class SessionsList extends Disposable implements ISessionsList {
           .getSelection()
           .filter((item): item is ISession => !!item && isSessionItem(item)),
     );
-    const list = this;
+    const withProgrammaticCollapseChange =
+      this.withProgrammaticCollapseChange.bind(this);
     this.findController = this._register(
       new (class extends SessionsListFindController<SessionListItem | null> {
         protected override applyPattern(): void {
-          list.withProgrammaticCollapseChange(() => super.applyPattern());
+          withProgrammaticCollapseChange(() => super.applyPattern());
         }
       })(
         this.tree,
@@ -3266,7 +3270,7 @@ export class SessionsList extends Disposable implements ISessionsList {
             element.notification.action.id,
           );
         } catch (error) {
-          this.notificationService.error(error);
+          this.notificationService.error(toNotificationError(error));
         }
       }
     };
@@ -3309,7 +3313,7 @@ export class SessionsList extends Disposable implements ISessionsList {
           try {
             await element.open();
           } catch (error) {
-            this.notificationService.error(error);
+            this.notificationService.error(toNotificationError(error));
           }
           return;
         }
@@ -6670,7 +6674,7 @@ export class SessionsList extends Disposable implements ISessionsList {
     // The Group editor names it, where the window has it; the group's row is renamed inline otherwise
     if (this.canOpenWorkspaceEditor()) {
       this.createGroupInEditor(groupSessions, parentId).catch((error) =>
-        this.notificationService.error(error),
+        this.notificationService.error(toNotificationError(error)),
       );
       return;
     }
@@ -7667,11 +7671,10 @@ export class SessionsList extends Disposable implements ISessionsList {
    * that all sessions listing under it are in, whether the list shows them or not, and all workspaces listing under it are.
    */
   private createLabelWorkspaces(): ISessionLabelWorkspaces {
-    const { getWorkspace, getKey } = this.createListWorkspaces();
+    const lookup = this.createListWorkspaces();
     const inventory = this.getWorkspaceKeyInventory();
     return {
-      getWorkspace,
-      getKey,
+      ...lookup,
       getSectionWorkspace: (sectionId) => {
         const rows = inventory.rowsByLabel.get(sectionId);
         const [row] = rows ?? [];
@@ -10036,8 +10039,8 @@ export class SessionsList extends Disposable implements ISessionsList {
     try {
       await spotlight.show();
     } catch (error) {
-      this.logService.error(error);
-      this.notificationService.error(error);
+      this.logService.error(toNotificationError(error));
+      this.notificationService.error(toNotificationError(error));
     } finally {
       if (this.inboxAutoAdvanceSpotlight.value === spotlight) {
         this.inboxAutoAdvanceSpotlight.clear();
@@ -10908,7 +10911,10 @@ export class SessionsList extends Disposable implements ISessionsList {
     );
     if (raw) {
       try {
-        const state: Record<string, boolean> = JSON.parse(raw);
+        const state: unknown = JSON.parse(raw);
+        if (!isRecord(state)) {
+          return undefined;
+        }
         if (typeof state[sectionId] === "boolean") {
           return state[sectionId];
         }
@@ -10932,25 +10938,10 @@ export class SessionsList extends Disposable implements ISessionsList {
   }
 
   private readSectionCollapseState(): Record<string, boolean> {
-    const raw = this.storageService.get(
+    return readStoredBooleans(
+      this.storageService,
       SessionsList.SECTION_COLLAPSE_STATE_KEY,
-      StorageScope.PROFILE,
     );
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        if (
-          typeof parsed === "object" &&
-          parsed !== null &&
-          !Array.isArray(parsed)
-        ) {
-          return parsed;
-        }
-      } catch {
-        // ignore corrupt data
-      }
-    }
-    return {};
   }
 
   private writeSectionCollapseState(state: Record<string, boolean>): void {
@@ -11044,7 +11035,7 @@ export class SessionsList extends Disposable implements ISessionsList {
     );
     if (raw) {
       try {
-        const resources = JSON.parse(raw);
+        const resources: unknown = JSON.parse(raw);
         if (Array.isArray(resources)) {
           return new Set(
             resources.filter((resource) => typeof resource === "string"),
@@ -11095,7 +11086,7 @@ export class SessionsList extends Disposable implements ISessionsList {
     );
     if (raw) {
       try {
-        const state = JSON.parse(raw);
+        const state: unknown = JSON.parse(raw);
         if (
           typeof state === "object" &&
           state !== null &&
@@ -11335,7 +11326,7 @@ function readStoredBooleans(
   key: string,
 ): Record<string, boolean> {
   try {
-    const parsed = JSON.parse(
+    const parsed: unknown = JSON.parse(
       storageService.get(key, StorageScope.PROFILE) ?? "{}",
     );
     if (

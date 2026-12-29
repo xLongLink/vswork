@@ -994,12 +994,14 @@ export class SessionsListModelService
       }
       for (const entry of entries) {
         // Skip malformed entries individually so one bad value cannot discard every other triage decision.
-        const parsed =
-          Array.isArray(entry) &&
-          entry.length === 2 &&
-          typeof entry[0] === "string"
-            ? parseStoredSessionInboxState(entry[1])
-            : undefined;
+        if (
+          !Array.isArray(entry) ||
+          entry.length !== 2 ||
+          typeof entry[0] !== "string"
+        ) {
+          continue;
+        }
+        const parsed = parseStoredSessionInboxState(entry[1]);
         if (parsed) {
           state.set(entry[0], parsed);
         }
@@ -1631,8 +1633,8 @@ export class SessionsListModelService
     const raw = this.storageService.get(key, StorageScope.PROFILE);
     if (raw) {
       try {
-        const arr = JSON.parse(raw);
-        if (Array.isArray(arr)) {
+        const arr: unknown = JSON.parse(raw);
+        if (isStringArray(arr)) {
           return new Set(arr);
         }
       } catch {
@@ -1670,10 +1672,12 @@ export class SessionsListModelService
             if (
               Array.isArray(entry) &&
               entry.length === 2 &&
-              typeof entry[0] === "string" &&
-              (entry[1] === "default" || entry[1] === "explicit")
+              typeof entry[0] === "string"
             ) {
-              hidden.set(entry[0], entry[1]);
+              const mode: unknown = entry[1];
+              if (mode === "default" || mode === "explicit") {
+                hidden.set(entry[0], mode);
+              }
             }
           }
         }

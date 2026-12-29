@@ -1007,30 +1007,31 @@ suite("SessionWorktreeCleanupEditor", () => {
       cleanupOperations: operations,
       getWorktrees: () =>
         asPromise(() => [removed ? removedWorktree(worktree) : worktree]),
-      cleanupWorktrees: async ([candidate], onProgress) => {
-        requests++;
-        if (requests > 1) {
-          removed = true;
-          operations.set([{ candidate, state: "pending" }], undefined);
-          return scheduleCleanup([candidate], onProgress);
-        }
-        onProgress?.({ state: "started" });
-        if (requests > 1) {
-          operations.set([{ candidate, state: "pending" }], undefined);
-          onProgress?.({ state: "scheduled", candidate });
-          return true;
-        }
-        operations.set(
-          [{ candidate, state: "failed", message: "index.lock exists" }],
-          undefined,
-        );
-        onProgress?.({
-          state: "failed",
-          candidate,
-          message: "index.lock exists",
-        });
-        throw new Error("index.lock exists");
-      },
+      cleanupWorktrees: ([candidate], onProgress) =>
+        asPromise(() => {
+          requests++;
+          if (requests > 1) {
+            removed = true;
+            operations.set([{ candidate, state: "pending" }], undefined);
+            return scheduleCleanup([candidate], onProgress);
+          }
+          onProgress?.({ state: "started" });
+          if (requests > 1) {
+            operations.set([{ candidate, state: "pending" }], undefined);
+            onProgress?.({ state: "scheduled", candidate });
+            return true;
+          }
+          operations.set(
+            [{ candidate, state: "failed", message: "index.lock exists" }],
+            undefined,
+          );
+          onProgress?.({
+            state: "failed",
+            candidate,
+            message: "index.lock exists",
+          });
+          throw new Error("index.lock exists");
+        }),
     });
     await editor.setInput(
       disposables.add(new SessionWorktreeCleanupEditorInput()),
@@ -1542,11 +1543,12 @@ suite("SessionWorktreeCleanupEditor", () => {
       const { editor, container } = createEditor({
         cleanupOperations: operations,
         getWorktrees: () => Promise.resolve([worktree]),
-        cleanupWorktrees: async ([candidate], onProgress) => {
-          requests++;
-          operations.set([{ candidate, state: "pending" }], undefined);
-          return scheduleCleanup([candidate], onProgress);
-        },
+        cleanupWorktrees: ([candidate], onProgress) =>
+          asPromise(() => {
+            requests++;
+            operations.set([{ candidate, state: "pending" }], undefined);
+            return scheduleCleanup([candidate], onProgress);
+          }),
       });
       await editor.setInput(
         disposables.add(new SessionWorktreeCleanupEditorInput()),
@@ -4946,7 +4948,7 @@ suite("SessionWorktreeCleanupEditor", () => {
       await timeout(0);
       selectAllWorktrees(container);
       /* Count actual renders without exposing a test-only API. */
-      const originalRenderRows = editor["renderRows"];
+      const originalRenderRows = editor["renderRows"].bind(editor);
       const renderRows = spy(originalRenderRows);
       editor["renderRows"] = renderRows;
       disposables.add(

@@ -4729,17 +4729,18 @@ suite("Artifact Integration Presentation", () => {
   test("the overlay matches composer edges, does not reflow it, and reanchors after composer resize", async () => {
     const f = fixture();
     const a = f.artifact();
+    const bounds = (rect: DOMRect): unknown => rect.toJSON();
     const before = {
-      input: f.input.getBoundingClientRect().toJSON(),
-      row: f.row.getBoundingClientRect().toJSON(),
+      input: bounds(f.input.getBoundingClientRect()),
+      row: bounds(f.row.getBoundingClientRect()),
     };
     const panel = await open(f, a);
     const overlay = panel.parentElement!;
     const first = overlay.getBoundingClientRect();
     const input = f.input.getBoundingClientRect();
     const after = {
-      input: input.toJSON(),
-      row: f.row.getBoundingClientRect().toJSON(),
+      input: bounds(input),
+      row: bounds(f.row.getBoundingClientRect()),
     };
     f.host.style.width = "540px";
     f.row.style.bottom = "220px";
@@ -4758,10 +4759,10 @@ suite("Artifact Integration Presentation", () => {
       },
       { noReflow: true, aligned: true, resized: true, gap: 8 },
       JSON.stringify({
-        first: first.toJSON(),
-        input: input.toJSON(),
-        resized: resized.toJSON(),
-        resizedInput: resizedInput.toJSON(),
+        first: bounds(first),
+        input: bounds(input),
+        resized: bounds(resized),
+        resizedInput: bounds(resizedInput),
       }),
     );
   });
@@ -5979,7 +5980,10 @@ suite("Artifact Integration Presentation", () => {
             `Merge Automatically When Ready: ${label}.`,
           ),
           // The mode's explanation, on the label's hover and in the Accessible View.
-          mode: [content, String(hoverContent)].map(
+          mode: [
+            content,
+            typeof hoverContent === "string" ? hoverContent : "",
+          ].map(
             (text) =>
               /Mode: [^.]+\.(?: Merges only while unchanged\.)?/.exec(
                 text,

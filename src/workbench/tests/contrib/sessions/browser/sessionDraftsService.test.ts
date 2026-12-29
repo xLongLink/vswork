@@ -25,6 +25,7 @@ import {
   constObservable,
   observableValue,
 } from "@vswork/core/common/observable.js";
+import { isStringArray } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
@@ -344,7 +345,8 @@ suite("Saved session draft lifecycle", () => {
       ),
     );
     const instantiation = disposables.add(new TestInstantiationService());
-    const args = JSON.parse(decodeURIComponent(uri.query));
+    const args: unknown = JSON.parse(decodeURIComponent(uri.query));
+    assert.ok(isStringArray(args));
     await instantiation.invokeFunction(command.handler, ...args);
     service.stow(next, { notifyCreated: true });
     assert.deepStrictEqual(
@@ -1969,7 +1971,7 @@ suite("Saved session draft lifecycle", () => {
     );
     composer.updateInput({ inputText: "must not lose this", attachments: [] });
     const id = composer.id;
-    const store = storage.store;
+    const store = storage.store.bind(storage);
     storage.store = () => {
       throw new Error("Storage unavailable");
     };

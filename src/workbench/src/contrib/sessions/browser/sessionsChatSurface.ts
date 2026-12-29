@@ -18,7 +18,7 @@ import { ISessionsChatBackgroundService } from "./chatBackgroundService.js";
  */
 export const SESSIONS_CHAT_SURFACE_CLASS = "sessions-chat-surface";
 
-type CodiconConfettiActivationEvent = {};
+type CodiconConfettiActivationEvent = Record<never, never>;
 
 type CodiconConfettiActivationClassification = {
   owner: "tyleonha";

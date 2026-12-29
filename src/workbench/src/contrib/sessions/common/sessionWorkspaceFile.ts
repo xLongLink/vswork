@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isRecord } from "./sessionStorage.js";
 import { isValidBasename } from "@vswork/core/common/extpath.js";
 import { parse, ParseError } from "@vswork/core/common/json.js";
 import { applyEdits, setProperty } from "@vswork/core/common/jsonEdit.js";
@@ -10,7 +11,7 @@ import { FormattingOptions } from "@vswork/core/common/jsonFormatter.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { isWindows } from "@vswork/core/common/platform.js";
 import { basename, dirname, IExtUri } from "@vswork/core/common/resources.js";
-import { hasKey, isObject } from "@vswork/core/common/types.js";
+import { hasKey } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize } from "@vswork/core/nls.js";
 import { WORKSPACE_SUFFIX } from "@vswork/platform/workspace/common/workspace.js";
@@ -76,7 +77,7 @@ export class SessionWorkspaceFile {
   toFileName(name: string, isWindowsOS: boolean = isWindows): string {
     const sanitized = name
       .trim()
-      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-")
+      .replace(/[\\/:*?"<>|]|[^\x20-\uFFFF]/g, "-")
       .replace(/^[.\s]+/, "")
       .trim();
     const fileName = `${sanitized}${WORKSPACE_SUFFIX}`;
@@ -255,16 +256,8 @@ export class SessionWorkspaceFile {
         ),
       );
     const errors: ParseError[] = [];
-    const stored:
-      | {
-          folders?: unknown;
-          remoteAuthority?: unknown;
-          name?: unknown;
-          icon?: unknown;
-          color?: unknown;
-        }
-      | undefined = parse(content, errors);
-    if (errors.length || !isObject(stored) || !Array.isArray(stored.folders)) {
+    const stored: unknown = parse(content, errors);
+    if (errors.length || !isRecord(stored) || !Array.isArray(stored.folders)) {
       throw invalid();
     }
     const remoteAuthority =

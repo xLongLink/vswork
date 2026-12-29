@@ -467,9 +467,9 @@ suite("Sessions list actions", () => {
               const toOpen = Array.isArray(arg1) ? arg1[0] : undefined;
               opened.push(
                 toOpen && isFolderToOpen(toOpen)
-                  ? `folder ${toOpen.folderUri}, forceNewWindow: ${options?.forceNewWindow}`
+                  ? `folder ${toOpen.folderUri.toString()}, forceNewWindow: ${options?.forceNewWindow}`
                   : toOpen && isWorkspaceToOpen(toOpen)
-                    ? `workspace ${toOpen.workspaceUri}, forceNewWindow: ${options?.forceNewWindow}`
+                    ? `workspace ${toOpen.workspaceUri.toString()}, forceNewWindow: ${options?.forceNewWindow}`
                     : "empty",
               );
             }),
@@ -698,7 +698,9 @@ suite("Sessions list actions", () => {
         ISessionsListModelService,
         upcastPartial<ISessionsListModelService>({
           hideCanvasSessions: (sessions) => {
-            calls.push(`hide ${sessions.map((session) => session.sessionId)}`);
+            calls.push(
+              `hide ${sessions.map((session) => session.sessionId).join(",")}`,
+            );
             return () => calls.push("undo");
           },
         }),

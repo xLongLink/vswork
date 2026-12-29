@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parseStoredObject } from "../../common/sessionStorageTestUtils.js";
 import assert from "assert";
 import { constObservable } from "@vswork/core/common/observable.js";
 import { extUriIgnorePathCase } from "@vswork/core/common/resources.js";
@@ -309,7 +310,7 @@ suite("SessionWorkspaceRenamePlacementContribution", () => {
         again: calls.filter((call) => !call.includes("file:")),
         collapseState: JSON.parse(
           storageService.get(COLLAPSE_STATE_KEY, StorageScope.PROFILE)!,
-        ),
+        ) as unknown,
       },
       {
         atStart: [],
@@ -374,7 +375,7 @@ suite("SessionWorkspaceRenamePlacementContribution", () => {
       ]),
       // The tools section holds only its folder's sessions now, so a list that rebuilds keeps its state under the folder's key
       onDidChangeGroups: (storage) => {
-        const state = JSON.parse(
+        const state = parseStoredObject(
           storage.get(COLLAPSE_STATE_KEY, StorageScope.PROFILE) ?? "{}",
         );
         if (state["workspace:tools"] !== undefined) {
@@ -414,7 +415,7 @@ suite("SessionWorkspaceRenamePlacementContribution", () => {
         calls: calls.filter((call) => !call.includes("file:")),
         collapseState: JSON.parse(
           storageService.get(COLLAPSE_STATE_KEY, StorageScope.PROFILE)!,
-        ),
+        ) as unknown,
       },
       {
         calls: [

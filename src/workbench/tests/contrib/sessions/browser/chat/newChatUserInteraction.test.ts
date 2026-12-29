@@ -165,7 +165,9 @@ suite("Sessions - New chat user-perceived TTFP", () => {
     let query = "test request";
     const sourceOwner = disposables.add(new MutableDisposable());
     const input: SharedChatInputComposer = Object.assign(
-      Object.create(SharedChatInputComposer.prototype),
+      Object.create(
+        SharedChatInputComposer.prototype,
+      ) as SharedChatInputComposer,
       {
         _widget: {
           domNode: h.element,
@@ -753,7 +755,7 @@ suite("Sessions - New chat user-perceived TTFP", () => {
               : { kind, reason: "test" };
         let requestOptions: IChatSendRequestOptions | undefined;
         const service: ChatService = Object.assign(
-          Object.create(ChatService.prototype),
+          Object.create(ChatService.prototype) as ChatService,
           {
             sendRequestInternal: (
               _resource: URI,

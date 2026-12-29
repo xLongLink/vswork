@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import {
   $,
   addDisposableListener,
@@ -128,7 +129,7 @@ export class ScheduledRequestsIndicatorRenderer {
         }
         await action.run();
       } catch (error) {
-        this.notificationService.error(error);
+        this.notificationService.error(toNotificationError(error));
       }
     };
     const hoverOptions = (): IDelayedHoverOptions => {

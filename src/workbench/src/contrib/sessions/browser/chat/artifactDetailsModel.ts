@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -852,14 +853,16 @@ export class ArtifactDetailsModel extends Disposable {
         ...contribution.view.generalActions,
       ].find((view) => view.id === actionId);
     if (this._store.isDisposed || !contribution || !view?.enabled) {
-      void this.presentation.run(async () => {
-        throw new Error(
-          localize(
-            "artifactActionUnavailable",
-            "This action is not available in the current resource state.",
-          ),
-        );
-      });
+      void this.presentation.run(() =>
+        asPromise(() => {
+          throw new Error(
+            localize(
+              "artifactActionUnavailable",
+              "This action is not available in the current resource state.",
+            ),
+          );
+        }),
+      );
       return;
     }
     if (

@@ -3,6 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import {
+  parseStoredObject,
+  storedRecords,
+} from "../common/sessionStorageTestUtils.js";
 import assert from "assert";
 import { $, isHTMLElement } from "@vswork/core/browser/dom.js";
 import { IAnchor } from "@vswork/core/browser/ui/contextview/contextview.js";
@@ -225,12 +229,14 @@ suite("Scheduled chat handoffs", () => {
           onWillCreate?.("opaque:definition");
           requests.push(request);
           assert.strictEqual(
-            JSON.parse(
-              storage.get(
-                "sessions.scheduledChatHandoffs",
-                StorageScope.PROFILE,
-              )!,
-            ).handoffs.at(-1).requestedAutomationId,
+            storedRecords(
+              parseStoredObject(
+                storage.get(
+                  "sessions.scheduledChatHandoffs",
+                  StorageScope.PROFILE,
+                )!,
+              ).handoffs,
+            ).at(-1)?.requestedAutomationId,
             "opaque:definition",
           );
           const definition: IAutomationDescriptor = {

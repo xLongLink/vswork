@@ -71,7 +71,7 @@ suite("NewWorktreeChoice", () => {
             }
           : undefined,
       setSessionConfigValue: async (sessionId, _chat, property, value) => {
-        writes.push(`${sessionId}=${value}`);
+        writes.push(`${sessionId}=${String(value)}`);
         const apply = () =>
           values.set(sessionId, {
             ...values.get(sessionId),

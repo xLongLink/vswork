@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import { handleAsync } from "@vswork/core/common/errors.js";
 import "./media/sessionComparisonResult.css";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -1175,7 +1176,7 @@ export class SessionComparisonResult extends Disposable {
         });
       }
     } catch (error) {
-      this.notificationService.error(error);
+      this.notificationService.error(toNotificationError(error));
     } finally {
       if (button) {
         button.enabled = true;
@@ -1193,7 +1194,7 @@ export class SessionComparisonResult extends Disposable {
       this.comparisonService.setSynthesisPlan(comparison.id, plan);
       await this.comparisonService.synthesize(comparison.id);
     } catch (error) {
-      this.notificationService.error(error);
+      this.notificationService.error(toNotificationError(error));
       button.enabled = true;
     }
   }

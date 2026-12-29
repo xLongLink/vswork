@@ -573,7 +573,8 @@ suite("AgentFeedbackService - getSessionForFile", () => {
 
   let service: IAgentFeedbackService;
   let visibleEditorsEmitter: Emitter<IVisibleEditorsChangeEvent>;
-  let visiblePanes: any[];
+  type Pane = IEditorService["visibleEditorPanes"][number];
+  let visiblePanes: Pane[];
   let activeSessionObs: ISettableObservable<ITestSessionWithChat | undefined>;
   let sessions: Map<string, ISession>;
   let sessionsChangedEmitter: Emitter<ISessionsChangeEvent>;
@@ -586,7 +587,7 @@ suite("AgentFeedbackService - getSessionForFile", () => {
   /** Number of `ISessionsManagementService.getSession` lookups performed so far. */
   let managementLookups: number;
 
-  function pane(...resources: URI[]): any {
+  function pane(...resources: URI[]): Pane {
     // Single resource: a plain editor input with `.resource`.
     // Two resources: a resource-side-by-side shaped input so that
     // `EditorResourceAccessor.getOriginalUri(..., supportSideBySide: BOTH)`
@@ -598,7 +599,7 @@ suite("AgentFeedbackService - getSessionForFile", () => {
             primary: { resource: resources[0] },
             secondary: { resource: resources[1] },
           };
-    return { input };
+    return { input } as Pane;
   }
 
   function makeSession(
@@ -634,7 +635,7 @@ suite("AgentFeedbackService - getSessionForFile", () => {
     activeSessionObs.set(s as ITestSessionWithChat | undefined, undefined);
   }
 
-  function setVisibleEditors(panes: any[]): void {
+  function setVisibleEditors(panes: Pane[]): void {
     visiblePanes.length = 0;
     visiblePanes.push(...panes);
     visibleEditorsEmitter.fire({} as IVisibleEditorsChangeEvent);

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import "../media/sessionsListNotification.css";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
@@ -193,7 +194,7 @@ export class SessionsListNotification extends Disposable {
     );
     if (undoButton && notice.undo) {
       const button = undoButton;
-      const undo = notice.undo;
+      const undo = notice.undo.bind(notice);
       store.add(
         button.onDidClick(async () => {
           undoing = true;
@@ -205,7 +206,7 @@ export class SessionsListNotification extends Disposable {
               this.notification.clear();
             }
           } catch (error) {
-            this.notificationService.error(error);
+            this.notificationService.error(toNotificationError(error));
             if (!store.isDisposed) {
               undoing = false;
               button.enabled = true;

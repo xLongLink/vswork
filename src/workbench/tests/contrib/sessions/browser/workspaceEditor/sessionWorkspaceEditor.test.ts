@@ -4656,7 +4656,7 @@ suite("SessionWorkspaceEditor", () => {
         INotificationService,
         upcastPartial<INotificationService>({
           error: (message) => {
-            calls.push(`error ${message}`);
+            calls.push(`error ${String(message)}`);
           },
         }),
       );
@@ -5319,7 +5319,7 @@ suite("SessionWorkspaceEditor", () => {
         INotificationService,
         upcastPartial<INotificationService>({
           info: (message) => {
-            opened.push(`info ${message}`);
+            opened.push(`info ${String(message)}`);
           },
         }),
       );

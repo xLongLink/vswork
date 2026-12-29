@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DeferredPromise } from "@vswork/core/common/async.js";
+import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { IExtUri } from "@vswork/core/common/resources.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
@@ -105,11 +105,13 @@ export class SessionWorkspaceEditorInput
   };
 
   /** Discards the changes that the editor has not saved, as Don't Save does before the editor closes. */
-  override async revert(
+  override revert(
     _group: GroupIdentifier,
     _options?: IRevertOptions,
   ): Promise<void> {
-    this.changesCloseHandler?.revert();
+    return asPromise(() => {
+      this.changesCloseHandler?.revert();
+    });
   }
 
   /**

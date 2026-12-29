@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
 import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
@@ -98,7 +99,9 @@ export class SessionStorageCleanupNotice extends Disposable {
       manageButton.onDidClick(() => {
         void this.suggestion
           ?.manage()
-          .catch((error) => this.notificationService.error(error));
+          .catch((error) =>
+            this.notificationService.error(toNotificationError(error)),
+          );
       }),
     );
 
@@ -113,7 +116,9 @@ export class SessionStorageCleanupNotice extends Disposable {
       disableButton.onDidClick(() => {
         const disabling = this.suggestion?.disable();
         this.focusSessionsList();
-        void disabling?.catch((error) => this.notificationService.error(error));
+        void disabling?.catch((error) =>
+          this.notificationService.error(toNotificationError(error)),
+        );
       }),
     );
 

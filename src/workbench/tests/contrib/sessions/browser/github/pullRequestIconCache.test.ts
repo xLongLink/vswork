@@ -66,8 +66,8 @@ suite("PullRequestIconCache", () => {
       present.push(cache.get(link(i)) !== undefined);
     }
     assert.deepStrictEqual(present, [
-      ...new Array(10).fill(false),
-      ...new Array(1000).fill(true),
+      ...new Array<boolean>(10).fill(false),
+      ...new Array<boolean>(1000).fill(true),
     ]);
   });
 

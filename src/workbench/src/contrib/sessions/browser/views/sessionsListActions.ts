@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
@@ -248,9 +249,12 @@ function throwArchiveErrors(
     .filter(
       (result): result is PromiseRejectedResult => result.status === "rejected",
     )
-    .map((result) => result.reason);
+    .map((result): unknown => result.reason);
   if (errors.length === 1) {
-    throw errors[0];
+    const error = errors[0];
+    throw error instanceof Error
+      ? error
+      : new Error(toErrorMessage(error), { cause: error });
   }
   if (errors.length > 1) {
     throw new AggregateError(errors, toErrorMessage(errors));
@@ -396,19 +400,20 @@ function deleteSessionGroupWithUndo(
       "deleteGroupsNoticeHelp",
       "This notice appears after deleting groups. Undo restores the groups, their order, and their sessions and sections, except sessions that were marked done or items moved to another group since.",
     ),
-    undo: async () => {
-      groupsService.restoreGroups(deleted);
-      // Deleting a comparison's group archived the comparison.
-      for (const comparisonId of comparisonIds) {
-        if (
-          comparisonService.getComparison(comparisonId)?.archivedAt !==
-          undefined
-        ) {
-          comparisonService.restoreComparison(comparisonId);
+    undo: () =>
+      asPromise(() => {
+        groupsService.restoreGroups(deleted);
+        // Deleting a comparison's group archived the comparison.
+        for (const comparisonId of comparisonIds) {
+          if (
+            comparisonService.getComparison(comparisonId)?.archivedAt !==
+            undefined
+          ) {
+            comparisonService.restoreComparison(comparisonId);
+          }
         }
-      }
-      status(localize("sessionGroupsRestored", "Groups restored."));
-    },
+        status(localize("sessionGroupsRestored", "Groups restored."));
+      }),
   });
 }
 
@@ -838,10 +843,11 @@ function triageSessions(
       "This changes only Inbox mode. It does not stop or archive sessions. Undo restores the previous triage state unless it has changed since.",
     ),
     showCountdown: true,
-    undo: async () => {
-      undo();
-      status(localize("inboxTriageUndone", "Inbox change undone."));
-    },
+    undo: () =>
+      asPromise(() => {
+        undo();
+        status(localize("inboxTriageUndone", "Inbox change undone."));
+      }),
   });
 }
 
@@ -3349,15 +3355,16 @@ function createSessionsListActions(): DisposableStore {
               "automationSessionsHiddenNoticeHelp",
               "This notice appears after hiding automation sessions from the Sessions list. They are still shown in Automations. Undo lists them in the Sessions list again, except sessions you have shown or hidden since.",
             ),
-            undo: async () => {
-              undo();
-              status(
-                localize(
-                  "automationSessionsHiddenUndone",
-                  "Sessions listed again.",
-                ),
-              );
-            },
+            undo: () =>
+              asPromise(() => {
+                undo();
+                status(
+                  localize(
+                    "automationSessionsHiddenUndone",
+                    "Sessions listed again.",
+                  ),
+                );
+              }),
           });
           if (!offered) {
             status(
@@ -3437,15 +3444,16 @@ function createSessionsListActions(): DisposableStore {
               "canvasSessionsHiddenNoticeHelp",
               "This notice appears after hiding sessions whose canvas is in the sidebar from the Sessions list. Their canvases stay in the sidebar. Undo lists them in the Sessions list again, except sessions you have shown or hidden since.",
             ),
-            undo: async () => {
-              undo();
-              status(
-                localize(
-                  "canvasSessionsHiddenUndone",
-                  "Sessions listed again.",
-                ),
-              );
-            },
+            undo: () =>
+              asPromise(() => {
+                undo();
+                status(
+                  localize(
+                    "canvasSessionsHiddenUndone",
+                    "Sessions listed again.",
+                  ),
+                );
+              }),
           });
           if (!offered) {
             status(
@@ -3698,12 +3706,16 @@ function createSessionsListActions(): DisposableStore {
           const newTitle = await quickInputService.input({
             value: session.title.get(),
             prompt: localize("renameSession.prompt", "New agent session title"),
-            validateInput: async (value) => {
-              if (!value.trim()) {
-                return localize("renameSession.empty", "Title cannot be empty");
-              }
-              return undefined;
-            },
+            validateInput: (value) =>
+              asPromise(() => {
+                if (!value.trim()) {
+                  return localize(
+                    "renameSession.empty",
+                    "Title cannot be empty",
+                  );
+                }
+                return undefined;
+              }),
           });
           if (newTitle) {
             const trimmedTitle = newTitle.trim();
@@ -3795,10 +3807,11 @@ function createSessionsListActions(): DisposableStore {
               "deleteSessionsNoticeHelp",
               "This notice appears after deleting sessions. The sessions are deleted when the notice disappears. Undo keeps them.",
             ),
-            undo: async () => {
-              hidden.dispose();
-              status(localize("sessionsDeleteUndone", "Sessions restored."));
-            },
+            undo: () =>
+              asPromise(() => {
+                hidden.dispose();
+                status(localize("sessionsDeleteUndone", "Sessions restored."));
+              }),
             commit: async () => {
               try {
                 await sessionsManagementService.deleteSessions(sessions);

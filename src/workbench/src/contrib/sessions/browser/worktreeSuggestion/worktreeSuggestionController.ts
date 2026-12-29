@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "./media/worktreeSuggestion.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
@@ -238,7 +239,7 @@ export class WorktreeSuggestionController
           ),
           ThemeIcon.asClassName(Codicon.close),
           true,
-          async () => this._hideInlineSuggestion(true),
+          () => asPromise(() => this._hideInlineSuggestion(true)),
         ),
       ),
       { icon: true, label: false },
