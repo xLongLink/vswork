@@ -6,7 +6,7 @@
 import { SyncDescriptor } from "./descriptors.js";
 import { BrandedService, ServiceIdentifier } from "./instantiation.js";
 
-const _registry: [ServiceIdentifier<any>, SyncDescriptor<any>][] = [];
+const _registry: [ServiceIdentifier<unknown>, SyncDescriptor<unknown>][] = [];
 
 export const enum InstantiationType {
   /**
@@ -27,17 +27,18 @@ export function registerSingleton<T, Services extends BrandedService[]>(
   ctor: new (...services: Services) => T,
   supportsDelayedInstantiation: InstantiationType,
 ): void;
-export function registerSingleton<T, Services extends BrandedService[]>(
+export function registerSingleton<T>(
   id: ServiceIdentifier<T>,
-  descriptor: SyncDescriptor<any>,
+  descriptor: SyncDescriptor<unknown>,
 ): void;
 export function registerSingleton<T, Services extends BrandedService[]>(
   id: ServiceIdentifier<T>,
-  ctorOrDescriptor: { new (...services: Services): T } | SyncDescriptor<any>,
+  ctorOrDescriptor:
+    { new (...services: Services): T } | SyncDescriptor<unknown>,
   supportsDelayedInstantiation?: boolean | InstantiationType,
 ): void {
   if (!(ctorOrDescriptor instanceof SyncDescriptor)) {
-    ctorOrDescriptor = new SyncDescriptor<T>(
+    ctorOrDescriptor = new SyncDescriptor(
       ctorOrDescriptor,
       [],
       Boolean(supportsDelayedInstantiation),
@@ -48,8 +49,8 @@ export function registerSingleton<T, Services extends BrandedService[]>(
 }
 
 export function getSingletonServiceDescriptors(): [
-  ServiceIdentifier<any>,
-  SyncDescriptor<any>,
+  ServiceIdentifier<unknown>,
+  SyncDescriptor<unknown>,
 ][] {
   return _registry;
 }

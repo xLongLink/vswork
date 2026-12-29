@@ -13,7 +13,7 @@ export class ResolvedKeybindingItem {
   public readonly chords: string[];
   public readonly bubble: boolean;
   public readonly command: string | null;
-  public readonly commandArgs: any;
+  public readonly commandArgs: unknown;
   public readonly when: ContextKeyExpression | undefined;
   public readonly isDefault: boolean;
   public readonly extensionId: string | null;
@@ -32,7 +32,7 @@ export class ResolvedKeybindingItem {
   constructor(
     resolvedKeybinding: ResolvedKeybinding | undefined,
     command: string | null,
-    commandArgs: any,
+    commandArgs: unknown,
     when: ContextKeyExpression | undefined,
     isDefault: boolean,
     extensionId: string | null,

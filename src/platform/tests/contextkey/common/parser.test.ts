@@ -213,8 +213,8 @@ suite("Context Key Parser", () => {
       );
     });
 
-    test(`resourcePath =~ /\.md(\.yml|\.txt)*$/giym`, () => {
-      const input = `resourcePath =~ /\.md(\.yml|\.txt)*$/giym`;
+    test(`resourcePath =~ /.md(.yml|.txt)*$/giym`, () => {
+      const input = `resourcePath =~ /.md(.yml|.txt)*$/giym`;
       assert.deepStrictEqual(
         parseToStr(input),
         "resourcePath =~ /.md(.yml|.txt)*$/im",

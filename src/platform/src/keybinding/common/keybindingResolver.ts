@@ -32,7 +32,7 @@ export type ResolutionResult =
   | {
       kind: ResultKind.KbFound;
       commandId: string | null;
-      commandArgs: any;
+      commandArgs: unknown;
       isBubble: boolean;
       item?: ResolvedKeybindingItem;
     };
@@ -42,7 +42,7 @@ export type ResolutionResult =
 export const NoMatchingKb: ResolutionResult = { kind: ResultKind.NoMatchingKb };
 function KbFound(
   commandId: string | null,
-  commandArgs: any,
+  commandArgs: unknown,
   isBubble: boolean,
   item: ResolvedKeybindingItem,
 ): ResolutionResult {
@@ -441,7 +441,7 @@ export class KeybindingResolver {
   ): ResolutionResult {
     const pressedChords = [...currentChords, keypress];
 
-    this._log(`| Resolving ${pressedChords}`);
+    this._log(`| Resolving ${pressedChords.join(",")}`);
 
     const kbCandidates = this._map.get(pressedChords[0]);
     if (kbCandidates === undefined) {
@@ -450,7 +450,7 @@ export class KeybindingResolver {
       return NoMatchingKb;
     }
 
-    let lookupMap: ResolvedKeybindingItem[] | null = null;
+    let lookupMap: ResolvedKeybindingItem[];
 
     if (pressedChords.length < 2) {
       lookupMap = kbCandidates;

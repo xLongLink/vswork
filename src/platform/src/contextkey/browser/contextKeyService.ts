@@ -11,11 +11,14 @@ import {
   IDisposable,
   MutableDisposable,
 } from "@vswork/core/common/lifecycle.js";
-import { MarshalledObject } from "@vswork/core/common/marshalling.js";
 import { MarshalledId } from "@vswork/core/common/marshallingIds.js";
 import { cloneAndChange, equals } from "@vswork/core/common/objects.js";
 import { TernarySearchTree } from "@vswork/core/common/ternarySearchTree.js";
-import { URI } from "@vswork/core/common/uri.js";
+import {
+  URI,
+  UriComponents,
+  isUriComponents,
+} from "@vswork/core/common/uri.js";
 import { localize } from "@vswork/core/nls.js";
 import { CommandsRegistry } from "../../commands/common/commands.js";
 import {
@@ -51,21 +54,21 @@ const KEYBINDING_CONTEXT_ATTR = "data-keybinding-context";
 
 export class Context implements IContext {
   protected _parent: Context | null;
-  protected _value: Record<string, any>;
+  protected _value: Record<string, unknown>;
   protected _id: number;
 
   constructor(id: number, parent: Context | null) {
     this._id = id;
     this._parent = parent;
-    this._value = Object.create(null);
+    this._value = { __proto__: null };
     this._value._contextId = id;
   }
 
-  public get value(): Record<string, any> {
+  public get value(): Record<string, unknown> {
     return { ...this._value };
   }
 
-  public setValue(key: string, value: any): boolean {
+  public setValue(key: string, value: unknown): boolean {
     // console.log('SET ' + key + ' = ' + value + ' ON ' + this._id);
     if (!equals(this._value[key], value)) {
       this._value[key] = value;
@@ -83,10 +86,11 @@ export class Context implements IContext {
     return false;
   }
 
-  public getValue<T>(key: string): T | undefined {
+  public getValue<T>(key: string): T | undefined;
+  public getValue(key: string): unknown {
     const ret = this._value[key];
     if (typeof ret === "undefined" && this._parent) {
-      return this._parent.getValue<T>(key);
+      return this._parent.getValue(key);
     }
     return ret;
   }
@@ -148,11 +152,8 @@ export class Context implements IContext {
     return changedKeys;
   }
 
-  public collectAllValues(): Record<string, any> {
-    let result = this._parent
-      ? this._parent.collectAllValues()
-      : Object.create(null);
-    result = { ...result, ...this._value };
+  public collectAllValues(): Record<string, unknown> {
+    const result = { ...this._parent?.collectAllValues(), ...this._value };
     delete result._contextId;
     return result;
   }
@@ -160,7 +161,7 @@ export class Context implements IContext {
   /**
    * Returns the value of `key` in {@link collectAllValues} without collecting all values.
    */
-  protected _getCollectedValue(key: string): any {
+  protected _getCollectedValue(key: string): unknown {
     if (key in this._value) {
       return this._value[key];
     }
@@ -183,7 +184,7 @@ class NullContext extends Context {
     super(-1, null);
   }
 
-  public override setValue(_key: string, _value: any): boolean {
+  public override setValue(_key: string, _value: unknown): boolean {
     return false;
   }
 
@@ -199,11 +200,11 @@ class NullContext extends Context {
     return [];
   }
 
-  override collectAllValues(): { [key: string]: any } {
-    return Object.create(null);
+  override collectAllValues(): { [key: string]: unknown } {
+    return { __proto__: null };
   }
 
-  protected override _getCollectedValue(_key: string): any {
+  protected override _getCollectedValue(_key: string): unknown {
     return undefined;
   }
 }
@@ -211,7 +212,7 @@ class NullContext extends Context {
 class ConfigAwareContextValuesContainer extends Context {
   private static readonly _keyPrefix = "config.";
 
-  private readonly _values = TernarySearchTree.forConfigKeys<any>();
+  private readonly _values = TernarySearchTree.forConfigKeys<unknown>();
   private readonly _listener: IDisposable;
 
   constructor(
@@ -255,53 +256,28 @@ class ConfigAwareContextValuesContainer extends Context {
     this._listener.dispose();
   }
 
-  override getValue(key: string): any {
-    if (key.indexOf(ConfigAwareContextValuesContainer._keyPrefix) !== 0) {
-      return super.getValue(key);
+  override getValue<T>(key: string): T | undefined;
+  override getValue(key: string): unknown {
+    const prefix = ConfigAwareContextValuesContainer._keyPrefix;
+    if (!key.startsWith(prefix)) return super.getValue(key);
+    if (!this._values.has(key)) {
+      const value = this._configurationService.getValue<unknown>(
+        key.slice(prefix.length),
+      );
+      this._values.set(
+        key,
+        Array.isArray(value) ? JSON.stringify(value) : value,
+      );
     }
-
-    if (this._values.has(key)) {
-      return this._values.get(key);
-    }
-
-    const configKey = key.substr(
-      ConfigAwareContextValuesContainer._keyPrefix.length,
-    );
-    const configValue = this._configurationService.getValue(configKey);
-    let value: any = undefined;
-    switch (typeof configValue) {
-      case "number":
-      case "boolean":
-      case "string":
-        value = configValue;
-        break;
-      default:
-        if (Array.isArray(configValue)) {
-          value = JSON.stringify(configValue);
-        } else {
-          value = configValue;
-        }
-    }
-
-    this._values.set(key, value);
-    return value;
+    return this._values.get(key);
   }
-
-  override setValue(key: string, value: any): boolean {
-    return super.setValue(key, value);
-  }
-
-  override removeValue(key: string): boolean {
-    return super.removeValue(key);
-  }
-
-  override collectAllValues(): { [key: string]: any } {
-    const result: { [key: string]: any } = Object.create(null);
+  override collectAllValues(): { [key: string]: unknown } {
+    const result: { [key: string]: unknown } = { __proto__: null };
     this._values.forEach((value, index) => (result[index] = value));
     return { ...result, ...super.collectAllValues() };
   }
 
-  protected override _getCollectedValue(key: string): any {
+  protected override _getCollectedValue(key: string): unknown {
     // Like collectAllValues, only use the configuration values that are cached already
     return this.hasOwnValue(key)
       ? super._getCollectedValue(key)
@@ -420,7 +396,7 @@ export abstract class AbstractContextKeyService
     return new ContextKey(this, key, defaultValue);
   }
 
-  bufferChangeEvents(callback: Function): void {
+  bufferChangeEvents(callback: () => void): void {
     this._onDidChangeContext.pause();
     try {
       callback();
@@ -439,7 +415,7 @@ export abstract class AbstractContextKeyService
   }
 
   createOverlay(
-    overlay: Iterable<[string, any]> = Iterable.empty(),
+    overlay: Iterable<[string, unknown]> = Iterable.empty(),
   ): IContextKeyService {
     if (this._isDisposed) {
       throw new Error(`AbstractContextKeyService has been disposed`);
@@ -466,7 +442,7 @@ export abstract class AbstractContextKeyService
     return this.getContextValuesContainer(this._myContextId).getValue<T>(key);
   }
 
-  public setContext(key: string, value: any): void {
+  public setContext(key: string, value: unknown): void {
     if (this._isDisposed) {
       return;
     }
@@ -752,19 +728,20 @@ class ScopedContextKeyService extends AbstractContextKeyService {
 class OverlayContext implements IContext {
   constructor(
     private parent: IContext,
-    private overlay: ReadonlyMap<string, any>,
+    private overlay: ReadonlyMap<string, unknown>,
   ) {}
 
-  getValue<T extends ContextKeyValue>(key: string): T | undefined {
+  getValue<T extends ContextKeyValue>(key: string): T | undefined;
+  getValue(key: string): unknown {
     return this.overlay.has(key)
       ? this.overlay.get(key)
-      : this.parent.getValue<T>(key);
+      : this.parent.getValue(key);
   }
 }
 
 class OverlayContextKeyService implements IContextKeyService {
   declare _serviceBrand: undefined;
-  private overlay: Map<string, any>;
+  private overlay: Map<string, unknown>;
 
   get contextId(): number {
     return this.parent.contextId;
@@ -776,12 +753,12 @@ class OverlayContextKeyService implements IContextKeyService {
 
   constructor(
     private parent: AbstractContextKeyService | OverlayContextKeyService,
-    overlay: Iterable<[string, any]>,
+    overlay: Iterable<[string, unknown]>,
   ) {
     this.overlay = new Map(overlay);
   }
 
-  bufferChangeEvents(callback: Function): void {
+  bufferChangeEvents(callback: () => void): void {
     this.parent.bufferChangeEvents(callback);
   }
 
@@ -804,7 +781,8 @@ class OverlayContextKeyService implements IContextKeyService {
     return result;
   }
 
-  getContextKeyValue<T>(key: string): T | undefined {
+  getContextKeyValue<T>(key: string): T | undefined;
+  getContextKeyValue(key: string): unknown {
     return this.overlay.has(key)
       ? this.overlay.get(key)
       : this.parent.getContextKeyValue(key);
@@ -815,7 +793,7 @@ class OverlayContextKeyService implements IContextKeyService {
   }
 
   createOverlay(
-    overlay: Iterable<[string, any]> = Iterable.empty(),
+    overlay: Iterable<[string, unknown]> = Iterable.empty(),
   ): IContextKeyService {
     return new OverlayContextKeyService(this, overlay);
   }
@@ -839,20 +817,27 @@ function findContextAttr(domNode: IContextKeyServiceTarget | null): number {
   return 0;
 }
 
+type ContextItem = Exclude<ContextKeyValue, object> | URI | UriComponents;
+type ContextInput = ContextItem | ContextItem[] | Record<string, ContextItem>;
+
 export function setContext(
   accessor: ServicesAccessor,
-  contextKey: any,
-  contextValue: any,
+  contextKey: unknown,
+  contextValue: ContextInput,
 ) {
   const contextKeyService = accessor.get(IContextKeyService);
   contextKeyService.createKey(String(contextKey), stringifyURIs(contextValue));
 }
 
-function stringifyURIs(contextValue: any): any {
-  return cloneAndChange(contextValue, (obj) => {
+function stringifyURIs(contextValue: ContextInput): ContextKeyValue;
+function stringifyURIs(contextValue: ContextInput): unknown {
+  const result: unknown = cloneAndChange(contextValue, (obj: unknown) => {
     if (
       typeof obj === "object" &&
-      (<MarshalledObject>obj).$mid === MarshalledId.Uri
+      obj !== null &&
+      "$mid" in obj &&
+      obj.$mid === MarshalledId.Uri &&
+      isUriComponents(obj)
     ) {
       return URI.revive(obj).toString();
     }
@@ -861,6 +846,7 @@ function stringifyURIs(contextValue: any): any {
     }
     return undefined;
   });
+  return result;
 }
 
 CommandsRegistry.registerCommand("_setContext", setContext);

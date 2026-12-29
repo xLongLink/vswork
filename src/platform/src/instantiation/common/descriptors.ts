@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 export class SyncDescriptor<T> {
-  readonly ctor: any;
+  readonly ctor: new (...args: never) => T;
   readonly staticArguments: unknown[];
   readonly supportsDelayedInstantiation: boolean;
 
   constructor(
-    ctor: new (...args: any[]) => T,
+    ctor: new (...args: never) => T,
     staticArguments: unknown[] = [],
     supportsDelayedInstantiation: boolean = false,
   ) {

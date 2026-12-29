@@ -26,7 +26,7 @@ import { LinkedList } from "@vswork/core/common/linkedList.js";
 export interface IKeybindingItem {
   keybinding: Keybinding | null;
   command: string | null;
-  commandArgs?: any;
+  commandArgs?: unknown;
   when: ContextKeyExpression | null | undefined;
   weight1: number;
   weight2: number;
@@ -58,7 +58,7 @@ export interface IKeybindings {
 export interface IKeybindingRule extends IKeybindings {
   id: string;
   weight: number;
-  args?: any;
+  args?: unknown;
   /**
    * Keybinding is disabled if expression returns false.
    */
@@ -81,7 +81,7 @@ export interface IKeybindingRule extends IKeybindings {
 export interface IExtensionKeybindingRule {
   keybinding: Keybinding | null;
   id: string;
-  args?: any;
+  args?: unknown;
   weight: number;
   when: ContextKeyExpression | undefined;
   extensionId?: string;
@@ -276,7 +276,7 @@ class KeybindingsRegistryImpl implements IKeybindingsRegistry {
   private _registerDefaultKeybinding(
     keybinding: Keybinding,
     commandId: string,
-    commandArgs: any,
+    commandArgs: unknown,
     weight1: number,
     weight2: number,
     when: ContextKeyExpression | null | undefined,

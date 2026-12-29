@@ -16,13 +16,7 @@ import {
   implies,
 } from "../../../src/contextkey/common/contextkey.js";
 
-function createContext(ctx: any) {
-  return {
-    getValue: (key: string) => {
-      return ctx[key];
-    },
-  };
-}
+import { createContext } from "./testContext.js";
 
 suite("ContextKeyExpr", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
@@ -97,18 +91,21 @@ suite("ContextKeyExpr", () => {
       const rules = ContextKeyExpr.deserialize(expr);
       assert.strictEqual(rules!.evaluate(context), expected, expr);
     }
-    function testBatch(expr: string, value: any): void {
+    function testBatch(
+      expr: string,
+      value: string | boolean | undefined,
+    ): void {
       /* eslint-disable eqeqeq */
       testExpression(expr, !!value);
       testExpression(expr + " == true", !!value);
       testExpression(expr + " != true", !value);
       testExpression(expr + " == false", !value);
       testExpression(expr + " != false", !!value);
-      testExpression(expr + " == 5", value == <any>"5");
-      testExpression(expr + " != 5", value != <any>"5");
+      testExpression(expr + " == 5", value == "5");
+      testExpression(expr + " != 5", value != "5");
       testExpression("!" + expr, !value);
-      testExpression(expr + " =~ /d.*/", /d.*/.test(value));
-      testExpression(expr + " =~ /D/i", /D/i.test(value));
+      testExpression(expr + " =~ /d.*/", /d.*/.test(String(value)));
+      testExpression(expr + " =~ /D/i", /D/i.test(String(value)));
       /* eslint-enable eqeqeq */
     }
 
@@ -509,7 +506,11 @@ suite("ContextKeyExpr", () => {
   });
 
   test("Greater, GreaterEquals, Smaller, SmallerEquals evaluate", () => {
-    function checkEvaluate(expr: string, ctx: any, expected: any): void {
+    function checkEvaluate(
+      expr: string,
+      ctx: Record<string, string | number>,
+      expected: boolean,
+    ): void {
       const _expr = ContextKeyExpr.deserialize(expr)!;
       assert.strictEqual(_expr.evaluate(createContext(ctx)), expected);
     }

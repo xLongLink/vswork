@@ -22,7 +22,7 @@ import { ResolvedKeybindingItem } from "./resolvedKeybindingItem.js";
 export interface IUserFriendlyKeybinding {
   key: string;
   command: string;
-  args?: any;
+  args?: unknown;
   when?: string;
   /**
    * When `true`, the keybinding is registered as a system-wide (OS global) shortcut that fires
