@@ -5,7 +5,7 @@
 import { ThemeIcon } from "./themables.js";
 import { isString } from "./types.js";
 
-const _codiconFontCharacters: { [id: string]: number } = Object.create(null);
+const _codiconFontCharacters = Object.create(null) as Record<string, number>;
 
 export function register(
   id: string,

@@ -69,7 +69,7 @@ export class IndexedDB {
   ): Promise<IDBDatabase> {
     return new Promise((c, e) => {
       const request = indexedDB.open(name, version);
-      request.onerror = () => e(request.error);
+      request.onerror = () => e(request.error!);
       request.onsuccess = () => {
         const db = request.result;
         for (const store of stores) {
@@ -101,7 +101,7 @@ export class IndexedDB {
 
       // Delete the db
       const deleteRequest = indexedDB.deleteDatabase(database.name);
-      deleteRequest.onerror = (_err) => e(deleteRequest.error);
+      deleteRequest.onerror = (_err) => e(deleteRequest.error!);
       deleteRequest.onsuccess = () => c();
     });
   }
@@ -267,7 +267,8 @@ export class IndexedDB {
         if (cursor.result) {
           // Keep cursor key/value in our map
           if (isValid(cursor.result.value)) {
-            items.set(cursor.result.key.toString(), cursor.result.value);
+            const key: { toString(): string } = cursor.result.key;
+            items.set(key.toString(), cursor.result.value);
           }
 
           // Advance cursor to next row

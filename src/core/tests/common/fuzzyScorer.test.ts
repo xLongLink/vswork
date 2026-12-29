@@ -127,7 +127,7 @@ function scoreItem<T>(
   query: string,
   allowNonContiguousMatches: boolean,
   accessor: IItemAccessor<T>,
-  cache: FuzzyScorerCache = Object.create(null),
+  cache: FuzzyScorerCache = Object.create(null) as FuzzyScorerCache,
 ): IItemScore {
   return scoreItemFuzzy(
     item,
@@ -151,7 +151,7 @@ function compareItemsByScore<T>(
     prepareQuery(query),
     allowNonContiguousMatches,
     accessor,
-    Object.create(null),
+    Object.create(null) as FuzzyScorerCache,
   );
 }
 
@@ -454,7 +454,9 @@ suite("Fuzzy Scorer", () => {
         "\uD83D\uDE80\uD800",
       ]) {
         for (const allowNonContiguousMatches of [true, false]) {
-          const cache: FuzzyScorerCache = Object.create(null);
+          const cache: FuzzyScorerCache = Object.create(
+            null,
+          ) as FuzzyScorerCache;
           scoreItem(
             resource,
             queryValue,
@@ -482,7 +484,7 @@ suite("Fuzzy Scorer", () => {
   });
 
   test("scoreItem - cache keys separate items, queries and match modes", () => {
-    const cache: FuzzyScorerCache = Object.create(null);
+    const cache = Object.create(null) as FuzzyScorerCache;
 
     // same label, different description
     scoreItem(
@@ -537,7 +539,7 @@ suite("Fuzzy Scorer", () => {
     const resource = URI.file("/xyz/some/path/someFile123.txt");
 
     for (const queryValue of ["somefile", "xyz sm", 'xyz "sm"', "ünïcödé"]) {
-      const cache: FuzzyScorerCache = Object.create(null);
+      const cache = Object.create(null) as FuzzyScorerCache;
       const cold = scoreItem(
         resource,
         queryValue,
@@ -564,7 +566,7 @@ suite("Fuzzy Scorer", () => {
 
   test("scoreItem - mutating a prepared query is reflected in the cache key", () => {
     const resource = URI.file("/xyz/some/path/someFile123.txt");
-    const cache: FuzzyScorerCache = Object.create(null);
+    const cache = Object.create(null) as FuzzyScorerCache;
 
     const query = prepareQuery("xyz sm");
     const before = scoreItemFuzzy(
@@ -594,7 +596,7 @@ suite("Fuzzy Scorer", () => {
         prepareQuery('xyz "sm"'),
         true,
         ResourceAccessor,
-        Object.create(null),
+        Object.create(null) as FuzzyScorerCache,
       ),
     );
   });
@@ -1746,7 +1748,7 @@ suite("Fuzzy Scorer", () => {
     );
 
     // one cache shared by all queries, like a quick open session
-    const cache: FuzzyScorerCache = Object.create(null);
+    const cache = Object.create(null) as FuzzyScorerCache;
     const sortedByComparator = queries.map((query) =>
       resources
         .slice()
@@ -1776,7 +1778,7 @@ suite("Fuzzy Scorer", () => {
             query,
             true,
             ResourceAccessor,
-            Object.create(null),
+            Object.create(null) as FuzzyScorerCache,
           ),
         )
         .map((resource) => resource.path),

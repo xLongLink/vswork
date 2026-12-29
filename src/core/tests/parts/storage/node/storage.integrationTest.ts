@@ -939,6 +939,7 @@ flakySuite("SQLite Storage Library", function () {
       await storage.getItems();
       await storage.close();
     } catch (e) {
+      ok(e instanceof Error);
       error = e;
     }
 

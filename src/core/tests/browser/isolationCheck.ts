@@ -219,7 +219,8 @@ function captureTimeGlobals() {
     setInterval: globalThis.setInterval,
     clearInterval: globalThis.clearInterval,
     Date: globalThis.Date,
-    "performance.now": globalThis.performance?.now,
+    "performance.now":
+      globalThis.performance && Reflect.get(globalThis.performance, "now"),
     requestAnimationFrame: globalThis.requestAnimationFrame,
     cancelAnimationFrame: globalThis.cancelAnimationFrame,
   };

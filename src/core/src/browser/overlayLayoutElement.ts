@@ -254,14 +254,14 @@ export class OverlayLayoutElement implements IDisposable {
 
   private _hidden = false;
   private readonly _anchorHost: IOverlayAnchorHost = (() => {
-    const layout = this;
+    const getElement = () => this._root;
     return {
-      setHidden: (hidden: boolean) => layout.setHidden(hidden),
+      setHidden: (hidden: boolean) => this.setHidden(hidden),
       get element() {
-        return layout._root;
+        return getElement();
       },
       // The pointer in a frame inside the overlay, such as a webview's, hovers the overlay
-      isPointerOver: () => layout._root.matches(":hover"),
+      isPointerOver: () => this._root.matches(":hover"),
     };
   })();
 

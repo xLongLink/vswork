@@ -81,7 +81,7 @@ export class MarkdownString implements IMarkdownString {
     this.value += escapeMarkdownSyntaxTokens(
       this.supportThemeIcons ? escapeIcons(value) : value,
     ) // CodeQL [SM02383] The Markdown is fully sanitized after being rendered.
-      .replace(/([ \t]+)/g, (_match, g1) => "&nbsp;".repeat(g1.length)) // CodeQL [SM02383] The Markdown is fully sanitized after being rendered.
+      .replace(/([ \t]+)/g, (_match, g1: string) => "&nbsp;".repeat(g1.length)) // CodeQL [SM02383] The Markdown is fully sanitized after being rendered.
       .replace(/>/gm, "\\>") // CodeQL [SM02383] The Markdown is fully sanitized after being rendered.
       .replace(
         /\n/g,
@@ -149,7 +149,7 @@ export class MarkdownString implements IMarkdownString {
  */
 function escapeMarkdownLinkDestination(target: string): string {
   return target
-    .replace(/[\s\x00-\x1f\x7f]/g, (ch) => encodeURIComponent(ch))
+    .replace(/\s|[^ -~\u0080-\uffff]/g, (ch) => encodeURIComponent(ch))
     .replace(/[\\()<>]/g, "\\$&");
 }
 

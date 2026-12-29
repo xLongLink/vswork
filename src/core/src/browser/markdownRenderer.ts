@@ -217,8 +217,11 @@ function createAlertBlockquoteRenderer(
       return fallbackRenderer.call(this, token);
     }
 
-    const firstTextToken = paragraphTokens[0];
-    if (firstTextToken?.type !== "text") {
+    const firstTextToken: marked.Token = paragraphTokens[0];
+    if (
+      firstTextToken?.type !== "text" ||
+      typeof firstTextToken.text !== "string"
+    ) {
       return fallbackRenderer.call(this, token);
     }
 
@@ -573,7 +576,9 @@ function rewriteRenderedLinks(
           // absolute or relative local path, or file: uri
           href = resolveWithBaseUri(URI.from(markdown.baseUri), href);
         }
-      } catch {}
+      } catch {
+        /* Keep the original source. */
+      }
 
       const uri = URI.revive(markdown.uris?.[href]) ?? URI.parse(href);
       if (!matchesSomeScheme(uri, Schemas.http, Schemas.https, Schemas.data)) {
@@ -592,7 +597,7 @@ function rewriteRenderedLinks(
             disposables.add(ref);
             el.setAttribute("src", ref.object.toString(true));
           },
-          (error) => {
+          (error: unknown) => {
             if (!disposables.isDisposed) {
               el.dispatchEvent(new ErrorEvent("error", { error }));
               options.asyncRenderCallback?.();
@@ -654,7 +659,9 @@ function createMarkdownRenderer(
   renderer.paragraph = defaultMarkedRenderers.paragraph;
 
   if (markdown.supportAlertSyntax) {
-    renderer.blockquote = createAlertBlockquoteRenderer(renderer.blockquote);
+    renderer.blockquote = createAlertBlockquoteRenderer(
+      renderer.blockquote.bind(renderer),
+    );
   }
 
   // Will collect [id, renderedElement] tuples
@@ -754,7 +761,7 @@ function uriMassage(markdown: IMarkdownString, part: string): string {
     return part;
   }
   data = cloneAndChange(data, (value) => {
-    if (markdown.uris && markdown.uris[value]) {
+    if (typeof value === "string" && markdown.uris && markdown.uris[value]) {
       return URI.revive(markdown.uris[value]);
     } else {
       return undefined;
@@ -867,7 +874,7 @@ function sanitizeRenderedMarkdown(
   renderedMarkdown: string,
   originalMdStrConfig: MdStrConfig,
   options: MarkdownSanitizerConfig = {},
-): TrustedHTML {
+): TrustedHTML & { toString(): string } {
   const sanitizerConfig = getDomSanitizerConfig(originalMdStrConfig, options);
   return domSanitize.sanitizeHtml(renderedMarkdown, sanitizerConfig);
 }

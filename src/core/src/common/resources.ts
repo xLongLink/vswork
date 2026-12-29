@@ -273,7 +273,7 @@ export class ExtUri implements IExtUri {
       dirname = paths.posix.dirname(resource.path);
       if (resource.authority && dirname.length && dirname[0] !== "/") {
         console.error(
-          `dirname("${resource.toString})) resulted in a relative path`,
+          `dirname("${resource.toString()})) resulted in a relative path`,
         );
         dirname = "/"; // If a URI contains an authority component, then the path component must either be empty or begin with a CharCode.Slash ("/") character
       }
@@ -385,7 +385,7 @@ export class ExtUri implements IExtUri {
   }
 
   addTrailingPathSeparator(resource: URI, sep: string = paths.sep): URI {
-    let isRootSep: boolean = false;
+    let isRootSep: boolean;
     if (resource.scheme === Schemas.file) {
       const fsp = originalFSPath(resource);
       isRootSep =
@@ -493,13 +493,13 @@ export function distinctParents<T>(
 /**
  * Data URI related helpers.
  */
-export namespace DataUri {
-  export const META_DATA_LABEL = "label";
-  export const META_DATA_DESCRIPTION = "description";
-  export const META_DATA_SIZE = "size";
-  export const META_DATA_MIME = "mime";
+export const DataUri = (() => {
+  const META_DATA_LABEL = "label";
+  const META_DATA_DESCRIPTION = "description";
+  const META_DATA_SIZE = "size";
+  const META_DATA_MIME = "mime";
 
-  export function parseMetaData(dataUri: URI): Map<string, string> {
+  function parseMetaData(dataUri: URI): Map<string, string> {
     const metadata = new Map<string, string>();
 
     // Given a URI of:  data:image/png;size:2313;label:SomeLabel;description:SomeDescription;base64,77+9UE5...
@@ -524,7 +524,14 @@ export namespace DataUri {
 
     return metadata;
   }
-}
+  return {
+    META_DATA_LABEL,
+    META_DATA_DESCRIPTION,
+    META_DATA_SIZE,
+    META_DATA_MIME,
+    parseMetaData,
+  } as const;
+})();
 
 export function toLocalResource(
   resource: URI,

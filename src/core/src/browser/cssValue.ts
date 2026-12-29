@@ -99,7 +99,7 @@ export function inline(
   return asFragment(
     strings.reduce((result, str, i) => {
       const value = values[i] || "";
-      return result + str + value;
+      return result + str + String(value);
     }, ""),
   );
 }

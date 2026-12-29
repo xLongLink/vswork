@@ -290,7 +290,8 @@ suite("MarkdownRenderer", () => {
       const event = await failed.p;
       assert.deepStrictEqual(
         {
-          error: event instanceof ErrorEvent ? event.error : undefined,
+          error:
+            event instanceof ErrorEvent ? (event.error as unknown) : undefined,
           source: image.getAttribute("src"),
           alt: image.alt,
           unexpectedErrors,
@@ -975,9 +976,9 @@ suite("MarkdownRenderer", () => {
   });
 
   test("npm Hover Run Script not working #90855", function () {
-    const md: IMarkdownString = JSON.parse(
+    const md = JSON.parse(
       '{"value":"[Run Script](command:npm.runScriptFromHover?%7B%22documentUri%22%3A%7B%22%24mid%22%3A1%2C%22fsPath%22%3A%22c%3A%5C%5CUsers%5C%5Cjrieken%5C%5CCode%5C%5C_sample%5C%5Cfoo%5C%5Cpackage.json%22%2C%22_sep%22%3A1%2C%22external%22%3A%22file%3A%2F%2F%2Fc%253A%2FUsers%2Fjrieken%2FCode%2F_sample%2Ffoo%2Fpackage.json%22%2C%22path%22%3A%22%2Fc%3A%2FUsers%2Fjrieken%2FCode%2F_sample%2Ffoo%2Fpackage.json%22%2C%22scheme%22%3A%22file%22%7D%2C%22script%22%3A%22echo%22%7D \\"Run the script as a task\\")","supportThemeIcons":false,"isTrusted":true,"uris":{"__uri_e49443":{"$mid":1,"fsPath":"c:\\\\Users\\\\jrieken\\\\Code\\\\_sample\\\\foo\\\\package.json","_sep":1,"external":"file:///c%3A/Users/jrieken/Code/_sample/foo/package.json","path":"/c:/Users/jrieken/Code/_sample/foo/package.json","scheme":"file"},"command:npm.runScriptFromHover?%7B%22documentUri%22%3A%7B%22%24mid%22%3A1%2C%22fsPath%22%3A%22c%3A%5C%5CUsers%5C%5Cjrieken%5C%5CCode%5C%5C_sample%5C%5Cfoo%5C%5Cpackage.json%22%2C%22_sep%22%3A1%2C%22external%22%3A%22file%3A%2F%2F%2Fc%253A%2FUsers%2Fjrieken%2FCode%2F_sample%2Ffoo%2Fpackage.json%22%2C%22path%22%3A%22%2Fc%3A%2FUsers%2Fjrieken%2FCode%2F_sample%2Ffoo%2Fpackage.json%22%2C%22scheme%22%3A%22file%22%7D%2C%22script%22%3A%22echo%22%7D":{"$mid":1,"path":"npm.runScriptFromHover","scheme":"command","query":"{\\"documentUri\\":\\"__uri_e49443\\",\\"script\\":\\"echo\\"}"}}}',
-    );
+    ) as IMarkdownString;
     const element = store.add(renderMarkdown(md)).element;
 
     const anchor = element.querySelector("a")!;
@@ -986,8 +987,8 @@ suite("MarkdownRenderer", () => {
 
     const uri = URI.parse(anchor.dataset.href);
 
-    const data = <{ script: string; documentUri: URI }>(
-      parse(decodeURIComponent(uri.query))
+    const data = parse<{ script: string; documentUri: URI }>(
+      decodeURIComponent(uri.query),
     );
     assert.ok(data);
     assert.strictEqual(data.script, "echo");
@@ -1105,7 +1106,11 @@ suite("MarkdownRenderer", () => {
       const removedBySanitizer = (value: string) =>
         /((--!?|\])>)|<\/(style|title)/i.test(value);
       const expectedHref = removeMarkdownEscapes(
-        target.replace(/[\s\x00-\x1f\x7f]/g, (ch) => encodeURIComponent(ch)),
+        target.replace(/./gs, (ch) =>
+          /\s/.test(ch) || ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127
+            ? encodeURIComponent(ch)
+            : ch,
+        ),
       );
       const normalizedTitle = title
         ?.replace(/\r\n|[\r\n]/g, " ")

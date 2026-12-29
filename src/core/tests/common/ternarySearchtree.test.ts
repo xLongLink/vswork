@@ -252,7 +252,7 @@ suite("Ternary Search Tree", () => {
   });
 
   test("TernarySearchTree - set w/ undefined", function () {
-    const trie = TernarySearchTree.forStrings<any>();
+    const trie = TernarySearchTree.forStrings<unknown>();
     trie.set("foobar", undefined);
     trie.set("foobaz", 2);
 
@@ -601,12 +601,18 @@ suite("Ternary Search Tree", () => {
       try {
         for (const item of keys) {
           tst.set(item, true);
-          assert.ok(tst._isBalanced(), `SET${item}|${keys.map(String).join()}`);
+          assert.ok(
+            tst._isBalanced(),
+            `SET${String(item)}|${keys.map(String).join()}`,
+          );
         }
 
         for (const item of keys) {
           tst.delete(item);
-          assert.ok(tst._isBalanced(), `DEL${item}|${keys.map(String).join()}`);
+          assert.ok(
+            tst._isBalanced(),
+            `DEL${String(item)}|${keys.map(String).join()}`,
+          );
         }
       } catch {
         assert.ok(false, `FAILED with keys: ${keys.map(String).join()}`);
@@ -621,7 +627,10 @@ suite("Ternary Search Tree", () => {
     const tst = TernarySearchTree.forUris<boolean>();
     for (const item of keys) {
       tst.set(item, true);
-      assert.ok(tst._isBalanced(), `SET${item}|${keys.map(String).join()}`);
+      assert.ok(
+        tst._isBalanced(),
+        `SET${String(item)}|${keys.map(String).join()}`,
+      );
     }
 
     const lengthNow = Array.from(tst).length;
@@ -631,7 +640,10 @@ suite("Ternary Search Tree", () => {
 
     for (const [index, item] of keys.entries()) {
       tst.delete(item);
-      assert.ok(tst._isBalanced(), `DEL${item}|${keys.map(String).join()}`);
+      assert.ok(
+        tst._isBalanced(),
+        `DEL${String(item)}|${keys.map(String).join()}`,
+      );
 
       const idx = keys2.indexOf(item);
       assert.ok(idx >= 0);
@@ -722,22 +734,22 @@ suite("Ternary Search Tree", () => {
     let iter = map.findSuperstr("/user");
 
     item = iter!.next();
+    assert.strictEqual(item.done, false);
     assert.strictEqual(item.value[1], 2);
-    assert.strictEqual(item.done, false);
     item = iter!.next();
+    assert.strictEqual(item.done, false);
     assert.strictEqual(item.value[1], 1);
-    assert.strictEqual(item.done, false);
     item = iter!.next();
-    assert.strictEqual(item.value[1], 3);
     assert.strictEqual(item.done, false);
+    assert.strictEqual(item.value[1], 3);
     item = iter!.next();
     assert.strictEqual(item.value, undefined);
     assert.strictEqual(item.done, true);
 
     iter = map.findSuperstr("/usr");
     item = iter!.next();
-    assert.strictEqual(item.value[1], 4);
     assert.strictEqual(item.done, false);
+    assert.strictEqual(item.value[1], 4);
 
     item = iter!.next();
     assert.strictEqual(item.value, undefined);
@@ -883,22 +895,22 @@ suite("Ternary Search Tree", () => {
     let iter = map.findSuperstr(URI.file("/user"))!;
 
     item = iter.next();
+    assert.strictEqual(item.done, false);
     assert.strictEqual(item.value[1], 2);
-    assert.strictEqual(item.done, false);
     item = iter.next();
+    assert.strictEqual(item.done, false);
     assert.strictEqual(item.value[1], 1);
-    assert.strictEqual(item.done, false);
     item = iter.next();
-    assert.strictEqual(item.value[1], 3);
     assert.strictEqual(item.done, false);
+    assert.strictEqual(item.value[1], 3);
     item = iter.next();
     assert.strictEqual(item.value, undefined);
     assert.strictEqual(item.done, true);
 
     iter = map.findSuperstr(URI.file("/usr"))!;
     item = iter.next();
-    assert.strictEqual(item.value[1], 4);
     assert.strictEqual(item.done, false);
+    assert.strictEqual(item.value[1], 4);
 
     item = iter.next();
     assert.strictEqual(item.value, undefined);
@@ -906,17 +918,17 @@ suite("Ternary Search Tree", () => {
 
     iter = map.findSuperstr(URI.file("/"))!;
     item = iter.next();
+    assert.strictEqual(item.done, false);
     assert.strictEqual(item.value[1], 2);
-    assert.strictEqual(item.done, false);
     item = iter.next();
+    assert.strictEqual(item.done, false);
     assert.strictEqual(item.value[1], 1);
-    assert.strictEqual(item.done, false);
     item = iter.next();
+    assert.strictEqual(item.done, false);
     assert.strictEqual(item.value[1], 3);
-    assert.strictEqual(item.done, false);
     item = iter.next();
-    assert.strictEqual(item.value[1], 4);
     assert.strictEqual(item.done, false);
+    assert.strictEqual(item.value[1], 4);
     item = iter.next();
     assert.strictEqual(item.value, undefined);
     assert.strictEqual(item.done, true);
@@ -972,14 +984,14 @@ suite("Ternary Search Tree", () => {
     const iter = map.findSuperstr("config");
 
     item = iter!.next();
+    assert.strictEqual(item.done, false);
     assert.strictEqual(item.value[1], 2);
-    assert.strictEqual(item.done, false);
     item = iter!.next();
+    assert.strictEqual(item.done, false);
     assert.strictEqual(item.value[1], 1);
-    assert.strictEqual(item.done, false);
     item = iter!.next();
-    assert.strictEqual(item.value[1], 3);
     assert.strictEqual(item.done, false);
+    assert.strictEqual(item.value[1], 3);
     item = iter!.next();
     assert.strictEqual(item.value, undefined);
     assert.strictEqual(item.done, true);
@@ -1091,7 +1103,7 @@ suite.skip("TST, perf", function () {
 
   const _profile = false;
 
-  function perfTest(name: string, callback: Function) {
+  function perfTest(name: string, callback: () => void) {
     test(name, function () {
       if (_profile) {
         console.profile(name);

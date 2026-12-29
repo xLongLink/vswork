@@ -79,10 +79,10 @@ export const DefaultURITransformer: IURITransformer = new (class {
 })();
 
 function _transformOutgoingURIs(
-  obj: any,
+  obj: unknown,
   transformer: IURITransformer,
   depth: number,
-): any {
+): UriComponents | null {
   if (!obj || depth > 200) {
     return null;
   }
@@ -92,12 +92,12 @@ function _transformOutgoingURIs(
       return transformer.transformOutgoing(obj);
     }
 
-    // walk object (or array)
+    const record = obj as Record<string, unknown>;
     for (const key in obj) {
       if (Object.hasOwnProperty.call(obj, key)) {
-        const r = _transformOutgoingURIs(obj[key], transformer, depth + 1);
+        const r = _transformOutgoingURIs(record[key], transformer, depth + 1);
         if (r !== null) {
-          obj[key] = r;
+          record[key] = r;
         }
       }
     }
@@ -115,41 +115,40 @@ export function transformOutgoingURIs<T>(
     // no change
     return obj;
   }
-  return result;
+  return result as T;
 }
 
 function _transformIncomingURIs(
-  obj: any,
+  obj: unknown,
   transformer: IURITransformer,
   revive: boolean,
   depth: number,
-): any {
+): UriComponents | null {
   if (!obj || depth > 200) {
     return null;
   }
 
   if (typeof obj === "object") {
     if ((<MarshalledObject>obj).$mid === MarshalledId.Uri) {
-      return revive
-        ? URI.revive(transformer.transformIncoming(obj))
-        : transformer.transformIncoming(obj);
+      const incoming = transformer.transformIncoming(obj as UriComponents);
+      return revive ? URI.revive(incoming) : incoming;
     }
 
     if (obj instanceof VSBuffer) {
       return null;
     }
 
-    // walk object (or array)
+    const record = obj as Record<string, unknown>;
     for (const key in obj) {
       if (Object.hasOwnProperty.call(obj, key)) {
         const r = _transformIncomingURIs(
-          obj[key],
+          record[key],
           transformer,
           revive,
           depth + 1,
         );
         if (r !== null) {
-          obj[key] = r;
+          record[key] = r;
         }
       }
     }
@@ -167,7 +166,7 @@ export function transformIncomingURIs<T>(
     // no change
     return obj;
   }
-  return result;
+  return result as T;
 }
 
 export function transformAndReviveIncomingURIs<T>(
@@ -179,5 +178,5 @@ export function transformAndReviveIncomingURIs<T>(
     // no change
     return obj;
   }
-  return result;
+  return result as T;
 }

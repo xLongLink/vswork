@@ -8,7 +8,8 @@ import * as fs from "fs";
 
 export async function sha256OfFile(filePath: string): Promise<string> {
   const hash = createHash("sha256");
-  for await (const chunk of fs.createReadStream(filePath)) {
+  const stream: AsyncIterable<Buffer> = fs.createReadStream(filePath);
+  for await (const chunk of stream) {
     hash.update(chunk);
   }
   return hash.digest("hex");

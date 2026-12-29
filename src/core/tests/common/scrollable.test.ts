@@ -70,7 +70,7 @@ suite("SmoothScrollingOperation", () => {
     result[resultLen++] = extractLines(scrollable, 50);
     result[resultLen++] = extractLines(scrollable, 75);
     result[resultLen++] = extractLines(scrollable, 100);
-    result[resultLen++] = extractLines(scrollable, 125);
+    result[resultLen] = extractLines(scrollable, 125);
     return result;
   }
 

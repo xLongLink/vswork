@@ -6,6 +6,7 @@
 import { isAsyncIterable } from "./types.js";
 import { CancellationToken, CancellationTokenSource } from "./cancellation.js";
 import {
+  toError,
   handleAsync,
   onUnexpectedError,
   BugIndicatingError,
@@ -74,7 +75,7 @@ export function createCancelablePromise<T>(
           value.dispose();
         }
       },
-      (err) => {
+      (err: Error) => {
         subscription.dispose();
         source.dispose();
         reject(err);
@@ -154,11 +155,11 @@ export function raceCancellationError<T>(
   });
 }
 
-export function rejectIfNotCanceled(err: unknown): undefined {
+export function rejectIfNotCanceled(err: unknown): Promise<never> | undefined {
   if (isCancellationError(err)) {
     return undefined;
   }
-  return Promise.reject(err) as never;
+  return Promise.reject(toError(err));
 }
 
 /**
@@ -846,7 +847,7 @@ export function firstParallel<T>(
             resolve(defaultValue);
           }
         })
-        .catch((err) => {
+        .catch((err: Error) => {
           if (--todo >= 0) {
             finish();
             reject(err);
@@ -1748,7 +1749,7 @@ export abstract class AbstractIdleValue<T> {
       this._executor();
     }
     if (this._error) {
-      throw this._error;
+      throw toError(this._error);
     }
     return this._value!;
   }
@@ -1783,13 +1784,13 @@ export async function retry<T>(
     try {
       return await task();
     } catch (error) {
-      lastError = error;
+      lastError = toError(error);
 
       await timeout(delay);
     }
   }
 
-  throw lastError;
+  throw lastError ?? new Error("No attempts made");
 }
 
 //#region Task Sequentializer
@@ -2124,7 +2125,7 @@ export class StatefulPromise<T> {
       throw new BugIndicatingError("Promise is not resolved yet");
     }
     if (this._error) {
-      throw this._error;
+      throw toError(this._error);
     }
     return this._value!;
   }
@@ -2273,7 +2274,7 @@ export class AsyncIterableObject<T> implements AsyncIterable<T> {
           await Promise.resolve(executor(writer));
           this.resolve();
         } catch (err) {
-          this.reject(err);
+          this.reject(toError(err));
         } finally {
           // The executor has settled; emitting afterwards must be a no-op per the
           // documented "no effect after resolve()/reject()" contract (see emitOne).
@@ -2291,7 +2292,7 @@ export class AsyncIterableObject<T> implements AsyncIterable<T> {
       next: async () => {
         while (true) {
           if (this._state === AsyncIterableSourceState.DoneError) {
-            throw this._error;
+            throw this._error!;
           }
           if (i < this._results.length) {
             return { done: false, value: this._results[i++] };
@@ -2457,7 +2458,7 @@ export function createCancelableAsyncIterableProducer<T>(
     } catch (err) {
       subscription.dispose();
       source.dispose();
-      emitter.reject(err);
+      emitter.reject(toError(err));
     }
   });
 }
@@ -2674,7 +2675,7 @@ export class AsyncIterableProducer<T> implements AsyncIterable<T> {
           await executor(writer);
           this._finishOk();
         } catch (error) {
-          this._finishError(error);
+          this._finishError(toError(error));
         }
       }),
     );
@@ -2747,8 +2748,9 @@ export class AsyncIterableProducer<T> implements AsyncIterable<T> {
           emitter2.emitOne(item);
         }
       } catch (err) {
-        emitter1.reject(err);
-        emitter2.reject(err);
+        const error = toError(err);
+        emitter1.reject(error);
+        emitter2.reject(error);
       } finally {
         void defer.complete();
       }
@@ -2828,9 +2830,9 @@ export class AsyncIterableProducer<T> implements AsyncIterable<T> {
       this._onReturn?.();
       return Promise.resolve({ done: true, value: undefined });
     },
-    throw: async (e) => {
-      this._finishError(e);
-      return { done: true, value: undefined };
+    throw: (e: unknown) => {
+      this._finishError(toError(e));
+      return Promise.resolve({ done: true as const, value: undefined });
     },
   };
 

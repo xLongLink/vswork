@@ -39,10 +39,8 @@ const shortcutEvent: Event<void> = Object.freeze(
   },
 );
 
-export namespace CancellationToken {
-  export function isCancellationToken(
-    thing: unknown,
-  ): thing is CancellationToken {
+export const CancellationToken = (() => {
+  function isCancellationToken(thing: unknown): thing is CancellationToken {
     if (
       thing === CancellationToken.None ||
       thing === CancellationToken.Cancelled
@@ -62,17 +60,17 @@ export namespace CancellationToken {
     );
   }
 
-  export const None = Object.freeze<CancellationToken>({
+  const None = Object.freeze<CancellationToken>({
     isCancellationRequested: false,
     onCancellationRequested: Event.None,
   });
 
-  export const Cancelled = Object.freeze<CancellationToken>({
+  const Cancelled = Object.freeze<CancellationToken>({
     isCancellationRequested: true,
     onCancellationRequested: shortcutEvent,
   });
 
-  export function throwIfCanceled(token: CancellationToken): void {
+  function throwIfCanceled(token: CancellationToken): void {
     if (token.isCancellationRequested) {
       throw new CancellationError();
     }
@@ -82,7 +80,7 @@ export namespace CancellationToken {
    * Cancels when any input is cancelled; the lifetime owns the forwarding subscriptions.
    * A single distinct active input is returned directly and still reflects cancellation after lifetime disposal.
    */
-  export function any(
+  function any(
     tokens: readonly CancellationToken[],
     lifetime: DisposableStore,
   ): CancellationToken {
@@ -117,7 +115,7 @@ export namespace CancellationToken {
   /**
    * Creates a CancellationToken that is tied to the lifetime of the provided AbortSignal.
    */
-  export function fromAbortSignal(
+  function fromAbortSignal(
     signal: AbortSignal,
     lifetime: DisposableStore,
   ): CancellationToken {
@@ -134,7 +132,7 @@ export namespace CancellationToken {
   }
 
   /** Creates an AbortSignal that aborts with CancellationError when the token is cancelled. */
-  export const toAbortSignal = (
+  const toAbortSignal = (
     token: CancellationToken,
     lifetime: DisposableStore,
   ): AbortSignal => {
@@ -152,7 +150,16 @@ export namespace CancellationToken {
     );
     return controller.signal;
   };
-}
+  return {
+    isCancellationToken,
+    None,
+    Cancelled,
+    throwIfCanceled,
+    any,
+    fromAbortSignal,
+    toAbortSignal,
+  } as const;
+})();
 
 class MutableToken implements CancellationToken {
   private _isCancelled: boolean = false;
@@ -196,7 +203,7 @@ export class CancellationTokenSource {
 
   constructor(parent?: CancellationToken) {
     this._parentListener =
-      parent && parent.onCancellationRequested(this.cancel, this);
+      parent && parent.onCancellationRequested(() => this.cancel());
   }
 
   get token(): CancellationToken {

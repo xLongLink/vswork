@@ -105,7 +105,7 @@ export function buildHistoryFromTasks(
 
     const event: ExecutionEvent = {
       time: task.time - startTime,
-      label: `${task.source}`,
+      label: String(task.source),
       root,
       parent: parentEvent,
       detail: extractCallerFrame(task.source.stackTrace),

@@ -140,6 +140,11 @@ function hasErrorCode(error: object): error is ObjectWithCode {
   return Object.hasOwn(error, "code");
 }
 
+export function toError(reason: unknown): Error {
+  return reason instanceof Error
+    ? reason
+    : new Error(getErrorMessage(reason), { cause: reason });
+}
 export function getErrorCode(error: unknown): string | undefined {
   if (!error || typeof error !== "object" || !hasErrorCode(error)) {
     return undefined;

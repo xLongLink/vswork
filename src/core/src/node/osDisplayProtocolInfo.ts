@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "../common/errors.js";
 import { constants as FSConstants, promises as FSPromises } from "fs";
 import { join } from "../common/path.js";
 import { env } from "../common/process.js";
@@ -57,7 +58,7 @@ export async function getDisplayProtocol(
         } catch (err) {
           // If the file does not exist or an error occurs, we guess 'unknown'
           // since WAYLAND_DISPLAY was set but no wayland-0 pipe could be confirmed.
-          errorLogger(err);
+          errorLogger(toError(err));
           return DisplayProtocolType.Unknown;
         }
       }

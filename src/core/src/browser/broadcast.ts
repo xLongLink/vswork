@@ -21,7 +21,7 @@ export class BroadcastDataChannel<T> extends Disposable {
     if (Reflect.has(mainWindow, "BroadcastChannel")) {
       try {
         this.broadcastChannel = new BroadcastChannel(channelName);
-        const listener = (event: MessageEvent) => {
+        const listener = (event: MessageEvent<T>) => {
           this._onDidReceiveData.fire(event.data);
         };
         this.broadcastChannel.addEventListener("message", listener);
@@ -51,7 +51,7 @@ export class BroadcastDataChannel<T> extends Disposable {
   private createBroadcastChannel(): void {
     const listener = (event: StorageEvent) => {
       if (event.key === this.channelName && event.newValue) {
-        this._onDidReceiveData.fire(JSON.parse(event.newValue));
+        this._onDidReceiveData.fire(JSON.parse(event.newValue) as T);
       }
     };
     mainWindow.addEventListener("storage", listener);

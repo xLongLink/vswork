@@ -31,16 +31,17 @@ export function isRemoteConsoleLog(obj: unknown): obj is IRemoteConsoleLog {
   );
 }
 
+type ConsoleArgument = string | number | boolean | null | object | undefined;
 export function parse(entry: IRemoteConsoleLog): {
-  args: any[];
+  args: ConsoleArgument[];
   stack?: string;
 } {
-  const args: any[] = [];
+  const args: ConsoleArgument[] = [];
   let stack: string | undefined;
 
   // Parse Entry
   try {
-    const parsedArguments: any[] = JSON.parse(entry.arguments);
+    const parsedArguments = JSON.parse(entry.arguments) as ConsoleArgument[];
 
     // Check for special stack entry as last entry
     const stackArgument = parsedArguments[
@@ -127,7 +128,7 @@ export function log(entry: IRemoteConsoleLog, label: string): void {
     topFrame = `(${topFrame.trim()})`;
   }
 
-  let consoleArgs: string[] = [];
+  let consoleArgs: unknown[];
 
   // First arg is a string
   if (typeof args[0] === "string") {
@@ -159,10 +160,11 @@ export function log(entry: IRemoteConsoleLog, label: string): void {
   }
 
   // Log it
-  if (typeof (console as any)[entry.severity] !== "function") {
+  const method: unknown = Reflect.get(console, entry.severity);
+  if (typeof method !== "function") {
     throw new Error("Unknown console method");
   }
-  (console as any)[entry.severity].apply(console, consoleArgs);
+  Reflect.apply(method, console, consoleArgs);
 }
 
 function color(color: string): string {

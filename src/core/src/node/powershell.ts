@@ -140,7 +140,7 @@ async function findPSCoreWindowsInstallation({
   let highestSeenVersion: number = -1;
   let pwshExePath: string | null = null;
   for (const item of await pfs.Promises.readdir(powerShellInstallBaseDir)) {
-    let currentVersion: number = -1;
+    let currentVersion: number;
     if (findPreview) {
       // We are looking for something like "7-preview"
 

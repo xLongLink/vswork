@@ -9,7 +9,7 @@ import { SetMap, ResourceMap } from "./map.js";
 import { URI } from "./uri.js";
 import { createSingleCallFunction } from "./functional.js";
 import { Iterable } from "./iterator.js";
-import { BugIndicatingError, onUnexpectedError } from "./errors.js";
+import { toError, BugIndicatingError, onUnexpectedError } from "./errors.js";
 
 // #region Disposable Tracking
 
@@ -283,7 +283,7 @@ if (TRACK_DISPOSABLES) {
       trackDisposable(x: IDisposable): void {
         const stack = new Error("Potentially leaked disposable").stack!;
         setTimeout(() => {
-          if (!(x as any)[__is_disposable_tracked__]) {
+          if (!Reflect.get(x, __is_disposable_tracked__)) {
             console.log(stack);
           }
         }, 3000);
@@ -292,7 +292,7 @@ if (TRACK_DISPOSABLES) {
       setParent(child: IDisposable, _parent: IDisposable | null): void {
         if (child && child !== Disposable.None) {
           try {
-            (child as any)[__is_disposable_tracked__] = true;
+            Reflect.set(child, __is_disposable_tracked__, true);
           } catch {
             // noop
           }
@@ -302,7 +302,7 @@ if (TRACK_DISPOSABLES) {
       markAsDisposed(disposable: IDisposable): void {
         if (disposable && disposable !== Disposable.None) {
           try {
-            (disposable as any)[__is_disposable_tracked__] = true;
+            Reflect.set(disposable, __is_disposable_tracked__, true);
           } catch {
             // noop
           }
@@ -371,8 +371,9 @@ export function isDisposable<E>(thing: E): thing is E & IDisposable {
   return (
     typeof thing === "object" &&
     thing !== null &&
-    typeof (<IDisposable>(<any>thing)).dispose === "function" &&
-    (<IDisposable>(<any>thing)).dispose.length === 0
+    "dispose" in thing &&
+    typeof thing.dispose === "function" &&
+    thing.dispose.length === 0
   );
 }
 
@@ -393,9 +394,9 @@ export function dispose<T extends IDisposable>(
 ): ReadonlyArray<T>;
 export function dispose<T extends IDisposable>(
   arg: T | Iterable<T> | undefined,
-): any {
+): T | Iterable<T> | undefined {
   if (Iterable.is(arg)) {
-    const errors: any[] = [];
+    const errors: unknown[] = [];
 
     for (const d of arg) {
       if (d) {
@@ -408,7 +409,7 @@ export function dispose<T extends IDisposable>(
     }
 
     if (errors.length === 1) {
-      throw errors[0];
+      throw toError(errors[0]);
     } else if (errors.length > 1) {
       throw new AggregateError(
         errors,
@@ -421,6 +422,7 @@ export function dispose<T extends IDisposable>(
     arg.dispose();
     return arg;
   }
+  return undefined;
 }
 
 export function disposeIfDisposable<T extends IDisposable | object>(

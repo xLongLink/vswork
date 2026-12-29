@@ -46,8 +46,11 @@ export function deepFreeze<T>(obj: T): T {
   return obj;
 }
 
-export function cloneAndChange(obj: any, changer: (orig: any) => any): any {
-  return _cloneAndChange(obj, changer, new Set());
+export function cloneAndChange<T>(
+  obj: T,
+  changer: (orig: unknown) => unknown,
+): T {
+  return _cloneAndChange(obj, changer, new Set()) as T;
 }
 
 function _cloneAndChange(

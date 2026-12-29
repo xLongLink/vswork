@@ -145,7 +145,8 @@ export class UriTemplate {
     }
 
     for (const v of varSpecs) {
-      const value = variables[v.name];
+      const rawValue = variables[v.name];
+      const value = rawValue;
       const defined = Object.prototype.hasOwnProperty.call(variables, v.name);
       if (
         value === undefined ||
@@ -226,16 +227,25 @@ export class UriTemplate {
           } else if (isPath) {
             vals.push(
               value
-                .map((x) => "/" + UriTemplate._encode(x, isReserved))
+                .map(
+                  (x: unknown) =>
+                    "/" + UriTemplate._encode(String(x), isReserved),
+                )
                 .join(""),
             );
           } else if (isParam) {
-            vals.push(value.map((x) => v.name + "=" + String(x)).join(";"));
+            vals.push(
+              value.map((x: unknown) => v.name + "=" + String(x)).join(";"),
+            );
           } else if (isForm || isFormCont) {
-            vals.push(value.map((x) => v.name + "=" + String(x)).join("&"));
+            vals.push(
+              value.map((x: unknown) => v.name + "=" + String(x)).join("&"),
+            );
           } else {
             vals.push(
-              value.map((x) => UriTemplate._encode(x, isReserved)).join(","),
+              value
+                .map((x: unknown) => UriTemplate._encode(String(x), isReserved))
+                .join(","),
             );
           }
         } else {
@@ -247,13 +257,15 @@ export class UriTemplate {
             vals.push(v.name + "=" + value.join(","));
           } else {
             vals.push(
-              value.map((x) => UriTemplate._encode(x, isReserved)).join(","),
+              value
+                .map((x: unknown) => UriTemplate._encode(String(x), isReserved))
+                .join(","),
             );
           }
         }
         continue;
       }
-      let str = String(value);
+      let str = String(rawValue);
       if (v.prefixLength !== undefined) {
         str = Array.from(str).slice(0, v.prefixLength).join("");
       }
@@ -273,7 +285,7 @@ export class UriTemplate {
       }
     }
 
-    let joined = "";
+    let joined: string;
     if (isLabel) {
       // Remove trailing dot for missing values
       const filtered = vals.filter((v) => v !== "");

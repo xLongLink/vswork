@@ -34,11 +34,11 @@ export function createTrustedTypesPolicy<
     }
   }
   try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (globalThis as any).trustedTypes?.createPolicy(
-      policyName,
-      policyOptions,
-    );
+    return (
+      globalThis as typeof globalThis & {
+        trustedTypes?: TrustedTypePolicyFactory;
+      }
+    ).trustedTypes?.createPolicy(policyName, policyOptions);
   } catch (err) {
     onUnexpectedError(err);
     return undefined;

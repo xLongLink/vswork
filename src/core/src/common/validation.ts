@@ -188,8 +188,8 @@ class ObjValidator<
 
     for (const key in this.properties) {
       const prop = this.properties[key];
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const fieldValue = (content as any)[key];
+
+      const fieldValue = (content as Record<string, unknown>)[key];
 
       const isOptional = prop instanceof Optional;
       const validator: IValidator<unknown> = isOptional ? prop.validator : prop;
@@ -207,8 +207,7 @@ class ObjValidator<
         };
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (result as any)[key] = value;
+      Reflect.set(result, key, value);
     }
 
     return { content: result, error: undefined };
@@ -360,8 +359,7 @@ class UnionValidator<T extends IValidator<unknown>[]> extends ValidatorBase<
     for (const validator of this.validators) {
       const { content: value, error } = validator.validate(content);
       if (!error) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        return { content: value as any, error: undefined };
+        return { content: value as ValidatorType<T[number]>, error: undefined };
       }
 
       lastError = error;

@@ -832,6 +832,8 @@ function percentDecode(str: string): string {
 /**
  * Mapped-type that replaces all occurrences of URI with UriComponents
  */
-export type UriDto<T> = {
-  [K in keyof T]: T[K] extends URI ? UriComponents : UriDto<T[K]>;
-};
+export type UriDto<T> = unknown extends T
+  ? T
+  : {
+      [K in keyof T]: T[K] extends URI ? UriComponents : UriDto<T[K]>;
+    };

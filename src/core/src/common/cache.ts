@@ -53,7 +53,7 @@ interface ICacheOptions<TArg> {
  */
 export class LRUCachedFunction<TArg, TComputed> {
   private lastCache: TComputed | undefined = undefined;
-  private lastArgKey: unknown | undefined = undefined;
+  private lastArgKey: unknown;
 
   private readonly _fn: (arg: TArg) => TComputed;
   private readonly _computeKey: (arg: TArg) => unknown;

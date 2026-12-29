@@ -134,7 +134,10 @@ suite("MarkdownString", () => {
     };
     const mds = MarkdownString.lift(dto);
     assert.strictEqual(mds.value, dto.value);
-    assert.strictEqual(mds.baseUri?.toString(), dto.baseUri?.toString());
+    assert.strictEqual(
+      mds.baseUri?.toString(),
+      URI.revive(dto.baseUri)?.toString(),
+    );
     assert.strictEqual(mds.supportThemeIcons, dto.supportThemeIcons);
     assert.strictEqual(mds.isTrusted, dto.isTrusted);
     assert.strictEqual(mds.supportHtml, dto.supportHtml);

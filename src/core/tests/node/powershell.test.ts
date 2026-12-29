@@ -14,7 +14,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from "../common/utils.js";
 
 function checkPath(exePath: string) {
   // Check to see if the path exists
-  let pathCheckResult = false;
+  let pathCheckResult: boolean;
   try {
     const stat = fs.statSync(exePath);
     pathCheckResult = stat.isFile();
@@ -23,7 +23,9 @@ function checkPath(exePath: string) {
     // also use lstat to try and see if the file exists.
     try {
       pathCheckResult = fs.statSync(fs.readlinkSync(exePath)).isFile();
-    } catch {}
+    } catch {
+      pathCheckResult = false;
+    }
   }
 
   assert.strictEqual(pathCheckResult, true);

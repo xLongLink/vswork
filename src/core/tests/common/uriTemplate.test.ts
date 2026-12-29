@@ -27,7 +27,7 @@ suite("UriTemplate", () => {
    */
   function testResolution(
     template: string,
-    variables: Record<string, any>,
+    variables: Record<string, unknown>,
     expected: string,
   ) {
     const templ = UriTemplate.parse(template);

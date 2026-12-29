@@ -644,12 +644,9 @@ export class Color {
   static readonly cyan = new Color(new RGBA(0, 255, 255, 1));
   static readonly lightgrey = new Color(new RGBA(211, 211, 211, 1));
   static readonly transparent = new Color(new RGBA(0, 0, 0, 0));
-}
-
-export namespace Color {
-  export namespace Format {
-    export namespace CSS {
-      export function formatRGB(color: Color): string {
+  static readonly Format = {
+    CSS: (() => {
+      function formatRGB(color: Color): string {
         if (color.rgba.a === 1) {
           return `rgb(${color.rgba.r}, ${color.rgba.g}, ${color.rgba.b})`;
         }
@@ -657,11 +654,11 @@ export namespace Color {
         return Color.Format.CSS.formatRGBA(color);
       }
 
-      export function formatRGBA(color: Color): string {
+      function formatRGBA(color: Color): string {
         return `rgba(${color.rgba.r}, ${color.rgba.g}, ${color.rgba.b}, ${+color.rgba.a.toFixed(2)})`;
       }
 
-      export function formatHSL(color: Color): string {
+      function formatHSL(color: Color): string {
         if (color.hsla.a === 1) {
           return `hsl(${color.hsla.h}, ${Math.round(color.hsla.s * 100)}%, ${Math.round(color.hsla.l * 100)}%)`;
         }
@@ -669,7 +666,7 @@ export namespace Color {
         return Color.Format.CSS.formatHSLA(color);
       }
 
-      export function formatHSLA(color: Color): string {
+      function formatHSLA(color: Color): string {
         return `hsla(${color.hsla.h}, ${Math.round(color.hsla.s * 100)}%, ${Math.round(color.hsla.l * 100)}%, ${color.hsla.a.toFixed(2)})`;
       }
 
@@ -681,7 +678,7 @@ export namespace Color {
       /**
        * Formats the color as #RRGGBB
        */
-      export function formatHex(color: Color): string {
+      function formatHex(color: Color): string {
         return `#${_toTwoDigitHex(color.rgba.r)}${_toTwoDigitHex(color.rgba.g)}${_toTwoDigitHex(color.rgba.b)}`;
       }
 
@@ -689,7 +686,7 @@ export namespace Color {
        * Formats the color as #RRGGBBAA
        * If 'compact' is set, colors without transparency will be printed as #RRGGBB
        */
-      export function formatHexA(color: Color, compact = false): string {
+      function formatHexA(color: Color, compact = false): string {
         if (compact && color.rgba.a === 1) {
           return Color.Format.CSS.formatHex(color);
         }
@@ -700,7 +697,7 @@ export namespace Color {
       /**
        * The default format will use HEX if opaque and RGBA otherwise.
        */
-      export function format(color: Color): string {
+      function format(color: Color): string {
         if (color.isOpaque()) {
           return Color.Format.CSS.formatHex(color);
         }
@@ -713,7 +710,7 @@ export namespace Color {
        * @param css The CSS color to parse.
        * @see https://drafts.csswg.org/css-color/#typedef-color
        */
-      export function parse(css: string): Color | null {
+      function parse(css: string): Color | null {
         if (css === "transparent") {
           return Color.transparent;
         }
@@ -1058,7 +1055,7 @@ export namespace Color {
        * returns r, g, and b are contained in the set [0, 255]
        * @param hex string (#RGB, #RGBA, #RRGGBB or #RRGGBBAA).
        */
-      export function parseHex(hex: string): Color | null {
+      function parseHex(hex: string): Color | null {
         const length = hex.length;
 
         if (length === 0) {
@@ -1174,6 +1171,17 @@ export namespace Color {
         }
         return 0;
       }
-    }
-  }
+      return {
+        formatRGB,
+        formatRGBA,
+        formatHSL,
+        formatHSLA,
+        formatHex,
+        formatHexA,
+        format,
+        parse,
+        parseHex,
+      };
+    })(),
+  };
 }

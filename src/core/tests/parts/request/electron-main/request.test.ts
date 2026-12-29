@@ -44,7 +44,7 @@ suite("Request", () => {
             res.setHeader("echo-header", req.headers["echo-header"]);
           }
           const data: Buffer[] = [];
-          req.on("data", (chunk) => data.push(chunk));
+          req.on("data", (chunk: Buffer) => data.push(chunk));
           req.on("end", () => {
             res.end(
               JSON.stringify({
@@ -87,7 +87,11 @@ suite("Request", () => {
     assert.strictEqual(context.res.headers["content-type"], "application/json");
     assert.strictEqual(context.res.headers["echo-header"], "echo-value");
     const buffer = await streamToBuffer(context.stream);
-    const body = JSON.parse(buffer.toString());
+    const body = JSON.parse(buffer.toString()) as {
+      method: string;
+      url: string;
+      data: string;
+    };
     assert.strictEqual(body.method, "GET");
     assert.strictEqual(body.url, "/");
   });
@@ -105,7 +109,11 @@ suite("Request", () => {
     assert.strictEqual(context.res.statusCode, 200);
     assert.strictEqual(context.res.headers["content-type"], "application/json");
     const buffer = await streamToBuffer(context.stream);
-    const body = JSON.parse(buffer.toString());
+    const body = JSON.parse(buffer.toString()) as {
+      method: string;
+      url: string;
+      data: string;
+    };
     assert.strictEqual(body.method, "POST");
     assert.strictEqual(body.url, "/postpath");
     assert.strictEqual(body.data, "Some data");
@@ -147,6 +155,7 @@ suite("Request", () => {
         );
         assert.fail("Should fail with timeout");
       } catch (err) {
+        assert.ok(err instanceof Error);
         assert.strictEqual(err.message, "Fetch timeout: 123ms");
       }
     });
@@ -171,6 +180,7 @@ suite("Request", () => {
         await res;
         assert.fail("Should fail with cancellation");
       } catch (err) {
+        assert.ok(err instanceof Error);
         assert.strictEqual(err.message, "Canceled");
       }
     });

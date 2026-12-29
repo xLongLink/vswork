@@ -8,7 +8,7 @@ import type { FileHandle } from "fs/promises";
 import { Readable, Transform } from "stream";
 import { createCancelablePromise, Sequencer } from "../common/async.js";
 import { CancellationToken } from "../common/cancellation.js";
-import { handleAsync, CancellationError } from "../common/errors.js";
+import { toError, handleAsync, CancellationError } from "../common/errors.js";
 import * as path from "../common/path.js";
 import { assertReturnsDefined } from "../common/types.js";
 import { Promises } from "./pfs.js";
@@ -120,7 +120,7 @@ function extractEntry(
             stream.once("error", e);
             stream.pipe(istream);
           } catch (error) {
-            e(error);
+            e(toError(error));
           }
         }),
     )
@@ -302,7 +302,7 @@ export async function validateZip(
       zipfile.close();
       reject(error);
     };
-    zipfile.once("error", (error) => fail(toExtractError(error)));
+    zipfile.once("error", (error: Error) => fail(toExtractError(error)));
     zipfile.once("end", () => {
       if (!settled) {
         settled = true;
@@ -542,12 +542,12 @@ export function extract(
 function read(zipPath: string, filePath: string): Promise<Readable> {
   return openZip(zipPath).then((zipfile) => {
     return new Promise<Readable>((c, e) => {
-      zipfile.once("error", (err) => e(toExtractError(err)));
+      zipfile.once("error", (err: Error) => e(toExtractError(err)));
       zipfile.on("entry", (entry: Entry) => {
         if (entry.fileName === filePath) {
           openZipStream(zipfile, entry).then(
             (stream) => c(stream),
-            (err) => e(err),
+            (err: Error) => e(err),
           );
         }
       });

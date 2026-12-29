@@ -15,7 +15,7 @@ export function normalizeNFD(str: string): string {
   return normalize(str, "NFD", nfdCache);
 }
 
-const nonAsciiCharactersPattern = /[^\u0000-\u0080]/;
+const nonAsciiCharactersPattern = /[\u0081-\uffff]/;
 function normalize(
   str: string,
   form: string,
