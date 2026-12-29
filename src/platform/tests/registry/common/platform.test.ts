@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from "assert";
-import { isFunction } from "@vswork/core/common/types.js";
 import { Registry } from "../../../src/registry/common/platform.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 
@@ -12,17 +11,16 @@ suite("Platform / Registry", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
   test("registry - api", function () {
-    assert.ok(isFunction(Registry.add));
-    assert.ok(isFunction(Registry.as));
-    assert.ok(isFunction(Registry.knows));
+    assert.strictEqual(typeof Registry.add, "function");
+    assert.strictEqual(typeof Registry.as, "function");
+    assert.strictEqual(typeof Registry.knows, "function");
   });
 
   test("registry - mixin", function () {
     Registry.add("foo", { bar: true });
 
     assert.ok(Registry.knows("foo"));
-    assert.ok(Registry.as<any>("foo").bar);
-    assert.strictEqual(Registry.as<any>("foo").bar, true);
+    assert.strictEqual(Registry.as<{ bar: boolean }>("foo").bar, true);
   });
 
   test("registry - knows, as", function () {
@@ -40,11 +38,9 @@ suite("Platform / Registry", () => {
   test("registry - mixin, fails on duplicate ids", function () {
     Registry.add("foo-dup", { bar: true });
 
-    try {
-      Registry.add("foo-dup", { bar: false });
-      assert.ok(false);
-    } catch {
-      assert.ok(true);
-    }
+    assert.throws(
+      () => Registry.add("foo-dup", { bar: false }),
+      /already an extension/,
+    );
   });
 });

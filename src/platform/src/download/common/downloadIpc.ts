@@ -3,8 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from "@vswork/core/common/event.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { IURITransformer } from "@vswork/core/common/uriIpc.js";
 import { IChannel, IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
 import { IDownloadService } from "./download.js";
@@ -12,11 +11,16 @@ import { IDownloadService } from "./download.js";
 export class DownloadServiceChannel implements IServerChannel {
   constructor(private readonly service: IDownloadService) {}
 
-  listen(_: unknown, _event: string, _arg?: any): Event<any> {
+  listen(): never {
     throw new Error("Invalid listen");
   }
 
-  call(context: any, command: string, args?: any): Promise<any> {
+  call<T>(context: unknown, command: string, args: unknown): Promise<T>;
+  call(
+    context: unknown,
+    command: string,
+    args: [UriComponents, UriComponents, string?],
+  ): Promise<void> {
     switch (command) {
       case "download":
         return this.service.download(

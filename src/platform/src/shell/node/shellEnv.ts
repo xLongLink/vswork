@@ -14,6 +14,7 @@ import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
 import {
   CancellationError,
   isCancellationError,
+  toError,
 } from "@vswork/core/common/errors.js";
 import {
   IProcessEnvironment,
@@ -228,10 +229,10 @@ async function doResolveUnixShellEnv(
     });
 
     const buffers: Buffer[] = [];
-    child.stdout.on("data", (b) => buffers.push(b));
+    child.stdout.on("data", (b: Buffer) => buffers.push(b));
 
     const stderr: Buffer[] = [];
-    child.stderr.on("data", (b) => stderr.push(b));
+    child.stderr.on("data", (b: Buffer) => stderr.push(b));
 
     child.on("close", (code, signal) => {
       const raw = Buffer.concat(buffers).toString("utf8");
@@ -259,7 +260,15 @@ async function doResolveUnixShellEnv(
       const rawStripped = match ? match[1] : "{}";
 
       try {
-        const env = JSON.parse(rawStripped);
+        const value: unknown = JSON.parse(rawStripped);
+        if (
+          !value ||
+          typeof value !== "object" ||
+          Array.isArray(value) ||
+          !Object.values(value).every((item) => typeof item === "string")
+        )
+          throw new Error("Invalid shell environment");
+        const env = value as Record<string, string>;
 
         if (runAsNode) {
           env.ELECTRON_RUN_AS_NODE = runAsNode;
@@ -285,7 +294,7 @@ async function doResolveUnixShellEnv(
           "getUnixShellEnvironment#errorCaught",
           toErrorMessage(err),
         );
-        reject(err);
+        reject(toError(err));
       }
     });
   });

@@ -17,28 +17,13 @@ import {
 } from "../common/abstractSignService.js";
 import { ISignService } from "../common/sign.js";
 
-declare namespace vsdaWeb {
-  export function sign(salted_message: string): string;
+type InitInput =
+  RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
-  export class validator {
-    free(): void;
-    constructor();
-    createNewMessage(original: string): string;
-    validate(signed_message: string): "ok" | "error";
-  }
-
-  export type InitInput =
-    RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
-  export function init(
-    module_or_path?: InitInput | Promise<InitInput>,
-  ): Promise<unknown>;
-}
-
-// Initialized if/when vsda is loaded
 declare const vsda_web: {
-  default: typeof vsdaWeb.init;
-  sign: typeof vsdaWeb.sign;
-  validator: typeof vsdaWeb.validator;
+  default(moduleOrPath?: InitInput | Promise<InitInput>): Promise<unknown>;
+  sign(saltedMessage: string): string;
+  validator: new () => IVsdaValidator & { free(): void };
 };
 
 const KEY_SIZE = 32;

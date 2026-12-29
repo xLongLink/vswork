@@ -13,7 +13,7 @@ export interface IRegistry {
    * @param id a unique identifier
    * @param data a contribution
    */
-  add(id: string, data: any): void;
+  add(id: string, data: object): void;
 
   /**
    * Returns true iff there is an extension with the provided id.
@@ -29,9 +29,9 @@ export interface IRegistry {
 }
 
 class RegistryImpl implements IRegistry {
-  private readonly data = new Map<string, any>();
+  private readonly data = new Map<string, object>();
 
-  public add(id: string, data: any): void {
+  public add(id: string, data: object): void {
     Assert.ok(Types.isString(id));
     Assert.ok(Types.isObject(data));
     Assert.ok(!this.data.has(id), "There is already an extension with this id");
@@ -43,13 +43,14 @@ class RegistryImpl implements IRegistry {
     return this.data.has(id);
   }
 
-  public as(id: string): any {
+  public as<T>(id: string): T;
+  public as(id: string): object | null {
     return this.data.get(id) || null;
   }
 
   public dispose() {
     this.data.forEach((value) => {
-      if (Types.isFunction(value.dispose)) {
+      if ("dispose" in value && Types.isFunction(value.dispose)) {
         value.dispose();
       }
     });
