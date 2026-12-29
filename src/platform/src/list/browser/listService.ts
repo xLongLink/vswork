@@ -114,22 +114,29 @@ import {
   IStyleOverride,
 } from "../../theme/browser/defaultStyles.js";
 
-export type ListWidget =
-  | List<any>
-  | PagedList<any>
-  | ObjectTree<any, any>
-  | DataTree<any, any, any>
-  | AsyncDataTree<any, any, any>
-  | Table<any>;
-export type WorkbenchListWidget =
-  | WorkbenchList<any>
-  | WorkbenchPagedList<any>
-  | WorkbenchObjectTree<any, any>
-  | WorkbenchCompressibleObjectTree<any, any>
-  | WorkbenchDataTree<any, any, any>
-  | WorkbenchAsyncDataTree<any, any, any>
-  | WorkbenchCompressibleAsyncDataTree<any, any, any>
-  | WorkbenchTable<any>;
+export type ListWidget<T = unknown, TInput = unknown, TFilterData = unknown> =
+  | List<T>
+  | PagedList<T>
+  | ObjectTree<T, TFilterData>
+  | DataTree<TInput, T, TFilterData>
+  | AsyncDataTree<TInput, T, TFilterData>
+  | Table<T>;
+// A focused widget can be any registered specialization. Its private controllers make the element types invariant.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type ErasedWidgetType = any;
+export type WorkbenchListWidget<
+  T = ErasedWidgetType,
+  TInput = ErasedWidgetType,
+  TFilterData = ErasedWidgetType,
+> =
+  | WorkbenchList<T>
+  | WorkbenchPagedList<T>
+  | WorkbenchObjectTree<T, TFilterData>
+  | WorkbenchCompressibleObjectTree<T, TFilterData>
+  | WorkbenchDataTree<TInput, T, TFilterData>
+  | WorkbenchAsyncDataTree<TInput, T, TFilterData>
+  | WorkbenchCompressibleAsyncDataTree<TInput, T, TFilterData>
+  | WorkbenchTable<T>;
 
 export const IListService = createDecorator<IListService>("listService");
 
@@ -283,7 +290,7 @@ const WorkbenchListAutomaticKeyboardNavigationLegacyKey =
 
 function createScopedContextKeyService(
   contextKeyService: IContextKeyService,
-  widget: ListWidget,
+  widget: Pick<ListWidget, "getHTMLElement">,
 ): IScopedContextKeyService {
   const result = contextKeyService.createScoped(widget.getHTMLElement());
   RawWorkbenchListFocusContextKey.bindTo(result);
@@ -293,8 +300,10 @@ function createScopedContextKeyService(
 // Note: We must declare IScrollObservarable as the arithmetic of concrete classes,
 // instead of object type like { onDidScroll: Event<any>; ... }. The latter will not mark
 // those properties as referenced during tree-shaking, causing them to be shaked away.
-type IScrollObservarable =
-  Exclude<WorkbenchListWidget, WorkbenchPagedList<any>> | List<any>;
+type IScrollObservarable = Pick<
+  List<unknown>,
+  "scrollTop" | "scrollHeight" | "renderHeight" | "onDidScroll"
+>;
 
 function createScrollObserver(
   contextKeyService: IContextKeyService,
@@ -998,7 +1007,11 @@ export function getSelectionKeyboardEvent(
   return e;
 }
 
-abstract class ResourceNavigator<T> extends Disposable {
+abstract class ResourceNavigator<
+  T,
+  TInput = unknown,
+  TFilterData = unknown,
+> extends Disposable {
   private openOnSingleClick: boolean;
 
   private readonly _onDidOpen = this._register(
@@ -1007,7 +1020,7 @@ abstract class ResourceNavigator<T> extends Disposable {
   readonly onDidOpen: Event<IOpenEvent<T | undefined>> = this._onDidOpen.event;
 
   constructor(
-    protected readonly widget: ListWidget,
+    protected readonly widget: ListWidget<T, TInput, TFilterData>,
     options?: IResourceNavigatorOptions,
   ) {
     super();
@@ -1019,14 +1032,14 @@ abstract class ResourceNavigator<T> extends Disposable {
     );
     this._register(
       this.widget.onPointer(
-        (e: { browserEvent: MouseEvent; element: T | undefined }) =>
-          this.onPointer(e.element, e.browserEvent),
+        (e: { browserEvent: MouseEvent; element: T | null | undefined }) =>
+          this.onPointer(e.element ?? undefined, e.browserEvent),
       ),
     );
     this._register(
       this.widget.onMouseDblClick(
-        (e: { browserEvent: MouseEvent; element: T | undefined }) =>
-          this.onMouseDblClick(e.element, e.browserEvent),
+        (e: { browserEvent: MouseEvent; element: T | null | undefined }) =>
+          this.onMouseDblClick(e.element ?? undefined, e.browserEvent),
       ),
     );
 
@@ -1178,21 +1191,25 @@ class TableResourceNavigator<TRow> extends ResourceNavigator<TRow> {
   }
 }
 
-class TreeResourceNavigator<T, TFilterData> extends ResourceNavigator<T> {
+class TreeResourceNavigator<TInput, T, TFilterData> extends ResourceNavigator<
+  T,
+  TInput,
+  TFilterData
+> {
   declare protected readonly widget:
     | ObjectTree<T, TFilterData>
     | CompressibleObjectTree<T, TFilterData>
-    | DataTree<any, T, TFilterData>
-    | AsyncDataTree<any, T, TFilterData>
-    | CompressibleAsyncDataTree<any, T, TFilterData>;
+    | DataTree<TInput, T, TFilterData>
+    | AsyncDataTree<TInput, T, TFilterData>
+    | CompressibleAsyncDataTree<TInput, T, TFilterData>;
 
   constructor(
     widget:
       | ObjectTree<T, TFilterData>
       | CompressibleObjectTree<T, TFilterData>
-      | DataTree<any, T, TFilterData>
-      | AsyncDataTree<any, T, TFilterData>
-      | CompressibleAsyncDataTree<any, T, TFilterData>,
+      | DataTree<TInput, T, TFilterData>
+      | AsyncDataTree<TInput, T, TFilterData>
+      | CompressibleAsyncDataTree<TInput, T, TFilterData>,
     options: IResourceNavigatorOptions,
   ) {
     super(widget, options);
@@ -1246,10 +1263,10 @@ export interface IWorkbenchObjectTreeOptions<T, TFilterData>
   readonly scrollToActiveElement?: boolean;
 }
 
-export class WorkbenchObjectTree<
-  T extends NonNullable<any>,
-  TFilterData = void,
-> extends ObjectTree<T, TFilterData> {
+export class WorkbenchObjectTree<T, TFilterData = void> extends ObjectTree<
+  T,
+  TFilterData
+> {
   private internals: WorkbenchTreeInternals<unknown, T, TFilterData>;
   get contextKeyService(): IContextKeyService {
     return this.internals.contextKeyService;
@@ -1323,7 +1340,7 @@ export interface IWorkbenchCompressibleObjectTreeOptions<T, TFilterData>
 }
 
 export class WorkbenchCompressibleObjectTree<
-  T extends NonNullable<any>,
+  T,
   TFilterData = void,
 > extends CompressibleObjectTree<T, TFilterData> {
   private internals: WorkbenchTreeInternals<unknown, T, TFilterData>;
@@ -1790,7 +1807,7 @@ class WorkbenchTreeInternals<TInput, T, TFilterData> {
   private _useAltAsMultipleSelectionModifier: boolean;
   private disposables: IDisposable[] = [];
 
-  private navigator: TreeResourceNavigator<T, TFilterData>;
+  private navigator: TreeResourceNavigator<TInput, T, TFilterData>;
 
   get onDidOpen(): Event<IOpenEvent<T | undefined>> {
     return this.navigator.onDidOpen;

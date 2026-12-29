@@ -212,7 +212,7 @@ export interface IPickOptions<T extends IQuickPickItem> {
   /**
    * an optional anchor for the picker
    */
-  anchor?: unknown /* HTMLElement */ | { x: number; y: number };
+  anchor?: unknown;
 
   /**
    * Placement of the quick input relative to {@link anchor}.
@@ -277,7 +277,7 @@ export interface IInputOptions {
   /**
    * an optional anchor for the input.
    */
-  anchor?: unknown /* HTMLElement */ | { x: number; y: number };
+  anchor?: unknown;
 
   /**
    * Placement of the quick input relative to {@link anchor}.
@@ -396,7 +396,7 @@ export interface IQuickInput extends IDisposable {
    * An optional anchor for the quick input. Anchored placement is sized for pickers and input boxes:
    * show custom content beside a control in a context view rather than in an anchored quick widget.
    */
-  anchor?: unknown /* HTMLElement */ | { x: number; y: number };
+  anchor?: unknown;
 
   /**
    * Placement of the quick input relative to {@link anchor}.
@@ -437,7 +437,7 @@ export interface IQuickWidget extends IQuickInput {
   /**
    * A HTML element that will be rendered inside the quick input.
    */
-  widget: unknown /* HTMLElement */ | undefined;
+  widget: unknown;
 }
 
 export interface IQuickPickWillAcceptEvent {

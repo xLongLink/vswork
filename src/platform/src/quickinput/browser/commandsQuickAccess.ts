@@ -462,7 +462,7 @@ export abstract class AbstractCommandsQuickAccessProvider
             }
             return TriggerAction.NO_ACTION;
           }
-        : commandPick.trigger,
+        : commandPick.trigger?.bind(commandPick),
     };
   }
 
@@ -625,7 +625,26 @@ export class CommandsHistory extends Disposable {
     let serializedCache: ISerializedCommandHistory | undefined;
     if (raw) {
       try {
-        serializedCache = JSON.parse(raw);
+        const data: unknown = JSON.parse(raw);
+        if (
+          data &&
+          typeof data === "object" &&
+          "entries" in data &&
+          Array.isArray(data.entries)
+        ) {
+          serializedCache = {
+            usesLRU: "usesLRU" in data && data.usesLRU === true,
+            entries: data.entries.filter(
+              (entry: unknown): entry is { key: string; value: number } =>
+                !!entry &&
+                typeof entry === "object" &&
+                "key" in entry &&
+                typeof entry.key === "string" &&
+                "value" in entry &&
+                typeof entry.value === "number",
+            ),
+          };
+        }
       } catch (error) {
         this.logService.error(`[CommandsHistory] invalid data: ${error}`);
       }

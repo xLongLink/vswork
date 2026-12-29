@@ -853,9 +853,10 @@ export class UnifiedQuickAccess extends Disposable {
 
     let provider = this.mapProviderToDescriptor.get(providerDescriptor);
     if (!provider) {
-      provider = this.instantiationService.createInstance(
-        providerDescriptor.ctor,
-      );
+      provider = this.instantiationService.createInstance<
+        typeof providerDescriptor.ctor,
+        IQuickAccessProvider
+      >(providerDescriptor.ctor);
       this.mapProviderToDescriptor.set(providerDescriptor, provider);
     }
 

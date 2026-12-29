@@ -420,7 +420,7 @@ abstract class BaseQuickInputListRenderer<T extends IQuickPickElement>
 
   // TODO: only do the common stuff here and have a subclass handle their specific stuff
   renderTemplate(container: HTMLElement): IQuickInputItemTemplateData {
-    const data: IQuickInputItemTemplateData = Object.create(null);
+    const data = Object.create(null) as IQuickInputItemTemplateData;
     data.toDisposeElement = new DisposableStore();
     data.toDisposeTemplate = new DisposableStore();
     data.entry = dom.append(container, $(".quick-input-list-entry"));

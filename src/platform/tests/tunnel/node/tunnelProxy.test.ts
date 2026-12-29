@@ -227,9 +227,7 @@ function pullByteStream(socket: import("net").Socket): ITunnelByteStream {
 
 function openProxySocket(port: number): Promise<TLSSocket> {
   return new Promise((resolve, reject) => {
-    const socket: TLSSocket = connectTls({
-      host: "127.0.0.1",
-      port,
+    const socket: TLSSocket = connectTls(port, "127.0.0.1", {
       rejectUnauthorized: false,
     });
     socket.once("secureConnect", () => resolve(socket));

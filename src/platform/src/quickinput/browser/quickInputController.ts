@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { onUnexpectedError, toError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import * as domStylesheetsJs from "@vswork/core/browser/domStylesheets.js";
 import { ToolBar } from "@vswork/core/browser/ui/toolbar/toolbar.js";
@@ -512,7 +512,7 @@ export class QuickInputController extends Disposable {
         QuickInputList,
         container,
         this.options.hoverDelegate,
-        this.options.linkOpenerDelegate,
+        (content) => this.options.linkOpenerDelegate(content),
         listId,
         this.styles,
         this.options.minimumItemHeight,
@@ -934,7 +934,7 @@ export class QuickInputController extends Disposable {
         .catch(onUnexpectedError);
       input.show();
       Promise.resolve(picks).then(undefined, (err) => {
-        reject(err);
+        reject(toError(err));
         input.hide();
       });
     });
@@ -1047,11 +1047,11 @@ export class QuickInputController extends Disposable {
   createQuickPick<T extends IQuickPickItem>(options?: {
     useSeparators: boolean;
   }): IQuickPick<T, { useSeparators: false }>;
-  createQuickPick<T extends IQuickPickItem>(
-    options: { useSeparators: boolean } = { useSeparators: false },
-  ): IQuickPick<T, { useSeparators: boolean }> {
+  createQuickPick<T extends IQuickPickItem>(_options?: {
+    useSeparators: boolean;
+  }): IQuickPick<T, { useSeparators: boolean }> {
     const ui = this.getUI(true);
-    return new QuickPick<T, typeof options>(ui);
+    return new QuickPick<T, { useSeparators: boolean }>(ui);
   }
 
   async withQuickInputAnchor<T>(
@@ -1501,7 +1501,7 @@ export class QuickInputController extends Disposable {
             anchor = this.anchorRects.get(target) ?? anchor;
           }
         }
-        let preferredAnchorPosition = AnchorPosition.ABOVE;
+        let preferredAnchorPosition: AnchorPosition;
         let listHeightRatio = 0.2;
         let maxListHeight = 200;
 
@@ -1695,17 +1695,25 @@ export class QuickInputController extends Disposable {
 
   private loadViewState(): QuickInputViewState | undefined {
     try {
-      const data = JSON.parse(
+      const data: unknown = JSON.parse(
         this.storageService.get(
           VIEWSTATE_STORAGE_KEY,
           StorageScope.APPLICATION,
           "{}",
         ),
       );
-      if (data.top !== undefined || data.left !== undefined) {
-        return data;
+      if (data && typeof data === "object") {
+        const top =
+          "top" in data && typeof data.top === "number" ? data.top : undefined;
+        const left =
+          "left" in data && typeof data.left === "number"
+            ? data.left
+            : undefined;
+        if (top !== undefined || left !== undefined) return { top, left };
       }
-    } catch {}
+    } catch {
+      return undefined;
+    }
 
     return undefined;
   }
@@ -1733,7 +1741,7 @@ export class QuickInputController extends Disposable {
   }
 }
 
-export interface IQuickInputControllerHost extends ILayoutService {}
+export type IQuickInputControllerHost = ILayoutService;
 
 class QuickInputDragAndDropController extends Disposable {
   readonly dndViewState = observableValue<

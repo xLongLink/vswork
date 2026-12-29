@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { onUnexpectedError, toError } from "@vswork/core/common/errors.js";
 import {
   Disposable,
   IDisposable,
@@ -39,6 +39,15 @@ function getResourceLabel(resource: URI): string {
 }
 
 let stackElementCounter = 0;
+
+function describeElement(element: {
+  label: string;
+  toString(): string;
+}): string {
+  return element.toString === Object.prototype.toString
+    ? element.label
+    : element.toString();
+}
 
 class ResourceStackElement {
   public readonly id = ++stackElementCounter;
@@ -85,7 +94,7 @@ class ResourceStackElement {
   }
 
   public toString(): string {
-    return `[id:${this.id}] [group:${this.groupId}] [${this.isValid ? "  VALID" : "INVALID"}] ${this.actual.constructor.name} - ${this.actual}`;
+    return `[id:${this.id}] [group:${this.groupId}] [${this.isValid ? "  VALID" : "INVALID"}] ${this.actual.constructor.name} - ${describeElement(this.actual)}`;
   }
 }
 
@@ -246,7 +255,7 @@ class WorkspaceStackElement {
   }
 
   public toString(): string {
-    return `[id:${this.id}] [group:${this.groupId}] [${this.invalidatedResources ? "INVALID" : "  VALID"}] ${this.actual.constructor.name} - ${this.actual}`;
+    return `[id:${this.id}] [group:${this.groupId}] [${this.invalidatedResources ? "INVALID" : "  VALID"}] ${this.actual.constructor.name} - ${describeElement(this.actual)}`;
   }
 }
 
@@ -295,10 +304,10 @@ class ResourceEditStack {
     const result: string[] = [];
     result.push(`* ${this.strResource}:`);
     for (let i = 0; i < this._past.length; i++) {
-      result.push(`   * [UNDO] ${this._past[i]}`);
+      result.push(`   * [UNDO] ${this._past[i].toString()}`);
     }
     for (let i = this._future.length - 1; i >= 0; i--) {
-      result.push(`   * [REDO] ${this._future[i]}`);
+      result.push(`   * [REDO] ${this._future[i].toString()}`);
     }
     return result.join("\n");
   }
@@ -888,13 +897,13 @@ export class UndoRedoService implements IUndoRedoService {
     return false;
   }
 
-  private _onError(err: Error, element: StackElement): void {
+  private _onError(err: unknown, element: StackElement): void {
     onUnexpectedError(err);
     // An error occurred while undoing or redoing => drop the undo/redo stack for all affected resources
     for (const strResource of element.strResources) {
       this.removeElements(strResource);
     }
-    this._notificationService.error(err);
+    this._notificationService.error(toError(err));
   }
 
   private _acquireLocks(editStackSnapshot: EditStackSnapshot): () => void {

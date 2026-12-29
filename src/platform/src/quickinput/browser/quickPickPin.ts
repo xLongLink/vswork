@@ -185,7 +185,20 @@ function getPinnedItems(
   storageService: IStorageService,
 ): IQuickPickItem[] {
   const items = storageService.get(storageKey, StorageScope.WORKSPACE);
-  return items ? JSON.parse(items) : [];
+  if (!items) return [];
+  try {
+    const parsed: unknown = JSON.parse(items);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item: unknown): item is IQuickPickItem =>
+        !!item &&
+        typeof item === "object" &&
+        "label" in item &&
+        typeof item.label === "string",
+    );
+  } catch {
+    return [];
+  }
 }
 
 function formatPinnedItemForStorage(item: IQuickPickItem): IQuickPickItem {

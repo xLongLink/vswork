@@ -427,6 +427,9 @@ suite("Types", () => {
   });
 
   suite("isOneOf", () => {
+    // Exercise narrowing when either argument comes from untyped code.
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    type AnyInput = any;
     const undefinedValue = (): undefined | null => undefined;
     suite("success", () => {
       suite("string", () => {
@@ -561,10 +564,10 @@ suite("Types", () => {
         });
       });
 
-      suite("unrestricted strings", () => {
+      suite("any", () => {
         test("item", () => {
           assert.doesNotThrow(() => {
-            const item: string = "1";
+            const item: AnyInput = "1";
             const list: ("1" | "2")[] = ["2", "1"];
 
             assert(isOneOf(item, list), "1 must be one of: 2, 1");
@@ -576,7 +579,7 @@ suite("Types", () => {
         test("list", () => {
           assert.doesNotThrow(() => {
             const item = "5";
-            const list: string[] = ["3", "5", "2.5"];
+            const list: AnyInput[] = ["3", "5", "2.5"];
 
             assert(isOneOf(item, list), "5 must be one of: 3, 5, 2.5");
 
@@ -586,12 +589,12 @@ suite("Types", () => {
 
         test("both", () => {
           assert.doesNotThrow(() => {
-            const item: string = "12";
-            const list: string[] = ["14.25", "7", "12"];
+            const item: AnyInput = "12";
+            const list: AnyInput[] = ["14.25", "7", "12"];
 
             assert(isOneOf(item, list), "12 must be one of: 14.25, 7, 12");
 
-            typeCheck<string>(item);
+            typeCheck<AnyInput>(item);
           });
         });
       });
@@ -770,10 +773,10 @@ suite("Types", () => {
         });
       });
 
-      suite("unrestricted strings", () => {
+      suite("any", () => {
         test("item", () => {
           assert.throws(() => {
-            const item: string = "1";
+            const item: AnyInput = "1";
             const list: ("1" | "2" | "3" | "4")[] = ["3", "4"];
 
             assert(isOneOf(item, list), "1 must not be one of: 3, 4");
@@ -783,7 +786,7 @@ suite("Types", () => {
         test("list", () => {
           assert.throws(() => {
             const item = "5";
-            const list: string[] = ["3", "6", "2.5"];
+            const list: AnyInput[] = ["3", "6", "2.5"];
 
             assert(isOneOf(item, list), "5 must not be one of: 3, 6, 2.5");
           });
@@ -791,8 +794,8 @@ suite("Types", () => {
 
         test("both", () => {
           assert.throws(() => {
-            const item: string = "12";
-            const list: string[] = ["14.25", "7", "15"];
+            const item: AnyInput = "12";
+            const list: AnyInput[] = ["14.25", "7", "15"];
 
             assert(isOneOf(item, list), "12 must not be one of: 14.25, 7, 15");
           });
@@ -800,8 +803,8 @@ suite("Types", () => {
 
         test("empty", () => {
           assert.throws(() => {
-            const item: string = "25";
-            const list: string[] = [];
+            const item: AnyInput = "25";
+            const list: AnyInput[] = [];
 
             assert(isOneOf(item, list), "25 must not be one of: empty");
           });

@@ -24,7 +24,9 @@ import {
   IInputBox,
   IQuickInputService,
   IQuickPick,
+  IQuickPickItem,
   IQuickTree,
+  IQuickTreeItem,
   QuickInputType,
   QuickPickFocus,
 } from "../common/quickInput.js";
@@ -146,13 +148,15 @@ function focusHandler(
   return (accessor) => {
     // Assuming this is a quick pick due to above when clause
     const currentQuickPick = accessor.get(IQuickInputService)
-      .currentQuickInput as IQuickPick<any> | IQuickTree<any> | undefined;
+      .currentQuickInput as
+      IQuickPick<IQuickPickItem> | IQuickTree<IQuickTreeItem> | undefined;
     if (!currentQuickPick) {
       return;
     }
     if (
       focusOnQuickNatigate &&
-      (currentQuickPick as IQuickPick<any>).quickNavigate
+      "quickNavigate" in currentQuickPick &&
+      currentQuickPick.quickNavigate
     ) {
       return currentQuickPick.focus(focusOnQuickNatigate);
     }
@@ -315,7 +319,8 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   },
   handler: (accessor) => {
     const currentQuickPick = accessor.get(IQuickInputService)
-      .currentQuickInput as IQuickPick<any> | IQuickTree<any> | IInputBox;
+      .currentQuickInput as
+      IQuickPick<IQuickPickItem> | IQuickTree<IQuickTreeItem> | IInputBox;
     currentQuickPick?.accept();
   },
   secondary: getSecondary(KeyCode.Enter, [], {
@@ -347,7 +352,7 @@ registerQuickPickCommandAndKeybindingRule(
     weight: KeybindingWeight.WorkbenchContrib + 50,
     handler: (accessor) => {
       const currentQuickPick = accessor.get(IQuickInputService)
-        .currentQuickInput as IQuickPick<any>;
+        .currentQuickInput as IQuickPick<IQuickPickItem>;
       currentQuickPick?.accept(true);
     },
   },

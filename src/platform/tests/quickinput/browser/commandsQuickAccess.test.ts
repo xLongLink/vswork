@@ -50,7 +50,7 @@ class TestCommandsQuickAccessProvider extends AbstractCommandsQuickAccessProvide
       CancellationToken.None,
     );
     disposables.dispose();
-    assert.ok(Array.isArray(picks));
+    assert.ok(!("picks" in picks) && !("items" in picks));
     return picks.map((pick) =>
       pick.type === "separator" ? `--- ${pick.label}` : pick.commandId,
     );

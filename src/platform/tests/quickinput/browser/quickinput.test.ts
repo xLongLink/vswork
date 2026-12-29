@@ -45,6 +45,7 @@ import {
   backButton,
   IQuickInputStyles,
   QuickPick,
+  IQuickInputOptions,
 } from "../../../src/quickinput/browser/quickInput.js";
 import {
   IQuickPick,
@@ -133,6 +134,7 @@ suite("QuickInput", () => {
   // https://github.com/microsoft/vscode/issues/147543
   const store = ensureNoDisposablesAreLeakedInTestSuite();
   let controller: QuickInputController;
+  let controllerOptions: IQuickInputOptions;
   let fixture: HTMLElement;
   let instantiationService: TestInstantiationService;
   let getRegisteredLists: () => readonly WorkbenchListWidget[];
@@ -182,48 +184,52 @@ suite("QuickInput", () => {
       },
     });
 
+    controllerOptions = {
+      container: fixture,
+      idPrefix: "testQuickInput",
+      ignoreFocusOut() {
+        return true;
+      },
+      returnFocus() {},
+      backKeybindingLabel() {
+        return undefined;
+      },
+      setContextKey() {
+        return undefined;
+      },
+      linkOpenerDelegate(_content) {},
+      hoverDelegate: {
+        showHover(_options, _focus) {
+          return undefined;
+        },
+        delay: 200,
+      },
+      styles: {
+        button: unthemedButtonStyles,
+        countBadge: unthemedCountStyles,
+        inputBox: unthemedInboxStyles,
+        toggle: unthemedToggleStyles,
+        keybindingLabel: unthemedKeybindingLabelOptions,
+        list: unthemedListStyles,
+        progressBar: unthemedProgressBarOptions,
+        widget: {
+          quickInputBackground: undefined,
+          quickInputForeground: undefined,
+          quickInputTitleBackground: undefined,
+          widgetBorder: undefined,
+          widgetShadow: undefined,
+        },
+        pickerGroup: {
+          pickerGroupBorder: undefined,
+          pickerGroupForeground: undefined,
+        },
+      },
+    };
     controller = store.add(
-      instantiationService.createInstance(QuickInputController, {
-        container: fixture,
-        idPrefix: "testQuickInput",
-        ignoreFocusOut() {
-          return true;
-        },
-        returnFocus() {},
-        backKeybindingLabel() {
-          return undefined;
-        },
-        setContextKey() {
-          return undefined;
-        },
-        linkOpenerDelegate(_content) {},
-        hoverDelegate: {
-          showHover(_options, _focus) {
-            return undefined;
-          },
-          delay: 200,
-        },
-        styles: {
-          button: unthemedButtonStyles,
-          countBadge: unthemedCountStyles,
-          inputBox: unthemedInboxStyles,
-          toggle: unthemedToggleStyles,
-          keybindingLabel: unthemedKeybindingLabelOptions,
-          list: unthemedListStyles,
-          progressBar: unthemedProgressBarOptions,
-          widget: {
-            quickInputBackground: undefined,
-            quickInputForeground: undefined,
-            quickInputTitleBackground: undefined,
-            widgetBorder: undefined,
-            widgetShadow: undefined,
-          },
-          pickerGroup: {
-            pickerGroupBorder: undefined,
-            pickerGroupForeground: undefined,
-          },
-        },
-      }),
+      instantiationService.createInstance(
+        QuickInputController,
+        controllerOptions,
+      ),
     );
 
     // initial layout
@@ -545,7 +551,7 @@ suite("QuickInput", () => {
     const created = store.add(
       instantiationService.createInstance(
         QuickInputController,
-        Reflect.get(controller, "options"),
+        controllerOptions,
       ),
     );
     const pick = store.add(created.createQuickPick());
@@ -955,7 +961,7 @@ suite("QuickInput", () => {
     picker.focus(QuickPickFocus.PreviousSeparator);
     const fromFirstItem = picker.activeItems.map((item) => item.label);
     picker.activeItems = [third];
-    const header = tree.getParentElement(tree.getFocus()[0]);
+    const header: unknown = tree.getParentElement(tree.getFocus()[0]);
     if (!header) {
       throw new Error("Expected an action-bearing section header");
     }
