@@ -3,173 +3,167 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import * as sinon from "sinon";
-import { memoize, throttle } from "../../src/common/decorators.js";
-import { toDisposable } from "../../src/common/lifecycle.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "./utils.js";
+import assert from 'assert';
 
-suite("Decorators", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import * as sinon from 'sinon';
 
-  test("memoize should memoize methods", () => {
-    class Foo {
-      count = 0;
+import { memoize, throttle } from '../../src/common/decorators.js';
+import { toDisposable } from '../../src/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
-      constructor(private _answer: number | null | undefined) {}
+suite('Decorators', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-      @memoize
-      answer() {
-        this.count++;
-        return this._answer;
-      }
-    }
+    test('memoize should memoize methods', () => {
+        class Foo {
+            count = 0;
 
-    const foo = new Foo(42);
-    assert.strictEqual(foo.count, 0);
-    assert.strictEqual(foo.answer(), 42);
-    assert.strictEqual(foo.count, 1);
-    assert.strictEqual(foo.answer(), 42);
-    assert.strictEqual(foo.count, 1);
+            constructor(private _answer: number | null | undefined) {}
 
-    const foo2 = new Foo(1337);
-    assert.strictEqual(foo2.count, 0);
-    assert.strictEqual(foo2.answer(), 1337);
-    assert.strictEqual(foo2.count, 1);
-    assert.strictEqual(foo2.answer(), 1337);
-    assert.strictEqual(foo2.count, 1);
+            @memoize
+            answer() {
+                this.count++;
+                return this._answer;
+            }
+        }
 
-    assert.strictEqual(foo.answer(), 42);
-    assert.strictEqual(foo.count, 1);
+        const foo = new Foo(42);
+        assert.strictEqual(foo.count, 0);
+        assert.strictEqual(foo.answer(), 42);
+        assert.strictEqual(foo.count, 1);
+        assert.strictEqual(foo.answer(), 42);
+        assert.strictEqual(foo.count, 1);
 
-    const foo3 = new Foo(null);
-    assert.strictEqual(foo3.count, 0);
-    assert.strictEqual(foo3.answer(), null);
-    assert.strictEqual(foo3.count, 1);
-    assert.strictEqual(foo3.answer(), null);
-    assert.strictEqual(foo3.count, 1);
+        const foo2 = new Foo(1337);
+        assert.strictEqual(foo2.count, 0);
+        assert.strictEqual(foo2.answer(), 1337);
+        assert.strictEqual(foo2.count, 1);
+        assert.strictEqual(foo2.answer(), 1337);
+        assert.strictEqual(foo2.count, 1);
 
-    const foo4 = new Foo(undefined);
-    assert.strictEqual(foo4.count, 0);
-    assert.strictEqual(foo4.answer(), undefined);
-    assert.strictEqual(foo4.count, 1);
-    assert.strictEqual(foo4.answer(), undefined);
-    assert.strictEqual(foo4.count, 1);
-  });
+        assert.strictEqual(foo.answer(), 42);
+        assert.strictEqual(foo.count, 1);
 
-  test("memoize should memoize getters", () => {
-    class Foo {
-      count = 0;
+        const foo3 = new Foo(null);
+        assert.strictEqual(foo3.count, 0);
+        assert.strictEqual(foo3.answer(), null);
+        assert.strictEqual(foo3.count, 1);
+        assert.strictEqual(foo3.answer(), null);
+        assert.strictEqual(foo3.count, 1);
 
-      constructor(private _answer: number | null | undefined) {}
+        const foo4 = new Foo(undefined);
+        assert.strictEqual(foo4.count, 0);
+        assert.strictEqual(foo4.answer(), undefined);
+        assert.strictEqual(foo4.count, 1);
+        assert.strictEqual(foo4.answer(), undefined);
+        assert.strictEqual(foo4.count, 1);
+    });
 
-      @memoize
-      get answer() {
-        this.count++;
-        return this._answer;
-      }
-    }
+    test('memoize should memoize getters', () => {
+        class Foo {
+            count = 0;
 
-    const foo = new Foo(42);
-    assert.strictEqual(foo.count, 0);
-    assert.strictEqual(foo.answer, 42);
-    assert.strictEqual(foo.count, 1);
-    assert.strictEqual(foo.answer, 42);
-    assert.strictEqual(foo.count, 1);
+            constructor(private _answer: number | null | undefined) {}
 
-    const foo2 = new Foo(1337);
-    assert.strictEqual(foo2.count, 0);
-    assert.strictEqual(foo2.answer, 1337);
-    assert.strictEqual(foo2.count, 1);
-    assert.strictEqual(foo2.answer, 1337);
-    assert.strictEqual(foo2.count, 1);
+            @memoize
+            get answer() {
+                this.count++;
+                return this._answer;
+            }
+        }
 
-    assert.strictEqual(foo.answer, 42);
-    assert.strictEqual(foo.count, 1);
+        const foo = new Foo(42);
+        assert.strictEqual(foo.count, 0);
+        assert.strictEqual(foo.answer, 42);
+        assert.strictEqual(foo.count, 1);
+        assert.strictEqual(foo.answer, 42);
+        assert.strictEqual(foo.count, 1);
 
-    const foo3 = new Foo(null);
-    assert.strictEqual(foo3.count, 0);
-    assert.strictEqual(foo3.answer, null);
-    assert.strictEqual(foo3.count, 1);
-    assert.strictEqual(foo3.answer, null);
-    assert.strictEqual(foo3.count, 1);
+        const foo2 = new Foo(1337);
+        assert.strictEqual(foo2.count, 0);
+        assert.strictEqual(foo2.answer, 1337);
+        assert.strictEqual(foo2.count, 1);
+        assert.strictEqual(foo2.answer, 1337);
+        assert.strictEqual(foo2.count, 1);
 
-    const foo4 = new Foo(undefined);
-    assert.strictEqual(foo4.count, 0);
-    assert.strictEqual(foo4.answer, undefined);
-    assert.strictEqual(foo4.count, 1);
-    assert.strictEqual(foo4.answer, undefined);
-    assert.strictEqual(foo4.count, 1);
-  });
+        assert.strictEqual(foo.answer, 42);
+        assert.strictEqual(foo.count, 1);
 
-  test("memoized property should not be enumerable", () => {
-    class Foo {
-      @memoize
-      get answer() {
-        return 42;
-      }
-    }
+        const foo3 = new Foo(null);
+        assert.strictEqual(foo3.count, 0);
+        assert.strictEqual(foo3.answer, null);
+        assert.strictEqual(foo3.count, 1);
+        assert.strictEqual(foo3.answer, null);
+        assert.strictEqual(foo3.count, 1);
 
-    const foo = new Foo();
-    assert.strictEqual(foo.answer, 42);
+        const foo4 = new Foo(undefined);
+        assert.strictEqual(foo4.count, 0);
+        assert.strictEqual(foo4.answer, undefined);
+        assert.strictEqual(foo4.count, 1);
+        assert.strictEqual(foo4.answer, undefined);
+        assert.strictEqual(foo4.count, 1);
+    });
 
-    assert(!Object.keys(foo).some((k) => /\$memoize\$/.test(k)));
-  });
+    test('memoized property should not be enumerable', () => {
+        class Foo {
+            @memoize
+            get answer() {
+                return 42;
+            }
+        }
 
-  test("memoized property should not be writable", () => {
-    class Foo {
-      @memoize
-      get answer() {
-        return 42;
-      }
-    }
+        const foo = new Foo();
+        assert.strictEqual(foo.answer, 42);
 
-    const foo = new Foo();
-    assert.strictEqual(foo.answer, 42);
+        assert(!Object.keys(foo).some((k) => /\$memoize\$/.test(k)));
+    });
 
-    try {
-      (foo as any).$memoize$answer = 1337;
-      assert(false);
-    } catch (e) {
-      assert.strictEqual(foo.answer, 42);
-    }
-  });
+    test('memoized property should not be writable', () => {
+        class Foo {
+            @memoize
+            get answer() {
+                return 42;
+            }
+        }
 
-  test("throttle", () => {
-    const spy = sinon.spy();
-    const clock = sinon.useFakeTimers();
-    store.add(toDisposable(() => clock.restore()));
-    class ThrottleTest {
-      private _handle: Function;
+        const foo = new Foo();
+        assert.strictEqual(foo.answer, 42);
 
-      constructor(fn: Function) {
-        this._handle = fn;
-      }
+        assert.strictEqual(Reflect.set(foo, '$memoize$answer', 1337), false);
+        assert.strictEqual(foo.answer, 42);
+    });
 
-      @throttle(100, (a: number, b: number) => a + b, () => 0)
-      report(p: number): void {
-        this._handle(p);
-      }
-    }
+    test('throttle', () => {
+        const spy = sinon.spy();
+        const clock = sinon.useFakeTimers();
+        store.add(toDisposable(() => clock.restore()));
+        class ThrottleTest {
+            constructor(private readonly _handle: (value: number) => void) {}
 
-    const t = new ThrottleTest(spy);
+            @throttle(100, (a: number, b: number) => a + b, () => 0)
+            report(p: number): void {
+                this._handle(p);
+            }
+        }
 
-    t.report(1);
-    t.report(2);
-    t.report(3);
-    assert.deepStrictEqual(spy.args, [[1]]);
+        const t = new ThrottleTest(spy);
 
-    clock.tick(200);
-    assert.deepStrictEqual(spy.args, [[1], [5]]);
-    spy.resetHistory();
+        t.report(1);
+        t.report(2);
+        t.report(3);
+        assert.deepStrictEqual(spy.args, [[1]]);
 
-    t.report(4);
-    t.report(5);
-    clock.tick(50);
-    t.report(6);
+        clock.tick(200);
+        assert.deepStrictEqual(spy.args, [[1], [5]]);
+        spy.resetHistory();
 
-    assert.deepStrictEqual(spy.args, [[4]]);
-    clock.tick(60);
-    assert.deepStrictEqual(spy.args, [[4], [11]]);
-  });
+        t.report(4);
+        t.report(5);
+        clock.tick(50);
+        t.report(6);
+
+        assert.deepStrictEqual(spy.args, [[4]]);
+        clock.tick(60);
+        assert.deepStrictEqual(spy.args, [[4], [11]]);
+    });
 });

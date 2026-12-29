@@ -3,122 +3,105 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { isMacintosh } from "@vswork/core/common/platform.js";
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { INativeHostService } from "@vswork/platform/native/common/native.js";
-import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
 
 export class NativeClipboardService implements IClipboardService {
-  private static readonly FILE_FORMAT = "code/file-list"; // Clipboard format for files
+    private static readonly FILE_FORMAT = 'code/file-list'; // Clipboard format for files
 
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  constructor(
-    @INativeHostService private readonly nativeHostService: INativeHostService,
-    @ILogService private readonly logService: ILogService,
-  ) {}
+    constructor(
+        @INativeHostService private readonly nativeHostService: INativeHostService,
+        @ILogService private readonly logService: ILogService
+    ) {}
 
-  async triggerPaste(targetWindowId: number): Promise<void> {
-    this.logService.trace("NativeClipboardService#triggerPaste called");
-    return this.nativeHostService.triggerPaste({ targetWindowId });
-  }
-
-  async readImage(): Promise<Uint8Array> {
-    return this.nativeHostService.readImage();
-  }
-
-  async writeImage(data: Uint8Array | Promise<Uint8Array>): Promise<void> {
-    return this.nativeHostService.writeImage(VSBuffer.wrap(await data));
-  }
-
-  async writeText(
-    text: string,
-    type?: "selection" | "clipboard",
-  ): Promise<void> {
-    this.logService.trace(
-      "NativeClipboardService#writeText called with type:",
-      type,
-      " with text.length:",
-      text.length,
-    );
-    return this.nativeHostService.writeClipboardText(text, type);
-  }
-
-  async readText(type?: "selection" | "clipboard"): Promise<string> {
-    this.logService.trace(
-      "NativeClipboardService#readText called with type:",
-      type,
-    );
-    return this.nativeHostService.readClipboardText(type);
-  }
-
-  async readFindText(): Promise<string> {
-    if (isMacintosh) {
-      return this.nativeHostService.readClipboardFindText();
+    async triggerPaste(targetWindowId: number): Promise<void> {
+        this.logService.trace('NativeClipboardService#triggerPaste called');
+        return this.nativeHostService.triggerPaste({ targetWindowId });
     }
 
-    return "";
-  }
-
-  async writeFindText(text: string): Promise<void> {
-    if (isMacintosh) {
-      return this.nativeHostService.writeClipboardFindText(text);
-    }
-  }
-
-  async writeResources(resources: URI[]): Promise<void> {
-    if (resources.length) {
-      return this.nativeHostService.writeClipboardBuffer(
-        NativeClipboardService.FILE_FORMAT,
-        this.resourcesToBuffer(resources),
-      );
-    }
-  }
-
-  async readResources(): Promise<URI[]> {
-    return this.bufferToResources(
-      await this.nativeHostService.readClipboardBuffer(
-        NativeClipboardService.FILE_FORMAT,
-      ),
-    );
-  }
-
-  async hasResources(): Promise<boolean> {
-    return this.nativeHostService.hasClipboard(
-      NativeClipboardService.FILE_FORMAT,
-    );
-  }
-
-  private resourcesToBuffer(resources: URI[]): VSBuffer {
-    return VSBuffer.fromString(resources.map((r) => r.toString()).join("\n"));
-  }
-
-  private bufferToResources(buffer: VSBuffer): URI[] {
-    if (!buffer) {
-      return [];
+    async readImage(): Promise<Uint8Array> {
+        return this.nativeHostService.readImage();
     }
 
-    const bufferValue = buffer.toString();
-    if (!bufferValue) {
-      return [];
+    async writeImage(data: Uint8Array | Promise<Uint8Array>): Promise<void> {
+        return this.nativeHostService.writeImage(VSBuffer.wrap(await data));
     }
 
-    try {
-      return bufferValue.split("\n").map((f) => URI.parse(f));
-    } catch (error) {
-      return []; // do not trust clipboard data
+    async writeText(text: string, type?: 'selection' | 'clipboard'): Promise<void> {
+        this.logService.trace(
+            'NativeClipboardService#writeText called with type:',
+            type,
+            ' with text.length:',
+            text.length
+        );
+        return this.nativeHostService.writeClipboardText(text, type);
     }
-  }
+
+    async readText(type?: 'selection' | 'clipboard'): Promise<string> {
+        this.logService.trace('NativeClipboardService#readText called with type:', type);
+        return this.nativeHostService.readClipboardText(type);
+    }
+
+    async readFindText(): Promise<string> {
+        if (isMacintosh) {
+            return this.nativeHostService.readClipboardFindText();
+        }
+
+        return '';
+    }
+
+    async writeFindText(text: string): Promise<void> {
+        if (isMacintosh) {
+            return this.nativeHostService.writeClipboardFindText(text);
+        }
+    }
+
+    async writeResources(resources: URI[]): Promise<void> {
+        if (resources.length) {
+            return this.nativeHostService.writeClipboardBuffer(
+                NativeClipboardService.FILE_FORMAT,
+                this.resourcesToBuffer(resources)
+            );
+        }
+    }
+
+    async readResources(): Promise<URI[]> {
+        return this.bufferToResources(
+            await this.nativeHostService.readClipboardBuffer(NativeClipboardService.FILE_FORMAT)
+        );
+    }
+
+    async hasResources(): Promise<boolean> {
+        return this.nativeHostService.hasClipboard(NativeClipboardService.FILE_FORMAT);
+    }
+
+    private resourcesToBuffer(resources: URI[]): VSBuffer {
+        return VSBuffer.fromString(resources.map((r) => r.toString()).join('\n'));
+    }
+
+    private bufferToResources(buffer: VSBuffer): URI[] {
+        if (!buffer) {
+            return [];
+        }
+
+        const bufferValue = buffer.toString();
+        if (!bufferValue) {
+            return [];
+        }
+
+        try {
+            return bufferValue.split('\n').map((f) => URI.parse(f));
+        } catch {
+            return []; // do not trust clipboard data
+        }
+    }
 }
 
-registerSingleton(
-  IClipboardService,
-  NativeClipboardService,
-  InstantiationType.Delayed,
-);
+registerSingleton(IClipboardService, NativeClipboardService, InstantiationType.Delayed);

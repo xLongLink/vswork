@@ -3,84 +3,65 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { ViewEventHandler } from "../../../../src/common/viewEventHandler.js";
-import {
-  VerticalRevealType,
-  ViewRevealRangeRequestEvent,
-} from "../../../../src/common/viewEvents.js";
-import {
-  createCodeEditorServices,
-  instantiateTestCodeEditor,
-} from "../../../browser/testCodeEditor.js";
-import { instantiateTextModel } from "../../../common/testTextModel.js";
-import { SelectionAnchorController } from "../../../../src/contrib/anchorSelect/browser/anchorSelect.js";
+import assert from 'assert';
 
-suite("SelectionAnchorController", () => {
-  let disposables: DisposableStore;
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  setup(() => {
-    disposables = new DisposableStore();
-  });
+import { ViewEventHandler } from '../../../../src/common/viewEventHandler.js';
+import { VerticalRevealType, ViewRevealRangeRequestEvent } from '../../../../src/common/viewEvents.js';
+import { SelectionAnchorController } from '../../../../src/contrib/anchorSelect/browser/anchorSelect.js';
+import { createCodeEditorServices, instantiateTestCodeEditor } from '../../../browser/testCodeEditor.js';
+import { instantiateTextModel } from '../../../common/testTextModel.js';
 
-  teardown(() => {
-    disposables.dispose();
-  });
+suite('SelectionAnchorController', () => {
+    let disposables: DisposableStore;
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+    setup(() => {
+        disposables = new DisposableStore();
+    });
 
-  test("Go to Selection Anchor reveals the anchor", () => {
-    const instantiationService = createCodeEditorServices(disposables);
-    const lines = Array.from({ length: 100 }, (_, i) => `line ${i + 1}`);
-    const model = disposables.add(
-      instantiateTextModel(instantiationService, lines.join("\n")),
-    );
-    const editor = disposables.add(
-      instantiateTestCodeEditor(instantiationService, model),
-    );
-    const controller = editor.registerAndInstantiateContribution(
-      SelectionAnchorController.ID,
-      SelectionAnchorController,
-    );
+    teardown(() => {
+        disposables.dispose();
+    });
 
-    editor.setPosition({ lineNumber: 1, column: 1 });
-    controller.setSelectionAnchor();
-    editor.setPosition({ lineNumber: 50, column: 1 });
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-    const reveals: {
-      range: string | undefined;
-      verticalType: VerticalRevealType;
-    }[] = [];
-    const viewModel = editor.getViewModel()!;
-    const eventHandler = new (class extends ViewEventHandler {
-      override onRevealRangeRequest(e: ViewRevealRangeRequestEvent): boolean {
-        reveals.push({
-          range: e.range?.toString(),
-          verticalType: e.verticalType,
-        });
-        return false;
-      }
-    })();
-    viewModel.addViewEventHandler(eventHandler);
+    test('Go to Selection Anchor reveals the anchor', () => {
+        const instantiationService = createCodeEditorServices(disposables);
+        const lines = Array.from({ length: 100 }, (_, i) => `line ${i + 1}`);
+        const model = disposables.add(instantiateTextModel(instantiationService, lines.join('\n')));
+        const editor = disposables.add(instantiateTestCodeEditor(instantiationService, model));
+        const controller = editor.registerAndInstantiateContribution(
+            SelectionAnchorController.ID,
+            SelectionAnchorController
+        );
 
-    controller.goToSelectionAnchor();
+        editor.setPosition({ lineNumber: 1, column: 1 });
+        controller.setSelectionAnchor();
+        editor.setPosition({ lineNumber: 50, column: 1 });
 
-    viewModel.removeViewEventHandler(eventHandler);
-    eventHandler.dispose();
+        const reveals: { range: string | undefined; verticalType: VerticalRevealType }[] = [];
+        const viewModel = editor.getViewModel()!;
+        const eventHandler = new (class extends ViewEventHandler {
+            override onRevealRangeRequest(e: ViewRevealRangeRequestEvent): boolean {
+                reveals.push({ range: e.range?.toString(), verticalType: e.verticalType });
+                return false;
+            }
+        })();
+        viewModel.addViewEventHandler(eventHandler);
 
-    assert.deepStrictEqual(
-      { position: editor.getPosition()?.toString(), reveals },
-      {
-        position: "(1,1)",
-        reveals: [
-          {
-            range: "[1,1 -> 1,1]",
-            verticalType: VerticalRevealType.CenterIfOutsideViewport,
-          },
-        ],
-      },
-    );
-  });
+        controller.goToSelectionAnchor();
+
+        viewModel.removeViewEventHandler(eventHandler);
+        eventHandler.dispose();
+
+        assert.deepStrictEqual(
+            { position: editor.getPosition()?.toString(), reveals },
+            {
+                position: '(1,1)',
+                reveals: [{ range: '[1,1 -> 1,1]', verticalType: VerticalRevealType.CenterIfOutsideViewport }]
+            }
+        );
+    });
 });

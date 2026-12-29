@@ -3,52 +3,40 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { isImplicitContextAlreadyAttached } from "../../../../../src/contrib/chat/browser/attachments/implicitContextAttachment.js";
-import { IChatRequestStringVariableEntry } from "../../../../../src/contrib/chat/common/attachments/chatVariableEntries.js";
+import assert from 'assert';
 
-suite("ImplicitContextAttachment", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("matches refreshed string context by resource URI", () => {
-    const uri = URI.parse("pr://github/microsoft/vscode/195");
-    const attachment: IChatRequestStringVariableEntry = {
-      kind: "string",
-      id: "vscode.implicit.string",
-      name: "#195 Support for adding, editing, and deleting comments",
-      value: "pull request context",
-      uri,
-      handle: 1,
-    };
+import { isImplicitContextAlreadyAttached } from '../../../../../src/contrib/chat/browser/attachments/implicitContextAttachment.js';
+import { IChatRequestStringVariableEntry } from '../../../../../src/contrib/chat/common/attachments/chatVariableEntries.js';
 
-    assert.deepStrictEqual(
-      {
-        refreshedHandle: isImplicitContextAlreadyAttached(
-          [attachment],
-          uri,
-          undefined,
-          2,
-        ),
-        differentResource: isImplicitContextAlreadyAttached(
-          [attachment],
-          URI.parse("pr://github/microsoft/vscode/196"),
-          undefined,
-          2,
-        ),
-        activeResource: isImplicitContextAlreadyAttached(
-          [attachment],
-          uri,
-          undefined,
-          undefined,
-        ),
-      },
-      {
-        refreshedHandle: true,
-        differentResource: false,
-        activeResource: false,
-      },
-    );
-  });
+suite('ImplicitContextAttachment', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('matches refreshed string context by resource URI', () => {
+        const uri = URI.parse('pr://github/microsoft/vscode/195');
+        const attachment: IChatRequestStringVariableEntry = {
+            kind: 'string',
+            id: 'vscode.implicit.string',
+            name: '#195 Support for adding, editing, and deleting comments',
+            value: 'pull request context',
+            uri,
+            handle: 1
+        };
+
+        assert.deepStrictEqual(
+            {
+                refreshedHandle: isImplicitContextAlreadyAttached([attachment], uri, undefined, 2),
+                differentResource: isImplicitContextAlreadyAttached(
+                    [attachment],
+                    URI.parse('pr://github/microsoft/vscode/196'),
+                    undefined,
+                    2
+                ),
+                activeResource: isImplicitContextAlreadyAttached([attachment], uri, undefined, undefined)
+            },
+            { refreshedHandle: true, differentResource: false, activeResource: false }
+        );
+    });
 });

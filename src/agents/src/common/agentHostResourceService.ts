@@ -3,40 +3,36 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { IDisposable } from "@vswork/core/common/lifecycle.js";
-import { IObservable } from "@vswork/core/common/observable.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
-  DirectoryEntry,
-  ResourceCopyParams,
-  ResourceDeleteParams,
-  ResourceMkdirParams,
-  ResourceMoveParams,
-  ResourceRequestParams,
-  ResourceResolveParams,
-  ResourceResolveResult,
-  ResourceWriteParams,
-} from "@vswork/platform/agentHost/common/state/protocol/commands.js";
+    DirectoryEntry,
+    ResourceCopyParams,
+    ResourceDeleteParams,
+    ResourceMkdirParams,
+    ResourceMoveParams,
+    ResourceRequestParams,
+    ResourceResolveParams,
+    ResourceResolveResult,
+    ResourceWriteParams
+} from '@vswork/platform/agentHost/common/state/protocol/commands.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 /** Trusted identity used only by the in-process local agent host. */
-export const LOCAL_AGENT_HOST_RESOURCE_IDENTITY: unique symbol = Symbol(
-  "localAgentHostResourceIdentity",
-);
+export const LOCAL_AGENT_HOST_RESOURCE_IDENTITY: unique symbol = Symbol('localAgentHostResourceIdentity');
 
 /** Authorization identity for an agent host requesting client-side resources. */
-export type AgentHostResourceIdentity =
-  string | typeof LOCAL_AGENT_HOST_RESOURCE_IDENTITY;
+export type AgentHostResourceIdentity = string | typeof LOCAL_AGENT_HOST_RESOURCE_IDENTITY;
 
 /** Configuration key for persisted per-host filesystem grants. */
-export const AgentHostLocalFilePermissionsSettingId =
-  "chat.agentHost.localFilePermissions";
+export const AgentHostLocalFilePermissionsSettingId = 'chat.agentHost.localFilePermissions';
 
 /** Persisted access mode for a granted URI. */
 export const enum AgentHostAccessMode {
-  Read = "r",
-  ReadWrite = "rw",
+    Read = 'r',
+    ReadWrite = 'rw'
 }
 
 /**
@@ -44,41 +40,34 @@ export const enum AgentHostAccessMode {
  * `{ [normalizedAddress]: { [canonicalUriString]: 'r' | 'rw' | { mode, lexicalUri } } }`.
  */
 export type AgentHostPermissionGrant =
-  | AgentHostAccessMode
-  | {
-      readonly mode: AgentHostAccessMode;
-      readonly lexicalUri: string;
-    };
+    AgentHostAccessMode | { readonly mode: AgentHostAccessMode; readonly lexicalUri: string };
 
-export type AgentHostPermissionsSetting = Record<
-  string,
-  Record<string, AgentHostPermissionGrant>
->;
+export type AgentHostPermissionsSetting = Record<string, Record<string, AgentHostPermissionGrant>>;
 
 /**
  * Capability a request needs from the user. The protocol-level `read` and
  * `write` flags are split into one or two of these requests.
  */
 export const enum AgentHostPermissionMode {
-  Read = "read",
-  Write = "write",
+    Read = 'read',
+    Write = 'write'
 }
 
 /** A single pending permission request awaiting user input. */
 export interface IPendingResourceRequest {
-  readonly id: string;
-  readonly address: string;
-  readonly uri: URI;
-  readonly mode: AgentHostPermissionMode;
-  /** Approve and remember the grant in user settings. */
-  allowAlways(): void;
-  /**
-   * Approve the request and remember it in memory for the lifetime of the
-   * connection (cleared on connection close or window reload).
-   */
-  allow(): void;
-  /** Reject this request. */
-  deny(): void;
+    readonly id: string;
+    readonly address: string;
+    readonly uri: URI;
+    readonly mode: AgentHostPermissionMode;
+    /** Approve and remember the grant in user settings. */
+    allowAlways(): void;
+    /**
+     * Approve the request and remember it in memory for the lifetime of the
+     * connection (cleared on connection close or window reload).
+     */
+    allow(): void;
+    /** Reject this request. */
+    deny(): void;
 }
 
 /**
@@ -90,26 +79,23 @@ export interface IPendingResourceRequest {
  * `resourceRequest` → retry loop.
  */
 export class AgentHostResourcePermissionError extends Error {
-  constructor(public readonly request: ResourceRequestParams | undefined) {
-    super(
-      request
-        ? `Access to ${request.uri} is not granted.`
-        : "Access to the requested resource is not granted.",
-    );
-    this.name = "AgentHostResourcePermissionError";
-  }
+    constructor(public readonly request: ResourceRequestParams | undefined) {
+        super(
+            request ? `Access to ${request.uri} is not granted.` : 'Access to the requested resource is not granted.'
+        );
+        this.name = 'AgentHostResourcePermissionError';
+    }
 }
 
 export interface IResourceReadResult {
-  readonly bytes: VSBuffer;
+    readonly bytes: VSBuffer;
 }
 
 export interface IResourceListResult {
-  readonly entries: readonly DirectoryEntry[];
+    readonly entries: readonly DirectoryEntry[];
 }
 
-export const IAgentHostResourceService =
-  createDecorator<IAgentHostResourceService>("agentHostResourceService");
+export const IAgentHostResourceService = createDecorator<IAgentHostResourceService>('agentHostResourceService');
 
 /**
  * Single owner of agent-host-facing filesystem operations and the
@@ -131,85 +117,54 @@ export const IAgentHostResourceService =
  * resolve the URI.
  */
 export interface IAgentHostResourceService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  // ---- Gated filesystem operations ---------------------------------------
+    // ---- Gated filesystem operations ---------------------------------------
 
-  list(
-    identity: AgentHostResourceIdentity,
-    uri: URI,
-  ): Promise<IResourceListResult>;
-  read(
-    identity: AgentHostResourceIdentity,
-    uri: URI,
-  ): Promise<IResourceReadResult>;
-  write(
-    identity: AgentHostResourceIdentity,
-    params: ResourceWriteParams,
-  ): Promise<void>;
-  del(
-    identity: AgentHostResourceIdentity,
-    params: ResourceDeleteParams,
-  ): Promise<void>;
-  move(
-    identity: AgentHostResourceIdentity,
-    params: ResourceMoveParams,
-  ): Promise<void>;
-  copy(
-    identity: AgentHostResourceIdentity,
-    params: ResourceCopyParams,
-  ): Promise<void>;
-  resolve(
-    identity: AgentHostResourceIdentity,
-    params: ResourceResolveParams,
-  ): Promise<ResourceResolveResult>;
-  mkdir(
-    identity: AgentHostResourceIdentity,
-    params: ResourceMkdirParams,
-  ): Promise<void>;
+    list(identity: AgentHostResourceIdentity, uri: URI): Promise<IResourceListResult>;
+    read(identity: AgentHostResourceIdentity, uri: URI): Promise<IResourceReadResult>;
+    write(identity: AgentHostResourceIdentity, params: ResourceWriteParams): Promise<void>;
+    del(identity: AgentHostResourceIdentity, params: ResourceDeleteParams): Promise<void>;
+    move(identity: AgentHostResourceIdentity, params: ResourceMoveParams): Promise<void>;
+    copy(identity: AgentHostResourceIdentity, params: ResourceCopyParams): Promise<void>;
+    resolve(identity: AgentHostResourceIdentity, params: ResourceResolveParams): Promise<ResourceResolveResult>;
+    mkdir(identity: AgentHostResourceIdentity, params: ResourceMkdirParams): Promise<void>;
 
-  // ---- Permission requests / observables (UI) ----------------------------
+    // ---- Permission requests / observables (UI) ----------------------------
 
-  /**
-   * Returns whether {@link uri} is already granted for {@link mode} on the
-   * given identity.
-   */
-  check(
-    identity: AgentHostResourceIdentity,
-    uri: URI,
-    mode: AgentHostPermissionMode,
-  ): Promise<boolean>;
+    /**
+     * Returns whether {@link uri} is already granted for {@link mode} on the
+     * given identity.
+     */
+    check(identity: AgentHostResourceIdentity, uri: URI, mode: AgentHostPermissionMode): Promise<boolean>;
 
-  /**
-   * Handle an inbound `resourceRequest` from a host. Resolves once access
-   * is granted (immediately, if already covered); rejects with a
-   * `CancellationError` if the user denies or the connection closes.
-   */
-  request(
-    identity: AgentHostResourceIdentity,
-    params: ResourceRequestParams,
-  ): Promise<void>;
+    /**
+     * Handle an inbound `resourceRequest` from a host. Resolves once access
+     * is granted (immediately, if already covered); rejects with a
+     * `CancellationError` if the user denies or the connection closes.
+     */
+    request(identity: AgentHostResourceIdentity, params: ResourceRequestParams): Promise<void>;
 
-  /** Per-address observable of pending requests for UI surfaces. */
-  pendingFor(address: string): IObservable<readonly IPendingResourceRequest[]>;
+    /** Per-address observable of pending requests for UI surfaces. */
+    pendingFor(address: string): IObservable<readonly IPendingResourceRequest[]>;
 
-  /** Observable of all pending requests across every address. */
-  readonly allPending: IObservable<readonly IPendingResourceRequest[]>;
+    /** Observable of all pending requests across every address. */
+    readonly allPending: IObservable<readonly IPendingResourceRequest[]>;
 
-  /**
-   * Find a pending request by id, across all addresses. Returns
-   * `undefined` once the request has been resolved or rejected.
-   */
-  findPending(id: string): IPendingResourceRequest | undefined;
+    /**
+     * Find a pending request by id, across all addresses. Returns
+     * `undefined` once the request has been resolved or rejected.
+     */
+    findPending(id: string): IPendingResourceRequest | undefined;
 
-  // ---- Implicit grants and lifecycle -------------------------------------
+    // ---- Implicit grants and lifecycle -------------------------------------
 
-  /**
-   * Register an implicit read grant for {@link uri} (and descendants) on the
-   * given identity.
-   */
-  grantImplicitRead(identity: AgentHostResourceIdentity, uri: URI): IDisposable;
+    /**
+     * Register an implicit read grant for {@link uri} (and descendants) on the
+     * given identity.
+     */
+    grantImplicitRead(identity: AgentHostResourceIdentity, uri: URI): IDisposable;
 
-  /** Drops grants and pending requests owned by a closed connection. */
-  connectionClosed(identity: AgentHostResourceIdentity): void;
+    /** Drops grants and pending requests owned by a closed connection. */
+    connectionClosed(identity: AgentHostResourceIdentity): void;
 }

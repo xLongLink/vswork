@@ -3,30 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { EditorInputCapabilities } from "../../../../src/common/editor.js";
-import { RuntimeExtensionsInput } from "../../../../src/contrib/extensions/common/runtimeExtensionsInput.js";
+import assert from 'assert';
 
-suite("RuntimeExtensionsInput", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("requires modal presentation", () => {
-    const input = store.add(RuntimeExtensionsInput.instance);
+import { EditorInputCapabilities } from '../../../../src/common/editor.js';
+import { RuntimeExtensionsInput } from '../../../../src/contrib/extensions/common/runtimeExtensionsInput.js';
 
-    assert.deepStrictEqual(
-      {
-        readonly: input.hasCapability(EditorInputCapabilities.Readonly),
-        singleton: input.hasCapability(EditorInputCapabilities.Singleton),
-        requiresModal: input.hasCapability(
-          EditorInputCapabilities.RequiresModal,
-        ),
-      },
-      {
-        readonly: true,
-        singleton: true,
-        requiresModal: true,
-      },
-    );
-  });
+suite('RuntimeExtensionsInput', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('requires modal presentation', () => {
+        const input = store.add(RuntimeExtensionsInput.instance);
+
+        assert.deepStrictEqual(
+            {
+                readonly: input.hasCapability(EditorInputCapabilities.Readonly),
+                singleton: input.hasCapability(EditorInputCapabilities.Singleton),
+                requiresModal: input.hasCapability(EditorInputCapabilities.RequiresModal)
+            },
+            { readonly: true, singleton: true, requiresModal: true }
+        );
+    });
 });

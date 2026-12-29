@@ -3,23 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export type {
-  IDebugSessionAttachmentMetadata,
-  IDebugVariableAttachmentMetadata,
-} from "./vscode/debugAttachments.js";
+export type { IDebugSessionAttachmentMetadata, IDebugVariableAttachmentMetadata } from './vscode/debugAttachments.js';
 export {
-  DebugPausedLocationNoteDisplayKind,
-  DebugSessionAttachmentDisplayKind,
-  DebugSessionAttachmentMetadataKey,
-  DebugSessionConsoleAttachmentDisplayKind,
-  DebugVariableAttachmentDisplayKind,
-  DebugVariableAttachmentMetadataKey,
-  getDebugSessionAttachmentMetadata,
-  getDebugVariableAttachmentMetadata,
-  isDebugPausedLocationNoteAttachment,
-  isDebugSessionAttachment,
-  isDebugSessionConsoleAttachment,
-  isDebugVariableAttachment,
-  toDebugSessionAttachmentMeta,
-  toDebugVariableAttachmentMeta,
-} from "./vscode/debugAttachments.js";
+    DebugPausedLocationNoteDisplayKind,
+    DebugSessionAttachmentDisplayKind,
+    DebugSessionAttachmentMetadataKey,
+    DebugSessionConsoleAttachmentDisplayKind,
+    DebugVariableAttachmentDisplayKind,
+    DebugVariableAttachmentMetadataKey,
+    getDebugSessionAttachmentMetadata,
+    getDebugVariableAttachmentMetadata,
+    isDebugPausedLocationNoteAttachment,
+    isDebugSessionAttachment,
+    isDebugSessionConsoleAttachment,
+    isDebugVariableAttachment,
+    toDebugSessionAttachmentMeta,
+    toDebugVariableAttachmentMeta
+} from './vscode/debugAttachments.js';

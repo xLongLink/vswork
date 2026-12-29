@@ -6,7 +6,7 @@
     "./layout": "./shared/layout.ts",
     "./launch": "./shared/launch.ts",
     "./startServer": "./shared/startServer.mts",
-    "./transpile": "./shared/transpile.ts"
+    "./components": "./shared/index.ts"
   },
   "devDependencies": {
     "@electron/get": "^5.1.1",
@@ -15,22 +15,31 @@
     "@types/plist": "^3.0.5",
     "@types/svgo": "2.6.4",
     "@types/xml2js": "0.0.33",
+    "@typescript/native": "npm:typescript@7.1.0-dev.20261105.1",
+    "@vscode/l10n-dev": "0.0.35",
     "@vscode/vsce": "4.1.1",
     "@vscode/vscode-perf": "^0.0.19",
+    "asar": "^3.0.3",
+    "chromium-pickle-js": "^0.2.0",
+    "electron": "43.8.13",
     "jsonc-parser": "3.3.1",
-    "open": "^10.1.2",
+    "playwright-core": "1.61.0-alpha-2026-06-04",
     "plist": "^3.1.0",
     "resedit": "3.1.1",
     "source-map": "0.6.1",
     "svgo": "2.8.4",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vscode-universal-bundler": "^0.1.3",
-    "yaml": "2.9.0"
+    "xml2js": "^0.5.0",
+    "yaml": "2.9.0",
+    "yazl": "^2.4.3"
   },
   "type": "module",
   "scripts": {
     "copy-policy-dto": "bun lib/policies/copyPolicyDto.ts",
     "pretypecheck": "bun run copy-policy-dto",
     "typecheck": "bun check --no-script -p tsconfig.json --incremental",
+    "update-typescript": "bun add -D typescript@npm:@typescript/typescript6@^6.0.2 @typescript/native@npm:typescript@next && bun run typecheck",
     "watch": "bun run copy-policy-dto && bun watch.ts",
     "test": "bun test --parallel=4 --timeout 30000 ./lib/ ./shared/ ./bundle/ ../tools/licenses/ ../src/desktop/build/launcher/"
   }

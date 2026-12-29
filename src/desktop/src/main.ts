@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { enableNodeCompileCache } from "@vswork/core/node/nodeCompileCache.js";
+import { enableNodeCompileCache } from '@vswork/core/node/nodeCompileCache.js';
 
-enableNodeCompileCache("main");
+enableNodeCompileCache('main');
 
-await import("./mainImpl.js");
+await import('./mainImpl.js');

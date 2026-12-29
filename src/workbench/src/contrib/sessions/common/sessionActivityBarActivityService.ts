@@ -3,19 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from "@vswork/core/common/event.js";
-import {
-  Disposable,
-  IDisposable,
-  toDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
-import { IActivity } from "../../../services/activity/common/activity.js";
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
-export const ISessionActivityBarActivityService =
-  createDecorator<ISessionActivityBarActivityService>(
-    "sessionActivityBarActivityService",
-  );
+import { IActivity } from '../../../services/activity/common/activity.js';
+
+export const ISessionActivityBarActivityService = createDecorator<ISessionActivityBarActivityService>(
+    'sessionActivityBarActivityService'
+);
 
 /**
  * Shows activity, such as a badge, on the entries of the Session Activity Bar,
@@ -23,52 +19,49 @@ export const ISessionActivityBarActivityService =
  * containers. Entries are identified by the id of the command they run.
  */
 export interface ISessionActivityBarActivityService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  /** Emitted with the command id whose activity changed. */
-  readonly onDidChangeActivity: Event<string>;
+    /** Emitted with the command id whose activity changed. */
+    readonly onDidChangeActivity: Event<string>;
 
-  /** Shows `activity` on the entry running `commandId` until the returned disposable is disposed. */
-  showActivity(commandId: string, activity: IActivity): IDisposable;
+    /** Shows `activity` on the entry running `commandId` until the returned disposable is disposed. */
+    showActivity(commandId: string, activity: IActivity): IDisposable;
 
-  /** The activities shown on the entry running `commandId`, most recent last. */
-  getActivity(commandId: string): readonly IActivity[];
+    /** The activities shown on the entry running `commandId`, most recent last. */
+    getActivity(commandId: string): readonly IActivity[];
 }
 
-export class SessionActivityBarActivityService
-  extends Disposable
-  implements ISessionActivityBarActivityService
-{
-  declare readonly _serviceBrand: undefined;
+export class SessionActivityBarActivityService extends Disposable implements ISessionActivityBarActivityService {
+    declare readonly _serviceBrand: undefined;
 
-  private readonly _onDidChangeActivity = this._register(new Emitter<string>());
-  readonly onDidChangeActivity = this._onDidChangeActivity.event;
+    private readonly _onDidChangeActivity = this._register(new Emitter<string>());
+    readonly onDidChangeActivity = this._onDidChangeActivity.event;
 
-  private readonly _activities = new Map<string, IActivity[]>();
+    private readonly _activities = new Map<string, IActivity[]>();
 
-  showActivity(commandId: string, activity: IActivity): IDisposable {
-    let activities = this._activities.get(commandId);
-    if (!activities) {
-      activities = [];
-      this._activities.set(commandId, activities);
+    showActivity(commandId: string, activity: IActivity): IDisposable {
+        let activities = this._activities.get(commandId);
+        if (!activities) {
+            activities = [];
+            this._activities.set(commandId, activities);
+        }
+        activities.push(activity);
+        this._onDidChangeActivity.fire(commandId);
+        return toDisposable(() => {
+            const current = this._activities.get(commandId);
+            const index = current?.indexOf(activity) ?? -1;
+            if (!current || index === -1) {
+                return;
+            }
+            current.splice(index, 1);
+            if (current.length === 0) {
+                this._activities.delete(commandId);
+            }
+            this._onDidChangeActivity.fire(commandId);
+        });
     }
-    activities.push(activity);
-    this._onDidChangeActivity.fire(commandId);
-    return toDisposable(() => {
-      const current = this._activities.get(commandId);
-      const index = current?.indexOf(activity) ?? -1;
-      if (!current || index === -1) {
-        return;
-      }
-      current.splice(index, 1);
-      if (current.length === 0) {
-        this._activities.delete(commandId);
-      }
-      this._onDidChangeActivity.fire(commandId);
-    });
-  }
 
-  getActivity(commandId: string): readonly IActivity[] {
-    return this._activities.get(commandId) ?? [];
-  }
+    getActivity(commandId: string): readonly IActivity[] {
+        return this._activities.get(commandId) ?? [];
+    }
 }

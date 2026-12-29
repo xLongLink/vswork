@@ -3,73 +3,60 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { hash } from "@vswork/core/common/hash.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { TestTelemetryService } from "@vswork/platform/tests/telemetry/common/testTelemetryService.js";
-import {
-  ChatMode,
-  CustomChatMode,
-} from "../../../../src/contrib/chat/common/chatModes.js";
-import { reportChatModeChange } from "../../../../src/contrib/chat/common/chatModeTelemetry.js";
-import { Target } from "../../../../src/contrib/chat/common/promptSyntax/promptTypes.js";
-import { PromptsStorage } from "../../../../src/contrib/chat/common/promptSyntax/service/promptsService.js";
+import assert from 'assert';
 
-suite("ChatModeTelemetry", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { hash } from '@vswork/core/common/hash.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { TestTelemetryService } from '@vswork/platform/tests/telemetry/common/testTelemetryService.js';
 
-  test("reports custom agent selections with their picker metadata", () => {
-    const telemetryService = new TestTelemetryService();
-    const targetMode = new CustomChatMode({
-      id: "reviewer",
-      uri: URI.file("/workspace/.claude/agents/reviewer.md"),
-      name: "Reviewer",
-      agentInstructions: { content: "", toolReferences: [] },
-      source: { storage: PromptsStorage.local },
-      target: Target.Undefined,
-      visibility: { userInvocable: true, agentInvocable: true },
-      enabled: true,
-      tools: ["read", "search"],
+import { ChatMode, CustomChatMode } from '../../../../src/contrib/chat/common/chatModes.js';
+import { reportChatModeChange } from '../../../../src/contrib/chat/common/chatModeTelemetry.js';
+import { Target } from '../../../../src/contrib/chat/common/promptSyntax/promptTypes.js';
+import { PromptsStorage } from '../../../../src/contrib/chat/common/promptSyntax/service/promptsService.js';
+
+suite('ChatModeTelemetry', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('reports custom agent selections with their picker metadata', () => {
+        const telemetryService = new TestTelemetryService();
+        const targetMode = new CustomChatMode({
+            id: 'reviewer',
+            uri: URI.file('/workspace/.claude/agents/reviewer.md'),
+            name: 'Reviewer',
+            agentInstructions: { content: '', toolReferences: [] },
+            source: { storage: PromptsStorage.local },
+            target: Target.Undefined,
+            visibility: { userInvocable: true, agentInvocable: true },
+            enabled: true,
+            tools: ['read', 'search']
+        });
+
+        reportChatModeChange(telemetryService, ChatMode.Agent, targetMode, 4, 'claude');
+
+        assert.deepStrictEqual(telemetryService.events, [
+            {
+                name: 'chat.modeChange',
+                data: {
+                    provider: 'claude',
+                    fromMode: 'agent',
+                    mode: String(hash('Reviewer')),
+                    requestCount: 4,
+                    storage: 'local',
+                    extensionId: undefined,
+                    toolsCount: 2,
+                    handoffsCount: 0,
+                    isClaudeAgent: true
+                }
+            }
+        ]);
     });
 
-    reportChatModeChange(
-      telemetryService,
-      ChatMode.Agent,
-      targetMode,
-      4,
-      "claude",
-    );
+    test('does not report selecting the current mode', () => {
+        const telemetryService = new TestTelemetryService();
 
-    assert.deepStrictEqual(telemetryService.events, [
-      {
-        name: "chat.modeChange",
-        data: {
-          provider: "claude",
-          fromMode: "agent",
-          mode: String(hash("Reviewer")),
-          requestCount: 4,
-          storage: "local",
-          extensionId: undefined,
-          toolsCount: 2,
-          handoffsCount: 0,
-          isClaudeAgent: true,
-        },
-      },
-    ]);
-  });
+        reportChatModeChange(telemetryService, ChatMode.Agent, ChatMode.Agent, 0, undefined);
 
-  test("does not report selecting the current mode", () => {
-    const telemetryService = new TestTelemetryService();
-
-    reportChatModeChange(
-      telemetryService,
-      ChatMode.Agent,
-      ChatMode.Agent,
-      0,
-      undefined,
-    );
-
-    assert.deepStrictEqual(telemetryService.events, []);
-  });
+        assert.deepStrictEqual(telemetryService.events, []);
+    });
 });

@@ -3,40 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
-import { IWorkbenchContribution } from "../../../common/contributions.js";
-import { IBrowserWorkbenchEnvironmentService } from "../../../services/environment/browser/environmentService.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 
-export class ExternalUriResolverContribution
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.externalUriResolver";
+import { IWorkbenchContribution } from '../../../common/contributions.js';
+import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
 
-  constructor(
-    @IOpenerService _openerService: IOpenerService,
-    @IBrowserWorkbenchEnvironmentService
-    _workbenchEnvironmentService: IBrowserWorkbenchEnvironmentService,
-  ) {
-    super();
+export class ExternalUriResolverContribution extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.externalUriResolver';
 
-    if (_workbenchEnvironmentService.options?.resolveExternalUri) {
-      this._register(
-        _openerService.registerExternalUriResolver({
-          resolveExternalUri: async (resource) => {
-            return {
-              resolved:
-                await _workbenchEnvironmentService.options!.resolveExternalUri!(
-                  resource,
-                ),
-              dispose: () => {
-                // TODO@mjbvz - do we need to do anything here?
-              },
-            };
-          },
-        }),
-      );
+    constructor(
+        @IOpenerService _openerService: IOpenerService,
+        @IBrowserWorkbenchEnvironmentService
+        _workbenchEnvironmentService: IBrowserWorkbenchEnvironmentService
+    ) {
+        super();
+
+        if (_workbenchEnvironmentService.options?.resolveExternalUri) {
+            this._register(
+                _openerService.registerExternalUriResolver({
+                    resolveExternalUri: async (resource) => {
+                        return {
+                            resolved: await _workbenchEnvironmentService.options!.resolveExternalUri!(resource),
+                            dispose: () => {
+                                // TODO@mjbvz - do we need to do anything here?
+                            }
+                        };
+                    }
+                })
+            );
+        }
     }
-  }
 }

@@ -8,36 +8,26 @@
 
 // Re-export reducers from the protocol layer
 export {
-  rootReducer,
-  sessionReducer,
-  chatReducer,
-  changesetReducer,
-  annotationsReducer,
-  automationReducer,
-  automationRunReducer,
-  softAssertNever,
-  isClientDispatchable,
-} from "@vswork/platform/agentHost/common/state/protocol/reducers.js";
+    rootReducer,
+    sessionReducer,
+    chatReducer,
+    changesetReducer,
+    annotationsReducer,
+    automationReducer,
+    automationRunReducer,
+    softAssertNever,
+    isClientDispatchable
+} from '@vswork/platform/agentHost/common/state/protocol/reducers.js';
 
-import {
-  AgentPermissionRequestKind,
-  readAgentPermissionRequestMeta,
-} from "../meta/agentPermissionRequestMeta.js";
-import {
-  readToolCallMeta,
-  type ToolKind,
-} from "@vswork/platform/agentHost/common/meta/agentToolCallMeta.js";
-import type {
-  ICompletedToolCall,
-  ToolCallState,
-} from "@vswork/platform/agentHost/common/state/sessionState.js";
+import { readToolCallMeta, type ToolKind } from '@vswork/platform/agentHost/common/meta/agentToolCallMeta.js';
+import type { ICompletedToolCall, ToolCallState } from '@vswork/platform/agentHost/common/state/sessionState.js';
+
+import { AgentPermissionRequestKind, readAgentPermissionRequestMeta } from '../meta/agentPermissionRequestMeta.js';
 
 /** Rendering kinds implied by a remote host's permission request. */
-const PERMISSION_REQUEST_TOOL_KINDS: Readonly<
-  Partial<Record<AgentPermissionRequestKind, ToolKind>>
-> = {
-  [AgentPermissionRequestKind.Commands]: "terminal",
-  [AgentPermissionRequestKind.Read]: "read",
+const PERMISSION_REQUEST_TOOL_KINDS: Readonly<Partial<Record<AgentPermissionRequestKind, ToolKind>>> = {
+    [AgentPermissionRequestKind.Commands]: 'terminal',
+    [AgentPermissionRequestKind.Read]: 'read'
 };
 
 /**
@@ -52,15 +42,11 @@ const PERMISSION_REQUEST_TOOL_KINDS: Readonly<
  * A stamped kind always wins, so a host that starts describing its
  * confirmations natively is never overridden by the fallback.
  */
-export function getToolKind(
-  tc: ToolCallState | ICompletedToolCall,
-): ToolKind | undefined {
-  const kind = readToolCallMeta(tc).toolKind;
-  if (kind) {
-    return kind;
-  }
-  const permissionKind = readAgentPermissionRequestMeta(tc).kind;
-  return permissionKind
-    ? PERMISSION_REQUEST_TOOL_KINDS[permissionKind]
-    : undefined;
+export function getToolKind(tc: ToolCallState | ICompletedToolCall): ToolKind | undefined {
+    const kind = readToolCallMeta(tc).toolKind;
+    if (kind) {
+        return kind;
+    }
+    const permissionKind = readAgentPermissionRequestMeta(tc).kind;
+    return permissionKind ? PERMISSION_REQUEST_TOOL_KINDS[permissionKind] : undefined;
 }

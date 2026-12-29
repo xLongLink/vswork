@@ -3,28 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import type { DiffAlgorithmName } from "../services/editorWorker.js";
-import { DiffFallbackReason } from "./documentDiffProvider.js";
-import {
-  ILinesDiffComputer,
-  ILinesDiffComputerOptions,
-  LinesDiff,
-} from "./linesDiffComputer.js";
-import { linesDiffComputers } from "./linesDiffComputers.js";
-import { LinesDiffValidity, verifyLinesDiff } from "./verifyLinesDiff.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+
+import type { DiffAlgorithmName } from '../services/editorWorker.js';
+import { DiffFallbackReason } from './documentDiffProvider.js';
+import { ILinesDiffComputer, ILinesDiffComputerOptions, LinesDiff } from './linesDiffComputer.js';
+import { linesDiffComputers } from './linesDiffComputers.js';
+import { LinesDiffValidity, verifyLinesDiff } from './verifyLinesDiff.js';
 
 export interface ILinesDiffWithFallback {
-  readonly result: LinesDiff;
-  readonly validity: LinesDiffValidity | undefined;
-  readonly fallback: DiffFallbackReason | undefined;
+    readonly result: LinesDiff;
+    readonly validity: LinesDiffValidity | undefined;
+    readonly fallback: DiffFallbackReason | undefined;
 }
 
 export type LinesDiffWithFallbackComputer = (
-  originalLines: string[],
-  modifiedLines: string[],
-  options: ILinesDiffComputerOptions,
-  verify: boolean,
+    originalLines: string[],
+    modifiedLines: string[],
+    options: ILinesDiffComputerOptions,
+    verify: boolean
 ) => ILinesDiffWithFallback;
 
 /**
@@ -36,60 +33,46 @@ export type LinesDiffWithFallbackComputer = (
  * so it only happens for sampled diffs. The built-in algorithms are used as is.
  */
 export async function resolveLinesDiffComputerWithFallback(
-  algorithm: DiffAlgorithmName,
-  resolve: (
     algorithm: DiffAlgorithmName,
-  ) => ILinesDiffComputer | Promise<ILinesDiffComputer>,
+    resolve: (algorithm: DiffAlgorithmName) => ILinesDiffComputer | Promise<ILinesDiffComputer>
 ): Promise<LinesDiffWithFallbackComputer> {
-  const isPackage =
-    algorithm === "advanced-external" || algorithm === "advanced-wasm";
-  let computer: ILinesDiffComputer | undefined;
-  try {
-    computer = await resolve(algorithm);
-  } catch (e) {
-    if (!isPackage) {
-      throw e;
-    }
-    onUnexpectedError(e);
-  }
-
-  return (originalLines, modifiedLines, options, verify) => {
-    const verifyDiff = (diff: LinesDiff) =>
-      verify
-        ? verifyLinesDiff(
-            diff,
-            originalLines,
-            modifiedLines,
-            options.ignoreTrimWhitespace,
-          )
-        : undefined;
-    const computeBuiltin = (
-      fallback: DiffFallbackReason,
-    ): ILinesDiffWithFallback => {
-      const result = linesDiffComputers
-        .getDefault()
-        .computeDiff(originalLines, modifiedLines, options);
-      return { result, validity: verifyDiff(result), fallback };
-    };
-
-    if (!computer) {
-      return computeBuiltin("load");
-    }
-    let result: LinesDiff;
+    const isPackage = algorithm === 'advanced-external' || algorithm === 'advanced-wasm';
+    let computer: ILinesDiffComputer | undefined;
     try {
-      result = computer.computeDiff(originalLines, modifiedLines, options);
+        computer = await resolve(algorithm);
     } catch (e) {
-      if (!isPackage) {
-        throw e;
-      }
-      onUnexpectedError(e);
-      return computeBuiltin("compute");
+        if (!isPackage) {
+            throw e;
+        }
+        onUnexpectedError(e);
     }
 
-    const validity = verifyDiff(result);
-    if (isPackage && validity === "invalid") {
-      return computeBuiltin("invalid");
-    }
-    return { result, validity, fallback: undefined };
-  };
+    return (originalLines, modifiedLines, options, verify) => {
+        const verifyDiff = (diff: LinesDiff) =>
+            verify ? verifyLinesDiff(diff, originalLines, modifiedLines, options.ignoreTrimWhitespace) : undefined;
+        const computeBuiltin = (fallback: DiffFallbackReason): ILinesDiffWithFallback => {
+            const result = linesDiffComputers.getDefault().computeDiff(originalLines, modifiedLines, options);
+            return { result, validity: verifyDiff(result), fallback };
+        };
+
+        if (!computer) {
+            return computeBuiltin('load');
+        }
+        let result: LinesDiff;
+        try {
+            result = computer.computeDiff(originalLines, modifiedLines, options);
+        } catch (e) {
+            if (!isPackage) {
+                throw e;
+            }
+            onUnexpectedError(e);
+            return computeBuiltin('compute');
+        }
+
+        const validity = verifyDiff(result);
+        if (isPackage && validity === 'invalid') {
+            return computeBuiltin('invalid');
+        }
+        return { result, validity, fallback: undefined };
+    };
 }

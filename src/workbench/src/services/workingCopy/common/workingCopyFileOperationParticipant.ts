@@ -3,74 +3,60 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { LinkedList } from '@vswork/core/common/linkedList.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { FileOperation } from '@vswork/platform/files/common/files.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+
 import {
-  IDisposable,
-  Disposable,
-  toDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import {
-  IWorkingCopyFileOperationParticipant,
-  SourceTargetPair,
-  IFileOperationUndoRedoInfo,
-} from "./workingCopyFileService.js";
-import { FileOperation } from "@vswork/platform/files/common/files.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import { LinkedList } from "@vswork/core/common/linkedList.js";
+    IFileOperationUndoRedoInfo,
+    IWorkingCopyFileOperationParticipant,
+    SourceTargetPair
+} from './workingCopyFileService.js';
 
 export class WorkingCopyFileOperationParticipant extends Disposable {
-  private readonly participants =
-    new LinkedList<IWorkingCopyFileOperationParticipant>();
+    private readonly participants = new LinkedList<IWorkingCopyFileOperationParticipant>();
 
-  constructor(
-    @ILogService private readonly logService: ILogService,
-    @IConfigurationService
-    private readonly configurationService: IConfigurationService,
-  ) {
-    super();
-  }
-
-  addFileOperationParticipant(
-    participant: IWorkingCopyFileOperationParticipant,
-  ): IDisposable {
-    const remove = this.participants.push(participant);
-
-    return toDisposable(() => remove());
-  }
-
-  async participate(
-    files: SourceTargetPair[],
-    operation: FileOperation,
-    undoInfo: IFileOperationUndoRedoInfo | undefined,
-    token: CancellationToken,
-  ): Promise<void> {
-    const timeout = this.configurationService.getValue<number>(
-      "files.participants.timeout",
-    );
-    if (typeof timeout !== "number" || timeout <= 0) {
-      return; // disabled
+    constructor(
+        @ILogService private readonly logService: ILogService,
+        @IConfigurationService
+        private readonly configurationService: IConfigurationService
+    ) {
+        super();
     }
 
-    // For each participant
-    for (const participant of this.participants) {
-      try {
-        await participant.participate(
-          files,
-          operation,
-          undoInfo,
-          timeout,
-          token,
-        );
-      } catch (err) {
-        this.logService.warn(err);
-      }
+    addFileOperationParticipant(participant: IWorkingCopyFileOperationParticipant): IDisposable {
+        const remove = this.participants.push(participant);
+
+        return toDisposable(() => remove());
     }
-  }
 
-  override dispose(): void {
-    this.participants.clear();
+    async participate(
+        files: SourceTargetPair[],
+        operation: FileOperation,
+        undoInfo: IFileOperationUndoRedoInfo | undefined,
+        token: CancellationToken
+    ): Promise<void> {
+        const timeout = this.configurationService.getValue<number>('files.participants.timeout');
+        if (typeof timeout !== 'number' || timeout <= 0) {
+            return; // disabled
+        }
 
-    super.dispose();
-  }
+        // For each participant
+        for (const participant of this.participants) {
+            try {
+                await participant.participate(files, operation, undoInfo, timeout, token);
+            } catch (err) {
+                this.logService.warn(String(err));
+            }
+        }
+    }
+
+    override dispose(): void {
+        this.participants.clear();
+
+        super.dispose();
+    }
 }

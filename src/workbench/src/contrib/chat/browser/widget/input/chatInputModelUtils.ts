@@ -3,35 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ChatAgentLocation, ChatModeKind } from "../../../common/constants.js";
+import { isDefined } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+
+import { isByokModel } from '../../../common/chatSelectedModel.js';
+import { isAgentHostTarget, localChatSessionType } from '../../../common/chatSessionsService.js';
+import { ChatAgentLocation, ChatModeKind } from '../../../common/constants.js';
 import {
-  ILanguageModelChatMetadata,
-  ILanguageModelChatMetadataAndIdentifier,
-  isLanguageModelVendorAbsenceConclusive,
-} from "../../../common/languageModels.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { isDefined } from "@vswork/core/common/types.js";
-import {
-  isAgentHostTarget,
-  localChatSessionType,
-} from "../../../common/chatSessionsService.js";
-import { isByokModel } from "../../../common/chatSelectedModel.js";
-import {
-  getChatSessionType,
-  isUntitledChatSession,
-} from "../../../common/model/chatUri.js";
+    ILanguageModelChatMetadata,
+    ILanguageModelChatMetadataAndIdentifier,
+    isLanguageModelVendorAbsenceConclusive
+} from '../../../common/languageModels.js';
+import { getChatSessionType, isUntitledChatSession } from '../../../common/model/chatUri.js';
 
 /**
  * Whether the surface can run this model at all, given the mode it is in and where it is shown.
  * Supplied by the surface so these rules do not have to be restated in terms of its inputs.
  */
-export type IsModelSupportedHere = (
-  model: ILanguageModelChatMetadataAndIdentifier,
-) => boolean;
+export type IsModelSupportedHere = (model: ILanguageModelChatMetadataAndIdentifier) => boolean;
 
 /** Whether the vendor published this itself, rather than it being an agent-host copy of a BYOK model. */
 function isOwnModel(model: ILanguageModelChatMetadataAndIdentifier): boolean {
-  return model.metadata.byokModelIdentifier === undefined;
+    return model.metadata.byokModelIdentifier === undefined;
 }
 
 /**
@@ -43,65 +36,58 @@ function isOwnModel(model: ILanguageModelChatMetadataAndIdentifier): boolean {
  * the model from the picker and this model-selection flow.
  */
 export function filterModelsForSession(
-  models: ILanguageModelChatMetadataAndIdentifier[],
-  sessionType: string | undefined,
-  currentModeKind: ChatModeKind,
-  location: ChatAgentLocation,
+    models: ILanguageModelChatMetadataAndIdentifier[],
+    sessionType: string | undefined,
+    currentModeKind: ChatModeKind,
+    location: ChatAgentLocation
 ): ILanguageModelChatMetadataAndIdentifier[] {
-  const targeted =
-    sessionType &&
-    sessionType !== "local" &&
-    hasModelsTargetingSession(models, sessionType);
-  return models.filter(
-    (entry) =>
-      (targeted
-        ? entry.metadata.targetChatSessionType === sessionType
-        : !entry.metadata.targetChatSessionType) &&
-      entry.metadata?.isUserSelectable !== false &&
-      isModelSupportedForMode(entry, currentModeKind) &&
-      isModelSupportedForInlineChat(entry, location),
-  );
+    const targeted = sessionType && sessionType !== 'local' && hasModelsTargetingSession(models, sessionType);
+    return models.filter(
+        (entry) =>
+            (targeted ? entry.metadata.targetChatSessionType === sessionType : !entry.metadata.targetChatSessionType) &&
+            entry.metadata?.isUserSelectable !== false &&
+            isModelSupportedForMode(entry, currentModeKind) &&
+            isModelSupportedForInlineChat(entry, location)
+    );
 }
 
 /**
  * Check if a model is suitable for the current chat mode (e.g., agent mode requires tool calling).
  */
 export function isModelSupportedForMode(
-  model: ILanguageModelChatMetadataAndIdentifier,
-  currentModeKind: ChatModeKind,
+    model: ILanguageModelChatMetadataAndIdentifier,
+    currentModeKind: ChatModeKind
 ): boolean {
-  if (currentModeKind === ChatModeKind.Agent) {
-    return ILanguageModelChatMetadata.suitableForAgentMode(model.metadata);
-  }
-  return true;
+    if (currentModeKind === ChatModeKind.Agent) {
+        return ILanguageModelChatMetadata.suitableForAgentMode(model.metadata);
+    }
+    return true;
 }
 
 /**
  * Check if a model is suitable for inline chat (editor inline) usage.
  */
 export function isModelSupportedForInlineChat(
-  model: ILanguageModelChatMetadataAndIdentifier,
-  location: ChatAgentLocation,
+    model: ILanguageModelChatMetadataAndIdentifier,
+    location: ChatAgentLocation
 ): boolean {
-  if (location !== ChatAgentLocation.EditorInline) {
-    return true;
-  }
-  return !!model.metadata.capabilities?.toolCalling;
+    if (location !== ChatAgentLocation.EditorInline) {
+        return true;
+    }
+    return !!model.metadata.capabilities?.toolCalling;
 }
 
 /**
  * Check if any models in the pool target a specific session type.
  */
 export function hasModelsTargetingSession(
-  allModels: ILanguageModelChatMetadataAndIdentifier[],
-  sessionType: string | undefined,
+    allModels: ILanguageModelChatMetadataAndIdentifier[],
+    sessionType: string | undefined
 ): boolean {
-  if (!sessionType) {
-    return false;
-  }
-  return allModels.some(
-    (m) => m.metadata.targetChatSessionType === sessionType,
-  );
+    if (!sessionType) {
+        return false;
+    }
+    return allModels.some((m) => m.metadata.targetChatSessionType === sessionType);
 }
 
 /**
@@ -110,14 +96,14 @@ export function hasModelsTargetingSession(
  * If no models target this session, the model must not be session-specific.
  */
 export function isModelValidForSession(
-  model: ILanguageModelChatMetadataAndIdentifier,
-  allModels: ILanguageModelChatMetadataAndIdentifier[],
-  sessionType: string | undefined,
+    model: ILanguageModelChatMetadataAndIdentifier,
+    allModels: ILanguageModelChatMetadataAndIdentifier[],
+    sessionType: string | undefined
 ): boolean {
-  if (hasModelsTargetingSession(allModels, sessionType)) {
-    return model.metadata.targetChatSessionType === sessionType;
-  }
-  return !model.metadata.targetChatSessionType;
+    if (hasModelsTargetingSession(allModels, sessionType)) {
+        return model.metadata.targetChatSessionType === sessionType;
+    }
+    return !model.metadata.targetChatSessionType;
 }
 
 /**
@@ -127,8 +113,7 @@ export function isModelValidForSession(
  * namespace (which also backs the `common` model-visibility layer) so picker and
  * management code reconstruct the identifier the same way.
  */
-export const getAgentHostByokManageModelsIdentifier =
-  ILanguageModelChatMetadata.getAgentHostByokManageModelsIdentifier;
+export const getAgentHostByokManageModelsIdentifier = ILanguageModelChatMetadata.getAgentHostByokManageModelsIdentifier;
 
 /**
  * Whether a model should be hidden from the picker given the user's Manage Models
@@ -139,19 +124,14 @@ export const getAgentHostByokManageModelsIdentifier =
  * hidden in Manage Models is also hidden in the agent-host picker.
  */
 export function isModelHiddenInPicker(
-  model: ILanguageModelChatMetadataAndIdentifier,
-  isModelHidden: (identifier: string) => boolean,
+    model: ILanguageModelChatMetadataAndIdentifier,
+    isModelHidden: (identifier: string) => boolean
 ): boolean {
-  if (isModelHidden(model.identifier)) {
-    return true;
-  }
-  const manageModelsIdentifier = getAgentHostByokManageModelsIdentifier(
-    model.metadata,
-  );
-  return (
-    manageModelsIdentifier !== undefined &&
-    isModelHidden(manageModelsIdentifier)
-  );
+    if (isModelHidden(model.identifier)) {
+        return true;
+    }
+    const manageModelsIdentifier = getAgentHostByokManageModelsIdentifier(model.metadata);
+    return manageModelsIdentifier !== undefined && isModelHidden(manageModelsIdentifier);
 }
 
 /**
@@ -161,26 +141,20 @@ export function isModelHiddenInPicker(
  * pinned models are cycled, in pin order.
  */
 export function getNextModelInCycle(
-  models: readonly ILanguageModelChatMetadataAndIdentifier[],
-  currentIdentifier: string | undefined,
-  pinnedModelIds?: readonly string[],
+    models: readonly ILanguageModelChatMetadataAndIdentifier[],
+    currentIdentifier: string | undefined,
+    pinnedModelIds?: readonly string[]
 ): ILanguageModelChatMetadataAndIdentifier | undefined {
-  let candidates = models;
-  if (pinnedModelIds) {
-    const modelsById = new Map(
-      models.map((model) => [model.identifier, model]),
-    );
-    candidates = pinnedModelIds
-      .map((id) => modelsById.get(id))
-      .filter(isDefined);
-  }
-  if (candidates.length === 0) {
-    return undefined;
-  }
-  const currentIndex = candidates.findIndex(
-    (model) => model.identifier === currentIdentifier,
-  );
-  return candidates[(currentIndex + 1) % candidates.length];
+    let candidates = models;
+    if (pinnedModelIds) {
+        const modelsById = new Map(models.map((model) => [model.identifier, model]));
+        candidates = pinnedModelIds.map((id) => modelsById.get(id)).filter(isDefined);
+    }
+    if (candidates.length === 0) {
+        return undefined;
+    }
+    const currentIndex = candidates.findIndex((model) => model.identifier === currentIdentifier);
+    return candidates[(currentIndex + 1) % candidates.length];
 }
 
 /**
@@ -197,13 +171,11 @@ export function getNextModelInCycle(
  * `chatInputPart._getPersistedEmptyInputState`.
  */
 export function shouldDropAgnosticDraftModel(
-  draftModel: ILanguageModelChatMetadataAndIdentifier | undefined,
-  allModels: ILanguageModelChatMetadataAndIdentifier[],
-  sessionType: string | undefined,
+    draftModel: ILanguageModelChatMetadataAndIdentifier | undefined,
+    allModels: ILanguageModelChatMetadataAndIdentifier[],
+    sessionType: string | undefined
 ): boolean {
-  return (
-    !!draftModel && !isModelValidForSession(draftModel, allModels, sessionType)
-  );
+    return !!draftModel && !isModelValidForSession(draftModel, allModels, sessionType);
 }
 
 /**
@@ -215,15 +187,11 @@ export function shouldDropAgnosticDraftModel(
  * resource keeps its `untitled-` path until the session is started, so it stays accurate
  * regardless of load timing. Local sessions have no such marker and rely on `hasNoRequests`.
  */
-export function isNewConversation(
-  sessionResource: URI,
-  hasNoRequests: boolean,
-): boolean {
-  return (
-    hasNoRequests &&
-    (getChatSessionType(sessionResource) === localChatSessionType ||
-      isUntitledChatSession(sessionResource))
-  );
+export function isNewConversation(sessionResource: URI, hasNoRequests: boolean): boolean {
+    return (
+        hasNoRequests &&
+        (getChatSessionType(sessionResource) === localChatSessionType || isUntitledChatSession(sessionResource))
+    );
 }
 
 /**
@@ -233,11 +201,8 @@ export function isNewConversation(
  * an async load while the outgoing session type is still published, and a notice must not surface
  * in that window. Only a model seen to be request-free is unstarted.
  */
-export function isSessionStarted(
-  hasBoundModel: boolean,
-  hasRequests: boolean,
-): boolean {
-  return !hasBoundModel || hasRequests;
+export function isSessionStarted(hasBoundModel: boolean, hasRequests: boolean): boolean {
+    return !hasBoundModel || hasRequests;
 }
 
 /**
@@ -249,11 +214,11 @@ export function isSessionStarted(
  * startup-restored draft) keeps that model in-memory and is left alone.
  */
 export function shouldRestorePerTypeModelOnSessionSwitch(
-  isEmpty: boolean,
-  sessionOwnsPool: boolean,
-  hadIncomingModel: boolean,
+    isEmpty: boolean,
+    sessionOwnsPool: boolean,
+    hadIncomingModel: boolean
 ): boolean {
-  return isEmpty && sessionOwnsPool && !hadIncomingModel;
+    return isEmpty && sessionOwnsPool && !hadIncomingModel;
 }
 
 /**
@@ -261,19 +226,16 @@ export function shouldRestorePerTypeModelOnSessionSwitch(
  * name, so matching across them changes which account is billed; two copies of one key do match.
  */
 function isSameBillingIdentity(
-  a: ILanguageModelChatMetadataAndIdentifier,
-  b: ILanguageModelChatMetadataAndIdentifier,
+    a: ILanguageModelChatMetadataAndIdentifier,
+    b: ILanguageModelChatMetadataAndIdentifier
 ): boolean {
-  if (isByokModel(a.metadata) !== isByokModel(b.metadata)) {
-    return false;
-  }
-  if (!isByokModel(a.metadata)) {
-    return true;
-  }
-  return (
-    (a.metadata.byokModelIdentifier ?? a.identifier) ===
-    (b.metadata.byokModelIdentifier ?? b.identifier)
-  );
+    if (isByokModel(a.metadata) !== isByokModel(b.metadata)) {
+        return false;
+    }
+    if (!isByokModel(a.metadata)) {
+        return true;
+    }
+    return (a.metadata.byokModelIdentifier ?? a.identifier) === (b.metadata.byokModelIdentifier ?? b.identifier);
 }
 
 /**
@@ -284,32 +246,24 @@ function isSameBillingIdentity(
  * Candidates that would change which account is billed are never matches.
  */
 export function findBestMatchingModel(
-  previous: ILanguageModelChatMetadataAndIdentifier | undefined,
-  pool: readonly ILanguageModelChatMetadataAndIdentifier[],
+    previous: ILanguageModelChatMetadataAndIdentifier | undefined,
+    pool: readonly ILanguageModelChatMetadataAndIdentifier[]
 ): ILanguageModelChatMetadataAndIdentifier | undefined {
-  if (!previous || pool.length === 0) {
-    return undefined;
-  }
-  const candidates = pool.filter((m) => isSameBillingIdentity(previous, m));
-  if (candidates.length === 0) {
-    return undefined;
-  }
-  const id = previous.metadata.id?.trim().toLowerCase();
-  const family = previous.metadata.family?.trim().toLowerCase();
-  const name = previous.metadata.name?.trim().toLowerCase();
-  return (
-    (id
-      ? candidates.find((m) => m.metadata.id?.trim().toLowerCase() === id)
-      : undefined) ??
-    (family
-      ? candidates.find(
-          (m) => m.metadata.family?.trim().toLowerCase() === family,
-        )
-      : undefined) ??
-    (name
-      ? candidates.find((m) => m.metadata.name?.trim().toLowerCase() === name)
-      : undefined)
-  );
+    if (!previous || pool.length === 0) {
+        return undefined;
+    }
+    const candidates = pool.filter((m) => isSameBillingIdentity(previous, m));
+    if (candidates.length === 0) {
+        return undefined;
+    }
+    const id = previous.metadata.id?.trim().toLowerCase();
+    const family = previous.metadata.family?.trim().toLowerCase();
+    const name = previous.metadata.name?.trim().toLowerCase();
+    return (
+        (id ? candidates.find((m) => m.metadata.id?.trim().toLowerCase() === id) : undefined) ??
+        (family ? candidates.find((m) => m.metadata.family?.trim().toLowerCase() === family) : undefined) ??
+        (name ? candidates.find((m) => m.metadata.name?.trim().toLowerCase() === name) : undefined)
+    );
 }
 
 /**
@@ -318,16 +272,15 @@ export function findBestMatchingModel(
  * a shared family or name never matches, so the result can run in `model`'s place.
  */
 export function findSameModel(
-  model: ILanguageModelChatMetadataAndIdentifier,
-  pool: readonly ILanguageModelChatMetadataAndIdentifier[],
+    model: ILanguageModelChatMetadataAndIdentifier,
+    pool: readonly ILanguageModelChatMetadataAndIdentifier[]
 ): ILanguageModelChatMetadataAndIdentifier | undefined {
-  // For BYOK models the billing identity is the bridged key's model identifier.
-  return pool.find(
-    (candidate) =>
-      isSameBillingIdentity(model, candidate) &&
-      (isByokModel(model.metadata) ||
-        (!!model.metadata.id && candidate.metadata.id === model.metadata.id)),
-  );
+    // For BYOK models the billing identity is the bridged key's model identifier.
+    return pool.find(
+        (candidate) =>
+            isSameBillingIdentity(model, candidate) &&
+            (isByokModel(model.metadata) || (!!model.metadata.id && candidate.metadata.id === model.metadata.id))
+    );
 }
 
 /**
@@ -337,35 +290,35 @@ export function findSameModel(
  * Returns true if the model should be reset to default.
  */
 export function shouldResetModelToDefault(
-  currentModel: ILanguageModelChatMetadataAndIdentifier | undefined,
-  availableModels: ILanguageModelChatMetadataAndIdentifier[],
-  isModelSupportedHere: IsModelSupportedHere,
-  allModels: ILanguageModelChatMetadataAndIdentifier[],
-  sessionType: string | undefined,
+    currentModel: ILanguageModelChatMetadataAndIdentifier | undefined,
+    availableModels: ILanguageModelChatMetadataAndIdentifier[],
+    isModelSupportedHere: IsModelSupportedHere,
+    allModels: ILanguageModelChatMetadataAndIdentifier[],
+    sessionType: string | undefined
 ): boolean {
-  // Nothing selected yet is not a reason to reset: with an empty catalog there is nothing to
-  // reset *to*, and with a partly-published one the first model to arrive is an arbitrary
-  // stand-in. Waiting lets the intended model be applied when it appears.
-  if (!currentModel) {
+    // Nothing selected yet is not a reason to reset: with an empty catalog there is nothing to
+    // reset *to*, and with a partly-published one the first model to arrive is an arbitrary
+    // stand-in. Waiting lets the intended model be applied when it appears.
+    if (!currentModel) {
+        return false;
+    }
+
+    // Model is no longer in the available list
+    if (!availableModels.some((m) => m.identifier === currentModel.identifier)) {
+        return true;
+    }
+
+    // Model not usable on this surface (mode, or where it is shown)
+    if (!isModelSupportedHere(currentModel)) {
+        return true;
+    }
+
+    // Model not valid for current session
+    if (!isModelValidForSession(currentModel, allModels, sessionType)) {
+        return true;
+    }
+
     return false;
-  }
-
-  // Model is no longer in the available list
-  if (!availableModels.some((m) => m.identifier === currentModel.identifier)) {
-    return true;
-  }
-
-  // Model not usable on this surface (mode, or where it is shown)
-  if (!isModelSupportedHere(currentModel)) {
-    return true;
-  }
-
-  // Model not valid for current session
-  if (!isModelValidForSession(currentModel, allModels, sessionType)) {
-    return true;
-  }
-
-  return false;
 }
 
 /**
@@ -383,28 +336,28 @@ export function shouldResetModelToDefault(
  *   omitted, only session-pool membership is validated.
  */
 export function resolveModelFromSyncState(
-  stateModel: ILanguageModelChatMetadataAndIdentifier,
-  currentModel: ILanguageModelChatMetadataAndIdentifier | undefined,
-  allModels: ILanguageModelChatMetadataAndIdentifier[],
-  sessionType: string | undefined,
-  isModelSupportedHere?: IsModelSupportedHere,
-): { action: "keep" | "apply" | "default" } {
-  // Validate the state model belongs to this session's model pool first.
-  if (!isModelValidForSession(stateModel, allModels, sessionType)) {
-    return { action: "default" };
-  }
+    stateModel: ILanguageModelChatMetadataAndIdentifier,
+    currentModel: ILanguageModelChatMetadataAndIdentifier | undefined,
+    allModels: ILanguageModelChatMetadataAndIdentifier[],
+    sessionType: string | undefined,
+    isModelSupportedHere?: IsModelSupportedHere
+): { action: 'keep' | 'apply' | 'default' } {
+    // Validate the state model belongs to this session's model pool first.
+    if (!isModelValidForSession(stateModel, allModels, sessionType)) {
+        return { action: 'default' };
+    }
 
-  // Already the same model and valid for the new pool — nothing to do
-  if (currentModel && currentModel.identifier === stateModel.identifier) {
-    return { action: "keep" };
-  }
+    // Already the same model and valid for the new pool — nothing to do
+    if (currentModel && currentModel.identifier === stateModel.identifier) {
+        return { action: 'keep' };
+    }
 
-  // When the surface can say, also validate that it can run the model at all
-  if (isModelSupportedHere && !isModelSupportedHere(stateModel)) {
-    return { action: "default" };
-  }
+    // When the surface can say, also validate that it can run the model at all
+    if (isModelSupportedHere && !isModelSupportedHere(stateModel)) {
+        return { action: 'default' };
+    }
 
-  return { action: "apply" };
+    return { action: 'apply' };
 }
 
 /**
@@ -421,40 +374,38 @@ export function resolveModelFromSyncState(
  *   avoid flickering the picker to empty.
  */
 export function mergeModelsWithCache(
-  liveModels: ILanguageModelChatMetadataAndIdentifier[],
-  cachedModels: ILanguageModelChatMetadataAndIdentifier[],
-  contributedVendors: Set<string>,
-  resolvedVendors?: ReadonlySet<string>,
+    liveModels: ILanguageModelChatMetadataAndIdentifier[],
+    cachedModels: ILanguageModelChatMetadataAndIdentifier[],
+    contributedVendors: Set<string>,
+    resolvedVendors?: ReadonlySet<string>
 ): ILanguageModelChatMetadataAndIdentifier[] {
-  if (contributedVendors.size === 0 && liveModels.length === 0) {
-    return cachedModels;
-  }
-  const liveVendors = new Set(liveModels.map((m) => m.metadata.vendor));
-  const ownLiveVendors = new Set(
-    liveModels.filter((m) => isOwnModel(m)).map((m) => m.metadata.vendor),
-  );
-  const usableCached = cachedModels.filter((m) => {
-    const vendor = m.metadata.vendor;
-    if (!contributedVendors.has(vendor) || ownLiveVendors.has(vendor)) {
-      return false;
+    if (contributedVendors.size === 0 && liveModels.length === 0) {
+        return cachedModels;
     }
-    // Only bridged copies so far, so the vendor has not finished publishing. Its own models are
-    // kept; the bridged ones are already live, so a removed key must not come back from cache.
-    if (liveVendors.has(vendor) && isAgentHostTarget(vendor)) {
-      return isOwnModel(m);
-    }
-    if (
-      isLanguageModelVendorAbsenceConclusive(
-        vendor,
-        liveVendors.has(vendor),
-        resolvedVendors?.has(vendor) ?? false,
-      )
-    ) {
-      return false;
-    }
-    return true;
-  });
-  return [...liveModels, ...usableCached];
+    const liveVendors = new Set(liveModels.map((m) => m.metadata.vendor));
+    const ownLiveVendors = new Set(liveModels.filter((m) => isOwnModel(m)).map((m) => m.metadata.vendor));
+    const usableCached = cachedModels.filter((m) => {
+        const vendor = m.metadata.vendor;
+        if (!contributedVendors.has(vendor) || ownLiveVendors.has(vendor)) {
+            return false;
+        }
+        // Only bridged copies so far, so the vendor has not finished publishing. Its own models are
+        // kept; the bridged ones are already live, so a removed key must not come back from cache.
+        if (liveVendors.has(vendor) && isAgentHostTarget(vendor)) {
+            return isOwnModel(m);
+        }
+        if (
+            isLanguageModelVendorAbsenceConclusive(
+                vendor,
+                liveVendors.has(vendor),
+                resolvedVendors?.has(vendor) ?? false
+            )
+        ) {
+            return false;
+        }
+        return true;
+    });
+    return [...liveModels, ...usableCached];
 }
 
 /**
@@ -465,13 +416,13 @@ export function mergeModelsWithCache(
  * is no longer in the available models list).
  */
 export function shouldResetOnModelListChange(
-  currentModelId: string | undefined,
-  availableModels: ILanguageModelChatMetadataAndIdentifier[],
+    currentModelId: string | undefined,
+    availableModels: ILanguageModelChatMetadataAndIdentifier[]
 ): boolean {
-  if (!currentModelId) {
-    return true;
-  }
-  return !availableModels.some((m) => m.identifier === currentModelId);
+    if (!currentModelId) {
+        return true;
+    }
+    return !availableModels.some((m) => m.identifier === currentModelId);
 }
 
 /**
@@ -482,9 +433,6 @@ export function shouldResetOnModelListChange(
  *
  * `edited` is `undefined` when no inline edit is in flight, in which case the composer is correct.
  */
-export function resolveEditedRequestSelection<T>(
-  edited: T | undefined,
-  composer: T,
-): T {
-  return edited ?? composer;
+export function resolveEditedRequestSelection<T>(edited: T | undefined, composer: T): T {
+    return edited ?? composer;
 }

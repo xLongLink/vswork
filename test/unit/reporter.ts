@@ -3,54 +3,55 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-const mocha = require("mocha");
-const FullJsonStreamReporter = require("./fullJsonStreamReporter.ts");
-const path = require("path");
+import { createRequire } from 'node:module';
+import path from 'node:path';
 
-function parseReporterOption(value: string) {
-  const r = /^([^=]+)=(.*)$/.exec(value);
-  return r ? { [r[1]]: r[2] } : {};
+import FullJsonStreamReporter from './fullJsonStreamReporter.ts';
+
+const require = createRequire(import.meta.url);
+type Reporter = new (runner: NodeJS.EventEmitter, options: { reporterOptions: Record<string, string> }) => object;
+
+function loadReporter(name: string): Reporter {
+    const reporter: unknown = require(name);
+    if (!isReporter(reporter)) throw new TypeError(`Invalid reporter: ${name}`);
+    return reporter;
 }
 
-exports.importMochaReporter = (name: string) => {
-  if (name === "full-json-stream") {
-    return FullJsonStreamReporter;
-  }
+function isReporter(value: unknown): value is Reporter {
+    return typeof value === 'function';
+}
 
-  const reporterPath = path.join(
-    path.dirname(require.resolve("mocha")),
-    "lib",
-    "reporters",
-    name,
-  );
-  return require(reporterPath);
-};
+function parseReporterOption(value: string): [string, string][] {
+    const r = /^([^=]+)=(.*)$/.exec(value);
+    return r ? [[r[1], r[2]]] : [];
+}
 
-exports.applyReporter = (
-  runner: NodeJS.EventEmitter,
-  argv: { reporter: string; "reporter-options": string | string[] },
-) => {
-  let Reporter;
-  try {
-    Reporter = exports.importMochaReporter(argv.reporter);
-  } catch (err) {
-    try {
-      Reporter = require(argv.reporter);
-    } catch (err) {
-      Reporter =
-        process.platform === "win32"
-          ? mocha.reporters.List
-          : mocha.reporters.Spec;
-      console.warn(
-        `could not load reporter: ${argv.reporter}, using ${Reporter.name}`,
-      );
+export function importMochaReporter(name: string) {
+    if (name === 'full-json-stream') {
+        return FullJsonStreamReporter;
     }
-  }
 
-  const options = argv["reporter-options"];
-  const reporterOptions = Object.assign(
-    {},
-    ...[options].flat().map(parseReporterOption),
-  );
-  return new Reporter(runner, { reporterOptions });
-};
+    const reporterPath = path.join(path.dirname(require.resolve('mocha')), 'lib', 'reporters', name);
+    return loadReporter(reporterPath);
+}
+
+export function applyReporter(
+    runner: NodeJS.EventEmitter,
+    argv: { reporter: string; 'reporter-options': string | string[] }
+) {
+    let Reporter: Reporter;
+    try {
+        Reporter = importMochaReporter(argv.reporter);
+    } catch {
+        try {
+            Reporter = loadReporter(argv.reporter);
+        } catch {
+            Reporter = importMochaReporter(process.platform === 'win32' ? 'list' : 'spec');
+            console.warn(`could not load reporter: ${argv.reporter}, using ${Reporter.name}`);
+        }
+    }
+
+    const options = argv['reporter-options'];
+    const reporterOptions = Object.fromEntries([options].flat().flatMap(parseReporterOption));
+    return new Reporter(runner, { reporterOptions });
+}

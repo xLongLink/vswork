@@ -3,401 +3,327 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { URI } from "@vswork/core/common/uri.js";
-import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
-import { TestDialogService } from "@vswork/platform/tests/dialogs/common/testDialogService.js";
-import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
-import { INotificationService } from "@vswork/platform/notification/common/notification.js";
-import { TestNotificationService } from "@vswork/platform/tests/notification/common/testNotificationService.js";
-import { IQuickInputService } from "@vswork/platform/quickinput/common/quickInput.js";
-import { IStorageService } from "@vswork/platform/storage/common/storage.js";
-import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
-import { NullTelemetryService } from "@vswork/platform/telemetry/common/telemetryUtils.js";
-import { MainThreadAuthentication } from "../../../src/api/browser/mainThreadAuthentication.js";
+import assert from 'assert';
+
+import { URI } from '@vswork/core/common/uri.js';
+import { upcastPartial } from '@vswork/core/tests/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { TestDialogService } from '@vswork/platform/tests/dialogs/common/testDialogService.js';
+import { TestInstantiationService } from '@vswork/platform/tests/instantiation/common/instantiationServiceMock.js';
+import { TestNotificationService } from '@vswork/platform/tests/notification/common/testNotificationService.js';
+import { TestSecretStorageService } from '@vswork/platform/tests/secrets/common/testSecretStorageService.js';
+
+import { MainThreadAuthentication } from '../../../src/api/browser/mainThreadAuthentication.js';
+import { ExtHostAuthenticationShape, ExtHostContext, MainContext } from '../../../src/api/common/extHost.protocol.js';
+import { IActivityService } from '../../../src/services/activity/common/activity.js';
 import {
-  ExtHostAuthenticationShape,
-  ExtHostContext,
-  MainContext,
-} from "../../../src/api/common/extHost.protocol.js";
-import { upcastPartial } from "@vswork/core/tests/common/mock.js";
-import { IActivityService } from "../../../src/services/activity/common/activity.js";
-import { AuthenticationService } from "../../../src/services/authentication/browser/authenticationService.js";
+    AuthenticationAccessService,
+    IAuthenticationAccessService
+} from '../../../src/services/authentication/browser/authenticationAccessService.js';
+import { AuthenticationExtensionsService } from '../../../src/services/authentication/browser/authenticationExtensionsService.js';
+import { AuthenticationService } from '../../../src/services/authentication/browser/authenticationService.js';
 import {
-  IAuthenticationExtensionsService,
-  IAuthenticationService,
-} from "../../../src/services/authentication/common/authentication.js";
-import { IExtensionService } from "../../../src/services/extensions/common/extensions.js";
-import { IRemoteAgentService } from "../../../src/services/remote/common/remoteAgentService.js";
-import { TestRPCProtocol } from "../common/testRPCProtocol.js";
+    IAccountUsage,
+    IAuthenticationUsageService
+} from '../../../src/services/authentication/browser/authenticationUsageService.js';
+import { DynamicAuthenticationProviderStorageService } from '../../../src/services/authentication/browser/dynamicAuthenticationProviderStorageService.js';
 import {
-  TestEnvironmentService,
-  TestHostService,
-  TestQuickInputService,
-  TestRemoteAgentService,
-} from "../../browser/workbenchTestServices.js";
+    IAuthenticationExtensionsService,
+    IAuthenticationService
+} from '../../../src/services/authentication/common/authentication.js';
+import { IDynamicAuthenticationProviderStorageService } from '../../../src/services/authentication/common/dynamicAuthenticationProviderStorage.js';
+import { IBrowserWorkbenchEnvironmentService } from '../../../src/services/environment/browser/environmentService.js';
+import { IExtensionService } from '../../../src/services/extensions/common/extensions.js';
+import { IHostService } from '../../../src/services/host/browser/host.js';
+import { IRemoteAgentService } from '../../../src/services/remote/common/remoteAgentService.js';
 import {
-  TestActivityService,
-  TestExtensionService,
-  TestProductService,
-  TestStorageService,
-} from "../../common/workbenchTestServices.js";
-import { IBrowserWorkbenchEnvironmentService } from "../../../src/services/environment/browser/environmentService.js";
-import { IProductService } from "@vswork/platform/product/common/productService.js";
+    IUserActivityService,
+    UserActivityService
+} from '../../../src/services/userActivity/common/userActivityService.js';
 import {
-  AuthenticationAccessService,
-  IAuthenticationAccessService,
-} from "../../../src/services/authentication/browser/authenticationAccessService.js";
+    TestEnvironmentService,
+    TestHostService,
+    TestQuickInputService,
+    TestRemoteAgentService
+} from '../../browser/workbenchTestServices.js';
 import {
-  IAccountUsage,
-  IAuthenticationUsageService,
-} from "../../../src/services/authentication/browser/authenticationUsageService.js";
-import { AuthenticationExtensionsService } from "../../../src/services/authentication/browser/authenticationExtensionsService.js";
-import {
-  ILogService,
-  NullLogService,
-} from "@vswork/platform/log/common/log.js";
-import { IHostService } from "../../../src/services/host/browser/host.js";
-import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
-import {
-  IUserActivityService,
-  UserActivityService,
-} from "../../../src/services/userActivity/common/userActivityService.js";
-import { ISecretStorageService } from "@vswork/platform/secrets/common/secrets.js";
-import { TestSecretStorageService } from "@vswork/platform/tests/secrets/common/testSecretStorageService.js";
-import { IDynamicAuthenticationProviderStorageService } from "../../../src/services/authentication/common/dynamicAuthenticationProviderStorage.js";
-import { DynamicAuthenticationProviderStorageService } from "../../../src/services/authentication/browser/dynamicAuthenticationProviderStorageService.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { ServiceCollection } from "@vswork/platform/instantiation/common/serviceCollection.js";
-import { SyncDescriptor } from "@vswork/platform/instantiation/common/descriptors.js";
+    TestActivityService,
+    TestExtensionService,
+    TestProductService,
+    TestStorageService
+} from '../../common/workbenchTestServices.js';
+import { TestRPCProtocol } from '../common/testRPCProtocol.js';
 
 class TestAuthUsageService implements IAuthenticationUsageService {
-  _serviceBrand: undefined;
-  initializeExtensionUsageCache(): Promise<void> {
-    return Promise.resolve();
-  }
-  extensionUsesAuth(extensionId: string): Promise<boolean> {
-    return Promise.resolve(false);
-  }
-  readAccountUsages(providerId: string, accountName: string): IAccountUsage[] {
-    return [];
-  }
-  removeAccountUsage(providerId: string, accountName: string): void {}
-  addAccountUsage(
-    providerId: string,
-    accountName: string,
-    scopes: ReadonlyArray<string>,
-    extensionId: string,
-    extensionName: string,
-  ): void {}
+    _serviceBrand: undefined;
+    initializeExtensionUsageCache(): Promise<void> {
+        return Promise.resolve();
+    }
+    extensionUsesAuth(_extensionId: string): Promise<boolean> {
+        return Promise.resolve(false);
+    }
+    readAccountUsages(_providerId: string, _accountName: string): IAccountUsage[] {
+        return [];
+    }
+    removeAccountUsage(_providerId: string, _accountName: string): void {}
+    addAccountUsage(
+        _providerId: string,
+        _accountName: string,
+        _scopes: ReadonlyArray<string>,
+        _extensionId: string,
+        _extensionName: string
+    ): void {}
 }
 
-suite("MainThreadAuthentication", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+suite('MainThreadAuthentication', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  let mainThreadAuthentication: MainThreadAuthentication;
-  let instantiationService: TestInstantiationService;
-  let rpcProtocol: TestRPCProtocol;
+    let mainThreadAuthentication: MainThreadAuthentication;
+    let instantiationService: TestInstantiationService;
+    let rpcProtocol: TestRPCProtocol;
 
-  setup(async () => {
-    // services
-    const services = new ServiceCollection();
-    services.set(ILogService, new SyncDescriptor(NullLogService));
-    services.set(
-      IDialogService,
-      new SyncDescriptor(TestDialogService, [{ confirmed: true }]),
-    );
-    services.set(IStorageService, new SyncDescriptor(TestStorageService));
-    services.set(
-      ISecretStorageService,
-      new SyncDescriptor(TestSecretStorageService),
-    );
-    services.set(
-      IDynamicAuthenticationProviderStorageService,
-      new SyncDescriptor(DynamicAuthenticationProviderStorageService),
-    );
-    services.set(IQuickInputService, new SyncDescriptor(TestQuickInputService));
-    services.set(IExtensionService, new SyncDescriptor(TestExtensionService));
-    services.set(IActivityService, new SyncDescriptor(TestActivityService));
-    services.set(
-      IRemoteAgentService,
-      new SyncDescriptor(TestRemoteAgentService),
-    );
-    services.set(
-      INotificationService,
-      new SyncDescriptor(TestNotificationService),
-    );
-    services.set(IHostService, new SyncDescriptor(TestHostService));
-    services.set(IUserActivityService, new SyncDescriptor(UserActivityService));
-    services.set(
-      IAuthenticationAccessService,
-      new SyncDescriptor(AuthenticationAccessService),
-    );
-    services.set(
-      IAuthenticationService,
-      new SyncDescriptor(AuthenticationService),
-    );
-    services.set(
-      IAuthenticationUsageService,
-      new SyncDescriptor(TestAuthUsageService),
-    );
-    services.set(
-      IAuthenticationExtensionsService,
-      new SyncDescriptor(AuthenticationExtensionsService),
-    );
-    instantiationService = disposables.add(
-      new TestInstantiationService(services, undefined, undefined, true),
-    );
+    setup(() => {
+        // services
+        const services = new ServiceCollection();
+        services.set(ILogService, new SyncDescriptor(NullLogService));
+        services.set(IDialogService, new SyncDescriptor(TestDialogService, [{ confirmed: true }]));
+        services.set(IStorageService, new SyncDescriptor(TestStorageService));
+        services.set(ISecretStorageService, new SyncDescriptor(TestSecretStorageService));
+        services.set(
+            IDynamicAuthenticationProviderStorageService,
+            new SyncDescriptor(DynamicAuthenticationProviderStorageService)
+        );
+        services.set(IQuickInputService, new SyncDescriptor(TestQuickInputService));
+        services.set(IExtensionService, new SyncDescriptor(TestExtensionService));
+        services.set(IActivityService, new SyncDescriptor(TestActivityService));
+        services.set(IRemoteAgentService, new SyncDescriptor(TestRemoteAgentService));
+        services.set(INotificationService, new SyncDescriptor(TestNotificationService));
+        services.set(IHostService, new SyncDescriptor(TestHostService));
+        services.set(IUserActivityService, new SyncDescriptor(UserActivityService));
+        services.set(IAuthenticationAccessService, new SyncDescriptor(AuthenticationAccessService));
+        services.set(IAuthenticationService, new SyncDescriptor(AuthenticationService));
+        services.set(IAuthenticationUsageService, new SyncDescriptor(TestAuthUsageService));
+        services.set(IAuthenticationExtensionsService, new SyncDescriptor(AuthenticationExtensionsService));
+        instantiationService = disposables.add(new TestInstantiationService(services, undefined, undefined, true));
 
-    // stubs
-    instantiationService.stub(IOpenerService, {} as Partial<IOpenerService>);
-    instantiationService.stub(ITelemetryService, NullTelemetryService);
-    instantiationService.stub(
-      IBrowserWorkbenchEnvironmentService,
-      TestEnvironmentService,
-    );
-    instantiationService.stub(IProductService, TestProductService);
+        // stubs
+        instantiationService.stub(IOpenerService, {} as Partial<IOpenerService>);
+        instantiationService.stub(ITelemetryService, NullTelemetryService);
+        instantiationService.stub(IBrowserWorkbenchEnvironmentService, TestEnvironmentService);
+        instantiationService.stub(IProductService, TestProductService);
 
-    rpcProtocol = disposables.add(new TestRPCProtocol());
-    mainThreadAuthentication = disposables.add(
-      instantiationService.createInstance(
-        MainThreadAuthentication,
-        rpcProtocol,
-      ),
-    );
-    rpcProtocol.set(
-      MainContext.MainThreadAuthentication,
-      mainThreadAuthentication,
-    );
-  });
-
-  test("provider registration completes without errors", async () => {
-    // Test basic registration - this should complete without throwing
-    await mainThreadAuthentication.$registerAuthenticationProvider({
-      id: "test-provider",
-      label: "Test Provider",
-      supportsMultipleAccounts: false,
+        rpcProtocol = disposables.add(new TestRPCProtocol());
+        mainThreadAuthentication = disposables.add(
+            instantiationService.createInstance(MainThreadAuthentication, rpcProtocol)
+        );
+        rpcProtocol.set(MainContext.MainThreadAuthentication, mainThreadAuthentication);
     });
 
-    // Test unregistration - this should also complete without throwing
-    await mainThreadAuthentication.$unregisterAuthenticationProvider(
-      "test-provider",
-    );
+    test('provider registration completes without errors', async () => {
+        // Test basic registration - this should complete without throwing
+        await mainThreadAuthentication.$registerAuthenticationProvider({
+            id: 'test-provider',
+            label: 'Test Provider',
+            supportsMultipleAccounts: false
+        });
 
-    // Success if we reach here without timeout
-    assert.ok(true, "Registration and unregistration completed successfully");
-  });
+        // Test unregistration - this should also complete without throwing
+        await mainThreadAuthentication.$unregisterAuthenticationProvider('test-provider');
 
-  test("uses an explicit dynamic provider ID for registration and persisted tokens", async () => {
-    const authorizationServer = URI.parse("https://auth.example.com");
-    const resource = { resource: "https://resource.example.com/mcp" };
-    const providerId =
-      "https://auth.example.com/ https://resource.example.com/mcp client:configured-client";
-    const tokens = [
-      { access_token: "stored-token", token_type: "Bearer", created_at: 0 },
-    ];
-    const registrations: Parameters<
-      ExtHostAuthenticationShape["$registerDynamicAuthProvider"]
-    >[] = [];
-    rpcProtocol.set(
-      ExtHostContext.ExtHostAuthentication,
-      upcastPartial<ExtHostAuthenticationShape>({
-        $registerDynamicAuthProvider: async (...args) => {
-          registrations.push(args);
-          const id = args[6] ?? "unexpected-legacy-id";
-          await mainThreadAuthentication.$registerAuthenticationProvider({
-            id,
-            label: "Test",
-            supportsMultipleAccounts: false,
-          });
-          return id;
-        },
-        $onDidChangeDynamicAuthProviderTokens: async () => {},
-      }),
-    );
-    const storage = instantiationService.get(
-      IDynamicAuthenticationProviderStorageService,
-    );
-    await storage.storeClientRegistration(
-      providerId,
-      authorizationServer.toString(true),
-      "configured-client",
-      "configured-secret",
-    );
-    await storage.setSessionsForDynamicAuthProvider(
-      providerId,
-      "configured-client",
-      tokens,
-    );
-    const metadata = {
-      issuer: authorizationServer.toString(true),
-      response_types_supported: ["code"],
-    };
+        // Success if we reach here without timeout
+        assert.ok(true, 'Registration and unregistration completed successfully');
+    });
 
-    const provider = await instantiationService
-      .get(IAuthenticationService)
-      .createDynamicAuthenticationProvider(
-        authorizationServer,
-        metadata,
-        resource,
-        undefined,
-        undefined,
-        providerId,
-      );
-    await mainThreadAuthentication.$unregisterAuthenticationProvider(
-      providerId,
-    );
-    await rpcProtocol.sync();
-
-    assert.deepStrictEqual(
-      { providerId: provider?.id, registrations },
-      {
-        providerId,
-        registrations: [
-          [
-            authorizationServer.toJSON(),
-            metadata,
-            resource,
-            "configured-client",
-            "configured-secret",
-            tokens,
+    test('uses an explicit dynamic provider ID for registration and persisted tokens', async () => {
+        const authorizationServer = URI.parse('https://auth.example.com');
+        const resource = { resource: 'https://resource.example.com/mcp' };
+        const providerId = 'https://auth.example.com/ https://resource.example.com/mcp client:configured-client';
+        const tokens = [{ access_token: 'stored-token', token_type: 'Bearer', created_at: 0 }];
+        const registrations: Parameters<ExtHostAuthenticationShape['$registerDynamicAuthProvider']>[] = [];
+        rpcProtocol.set(
+            ExtHostContext.ExtHostAuthentication,
+            upcastPartial<ExtHostAuthenticationShape>({
+                $registerDynamicAuthProvider: async (...args) => {
+                    registrations.push(args);
+                    const id = args[6] ?? 'unexpected-legacy-id';
+                    await mainThreadAuthentication.$registerAuthenticationProvider({
+                        id,
+                        label: 'Test',
+                        supportsMultipleAccounts: false
+                    });
+                    return id;
+                },
+                $onDidChangeDynamicAuthProviderTokens: async () => {}
+            })
+        );
+        const storage = instantiationService.get(IDynamicAuthenticationProviderStorageService);
+        await storage.storeClientRegistration(
             providerId,
-          ],
-        ],
-      },
-    );
-  });
+            authorizationServer.toString(true),
+            'configured-client',
+            'configured-secret'
+        );
+        await storage.setSessionsForDynamicAuthProvider(providerId, 'configured-client', tokens);
+        const metadata = { issuer: authorizationServer.toString(true), response_types_supported: ['code'] };
 
-  test("event suppression during explicit unregistration", async () => {
-    let unregisterEventFired = false;
-    let eventProviderId: string | undefined;
+        const provider = await instantiationService
+            .get(IAuthenticationService)
+            .createDynamicAuthenticationProvider(
+                authorizationServer,
+                metadata,
+                resource,
+                undefined,
+                undefined,
+                providerId
+            );
+        await mainThreadAuthentication.$unregisterAuthenticationProvider(providerId);
+        await rpcProtocol.sync();
 
-    // Mock the ext host to capture unregister events
-    const mockExtHost = {
-      $onDidUnregisterAuthenticationProvider: (id: string) => {
-        unregisterEventFired = true;
-        eventProviderId = id;
-        return Promise.resolve();
-      },
-      $getSessions: () => Promise.resolve([]),
-      $createSession: () => Promise.resolve({} as any),
-      $removeSession: () => Promise.resolve(),
-      $onDidChangeAuthenticationSessions: () => Promise.resolve(),
-      $registerDynamicAuthProvider: () => Promise.resolve("test"),
-      $registerXaaAuthProvider: () => Promise.resolve("test"),
-      $onDidChangeDynamicAuthProviderTokens: () => Promise.resolve(),
-      $getSessionsFromChallenges: () => Promise.resolve([]),
-      $createSessionFromChallenges: () => Promise.resolve({} as any),
-    };
-    rpcProtocol.set(ExtHostContext.ExtHostAuthentication, mockExtHost);
-
-    // Register a provider
-    await mainThreadAuthentication.$registerAuthenticationProvider({
-      id: "test-suppress",
-      label: "Test Suppress",
-      supportsMultipleAccounts: false,
+        assert.deepStrictEqual(
+            { providerId: provider?.id, registrations },
+            {
+                providerId,
+                registrations: [
+                    [
+                        authorizationServer.toJSON(),
+                        metadata,
+                        resource,
+                        'configured-client',
+                        'configured-secret',
+                        tokens,
+                        providerId
+                    ]
+                ]
+            }
+        );
     });
 
-    // Reset the flag
-    unregisterEventFired = false;
-    eventProviderId = undefined;
+    test('event suppression during explicit unregistration', async () => {
+        let unregisterEventFired: boolean;
+        let eventProviderId: string | undefined;
 
-    // Unregister the provider - this should NOT fire the event due to suppression
-    await mainThreadAuthentication.$unregisterAuthenticationProvider(
-      "test-suppress",
-    );
+        // Mock the ext host to capture unregister events
+        const mockExtHost = {
+            $onDidUnregisterAuthenticationProvider: (id: string) => {
+                unregisterEventFired = true;
+                eventProviderId = id;
+                return Promise.resolve();
+            },
+            $getSessions: () => Promise.resolve([]),
+            $createSession: () =>
+                Promise.resolve({
+                    id: 'test',
+                    account: { id: 'test', label: 'Test' },
+                    scopes: [],
+                    accessToken: 'test'
+                }),
+            $removeSession: () => Promise.resolve(),
+            $onDidChangeAuthenticationSessions: () => Promise.resolve(),
+            $registerDynamicAuthProvider: () => Promise.resolve('test'),
+            $registerXaaAuthProvider: () => Promise.resolve('test'),
+            $onDidChangeDynamicAuthProviderTokens: () => Promise.resolve(),
+            $getSessionsFromChallenges: () => Promise.resolve([]),
+            $createSessionFromChallenges: () =>
+                Promise.resolve({ id: 'test', account: { id: 'test', label: 'Test' }, scopes: [], accessToken: 'test' })
+        };
+        rpcProtocol.set(ExtHostContext.ExtHostAuthentication, mockExtHost);
 
-    // Verify the event was suppressed
-    assert.strictEqual(
-      unregisterEventFired,
-      false,
-      "Unregister event should be suppressed during explicit unregistration",
-    );
-    assert.strictEqual(
-      eventProviderId,
-      undefined,
-      "No provider ID should be captured from suppressed event",
-    );
-  });
+        // Register a provider
+        await mainThreadAuthentication.$registerAuthenticationProvider({
+            id: 'test-suppress',
+            label: 'Test Suppress',
+            supportsMultipleAccounts: false
+        });
 
-  test("concurrent provider registrations complete without errors", async () => {
-    // Register multiple providers simultaneously
-    const registrationPromises = [
-      mainThreadAuthentication.$registerAuthenticationProvider({
-        id: "concurrent-1",
-        label: "Concurrent 1",
-        supportsMultipleAccounts: false,
-      }),
-      mainThreadAuthentication.$registerAuthenticationProvider({
-        id: "concurrent-2",
-        label: "Concurrent 2",
-        supportsMultipleAccounts: false,
-      }),
-      mainThreadAuthentication.$registerAuthenticationProvider({
-        id: "concurrent-3",
-        label: "Concurrent 3",
-        supportsMultipleAccounts: false,
-      }),
-    ];
+        // Reset the flag
+        unregisterEventFired = false;
+        eventProviderId = undefined;
 
-    await Promise.all(registrationPromises);
+        // Unregister the provider - this should NOT fire the event due to suppression
+        await mainThreadAuthentication.$unregisterAuthenticationProvider('test-suppress');
 
-    // Unregister all providers
-    const unregistrationPromises = [
-      mainThreadAuthentication.$unregisterAuthenticationProvider(
-        "concurrent-1",
-      ),
-      mainThreadAuthentication.$unregisterAuthenticationProvider(
-        "concurrent-2",
-      ),
-      mainThreadAuthentication.$unregisterAuthenticationProvider(
-        "concurrent-3",
-      ),
-    ];
-
-    await Promise.all(unregistrationPromises);
-
-    // Success if we reach here without timeout
-    assert.ok(
-      true,
-      "Concurrent registrations and unregistrations completed successfully",
-    );
-  });
-
-  test("never lets an extension send workbench-only session options to a provider", async () => {
-    const received: unknown[] = [];
-    rpcProtocol.set(
-      ExtHostContext.ExtHostAuthentication,
-      upcastPartial<ExtHostAuthenticationShape>({
-        $getSessions: (_id, _scopes, options) => {
-          received.push(options);
-          return Promise.resolve([]);
-        },
-      }),
-    );
-    await mainThreadAuthentication.$registerAuthenticationProvider({
-      id: "test-reserved",
-      label: "Test Reserved",
-      supportsMultipleAccounts: false,
+        // Verify the event was suppressed
+        assert.strictEqual(
+            unregisterEventFired,
+            false,
+            'Unregister event should be suppressed during explicit unregistration'
+        );
+        assert.strictEqual(eventProviderId, undefined, 'No provider ID should be captured from suppressed event');
     });
 
-    await mainThreadAuthentication.$getSession(
-      "test-reserved",
-      ["scope"],
-      "publisher.extension",
-      "Extension",
-      {
-        silent: true,
-        clientId: "client",
-        _workbenchIncludeUnapprovedAccounts: true,
-        _workbenchEntraExchangeProbe: { subjectTokens: ["token"] },
-      },
-    );
-    await mainThreadAuthentication.$unregisterAuthenticationProvider(
-      "test-reserved",
-    );
+    test('concurrent provider registrations complete without errors', async () => {
+        // Register multiple providers simultaneously
+        const registrationPromises = [
+            mainThreadAuthentication.$registerAuthenticationProvider({
+                id: 'concurrent-1',
+                label: 'Concurrent 1',
+                supportsMultipleAccounts: false
+            }),
+            mainThreadAuthentication.$registerAuthenticationProvider({
+                id: 'concurrent-2',
+                label: 'Concurrent 2',
+                supportsMultipleAccounts: false
+            }),
+            mainThreadAuthentication.$registerAuthenticationProvider({
+                id: 'concurrent-3',
+                label: 'Concurrent 3',
+                supportsMultipleAccounts: false
+            })
+        ];
 
-    // Undefined options do not survive the trip to the extension host.
-    assert.deepStrictEqual(received, [{ clientId: "client", silent: true }]);
-  });
+        await Promise.all(registrationPromises);
+
+        // Unregister all providers
+        const unregistrationPromises = [
+            mainThreadAuthentication.$unregisterAuthenticationProvider('concurrent-1'),
+            mainThreadAuthentication.$unregisterAuthenticationProvider('concurrent-2'),
+            mainThreadAuthentication.$unregisterAuthenticationProvider('concurrent-3')
+        ];
+
+        await Promise.all(unregistrationPromises);
+
+        // Success if we reach here without timeout
+        assert.ok(true, 'Concurrent registrations and unregistrations completed successfully');
+    });
+
+    test('never lets an extension send workbench-only session options to a provider', async () => {
+        const received: unknown[] = [];
+        rpcProtocol.set(
+            ExtHostContext.ExtHostAuthentication,
+            upcastPartial<ExtHostAuthenticationShape>({
+                $getSessions: (_id, _scopes, options) => {
+                    received.push(options);
+                    return Promise.resolve([]);
+                }
+            })
+        );
+        await mainThreadAuthentication.$registerAuthenticationProvider({
+            id: 'test-reserved',
+            label: 'Test Reserved',
+            supportsMultipleAccounts: false
+        });
+
+        await mainThreadAuthentication.$getSession('test-reserved', ['scope'], 'publisher.extension', 'Extension', {
+            silent: true,
+            clientId: 'client',
+            _workbenchIncludeUnapprovedAccounts: true,
+            _workbenchEntraExchangeProbe: { subjectTokens: ['token'] }
+        });
+        await mainThreadAuthentication.$unregisterAuthenticationProvider('test-reserved');
+
+        // Undefined options do not survive the trip to the extension host.
+        assert.deepStrictEqual(received, [{ clientId: 'client', silent: true }]);
+    });
 });

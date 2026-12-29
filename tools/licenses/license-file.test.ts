@@ -16,107 +16,69 @@
  *    4. Names that aren't license files.
  *--------------------------------------------------------------------------------------------*/
 
-import { pickLicenseFileName } from "./scan-licenses.ts";
+import { pickLicenseFileName } from './scan-licenses.ts';
 
 let passed = 0;
 let failed = 0;
 
 function check(name: string, cond: boolean): void {
-  if (cond) {
-    passed++;
-    console.log(`  ok   ${name}`);
-  } else {
-    failed++;
-    console.error(`  FAIL ${name}`);
-  }
+    if (cond) {
+        passed++;
+        console.log(`  ok   ${name}`);
+    } else {
+        failed++;
+        console.error(`  FAIL ${name}`);
+    }
 }
 
 // -- 1. plain names -------------------------------------------------------------
-console.log("plain names:");
-check(
-  "LICENSE",
-  pickLicenseFileName(["index.js", "LICENSE", "package.json"]) === "LICENSE",
-);
-check(
-  "license.md",
-  pickLicenseFileName(["license.md", "package.json"]) === "license.md",
-);
-check("LICENSE.txt", pickLicenseFileName(["LICENSE.txt"]) === "LICENSE.txt");
-check("LICENCE", pickLicenseFileName(["LICENCE"]) === "LICENCE");
-check(
-  "plain LICENSE wins over LICENSE-MIT",
-  pickLicenseFileName(["LICENSE-MIT", "LICENSE"]) === "LICENSE",
-);
+console.log('plain names:');
+check('LICENSE', pickLicenseFileName(['index.js', 'LICENSE', 'package.json']) === 'LICENSE');
+check('license.md', pickLicenseFileName(['license.md', 'package.json']) === 'license.md');
+check('LICENSE.txt', pickLicenseFileName(['LICENSE.txt']) === 'LICENSE.txt');
+check('LICENCE', pickLicenseFileName(['LICENCE']) === 'LICENCE');
+check('plain LICENSE wins over LICENSE-MIT', pickLicenseFileName(['LICENSE-MIT', 'LICENSE']) === 'LICENSE');
 
 // -- 2. LICENSE-<name> ----------------------------------------------------------
-console.log("LICENSE-<name>:");
+console.log('LICENSE-<name>:');
 check(
-  "LICENSE-MIT.txt (punycode)",
-  pickLicenseFileName(["LICENSE-MIT.txt", "package.json", "punycode.js"]) ===
-    "LICENSE-MIT.txt",
+    'LICENSE-MIT.txt (punycode)',
+    pickLicenseFileName(['LICENSE-MIT.txt', 'package.json', 'punycode.js']) === 'LICENSE-MIT.txt'
 );
-check(
-  "LICENSE-MIT (ignore)",
-  pickLicenseFileName(["LICENSE-MIT", "index.js", "package.json"]) ===
-    "LICENSE-MIT",
-);
-check(
-  "license-mit (lower case)",
-  pickLicenseFileName(["license-mit"]) === "license-mit",
-);
-check(
-  "LICENSE-APACHE-2.0",
-  pickLicenseFileName(["LICENSE-APACHE-2.0"]) === "LICENSE-APACHE-2.0",
-);
-check(
-  "LICENSE-MPL-2.0.md",
-  pickLicenseFileName(["LICENSE-MPL-2.0.md"]) === "LICENSE-MPL-2.0.md",
-);
-check("LICENCE-MIT", pickLicenseFileName(["LICENCE-MIT"]) === "LICENCE-MIT");
+check('LICENSE-MIT (ignore)', pickLicenseFileName(['LICENSE-MIT', 'index.js', 'package.json']) === 'LICENSE-MIT');
+check('license-mit (lower case)', pickLicenseFileName(['license-mit']) === 'license-mit');
+check('LICENSE-APACHE-2.0', pickLicenseFileName(['LICENSE-APACHE-2.0']) === 'LICENSE-APACHE-2.0');
+check('LICENSE-MPL-2.0.md', pickLicenseFileName(['LICENSE-MPL-2.0.md']) === 'LICENSE-MPL-2.0.md');
+check('LICENCE-MIT', pickLicenseFileName(['LICENCE-MIT']) === 'LICENCE-MIT');
 
 // -- 3. several LICENSE-<name> files ---------------------------------------------
-console.log("several LICENSE-<name> files:");
+console.log('several LICENSE-<name> files:');
 check(
-  "MIT preferred (type-fest: license-cc0, license-mit)",
-  pickLicenseFileName(["license-cc0", "license-mit"]) === "license-mit",
+    'MIT preferred (type-fest: license-cc0, license-mit)',
+    pickLicenseFileName(['license-cc0', 'license-mit']) === 'license-mit'
 );
 check(
-  "MIT preferred (LICENSE-MIT.txt after LICENSE-APACHE)",
-  pickLicenseFileName(["LICENSE-APACHE", "LICENSE-MIT.txt"]) ===
-    "LICENSE-MIT.txt",
+    'MIT preferred (LICENSE-MIT.txt after LICENSE-APACHE)',
+    pickLicenseFileName(['LICENSE-APACHE', 'LICENSE-MIT.txt']) === 'LICENSE-MIT.txt'
 );
 check(
-  "no MIT: first in case-insensitive order, independent of listing order",
-  pickLicenseFileName(["license-zlib", "LICENSE-APACHE"]) ===
-    "LICENSE-APACHE" &&
-    pickLicenseFileName(["LICENSE-APACHE", "license-zlib"]) ===
-      "LICENSE-APACHE",
+    'no MIT: first in case-insensitive order, independent of listing order',
+    pickLicenseFileName(['license-zlib', 'LICENSE-APACHE']) === 'LICENSE-APACHE' &&
+        pickLicenseFileName(['LICENSE-APACHE', 'license-zlib']) === 'LICENSE-APACHE'
 );
 
 // -- 4. not license files ----------------------------------------------------------
-console.log("not license files:");
-check(
-  "no license file",
-  pickLicenseFileName(["index.js", "package.json", "README.md"]) === undefined,
-);
-check(
-  "license-checker.json",
-  pickLicenseFileName(["license-checker.json"]) === undefined,
-);
-check(
-  "license-header.js",
-  pickLicenseFileName(["license-header.js"]) === undefined,
-);
-check(
-  "licenses (folder name)",
-  pickLicenseFileName(["licenses"]) === undefined,
-);
-check("LICENSE- (no name)", pickLicenseFileName(["LICENSE-"]) === undefined);
-check("licensed.js", pickLicenseFileName(["licensed.js"]) === undefined);
+console.log('not license files:');
+check('no license file', pickLicenseFileName(['index.js', 'package.json', 'README.md']) === undefined);
+check('license-checker.json', pickLicenseFileName(['license-checker.json']) === undefined);
+check('license-header.js', pickLicenseFileName(['license-header.js']) === undefined);
+check('licenses (folder name)', pickLicenseFileName(['licenses']) === undefined);
+check('LICENSE- (no name)', pickLicenseFileName(['LICENSE-']) === undefined);
+check('licensed.js', pickLicenseFileName(['licensed.js']) === undefined);
 
 // -- summary ------------------------------------------------------------------
-console.log("");
+console.log('');
 console.log(`license-file unit checks: ${passed} passed, ${failed} failed`);
 if (failed > 0) {
-  process.exit(1);
+    process.exit(1);
 }

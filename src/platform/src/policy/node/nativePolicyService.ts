@@ -3,84 +3,68 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  AbstractPolicyService,
-  IPolicyService,
-  PolicyDefinition,
-  PolicyValue,
-} from "../common/policy.js";
-import { IStringDictionary } from "@vswork/core/common/collections.js";
-import { Throttler } from "@vswork/core/common/async.js";
-import type { PolicyUpdate, Watcher } from "@vscode/policy-watcher";
-import { MutableDisposable } from "@vswork/core/common/lifecycle.js";
-import { ILogService } from "../../log/common/log.js";
+import type { PolicyUpdate, Watcher } from '@vscode/policy-watcher';
+import { Throttler } from '@vswork/core/common/async.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { toError } from '@vswork/core/common/errors.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
 
-export class NativePolicyService
-  extends AbstractPolicyService
-  implements IPolicyService
-{
-  private throttler = this._register(new Throttler());
-  private readonly watcher = this._register(new MutableDisposable<Watcher>());
+import { ILogService } from '../../log/common/log.js';
+import { AbstractPolicyService, IPolicyService, PolicyDefinition, PolicyValue } from '../common/policy.js';
 
-  constructor(
-    @ILogService private readonly logService: ILogService,
-    private readonly productName: string,
-  ) {
-    super();
-  }
+export class NativePolicyService extends AbstractPolicyService implements IPolicyService {
+    private throttler = this._register(new Throttler());
+    private readonly watcher = this._register(new MutableDisposable<Watcher>());
 
-  protected async _updatePolicyDefinitions(
-    policyDefinitions: IStringDictionary<PolicyDefinition>,
-  ): Promise<void> {
-    this.logService.trace(
-      `NativePolicyService#_updatePolicyDefinitions - Found ${Object.keys(policyDefinitions).length} policy definitions`,
-    );
-
-    const { createWatcher } = await import("@vscode/policy-watcher");
-
-    await this.throttler.queue(
-      () =>
-        new Promise<void>((c, e) => {
-          try {
-            this.logService.trace(
-              `Creating watcher for productName ${this.productName}`,
-            );
-            this.watcher.value = createWatcher(
-              this.productName,
-              policyDefinitions,
-              (update) => {
-                this._onDidPolicyChange(update);
-                c();
-              },
-            );
-          } catch (err) {
-            this.logService.error(
-              `NativePolicyService#_updatePolicyDefinitions - Error creating watcher:`,
-              err,
-            );
-            e(err);
-          }
-        }),
-    );
-  }
-
-  private _onDidPolicyChange(
-    update: PolicyUpdate<IStringDictionary<PolicyDefinition>>,
-  ): void {
-    this.logService.trace(
-      `NativePolicyService#_onDidPolicyChange - Updated policy values: ${JSON.stringify(update)}`,
-    );
-
-    for (const key in update as Record<string, PolicyValue | undefined>) {
-      const value = update[key];
-
-      if (value === undefined) {
-        this.policies.delete(key);
-      } else {
-        this.policies.set(key, value);
-      }
+    constructor(
+        @ILogService private readonly logService: ILogService,
+        private readonly productName: string
+    ) {
+        super();
     }
 
-    this._onDidChange.fire(Object.keys(update));
-  }
+    protected async _updatePolicyDefinitions(policyDefinitions: IStringDictionary<PolicyDefinition>): Promise<void> {
+        this.logService.trace(
+            `NativePolicyService#_updatePolicyDefinitions - Found ${Object.keys(policyDefinitions).length} policy definitions`
+        );
+
+        const { createWatcher } = await import('@vscode/policy-watcher');
+
+        await this.throttler.queue(
+            () =>
+                new Promise<void>((c, e) => {
+                    try {
+                        this.logService.trace(`Creating watcher for productName ${this.productName}`);
+                        this.watcher.value = createWatcher(this.productName, policyDefinitions, (update) => {
+                            this._onDidPolicyChange(update);
+                            c();
+                        });
+                    } catch (err) {
+                        this.logService.error(
+                            `NativePolicyService#_updatePolicyDefinitions - Error creating watcher:`,
+                            err
+                        );
+                        e(toError(err));
+                    }
+                })
+        );
+    }
+
+    private _onDidPolicyChange(update: PolicyUpdate<IStringDictionary<PolicyDefinition>>): void {
+        this.logService.trace(
+            `NativePolicyService#_onDidPolicyChange - Updated policy values: ${JSON.stringify(update)}`
+        );
+
+        for (const key in update as Record<string, PolicyValue | undefined>) {
+            const value = update[key];
+
+            if (value === undefined) {
+                this.policies.delete(key);
+            } else {
+                this.policies.set(key, value);
+            }
+        }
+
+        this._onDidChange.fire(Object.keys(update));
+    }
 }

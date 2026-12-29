@@ -9,16 +9,17 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { getGitCommitDate } from '../lib/date.ts';
-import { watchBuild } from '../lib/watchBuild.ts';
 import { moduleRoots, runtimePath, workspaceDependencies } from './layout.ts';
 import {
     applyIncrementalClientChanges,
     clientFiles,
     copyFile,
+    emitBundleInput,
     getOutputRelativePath,
     mapWithConcurrency,
     MAX_CONCURRENT_FILE_OPERATIONS,
     transpileFiles,
+    watchClientSources,
     workspaceOutput
 } from './transpile.ts';
 
@@ -39,10 +40,11 @@ export async function buildComponents(
     components: string[],
     {
         outDir,
+        bundle = false,
         tests = false,
         repoRoot = process.cwd(),
         compile = false
-    }: { outDir?: string; tests?: boolean; repoRoot?: string; compile?: boolean } = {}
+    }: { outDir?: string; bundle?: boolean; tests?: boolean; repoRoot?: string; compile?: boolean } = {}
 ) {
     const root = path.join(repoRoot, 'src');
     const names = workspaceDependencies(root, components, tests);
@@ -52,7 +54,6 @@ export async function buildComponents(
         names,
         !!outDir
     );
-    const assembly = new Map<string, string>();
     function destination(source: string) {
         const dist = workspaceOutput(source);
         if (!dist) {
@@ -61,17 +62,12 @@ export async function buildComponents(
             }
             return path.resolve(repoRoot, outDir, runtimePath(source));
         }
-        const file = path.join(repoRoot, dist);
-        if (outDir) {
-            assembly.set(file, path.resolve(repoRoot, outDir, runtimePath(source)));
-        }
-        return file;
+        return path.join(repoRoot, dist);
     }
     const reused = new Set<string>();
     const rebuild = new Set(names);
     const stamps = [];
-    // Full client builds (including --force) always regenerate the whole tree.
-    if (!compile && components.length < moduleRoots.size) {
+    if (!compile) {
         const recipe =
             Bun.version +
             fingerprint(
@@ -90,21 +86,27 @@ export async function buildComponents(
             const stamp = path.join(repoRoot, '.build/components', `${name}.sha`);
             const input = recipe + fingerprint(files);
             if (
+                components.length < moduleRoots.size &&
                 existsSync(stamp) &&
                 existsSync(dist) &&
                 readFileSync(stamp, 'utf8') === input + distFingerprint(dist)
             ) {
                 rebuild.delete(name);
-                for (const file of files) {
-                    reused.add(file);
-                    if (outDir) destination(getOutputRelativePath(path.relative(root, file).replaceAll('\\', '/')));
-                }
+                for (const file of files) reused.add(file);
             } else if (files.length) {
                 stamps.push({ dist, stamp, input });
             }
         }
     }
     await Promise.all([...rebuild].map((name) => rm(path.join(root, name, 'dist'), { recursive: true, force: true })));
+    // Localization needs the linked TypeScript before Bun strips types and decorators.
+    if (!compile) {
+        await mapWithConcurrency(sources, MAX_CONCURRENT_FILE_OPERATIONS, async (file) => {
+            if (reused.has(file)) return;
+            const source = path.relative(root, file).replaceAll('\\', '/');
+            await emitBundleInput(repoRoot, source);
+        });
+    }
     await transpileFiles(
         root,
         destination,
@@ -119,12 +121,33 @@ export async function buildComponents(
             return copyFile(file, destination(getOutputRelativePath(source)), compile);
         }
     );
-    await mapWithConcurrency([...assembly], MAX_CONCURRENT_FILE_OPERATIONS, ([source, target]) =>
-        copyFile(source, target)
-    );
+    if (outDir) {
+        await mapWithConcurrency([...sources, ...resources], MAX_CONCURRENT_FILE_OPERATIONS, async (file) => {
+            const source = path.relative(root, file).replaceAll('\\', '/');
+            const entry = bundle ? source : getOutputRelativePath(source);
+            const output = workspaceOutput(entry);
+            if (output) await copyFile(path.join(repoRoot, output), path.resolve(repoRoot, outDir, runtimePath(entry)));
+        });
+    }
     for (const { stamp, input, dist } of stamps) {
         await Bun.write(stamp, input + distFingerprint(dist));
     }
+}
+
+export async function assembleBundle(target: string, repoRoot = path.resolve(import.meta.dirname, '../..')) {
+    const components: Record<string, string[]> = {
+        'server-web': ['server', 'web'],
+        mobile: ['sessions'],
+        'mobile-check': ['sessions'],
+        monaco: ['editor']
+    };
+    if (!moduleRoots.has(target) && !Object.hasOwn(components, target))
+        throw new Error(`Invalid build target: ${target}`);
+    const outDir = path.join(repoRoot, `out-src-${target}`);
+    await rm(outDir, { recursive: true, force: true });
+    await Bun.write(path.join(outDir, 'tsconfig.json'), JSON.stringify({ extends: '../build/config/tsconfig.json' }));
+    await buildComponents(components[target] ?? [target], { repoRoot, outDir, bundle: true });
+    return outDir;
 }
 
 export async function transpileClient(outDir: string, excludeTests = false) {
@@ -141,7 +164,7 @@ async function watch() {
     console.log('Starting transpilation...');
     await rm('out', { recursive: true, force: true });
     await mkdir('out', { recursive: true });
-    await watchBuild(path.join(root, 'src'), async (changes) => {
+    await watchClientSources(async (changes) => {
         const start = Date.now();
         try {
             if (changes.length) {

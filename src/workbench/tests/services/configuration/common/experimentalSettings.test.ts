@@ -3,62 +3,60 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { ExperimentalSettingsService } from "../../../../src/services/configuration/common/experimentalSettings.js";
-import { timeout } from "@vswork/core/common/async.js";
+import assert from 'assert';
 
-suite("ExperimentalSettingsService", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { timeout } from '@vswork/core/common/async.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("batches changed settings across microtasks while updating membership synchronously", async () => {
-    const service = store.add(new ExperimentalSettingsService());
-    const changes: string[][] = [];
-    store.add(
-      service.onDidChangeAssignments((keys) => changes.push([...keys])),
-    );
+import { ExperimentalSettingsService } from '../../../../src/services/configuration/common/experimentalSettings.js';
 
-    service.setAssignment("test.first", false);
-    service.setAssignment("test.first", true);
-    service.setAssignment("test.first", true);
-    await Promise.resolve();
-    service.setAssignment("test.second", true);
-    service.setAssignment("test.first", false);
-    const beforeNotification = changes.length;
-    const secondAssignedImmediately = service.hasAssignment("test.second");
-    await timeout(0);
+suite('ExperimentalSettingsService', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-    assert.deepStrictEqual(
-      {
-        changes,
-        beforeNotification,
-        secondAssignedImmediately,
-        first: service.hasAssignment("test.first"),
-        second: service.hasAssignment("test.second"),
-        missing: service.hasAssignment("test.missing"),
-      },
-      {
-        changes: [["test.first", "test.second"]],
-        beforeNotification: 0,
-        secondAssignedImmediately: true,
-        first: false,
-        second: true,
-        missing: false,
-      },
-    );
-  });
+    test('batches changed settings across microtasks while updating membership synchronously', async () => {
+        const service = store.add(new ExperimentalSettingsService());
+        const changes: string[][] = [];
+        store.add(service.onDidChangeAssignments((keys) => changes.push([...keys])));
 
-  test("does not notify for unchanged membership or after disposal", async () => {
-    const service = store.add(new ExperimentalSettingsService());
-    const changes: string[][] = [];
-    store.add(
-      service.onDidChangeAssignments((keys) => changes.push([...keys])),
-    );
-    service.setAssignment("test.setting", false);
-    await timeout(0);
-    service.setAssignment("test.setting", true);
-    service.dispose();
-    await timeout(0);
-    assert.deepStrictEqual(changes, []);
-  });
+        service.setAssignment('test.first', false);
+        service.setAssignment('test.first', true);
+        service.setAssignment('test.first', true);
+        await Promise.resolve();
+        service.setAssignment('test.second', true);
+        service.setAssignment('test.first', false);
+        const beforeNotification = changes.length;
+        const secondAssignedImmediately = service.hasAssignment('test.second');
+        await timeout(0);
+
+        assert.deepStrictEqual(
+            {
+                changes,
+                beforeNotification,
+                secondAssignedImmediately,
+                first: service.hasAssignment('test.first'),
+                second: service.hasAssignment('test.second'),
+                missing: service.hasAssignment('test.missing')
+            },
+            {
+                changes: [['test.first', 'test.second']],
+                beforeNotification: 0,
+                secondAssignedImmediately: true,
+                first: false,
+                second: true,
+                missing: false
+            }
+        );
+    });
+
+    test('does not notify for unchanged membership or after disposal', async () => {
+        const service = store.add(new ExperimentalSettingsService());
+        const changes: string[][] = [];
+        store.add(service.onDidChangeAssignments((keys) => changes.push([...keys])));
+        service.setAssignment('test.setting', false);
+        await timeout(0);
+        service.setAssignment('test.setting', true);
+        service.dispose();
+        await timeout(0);
+        assert.deepStrictEqual(changes, []);
+    });
 });

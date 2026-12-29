@@ -3,46 +3,37 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from "@vswork/core/common/event.js";
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { IChannel, IServerChannel } from "@vswork/core/parts/ipc/common/ipc.js";
-import {
-  ISandboxDependencyStatus,
-  ISandboxHelperService,
-} from "./sandboxHelperService.js";
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Event } from '@vswork/core/common/event.js';
+import { IChannel, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 
-export const SANDBOX_HELPER_CHANNEL_NAME = "sandboxHelper";
+import { ISandboxDependencyStatus, ISandboxHelperService } from './sandboxHelperService.js';
+
+export const SANDBOX_HELPER_CHANNEL_NAME = 'sandboxHelper';
 
 export class SandboxHelperChannel implements IServerChannel {
-  constructor(private readonly service: ISandboxHelperService) {}
+    constructor(private readonly service: ISandboxHelperService) {}
 
-  listen<T>(_context: unknown, _event: string): Event<T> {
-    throw new Error("Invalid listen");
-  }
-
-  call<T>(
-    _context: unknown,
-    command: string,
-    _arg?: unknown,
-    _cancellationToken?: CancellationToken,
-  ): Promise<T> {
-    switch (command) {
-      case "checkSandboxDependencies":
-        return this.service.checkSandboxDependencies() as Promise<T>;
+    listen<T>(_context: unknown, _event: string): Event<T> {
+        throw new Error('Invalid listen');
     }
 
-    throw new Error("Invalid call");
-  }
+    call<T>(_context: unknown, command: string, _arg?: unknown, _cancellationToken?: CancellationToken): Promise<T> {
+        switch (command) {
+            case 'checkSandboxDependencies':
+                return this.service.checkSandboxDependencies() as Promise<T>;
+        }
+
+        throw new Error('Invalid call');
+    }
 }
 
 export class SandboxHelperChannelClient implements ISandboxHelperService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  constructor(private readonly channel: IChannel) {}
+    constructor(private readonly channel: IChannel) {}
 
-  checkSandboxDependencies(): Promise<ISandboxDependencyStatus | undefined> {
-    return this.channel.call<ISandboxDependencyStatus | undefined>(
-      "checkSandboxDependencies",
-    );
-  }
+    checkSandboxDependencies(): Promise<ISandboxDependencyStatus | undefined> {
+        return this.channel.call<ISandboxDependencyStatus | undefined>('checkSandboxDependencies');
+    }
 }

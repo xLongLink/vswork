@@ -3,32 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { join } from "@vswork/core/common/path.js";
-import { tmpdir } from "os";
-import { generateUuid } from "@vswork/core/common/uuid.js";
-import { IExtHostCommands } from "../common/extHostCommands.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { MainContext } from "../common/extHost.protocol.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { IExtHostRpcService } from "../common/extHostRpcService.js";
+import { tmpdir } from 'os';
+
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { join } from '@vswork/core/common/path.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
+
+import { MainContext } from '../common/extHost.protocol.js';
+import { IExtHostCommands } from '../common/extHostCommands.js';
+import { IExtHostRpcService } from '../common/extHostRpcService.js';
 
 export class ExtHostDownloadService extends Disposable {
-  constructor(
-    @IExtHostRpcService extHostRpc: IExtHostRpcService,
-    @IExtHostCommands commands: IExtHostCommands,
-  ) {
-    super();
+    constructor(@IExtHostRpcService extHostRpc: IExtHostRpcService, @IExtHostCommands commands: IExtHostCommands) {
+        super();
 
-    const proxy = extHostRpc.getProxy(MainContext.MainThreadDownloadService);
+        const proxy = extHostRpc.getProxy(MainContext.MainThreadDownloadService);
 
-    commands.registerCommand(
-      false,
-      "_workbench.downloadResource",
-      async (resource: URI): Promise<any> => {
-        const location = URI.file(join(tmpdir(), generateUuid()));
-        await proxy.$download(resource, location);
-        return location;
-      },
-    );
-  }
+        commands.registerCommand(false, '_workbench.downloadResource', async (resource: URI): Promise<URI> => {
+            const location = URI.file(join(tmpdir(), generateUuid()));
+            await proxy.$download(resource, location);
+            return location;
+        });
+    }
 }

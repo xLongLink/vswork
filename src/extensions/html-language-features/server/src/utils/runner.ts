@@ -3,61 +3,56 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  ResponseError,
-  CancellationToken,
-  LSPErrorCodes,
-} from "vscode-languageserver";
-import { RuntimeEnvironment } from "../htmlServer.js";
+import { CancellationToken, LSPErrorCodes, ResponseError } from 'vscode-languageserver';
 
-export function formatError(message: string, err: any): string {
-  if (err instanceof Error) {
-    const error = err;
-    return `${message}: ${error.message}\n${error.stack}`;
-  } else if (typeof err === "string") {
-    return `${message}: ${err}`;
-  } else if (err) {
-    return `${message}: ${err.toString()}`;
-  }
-  return message;
+import { RuntimeEnvironment } from '../htmlServer.js';
+
+export function formatError(message: string, err: unknown): string {
+    if (err instanceof Error) {
+        const error = err;
+        return `${message}: ${error.message}\n${error.stack}`;
+    } else if (typeof err === 'string') {
+        return `${message}: ${err}`;
+    } else if (err) {
+        const description = (err.toString ?? Object.prototype.toString).call(err);
+        return `${message}: ${description}`;
+    }
+    return message;
 }
 
 export function runSafe<T>(
-  runtime: RuntimeEnvironment,
-  func: () => Thenable<T>,
-  errorVal: T,
-  errorMessage: string,
-  token: CancellationToken,
-): Thenable<T | ResponseError<any>> {
-  return new Promise<T | ResponseError<any>>((resolve, reject) => {
-    runtime.timer.setImmediate(() => {
-      if (token.isCancellationRequested) {
-        resolve(cancelValue());
-        return;
-      }
-      Promise.resolve()
-        .then(func)
-        .then(
-          (result) => {
+    runtime: RuntimeEnvironment,
+    func: () => Thenable<T>,
+    errorVal: T,
+    errorMessage: string,
+    token: CancellationToken
+): Thenable<T | ResponseError<never>> {
+    return new Promise<T | ResponseError<never>>((resolve, reject) => {
+        runtime.timer.setImmediate(() => {
             if (token.isCancellationRequested) {
-              resolve(cancelValue());
-            } else {
-              resolve(result);
+                resolve(cancelValue());
+                return;
             }
-          },
-          (e) => {
-            console.error(formatError(errorMessage, e));
-            resolve(errorVal);
-          },
-        )
-        .catch(reject);
+            Promise.resolve()
+                .then(func)
+                .then(
+                    (result) => {
+                        if (token.isCancellationRequested) {
+                            resolve(cancelValue());
+                        } else {
+                            resolve(result);
+                        }
+                    },
+                    (e) => {
+                        console.error(formatError(errorMessage, e));
+                        resolve(errorVal);
+                    }
+                )
+                .catch(reject);
+        });
     });
-  });
 }
 
 function cancelValue<E>() {
-  return new ResponseError<E>(
-    LSPErrorCodes.RequestCancelled,
-    "Request cancelled",
-  );
+    return new ResponseError<E>(LSPErrorCodes.RequestCancelled, 'Request cancelled');
 }

@@ -3,24 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import "./media/customViewGridPart.css";
-import { $, size } from "@vswork/core/browser/dom.js";
-import { LayoutPriority } from "@vswork/core/browser/ui/splitview/splitview.js";
-import { assertReturnsDefined } from "@vswork/core/common/types.js";
-import { MutableDisposable } from "@vswork/core/common/lifecycle.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { IStorageService } from "@vswork/platform/storage/common/storage.js";
-import { IThemeService } from "@vswork/platform/theme/common/themeService.js";
-import { Part } from "@vswork/workbench/browser/part.js";
-import { Parts } from "@vswork/workbench/services/layout/browser/layoutService.js";
-import { ICustomViewDescriptor } from "@vswork/workbench/contrib/sessions/browser/customView.js";
+import './media/customViewGridPart.css';
+import { $, size } from '@vswork/core/browser/dom.js';
+import { LayoutPriority } from '@vswork/core/browser/ui/splitview/splitview.js';
+import { MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { assertReturnsDefined } from '@vswork/core/common/types.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
+import { Part } from '@vswork/workbench/browser/part.js';
 import {
-  applyAgentsPartCardStyles,
-  getAgentsPartCardContentSize,
-} from "@vswork/workbench/browser/parts/sessions/agentsPartCard.js";
-import { CustomViewNode } from "./customViewNode.js";
-import { isPhoneLayout } from "@vswork/workbench/browser/parts/sessions/mobileLayout.js";
-import { IAgentWorkbenchLayoutService } from "../workbench.js";
+    applyAgentsPartCardStyles,
+    getAgentsPartCardContentSize
+} from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
+import { isPhoneLayout } from '@vswork/workbench/browser/parts/sessions/mobileLayout.js';
+import { ICustomViewDescriptor } from '@vswork/workbench/contrib/sessions/browser/customView.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+
+import { IAgentWorkbenchLayoutService } from '../workbench.js';
+import { CustomViewNode } from './customViewNode.js';
 
 /**
  * Hosts the custom views that replace the sessions grid while one is shown. It
@@ -31,149 +32,127 @@ import { IAgentWorkbenchLayoutService } from "../workbench.js";
  * {@link CustomViewNode} leaves so more can be added later.
  */
 export class CustomViewGridPart extends Part {
-  override readonly minimumWidth: number = 300;
-  override readonly maximumWidth: number = Number.POSITIVE_INFINITY;
-  override readonly minimumHeight: number = 0;
-  override readonly maximumHeight: number = Number.POSITIVE_INFINITY;
-  get snap(): boolean {
-    return false;
-  }
-
-  readonly priority = LayoutPriority.High;
-
-  private _contentArea: HTMLElement | undefined;
-  private readonly _node = this._register(
-    new MutableDisposable<CustomViewNode>(),
-  );
-  private _descriptor: ICustomViewDescriptor | undefined;
-  protected _lastContentSize:
-    { readonly width: number; readonly height: number } | undefined;
-
-  constructor(
-    @IThemeService themeService: IThemeService,
-    @IStorageService storageService: IStorageService,
-    @IAgentWorkbenchLayoutService
-    protected readonly agentWorkbenchLayoutService: IAgentWorkbenchLayoutService,
-    @IInstantiationService
-    private readonly instantiationService: IInstantiationService,
-  ) {
-    super(
-      Parts.CUSTOM_VIEW_GRID_PART,
-      { hasTitle: false, borderWidth: () => 0 },
-      themeService,
-      storageService,
-      agentWorkbenchLayoutService,
-    );
-  }
-
-  override create(parent: HTMLElement): void {
-    this.element = parent;
-
-    super.create(parent);
-  }
-
-  protected override createContentArea(parent: HTMLElement): HTMLElement {
-    const contentArea = $(".custom-view-grid");
-    parent.appendChild(contentArea);
-    this._contentArea = contentArea;
-
-    this._renderView();
-
-    return contentArea;
-  }
-
-  /** Renders the given custom view, replacing (and disposing) the previous one. */
-  setView(descriptor: ICustomViewDescriptor | undefined): void {
-    if (this._descriptor === descriptor) {
-      return;
+    override readonly minimumWidth: number = 300;
+    override readonly maximumWidth: number = Number.POSITIVE_INFINITY;
+    override readonly minimumHeight: number = 0;
+    override readonly maximumHeight: number = Number.POSITIVE_INFINITY;
+    get snap(): boolean {
+        return false;
     }
 
-    this._descriptor = descriptor;
-    this._renderView();
-  }
+    readonly priority = LayoutPriority.High;
 
-  private _renderView(): void {
-    if (!this._contentArea) {
-      return;
+    private _contentArea: HTMLElement | undefined;
+    private readonly _node = this._register(new MutableDisposable<CustomViewNode>());
+    private _descriptor: ICustomViewDescriptor | undefined;
+    protected _lastContentSize: { readonly width: number; readonly height: number } | undefined;
+
+    constructor(
+        @IThemeService themeService: IThemeService,
+        @IStorageService storageService: IStorageService,
+        @IAgentWorkbenchLayoutService
+        protected readonly agentWorkbenchLayoutService: IAgentWorkbenchLayoutService,
+        @IInstantiationService
+        private readonly instantiationService: IInstantiationService
+    ) {
+        super(
+            Parts.CUSTOM_VIEW_GRID_PART,
+            { hasTitle: false, borderWidth: () => 0 },
+            themeService,
+            storageService,
+            agentWorkbenchLayoutService
+        );
     }
 
-    this._node.clear();
+    override create(parent: HTMLElement): void {
+        this.element = parent;
 
-    if (!this._descriptor) {
-      return;
+        super.create(parent);
     }
 
-    const node = this.instantiationService.createInstance(
-      CustomViewNode,
-      this._descriptor,
-    );
-    this._node.value = node;
-    this._contentArea.appendChild(node.element);
+    protected override createContentArea(parent: HTMLElement): HTMLElement {
+        const contentArea = $('.custom-view-grid');
+        parent.appendChild(contentArea);
+        this._contentArea = contentArea;
 
-    if (this._lastContentSize) {
-      this._layoutNode(
-        this._lastContentSize.width,
-        this._lastContentSize.height,
-      );
-    }
-  }
+        this._renderView();
 
-  focus(): void {
-    this._node.value?.focus();
-  }
-
-  override updateStyles(): void {
-    super.updateStyles();
-
-    applyAgentsPartCardStyles(
-      assertReturnsDefined(this.getContainer()),
-      this.theme,
-    );
-  }
-
-  override layout(
-    width: number,
-    height: number,
-    top: number,
-    left: number,
-  ): void {
-    if (!this.layoutService.isVisible(Parts.CUSTOM_VIEW_GRID_PART)) {
-      return;
+        return contentArea;
     }
 
-    const cardSize = getAgentsPartCardContentSize(
-      width,
-      height,
-      this.agentWorkbenchLayoutService.isEditorPaneVisible(),
-      this.layoutService.isVisible(Parts.SIDEBAR_PART),
-      isPhoneLayout(this.layoutService),
-      this.layoutService.isModernUICompact(),
-      this.layoutService.getPanelSpacing(),
-    );
-    const { contentSize } = this.layoutContents(
-      cardSize.width,
-      cardSize.height,
-    );
-    this._layoutNode(contentSize.width, contentSize.height);
+    /** Renders the given custom view, replacing (and disposing) the previous one. */
+    setView(descriptor: ICustomViewDescriptor | undefined): void {
+        if (this._descriptor === descriptor) {
+            return;
+        }
 
-    super.layout(width, height, top, left);
-  }
-
-  protected _layoutNode(width: number, height: number): void {
-    this._lastContentSize = { width, height };
-
-    const node = this._node.value;
-    if (!node) {
-      return;
+        this._descriptor = descriptor;
+        this._renderView();
     }
 
-    size(node.element, width, height);
-    node.layout(width, height);
-  }
+    private _renderView(): void {
+        if (!this._contentArea) {
+            return;
+        }
 
-  toJSON(): object {
-    return {
-      type: Parts.CUSTOM_VIEW_GRID_PART,
-    };
-  }
+        this._node.clear();
+
+        if (!this._descriptor) {
+            return;
+        }
+
+        const node = this.instantiationService.createInstance(CustomViewNode, this._descriptor);
+        this._node.value = node;
+        this._contentArea.appendChild(node.element);
+
+        if (this._lastContentSize) {
+            this._layoutNode(this._lastContentSize.width, this._lastContentSize.height);
+        }
+    }
+
+    focus(): void {
+        this._node.value?.focus();
+    }
+
+    override updateStyles(): void {
+        super.updateStyles();
+
+        applyAgentsPartCardStyles(assertReturnsDefined(this.getContainer()), this.theme);
+    }
+
+    override layout(width: number, height: number, top: number, left: number): void {
+        if (!this.layoutService.isVisible(Parts.CUSTOM_VIEW_GRID_PART)) {
+            return;
+        }
+
+        const cardSize = getAgentsPartCardContentSize(
+            width,
+            height,
+            this.agentWorkbenchLayoutService.isEditorPaneVisible(),
+            this.layoutService.isVisible(Parts.SIDEBAR_PART),
+            isPhoneLayout(this.layoutService),
+            this.layoutService.isModernUICompact(),
+            this.layoutService.getPanelSpacing()
+        );
+        const { contentSize } = this.layoutContents(cardSize.width, cardSize.height);
+        this._layoutNode(contentSize.width, contentSize.height);
+
+        super.layout(width, height, top, left);
+    }
+
+    protected _layoutNode(width: number, height: number): void {
+        this._lastContentSize = { width, height };
+
+        const node = this._node.value;
+        if (!node) {
+            return;
+        }
+
+        size(node.element, width, height);
+        node.layout(width, height);
+    }
+
+    toJSON(): object {
+        return { type: Parts.CUSTOM_VIEW_GRID_PART };
+    }
 }

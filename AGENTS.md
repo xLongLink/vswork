@@ -81,13 +81,18 @@ launchers use the assembled tree.
 | `desktop`, `web`, `server` | `bun run dev`, `bun run bundle`, `bun run package` |
 | `server` | `bun run bundle:web`, `bun run package:web` |
 | `editor` | `bun run package` builds Monaco |
-| `sessions` | `bun run bundle` builds the mobile app |
+| `sessions` | `bun run dev --mobile` serves the phone UI; `bun run bundle` builds it |
+| `extensions` | `bun run dev` watches extensions; `bun run build:web` builds browser extensions |
+| `cli` | `bun run dev` watches the Rust sources |
 
 At the root, `bun run build` updates changed outputs. Use `--force` to
 rebuild all workspaces and extensions.
 `bun run compile` includes type checks. `bun run test` runs build tooling
 tests. `bun run test-node` runs application tests after a build.
 `bun run package` packages the current desktop platform.
+
+- DO run `bun run transpile-client` once before running workspace `ci:electron` suites.
+- DON'T add full application assembly to isolated Node tests.
 
 - DON'T edit generated `dist/`, `out/` or `out-src-*` trees.
 - DO keep packaged entry points and `vs/` runtime module IDs stable.

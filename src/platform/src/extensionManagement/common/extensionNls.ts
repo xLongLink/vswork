@@ -3,34 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isObject, isString } from "@vswork/core/common/types.js";
-import { ILocalizedString } from "../../action/common/action.js";
-import { IExtensionManifest } from "../../extensions/common/extensions.js";
-import { localize } from "@vswork/core/nls.js";
-import { ILogger } from "../../log/common/log.js";
+import { getErrorMessage } from '@vswork/core/common/errors.js';
+import { isString } from '@vswork/core/common/types.js';
+import { localize } from '@vswork/core/nls.js';
+
+import { ILocalizedString } from '../../action/common/action.js';
+import { IExtensionManifest } from '../../extensions/common/extensions.js';
+import { ILogger } from '../../log/common/log.js';
+import { isRecord } from './extensionManagementUtil.js';
 
 export interface ITranslations {
-  [key: string]: string | { message: string; comment: string[] } | undefined;
+    [key: string]: string | { message: string; comment: string[] } | undefined;
+}
+
+function getMessage(value: unknown): string | undefined {
+    if (isString(value)) {
+        return value;
+    }
+    return isRecord(value) && isString(value.message) ? value.message : undefined;
 }
 
 export function localizeManifest(
-  logger: ILogger,
-  extensionManifest: IExtensionManifest,
-  translations: ITranslations,
-  fallbackTranslations?: ITranslations,
+    logger: ILogger,
+    extensionManifest: IExtensionManifest,
+    translations: Record<string, unknown>,
+    fallbackTranslations?: Record<string, unknown>
 ): IExtensionManifest {
-  try {
-    replaceNLStrings(
-      logger,
-      extensionManifest,
-      translations,
-      fallbackTranslations,
-    );
-  } catch (error) {
-    logger.error(error?.message ?? error);
-    /*Ignore Error*/
-  }
-  return extensionManifest;
+    try {
+        replaceNLStrings(logger, extensionManifest, translations, fallbackTranslations);
+    } catch (error) {
+        logger.error(getErrorMessage(error));
+        /*Ignore Error*/
+    }
+    return extensionManifest;
 }
 
 /**
@@ -38,80 +43,64 @@ export function localizeManifest(
  * The root element is an object literal
  */
 function replaceNLStrings(
-  logger: ILogger,
-  extensionManifest: IExtensionManifest,
-  messages: ITranslations,
-  originalMessages?: ITranslations,
+    logger: ILogger,
+    extensionManifest: IExtensionManifest,
+    messages: Record<string, unknown>,
+    originalMessages?: Record<string, unknown>
 ): void {
-  const processEntry = (
-    obj: Record<string, unknown>,
-    key: string | number,
-    command?: boolean,
-  ) => {
-    const value = obj[key];
-    if (isString(value)) {
-      const str = value;
-      const length = str.length;
-      if (length > 1 && str[0] === "%" && str[length - 1] === "%") {
-        const messageKey = str.substr(1, length - 2);
-        let translated = messages[messageKey];
-        // If the messages come from a language pack they might miss some keys
-        // Fill them from the original messages.
-        if (translated === undefined && originalMessages) {
-          translated = originalMessages[messageKey];
-        }
-        const message: string | undefined =
-          typeof translated === "string" ? translated : translated?.message;
+    const processEntry = <K extends string | number>(obj: Record<K, unknown>, key: K, command?: boolean) => {
+        const value = obj[key];
+        if (isString(value)) {
+            const str = value;
+            const length = str.length;
+            if (length > 1 && str[0] === '%' && str[length - 1] === '%') {
+                const messageKey = str.substr(1, length - 2);
+                let translated = messages[messageKey];
+                // If the messages come from a language pack they might miss some keys
+                // Fill them from the original messages.
+                if (translated === undefined && originalMessages) {
+                    translated = originalMessages[messageKey];
+                }
+                const message = getMessage(translated);
 
-        // This branch returns ILocalizedString's instead of Strings so that the Command Palette can contain both the localized and the original value.
-        const original = originalMessages?.[messageKey];
-        const originalMessage: string | undefined =
-          typeof original === "string" ? original : original?.message;
+                // This branch returns ILocalizedString's instead of Strings so that the Command Palette can contain both the localized and the original value.
+                const originalMessage = getMessage(originalMessages?.[messageKey]);
 
-        if (!message) {
-          if (!originalMessage) {
-            logger.warn(
-              `[${extensionManifest.name}]: ${localize("missingNLSKey", "Couldn't find message for key {0}.", messageKey)}`,
-            );
-          }
-          return;
-        }
+                if (!message) {
+                    if (!originalMessage) {
+                        logger.warn(
+                            `[${extensionManifest.name}]: ${localize('missingNLSKey', "Couldn't find message for key {0}.", messageKey)}`
+                        );
+                    }
+                    return;
+                }
 
-        if (
-          // if we are translating the title or category of a command
-          command &&
-          (key === "title" || key === "category") &&
-          // and the original value is not the same as the translated value
-          originalMessage &&
-          originalMessage !== message
-        ) {
-          const localizedString: ILocalizedString = {
-            value: message,
-            original: originalMessage,
-          };
-          obj[key] = localizedString;
-        } else {
-          obj[key] = message;
+                if (
+                    // if we are translating the title or category of a command
+                    command &&
+                    (key === 'title' || key === 'category') &&
+                    // and the original value is not the same as the translated value
+                    originalMessage &&
+                    originalMessage !== message
+                ) {
+                    const localizedString: ILocalizedString = { value: message, original: originalMessage };
+                    obj[key] = localizedString;
+                } else {
+                    obj[key] = message;
+                }
+            }
+        } else if (isRecord(value)) {
+            for (const k of Object.keys(value)) {
+                processEntry(value, k, command || k === 'commands');
+            }
+        } else if (Array.isArray(value)) {
+            for (let i = 0; i < value.length; i++) {
+                processEntry(value, i, command);
+            }
         }
-      }
-    } else if (isObject(value)) {
-      for (const k in value) {
-        if (value.hasOwnProperty(k)) {
-          k === "commands"
-            ? processEntry(value as Record<string, unknown>, k, true)
-            : processEntry(value as Record<string, unknown>, k, command);
-        }
-      }
-    } else if (Array.isArray(value)) {
-      for (let i = 0; i < (value as Array<unknown>).length; i++) {
-        processEntry(value, i, command);
-      }
+    };
+
+    for (const key of Object.keys(extensionManifest)) {
+        processEntry(extensionManifest, key);
     }
-  };
-
-  for (const key in extensionManifest) {
-    if (extensionManifest.hasOwnProperty(key)) {
-      processEntry(extensionManifest, key);
-    }
-  }
 }

@@ -3,28 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IIdentityProvider } from "@vswork/core/browser/ui/list/list.js";
-import { ObjectTree } from "@vswork/core/browser/ui/tree/objectTree.js";
-import {
-  IObjectTreeElement,
-  ObjectTreeElementCollapseState,
-} from "@vswork/core/browser/ui/tree/tree.js";
-import { Emitter, Event } from "@vswork/core/common/event.js";
-import { FuzzyScore } from "@vswork/core/common/filters.js";
-import { IMarkdownString } from "@vswork/core/common/htmlContent.js";
-import { Iterable } from "@vswork/core/common/iterator.js";
-import { IDisposable } from "@vswork/core/common/lifecycle.js";
-import { MarshalledId } from "@vswork/core/common/marshallingIds.js";
-import {
-  ISerializedTestTreeCollapseState,
-  isCollapsedInSerializedTestTree,
-} from "./testingViewState.js";
-import {
-  ITestItemContext,
-  InternalTestItem,
-  TestItemExpandState,
-  TestResultState,
-} from "../../common/testTypes.js";
+import { IIdentityProvider } from '@vswork/core/browser/ui/list/list.js';
+import { ObjectTree } from '@vswork/core/browser/ui/tree/objectTree.js';
+import { IObjectTreeElement, ObjectTreeElementCollapseState } from '@vswork/core/browser/ui/tree/tree.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { FuzzyScore } from '@vswork/core/common/filters.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Iterable } from '@vswork/core/common/iterator.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+
+import { InternalTestItem, ITestItemContext, TestItemExpandState, TestResultState } from '../../common/testTypes.js';
+import { isCollapsedInSerializedTestTree, ISerializedTestTreeCollapseState } from './testingViewState.js';
 
 /**
  * Describes a rendering of tests in the explorer view. Different
@@ -34,30 +24,30 @@ import {
  * with status projections.
  */
 export interface ITestTreeProjection extends IDisposable {
-  /**
-   * Event that fires when the projection changes.
-   */
-  readonly onUpdate: Event<void>;
+    /**
+     * Event that fires when the projection changes.
+     */
+    readonly onUpdate: Event<void>;
 
-  /**
-   * State to use for applying default collapse state of items.
-   */
-  lastState: ISerializedTestTreeCollapseState;
+    /**
+     * State to use for applying default collapse state of items.
+     */
+    lastState: ISerializedTestTreeCollapseState;
 
-  /**
-   * Fired when an element in the tree is expanded.
-   */
-  expandElement(element: TestItemTreeElement, depth: number): void;
+    /**
+     * Fired when an element in the tree is expanded.
+     */
+    expandElement(element: TestItemTreeElement, depth: number): void;
 
-  /**
-   * Gets an element by its extension-assigned ID.
-   */
-  getElementByTestId(testId: string): TestItemTreeElement | undefined;
+    /**
+     * Gets an element by its extension-assigned ID.
+     */
+    getElementByTestId(testId: string): TestItemTreeElement | undefined;
 
-  /**
-   * Applies pending update to the tree.
-   */
-  applyTo(tree: ObjectTree<TestExplorerTreeElement, FuzzyScore>): void;
+    /**
+     * Applies pending update to the tree.
+     */
+    applyTo(tree: ObjectTree<TestExplorerTreeElement, FuzzyScore>): void;
 }
 
 let idCounter = 0;
@@ -65,152 +55,138 @@ let idCounter = 0;
 const getId = () => String(idCounter++);
 
 export abstract class TestItemTreeElement {
-  protected readonly changeEmitter = new Emitter<void>();
+    protected readonly changeEmitter = new Emitter<void>();
 
-  /**
-   * Fired whenever the element or test properties change.
-   */
-  public readonly onChange = this.changeEmitter.event;
-
-  /**
-   * Tree children of this item.
-   */
-  public readonly children = new Set<TestExplorerTreeElement>();
-
-  /**
-   * Unique ID of the element in the tree.
-   */
-  public readonly treeId = getId();
-
-  /**
-   * Depth of the element in the tree.
-   */
-  public depth: number;
-
-  /**
-   * Whether the node's test result is 'retired' -- from an outdated test run.
-   */
-  public retired = false;
-
-  /**
-   * State to show on the item. This is generally the item's computed state
-   * from its children.
-   */
-  public state = TestResultState.Unset;
-
-  /**
-   * Time it took this test/item to run.
-   */
-  public duration: number | undefined;
-
-  /**
-   * Tree element description.
-   */
-  public abstract description: string | null;
-
-  constructor(
-    public readonly test: InternalTestItem,
     /**
-     * Parent tree item. May not actually be the test item who owns this one
-     * in a 'flat' projection.
+     * Fired whenever the element or test properties change.
      */
-    public readonly parent: TestItemTreeElement | null = null,
-  ) {
-    this.depth = parent ? parent.depth + 1 : 0;
-  }
+    public readonly onChange = this.changeEmitter.event;
 
-  public toJSON() {
-    if (this.depth === 0) {
-      return { controllerId: this.test.controllerId };
+    /**
+     * Tree children of this item.
+     */
+    public readonly children = new Set<TestExplorerTreeElement>();
+
+    /**
+     * Unique ID of the element in the tree.
+     */
+    public readonly treeId = getId();
+
+    /**
+     * Depth of the element in the tree.
+     */
+    public depth: number;
+
+    /**
+     * Whether the node's test result is 'retired' -- from an outdated test run.
+     */
+    public retired = false;
+
+    /**
+     * State to show on the item. This is generally the item's computed state
+     * from its children.
+     */
+    public state = TestResultState.Unset;
+
+    /**
+     * Time it took this test/item to run.
+     */
+    public duration: number | undefined;
+
+    /**
+     * Tree element description.
+     */
+    public abstract description: string | null;
+
+    constructor(
+        public readonly test: InternalTestItem,
+        /**
+         * Parent tree item. May not actually be the test item who owns this one
+         * in a 'flat' projection.
+         */
+        public readonly parent: TestItemTreeElement | null = null
+    ) {
+        this.depth = parent ? parent.depth + 1 : 0;
     }
 
-    const context: ITestItemContext = {
-      $mid: MarshalledId.TestItemContext,
-      tests: [InternalTestItem.serialize(this.test)],
-    };
+    public toJSON() {
+        if (this.depth === 0) {
+            return { controllerId: this.test.controllerId };
+        }
 
-    for (let p = this.parent; p && p.depth > 0; p = p.parent) {
-      context.tests.unshift(InternalTestItem.serialize(p.test));
+        const context: ITestItemContext = {
+            $mid: MarshalledId.TestItemContext,
+            tests: [InternalTestItem.serialize(this.test)]
+        };
+
+        for (let p = this.parent; p && p.depth > 0; p = p.parent) {
+            context.tests.unshift(InternalTestItem.serialize(p.test));
+        }
+
+        return context;
     }
-
-    return context;
-  }
 }
 
 export class TestTreeErrorMessage {
-  public readonly treeId = getId();
-  public readonly children = new Set<never>();
+    public readonly treeId = getId();
+    public readonly children = new Set<never>();
 
-  public get description() {
-    return typeof this.message === "string" ? this.message : this.message.value;
-  }
+    public get description() {
+        return typeof this.message === 'string' ? this.message : this.message.value;
+    }
 
-  constructor(
-    public readonly message: string | IMarkdownString,
-    public readonly parent: TestExplorerTreeElement,
-  ) {}
+    constructor(
+        public readonly message: string | IMarkdownString,
+        public readonly parent: TestExplorerTreeElement
+    ) {}
 }
 
-export type TestExplorerTreeElement =
-  TestItemTreeElement | TestTreeErrorMessage;
+export type TestExplorerTreeElement = TestItemTreeElement | TestTreeErrorMessage;
 
-export const testIdentityProvider: IIdentityProvider<TestExplorerTreeElement> =
-  {
+export const testIdentityProvider: IIdentityProvider<TestExplorerTreeElement> = {
     getId(element) {
-      // For "not expandable" elements, whether they have children is part of the
-      // ID so they're rerendered if that changes (#204805)
-      const expandComponent =
-        element instanceof TestTreeErrorMessage
-          ? "error"
-          : element.test.expand === TestItemExpandState.NotExpandable
-            ? !!element.children.size
-            : element.test.expand;
+        // For "not expandable" elements, whether they have children is part of the
+        // ID so they're rerendered if that changes (#204805)
+        const expandComponent =
+            element instanceof TestTreeErrorMessage
+                ? 'error'
+                : element.test.expand === TestItemExpandState.NotExpandable
+                  ? !!element.children.size
+                  : element.test.expand;
 
-      return element.treeId + "\0" + expandComponent;
-    },
-  };
+        return element.treeId + '\0' + expandComponent;
+    }
+};
 
 export const getChildrenForParent = (
-  serialized: ISerializedTestTreeCollapseState,
-  rootsWithChildren: Iterable<TestExplorerTreeElement>,
-  node: TestExplorerTreeElement | null,
+    serialized: ISerializedTestTreeCollapseState,
+    rootsWithChildren: Iterable<TestExplorerTreeElement>,
+    node: TestExplorerTreeElement | null
 ): Iterable<IObjectTreeElement<TestExplorerTreeElement>> => {
-  let it: Iterable<TestExplorerTreeElement>;
-  if (node === null) {
-    // roots
-    const rootsWithChildrenArr = [...rootsWithChildren];
-    if (rootsWithChildrenArr.length === 1) {
-      return getChildrenForParent(
-        serialized,
-        rootsWithChildrenArr,
-        rootsWithChildrenArr[0],
-      );
+    let it: Iterable<TestExplorerTreeElement>;
+    if (node === null) {
+        // roots
+        const rootsWithChildrenArr = [...rootsWithChildren];
+        if (rootsWithChildrenArr.length === 1) {
+            return getChildrenForParent(serialized, rootsWithChildrenArr, rootsWithChildrenArr[0]);
+        }
+        it = rootsWithChildrenArr;
+    } else {
+        it = node.children;
     }
-    it = rootsWithChildrenArr;
-  } else {
-    it = node.children;
-  }
 
-  return Iterable.map(it, (element) =>
-    element instanceof TestTreeErrorMessage
-      ? { element }
-      : {
-          element,
-          collapsible:
-            element.test.expand !== TestItemExpandState.NotExpandable,
-          collapsed: element.test.item.error
-            ? ObjectTreeElementCollapseState.PreserveOrExpanded
-            : (isCollapsedInSerializedTestTree(
-                  serialized,
-                  element.test.item.extId,
-                ) ?? element.depth > 0)
-              ? ObjectTreeElementCollapseState.PreserveOrCollapsed
-              : ObjectTreeElementCollapseState.PreserveOrExpanded,
-          children: getChildrenForParent(
-            serialized,
-            rootsWithChildren,
-            element,
-          ),
-        },
-  );
+    return Iterable.map(it, (element) =>
+        element instanceof TestTreeErrorMessage
+            ? { element }
+            : {
+                  element,
+                  collapsible: element.test.expand !== TestItemExpandState.NotExpandable,
+                  collapsed: element.test.item.error
+                      ? ObjectTreeElementCollapseState.PreserveOrExpanded
+                      : (isCollapsedInSerializedTestTree(serialized, element.test.item.extId) ?? element.depth > 0)
+                        ? ObjectTreeElementCollapseState.PreserveOrCollapsed
+                        : ObjectTreeElementCollapseState.PreserveOrExpanded,
+                  children: getChildrenForParent(serialized, rootsWithChildren, element)
+              }
+    );
 };

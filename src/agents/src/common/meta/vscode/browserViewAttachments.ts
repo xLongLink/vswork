@@ -3,47 +3,40 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isString } from "@vswork/core/common/types.js";
+import { isString } from '@vswork/core/common/types.js';
 import {
-  MessageAttachmentKind,
-  type MessageAttachment,
-  type SimpleMessageAttachment,
-} from "@vswork/platform/agentHost/common/state/protocol/state.js";
+    type MessageAttachment,
+    MessageAttachmentKind,
+    type SimpleMessageAttachment
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
-export const BrowserViewAttachmentDisplayKind = "browser";
-export const BrowserViewAttachmentMetadataKey = "browserView";
+export const BrowserViewAttachmentDisplayKind = 'browser';
+export const BrowserViewAttachmentMetadataKey = 'browserView';
 
 export interface IBrowserViewAttachmentMetadata {
-  readonly browserId: string;
-  readonly browserUri: string;
+    readonly browserId: string;
+    readonly browserUri: string;
 }
 
-export function isBrowserViewAttachment(
-  attachment: MessageAttachment,
-): attachment is SimpleMessageAttachment {
-  return (
-    attachment.type === MessageAttachmentKind.Simple &&
-    attachment.displayKind === BrowserViewAttachmentDisplayKind
-  );
+export function isBrowserViewAttachment(attachment: MessageAttachment): attachment is SimpleMessageAttachment {
+    return (
+        attachment.type === MessageAttachmentKind.Simple && attachment.displayKind === BrowserViewAttachmentDisplayKind
+    );
 }
 
 export function getBrowserViewAttachmentMetadata(
-  attachment: MessageAttachment,
+    attachment: MessageAttachment
 ): IBrowserViewAttachmentMetadata | undefined {
-  if (!isBrowserViewAttachment(attachment)) {
-    return undefined;
-  }
-  const metadata = attachment._meta?.[BrowserViewAttachmentMetadataKey];
-  if (
-    !isRecord(metadata) ||
-    !isString(metadata.browserId) ||
-    !isString(metadata.browserUri)
-  ) {
-    return undefined;
-  }
-  return { browserId: metadata.browserId, browserUri: metadata.browserUri };
+    if (!isBrowserViewAttachment(attachment)) {
+        return undefined;
+    }
+    const metadata = attachment._meta?.[BrowserViewAttachmentMetadataKey];
+    if (!isRecord(metadata) || !isString(metadata.browserId) || !isString(metadata.browserUri)) {
+        return undefined;
+    }
+    return { browserId: metadata.browserId, browserUri: metadata.browserUri };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
+    return typeof value === 'object' && value !== null;
 }

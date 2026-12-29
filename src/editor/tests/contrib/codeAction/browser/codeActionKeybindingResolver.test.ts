@@ -3,132 +3,97 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { KeyCodeChord } from "@vswork/core/common/keybindings.js";
-import { KeyCode } from "@vswork/core/common/keyCodes.js";
-import { OperatingSystem } from "@vswork/core/common/platform.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import {
-  organizeImportsCommandId,
-  refactorCommandId,
-} from "../../../../src/contrib/codeAction/browser/codeAction.js";
-import { CodeActionKeybindingResolver } from "../../../../src/contrib/codeAction/browser/codeActionKeybindingResolver.js";
-import { CodeActionKind } from "../../../../src/contrib/codeAction/common/types.js";
-import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
-import { ResolvedKeybindingItem } from "@vswork/platform/keybinding/common/resolvedKeybindingItem.js";
-import { USLayoutResolvedKeybinding } from "@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js";
+import assert from 'assert';
 
-suite("CodeActionKeybindingResolver", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { KeyCodeChord } from '@vswork/core/common/keybindings.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
+import { OperatingSystem } from '@vswork/core/common/platform.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+import { ResolvedKeybindingItem } from '@vswork/platform/keybinding/common/resolvedKeybindingItem.js';
+import { USLayoutResolvedKeybinding } from '@vswork/platform/keybinding/common/usLayoutResolvedKeybinding.js';
 
-  const refactorKeybinding = createCodeActionKeybinding(
-    KeyCode.KeyA,
-    refactorCommandId,
-    { kind: CodeActionKind.Refactor.value },
-  );
+import { organizeImportsCommandId, refactorCommandId } from '../../../../src/contrib/codeAction/browser/codeAction.js';
+import { CodeActionKeybindingResolver } from '../../../../src/contrib/codeAction/browser/codeActionKeybindingResolver.js';
+import { CodeActionKind } from '../../../../src/contrib/codeAction/common/types.js';
 
-  const refactorExtractKeybinding = createCodeActionKeybinding(
-    KeyCode.KeyB,
-    refactorCommandId,
-    { kind: CodeActionKind.Refactor.append("extract").value },
-  );
+suite('CodeActionKeybindingResolver', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  const organizeImportsKeybinding = createCodeActionKeybinding(
-    KeyCode.KeyC,
-    organizeImportsCommandId,
-    undefined,
-  );
+    const refactorKeybinding = createCodeActionKeybinding(KeyCode.KeyA, refactorCommandId, {
+        kind: CodeActionKind.Refactor.value
+    });
 
-  test("Should match refactor keybindings", async function () {
-    const resolver = new CodeActionKeybindingResolver(
-      createMockKeyBindingService([refactorKeybinding]),
-    ).getResolver();
+    const refactorExtractKeybinding = createCodeActionKeybinding(KeyCode.KeyB, refactorCommandId, {
+        kind: CodeActionKind.Refactor.append('extract').value
+    });
 
-    assert.strictEqual(resolver({ title: "" }), undefined);
+    const organizeImportsKeybinding = createCodeActionKeybinding(KeyCode.KeyC, organizeImportsCommandId, undefined);
 
-    assert.strictEqual(
-      resolver({ title: "", kind: CodeActionKind.Refactor.value }),
-      refactorKeybinding.resolvedKeybinding,
-    );
+    test('Should match refactor keybindings', function () {
+        const resolver = new CodeActionKeybindingResolver(
+            createMockKeyBindingService([refactorKeybinding])
+        ).getResolver();
 
-    assert.strictEqual(
-      resolver({
-        title: "",
-        kind: CodeActionKind.Refactor.append("extract").value,
-      }),
-      refactorKeybinding.resolvedKeybinding,
-    );
+        assert.strictEqual(resolver({ title: '' }), undefined);
 
-    assert.strictEqual(
-      resolver({ title: "", kind: CodeActionKind.QuickFix.value }),
-      undefined,
-    );
-  });
+        assert.strictEqual(
+            resolver({ title: '', kind: CodeActionKind.Refactor.value }),
+            refactorKeybinding.resolvedKeybinding
+        );
 
-  test("Should prefer most specific keybinding", async function () {
-    const resolver = new CodeActionKeybindingResolver(
-      createMockKeyBindingService([
-        refactorKeybinding,
-        refactorExtractKeybinding,
-        organizeImportsKeybinding,
-      ]),
-    ).getResolver();
+        assert.strictEqual(
+            resolver({ title: '', kind: CodeActionKind.Refactor.append('extract').value }),
+            refactorKeybinding.resolvedKeybinding
+        );
 
-    assert.strictEqual(
-      resolver({ title: "", kind: CodeActionKind.Refactor.value }),
-      refactorKeybinding.resolvedKeybinding,
-    );
+        assert.strictEqual(resolver({ title: '', kind: CodeActionKind.QuickFix.value }), undefined);
+    });
 
-    assert.strictEqual(
-      resolver({
-        title: "",
-        kind: CodeActionKind.Refactor.append("extract").value,
-      }),
-      refactorExtractKeybinding.resolvedKeybinding,
-    );
-  });
+    test('Should prefer most specific keybinding', function () {
+        const resolver = new CodeActionKeybindingResolver(
+            createMockKeyBindingService([refactorKeybinding, refactorExtractKeybinding, organizeImportsKeybinding])
+        ).getResolver();
 
-  test("Organize imports should still return a keybinding even though it does not have args", async function () {
-    const resolver = new CodeActionKeybindingResolver(
-      createMockKeyBindingService([
-        refactorKeybinding,
-        refactorExtractKeybinding,
-        organizeImportsKeybinding,
-      ]),
-    ).getResolver();
+        assert.strictEqual(
+            resolver({ title: '', kind: CodeActionKind.Refactor.value }),
+            refactorKeybinding.resolvedKeybinding
+        );
 
-    assert.strictEqual(
-      resolver({ title: "", kind: CodeActionKind.SourceOrganizeImports.value }),
-      organizeImportsKeybinding.resolvedKeybinding,
-    );
-  });
+        assert.strictEqual(
+            resolver({ title: '', kind: CodeActionKind.Refactor.append('extract').value }),
+            refactorExtractKeybinding.resolvedKeybinding
+        );
+    });
+
+    test('Organize imports should still return a keybinding even though it does not have args', function () {
+        const resolver = new CodeActionKeybindingResolver(
+            createMockKeyBindingService([refactorKeybinding, refactorExtractKeybinding, organizeImportsKeybinding])
+        ).getResolver();
+
+        assert.strictEqual(
+            resolver({ title: '', kind: CodeActionKind.SourceOrganizeImports.value }),
+            organizeImportsKeybinding.resolvedKeybinding
+        );
+    });
 });
 
-function createMockKeyBindingService(
-  items: ResolvedKeybindingItem[],
-): IKeybindingService {
-  return <IKeybindingService>{
-    getKeybindings: (): readonly ResolvedKeybindingItem[] => {
-      return items;
-    },
-  };
+function createMockKeyBindingService(items: ResolvedKeybindingItem[]): IKeybindingService {
+    return <IKeybindingService>{
+        getKeybindings: (): readonly ResolvedKeybindingItem[] => {
+            return items;
+        }
+    };
 }
 
-function createCodeActionKeybinding(
-  keycode: KeyCode,
-  command: string,
-  commandArgs: any,
-) {
-  return new ResolvedKeybindingItem(
-    new USLayoutResolvedKeybinding(
-      [new KeyCodeChord(false, true, false, false, keycode)],
-      OperatingSystem.Linux,
-    ),
-    command,
-    commandArgs,
-    undefined,
-    false,
-    null,
-    false,
-  );
+function createCodeActionKeybinding(keycode: KeyCode, command: string, commandArgs: unknown) {
+    return new ResolvedKeybindingItem(
+        new USLayoutResolvedKeybinding([new KeyCodeChord(false, true, false, false, keycode)], OperatingSystem.Linux),
+        command,
+        commandArgs,
+        undefined,
+        false,
+        null,
+        false
+    );
 }

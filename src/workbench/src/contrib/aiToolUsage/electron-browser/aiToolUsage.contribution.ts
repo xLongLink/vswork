@@ -3,33 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+
 import {
-  IWorkbenchContribution,
-  registerWorkbenchContribution2,
-  WorkbenchPhase,
-} from "../../../common/contributions.js";
-import { IAiToolUsageService } from "../common/aiToolUsage.js";
-import { LaunchEnvironmentCollector } from "./aiToolUsageCollectors.js";
+    IWorkbenchContribution,
+    registerWorkbenchContribution2,
+    WorkbenchPhase
+} from '../../../common/contributions.js';
+import { IAiToolUsageService } from '../common/aiToolUsage.js';
+import { LaunchEnvironmentCollector } from './aiToolUsageCollectors.js';
 
-class AiToolUsageDesktopCollectorsContribution
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.aiToolUsageDesktopCollectors";
+class AiToolUsageDesktopCollectorsContribution extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.aiToolUsageDesktopCollectors';
 
-  constructor(@IAiToolUsageService aiToolUsageService: IAiToolUsageService) {
-    super();
-    this._register(
-      aiToolUsageService.registerSnapshotCollector(
-        new LaunchEnvironmentCollector(),
-      ),
-    );
-  }
+    constructor(@IAiToolUsageService aiToolUsageService: IAiToolUsageService) {
+        super();
+        this._register(aiToolUsageService.registerSnapshotCollector(new LaunchEnvironmentCollector()));
+    }
 }
 
 registerWorkbenchContribution2(
-  AiToolUsageDesktopCollectorsContribution.ID,
-  AiToolUsageDesktopCollectorsContribution,
-  WorkbenchPhase.Eventually,
+    AiToolUsageDesktopCollectorsContribution.ID,
+    AiToolUsageDesktopCollectorsContribution,
+    WorkbenchPhase.Eventually
 );

@@ -3,27 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Color } from "@vswork/core/common/color.js";
-import { Event } from "@vswork/core/common/event.js";
-import { DisposableStore, IDisposable } from "@vswork/core/common/lifecycle.js";
-import Severity from "@vswork/core/common/severity.js";
-import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
-import { IPosition } from "@vswork/editor/common/core/position.js";
-import { IRange, Range } from "@vswork/editor/common/core/range.js";
-import * as languages from "@vswork/editor/common/languages.js";
-import { peekViewBorder } from "@vswork/editor/contrib/peekView/browser/peekView.js";
-import * as nls from "@vswork/core/nls.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import { IDialogService } from "@vswork/platform/dialogs/common/dialogs.js";
-import { IColorTheme } from "@vswork/platform/theme/common/themeService.js";
-import { getCommentThreadStateBorderColor } from "./commentColors.js";
-import { CommentGlyphWidget } from "./commentGlyphWidget.js";
-import { ICommentService } from "./commentService.js";
+import { Color } from '@vswork/core/common/color.js';
+import { Event } from '@vswork/core/common/event.js';
+import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
+import Severity from '@vswork/core/common/severity.js';
+import * as nls from '@vswork/core/nls.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
+import { IPosition } from '@vswork/editor/common/core/position.js';
+import { IRange, Range } from '@vswork/editor/common/core/range.js';
+import * as languages from '@vswork/editor/common/languages.js';
+import { peekViewBorder } from '@vswork/editor/contrib/peekView/browser/peekView.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
+import { IColorTheme } from '@vswork/platform/theme/common/themeService.js';
+
+import { getCommentThreadStateBorderColor } from './commentColors.js';
+import { CommentGlyphWidget } from './commentGlyphWidget.js';
+import { ICommentService } from './commentService.js';
 
 export enum CommentWidgetFocus {
-  None = 0,
-  Widget = 1,
-  Editor = 2,
+    None = 0,
+    Widget = 1,
+    Editor = 2
 }
 
 /**
@@ -31,51 +32,44 @@ export enum CommentWidgetFocus {
  * (between the lines of the editor or floating above them).
  */
 export interface ICommentThreadEditorWidget extends IDisposable {
-  readonly editor: ICodeEditor;
-  readonly uniqueOwner: string;
-  readonly commentThread: languages.CommentThread;
-  readonly expanded: boolean | undefined;
-  readonly onDidChangeExpandedState: Event<boolean>;
-  readonly onDidClose: Event<unknown>;
+    readonly editor: ICodeEditor;
+    readonly uniqueOwner: string;
+    readonly commentThread: languages.CommentThread;
+    readonly expanded: boolean | undefined;
+    readonly onDidChangeExpandedState: Event<boolean>;
+    readonly onDidClose: Event<unknown>;
 
-  display(range: IRange | undefined, shouldReveal: boolean): Promise<void>;
-  update(commentThread: languages.CommentThread<IRange>): Promise<void>;
-  reveal(commentUniqueId?: number, focus?: CommentWidgetFocus): void;
-  expand(setActive?: boolean): void;
-  collapse(confirm?: boolean): Promise<boolean>;
-  collapseAndFocusRange(): Promise<void>;
-  getGlyphPosition(): number;
-  getPendingComments(): {
-    newComment: languages.PendingComment | undefined;
-    edits: { [key: number]: languages.PendingComment };
-  };
-  setPendingComment(pending: languages.PendingComment): void;
-  submitComment(): Promise<void>;
+    display(range: IRange | undefined, shouldReveal: boolean): Promise<void>;
+    update(commentThread: languages.CommentThread<IRange>): Promise<void>;
+    reveal(commentUniqueId?: number, focus?: CommentWidgetFocus): void;
+    expand(setActive?: boolean): void;
+    collapse(confirm?: boolean): Promise<boolean>;
+    collapseAndFocusRange(): Promise<void>;
+    getGlyphPosition(): number;
+    getPendingComments(): {
+        newComment: languages.PendingComment | undefined;
+        edits: { [key: number]: languages.PendingComment };
+    };
+    setPendingComment(pending: languages.PendingComment): void;
+    submitComment(): Promise<void>;
 }
 
 export function getCommentThreadWidgetStateColor(
-  state: languages.CommentThreadState | undefined,
-  theme: IColorTheme,
+    state: languages.CommentThreadState | undefined,
+    theme: IColorTheme
 ): Color | undefined {
-  return (
-    getCommentThreadStateBorderColor(state, theme) ??
-    theme.getColor(peekViewBorder)
-  );
+    return getCommentThreadStateBorderColor(state, theme) ?? theme.getColor(peekViewBorder);
 }
 
 /**
  * Check if a comment thread has any draft comments
  */
-export function commentThreadHasDraft(
-  commentThread: languages.CommentThread,
-): boolean {
-  const comments = commentThread.comments;
-  if (!comments) {
-    return false;
-  }
-  return comments.some(
-    (comment) => comment.state === languages.CommentState.Draft,
-  );
+export function commentThreadHasDraft(commentThread: languages.CommentThread): boolean {
+    const comments = commentThread.comments;
+    if (!comments) {
+        return false;
+    }
+    return comments.some((comment) => comment.state === languages.CommentState.Draft);
 }
 
 /**
@@ -83,33 +77,30 @@ export function commentThreadHasDraft(
  * thread's range is shifted to follow it.
  */
 export function createCommentThreadGlyph(
-  editor: ICodeEditor,
-  range: IRange,
-  getCommentThread: () => languages.CommentThread<IRange>,
-  store: DisposableStore,
+    editor: ICodeEditor,
+    range: IRange,
+    getCommentThread: () => languages.CommentThread<IRange>,
+    store: DisposableStore
 ): CommentGlyphWidget {
-  const glyph = new CommentGlyphWidget(editor, range.endLineNumber);
-  const commentThread = getCommentThread();
-  glyph.setThreadState(
-    commentThread.state,
-    commentThreadHasDraft(commentThread),
-  );
-  store.add(
-    glyph.onDidChangeLineNumber((lineNumber) => {
-      const thread = getCommentThread();
-      if (!thread.range) {
-        return;
-      }
-      const shift = lineNumber - thread.range.endLineNumber;
-      thread.range = new Range(
-        thread.range.startLineNumber + shift,
-        thread.range.startColumn,
-        thread.range.endLineNumber + shift,
-        thread.range.endColumn,
-      );
-    }),
-  );
-  return glyph;
+    const glyph = new CommentGlyphWidget(editor, range.endLineNumber);
+    const commentThread = getCommentThread();
+    glyph.setThreadState(commentThread.state, commentThreadHasDraft(commentThread));
+    store.add(
+        glyph.onDidChangeLineNumber((lineNumber) => {
+            const thread = getCommentThread();
+            if (!thread.range) {
+                return;
+            }
+            const shift = lineNumber - thread.range.endLineNumber;
+            thread.range = new Range(
+                thread.range.startLineNumber + shift,
+                thread.range.startColumn,
+                thread.range.endLineNumber + shift,
+                thread.range.endColumn
+            );
+        })
+    );
+    return glyph;
 }
 
 /**
@@ -117,47 +108,40 @@ export function createCommentThreadGlyph(
  * thread moved as a result of editor changes.
  */
 export async function updateCommentThreadTemplateRange(
-  commentService: ICommentService,
-  uniqueOwner: string,
-  commentThread: languages.CommentThread<IRange>,
-  newPosition: IPosition | undefined,
+    commentService: ICommentService,
+    uniqueOwner: string,
+    commentThread: languages.CommentThread<IRange>,
+    newPosition: IPosition | undefined
 ): Promise<void> {
-  if (
-    (commentThread.comments && commentThread.comments.length) ||
-    !newPosition
-  ) {
-    return;
-  }
+    if ((commentThread.comments && commentThread.comments.length) || !newPosition) {
+        return;
+    }
 
-  const originalRange = commentThread.range;
-  if (!originalRange) {
-    return;
-  }
+    const originalRange = commentThread.range;
+    if (!originalRange) {
+        return;
+    }
 
-  let range: Range;
-  if (newPosition.lineNumber !== originalRange.endLineNumber) {
-    // The widget could have moved as a result of editor changes.
-    // We need to try to calculate the new, more correct, range for the comment.
-    const distance = newPosition.lineNumber - originalRange.endLineNumber;
-    range = new Range(
-      originalRange.startLineNumber + distance,
-      originalRange.startColumn,
-      originalRange.endLineNumber + distance,
-      originalRange.endColumn,
-    );
-  } else {
-    range = new Range(
-      originalRange.startLineNumber,
-      originalRange.startColumn,
-      originalRange.endLineNumber,
-      originalRange.endColumn,
-    );
-  }
-  await commentService.updateCommentThreadTemplate(
-    uniqueOwner,
-    commentThread.commentThreadHandle,
-    range,
-  );
+    let range: Range;
+    if (newPosition.lineNumber !== originalRange.endLineNumber) {
+        // The widget could have moved as a result of editor changes.
+        // We need to try to calculate the new, more correct, range for the comment.
+        const distance = newPosition.lineNumber - originalRange.endLineNumber;
+        range = new Range(
+            originalRange.startLineNumber + distance,
+            originalRange.startColumn,
+            originalRange.endLineNumber + distance,
+            originalRange.endColumn
+        );
+    } else {
+        range = new Range(
+            originalRange.startLineNumber,
+            originalRange.startColumn,
+            originalRange.endLineNumber,
+            originalRange.endColumn
+        );
+    }
+    await commentService.updateCommentThreadTemplate(uniqueOwner, commentThread.commentThreadHandle, range);
 }
 
 /**
@@ -165,37 +149,28 @@ export async function updateCommentThreadTemplateRange(
  * configured by `comments.thread.confirmOnCollapse`.
  */
 export async function confirmCommentThreadCollapse(
-  hasUnsubmittedComments: boolean,
-  configurationService: IConfigurationService,
-  dialogService: IDialogService,
+    hasUnsubmittedComments: boolean,
+    configurationService: IConfigurationService,
+    dialogService: IDialogService
 ): Promise<boolean> {
-  const confirmSetting = configurationService.getValue<
-    "whenHasUnsubmittedComments" | "never"
-  >("comments.thread.confirmOnCollapse");
+    const confirmSetting = configurationService.getValue<'whenHasUnsubmittedComments' | 'never'>(
+        'comments.thread.confirmOnCollapse'
+    );
 
-  if (
-    confirmSetting === "whenHasUnsubmittedComments" &&
-    hasUnsubmittedComments
-  ) {
-    const result = await dialogService.confirm({
-      message: nls.localize(
-        "confirmCollapse",
-        "Collapsing this comment thread will discard unsubmitted comments. Are you sure you want to discard these comments?",
-      ),
-      primaryButton: nls.localize("discard", "Discard"),
-      type: Severity.Warning,
-      checkbox: {
-        label: nls.localize("neverAskAgain", "Never ask me again"),
-        checked: false,
-      },
-    });
-    if (result.checkboxChecked) {
-      await configurationService.updateValue(
-        "comments.thread.confirmOnCollapse",
-        "never",
-      );
+    if (confirmSetting === 'whenHasUnsubmittedComments' && hasUnsubmittedComments) {
+        const result = await dialogService.confirm({
+            message: nls.localize(
+                'confirmCollapse',
+                'Collapsing this comment thread will discard unsubmitted comments. Are you sure you want to discard these comments?'
+            ),
+            primaryButton: nls.localize('discard', 'Discard'),
+            type: Severity.Warning,
+            checkbox: { label: nls.localize('neverAskAgain', 'Never ask me again'), checked: false }
+        });
+        if (result.checkboxChecked) {
+            await configurationService.updateValue('comments.thread.confirmOnCollapse', 'never');
+        }
+        return result.confirmed;
     }
-    return result.confirmed;
-  }
-  return true;
+    return true;
 }

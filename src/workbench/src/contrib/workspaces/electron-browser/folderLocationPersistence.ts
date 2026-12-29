@@ -3,41 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INativeHostService } from '@vswork/platform/native/common/native.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
+import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
+import { IWindowFolderLocation } from '@vswork/platform/window/common/window.js';
 import {
-  CancellationToken,
-  CancellationTokenSource,
-} from "@vswork/core/common/cancellation.js";
-import { Event } from "@vswork/core/common/event.js";
+    IResolvedFolderLocation,
+    IWorkspaceFolderLocationService
+} from '@vswork/platform/workspace/common/folderLocations.js';
 import {
-  Disposable,
-  DisposableStore,
-  MutableDisposable,
-  toDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { localize } from "@vswork/core/nls.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import {
-  INotificationService,
-  Severity,
-} from "@vswork/platform/notification/common/notification.js";
-import { INativeHostService } from "@vswork/platform/native/common/native.js";
-import {
-  IWorkspaceFolderLocationService,
-  IResolvedFolderLocation,
-} from "@vswork/platform/workspace/common/folderLocations.js";
-import {
-  IWorkspaceContextService,
-  isSingleFolderWorkspaceIdentifier,
-  toWorkspaceIdentifier,
-} from "@vswork/platform/workspace/common/workspace.js";
-import { IUriIdentityService } from "@vswork/platform/uriIdentity/common/uriIdentity.js";
-import { IWindowFolderLocation } from "@vswork/platform/window/common/window.js";
-import { IWorkbenchContribution } from "../../../common/contributions.js";
-import { IAgentsModeService } from "../../../services/agentsMode/common/agentsMode.js";
-import { INativeWorkbenchEnvironmentService } from "../../../services/environment/electron-browser/environmentService.js";
-import { IWorkspaceEditingService } from "../../../services/workspaces/common/workspaceEditing.js";
+    isSingleFolderWorkspaceIdentifier,
+    IWorkspaceContextService,
+    toWorkspaceIdentifier
+} from '@vswork/platform/workspace/common/workspace.js';
+
+import { IWorkbenchContribution } from '../../../common/contributions.js';
+import { IAgentsModeService } from '../../../services/agentsMode/common/agentsMode.js';
+import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
+import { IWorkspaceEditingService } from '../../../services/workspaces/common/workspaceEditing.js';
 
 /**
  * The time to wait for a provider to confirm the persisted location before offering to return to the primary location, as
@@ -67,375 +57,307 @@ export const FOLDER_LOCATION_RESOLUTION_TIMEOUT = 60000;
  * confirmed nor offered to return from while the window is in the mode. A persisted location of the window's own folder
  * is confirmed once the window left the mode and shows its own folder again.
  */
-export class FolderLocationPersistenceContribution
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.folderLocationPersistence";
+export class FolderLocationPersistenceContribution extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.folderLocationPersistence';
 
-  constructor(
-    @IWorkspaceContextService
-    private readonly contextService: IWorkspaceContextService,
-    @IWorkspaceFolderLocationService
-    private readonly folderLocationService: IWorkspaceFolderLocationService,
-    @IWorkspaceEditingService
-    private readonly workspaceEditingService: IWorkspaceEditingService,
-    @INativeHostService private readonly nativeHostService: INativeHostService,
-    @INativeWorkbenchEnvironmentService
-    environmentService: INativeWorkbenchEnvironmentService,
-    @INotificationService
-    private readonly notificationService: INotificationService,
-    @IUriIdentityService
-    private readonly uriIdentityService: IUriIdentityService,
-    @ILogService private readonly logService: ILogService,
-    @IAgentsModeService private readonly agentsModeService: IAgentsModeService,
-  ) {
-    super();
+    constructor(
+        @IWorkspaceContextService
+        private readonly contextService: IWorkspaceContextService,
+        @IWorkspaceFolderLocationService
+        private readonly folderLocationService: IWorkspaceFolderLocationService,
+        @IWorkspaceEditingService
+        private readonly workspaceEditingService: IWorkspaceEditingService,
+        @INativeHostService private readonly nativeHostService: INativeHostService,
+        @INativeWorkbenchEnvironmentService
+        environmentService: INativeWorkbenchEnvironmentService,
+        @INotificationService
+        private readonly notificationService: INotificationService,
+        @IUriIdentityService
+        private readonly uriIdentityService: IUriIdentityService,
+        @ILogService private readonly logService: ILogService,
+        @IAgentsModeService private readonly agentsModeService: IAgentsModeService
+    ) {
+        super();
 
-    this._register(
-      this.folderLocationService.onDidChangeLocation((e) => {
-        if (!this.agentsModeService.isActive) {
-          this.persist(this.folderLocationService.getLocation(e.folder));
-        }
-      }),
-    );
-
-    const missing = environmentService.folderLocationMissing;
-    if (missing) {
-      this.notificationService.notify({
-        id: "workbench.folderLocationMissing",
-        severity: Severity.Warning,
-        message: localize(
-          "folderLocationMissing",
-          "The folder location '{0}' no longer exists. The folder was opened at its primary location.",
-          missing.label,
-        ),
-      });
-    }
-
-    const persisted = environmentService.folderLocation;
-    if (persisted) {
-      const cts = new CancellationTokenSource();
-      this._register(toDisposable(() => cts.dispose(true)));
-      if (this.agentsModeService.isActive) {
-        // The window's own folder shows again once the window leaves the mode
         this._register(
-          Event.once(
-            Event.filter(
-              this.agentsModeService.onDidChange,
-              (active) => !active,
-            ),
-          )(() => this.restore(persisted, cts.token)),
+            this.folderLocationService.onDidChangeLocation((e) => {
+                if (!this.agentsModeService.isActive) {
+                    this.persist(this.folderLocationService.getLocation(e.folder));
+                }
+            })
         );
-      } else {
-        this.restore(persisted, cts.token)?.catch(onUnexpectedError);
-      }
-    } else if (!this.agentsModeService.isActive) {
-      // A switch may have been confirmed before this contribution was instantiated
-      const current = this.contextService.getWorkspace();
-      const folder = current.folders[0];
-      const confirmed =
-        folder &&
-        isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(current))
-          ? this.folderLocationService.getLocation(folder)
-          : undefined;
-      if (confirmed) {
-        this.persist(confirmed);
-      }
-    }
-  }
 
-  private persist(location: IResolvedFolderLocation | undefined): void {
-    const value: IWindowFolderLocation | undefined = location
-      ? {
-          uri: location.uri.toString(),
-          label: location.label,
-          providerId: location.providerId,
+        const missing = environmentService.folderLocationMissing;
+        if (missing) {
+            this.notificationService.notify({
+                id: 'workbench.folderLocationMissing',
+                severity: Severity.Warning,
+                message: localize(
+                    'folderLocationMissing',
+                    "The folder location '{0}' no longer exists. The folder was opened at its primary location.",
+                    missing.label
+                )
+            });
         }
-      : undefined;
-    this.nativeHostService
-      .setWindowFolderLocation(value)
-      ?.catch(onUnexpectedError);
-  }
 
-  private isAtAlternate(location: URI): boolean {
-    const folder = this.contextService.getWorkspace().folders[0];
-    return (
-      !!folder &&
-      this.folderLocationService.isAtAlternateLocation(folder) &&
-      this.uriIdentityService.extUri.isEqual(folder.uri, location)
-    );
-  }
-
-  private async restore(
-    persisted: IWindowFolderLocation,
-    token: CancellationToken,
-  ): Promise<void> {
-    const location = URI.parse(persisted.uri);
-
-    // The state is reconciled against the current workspace: it may have changed since startup
-    const current = this.contextService.getWorkspace();
-    const folder = current.folders[0];
-    if (
-      !folder ||
-      !isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(current))
-    ) {
-      this.nativeHostService
-        .setWindowFolderLocation(undefined)
-        ?.catch(onUnexpectedError); // stale: no longer a single-folder window
-      return;
+        const persisted = environmentService.folderLocation;
+        if (persisted) {
+            const cts = new CancellationTokenSource();
+            this._register(toDisposable(() => cts.dispose(true)));
+            if (this.agentsModeService.isActive) {
+                // The window's own folder shows again once the window leaves the mode
+                this._register(
+                    Event.once(Event.filter(this.agentsModeService.onDidChange, (active) => !active))(() =>
+                        this.restore(persisted, cts.token)
+                    )
+                );
+            } else {
+                this.restore(persisted, cts.token)?.catch(onUnexpectedError);
+            }
+        } else if (!this.agentsModeService.isActive) {
+            // A switch may have been confirmed before this contribution was instantiated
+            const current = this.contextService.getWorkspace();
+            const folder = current.folders[0];
+            const confirmed =
+                folder && isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(current))
+                    ? this.folderLocationService.getLocation(folder)
+                    : undefined;
+            if (confirmed) {
+                this.persist(confirmed);
+            }
+        }
     }
 
-    const confirmed = this.folderLocationService.getLocation(folder);
-    if (confirmed) {
-      this.persist(confirmed); // already switched and confirmed, that state is authoritative
-      return;
+    private persist(location: IResolvedFolderLocation | undefined): void {
+        const value: IWindowFolderLocation | undefined = location
+            ? { uri: location.uri.toString(), label: location.label, providerId: location.providerId }
+            : undefined;
+        this.nativeHostService.setWindowFolderLocation(value)?.catch(onUnexpectedError);
     }
 
-    if (!this.isAtAlternate(location)) {
-      if (this.folderLocationService.isAtAlternateLocation(folder)) {
-        this.nativeHostService
-          .setWindowFolderLocation(undefined)
-          ?.catch(onUnexpectedError); // moved to another location in the meantime
-      } else {
-        // The window could not start at the persisted location, for example because it is gone
-        this.discard(persisted);
-      }
-      return;
-    }
-
-    const workspace = this.contextService.getWorkspace();
-    const primary = workspace.uri ?? workspace.folders[0].uri;
-
-    const resolved = await this.resolve(
-      primary,
-      location,
-      token,
-      FOLDER_LOCATION_RESTORE_TIMEOUT,
-    );
-    if (
-      token.isCancellationRequested ||
-      this.agentsModeService.isActive ||
-      this.folderLocationService.getLocation(
-        this.contextService.getWorkspace().folders[0],
-      ) ||
-      !this.isAtAlternate(location)
-    ) {
-      return; // disposed, switched by someone else, or entered Agents mode in the meantime
-    }
-
-    if (resolved) {
-      this.folderLocationService.setLocation(
-        this.contextService.getWorkspace().folders[0],
-        resolved,
-      );
-    } else {
-      this.offerReturnToPrimary(persisted, primary);
-    }
-  }
-
-  /**
-   * Resolves the location through the providers, waiting for providers to register, or to learn of more locations, until
-   * the `deadline`, if any, has passed and the providers are ready, or `token` is cancelled. An answer in progress at the
-   * deadline, and providers that are not ready, are waited for until the {@link FOLDER_LOCATION_RESOLUTION_TIMEOUT}, and
-   * results arriving after that are dropped. An answer in progress as the providers or their locations change is abandoned
-   * for a fresh one.
-   */
-  private async resolve(
-    primary: URI,
-    location: URI,
-    token: CancellationToken,
-    deadline?: number,
-  ): Promise<IResolvedFolderLocation | undefined> {
-    const store = new DisposableStore();
-    try {
-      const source = store.add(new CancellationTokenSource(token));
-      let signal: (() => void) | undefined;
-      const notify = () => signal?.();
-      const nextSignal = () =>
-        new Promise<void>((resolve) => {
-          signal = resolve;
-        });
-
-      let expired = false;
-      if (deadline !== undefined) {
-        const expire = setTimeout(() => {
-          expired = true;
-          notify();
-        }, deadline);
-        const limit = setTimeout(
-          () => source.cancel(),
-          FOLDER_LOCATION_RESOLUTION_TIMEOUT,
+    private isAtAlternate(location: URI): boolean {
+        const folder = this.contextService.getWorkspace().folders[0];
+        return (
+            !!folder &&
+            this.folderLocationService.isAtAlternateLocation(folder) &&
+            this.uriIdentityService.extUri.isEqual(folder.uri, location)
         );
-        store.add(
-          toDisposable(() => {
-            clearTimeout(expire);
-            clearTimeout(limit);
-          }),
-        );
-      }
-      store.add(source.token.onCancellationRequested(notify));
-      store.add(token.onCancellationRequested(() => store.dispose()));
+    }
 
-      // Observed before resolving, so that a provider registering, or one learning of more locations, meanwhile is never missed
-      let generation = 0;
-      const onDidChange = () => {
-        generation++;
-        notify();
-      };
-      store.add(this.folderLocationService.onDidChangeProviders(onDidChange));
-      store.add(this.folderLocationService.onDidChangeLocations(onDidChange));
-      const currentAttempt = store.add(new MutableDisposable());
+    private async restore(persisted: IWindowFolderLocation, token: CancellationToken): Promise<void> {
+        const location = URI.parse(persisted.uri);
 
-      while (!source.token.isCancellationRequested) {
-        const seen = generation;
-        const attempt = new CancellationTokenSource(source.token);
-        currentAttempt.value = toDisposable(() => attempt.dispose(true));
-        const answer = this.folderLocationService
-          .resolveLocation(primary, location, attempt.token)
-          .then(
-            (resolved) => ({ resolved }),
-            () => ({ resolved: undefined }),
-          );
-        const isCurrent = () => generation === seen;
-        let outcome:
-          | { readonly resolved: IResolvedFolderLocation | undefined }
-          | undefined;
+        // The state is reconciled against the current workspace: it may have changed since startup
+        const current = this.contextService.getWorkspace();
+        const folder = current.folders[0];
+        if (!folder || !isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(current))) {
+            this.nativeHostService.setWindowFolderLocation(undefined)?.catch(onUnexpectedError); // stale: no longer a single-folder window
+            return;
+        }
+
+        const confirmed = this.folderLocationService.getLocation(folder);
+        if (confirmed) {
+            this.persist(confirmed); // already switched and confirmed, that state is authoritative
+            return;
+        }
+
+        if (!this.isAtAlternate(location)) {
+            if (this.folderLocationService.isAtAlternateLocation(folder)) {
+                this.nativeHostService.setWindowFolderLocation(undefined)?.catch(onUnexpectedError); // moved to another location in the meantime
+            } else {
+                // The window could not start at the persisted location, for example because it is gone
+                this.discard(persisted);
+            }
+            return;
+        }
+
+        const workspace = this.contextService.getWorkspace();
+        const primary = workspace.uri ?? workspace.folders[0].uri;
+
+        const resolved = await this.resolve(primary, location, token, FOLDER_LOCATION_RESTORE_TIMEOUT);
+        if (
+            token.isCancellationRequested ||
+            this.agentsModeService.isActive ||
+            this.folderLocationService.getLocation(this.contextService.getWorkspace().folders[0]) ||
+            !this.isAtAlternate(location)
+        ) {
+            return; // disposed, switched by someone else, or entered Agents mode in the meantime
+        }
+
+        if (resolved) {
+            this.folderLocationService.setLocation(this.contextService.getWorkspace().folders[0], resolved);
+        } else {
+            this.offerReturnToPrimary(persisted, primary);
+        }
+    }
+
+    /**
+     * Resolves the location through the providers, waiting for providers to register, or to learn of more locations, until
+     * the `deadline`, if any, has passed and the providers are ready, or `token` is cancelled. An answer in progress at the
+     * deadline, and providers that are not ready, are waited for until the {@link FOLDER_LOCATION_RESOLUTION_TIMEOUT}, and
+     * results arriving after that are dropped. An answer in progress as the providers or their locations change is abandoned
+     * for a fresh one.
+     */
+    private async resolve(
+        primary: URI,
+        location: URI,
+        token: CancellationToken,
+        deadline?: number
+    ): Promise<IResolvedFolderLocation | undefined> {
+        const store = new DisposableStore();
         try {
-          while (
-            !outcome &&
-            isCurrent() &&
-            !source.token.isCancellationRequested
-          ) {
-            outcome = await Promise.race([
-              answer,
-              nextSignal().then(() => undefined),
-            ]);
-          }
-        } finally {
-          currentAttempt.clear();
-        }
-        if (source.token.isCancellationRequested) {
-          return undefined;
-        }
-        if (generation !== seen) {
-          continue;
-        }
-        if (outcome?.resolved) {
-          return outcome.resolved;
-        }
+            const source = store.add(new CancellationTokenSource(token));
+            let signal: (() => void) | undefined;
+            const notify = () => signal?.();
+            const nextSignal = () =>
+                new Promise<void>((resolve) => {
+                    signal = resolve;
+                });
 
-        while (isCurrent()) {
-          if (expired && this.folderLocationService.areProvidersReady()) {
-            break;
-          }
-          await nextSignal();
-          if (source.token.isCancellationRequested) {
-            return undefined;
-          }
-        }
-        if (generation === seen) {
-          return undefined;
-        }
-      }
-
-      return undefined;
-    } finally {
-      store.dispose();
-    }
-  }
-
-  private offerReturnToPrimary(
-    persisted: IWindowFolderLocation,
-    primary: URI,
-  ): void {
-    const location = URI.parse(persisted.uri);
-    const handle = this.notificationService.prompt(
-      Severity.Warning,
-      localize(
-        "folderLocationUnconfirmed",
-        "The folder location '{0}' could not be confirmed. The folder is still open there.",
-        persisted.label,
-      ),
-      [
-        {
-          label: localize(
-            "returnToPrimaryFolderLocation",
-            "Return to Primary Location",
-          ),
-          run: () => {
-            if (this.isStillAt(primary, location)) {
-              return this.workspaceEditingService
-                .setFolderLocation(primary, { reason: "user" })
-                .catch((error) =>
-                  this.logService.error(
-                    "Failed to return the folder to its primary location",
-                    error,
-                  ),
+            let expired = false;
+            if (deadline !== undefined) {
+                const expire = setTimeout(() => {
+                    expired = true;
+                    notify();
+                }, deadline);
+                const limit = setTimeout(() => source.cancel(), FOLDER_LOCATION_RESOLUTION_TIMEOUT);
+                store.add(
+                    toDisposable(() => {
+                        clearTimeout(expire);
+                        clearTimeout(limit);
+                    })
                 );
             }
+            store.add(source.token.onCancellationRequested(notify));
+            store.add(token.onCancellationRequested(() => store.dispose()));
+
+            // Observed before resolving, so that a provider registering, or one learning of more locations, meanwhile is never missed
+            let generation = 0;
+            const onDidChange = () => {
+                generation++;
+                notify();
+            };
+            store.add(this.folderLocationService.onDidChangeProviders(onDidChange));
+            store.add(this.folderLocationService.onDidChangeLocations(onDidChange));
+            const currentAttempt = store.add(new MutableDisposable());
+
+            while (!source.token.isCancellationRequested) {
+                const seen = generation;
+                const attempt = new CancellationTokenSource(source.token);
+                currentAttempt.value = toDisposable(() => attempt.dispose(true));
+                const answer = this.folderLocationService.resolveLocation(primary, location, attempt.token).then(
+                    (resolved) => ({ resolved }),
+                    () => ({ resolved: undefined })
+                );
+                const isCurrent = () => generation === seen;
+                let outcome: { readonly resolved: IResolvedFolderLocation | undefined } | undefined;
+                try {
+                    while (!outcome && isCurrent() && !source.token.isCancellationRequested) {
+                        outcome = await Promise.race([answer, nextSignal().then(() => undefined)]);
+                    }
+                } finally {
+                    currentAttempt.clear();
+                }
+                if (source.token.isCancellationRequested) {
+                    return undefined;
+                }
+                if (generation !== seen) {
+                    continue;
+                }
+                if (outcome?.resolved) {
+                    return outcome.resolved;
+                }
+
+                while (isCurrent()) {
+                    if (expired && this.folderLocationService.areProvidersReady()) {
+                        break;
+                    }
+                    await nextSignal();
+                    if (source.token.isCancellationRequested) {
+                        return undefined;
+                    }
+                }
+                if (generation === seen) {
+                    return undefined;
+                }
+            }
+
             return undefined;
-          },
-        },
-      ],
-      { sticky: true },
-    );
-
-    // The question is moot once the location is confirmed or changed, the workspace changes or this is disposed
-    const store = this._register(new DisposableStore());
-    store.add(toDisposable(() => handle.close()));
-    const stop = () => store.dispose();
-    store.add(this.folderLocationService.onDidChangeLocation(stop));
-    store.add(this.contextService.onDidChangeWorkbenchState(stop));
-    store.add(this.contextService.onDidChangeWorkspaceFolders(stop));
-    store.add(this.agentsModeService.onDidChange(stop));
-
-    const cts = new CancellationTokenSource();
-    store.add(toDisposable(() => cts.dispose(true)));
-    this.resolve(primary, location, cts.token)
-      .then((resolved) => {
-        if (
-          resolved &&
-          !cts.token.isCancellationRequested &&
-          this.isStillAt(primary, location)
-        ) {
-          this.folderLocationService.setLocation(
-            this.contextService.getWorkspace().folders[0],
-            resolved,
-          );
+        } finally {
+            store.dispose();
         }
-      })
-      .catch(onUnexpectedError);
-  }
+    }
 
-  private isStillAt(primary: URI, location: URI): boolean {
-    const workspace = this.contextService.getWorkspace();
-    const folder = workspace.folders[0];
-    return (
-      !!folder &&
-      !this.agentsModeService.isActive &&
-      isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(workspace)) &&
-      this.uriIdentityService.extUri.isEqual(
-        workspace.uri ?? folder.uri,
-        primary,
-      ) &&
-      !this.folderLocationService.getLocation(folder) &&
-      this.isAtAlternate(location)
-    );
-  }
+    private offerReturnToPrimary(persisted: IWindowFolderLocation, primary: URI): void {
+        const location = URI.parse(persisted.uri);
+        const handle = this.notificationService.prompt(
+            Severity.Warning,
+            localize(
+                'folderLocationUnconfirmed',
+                "The folder location '{0}' could not be confirmed. The folder is still open there.",
+                persisted.label
+            ),
+            [
+                {
+                    label: localize('returnToPrimaryFolderLocation', 'Return to Primary Location'),
+                    run: () => {
+                        if (this.isStillAt(primary, location)) {
+                            return this.workspaceEditingService
+                                .setFolderLocation(primary, { reason: 'user' })
+                                .catch((error) =>
+                                    this.logService.error('Failed to return the folder to its primary location', error)
+                                );
+                        }
+                        return undefined;
+                    }
+                }
+            ],
+            { sticky: true }
+        );
 
-  private discard(persisted: IWindowFolderLocation): void {
-    this.nativeHostService
-      .setWindowFolderLocation(undefined)
-      ?.catch(onUnexpectedError);
-    this.notificationService.notify({
-      id: "workbench.folderLocationRestoreFailed",
-      severity: Severity.Warning,
-      message: localize(
-        "folderLocationRestoreFailed",
-        "Could not restore the folder location '{0}'. The folder is open at its primary location.",
-        persisted.label,
-      ),
-    });
-  }
+        // The question is moot once the location is confirmed or changed, the workspace changes or this is disposed
+        const store = this._register(new DisposableStore());
+        store.add(toDisposable(() => handle.close()));
+        const stop = () => store.dispose();
+        store.add(this.folderLocationService.onDidChangeLocation(stop));
+        store.add(this.contextService.onDidChangeWorkbenchState(stop));
+        store.add(this.contextService.onDidChangeWorkspaceFolders(stop));
+        store.add(this.agentsModeService.onDidChange(stop));
+
+        const cts = new CancellationTokenSource();
+        store.add(toDisposable(() => cts.dispose(true)));
+        this.resolve(primary, location, cts.token)
+            .then((resolved) => {
+                if (resolved && !cts.token.isCancellationRequested && this.isStillAt(primary, location)) {
+                    this.folderLocationService.setLocation(this.contextService.getWorkspace().folders[0], resolved);
+                }
+            })
+            .catch(onUnexpectedError);
+    }
+
+    private isStillAt(primary: URI, location: URI): boolean {
+        const workspace = this.contextService.getWorkspace();
+        const folder = workspace.folders[0];
+        return (
+            !!folder &&
+            !this.agentsModeService.isActive &&
+            isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(workspace)) &&
+            this.uriIdentityService.extUri.isEqual(workspace.uri ?? folder.uri, primary) &&
+            !this.folderLocationService.getLocation(folder) &&
+            this.isAtAlternate(location)
+        );
+    }
+
+    private discard(persisted: IWindowFolderLocation): void {
+        this.nativeHostService.setWindowFolderLocation(undefined)?.catch(onUnexpectedError);
+        this.notificationService.notify({
+            id: 'workbench.folderLocationRestoreFailed',
+            severity: Severity.Warning,
+            message: localize(
+                'folderLocationRestoreFailed',
+                "Could not restore the folder location '{0}'. The folder is open at its primary location.",
+                persisted.label
+            )
+        });
+    }
 }

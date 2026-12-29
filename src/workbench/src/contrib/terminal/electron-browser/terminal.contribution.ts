@@ -3,46 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { registerMainProcessRemoteService } from "@vswork/platform/ipc/electron-browser/services.js";
-import {
-  ILocalPtyService,
-  TerminalIpcChannels,
-} from "@vswork/platform/terminal/common/terminal.js";
-import {
-  WorkbenchPhase,
-  registerWorkbenchContribution2,
-} from "../../../common/contributions.js";
-import { ITerminalProfileResolverService } from "../common/terminal.js";
-import { TerminalNativeContribution } from "./terminalNativeContribution.js";
-import { ElectronTerminalProfileResolverService } from "./terminalProfileResolverService.js";
-import { LocalTerminalBackendContribution } from "./localTerminalBackend.js";
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { registerMainProcessRemoteService } from '@vswork/platform/ipc/electron-browser/services.js';
+import { ILocalPtyService, TerminalIpcChannels } from '@vswork/platform/terminal/common/terminal.js';
+
+import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { ITerminalProfileResolverService } from '../common/terminal.js';
+import { LocalTerminalBackendContribution } from './localTerminalBackend.js';
+import { TerminalNativeContribution } from './terminalNativeContribution.js';
+import { ElectronTerminalProfileResolverService } from './terminalProfileResolverService.js';
 
 // Register services
-registerMainProcessRemoteService(
-  ILocalPtyService,
-  TerminalIpcChannels.LocalPty,
-);
-registerSingleton(
-  ITerminalProfileResolverService,
-  ElectronTerminalProfileResolverService,
-  InstantiationType.Delayed,
-);
+registerMainProcessRemoteService(ILocalPtyService, TerminalIpcChannels.LocalPty);
+registerSingleton(ITerminalProfileResolverService, ElectronTerminalProfileResolverService, InstantiationType.Delayed);
 
 // Register workbench contributions
 
 // This contribution needs to be active during the Startup phase to be available when a remote resolver tries to open a local
 // terminal while connecting to the remote.
 registerWorkbenchContribution2(
-  LocalTerminalBackendContribution.ID,
-  LocalTerminalBackendContribution,
-  WorkbenchPhase.BlockStartup,
+    LocalTerminalBackendContribution.ID,
+    LocalTerminalBackendContribution,
+    WorkbenchPhase.BlockStartup
 );
-registerWorkbenchContribution2(
-  TerminalNativeContribution.ID,
-  TerminalNativeContribution,
-  WorkbenchPhase.AfterRestored,
-);
+registerWorkbenchContribution2(TerminalNativeContribution.ID, TerminalNativeContribution, WorkbenchPhase.AfterRestored);

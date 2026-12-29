@@ -3,168 +3,128 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ITerminalInstance, ITerminalInstanceService } from "./terminal.js";
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import {
-  IShellLaunchConfig,
-  ITerminalBackend,
-  ITerminalBackendRegistry,
-  ITerminalProfile,
-  TerminalExtensions,
-  TerminalLocation,
-} from "@vswork/platform/terminal/common/terminal.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { TerminalInstance } from "./terminalInstance.js";
-import {
-  IContextKey,
-  IContextKeyService,
-} from "@vswork/platform/contextkey/common/contextkey.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { Emitter, Event } from "@vswork/core/common/event.js";
-import { TerminalContextKeys } from "../common/terminalContextKey.js";
-import { Registry } from "@vswork/platform/registry/common/platform.js";
-import { IWorkbenchEnvironmentService } from "../../../services/environment/common/environmentService.js";
-import { hasKey } from "@vswork/core/common/types.js";
+    IShellLaunchConfig,
+    ITerminalBackend,
+    ITerminalBackendRegistry,
+    ITerminalProfile,
+    TerminalExtensions,
+    TerminalLocation
+} from '@vswork/platform/terminal/common/terminal.js';
 
-export class TerminalInstanceService
-  extends Disposable
-  implements ITerminalInstanceService
-{
-  declare _serviceBrand: undefined;
-  private _terminalShellTypeContextKey: IContextKey<string>;
-  private _backendRegistration = new Map<
-    string | undefined,
-    { promise: Promise<void>; resolve: () => void }
-  >();
+import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
+import { TerminalContextKeys } from '../common/terminalContextKey.js';
+import { ITerminalInstance, ITerminalInstanceService } from './terminal.js';
+import { TerminalInstance } from './terminalInstance.js';
 
-  private readonly _onDidCreateInstance = this._register(
-    new Emitter<ITerminalInstance>(),
-  );
-  get onDidCreateInstance(): Event<ITerminalInstance> {
-    return this._onDidCreateInstance.event;
-  }
+export class TerminalInstanceService extends Disposable implements ITerminalInstanceService {
+    declare _serviceBrand: undefined;
+    private _terminalShellTypeContextKey: IContextKey<string>;
+    private _backendRegistration = new Map<string | undefined, { promise: Promise<void>; resolve: () => void }>();
 
-  private readonly _onDidRegisterBackend = this._register(
-    new Emitter<ITerminalBackend>(),
-  );
-  get onDidRegisterBackend(): Event<ITerminalBackend> {
-    return this._onDidRegisterBackend.event;
-  }
-
-  constructor(
-    @IInstantiationService
-    private readonly _instantiationService: IInstantiationService,
-    @IContextKeyService private readonly _contextKeyService: IContextKeyService,
-    @IWorkbenchEnvironmentService
-    environmentService: IWorkbenchEnvironmentService,
-  ) {
-    super();
-    this._terminalShellTypeContextKey = TerminalContextKeys.shellType.bindTo(
-      this._contextKeyService,
-    );
-
-    for (const remoteAuthority of [
-      undefined,
-      environmentService.remoteAuthority,
-    ]) {
-      const { promise, resolve } = Promise.withResolvers<void>();
-      this._backendRegistration.set(remoteAuthority, { promise, resolve });
+    private readonly _onDidCreateInstance = this._register(new Emitter<ITerminalInstance>());
+    get onDidCreateInstance(): Event<ITerminalInstance> {
+        return this._onDidCreateInstance.event;
     }
-  }
 
-  createInstance(
-    profile: ITerminalProfile,
-    target: TerminalLocation,
-  ): ITerminalInstance;
-  createInstance(
-    shellLaunchConfig: IShellLaunchConfig,
-    target: TerminalLocation,
-  ): ITerminalInstance;
-  createInstance(
-    config: IShellLaunchConfig | ITerminalProfile,
-    target: TerminalLocation,
-  ): ITerminalInstance {
-    const shellLaunchConfig = this.convertProfileToShellLaunchConfig(config);
-    const instance = this._instantiationService.createInstance(
-      TerminalInstance,
-      this._terminalShellTypeContextKey,
-      shellLaunchConfig,
-    );
-    instance.target = target;
-    this._onDidCreateInstance.fire(instance);
-    return instance;
-  }
+    private readonly _onDidRegisterBackend = this._register(new Emitter<ITerminalBackend>());
+    get onDidRegisterBackend(): Event<ITerminalBackend> {
+        return this._onDidRegisterBackend.event;
+    }
 
-  convertProfileToShellLaunchConfig(
-    shellLaunchConfigOrProfile?: IShellLaunchConfig | ITerminalProfile,
-    cwd?: string | URI,
-  ): IShellLaunchConfig {
-    // Profile was provided
-    if (
-      shellLaunchConfigOrProfile &&
-      hasKey(shellLaunchConfigOrProfile, { profileName: true })
+    constructor(
+        @IInstantiationService
+        private readonly _instantiationService: IInstantiationService,
+        @IContextKeyService private readonly _contextKeyService: IContextKeyService,
+        @IWorkbenchEnvironmentService
+        environmentService: IWorkbenchEnvironmentService
     ) {
-      const profile = shellLaunchConfigOrProfile;
-      if (!profile.path) {
-        return shellLaunchConfigOrProfile;
-      }
-      return {
-        executable: profile.path,
-        args: profile.args,
-        env: profile.env,
-        icon: profile.icon,
-        color: profile.color,
-        name: profile.overrideName ? profile.profileName : undefined,
-        cwd,
-      };
+        super();
+        this._terminalShellTypeContextKey = TerminalContextKeys.shellType.bindTo(this._contextKeyService);
+
+        for (const remoteAuthority of [undefined, environmentService.remoteAuthority]) {
+            const { promise, resolve } = Promise.withResolvers<void>();
+            this._backendRegistration.set(remoteAuthority, { promise, resolve });
+        }
     }
 
-    // A shell launch config was provided
-    if (shellLaunchConfigOrProfile) {
-      if (cwd) {
-        shellLaunchConfigOrProfile.cwd = cwd;
-      }
-      return shellLaunchConfigOrProfile;
+    createInstance(profile: ITerminalProfile, target: TerminalLocation): ITerminalInstance;
+    createInstance(shellLaunchConfig: IShellLaunchConfig, target: TerminalLocation): ITerminalInstance;
+    createInstance(config: IShellLaunchConfig | ITerminalProfile, target: TerminalLocation): ITerminalInstance {
+        const shellLaunchConfig = this.convertProfileToShellLaunchConfig(config);
+        const instance = this._instantiationService.createInstance(
+            TerminalInstance,
+            this._terminalShellTypeContextKey,
+            shellLaunchConfig
+        );
+        instance.target = target;
+        this._onDidCreateInstance.fire(instance);
+        return instance;
     }
 
-    // Return empty shell launch config
-    return {};
-  }
+    convertProfileToShellLaunchConfig(
+        shellLaunchConfigOrProfile?: IShellLaunchConfig | ITerminalProfile,
+        cwd?: string | URI
+    ): IShellLaunchConfig {
+        // Profile was provided
+        if (shellLaunchConfigOrProfile && hasKey(shellLaunchConfigOrProfile, { profileName: true })) {
+            const profile = shellLaunchConfigOrProfile;
+            if (!profile.path) {
+                return shellLaunchConfigOrProfile;
+            }
+            return {
+                executable: profile.path,
+                args: profile.args,
+                env: profile.env,
+                icon: profile.icon,
+                color: profile.color,
+                name: profile.overrideName ? profile.profileName : undefined,
+                cwd
+            };
+        }
 
-  async getBackend(
-    remoteAuthority?: string,
-  ): Promise<ITerminalBackend | undefined> {
-    let backend = Registry.as<ITerminalBackendRegistry>(
-      TerminalExtensions.Backend,
-    ).getTerminalBackend(remoteAuthority);
-    if (!backend) {
-      // Ensure backend is initialized and try again
-      await this._backendRegistration.get(remoteAuthority)?.promise;
-      backend = Registry.as<ITerminalBackendRegistry>(
-        TerminalExtensions.Backend,
-      ).getTerminalBackend(remoteAuthority);
+        // A shell launch config was provided
+        if (shellLaunchConfigOrProfile) {
+            if (cwd) {
+                shellLaunchConfigOrProfile.cwd = cwd;
+            }
+            return shellLaunchConfigOrProfile;
+        }
+
+        // Return empty shell launch config
+        return {};
     }
-    return backend;
-  }
 
-  getRegisteredBackends(): IterableIterator<ITerminalBackend> {
-    return Registry.as<ITerminalBackendRegistry>(
-      TerminalExtensions.Backend,
-    ).backends.values();
-  }
+    async getBackend(remoteAuthority?: string): Promise<ITerminalBackend | undefined> {
+        let backend = Registry.as<ITerminalBackendRegistry>(TerminalExtensions.Backend).getTerminalBackend(
+            remoteAuthority
+        );
+        if (!backend) {
+            // Ensure backend is initialized and try again
+            await this._backendRegistration.get(remoteAuthority)?.promise;
+            backend = Registry.as<ITerminalBackendRegistry>(TerminalExtensions.Backend).getTerminalBackend(
+                remoteAuthority
+            );
+        }
+        return backend;
+    }
 
-  didRegisterBackend(backend: ITerminalBackend) {
-    this._backendRegistration.get(backend.remoteAuthority)?.resolve();
-    this._onDidRegisterBackend.fire(backend);
-  }
+    getRegisteredBackends(): IterableIterator<ITerminalBackend> {
+        return Registry.as<ITerminalBackendRegistry>(TerminalExtensions.Backend).backends.values();
+    }
+
+    didRegisterBackend(backend: ITerminalBackend) {
+        this._backendRegistration.get(backend.remoteAuthority)?.resolve();
+        this._onDidRegisterBackend.fire(backend);
+    }
 }
 
-registerSingleton(
-  ITerminalInstanceService,
-  TerminalInstanceService,
-  InstantiationType.Delayed,
-);
+registerSingleton(ITerminalInstanceService, TerminalInstanceService, InstantiationType.Delayed);

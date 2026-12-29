@@ -24,7 +24,7 @@ import {
 } from '@vswork/platform/environment/node/argv.js';
 import { getStdinFilePath, hasStdinWithoutTty, readFromStdin } from '@vswork/platform/environment/node/stdin.js';
 import { createWaitMarkerFileSync } from '@vswork/platform/environment/node/wait.js';
-import { PipeCommand } from '@vswork/workbench/api/node/extHostCLIServer.js';
+import { PipeCommand } from '@vswork/platform/remote/node/cliServer.js';
 
 import { hasAgentCommand } from './server.cliAgent.js';
 
@@ -224,7 +224,9 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
             if (!stdinFilePath) {
                 stdinFilePath = getStdinFilePath();
                 const readFromStdinDone = new DeferredPromise<void>();
-                await readFromStdin(stdinFilePath, verbose, () => readFromStdinDone.complete()); // throws error if file can not be written
+                await readFromStdin(stdinFilePath, verbose, () => {
+                    void readFromStdinDone.complete();
+                });
                 if (!parsedArgs.wait) {
                     // if `--wait` is not provided, we keep this process alive
                     // for at least as long as the stdin stream is open to

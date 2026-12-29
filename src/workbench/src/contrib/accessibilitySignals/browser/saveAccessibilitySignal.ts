@@ -3,34 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
-  AccessibilitySignal,
-  IAccessibilitySignalService,
-} from "@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js";
-import { IWorkbenchContribution } from "../../../common/contributions.js";
-import { SaveReason } from "../../../common/editor.js";
-import { IWorkingCopyService } from "../../../services/workingCopy/common/workingCopyService.js";
+    AccessibilitySignal,
+    IAccessibilitySignalService
+} from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
 
-export class SaveAccessibilitySignalContribution
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.saveAccessibilitySignal";
+import { IWorkbenchContribution } from '../../../common/contributions.js';
+import { SaveReason } from '../../../common/editor.js';
+import { IWorkingCopyService } from '../../../services/workingCopy/common/workingCopyService.js';
 
-  constructor(
-    @IAccessibilitySignalService
-    private readonly _accessibilitySignalService: IAccessibilitySignalService,
-    @IWorkingCopyService
-    private readonly _workingCopyService: IWorkingCopyService,
-  ) {
-    super();
-    this._register(
-      this._workingCopyService.onDidSave((e) =>
-        this._accessibilitySignalService.playSignal(AccessibilitySignal.save, {
-          userGesture: e.reason === SaveReason.EXPLICIT,
-        }),
-      ),
-    );
-  }
+export class SaveAccessibilitySignalContribution extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.saveAccessibilitySignal';
+
+    constructor(
+        @IAccessibilitySignalService
+        private readonly _accessibilitySignalService: IAccessibilitySignalService,
+        @IWorkingCopyService
+        private readonly _workingCopyService: IWorkingCopyService
+    ) {
+        super();
+        this._register(
+            this._workingCopyService.onDidSave((e) =>
+                this._accessibilitySignalService.playSignal(AccessibilitySignal.save, {
+                    userGesture: e.reason === SaveReason.EXPLICIT
+                })
+            )
+        );
+    }
 }

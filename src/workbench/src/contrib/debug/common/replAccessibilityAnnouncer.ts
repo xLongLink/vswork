@@ -3,48 +3,43 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  Disposable,
-  MutableDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import { IAccessibilityService } from "@vswork/platform/accessibility/common/accessibility.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { IWorkbenchContribution } from "../../../common/contributions.js";
-import { IDebugService } from "./debug.js";
-import { ReplEvaluationResult } from "./replModel.js";
+import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 
-export class ReplAccessibilityAnnouncer
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static ID = "debug.replAccessibilityAnnouncer";
-  constructor(
-    @IDebugService debugService: IDebugService,
-    @IAccessibilityService accessibilityService: IAccessibilityService,
-    @ILogService logService: ILogService,
-  ) {
-    super();
-    const viewModel = debugService.getViewModel();
-    const mutableDispoable = this._register(new MutableDisposable());
-    this._register(
-      viewModel.onDidFocusSession((session) => {
-        mutableDispoable.clear();
-        if (!session) {
-          return;
-        }
-        mutableDispoable.value = session.onDidChangeReplElements((element) => {
-          if (!(element instanceof ReplEvaluationResult)) {
-            // element was removed or hasn't been resolved yet
-            return;
-          }
-          const value = element.toString();
-          accessibilityService.status(value);
-          logService.trace(
-            "ReplAccessibilityAnnouncer#onDidChangeReplElements",
-            element.originalExpression + ": " + value,
-          );
-        });
-      }),
-    );
-  }
+import { IWorkbenchContribution } from '../../../common/contributions.js';
+import { IDebugService } from './debug.js';
+import { ReplEvaluationResult } from './replModel.js';
+
+export class ReplAccessibilityAnnouncer extends Disposable implements IWorkbenchContribution {
+    static ID = 'debug.replAccessibilityAnnouncer';
+    constructor(
+        @IDebugService debugService: IDebugService,
+        @IAccessibilityService accessibilityService: IAccessibilityService,
+        @ILogService logService: ILogService
+    ) {
+        super();
+        const viewModel = debugService.getViewModel();
+        const mutableDispoable = this._register(new MutableDisposable());
+        this._register(
+            viewModel.onDidFocusSession((session) => {
+                mutableDispoable.clear();
+                if (!session) {
+                    return;
+                }
+                mutableDispoable.value = session.onDidChangeReplElements((element) => {
+                    if (!(element instanceof ReplEvaluationResult)) {
+                        // element was removed or hasn't been resolved yet
+                        return;
+                    }
+                    const value = element.toString();
+                    accessibilityService.status(value);
+                    logService.trace(
+                        'ReplAccessibilityAnnouncer#onDidChangeReplElements',
+                        element.originalExpression + ': ' + value
+                    );
+                });
+            })
+        );
+    }
 }

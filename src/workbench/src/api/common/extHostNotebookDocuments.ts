@@ -3,54 +3,42 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from "@vswork/core/common/event.js";
-import { URI, UriComponents } from "@vswork/core/common/uri.js";
-import * as extHostProtocol from "./extHost.protocol.js";
-import { ExtHostNotebookController } from "./extHostNotebook.js";
-import { NotebookDocumentMetadata } from "../../contrib/notebook/common/notebookCommon.js";
-import { SerializableObjectWithBuffers } from "../../services/extensions/common/proxyIdentifier.js";
-import type * as vscode from "vscode";
+import { Emitter } from '@vswork/core/common/event.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import type * as vscode from 'vscode';
 
-export class ExtHostNotebookDocuments
-  implements extHostProtocol.ExtHostNotebookDocumentsShape
-{
-  private readonly _onDidSaveNotebookDocument =
-    new Emitter<vscode.NotebookDocument>();
-  readonly onDidSaveNotebookDocument = this._onDidSaveNotebookDocument.event;
+import { NotebookDocumentMetadata } from '../../contrib/notebook/common/notebookCommon.js';
+import { SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
+import * as extHostProtocol from './extHost.protocol.js';
+import { ExtHostNotebookController } from './extHostNotebook.js';
 
-  private readonly _onDidChangeNotebookDocument =
-    new Emitter<vscode.NotebookDocumentChangeEvent>();
-  readonly onDidChangeNotebookDocument =
-    this._onDidChangeNotebookDocument.event;
+export class ExtHostNotebookDocuments implements extHostProtocol.ExtHostNotebookDocumentsShape {
+    private readonly _onDidSaveNotebookDocument = new Emitter<vscode.NotebookDocument>();
+    readonly onDidSaveNotebookDocument = this._onDidSaveNotebookDocument.event;
 
-  constructor(
-    private readonly _notebooksAndEditors: ExtHostNotebookController,
-  ) {}
+    private readonly _onDidChangeNotebookDocument = new Emitter<vscode.NotebookDocumentChangeEvent>();
+    readonly onDidChangeNotebookDocument = this._onDidChangeNotebookDocument.event;
 
-  $acceptModelChanged(
-    uri: UriComponents,
-    event: SerializableObjectWithBuffers<extHostProtocol.NotebookCellsChangedEventDto>,
-    isDirty: boolean,
-    newMetadata?: NotebookDocumentMetadata,
-  ): void {
-    const document = this._notebooksAndEditors.getNotebookDocument(
-      URI.revive(uri),
-    );
-    const e = document.acceptModelChanged(event.value, isDirty, newMetadata);
-    this._onDidChangeNotebookDocument.fire(e);
-  }
+    constructor(private readonly _notebooksAndEditors: ExtHostNotebookController) {}
 
-  $acceptDirtyStateChanged(uri: UriComponents, isDirty: boolean): void {
-    const document = this._notebooksAndEditors.getNotebookDocument(
-      URI.revive(uri),
-    );
-    document.acceptDirty(isDirty);
-  }
+    $acceptModelChanged(
+        uri: UriComponents,
+        event: SerializableObjectWithBuffers<extHostProtocol.NotebookCellsChangedEventDto>,
+        isDirty: boolean,
+        newMetadata?: NotebookDocumentMetadata
+    ): void {
+        const document = this._notebooksAndEditors.getNotebookDocument(URI.revive(uri));
+        const e = document.acceptModelChanged(event.value, isDirty, newMetadata);
+        this._onDidChangeNotebookDocument.fire(e);
+    }
 
-  $acceptModelSaved(uri: UriComponents): void {
-    const document = this._notebooksAndEditors.getNotebookDocument(
-      URI.revive(uri),
-    );
-    this._onDidSaveNotebookDocument.fire(document.apiNotebook);
-  }
+    $acceptDirtyStateChanged(uri: UriComponents, isDirty: boolean): void {
+        const document = this._notebooksAndEditors.getNotebookDocument(URI.revive(uri));
+        document.acceptDirty(isDirty);
+    }
+
+    $acceptModelSaved(uri: UriComponents): void {
+        const document = this._notebooksAndEditors.getNotebookDocument(URI.revive(uri));
+        this._onDidSaveNotebookDocument.fire(document.apiNotebook);
+    }
 }

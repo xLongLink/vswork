@@ -3,56 +3,43 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { generateUuid } from "@vswork/core/common/uuid.js";
-import { isShapedChatUri, uuidFromSha1 } from "./agentHostChatIdentity.js";
+import { generateUuid } from '@vswork/core/common/uuid.js';
 import {
-  AHP_CHAT_SCHEME,
-  buildChatUri,
-  buildDefaultChatUri,
-  buildSubagentChatUri,
-  getAgentHostChatId,
-} from "@vswork/platform/agentHost/common/state/sessionState.js";
+    AHP_CHAT_SCHEME,
+    buildChatUri,
+    buildDefaultChatUri,
+    buildSubagentChatUri,
+    getAgentHostChatId
+} from '@vswork/platform/agentHost/common/state/sessionState.js';
+
+import { isShapedChatUri, uuidFromSha1 } from './agentHostChatIdentity.js';
 
 /**
  * The spelling new chats of a session use. It follows the session's recorded
  * default chat so every chat of a session is addressable by the same clients.
  */
-export type ChatUriFormat = "opaque" | "shaped";
+export type ChatUriFormat = 'opaque' | 'shaped';
 
 /** The format new chats follow for a session whose recorded default chat is `defaultChat`. */
-export function chatUriFormatOf(
-  defaultChat: string | undefined,
-): ChatUriFormat {
-  return defaultChat !== undefined && !isShapedChatUri(defaultChat)
-    ? "opaque"
-    : "shaped";
+export function chatUriFormatOf(defaultChat: string | undefined): ChatUriFormat {
+    return defaultChat !== undefined && !isShapedChatUri(defaultChat) ? 'opaque' : 'shaped';
 }
 
 function opaqueChatUri(uuid: string): string {
-  return `${AHP_CHAT_SCHEME}:/${uuid}`;
+    return `${AHP_CHAT_SCHEME}:/${uuid}`;
 }
 
 /** Mints the default chat of a new (or recreated) session. `generation` only distinguishes a shaped default of a reused session id. */
-export function mintDefaultChatUri(
-  format: ChatUriFormat,
-  session: string,
-  generation: string | undefined,
-): string {
-  return format === "opaque"
-    ? opaqueChatUri(generateUuid())
-    : buildDefaultChatUri(session) +
-        (generation === undefined ? "" : `?generation=${generation}`);
+export function mintDefaultChatUri(format: ChatUriFormat, session: string, generation: string | undefined): string {
+    return format === 'opaque'
+        ? opaqueChatUri(generateUuid())
+        : buildDefaultChatUri(session) + (generation === undefined ? '' : `?generation=${generation}`);
 }
 
 /** Mints an additional chat of `session`. */
-export function mintPeerChatUri(
-  format: ChatUriFormat,
-  session: string,
-): string {
-  const uuid = generateUuid();
-  return format === "opaque"
-    ? opaqueChatUri(uuid)
-    : buildChatUri(session, uuid);
+export function mintPeerChatUri(format: ChatUriFormat, session: string): string {
+    const uuid = generateUuid();
+    return format === 'opaque' ? opaqueChatUri(uuid) : buildChatUri(session, uuid);
 }
 
 /**
@@ -61,14 +48,14 @@ export function mintPeerChatUri(
  * the same chat and distinct chats never collide on a tool call id.
  */
 export function subagentChatUri(
-  format: ChatUriFormat,
-  session: string,
-  rootConversationChat: string,
-  toolCallId: string,
+    format: ChatUriFormat,
+    session: string,
+    rootConversationChat: string,
+    toolCallId: string
 ): string {
-  return format === "opaque"
-    ? opaqueChatUri(uuidFromSha1(`${rootConversationChat}\0${toolCallId}`))
-    : buildSubagentChatUri(session, toolCallId);
+    return format === 'opaque'
+        ? opaqueChatUri(uuidFromSha1(`${rootConversationChat}\0${toolCallId}`))
+        : buildSubagentChatUri(session, toolCallId);
 }
 
 /**
@@ -80,25 +67,22 @@ export function subagentChatUri(
  * links address chats by id and an opaque and a shaped chat can share one.
  */
 export function createChatUriError(
-  defaultChat: string | undefined,
-  existingChats: readonly string[],
-  chat: string,
+    defaultChat: string | undefined,
+    existingChats: readonly string[],
+    chat: string
 ): string | undefined {
-  if (!chat.startsWith(`${AHP_CHAT_SCHEME}:`)) {
-    return `Chat URI must use the ${AHP_CHAT_SCHEME} scheme: ${chat}`;
-  }
-  if (chatUriFormatOf(defaultChat) === "shaped" && !isShapedChatUri(chat)) {
-    return `Opaque chat URI is not allowed in a session with a shaped default chat: ${chat}`;
-  }
-  const chatId = getAgentHostChatId(chat);
-  const collision = [
-    ...(defaultChat === undefined ? [] : [defaultChat]),
-    ...existingChats,
-  ].find(
-    (existing) => existing !== chat && getAgentHostChatId(existing) === chatId,
-  );
-  if (collision !== undefined) {
-    return `Chat URI ${chat} has the same chat id as the existing chat ${collision}`;
-  }
-  return undefined;
+    if (!chat.startsWith(`${AHP_CHAT_SCHEME}:`)) {
+        return `Chat URI must use the ${AHP_CHAT_SCHEME} scheme: ${chat}`;
+    }
+    if (chatUriFormatOf(defaultChat) === 'shaped' && !isShapedChatUri(chat)) {
+        return `Opaque chat URI is not allowed in a session with a shaped default chat: ${chat}`;
+    }
+    const chatId = getAgentHostChatId(chat);
+    const collision = [...(defaultChat === undefined ? [] : [defaultChat]), ...existingChats].find(
+        (existing) => existing !== chat && getAgentHostChatId(existing) === chatId
+    );
+    if (collision !== undefined) {
+        return `Chat URI ${chat} has the same chat id as the existing chat ${collision}`;
+    }
+    return undefined;
 }

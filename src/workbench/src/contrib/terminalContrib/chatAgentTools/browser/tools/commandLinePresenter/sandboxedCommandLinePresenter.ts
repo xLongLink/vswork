@@ -3,12 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ITerminalSandboxService } from "../../../common/terminalSandboxService.js";
+import { ITerminalSandboxService } from '../../../common/terminalSandboxService.js';
 import type {
-  ICommandLinePresenter,
-  ICommandLinePresenterOptions,
-  ICommandLinePresenterResult,
-} from "./commandLinePresenter.js";
+    ICommandLinePresenter,
+    ICommandLinePresenterOptions,
+    ICommandLinePresenterResult
+} from './commandLinePresenter.js';
 
 /**
  * Command line presenter for sandboxed commands.
@@ -17,20 +17,15 @@ import type {
  * unchanged.
  */
 export class SandboxedCommandLinePresenter implements ICommandLinePresenter {
-  constructor(
-    @ITerminalSandboxService
-    private readonly _sandboxService: ITerminalSandboxService,
-  ) {}
+    constructor(
+        @ITerminalSandboxService
+        private readonly _sandboxService: ITerminalSandboxService
+    ) {}
 
-  async present(
-    options: ICommandLinePresenterOptions,
-  ): Promise<ICommandLinePresenterResult | undefined> {
-    if (!(await this._sandboxService.isEnabled())) {
-      return undefined;
+    async present(options: ICommandLinePresenterOptions): Promise<ICommandLinePresenterResult | undefined> {
+        if (!(await this._sandboxService.isEnabled())) {
+            return undefined;
+        }
+        return { commandLine: options.commandLine.forDisplay, processOtherPresenters: true };
     }
-    return {
-      commandLine: options.commandLine.forDisplay,
-      processOtherPresenters: true,
-    };
-  }
 }

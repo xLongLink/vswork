@@ -34,8 +34,8 @@
     }
   },
   "scripts": {
-    "compile": "bun run --cwd ../../.. task compile-extension:terminal-suggest",
-    "watch": "bun run --cwd ../../.. task watch-extension:terminal-suggest",
+    "compile": "bun run --cwd .. build terminal-suggest",
+    "watch": "bun run --cwd .. dev terminal-suggest",
     "pull-zshbuiltins": "bun ./scripts/pullZshBuiltins.ts",
     "pull-fishbuiltins": "bun ./scripts/pullFishBuiltins.ts"
   },

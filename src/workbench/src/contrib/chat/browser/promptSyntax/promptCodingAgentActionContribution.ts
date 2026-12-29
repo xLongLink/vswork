@@ -3,57 +3,58 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, DisposableMap } from "@vswork/core/common/lifecycle.js";
-import { ICodeEditor } from "@vswork/editor/browser/editorBrowser.js";
+import { Disposable, DisposableMap } from '@vswork/core/common/lifecycle.js';
+import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import {
-  registerEditorContribution,
-  EditorContributionInstantiation,
-} from "@vswork/editor/browser/editorExtensions.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { PROMPT_LANGUAGE_ID } from "../../common/promptSyntax/promptTypes.js";
-import { PromptCodingAgentActionOverlayWidget } from "./promptCodingAgentActionOverlay.js";
+    EditorContributionInstantiation,
+    registerEditorContribution
+} from '@vswork/editor/browser/editorExtensions.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+
+import { PROMPT_LANGUAGE_ID } from '../../common/promptSyntax/promptTypes.js';
+import { PromptCodingAgentActionOverlayWidget } from './promptCodingAgentActionOverlay.js';
 
 export class PromptCodingAgentActionContribution extends Disposable {
-  static readonly ID = "promptCodingAgentActionContribution";
+    static readonly ID = 'promptCodingAgentActionContribution';
 
-  private readonly _overlayWidgets = this._register(
-    new DisposableMap<ICodeEditor, PromptCodingAgentActionOverlayWidget>(),
-  );
-
-  constructor(
-    private readonly _editor: ICodeEditor,
-    @IInstantiationService
-    private readonly _instantiationService: IInstantiationService,
-  ) {
-    super();
-
-    this._register(
-      this._editor.onDidChangeModel(() => {
-        this._updateOverlayWidget();
-      }),
+    private readonly _overlayWidgets = this._register(
+        new DisposableMap<ICodeEditor, PromptCodingAgentActionOverlayWidget>()
     );
 
-    this._updateOverlayWidget();
-  }
-  private _updateOverlayWidget(): void {
-    const model = this._editor.getModel();
+    constructor(
+        private readonly _editor: ICodeEditor,
+        @IInstantiationService
+        private readonly _instantiationService: IInstantiationService
+    ) {
+        super();
 
-    // Remove existing overlay if present
-    this._overlayWidgets.deleteAndDispose(this._editor);
+        this._register(
+            this._editor.onDidChangeModel(() => {
+                this._updateOverlayWidget();
+            })
+        );
 
-    // Add overlay if this is a prompt file
-    if (model && model.getLanguageId() === PROMPT_LANGUAGE_ID) {
-      const widget = this._instantiationService.createInstance(
-        PromptCodingAgentActionOverlayWidget,
-        this._editor,
-      );
-      this._overlayWidgets.set(this._editor, widget);
+        this._updateOverlayWidget();
     }
-  }
+    private _updateOverlayWidget(): void {
+        const model = this._editor.getModel();
+
+        // Remove existing overlay if present
+        this._overlayWidgets.deleteAndDispose(this._editor);
+
+        // Add overlay if this is a prompt file
+        if (model && model.getLanguageId() === PROMPT_LANGUAGE_ID) {
+            const widget = this._instantiationService.createInstance(
+                PromptCodingAgentActionOverlayWidget,
+                this._editor
+            );
+            this._overlayWidgets.set(this._editor, widget);
+        }
+    }
 }
 
 registerEditorContribution(
-  PromptCodingAgentActionContribution.ID,
-  PromptCodingAgentActionContribution,
-  EditorContributionInstantiation.AfterFirstRender,
+    PromptCodingAgentActionContribution.ID,
+    PromptCodingAgentActionContribution,
+    EditorContributionInstantiation.AfterFirstRender
 );

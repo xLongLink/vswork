@@ -3,23 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { NullLogService } from "../../../src/log/common/log.js";
-import { FileService } from "../../../src/files/common/fileService.js";
-import { InMemoryFileSystemProvider } from "../../../src/files/common/inMemoryFilesystemProvider.js";
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+
+import { FileService } from '../../../src/files/common/fileService.js';
+import { InMemoryFileSystemProvider } from '../../../src/files/common/inMemoryFilesystemProvider.js';
+import { NullLogService } from '../../../src/log/common/log.js';
 
 /** Creates an isolated in-memory filesystem and registers its resources with `disposables`. */
 export function createInMemoryFileService(
-  disposables: Pick<DisposableStore, "add">,
-  scheme: string = Schemas.inMemory,
+    disposables: Pick<DisposableStore, 'add'>,
+    scheme: string = Schemas.inMemory
 ): FileService {
-  const fileService = disposables.add(new FileService(new NullLogService()));
-  disposables.add(
-    fileService.registerProvider(
-      scheme,
-      disposables.add(new InMemoryFileSystemProvider()),
-    ),
-  );
-  return fileService;
+    const fileService = disposables.add(new FileService(new NullLogService()));
+    disposables.add(fileService.registerProvider(scheme, disposables.add(new InMemoryFileSystemProvider())));
+    return fileService;
 }

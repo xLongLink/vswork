@@ -3,41 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Action } from "@vswork/core/common/actions.js";
-import { IExtensionHostProfile } from "../../../services/extensions/common/extensions.js";
-import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
-import {
-  AbstractRuntimeExtensionsEditor,
-  IRuntimeExtension,
-} from "./abstractRuntimeExtensionsEditor.js";
-import { ReportExtensionIssueAction } from "../common/reportExtensionIssueAction.js";
+import { Action } from '@vswork/core/common/actions.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+
+import { IExtensionHostProfile } from '../../../services/extensions/common/extensions.js';
+import { ReportExtensionIssueAction } from '../common/reportExtensionIssueAction.js';
+import { AbstractRuntimeExtensionsEditor, IRuntimeExtension } from './abstractRuntimeExtensionsEditor.js';
 
 export class RuntimeExtensionsEditor extends AbstractRuntimeExtensionsEditor {
-  protected _getProfileInfo(): IExtensionHostProfile | null {
-    return null;
-  }
-
-  protected _getUnresponsiveProfile(
-    extensionId: ExtensionIdentifier,
-  ): IExtensionHostProfile | undefined {
-    return undefined;
-  }
-
-  protected _createSlowExtensionAction(
-    element: IRuntimeExtension,
-  ): Action | null {
-    return null;
-  }
-
-  protected _createReportExtensionIssueAction(
-    element: IRuntimeExtension,
-  ): Action | null {
-    if (element.marketplaceInfo) {
-      return this._instantiationService.createInstance(
-        ReportExtensionIssueAction,
-        element.description,
-      );
+    protected _getProfileInfo(): IExtensionHostProfile | null {
+        return null;
     }
-    return null;
-  }
+
+    protected _getUnresponsiveProfile(_extensionId: ExtensionIdentifier): IExtensionHostProfile | undefined {
+        return undefined;
+    }
+
+    protected _createSlowExtensionAction(_element: IRuntimeExtension): Action | null {
+        return null;
+    }
+
+    protected _createReportExtensionIssueAction(element: IRuntimeExtension): Action | null {
+        if (element.marketplaceInfo) {
+            return this._instantiationService.createInstance(ReportExtensionIssueAction, element.description);
+        }
+        return null;
+    }
 }

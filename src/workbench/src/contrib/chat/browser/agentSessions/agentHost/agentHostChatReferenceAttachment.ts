@@ -3,16 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from "@vswork/core/common/uri.js";
-import { IOffsetRange } from "@vswork/editor/common/core/ranges/offsetRange.js";
+import { URI } from '@vswork/core/common/uri.js';
+import { IOffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
+import { type MessageChatAttachment, type TextRange } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+
 import {
-  type MessageChatAttachment,
-  type TextRange,
-} from "@vswork/platform/agentHost/common/state/protocol/state.js";
-import {
-  createChatReferenceVariableEntry,
-  type IChatRequestChatReferenceVariableEntry,
-} from "../../../common/attachments/chatVariableEntries.js";
+    createChatReferenceVariableEntry,
+    type IChatRequestChatReferenceVariableEntry
+} from '../../../common/attachments/chatVariableEntries.js';
 
 /**
  * Restore a first-class {@link IChatRequestChatReferenceVariableEntry chat-reference entry}
@@ -32,20 +30,17 @@ import {
  * completed history request that is only displayed) the entry is restored without a range.
  */
 export function restoreChatReferenceVariableEntryFromAttachment(
-  attachment: MessageChatAttachment,
-  messageText?: string,
+    attachment: MessageChatAttachment,
+    messageText?: string
 ): IChatRequestChatReferenceVariableEntry {
-  const range =
-    messageText !== undefined
-      ? textRangeToOffsetRange(messageText, attachment.range)
-      : undefined;
-  return createChatReferenceVariableEntry(
-    URI.parse(attachment.resource),
-    attachment.endTurn,
-    attachment.label,
-    attachment._meta,
-    range,
-  );
+    const range = messageText !== undefined ? textRangeToOffsetRange(messageText, attachment.range) : undefined;
+    return createChatReferenceVariableEntry(
+        URI.parse(attachment.resource),
+        attachment.endTurn,
+        attachment.label,
+        attachment._meta,
+        range
+    );
 }
 
 /**
@@ -55,45 +50,30 @@ export function restoreChatReferenceVariableEntryFromAttachment(
  * survives a draft round-trip with its highlight span intact. Returns `undefined`
  * when there is no range or the positions fall outside `messageText`.
  */
-function textRangeToOffsetRange(
-  messageText: string,
-  range: TextRange | undefined,
-): IOffsetRange | undefined {
-  if (!range) {
-    return undefined;
-  }
-  const start = positionToOffset(
-    messageText,
-    range.start.line,
-    range.start.character,
-  );
-  const endExclusive = positionToOffset(
-    messageText,
-    range.end.line,
-    range.end.character,
-  );
-  if (start < 0 || endExclusive > messageText.length || start > endExclusive) {
-    return undefined;
-  }
-  return { start, endExclusive };
+function textRangeToOffsetRange(messageText: string, range: TextRange | undefined): IOffsetRange | undefined {
+    if (!range) {
+        return undefined;
+    }
+    const start = positionToOffset(messageText, range.start.line, range.start.character);
+    const endExclusive = positionToOffset(messageText, range.end.line, range.end.character);
+    if (start < 0 || endExclusive > messageText.length || start > endExclusive) {
+        return undefined;
+    }
+    return { start, endExclusive };
 }
 
 /**
  * Map a zero-based `line`/`character` position to an absolute offset into `text`,
  * clamping to the end of the text when the position runs past it.
  */
-function positionToOffset(
-  text: string,
-  line: number,
-  character: number,
-): number {
-  let offset = 0;
-  for (let currentLine = 0; currentLine < line; currentLine++) {
-    const newline = text.indexOf("\n", offset);
-    if (newline === -1) {
-      return text.length;
+function positionToOffset(text: string, line: number, character: number): number {
+    let offset = 0;
+    for (let currentLine = 0; currentLine < line; currentLine++) {
+        const newline = text.indexOf('\n', offset);
+        if (newline === -1) {
+            return text.length;
+        }
+        offset = newline + 1;
     }
-    offset = newline + 1;
-  }
-  return Math.min(offset + Math.max(0, character), text.length);
+    return Math.min(offset + Math.max(0, character), text.length);
 }

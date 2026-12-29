@@ -3,160 +3,131 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from '@vswork/core/common/async.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable, IReference } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import {
-  registerSingleton,
-  InstantiationType,
-} from "@vswork/platform/instantiation/common/extensions.js";
+    IBrowserViewEditorOpenOptions,
+    IBrowserViewNetwork,
+    IBrowserViewNetworkFileSystem
+} from '@vswork/platform/browserView/common/browserView.js';
+import { CDPEvent, CDPRequest, CDPResponse } from '@vswork/platform/browserView/common/cdp/types.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+
+import type { PreferredGroup } from '../../../services/editor/common/editorService.js';
+import { BrowserEditorInput, IBrowserEditorInputData } from '../common/browserEditorInput.js';
 import {
-  IBrowserViewWorkbenchService,
-  IBrowserViewCDPService,
-  IBrowserViewModel,
-  IBrowserViewContextualFilter,
-  IBrowserViewOpenHandler,
-  IBrowserViewWorkbenchCreateOptions,
-  IBrowserViewNetworkProxyProvider,
-  IBrowserViewNetworkResolver,
-  IBrowserViewNetworkStatus,
-} from "../common/browserView.js";
-import type { PreferredGroup } from "../../../services/editor/common/editorService.js";
-import { Event } from "@vswork/core/common/event.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import {
-  Disposable,
-  IDisposable,
-  IReference,
-} from "@vswork/core/common/lifecycle.js";
-import {
-  IBrowserViewEditorOpenOptions,
-  IBrowserViewNetwork,
-  IBrowserViewNetworkFileSystem,
-} from "@vswork/platform/browserView/common/browserView.js";
-import {
-  CDPEvent,
-  CDPRequest,
-  CDPResponse,
-} from "@vswork/platform/browserView/common/cdp/types.js";
-import {
-  BrowserEditorInput,
-  IBrowserEditorInputData,
-} from "../common/browserEditorInput.js";
+    IBrowserViewCDPService,
+    IBrowserViewContextualFilter,
+    IBrowserViewModel,
+    IBrowserViewNetworkProxyProvider,
+    IBrowserViewNetworkResolver,
+    IBrowserViewNetworkStatus,
+    IBrowserViewOpenHandler,
+    IBrowserViewWorkbenchCreateOptions,
+    IBrowserViewWorkbenchService
+} from '../common/browserView.js';
 
 class WebBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  resolveNetwork(): undefined {
-    return undefined;
-  }
+    resolveNetwork(): undefined {
+        return undefined;
+    }
 
-  getNetworkFileSystem(): IBrowserViewNetworkFileSystem {
-    return { scheme: Schemas.vscodeRemote, caseSensitive: true };
-  }
+    getNetworkFileSystem(): IBrowserViewNetworkFileSystem {
+        return { scheme: Schemas.vscodeRemote, caseSensitive: true };
+    }
 
-  async acquireNetwork(): Promise<IReference<undefined>> {
-    return { object: undefined, dispose: () => {} };
-  }
+    acquireNetwork(): Promise<IReference<undefined>> {
+        return asPromise(() => {
+            return { object: undefined, dispose: () => {} };
+        });
+    }
 
-  getNetworkStatus(network: IBrowserViewNetwork): IBrowserViewNetworkStatus {
-    return {
-      label: network.authority,
-      connected: false,
-      proxySupported: false,
-    };
-  }
+    getNetworkStatus(network: IBrowserViewNetwork): IBrowserViewNetworkStatus {
+        return { label: network.authority, connected: false, proxySupported: false };
+    }
 
-  readonly onDidChangeNetworkStatus = Event.None;
+    readonly onDidChangeNetworkStatus = Event.None;
 
-  registerNetworkResolver(_resolver: IBrowserViewNetworkResolver): IDisposable {
-    return Disposable.None;
-  }
+    registerNetworkResolver(_resolver: IBrowserViewNetworkResolver): IDisposable {
+        return Disposable.None;
+    }
 
-  registerNetworkProxyProvider(
-    _provider: IBrowserViewNetworkProxyProvider,
-  ): IDisposable {
-    return Disposable.None;
-  }
+    registerNetworkProxyProvider(_provider: IBrowserViewNetworkProxyProvider): IDisposable {
+        return Disposable.None;
+    }
 
-  readonly onDidChangeBrowserViews = Event.None;
-  readonly onDidChangeSharingAvailable = Event.None;
-  readonly isSharingAvailable = false;
+    readonly onDidChangeBrowserViews = Event.None;
+    readonly onDidChangeSharingAvailable = Event.None;
+    readonly isSharingAvailable = false;
 
-  private readonly _known = new Map<string, BrowserEditorInput>();
+    private readonly _known = new Map<string, BrowserEditorInput>();
 
-  getKnownBrowserViews(): Map<string, BrowserEditorInput> {
-    return this._known;
-  }
+    getKnownBrowserViews(): Map<string, BrowserEditorInput> {
+        return this._known;
+    }
 
-  registerContextualFilter(_filter: IBrowserViewContextualFilter): IDisposable {
-    return Disposable.None;
-  }
+    registerContextualFilter(_filter: IBrowserViewContextualFilter): IDisposable {
+        return Disposable.None;
+    }
 
-  getContextualBrowserViews(): Map<string, BrowserEditorInput> {
-    return this._known;
-  }
+    getContextualBrowserViews(): Map<string, BrowserEditorInput> {
+        return this._known;
+    }
 
-  async getPreferredGroup(
-    preferredGroup?: PreferredGroup,
-    _sourceWindowId?: number,
-  ): Promise<PreferredGroup | undefined> {
-    return preferredGroup;
-  }
+    getPreferredGroup(preferredGroup?: PreferredGroup, _sourceWindowId?: number): Promise<PreferredGroup | undefined> {
+        return Promise.resolve(preferredGroup);
+    }
 
-  registerOpenHandler(_handler: IBrowserViewOpenHandler): IDisposable {
-    return Disposable.None;
-  }
+    registerOpenHandler(_handler: IBrowserViewOpenHandler): IDisposable {
+        return Disposable.None;
+    }
 
-  async createBrowserView(
-    _options: IBrowserViewWorkbenchCreateOptions,
-    _editorOpenOptions?: IBrowserViewEditorOpenOptions,
-  ): Promise<BrowserEditorInput> {
-    throw new Error("Integrated Browser is not available in web.");
-  }
+    createBrowserView(
+        _options: IBrowserViewWorkbenchCreateOptions,
+        _editorOpenOptions?: IBrowserViewEditorOpenOptions
+    ): Promise<BrowserEditorInput> {
+        return Promise.reject(new Error('Integrated Browser is not available in web.'));
+    }
 
-  async createExternalBrowserView(
-    _initialUrl: string,
-  ): Promise<IBrowserViewModel> {
-    throw new Error("External browser views are not available in web.");
-  }
+    createExternalBrowserView(_initialUrl: string): Promise<IBrowserViewModel> {
+        return Promise.reject(new Error('External browser views are not available in web.'));
+    }
 
-  getOrCreateLazy(_data: IBrowserEditorInputData): BrowserEditorInput {
-    throw new Error("Integrated Browser is not available in web.");
-  }
+    getOrCreateLazy(_data: IBrowserEditorInputData): BrowserEditorInput {
+        throw new Error('Integrated Browser is not available in web.');
+    }
 
-  getBrowserViewModel(_id: string): IBrowserViewModel | undefined {
-    return undefined;
-  }
+    getBrowserViewModel(_id: string): IBrowserViewModel | undefined {
+        return undefined;
+    }
 
-  async clearGlobalStorage(): Promise<void> {}
-  async clearWorkspaceStorage(): Promise<void> {}
+    async clearGlobalStorage(): Promise<void> {}
+    async clearWorkspaceStorage(): Promise<void> {}
 }
 
 class WebBrowserViewCDPService implements IBrowserViewCDPService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  async createSessionGroup(_browserId: string): Promise<string> {
-    throw new Error("Integrated Browser is not available in web.");
-  }
+    createSessionGroup(_browserId: string): Promise<string> {
+        return Promise.reject(new Error('Integrated Browser is not available in web.'));
+    }
 
-  async destroySessionGroup(_groupId: string): Promise<void> {}
+    async destroySessionGroup(_groupId: string): Promise<void> {}
 
-  async sendCDPMessage(_groupId: string, _message: CDPRequest): Promise<void> {}
+    async sendCDPMessage(_groupId: string, _message: CDPRequest): Promise<void> {}
 
-  onCDPMessage(_groupId: string): Event<CDPResponse | CDPEvent> {
-    return Event.None;
-  }
+    onCDPMessage(_groupId: string): Event<CDPResponse | CDPEvent> {
+        return Event.None;
+    }
 
-  onDidDestroy(_groupId: string): Event<void> {
-    return Event.None;
-  }
+    onDidDestroy(_groupId: string): Event<void> {
+        return Event.None;
+    }
 }
 
-registerSingleton(
-  IBrowserViewWorkbenchService,
-  WebBrowserViewWorkbenchService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IBrowserViewCDPService,
-  WebBrowserViewCDPService,
-  InstantiationType.Delayed,
-);
+registerSingleton(IBrowserViewWorkbenchService, WebBrowserViewWorkbenchService, InstantiationType.Delayed);
+registerSingleton(IBrowserViewCDPService, WebBrowserViewCDPService, InstantiationType.Delayed);

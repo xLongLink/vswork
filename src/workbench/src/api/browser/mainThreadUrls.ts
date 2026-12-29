@@ -3,110 +3,95 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from '@vswork/core/common/async.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+import { IOpenURLOptions, IURLService } from '@vswork/platform/url/common/url.js';
+
+import { ITrustedDomainService } from '../../contrib/url/browser/trustedDomainService.js';
 import {
-  ExtHostContext,
-  MainContext,
-  MainThreadUrlsShape,
-  ExtHostUrlsShape,
-} from "../common/extHost.protocol.js";
-import {
-  extHostNamedCustomer,
-  IExtHostContext,
-} from "../../services/extensions/common/extHostCustomers.js";
-import {
-  IURLService,
-  IOpenURLOptions,
-} from "@vswork/platform/url/common/url.js";
-import { URI, UriComponents } from "@vswork/core/common/uri.js";
-import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
-import {
-  IExtensionContributedURLHandler,
-  IExtensionUrlHandler,
-} from "../../services/extensions/browser/extensionUrlHandler.js";
-import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
-import { ITrustedDomainService } from "../../contrib/url/browser/trustedDomainService.js";
+    IExtensionContributedURLHandler,
+    IExtensionUrlHandler
+} from '../../services/extensions/browser/extensionUrlHandler.js';
+import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
+import { ExtHostContext, ExtHostUrlsShape, MainContext, MainThreadUrlsShape } from '../common/extHost.protocol.js';
 
 class ExtensionUrlHandler implements IExtensionContributedURLHandler {
-  constructor(
-    private readonly proxy: ExtHostUrlsShape,
-    private readonly handle: number,
-    readonly extensionId: ExtensionIdentifier,
-    readonly extensionDisplayName: string,
-  ) {}
+    constructor(
+        private readonly proxy: ExtHostUrlsShape,
+        private readonly handle: number,
+        readonly extensionId: ExtensionIdentifier,
+        readonly extensionDisplayName: string
+    ) {}
 
-  async handleURL(uri: URI, options?: IOpenURLOptions): Promise<boolean> {
-    if (!ExtensionIdentifier.equals(this.extensionId, uri.authority)) {
-      return false;
+    async handleURL(uri: URI, _options?: IOpenURLOptions): Promise<boolean> {
+        if (!ExtensionIdentifier.equals(this.extensionId, uri.authority)) {
+            return false;
+        }
+
+        await this.proxy.$handleExternalUri(this.handle, uri);
+        return true;
     }
-
-    await this.proxy.$handleExternalUri(this.handle, uri);
-    return true;
-  }
 }
 
 @extHostNamedCustomer(MainContext.MainThreadUrls)
 export class MainThreadUrls extends Disposable implements MainThreadUrlsShape {
-  private readonly proxy: ExtHostUrlsShape;
-  private readonly handlers = new Map<
-    number,
-    { extensionId: ExtensionIdentifier; disposable: IDisposable }
-  >();
+    private readonly proxy: ExtHostUrlsShape;
+    private readonly handlers = new Map<number, { extensionId: ExtensionIdentifier; disposable: IDisposable }>();
 
-  constructor(
-    context: IExtHostContext,
-    @ITrustedDomainService trustedDomainService: ITrustedDomainService,
-    @IURLService private readonly urlService: IURLService,
-    @IExtensionUrlHandler
-    private readonly extensionUrlHandler: IExtensionUrlHandler,
-  ) {
-    super();
+    constructor(
+        context: IExtHostContext,
+        @ITrustedDomainService trustedDomainService: ITrustedDomainService,
+        @IURLService private readonly urlService: IURLService,
+        @IExtensionUrlHandler
+        private readonly extensionUrlHandler: IExtensionUrlHandler
+    ) {
+        super();
 
-    this.proxy = context.getProxy(ExtHostContext.ExtHostUrls);
-  }
-
-  async $registerUriHandler(
-    handle: number,
-    extensionId: ExtensionIdentifier,
-    extensionDisplayName: string,
-  ): Promise<void> {
-    const handler = new ExtensionUrlHandler(
-      this.proxy,
-      handle,
-      extensionId,
-      extensionDisplayName,
-    );
-    const disposable = this.urlService.registerHandler(handler);
-
-    this.handlers.set(handle, { extensionId, disposable });
-    this.extensionUrlHandler.registerExtensionHandler(extensionId, handler);
-
-    return undefined;
-  }
-
-  async $unregisterUriHandler(handle: number): Promise<void> {
-    const tuple = this.handlers.get(handle);
-
-    if (!tuple) {
-      return undefined;
+        this.proxy = context.getProxy(ExtHostContext.ExtHostUrls);
     }
 
-    const { extensionId, disposable } = tuple;
+    $registerUriHandler(handle: number, extensionId: ExtensionIdentifier, extensionDisplayName: string): Promise<void> {
+        return asPromise(() => {
+            const handler = new ExtensionUrlHandler(this.proxy, handle, extensionId, extensionDisplayName);
+            const disposable = this.urlService.registerHandler(handler);
 
-    this.extensionUrlHandler.unregisterExtensionHandler(extensionId);
-    this.handlers.delete(handle);
-    disposable.dispose();
+            this.handlers.set(handle, { extensionId, disposable });
+            this.extensionUrlHandler.registerExtensionHandler(extensionId, handler);
 
-    return undefined;
-  }
+            return undefined;
+        });
+    }
 
-  async $createAppUri(uri: UriComponents): Promise<URI> {
-    return this.urlService.create(uri);
-  }
+    $unregisterUriHandler(handle: number): Promise<void> {
+        return asPromise(() => {
+            const tuple = this.handlers.get(handle);
 
-  override dispose(): void {
-    super.dispose();
+            if (!tuple) {
+                return undefined;
+            }
 
-    this.handlers.forEach(({ disposable }) => disposable.dispose());
-    this.handlers.clear();
-  }
+            const { extensionId, disposable } = tuple;
+
+            this.extensionUrlHandler.unregisterExtensionHandler(extensionId);
+            this.handlers.delete(handle);
+            disposable.dispose();
+
+            return undefined;
+        });
+    }
+
+    $createAppUri(uri: UriComponents): Promise<URI> {
+        return asPromise(() => {
+            return this.urlService.create(uri);
+        });
+    }
+
+    override dispose(): void {
+        super.dispose();
+
+        this.handlers.forEach(({ disposable }) => disposable.dispose());
+        this.handlers.clear();
+    }
 }

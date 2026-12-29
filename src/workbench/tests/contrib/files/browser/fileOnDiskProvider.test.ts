@@ -3,64 +3,46 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { URI } from "@vswork/core/common/uri.js";
-import {
-  workbenchInstantiationService,
-  TestServiceAccessor,
-} from "../../../browser/workbenchTestServices.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { TextFileContentProvider } from "../../../../src/contrib/files/common/files.js";
-import { snapshotToString } from "../../../../src/services/textfile/common/textfiles.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import assert from 'assert';
 
-suite("Files - FileOnDiskContentProvider", () => {
-  const disposables = new DisposableStore();
-  let instantiationService: IInstantiationService;
-  let accessor: TestServiceAccessor;
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
-  setup(() => {
-    instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
-    accessor = instantiationService.createInstance(TestServiceAccessor);
-  });
+import { TextFileContentProvider } from '../../../../src/contrib/files/common/files.js';
+import { snapshotToString } from '../../../../src/services/textfile/common/textfiles.js';
+import { TestServiceAccessor, workbenchInstantiationService } from '../../../browser/workbenchTestServices.js';
 
-  teardown(() => {
-    disposables.clear();
-  });
+suite('Files - FileOnDiskContentProvider', () => {
+    const disposables = new DisposableStore();
+    let instantiationService: IInstantiationService;
+    let accessor: TestServiceAccessor;
 
-  test("provideTextContent", async () => {
-    const provider = disposables.add(
-      instantiationService.createInstance(TextFileContentProvider),
-    );
-    const uri = URI.parse("testFileOnDiskContentProvider://foo");
+    setup(() => {
+        instantiationService = workbenchInstantiationService(undefined, disposables);
+        accessor = instantiationService.createInstance(TestServiceAccessor);
+    });
 
-    const content = await provider.provideTextContent(
-      uri.with({
-        scheme: "conflictResolution",
-        query: JSON.stringify({ scheme: uri.scheme }),
-      }),
-    );
+    teardown(() => {
+        disposables.clear();
+    });
 
-    assert.ok(content);
-    assert.strictEqual(
-      snapshotToString(content.createSnapshot()),
-      "Hello Html",
-    );
-    assert.strictEqual(
-      accessor.fileService.getLastReadFileUri().scheme,
-      uri.scheme,
-    );
-    assert.strictEqual(
-      accessor.fileService.getLastReadFileUri().path,
-      uri.path,
-    );
+    test('provideTextContent', async () => {
+        const provider = disposables.add(instantiationService.createInstance(TextFileContentProvider));
+        const uri = URI.parse('testFileOnDiskContentProvider://foo');
 
-    content.dispose();
-  });
+        const content = await provider.provideTextContent(
+            uri.with({ scheme: 'conflictResolution', query: JSON.stringify({ scheme: uri.scheme }) })
+        );
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+        assert.ok(content);
+        assert.strictEqual(snapshotToString(content.createSnapshot()), 'Hello Html');
+        assert.strictEqual(accessor.fileService.getLastReadFileUri().scheme, uri.scheme);
+        assert.strictEqual(accessor.fileService.getLastReadFileUri().path, uri.path);
+
+        content.dispose();
+    });
+
+    ensureNoDisposablesAreLeakedInTestSuite();
 });

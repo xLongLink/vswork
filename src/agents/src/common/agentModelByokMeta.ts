@@ -3,8 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { SessionModelInfo } from "@vswork/platform/agentHost/common/state/protocol/state.js";
-import type { IAgentModelInfo } from "@vswork/platform/agentHost/common/agent.js";
+import type { IAgentModelInfo } from '@vswork/platform/agentHost/common/agent.js';
+import type { SessionModelInfo } from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /**
  * Well-known key for the renderer LM-service identifier of the BYOK model an
@@ -17,31 +17,25 @@ import type { IAgentModelInfo } from "@vswork/platform/agentHost/common/agent.js
  * agent-host bridge, so the renderer attaches it here so the chat model picker can honour
  * the model's visibility toggle.
  */
-export const BYOK_MODEL_IDENTIFIER_META_KEY = "byokModelIdentifier";
+export const BYOK_MODEL_IDENTIFIER_META_KEY = 'byokModelIdentifier';
 
 /**
  * Builds a `_meta` payload carrying the BYOK model identifier, or `undefined` when there
  * is none so callers can avoid attaching an empty `_meta` object.
  */
-export function createAgentModelByokMeta(
-  modelIdentifier: string | undefined,
-): Record<string, unknown> | undefined {
-  return modelIdentifier !== undefined
-    ? { [BYOK_MODEL_IDENTIFIER_META_KEY]: modelIdentifier }
-    : undefined;
+export function createAgentModelByokMeta(modelIdentifier: string | undefined): Record<string, unknown> | undefined {
+    return modelIdentifier !== undefined ? { [BYOK_MODEL_IDENTIFIER_META_KEY]: modelIdentifier } : undefined;
 }
 
 /**
  * Reads the BYOK model identifier from a model's open `_meta` bag, ignoring unrelated
  * keys and values of the wrong type.
  */
-export function readAgentModelByokIdentifier(
-  model: IAgentModelInfo | SessionModelInfo,
-): string | undefined {
-  const meta = model._meta;
-  if (!meta) {
-    return undefined;
-  }
-  const value = meta[BYOK_MODEL_IDENTIFIER_META_KEY];
-  return typeof value === "string" ? value : undefined;
+export function readAgentModelByokIdentifier(model: IAgentModelInfo | SessionModelInfo): string | undefined {
+    const meta = model._meta;
+    if (!meta) {
+        return undefined;
+    }
+    const value = meta[BYOK_MODEL_IDENTIFIER_META_KEY];
+    return typeof value === 'string' ? value : undefined;
 }

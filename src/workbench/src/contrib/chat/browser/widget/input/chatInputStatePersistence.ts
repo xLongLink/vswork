@@ -3,32 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parse, stringify } from "@vswork/core/common/marshalling.js";
-import { IChatRequestVariableEntry } from "../../../common/attachments/chatVariableEntries.js";
-import { IChatModelInputState } from "../../../common/model/chatModel.js";
+import { parse, stringify } from '@vswork/core/common/marshalling.js';
 
-export function serializeUntitledInputState(
-  value: IChatModelInputState | undefined,
-): string {
-  return stringify(value && { ...value, attachments: [] });
+import { IChatRequestVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
+import { IChatModelInputState } from '../../../common/model/chatModel.js';
+
+export function serializeUntitledInputState(value: IChatModelInputState | undefined): string {
+    return stringify(value && { ...value, attachments: [] });
 }
 
-export function deserializeUntitledInputState(
-  value: string,
-): IChatModelInputState {
-  return parse(value) as IChatModelInputState;
+export function deserializeUntitledInputState(value: string): IChatModelInputState {
+    return parse<IChatModelInputState>(value);
 }
 
-export function serializeUntitledInputAttachments(
-  attachments: readonly IChatRequestVariableEntry[],
-): string {
-  return stringify(attachments.map(IChatRequestVariableEntry.toExport));
+export function serializeUntitledInputAttachments(attachments: readonly IChatRequestVariableEntry[]): string {
+    return stringify(attachments.map(IChatRequestVariableEntry.toExport));
 }
 
-export function deserializeUntitledInputAttachments(
-  value: string,
-): IChatRequestVariableEntry[] {
-  return (parse(value) as IChatRequestVariableEntry[]).map(
-    IChatRequestVariableEntry.fromExport,
-  );
+export function deserializeUntitledInputAttachments(value: string): IChatRequestVariableEntry[] {
+    return parse<IChatRequestVariableEntry[]>(value).map(IChatRequestVariableEntry.fromExport);
 }

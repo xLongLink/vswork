@@ -3,17 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import {
-  AppWindowScreenshotService,
-  IAppWindowScreenshotService,
-} from "./appWindowScreenshot.js";
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 
-registerSingleton(
-  IAppWindowScreenshotService,
-  AppWindowScreenshotService,
-  InstantiationType.Delayed,
-);
+import { AppWindowScreenshotService, IAppWindowScreenshotService } from './appWindowScreenshot.js';
+
+registerSingleton(IAppWindowScreenshotService, AppWindowScreenshotService, InstantiationType.Delayed);

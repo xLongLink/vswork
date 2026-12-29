@@ -3,36 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from "@vswork/core/common/event.js";
+import { Event } from '@vswork/core/common/event.js';
+
 import {
-  IAssignmentFilter,
-  ITreatmentWithAssignment,
-  IWorkbenchAssignmentService,
-} from "../../../../src/services/assignment/common/assignmentService.js";
+    IAssignmentFilter,
+    ITreatmentWithAssignment,
+    IWorkbenchAssignmentService
+} from '../../../../src/services/assignment/common/assignmentService.js';
 
 export class NullWorkbenchAssignmentService implements IWorkbenchAssignmentService {
-  _serviceBrand: undefined;
+    _serviceBrand: undefined;
 
-  readonly onDidRefetchAssignments: Event<void> = Event.None;
+    readonly onDidRefetchAssignments: Event<void> = Event.None;
 
-  async getCurrentExperiments(): Promise<string[] | undefined> {
-    return [];
-  }
+    getCurrentExperiments(): Promise<string[] | undefined> {
+        return Promise.resolve([]);
+    }
 
-  async getTreatment<T extends string | number | boolean>(
-    name: string,
-  ): Promise<T | undefined> {
-    return undefined;
-  }
+    getTreatment<T extends string | number | boolean>(_name: string): Promise<T | undefined> {
+        return Promise.resolve(undefined);
+    }
 
-  async getTreatmentWithAssignment<T extends string | number | boolean>(
-    name: string,
-  ): Promise<ITreatmentWithAssignment<T>> {
-    return {
-      value: await this.getTreatment<T>(name),
-      hasAssignment: Promise.resolve(false),
-    };
-  }
+    async getTreatmentWithAssignment<T extends string | number | boolean>(
+        name: string
+    ): Promise<ITreatmentWithAssignment<T>> {
+        return { value: await this.getTreatment<T>(name), hasAssignment: Promise.resolve(false) };
+    }
 
-  addTelemetryAssignmentFilter(filter: IAssignmentFilter): void {}
+    addTelemetryAssignmentFilter(_filter: IAssignmentFilter): void {}
 }

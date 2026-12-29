@@ -3,36 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
-export const IChatDashboardService = createDecorator<IChatDashboardService>(
-  "chatDashboardService",
-);
+export const IChatDashboardService = createDecorator<IChatDashboardService>('chatDashboardService');
 
 export interface IChatDashboardService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  /**
-   * Creates a chat status dashboard element embedded in a container div.
-   * Returns `undefined` if the dashboard is not available.
-   */
-  createDashboardElement(store: DisposableStore): HTMLElement | undefined;
+    /**
+     * Creates a chat status dashboard element embedded in a container div.
+     * Returns `undefined` if the dashboard is not available.
+     */
+    createDashboardElement(store: DisposableStore): HTMLElement | undefined;
 }
 
 class NullChatDashboardService implements IChatDashboardService {
-  readonly _serviceBrand: undefined;
-  createDashboardElement(): HTMLElement | undefined {
-    return undefined;
-  }
+    readonly _serviceBrand: undefined;
+    createDashboardElement(): HTMLElement | undefined {
+        return undefined;
+    }
 }
 
-registerSingleton(
-  IChatDashboardService,
-  NullChatDashboardService,
-  InstantiationType.Delayed,
-);
+registerSingleton(IChatDashboardService, NullChatDashboardService, InstantiationType.Delayed);

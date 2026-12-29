@@ -26,7 +26,10 @@ export function affected(files: string[]) {
             return { full: true, paths: [] };
         }
         paths.add(component);
-        if (['build', 'packaging', 'package.json'].includes(entry)) {
+        if (
+            ['build', 'packaging', 'package.json', 'Cargo.toml', 'Cargo.lock', '.cargo', 'build.rs'].includes(entry) ||
+            (component === 'artcraft' && ['editors', '.dockerignore'].includes(entry))
+        ) {
             paths.add('tooling');
         }
         if (component === 'artcraft') paths.add('workbench');
@@ -48,13 +51,29 @@ export function affected(files: string[]) {
     return { full: false, paths: [...new Set([...paths, ...suites])] };
 }
 
+export function electronSuites({ full, paths }: ReturnType<typeof affected>) {
+    return [...moduleRoots.keys()].filter((name) => name !== 'web' && (full || paths.includes(name)));
+}
+
+function selection() {
+    const full = { full: true, paths: [] };
+    if (process.argv.includes('--full')) return full;
+    try {
+        const diff = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z', 'HEAD^1', 'HEAD'], {
+            cwd: root,
+            encoding: 'utf8',
+            maxBuffer: 64 * 1024 * 1024
+        });
+        return affected(diff.split('\0').filter(Boolean));
+    } catch (error) {
+        console.error('Unable to determine affected workspaces; running all suites.', error);
+        return full;
+    }
+}
+
 if (import.meta.main) {
-    const diff = execFileSync('git', ['diff', '--name-only', '--no-renames', '-z', 'HEAD^1', 'HEAD'], {
-        cwd: root,
-        encoding: 'utf8',
-        maxBuffer: 64 * 1024 * 1024
-    });
-    const { full, paths } = affected(diff.split('\0').filter(Boolean));
+    const { full, paths } = selection();
     console.log(`full=${full}`);
     console.log(`paths=${JSON.stringify(paths)}`);
+    console.log(`electron=${electronSuites({ full, paths }).join(' ')}`);
 }

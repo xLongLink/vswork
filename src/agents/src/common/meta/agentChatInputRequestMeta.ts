@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 export {
-  ChatInputRequestPurpose,
-  readChatInputRequestPurpose,
-  withChatInputRequestPurpose,
-} from "./vscode/agentChatInputRequestMeta.js";
+    ChatInputRequestPurpose,
+    readChatInputRequestPurpose,
+    withChatInputRequestPurpose
+} from './vscode/agentChatInputRequestMeta.js';

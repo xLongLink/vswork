@@ -3,84 +3,71 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { writeFileSync } from "fs";
-import { join, dirname } from "path";
-import { Application, Logger } from "../../../../automation";
-import { installAllHandlers } from "../../utils";
+import { writeFileSync } from 'fs';
+import { dirname, join } from 'path';
+
+import { Logger } from '../../../../automation';
+import { installAllHandlers } from '../../utils';
 
 function toUri(path: string): string {
-  if (process.platform === "win32") {
-    return `${path.replace(/\\/g, "/")}`;
-  }
+    if (process.platform === 'win32') {
+        return `${path.replace(/\\/g, '/')}`;
+    }
 
-  return `${path}`;
+    return `${path}`;
 }
 
 function createWorkspaceFile(workspacePath: string): string {
-  const workspaceFilePath = join(
-    dirname(workspacePath),
-    "smoketest.code-workspace",
-  );
-  const workspace = {
-    folders: [
-      { path: toUri(join(workspacePath, "public")) },
-      { path: toUri(join(workspacePath, "routes")) },
-      { path: toUri(join(workspacePath, "views")) },
-    ],
-    settings: {
-      "workbench.startupEditor": "none",
-      "workbench.enableExperiments": false,
-      "typescript.disableAutomaticTypeAcquisition": true,
-      "json.schemaDownload.enable": false,
-      "npm.fetchOnlinePackageInfo": false,
-      "npm.autoDetect": "off",
-      "workbench.editor.languageDetection": false,
-      "workbench.localHistory.enabled": false,
-    },
-  };
+    const workspaceFilePath = join(dirname(workspacePath), 'smoketest.code-workspace');
+    const workspace = {
+        folders: [
+            { path: toUri(join(workspacePath, 'public')) },
+            { path: toUri(join(workspacePath, 'routes')) },
+            { path: toUri(join(workspacePath, 'views')) }
+        ],
+        settings: {
+            'workbench.startupEditor': 'none',
+            'workbench.enableExperiments': false,
+            'typescript.disableAutomaticTypeAcquisition': true,
+            'json.schemaDownload.enable': false,
+            'npm.fetchOnlinePackageInfo': false,
+            'npm.autoDetect': 'off',
+            'workbench.editor.languageDetection': false,
+            'workbench.localHistory.enabled': false
+        }
+    };
 
-  writeFileSync(workspaceFilePath, JSON.stringify(workspace, null, "\t"));
+    writeFileSync(workspaceFilePath, JSON.stringify(workspace, null, '\t'));
 
-  return workspaceFilePath;
+    return workspaceFilePath;
 }
 
 export function setup(logger: Logger) {
-  describe("Multiroot", () => {
-    // Shared before/after handling
-    installAllHandlers(logger, (opts) => {
-      if (!opts.workspacePath) {
-        throw new Error("Multiroot tests require a workspace to be open");
-      }
-      const workspacePath = createWorkspaceFile(opts.workspacePath);
-      return { ...opts, workspacePath };
+    describe('Multiroot', () => {
+        // Shared before/after handling
+        installAllHandlers(logger, (opts) => {
+            if (!opts.workspacePath) {
+                throw new Error('Multiroot tests require a workspace to be open');
+            }
+            const workspacePath = createWorkspaceFile(opts.workspacePath);
+            return { ...opts, workspacePath };
+        });
+
+        it('shows results from all folders', async function () {
+            const app = this.app;
+            const expectedNames = ['index.js', 'users.js', 'style.css', 'error.pug', 'index.pug', 'layout.pug'];
+
+            await app.workbench.quickaccess.openFileQuickAccessAndWait('*.*', 6);
+            await app.workbench.quickinput.waitForQuickInputElements((names) =>
+                expectedNames.every((expectedName) => names.some((name) => expectedName === name))
+            );
+            await app.workbench.quickinput.closeQuickInput();
+        });
+
+        it('shows workspace name in title', async function () {
+            const app = this.app;
+
+            await app.code.waitForTitle((title) => /smoketest \(Workspace\)/i.test(title));
+        });
     });
-
-    it("shows results from all folders", async function () {
-      const app = this.app as Application;
-      const expectedNames = [
-        "index.js",
-        "users.js",
-        "style.css",
-        "error.pug",
-        "index.pug",
-        "layout.pug",
-      ];
-
-      await app.workbench.quickaccess.openFileQuickAccessAndWait("*.*", 6);
-      await app.workbench.quickinput.waitForQuickInputElements((names) =>
-        expectedNames.every((expectedName) =>
-          names.some((name) => expectedName === name),
-        ),
-      );
-      await app.workbench.quickinput.closeQuickInput();
-    });
-
-    it("shows workspace name in title", async function () {
-      const app = this.app as Application;
-
-      await app.code.waitForTitle((title) =>
-        /smoketest \(Workspace\)/i.test(title),
-      );
-    });
-  });
 }

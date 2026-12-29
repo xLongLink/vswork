@@ -3,19 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from "../../instantiation/common/instantiation.js";
-import { IWebWorkerClient } from "@vswork/core/common/worker/webWorker.js";
-import { WebWorkerDescriptor } from "./webWorkerDescriptor.js";
+import { IWebWorkerClient } from '@vswork/core/common/worker/webWorker.js';
 
-export const IWebWorkerService =
-  createDecorator<IWebWorkerService>("IWebWorkerService");
+import { createDecorator } from '../../instantiation/common/instantiation.js';
+import { WebWorkerDescriptor } from './webWorkerDescriptor.js';
+
+export const IWebWorkerService = createDecorator<IWebWorkerService>('IWebWorkerService');
 
 export interface IWebWorkerService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  createWorkerClient<T extends object>(
-    workerDescriptor: WebWorkerDescriptor | Worker | Promise<Worker>,
-  ): IWebWorkerClient<T>;
+    createWorkerClient<T extends object>(
+        workerDescriptor: WebWorkerDescriptor | Worker | Promise<Worker>
+    ): IWebWorkerClient<T>;
 
-  getWorkerUrl(descriptor: WebWorkerDescriptor): string;
+    getWorkerUrl(descriptor: WebWorkerDescriptor): string;
 }

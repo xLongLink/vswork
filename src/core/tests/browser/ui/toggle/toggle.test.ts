@@ -3,71 +3,52 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import {
-  Toggle,
-  unthemedToggleStyles,
-} from "../../../../src/browser/ui/toggle/toggle.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "../../../common/utils.js";
+import assert from 'assert';
 
-suite("Toggle", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { Toggle, unthemedToggleStyles } from '../../../../src/browser/ui/toggle/toggle.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
-  test("focusable toggle is removed from the tab order when disabled", () => {
-    const toggle = new Toggle({
-      title: "toggle",
-      isChecked: false,
-      ...unthemedToggleStyles,
+suite('Toggle', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('focusable toggle is removed from the tab order when disabled', () => {
+        const toggle = new Toggle({ title: 'toggle', isChecked: false, ...unthemedToggleStyles });
+
+        // Focusable toggles are tabbable by default.
+        assert.strictEqual(toggle.domNode.tabIndex, 0);
+
+        toggle.disable();
+        assert.strictEqual(toggle.domNode.tabIndex, -1, 'disabled toggle should not be tabbable');
+
+        toggle.enable();
+        assert.strictEqual(toggle.domNode.tabIndex, 0, 'enabled toggle should be tabbable again');
+
+        toggle.dispose();
     });
 
-    // Focusable toggles are tabbable by default.
-    assert.strictEqual(toggle.domNode.tabIndex, 0);
+    test('notFocusable toggle keeps externally managed tabIndex when enabled/disabled', () => {
+        const toggle = new Toggle({ title: 'toggle', isChecked: false, notFocusable: true, ...unthemedToggleStyles });
 
-    toggle.disable();
-    assert.strictEqual(
-      toggle.domNode.tabIndex,
-      -1,
-      "disabled toggle should not be tabbable",
-    );
+        // notFocusable toggles are never tabbable on their own; their tabIndex is managed by the owner.
+        assert.strictEqual(toggle.domNode.tabIndex, -1);
 
-    toggle.enable();
-    assert.strictEqual(
-      toggle.domNode.tabIndex,
-      0,
-      "enabled toggle should be tabbable again",
-    );
+        // The owner (e.g. a toolbar using roving tabindex) may make it focusable.
+        toggle.domNode.tabIndex = 0;
 
-    toggle.dispose();
-  });
+        toggle.disable();
+        assert.strictEqual(
+            toggle.domNode.tabIndex,
+            0,
+            'notFocusable toggle tabIndex should be left untouched on disable'
+        );
 
-  test("notFocusable toggle keeps externally managed tabIndex when enabled/disabled", () => {
-    const toggle = new Toggle({
-      title: "toggle",
-      isChecked: false,
-      notFocusable: true,
-      ...unthemedToggleStyles,
+        toggle.enable();
+        assert.strictEqual(
+            toggle.domNode.tabIndex,
+            0,
+            'notFocusable toggle tabIndex should be left untouched on enable'
+        );
+
+        toggle.dispose();
     });
-
-    // notFocusable toggles are never tabbable on their own; their tabIndex is managed by the owner.
-    assert.strictEqual(toggle.domNode.tabIndex, -1);
-
-    // The owner (e.g. a toolbar using roving tabindex) may make it focusable.
-    toggle.domNode.tabIndex = 0;
-
-    toggle.disable();
-    assert.strictEqual(
-      toggle.domNode.tabIndex,
-      0,
-      "notFocusable toggle tabIndex should be left untouched on disable",
-    );
-
-    toggle.enable();
-    assert.strictEqual(
-      toggle.domNode.tabIndex,
-      0,
-      "notFocusable toggle tabIndex should be left untouched on enable",
-    );
-
-    toggle.dispose();
-  });
 });

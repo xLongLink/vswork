@@ -3,63 +3,54 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { joinPath } from "@vswork/core/common/resources.js";
-import { localize } from "@vswork/core/nls.js";
-import { IEnvironmentService } from "@vswork/platform/environment/common/environment.js";
-import {
-  AbstractLogger,
-  ILogger,
-  ILoggerService,
-} from "@vswork/platform/log/common/log.js";
-import { windowLogGroup } from "../../../services/log/common/logConstants.js";
-import { IEditSessionsLogService, editSessionsLogId } from "./editSessions.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { joinPath } from '@vswork/core/common/resources.js';
+import { localize } from '@vswork/core/nls.js';
+import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
+import { AbstractLogger, ILogger, ILoggerService } from '@vswork/platform/log/common/log.js';
 
-export class EditSessionsLogService
-  extends AbstractLogger
-  implements IEditSessionsLogService
-{
-  declare readonly _serviceBrand: undefined;
-  private readonly logger: ILogger;
+import { windowLogGroup } from '../../../services/log/common/logConstants.js';
+import { editSessionsLogId, IEditSessionsLogService } from './editSessions.js';
 
-  constructor(
-    @ILoggerService loggerService: ILoggerService,
-    @IEnvironmentService environmentService: IEnvironmentService,
-  ) {
-    super();
-    this.logger = this._register(
-      loggerService.createLogger(
-        joinPath(environmentService.logsHome, `${editSessionsLogId}.log`),
-        {
-          id: editSessionsLogId,
-          name: localize("cloudChangesLog", "Cloud Changes"),
-          group: windowLogGroup,
-        },
-      ),
-    );
-  }
+export class EditSessionsLogService extends AbstractLogger implements IEditSessionsLogService {
+    declare readonly _serviceBrand: undefined;
+    private readonly logger: ILogger;
 
-  trace(message: string, ...args: unknown[]): void {
-    this.logger.trace(message, ...args);
-  }
+    constructor(
+        @ILoggerService loggerService: ILoggerService,
+        @IEnvironmentService environmentService: IEnvironmentService
+    ) {
+        super();
+        this.logger = this._register(
+            loggerService.createLogger(joinPath(environmentService.logsHome, `${editSessionsLogId}.log`), {
+                id: editSessionsLogId,
+                name: localize('cloudChangesLog', 'Cloud Changes'),
+                group: windowLogGroup
+            })
+        );
+    }
 
-  debug(message: string, ...args: unknown[]): void {
-    this.logger.debug(message, ...args);
-  }
+    trace(message: string, ...args: unknown[]): void {
+        this.logger.trace(message, ...args);
+    }
 
-  info(message: string, ...args: unknown[]): void {
-    this.logger.info(message, ...args);
-  }
+    debug(message: string, ...args: unknown[]): void {
+        this.logger.debug(message, ...args);
+    }
 
-  warn(message: string, ...args: unknown[]): void {
-    this.logger.warn(message, ...args);
-  }
+    info(message: string, ...args: unknown[]): void {
+        this.logger.info(message, ...args);
+    }
 
-  error(message: string | Error, ...args: unknown[]): void {
-    this.logger.error(message, ...args);
-  }
+    warn(message: string, ...args: unknown[]): void {
+        this.logger.warn(message, ...args);
+    }
 
-  flush(): void {
-    Promise.resolve(this.logger.flush()).catch(onUnexpectedError);
-  }
+    error(message: string | Error, ...args: unknown[]): void {
+        this.logger.error(message, ...args);
+    }
+
+    flush(): void {
+        Promise.resolve(this.logger.flush()).catch(onUnexpectedError);
+    }
 }

@@ -3,24 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { Dimension } from "@vswork/core/browser/dom.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { getMobileViewportDimension } from "../../src/browser/parts/mobile/mobileVisualViewport.js";
+import assert from 'assert';
 
-suite("Sessions - Mobile Visual Viewport", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { Dimension } from '@vswork/core/browser/dom.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("constrains phone layout to the visible viewport height", () => {
-    const layoutViewport = new Dimension(412, 915);
+import { getMobileViewportDimension } from '../../src/browser/parts/mobile/mobileVisualViewport.js';
 
-    assert.deepStrictEqual(
-      [
-        getMobileViewportDimension(layoutViewport, { height: 515 }),
-        getMobileViewportDimension(layoutViewport, { height: 980 }),
-        getMobileViewportDimension(layoutViewport, undefined),
-      ],
-      [new Dimension(412, 515), new Dimension(412, 915), layoutViewport],
-    );
-  });
+suite('Sessions - Mobile Visual Viewport', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('constrains phone layout to the visible viewport height', () => {
+        const layoutViewport = new Dimension(412, 915);
+
+        assert.deepStrictEqual(
+            [
+                getMobileViewportDimension(layoutViewport, { height: 515 }),
+                getMobileViewportDimension(layoutViewport, { height: 980 }),
+                getMobileViewportDimension(layoutViewport, undefined)
+            ],
+            [new Dimension(412, 515), new Dimension(412, 915), layoutViewport]
+        );
+    });
 });

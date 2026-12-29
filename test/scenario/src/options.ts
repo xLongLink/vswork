@@ -3,13 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { parseAutomationArgs, parseBrowser } from "../../automation";
+import { parseAutomationArgs, parseBrowser } from '../../automation';
 
 const { values, positionals } = parseAutomationArgs({
-  extensionDevelopmentPath: { type: "string" },
-  video: { type: "boolean" },
-  autostart: { type: "boolean" },
-  dev: { type: "boolean" },
+    extensionDevelopmentPath: { type: 'string' },
+    video: { type: 'boolean' },
+    autostart: { type: 'boolean' },
+    dev: { type: 'boolean' }
 });
 
 export const opts = { ...values, browser: parseBrowser(values.browser) };

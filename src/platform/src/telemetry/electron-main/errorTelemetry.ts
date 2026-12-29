@@ -3,42 +3,37 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  isSigPipeError,
-  onUnexpectedError,
-  setUnexpectedErrorHandler,
-} from "@vswork/core/common/errors.js";
-import BaseErrorTelemetry from "../common/errorTelemetry.js";
-import { ITelemetryService } from "../common/telemetry.js";
-import { ILogService } from "../../log/common/log.js";
+import { isSigPipeError, onUnexpectedError, setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
+
+import { ILogService } from '../../log/common/log.js';
+import BaseErrorTelemetry from '../common/errorTelemetry.js';
+import { ITelemetryService } from '../common/telemetry.js';
 
 export default class ErrorTelemetry extends BaseErrorTelemetry {
-  constructor(
-    private readonly logService: ILogService,
-    @ITelemetryService telemetryService: ITelemetryService,
-  ) {
-    super(telemetryService);
-  }
-
-  protected override installErrorListeners(): void {
-    // We handle uncaught exceptions here to prevent electron from opening a dialog to the user
-    setUnexpectedErrorHandler((error) => this.onUnexpectedError(error));
-
-    process.on("uncaughtException", (error) => {
-      if (!isSigPipeError(error)) {
-        onUnexpectedError(error);
-      }
-    });
-
-    process.on("unhandledRejection", (reason: unknown) =>
-      onUnexpectedError(reason),
-    );
-  }
-
-  private onUnexpectedError(error: Error): void {
-    this.logService.error(`[uncaught exception in main]: ${error}`);
-    if (error.stack) {
-      this.logService.error(error.stack);
+    constructor(
+        private readonly logService: ILogService,
+        @ITelemetryService telemetryService: ITelemetryService
+    ) {
+        super(telemetryService);
     }
-  }
+
+    protected override installErrorListeners(): void {
+        // We handle uncaught exceptions here to prevent electron from opening a dialog to the user
+        setUnexpectedErrorHandler((error) => this.onUnexpectedError(error));
+
+        process.on('uncaughtException', (error) => {
+            if (!isSigPipeError(error)) {
+                onUnexpectedError(error);
+            }
+        });
+
+        process.on('unhandledRejection', (reason: unknown) => onUnexpectedError(reason));
+    }
+
+    private onUnexpectedError(error: unknown): void {
+        this.logService.error(`[uncaught exception in main]: ${String(error)}`);
+        if (error instanceof Error && error.stack) {
+            this.logService.error(error.stack);
+        }
+    }
 }

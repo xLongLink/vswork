@@ -9,8 +9,8 @@
  */
 // TODO: Consolidate fragmented terminal auto-approval parsing and policy helpers. https://github.com/microsoft/vscode/issues/329028
 export function shouldRequireConfirmationForAutoApproveParse(
-  language: "bash" | "powershell",
-  hasError: boolean,
+    language: 'bash' | 'powershell',
+    hasError: boolean
 ): boolean {
-  return language === "powershell" && hasError;
+    return language === 'powershell' && hasError;
 }

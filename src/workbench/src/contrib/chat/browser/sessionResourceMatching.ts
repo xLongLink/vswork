@@ -3,22 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isEqual } from "@vswork/core/common/resources.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { IModifiedFileEntry } from "../common/editing/chatEditingService.js";
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
 
-export function editingEntriesContainResource(
-  entries: readonly IModifiedFileEntry[],
-  resourceUri: URI,
-): boolean {
-  for (const entry of entries) {
-    if (
-      isEqual(entry.modifiedURI, resourceUri) ||
-      isEqual(entry.originalURI, resourceUri)
-    ) {
-      return true;
+import { IModifiedFileEntry } from '../common/editing/chatEditingService.js';
+
+export function editingEntriesContainResource(entries: readonly IModifiedFileEntry[], resourceUri: URI): boolean {
+    for (const entry of entries) {
+        if (isEqual(entry.modifiedURI, resourceUri) || isEqual(entry.originalURI, resourceUri)) {
+            return true;
+        }
     }
-  }
 
-  return false;
+    return false;
 }

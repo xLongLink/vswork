@@ -3,46 +3,36 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { Orientation, Sash } from "../../../../src/browser/ui/sash/sash.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "../../../common/utils.js";
+import assert from 'assert';
 
-suite("Sash", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { Orientation, Sash } from '../../../../src/browser/ui/sash/sash.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
-  test("keeps leased and pre-existing classes until their owners release them", () => {
-    const container = document.createElement("div");
-    const sash = store.add(
-      new Sash(
-        container,
-        { getVerticalSashLeft: () => 0 },
-        { orientation: Orientation.VERTICAL },
-      ),
-    );
-    const firstLease = store.add(sash.addClass("leased"));
-    const secondLease = store.add(sash.addClass("leased"));
-    const preExistingClassLease = store.add(sash.addClass("vertical"));
-    const sashElement = container.querySelector(".monaco-sash");
-    const leasedClassStates = [sashElement?.classList.contains("leased")];
+suite('Sash', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-    firstLease.dispose();
-    leasedClassStates.push(sashElement?.classList.contains("leased"));
+    test('keeps leased and pre-existing classes until their owners release them', () => {
+        const container = document.createElement('div');
+        const sash = store.add(
+            new Sash(container, { getVerticalSashLeft: () => 0 }, { orientation: Orientation.VERTICAL })
+        );
+        const firstLease = store.add(sash.addClass('leased'));
+        const secondLease = store.add(sash.addClass('leased'));
+        const preExistingClassLease = store.add(sash.addClass('vertical'));
+        const sashElement = container.querySelector('.monaco-sash');
+        const leasedClassStates = [sashElement?.classList.contains('leased')];
 
-    secondLease.dispose();
-    leasedClassStates.push(sashElement?.classList.contains("leased"));
+        firstLease.dispose();
+        leasedClassStates.push(sashElement?.classList.contains('leased'));
 
-    preExistingClassLease.dispose();
+        secondLease.dispose();
+        leasedClassStates.push(sashElement?.classList.contains('leased'));
 
-    assert.deepStrictEqual(
-      {
-        leasedClassStates,
-        preExistingClassAfterRelease:
-          sashElement?.classList.contains("vertical"),
-      },
-      {
-        leasedClassStates: [true, true, false],
-        preExistingClassAfterRelease: true,
-      },
-    );
-  });
+        preExistingClassLease.dispose();
+
+        assert.deepStrictEqual(
+            { leasedClassStates, preExistingClassAfterRelease: sashElement?.classList.contains('vertical') },
+            { leasedClassStates: [true, true, false], preExistingClassAfterRelease: true }
+        );
+    });
 });

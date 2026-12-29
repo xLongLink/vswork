@@ -3,79 +3,68 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as assert from "assert";
-import * as vscode from "vscode";
-import { TestFS } from "../memfs";
-import { assertNoRpc } from "../utils";
+import * as assert from 'assert';
 
-suite("vscode API - workspace-watcher", () => {
-  interface IWatchRequest {
-    uri: vscode.Uri;
-    options: { recursive: boolean; excludes: string[] };
-  }
+import * as vscode from 'vscode';
 
-  class WatcherTestFs extends TestFS {
-    private _onDidWatch = new vscode.EventEmitter<IWatchRequest>();
-    readonly onDidWatch = this._onDidWatch.event;
+import { TestFS } from '../memfs';
+import { assertNoRpc } from '../utils';
 
-    override watch(
-      uri: vscode.Uri,
-      options: { recursive: boolean; excludes: string[] },
-    ): vscode.Disposable {
-      this._onDidWatch.fire({ uri, options });
-
-      return super.watch(uri, options);
+suite('vscode API - workspace-watcher', () => {
+    interface IWatchRequest {
+        uri: vscode.Uri;
+        options: { recursive: boolean; excludes: string[] };
     }
-  }
 
-  let fs: WatcherTestFs;
-  let disposable: vscode.Disposable;
+    class WatcherTestFs extends TestFS {
+        private _onDidWatch = new vscode.EventEmitter<IWatchRequest>();
+        readonly onDidWatch = this._onDidWatch.event;
 
-  function onDidWatchPromise() {
-    const onDidWatchPromise = new Promise<IWatchRequest>((resolve) => {
-      fs.onDidWatch((request) => resolve(request));
+        override watch(uri: vscode.Uri, options: { recursive: boolean; excludes: string[] }): vscode.Disposable {
+            this._onDidWatch.fire({ uri, options });
+
+            return super.watch(uri, options);
+        }
+    }
+
+    let fs: WatcherTestFs;
+    let disposable: vscode.Disposable;
+
+    function onDidWatchPromise() {
+        const onDidWatchPromise = new Promise<IWatchRequest>((resolve) => {
+            fs.onDidWatch((request) => resolve(request));
+        });
+
+        return onDidWatchPromise;
+    }
+
+    setup(() => {
+        fs = new WatcherTestFs('watcherTest', false);
+        disposable = vscode.workspace.registerFileSystemProvider('watcherTest', fs);
     });
 
-    return onDidWatchPromise;
-  }
-
-  setup(() => {
-    fs = new WatcherTestFs("watcherTest", false);
-    disposable = vscode.workspace.registerFileSystemProvider("watcherTest", fs);
-  });
-
-  teardown(() => {
-    disposable.dispose();
-    assertNoRpc();
-  });
-
-  test("createFileSystemWatcher", async function () {
-    // Non-recursive
-    let watchUri = vscode.Uri.from({
-      scheme: "watcherTest",
-      path: "/somePath/folder",
+    teardown(() => {
+        disposable.dispose();
+        assertNoRpc();
     });
-    const watcher = vscode.workspace.createFileSystemWatcher(
-      new vscode.RelativePattern(watchUri, "*.txt"),
-    );
-    let request = await onDidWatchPromise();
 
-    assert.strictEqual(request.uri.toString(), watchUri.toString());
-    assert.strictEqual(request.options.recursive, false);
+    test('createFileSystemWatcher', async function () {
+        // Non-recursive
+        let watchUri = vscode.Uri.from({ scheme: 'watcherTest', path: '/somePath/folder' });
+        const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(watchUri, '*.txt'));
+        let request = await onDidWatchPromise();
 
-    watcher.dispose();
+        assert.strictEqual(request.uri.toString(), watchUri.toString());
+        assert.strictEqual(request.options.recursive, false);
 
-    // Recursive
-    watchUri = vscode.Uri.from({
-      scheme: "watcherTest",
-      path: "/somePath/folder",
+        watcher.dispose();
+
+        // Recursive
+        watchUri = vscode.Uri.from({ scheme: 'watcherTest', path: '/somePath/folder' });
+        vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(watchUri, '**/*.txt'));
+        request = await onDidWatchPromise();
+
+        assert.strictEqual(request.uri.toString(), watchUri.toString());
+        assert.strictEqual(request.options.recursive, true);
     });
-    vscode.workspace.createFileSystemWatcher(
-      new vscode.RelativePattern(watchUri, "**/*.txt"),
-    );
-    request = await onDidWatchPromise();
-
-    assert.strictEqual(request.uri.toString(), watchUri.toString());
-    assert.strictEqual(request.options.recursive, true);
-  });
 });

@@ -1,0 +1,11 @@
+{
+  "extends": "../../../../build/tsconfig.json",
+  "compilerOptions": {
+    "module": "Preserve",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "typeRoots": ["../../../../build/node_modules/@types"],
+    "types": ["node", "bun"],
+    "tsBuildInfoFile": "../../../../.build/mermaid-scripts.tsbuildinfo"
+  },
+  "include": ["*.mts"]
+}

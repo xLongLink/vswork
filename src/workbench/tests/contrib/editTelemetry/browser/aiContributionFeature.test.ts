@@ -3,356 +3,237 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ServiceCollection } from "@vswork/platform/instantiation/common/serviceCollection.js";
-import { TestInstantiationService } from "@vswork/platform/tests/instantiation/common/instantiationServiceMock.js";
+import assert from 'assert';
+
+import { asPromise, timeout } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { runWithFakedTimers } from '@vswork/core/tests/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { computeStringDiffWithMetadata } from '@vswork/editor/common/services/editorWebWorker.js';
+import { EditSources } from '@vswork/editor/common/textModelEditSource.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { ILogService, NullLogService } from '@vswork/platform/log/common/log.js';
+import { TestInstantiationService } from '@vswork/platform/tests/instantiation/common/instantiationServiceMock.js';
+
+import { AiContributionFeature } from '../../../../src/contrib/editTelemetry/browser/aiContributionFeature.js';
 import {
-  AnnotatedDocuments,
-  UriVisibilityProvider,
-} from "../../../../src/contrib/editTelemetry/browser/helpers/annotatedDocuments.js";
-import { StringEditWithReason } from "../../../../src/contrib/editTelemetry/browser/helpers/observableWorkspace.js";
-import { AiContributionFeature } from "../../../../src/contrib/editTelemetry/browser/aiContributionFeature.js";
-import { EditSources } from "@vswork/editor/common/textModelEditSource.js";
-import { DiffService } from "../../../../src/contrib/editTelemetry/browser/helpers/documentWithAnnotatedEdits.js";
-import { computeStringDiffWithMetadata } from "@vswork/editor/common/services/editorWebWorker.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import {
-  ILogService,
-  NullLogService,
-} from "@vswork/platform/log/common/log.js";
-import { MutableObservableWorkspace } from "./editTelemetry.test.js";
-import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
-import { timeout } from "@vswork/core/common/async.js";
-import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
+    AnnotatedDocuments,
+    UriVisibilityProvider
+} from '../../../../src/contrib/editTelemetry/browser/helpers/annotatedDocuments.js';
+import { DiffService } from '../../../../src/contrib/editTelemetry/browser/helpers/documentWithAnnotatedEdits.js';
+import { StringEditWithReason } from '../../../../src/contrib/editTelemetry/browser/helpers/observableWorkspace.js';
+import { MutableObservableWorkspace } from './editTelemetry.test.js';
 
-suite("AiContributionFeature", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('AiContributionFeature', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  let disposables: DisposableStore;
-  let workspace: MutableObservableWorkspace;
+    let disposables: DisposableStore;
+    let workspace: MutableObservableWorkspace;
 
-  const fileA = URI.parse("file:///a.ts");
-  const fileB = URI.parse("file:///b.ts");
+    const fileA = URI.parse('file:///a.ts');
+    const fileB = URI.parse('file:///b.ts');
 
-  const chatEdit = EditSources.chatApplyEdits({
-    languageId: "plaintext",
-    modelId: undefined,
-    codeBlockSuggestionId: undefined,
-    extensionId: undefined,
-    mode: undefined,
-    requestId: undefined,
-    sessionId: undefined,
-  });
-
-  const userEdit = EditSources.cursor({ kind: "type" });
-
-  const inlineCompletionEdit = EditSources.inlineCompletionAccept({
-    nes: false,
-    requestUuid: "test-uuid",
-    languageId: "plaintext",
-    correlationId: undefined,
-  });
-
-  function setup(): void {
-    disposables = new DisposableStore();
-    const instantiationService = disposables.add(
-      new TestInstantiationService(
-        new ServiceCollection(),
-        false,
-        undefined,
-        true,
-      ),
-    );
-    instantiationService.stubInstance(DiffService, {
-      computeDiff: async (original, modified) =>
-        computeStringDiffWithMetadata(
-          original,
-          modified,
-          { maxComputationTimeMs: 500 },
-          "advanced",
-        ),
+    const chatEdit = EditSources.chatApplyEdits({
+        languageId: 'plaintext',
+        modelId: undefined,
+        codeBlockSuggestionId: undefined,
+        extensionId: undefined,
+        mode: undefined,
+        requestId: undefined,
+        sessionId: undefined
     });
-    instantiationService.stubInstance(UriVisibilityProvider, {
-      isVisible: () => true,
+
+    const userEdit = EditSources.cursor({ kind: 'type' });
+
+    const inlineCompletionEdit = EditSources.inlineCompletionAccept({
+        nes: false,
+        requestUuid: 'test-uuid',
+        languageId: 'plaintext',
+        correlationId: undefined
     });
-    instantiationService.stub(ILogService, new NullLogService());
 
-    workspace = new MutableObservableWorkspace();
-    const annotatedDocuments = disposables.add(
-      new AnnotatedDocuments(workspace, instantiationService),
-    );
-    disposables.add(
-      instantiationService.createInstance(
-        AiContributionFeature,
-        annotatedDocuments,
-      ),
-    );
-  }
+    function setup(): void {
+        disposables = new DisposableStore();
+        const instantiationService = disposables.add(
+            new TestInstantiationService(new ServiceCollection(), false, undefined, true)
+        );
+        instantiationService.stubInstance(DiffService, {
+            computeDiff: async (original, modified) =>
+                computeStringDiffWithMetadata(original, modified, { maxComputationTimeMs: 500 }, 'advanced')
+        });
+        instantiationService.stubInstance(UriVisibilityProvider, { isVisible: () => true });
+        instantiationService.stub(ILogService, new NullLogService());
 
-  function hasAiContributions(
-    uris: URI[],
-    level: "chatAndAgent" | "all",
-  ): boolean {
-    return CommandsRegistry.getCommand("_aiEdits.hasAiContributions")!.handler(
-      undefined!,
-      uris,
-      level,
-    ) as boolean;
-  }
+        workspace = new MutableObservableWorkspace();
+        const annotatedDocuments = disposables.add(new AnnotatedDocuments(workspace, instantiationService));
+        disposables.add(instantiationService.createInstance(AiContributionFeature, annotatedDocuments));
+    }
 
-  function clearAiContributions(uris: URI[]): void {
-    CommandsRegistry.getCommand("_aiEdits.clearAiContributions")!.handler(
-      undefined!,
-      uris,
-    );
-  }
+    function hasAiContributions(uris: URI[], level: 'chatAndAgent' | 'all'): boolean {
+        return CommandsRegistry.getCommand('_aiEdits.hasAiContributions')!.handler(undefined!, uris, level) as boolean;
+    }
 
-  function clearAllAiContributions(): void {
-    CommandsRegistry.getCommand("_aiEdits.clearAllAiContributions")!.handler(
-      undefined!,
-    );
-  }
+    function clearAiContributions(uris: URI[]): void {
+        CommandsRegistry.getCommand('_aiEdits.clearAiContributions')!.handler(undefined!, uris);
+    }
 
-  test("no contributions initially", () =>
-    runWithFakedTimers({}, async () => {
-      setup();
-      const d = disposables.add(
-        workspace.createDocument(
-          { uri: fileA, initialValue: "hello" },
-          undefined,
-        ),
-      );
-      await timeout(1500);
-      assert.strictEqual(hasAiContributions([d.uri], "all"), false);
-      assert.strictEqual(hasAiContributions([d.uri], "chatAndAgent"), false);
-      disposables.dispose();
-    }));
+    function clearAllAiContributions(): void {
+        CommandsRegistry.getCommand('_aiEdits.clearAllAiContributions')!.handler(undefined!);
+    }
 
-  test("detects chat AI edits", () =>
-    runWithFakedTimers({}, async () => {
-      setup();
-      const d = disposables.add(
-        workspace.createDocument(
-          { uri: fileA, initialValue: "hello" },
-          undefined,
-        ),
-      );
-      await timeout(1500);
+    test('no contributions initially', () =>
+        runWithFakedTimers({}, async () => {
+            setup();
+            const d = disposables.add(workspace.createDocument({ uri: fileA, initialValue: 'hello' }, undefined));
+            await timeout(1500);
+            assert.strictEqual(hasAiContributions([d.uri], 'all'), false);
+            assert.strictEqual(hasAiContributions([d.uri], 'chatAndAgent'), false);
+            disposables.dispose();
+        }));
 
-      d.applyEdit(
-        StringEditWithReason.replace(d.findRange("hello"), "world", chatEdit),
-      );
-      await timeout(1500);
+    test('detects chat AI edits', () =>
+        runWithFakedTimers({}, async () => {
+            setup();
+            const d = disposables.add(workspace.createDocument({ uri: fileA, initialValue: 'hello' }, undefined));
+            await timeout(1500);
 
-      assert.strictEqual(hasAiContributions([d.uri], "all"), true);
-      assert.strictEqual(hasAiContributions([d.uri], "chatAndAgent"), true);
-      disposables.dispose();
-    }));
+            d.applyEdit(StringEditWithReason.replace(d.findRange('hello'), 'world', chatEdit));
+            await timeout(1500);
 
-  test("detects inline completion AI edits at all level only", () =>
-    runWithFakedTimers({}, async () => {
-      setup();
-      const d = disposables.add(
-        workspace.createDocument(
-          { uri: fileA, initialValue: "hello" },
-          undefined,
-        ),
-      );
-      await timeout(1500);
+            assert.strictEqual(hasAiContributions([d.uri], 'all'), true);
+            assert.strictEqual(hasAiContributions([d.uri], 'chatAndAgent'), true);
+            disposables.dispose();
+        }));
 
-      d.applyEdit(
-        StringEditWithReason.replace(
-          d.findRange("hello"),
-          "world",
-          inlineCompletionEdit,
-        ),
-      );
-      await timeout(1500);
+    test('detects inline completion AI edits at all level only', () =>
+        runWithFakedTimers({}, async () => {
+            setup();
+            const d = disposables.add(workspace.createDocument({ uri: fileA, initialValue: 'hello' }, undefined));
+            await timeout(1500);
 
-      assert.strictEqual(hasAiContributions([d.uri], "all"), true);
-      assert.strictEqual(hasAiContributions([d.uri], "chatAndAgent"), false);
-      disposables.dispose();
-    }));
+            d.applyEdit(StringEditWithReason.replace(d.findRange('hello'), 'world', inlineCompletionEdit));
+            await timeout(1500);
 
-  test("does not detect user edits as AI", () =>
-    runWithFakedTimers({}, async () => {
-      setup();
-      const d = disposables.add(
-        workspace.createDocument(
-          { uri: fileA, initialValue: "hello" },
-          undefined,
-        ),
-      );
-      await timeout(1500);
+            assert.strictEqual(hasAiContributions([d.uri], 'all'), true);
+            assert.strictEqual(hasAiContributions([d.uri], 'chatAndAgent'), false);
+            disposables.dispose();
+        }));
 
-      d.applyEdit(
-        StringEditWithReason.replace(d.findRange("hello"), "world", userEdit),
-      );
-      await timeout(1500);
+    test('does not detect user edits as AI', () =>
+        runWithFakedTimers({}, async () => {
+            setup();
+            const d = disposables.add(workspace.createDocument({ uri: fileA, initialValue: 'hello' }, undefined));
+            await timeout(1500);
 
-      assert.strictEqual(hasAiContributions([d.uri], "all"), false);
-      assert.strictEqual(hasAiContributions([d.uri], "chatAndAgent"), false);
-      disposables.dispose();
-    }));
+            d.applyEdit(StringEditWithReason.replace(d.findRange('hello'), 'world', userEdit));
+            await timeout(1500);
 
-  test("clear resets contributions for specific resources", () =>
-    runWithFakedTimers({}, async () => {
-      setup();
-      const dA = disposables.add(
-        workspace.createDocument(
-          { uri: fileA, initialValue: "hello" },
-          undefined,
-        ),
-      );
-      const dB = disposables.add(
-        workspace.createDocument(
-          { uri: fileB, initialValue: "world" },
-          undefined,
-        ),
-      );
-      await timeout(1500);
+            assert.strictEqual(hasAiContributions([d.uri], 'all'), false);
+            assert.strictEqual(hasAiContributions([d.uri], 'chatAndAgent'), false);
+            disposables.dispose();
+        }));
 
-      dA.applyEdit(
-        StringEditWithReason.replace(dA.findRange("hello"), "foo", chatEdit),
-      );
-      dB.applyEdit(
-        StringEditWithReason.replace(dB.findRange("world"), "bar", chatEdit),
-      );
-      await timeout(1500);
+    test('clear resets contributions for specific resources', () =>
+        runWithFakedTimers({}, async () => {
+            setup();
+            const dA = disposables.add(workspace.createDocument({ uri: fileA, initialValue: 'hello' }, undefined));
+            const dB = disposables.add(workspace.createDocument({ uri: fileB, initialValue: 'world' }, undefined));
+            await timeout(1500);
 
-      assert.strictEqual(hasAiContributions([dA.uri], "all"), true);
-      assert.strictEqual(hasAiContributions([dB.uri], "all"), true);
+            dA.applyEdit(StringEditWithReason.replace(dA.findRange('hello'), 'foo', chatEdit));
+            dB.applyEdit(StringEditWithReason.replace(dB.findRange('world'), 'bar', chatEdit));
+            await timeout(1500);
 
-      clearAiContributions([dA.uri]);
+            assert.strictEqual(hasAiContributions([dA.uri], 'all'), true);
+            assert.strictEqual(hasAiContributions([dB.uri], 'all'), true);
 
-      assert.strictEqual(hasAiContributions([dA.uri], "all"), false);
-      assert.strictEqual(hasAiContributions([dB.uri], "all"), true);
-      disposables.dispose();
-    }));
+            clearAiContributions([dA.uri]);
 
-  test("clearAll resets all contributions", () =>
-    runWithFakedTimers({}, async () => {
-      setup();
-      const dA = disposables.add(
-        workspace.createDocument(
-          { uri: fileA, initialValue: "hello" },
-          undefined,
-        ),
-      );
-      const dB = disposables.add(
-        workspace.createDocument(
-          { uri: fileB, initialValue: "world" },
-          undefined,
-        ),
-      );
-      await timeout(1500);
+            assert.strictEqual(hasAiContributions([dA.uri], 'all'), false);
+            assert.strictEqual(hasAiContributions([dB.uri], 'all'), true);
+            disposables.dispose();
+        }));
 
-      dA.applyEdit(
-        StringEditWithReason.replace(dA.findRange("hello"), "foo", chatEdit),
-      );
-      dB.applyEdit(
-        StringEditWithReason.replace(dB.findRange("world"), "bar", chatEdit),
-      );
-      await timeout(1500);
+    test('clearAll resets all contributions', () =>
+        runWithFakedTimers({}, async () => {
+            setup();
+            const dA = disposables.add(workspace.createDocument({ uri: fileA, initialValue: 'hello' }, undefined));
+            const dB = disposables.add(workspace.createDocument({ uri: fileB, initialValue: 'world' }, undefined));
+            await timeout(1500);
 
-      clearAllAiContributions();
+            dA.applyEdit(StringEditWithReason.replace(dA.findRange('hello'), 'foo', chatEdit));
+            dB.applyEdit(StringEditWithReason.replace(dB.findRange('world'), 'bar', chatEdit));
+            await timeout(1500);
 
-      assert.strictEqual(hasAiContributions([dA.uri], "all"), false);
-      assert.strictEqual(hasAiContributions([dB.uri], "all"), false);
-      disposables.dispose();
-    }));
+            clearAllAiContributions();
 
-  test("tracks new edits after clear", () =>
-    runWithFakedTimers({}, async () => {
-      setup();
-      const d = disposables.add(
-        workspace.createDocument(
-          { uri: fileA, initialValue: "hello" },
-          undefined,
-        ),
-      );
-      await timeout(1500);
+            assert.strictEqual(hasAiContributions([dA.uri], 'all'), false);
+            assert.strictEqual(hasAiContributions([dB.uri], 'all'), false);
+            disposables.dispose();
+        }));
 
-      d.applyEdit(
-        StringEditWithReason.replace(d.findRange("hello"), "world", chatEdit),
-      );
-      await timeout(1500);
+    test('tracks new edits after clear', () =>
+        runWithFakedTimers({}, async () => {
+            setup();
+            const d = disposables.add(workspace.createDocument({ uri: fileA, initialValue: 'hello' }, undefined));
+            await timeout(1500);
 
-      clearAiContributions([d.uri]);
-      assert.strictEqual(hasAiContributions([d.uri], "all"), false);
+            d.applyEdit(StringEditWithReason.replace(d.findRange('hello'), 'world', chatEdit));
+            await timeout(1500);
 
-      d.applyEdit(
-        StringEditWithReason.replace(d.findRange("world"), "again", chatEdit),
-      );
-      await timeout(1500);
+            clearAiContributions([d.uri]);
+            assert.strictEqual(hasAiContributions([d.uri], 'all'), false);
 
-      assert.strictEqual(hasAiContributions([d.uri], "all"), true);
-      disposables.dispose();
-    }));
+            d.applyEdit(StringEditWithReason.replace(d.findRange('world'), 'again', chatEdit));
+            await timeout(1500);
 
-  test("cleans up tracker when document is closed", () =>
-    runWithFakedTimers({}, async () => {
-      setup();
-      const d = disposables.add(
-        workspace.createDocument(
-          { uri: fileA, initialValue: "hello" },
-          undefined,
-        ),
-      );
-      await timeout(1500);
+            assert.strictEqual(hasAiContributions([d.uri], 'all'), true);
+            disposables.dispose();
+        }));
 
-      d.applyEdit(
-        StringEditWithReason.replace(d.findRange("hello"), "world", chatEdit),
-      );
-      await timeout(1500);
+    test('cleans up tracker when document is closed', () =>
+        runWithFakedTimers({}, async () => {
+            setup();
+            const d = disposables.add(workspace.createDocument({ uri: fileA, initialValue: 'hello' }, undefined));
+            await timeout(1500);
 
-      assert.strictEqual(hasAiContributions([d.uri], "all"), true);
+            d.applyEdit(StringEditWithReason.replace(d.findRange('hello'), 'world', chatEdit));
+            await timeout(1500);
 
-      d.dispose();
-      await timeout(1500);
+            assert.strictEqual(hasAiContributions([d.uri], 'all'), true);
 
-      assert.strictEqual(hasAiContributions([fileA], "all"), false);
-      disposables.dispose();
-    }));
+            d.dispose();
+            await timeout(1500);
 
-  test("returns false for unknown URIs", () =>
-    runWithFakedTimers({}, async () => {
-      setup();
-      assert.strictEqual(
-        hasAiContributions([URI.parse("file:///unknown.ts")], "all"),
-        false,
-      );
-      disposables.dispose();
-    }));
+            assert.strictEqual(hasAiContributions([fileA], 'all'), false);
+            disposables.dispose();
+        }));
 
-  test("checks multiple resources", () =>
-    runWithFakedTimers({}, async () => {
-      setup();
-      const dA = disposables.add(
-        workspace.createDocument(
-          { uri: fileA, initialValue: "hello" },
-          undefined,
-        ),
-      );
-      disposables.add(
-        workspace.createDocument(
-          { uri: fileB, initialValue: "world" },
-          undefined,
-        ),
-      );
-      await timeout(1500);
+    test('returns false for unknown URIs', () =>
+        runWithFakedTimers({}, () =>
+            asPromise(() => {
+                setup();
+                assert.strictEqual(hasAiContributions([URI.parse('file:///unknown.ts')], 'all'), false);
+                disposables.dispose();
+            })
+        ));
 
-      dA.applyEdit(
-        StringEditWithReason.replace(dA.findRange("hello"), "foo", chatEdit),
-      );
-      await timeout(1500);
+    test('checks multiple resources', () =>
+        runWithFakedTimers({}, async () => {
+            setup();
+            const dA = disposables.add(workspace.createDocument({ uri: fileA, initialValue: 'hello' }, undefined));
+            disposables.add(workspace.createDocument({ uri: fileB, initialValue: 'world' }, undefined));
+            await timeout(1500);
 
-      // Returns true if any of the resources has AI contributions
-      assert.strictEqual(hasAiContributions([fileA, fileB], "all"), true);
-      assert.strictEqual(hasAiContributions([fileB, fileA], "all"), true);
-      assert.strictEqual(hasAiContributions([fileB], "all"), false);
-      disposables.dispose();
-    }));
+            dA.applyEdit(StringEditWithReason.replace(dA.findRange('hello'), 'foo', chatEdit));
+            await timeout(1500);
+
+            // Returns true if any of the resources has AI contributions
+            assert.strictEqual(hasAiContributions([fileA, fileB], 'all'), true);
+            assert.strictEqual(hasAiContributions([fileB, fileA], 'all'), true);
+            assert.strictEqual(hasAiContributions([fileB], 'all'), false);
+            disposables.dispose();
+        }));
 });

@@ -3,45 +3,37 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ILanguageService } from "@vswork/editor/common/languages/language.js";
-import { ITextModel } from "@vswork/editor/common/model.js";
-import { IModelService } from "@vswork/editor/common/services/model.js";
-import {
-  ITextModelContentProvider,
-  ITextModelService,
-} from "@vswork/editor/common/services/resolverService.js";
-import { chatInputSchemes } from "../../../../common/constants.js";
+import { asPromise } from '@vswork/core/common/async.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModelContentProvider, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 
-export class ChatInputBoxContentProvider
-  extends Disposable
-  implements ITextModelContentProvider
-{
-  constructor(
-    @ITextModelService textModelService: ITextModelService,
-    @IModelService private readonly modelService: IModelService,
-    @ILanguageService private readonly languageService: ILanguageService,
-  ) {
-    super();
-    // Every chat input scheme needs this: paste edits are applied through the
-    // bulk edit service, which resolves the target model by URI.
-    for (const scheme of chatInputSchemes) {
-      this._register(
-        textModelService.registerTextModelContentProvider(scheme, this),
-      );
-    }
-  }
+import { chatInputSchemes } from '../../../../common/constants.js';
 
-  async provideTextContent(resource: URI): Promise<ITextModel | null> {
-    const existing = this.modelService.getModel(resource);
-    if (existing) {
-      return existing;
+export class ChatInputBoxContentProvider extends Disposable implements ITextModelContentProvider {
+    constructor(
+        @ITextModelService textModelService: ITextModelService,
+        @IModelService private readonly modelService: IModelService,
+        @ILanguageService private readonly languageService: ILanguageService
+    ) {
+        super();
+        // Every chat input scheme needs this: paste edits are applied through the
+        // bulk edit service, which resolves the target model by URI.
+        for (const scheme of chatInputSchemes) {
+            this._register(textModelService.registerTextModelContentProvider(scheme, this));
+        }
     }
-    return this.modelService.createModel(
-      "",
-      this.languageService.createById("chatinput"),
-      resource,
-    );
-  }
+
+    provideTextContent(resource: URI): Promise<ITextModel | null> {
+        return asPromise(() => {
+            const existing = this.modelService.getModel(resource);
+            if (existing) {
+                return existing;
+            }
+            return this.modelService.createModel('', this.languageService.createById('chatinput'), resource);
+        });
+    }
 }

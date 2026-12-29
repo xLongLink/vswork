@@ -17,8 +17,8 @@
     "ui"
   ],
   "scripts": {
-    "compile": "bun run --cwd ../../.. task watch-extension:vscode-test-resolver",
-    "vscode:prepublish": "bun run --cwd ../../.. task compile-extension:vscode-test-resolver"
+    "compile": "bun run --cwd .. dev vscode-test-resolver",
+    "vscode:prepublish": "bun run --cwd .. build vscode-test-resolver"
   },
   "activationEvents": [
     "onResolveRemoteAuthority:test",

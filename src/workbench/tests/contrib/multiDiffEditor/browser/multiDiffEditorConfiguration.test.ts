@@ -3,252 +3,182 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as assert from "assert";
+import * as assert from 'assert';
+
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, observableValue } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/tests/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import '@vswork/editor/common/config/editorConfigurationSchema.js';
+import { IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
 import {
-  autorun,
-  constObservable,
-  observableValue,
-} from "@vswork/core/common/observable.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { mock } from "@vswork/core/tests/common/mock.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import "@vswork/editor/common/config/editorConfigurationSchema.js";
-import { IConfigurationChangeEvent } from "@vswork/platform/configuration/common/configuration.js";
+    ConfigurationScope,
+    Extensions,
+    IConfigurationRegistry
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.js';
+import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
+
 import {
-  ConfigurationScope,
-  Extensions,
-  IConfigurationRegistry,
-} from "@vswork/platform/configuration/common/configurationRegistry.js";
-import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
-import { Registry } from "@vswork/platform/registry/common/platform.js";
-import { InMemoryStorageService } from "@vswork/platform/storage/common/storage.js";
-import {
-  defaultMultiDiffEditorExperimentalVariant,
-  getWorkbenchMultiDiffEditorVariant,
-  multiDiffEditorExperimentalVariantSetting,
-  observableMultiDiffEditorFileListViewMode,
-  observableMultiDiffEditorFileListPosition,
-  observableMultiDiffEditorFileListVisible,
-  observableWorkbenchMultiDiffEditorVariant,
-  setMultiDiffEditorFileListViewMode,
-  setMultiDiffEditorFileListPosition,
-  toggleMultiDiffEditorFileList,
-} from "../../../../src/contrib/multiDiffEditor/common/multiDiffEditor.js";
+    defaultMultiDiffEditorExperimentalVariant,
+    getWorkbenchMultiDiffEditorVariant,
+    multiDiffEditorExperimentalVariantSetting,
+    observableMultiDiffEditorFileListPosition,
+    observableMultiDiffEditorFileListViewMode,
+    observableMultiDiffEditorFileListVisible,
+    observableWorkbenchMultiDiffEditorVariant,
+    setMultiDiffEditorFileListPosition,
+    setMultiDiffEditorFileListViewMode,
+    toggleMultiDiffEditorFileList
+} from '../../../../src/contrib/multiDiffEditor/common/multiDiffEditor.js';
 
 // Capture registration before configuration-registry tests clear the shared registry.
 const configurationProperties = Registry.as<IConfigurationRegistry>(
-  Extensions.Configuration,
+    Extensions.Configuration
 ).getConfigurationProperties();
-const registeredVariantSetting =
-  configurationProperties[multiDiffEditorExperimentalVariantSetting];
-const registeredLineNumberSetting =
-  configurationProperties["diffEditor.hideOriginalLineNumbers"];
+const registeredVariantSetting = configurationProperties[multiDiffEditorExperimentalVariantSetting];
+const registeredLineNumberSetting = configurationProperties['diffEditor.hideOriginalLineNumbers'];
 
-suite("MultiDiffEditorConfiguration", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+suite('MultiDiffEditorConfiguration', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("registers the experimental variant setting", () => {
-    const property = registeredVariantSetting;
+    test('registers the experimental variant setting', () => {
+        const property = registeredVariantSetting;
 
-    assert.deepStrictEqual(
-      {
-        type: property.type,
-        enum: property.enum,
-        enumDescriptions: property.enumDescriptions,
-        default: property.default,
-        scope: property.scope,
-        isExperimental: property.tags?.includes("experimental"),
-        experiment: property.experiment,
-      },
-      {
-        type: "string",
-        enum: ["cards", "noCards"],
-        enumDescriptions: [
-          "Use the compact card-based variant.",
-          "Use the compact variant without cards.",
-        ],
-        default: "cards",
-        scope: ConfigurationScope.WINDOW,
-        isExperimental: true,
-        experiment: { mode: "auto" },
-      },
-    );
-    assert.strictEqual(defaultMultiDiffEditorExperimentalVariant, "cards");
-  });
-
-  test("registers original line number visibility as an inheritable setting", () => {
-    const property = registeredLineNumberSetting;
-
-    assert.deepStrictEqual(
-      {
-        type: property.type,
-        default: property.default,
-        scope: property.scope,
-        policy: property.policy,
-      },
-      {
-        type: ["boolean", "null"],
-        default: null,
-        scope: ConfigurationScope.LANGUAGE_OVERRIDABLE,
-        policy: undefined,
-      },
-    );
-  });
-
-  test("maps setting values to compact variants", () => {
-    assert.deepStrictEqual(
-      {
-        cards: getWorkbenchMultiDiffEditorVariant("cards"),
-        noCards: getWorkbenchMultiDiffEditorVariant("noCards"),
-      },
-      {
-        cards: "cards",
-        noCards: "noCards",
-      },
-    );
-  });
-
-  test("updates the resolved variant when configuration changes", async () => {
-    const configurationService = new TestConfigurationService({
-      [multiDiffEditorExperimentalVariantSetting]: "cards",
+        assert.deepStrictEqual(
+            {
+                type: property.type,
+                enum: property.enum,
+                enumDescriptions: property.enumDescriptions,
+                default: property.default,
+                scope: property.scope,
+                isExperimental: property.tags?.includes('experimental'),
+                experiment: property.experiment
+            },
+            {
+                type: 'string',
+                enum: ['cards', 'noCards'],
+                enumDescriptions: ['Use the compact card-based variant.', 'Use the compact variant without cards.'],
+                default: 'cards',
+                scope: ConfigurationScope.WINDOW,
+                isExperimental: true,
+                experiment: { mode: 'auto' }
+            }
+        );
+        assert.strictEqual(defaultMultiDiffEditorExperimentalVariant, 'cards');
     });
-    const variant = observableWorkbenchMultiDiffEditorVariant(
-      disposables,
-      configurationService,
-    );
-    const values: string[] = [];
-    disposables.add(autorun((reader) => values.push(variant.read(reader))));
 
-    await configurationService.setUserConfiguration(
-      multiDiffEditorExperimentalVariantSetting,
-      "noCards",
-    );
-    configurationService.onDidChangeConfigurationEmitter.fire(
-      new (class extends mock<IConfigurationChangeEvent>() {
-        override affectsConfiguration(configuration: string): boolean {
-          return configuration === multiDiffEditorExperimentalVariantSetting;
-        }
-      })(),
-    );
+    test('registers original line number visibility as an inheritable setting', () => {
+        const property = registeredLineNumberSetting;
 
-    assert.deepStrictEqual(values, ["cards", "noCards"]);
-  });
-
-  test("shows the file list while the editor offers it and the shared toggle has not hidden it", () => {
-    const storageService = disposables.add(new InMemoryStorageService());
-    const store = disposables.add(new DisposableStore());
-    const available = observableValue("available", true);
-    const firstEditor = observableMultiDiffEditorFileListVisible(
-      store,
-      available,
-      storageService,
-      store,
-    );
-    const secondEditor = observableMultiDiffEditorFileListVisible(
-      store,
-      constObservable(true),
-      storageService,
-      store,
-    );
-    const values = {
-      firstEditor: [] as boolean[],
-      secondEditor: [] as boolean[],
-    };
-    disposables.add(
-      autorun((reader) => values.firstEditor.push(firstEditor.read(reader))),
-    );
-    disposables.add(
-      autorun((reader) => values.secondEditor.push(secondEditor.read(reader))),
-    );
-
-    toggleMultiDiffEditorFileList(storageService);
-    toggleMultiDiffEditorFileList(storageService);
-    available.set(false, undefined);
-    toggleMultiDiffEditorFileList(storageService);
-    toggleMultiDiffEditorFileList(storageService);
-
-    assert.deepStrictEqual(values, {
-      firstEditor: [true, false, true, false],
-      secondEditor: [true, false, true, false, true],
+        assert.deepStrictEqual(
+            { type: property.type, default: property.default, scope: property.scope, policy: property.policy },
+            {
+                type: ['boolean', 'null'],
+                default: null,
+                scope: ConfigurationScope.LANGUAGE_OVERRIDABLE,
+                policy: undefined
+            }
+        );
     });
-  });
 
-  test("shares the file list view mode between editors and defaults to a list", () => {
-    const storageService = disposables.add(new InMemoryStorageService());
-    const store = disposables.add(new DisposableStore());
-    const firstEditor = observableMultiDiffEditorFileListViewMode(
-      store,
-      storageService,
-      store,
-    );
-    const secondEditor = observableMultiDiffEditorFileListViewMode(
-      store,
-      storageService,
-      store,
-    );
-    const values = {
-      firstEditor: [] as string[],
-      secondEditor: [] as string[],
-    };
-    disposables.add(
-      autorun((reader) => values.firstEditor.push(firstEditor.read(reader))),
-    );
-    disposables.add(
-      autorun((reader) => values.secondEditor.push(secondEditor.read(reader))),
-    );
-
-    setMultiDiffEditorFileListViewMode(storageService, "tree");
-    setMultiDiffEditorFileListViewMode(storageService, "tree");
-    setMultiDiffEditorFileListViewMode(storageService, "list");
-
-    assert.deepStrictEqual(values, {
-      firstEditor: ["list", "tree", "list"],
-      secondEditor: ["list", "tree", "list"],
+    test('maps setting values to compact variants', () => {
+        assert.deepStrictEqual(
+            {
+                cards: getWorkbenchMultiDiffEditorVariant('cards'),
+                noCards: getWorkbenchMultiDiffEditorVariant('noCards')
+            },
+            { cards: 'cards', noCards: 'noCards' }
+        );
     });
-  });
 
-  test("shares and remembers the file list position, defaulting to the right", () => {
-    const storageService = disposables.add(new InMemoryStorageService());
-    const store = disposables.add(new DisposableStore());
-    const firstEditor = observableMultiDiffEditorFileListPosition(
-      store,
-      storageService,
-      store,
-    );
-    const secondEditor = observableMultiDiffEditorFileListPosition(
-      store,
-      storageService,
-      store,
-    );
-    const values = {
-      firstEditor: [] as string[],
-      secondEditor: [] as string[],
-    };
-    disposables.add(
-      autorun((reader) => values.firstEditor.push(firstEditor.read(reader))),
-    );
-    disposables.add(
-      autorun((reader) => values.secondEditor.push(secondEditor.read(reader))),
-    );
+    test('updates the resolved variant when configuration changes', async () => {
+        const configurationService = new TestConfigurationService({
+            [multiDiffEditorExperimentalVariantSetting]: 'cards'
+        });
+        const variant = observableWorkbenchMultiDiffEditorVariant(disposables, configurationService);
+        const values: string[] = [];
+        disposables.add(autorun((reader) => values.push(variant.read(reader))));
 
-    setMultiDiffEditorFileListPosition(storageService, "left");
-    setMultiDiffEditorFileListPosition(storageService, "left");
-    const restored = observableMultiDiffEditorFileListPosition(
-      store,
-      storageService,
-      store,
-    ).get();
-    setMultiDiffEditorFileListPosition(storageService, "right");
+        await configurationService.setUserConfiguration(multiDiffEditorExperimentalVariantSetting, 'noCards');
+        configurationService.onDidChangeConfigurationEmitter.fire(
+            new (class extends mock<IConfigurationChangeEvent>() {
+                override affectsConfiguration(configuration: string): boolean {
+                    return configuration === multiDiffEditorExperimentalVariantSetting;
+                }
+            })()
+        );
 
-    assert.deepStrictEqual(
-      { values, restored },
-      {
-        values: {
-          firstEditor: ["right", "left", "right"],
-          secondEditor: ["right", "left", "right"],
-        },
-        restored: "left",
-      },
-    );
-  });
+        assert.deepStrictEqual(values, ['cards', 'noCards']);
+    });
+
+    test('shows the file list while the editor offers it and the shared toggle has not hidden it', () => {
+        const storageService = disposables.add(new InMemoryStorageService());
+        const store = disposables.add(new DisposableStore());
+        const available = observableValue('available', true);
+        const firstEditor = observableMultiDiffEditorFileListVisible(store, available, storageService, store);
+        const secondEditor = observableMultiDiffEditorFileListVisible(
+            store,
+            constObservable(true),
+            storageService,
+            store
+        );
+        const values = { firstEditor: [] as boolean[], secondEditor: [] as boolean[] };
+        disposables.add(autorun((reader) => values.firstEditor.push(firstEditor.read(reader))));
+        disposables.add(autorun((reader) => values.secondEditor.push(secondEditor.read(reader))));
+
+        toggleMultiDiffEditorFileList(storageService);
+        toggleMultiDiffEditorFileList(storageService);
+        available.set(false, undefined);
+        toggleMultiDiffEditorFileList(storageService);
+        toggleMultiDiffEditorFileList(storageService);
+
+        assert.deepStrictEqual(values, {
+            firstEditor: [true, false, true, false],
+            secondEditor: [true, false, true, false, true]
+        });
+    });
+
+    test('shares the file list view mode between editors and defaults to a list', () => {
+        const storageService = disposables.add(new InMemoryStorageService());
+        const store = disposables.add(new DisposableStore());
+        const firstEditor = observableMultiDiffEditorFileListViewMode(store, storageService, store);
+        const secondEditor = observableMultiDiffEditorFileListViewMode(store, storageService, store);
+        const values = { firstEditor: [] as string[], secondEditor: [] as string[] };
+        disposables.add(autorun((reader) => values.firstEditor.push(firstEditor.read(reader))));
+        disposables.add(autorun((reader) => values.secondEditor.push(secondEditor.read(reader))));
+
+        setMultiDiffEditorFileListViewMode(storageService, 'tree');
+        setMultiDiffEditorFileListViewMode(storageService, 'tree');
+        setMultiDiffEditorFileListViewMode(storageService, 'list');
+
+        assert.deepStrictEqual(values, {
+            firstEditor: ['list', 'tree', 'list'],
+            secondEditor: ['list', 'tree', 'list']
+        });
+    });
+
+    test('shares and remembers the file list position, defaulting to the right', () => {
+        const storageService = disposables.add(new InMemoryStorageService());
+        const store = disposables.add(new DisposableStore());
+        const firstEditor = observableMultiDiffEditorFileListPosition(store, storageService, store);
+        const secondEditor = observableMultiDiffEditorFileListPosition(store, storageService, store);
+        const values = { firstEditor: [] as string[], secondEditor: [] as string[] };
+        disposables.add(autorun((reader) => values.firstEditor.push(firstEditor.read(reader))));
+        disposables.add(autorun((reader) => values.secondEditor.push(secondEditor.read(reader))));
+
+        setMultiDiffEditorFileListPosition(storageService, 'left');
+        setMultiDiffEditorFileListPosition(storageService, 'left');
+        const restored = observableMultiDiffEditorFileListPosition(store, storageService, store).get();
+        setMultiDiffEditorFileListPosition(storageService, 'right');
+
+        assert.deepStrictEqual(
+            { values, restored },
+            {
+                values: { firstEditor: ['right', 'left', 'right'], secondEditor: ['right', 'left', 'right'] },
+                restored: 'left'
+            }
+        );
+    });
 });

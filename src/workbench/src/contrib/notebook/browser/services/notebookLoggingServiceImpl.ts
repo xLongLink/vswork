@@ -3,50 +3,48 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from "@vswork/core/nls.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { INotebookLoggingService } from "../../common/notebookLoggingService.js";
-import { ILogger, ILoggerService } from "@vswork/platform/log/common/log.js";
-import { windowLogGroup } from "../../../../services/log/common/logConstants.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import * as nls from '@vswork/core/nls.js';
+import { ILogger, ILoggerService } from '@vswork/platform/log/common/log.js';
 
-const logChannelId = "notebook.rendering";
+import { windowLogGroup } from '../../../../services/log/common/logConstants.js';
+import { INotebookLoggingService } from '../../common/notebookLoggingService.js';
 
-export class NotebookLoggingService
-  extends Disposable
-  implements INotebookLoggingService
-{
-  _serviceBrand: undefined;
+const logChannelId = 'notebook.rendering';
 
-  static ID: string = "notebook";
-  private readonly _logger: ILogger;
+export class NotebookLoggingService extends Disposable implements INotebookLoggingService {
+    _serviceBrand: undefined;
 
-  constructor(@ILoggerService loggerService: ILoggerService) {
-    super();
-    this._logger = this._register(
-      loggerService.createLogger(logChannelId, {
-        name: nls.localize("renderChannelName", "Notebook"),
-        group: windowLogGroup,
-      }),
-    );
-  }
+    static ID: string = 'notebook';
+    private readonly _logger: ILogger;
 
-  trace(category: string, output: string): void {
-    this._logger.trace(`[${category}] ${output}`);
-  }
+    constructor(@ILoggerService loggerService: ILoggerService) {
+        super();
+        this._logger = this._register(
+            loggerService.createLogger(logChannelId, {
+                name: nls.localize('renderChannelName', 'Notebook'),
+                group: windowLogGroup
+            })
+        );
+    }
 
-  debug(category: string, output: string): void {
-    this._logger.debug(`[${category}] ${output}`);
-  }
+    trace(category: string, output: string): void {
+        this._logger.trace(`[${category}] ${output}`);
+    }
 
-  info(category: string, output: string): void {
-    this._logger.info(`[${category}] ${output}`);
-  }
+    debug(category: string, output: string): void {
+        this._logger.debug(`[${category}] ${output}`);
+    }
 
-  warn(category: string, output: string): void {
-    this._logger.warn(`[${category}] ${output}`);
-  }
+    info(category: string, output: string): void {
+        this._logger.info(`[${category}] ${output}`);
+    }
 
-  error(category: string, output: string): void {
-    this._logger.error(`[${category}] ${output}`);
-  }
+    warn(category: string, output: string): void {
+        this._logger.warn(`[${category}] ${output}`);
+    }
+
+    error(category: string, output: string): void {
+        this._logger.error(`[${category}] ${output}`);
+    }
 }

@@ -3,17 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
-import {
-  ISessionSummaryHoverData,
-  SessionSummaryHoverWidget,
-} from "./sessionSummaryHover.js";
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
-export const ISessionSummaryHoverService =
-  createDecorator<ISessionSummaryHoverService>("sessionSummaryHoverService");
+import { ISessionSummaryHoverData, SessionSummaryHoverWidget } from './sessionSummaryHover.js';
+
+export const ISessionSummaryHoverService = createDecorator<ISessionSummaryHoverService>('sessionSummaryHoverService');
 
 /**
  * Resolves the hover data for a session link resource
@@ -22,14 +19,14 @@ export const ISessionSummaryHoverService =
  * `ISession`, the editor window an `IChatSessionItem`.
  */
 export interface ISessionSummaryHoverProvider {
-  /**
-   * Hover data for {@link resource}, or `undefined` when this window cannot
-   * resolve it — the caller then falls back to a plain tooltip.
-   */
-  provideSessionSummaryHoverData(
-    resource: URI,
-    token: CancellationToken,
-  ): Promise<ISessionSummaryHoverData | undefined>;
+    /**
+     * Hover data for {@link resource}, or `undefined` when this window cannot
+     * resolve it — the caller then falls back to a plain tooltip.
+     */
+    provideSessionSummaryHoverData(
+        resource: URI,
+        token: CancellationToken
+    ): Promise<ISessionSummaryHoverData | undefined>;
 }
 
 /**
@@ -39,52 +36,43 @@ export interface ISessionSummaryHoverProvider {
  * where session data comes from.
  */
 export interface ISessionSummaryHoverService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  /** Registers this window's data source. Later registrations take precedence. */
-  registerProvider(provider: ISessionSummaryHoverProvider): IDisposable;
+    /** Registers this window's data source. Later registrations take precedence. */
+    registerProvider(provider: ISessionSummaryHoverProvider): IDisposable;
 
-  /**
-   * Builds the hover element for {@link resource}, or `undefined` when no
-   * provider can resolve it.
-   */
-  createHoverElement(
-    resource: URI,
-    token: CancellationToken,
-  ): Promise<HTMLElement | undefined>;
+    /**
+     * Builds the hover element for {@link resource}, or `undefined` when no
+     * provider can resolve it.
+     */
+    createHoverElement(resource: URI, token: CancellationToken): Promise<HTMLElement | undefined>;
 }
 
 export class SessionSummaryHoverService implements ISessionSummaryHoverService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  private readonly _providers: ISessionSummaryHoverProvider[] = [];
+    private readonly _providers: ISessionSummaryHoverProvider[] = [];
 
-  registerProvider(provider: ISessionSummaryHoverProvider): IDisposable {
-    this._providers.unshift(provider);
-    return toDisposable(() => {
-      const index = this._providers.indexOf(provider);
-      if (index !== -1) {
-        this._providers.splice(index, 1);
-      }
-    });
-  }
-
-  async createHoverElement(
-    resource: URI,
-    token: CancellationToken,
-  ): Promise<HTMLElement | undefined> {
-    for (const provider of this._providers) {
-      const data = await provider.provideSessionSummaryHoverData(
-        resource,
-        token,
-      );
-      if (token.isCancellationRequested) {
-        return undefined;
-      }
-      if (data) {
-        return new SessionSummaryHoverWidget(data).domNode;
-      }
+    registerProvider(provider: ISessionSummaryHoverProvider): IDisposable {
+        this._providers.unshift(provider);
+        return toDisposable(() => {
+            const index = this._providers.indexOf(provider);
+            if (index !== -1) {
+                this._providers.splice(index, 1);
+            }
+        });
     }
-    return undefined;
-  }
+
+    async createHoverElement(resource: URI, token: CancellationToken): Promise<HTMLElement | undefined> {
+        for (const provider of this._providers) {
+            const data = await provider.provideSessionSummaryHoverData(resource, token);
+            if (token.isCancellationRequested) {
+                return undefined;
+            }
+            if (data) {
+                return new SessionSummaryHoverWidget(data).domNode;
+            }
+        }
+        return undefined;
+    }
 }

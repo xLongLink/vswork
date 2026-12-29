@@ -14,99 +14,96 @@
 
 // JSON-RPC base types
 export type {
-  JsonRpcErrorResponse,
-  JsonRpcNotification,
-  JsonRpcRequest,
-  JsonRpcResponse,
-  JsonRpcSuccessResponse,
-} from "./protocol/messages.js";
+    JsonRpcErrorResponse,
+    JsonRpcNotification,
+    JsonRpcRequest,
+    JsonRpcResponse,
+    JsonRpcSuccessResponse
+} from './protocol/messages.js';
 
 /** A JSON-RPC parse error cannot identify the request that failed to parse. */
 export interface JsonRpcParseErrorResponse {
-  readonly jsonrpc: "2.0";
-  readonly id: null;
-  readonly error: JsonRpcErrorResponse["error"];
+    readonly jsonrpc: '2.0';
+    readonly id: null;
+    readonly error: JsonRpcErrorResponse['error'];
 }
 
 // Typed message unions
 export type {
-  AhpClientNotification,
-  AhpNotification,
-  AhpRequest,
-  AhpResponse,
-  AhpServerNotification,
-  AhpSuccessResponse,
-  CommandMap,
-  ClientNotificationMap,
-  ProtocolMessage,
-  ServerNotificationMap,
-} from "./protocol/messages.js";
+    AhpClientNotification,
+    AhpNotification,
+    AhpRequest,
+    AhpResponse,
+    AhpServerNotification,
+    AhpSuccessResponse,
+    CommandMap,
+    ClientNotificationMap,
+    ProtocolMessage,
+    ServerNotificationMap
+} from './protocol/messages.js';
 
 // Command params and results
 export type {
-  AuthenticateTarget,
-  CreateSessionParams,
-  DirectoryEntry,
-  DispatchActionParams,
-  DisposeSessionParams,
-  FetchTurnsParams,
-  FetchTurnsResult,
-  InitializeParams,
-  InitializeResult,
-  ListSessionsParams,
-  ListSessionsResult,
-  McpServerAuthenticateTarget,
-  ModelSourceAuthenticateTarget,
-  ReconnectParams,
-  ReconnectReplayResult,
-  ReconnectResult,
-  ReconnectSnapshotResult,
-  ResourceCopyParams,
-  ResourceCopyResult,
-  ResourceDeleteParams,
-  ResourceDeleteResult,
-  ResourceListParams,
-  ResourceListResult,
-  ResourceMkdirParams,
-  ResourceMkdirResult,
-  ResourceMoveParams,
-  ResourceMoveResult,
-  ResourceReadParams,
-  ResourceReadResult,
-  ResourceResolveParams,
-  ResourceResolveResult,
-  ResourceWriteParams,
-  ResourceWriteResult,
-  SubscribeParams,
-  SubscribeResult,
-  UnsubscribeParams,
-} from "./protocol/commands.js";
+    AuthenticateTarget,
+    CreateSessionParams,
+    DirectoryEntry,
+    DispatchActionParams,
+    DisposeSessionParams,
+    FetchTurnsParams,
+    FetchTurnsResult,
+    InitializeParams,
+    InitializeResult,
+    ListSessionsParams,
+    ListSessionsResult,
+    McpServerAuthenticateTarget,
+    ModelSourceAuthenticateTarget,
+    ReconnectParams,
+    ReconnectReplayResult,
+    ReconnectResult,
+    ReconnectSnapshotResult,
+    ResourceCopyParams,
+    ResourceCopyResult,
+    ResourceDeleteParams,
+    ResourceDeleteResult,
+    ResourceListParams,
+    ResourceListResult,
+    ResourceMkdirParams,
+    ResourceMkdirResult,
+    ResourceMoveParams,
+    ResourceMoveResult,
+    ResourceReadParams,
+    ResourceReadResult,
+    ResourceResolveParams,
+    ResourceResolveResult,
+    ResourceWriteParams,
+    ResourceWriteResult,
+    SubscribeParams,
+    SubscribeResult,
+    UnsubscribeParams
+} from './protocol/commands.js';
 
 export type {
-  CreateResourceWatchParams,
-  CreateResourceWatchResult,
-} from "./protocol/channels-resource-watch/commands.js";
+    CreateResourceWatchParams,
+    CreateResourceWatchResult
+} from './protocol/channels-resource-watch/commands.js';
 
 export {
-  AuthenticateTargetKind,
-  ContentEncoding,
-  ReconnectResultType,
-  ResourceType,
-  ResourceWriteMode,
-} from "./protocol/commands.js";
-export { ResourceChangeType } from "./protocol/channels-resource-watch/state.js";
-export type {
-  ResourceChange,
-  ResourceWatchState,
-} from "./protocol/channels-resource-watch/state.js";
+    AuthenticateTargetKind,
+    ContentEncoding,
+    ReconnectResultType,
+    ResourceType,
+    ResourceWriteMode
+} from './protocol/commands.js';
+export { ResourceChangeType } from './protocol/channels-resource-watch/state.js';
+export type { ResourceChange, ResourceWatchState } from './protocol/channels-resource-watch/state.js';
 
 // Error codes
-export { AhpErrorCodes, JsonRpcErrorCodes } from "./protocol/errors.js";
-export type { AhpErrorCode, JsonRpcErrorCode } from "./protocol/errors.js";
+export { AhpErrorCodes, JsonRpcErrorCodes } from './protocol/errors.js';
+export type { AhpErrorCode, JsonRpcErrorCode } from './protocol/errors.js';
 
 // Snapshot type (re-exported from state). The generated `Snapshot.state`
 // union now includes `ChatState`, so per-chat snapshots type-check directly.
-import type { Snapshot as ProtocolSnapshot } from "./protocol/state.js";
+import type { Snapshot as ProtocolSnapshot } from './protocol/state.js';
 export type IStateSnapshot = ProtocolSnapshot;
 
 // ---- Backward-compatible error code aliases ---------------------------------
@@ -129,57 +126,51 @@ export const AHP_NOT_FOUND = -32008 as const;
 
 // ---- Type guards -----------------------------------------------------------
 
-import type {
-  AhpRequest,
-  AhpNotification,
-  AhpSuccessResponse,
-  ProtocolMessage,
-  JsonRpcErrorResponse,
-} from "./protocol/messages.js";
 import {
-  AuthenticateTargetKind as ProtocolAuthenticateTargetKind,
-  type AuthenticateTarget as ProtocolAuthenticateTarget,
-  type McpServerAuthenticateTarget as ProtocolMcpServerAuthenticateTarget,
-  type ModelSourceAuthenticateTarget as ProtocolModelSourceAuthenticateTarget,
-} from "./protocol/commands.js";
+    type AuthenticateTarget as ProtocolAuthenticateTarget,
+    AuthenticateTargetKind as ProtocolAuthenticateTargetKind,
+    type McpServerAuthenticateTarget as ProtocolMcpServerAuthenticateTarget,
+    type ModelSourceAuthenticateTarget as ProtocolModelSourceAuthenticateTarget
+} from './protocol/commands.js';
+import type {
+    AhpNotification,
+    AhpRequest,
+    AhpSuccessResponse,
+    JsonRpcErrorResponse,
+    ProtocolMessage
+} from './protocol/messages.js';
 
 /** Whether an `authenticate` target names an MCP server. */
 export function isMcpServerAuthenticateTarget(
-  target: ProtocolAuthenticateTarget | undefined,
+    target: ProtocolAuthenticateTarget | undefined
 ): target is ProtocolMcpServerAuthenticateTarget {
-  return target?.kind === ProtocolAuthenticateTargetKind.McpServer;
+    return target?.kind === ProtocolAuthenticateTargetKind.McpServer;
 }
 
 /** Whether an `authenticate` target names a registered model source. */
 export function isModelSourceAuthenticateTarget(
-  target: ProtocolAuthenticateTarget | undefined,
+    target: ProtocolAuthenticateTarget | undefined
 ): target is ProtocolModelSourceAuthenticateTarget {
-  return target?.kind === ProtocolAuthenticateTargetKind.ModelSource;
+    return target?.kind === ProtocolAuthenticateTargetKind.ModelSource;
 }
 
 /** The consumer an `authenticate` target names, for keying credentials by target. */
-export function getAuthenticateTargetIdentity(
-  target: ProtocolAuthenticateTarget,
-): readonly string[] {
-  return isMcpServerAuthenticateTarget(target)
-    ? [target.kind, target.session, target.customizationId]
-    : [target.kind, target.modelSourceId];
+export function getAuthenticateTargetIdentity(target: ProtocolAuthenticateTarget): readonly string[] {
+    return isMcpServerAuthenticateTarget(target)
+        ? [target.kind, target.session, target.customizationId]
+        : [target.kind, target.modelSourceId];
 }
 
 export function isJsonRpcRequest(msg: ProtocolMessage): msg is AhpRequest {
-  return "method" in msg && "id" in msg;
+    return 'method' in msg && 'id' in msg;
 }
 
-export function isJsonRpcNotification(
-  msg: ProtocolMessage,
-): msg is AhpNotification {
-  return "method" in msg && !("id" in msg);
+export function isJsonRpcNotification(msg: ProtocolMessage): msg is AhpNotification {
+    return 'method' in msg && !('id' in msg);
 }
 
-export function isJsonRpcResponse(
-  msg: ProtocolMessage,
-): msg is AhpSuccessResponse | JsonRpcErrorResponse {
-  return "id" in msg && !("method" in msg);
+export function isJsonRpcResponse(msg: ProtocolMessage): msg is AhpSuccessResponse | JsonRpcErrorResponse {
+    return 'id' in msg && !('method' in msg);
 }
 
 // ---- VS Code-specific types ------------------------------------------------
@@ -189,13 +180,13 @@ export function isJsonRpcResponse(
  * Optionally carries a `data` payload for structured error details.
  */
 export class ProtocolError extends Error {
-  constructor(
-    readonly code: number,
-    message: string,
-    readonly data?: unknown,
-  ) {
-    super(message);
-  }
+    constructor(
+        readonly code: number,
+        message: string,
+        readonly data?: unknown
+    ) {
+        super(message);
+    }
 }
 
 /**
@@ -209,13 +200,13 @@ export class ClientProtocolError extends ProtocolError {}
  * Not yet part of the official protocol.
  */
 export interface ISetAuthTokenParams {
-  readonly token: string;
+    readonly token: string;
 }
 
 // ---- Server → Client notification param aliases (backward compat) -----------
 
-import type { INotification } from "./sessionActions.js";
+import type { INotification } from './sessionActions.js';
 
 export interface INotificationBroadcastParams {
-  readonly notification: INotification;
+    readonly notification: INotification;
 }

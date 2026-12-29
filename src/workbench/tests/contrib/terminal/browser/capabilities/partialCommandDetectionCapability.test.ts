@@ -3,107 +3,94 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IMarker, Terminal } from "@xterm/xterm";
-import { deepEqual, deepStrictEqual, strictEqual } from "assert";
-import { importAMDNodeModule } from "@vswork/core/amdX.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { PartialCommandDetectionCapability } from "@vswork/platform/terminal/common/capabilities/partialCommandDetectionCapability.js";
-import { writeP } from "../../../../../src/contrib/terminal/browser/terminalTestHelpers.js";
-import { TestXtermLogger } from "@vswork/platform/tests/terminal/common/terminalTestHelpers.js";
-import { Emitter } from "@vswork/core/common/event.js";
+import { deepEqual, deepStrictEqual, strictEqual } from 'assert';
 
-suite("PartialCommandDetectionCapability", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
+import { Emitter } from '@vswork/core/common/event.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { PartialCommandDetectionCapability } from '@vswork/platform/terminal/common/capabilities/partialCommandDetectionCapability.js';
+import { TestXtermLogger } from '@vswork/platform/tests/terminal/common/terminalTestHelpers.js';
+import type { IMarker, Terminal } from '@xterm/xterm';
 
-  let xterm: Terminal;
-  let capability: PartialCommandDetectionCapability;
-  let addEvents: IMarker[];
-  let onDidExecuteTextEmitter: Emitter<void>;
+import { writeP } from '../../../../../src/contrib/terminal/browser/terminalTestHelpers.js';
 
-  function assertCommands(expectedLines: number[]) {
-    deepStrictEqual(
-      capability.commands.map((e) => e.line),
-      expectedLines,
-    );
-    deepStrictEqual(
-      addEvents.map((e) => e.line),
-      expectedLines,
-    );
-  }
+suite('PartialCommandDetectionCapability', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-  setup(async () => {
-    const TerminalCtor = (
-      await importAMDNodeModule<typeof import("@xterm/xterm")>(
-        "@xterm/xterm",
-        "lib/xterm.js",
-      )
-    ).Terminal;
+    let xterm: Terminal;
+    let capability: PartialCommandDetectionCapability;
+    let addEvents: IMarker[];
+    let onDidExecuteTextEmitter: Emitter<void>;
 
-    xterm = store.add(
-      new TerminalCtor({
-        allowProposedApi: true,
-        cols: 80,
-        logger: TestXtermLogger,
-      }),
-    );
-    onDidExecuteTextEmitter = store.add(new Emitter<void>());
-    capability = store.add(
-      new PartialCommandDetectionCapability(
-        xterm,
-        onDidExecuteTextEmitter.event,
-      ),
-    );
-    addEvents = [];
-    store.add(capability.onCommandFinished((e) => addEvents.push(e)));
-  });
+    function assertCommands(expectedLines: number[]) {
+        deepStrictEqual(
+            capability.commands.map((e) => e.line),
+            expectedLines
+        );
+        deepStrictEqual(
+            addEvents.map((e) => e.line),
+            expectedLines
+        );
+    }
 
-  test("should not add commands when the cursor position is too close to the left side", async () => {
-    assertCommands([]);
-    xterm.input("\x0d");
-    await writeP(xterm, "\r\n");
-    assertCommands([]);
-    await writeP(xterm, "a");
-    xterm.input("\x0d");
-    await writeP(xterm, "\r\n");
-    assertCommands([]);
-  });
+    setup(async () => {
+        const TerminalCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js'))
+            .Terminal;
 
-  test("should add commands when the cursor position is not too close to the left side", async () => {
-    assertCommands([]);
-    await writeP(xterm, "ab");
-    xterm.input("\x0d");
-    await writeP(xterm, "\r\n\r\n");
-    assertCommands([0]);
-    await writeP(xterm, "cd");
-    xterm.input("\x0d");
-    await writeP(xterm, "\r\n");
-    assertCommands([0, 2]);
-  });
+        xterm = store.add(new TerminalCtor({ allowProposedApi: true, cols: 80, logger: TestXtermLogger }));
+        onDidExecuteTextEmitter = store.add(new Emitter<void>());
+        capability = store.add(new PartialCommandDetectionCapability(xterm, onDidExecuteTextEmitter.event));
+        addEvents = [];
+        store.add(capability.onCommandFinished((e) => addEvents.push(e)));
+    });
 
-  test("onDidExecuteText should cause onDidCommandFinished to fire", async () => {
-    await writeP(xterm, "cd");
-    onDidExecuteTextEmitter.fire();
-    await writeP(xterm, "pwd");
-    onDidExecuteTextEmitter.fire();
-    deepEqual(addEvents.length, 2);
-  });
+    test('should not add commands when the cursor position is too close to the left side', async () => {
+        assertCommands([]);
+        xterm.input('\x0d');
+        await writeP(xterm, '\r\n');
+        assertCommands([]);
+        await writeP(xterm, 'a');
+        xterm.input('\x0d');
+        await writeP(xterm, '\r\n');
+        assertCommands([]);
+    });
 
-  test("should clear all commands including scrollback", async () => {
-    await writeP(xterm, "ab");
-    xterm.input("\x0d");
-    await writeP(xterm, "\r\n\r\n");
-    await writeP(xterm, "cd");
-    xterm.input("\x0d");
-    await writeP(xterm, "\r\n");
-    deepStrictEqual(
-      capability.commands.map((e) => e.line),
-      [0, 2],
-    );
-    await writeP(xterm, "line\r\n".repeat(xterm.rows));
-    strictEqual(xterm.buffer.active.baseY > 0, true);
+    test('should add commands when the cursor position is not too close to the left side', async () => {
+        assertCommands([]);
+        await writeP(xterm, 'ab');
+        xterm.input('\x0d');
+        await writeP(xterm, '\r\n\r\n');
+        assertCommands([0]);
+        await writeP(xterm, 'cd');
+        xterm.input('\x0d');
+        await writeP(xterm, '\r\n');
+        assertCommands([0, 2]);
+    });
 
-    capability.clearCommands();
+    test('onDidExecuteText should cause onDidCommandFinished to fire', async () => {
+        await writeP(xterm, 'cd');
+        onDidExecuteTextEmitter.fire();
+        await writeP(xterm, 'pwd');
+        onDidExecuteTextEmitter.fire();
+        deepEqual(addEvents.length, 2);
+    });
 
-    deepStrictEqual(capability.commands, []);
-  });
+    test('should clear all commands including scrollback', async () => {
+        await writeP(xterm, 'ab');
+        xterm.input('\x0d');
+        await writeP(xterm, '\r\n\r\n');
+        await writeP(xterm, 'cd');
+        xterm.input('\x0d');
+        await writeP(xterm, '\r\n');
+        deepStrictEqual(
+            capability.commands.map((e) => e.line),
+            [0, 2]
+        );
+        await writeP(xterm, 'line\r\n'.repeat(xterm.rows));
+        strictEqual(xterm.buffer.active.baseY > 0, true);
+
+        capability.clearCommands();
+
+        deepStrictEqual(capability.commands, []);
+    });
 });

@@ -3,152 +3,118 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { localize2 } from "@vswork/core/nls.js";
-import { Categories } from "@vswork/platform/action/common/actionCommonCategories.js";
-import {
-  Action2,
-  registerAction2,
-} from "@vswork/platform/actions/common/actions.js";
-import { ICommandService } from "@vswork/platform/commands/common/commands.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import {
-  ContextKeyExpr,
-  IContextKeyService,
-} from "@vswork/platform/contextkey/common/contextkey.js";
-import { ServicesAccessor } from "@vswork/platform/instantiation/common/instantiation.js";
-import {
-  IStorageService,
-  StorageScope,
-  StorageTarget,
-} from "@vswork/platform/storage/common/storage.js";
-import {
-  IWorkbenchContribution,
-  registerWorkbenchContribution2,
-  WorkbenchPhase,
-} from "../../../../../common/contributions.js";
-import { Memento } from "../../../../../common/memento.js";
-import { NotebookSetting } from "../../../common/notebookCommon.js";
-import { HAS_OPENED_NOTEBOOK } from "../../../common/notebookContextKeys.js";
-import { NotebookEditorInput } from "../../../common/notebookEditorInput.js";
-import { IEditorService } from "../../../../../services/editor/common/editorService.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { localize2 } from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 
-const hasOpenedNotebookKey = "hasOpenedNotebook";
-const hasShownGettingStartedKey = "hasShownNotebookGettingStarted";
+import {
+    IWorkbenchContribution,
+    registerWorkbenchContribution2,
+    WorkbenchPhase
+} from '../../../../../common/contributions.js';
+import { Memento } from '../../../../../common/memento.js';
+import { IEditorService } from '../../../../../services/editor/common/editorService.js';
+import { NotebookSetting } from '../../../common/notebookCommon.js';
+import { HAS_OPENED_NOTEBOOK } from '../../../common/notebookContextKeys.js';
+import { NotebookEditorInput } from '../../../common/notebookEditorInput.js';
+
+const hasOpenedNotebookKey = 'hasOpenedNotebook';
+const hasShownGettingStartedKey = 'hasShownNotebookGettingStarted';
 
 interface INotebookGettingStartedMemento {
-  hasOpenedNotebook?: boolean;
-  hasShownNotebookGettingStarted?: boolean;
+    hasOpenedNotebook?: boolean;
+    hasShownNotebookGettingStarted?: boolean;
 }
 
 /**
  * Sets a context key when a notebook has ever been opened by the user
  */
-export class NotebookGettingStarted
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.notebookGettingStarted";
+export class NotebookGettingStarted extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.notebookGettingStarted';
 
-  constructor(
-    @IEditorService _editorService: IEditorService,
-    @IStorageService _storageService: IStorageService,
-    @IContextKeyService _contextKeyService: IContextKeyService,
-    @ICommandService _commandService: ICommandService,
-    @IConfigurationService _configurationService: IConfigurationService,
-  ) {
-    super();
+    constructor(
+        @IEditorService _editorService: IEditorService,
+        @IStorageService _storageService: IStorageService,
+        @IContextKeyService _contextKeyService: IContextKeyService,
+        @ICommandService _commandService: ICommandService,
+        @IConfigurationService _configurationService: IConfigurationService
+    ) {
+        super();
 
-    const hasOpenedNotebook = HAS_OPENED_NOTEBOOK.bindTo(_contextKeyService);
-    const memento = new Memento<INotebookGettingStartedMemento>(
-      "notebookGettingStarted2",
-      _storageService,
-    );
-    const storedValue = memento.getMemento(
-      StorageScope.PROFILE,
-      StorageTarget.USER,
-    );
-    if (storedValue[hasOpenedNotebookKey]) {
-      hasOpenedNotebook.set(true);
-    }
-
-    const needToShowGettingStarted =
-      _configurationService.getValue(NotebookSetting.openGettingStarted) &&
-      !storedValue[hasShownGettingStartedKey];
-    if (!storedValue[hasOpenedNotebookKey] || needToShowGettingStarted) {
-      const onDidOpenNotebook = () => {
-        hasOpenedNotebook.set(true);
-        storedValue[hasOpenedNotebookKey] = true;
-
-        if (needToShowGettingStarted) {
-          _commandService
-            .executeCommand(
-              "workbench.action.openWalkthrough",
-              { category: "notebooks", step: "notebookProfile" },
-              true,
-            )
-            ?.catch(onUnexpectedError);
-          storedValue[hasShownGettingStartedKey] = true;
+        const hasOpenedNotebook = HAS_OPENED_NOTEBOOK.bindTo(_contextKeyService);
+        const memento = new Memento<INotebookGettingStartedMemento>('notebookGettingStarted2', _storageService);
+        const storedValue = memento.getMemento(StorageScope.PROFILE, StorageTarget.USER);
+        if (storedValue[hasOpenedNotebookKey]) {
+            hasOpenedNotebook.set(true);
         }
 
-        memento.saveMemento();
-      };
+        const needToShowGettingStarted =
+            _configurationService.getValue(NotebookSetting.openGettingStarted) &&
+            !storedValue[hasShownGettingStartedKey];
+        if (!storedValue[hasOpenedNotebookKey] || needToShowGettingStarted) {
+            const onDidOpenNotebook = () => {
+                hasOpenedNotebook.set(true);
+                storedValue[hasOpenedNotebookKey] = true;
 
-      if (_editorService.activeEditor?.typeId === NotebookEditorInput.ID) {
-        // active editor is notebook
-        onDidOpenNotebook();
-        return;
-      }
+                if (needToShowGettingStarted) {
+                    _commandService
+                        .executeCommand(
+                            'workbench.action.openWalkthrough',
+                            { category: 'notebooks', step: 'notebookProfile' },
+                            true
+                        )
+                        ?.catch(onUnexpectedError);
+                    storedValue[hasShownGettingStartedKey] = true;
+                }
 
-      const listener = this._register(
-        _editorService.onDidActiveEditorChange(() => {
-          if (_editorService.activeEditor?.typeId === NotebookEditorInput.ID) {
-            listener.dispose();
-            onDidOpenNotebook();
-          }
-        }),
-      );
+                memento.saveMemento();
+            };
+
+            if (_editorService.activeEditor?.typeId === NotebookEditorInput.ID) {
+                // active editor is notebook
+                onDidOpenNotebook();
+                return;
+            }
+
+            const listener = this._register(
+                _editorService.onDidActiveEditorChange(() => {
+                    if (_editorService.activeEditor?.typeId === NotebookEditorInput.ID) {
+                        listener.dispose();
+                        onDidOpenNotebook();
+                    }
+                })
+            );
+        }
     }
-  }
 }
 
-registerWorkbenchContribution2(
-  NotebookGettingStarted.ID,
-  NotebookGettingStarted,
-  WorkbenchPhase.AfterRestored,
-);
+registerWorkbenchContribution2(NotebookGettingStarted.ID, NotebookGettingStarted, WorkbenchPhase.AfterRestored);
 
 registerAction2(
-  class NotebookClearNotebookLayoutAction extends Action2 {
-    constructor() {
-      super({
-        id: "workbench.notebook.layout.gettingStarted",
-        title: localize2(
-          "workbench.notebook.layout.gettingStarted.label",
-          "Reset notebook getting started",
-        ),
-        f1: true,
-        precondition: ContextKeyExpr.equals(
-          `config.${NotebookSetting.openGettingStarted}`,
-          true,
-        ),
-        category: Categories.Developer,
-      });
-    }
-    run(accessor: ServicesAccessor): void {
-      const storageService = accessor.get(IStorageService);
-      const memento = new Memento<INotebookGettingStartedMemento>(
-        "notebookGettingStarted",
-        storageService,
-      );
+    class NotebookClearNotebookLayoutAction extends Action2 {
+        constructor() {
+            super({
+                id: 'workbench.notebook.layout.gettingStarted',
+                title: localize2('workbench.notebook.layout.gettingStarted.label', 'Reset notebook getting started'),
+                f1: true,
+                precondition: ContextKeyExpr.equals(`config.${NotebookSetting.openGettingStarted}`, true),
+                category: Categories.Developer
+            });
+        }
+        run(accessor: ServicesAccessor): void {
+            const storageService = accessor.get(IStorageService);
+            const memento = new Memento<INotebookGettingStartedMemento>('notebookGettingStarted', storageService);
 
-      const storedValue = memento.getMemento(
-        StorageScope.PROFILE,
-        StorageTarget.USER,
-      );
-      storedValue[hasOpenedNotebookKey] = undefined;
-      memento.saveMemento();
+            const storedValue = memento.getMemento(StorageScope.PROFILE, StorageTarget.USER);
+            storedValue[hasOpenedNotebookKey] = undefined;
+            memento.saveMemento();
+        }
     }
-  },
 );

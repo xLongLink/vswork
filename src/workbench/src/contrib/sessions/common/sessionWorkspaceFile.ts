@@ -3,313 +3,227 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isValidBasename } from "@vswork/core/common/extpath.js";
-import { parse, ParseError } from "@vswork/core/common/json.js";
-import { applyEdits, setProperty } from "@vswork/core/common/jsonEdit.js";
-import { FormattingOptions } from "@vswork/core/common/jsonFormatter.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { isWindows } from "@vswork/core/common/platform.js";
-import { basename, dirname, IExtUri } from "@vswork/core/common/resources.js";
-import { hasKey, isObject } from "@vswork/core/common/types.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { localize } from "@vswork/core/nls.js";
-import { WORKSPACE_SUFFIX } from "@vswork/platform/workspace/common/workspace.js";
+import { isValidBasename } from '@vswork/core/common/extpath.js';
+import { parse, ParseError } from '@vswork/core/common/json.js';
+import { applyEdits, setProperty } from '@vswork/core/common/jsonEdit.js';
+import { FormattingOptions } from '@vswork/core/common/jsonFormatter.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { basename, dirname, IExtUri } from '@vswork/core/common/resources.js';
+import { hasKey } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { WORKSPACE_SUFFIX } from '@vswork/platform/workspace/common/workspace.js';
 import {
-  getStoredWorkspaceFolder,
-  IStoredWorkspaceFolder,
-  isStoredWorkspaceFolder,
-  toWorkspaceFolders,
-} from "@vswork/platform/workspaces/common/workspaces.js";
+    getStoredWorkspaceFolder,
+    isStoredWorkspaceFolder,
+    IStoredWorkspaceFolder,
+    toWorkspaceFolders
+} from '@vswork/platform/workspaces/common/workspaces.js';
+
+import { isRecord } from './sessionStorage.js';
 
 /** The name, icon and color stored in a `.code-workspace` file. */
 export interface ISessionWorkspaceFileMetadata {
-  /** The `name` property, or else the file name without its suffix, as VS Code names the workspace. */
-  readonly name: string;
-  readonly icon?: string;
-  readonly color?: string;
+    /** The `name` property, or else the file name without its suffix, as VS Code names the workspace. */
+    readonly name: string;
+    readonly icon?: string;
+    readonly color?: string;
 }
 
 /** The content of a `.code-workspace` file that the Agents window reads. */
 export interface ISessionWorkspaceFileContent extends ISessionWorkspaceFileMetadata {
-  readonly folders: URI[];
-  /** Whether invalid folder entries, or folder paths that are ambiguous in a remote workspace, were skipped. */
-  readonly hasErrors: boolean;
+    readonly folders: URI[];
+    /** Whether invalid folder entries, or folder paths that are ambiguous in a remote workspace, were skipped. */
+    readonly hasErrors: boolean;
 }
 
 /** Edits to a `.code-workspace` file; omitted fields are unchanged and `null` removes the property. */
 export interface ISessionWorkspaceFileEdit {
-  readonly name?: string;
-  readonly folders?: readonly URI[];
-  readonly icon?: string | null;
-  readonly color?: string | null;
+    readonly name?: string;
+    readonly folders?: readonly URI[];
+    readonly icon?: string | null;
+    readonly color?: string | null;
 }
 
-const NAME_PROPERTY = "name";
-const ICON_PROPERTY = "icon";
-const COLOR_PROPERTY = "color";
-const FOLDERS_PROPERTY = "folders";
+const NAME_PROPERTY = 'name';
+const ICON_PROPERTY = 'icon';
+const COLOR_PROPERTY = 'color';
+const FOLDERS_PROPERTY = 'folders';
 
-const formattingOptions: FormattingOptions = {
-  insertSpaces: false,
-  tabSize: 4,
-  eol: "\n",
-};
+const formattingOptions: FormattingOptions = { insertSpaces: false, tabSize: 4, eol: '\n' };
 
 interface IParsedWorkspaceFile {
-  readonly stored: {
-    readonly name?: unknown;
-    readonly icon?: unknown;
-    readonly color?: unknown;
-  };
-  readonly folders: IStoredWorkspaceFolder[];
-  /** The folder entries that are not read: invalid ones, and paths in a local file of a remote workspace. */
-  readonly skipped: unknown[];
-  /** Whether folder paths in the file are paths on a remote and not on this computer. */
-  readonly remotePaths: boolean;
+    readonly stored: { readonly name?: unknown; readonly icon?: unknown; readonly color?: unknown };
+    readonly folders: IStoredWorkspaceFolder[];
+    /** The folder entries that are not read: invalid ones, and paths in a local file of a remote workspace. */
+    readonly skipped: unknown[];
+    /** Whether folder paths in the file are paths on a remote and not on this computer. */
+    readonly remotePaths: boolean;
 }
 
 /** Reads and edits the workspace-file format shared by the Agents window's workspace services. */
 export class SessionWorkspaceFile {
-  constructor(private readonly extUri: IExtUri) {}
+    constructor(private readonly extUri: IExtUri) {}
 
-  /** A file name for an owned workspace file, so that VS Code names its window after the workspace. */
-  toFileName(name: string, isWindowsOS: boolean = isWindows): string {
-    const sanitized = name
-      .trim()
-      .replace(/[\\/:*?"<>|\u0000-\u001f]/g, "-")
-      .replace(/^[.\s]+/, "")
-      .trim();
-    const fileName = `${sanitized}${WORKSPACE_SUFFIX}`;
-    // Names that the file system reserves, such as `CON` on Windows
-    return sanitized && isValidBasename(fileName, isWindowsOS)
-      ? fileName
-      : `workspace${WORKSPACE_SUFFIX}`;
-  }
+    /** A file name for an owned workspace file, so that VS Code names its window after the workspace. */
+    toFileName(name: string, isWindowsOS: boolean = isWindows): string {
+        const sanitized = name
+            .trim()
+            .replace(/[\\/:*?"<>|]|[^\x20-\uFFFF]/g, '-')
+            .replace(/^[.\s]+/, '')
+            .trim();
+        const fileName = `${sanitized}${WORKSPACE_SUFFIX}`;
+        // Names that the file system reserves, such as `CON` on Windows
+        return sanitized && isValidBasename(fileName, isWindowsOS) ? fileName : `workspace${WORKSPACE_SUFFIX}`;
+    }
 
-  /** The file name of a `.code-workspace` file without its suffix. */
-  getBasename(uri: URI): string {
-    const name = basename(uri);
-    return name.endsWith(WORKSPACE_SUFFIX)
-      ? name.slice(0, -WORKSPACE_SUFFIX.length)
-      : name;
-  }
+    /** The file name of a `.code-workspace` file without its suffix. */
+    getBasename(uri: URI): string {
+        const name = basename(uri);
+        return name.endsWith(WORKSPACE_SUFFIX) ? name.slice(0, -WORKSPACE_SUFFIX.length) : name;
+    }
 
-  /**
-   * Parses a `.code-workspace` file, throwing when it is not a valid workspace file. Invalid folder entries are skipped, and
-   * so are folder paths in a local file of a remote workspace, which are paths on the remote and not on this computer.
-   */
-  parse(
-    content: string,
-    uri: URI,
-    options?: { readonly remoteAuthority?: string },
-  ): ISessionWorkspaceFileContent {
-    const { stored, folders, skipped } = this._readWorkspaceFile(
-      content,
-      uri,
-      options?.remoteAuthority,
-    );
-    return {
-      ...this._readWorkspaceFileMetadata(stored, uri),
-      folders: toWorkspaceFolders(folders, uri, this.extUri).map(
-        (folder) => folder.uri,
-      ),
-      hasErrors: skipped.length > 0,
-    };
-  }
+    /**
+     * Parses a `.code-workspace` file, throwing when it is not a valid workspace file. Invalid folder entries are skipped, and
+     * so are folder paths in a local file of a remote workspace, which are paths on the remote and not on this computer.
+     */
+    parse(content: string, uri: URI, options?: { readonly remoteAuthority?: string }): ISessionWorkspaceFileContent {
+        const { stored, folders, skipped } = this._readWorkspaceFile(content, uri, options?.remoteAuthority);
+        return {
+            ...this._readWorkspaceFileMetadata(stored, uri),
+            folders: toWorkspaceFolders(folders, uri, this.extUri).map((folder) => folder.uri),
+            hasErrors: skipped.length > 0
+        };
+    }
 
-  /**
-   * Applies `edit`, preserving comments and other properties, and keeping unread folder entries after the written ones.
-   * Folder paths are relative unless `forceAbsolute` is set. Throws for invalid existing content or results.
-   * Local files use URIs for remote folders. `remoteAuthority`, when set, is the remote VS Code opened the file in
-   * and takes precedence over the file's own `remoteAuthority`.
-   */
-  stringify(
-    uri: URI,
-    edit: ISessionWorkspaceFileEdit,
-    options?: {
-      readonly existing?: string;
-      readonly forceAbsolute?: boolean;
-      readonly remoteAuthority?: string;
-    },
-  ): string {
-    const existing =
-      options?.existing !== undefined
-        ? this._readWorkspaceFile(
-            options.existing,
-            uri,
-            options.remoteAuthority,
-          )
-        : undefined;
-    let content = options?.existing ?? "{}";
-    if (edit.folders) {
-      const configFolder = dirname(uri);
-      // Folders keep the names given to them in the file, which `${workspaceFolder:name}` variables refer to
-      const names = new Map<string, string>();
-      for (const folder of existing
-        ? toWorkspaceFolders(existing.folders, uri, this.extUri)
-        : []) {
-        if (folder.raw?.name) {
-          const key = this.extUri.getComparisonKey(
-            this.extUri.removeTrailingPathSeparator(folder.uri),
-          );
-          if (!names.has(key)) {
-            names.set(key, folder.raw.name);
-          }
+    /**
+     * Applies `edit`, preserving comments and other properties, and keeping unread folder entries after the written ones.
+     * Folder paths are relative unless `forceAbsolute` is set. Throws for invalid existing content or results.
+     * Local files use URIs for remote folders. `remoteAuthority`, when set, is the remote VS Code opened the file in
+     * and takes precedence over the file's own `remoteAuthority`.
+     */
+    stringify(
+        uri: URI,
+        edit: ISessionWorkspaceFileEdit,
+        options?: { readonly existing?: string; readonly forceAbsolute?: boolean; readonly remoteAuthority?: string }
+    ): string {
+        const existing =
+            options?.existing !== undefined
+                ? this._readWorkspaceFile(options.existing, uri, options.remoteAuthority)
+                : undefined;
+        let content = options?.existing ?? '{}';
+        if (edit.folders) {
+            const configFolder = dirname(uri);
+            // Folders keep the names given to them in the file, which `${workspaceFolder:name}` variables refer to
+            const names = new Map<string, string>();
+            for (const folder of existing ? toWorkspaceFolders(existing.folders, uri, this.extUri) : []) {
+                if (folder.raw?.name) {
+                    const key = this.extUri.getComparisonKey(this.extUri.removeTrailingPathSeparator(folder.uri));
+                    if (!names.has(key)) {
+                        names.set(key, folder.raw.name);
+                    }
+                }
+            }
+            const seen = new Set<string>();
+            const folders: unknown[] = [];
+            for (const folder of edit.folders) {
+                const key = this.extUri.getComparisonKey(this.extUri.removeTrailingPathSeparator(folder));
+                if (seen.has(key)) {
+                    continue;
+                }
+                seen.add(key);
+                const name = names.get(key);
+                folders.push(
+                    existing?.remotePaths || (!existing && uri.scheme === Schemas.file && options?.remoteAuthority)
+                        ? { ...(name ? { name } : {}), uri: folder.toString(true) }
+                        : getStoredWorkspaceFolder(folder, !!options?.forceAbsolute, name, configFolder, this.extUri)
+                );
+            }
+            if (existing) {
+                folders.push(...existing.skipped);
+            }
+            content = applyEdits(content, setProperty(content, [FOLDERS_PROPERTY], folders, formattingOptions));
         }
-      }
-      const seen = new Set<string>();
-      const folders: unknown[] = [];
-      for (const folder of edit.folders) {
-        const key = this.extUri.getComparisonKey(
-          this.extUri.removeTrailingPathSeparator(folder),
-        );
-        if (seen.has(key)) {
-          continue;
+        if (edit.name !== undefined) {
+            content = applyEdits(content, setProperty(content, [NAME_PROPERTY], edit.name, formattingOptions));
         }
-        seen.add(key);
-        const name = names.get(key);
-        folders.push(
-          existing?.remotePaths ||
-            (!existing &&
-              uri.scheme === Schemas.file &&
-              options?.remoteAuthority)
-            ? { ...(name ? { name } : {}), uri: folder.toString(true) }
-            : getStoredWorkspaceFolder(
-                folder,
-                !!options?.forceAbsolute,
-                name,
-                configFolder,
-                this.extUri,
-              ),
-        );
-      }
-      if (existing) {
-        folders.push(...existing.skipped);
-      }
-      content = applyEdits(
-        content,
-        setProperty(content, [FOLDERS_PROPERTY], folders, formattingOptions),
-      );
-    }
-    if (edit.name !== undefined) {
-      content = applyEdits(
-        content,
-        setProperty(content, [NAME_PROPERTY], edit.name, formattingOptions),
-      );
-    }
-    if (edit.icon !== undefined) {
-      content = applyEdits(
-        content,
-        setProperty(
-          content,
-          [ICON_PROPERTY],
-          edit.icon ?? undefined,
-          formattingOptions,
-        ),
-      );
-    }
-    if (edit.color !== undefined) {
-      content = applyEdits(
-        content,
-        setProperty(
-          content,
-          [COLOR_PROPERTY],
-          edit.color ?? undefined,
-          formattingOptions,
-        ),
-      );
-    }
-    content = content.endsWith("\n") ? content : `${content}\n`;
-    this.parse(content, uri);
-    return content;
-  }
-
-  /**
-   * Whether a local `.code-workspace` file has folder paths without saying which computer they are on: they are paths on a
-   * remote when VS Code opened the file in one, so only VS Code's recently opened list tells.
-   */
-  hasAmbiguousFolderPaths(content: string, uri: URI): boolean {
-    const { folders, remotePaths } = this._readWorkspaceFile(
-      content,
-      uri,
-      undefined,
-    );
-    return (
-      uri.scheme === Schemas.file &&
-      !remotePaths &&
-      folders.some((folder) => hasKey(folder, { path: true }))
-    );
-  }
-
-  private _readWorkspaceFile(
-    content: string,
-    uri: URI,
-    remoteAuthorityOverride: string | undefined,
-  ): IParsedWorkspaceFile {
-    const invalid = () =>
-      new Error(
-        localize(
-          "invalidWorkspaceFile",
-          "'{0}' is not a valid workspace file.",
-          basename(uri),
-        ),
-      );
-    const errors: ParseError[] = [];
-    const stored:
-      | {
-          folders?: unknown;
-          remoteAuthority?: unknown;
-          name?: unknown;
-          icon?: unknown;
-          color?: unknown;
+        if (edit.icon !== undefined) {
+            content = applyEdits(
+                content,
+                setProperty(content, [ICON_PROPERTY], edit.icon ?? undefined, formattingOptions)
+            );
         }
-      | undefined = parse(content, errors);
-    if (errors.length || !isObject(stored) || !Array.isArray(stored.folders)) {
-      throw invalid();
-    }
-    const remoteAuthority =
-      remoteAuthorityOverride ||
-      (typeof stored.remoteAuthority === "string"
-        ? stored.remoteAuthority
-        : undefined);
-    const remotePaths = uri.scheme === Schemas.file && !!remoteAuthority;
-    const folders: IStoredWorkspaceFolder[] = [];
-    const skipped: unknown[] = [];
-    for (const folder of stored.folders) {
-      if (
-        !isStoredWorkspaceFolder(folder) ||
-        (remotePaths && hasKey(folder, { path: true }))
-      ) {
-        skipped.push(folder);
-        continue;
-      }
-      if (hasKey(folder, { uri: true })) {
-        try {
-          URI.parse(folder.uri, true);
-        } catch {
-          throw invalid();
+        if (edit.color !== undefined) {
+            content = applyEdits(
+                content,
+                setProperty(content, [COLOR_PROPERTY], edit.color ?? undefined, formattingOptions)
+            );
         }
-      }
-      folders.push(folder);
+        content = content.endsWith('\n') ? content : `${content}\n`;
+        this.parse(content, uri);
+        return content;
     }
-    return { stored, folders, skipped, remotePaths };
-  }
 
-  /** Reads the name, icon and color of a parsed `.code-workspace` file. */
-  private _readWorkspaceFileMetadata(
-    stored: IParsedWorkspaceFile["stored"],
-    uri: URI,
-  ): ISessionWorkspaceFileMetadata {
-    const icon = this._readStringProperty(stored.icon);
-    const color = this._readStringProperty(stored.color);
-    return {
-      name: this._readStringProperty(stored.name) ?? this.getBasename(uri),
-      ...(icon ? { icon } : {}),
-      ...(color ? { color } : {}),
-    };
-  }
+    /**
+     * Whether a local `.code-workspace` file has folder paths without saying which computer they are on: they are paths on a
+     * remote when VS Code opened the file in one, so only VS Code's recently opened list tells.
+     */
+    hasAmbiguousFolderPaths(content: string, uri: URI): boolean {
+        const { folders, remotePaths } = this._readWorkspaceFile(content, uri, undefined);
+        return uri.scheme === Schemas.file && !remotePaths && folders.some((folder) => hasKey(folder, { path: true }));
+    }
 
-  private _readStringProperty(value: unknown): string | undefined {
-    return typeof value === "string" && value.trim() ? value.trim() : undefined;
-  }
+    private _readWorkspaceFile(
+        content: string,
+        uri: URI,
+        remoteAuthorityOverride: string | undefined
+    ): IParsedWorkspaceFile {
+        const invalid = () =>
+            new Error(localize('invalidWorkspaceFile', "'{0}' is not a valid workspace file.", basename(uri)));
+        const errors: ParseError[] = [];
+        const stored: unknown = parse(content, errors);
+        if (errors.length || !isRecord(stored) || !Array.isArray(stored.folders)) {
+            throw invalid();
+        }
+        const remoteAuthority =
+            remoteAuthorityOverride ||
+            (typeof stored.remoteAuthority === 'string' ? stored.remoteAuthority : undefined);
+        const remotePaths = uri.scheme === Schemas.file && !!remoteAuthority;
+        const folders: IStoredWorkspaceFolder[] = [];
+        const skipped: unknown[] = [];
+        for (const folder of stored.folders) {
+            if (!isStoredWorkspaceFolder(folder) || (remotePaths && hasKey(folder, { path: true }))) {
+                skipped.push(folder);
+                continue;
+            }
+            if (hasKey(folder, { uri: true })) {
+                try {
+                    URI.parse(folder.uri, true);
+                } catch {
+                    throw invalid();
+                }
+            }
+            folders.push(folder);
+        }
+        return { stored, folders, skipped, remotePaths };
+    }
+
+    /** Reads the name, icon and color of a parsed `.code-workspace` file. */
+    private _readWorkspaceFileMetadata(
+        stored: IParsedWorkspaceFile['stored'],
+        uri: URI
+    ): ISessionWorkspaceFileMetadata {
+        const icon = this._readStringProperty(stored.icon);
+        const color = this._readStringProperty(stored.color);
+        return {
+            name: this._readStringProperty(stored.name) ?? this.getBasename(uri),
+            ...(icon ? { icon } : {}),
+            ...(color ? { color } : {})
+        };
+    }
+
+    private _readStringProperty(value: unknown): string | undefined {
+        return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+    }
 }

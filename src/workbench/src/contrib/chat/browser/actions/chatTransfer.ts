@@ -3,21 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { IWorkbenchContribution } from "../../../../common/contributions.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { IChatTransferService } from "../../common/model/chatTransferService.js";
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
-export class ChatTransferContribution
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.chatTransfer";
+import { IWorkbenchContribution } from '../../../../common/contributions.js';
+import { IChatTransferService } from '../../common/model/chatTransferService.js';
 
-  constructor(@IChatTransferService chatTransferService: IChatTransferService) {
-    super();
-    chatTransferService
-      .checkAndSetTransferredWorkspaceTrust()
-      ?.catch(onUnexpectedError);
-  }
+export class ChatTransferContribution extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.chatTransfer';
+
+    constructor(@IChatTransferService chatTransferService: IChatTransferService) {
+        super();
+        chatTransferService.checkAndSetTransferredWorkspaceTrust()?.catch(onUnexpectedError);
+    }
 }

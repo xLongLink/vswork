@@ -93,11 +93,7 @@ jobs:
           work-server --version
           (cd /opt/vswork-server && ./node -e 'for (const name of ["@vscode/sqlite3", "@vscode/spdlog", "@parcel/watcher", "kerberos", "node-pty"]) require(name)')
           bun run build:docker --reuse --pull --cache-from "$IMAGE:latest" --tag vswork:test
-          docker run --rm --entrypoint /opt/vswork-server/node vswork:test -e 'require("/opt/vswork-server/node_modules/node-pty").spawn("/bin/true", []).onExit(e => process.exitCode = e.exitCode)'
-          docker run -d --name server -p 127.0.0.1:8080:8080 vswork:test --connection-token smoke-test
-          curl --retry 12 --retry-delay 2 --retry-all-errors -fsSL -c cookies 'http://127.0.0.1:8080/?tkn=smoke-test' -o editor.html
-          grep -q 'vscode-workbench' editor.html
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/)" = 403
+          bash build/docker/test.sh
       - uses: actions/upload-artifact@v4
         with:
           name: release-server-${{ runner.arch }}

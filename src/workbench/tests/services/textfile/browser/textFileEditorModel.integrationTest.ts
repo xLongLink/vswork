@@ -3,115 +3,88 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { TextFileEditorModel } from "../../../../src/services/textfile/common/textFileEditorModel.js";
-import {
-  workbenchInstantiationService,
-  TestServiceAccessor,
-} from "../../../browser/workbenchTestServices.js";
-import {
-  ensureNoDisposablesAreLeakedInTestSuite,
-  toResource,
-} from "@vswork/core/tests/common/utils.js";
-import { TextFileEditorModelManager } from "../../../../src/services/textfile/common/textFileEditorModelManager.js";
-import { createTextBufferFactoryFromStream } from "@vswork/editor/common/model/textModel.js";
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { bufferToStream, VSBuffer } from "@vswork/core/common/buffer.js";
-import {
-  DisposableStore,
-  toDisposable,
-} from "@vswork/core/common/lifecycle.js";
+import assert from 'assert';
 
-suite("Files - TextFileEditorModel (integration)", () => {
-  const disposables = new DisposableStore();
+import { bufferToStream, VSBuffer } from '@vswork/core/common/buffer.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '@vswork/core/tests/common/utils.js';
+import { createTextBufferFactoryFromStream } from '@vswork/editor/common/model/textModel.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
-  let instantiationService: IInstantiationService;
-  let accessor: TestServiceAccessor;
-  let content: string;
+import { TextFileEditorModel } from '../../../../src/services/textfile/common/textFileEditorModel.js';
+import { TextFileEditorModelManager } from '../../../../src/services/textfile/common/textFileEditorModelManager.js';
+import { TestServiceAccessor, workbenchInstantiationService } from '../../../browser/workbenchTestServices.js';
 
-  setup(() => {
-    instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
-    accessor = instantiationService.createInstance(TestServiceAccessor);
-    content = accessor.fileService.getContent();
-    disposables.add(
-      toDisposable(() => accessor.fileService.setContent(content)),
-    );
-    disposables.add(<TextFileEditorModelManager>accessor.textFileService.files);
-  });
+suite('Files - TextFileEditorModel (integration)', () => {
+    const disposables = new DisposableStore();
 
-  teardown(() => {
-    disposables.clear();
-  });
+    let instantiationService: IInstantiationService;
+    let accessor: TestServiceAccessor;
+    let content: string;
 
-  test("backup and restore (simple)", async function () {
-    return testBackupAndRestore(
-      toResource.call(this, "/path/index_async.txt"),
-      toResource.call(this, "/path/index_async2.txt"),
-      "Some very small file text content.",
-    );
-  });
-
-  test("backup and restore (large, #121347)", async function () {
-    const largeContent = "국어한\n".repeat(100000);
-    return testBackupAndRestore(
-      toResource.call(this, "/path/index_async.txt"),
-      toResource.call(this, "/path/index_async2.txt"),
-      largeContent,
-    );
-  });
-
-  async function testBackupAndRestore(
-    resourceA: URI,
-    resourceB: URI,
-    contents: string,
-  ): Promise<void> {
-    const originalModel: TextFileEditorModel = disposables.add(
-      instantiationService.createInstance(
-        TextFileEditorModel,
-        resourceA,
-        "utf8",
-        undefined,
-      ),
-    );
-    await originalModel.resolve({
-      contents: await createTextBufferFactoryFromStream(
-        await accessor.textFileService.getDecodedStream(
-          resourceA,
-          bufferToStream(VSBuffer.fromString(contents)),
-        ),
-      ),
+    setup(() => {
+        instantiationService = workbenchInstantiationService(undefined, disposables);
+        accessor = instantiationService.createInstance(TestServiceAccessor);
+        content = accessor.fileService.getContent();
+        disposables.add(toDisposable(() => accessor.fileService.setContent(content)));
+        disposables.add(<TextFileEditorModelManager>accessor.textFileService.files);
     });
 
-    assert.strictEqual(originalModel.textEditorModel?.getValue(), contents);
+    teardown(() => {
+        disposables.clear();
+    });
 
-    const backup = await originalModel.backup(CancellationToken.None);
-    const modelRestoredIdentifier = {
-      typeId: originalModel.typeId,
-      resource: resourceB,
-    };
-    await accessor.workingCopyBackupService.backup(
-      modelRestoredIdentifier,
-      backup.content,
-    );
+    test('backup and restore (simple)', async function () {
+        return testBackupAndRestore(
+            toResource.call(this, '/path/index_async.txt'),
+            toResource.call(this, '/path/index_async2.txt'),
+            'Some very small file text content.'
+        );
+    });
 
-    const modelRestored: TextFileEditorModel = disposables.add(
-      instantiationService.createInstance(
-        TextFileEditorModel,
-        modelRestoredIdentifier.resource,
-        "utf8",
-        undefined,
-      ),
-    );
-    await modelRestored.resolve();
+    test('backup and restore (large, #121347)', async function () {
+        const largeContent = '국어한\n'.repeat(100000);
+        return testBackupAndRestore(
+            toResource.call(this, '/path/index_async.txt'),
+            toResource.call(this, '/path/index_async2.txt'),
+            largeContent
+        );
+    });
 
-    assert.strictEqual(modelRestored.textEditorModel?.getValue(), contents);
-    assert.strictEqual(modelRestored.isDirty(), true);
-  }
+    async function testBackupAndRestore(resourceA: URI, resourceB: URI, contents: string): Promise<void> {
+        const originalModel: TextFileEditorModel = disposables.add(
+            instantiationService.createInstance(TextFileEditorModel, resourceA, 'utf8', undefined)
+        );
+        await originalModel.resolve({
+            contents: await createTextBufferFactoryFromStream(
+                await accessor.textFileService.getDecodedStream(
+                    resourceA,
+                    bufferToStream(VSBuffer.fromString(contents))
+                )
+            )
+        });
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+        assert.strictEqual(originalModel.textEditorModel?.getValue(), contents);
+
+        const backup = await originalModel.backup(CancellationToken.None);
+        const modelRestoredIdentifier = { typeId: originalModel.typeId, resource: resourceB };
+        await accessor.workingCopyBackupService.backup(modelRestoredIdentifier, backup.content);
+
+        const modelRestored: TextFileEditorModel = disposables.add(
+            instantiationService.createInstance(
+                TextFileEditorModel,
+                modelRestoredIdentifier.resource,
+                'utf8',
+                undefined
+            )
+        );
+        await modelRestored.resolve();
+
+        assert.strictEqual(modelRestored.textEditorModel?.getValue(), contents);
+        assert.strictEqual(modelRestored.isDirty(), true);
+    }
+
+    ensureNoDisposablesAreLeakedInTestSuite();
 });

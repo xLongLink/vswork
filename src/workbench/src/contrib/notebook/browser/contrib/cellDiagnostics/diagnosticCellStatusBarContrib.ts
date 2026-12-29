@@ -3,115 +3,89 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync } from "@vswork/core/common/errors.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { autorun } from "@vswork/core/common/observable.js";
-import { localize } from "@vswork/core/nls.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
-import { OPEN_CELL_FAILURE_ACTIONS_COMMAND_ID } from "./cellDiagnosticsActions.js";
-import { NotebookStatusBarController } from "../cellStatusBar/executionStatusBarItemController.js";
-import {
-  INotebookEditor,
-  INotebookEditorContribution,
-  INotebookViewModel,
-} from "../../notebookBrowser.js";
-import { registerNotebookContribution } from "../../notebookEditorExtensions.js";
-import { CodeCellViewModel } from "../../viewModel/codeCellViewModel.js";
-import {
-  INotebookCellStatusBarItem,
-  CellStatusbarAlignment,
-} from "../../../common/notebookCommon.js";
-import { ICellExecutionError } from "../../../common/notebookExecutionStateService.js";
-import { IChatAgentService } from "../../../../chat/common/participants/chatAgents.js";
-import { ChatAgentLocation } from "../../../../chat/common/constants.js";
+import { handleAsync } from '@vswork/core/common/errors.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { localize } from '@vswork/core/nls.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 
-export class DiagnosticCellStatusBarContrib
-  extends Disposable
-  implements INotebookEditorContribution
-{
-  static id: string = "workbench.notebook.statusBar.diagtnostic";
+import { ChatAgentLocation } from '../../../../chat/common/constants.js';
+import { IChatAgentService } from '../../../../chat/common/participants/chatAgents.js';
+import { CellStatusbarAlignment, INotebookCellStatusBarItem } from '../../../common/notebookCommon.js';
+import { ICellExecutionError } from '../../../common/notebookExecutionStateService.js';
+import { INotebookEditor, INotebookEditorContribution, INotebookViewModel } from '../../notebookBrowser.js';
+import { registerNotebookContribution } from '../../notebookEditorExtensions.js';
+import { CodeCellViewModel } from '../../viewModel/codeCellViewModel.js';
+import { NotebookStatusBarController } from '../cellStatusBar/executionStatusBarItemController.js';
+import { OPEN_CELL_FAILURE_ACTIONS_COMMAND_ID } from './cellDiagnosticsActions.js';
 
-  constructor(
-    notebookEditor: INotebookEditor,
-    @IInstantiationService instantiationService: IInstantiationService,
-  ) {
-    super();
-    this._register(
-      new NotebookStatusBarController(notebookEditor, (vm, cell) =>
-        cell instanceof CodeCellViewModel
-          ? instantiationService.createInstance(
-              DiagnosticCellStatusBarItem,
-              vm,
-              cell,
+export class DiagnosticCellStatusBarContrib extends Disposable implements INotebookEditorContribution {
+    static id: string = 'workbench.notebook.statusBar.diagtnostic';
+
+    constructor(notebookEditor: INotebookEditor, @IInstantiationService instantiationService: IInstantiationService) {
+        super();
+        this._register(
+            new NotebookStatusBarController(notebookEditor, (vm, cell) =>
+                cell instanceof CodeCellViewModel
+                    ? instantiationService.createInstance(DiagnosticCellStatusBarItem, vm, cell)
+                    : Disposable.None
             )
-          : Disposable.None,
-      ),
-    );
-  }
+        );
+    }
 }
-registerNotebookContribution(
-  DiagnosticCellStatusBarContrib.id,
-  DiagnosticCellStatusBarContrib,
-);
+registerNotebookContribution(DiagnosticCellStatusBarContrib.id, DiagnosticCellStatusBarContrib);
 
 class DiagnosticCellStatusBarItem extends Disposable {
-  private _currentItemIds: string[] = [];
+    private _currentItemIds: string[] = [];
 
-  constructor(
-    private readonly _notebookViewModel: INotebookViewModel,
-    private readonly cell: CodeCellViewModel,
-    @IKeybindingService private readonly keybindingService: IKeybindingService,
-    @IChatAgentService private readonly chatAgentService: IChatAgentService,
-  ) {
-    super();
-    this._register(
-      autorun(
-        handleAsync((reader) =>
-          this.updateSparkleItem(
-            reader.readObservable(cell.executionErrorDiagnostic),
-          ),
-        ),
-      ),
-    );
-  }
-
-  private hasNotebookAgent(): boolean {
-    const agents = this.chatAgentService.getAgents();
-    return !!agents.find((agent) =>
-      agent.locations.includes(ChatAgentLocation.Notebook),
-    );
-  }
-
-  private async updateSparkleItem(error: ICellExecutionError | undefined) {
-    let item: INotebookCellStatusBarItem | undefined;
-
-    if (error?.location && this.hasNotebookAgent()) {
-      const tooltip = this.keybindingService.appendKeybinding(
-        localize("notebook.cell.status.diagnostic", "Quick Actions"),
-        OPEN_CELL_FAILURE_ACTIONS_COMMAND_ID,
-      );
-
-      item = {
-        text: `$(sparkle)`,
-        tooltip,
-        alignment: CellStatusbarAlignment.Left,
-        command: OPEN_CELL_FAILURE_ACTIONS_COMMAND_ID,
-        priority: Number.MAX_SAFE_INTEGER - 1,
-      };
+    constructor(
+        private readonly _notebookViewModel: INotebookViewModel,
+        private readonly cell: CodeCellViewModel,
+        @IKeybindingService private readonly keybindingService: IKeybindingService,
+        @IChatAgentService private readonly chatAgentService: IChatAgentService
+    ) {
+        super();
+        this._register(
+            autorun(
+                handleAsync((reader) => this.updateSparkleItem(reader.readObservable(cell.executionErrorDiagnostic)))
+            )
+        );
     }
 
-    const items = item ? [item] : [];
-    this._currentItemIds = this._notebookViewModel.deltaCellStatusBarItems(
-      this._currentItemIds,
-      [{ handle: this.cell.handle, items }],
-    );
-  }
+    private hasNotebookAgent(): boolean {
+        const agents = this.chatAgentService.getAgents();
+        return !!agents.find((agent) => agent.locations.includes(ChatAgentLocation.Notebook));
+    }
 
-  override dispose() {
-    super.dispose();
-    this._notebookViewModel.deltaCellStatusBarItems(this._currentItemIds, [
-      { handle: this.cell.handle, items: [] },
-    ]);
-  }
+    private updateSparkleItem(error: ICellExecutionError | undefined) {
+        let item: INotebookCellStatusBarItem | undefined;
+
+        if (error?.location && this.hasNotebookAgent()) {
+            const tooltip = this.keybindingService.appendKeybinding(
+                localize('notebook.cell.status.diagnostic', 'Quick Actions'),
+                OPEN_CELL_FAILURE_ACTIONS_COMMAND_ID
+            );
+
+            item = {
+                text: `$(sparkle)`,
+                tooltip,
+                alignment: CellStatusbarAlignment.Left,
+                command: OPEN_CELL_FAILURE_ACTIONS_COMMAND_ID,
+                priority: Number.MAX_SAFE_INTEGER - 1
+            };
+        }
+
+        const items = item ? [item] : [];
+        this._currentItemIds = this._notebookViewModel.deltaCellStatusBarItems(this._currentItemIds, [
+            { handle: this.cell.handle, items }
+        ]);
+    }
+
+    override dispose() {
+        super.dispose();
+        this._notebookViewModel.deltaCellStatusBarItems(this._currentItemIds, [
+            { handle: this.cell.handle, items: [] }
+        ]);
+    }
 }

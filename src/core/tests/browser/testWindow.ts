@@ -3,9 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { registerWindow } from "../../src/browser/dom.js";
-import { ensureCodeWindow } from "../../src/browser/window.js";
-import { IDisposable } from "../../src/common/lifecycle.js";
+import { registerWindow } from '../../src/browser/dom.js';
+import { ensureCodeWindow } from '../../src/browser/window.js';
+import { IDisposable } from '../../src/common/lifecycle.js';
 
 let nextTestWindowId = 100_000;
 
@@ -16,14 +16,12 @@ let nextTestWindowId = 100_000;
  * Dispose the returned registration when the iframe is removed.
  */
 export function registerTestIframe(iframe: HTMLIFrameElement): IDisposable {
-  const targetWindow = iframe.contentWindow;
-  if (!targetWindow) {
-    throw new Error(
-      "Attach the iframe to a document before registering its window.",
-    );
-  }
-  ensureCodeWindow(targetWindow, nextTestWindowId++);
-  return registerWindow(targetWindow);
+    const targetWindow = iframe.contentWindow;
+    if (!targetWindow) {
+        throw new Error('Attach the iframe to a document before registering its window.');
+    }
+    ensureCodeWindow(targetWindow, nextTestWindowId++);
+    return registerWindow(targetWindow);
 }
 
 /**
@@ -31,25 +29,21 @@ export function registerTestIframe(iframe: HTMLIFrameElement): IDisposable {
  * iframe's viewport as 0x0 until its document is laid out and a frame is rendered, so tests that measure or hit
  * test inside the iframe must wait for this first.
  */
-export async function whenTestIframeLaidOut(
-  iframe: HTMLIFrameElement,
-): Promise<void> {
-  const targetWindow = iframe.contentWindow;
-  const ownerWindow = iframe.ownerDocument.defaultView;
-  if (!targetWindow || !ownerWindow) {
-    throw new Error(
-      "Attach the iframe to a document before waiting for its layout.",
-    );
-  }
-  iframe.getBoundingClientRect();
-  await new Promise<void>((resolve) => {
-    ownerWindow.requestAnimationFrame(() => resolve());
-  });
-  const expected = [iframe.clientWidth, iframe.clientHeight];
-  const actual = [targetWindow.innerWidth, targetWindow.innerHeight];
-  if (actual[0] !== expected[0] || actual[1] !== expected[1]) {
-    throw new Error(
-      `The iframe's viewport is ${actual.join("x")} after a rendered frame, expected ${expected.join("x")}.`,
-    );
-  }
+export async function whenTestIframeLaidOut(iframe: HTMLIFrameElement): Promise<void> {
+    const targetWindow = iframe.contentWindow;
+    const ownerWindow = iframe.ownerDocument.defaultView;
+    if (!targetWindow || !ownerWindow) {
+        throw new Error('Attach the iframe to a document before waiting for its layout.');
+    }
+    iframe.getBoundingClientRect();
+    await new Promise<void>((resolve) => {
+        ownerWindow.requestAnimationFrame(() => resolve());
+    });
+    const expected = [iframe.clientWidth, iframe.clientHeight];
+    const actual = [targetWindow.innerWidth, targetWindow.innerHeight];
+    if (actual[0] !== expected[0] || actual[1] !== expected[1]) {
+        throw new Error(
+            `The iframe's viewport is ${actual.join('x')} after a rendered frame, expected ${expected.join('x')}.`
+        );
+    }
 }

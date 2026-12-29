@@ -3,156 +3,118 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { IChatContextItem } from "../../contrib/chat/common/contextContrib/chatContext.js";
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+
+import { IChatContextService } from '../../contrib/chat/browser/contextContrib/chatContextService.js';
+import { IChatContextItem } from '../../contrib/chat/common/contextContrib/chatContext.js';
+import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
+import { Proxied } from '../../services/extensions/common/proxyIdentifier.js';
 import {
-  extHostNamedCustomer,
-  IExtHostContext,
-} from "../../services/extensions/common/extHostCustomers.js";
-import {
-  ExtHostChatContextShape,
-  ExtHostContext,
-  IChatContextItemDto,
-  ITabSelectorDto,
-  MainContext,
-  MainThreadChatContextShape,
-} from "../common/extHost.protocol.js";
-import { IChatContextService } from "../../contrib/chat/browser/contextContrib/chatContextService.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { IconPath } from "../common/extHostTypeConverters.js";
-import { Proxied } from "../../services/extensions/common/proxyIdentifier.js";
+    ExtHostChatContextShape,
+    ExtHostContext,
+    IChatContextItemDto,
+    ITabSelectorDto,
+    MainContext,
+    MainThreadChatContextShape
+} from '../common/extHost.protocol.js';
+import { IconPath } from '../common/extHostTypeConverters.js';
 
 function reviveContextItem(item: IChatContextItemDto): IChatContextItem {
-  return {
-    ...item,
-    iconPath: IconPath.to(item.iconPath),
-    resourceUri: item.resourceUri ? URI.revive(item.resourceUri) : undefined,
-  };
+    return {
+        ...item,
+        iconPath: IconPath.to(item.iconPath),
+        resourceUri: item.resourceUri ? URI.revive(item.resourceUri) : undefined
+    };
 }
 
 function reviveContextItems(items: IChatContextItemDto[]): IChatContextItem[] {
-  return items.map(reviveContextItem);
+    return items.map(reviveContextItem);
 }
 
 @extHostNamedCustomer(MainContext.MainThreadChatContext)
-export class MainThreadChatContext
-  extends Disposable
-  implements MainThreadChatContextShape
-{
-  private readonly _proxy: Proxied<ExtHostChatContextShape>;
-  private readonly _providers = new Map<
-    number,
-    { id: string; selector?: ITabSelectorDto }
-  >();
+export class MainThreadChatContext extends Disposable implements MainThreadChatContextShape {
+    private readonly _proxy: Proxied<ExtHostChatContextShape>;
+    private readonly _providers = new Map<number, { id: string; selector?: ITabSelectorDto }>();
 
-  constructor(
-    extHostContext: IExtHostContext,
-    @IChatContextService
-    private readonly _chatContextService: IChatContextService,
-  ) {
-    super();
-    this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostChatContext);
-    this._chatContextService.setExecuteCommandCallback((itemHandle) =>
-      this._proxy.$executeChatContextItemCommand(itemHandle),
-    );
-  }
-
-  $registerChatWorkspaceContextProvider(handle: number, id: string): void {
-    this._providers.set(handle, { id });
-    this._chatContextService.registerChatWorkspaceContextProvider(id, {
-      provideWorkspaceChatContext: async (token: CancellationToken) => {
-        const items = await this._proxy.$provideWorkspaceChatContext(
-          handle,
-          token,
+    constructor(
+        extHostContext: IExtHostContext,
+        @IChatContextService
+        private readonly _chatContextService: IChatContextService
+    ) {
+        super();
+        this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostChatContext);
+        this._chatContextService.setExecuteCommandCallback((itemHandle) =>
+            this._proxy.$executeChatContextItemCommand(itemHandle)
         );
-        return reviveContextItems(items);
-      },
-    });
-  }
-
-  $registerChatExplicitContextProvider(handle: number, id: string): void {
-    this._providers.set(handle, { id });
-    this._chatContextService.registerChatExplicitContextProvider(id, {
-      provideChatContext: async (token: CancellationToken) => {
-        const items = await this._proxy.$provideExplicitChatContext(
-          handle,
-          token,
-        );
-        return reviveContextItems(items);
-      },
-      resolveChatContext: async (
-        context: IChatContextItem,
-        token: CancellationToken,
-      ) => {
-        const result = await this._proxy.$resolveExplicitChatContext(
-          handle,
-          context,
-          token,
-        );
-        return reviveContextItem(result);
-      },
-    });
-  }
-
-  $registerChatResourceContextProvider(
-    handle: number,
-    id: string,
-    selector: ITabSelectorDto,
-  ): void {
-    this._providers.set(handle, { id, selector });
-    this._chatContextService.registerChatResourceContextProvider(id, selector, {
-      provideChatContext: async (
-        resource: URI,
-        withValue: boolean,
-        viewType: string | undefined,
-        token: CancellationToken,
-      ) => {
-        const result = await this._proxy.$provideResourceChatContext(
-          handle,
-          { resource, withValue, viewType },
-          token,
-        );
-        return result ? reviveContextItem(result) : undefined;
-      },
-      resolveChatContext: async (
-        context: IChatContextItem,
-        token: CancellationToken,
-      ) => {
-        const result = await this._proxy.$resolveResourceChatContext(
-          handle,
-          context,
-          token,
-        );
-        return reviveContextItem(result);
-      },
-    });
-  }
-
-  $unregisterChatContextProvider(handle: number): void {
-    const provider = this._providers.get(handle);
-    if (!provider) {
-      return;
     }
-    this._chatContextService.unregisterChatContextProvider(provider.id);
-    this._providers.delete(handle);
-  }
 
-  $updateWorkspaceContextItems(
-    handle: number,
-    items: IChatContextItemDto[],
-  ): void {
-    const provider = this._providers.get(handle);
-    if (!provider) {
-      return;
+    $registerChatWorkspaceContextProvider(handle: number, id: string): void {
+        this._providers.set(handle, { id });
+        this._chatContextService.registerChatWorkspaceContextProvider(id, {
+            provideWorkspaceChatContext: async (token: CancellationToken) => {
+                const items = await this._proxy.$provideWorkspaceChatContext(handle, token);
+                return reviveContextItems(items);
+            }
+        });
     }
-    this._chatContextService.updateWorkspaceContextItems(
-      provider.id,
-      reviveContextItems(items),
-    );
-  }
 
-  $executeChatContextItemCommand(itemHandle: number): Promise<void> {
-    return this._proxy.$executeChatContextItemCommand(itemHandle);
-  }
+    $registerChatExplicitContextProvider(handle: number, id: string): void {
+        this._providers.set(handle, { id });
+        this._chatContextService.registerChatExplicitContextProvider(id, {
+            provideChatContext: async (token: CancellationToken) => {
+                const items = await this._proxy.$provideExplicitChatContext(handle, token);
+                return reviveContextItems(items);
+            },
+            resolveChatContext: async (context: IChatContextItem, token: CancellationToken) => {
+                const result = await this._proxy.$resolveExplicitChatContext(handle, context, token);
+                return reviveContextItem(result);
+            }
+        });
+    }
+
+    $registerChatResourceContextProvider(handle: number, id: string, selector: ITabSelectorDto): void {
+        this._providers.set(handle, { id, selector });
+        this._chatContextService.registerChatResourceContextProvider(id, selector, {
+            provideChatContext: async (
+                resource: URI,
+                withValue: boolean,
+                viewType: string | undefined,
+                token: CancellationToken
+            ) => {
+                const result = await this._proxy.$provideResourceChatContext(
+                    handle,
+                    { resource, withValue, viewType },
+                    token
+                );
+                return result ? reviveContextItem(result) : undefined;
+            },
+            resolveChatContext: async (context: IChatContextItem, token: CancellationToken) => {
+                const result = await this._proxy.$resolveResourceChatContext(handle, context, token);
+                return reviveContextItem(result);
+            }
+        });
+    }
+
+    $unregisterChatContextProvider(handle: number): void {
+        const provider = this._providers.get(handle);
+        if (!provider) {
+            return;
+        }
+        this._chatContextService.unregisterChatContextProvider(provider.id);
+        this._providers.delete(handle);
+    }
+
+    $updateWorkspaceContextItems(handle: number, items: IChatContextItemDto[]): void {
+        const provider = this._providers.get(handle);
+        if (!provider) {
+            return;
+        }
+        this._chatContextService.updateWorkspaceContextItems(provider.id, reviveContextItems(items));
+    }
+
+    $executeChatContextItemCommand(itemHandle: number): Promise<void> {
+        return this._proxy.$executeChatContextItemCommand(itemHandle);
+    }
 }

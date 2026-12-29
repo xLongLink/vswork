@@ -3,51 +3,44 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter, Event } from "@vswork/core/common/event.js";
-import { IMarkdownString } from "@vswork/core/common/htmlContent.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { ThemeIcon } from "@vswork/core/common/themables.js";
-import { ContextKeyExpression } from "@vswork/platform/contextkey/common/contextkey.js";
-import { Registry } from "@vswork/platform/registry/common/platform.js";
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { ContextKeyExpression } from '@vswork/platform/contextkey/common/contextkey.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 
 export const enum ChatViewsWelcomeExtensions {
-  ChatViewsWelcomeRegistry = "workbench.registry.chat.viewsWelcome",
+    ChatViewsWelcomeRegistry = 'workbench.registry.chat.viewsWelcome'
 }
 
 export interface IChatViewsWelcomeDescriptor {
-  readonly icon?: ThemeIcon;
-  readonly title: string;
-  readonly content: IMarkdownString;
-  readonly when: ContextKeyExpression;
+    readonly icon?: ThemeIcon;
+    readonly title: string;
+    readonly content: IMarkdownString;
+    readonly when: ContextKeyExpression;
 }
 
 export interface IChatViewsWelcomeContributionRegistry {
-  readonly onDidChange: Event<void>;
-  get(): ReadonlyArray<IChatViewsWelcomeDescriptor>;
-  register(descriptor: IChatViewsWelcomeDescriptor): void;
+    readonly onDidChange: Event<void>;
+    get(): ReadonlyArray<IChatViewsWelcomeDescriptor>;
+    register(descriptor: IChatViewsWelcomeDescriptor): void;
 }
 
-class ChatViewsWelcomeContributionRegistry
-  extends Disposable
-  implements IChatViewsWelcomeContributionRegistry
-{
-  private readonly descriptors: IChatViewsWelcomeDescriptor[] = [];
-  private readonly _onDidChange = this._register(new Emitter<void>());
-  public readonly onDidChange: Event<void> = this._onDidChange.event;
+class ChatViewsWelcomeContributionRegistry extends Disposable implements IChatViewsWelcomeContributionRegistry {
+    private readonly descriptors: IChatViewsWelcomeDescriptor[] = [];
+    private readonly _onDidChange = this._register(new Emitter<void>());
+    public readonly onDidChange: Event<void> = this._onDidChange.event;
 
-  public register(descriptor: IChatViewsWelcomeDescriptor): void {
-    this.descriptors.push(descriptor);
-    this._onDidChange.fire();
-  }
+    public register(descriptor: IChatViewsWelcomeDescriptor): void {
+        this.descriptors.push(descriptor);
+        this._onDidChange.fire();
+    }
 
-  public get(): ReadonlyArray<IChatViewsWelcomeDescriptor> {
-    return this.descriptors;
-  }
+    public get(): ReadonlyArray<IChatViewsWelcomeDescriptor> {
+        return this.descriptors;
+    }
 }
 
-export const chatViewsWelcomeRegistry =
-  new ChatViewsWelcomeContributionRegistry();
-Registry.add(
-  ChatViewsWelcomeExtensions.ChatViewsWelcomeRegistry,
-  chatViewsWelcomeRegistry,
-);
+export const chatViewsWelcomeRegistry = new ChatViewsWelcomeContributionRegistry();
+Registry.add(ChatViewsWelcomeExtensions.ChatViewsWelcomeRegistry, chatViewsWelcomeRegistry);

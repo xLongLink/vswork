@@ -3,76 +3,55 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import {
-  ICodeEditor,
-  IEditorMouseEvent,
-} from "../../../../browser/editorBrowser.js";
-import { EditorOption } from "../../../../common/config/editorOptions.js";
-import { Range } from "../../../../common/core/range.js";
-import { IEditorContribution } from "../../../../common/editorCommon.js";
-import { ContentHoverController } from "../../../hover/browser/contentHoverController.js";
-import {
-  HoverStartMode,
-  HoverStartSource,
-} from "../../../hover/browser/hoverOperation.js";
-import { isOnColorDecorator } from "./hoverColorPicker.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
-export class HoverColorPickerContribution
-  extends Disposable
-  implements IEditorContribution
-{
-  public static readonly ID: string = "editor.contrib.colorContribution";
+import { ICodeEditor, IEditorMouseEvent } from '../../../../browser/editorBrowser.js';
+import { EditorOption } from '../../../../common/config/editorOptions.js';
+import { Range } from '../../../../common/core/range.js';
+import { IEditorContribution } from '../../../../common/editorCommon.js';
+import { ContentHoverController } from '../../../hover/browser/contentHoverController.js';
+import { HoverStartMode, HoverStartSource } from '../../../hover/browser/hoverOperation.js';
+import { isOnColorDecorator } from './hoverColorPicker.js';
 
-  static readonly RECOMPUTE_TIME = 1000; // ms
+export class HoverColorPickerContribution extends Disposable implements IEditorContribution {
+    public static readonly ID: string = 'editor.contrib.colorContribution';
 
-  constructor(private readonly _editor: ICodeEditor) {
-    super();
-    this._register(_editor.onMouseDown((e) => this.onMouseDown(e)));
-  }
+    static readonly RECOMPUTE_TIME = 1000; // ms
 
-  override dispose(): void {
-    super.dispose();
-  }
+    constructor(private readonly _editor: ICodeEditor) {
+        super();
+        this._register(_editor.onMouseDown((e) => this.onMouseDown(e)));
+    }
 
-  private onMouseDown(mouseEvent: IEditorMouseEvent) {
-    const colorDecoratorsActivatedOn = this._editor.getOption(
-      EditorOption.colorDecoratorsActivatedOn,
-    );
-    if (
-      colorDecoratorsActivatedOn !== "click" &&
-      colorDecoratorsActivatedOn !== "clickAndHover"
-    ) {
-      return;
+    override dispose(): void {
+        super.dispose();
     }
-    if (!isOnColorDecorator(mouseEvent)) {
-      return;
+
+    private onMouseDown(mouseEvent: IEditorMouseEvent) {
+        const colorDecoratorsActivatedOn = this._editor.getOption(EditorOption.colorDecoratorsActivatedOn);
+        if (colorDecoratorsActivatedOn !== 'click' && colorDecoratorsActivatedOn !== 'clickAndHover') {
+            return;
+        }
+        if (!isOnColorDecorator(mouseEvent)) {
+            return;
+        }
+        const hoverController = this._editor.getContribution<ContentHoverController>(ContentHoverController.ID);
+        if (!hoverController) {
+            return;
+        }
+        if (hoverController.isColorPickerVisible) {
+            return;
+        }
+        const targetRange = mouseEvent.target.range;
+        if (!targetRange) {
+            return;
+        }
+        const range = new Range(
+            targetRange.startLineNumber,
+            targetRange.startColumn + 1,
+            targetRange.endLineNumber,
+            targetRange.endColumn + 1
+        );
+        hoverController.showContentHover(range, HoverStartMode.Immediate, HoverStartSource.Click, false);
     }
-    const hoverController =
-      this._editor.getContribution<ContentHoverController>(
-        ContentHoverController.ID,
-      );
-    if (!hoverController) {
-      return;
-    }
-    if (hoverController.isColorPickerVisible) {
-      return;
-    }
-    const targetRange = mouseEvent.target.range;
-    if (!targetRange) {
-      return;
-    }
-    const range = new Range(
-      targetRange.startLineNumber,
-      targetRange.startColumn + 1,
-      targetRange.endLineNumber,
-      targetRange.endColumn + 1,
-    );
-    hoverController.showContentHover(
-      range,
-      HoverStartMode.Immediate,
-      HoverStartSource.Click,
-      false,
-    );
-  }
 }

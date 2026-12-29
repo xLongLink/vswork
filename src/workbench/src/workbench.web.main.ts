@@ -11,265 +11,193 @@
 
 //#region --- workbench common
 
-import "./workbench.common.main.js";
+import './workbench.common.main.js';
 
 //#endregion
 
 //#region --- workbench parts
 
-import "./browser/parts/dialogs/dialog.web.contribution.js";
+import './browser/parts/dialogs/dialog.web.contribution.js';
 
 //#endregion
 
 //#region --- workbench (web main)
 
-import "./browser/web.main.js";
+import './browser/web.main.js';
 
 //#endregion
 
 //#region --- workbench services
 
-import "./services/integrity/browser/integrityService.js";
-import "./services/search/browser/searchService.js";
-import "./services/textfile/browser/browserTextFileService.js";
-import "./services/keybinding/browser/keyboardLayoutService.js";
-import "./services/extensions/browser/extensionService.js";
-import "./services/extensions/browser/extensionLockService.js";
-import "./services/extensionManagement/browser/extensionsProfileScannerService.js";
-import "./services/extensions/browser/extensionsScannerService.js";
-import "./services/extensionManagement/browser/webExtensionsScannerService.js";
-import "./services/extensionManagement/common/extensionManagementServerService.js";
-import "./services/mcp/browser/mcpWorkbenchManagementService.js";
-import "./services/extensionManagement/browser/extensionGalleryManifestService.js";
-import "./services/telemetry/browser/telemetryService.js";
-import "./services/url/browser/urlService.js";
-import "./services/update/browser/updateService.js";
-import "./services/workspaces/browser/workspacesService.js";
-import "./services/workspaces/browser/workspaceEditingService.js";
-import "./services/agentsMode/browser/browserAgentsModeService.js";
-import "./services/dialogs/browser/fileDialogService.js";
-import "./services/host/browser/browserHostService.js";
-import "@vswork/platform/meteredConnection/browser/meteredConnectionService.js";
-import "./services/lifecycle/browser/lifecycleService.js";
-import "./services/clipboard/browser/clipboardService.js";
-import "./services/localization/browser/localeService.js";
-import "./services/path/browser/pathService.js";
-import "./services/themes/browser/browserHostColorSchemeService.js";
-import "./services/encryption/browser/encryptionService.js";
-import "./services/imageResize/browser/imageResizeService.js";
-import "./services/secrets/browser/secretStorageService.js";
-import "./services/workingCopy/browser/workingCopyBackupService.js";
-import "./services/tunnel/browser/tunnelService.js";
-import "./services/files/browser/elevatedFileService.js";
-import "./services/workingCopy/browser/workingCopyHistoryService.js";
-import "./services/userDataSync/browser/webUserDataSyncEnablementService.js";
-import "./services/userDataProfile/browser/userDataProfileStorageService.js";
-import "./services/configurationResolver/browser/configurationResolverService.js";
-import "@vswork/platform/extensionResourceLoader/browser/extensionResourceLoaderService.js";
-import "./services/auxiliaryWindow/browser/auxiliaryWindowService.js";
-import "./services/power/browser/powerService.js";
-import "./services/localTranscription/browser/localTranscriptionService.js";
-import "@vswork/platform/sandbox/browser/sandboxHelperService.js";
+import './services/integrity/browser/integrityService.js';
+import './services/search/browser/searchService.js';
+import './services/textfile/browser/browserTextFileService.js';
+import './services/keybinding/browser/keyboardLayoutService.js';
+import './services/extensions/browser/extensionService.js';
+import './services/extensions/browser/extensionLockService.js';
+import './services/extensionManagement/browser/extensionsProfileScannerService.js';
+import './services/extensions/browser/extensionsScannerService.js';
+import './services/extensionManagement/browser/webExtensionsScannerService.js';
+import './services/extensionManagement/common/extensionManagementServerService.js';
+import './services/mcp/browser/mcpWorkbenchManagementService.js';
+import './services/extensionManagement/browser/extensionGalleryManifestService.js';
+import './services/telemetry/browser/telemetryService.js';
+import './services/url/browser/urlService.js';
+import './services/update/browser/updateService.js';
+import './services/workspaces/browser/workspacesService.js';
+import './services/workspaces/browser/workspaceEditingService.js';
+import './services/agentsMode/browser/browserAgentsModeService.js';
+import './services/dialogs/browser/fileDialogService.js';
+import './services/host/browser/browserHostService.js';
+import '@vswork/platform/meteredConnection/browser/meteredConnectionService.js';
+import './services/lifecycle/browser/lifecycleService.js';
+import './services/clipboard/browser/clipboardService.js';
+import './services/localization/browser/localeService.js';
+import './services/path/browser/pathService.js';
+import './services/themes/browser/browserHostColorSchemeService.js';
+import './services/encryption/browser/encryptionService.js';
+import './services/imageResize/browser/imageResizeService.js';
+import './services/secrets/browser/secretStorageService.js';
+import './services/workingCopy/browser/workingCopyBackupService.js';
+import './services/tunnel/browser/tunnelService.js';
+import './services/files/browser/elevatedFileService.js';
+import './services/workingCopy/browser/workingCopyHistoryService.js';
+import './services/userDataSync/browser/webUserDataSyncEnablementService.js';
+import './services/userDataProfile/browser/userDataProfileStorageService.js';
+import './services/configurationResolver/browser/configurationResolverService.js';
+import '@vswork/platform/extensionResourceLoader/browser/extensionResourceLoaderService.js';
+import './services/auxiliaryWindow/browser/auxiliaryWindowService.js';
+import './services/power/browser/powerService.js';
+import './services/localTranscription/browser/localTranscriptionService.js';
+import '@vswork/platform/sandbox/browser/sandboxHelperService.js';
 
+import { AccessibilityService } from '@vswork/platform/accessibility/browser/accessibilityService.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { ContextMenuService } from '@vswork/platform/contextview/browser/contextMenuService.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+import { IDiagnosticsService, NullDiagnosticsService } from '@vswork/platform/diagnostics/common/diagnostics.js';
+import { IExtensionTipsService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { ExtensionTipsService } from '@vswork/platform/extensionManagement/common/extensionTipsService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { WebLanguagePacksService } from '@vswork/platform/languagePacks/browser/languagePacks.js';
+import { ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
+import { IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
+import { ICustomEndpointTelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import { NullEndpointTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { UserDataAutoSyncService } from '@vswork/platform/userDataSync/common/userDataAutoSyncService.js';
 import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { IAccessibilityService } from "@vswork/platform/accessibility/common/accessibility.js";
-import { IContextMenuService } from "@vswork/platform/contextview/browser/contextView.js";
-import { ContextMenuService } from "@vswork/platform/contextview/browser/contextMenuService.js";
-import { IExtensionTipsService } from "@vswork/platform/extensionManagement/common/extensionManagement.js";
-import { ExtensionTipsService } from "@vswork/platform/extensionManagement/common/extensionTipsService.js";
-import { IWorkbenchExtensionManagementService } from "./services/extensionManagement/common/extensionManagement.js";
-import { ExtensionManagementService } from "./services/extensionManagement/common/extensionManagementService.js";
+    IUserDataAutoSyncService,
+    IUserDataSyncLocalStoreService,
+    IUserDataSyncResourceProviderService,
+    IUserDataSyncService,
+    IUserDataSyncStoreService
+} from '@vswork/platform/userDataSync/common/userDataSync.js';
 import {
-  UserDataSyncMachinesService,
-  IUserDataSyncMachinesService,
-} from "@vswork/platform/userDataSync/common/userDataSyncMachines.js";
+    IUserDataSyncAccountService,
+    UserDataSyncAccountService
+} from '@vswork/platform/userDataSync/common/userDataSyncAccount.js';
+import { UserDataSyncLocalStoreService } from '@vswork/platform/userDataSync/common/userDataSyncLocalStoreService.js';
 import {
-  IUserDataSyncStoreService,
-  IUserDataSyncService,
-  IUserDataAutoSyncService,
-  IUserDataSyncLocalStoreService,
-  IUserDataSyncResourceProviderService,
-} from "@vswork/platform/userDataSync/common/userDataSync.js";
-import { UserDataSyncStoreService } from "@vswork/platform/userDataSync/common/userDataSyncStoreService.js";
-import { UserDataSyncLocalStoreService } from "@vswork/platform/userDataSync/common/userDataSyncLocalStoreService.js";
-import { UserDataSyncService } from "@vswork/platform/userDataSync/common/userDataSyncService.js";
+    IUserDataSyncMachinesService,
+    UserDataSyncMachinesService
+} from '@vswork/platform/userDataSync/common/userDataSyncMachines.js';
+import { UserDataSyncResourceProviderService } from '@vswork/platform/userDataSync/common/userDataSyncResourceProvider.js';
+import { UserDataSyncService } from '@vswork/platform/userDataSync/common/userDataSyncService.js';
+import { UserDataSyncStoreService } from '@vswork/platform/userDataSync/common/userDataSyncStoreService.js';
 import {
-  IUserDataSyncAccountService,
-  UserDataSyncAccountService,
-} from "@vswork/platform/userDataSync/common/userDataSyncAccount.js";
-import { UserDataAutoSyncService } from "@vswork/platform/userDataSync/common/userDataAutoSyncService.js";
-import { AccessibilityService } from "@vswork/platform/accessibility/browser/accessibilityService.js";
-import { ICustomEndpointTelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
-import { NullEndpointTelemetryService } from "@vswork/platform/telemetry/common/telemetryUtils.js";
-import { ITitleService } from "./services/title/browser/titleService.js";
-import { BrowserTitleService } from "./browser/parts/titlebar/titlebarPart.js";
-import {
-  ITimerService,
-  TimerService,
-} from "./services/timer/browser/timerService.js";
-import {
-  IDiagnosticsService,
-  NullDiagnosticsService,
-} from "@vswork/platform/diagnostics/common/diagnostics.js";
-import { ILanguagePackService } from "@vswork/platform/languagePacks/common/languagePacks.js";
-import { WebLanguagePacksService } from "@vswork/platform/languagePacks/browser/languagePacks.js";
-import {
-  IWebContentExtractorService,
-  NullWebContentExtractorService,
-  ISharedWebContentExtractorService,
-  NullSharedWebContentExtractorService,
-} from "@vswork/platform/webContentExtractor/common/webContentExtractor.js";
-import { IMcpGalleryManifestService } from "@vswork/platform/mcp/common/mcpGalleryManifest.js";
-import { WorkbenchMcpGalleryManifestService } from "./services/mcp/browser/mcpGalleryManifestService.js";
-import { UserDataSyncResourceProviderService } from "@vswork/platform/userDataSync/common/userDataSyncResourceProvider.js";
-import "@vswork/agents/browser/agentHostEnablementService.js";
+    ISharedWebContentExtractorService,
+    IWebContentExtractorService,
+    NullSharedWebContentExtractorService,
+    NullWebContentExtractorService
+} from '@vswork/platform/webContentExtractor/common/webContentExtractor.js';
 
+import { BrowserTitleService } from './browser/parts/titlebar/titlebarPart.js';
+import { IWorkbenchExtensionManagementService } from './services/extensionManagement/common/extensionManagement.js';
+import { ExtensionManagementService } from './services/extensionManagement/common/extensionManagementService.js';
+import { WorkbenchMcpGalleryManifestService } from './services/mcp/browser/mcpGalleryManifestService.js';
+import { ITimerService, TimerService } from './services/timer/browser/timerService.js';
+import { ITitleService } from './services/title/browser/titleService.js';
+import '@vswork/agents/browser/agentHostEnablementService.js';
+
+registerSingleton(IWorkbenchExtensionManagementService, ExtensionManagementService, InstantiationType.Delayed);
+registerSingleton(IAccessibilityService, AccessibilityService, InstantiationType.Delayed);
+registerSingleton(IContextMenuService, ContextMenuService, InstantiationType.Delayed);
+registerSingleton(IUserDataSyncStoreService, UserDataSyncStoreService, InstantiationType.Delayed);
+registerSingleton(IUserDataSyncMachinesService, UserDataSyncMachinesService, InstantiationType.Delayed);
+registerSingleton(IUserDataSyncLocalStoreService, UserDataSyncLocalStoreService, InstantiationType.Delayed);
+registerSingleton(IUserDataSyncAccountService, UserDataSyncAccountService, InstantiationType.Delayed);
+registerSingleton(IUserDataSyncService, UserDataSyncService, InstantiationType.Delayed);
+registerSingleton(IUserDataSyncResourceProviderService, UserDataSyncResourceProviderService, InstantiationType.Delayed);
 registerSingleton(
-  IWorkbenchExtensionManagementService,
-  ExtensionManagementService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IAccessibilityService,
-  AccessibilityService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IContextMenuService,
-  ContextMenuService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IUserDataSyncStoreService,
-  UserDataSyncStoreService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IUserDataSyncMachinesService,
-  UserDataSyncMachinesService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IUserDataSyncLocalStoreService,
-  UserDataSyncLocalStoreService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IUserDataSyncAccountService,
-  UserDataSyncAccountService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IUserDataSyncService,
-  UserDataSyncService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IUserDataSyncResourceProviderService,
-  UserDataSyncResourceProviderService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IUserDataAutoSyncService,
-  UserDataAutoSyncService,
-  InstantiationType.Eager /* Eager to start auto sync */,
+    IUserDataAutoSyncService,
+    UserDataAutoSyncService,
+    InstantiationType.Eager /* Eager to start auto sync */
 );
 registerSingleton(ITitleService, BrowserTitleService, InstantiationType.Eager);
-registerSingleton(
-  IExtensionTipsService,
-  ExtensionTipsService,
-  InstantiationType.Delayed,
-);
+registerSingleton(IExtensionTipsService, ExtensionTipsService, InstantiationType.Delayed);
 registerSingleton(ITimerService, TimerService, InstantiationType.Delayed);
-registerSingleton(
-  ICustomEndpointTelemetryService,
-  NullEndpointTelemetryService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IDiagnosticsService,
-  NullDiagnosticsService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  ILanguagePackService,
-  WebLanguagePacksService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IWebContentExtractorService,
-  NullWebContentExtractorService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  ISharedWebContentExtractorService,
-  NullSharedWebContentExtractorService,
-  InstantiationType.Delayed,
-);
-registerSingleton(
-  IMcpGalleryManifestService,
-  WorkbenchMcpGalleryManifestService,
-  InstantiationType.Delayed,
-);
+registerSingleton(ICustomEndpointTelemetryService, NullEndpointTelemetryService, InstantiationType.Delayed);
+registerSingleton(IDiagnosticsService, NullDiagnosticsService, InstantiationType.Delayed);
+registerSingleton(ILanguagePackService, WebLanguagePacksService, InstantiationType.Delayed);
+registerSingleton(IWebContentExtractorService, NullWebContentExtractorService, InstantiationType.Delayed);
+registerSingleton(ISharedWebContentExtractorService, NullSharedWebContentExtractorService, InstantiationType.Delayed);
+registerSingleton(IMcpGalleryManifestService, WorkbenchMcpGalleryManifestService, InstantiationType.Delayed);
 
 //#endregion
 
 //#region --- workbench contributions
 
 // Logs
-import "./contrib/logs/browser/logs.contribution.js";
+import './contrib/logs/browser/logs.contribution.js';
 
 // Localization
-import "./contrib/localization/browser/localization.contribution.js";
+import './contrib/localization/browser/localization.contribution.js';
 
 // Performance
-import "./contrib/performance/browser/performance.web.contribution.js";
+import './contrib/performance/browser/performance.web.contribution.js';
 
 // Preferences
-import "./contrib/preferences/browser/keyboardLayoutPicker.js";
+import './contrib/preferences/browser/keyboardLayoutPicker.js';
 
 // Debug
-import "./contrib/debug/browser/extensionHostDebugService.js";
+import './contrib/debug/browser/extensionHostDebugService.js';
 
 // Welcome Banner
-import "./contrib/welcomeBanner/browser/welcomeBanner.contribution.js";
+import './contrib/welcomeBanner/browser/welcomeBanner.contribution.js';
 
 // Webview
-import "./contrib/webview/browser/webview.web.contribution.js";
+import './contrib/webview/browser/webview.web.contribution.js';
 
 // Extensions Management
-import "./contrib/extensions/browser/extensions.web.contribution.js";
+import './contrib/extensions/browser/extensions.web.contribution.js';
 
 // Terminal
-import "./contrib/terminal/browser/terminal.web.contribution.js";
-import "./contrib/externalTerminal/browser/externalTerminal.contribution.js";
-import "./contrib/terminal/browser/terminalInstanceService.js";
+import './contrib/terminal/browser/terminal.web.contribution.js';
+import './contrib/externalTerminal/browser/externalTerminal.contribution.js';
+import './contrib/terminal/browser/terminalInstanceService.js';
 
 // Tasks
-import "./contrib/tasks/browser/taskService.js";
+import './contrib/tasks/browser/taskService.js';
 
 // Tags
-import "./contrib/tags/browser/workspaceTagsService.js";
+import './contrib/tags/browser/workspaceTagsService.js';
 
 // Issues
-import "./contrib/issue/browser/issue.contribution.js";
+import './contrib/issue/browser/issue.contribution.js';
 
 // Surveys
-import "./contrib/surveys/browser/survey.contribution.js";
+import './contrib/surveys/browser/survey.contribution.js';
 
 // Splash
-import "./contrib/splash/browser/splash.contribution.js";
+import './contrib/splash/browser/splash.contribution.js';
 
 // Remote Start Entry for the Web
-import "./contrib/remote/browser/remoteStartEntry.contribution.js";
+import './contrib/remote/browser/remoteStartEntry.contribution.js';
 
 // Process Explorer
-import "./contrib/processExplorer/browser/processExplorer.web.contribution.js";
+import './contrib/processExplorer/browser/processExplorer.web.contribution.js';
 
 // Browser View
-import "./contrib/browserView/browser/browserView.contribution.js";
+import './contrib/browserView/browser/browserView.contribution.js';
 
 //#endregion

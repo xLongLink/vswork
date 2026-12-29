@@ -3,26 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { triggerConfettiAnimation } from "@vswork/core/browser/ui/animations/animations.js";
-import { Disposable, toDisposable } from "@vswork/core/common/lifecycle.js";
-import { localize } from "@vswork/core/nls.js";
-import { IAccessibilityService } from "@vswork/platform/accessibility/common/accessibility.js";
-import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
-import { SessionsChatBackgroundRenderer } from "./chatBackgroundRenderer.js";
-import { ISessionsChatBackgroundService } from "./chatBackgroundService.js";
+import { triggerConfettiAnimation } from '@vswork/core/browser/ui/animations/animations.js';
+import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+
+import { SessionsChatBackgroundRenderer } from './chatBackgroundRenderer.js';
+import { ISessionsChatBackgroundService } from './chatBackgroundService.js';
 
 /**
  * The class of an element that shows chats over the chat background, such as the Sessions part. Its `.content` child
  * shows above the background. The rules for it match `:is(.part.sessionspart, .sessions-chat-surface)`, which weighs as
  * much as the `.part.sessionspart` rules that the ones letting the background show through the chats override.
  */
-export const SESSIONS_CHAT_SURFACE_CLASS = "sessions-chat-surface";
+export const SESSIONS_CHAT_SURFACE_CLASS = 'sessions-chat-surface';
 
-type CodiconConfettiActivationEvent = {};
+type CodiconConfettiActivationEvent = Record<never, never>;
 
 type CodiconConfettiActivationClassification = {
-  owner: "tyleonha";
-  comment: "Tracks how often users discover and activate the Codicon background confetti button.";
+    owner: 'tyleonha';
+    comment: 'Tracks how often users discover and activate the Codicon background confetti button.';
 };
 
 /**
@@ -30,43 +31,34 @@ type CodiconConfettiActivationClassification = {
  * it in sync with {@link ISessionsChatBackgroundService}. Its codicons are interactive: activating one celebrates.
  */
 export class SessionsChatSurface extends Disposable {
-  constructor(
-    element: HTMLElement,
-    @ISessionsChatBackgroundService
-    private readonly chatBackgroundService: ISessionsChatBackgroundService,
-    @IAccessibilityService
-    private readonly accessibilityService: IAccessibilityService,
-    @ITelemetryService private readonly telemetryService: ITelemetryService,
-  ) {
-    super();
+    constructor(
+        element: HTMLElement,
+        @ISessionsChatBackgroundService
+        private readonly chatBackgroundService: ISessionsChatBackgroundService,
+        @IAccessibilityService
+        private readonly accessibilityService: IAccessibilityService,
+        @ITelemetryService private readonly telemetryService: ITelemetryService
+    ) {
+        super();
 
-    element.classList.add(SESSIONS_CHAT_SURFACE_CLASS);
-    this._register(
-      toDisposable(() => element.classList.remove(SESSIONS_CHAT_SURFACE_CLASS)),
-    );
+        element.classList.add(SESSIONS_CHAT_SURFACE_CLASS);
+        this._register(toDisposable(() => element.classList.remove(SESSIONS_CHAT_SURFACE_CLASS)));
 
-    const renderer = this._register(
-      new SessionsChatBackgroundRenderer(element, true),
-    );
-    this._register(
-      renderer.onDidActivateCodicon((codicon) => this.activateCodicon(codicon)),
-    );
-    const update = () =>
-      renderer.setBackground(this.chatBackgroundService.getBackground());
-    this._register(this.chatBackgroundService.onDidChangeBackground(update));
-    update();
-  }
-
-  private activateCodicon(element: HTMLElement): void {
-    if (!this.accessibilityService.isMotionReduced()) {
-      triggerConfettiAnimation(element);
+        const renderer = this._register(new SessionsChatBackgroundRenderer(element, true));
+        this._register(renderer.onDidActivateCodicon((codicon) => this.activateCodicon(codicon)));
+        const update = () => renderer.setBackground(this.chatBackgroundService.getBackground());
+        this._register(this.chatBackgroundService.onDidChangeBackground(update));
+        update();
     }
-    this.accessibilityService.status(
-      localize("sessionsChatBackground.confetti", "Confetti!"),
-    );
-    this.telemetryService.publicLog2<
-      CodiconConfettiActivationEvent,
-      CodiconConfettiActivationClassification
-    >("vscodeAgents.codiconBackground/confetti", {});
-  }
+
+    private activateCodicon(element: HTMLElement): void {
+        if (!this.accessibilityService.isMotionReduced()) {
+            triggerConfettiAnimation(element);
+        }
+        this.accessibilityService.status(localize('sessionsChatBackground.confetti', 'Confetti!'));
+        this.telemetryService.publicLog2<CodiconConfettiActivationEvent, CodiconConfettiActivationClassification>(
+            'vscodeAgents.codiconBackground/confetti',
+            {}
+        );
+    }
 }

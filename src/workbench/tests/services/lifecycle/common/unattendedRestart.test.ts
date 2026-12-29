@@ -3,127 +3,102 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
-import { IUnattendedRestartReadiness } from "@vswork/platform/lifecycle/common/unattendedRestart.js";
-import { NullLogService } from "@vswork/platform/log/common/log.js";
-import { UnattendedRestartService } from "../../../../src/services/lifecycle/common/unattendedRestart.js";
+import assert from 'assert';
 
-suite("UnattendedRestartService", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { runWithFakedTimers } from '@vswork/core/tests/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { IUnattendedRestartReadiness } from '@vswork/platform/lifecycle/common/unattendedRestart.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 
-  test("aggregates blockers, treats failures as blockers and forgets disposed participants", async () => {
-    const service = new UnattendedRestartService(
-      store.add(new NullLogService()),
-    );
-    const results: IUnattendedRestartReadiness[] = [
-      await service.canRestartUnattended(),
-    ];
+import { UnattendedRestartService } from '../../../../src/services/lifecycle/common/unattendedRestart.js';
 
-    store.add(service.registerParticipant({ check: () => undefined }));
-    store.add(
-      service.registerParticipant({ check: () => "terminal.runningProcess" }),
-    );
-    store.add(
-      service.registerParticipant({ check: async () => "debug.sessionActive" }),
-    );
-    store.add(
-      service.registerParticipant({ check: () => "terminal.runningProcess" }),
-    );
-    const failing = service.registerParticipant({
-      check: () => {
-        throw new Error("participant failure");
-      },
+suite('UnattendedRestartService', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('aggregates blockers, treats failures as blockers and forgets disposed participants', async () => {
+        const service = new UnattendedRestartService(store.add(new NullLogService()));
+        const results: IUnattendedRestartReadiness[] = [await service.canRestartUnattended()];
+
+        store.add(service.registerParticipant({ check: () => undefined }));
+        store.add(service.registerParticipant({ check: () => 'terminal.runningProcess' }));
+        store.add(service.registerParticipant({ check: () => Promise.resolve('debug.sessionActive') }));
+        store.add(service.registerParticipant({ check: () => 'terminal.runningProcess' }));
+        const failing = service.registerParticipant({
+            check: () => {
+                throw new Error('participant failure');
+            }
+        });
+        results.push(await service.canRestartUnattended());
+
+        failing.dispose();
+        results.push(await service.canRestartUnattended());
+
+        assert.deepStrictEqual(results, [
+            { blockers: [] },
+            { blockers: ['debug.sessionActive', 'participant.error', 'terminal.runningProcess'] },
+            { blockers: ['debug.sessionActive', 'terminal.runningProcess'] }
+        ]);
     });
-    results.push(await service.canRestartUnattended());
 
-    failing.dispose();
-    results.push(await service.canRestartUnattended());
+    test('blocks on participants that do not answer in time and cancels them', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            const service = new UnattendedRestartService(store.add(new NullLogService()));
+            let participantToken: CancellationToken | undefined;
+            store.add(
+                service.registerParticipant({
+                    check: (token) => {
+                        participantToken = token;
+                        return new Promise<string | undefined>(() => {
+                            /* never answers */
+                        });
+                    }
+                })
+            );
 
-    assert.deepStrictEqual(results, [
-      { blockers: [] },
-      {
-        blockers: [
-          "debug.sessionActive",
-          "participant.error",
-          "terminal.runningProcess",
-        ],
-      },
-      { blockers: ["debug.sessionActive", "terminal.runningProcess"] },
-    ]);
-  });
+            const readiness = await service.canRestartUnattended();
 
-  test("blocks on participants that do not answer in time and cancels them", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      const service = new UnattendedRestartService(
-        store.add(new NullLogService()),
-      );
-      let participantToken: CancellationToken | undefined;
-      store.add(
-        service.registerParticipant({
-          check: (token) => {
-            participantToken = token;
-            return new Promise<string | undefined>(() => {
-              /* never answers */
-            });
-          },
-        }),
-      );
+            assert.deepStrictEqual(
+                { readiness, cancelled: participantToken?.isCancellationRequested },
+                { readiness: { blockers: ['participant.timeout'] }, cancelled: true }
+            );
+        }));
 
-      const readiness = await service.canRestartUnattended();
+    test('logs and passes on what exactly blocks', async () => {
+        class RecordingLogService extends NullLogService {
+            readonly messages: string[] = [];
+            override info(message: string): void {
+                this.messages.push(message);
+            }
+        }
+        const logService = store.add(new RecordingLogService());
+        const service = new UnattendedRestartService(logService);
+        store.add(service.registerParticipant({ check: () => 'terminal.runningProcess' }));
+        store.add(
+            service.registerParticipant({
+                check: () => ({
+                    id: 'workbench.editorNotRestorable',
+                    detail: 'Release Notes: 1.145.0 [workbench.editors.webviewInput, releaseNotes]'
+                })
+            })
+        );
 
-      assert.deepStrictEqual(
-        { readiness, cancelled: participantToken?.isCancellationRequested },
-        {
-          readiness: { blockers: ["participant.timeout"] },
-          cancelled: true,
-        },
-      );
-    }));
+        const readiness = await service.canRestartUnattended();
 
-  test("logs and passes on what exactly blocks", async () => {
-    class RecordingLogService extends NullLogService {
-      readonly messages: string[] = [];
-      override info(message: string): void {
-        this.messages.push(message);
-      }
-    }
-    const logService = store.add(new RecordingLogService());
-    const service = new UnattendedRestartService(logService);
-    store.add(
-      service.registerParticipant({ check: () => "terminal.runningProcess" }),
-    );
-    store.add(
-      service.registerParticipant({
-        check: () => ({
-          id: "workbench.editorNotRestorable",
-          detail:
-            "Release Notes: 1.145.0 [workbench.editors.webviewInput, releaseNotes]",
-        }),
-      }),
-    );
-
-    const readiness = await service.canRestartUnattended();
-
-    assert.deepStrictEqual(
-      { readiness, log: logService.messages },
-      {
-        readiness: {
-          blockers: [
-            "terminal.runningProcess",
-            "workbench.editorNotRestorable",
-          ],
-          details: {
-            "workbench.editorNotRestorable":
-              "Release Notes: 1.145.0 [workbench.editors.webviewInput, releaseNotes]",
-          },
-        },
-        log: [
-          "[unattended restart] blocked by: terminal.runningProcess, workbench.editorNotRestorable (Release Notes: 1.145.0 [workbench.editors.webviewInput, releaseNotes])",
-        ],
-      },
-    );
-  });
+        assert.deepStrictEqual(
+            { readiness, log: logService.messages },
+            {
+                readiness: {
+                    blockers: ['terminal.runningProcess', 'workbench.editorNotRestorable'],
+                    details: {
+                        'workbench.editorNotRestorable':
+                            'Release Notes: 1.145.0 [workbench.editors.webviewInput, releaseNotes]'
+                    }
+                },
+                log: [
+                    '[unattended restart] blocked by: terminal.runningProcess, workbench.editorNotRestorable (Release Notes: 1.145.0 [workbench.editors.webviewInput, releaseNotes])'
+                ]
+            }
+        );
+    });
 });

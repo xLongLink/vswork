@@ -3,11 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  registerSingleton,
-  InstantiationType,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { ISnippetsService } from "./snippets.js";
-import { SnippetsService } from "./snippetsService.js";
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+
+import { ISnippetsService } from './snippets.js';
+import { SnippetsService } from './snippetsService.js';
 
 registerSingleton(ISnippetsService, SnippetsService, InstantiationType.Delayed);

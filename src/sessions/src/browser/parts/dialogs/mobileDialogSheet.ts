@@ -3,43 +3,43 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append } from "@vswork/core/browser/dom.js";
-import { Button } from "@vswork/core/browser/ui/button/button.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { defaultButtonStyles } from "@vswork/platform/theme/browser/defaultStyles.js";
-import { IWorkbenchLayoutService } from "@vswork/workbench/services/layout/browser/layoutService.js";
-import { showMobileContentSheet } from "@vswork/workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js";
+import { $, addDisposableListener, append } from '@vswork/core/browser/dom.js';
+import { Button } from '@vswork/core/browser/ui/button/button.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { showMobileContentSheet } from '@vswork/workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
 
 /** Monotonic seed for unique aria id wiring across concurrent sheets. */
 let idSeed = 0;
 
 /** A single action button rendered in the dialog sheet. */
 export interface IMobileDialogSheetButton {
-  /** Display label (already stripped of mnemonics). */
-  readonly label: string;
-  /** When true the button is styled as the secondary / safe action. */
-  readonly isCancel: boolean;
+    /** Display label (already stripped of mnemonics). */
+    readonly label: string;
+    /** When true the button is styled as the secondary / safe action. */
+    readonly isCancel: boolean;
 }
 
 export interface IMobileDialogSheetOptions {
-  /** Sheet header title (single line). Usually a short category label. */
-  readonly title: string;
-  /** Primary message describing the action (wraps). */
-  readonly message: string;
-  /** Optional muted detail line beneath the message (wraps). */
-  readonly detail?: string;
-  /** Action buttons, in the dialog's canonical order (index is returned). */
-  readonly buttons: readonly IMobileDialogSheetButton[];
-  /** Index of the button to focus on open (typically the safe action). */
-  readonly defaultButtonIndex: number;
-  /** Optional checkbox row (e.g. "Do not ask me again"). */
-  readonly checkbox?: { readonly label: string; readonly checked?: boolean };
+    /** Sheet header title (single line). Usually a short category label. */
+    readonly title: string;
+    /** Primary message describing the action (wraps). */
+    readonly message: string;
+    /** Optional muted detail line beneath the message (wraps). */
+    readonly detail?: string;
+    /** Action buttons, in the dialog's canonical order (index is returned). */
+    readonly buttons: readonly IMobileDialogSheetButton[];
+    /** Index of the button to focus on open (typically the safe action). */
+    readonly defaultButtonIndex: number;
+    /** Optional checkbox row (e.g. "Do not ask me again"). */
+    readonly checkbox?: { readonly label: string; readonly checked?: boolean };
 }
 
 export interface IMobileDialogSheetResult {
-  /** Index of the chosen button, or the cancel index when dismissed. */
-  readonly button: number;
-  readonly checkboxChecked?: boolean;
+    /** Index of the chosen button, or the cancel index when dismissed. */
+    readonly button: number;
+    readonly checkboxChecked?: boolean;
 }
 
 /**
@@ -56,92 +56,87 @@ export interface IMobileDialogSheetResult {
  * dialog's behavior.
  */
 export async function showMobileDialogSheet(
-  layoutService: IWorkbenchLayoutService,
-  options: IMobileDialogSheetOptions,
+    layoutService: IWorkbenchLayoutService,
+    options: IMobileDialogSheetOptions
 ): Promise<IMobileDialogSheetResult> {
-  const cancelIndex = options.buttons.findIndex((button) => button.isCancel);
+    const cancelIndex = options.buttons.findIndex((button) => button.isCancel);
 
-  // Tracked across the whole interaction so both the dismiss path
-  // (backdrop / Escape) and a button tap return the live values, not a
-  // stale snapshot taken at click time.
-  let chosenButton = cancelIndex;
-  let checkboxChecked = options.checkbox?.checked;
+    // Tracked across the whole interaction so both the dismiss path
+    // (backdrop / Escape) and a button tap return the live values, not a
+    // stale snapshot taken at click time.
+    let chosenButton = cancelIndex;
+    let checkboxChecked = options.checkbox?.checked;
 
-  await showMobileContentSheet(
-    layoutService.mainContainer,
-    options.title,
-    (body, api) => {
-      const store = new DisposableStore();
-      const focusTargets: HTMLElement[] = [];
-      api.overlay.classList.add("mobile-dialog-sheet-overlay");
+    await showMobileContentSheet(
+        layoutService.mainContainer,
+        options.title,
+        (body, api) => {
+            const store = new DisposableStore();
+            const focusTargets: HTMLElement[] = [];
+            api.overlay.classList.add('mobile-dialog-sheet-overlay');
 
-      const id = `mobile-dialog-${++idSeed}`;
-      const describedBy: string[] = [];
+            const id = `mobile-dialog-${++idSeed}`;
+            const describedBy: string[] = [];
 
-      const message = append(body, $(".mobile-content-sheet-message"));
-      message.id = `${id}-message`;
-      message.textContent = options.message;
-      describedBy.push(message.id);
+            const message = append(body, $('.mobile-content-sheet-message'));
+            message.id = `${id}-message`;
+            message.textContent = options.message;
+            describedBy.push(message.id);
 
-      if (options.detail) {
-        const detail = append(body, $(".mobile-content-sheet-detail"));
-        detail.id = `${id}-detail`;
-        detail.textContent = options.detail;
-        describedBy.push(detail.id);
-      }
+            if (options.detail) {
+                const detail = append(body, $('.mobile-content-sheet-detail'));
+                detail.id = `${id}-detail`;
+                detail.textContent = options.detail;
+                describedBy.push(detail.id);
+            }
 
-      // Associate the message / detail with the sheet's dialog element so
-      // screen readers announce them when the sheet opens (the shell only
-      // sets an aria-label from the title).
-      body
-        .closest('[role="dialog"]')
-        ?.setAttribute("aria-describedby", describedBy.join(" "));
+            // Associate the message / detail with the sheet's dialog element so
+            // screen readers announce them when the sheet opens (the shell only
+            // sets an aria-label from the title).
+            body.closest('[role="dialog"]')?.setAttribute('aria-describedby', describedBy.join(' '));
 
-      if (options.checkbox) {
-        const row = append(body, $("label.mobile-content-sheet-checkbox"));
-        const checkbox = append(row, $<HTMLInputElement>("input"));
-        checkbox.type = "checkbox";
-        checkbox.checked = !!options.checkbox.checked;
-        focusTargets.push(checkbox);
-        append(row, $("span")).textContent = options.checkbox.label;
-        store.add(
-          addDisposableListener(checkbox, "change", () => {
-            checkboxChecked = checkbox.checked;
-          }),
-        );
-      }
+            if (options.checkbox) {
+                const row = append(body, $('label.mobile-content-sheet-checkbox'));
+                const checkbox = append(row, $<HTMLInputElement>('input'));
+                checkbox.type = 'checkbox';
+                checkbox.checked = !!options.checkbox.checked;
+                focusTargets.push(checkbox);
+                append(row, $('span')).textContent = options.checkbox.label;
+                store.add(
+                    addDisposableListener(checkbox, 'change', () => {
+                        checkboxChecked = checkbox.checked;
+                    })
+                );
+            }
 
-      const actions = append(body, $(".mobile-content-sheet-actions"));
+            const actions = append(body, $('.mobile-content-sheet-actions'));
 
-      let buttonToFocus: Button | undefined;
-      options.buttons.forEach((descriptor, index) => {
-        const button = store.add(
-          new Button(actions, {
-            ...defaultButtonStyles,
-            secondary: descriptor.isCancel,
-          }),
-        );
-        button.label = descriptor.label;
-        focusTargets.push(button.element);
-        store.add(
-          button.onDidClick(() => {
-            chosenButton = index;
-            api.close();
-          }),
-        );
-        if (index === options.defaultButtonIndex) {
-          buttonToFocus = button;
-        }
-      });
+            let buttonToFocus: Button | undefined;
+            options.buttons.forEach((descriptor, index) => {
+                const button = store.add(
+                    new Button(actions, { ...defaultButtonStyles, secondary: descriptor.isCancel })
+                );
+                button.label = descriptor.label;
+                focusTargets.push(button.element);
+                store.add(
+                    button.onDidClick(() => {
+                        chosenButton = index;
+                        api.close();
+                    })
+                );
+                if (index === options.defaultButtonIndex) {
+                    buttonToFocus = button;
+                }
+            });
 
-      // Move focus into the modal sheet for keyboard / screen reader users.
-      api.setBodyFocusTargets(focusTargets);
-      buttonToFocus?.focus();
+            // Move focus into the modal sheet for keyboard / screen reader users.
+            api.setBodyFocusTargets(focusTargets);
+            buttonToFocus?.focus();
 
-      return store;
-    },
-    { hideDoneButton: true, trapFocus: true },
-  );
+            return store;
+        },
+        { hideDoneButton: true, trapFocus: true }
+    );
 
-  return { button: chosenButton, checkboxChecked };
+    return { button: chosenButton, checkboxChecked };
 }

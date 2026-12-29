@@ -3,10 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-const AGENT_MERGE_MESSAGE_META_KEY = "vscode.chat.agentMerge";
+const AGENT_MERGE_MESSAGE_META_KEY = 'vscode.chat.agentMerge';
 
 interface IHasAgentMergeMessageMeta {
-  readonly _meta?: Record<string, unknown>;
+    readonly _meta?: Record<string, unknown>;
 }
 
 /**
@@ -17,13 +17,11 @@ interface IHasAgentMergeMessageMeta {
  * they share with every other host-generated message, so this marker is what
  * tells them apart.
  */
-export function isAgentMergeMessage(
-  source: IHasAgentMergeMessageMeta,
-): boolean {
-  return source._meta?.[AGENT_MERGE_MESSAGE_META_KEY] === true;
+export function isAgentMergeMessage(source: IHasAgentMergeMessageMeta): boolean {
+    return source._meta?.[AGENT_MERGE_MESSAGE_META_KEY] === true;
 }
 
 /** Serializes the Agent Merge message marker for the open protocol bag. */
 export function toAgentMergeMessageMeta(): Record<string, unknown> {
-  return { [AGENT_MERGE_MESSAGE_META_KEY]: true };
+    return { [AGENT_MERGE_MESSAGE_META_KEY]: true };
 }

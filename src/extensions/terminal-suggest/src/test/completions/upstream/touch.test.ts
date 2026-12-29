@@ -3,52 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { testPaths, type ISuiteSpec } from "../../helpers";
-import touchSpec from "../../../completions/upstream/touch";
+import touchSpec from '../../../completions/upstream/touch';
+import { type ISuiteSpec, testPaths } from '../../helpers';
 
-const allOptions = [
-  "-A <time>",
-  "-a",
-  "-c",
-  "-f",
-  "-h",
-  "-m",
-  "-r <file>",
-  "-t <timestamp>",
-];
-const expectedCompletions = [
-  { label: "touch", description: (touchSpec as Fig.Subcommand).description },
-];
+const allOptions = ['-A <time>', '-a', '-c', '-f', '-h', '-m', '-r <file>', '-t <timestamp>'];
+const expectedCompletions = [{ label: 'touch', description: (touchSpec as Fig.Subcommand).description }];
 
 export const touchTestSuiteSpec: ISuiteSpec = {
-  name: "touch",
-  completionSpecs: touchSpec,
-  availableCommands: "touch",
-  testSpecs: [
-    // Empty input
-    {
-      input: "|",
-      expectedCompletions,
-      expectedResourceRequests: { type: "both", cwd: testPaths.cwd },
-    },
+    name: 'touch',
+    completionSpecs: touchSpec,
+    availableCommands: 'touch',
+    testSpecs: [
+        // Empty input
+        { input: '|', expectedCompletions, expectedResourceRequests: { type: 'both', cwd: testPaths.cwd } },
 
-    // Typing the command
-    {
-      input: "t|",
-      expectedCompletions,
-      expectedResourceRequests: { type: "both", cwd: testPaths.cwd },
-    },
-    {
-      input: "touch|",
-      expectedCompletions,
-      expectedResourceRequests: { type: "both", cwd: testPaths.cwd },
-    },
+        // Typing the command
+        { input: 't|', expectedCompletions, expectedResourceRequests: { type: 'both', cwd: testPaths.cwd } },
+        { input: 'touch|', expectedCompletions, expectedResourceRequests: { type: 'both', cwd: testPaths.cwd } },
 
-    // Basic options
-    {
-      input: "touch |",
-      expectedCompletions: allOptions,
-      expectedResourceRequests: { type: "folders", cwd: testPaths.cwd },
-    },
-  ],
+        // Basic options
+        {
+            input: 'touch |',
+            expectedCompletions: allOptions,
+            expectedResourceRequests: { type: 'folders', cwd: testPaths.cwd }
+        }
+    ]
 };

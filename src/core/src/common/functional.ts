@@ -6,31 +6,35 @@
 /**
  * Given a function, returns a function that is only calling that function once.
  */
-export function createSingleCallFunction<T extends Function>(
-  this: unknown,
-  fn: T,
-  fnDidRunCallback?: () => void,
-): T {
-  const _this = this;
-  let didCall = false;
-  let result: unknown;
+export function createSingleCallFunction<A extends unknown[], R>(
+    this: unknown,
+    fn: (...args: A) => R,
+    fnDidRunCallback?: () => void
+): (...args: A) => R;
+export function createSingleCallFunction(
+    this: unknown,
+    fn: { apply(thisArg: unknown, args: unknown[]): unknown },
+    fnDidRunCallback?: () => void
+): (...args: unknown[]) => unknown;
+export function createSingleCallFunction(
+    this: unknown,
+    fn: { apply(thisArg: unknown, args: unknown[]): unknown },
+    fnDidRunCallback?: () => void
+): (...args: unknown[]) => unknown {
+    let didCall = false;
+    let result: unknown;
 
-  return function () {
-    if (didCall) {
-      return result;
-    }
+    return (...args) => {
+        if (didCall) {
+            return result;
+        }
 
-    didCall = true;
-    if (fnDidRunCallback) {
-      try {
-        result = fn.apply(_this, arguments);
-      } finally {
-        fnDidRunCallback();
-      }
-    } else {
-      result = fn.apply(_this, arguments);
-    }
-
-    return result;
-  } as unknown as T;
+        didCall = true;
+        try {
+            result = fn.apply(this, args);
+            return result;
+        } finally {
+            fnDidRunCallback?.();
+        }
+    };
 }

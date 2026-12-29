@@ -3,70 +3,60 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout, timeout } from "@vswork/core/common/async.js";
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
+import { disposableTimeout, timeout } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { CancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, autorunSelfDisposable, IReader } from '@vswork/core/common/observable.js';
+import { ILogger } from '@vswork/platform/log/common/log.js';
+
+import { ToolDataSource } from '../../chat/common/tools/languageModelToolsService.js';
 import {
-  onUnexpectedError,
-  CancellationError,
-} from "@vswork/core/common/errors.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import {
-  autorun,
-  autorunSelfDisposable,
-  IReader,
-} from "@vswork/core/common/observable.js";
-import { ILogger } from "@vswork/platform/log/common/log.js";
-import { ToolDataSource } from "../../chat/common/tools/languageModelToolsService.js";
-import {
-  IMcpServer,
-  IMcpServerStartOpts,
-  IMcpService,
-  McpConnectionState,
-  McpServerCacheState,
-  McpServerTransportType,
-} from "./mcpTypes.js";
-import { MCP } from "./modelContextProtocol.js";
+    IMcpServer,
+    IMcpServerStartOpts,
+    IMcpService,
+    McpConnectionState,
+    McpServerCacheState,
+    McpServerTransportType
+} from './mcpTypes.js';
+import { MCP } from './modelContextProtocol.js';
 
 /**
  * Waits up to `timeout` for a server passing the filter to be discovered,
  * and then starts it.
  */
-export function startServerByFilter(
-  mcpService: IMcpService,
-  filter: (s: IMcpServer) => boolean,
-  timeout = 5000,
-) {
-  return new Promise<void>((resolve, reject) => {
-    const store = new DisposableStore();
-    store.add(
-      disposableTimeout(() => {
-        store.dispose();
-        reject(new CancellationError());
-      }, timeout),
-    );
-    const observer = autorunSelfDisposable((reader) => {
-      const servers = mcpService.servers.read(reader);
-      const server = servers.find(filter);
+export function startServerByFilter(mcpService: IMcpService, filter: (s: IMcpServer) => boolean, timeout = 5000) {
+    return new Promise<void>((resolve, reject) => {
+        const store = new DisposableStore();
+        store.add(
+            disposableTimeout(() => {
+                store.dispose();
+                reject(new CancellationError());
+            }, timeout)
+        );
+        const observer = autorunSelfDisposable((reader) => {
+            const servers = mcpService.servers.read(reader);
+            const server = servers.find(filter);
 
-      if (server) {
-        server
-          .start({ promptType: "all-untrusted" })
-          .then((state) => {
-            if (state.state === McpConnectionState.Kind.Error) {
-              server.showOutput()?.catch(onUnexpectedError);
+            if (server) {
+                server
+                    .start({ promptType: 'all-untrusted' })
+                    .then((state) => {
+                        if (state.state === McpConnectionState.Kind.Error) {
+                            server.showOutput()?.catch(onUnexpectedError);
+                        }
+                    })
+                    .catch(onUnexpectedError);
+
+                resolve();
+                reader.dispose();
+                store.dispose();
             }
-          })
-          .catch(onUnexpectedError);
-
-        resolve();
-        reader.dispose();
-        store.dispose();
-      }
+        });
+        if (!store.isDisposed) {
+            store.add(observer);
+        }
     });
-    if (!store.isDisposed) {
-      store.add(observer);
-    }
-  });
 }
 
 /**
@@ -74,70 +64,64 @@ export function startServerByFilter(
  * true/false whether this happened successfully.
  */
 export async function startServerAndWaitForLiveTools(
-  server: IMcpServer,
-  opts?: IMcpServerStartOpts,
-  token?: CancellationToken,
+    server: IMcpServer,
+    opts?: IMcpServerStartOpts,
+    token?: CancellationToken
 ): Promise<boolean> {
-  const r = await server.start(opts);
+    const r = await server.start(opts);
 
-  const store = new DisposableStore();
-  const ok = await new Promise<boolean>((resolve) => {
-    if (
-      token?.isCancellationRequested ||
-      r.state === McpConnectionState.Kind.Error ||
-      r.state === McpConnectionState.Kind.Stopped
-    ) {
-      resolve(false);
-      return;
-    }
-
-    if (token) {
-      store.add(
-        token.onCancellationRequested(() => {
-          resolve(false);
-        }),
-      );
-    }
-
-    store.add(
-      autorun((reader) => {
-        const connState = server.connectionState.read(reader).state;
+    const store = new DisposableStore();
+    const ok = await new Promise<boolean>((resolve) => {
         if (
-          connState === McpConnectionState.Kind.Error ||
-          connState === McpConnectionState.Kind.Stopped
+            token?.isCancellationRequested ||
+            r.state === McpConnectionState.Kind.Error ||
+            r.state === McpConnectionState.Kind.Stopped
         ) {
-          resolve(false); // some error, don't block the request
+            resolve(false);
+            return;
         }
 
-        const toolState = server.cacheState.read(reader);
-        if (toolState === McpServerCacheState.Live) {
-          resolve(true); // got tools, all done
+        if (token) {
+            store.add(
+                token.onCancellationRequested(() => {
+                    resolve(false);
+                })
+            );
         }
-      }),
-    );
-  });
-  store.dispose();
 
-  if (ok) {
-    await timeout(0); // let the tools register in the language model contribution
-  }
+        store.add(
+            autorun((reader) => {
+                const connState = server.connectionState.read(reader).state;
+                if (connState === McpConnectionState.Kind.Error || connState === McpConnectionState.Kind.Stopped) {
+                    resolve(false); // some error, don't block the request
+                }
 
-  return ok;
+                const toolState = server.cacheState.read(reader);
+                if (toolState === McpServerCacheState.Live) {
+                    resolve(true); // got tools, all done
+                }
+            })
+        );
+    });
+    store.dispose();
+
+    if (ok) {
+        await timeout(0); // let the tools register in the language model contribution
+    }
+
+    return ok;
 }
 
-export function mcpServerToSourceData(
-  server: IMcpServer,
-  reader?: IReader,
-): ToolDataSource {
-  const metadata = server.serverMetadata.read(reader);
-  return {
-    type: "mcp",
-    serverLabel: metadata?.serverName,
-    instructions: metadata?.serverInstructions,
-    label: server.definition.label,
-    collectionId: server.collection.id,
-    definitionId: server.definition.id,
-  };
+export function mcpServerToSourceData(server: IMcpServer, reader?: IReader): ToolDataSource {
+    const metadata = server.serverMetadata.read(reader);
+    return {
+        type: 'mcp',
+        serverLabel: metadata?.serverName,
+        instructions: metadata?.serverInstructions,
+        label: server.definition.label,
+        collectionId: server.collection.id,
+        definitionId: server.definition.id
+    };
 }
 
 /**
@@ -147,97 +131,83 @@ export function mcpServerToSourceData(
  * @param server The MCP server instance to validate against, or undefined.
  * @returns True if the resource request is valid for the server, false otherwise.
  */
-export function canLoadMcpNetworkResourceDirectly(
-  resource: URL,
-  server: IMcpServer | undefined,
-) {
-  let isResourceRequestValid = false;
-  if (resource.protocol === "http:") {
-    const launch = server?.connection.get()?.launchDefinition;
-    if (
-      launch &&
-      launch.type === McpServerTransportType.HTTP &&
-      launch.uri.authority.toLowerCase() === resource.host.toLowerCase()
-    ) {
-      isResourceRequestValid = true;
-    }
-  } else if (resource.protocol === "https:") {
-    isResourceRequestValid = true;
-  }
-  return isResourceRequestValid;
-}
-
-export function isTaskResult(
-  obj: MCP.Result | MCP.CreateTaskResult,
-): obj is MCP.CreateTaskResult {
-  return (obj as MCP.CreateTaskResult).task !== undefined;
-}
-
-export function findMcpServer(
-  mcpService: IMcpService,
-  filter: (s: IMcpServer) => boolean,
-  token?: CancellationToken,
-) {
-  return new Promise<IMcpServer | undefined>((resolve) => {
-    autorunSelfDisposable((reader) => {
-      if (token) {
-        if (token.isCancellationRequested) {
-          reader.dispose();
-          resolve(undefined);
-          return;
+export function canLoadMcpNetworkResourceDirectly(resource: URL, server: IMcpServer | undefined) {
+    let isResourceRequestValid = false;
+    if (resource.protocol === 'http:') {
+        const launch = server?.connection.get()?.launchDefinition;
+        if (
+            launch &&
+            launch.type === McpServerTransportType.HTTP &&
+            launch.uri.authority.toLowerCase() === resource.host.toLowerCase()
+        ) {
+            isResourceRequestValid = true;
         }
-
-        reader.store.add(
-          token.onCancellationRequested(() => {
-            reader.dispose();
-            resolve(undefined);
-          }),
-        );
-      }
-
-      const servers = mcpService.servers.read(reader);
-      const server = servers.find(filter);
-      if (server) {
-        resolve(server);
-        reader.dispose();
-      }
-    });
-  });
+    } else if (resource.protocol === 'https:') {
+        isResourceRequestValid = true;
+    }
+    return isResourceRequestValid;
 }
 
-export function translateMcpLogMessage(
-  logger: ILogger,
-  params: MCP.LoggingMessageNotificationParams,
-  prefix = "",
-) {
-  let contents =
-    typeof params.data === "string" ? params.data : JSON.stringify(params.data);
-  if (params.logger) {
-    contents = `${params.logger}: ${contents}`;
-  }
-  if (prefix) {
-    contents = `${prefix} ${contents}`;
-  }
+export function isTaskResult(obj: MCP.Result | MCP.CreateTaskResult): obj is MCP.CreateTaskResult {
+    return (obj as MCP.CreateTaskResult).task !== undefined;
+}
 
-  switch (params?.level) {
-    case "debug":
-      logger.debug(contents);
-      break;
-    case "info":
-    case "notice":
-      logger.info(contents);
-      break;
-    case "warning":
-      logger.warn(contents);
-      break;
-    case "error":
-    case "critical":
-    case "alert":
-    case "emergency":
-      logger.error(contents);
-      break;
-    default:
-      logger.info(contents);
-      break;
-  }
+export function findMcpServer(mcpService: IMcpService, filter: (s: IMcpServer) => boolean, token?: CancellationToken) {
+    return new Promise<IMcpServer | undefined>((resolve) => {
+        autorunSelfDisposable((reader) => {
+            if (token) {
+                if (token.isCancellationRequested) {
+                    reader.dispose();
+                    resolve(undefined);
+                    return;
+                }
+
+                reader.store.add(
+                    token.onCancellationRequested(() => {
+                        reader.dispose();
+                        resolve(undefined);
+                    })
+                );
+            }
+
+            const servers = mcpService.servers.read(reader);
+            const server = servers.find(filter);
+            if (server) {
+                resolve(server);
+                reader.dispose();
+            }
+        });
+    });
+}
+
+export function translateMcpLogMessage(logger: ILogger, params: MCP.LoggingMessageNotificationParams, prefix = '') {
+    let contents = typeof params.data === 'string' ? params.data : JSON.stringify(params.data);
+    if (params.logger) {
+        contents = `${params.logger}: ${contents}`;
+    }
+    if (prefix) {
+        contents = `${prefix} ${contents}`;
+    }
+
+    switch (params?.level) {
+        case 'debug':
+            logger.debug(contents);
+            break;
+        case 'info':
+        case 'notice':
+            logger.info(contents);
+            break;
+        case 'warning':
+            logger.warn(contents);
+            break;
+        case 'error':
+        case 'critical':
+        case 'alert':
+        case 'emergency':
+            logger.error(contents);
+            break;
+        default:
+            logger.info(contents);
+            break;
+    }
 }

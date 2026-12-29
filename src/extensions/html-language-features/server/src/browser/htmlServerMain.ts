@@ -4,12 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  createConnection,
-  BrowserMessageReader,
-  BrowserMessageWriter,
-  Disposable,
-} from "vscode-languageserver/browser";
-import { RuntimeEnvironment, startServer } from "../htmlServer.js";
+    BrowserMessageReader,
+    BrowserMessageWriter,
+    createConnection,
+    Disposable
+} from 'vscode-languageserver/browser';
+
+import { RuntimeEnvironment, startServer } from '../htmlServer.js';
 
 const messageReader = new BrowserMessageReader(self);
 const messageWriter = new BrowserMessageWriter(self);
@@ -20,23 +21,16 @@ console.log = connection.console.log.bind(connection.console);
 console.error = connection.console.error.bind(connection.console);
 
 const runtime: RuntimeEnvironment = {
-  timer: {
-    setImmediate(
-      callback: (...args: any[]) => void,
-      ...args: any[]
-    ): Disposable {
-      const handle = setTimeout(callback, 0, ...args);
-      return { dispose: () => clearTimeout(handle) };
-    },
-    setTimeout(
-      callback: (...args: any[]) => void,
-      ms: number,
-      ...args: any[]
-    ): Disposable {
-      const handle = setTimeout(callback, ms, ...args);
-      return { dispose: () => clearTimeout(handle) };
-    },
-  },
+    timer: {
+        setImmediate(callback: () => void): Disposable {
+            const handle = setTimeout(callback, 0);
+            return { dispose: () => clearTimeout(handle) };
+        },
+        setTimeout(callback: () => void, ms: number): Disposable {
+            const handle = setTimeout(callback, ms);
+            return { dispose: () => clearTimeout(handle) };
+        }
+    }
 };
 
 startServer(connection, runtime);

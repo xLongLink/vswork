@@ -18,147 +18,129 @@
  *   bun generate.mts 01-chat-response   # compile matching scenario(s)
  */
 
-import fs from "node:fs";
-import path from "node:path";
+import fs from 'node:fs';
+import path from 'node:path';
+
 import {
-  APP_ROOT,
-  withBrowser,
-  discoverScenarios,
-  runPlaywrightCli,
-  resolveSemanticCommand,
-  getSnapshot,
-  commandsPathForScenario,
-} from "./common.mts";
+    APP_ROOT,
+    commandsPathForScenario,
+    discoverScenarios,
+    getSnapshot,
+    resolveSemanticCommand,
+    runPlaywrightCli,
+    withBrowser
+} from './common.mts';
 
 const SYSTEM_PROMPT = [
-  "You are a test automation assistant. Given a snapshot of a web page's",
-  "accessibility tree and a test step written in natural language, output the",
-  "exact semantic commands needed to execute that step.",
-  "",
-  "Rules:",
-  "- Output ONLY the commands, one per line. No explanation, no markdown.",
-  "- Use SEMANTIC selectors with role and label, NOT element refs.",
-  "  Examples:",
-  '    click button "Send"',
-  '    click textbox "Chat input"',
-  '    click listitem "Today sessions section"',
-  '    click tab "Changes - 3 files changed"',
-  '    click treeitem "build.ts"',
-  '- The format is: <action> <role> "<label>"',
-  '- For typing text, use: type "the text here"',
-  "- For pressing keys, use: press Enter (or other key name)",
-  "- For assertions that something is visible, output: # ASSERT_VISIBLE: the text to check for",
-  "- For assertions that a button is disabled, output: # ASSERT_DISABLED: the button label",
-  "- For assertions that a button is enabled, output: # ASSERT_ENABLED: the button label",
-  "- Icon characters (like codicons from the Unicode Private Use Area) appear in labels.",
-  "  Strip them from your selectors — match by readable text only.",
-  "- For labels with leading/trailing whitespace or icon chars, use only the readable text portion.",
-  '- NEVER use element refs like e43, e155, etc. Always use role "label" selectors.',
-  "- NEVER include dates, times, or timestamps in selectors — they change between runs.",
-  "  Use only the stable portion of the label. For example, instead of:",
-  '    click listitem "Background session explain the code (Completed), created 3/5/2026, 8:48:50 PM"',
-  "  Use:",
-  '    click listitem "explain the code"',
-].join("\n");
+    "You are a test automation assistant. Given a snapshot of a web page's",
+    'accessibility tree and a test step written in natural language, output the',
+    'exact semantic commands needed to execute that step.',
+    '',
+    'Rules:',
+    '- Output ONLY the commands, one per line. No explanation, no markdown.',
+    '- Use SEMANTIC selectors with role and label, NOT element refs.',
+    '  Examples:',
+    '    click button "Send"',
+    '    click textbox "Chat input"',
+    '    click listitem "Today sessions section"',
+    '    click tab "Changes - 3 files changed"',
+    '    click treeitem "build.ts"',
+    '- The format is: <action> <role> "<label>"',
+    '- For typing text, use: type "the text here"',
+    '- For pressing keys, use: press Enter (or other key name)',
+    '- For assertions that something is visible, output: # ASSERT_VISIBLE: the text to check for',
+    '- For assertions that a button is disabled, output: # ASSERT_DISABLED: the button label',
+    '- For assertions that a button is enabled, output: # ASSERT_ENABLED: the button label',
+    '- Icon characters (like codicons from the Unicode Private Use Area) appear in labels.',
+    '  Strip them from your selectors — match by readable text only.',
+    '- For labels with leading/trailing whitespace or icon chars, use only the readable text portion.',
+    '- NEVER use element refs like e43, e155, etc. Always use role "label" selectors.',
+    '- NEVER include dates, times, or timestamps in selectors — they change between runs.',
+    '  Use only the stable portion of the label. For example, instead of:',
+    '    click listitem "Background session explain the code (Completed), created 3/5/2026, 8:48:50 PM"',
+    '  Use:',
+    '    click listitem "explain the code"'
+].join('\n');
 
 // ---------------------------------------------------------------------------
 // Ask Copilot CLI to translate a step
 // ---------------------------------------------------------------------------
 
 function askCopilot(step: string, snapshot: string) {
-  const prompt = `Snapshot:\n\`\`\`\n${snapshot}\n\`\`\`\n\nStep: ${step}\n\nOutput the semantic commands:`;
+    const prompt = `Snapshot:\n\`\`\`\n${snapshot}\n\`\`\`\n\nStep: ${step}\n\nOutput the semantic commands:`;
 
-  const result = Bun.spawnSync(
-    [
-      "copilot",
-      "-p",
-      `${SYSTEM_PROMPT}\n\n${prompt}`,
-      "--model",
-      "claude-sonnet-4.6",
-    ],
-    {
-      cwd: APP_ROOT,
-      stdio: ["ignore", "pipe", "pipe"],
-      timeout: 60_000,
-    },
-  );
+    const result = Bun.spawnSync(['copilot', '-p', `${SYSTEM_PROMPT}\n\n${prompt}`, '--model', 'claude-sonnet-4.6'], {
+        cwd: APP_ROOT,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 60_000
+    });
 
-  const stdout = result.stdout.toString().trim();
-  const stderr = result.stderr.toString().trim();
+    const stdout = result.stdout.toString().trim();
+    const stderr = result.stderr.toString().trim();
 
-  if (!result.success) {
-    throw new Error(`Copilot CLI failed: ${stderr || stdout}`);
-  }
+    if (!result.success) {
+        throw new Error(`Copilot CLI failed: ${stderr || stdout}`);
+    }
 
-  return stdout
-    .split("\n")
-    .map((l) => l.trim())
-    .filter((l) => l.length > 0);
+    return stdout
+        .split('\n')
+        .map((l) => l.trim())
+        .filter((l) => l.length > 0);
 }
 
 // ---------------------------------------------------------------------------
 // Compile a single scenario
 // ---------------------------------------------------------------------------
 
-function compileScenario(
-  scenario: ReturnType<typeof discoverScenarios>[number],
-) {
-  console.log(`\n▶ Compiling: ${scenario.name}`);
+function compileScenario(scenario: ReturnType<typeof discoverScenarios>[number]) {
+    console.log(`\n▶ Compiling: ${scenario.name}`);
 
-  const compiledSteps = [];
-  for (const [i, step] of scenario.steps.entries()) {
-    console.log(`  step ${i + 1}: ${step}`);
+    const compiledSteps = [];
+    for (const [i, step] of scenario.steps.entries()) {
+        console.log(`  step ${i + 1}: ${step}`);
 
-    const snapshot = getSnapshot();
-    if (!snapshot.stdout) {
-      console.error(`    ⚠ Could not get snapshot, skipping step`);
-      compiledSteps.push({
-        description: step,
-        commands: [],
-        error: "Failed to get snapshot",
-      });
-      continue;
+        const snapshot = getSnapshot();
+        if (!snapshot.stdout) {
+            console.error(`    ⚠ Could not get snapshot, skipping step`);
+            compiledSteps.push({ description: step, commands: [], error: 'Failed to get snapshot' });
+            continue;
+        }
+
+        try {
+            const commands = askCopilot(step, snapshot.stdout);
+            console.log(`    → ${commands.join(' ; ')}`);
+
+            compiledSteps.push({ description: step, commands });
+
+            // Execute the commands to advance the UI state for the next step
+            // Resolve semantic selectors to refs using the current snapshot
+            for (const cmd of commands) {
+                if (cmd.startsWith('#')) {
+                    continue;
+                }
+                const resolved = resolveSemanticCommand(cmd, snapshot.stdout);
+                if (!resolved) {
+                    console.error(`    ⚠ Could not resolve: ${cmd}`);
+                    continue;
+                }
+                if (resolved !== cmd) {
+                    console.log(`      [resolve] ${cmd} → ${resolved}`);
+                }
+                const result = runPlaywrightCli(resolved);
+                if (!result.ok) {
+                    console.error(`    ⚠ Command failed: ${resolved} — ${result.stderr}`);
+                }
+            }
+
+            Bun.sleepSync(1000);
+        } catch (err) {
+            const message = err instanceof Error ? err.message : String(err);
+            console.error(`    ✗ ${message}`);
+            compiledSteps.push({ description: step, commands: [], error: message });
+        }
     }
 
-    try {
-      const commands = askCopilot(step, snapshot.stdout);
-      console.log(`    → ${commands.join(" ; ")}`);
-
-      compiledSteps.push({ description: step, commands });
-
-      // Execute the commands to advance the UI state for the next step
-      // Resolve semantic selectors to refs using the current snapshot
-      for (const cmd of commands) {
-        if (cmd.startsWith("#")) {
-          continue;
-        }
-        const resolved = resolveSemanticCommand(cmd, snapshot.stdout);
-        if (!resolved) {
-          console.error(`    ⚠ Could not resolve: ${cmd}`);
-          continue;
-        }
-        if (resolved !== cmd) {
-          console.log(`      [resolve] ${cmd} → ${resolved}`);
-        }
-        const result = runPlaywrightCli(resolved);
-        if (!result.ok) {
-          console.error(`    ⚠ Command failed: ${resolved} — ${result.stderr}`);
-        }
-      }
-
-      Bun.sleepSync(1000);
-    } catch (err) {
-      const message = err instanceof Error ? err.message : String(err);
-      console.error(`    ✗ ${message}`);
-      compiledSteps.push({ description: step, commands: [], error: message });
-    }
-  }
-
-  return {
-    scenario: scenario.name,
-    generatedAt: new Date().toISOString(),
-    steps: compiledSteps,
-  };
+    return { scenario: scenario.name, generatedAt: new Date().toISOString(), steps: compiledSteps };
 }
 
 // ---------------------------------------------------------------------------
@@ -166,35 +148,31 @@ function compileScenario(
 // ---------------------------------------------------------------------------
 
 async function main() {
-  const filter = process.argv[2] || "";
-  let scenarios = discoverScenarios();
+    const filter = process.argv[2] || '';
+    let scenarios = discoverScenarios();
 
-  if (filter) {
-    scenarios = scenarios.filter(
-      (s) =>
-        s.filePath.includes(filter) ||
-        s.name.toLowerCase().includes(filter.toLowerCase()),
-    );
-  }
+    if (filter) {
+        scenarios = scenarios.filter(
+            (s) => s.filePath.includes(filter) || s.name.toLowerCase().includes(filter.toLowerCase())
+        );
+    }
 
-  if (scenarios.length === 0) {
-    console.error(
-      "No scenarios found" + (filter ? ` matching "${filter}"` : ""),
-    );
-    process.exit(1);
-  }
+    if (scenarios.length === 0) {
+        console.error('No scenarios found' + (filter ? ` matching "${filter}"` : ''));
+        process.exit(1);
+    }
 
-  console.log(`Found ${scenarios.length} scenario(s) to compile`);
+    console.log(`Found ${scenarios.length} scenario(s) to compile`);
 
-  for await (const scenario of withBrowser(scenarios)) {
-    const compiled = compileScenario(scenario);
-    const outPath = commandsPathForScenario(scenario.filePath);
-    fs.mkdirSync(path.dirname(outPath), { recursive: true });
-    fs.writeFileSync(outPath, JSON.stringify(compiled, null, "\t") + "\n");
-    console.log(`  ✓ Saved: ${outPath}`);
-  }
+    for await (const scenario of withBrowser(scenarios)) {
+        const compiled = compileScenario(scenario);
+        const outPath = commandsPathForScenario(scenario.filePath);
+        fs.mkdirSync(path.dirname(outPath), { recursive: true });
+        fs.writeFileSync(outPath, JSON.stringify(compiled, null, '\t') + '\n');
+        console.log(`  ✓ Saved: ${outPath}`);
+    }
 
-  console.log("\nDone.");
+    console.log('\nDone.');
 }
 
 await main();

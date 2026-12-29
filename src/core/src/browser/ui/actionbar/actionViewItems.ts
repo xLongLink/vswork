@@ -3,614 +3,566 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "../../../common/errors.js";
-import { isFirefox } from "../../browser.js";
-import { DataTransfers } from "../../dnd.js";
 import {
-  addDisposableListener,
-  EventHelper,
-  EventLike,
-  EventType,
-} from "../../dom.js";
-import { EventType as TouchEventType, Gesture } from "../../touch.js";
-import { IActionViewItem } from "./actionbar.js";
-import { IContextViewProvider } from "../contextview/contextview.js";
-import { getDefaultHoverDelegate } from "../hover/hoverDelegateFactory.js";
-import { IHoverDelegate } from "../hover/hoverDelegate.js";
-import {
-  ISelectBoxOptions,
-  ISelectBoxStyles,
-  ISelectOptionItem,
-  SelectBox,
-} from "../selectBox/selectBox.js";
-import { IToggleStyles } from "../toggle/toggle.js";
-import {
-  Action,
-  ActionRunner,
-  getActionForAltMode,
-  IAction,
-  IActionChangeEvent,
-  IActionRunner,
-  Separator,
-} from "../../../common/actions.js";
-import { Disposable } from "../../../common/lifecycle.js";
-import * as platform from "../../../common/platform.js";
-import * as types from "../../../common/types.js";
-import "./actionbar.css";
-import * as nls from "../../../nls.js";
-import type {
-  IManagedHover,
-  IManagedHoverContent,
-  IManagedHoverOptions,
-} from "../hover/hover.js";
-import { getBaseLayerHoverDelegate } from "../hover/hoverDelegate2.js";
+    Action,
+    ActionRunner,
+    getActionForAltMode,
+    IAction,
+    IActionChangeEvent,
+    IActionRunner,
+    Separator
+} from '../../../common/actions.js';
+import { onUnexpectedError } from '../../../common/errors.js';
+import { Disposable } from '../../../common/lifecycle.js';
+import * as platform from '../../../common/platform.js';
+import * as types from '../../../common/types.js';
+import { isFirefox } from '../../browser.js';
+import { DataTransfers } from '../../dnd.js';
+import { addDisposableListener, EventHelper, EventLike, EventType } from '../../dom.js';
+import { EventType as TouchEventType, Gesture } from '../../touch.js';
+import { IContextViewProvider } from '../contextview/contextview.js';
+import { IHoverDelegate } from '../hover/hoverDelegate.js';
+import { getDefaultHoverDelegate } from '../hover/hoverDelegateFactory.js';
+import { ISelectBoxOptions, ISelectBoxStyles, ISelectOptionItem, SelectBox } from '../selectBox/selectBox.js';
+import { IToggleStyles } from '../toggle/toggle.js';
+import { IActionViewItem } from './actionbar.js';
+import './actionbar.css';
+import * as nls from '../../../nls.js';
+import type { IManagedHover, IManagedHoverContent, IManagedHoverOptions } from '../hover/hover.js';
+import { getBaseLayerHoverDelegate } from '../hover/hoverDelegate2.js';
 
 export interface IBaseActionViewItemOptions {
-  readonly draggable?: boolean;
-  readonly isMenu?: boolean;
-  readonly isTabList?: boolean;
-  readonly useEventAsContext?: boolean;
-  readonly hoverDelegate?: IHoverDelegate;
+    readonly draggable?: boolean;
+    readonly isMenu?: boolean;
+    readonly isTabList?: boolean;
+    readonly useEventAsContext?: boolean;
+    readonly hoverDelegate?: IHoverDelegate;
 }
 
 export class BaseActionViewItem extends Disposable implements IActionViewItem {
-  element: HTMLElement | undefined;
+    element: HTMLElement | undefined;
 
-  _context: unknown;
-  readonly _action: IAction;
+    _context: unknown;
+    readonly _action: IAction;
 
-  private customHover?: IManagedHover;
+    private customHover?: IManagedHover;
 
-  get action() {
-    return this._action;
-  }
-
-  private _actionRunner: IActionRunner | undefined;
-
-  constructor(
-    context: unknown,
-    action: IAction,
-    protected readonly options: IBaseActionViewItemOptions = {},
-  ) {
-    super();
-
-    this._context = context || this;
-    this._action = action;
-
-    if (action instanceof Action) {
-      this._register(
-        action.onDidChange((event) => {
-          if (!this.element) {
-            // we have not been rendered yet, so there
-            // is no point in updating the UI
-            return;
-          }
-
-          this.handleActionChangeEvent(event);
-        }),
-      );
-    }
-  }
-
-  private handleActionChangeEvent(event: IActionChangeEvent): void {
-    if (event.enabled !== undefined) {
-      this.updateEnabled();
+    get action() {
+        return this._action;
     }
 
-    if (event.checked !== undefined) {
-      this.updateChecked();
+    private _actionRunner: IActionRunner | undefined;
+
+    constructor(
+        context: unknown,
+        action: IAction,
+        protected readonly options: IBaseActionViewItemOptions = {}
+    ) {
+        super();
+
+        this._context = context || this;
+        this._action = action;
+
+        if (action instanceof Action) {
+            this._register(
+                action.onDidChange((event) => {
+                    if (!this.element) {
+                        // we have not been rendered yet, so there
+                        // is no point in updating the UI
+                        return;
+                    }
+
+                    this.handleActionChangeEvent(event);
+                })
+            );
+        }
     }
 
-    if (event.class !== undefined) {
-      this.updateClass();
+    private handleActionChangeEvent(event: IActionChangeEvent): void {
+        if (event.enabled !== undefined) {
+            this.updateEnabled();
+        }
+
+        if (event.checked !== undefined) {
+            this.updateChecked();
+        }
+
+        if (event.class !== undefined) {
+            this.updateClass();
+        }
+
+        if (event.label !== undefined) {
+            this.updateLabel();
+            this.updateTooltip();
+        }
+
+        if (event.tooltip !== undefined) {
+            this.updateTooltip();
+        }
     }
 
-    if (event.label !== undefined) {
-      this.updateLabel();
-      this.updateTooltip();
+    get actionRunner(): IActionRunner {
+        if (!this._actionRunner) {
+            this._actionRunner = this._register(new ActionRunner());
+        }
+
+        return this._actionRunner;
     }
 
-    if (event.tooltip !== undefined) {
-      this.updateTooltip();
-    }
-  }
-
-  get actionRunner(): IActionRunner {
-    if (!this._actionRunner) {
-      this._actionRunner = this._register(new ActionRunner());
+    set actionRunner(actionRunner: IActionRunner) {
+        this._actionRunner = actionRunner;
     }
 
-    return this._actionRunner;
-  }
+    isEnabled(): boolean {
+        return this._action.enabled;
+    }
 
-  set actionRunner(actionRunner: IActionRunner) {
-    this._actionRunner = actionRunner;
-  }
+    setActionContext(newContext: unknown): void {
+        this._context = newContext;
+    }
 
-  isEnabled(): boolean {
-    return this._action.enabled;
-  }
+    render(container: HTMLElement): void {
+        const element = (this.element = container);
+        this._register(Gesture.addTarget(container));
 
-  setActionContext(newContext: unknown): void {
-    this._context = newContext;
-  }
+        const enableDragging = this.options && this.options.draggable;
+        if (enableDragging) {
+            container.draggable = true;
 
-  render(container: HTMLElement): void {
-    const element = (this.element = container);
-    this._register(Gesture.addTarget(container));
+            if (isFirefox) {
+                // Firefox: requires to set a text data transfer to get going
+                this._register(
+                    addDisposableListener(container, EventType.DRAG_START, (e) =>
+                        e.dataTransfer?.setData(DataTransfers.TEXT, this._action.label)
+                    )
+                );
+            }
+        }
 
-    const enableDragging = this.options && this.options.draggable;
-    if (enableDragging) {
-      container.draggable = true;
-
-      if (isFirefox) {
-        // Firefox: requires to set a text data transfer to get going
         this._register(
-          addDisposableListener(container, EventType.DRAG_START, (e) =>
-            e.dataTransfer?.setData(DataTransfers.TEXT, this._action.label),
-          ),
+            addDisposableListener(element, TouchEventType.Tap, (e) => {
+                Promise.resolve(this.onClick(e, true)).catch(onUnexpectedError);
+            })
+        ); // Preserve focus on tap #125470
+
+        this._register(
+            addDisposableListener(element, EventType.MOUSE_DOWN, (e) => {
+                if (!enableDragging) {
+                    EventHelper.stop(e, true); // do not run when dragging is on because that would disable it
+                }
+
+                if (this._action.enabled && e.button === 0) {
+                    element.classList.add('active');
+                }
+            })
         );
-      }
-    }
 
-    this._register(
-      addDisposableListener(element, TouchEventType.Tap, (e) => {
-        Promise.resolve(this.onClick(e, true)).catch(onUnexpectedError);
-      }),
-    ); // Preserve focus on tap #125470
-
-    this._register(
-      addDisposableListener(element, EventType.MOUSE_DOWN, (e) => {
-        if (!enableDragging) {
-          EventHelper.stop(e, true); // do not run when dragging is on because that would disable it
+        if (platform.isMacintosh) {
+            // macOS: allow to trigger the button when holding Ctrl+key and pressing the
+            // main mouse button. This is for scenarios where e.g. some interaction forces
+            // the Ctrl+key to be pressed and hold but the user still wants to interact
+            // with the actions (for example quick access in quick navigation mode).
+            this._register(
+                addDisposableListener(element, EventType.CONTEXT_MENU, (e) => {
+                    if (e.button === 0 && e.ctrlKey === true) {
+                        Promise.resolve(this.onClick(e)).catch(onUnexpectedError);
+                    }
+                })
+            );
         }
 
-        if (this._action.enabled && e.button === 0) {
-          element.classList.add("active");
+        this._register(
+            addDisposableListener(element, EventType.CLICK, (e) => {
+                EventHelper.stop(e, true);
+
+                // menus do not use the click event
+                if (!(this.options && this.options.isMenu)) {
+                    Promise.resolve(this.onClick(e)).catch(onUnexpectedError);
+                }
+            })
+        );
+
+        this._register(
+            addDisposableListener(element, EventType.DBLCLICK, (e) => {
+                EventHelper.stop(e, true);
+            })
+        );
+
+        [EventType.MOUSE_UP, EventType.MOUSE_OUT].forEach((event) => {
+            this._register(
+                addDisposableListener(element, event, (e) => {
+                    EventHelper.stop(e);
+                    element.classList.remove('active');
+                })
+            );
+        });
+    }
+
+    onClick(event: EventLike, preserveFocus = false): void | Promise<void> {
+        EventHelper.stop(event, true);
+
+        const context = types.isUndefinedOrNull(this._context)
+            ? this.options?.useEventAsContext
+                ? event
+                : { preserveFocus }
+            : this._context;
+        this.actionRunner.run(this.getActionToRun(event), context);
+    }
+
+    getActionToRun(event: EventLike & { readonly altKey?: boolean; readonly shiftKey?: boolean }): IAction {
+        return this.options?.isMenu ? getActionForAltMode(this._action, event) : this._action;
+    }
+
+    // Only set the tabIndex on the element once it is about to get focused
+    // That way this element wont be a tab stop when it is not needed #106441
+    focus(): void {
+        if (this.element) {
+            this.element.tabIndex = 0;
+            this.element.focus();
+            this.element.classList.add('focused');
         }
-      }),
-    );
-
-    if (platform.isMacintosh) {
-      // macOS: allow to trigger the button when holding Ctrl+key and pressing the
-      // main mouse button. This is for scenarios where e.g. some interaction forces
-      // the Ctrl+key to be pressed and hold but the user still wants to interact
-      // with the actions (for example quick access in quick navigation mode).
-      this._register(
-        addDisposableListener(element, EventType.CONTEXT_MENU, (e) => {
-          if (e.button === 0 && e.ctrlKey === true) {
-            Promise.resolve(this.onClick(e)).catch(onUnexpectedError);
-          }
-        }),
-      );
     }
 
-    this._register(
-      addDisposableListener(element, EventType.CLICK, (e) => {
-        EventHelper.stop(e, true);
+    isFocused(): boolean {
+        return !!this.element?.classList.contains('focused');
+    }
 
-        // menus do not use the click event
-        if (!(this.options && this.options.isMenu)) {
-          Promise.resolve(this.onClick(e)).catch(onUnexpectedError);
+    blur(): void {
+        if (this.element) {
+            this.element.blur();
+            this.element.tabIndex = -1;
+            this.element.classList.remove('focused');
         }
-      }),
-    );
-
-    this._register(
-      addDisposableListener(element, EventType.DBLCLICK, (e) => {
-        EventHelper.stop(e, true);
-      }),
-    );
-
-    [EventType.MOUSE_UP, EventType.MOUSE_OUT].forEach((event) => {
-      this._register(
-        addDisposableListener(element, event, (e) => {
-          EventHelper.stop(e);
-          element.classList.remove("active");
-        }),
-      );
-    });
-  }
-
-  onClick(event: EventLike, preserveFocus = false): void | Promise<void> {
-    EventHelper.stop(event, true);
-
-    const context = types.isUndefinedOrNull(this._context)
-      ? this.options?.useEventAsContext
-        ? event
-        : { preserveFocus }
-      : this._context;
-    this.actionRunner.run(this.getActionToRun(event), context);
-  }
-
-  getActionToRun(
-    event: EventLike & {
-      readonly altKey?: boolean;
-      readonly shiftKey?: boolean;
-    },
-  ): IAction {
-    return this.options?.isMenu
-      ? getActionForAltMode(this._action, event)
-      : this._action;
-  }
-
-  // Only set the tabIndex on the element once it is about to get focused
-  // That way this element wont be a tab stop when it is not needed #106441
-  focus(): void {
-    if (this.element) {
-      this.element.tabIndex = 0;
-      this.element.focus();
-      this.element.classList.add("focused");
     }
-  }
 
-  isFocused(): boolean {
-    return !!this.element?.classList.contains("focused");
-  }
-
-  blur(): void {
-    if (this.element) {
-      this.element.blur();
-      this.element.tabIndex = -1;
-      this.element.classList.remove("focused");
+    setFocusable(focusable: boolean): void {
+        if (this.element) {
+            this.element.tabIndex = focusable ? 0 : -1;
+        }
     }
-  }
 
-  setFocusable(focusable: boolean): void {
-    if (this.element) {
-      this.element.tabIndex = focusable ? 0 : -1;
+    get trapsArrowNavigation(): boolean {
+        return false;
     }
-  }
 
-  get trapsArrowNavigation(): boolean {
-    return false;
-  }
-
-  protected updateEnabled(): void {
-    // implement in subclass
-  }
-
-  protected updateLabel(): void {
-    // implement in subclass
-  }
-
-  protected getClass(): string | undefined {
-    return this.action.class;
-  }
-
-  protected getTooltip(): string | undefined {
-    return this.action.tooltip;
-  }
-
-  protected getHoverContents(): IManagedHoverContent | undefined {
-    return this.getTooltip();
-  }
-
-  protected getHoverOptions(): IManagedHoverOptions | undefined {
-    return undefined;
-  }
-
-  protected updateTooltip(): void {
-    if (!this.element) {
-      return;
+    protected updateEnabled(): void {
+        // implement in subclass
     }
-    const title = this.getHoverContents() ?? "";
-    this.updateAriaLabel();
 
-    if (!this.customHover && title !== "") {
-      const hoverDelegate =
-        this.options.hoverDelegate ?? getDefaultHoverDelegate("element");
-      this.customHover = this._store.add(
-        getBaseLayerHoverDelegate().setupManagedHover(
-          hoverDelegate,
-          this.element,
-          title,
-          this.getHoverOptions(),
-        ),
-      );
-    } else if (this.customHover) {
-      Promise.resolve(
-        this.customHover.update(title, this.getHoverOptions()),
-      ).catch(onUnexpectedError);
+    protected updateLabel(): void {
+        // implement in subclass
     }
-  }
 
-  protected updateAriaLabel(): void {
-    if (this.element) {
-      const title = this.getTooltip() ?? "";
-      this.element.setAttribute("aria-label", title);
+    protected getClass(): string | undefined {
+        return this.action.class;
     }
-  }
 
-  /**
-   * Hides the item's hover if it shows, and cancels one that is about to show.
-   */
-  protected hideHover(): void {
-    this.customHover?.hide();
-  }
-
-  protected updateClass(): void {
-    // implement in subclass
-  }
-
-  protected updateChecked(): void {
-    // implement in subclass
-  }
-
-  override dispose(): void {
-    if (this.element) {
-      this.element.remove();
-      this.element = undefined;
+    protected getTooltip(): string | undefined {
+        return this.action.tooltip;
     }
-    this._context = undefined;
-    super.dispose();
-  }
+
+    protected getHoverContents(): IManagedHoverContent | undefined {
+        return this.getTooltip();
+    }
+
+    protected getHoverOptions(): IManagedHoverOptions | undefined {
+        return undefined;
+    }
+
+    protected updateTooltip(): void {
+        if (!this.element) {
+            return;
+        }
+        const title = this.getHoverContents() ?? '';
+        this.updateAriaLabel();
+
+        if (!this.customHover && title !== '') {
+            const hoverDelegate = this.options.hoverDelegate ?? getDefaultHoverDelegate('element');
+            this.customHover = this._store.add(
+                getBaseLayerHoverDelegate().setupManagedHover(
+                    hoverDelegate,
+                    this.element,
+                    title,
+                    this.getHoverOptions()
+                )
+            );
+        } else if (this.customHover) {
+            Promise.resolve(this.customHover.update(title, this.getHoverOptions())).catch(onUnexpectedError);
+        }
+    }
+
+    protected updateAriaLabel(): void {
+        if (this.element) {
+            const title = this.getTooltip() ?? '';
+            this.element.setAttribute('aria-label', title);
+        }
+    }
+
+    /**
+     * Hides the item's hover if it shows, and cancels one that is about to show.
+     */
+    protected hideHover(): void {
+        this.customHover?.hide();
+    }
+
+    protected updateClass(): void {
+        // implement in subclass
+    }
+
+    protected updateChecked(): void {
+        // implement in subclass
+    }
+
+    override dispose(): void {
+        if (this.element) {
+            this.element.remove();
+            this.element = undefined;
+        }
+        this._context = undefined;
+        super.dispose();
+    }
 }
 
 export interface IActionViewItemOptions extends IBaseActionViewItemOptions {
-  icon?: boolean;
-  label?: boolean;
-  readonly keybinding?: string | null;
-  readonly keybindingNotRenderedWithLabel?: boolean;
-  readonly toggleStyles?: IToggleStyles;
+    icon?: boolean;
+    label?: boolean;
+    readonly keybinding?: string | null;
+    readonly keybindingNotRenderedWithLabel?: boolean;
+    readonly toggleStyles?: IToggleStyles;
 }
 
 export class ActionViewItem extends BaseActionViewItem {
-  protected label: HTMLElement | undefined;
-  protected override readonly options: IActionViewItemOptions;
+    protected label: HTMLElement | undefined;
+    protected override readonly options: IActionViewItemOptions;
 
-  private cssClass?: string;
+    private cssClass?: string;
 
-  constructor(
-    context: unknown,
-    action: IAction,
-    options: IActionViewItemOptions,
-  ) {
-    options = {
-      ...options,
-      icon: options.icon !== undefined ? options.icon : false,
-      label: options.label !== undefined ? options.label : true,
-    };
-    super(context, action, options);
+    constructor(context: unknown, action: IAction, options: IActionViewItemOptions) {
+        options = {
+            ...options,
+            icon: options.icon !== undefined ? options.icon : false,
+            label: options.label !== undefined ? options.label : true
+        };
+        super(context, action, options);
 
-    this.options = options;
-    this.cssClass = "";
-  }
-
-  override render(container: HTMLElement): void {
-    super.render(container);
-    types.assertType(this.element);
-
-    const label = document.createElement("a");
-    label.classList.add("action-label");
-    label.setAttribute("role", this.getDefaultAriaRole());
-
-    this.label = label;
-    this.element.appendChild(label);
-
-    if (
-      this.options.label &&
-      this.options.keybinding &&
-      !this.options.keybindingNotRenderedWithLabel
-    ) {
-      const kbLabel = document.createElement("span");
-      kbLabel.classList.add("keybinding");
-      kbLabel.textContent = this.options.keybinding;
-      this.element.appendChild(kbLabel);
+        this.options = options;
+        this.cssClass = '';
     }
 
-    this.updateClass();
-    this.updateLabel();
-    this.updateTooltip();
-    this.updateEnabled();
-    this.updateChecked();
-  }
+    override render(container: HTMLElement): void {
+        super.render(container);
+        types.assertType(this.element);
 
-  private getDefaultAriaRole(): "presentation" | "menuitem" | "tab" | "button" {
-    if (this._action.id === Separator.ID) {
-      return "presentation"; // A separator is a presentation item
-    } else {
-      if (this.options.isMenu) {
-        return "menuitem";
-      } else if (this.options.isTabList) {
-        return "tab";
-      } else {
-        return "button";
-      }
-    }
-  }
+        const label = document.createElement('a');
+        label.classList.add('action-label');
+        label.setAttribute('role', this.getDefaultAriaRole());
 
-  // Only set the tabIndex on the element once it is about to get focused
-  // That way this element wont be a tab stop when it is not needed #106441
-  override focus(): void {
-    if (this.label) {
-      this.label.tabIndex = 0;
-      this.label.focus();
-    }
-  }
+        this.label = label;
+        this.element.appendChild(label);
 
-  override isFocused(): boolean {
-    return !!this.label && this.label?.tabIndex === 0;
-  }
-
-  override blur(): void {
-    if (this.label) {
-      this.label.tabIndex = -1;
-    }
-  }
-
-  override setFocusable(focusable: boolean): void {
-    if (this.label) {
-      this.label.tabIndex = focusable ? 0 : -1;
-    }
-  }
-
-  protected override updateLabel(): void {
-    // A separator's label is a menu header, which action bars do not render
-    if (this.options.label && this.label && this.action.id !== Separator.ID) {
-      this.label.textContent = this.action.label;
-    }
-  }
-
-  protected override getTooltip() {
-    if (this.action.id === Separator.ID) {
-      return undefined;
-    }
-
-    let title: string | null = null;
-
-    if (this.action.tooltip) {
-      title = this.action.tooltip;
-    } else if (this.action.label) {
-      title = this.action.label;
-      if (this.options.keybinding) {
-        title = nls.localize(
-          { key: "titleLabel", comment: ["action title", "action keybinding"] },
-          "{0} ({1})",
-          title,
-          this.options.keybinding,
-        );
-      }
-    }
-    return title ?? undefined;
-  }
-
-  protected override updateClass(): void {
-    if (this.cssClass && this.label) {
-      this.label.classList.remove(...this.cssClass.split(" "));
-    }
-    if (this.action.id === Separator.ID && this.action.class) {
-      this.label?.classList.add(this.action.class);
-    } else if (this.options.icon) {
-      this.cssClass = this.getClass();
-
-      if (this.label) {
-        this.label.classList.add("codicon");
-        if (this.cssClass) {
-          this.label.classList.add(...this.cssClass.split(" "));
+        if (this.options.label && this.options.keybinding && !this.options.keybindingNotRenderedWithLabel) {
+            const kbLabel = document.createElement('span');
+            kbLabel.classList.add('keybinding');
+            kbLabel.textContent = this.options.keybinding;
+            this.element.appendChild(kbLabel);
         }
-      }
 
-      this.updateEnabled();
-    } else {
-      this.label?.classList.remove("codicon");
+        this.updateClass();
+        this.updateLabel();
+        this.updateTooltip();
+        this.updateEnabled();
+        this.updateChecked();
     }
-  }
 
-  protected override updateEnabled(): void {
-    if (this.action.enabled) {
-      if (this.label) {
-        this.label.removeAttribute("aria-disabled");
-        this.label.classList.remove("disabled");
-      }
-
-      this.element?.classList.remove("disabled");
-    } else {
-      if (this.label) {
-        this.label.setAttribute("aria-disabled", "true");
-        this.label.classList.add("disabled");
-      }
-
-      this.element?.classList.add("disabled");
-    }
-  }
-
-  protected override updateAriaLabel(): void {
-    if (this.label) {
-      const title = this.getTooltip() ?? "";
-      this.label.setAttribute("aria-label", title);
-    }
-  }
-
-  protected override updateChecked(): void {
-    if (this.label) {
-      if (this.action.checked !== undefined) {
-        this.label.classList.toggle("checked", this.action.checked);
-        if (this.options.isTabList) {
-          this.label.setAttribute(
-            "aria-selected",
-            this.action.checked ? "true" : "false",
-          );
+    private getDefaultAriaRole(): 'presentation' | 'menuitem' | 'tab' | 'button' {
+        if (this._action.id === Separator.ID) {
+            return 'presentation'; // A separator is a presentation item
         } else {
-          this.label.setAttribute(
-            "aria-pressed",
-            this.action.checked ? "true" : "false",
-          );
-          this.label.setAttribute("role", "button");
+            if (this.options.isMenu) {
+                return 'menuitem';
+            } else if (this.options.isTabList) {
+                return 'tab';
+            } else {
+                return 'button';
+            }
         }
-      } else {
-        this.label.classList.remove("checked");
-        this.label.removeAttribute(
-          this.options.isTabList ? "aria-selected" : "aria-pressed",
-        );
-        this.label.setAttribute("role", this.getDefaultAriaRole());
-      }
     }
-  }
+
+    // Only set the tabIndex on the element once it is about to get focused
+    // That way this element wont be a tab stop when it is not needed #106441
+    override focus(): void {
+        if (this.label) {
+            this.label.tabIndex = 0;
+            this.label.focus();
+        }
+    }
+
+    override isFocused(): boolean {
+        return !!this.label && this.label?.tabIndex === 0;
+    }
+
+    override blur(): void {
+        if (this.label) {
+            this.label.tabIndex = -1;
+        }
+    }
+
+    override setFocusable(focusable: boolean): void {
+        if (this.label) {
+            this.label.tabIndex = focusable ? 0 : -1;
+        }
+    }
+
+    protected override updateLabel(): void {
+        // A separator's label is a menu header, which action bars do not render
+        if (this.options.label && this.label && this.action.id !== Separator.ID) {
+            this.label.textContent = this.action.label;
+        }
+    }
+
+    protected override getTooltip() {
+        if (this.action.id === Separator.ID) {
+            return undefined;
+        }
+
+        let title: string | null = null;
+
+        if (this.action.tooltip) {
+            title = this.action.tooltip;
+        } else if (this.action.label) {
+            title = this.action.label;
+            if (this.options.keybinding) {
+                title = nls.localize(
+                    { key: 'titleLabel', comment: ['action title', 'action keybinding'] },
+                    '{0} ({1})',
+                    title,
+                    this.options.keybinding
+                );
+            }
+        }
+        return title ?? undefined;
+    }
+
+    protected override updateClass(): void {
+        if (this.cssClass && this.label) {
+            this.label.classList.remove(...this.cssClass.split(' '));
+        }
+        if (this.action.id === Separator.ID && this.action.class) {
+            this.label?.classList.add(this.action.class);
+        } else if (this.options.icon) {
+            this.cssClass = this.getClass();
+
+            if (this.label) {
+                this.label.classList.add('codicon');
+                if (this.cssClass) {
+                    this.label.classList.add(...this.cssClass.split(' '));
+                }
+            }
+
+            this.updateEnabled();
+        } else {
+            this.label?.classList.remove('codicon');
+        }
+    }
+
+    protected override updateEnabled(): void {
+        if (this.action.enabled) {
+            if (this.label) {
+                this.label.removeAttribute('aria-disabled');
+                this.label.classList.remove('disabled');
+            }
+
+            this.element?.classList.remove('disabled');
+        } else {
+            if (this.label) {
+                this.label.setAttribute('aria-disabled', 'true');
+                this.label.classList.add('disabled');
+            }
+
+            this.element?.classList.add('disabled');
+        }
+    }
+
+    protected override updateAriaLabel(): void {
+        if (this.label) {
+            const title = this.getTooltip() ?? '';
+            this.label.setAttribute('aria-label', title);
+        }
+    }
+
+    protected override updateChecked(): void {
+        if (this.label) {
+            if (this.action.checked !== undefined) {
+                this.label.classList.toggle('checked', this.action.checked);
+                if (this.options.isTabList) {
+                    this.label.setAttribute('aria-selected', this.action.checked ? 'true' : 'false');
+                } else {
+                    this.label.setAttribute('aria-pressed', this.action.checked ? 'true' : 'false');
+                    this.label.setAttribute('role', 'button');
+                }
+            } else {
+                this.label.classList.remove('checked');
+                this.label.removeAttribute(this.options.isTabList ? 'aria-selected' : 'aria-pressed');
+                this.label.setAttribute('role', this.getDefaultAriaRole());
+            }
+        }
+    }
 }
 
 export class SelectActionViewItem<T = string> extends BaseActionViewItem {
-  protected selectBox: SelectBox;
+    protected selectBox: SelectBox;
 
-  constructor(
-    ctx: unknown,
-    action: IAction,
-    options: ISelectOptionItem[],
-    selected: number,
-    contextViewProvider: IContextViewProvider,
-    styles: ISelectBoxStyles,
-    selectBoxOptions?: ISelectBoxOptions,
-  ) {
-    super(ctx, action);
+    constructor(
+        ctx: unknown,
+        action: IAction,
+        options: ISelectOptionItem[],
+        selected: number,
+        contextViewProvider: IContextViewProvider,
+        styles: ISelectBoxStyles,
+        selectBoxOptions?: ISelectBoxOptions
+    ) {
+        super(ctx, action);
 
-    this.selectBox = new SelectBox(
-      options,
-      selected,
-      contextViewProvider,
-      styles,
-      selectBoxOptions,
-    );
-    this.selectBox.setFocusable(false);
+        this.selectBox = new SelectBox(options, selected, contextViewProvider, styles, selectBoxOptions);
+        this.selectBox.setFocusable(false);
 
-    this._register(this.selectBox);
-    this.registerListeners();
-  }
+        this._register(this.selectBox);
+        this.registerListeners();
+    }
 
-  setOptions(options: ISelectOptionItem[], selected?: number): void {
-    this.selectBox.setOptions(options, selected);
-  }
+    setOptions(options: ISelectOptionItem[], selected?: number): void {
+        this.selectBox.setOptions(options, selected);
+    }
 
-  select(index: number): void {
-    this.selectBox.select(index);
-  }
+    select(index: number): void {
+        this.selectBox.select(index);
+    }
 
-  private registerListeners(): void {
-    this._register(
-      this.selectBox.onDidSelect((e) => this.runAction(e.selected, e.index)),
-    );
-  }
+    private registerListeners(): void {
+        this._register(this.selectBox.onDidSelect((e) => this.runAction(e.selected, e.index)));
+    }
 
-  protected runAction(option: string, index: number): void {
-    this.actionRunner.run(this._action, this.getActionContext(option, index));
-  }
+    protected runAction(option: string, index: number): void {
+        this.actionRunner.run(this._action, this.getActionContext(option, index));
+    }
 
-  protected getActionContext(option: string, index: number): T | string {
-    return option;
-  }
+    protected getActionContext(option: string, _index: number): T | string {
+        return option;
+    }
 
-  override setFocusable(focusable: boolean): void {
-    this.selectBox.setFocusable(focusable);
-  }
+    override setFocusable(focusable: boolean): void {
+        this.selectBox.setFocusable(focusable);
+    }
 
-  override focus(): void {
-    this.selectBox?.focus();
-  }
+    override focus(): void {
+        this.selectBox?.focus();
+    }
 
-  override blur(): void {
-    this.selectBox?.blur();
-  }
+    override blur(): void {
+        this.selectBox?.blur();
+    }
 
-  override render(container: HTMLElement): void {
-    this.selectBox.render(container);
-  }
+    override render(container: HTMLElement): void {
+        this.selectBox.render(container);
+    }
 }

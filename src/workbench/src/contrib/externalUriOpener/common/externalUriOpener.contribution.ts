@@ -4,26 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  Extensions as ConfigurationExtensions,
-  IConfigurationRegistry,
-} from "@vswork/platform/configuration/common/configurationRegistry.js";
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { Registry } from "@vswork/platform/registry/common/platform.js";
-import { externalUriOpenersConfigurationNode } from "./configuration.js";
-import {
-  ExternalUriOpenerService,
-  IExternalUriOpenerService,
-} from "./externalUriOpenerService.js";
+    Extensions as ConfigurationExtensions,
+    IConfigurationRegistry
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
 
-registerSingleton(
-  IExternalUriOpenerService,
-  ExternalUriOpenerService,
-  InstantiationType.Delayed,
+import { externalUriOpenersConfigurationNode } from './configuration.js';
+import { ExternalUriOpenerService, IExternalUriOpenerService } from './externalUriOpenerService.js';
+
+registerSingleton(IExternalUriOpenerService, ExternalUriOpenerService, InstantiationType.Delayed);
+
+Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration(
+    externalUriOpenersConfigurationNode
 );
-
-Registry.as<IConfigurationRegistry>(
-  ConfigurationExtensions.Configuration,
-).registerConfiguration(externalUriOpenersConfigurationNode);

@@ -3,70 +3,60 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
-import { IStringDictionary } from "@vswork/core/common/collections.js";
-import { Event } from "@vswork/core/common/event.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { Event } from '@vswork/core/common/event.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export const enum ExtensionRecommendationReason {
-  Workspace,
-  File,
-  Executable,
-  WorkspaceConfig,
-  DynamicWorkspace,
-  Experimental,
-  Application,
+    Workspace,
+    File,
+    Executable,
+    WorkspaceConfig,
+    DynamicWorkspace,
+    Experimental,
+    Application
 }
 
 export interface IExtensionRecommendationReason {
-  reasonId: ExtensionRecommendationReason;
-  reasonText: string;
+    reasonId: ExtensionRecommendationReason;
+    reasonText: string;
 }
 
-export const IExtensionRecommendationsService =
-  createDecorator<IExtensionRecommendationsService>(
-    "extensionRecommendationsService",
-  );
+export const IExtensionRecommendationsService = createDecorator<IExtensionRecommendationsService>(
+    'extensionRecommendationsService'
+);
 
 export interface IExtensionRecommendationsService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  readonly onDidChangeRecommendations: Event<void>;
-  getAllRecommendationsWithReason(): IStringDictionary<IExtensionRecommendationReason>;
+    readonly onDidChangeRecommendations: Event<void>;
+    getAllRecommendationsWithReason(): IStringDictionary<IExtensionRecommendationReason>;
 
-  getImportantRecommendations(): Promise<string[]>;
-  getOtherRecommendations(): Promise<string[]>;
-  getFileBasedRecommendations(): string[];
-  getExeBasedRecommendations(
-    exe?: string,
-  ): Promise<{ important: string[]; others: string[] }>;
-  getConfigBasedRecommendations(): Promise<{
-    important: string[];
-    others: string[];
-  }>;
-  getWorkspaceRecommendations(): Promise<Array<string | URI>>;
-  getKeymapRecommendations(): string[];
-  getLanguageRecommendations(): string[];
-  getRemoteRecommendations(): string[];
+    getImportantRecommendations(): Promise<string[]>;
+    getOtherRecommendations(): Promise<string[]>;
+    getFileBasedRecommendations(): string[];
+    getExeBasedRecommendations(exe?: string): Promise<{ important: string[]; others: string[] }>;
+    getConfigBasedRecommendations(): Promise<{ important: string[]; others: string[] }>;
+    getWorkspaceRecommendations(): Promise<Array<string | URI>>;
+    getKeymapRecommendations(): string[];
+    getLanguageRecommendations(): string[];
+    getRemoteRecommendations(): string[];
 }
 
-export type IgnoredRecommendationChangeNotification = {
-  extensionId: string;
-  isRecommended: boolean;
-};
+export type IgnoredRecommendationChangeNotification = { extensionId: string; isRecommended: boolean };
 
-export const IExtensionIgnoredRecommendationsService =
-  createDecorator<IExtensionIgnoredRecommendationsService>(
-    "IExtensionIgnoredRecommendationsService",
-  );
+export const IExtensionIgnoredRecommendationsService = createDecorator<IExtensionIgnoredRecommendationsService>(
+    'IExtensionIgnoredRecommendationsService'
+);
 
 export interface IExtensionIgnoredRecommendationsService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  readonly onDidChangeIgnoredRecommendations: Event<void>;
-  readonly ignoredRecommendations: string[];
+    readonly onDidChangeIgnoredRecommendations: Event<void>;
+    readonly ignoredRecommendations: string[];
 
-  readonly onDidChangeGlobalIgnoredRecommendation: Event<IgnoredRecommendationChangeNotification>;
-  readonly globalIgnoredRecommendations: string[];
-  toggleGlobalIgnoredRecommendation(extensionId: string, ignore: boolean): void;
+    readonly onDidChangeGlobalIgnoredRecommendation: Event<IgnoredRecommendationChangeNotification>;
+    readonly globalIgnoredRecommendations: string[];
+    toggleGlobalIgnoredRecommendation(extensionId: string, ignore: boolean): void;
 }

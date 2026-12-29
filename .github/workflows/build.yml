@@ -19,8 +19,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      full: ${{ github.event_name != 'pull_request' || steps.filter.outputs.full == 'true' }}
-      paths: ${{ steps.filter.outputs.paths || '[]' }}
+      full: ${{ steps.filter.outputs.full }}
+      paths: ${{ steps.filter.outputs.paths }}
+      electron: ${{ steps.filter.outputs.electron }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -44,13 +45,11 @@ jobs:
           }
           JS
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
-        if: github.event_name == 'pull_request'
         with:
           bun-version-file: package.json
       - name: Select changed workspaces and their consumers
-        if: github.event_name == 'pull_request'
         id: filter
-        run: bun build/shared/affected.ts >> "$GITHUB_OUTPUT"
+        run: bun build/shared/affected.ts ${{ github.event_name != 'pull_request' && '--full' || '' }} >> "$GITHUB_OUTPUT"
       - name: Validate GitHub workflows
         run: |
           curl --retry 3 -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
@@ -65,10 +64,25 @@ jobs:
     with:
       tooling: ${{ needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'tooling') }}
 
+  electron:
+    needs: changes
+    if: needs.changes.outputs.electron != ''
+    uses: ./.github/workflows/component.yml
+    with:
+      component: ${{ needs.changes.outputs.electron }}
+      mode: electron
+
+  distributions:
+    needs: changes
+    if: github.event_name != 'pull_request'
+    uses: ./.github/workflows/distributions.yml
+
   core:
     needs: changes
     if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'core')
     uses: ./.github/workflows/core.yml
+    with: &node
+      shared-electron: true
 
   artcraft:
     needs: changes
@@ -79,36 +93,43 @@ jobs:
     needs: changes
     if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'platform')
     uses: ./.github/workflows/platform.yml
+    with: *node
 
   agents:
     needs: changes
     if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'agents')
     uses: ./.github/workflows/agents.yml
+    with: *node
 
   editor:
     needs: changes
     if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'editor')
     uses: ./.github/workflows/editor.yml
+    with: *node
 
   workbench:
     needs: changes
     if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'workbench')
     uses: ./.github/workflows/workbench.yml
+    with: *node
 
   sessions:
     needs: changes
     if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'sessions')
     uses: ./.github/workflows/sessions.yml
+    with: *node
 
   desktop:
     needs: changes
     if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'desktop')
     uses: ./.github/workflows/desktop.yml
+    with: *node
 
   server:
     needs: changes
     if: needs.changes.outputs.full == 'true' || contains(fromJSON(needs.changes.outputs.paths), 'server')
     uses: ./.github/workflows/server.yml
+    with: *node
 
   web:
     needs: changes
@@ -129,7 +150,7 @@ jobs:
 
   checks:
     name: VSWork PR tests
-    needs: [changes, quality, core, platform, agents, artcraft, editor, workbench, sessions, desktop, server, web, extensions, cli]
+    needs: [changes, quality, electron, distributions, core, platform, agents, artcraft, editor, workbench, sessions, desktop, server, web, extensions, cli]
     if: always()
     runs-on: ubuntu-24.04
     steps:

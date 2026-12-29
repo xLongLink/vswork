@@ -3,487 +3,410 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as fs from "fs";
-import electron from "electron";
-import { Emitter, Event } from "@vswork/core/common/event.js";
-import { parse } from "@vswork/core/common/json.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { dirname, join } from "@vswork/core/common/path.js";
-import {
-  basename,
-  extUriBiasedIgnorePathCase,
-  joinPath,
-  originalFSPath,
-} from "@vswork/core/common/resources.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { Promises } from "@vswork/core/node/pfs.js";
-import { localize } from "@vswork/core/nls.js";
-import { IBackupMainService } from "../../backup/electron-main/backup.js";
-import { IDialogMainService } from "../../dialogs/electron-main/dialogMainService.js";
-import { IEnvironmentMainService } from "../../environment/electron-main/environmentMainService.js";
-import { createDecorator } from "../../instantiation/common/instantiation.js";
-import { ILogService } from "../../log/common/log.js";
-import { IUserDataProfilesMainService } from "../../userDataProfile/electron-main/userDataProfile.js";
-import { ICodeWindow } from "../../window/electron-main/window.js";
-import { findWindowOnWorkspaceOrFolder } from "../../windows/electron-main/windowsFinder.js";
-import {
-  isWorkspaceIdentifier,
-  IWorkspaceIdentifier,
-  IResolvedWorkspace,
-  hasWorkspaceFileExtension,
-  UNTITLED_WORKSPACE_NAME,
-  isUntitledWorkspace,
-} from "../../workspace/common/workspace.js";
-import {
-  getStoredWorkspaceFolder,
-  IEnterWorkspaceResult,
-  isStoredWorkspaceFolder,
-  IStoredWorkspace,
-  IStoredWorkspaceFolder,
-  IUntitledWorkspaceInfo,
-  IWorkspaceFolderCreationData,
-  toWorkspaceFolders,
-} from "../common/workspaces.js";
-import { getWorkspaceIdentifier } from "../node/workspaces.js";
+import * as fs from 'fs';
 
-export const IWorkspacesManagementMainService =
-  createDecorator<IWorkspacesManagementMainService>(
-    "workspacesManagementMainService",
-  );
+import { asPromise } from '@vswork/core/common/async.js';
+import { getErrorCode } from '@vswork/core/common/errors.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { parse } from '@vswork/core/common/json.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { dirname, join } from '@vswork/core/common/path.js';
+import { basename, extUriBiasedIgnorePathCase, joinPath, originalFSPath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { Promises } from '@vswork/core/node/pfs.js';
+import electron from 'electron';
+
+import { IBackupMainService } from '../../backup/electron-main/backup.js';
+import { IDialogMainService } from '../../dialogs/electron-main/dialogMainService.js';
+import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';
+import { createDecorator } from '../../instantiation/common/instantiation.js';
+import { ILogService } from '../../log/common/log.js';
+import { IUserDataProfilesMainService } from '../../userDataProfile/electron-main/userDataProfile.js';
+import { ICodeWindow } from '../../window/electron-main/window.js';
+import { findWindowOnWorkspaceOrFolder } from '../../windows/electron-main/windowsFinder.js';
+import {
+    hasWorkspaceFileExtension,
+    IResolvedWorkspace,
+    isUntitledWorkspace,
+    isWorkspaceIdentifier,
+    IWorkspaceIdentifier,
+    UNTITLED_WORKSPACE_NAME
+} from '../../workspace/common/workspace.js';
+import {
+    getStoredWorkspaceFolder,
+    IEnterWorkspaceResult,
+    isStoredWorkspaceFolder,
+    IStoredWorkspace,
+    IStoredWorkspaceFolder,
+    IUntitledWorkspaceInfo,
+    IWorkspaceFolderCreationData,
+    toWorkspaceFolders
+} from '../common/workspaces.js';
+import { getWorkspaceIdentifier } from '../node/workspaces.js';
+
+export const IWorkspacesManagementMainService = createDecorator<IWorkspacesManagementMainService>(
+    'workspacesManagementMainService'
+);
 
 export interface IWorkspaceEnteredEvent {
-  readonly window: ICodeWindow;
-  readonly workspace: IWorkspaceIdentifier;
+    readonly window: ICodeWindow;
+    readonly workspace: IWorkspaceIdentifier;
 }
 
 export interface IWorkspacesManagementMainService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  readonly onDidDeleteUntitledWorkspace: Event<IWorkspaceIdentifier>;
-  readonly onDidEnterWorkspace: Event<IWorkspaceEnteredEvent>;
+    readonly onDidDeleteUntitledWorkspace: Event<IWorkspaceIdentifier>;
+    readonly onDidEnterWorkspace: Event<IWorkspaceEnteredEvent>;
 
-  enterWorkspace(
-    intoWindow: ICodeWindow,
-    openedWindows: ICodeWindow[],
-    path: URI,
-  ): Promise<IEnterWorkspaceResult | undefined>;
+    enterWorkspace(
+        intoWindow: ICodeWindow,
+        openedWindows: ICodeWindow[],
+        path: URI
+    ): Promise<IEnterWorkspaceResult | undefined>;
 
-  createUntitledWorkspace(
-    folders?: IWorkspaceFolderCreationData[],
-    remoteAuthority?: string,
-  ): Promise<IWorkspaceIdentifier>;
+    createUntitledWorkspace(
+        folders?: IWorkspaceFolderCreationData[],
+        remoteAuthority?: string
+    ): Promise<IWorkspaceIdentifier>;
 
-  deleteUntitledWorkspace(workspace: IWorkspaceIdentifier): Promise<void>;
+    deleteUntitledWorkspace(workspace: IWorkspaceIdentifier): Promise<void>;
 
-  getUntitledWorkspaces(): IUntitledWorkspaceInfo[];
-  isUntitledWorkspace(workspace: IWorkspaceIdentifier): boolean;
+    getUntitledWorkspaces(): IUntitledWorkspaceInfo[];
+    isUntitledWorkspace(workspace: IWorkspaceIdentifier): boolean;
 
-  resolveLocalWorkspace(path: URI): Promise<IResolvedWorkspace | undefined>;
+    resolveLocalWorkspace(path: URI): Promise<IResolvedWorkspace | undefined>;
 
-  getWorkspaceIdentifier(workspacePath: URI): Promise<IWorkspaceIdentifier>;
+    getWorkspaceIdentifier(workspacePath: URI): Promise<IWorkspaceIdentifier>;
 }
 
-export class WorkspacesManagementMainService
-  extends Disposable
-  implements IWorkspacesManagementMainService
-{
-  declare readonly _serviceBrand: undefined;
+export class WorkspacesManagementMainService extends Disposable implements IWorkspacesManagementMainService {
+    declare readonly _serviceBrand: undefined;
 
-  private readonly _onDidDeleteUntitledWorkspace = this._register(
-    new Emitter<IWorkspaceIdentifier>(),
-  );
-  readonly onDidDeleteUntitledWorkspace: Event<IWorkspaceIdentifier> =
-    this._onDidDeleteUntitledWorkspace.event;
+    private readonly _onDidDeleteUntitledWorkspace = this._register(new Emitter<IWorkspaceIdentifier>());
+    readonly onDidDeleteUntitledWorkspace: Event<IWorkspaceIdentifier> = this._onDidDeleteUntitledWorkspace.event;
 
-  private readonly _onDidEnterWorkspace = this._register(
-    new Emitter<IWorkspaceEnteredEvent>(),
-  );
-  readonly onDidEnterWorkspace: Event<IWorkspaceEnteredEvent> =
-    this._onDidEnterWorkspace.event;
+    private readonly _onDidEnterWorkspace = this._register(new Emitter<IWorkspaceEnteredEvent>());
+    readonly onDidEnterWorkspace: Event<IWorkspaceEnteredEvent> = this._onDidEnterWorkspace.event;
 
-  private readonly untitledWorkspacesHome: URI; // local URI that contains all untitled workspaces
+    private readonly untitledWorkspacesHome: URI; // local URI that contains all untitled workspaces
 
-  private untitledWorkspaces: IUntitledWorkspaceInfo[] = [];
+    private untitledWorkspaces: IUntitledWorkspaceInfo[] = [];
 
-  constructor(
-    @IEnvironmentMainService
-    private readonly environmentMainService: IEnvironmentMainService,
-    @ILogService private readonly logService: ILogService,
-    @IUserDataProfilesMainService
-    private readonly userDataProfilesMainService: IUserDataProfilesMainService,
-    @IBackupMainService private readonly backupMainService: IBackupMainService,
-    @IDialogMainService private readonly dialogMainService: IDialogMainService,
-  ) {
-    super();
+    constructor(
+        @IEnvironmentMainService
+        private readonly environmentMainService: IEnvironmentMainService,
+        @ILogService private readonly logService: ILogService,
+        @IUserDataProfilesMainService
+        private readonly userDataProfilesMainService: IUserDataProfilesMainService,
+        @IBackupMainService private readonly backupMainService: IBackupMainService,
+        @IDialogMainService private readonly dialogMainService: IDialogMainService
+    ) {
+        super();
 
-    this.untitledWorkspacesHome =
-      this.environmentMainService.untitledWorkspacesHome;
-  }
+        this.untitledWorkspacesHome = this.environmentMainService.untitledWorkspacesHome;
+    }
 
-  async initialize(): Promise<void> {
-    // Reset
-    this.untitledWorkspaces = [];
+    async initialize(): Promise<void> {
+        // Reset
+        this.untitledWorkspaces = [];
 
-    // Resolve untitled workspaces
-    try {
-      const untitledWorkspacePaths = (
-        await Promises.readdir(
-          this.untitledWorkspacesHome.with({ scheme: Schemas.file }).fsPath,
-        )
-      ).map((folder) =>
-        joinPath(this.untitledWorkspacesHome, folder, UNTITLED_WORKSPACE_NAME),
-      );
-      for (const untitledWorkspacePath of untitledWorkspacePaths) {
-        const workspace = getWorkspaceIdentifier(untitledWorkspacePath);
-        const resolvedWorkspace = await this.resolveLocalWorkspace(
-          untitledWorkspacePath,
-        );
-        if (!resolvedWorkspace) {
-          await this.deleteUntitledWorkspace(workspace);
-        } else {
-          this.untitledWorkspaces.push({
-            workspace,
-            remoteAuthority: resolvedWorkspace.remoteAuthority,
-          });
+        // Resolve untitled workspaces
+        try {
+            const untitledWorkspacePaths = (
+                await Promises.readdir(this.untitledWorkspacesHome.with({ scheme: Schemas.file }).fsPath)
+            ).map((folder) => joinPath(this.untitledWorkspacesHome, folder, UNTITLED_WORKSPACE_NAME));
+            for (const untitledWorkspacePath of untitledWorkspacePaths) {
+                const workspace = getWorkspaceIdentifier(untitledWorkspacePath);
+                const resolvedWorkspace = await this.resolveLocalWorkspace(untitledWorkspacePath);
+                if (!resolvedWorkspace) {
+                    await this.deleteUntitledWorkspace(workspace);
+                } else {
+                    this.untitledWorkspaces.push({ workspace, remoteAuthority: resolvedWorkspace.remoteAuthority });
+                }
+            }
+        } catch (error) {
+            if (getErrorCode(error) !== 'ENOENT') {
+                this.logService.warn(`Unable to read folders in ${this.untitledWorkspacesHome.toString()} (${error}).`);
+            }
         }
-      }
-    } catch (error) {
-      if (error.code !== "ENOENT") {
-        this.logService.warn(
-          `Unable to read folders in ${this.untitledWorkspacesHome} (${error}).`,
-        );
-      }
-    }
-  }
-
-  resolveLocalWorkspace(uri: URI): Promise<IResolvedWorkspace | undefined> {
-    return this.doResolveLocalWorkspace(uri, (path) =>
-      fs.promises.readFile(path, "utf8"),
-    );
-  }
-
-  private doResolveLocalWorkspace(
-    uri: URI,
-    contentsFn: (path: string) => string,
-  ): IResolvedWorkspace | undefined;
-  private doResolveLocalWorkspace(
-    uri: URI,
-    contentsFn: (path: string) => Promise<string>,
-  ): Promise<IResolvedWorkspace | undefined>;
-  private doResolveLocalWorkspace(
-    uri: URI,
-    contentsFn: (path: string) => string | Promise<string>,
-  ): IResolvedWorkspace | undefined | Promise<IResolvedWorkspace | undefined> {
-    if (!this.isWorkspacePath(uri)) {
-      return undefined; // does not look like a valid workspace config file
     }
 
-    if (uri.scheme !== Schemas.file) {
-      return undefined;
+    resolveLocalWorkspace(uri: URI): Promise<IResolvedWorkspace | undefined> {
+        return this.doResolveLocalWorkspace(uri, (path) => fs.promises.readFile(path, 'utf8'));
     }
 
-    try {
-      const contents = contentsFn(uri.fsPath);
-      if (contents instanceof Promise) {
-        return contents.then(
-          (value) => this.doResolveWorkspace(uri, value),
-          (error) => undefined /* invalid workspace */,
-        );
-      } else {
-        return this.doResolveWorkspace(uri, contents);
-      }
-    } catch {
-      return undefined; // invalid workspace
-    }
-  }
+    private doResolveLocalWorkspace(uri: URI, contentsFn: (path: string) => string): IResolvedWorkspace | undefined;
+    private doResolveLocalWorkspace(
+        uri: URI,
+        contentsFn: (path: string) => Promise<string>
+    ): Promise<IResolvedWorkspace | undefined>;
+    private doResolveLocalWorkspace(
+        uri: URI,
+        contentsFn: (path: string) => string | Promise<string>
+    ): IResolvedWorkspace | undefined | Promise<IResolvedWorkspace | undefined> {
+        if (!this.isWorkspacePath(uri)) {
+            return undefined; // does not look like a valid workspace config file
+        }
 
-  private isWorkspacePath(uri: URI): boolean {
-    return (
-      isUntitledWorkspace(uri, this.environmentMainService) ||
-      hasWorkspaceFileExtension(uri)
-    );
-  }
+        if (uri.scheme !== Schemas.file) {
+            return undefined;
+        }
 
-  private doResolveWorkspace(
-    path: URI,
-    contents: string,
-  ): IResolvedWorkspace | undefined {
-    try {
-      const workspace = this.doParseStoredWorkspace(path, contents);
-      const workspaceIdentifier = getWorkspaceIdentifier(path);
-      return {
-        id: workspaceIdentifier.id,
-        configPath: workspaceIdentifier.configPath,
-        folders: toWorkspaceFolders(
-          workspace.folders,
-          workspaceIdentifier.configPath,
-          extUriBiasedIgnorePathCase,
-        ),
-        remoteAuthority: workspace.remoteAuthority,
-        transient: workspace.transient,
-      };
-    } catch (error) {
-      this.logService.warn(error.toString());
+        try {
+            const contents = contentsFn(uri.fsPath);
+            if (contents instanceof Promise) {
+                return contents.then(
+                    (value) => this.doResolveWorkspace(uri, value),
+                    (_error) => undefined /* invalid workspace */
+                );
+            } else {
+                return this.doResolveWorkspace(uri, contents);
+            }
+        } catch {
+            return undefined; // invalid workspace
+        }
     }
 
-    return undefined;
-  }
-
-  private doParseStoredWorkspace(
-    path: URI,
-    contents: string,
-  ): IStoredWorkspace {
-    // Parse workspace file
-    const storedWorkspace: IStoredWorkspace = parse(contents); // use fault tolerant parser
-
-    // Filter out folders which do not have a path or uri set
-    if (storedWorkspace && Array.isArray(storedWorkspace.folders)) {
-      storedWorkspace.folders = storedWorkspace.folders.filter((folder) =>
-        isStoredWorkspaceFolder(folder),
-      );
-    } else {
-      throw new Error(
-        `${path.toString(true)} looks like an invalid workspace file.`,
-      );
+    private isWorkspacePath(uri: URI): boolean {
+        return isUntitledWorkspace(uri, this.environmentMainService) || hasWorkspaceFileExtension(uri);
     }
 
-    return storedWorkspace;
-  }
+    private doResolveWorkspace(path: URI, contents: string): IResolvedWorkspace | undefined {
+        try {
+            const workspace = this.doParseStoredWorkspace(path, contents);
+            const workspaceIdentifier = getWorkspaceIdentifier(path);
+            return {
+                id: workspaceIdentifier.id,
+                configPath: workspaceIdentifier.configPath,
+                folders: toWorkspaceFolders(
+                    workspace.folders,
+                    workspaceIdentifier.configPath,
+                    extUriBiasedIgnorePathCase
+                ),
+                remoteAuthority: workspace.remoteAuthority,
+                transient: workspace.transient
+            };
+        } catch (error) {
+            this.logService.warn(String(error));
+        }
 
-  async createUntitledWorkspace(
-    folders?: IWorkspaceFolderCreationData[],
-    remoteAuthority?: string,
-  ): Promise<IWorkspaceIdentifier> {
-    const { workspace, storedWorkspace } = this.newUntitledWorkspace(
-      folders,
-      remoteAuthority,
-    );
-    const configPath = workspace.configPath.fsPath;
-
-    await fs.promises.mkdir(dirname(configPath), { recursive: true });
-    await Promises.writeFile(
-      configPath,
-      JSON.stringify(storedWorkspace, null, "\t"),
-    );
-
-    this.untitledWorkspaces.push({ workspace, remoteAuthority });
-
-    return workspace;
-  }
-
-  private newUntitledWorkspace(
-    folders: IWorkspaceFolderCreationData[] = [],
-    remoteAuthority?: string,
-  ): { workspace: IWorkspaceIdentifier; storedWorkspace: IStoredWorkspace } {
-    const randomId = (Date.now() + Math.round(Math.random() * 1000)).toString();
-    const untitledWorkspaceConfigFolder = joinPath(
-      this.untitledWorkspacesHome,
-      randomId,
-    );
-    const untitledWorkspaceConfigPath = joinPath(
-      untitledWorkspaceConfigFolder,
-      UNTITLED_WORKSPACE_NAME,
-    );
-
-    const storedWorkspaceFolder: IStoredWorkspaceFolder[] = [];
-
-    for (const folder of folders) {
-      storedWorkspaceFolder.push(
-        getStoredWorkspaceFolder(
-          folder.uri,
-          true,
-          folder.name,
-          untitledWorkspaceConfigFolder,
-          extUriBiasedIgnorePathCase,
-        ),
-      );
+        return undefined;
     }
 
-    return {
-      workspace: getWorkspaceIdentifier(untitledWorkspaceConfigPath),
-      storedWorkspace: { folders: storedWorkspaceFolder, remoteAuthority },
-    };
-  }
+    private doParseStoredWorkspace(path: URI, contents: string): IStoredWorkspace {
+        // Parse workspace file
+        const storedWorkspace: IStoredWorkspace = parse(contents); // use fault tolerant parser
 
-  async getWorkspaceIdentifier(configPath: URI): Promise<IWorkspaceIdentifier> {
-    return getWorkspaceIdentifier(configPath);
-  }
+        // Filter out folders which do not have a path or uri set
+        if (storedWorkspace && Array.isArray(storedWorkspace.folders)) {
+            storedWorkspace.folders = storedWorkspace.folders.filter((folder) => isStoredWorkspaceFolder(folder));
+        } else {
+            throw new Error(`${path.toString(true)} looks like an invalid workspace file.`);
+        }
 
-  isUntitledWorkspace(workspace: IWorkspaceIdentifier): boolean {
-    return isUntitledWorkspace(
-      workspace.configPath,
-      this.environmentMainService,
-    );
-  }
-
-  async deleteUntitledWorkspace(
-    workspace: IWorkspaceIdentifier,
-  ): Promise<void> {
-    if (!this.isUntitledWorkspace(workspace)) {
-      return; // only supported for untitled workspaces
+        return storedWorkspace;
     }
 
-    // Delete from disk
-    await this.doDeleteUntitledWorkspace(workspace);
+    async createUntitledWorkspace(
+        folders?: IWorkspaceFolderCreationData[],
+        remoteAuthority?: string
+    ): Promise<IWorkspaceIdentifier> {
+        const { workspace, storedWorkspace } = this.newUntitledWorkspace(folders, remoteAuthority);
+        const configPath = workspace.configPath.fsPath;
 
-    // unset workspace from profiles
-    this.userDataProfilesMainService.unsetWorkspace(workspace);
+        await fs.promises.mkdir(dirname(configPath), { recursive: true });
+        await Promises.writeFile(configPath, JSON.stringify(storedWorkspace, null, '\t'));
 
-    // Event
-    this._onDidDeleteUntitledWorkspace.fire(workspace);
-  }
+        this.untitledWorkspaces.push({ workspace, remoteAuthority });
 
-  private async doDeleteUntitledWorkspace(
-    workspace: IWorkspaceIdentifier,
-  ): Promise<void> {
-    const configPath = originalFSPath(workspace.configPath);
-    try {
-      // Delete Workspace
-      await Promises.rm(dirname(configPath));
-
-      // Mark Workspace Storage to be deleted
-      const workspaceStoragePath = join(
-        this.environmentMainService.workspaceStorageHome.with({
-          scheme: Schemas.file,
-        }).fsPath,
-        workspace.id,
-      );
-      if (await Promises.exists(workspaceStoragePath)) {
-        await Promises.writeFile(join(workspaceStoragePath, "obsolete"), "");
-      }
-
-      // Remove from list
-      this.untitledWorkspaces = this.untitledWorkspaces.filter(
-        (untitledWorkspace) => untitledWorkspace.workspace.id !== workspace.id,
-      );
-    } catch (error) {
-      this.logService.warn(
-        `Unable to delete untitled workspace ${configPath} (${error}).`,
-      );
-    }
-  }
-
-  getUntitledWorkspaces(): IUntitledWorkspaceInfo[] {
-    return this.untitledWorkspaces;
-  }
-
-  async enterWorkspace(
-    window: ICodeWindow,
-    windows: ICodeWindow[],
-    path: URI,
-  ): Promise<IEnterWorkspaceResult | undefined> {
-    if (!window?.win || !window.isReady) {
-      return undefined; // return early if the window is not ready or disposed
+        return workspace;
     }
 
-    const isValid = await this.isValidTargetWorkspacePath(
-      window,
-      windows,
-      path,
-    );
-    if (!isValid) {
-      return undefined; // return early if the workspace is not valid
+    private newUntitledWorkspace(
+        folders: IWorkspaceFolderCreationData[] = [],
+        remoteAuthority?: string
+    ): { workspace: IWorkspaceIdentifier; storedWorkspace: IStoredWorkspace } {
+        const randomId = (Date.now() + Math.round(Math.random() * 1000)).toString();
+        const untitledWorkspaceConfigFolder = joinPath(this.untitledWorkspacesHome, randomId);
+        const untitledWorkspaceConfigPath = joinPath(untitledWorkspaceConfigFolder, UNTITLED_WORKSPACE_NAME);
+
+        const storedWorkspaceFolder: IStoredWorkspaceFolder[] = [];
+
+        for (const folder of folders) {
+            storedWorkspaceFolder.push(
+                getStoredWorkspaceFolder(
+                    folder.uri,
+                    true,
+                    folder.name,
+                    untitledWorkspaceConfigFolder,
+                    extUriBiasedIgnorePathCase
+                )
+            );
+        }
+
+        return {
+            workspace: getWorkspaceIdentifier(untitledWorkspaceConfigPath),
+            storedWorkspace: { folders: storedWorkspaceFolder, remoteAuthority }
+        };
     }
 
-    const result = await this.doEnterWorkspace(
-      window,
-      getWorkspaceIdentifier(path),
-    );
-    if (!result) {
-      return undefined;
-    }
-
-    // Emit as event
-    this._onDidEnterWorkspace.fire({ window, workspace: result.workspace });
-
-    return result;
-  }
-
-  private async isValidTargetWorkspacePath(
-    window: ICodeWindow,
-    windows: ICodeWindow[],
-    workspacePath?: URI,
-  ): Promise<boolean> {
-    if (!workspacePath) {
-      return true;
-    }
-
-    if (
-      isWorkspaceIdentifier(window.openedWorkspace) &&
-      extUriBiasedIgnorePathCase.isEqual(
-        window.openedWorkspace.configPath,
-        workspacePath,
-      )
-    ) {
-      return false; // window is already opened on a workspace with that path
-    }
-
-    // Prevent overwriting a workspace that is currently opened in another window
-    if (findWindowOnWorkspaceOrFolder(windows, workspacePath)) {
-      await this.dialogMainService.showMessageBox(
-        {
-          type: "info",
-          buttons: [
-            localize({ key: "ok", comment: ["&& denotes a mnemonic"] }, "&&OK"),
-          ],
-          message: localize(
-            "workspaceOpenedMessage",
-            "Unable to save workspace '{0}'",
-            basename(workspacePath),
-          ),
-          detail: localize(
-            "workspaceOpenedDetail",
-            "The workspace is already opened in another window. Please close that window first and then try again.",
-          ),
-        },
-        electron.BrowserWindow.getFocusedWindow() ?? undefined,
-      );
-
-      return false;
-    }
-
-    return true; // OK
-  }
-
-  private async doEnterWorkspace(
-    window: ICodeWindow,
-    workspace: IWorkspaceIdentifier,
-  ): Promise<IEnterWorkspaceResult | undefined> {
-    if (!window.config) {
-      return undefined;
-    }
-
-    window.focus();
-
-    // Register window for backups and migrate current backups over
-    let backupPath: string | undefined;
-    if (!window.config.extensionDevelopmentPath) {
-      if (window.config.backupPath) {
-        backupPath = await this.backupMainService.registerWorkspaceBackup(
-          { workspace, remoteAuthority: window.remoteAuthority },
-          window.config.backupPath,
-        );
-      } else {
-        backupPath = this.backupMainService.registerWorkspaceBackup({
-          workspace,
-          remoteAuthority: window.remoteAuthority,
+    getWorkspaceIdentifier(configPath: URI): Promise<IWorkspaceIdentifier> {
+        return asPromise(() => {
+            return getWorkspaceIdentifier(configPath);
         });
-      }
     }
 
-    // if the window was opened on an untitled workspace, delete it.
-    if (
-      isWorkspaceIdentifier(window.openedWorkspace) &&
-      this.isUntitledWorkspace(window.openedWorkspace)
-    ) {
-      await this.deleteUntitledWorkspace(window.openedWorkspace);
+    isUntitledWorkspace(workspace: IWorkspaceIdentifier): boolean {
+        return isUntitledWorkspace(workspace.configPath, this.environmentMainService);
     }
 
-    // Update window configuration properly based on transition to workspace
-    window.config.workspace = workspace;
-    window.config.backupPath = backupPath;
+    async deleteUntitledWorkspace(workspace: IWorkspaceIdentifier): Promise<void> {
+        if (!this.isUntitledWorkspace(workspace)) {
+            return; // only supported for untitled workspaces
+        }
 
-    return { workspace, backupPath };
-  }
+        // Delete from disk
+        await this.doDeleteUntitledWorkspace(workspace);
+
+        // unset workspace from profiles
+        this.userDataProfilesMainService.unsetWorkspace(workspace);
+
+        // Event
+        this._onDidDeleteUntitledWorkspace.fire(workspace);
+    }
+
+    private async doDeleteUntitledWorkspace(workspace: IWorkspaceIdentifier): Promise<void> {
+        const configPath = originalFSPath(workspace.configPath);
+        try {
+            // Delete Workspace
+            await Promises.rm(dirname(configPath));
+
+            // Mark Workspace Storage to be deleted
+            const workspaceStoragePath = join(
+                this.environmentMainService.workspaceStorageHome.with({ scheme: Schemas.file }).fsPath,
+                workspace.id
+            );
+            if (await Promises.exists(workspaceStoragePath)) {
+                await Promises.writeFile(join(workspaceStoragePath, 'obsolete'), '');
+            }
+
+            // Remove from list
+            this.untitledWorkspaces = this.untitledWorkspaces.filter(
+                (untitledWorkspace) => untitledWorkspace.workspace.id !== workspace.id
+            );
+        } catch (error) {
+            this.logService.warn(`Unable to delete untitled workspace ${configPath} (${error}).`);
+        }
+    }
+
+    getUntitledWorkspaces(): IUntitledWorkspaceInfo[] {
+        return this.untitledWorkspaces;
+    }
+
+    async enterWorkspace(
+        window: ICodeWindow,
+        windows: ICodeWindow[],
+        path: URI
+    ): Promise<IEnterWorkspaceResult | undefined> {
+        if (!window?.win || !window.isReady) {
+            return undefined; // return early if the window is not ready or disposed
+        }
+
+        const isValid = await this.isValidTargetWorkspacePath(window, windows, path);
+        if (!isValid) {
+            return undefined; // return early if the workspace is not valid
+        }
+
+        const result = await this.doEnterWorkspace(window, getWorkspaceIdentifier(path));
+        if (!result) {
+            return undefined;
+        }
+
+        // Emit as event
+        this._onDidEnterWorkspace.fire({ window, workspace: result.workspace });
+
+        return result;
+    }
+
+    private async isValidTargetWorkspacePath(
+        window: ICodeWindow,
+        windows: ICodeWindow[],
+        workspacePath?: URI
+    ): Promise<boolean> {
+        if (!workspacePath) {
+            return true;
+        }
+
+        if (
+            isWorkspaceIdentifier(window.openedWorkspace) &&
+            extUriBiasedIgnorePathCase.isEqual(window.openedWorkspace.configPath, workspacePath)
+        ) {
+            return false; // window is already opened on a workspace with that path
+        }
+
+        // Prevent overwriting a workspace that is currently opened in another window
+        if (findWindowOnWorkspaceOrFolder(windows, workspacePath)) {
+            await this.dialogMainService.showMessageBox(
+                {
+                    type: 'info',
+                    buttons: [localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, '&&OK')],
+                    message: localize(
+                        'workspaceOpenedMessage',
+                        "Unable to save workspace '{0}'",
+                        basename(workspacePath)
+                    ),
+                    detail: localize(
+                        'workspaceOpenedDetail',
+                        'The workspace is already opened in another window. Please close that window first and then try again.'
+                    )
+                },
+                electron.BrowserWindow.getFocusedWindow() ?? undefined
+            );
+
+            return false;
+        }
+
+        return true; // OK
+    }
+
+    private async doEnterWorkspace(
+        window: ICodeWindow,
+        workspace: IWorkspaceIdentifier
+    ): Promise<IEnterWorkspaceResult | undefined> {
+        if (!window.config) {
+            return undefined;
+        }
+
+        window.focus();
+
+        // Register window for backups and migrate current backups over
+        let backupPath: string | undefined;
+        if (!window.config.extensionDevelopmentPath) {
+            if (window.config.backupPath) {
+                backupPath = await this.backupMainService.registerWorkspaceBackup(
+                    { workspace, remoteAuthority: window.remoteAuthority },
+                    window.config.backupPath
+                );
+            } else {
+                backupPath = this.backupMainService.registerWorkspaceBackup({
+                    workspace,
+                    remoteAuthority: window.remoteAuthority
+                });
+            }
+        }
+
+        // if the window was opened on an untitled workspace, delete it.
+        if (isWorkspaceIdentifier(window.openedWorkspace) && this.isUntitledWorkspace(window.openedWorkspace)) {
+            await this.deleteUntitledWorkspace(window.openedWorkspace);
+        }
+
+        // Update window configuration properly based on transition to workspace
+        window.config.workspace = workspace;
+        window.config.backupPath = backupPath;
+
+        return { workspace, backupPath };
+    }
 }

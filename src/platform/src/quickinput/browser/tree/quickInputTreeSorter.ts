@@ -3,47 +3,45 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ITreeSorter } from "@vswork/core/browser/ui/tree/tree.js";
-import { IQuickTreeItem } from "../../common/quickInput.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { ITreeSorter } from '@vswork/core/browser/ui/tree/tree.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 
-export class QuickInputTreeSorter
-  extends Disposable
-  implements ITreeSorter<IQuickTreeItem>
-{
-  private _sortByLabel: boolean = true;
+import { IQuickTreeItem } from '../../common/quickInput.js';
 
-  get sortByLabel(): boolean {
-    return this._sortByLabel;
-  }
+export class QuickInputTreeSorter extends Disposable implements ITreeSorter<IQuickTreeItem> {
+    private _sortByLabel: boolean = true;
 
-  set sortByLabel(value: boolean) {
-    this._sortByLabel = value;
-  }
-
-  compare(a: IQuickTreeItem, b: IQuickTreeItem): number {
-    // No-op
-    if (!this._sortByLabel) {
-      return 0;
+    get sortByLabel(): boolean {
+        return this._sortByLabel;
     }
 
-    if (a.label < b.label) {
-      return -1;
-    } else if (a.label > b.label) {
-      return 1;
+    set sortByLabel(value: boolean) {
+        this._sortByLabel = value;
     }
-    // use description to break ties
-    if (a.description && b.description) {
-      if (a.description < b.description) {
-        return -1;
-      } else if (a.description > b.description) {
-        return 1;
-      }
-    } else if (a.description) {
-      return -1;
-    } else if (b.description) {
-      return 1;
+
+    compare(a: IQuickTreeItem, b: IQuickTreeItem): number {
+        // No-op
+        if (!this._sortByLabel) {
+            return 0;
+        }
+
+        if (a.label < b.label) {
+            return -1;
+        } else if (a.label > b.label) {
+            return 1;
+        }
+        // use description to break ties
+        if (a.description && b.description) {
+            if (a.description < b.description) {
+                return -1;
+            } else if (a.description > b.description) {
+                return 1;
+            }
+        } else if (a.description) {
+            return -1;
+        } else if (b.description) {
+            return 1;
+        }
+        return 0;
     }
-    return 0;
-  }
 }

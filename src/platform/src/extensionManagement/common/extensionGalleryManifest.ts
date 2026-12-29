@@ -3,111 +3,102 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from "@vswork/core/common/event.js";
-import { createDecorator } from "../../instantiation/common/instantiation.js";
+import { Event } from '@vswork/core/common/event.js';
+
+import { createDecorator } from '../../instantiation/common/instantiation.js';
 
 export const enum ExtensionGalleryResourceType {
-  ExtensionQueryService = "ExtensionQueryService",
-  ExtensionLatestVersionUri = "ExtensionLatestVersionUriTemplate",
-  ExtensionStatisticsUri = "ExtensionStatisticsUriTemplate",
-  PublisherViewUri = "PublisherViewUriTemplate",
-  ExtensionDetailsViewUri = "ExtensionDetailsViewUriTemplate",
-  ExtensionRatingViewUri = "ExtensionRatingViewUriTemplate",
-  ExtensionResourceUri = "ExtensionResourceUriTemplate",
-  ContactSupportUri = "ContactSupportUri",
+    ExtensionQueryService = 'ExtensionQueryService',
+    ExtensionLatestVersionUri = 'ExtensionLatestVersionUriTemplate',
+    ExtensionStatisticsUri = 'ExtensionStatisticsUriTemplate',
+    PublisherViewUri = 'PublisherViewUriTemplate',
+    ExtensionDetailsViewUri = 'ExtensionDetailsViewUriTemplate',
+    ExtensionRatingViewUri = 'ExtensionRatingViewUriTemplate',
+    ExtensionResourceUri = 'ExtensionResourceUriTemplate',
+    ContactSupportUri = 'ContactSupportUri'
 }
 
 export const Flag = {
-  None: "None",
-  IncludeVersions: "IncludeVersions",
-  IncludeFiles: "IncludeFiles",
-  IncludeCategoryAndTags: "IncludeCategoryAndTags",
-  IncludeSharedAccounts: "IncludeSharedAccounts",
-  IncludeVersionProperties: "IncludeVersionProperties",
-  ExcludeNonValidated: "ExcludeNonValidated",
-  IncludeInstallationTargets: "IncludeInstallationTargets",
-  IncludeAssetUri: "IncludeAssetUri",
-  IncludeStatistics: "IncludeStatistics",
-  IncludeLatestVersionOnly: "IncludeLatestVersionOnly",
-  Unpublished: "Unpublished",
-  IncludeNameConflictInfo: "IncludeNameConflictInfo",
-  IncludeLatestPrereleaseAndStableVersionOnly:
-    "IncludeLatestPrereleaseAndStableVersionOnly",
+    None: 'None',
+    IncludeVersions: 'IncludeVersions',
+    IncludeFiles: 'IncludeFiles',
+    IncludeCategoryAndTags: 'IncludeCategoryAndTags',
+    IncludeSharedAccounts: 'IncludeSharedAccounts',
+    IncludeVersionProperties: 'IncludeVersionProperties',
+    ExcludeNonValidated: 'ExcludeNonValidated',
+    IncludeInstallationTargets: 'IncludeInstallationTargets',
+    IncludeAssetUri: 'IncludeAssetUri',
+    IncludeStatistics: 'IncludeStatistics',
+    IncludeLatestVersionOnly: 'IncludeLatestVersionOnly',
+    Unpublished: 'Unpublished',
+    IncludeNameConflictInfo: 'IncludeNameConflictInfo',
+    IncludeLatestPrereleaseAndStableVersionOnly: 'IncludeLatestPrereleaseAndStableVersionOnly'
 } as const;
 export type Flag = (typeof Flag)[keyof typeof Flag];
 
-export type ExtensionGalleryManifestResource = {
-  readonly id: string;
-  readonly type: string;
-};
+export type ExtensionGalleryManifestResource = { readonly id: string; readonly type: string };
 
-export type ExtensionQueryCapabilityValue = {
-  readonly name: string;
-  readonly value: number;
-};
+export type ExtensionQueryCapabilityValue = { readonly name: string; readonly value: number };
 
 export interface IExtensionGalleryManifest {
-  readonly version: string;
-  readonly resources: readonly ExtensionGalleryManifestResource[];
-  readonly capabilities: {
-    readonly extensionQuery: {
-      readonly filtering?: readonly ExtensionQueryCapabilityValue[];
-      readonly sorting?: readonly ExtensionQueryCapabilityValue[];
-      readonly flags?: readonly ExtensionQueryCapabilityValue[];
+    readonly version: string;
+    readonly resources: readonly ExtensionGalleryManifestResource[];
+    readonly capabilities: {
+        readonly extensionQuery: {
+            readonly filtering?: readonly ExtensionQueryCapabilityValue[];
+            readonly sorting?: readonly ExtensionQueryCapabilityValue[];
+            readonly flags?: readonly ExtensionQueryCapabilityValue[];
+        };
+        readonly signing?: {
+            readonly allPublicRepositorySigned: boolean;
+            readonly allPrivateRepositorySigned?: boolean;
+        };
+        readonly extensions?: {
+            readonly includePublicExtensions?: boolean;
+            readonly includePrivateExtensions?: boolean;
+        };
     };
-    readonly signing?: {
-      readonly allPublicRepositorySigned: boolean;
-      readonly allPrivateRepositorySigned?: boolean;
-    };
-    readonly extensions?: {
-      readonly includePublicExtensions?: boolean;
-      readonly includePrivateExtensions?: boolean;
-    };
-  };
 }
 
 export const enum ExtensionGalleryManifestStatus {
-  Available = "available",
-  RequiresSignIn = "requiresSignIn",
-  AccessDenied = "accessDenied",
-  Unavailable = "unavailable",
+    Available = 'available',
+    RequiresSignIn = 'requiresSignIn',
+    AccessDenied = 'accessDenied',
+    Unavailable = 'unavailable'
 }
 
-export const IExtensionGalleryManifestService =
-  createDecorator<IExtensionGalleryManifestService>(
-    "IExtensionGalleryManifestService",
-  );
+export const IExtensionGalleryManifestService = createDecorator<IExtensionGalleryManifestService>(
+    'IExtensionGalleryManifestService'
+);
 
 export interface IExtensionGalleryManifestService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  readonly extensionGalleryManifestStatus: ExtensionGalleryManifestStatus;
-  readonly onDidChangeExtensionGalleryManifestStatus: Event<ExtensionGalleryManifestStatus>;
-  readonly onDidChangeExtensionGalleryManifest: Event<IExtensionGalleryManifest | null>;
-  getExtensionGalleryManifest(): Promise<IExtensionGalleryManifest | null>;
-  getAccessToken(targetUrl: string): Promise<string | undefined>;
+    readonly extensionGalleryManifestStatus: ExtensionGalleryManifestStatus;
+    readonly onDidChangeExtensionGalleryManifestStatus: Event<ExtensionGalleryManifestStatus>;
+    readonly onDidChangeExtensionGalleryManifest: Event<IExtensionGalleryManifest | null>;
+    getExtensionGalleryManifest(): Promise<IExtensionGalleryManifest | null>;
+    getAccessToken(targetUrl: string): Promise<string | undefined>;
 }
 
 export function getExtensionGalleryManifestResourceUri(
-  manifest: IExtensionGalleryManifest,
-  type: string,
+    manifest: IExtensionGalleryManifest,
+    type: string
 ): string | undefined {
-  const [name, version] = type.split("/");
-  for (const resource of manifest.resources) {
-    const [r, v] = resource.type.split("/");
-    if (r !== name) {
-      continue;
+    const [name, version] = type.split('/');
+    for (const resource of manifest.resources) {
+        const [r, v] = resource.type.split('/');
+        if (r !== name) {
+            continue;
+        }
+        if (!version || v === version) {
+            return resource.id;
+        }
+        break;
     }
-    if (!version || v === version) {
-      return resource.id;
-    }
-    break;
-  }
-  return undefined;
+    return undefined;
 }
 
-export const ExtensionGalleryServiceUrlConfigKey =
-  "extensions.gallery.serviceUrl";
+export const ExtensionGalleryServiceUrlConfigKey = 'extensions.gallery.serviceUrl';
 
-export const ExtensionGalleryAuthProviderConfigKey =
-  "extensions.gallery.authProvider";
+export const ExtensionGalleryAuthProviderConfigKey = 'extensions.gallery.authProvider';

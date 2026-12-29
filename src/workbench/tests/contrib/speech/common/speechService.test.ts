@@ -3,27 +3,26 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { speechLanguageConfigToLanguage } from "../../../../src/contrib/speech/common/speechService.js";
+import assert from 'assert';
 
-suite("SpeechService", () => {
-  test("resolve language", async () => {
-    assert.strictEqual(speechLanguageConfigToLanguage(undefined), "en-US");
-    assert.strictEqual(speechLanguageConfigToLanguage(3), "en-US");
-    assert.strictEqual(speechLanguageConfigToLanguage("foo"), "en-US");
-    assert.strictEqual(speechLanguageConfigToLanguage("foo-bar"), "en-US");
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-    assert.strictEqual(speechLanguageConfigToLanguage("tr-TR"), "tr-TR");
-    assert.strictEqual(speechLanguageConfigToLanguage("zh-TW"), "zh-TW");
+import { speechLanguageConfigToLanguage } from '../../../../src/contrib/speech/common/speechService.js';
 
-    assert.strictEqual(speechLanguageConfigToLanguage("auto", "en"), "en-US");
-    assert.strictEqual(speechLanguageConfigToLanguage("auto", "tr"), "tr-TR");
-    assert.strictEqual(
-      speechLanguageConfigToLanguage("auto", "zh-tw"),
-      "zh-TW",
-    );
-  });
+suite('SpeechService', () => {
+    test('resolve language', () => {
+        assert.strictEqual(speechLanguageConfigToLanguage(undefined), 'en-US');
+        assert.strictEqual(speechLanguageConfigToLanguage(3), 'en-US');
+        assert.strictEqual(speechLanguageConfigToLanguage('foo'), 'en-US');
+        assert.strictEqual(speechLanguageConfigToLanguage('foo-bar'), 'en-US');
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+        assert.strictEqual(speechLanguageConfigToLanguage('tr-TR'), 'tr-TR');
+        assert.strictEqual(speechLanguageConfigToLanguage('zh-TW'), 'zh-TW');
+
+        assert.strictEqual(speechLanguageConfigToLanguage('auto', 'en'), 'en-US');
+        assert.strictEqual(speechLanguageConfigToLanguage('auto', 'tr'), 'tr-TR');
+        assert.strictEqual(speechLanguageConfigToLanguage('auto', 'zh-tw'), 'zh-TW');
+    });
+
+    ensureNoDisposablesAreLeakedInTestSuite();
 });

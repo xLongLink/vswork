@@ -3,210 +3,154 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as assert from "assert";
-import * as vscode from "vscode";
-import {
-  createTestEditor,
-  joinLines,
-  retryUntilDocumentChanges,
-  wait,
-} from "../../test/testUtils";
-import { disposeAll } from "../../utils/dispose";
+import * as assert from 'assert';
 
-suite.skip("TypeScript Quick Fix", () => {
-  const _disposables: vscode.Disposable[] = [];
+import * as vscode from 'vscode';
 
-  setup(async () => {
-    // the tests assume that typescript features are registered
-    await vscode.extensions
-      .getExtension("vscode.typescript-language-features")!
-      .activate();
-  });
+import { createTestEditor, joinLines, retryUntilDocumentChanges, wait } from '../../test/testUtils';
+import { disposeAll } from '../../utils/dispose';
 
-  teardown(async () => {
-    disposeAll(_disposables);
+suite.skip('TypeScript Quick Fix', () => {
+    const _disposables: vscode.Disposable[] = [];
 
-    await vscode.commands.executeCommand("workbench.action.closeAllEditors");
-  });
+    setup(async () => {
+        // the tests assume that typescript features are registered
+        await vscode.extensions.getExtension('vscode.typescript-language-features')!.activate();
+    });
 
-  test("Fix all should not be marked as preferred #97866", async () => {
-    const testDocumentUri = vscode.Uri.parse("untitled:test.ts");
+    teardown(async () => {
+        disposeAll(_disposables);
 
-    const editor = await createTestEditor(
-      testDocumentUri,
-      `export const _ = 1;`,
-      `const a$0 = 1;`,
-      `const b = 2;`,
-    );
+        await vscode.commands.executeCommand('workbench.action.closeAllEditors');
+    });
 
-    await retryUntilDocumentChanges(
-      testDocumentUri,
-      { retries: 10, timeout: 500 },
-      _disposables,
-      () => {
-        return vscode.commands.executeCommand("editor.action.autoFix");
-      },
-    );
+    test('Fix all should not be marked as preferred #97866', async () => {
+        const testDocumentUri = vscode.Uri.parse('untitled:test.ts');
 
-    assert.strictEqual(
-      editor.document.getText(),
-      joinLines(`export const _ = 1;`, `const b = 2;`),
-    );
-  });
+        const editor = await createTestEditor(testDocumentUri, `export const _ = 1;`, `const a$0 = 1;`, `const b = 2;`);
 
-  test("Add import should be a preferred fix if there is only one possible import", async () => {
-    const testDocumentUri = workspaceFile("foo.ts");
+        await retryUntilDocumentChanges(testDocumentUri, { retries: 10, timeout: 500 }, _disposables, () => {
+            return vscode.commands.executeCommand('editor.action.autoFix');
+        });
 
-    await createTestEditor(testDocumentUri, `export const foo = 1;`);
+        assert.strictEqual(editor.document.getText(), joinLines(`export const _ = 1;`, `const b = 2;`));
+    });
 
-    const editor = await createTestEditor(
-      workspaceFile("index.ts"),
-      `export const _ = 1;`,
-      `foo$0;`,
-    );
+    test('Add import should be a preferred fix if there is only one possible import', async () => {
+        const testDocumentUri = workspaceFile('foo.ts');
 
-    await retryUntilDocumentChanges(
-      testDocumentUri,
-      { retries: 10, timeout: 500 },
-      _disposables,
-      () => {
-        return vscode.commands.executeCommand("editor.action.autoFix");
-      },
-    );
+        await createTestEditor(testDocumentUri, `export const foo = 1;`);
 
-    // Document should not have been changed here
+        const editor = await createTestEditor(workspaceFile('index.ts'), `export const _ = 1;`, `foo$0;`);
 
-    assert.strictEqual(
-      editor.document.getText(),
-      joinLines(
-        `import { foo } from "./foo";`,
-        ``,
-        `export const _ = 1;`,
-        `foo;`,
-      ),
-    );
-  });
+        await retryUntilDocumentChanges(testDocumentUri, { retries: 10, timeout: 500 }, _disposables, () => {
+            return vscode.commands.executeCommand('editor.action.autoFix');
+        });
 
-  test("Add import should not be a preferred fix if are multiple possible imports", async () => {
-    await createTestEditor(workspaceFile("foo.ts"), `export const foo = 1;`);
+        // Document should not have been changed here
 
-    await createTestEditor(workspaceFile("bar.ts"), `export const foo = 1;`);
+        assert.strictEqual(
+            editor.document.getText(),
+            joinLines(`import { foo } from "./foo";`, ``, `export const _ = 1;`, `foo;`)
+        );
+    });
 
-    const editor = await createTestEditor(
-      workspaceFile("index.ts"),
-      `export const _ = 1;`,
-      `foo$0;`,
-    );
+    test('Add import should not be a preferred fix if are multiple possible imports', async () => {
+        await createTestEditor(workspaceFile('foo.ts'), `export const foo = 1;`);
 
-    await wait(3000);
+        await createTestEditor(workspaceFile('bar.ts'), `export const foo = 1;`);
 
-    await vscode.commands.executeCommand("editor.action.autoFix");
+        const editor = await createTestEditor(workspaceFile('index.ts'), `export const _ = 1;`, `foo$0;`);
 
-    await wait(500);
+        await wait(3000);
 
-    assert.strictEqual(
-      editor.document.getText(),
-      joinLines(`export const _ = 1;`, `foo;`),
-    );
-  });
+        await vscode.commands.executeCommand('editor.action.autoFix');
 
-  test("Only a single ts-ignore should be returned if there are multiple errors on one line #98274", async () => {
-    const testDocumentUri = workspaceFile("foojs.js");
-    const editor = await createTestEditor(
-      testDocumentUri,
-      `//@ts-check`,
-      `const a = require('./bla');`,
-    );
+        await wait(500);
 
-    await wait(3000);
+        assert.strictEqual(editor.document.getText(), joinLines(`export const _ = 1;`, `foo;`));
+    });
 
-    const fixes = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-      "vscode.executeCodeActionProvider",
-      testDocumentUri,
-      editor.document.lineAt(1).range,
-    );
+    test('Only a single ts-ignore should be returned if there are multiple errors on one line #98274', async () => {
+        const testDocumentUri = workspaceFile('foojs.js');
+        const editor = await createTestEditor(testDocumentUri, `//@ts-check`, `const a = require('./bla');`);
 
-    const ignoreFixes = fixes?.filter(
-      (x) => x.title === "Ignore this error message",
-    );
-    assert.strictEqual(ignoreFixes?.length, 1);
-  });
+        await wait(3000);
 
-  test("Should prioritize implement interface over remove unused #94212", async () => {
-    const testDocumentUri = workspaceFile("foo.ts");
-    const editor = await createTestEditor(
-      testDocumentUri,
-      `export interface IFoo { value: string; }`,
-      `class Foo implements IFoo { }`,
-    );
+        const fixes = await vscode.commands.executeCommand<vscode.CodeAction[]>(
+            'vscode.executeCodeActionProvider',
+            testDocumentUri,
+            editor.document.lineAt(1).range
+        );
 
-    await wait(3000);
+        const ignoreFixes = fixes?.filter((x) => x.title === 'Ignore this error message');
+        assert.strictEqual(ignoreFixes?.length, 1);
+    });
 
-    const fixes = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-      "vscode.executeCodeActionProvider",
-      testDocumentUri,
-      editor.document.lineAt(1).range,
-    );
+    test('Should prioritize implement interface over remove unused #94212', async () => {
+        const testDocumentUri = workspaceFile('foo.ts');
+        const editor = await createTestEditor(
+            testDocumentUri,
+            `export interface IFoo { value: string; }`,
+            `class Foo implements IFoo { }`
+        );
 
-    assert.strictEqual(fixes?.length, 2);
-    assert.strictEqual(fixes[0].title, `Implement interface 'IFoo'`);
-    assert.strictEqual(fixes[1].title, `Remove unused declaration for: 'Foo'`);
-  });
+        await wait(3000);
 
-  test("Should prioritize implement abstract class over remove unused #101486", async () => {
-    const testDocumentUri = workspaceFile("foo.ts");
-    const editor = await createTestEditor(
-      testDocumentUri,
-      `export abstract class Foo { abstract foo(): number; }`,
-      `class ConcreteFoo extends Foo { }`,
-    );
+        const fixes = await vscode.commands.executeCommand<vscode.CodeAction[]>(
+            'vscode.executeCodeActionProvider',
+            testDocumentUri,
+            editor.document.lineAt(1).range
+        );
 
-    await wait(3000);
+        assert.strictEqual(fixes?.length, 2);
+        assert.strictEqual(fixes[0].title, `Implement interface 'IFoo'`);
+        assert.strictEqual(fixes[1].title, `Remove unused declaration for: 'Foo'`);
+    });
 
-    const fixes = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-      "vscode.executeCodeActionProvider",
-      testDocumentUri,
-      editor.document.lineAt(1).range,
-    );
+    test('Should prioritize implement abstract class over remove unused #101486', async () => {
+        const testDocumentUri = workspaceFile('foo.ts');
+        const editor = await createTestEditor(
+            testDocumentUri,
+            `export abstract class Foo { abstract foo(): number; }`,
+            `class ConcreteFoo extends Foo { }`
+        );
 
-    assert.strictEqual(fixes?.length, 2);
-    assert.strictEqual(fixes[0].title, `Implement inherited abstract class`);
-    assert.strictEqual(
-      fixes[1].title,
-      `Remove unused declaration for: 'ConcreteFoo'`,
-    );
-  });
+        await wait(3000);
 
-  test("Add all missing imports should come after other add import fixes #98613", async () => {
-    await createTestEditor(workspaceFile("foo.ts"), `export const foo = 1;`);
+        const fixes = await vscode.commands.executeCommand<vscode.CodeAction[]>(
+            'vscode.executeCodeActionProvider',
+            testDocumentUri,
+            editor.document.lineAt(1).range
+        );
 
-    await createTestEditor(workspaceFile("bar.ts"), `export const foo = 1;`);
+        assert.strictEqual(fixes?.length, 2);
+        assert.strictEqual(fixes[0].title, `Implement inherited abstract class`);
+        assert.strictEqual(fixes[1].title, `Remove unused declaration for: 'ConcreteFoo'`);
+    });
 
-    const editor = await createTestEditor(
-      workspaceFile("index.ts"),
-      `export const _ = 1;`,
-      `foo$0;`,
-      `foo$0;`,
-    );
+    test('Add all missing imports should come after other add import fixes #98613', async () => {
+        await createTestEditor(workspaceFile('foo.ts'), `export const foo = 1;`);
 
-    await wait(3000);
+        await createTestEditor(workspaceFile('bar.ts'), `export const foo = 1;`);
 
-    const fixes = await vscode.commands.executeCommand<vscode.CodeAction[]>(
-      "vscode.executeCodeActionProvider",
-      workspaceFile("index.ts"),
-      editor.document.lineAt(1).range,
-    );
+        const editor = await createTestEditor(workspaceFile('index.ts'), `export const _ = 1;`, `foo$0;`, `foo$0;`);
 
-    assert.strictEqual(fixes?.length, 3);
-    assert.strictEqual(fixes[0].title, `Import 'foo' from module "./bar"`);
-    assert.strictEqual(fixes[1].title, `Import 'foo' from module "./foo"`);
-    assert.strictEqual(fixes[2].title, `Add all missing imports`);
-  });
+        await wait(3000);
+
+        const fixes = await vscode.commands.executeCommand<vscode.CodeAction[]>(
+            'vscode.executeCodeActionProvider',
+            workspaceFile('index.ts'),
+            editor.document.lineAt(1).range
+        );
+
+        assert.strictEqual(fixes?.length, 3);
+        assert.strictEqual(fixes[0].title, `Import 'foo' from module "./bar"`);
+        assert.strictEqual(fixes[1].title, `Import 'foo' from module "./foo"`);
+        assert.strictEqual(fixes[2].title, `Add all missing imports`);
+    });
 });
 
 function workspaceFile(fileName: string) {
-  return vscode.Uri.joinPath(
-    vscode.workspace.workspaceFolders![0].uri,
-    fileName,
-  );
+    return vscode.Uri.joinPath(vscode.workspace.workspaceFolders![0].uri, fileName);
 }

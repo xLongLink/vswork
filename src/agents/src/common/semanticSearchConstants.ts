@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 /** Stable contribution id of the Copilot extension's workbench semantic-search tool. */
-export const CLIENT_SEMANTIC_SEARCH_TOOL_ID = "copilot_searchCodebase";
+export const CLIENT_SEMANTIC_SEARCH_TOOL_ID = 'copilot_searchCodebase';
 
 /** Runtime/model-facing name; overrides the Copilot SDK's built-in tool of the same name. */
-export const SEMANTIC_SEARCH_TOOL_NAME = "semantic_search";
+export const SEMANTIC_SEARCH_TOOL_NAME = 'semantic_search';
 
 /** Client/workbench-facing tool reference name (`#codebase`). */
-export const CLIENT_SEMANTIC_SEARCH_REFERENCE_NAME = "codebase";
+export const CLIENT_SEMANTIC_SEARCH_REFERENCE_NAME = 'codebase';

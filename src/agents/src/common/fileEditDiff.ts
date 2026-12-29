@@ -3,11 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from "@vswork/core/common/uri.js";
-import { isEqual } from "@vswork/core/common/resources.js";
-import { canonicalizeSessionDbUri } from "./sessionDbUri.js";
-import type { FileEdit } from "@vswork/platform/agentHost/common/state/protocol/state.js";
-import { FileEditKind } from "@vswork/platform/agentHost/common/state/sessionState.js";
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import type { FileEdit } from '@vswork/platform/agentHost/common/state/protocol/state.js';
+import { FileEditKind } from '@vswork/platform/agentHost/common/state/sessionState.js';
+
+import { canonicalizeSessionDbUri } from './sessionDbUri.js';
 
 /**
  * A {@link FileEdit} decoded into parsed URIs and a resolved {@link FileEditKind}.
@@ -19,18 +20,18 @@ import { FileEditKind } from "@vswork/platform/agentHost/common/state/sessionSta
  * {@link FileEdit}.
  */
 export interface INormalizedFileEdit {
-  /** The kind of file operation. */
-  readonly kind: FileEditKind;
-  /** Primary file URI: after-URI for create/edit/rename, before-URI for delete. */
-  readonly resource: URI;
-  /** The before-state file URI, when present (absent for creates). */
-  readonly beforeUri?: URI;
-  /** The after-state file URI, when present (absent for deletes). */
-  readonly afterUri?: URI;
-  /** URI from which the before-content can be read (absent for creates). */
-  readonly beforeContentUri?: URI;
-  /** URI from which the after-content can be read (absent for deletes). */
-  readonly afterContentUri?: URI;
+    /** The kind of file operation. */
+    readonly kind: FileEditKind;
+    /** Primary file URI: after-URI for create/edit/rename, before-URI for delete. */
+    readonly resource: URI;
+    /** The before-state file URI, when present (absent for creates). */
+    readonly beforeUri?: URI;
+    /** The after-state file URI, when present (absent for deletes). */
+    readonly afterUri?: URI;
+    /** URI from which the before-content can be read (absent for creates). */
+    readonly beforeContentUri?: URI;
+    /** URI from which the after-content can be read (absent for deletes). */
+    readonly afterContentUri?: URI;
 }
 
 /**
@@ -43,43 +44,38 @@ export interface INormalizedFileEdit {
  * an edit as a rename because the content snapshot's path differs from the
  * file's.
  */
-export function normalizeFileEdit(
-  edit: FileEdit,
-): INormalizedFileEdit | undefined {
-  const beforeUri = edit.before ? URI.parse(edit.before.uri) : undefined;
-  const afterUri = edit.after ? URI.parse(edit.after.uri) : undefined;
+export function normalizeFileEdit(edit: FileEdit): INormalizedFileEdit | undefined {
+    const beforeUri = edit.before ? URI.parse(edit.before.uri) : undefined;
+    const afterUri = edit.after ? URI.parse(edit.after.uri) : undefined;
 
-  const resource = afterUri ?? beforeUri;
-  if (!resource) {
-    return undefined;
-  }
+    const resource = afterUri ?? beforeUri;
+    if (!resource) {
+        return undefined;
+    }
 
-  let kind: FileEditKind;
-  if (!beforeUri && afterUri) {
-    kind = FileEditKind.Create;
-  } else if (beforeUri && !afterUri) {
-    kind = FileEditKind.Delete;
-  } else if (beforeUri && afterUri && !isEqual(beforeUri, afterUri)) {
-    kind = FileEditKind.Rename;
-  } else {
-    kind = FileEditKind.Edit;
-  }
+    let kind: FileEditKind;
+    if (!beforeUri && afterUri) {
+        kind = FileEditKind.Create;
+    } else if (beforeUri && !afterUri) {
+        kind = FileEditKind.Delete;
+    } else if (beforeUri && afterUri && !isEqual(beforeUri, afterUri)) {
+        kind = FileEditKind.Rename;
+    } else {
+        kind = FileEditKind.Edit;
+    }
 
-  return {
-    kind,
-    resource,
-    beforeUri,
-    afterUri,
-    beforeContentUri:
-      edit.before?.content.uri && beforeUri
-        ? canonicalizeSessionDbUri(
-            URI.parse(edit.before.content.uri),
-            beforeUri,
-          )
-        : undefined,
-    afterContentUri:
-      edit.after?.content.uri && afterUri
-        ? canonicalizeSessionDbUri(URI.parse(edit.after.content.uri), afterUri)
-        : undefined,
-  };
+    return {
+        kind,
+        resource,
+        beforeUri,
+        afterUri,
+        beforeContentUri:
+            edit.before?.content.uri && beforeUri
+                ? canonicalizeSessionDbUri(URI.parse(edit.before.content.uri), beforeUri)
+                : undefined,
+        afterContentUri:
+            edit.after?.content.uri && afterUri
+                ? canonicalizeSessionDbUri(URI.parse(edit.after.content.uri), afterUri)
+                : undefined
+    };
 }

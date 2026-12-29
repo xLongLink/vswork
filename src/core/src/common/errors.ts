@@ -4,80 +4,75 @@
  *--------------------------------------------------------------------------------------------*/
 
 export interface ErrorListenerCallback {
-  (error: any): void;
+    (error: unknown): void;
 }
 
 export interface ErrorListenerUnbind {
-  (): void;
+    (): void;
 }
 
 // Avoid circular dependency on EventEmitter by implementing a subset of the interface.
 export class ErrorHandler {
-  private unexpectedErrorHandler: (e: any) => void;
-  private listeners: ErrorListenerCallback[];
+    private unexpectedErrorHandler: ErrorListenerCallback;
+    private listeners: ErrorListenerCallback[];
 
-  constructor() {
-    this.listeners = [];
+    constructor() {
+        this.listeners = [];
 
-    this.unexpectedErrorHandler = function (e: any) {
-      setTimeout(() => {
-        if (e.stack) {
-          if (ErrorNoTelemetry.isErrorNoTelemetry(e)) {
-            throw new ErrorNoTelemetry(e.message + "\n\n" + e.stack);
-          }
+        this.unexpectedErrorHandler = function (e) {
+            setTimeout(() => {
+                if (e instanceof Error && e.stack) {
+                    const message = e.message + '\n\n' + e.stack;
+                    throw ErrorNoTelemetry.isErrorNoTelemetry(e) ? new ErrorNoTelemetry(message) : new Error(message);
+                }
 
-          throw new Error(e.message + "\n\n" + e.stack);
-        }
+                throw e instanceof Error ? e : new Error(getErrorMessage(e), { cause: e });
+            }, 0);
+        };
+    }
 
-        throw e;
-      }, 0);
-    };
-  }
+    addListener(listener: ErrorListenerCallback): ErrorListenerUnbind {
+        this.listeners.push(listener);
 
-  addListener(listener: ErrorListenerCallback): ErrorListenerUnbind {
-    this.listeners.push(listener);
+        return () => {
+            this._removeListener(listener);
+        };
+    }
 
-    return () => {
-      this._removeListener(listener);
-    };
-  }
+    private emit(e: unknown): void {
+        this.listeners.forEach((listener) => {
+            listener(e);
+        });
+    }
 
-  private emit(e: any): void {
-    this.listeners.forEach((listener) => {
-      listener(e);
-    });
-  }
+    private _removeListener(listener: ErrorListenerCallback): void {
+        this.listeners.splice(this.listeners.indexOf(listener), 1);
+    }
 
-  private _removeListener(listener: ErrorListenerCallback): void {
-    this.listeners.splice(this.listeners.indexOf(listener), 1);
-  }
+    setUnexpectedErrorHandler(newUnexpectedErrorHandler: ErrorListenerCallback): void {
+        this.unexpectedErrorHandler = newUnexpectedErrorHandler;
+    }
 
-  setUnexpectedErrorHandler(newUnexpectedErrorHandler: (e: any) => void): void {
-    this.unexpectedErrorHandler = newUnexpectedErrorHandler;
-  }
+    getUnexpectedErrorHandler(): ErrorListenerCallback {
+        return this.unexpectedErrorHandler;
+    }
 
-  getUnexpectedErrorHandler(): (e: any) => void {
-    return this.unexpectedErrorHandler;
-  }
+    onUnexpectedError(e: unknown): void {
+        this.unexpectedErrorHandler(e);
+        this.emit(e);
+    }
 
-  onUnexpectedError(e: any): void {
-    this.unexpectedErrorHandler(e);
-    this.emit(e);
-  }
-
-  // For external errors, we don't want the listeners to be called
-  onUnexpectedExternalError(e: any): void {
-    this.unexpectedErrorHandler(e);
-  }
+    // For external errors, we don't want the listeners to be called
+    onUnexpectedExternalError(e: unknown): void {
+        this.unexpectedErrorHandler(e);
+    }
 }
 
 export const errorHandler = new ErrorHandler();
 
 /** @skipMangle */
-export function setUnexpectedErrorHandler(
-  newUnexpectedErrorHandler: (e: any) => void,
-): void {
-  errorHandler.setUnexpectedErrorHandler(newUnexpectedErrorHandler);
+export function setUnexpectedErrorHandler(newUnexpectedErrorHandler: ErrorListenerCallback): void {
+    errorHandler.setUnexpectedErrorHandler(newUnexpectedErrorHandler);
 }
 
 /**
@@ -87,12 +82,12 @@ export function setUnexpectedErrorHandler(
  * @see https://github.com/microsoft/vscode-remote-release/issues/6481
  */
 export function isSigPipeError(e: unknown): e is Error {
-  if (!e || typeof e !== "object") {
-    return false;
-  }
+    if (!e || typeof e !== 'object') {
+        return false;
+    }
 
-  const cast = e as Record<string, string | undefined>;
-  return cast.code === "EPIPE" && cast.syscall?.toUpperCase() === "WRITE";
+    const cast = e as Record<string, string | undefined>;
+    return cast.code === 'EPIPE' && cast.syscall?.toUpperCase() === 'WRITE';
 }
 
 /**
@@ -100,264 +95,256 @@ export function isSigPipeError(e: unknown): e is Error {
  * E.g. buggy extensions/invalid user-input/network issues should not be able to trigger this code path.
  * If they are, this indicates there is also a bug in the product.
  */
-export function onBugIndicatingError(e: any): undefined {
-  errorHandler.onUnexpectedError(e);
-  return undefined;
+export function onBugIndicatingError(e: unknown): undefined {
+    errorHandler.onUnexpectedError(e);
+    return undefined;
 }
 
-export function onUnexpectedError(e: any): undefined {
-  // ignore errors from cancelled promises
-  if (!isCancellationError(e)) {
-    errorHandler.onUnexpectedError(e);
-  }
-  return undefined;
+export function onUnexpectedError(e: unknown): undefined {
+    // ignore errors from cancelled promises
+    if (!isCancellationError(e)) {
+        errorHandler.onUnexpectedError(e);
+    }
+    return undefined;
 }
 
 export function handleAsync<T extends unknown[]>(
-  callback: (...args: T) => PromiseLike<unknown> | void,
+    callback: (...args: T) => PromiseLike<unknown> | void
 ): (...args: T) => void {
-  return function (this: unknown, ...args) {
-    Promise.resolve(callback.apply(this, args)).catch(onUnexpectedError);
-  };
+    return function (this: unknown, ...args) {
+        Promise.resolve(callback.apply(this, args)).catch(onUnexpectedError);
+    };
 }
 
-export function onUnexpectedExternalError(e: any): undefined {
-  // ignore errors from cancelled promises
-  if (!isCancellationError(e)) {
-    errorHandler.onUnexpectedExternalError(e);
-  }
-  return undefined;
+export function onUnexpectedExternalError(e: unknown): undefined {
+    // ignore errors from cancelled promises
+    if (!isCancellationError(e)) {
+        errorHandler.onUnexpectedExternalError(e);
+    }
+    return undefined;
 }
 
-type ObjectWithCode = {
-  readonly code: unknown;
-};
+type ObjectWithCode = { readonly code: unknown };
 
 function hasErrorCode(error: object): error is ObjectWithCode {
-  return Object.hasOwn(error, "code");
+    return Object.hasOwn(error, 'code');
 }
 
+export function toError(reason: unknown): Error {
+    return reason instanceof Error ? reason : new Error(getErrorMessage(reason), { cause: reason });
+}
 export function getErrorCode(error: unknown): string | undefined {
-  if (!error || typeof error !== "object" || !hasErrorCode(error)) {
-    return undefined;
-  }
-  const code = error.code;
-  return typeof code === "string" || typeof code === "number"
-    ? String(code)
-    : undefined;
+    if (!error || typeof error !== 'object' || !hasErrorCode(error)) {
+        return undefined;
+    }
+    const code = error.code;
+    return typeof code === 'string' || typeof code === 'number' ? String(code) : undefined;
 }
 
 export interface SerializedError {
-  readonly $isError: true;
-  readonly name: string;
-  readonly message: string;
-  readonly stack: string;
-  readonly noTelemetry: boolean;
-  readonly code?: string;
-  readonly cause?: SerializedError;
+    readonly $isError: true;
+    readonly name: string;
+    readonly message: string;
+    readonly stack: string;
+    readonly noTelemetry: boolean;
+    readonly code?: string;
+    readonly cause?: SerializedError;
 }
 
-type ErrorWithCode = Error & {
-  code: string | undefined;
-};
+type ErrorWithCode = Error & { code: string | undefined };
 
 export function transformErrorForSerialization(error: Error): SerializedError;
-export function transformErrorForSerialization(error: any): any;
-export function transformErrorForSerialization(error: any): any {
-  if (error instanceof Error) {
-    const { name, message, cause } = error;
-    const stack: string = (<any>error).stacktrace || (<any>error).stack;
-    return {
-      $isError: true,
-      name,
-      message,
-      stack,
-      noTelemetry: ErrorNoTelemetry.isErrorNoTelemetry(error),
-      cause: cause ? transformErrorForSerialization(cause) : undefined,
-      code: (<ErrorWithCode>error).code,
-    };
-  }
+export function transformErrorForSerialization(error: unknown): unknown;
+export function transformErrorForSerialization(error: unknown): unknown {
+    if (error instanceof Error) {
+        const { name, message, cause } = error;
+        const stack =
+            'stacktrace' in error && typeof error.stacktrace === 'string' && error.stacktrace
+                ? error.stacktrace
+                : error.stack;
+        return {
+            $isError: true,
+            name,
+            message,
+            stack,
+            noTelemetry: ErrorNoTelemetry.isErrorNoTelemetry(error),
+            cause: cause ? transformErrorForSerialization(cause) : undefined,
+            code: (<ErrorWithCode>error).code
+        };
+    }
 
-  // return as is
-  return error;
+    // return as is
+    return error;
 }
 
 export function transformErrorFromSerialization(data: SerializedError): Error {
-  let error: Error;
-  if (data.noTelemetry) {
-    error = new ErrorNoTelemetry();
-  } else {
-    error = new Error();
-    error.name = data.name;
-  }
-  error.message = data.message;
-  error.stack = data.stack;
-  if (data.code) {
-    (<ErrorWithCode>error).code = data.code;
-  }
-  if (data.cause) {
-    error.cause = transformErrorFromSerialization(data.cause);
-  }
-  return error;
+    let error: Error;
+    if (data.noTelemetry) {
+        error = new ErrorNoTelemetry();
+    } else {
+        error = new Error();
+        error.name = data.name;
+    }
+    error.message = data.message;
+    error.stack = data.stack;
+    if (data.code) {
+        (<ErrorWithCode>error).code = data.code;
+    }
+    if (data.cause) {
+        error.cause = transformErrorFromSerialization(data.cause);
+    }
+    return error;
 }
 
 // see https://github.com/v8/v8/wiki/Stack%20Trace%20API#basic-stack-traces
 export interface V8CallSite {
-  getThis(): unknown;
-  getTypeName(): string | null;
-  getFunction(): Function | undefined;
-  getFunctionName(): string | null;
-  getMethodName(): string | null;
-  getFileName(): string | null;
-  getLineNumber(): number | null;
-  getColumnNumber(): number | null;
-  getEvalOrigin(): string | undefined;
-  isToplevel(): boolean;
-  isEval(): boolean;
-  isNative(): boolean;
-  isConstructor(): boolean;
-  toString(): string;
+    getThis(): unknown;
+    getTypeName(): string | null;
+    getFunction(): ((...args: never[]) => unknown) | undefined;
+    getFunctionName(): string | null;
+    getMethodName(): string | null;
+    getFileName(): string | null;
+    getLineNumber(): number | null;
+    getColumnNumber(): number | null;
+    getEvalOrigin(): string | undefined;
+    isToplevel(): boolean;
+    isEval(): boolean;
+    isNative(): boolean;
+    isConstructor(): boolean;
+    toString(): string;
 }
 
-export const canceledName = "Canceled";
+export const canceledName = 'Canceled';
 
 /**
  * Checks if the given error is a promise in canceled state
  */
-export function isCancellationError(error: any): boolean {
-  if (error instanceof CancellationError) {
-    return true;
-  }
-  return (
-    error instanceof Error &&
-    error.name === canceledName &&
-    error.message === canceledName
-  );
+export function isCancellationError(error: unknown): boolean {
+    if (error instanceof CancellationError) {
+        return true;
+    }
+    return error instanceof Error && error.name === canceledName && error.message === canceledName;
 }
 
 // !!!IMPORTANT!!!
 // Do NOT change this class because it is also used as an API-type.
 export class CancellationError extends Error {
-  constructor() {
-    super(canceledName);
-    this.name = this.message;
-  }
+    constructor() {
+        super(canceledName);
+        this.name = this.message;
+    }
 }
 
 export class PendingMigrationError extends Error {
-  private static readonly _name = "PendingMigrationError";
+    private static readonly _name = 'PendingMigrationError';
 
-  static is(error: unknown): error is PendingMigrationError {
-    return (
-      error instanceof PendingMigrationError ||
-      (error instanceof Error && error.name === PendingMigrationError._name)
-    );
-  }
+    static is(error: unknown): error is PendingMigrationError {
+        return (
+            error instanceof PendingMigrationError ||
+            (error instanceof Error && error.name === PendingMigrationError._name)
+        );
+    }
 
-  constructor(message: string) {
-    super(message);
-    this.name = PendingMigrationError._name;
-  }
+    constructor(message: string) {
+        super(message);
+        this.name = PendingMigrationError._name;
+    }
 }
 
 /**
  * @deprecated use {@link CancellationError `new CancellationError()`} instead
  */
 export function canceled(): Error {
-  const error = new Error(canceledName);
-  error.name = error.message;
-  return error;
+    const error = new Error(canceledName);
+    error.name = error.message;
+    return error;
 }
 
 export function illegalArgument(name?: string): Error {
-  if (name) {
-    return new Error(`Illegal argument: ${name}`);
-  } else {
-    return new Error("Illegal argument");
-  }
+    if (name) {
+        return new Error(`Illegal argument: ${name}`);
+    } else {
+        return new Error('Illegal argument');
+    }
 }
 
 export function illegalState(name?: string): Error {
-  if (name) {
-    return new Error(`Illegal state: ${name}`);
-  } else {
-    return new Error("Illegal state");
-  }
+    if (name) {
+        return new Error(`Illegal state: ${name}`);
+    } else {
+        return new Error('Illegal state');
+    }
 }
 
 export class ReadonlyError extends TypeError {
-  constructor(name?: string) {
-    super(
-      name
-        ? `${name} is read-only and cannot be changed`
-        : "Cannot change read-only property",
-    );
-  }
+    constructor(name?: string) {
+        super(name ? `${name} is read-only and cannot be changed` : 'Cannot change read-only property');
+    }
 }
 
-export function getErrorMessage(err: any): string {
-  if (!err) {
-    return "Error";
-  }
-
-  if (err.message) {
-    return err.message;
-  }
-
-  if (err.stack) {
-    return err.stack.split("\n")[0];
-  }
-
-  return String(err);
+export function getErrorMessage(err: unknown): string {
+    if (err && typeof err === 'object') {
+        if ('message' in err && typeof err.message === 'string' && err.message) {
+            return err.message;
+        }
+        if ('stack' in err && typeof err.stack === 'string' && err.stack) {
+            return err.stack.split('\n')[0];
+        }
+        if (typeof err.toString !== 'function') {
+            return Object.prototype.toString.call(err);
+        }
+    }
+    const message = String(err);
+    return err ? message : 'Error';
 }
 
 export class NotImplementedError extends Error {
-  constructor(message?: string) {
-    super("NotImplemented");
-    if (message) {
-      this.message = message;
+    constructor(message?: string) {
+        super('NotImplemented');
+        if (message) {
+            this.message = message;
+        }
     }
-  }
 }
 
 export class NotSupportedError extends Error {
-  constructor(message?: string) {
-    super("NotSupported");
-    if (message) {
-      this.message = message;
+    constructor(message?: string) {
+        super('NotSupported');
+        if (message) {
+            this.message = message;
+        }
     }
-  }
 }
 
 export class ExpectedError extends Error {
-  readonly isExpected = true;
+    readonly isExpected = true;
 }
 
 /**
  * Error that when thrown won't be logged in telemetry as an unhandled error.
  */
 export class ErrorNoTelemetry extends Error {
-  override readonly name: string;
+    override readonly name: string;
 
-  constructor(msg?: string) {
-    super(msg);
-    this.name = "CodeExpectedError";
-  }
-
-  public static fromError(err: Error): ErrorNoTelemetry {
-    if (err instanceof ErrorNoTelemetry) {
-      return err;
+    constructor(msg?: string) {
+        super(msg);
+        this.name = 'CodeExpectedError';
     }
 
-    const result = new ErrorNoTelemetry();
-    result.message = err.message;
-    result.stack = err.stack;
-    return result;
-  }
+    public static fromError(err: Error): ErrorNoTelemetry {
+        if (err instanceof ErrorNoTelemetry) {
+            return err;
+        }
 
-  public static isErrorNoTelemetry(err: Error): err is ErrorNoTelemetry {
-    return err.name === "CodeExpectedError";
-  }
+        const result = new ErrorNoTelemetry();
+        result.message = err.message;
+        result.stack = err.stack;
+        return result;
+    }
+
+    public static isErrorNoTelemetry(err: Error): err is ErrorNoTelemetry {
+        return err.name === 'CodeExpectedError';
+    }
 }
 
 /**
@@ -366,12 +353,12 @@ export class ErrorNoTelemetry extends Error {
  * Only catch this error to recover gracefully from bugs.
  */
 export class BugIndicatingError extends Error {
-  constructor(message?: string) {
-    super(message || "An unexpected bug occurred.");
-    Object.setPrototypeOf(this, BugIndicatingError.prototype);
+    constructor(message?: string) {
+        super(message || 'An unexpected bug occurred.');
+        Object.setPrototypeOf(this, BugIndicatingError.prototype);
 
-    // Because we know for sure only buggy code throws this,
-    // we definitely want to break here and fix the bug.
-    // debugger;
-  }
+        // Because we know for sure only buggy code throws this,
+        // we definitely want to break here and fix the bug.
+        // debugger;
+    }
 }

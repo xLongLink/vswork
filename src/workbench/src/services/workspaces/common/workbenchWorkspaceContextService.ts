@@ -3,17 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from "@vswork/core/common/uri.js";
-import { refineServiceDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
-import { IWorkspaceContextService } from "@vswork/platform/workspace/common/workspace.js";
+import { URI } from '@vswork/core/common/uri.js';
+import { refineServiceDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 
 export const IWorkbenchWorkspaceContextService = refineServiceDecorator<
-  IWorkspaceContextService,
-  IWorkbenchWorkspaceContextService
+    IWorkspaceContextService,
+    IWorkbenchWorkspaceContextService
 >(IWorkspaceContextService);
 
 /** The workspace context of a workbench window, which can also change its workbench scope independently of the window's workspace identity and folders. */
 export interface IWorkbenchWorkspaceContextService extends IWorkspaceContextService {
-  setWorkbenchScope(scope: URI | undefined): void;
-  resetWorkbenchScope(): void;
+    setWorkbenchScope(scope: URI | undefined): void;
+    resetWorkbenchScope(): void;
 }

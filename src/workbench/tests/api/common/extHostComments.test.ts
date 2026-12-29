@@ -3,74 +3,58 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as assert from "assert";
-import { URI } from "@vswork/core/common/uri.js";
-import { mock } from "@vswork/core/tests/common/mock.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
-import { nullExtensionDescription } from "../../../src/services/extensions/common/extensions.js";
-import {
-  MainContext,
-  MainThreadCommentsShape,
-} from "../../../src/api/common/extHost.protocol.js";
-import {
-  ArgumentProcessor,
-  ExtHostCommands,
-} from "../../../src/api/common/extHostCommands.js";
-import { createExtHostComments } from "../../../src/api/common/extHostComments.js";
-import { ExtHostDocuments } from "../../../src/api/common/extHostDocuments.js";
-import { TestRPCProtocol } from "./testRPCProtocol.js";
+import * as assert from 'assert';
 
-suite("ExtHostComments", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/tests/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 
-  test("disposed comment controllers are removed from extension host bookkeeping", async () => {
-    let controllerHandle = -1;
-    let createdThreadCount = 0;
-    const rpcProtocol = new TestRPCProtocol();
-    rpcProtocol.set(
-      MainContext.MainThreadComments,
-      new (class extends mock<MainThreadCommentsShape>() {
-        override $registerCommentController(handle: number): void {
-          controllerHandle = handle;
-        }
-        override $unregisterCommentController(): void {}
-        override $createCommentThread(): undefined {
-          createdThreadCount++;
-          return undefined;
-        }
-        override $deleteCommentThread(): void {}
-      })(),
-    );
+import { MainContext, MainThreadCommentsShape } from '../../../src/api/common/extHost.protocol.js';
+import { ArgumentProcessor, ExtHostCommands } from '../../../src/api/common/extHostCommands.js';
+import { createExtHostComments } from '../../../src/api/common/extHostComments.js';
+import { ExtHostDocuments } from '../../../src/api/common/extHostDocuments.js';
+import { nullExtensionDescription } from '../../../src/services/extensions/common/extensions.js';
+import { TestRPCProtocol } from './testRPCProtocol.js';
 
-    const commands = new (class extends mock<ExtHostCommands>() {
-      override registerArgumentProcessor(_processor: ArgumentProcessor): void {}
-    })();
-    const extension = {
-      ...nullExtensionDescription,
-      identifier: new ExtensionIdentifier("test.comments"),
-      name: "comments",
-      displayName: "Comments",
-      extensionLocation: URI.file("/extension"),
-    };
-    const extHostComments = createExtHostComments(
-      rpcProtocol,
-      commands,
-      {} as ExtHostDocuments,
-    );
-    const controller = extHostComments.createCommentController(
-      extension,
-      "comments",
-      "Comments",
-    );
+suite('ExtHostComments', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-    controller.dispose();
-    await extHostComments.$createCommentThreadTemplate(
-      controllerHandle,
-      URI.file("/file"),
-      undefined,
-    );
+    test('disposed comment controllers are removed from extension host bookkeeping', async () => {
+        let controllerHandle = -1;
+        let createdThreadCount = 0;
+        const rpcProtocol = new TestRPCProtocol();
+        rpcProtocol.set(
+            MainContext.MainThreadComments,
+            new (class extends mock<MainThreadCommentsShape>() {
+                override $registerCommentController(handle: number): void {
+                    controllerHandle = handle;
+                }
+                override $unregisterCommentController(): void {}
+                override $createCommentThread(): undefined {
+                    createdThreadCount++;
+                    return undefined;
+                }
+                override $deleteCommentThread(): void {}
+            })()
+        );
 
-    assert.strictEqual(createdThreadCount, 0);
-  });
+        const commands = new (class extends mock<ExtHostCommands>() {
+            override registerArgumentProcessor(_processor: ArgumentProcessor): void {}
+        })();
+        const extension = {
+            ...nullExtensionDescription,
+            identifier: new ExtensionIdentifier('test.comments'),
+            name: 'comments',
+            displayName: 'Comments',
+            extensionLocation: URI.file('/extension')
+        };
+        const extHostComments = createExtHostComments(rpcProtocol, commands, {} as ExtHostDocuments);
+        const controller = extHostComments.createCommentController(extension, 'comments', 'Comments');
+
+        controller.dispose();
+        await extHostComments.$createCommentThreadTemplate(controllerHandle, URI.file('/file'), undefined);
+
+        assert.strictEqual(createdThreadCount, 0);
+    });
 });

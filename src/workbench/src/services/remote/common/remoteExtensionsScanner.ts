@@ -3,104 +3,87 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IRemoteAgentService } from "./remoteAgentService.js";
+import * as platform from '@vswork/core/common/platform.js';
+import { Mutable } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { IChannel } from '@vswork/core/parts/ipc/common/ipc.js';
+import { InstallExtensionSummary } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
-  IRemoteExtensionsScannerService,
-  RemoteExtensionsScannerChannelName,
-} from "@vswork/platform/remote/common/remoteExtensionsScanner.js";
-import * as platform from "@vswork/core/common/platform.js";
-import { IChannel } from "@vswork/core/parts/ipc/common/ipc.js";
-import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { IUserDataProfileService } from "../../userDataProfile/common/userDataProfile.js";
-import { IRemoteUserDataProfilesService } from "../../userDataProfile/common/remoteUserDataProfiles.js";
-import { IWorkbenchEnvironmentService } from "../../environment/common/environmentService.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { IActiveLanguagePackService } from "../../localization/common/locale.js";
-import { IWorkbenchExtensionManagementService } from "../../extensionManagement/common/extensionManagement.js";
-import { Mutable } from "@vswork/core/common/types.js";
-import { InstallExtensionSummary } from "@vswork/platform/extensionManagement/common/extensionManagement.js";
+    IRemoteExtensionsScannerService,
+    RemoteExtensionsScannerChannelName
+} from '@vswork/platform/remote/common/remoteExtensionsScanner.js';
+
+import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
+import { IWorkbenchExtensionManagementService } from '../../extensionManagement/common/extensionManagement.js';
+import { IActiveLanguagePackService } from '../../localization/common/locale.js';
+import { IRemoteUserDataProfilesService } from '../../userDataProfile/common/remoteUserDataProfiles.js';
+import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
+import { IRemoteAgentService } from './remoteAgentService.js';
 
 class RemoteExtensionsScannerService implements IRemoteExtensionsScannerService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  constructor(
-    @IRemoteAgentService
-    private readonly remoteAgentService: IRemoteAgentService,
-    @IWorkbenchEnvironmentService
-    private readonly environmentService: IWorkbenchEnvironmentService,
-    @IUserDataProfileService
-    private readonly userDataProfileService: IUserDataProfileService,
-    @IRemoteUserDataProfilesService
-    private readonly remoteUserDataProfilesService: IRemoteUserDataProfilesService,
-    @IActiveLanguagePackService
-    private readonly activeLanguagePackService: IActiveLanguagePackService,
-    @IWorkbenchExtensionManagementService
-    private readonly extensionManagementService: IWorkbenchExtensionManagementService,
-    @ILogService private readonly logService: ILogService,
-  ) {}
+    constructor(
+        @IRemoteAgentService
+        private readonly remoteAgentService: IRemoteAgentService,
+        @IWorkbenchEnvironmentService
+        private readonly environmentService: IWorkbenchEnvironmentService,
+        @IUserDataProfileService
+        private readonly userDataProfileService: IUserDataProfileService,
+        @IRemoteUserDataProfilesService
+        private readonly remoteUserDataProfilesService: IRemoteUserDataProfilesService,
+        @IActiveLanguagePackService
+        private readonly activeLanguagePackService: IActiveLanguagePackService,
+        @IWorkbenchExtensionManagementService
+        private readonly extensionManagementService: IWorkbenchExtensionManagementService,
+        @ILogService private readonly logService: ILogService
+    ) {}
 
-  whenExtensionsReady(): Promise<InstallExtensionSummary> {
-    return this.withChannel(
-      (channel) => channel.call<InstallExtensionSummary>("whenExtensionsReady"),
-      { failed: [] },
-    );
-  }
-
-  async scanExtensions(): Promise<IExtensionDescription[]> {
-    try {
-      const languagePack =
-        await this.activeLanguagePackService.getExtensionIdProvidingCurrentLocale();
-      return await this.withChannel(async (channel) => {
-        const profileLocation = this.userDataProfileService.currentProfile
-          .isDefault
-          ? undefined
-          : (
-              await this.remoteUserDataProfilesService.getRemoteProfile(
-                this.userDataProfileService.currentProfile,
-              )
-            ).extensionsResource;
-        const scannedExtensions = await channel.call<
-          Mutable<IExtensionDescription>[]
-        >("scanExtensions", [
-          platform.language,
-          profileLocation,
-          this.extensionManagementService.getInstalledWorkspaceExtensionLocations(),
-          this.environmentService.extensionDevelopmentLocationURI,
-          languagePack,
-        ]);
-        scannedExtensions.forEach((extension) => {
-          extension.extensionLocation = URI.revive(extension.extensionLocation);
+    whenExtensionsReady(): Promise<InstallExtensionSummary> {
+        return this.withChannel((channel) => channel.call<InstallExtensionSummary>('whenExtensionsReady'), {
+            failed: []
         });
-        return scannedExtensions;
-      }, []);
-    } catch (error) {
-      this.logService.error(error);
-      return [];
     }
-  }
 
-  private withChannel<R>(
-    callback: (channel: IChannel) => Promise<R>,
-    fallback: R,
-  ): Promise<R> {
-    const connection = this.remoteAgentService.getConnection();
-    if (!connection) {
-      return Promise.resolve(fallback);
+    async scanExtensions(): Promise<IExtensionDescription[]> {
+        try {
+            const languagePack = await this.activeLanguagePackService.getExtensionIdProvidingCurrentLocale();
+            return await this.withChannel(async (channel) => {
+                const profileLocation = this.userDataProfileService.currentProfile.isDefault
+                    ? undefined
+                    : (
+                          await this.remoteUserDataProfilesService.getRemoteProfile(
+                              this.userDataProfileService.currentProfile
+                          )
+                      ).extensionsResource;
+                const scannedExtensions = await channel.call<Mutable<IExtensionDescription>[]>('scanExtensions', [
+                    platform.language,
+                    profileLocation,
+                    this.extensionManagementService.getInstalledWorkspaceExtensionLocations(),
+                    this.environmentService.extensionDevelopmentLocationURI,
+                    languagePack
+                ]);
+                scannedExtensions.forEach((extension) => {
+                    extension.extensionLocation = URI.revive(extension.extensionLocation);
+                });
+                return scannedExtensions;
+            }, []);
+        } catch (error) {
+            this.logService.error(error as Error);
+            return [];
+        }
     }
-    return connection.withChannel(
-      RemoteExtensionsScannerChannelName,
-      (channel) => callback(channel),
-    );
-  }
+
+    private withChannel<R>(callback: (channel: IChannel) => Promise<R>, fallback: R): Promise<R> {
+        const connection = this.remoteAgentService.getConnection();
+        if (!connection) {
+            return Promise.resolve(fallback);
+        }
+        return connection.withChannel(RemoteExtensionsScannerChannelName, (channel) => callback(channel));
+    }
 }
 
-registerSingleton(
-  IRemoteExtensionsScannerService,
-  RemoteExtensionsScannerService,
-  InstantiationType.Delayed,
-);
+registerSingleton(IRemoteExtensionsScannerService, RemoteExtensionsScannerService, InstantiationType.Delayed);

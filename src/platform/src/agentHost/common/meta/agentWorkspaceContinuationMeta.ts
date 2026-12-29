@@ -4,6 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 export {
-  isAgentWorkspaceContinuationMessage,
-  toAgentWorkspaceContinuationMessageMeta,
-} from "./vscode/agentWorkspaceContinuationMeta.js";
+    isAgentWorkspaceContinuationMessage,
+    toAgentWorkspaceContinuationMessageMeta
+} from './vscode/agentWorkspaceContinuationMeta.js';

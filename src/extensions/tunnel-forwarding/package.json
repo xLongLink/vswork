@@ -40,8 +40,8 @@
   },
   "main": "./out/extension",
   "scripts": {
-    "compile": "bun run --cwd ../../.. task compile-extension:tunnel-forwarding",
-    "watch": "bun run --cwd ../../.. task watch-extension:tunnel-forwarding"
+    "compile": "bun run --cwd .. build tunnel-forwarding",
+    "watch": "bun run --cwd .. dev tunnel-forwarding"
   },
   "devDependencies": {
     "@types/node": "24.x"

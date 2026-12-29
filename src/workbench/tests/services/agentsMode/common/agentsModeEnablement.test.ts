@@ -3,44 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { supportsAgentsMode } from "../../../../src/services/agentsMode/common/agentsModeEnablement.js";
+import assert from 'assert';
 
-suite("Agents mode enablement", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("is only supported in local editor windows with a backup path, whatever the Agents mode setting", () => {
-    const local = {
-      remoteAuthority: undefined,
-      isExtensionDevelopment: false,
-      isSessionsWindow: false,
-    };
+import { supportsAgentsMode } from '../../../../src/services/agentsMode/common/agentsModeEnablement.js';
 
-    assert.deepStrictEqual(
-      {
-        local: supportsAgentsMode(local, true),
-        noBackup: supportsAgentsMode(local, false),
-        remote: supportsAgentsMode(
-          { ...local, remoteAuthority: "ssh-remote+host" },
-          true,
-        ),
-        extensionDevelopment: supportsAgentsMode(
-          { ...local, isExtensionDevelopment: true },
-          true,
-        ),
-        agentsWindow: supportsAgentsMode(
-          { ...local, isSessionsWindow: true },
-          true,
-        ),
-      },
-      {
-        local: true,
-        noBackup: false,
-        remote: false,
-        extensionDevelopment: false,
-        agentsWindow: false,
-      },
-    );
-  });
+suite('Agents mode enablement', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('is only supported in local editor windows with a backup path, whatever the Agents mode setting', () => {
+        const local = { remoteAuthority: undefined, isExtensionDevelopment: false, isSessionsWindow: false };
+
+        assert.deepStrictEqual(
+            {
+                local: supportsAgentsMode(local, true),
+                noBackup: supportsAgentsMode(local, false),
+                remote: supportsAgentsMode({ ...local, remoteAuthority: 'ssh-remote+host' }, true),
+                extensionDevelopment: supportsAgentsMode({ ...local, isExtensionDevelopment: true }, true),
+                agentsWindow: supportsAgentsMode({ ...local, isSessionsWindow: true }, true)
+            },
+            { local: true, noBackup: false, remote: false, extensionDevelopment: false, agentsWindow: false }
+        );
+    });
 });

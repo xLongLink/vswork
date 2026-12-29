@@ -4,17 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  IChatSessionProviderOptionGroup,
-  IChatSessionProviderOptionItem,
-} from "../../chat/common/chatSessionsService.js";
+    IChatSessionProviderOptionGroup,
+    IChatSessionProviderOptionItem
+} from '../../chat/common/chatSessionsService.js';
 
-export type NewSessionChangeType =
-  "repoUri" | "isolationMode" | "branch" | "options" | "disabled" | "agent";
+export type NewSessionChangeType = 'repoUri' | 'isolationMode' | 'branch' | 'options' | 'disabled' | 'agent';
 
 /**
  * Represents a resolved option group with its current selected value.
  */
 export interface ISessionOptionGroup {
-  readonly group: IChatSessionProviderOptionGroup;
-  readonly value: IChatSessionProviderOptionItem | undefined;
+    readonly group: IChatSessionProviderOptionGroup;
+    readonly value: IChatSessionProviderOptionItem | undefined;
 }

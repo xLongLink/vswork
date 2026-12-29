@@ -3,93 +3,71 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import type { Terminal as RawXtermTerminal } from "@xterm/xterm";
+import { timeout } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Disposable, type IDisposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import type { Terminal as RawXtermTerminal } from '@xterm/xterm';
+
+import type { ITerminalContribution, IXtermTerminal } from '../../../terminal/browser/terminal.js';
 import {
-  Disposable,
-  MutableDisposable,
-  type IDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import type {
-  ITerminalContribution,
-  IXtermTerminal,
-} from "../../../terminal/browser/terminal.js";
-import {
-  registerTerminalContribution,
-  type ITerminalContributionContext,
-} from "../../../terminal/browser/terminalExtensions.js";
-import { timeout } from "@vswork/core/common/async.js";
-import { TerminalResizeDimensionsOverlay } from "./terminalResizeDimensionsOverlay.js";
-import { TerminalResizeDimensionsOverlaySettingId } from "../common/terminalResizeDimensionsOverlayConfiguration.js";
+    type ITerminalContributionContext,
+    registerTerminalContribution
+} from '../../../terminal/browser/terminalExtensions.js';
+import { TerminalResizeDimensionsOverlaySettingId } from '../common/terminalResizeDimensionsOverlayConfiguration.js';
+import { TerminalResizeDimensionsOverlay } from './terminalResizeDimensionsOverlay.js';
 
-class TerminalResizeDimensionsOverlayContribution
-  extends Disposable
-  implements ITerminalContribution
-{
-  static readonly ID = "terminal.resizeDimensionsOverlay";
+class TerminalResizeDimensionsOverlayContribution extends Disposable implements ITerminalContribution {
+    static readonly ID = 'terminal.resizeDimensionsOverlay';
 
-  private readonly _overlay: MutableDisposable<IDisposable> = this._register(
-    new MutableDisposable(),
-  );
+    private readonly _overlay: MutableDisposable<IDisposable> = this._register(new MutableDisposable());
 
-  constructor(
-    private readonly _ctx: ITerminalContributionContext,
-    @IConfigurationService
-    private readonly _configurationService: IConfigurationService,
-  ) {
-    super();
-  }
-
-  xtermOpen(xterm: IXtermTerminal & { raw: RawXtermTerminal }): void {
-    // Initialize resize dimensions overlay
-    this._ctx.processManager.ptyProcessReady
-      .then(() => {
-        // Wait a second to avoid resize events during startup like when opening a terminal or
-        // when a terminal reconnects. Ideally we'd have an actual event to listen to here.
-        timeout(1000)
-          .then(() => {
-            if (this._store.isDisposed) {
-              return;
-            }
-            this._updateOverlay(xterm);
-            this._register(
-              this._configurationService.onDidChangeConfiguration((e) => {
-                if (
-                  e.affectsConfiguration(
-                    TerminalResizeDimensionsOverlaySettingId.Enabled,
-                  )
-                ) {
-                  this._updateOverlay(xterm);
-                }
-              }),
-            );
-          })
-          .catch(onUnexpectedError);
-      })
-      .catch(onUnexpectedError);
-  }
-
-  private _updateOverlay(
-    xterm: IXtermTerminal & { raw: RawXtermTerminal },
-  ): void {
-    const enabled =
-      this._configurationService.getValue<boolean>(
-        TerminalResizeDimensionsOverlaySettingId.Enabled,
-      ) !== false;
-    if (enabled) {
-      if (!this._overlay.value) {
-        this._overlay.value = new TerminalResizeDimensionsOverlay(
-          this._ctx.instance.domElement,
-          xterm,
-        );
-      }
-    } else {
-      this._overlay.clear();
+    constructor(
+        private readonly _ctx: ITerminalContributionContext,
+        @IConfigurationService
+        private readonly _configurationService: IConfigurationService
+    ) {
+        super();
     }
-  }
+
+    xtermOpen(xterm: IXtermTerminal & { raw: RawXtermTerminal }): void {
+        // Initialize resize dimensions overlay
+        this._ctx.processManager.ptyProcessReady
+            .then(() => {
+                // Wait a second to avoid resize events during startup like when opening a terminal or
+                // when a terminal reconnects. Ideally we'd have an actual event to listen to here.
+                timeout(1000)
+                    .then(() => {
+                        if (this._store.isDisposed) {
+                            return;
+                        }
+                        this._updateOverlay(xterm);
+                        this._register(
+                            this._configurationService.onDidChangeConfiguration((e) => {
+                                if (e.affectsConfiguration(TerminalResizeDimensionsOverlaySettingId.Enabled)) {
+                                    this._updateOverlay(xterm);
+                                }
+                            })
+                        );
+                    })
+                    .catch(onUnexpectedError);
+            })
+            .catch(onUnexpectedError);
+    }
+
+    private _updateOverlay(xterm: IXtermTerminal & { raw: RawXtermTerminal }): void {
+        const enabled =
+            this._configurationService.getValue<boolean>(TerminalResizeDimensionsOverlaySettingId.Enabled) !== false;
+        if (enabled) {
+            if (!this._overlay.value) {
+                this._overlay.value = new TerminalResizeDimensionsOverlay(this._ctx.instance.domElement, xterm);
+            }
+        } else {
+            this._overlay.clear();
+        }
+    }
 }
 registerTerminalContribution(
-  TerminalResizeDimensionsOverlayContribution.ID,
-  TerminalResizeDimensionsOverlayContribution,
+    TerminalResizeDimensionsOverlayContribution.ID,
+    TerminalResizeDimensionsOverlayContribution
 );

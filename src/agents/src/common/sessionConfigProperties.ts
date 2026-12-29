@@ -3,227 +3,182 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isString } from "@vswork/core/common/types.js";
-import {
-  KNOWN_AUTO_APPROVE_VALUES,
-  KNOWN_MODE_VALUES,
-  SessionConfigKey,
-} from "./sessionConfigKeys.js";
+import { isString } from '@vswork/core/common/types.js';
 import type {
-  SessionConfigPropertySchema,
-  SessionConfigSchema,
-} from "@vswork/platform/agentHost/common/state/protocol/commands.js";
+    SessionConfigPropertySchema,
+    SessionConfigSchema
+} from '@vswork/platform/agentHost/common/state/protocol/commands.js';
 import {
-  ChatOriginKind,
-  type ChatConfigState,
-  type ChatSummary,
-  type SessionConfigState,
-} from "@vswork/platform/agentHost/common/state/protocol/state.js";
+    type ChatConfigState,
+    ChatOriginKind,
+    type ChatSummary,
+    type SessionConfigState
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
-export type SessionApprovalLevel = "default" | "assisted" | "autoApprove";
-export type SessionWorkspaceTarget = "folder" | "worktree";
+import { KNOWN_AUTO_APPROVE_VALUES, KNOWN_MODE_VALUES, SessionConfigKey } from './sessionConfigKeys.js';
+
+export type SessionApprovalLevel = 'default' | 'assisted' | 'autoApprove';
+export type SessionWorkspaceTarget = 'folder' | 'worktree';
 
 export interface ISessionConfigProperty {
-  readonly key: string;
-  readonly schema: SessionConfigPropertySchema;
+    readonly key: string;
+    readonly schema: SessionConfigPropertySchema;
 }
 
-const copilotApprovalValues = new Set(["manual", "assisted", "allow-all"]);
-const vscodeIsolationValues = new Set(["folder", "worktree"]);
-const copilotIsolationValues = new Set(["workspace", "worktree"]);
+const copilotApprovalValues = new Set(['manual', 'assisted', 'allow-all']);
+const vscodeIsolationValues = new Set(['folder', 'worktree']);
+const copilotIsolationValues = new Set(['workspace', 'worktree']);
 
 function getEnumProperty(
-  schema: SessionConfigSchema | undefined,
-  key: string,
-  values: ReadonlySet<string>,
-  required: string,
+    schema: SessionConfigSchema | undefined,
+    key: string,
+    values: ReadonlySet<string>,
+    required: string
 ): ISessionConfigProperty | undefined {
-  const property = schema?.properties[key];
-  return property?.type === "string" &&
-    !property.enumDynamic &&
-    Array.isArray(property.enum) &&
-    property.enum.includes(required) &&
-    property.enum.every((value) => isString(value) && values.has(value))
-    ? { key, schema: property }
-    : undefined;
+    const property = schema?.properties[key];
+    return property?.type === 'string' &&
+        !property.enumDynamic &&
+        Array.isArray(property.enum) &&
+        property.enum.includes(required) &&
+        property.enum.every((value) => isString(value) && values.has(value))
+        ? { key, schema: property }
+        : undefined;
 }
 
 /** A published VS Code key wins even if its shape is unsupported. */
 export function getSessionApprovalProperty(
-  schema: SessionConfigSchema | undefined,
+    schema: SessionConfigSchema | undefined
 ): ISessionConfigProperty | undefined {
-  return schema &&
-    Object.hasOwn(schema.properties, SessionConfigKey.AutoApprove)
-    ? getEnumProperty(
-        schema,
-        SessionConfigKey.AutoApprove,
-        KNOWN_AUTO_APPROVE_VALUES,
-        "default",
-      )
-    : getEnumProperty(schema, "approvalMode", copilotApprovalValues, "manual");
+    return schema && Object.hasOwn(schema.properties, SessionConfigKey.AutoApprove)
+        ? getEnumProperty(schema, SessionConfigKey.AutoApprove, KNOWN_AUTO_APPROVE_VALUES, 'default')
+        : getEnumProperty(schema, 'approvalMode', copilotApprovalValues, 'manual');
 }
 
-export function getSessionModeProperty(
-  schema: SessionConfigSchema | undefined,
-): ISessionConfigProperty | undefined {
-  return getEnumProperty(
-    schema,
-    SessionConfigKey.Mode,
-    KNOWN_MODE_VALUES,
-    "interactive",
-  );
+export function getSessionModeProperty(schema: SessionConfigSchema | undefined): ISessionConfigProperty | undefined {
+    return getEnumProperty(schema, SessionConfigKey.Mode, KNOWN_MODE_VALUES, 'interactive');
 }
 
 function usesVSCodeWorkspaceProperties(schema: SessionConfigSchema): boolean {
-  return (
-    Object.hasOwn(schema.properties, SessionConfigKey.Isolation) ||
-    (!Object.hasOwn(schema.properties, "target") &&
-      !Object.hasOwn(schema.properties, "baseBranch"))
-  );
+    return (
+        Object.hasOwn(schema.properties, SessionConfigKey.Isolation) ||
+        (!Object.hasOwn(schema.properties, 'target') && !Object.hasOwn(schema.properties, 'baseBranch'))
+    );
 }
 
-export function getSessionIsolationProperty(
-  schema: SessionConfigSchema,
-): ISessionConfigProperty | undefined {
-  return usesVSCodeWorkspaceProperties(schema)
-    ? getEnumProperty(
-        schema,
-        SessionConfigKey.Isolation,
-        vscodeIsolationValues,
-        "folder",
-      )
-    : getEnumProperty(schema, "target", copilotIsolationValues, "workspace");
+export function getSessionIsolationProperty(schema: SessionConfigSchema): ISessionConfigProperty | undefined {
+    return usesVSCodeWorkspaceProperties(schema)
+        ? getEnumProperty(schema, SessionConfigKey.Isolation, vscodeIsolationValues, 'folder')
+        : getEnumProperty(schema, 'target', copilotIsolationValues, 'workspace');
 }
 
-export function getSessionBaseBranchProperty(
-  schema: SessionConfigSchema,
-): ISessionConfigProperty | undefined {
-  const key = usesVSCodeWorkspaceProperties(schema)
-    ? SessionConfigKey.Branch
-    : "baseBranch";
-  const property = schema.properties[key];
-  return property?.type === "string" &&
-    (property.enumDynamic || property.enum?.every(isString))
-    ? { key, schema: property }
-    : undefined;
+export function getSessionBaseBranchProperty(schema: SessionConfigSchema): ISessionConfigProperty | undefined {
+    const key = usesVSCodeWorkspaceProperties(schema) ? SessionConfigKey.Branch : 'baseBranch';
+    const property = schema.properties[key];
+    return property?.type === 'string' && (property.enumDynamic || property.enum?.every(isString))
+        ? { key, schema: property }
+        : undefined;
 }
 
-export function getSessionCheckoutBranchProperty(
-  schema: SessionConfigSchema,
-): ISessionConfigProperty | undefined {
-  const key = "checkoutBranch";
-  const property = schema.properties[key];
-  return property?.type === "string" &&
-    (property.enumDynamic ||
-      (property.enum?.length && property.enum.every(isString)))
-    ? { key, schema: property }
-    : undefined;
+export function getSessionCheckoutBranchProperty(schema: SessionConfigSchema): ISessionConfigProperty | undefined {
+    const key = 'checkoutBranch';
+    const property = schema.properties[key];
+    return property?.type === 'string' &&
+        (property.enumDynamic || (property.enum?.length && property.enum.every(isString)))
+        ? { key, schema: property }
+        : undefined;
 }
 
 export function getSessionWorkspaceProperties(schema: SessionConfigSchema) {
-  const vscode = usesVSCodeWorkspaceProperties(schema);
-  return {
-    isolationKey: vscode ? SessionConfigKey.Isolation : "target",
-    baseBranchKey: vscode ? SessionConfigKey.Branch : "baseBranch",
-    isolation: getSessionIsolationProperty(schema),
-    baseBranch: getSessionBaseBranchProperty(schema),
-  };
+    const vscode = usesVSCodeWorkspaceProperties(schema);
+    return {
+        isolationKey: vscode ? SessionConfigKey.Isolation : 'target',
+        baseBranchKey: vscode ? SessionConfigKey.Branch : 'baseBranch',
+        isolation: getSessionIsolationProperty(schema),
+        baseBranch: getSessionBaseBranchProperty(schema)
+    };
 }
 
 /** Reuses existing controls without renaming the host's properties or confusing its two branch fields. */
-export function getSessionConfigPresentationKey(
-  key: string,
-  schema: SessionConfigSchema,
-): string {
-  const workspace = getSessionWorkspaceProperties(schema);
-  const branchKey: string = SessionConfigKey.Branch;
-  return key === workspace.isolation?.key
-    ? SessionConfigKey.Isolation
-    : key === workspace.baseBranch?.key
-      ? branchKey
-      : key === branchKey && !usesVSCodeWorkspaceProperties(schema)
-        ? "newBranch"
-        : key;
+export function getSessionConfigPresentationKey(key: string, schema: SessionConfigSchema): string {
+    const workspace = getSessionWorkspaceProperties(schema);
+    const branchKey: string = SessionConfigKey.Branch;
+    return key === workspace.isolation?.key
+        ? SessionConfigKey.Isolation
+        : key === workspace.baseBranch?.key
+          ? branchKey
+          : key === branchKey && !usesVSCodeWorkspaceProperties(schema)
+            ? 'newBranch'
+            : key;
 }
 
 export function readSessionApprovalLevel(
-  property: ISessionConfigProperty | undefined,
-  value: unknown,
+    property: ISessionConfigProperty | undefined,
+    value: unknown
 ): SessionApprovalLevel | undefined {
-  const level =
-    property?.key === "approvalMode"
-      ? value === "manual"
-        ? "default"
-        : value === "allow-all"
-          ? "autoApprove"
-          : value
-      : value;
-  return isString(value) &&
-    property?.schema.enum?.includes(value) &&
-    (level === "default" || level === "assisted" || level === "autoApprove")
-    ? level
-    : undefined;
+    const level =
+        property?.key === 'approvalMode'
+            ? value === 'manual'
+                ? 'default'
+                : value === 'allow-all'
+                  ? 'autoApprove'
+                  : value
+            : value;
+    return isString(value) &&
+        property?.schema.enum?.includes(value) &&
+        (level === 'default' || level === 'assisted' || level === 'autoApprove')
+        ? level
+        : undefined;
 }
 
 export function writeSessionApprovalLevel(
-  property: ISessionConfigProperty | undefined,
-  level: string,
+    property: ISessionConfigProperty | undefined,
+    level: string
 ): string | undefined {
-  const value =
-    property?.key === "approvalMode"
-      ? level === "default"
-        ? "manual"
-        : level === "autoApprove"
-          ? "allow-all"
-          : level
-      : level;
-  return readSessionApprovalLevel(property, value) === level
-    ? value
-    : undefined;
+    const value =
+        property?.key === 'approvalMode'
+            ? level === 'default'
+                ? 'manual'
+                : level === 'autoApprove'
+                  ? 'allow-all'
+                  : level
+            : level;
+    return readSessionApprovalLevel(property, value) === level ? value : undefined;
 }
 
 export function readSessionIsolation(
-  property: ISessionConfigProperty | undefined,
-  value: unknown,
+    property: ISessionConfigProperty | undefined,
+    value: unknown
 ): SessionWorkspaceTarget | undefined {
-  const isolation =
-    property?.key === "target" && value === "workspace" ? "folder" : value;
-  return isString(value) &&
-    property?.schema.enum?.includes(value) &&
-    (isolation === "folder" || isolation === "worktree")
-    ? isolation
-    : undefined;
+    const isolation = property?.key === 'target' && value === 'workspace' ? 'folder' : value;
+    return isString(value) &&
+        property?.schema.enum?.includes(value) &&
+        (isolation === 'folder' || isolation === 'worktree')
+        ? isolation
+        : undefined;
 }
 
 export function writeSessionIsolation(
-  property: ISessionConfigProperty | undefined,
-  isolation: string,
+    property: ISessionConfigProperty | undefined,
+    isolation: string
 ): string | undefined {
-  const value =
-    property?.key === "target" && isolation === "folder"
-      ? "workspace"
-      : isolation;
-  return readSessionIsolation(property, value) === isolation
-    ? value
-    : undefined;
+    const value = property?.key === 'target' && isolation === 'folder' ? 'workspace' : isolation;
+    return readSessionIsolation(property, value) === isolation ? value : undefined;
 }
 
 export function getAvailableSessionApprovalValues(
-  property: ISessionConfigProperty,
-  schema: SessionConfigSchema,
-  values: Readonly<Record<string, unknown>>,
+    property: ISessionConfigProperty,
+    schema: SessionConfigSchema,
+    values: Readonly<Record<string, unknown>>
 ): readonly string[] {
-  const offered = (property.schema.enum ?? []).filter(
-    (value): value is string =>
-      isString(value) &&
-      readSessionApprovalLevel(property, value) !== undefined,
-  );
-  const available = values.availableApprovalModes;
-  return schema.properties.availableApprovalModes?.type === "array" &&
-    schema.properties.availableApprovalModes.readOnly === true &&
-    Array.isArray(available)
-    ? offered.filter((value) => available.includes(value))
-    : offered;
+    const offered = (property.schema.enum ?? []).filter(
+        (value): value is string => isString(value) && readSessionApprovalLevel(property, value) !== undefined
+    );
+    const available = values.availableApprovalModes;
+    return schema.properties.availableApprovalModes?.type === 'array' &&
+        schema.properties.availableApprovalModes.readOnly === true &&
+        Array.isArray(available)
+        ? offered.filter((value) => available.includes(value))
+        : offered;
 }
 
 /**
@@ -231,29 +186,27 @@ export function getAvailableSessionApprovalValues(
  * the schema, they are supported but not currently allowed; the report does not say why.
  */
 export function getWithheldSessionApprovalValues(
-  property: ISessionConfigProperty,
-  schema: SessionConfigSchema,
-  values: Readonly<Record<string, unknown>>,
+    property: ISessionConfigProperty,
+    schema: SessionConfigSchema,
+    values: Readonly<Record<string, unknown>>
 ): readonly string[] {
-  const available = getAvailableSessionApprovalValues(property, schema, values);
-  return (property.schema.enum ?? []).filter(
-    (value): value is string =>
-      isString(value) &&
-      readSessionApprovalLevel(property, value) !== undefined &&
-      !available.includes(value),
-  );
+    const available = getAvailableSessionApprovalValues(property, schema, values);
+    return (property.schema.enum ?? []).filter(
+        (value): value is string =>
+            isString(value) && readSessionApprovalLevel(property, value) !== undefined && !available.includes(value)
+    );
 }
 
 export function getEffectiveSessionApprovalValue(
-  property: ISessionConfigProperty,
-  schema: SessionConfigSchema,
-  values: Readonly<Record<string, unknown>>,
+    property: ISessionConfigProperty,
+    schema: SessionConfigSchema,
+    values: Readonly<Record<string, unknown>>
 ): unknown {
-  return schema.properties.effectiveApprovalMode?.type === "string" &&
-    schema.properties.effectiveApprovalMode.readOnly === true &&
-    isString(values.effectiveApprovalMode)
-    ? values.effectiveApprovalMode
-    : (values[property.key] ?? property.schema.default);
+    return schema.properties.effectiveApprovalMode?.type === 'string' &&
+        schema.properties.effectiveApprovalMode.readOnly === true &&
+        isString(values.effectiveApprovalMode)
+        ? values.effectiveApprovalMode
+        : (values[property.key] ?? property.schema.default);
 }
 
 /**
@@ -262,128 +215,108 @@ export function getEffectiveSessionApprovalValue(
  * set its own (`chatMutable`, independent of `sessionMutable`).
  */
 export function isSessionConfigWritable(
-  schema: SessionConfigPropertySchema | undefined,
-  isNewSession: boolean,
+    schema: SessionConfigPropertySchema | undefined,
+    isNewSession: boolean
 ): boolean {
-  return (
-    !!schema &&
-    !schema.readOnly &&
-    (isNewSession ||
-      schema.sessionMutable === true ||
-      schema.chatMutable === true)
-  );
+    return (
+        !!schema && !schema.readOnly && (isNewSession || schema.sessionMutable === true || schema.chatMutable === true)
+    );
 }
 
 /** `mutable`: whether the write may change the property at all (before creation, or its session or chat mutability). */
 function getSessionConfigWriteError(
-  schema: SessionConfigSchema,
-  values: Readonly<Record<string, unknown>>,
-  key: string,
-  value: unknown,
-  mutable: (property: SessionConfigPropertySchema) => boolean,
+    schema: SessionConfigSchema,
+    values: Readonly<Record<string, unknown>>,
+    key: string,
+    value: unknown,
+    mutable: (property: SessionConfigPropertySchema) => boolean
 ): string | undefined {
-  const property = schema.properties[key];
-  // readOnly controls picker edits, not settings-derived values forwarded to the host.
-  if (
-    !property ||
-    !mutable(property) ||
-    (key === "approvalMode" &&
-      Object.hasOwn(schema.properties, SessionConfigKey.AutoApprove)) ||
-    ((key === "target" || key === "baseBranch") &&
-      usesVSCodeWorkspaceProperties(schema))
-  ) {
-    return `Session configuration '${key}' is not writable.`;
-  }
-  const approval = getSessionApprovalProperty(schema);
-  if (
-    (approval?.key === key &&
-      (!isString(value) ||
-        !getAvailableSessionApprovalValues(approval, schema, values).includes(
-          value,
-        ))) ||
-    (value !== undefined &&
-      property.enum?.length &&
-      !property.enumDynamic &&
-      !property.enum.some((candidate) => candidate === value))
-  ) {
-    return `Session configuration '${key}' does not offer '${String(value)}'.`;
-  }
-  return undefined;
+    const property = schema.properties[key];
+    // readOnly controls picker edits, not settings-derived values forwarded to the host.
+    if (
+        !property ||
+        !mutable(property) ||
+        (key === 'approvalMode' && Object.hasOwn(schema.properties, SessionConfigKey.AutoApprove)) ||
+        ((key === 'target' || key === 'baseBranch') && usesVSCodeWorkspaceProperties(schema))
+    ) {
+        return `Session configuration '${key}' is not writable.`;
+    }
+    const approval = getSessionApprovalProperty(schema);
+    if (
+        (approval?.key === key &&
+            (!isString(value) || !getAvailableSessionApprovalValues(approval, schema, values).includes(value))) ||
+        (value !== undefined &&
+            property.enum?.length &&
+            !property.enumDynamic &&
+            !property.enum.some((candidate) => candidate === value))
+    ) {
+        return `Session configuration '${key}' does not offer '${String(value)}'.`;
+    }
+    return undefined;
 }
 
 export function validateSessionConfigWrite(
-  schema: SessionConfigSchema,
-  values: Readonly<Record<string, unknown>>,
-  key: string,
-  value: unknown,
-  isNewSession: boolean,
+    schema: SessionConfigSchema,
+    values: Readonly<Record<string, unknown>>,
+    key: string,
+    value: unknown,
+    isNewSession: boolean
 ): void {
-  const error = getSessionConfigWriteError(
-    schema,
-    values,
-    key,
-    value,
-    (property) => isNewSession || property.sessionMutable === true,
-  );
-  if (error) {
-    throw new Error(error);
-  }
+    const error = getSessionConfigWriteError(
+        schema,
+        values,
+        key,
+        value,
+        (property) => isNewSession || property.sessionMutable === true
+    );
+    if (error) {
+        throw new Error(error);
+    }
 }
 
 /** Retains advertised inputs without inventing defaults, renaming aliases, or forwarding approval reports. */
 export function filterSessionConfigValues(
-  schema: SessionConfigSchema,
-  values: Readonly<Record<string, unknown>> | undefined,
-  isNewSession = true,
+    schema: SessionConfigSchema,
+    values: Readonly<Record<string, unknown>> | undefined,
+    isNewSession = true
 ): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(values ?? {}).filter(
-      ([key, value]) =>
-        value !== undefined &&
-        !(
-          (key === "availableApprovalModes" ||
-            key === "effectiveApprovalMode") &&
-          schema.properties[key]?.readOnly
-        ) &&
-        !getSessionConfigWriteError(
-          schema,
-          values ?? {},
-          key,
-          value,
-          (property) => isNewSession || property.sessionMutable === true,
-        ),
-    ),
-  );
+    return Object.fromEntries(
+        Object.entries(values ?? {}).filter(
+            ([key, value]) =>
+                value !== undefined &&
+                !(
+                    (key === 'availableApprovalModes' || key === 'effectiveApprovalMode') &&
+                    schema.properties[key]?.readOnly
+                ) &&
+                !getSessionConfigWriteError(
+                    schema,
+                    values ?? {},
+                    key,
+                    value,
+                    (property) => isNewSession || property.sessionMutable === true
+                )
+        )
+    );
 }
 
 /** Whether a chat may set `key` for itself; every other property is set on the session. */
-export function isChatConfigProperty(
-  schema: SessionConfigSchema | undefined,
-  key: string,
-): boolean {
-  return schema?.properties[key]?.chatMutable === true;
+export function isChatConfigProperty(schema: SessionConfigSchema | undefined, key: string): boolean {
+    return schema?.properties[key]?.chatMutable === true;
 }
 
 /** Whether the session's schema lets a chat set any property for itself; a host without such properties keeps all config on the session. */
-export function hasChatConfigProperties(
-  schema: SessionConfigSchema | undefined,
-): boolean {
-  return Object.values(schema?.properties ?? {}).some(
-    (property) => property.chatMutable === true,
-  );
+export function hasChatConfigProperties(schema: SessionConfigSchema | undefined): boolean {
+    return Object.values(schema?.properties ?? {}).some((property) => property.chatMutable === true);
 }
 
 /** The values of `values` that the session's schema lets a chat set for itself. */
 export function filterChatConfigValues(
-  schema: SessionConfigSchema | undefined,
-  values: Readonly<Record<string, unknown>> | undefined,
+    schema: SessionConfigSchema | undefined,
+    values: Readonly<Record<string, unknown>> | undefined
 ): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(values ?? {}).filter(
-      ([key, value]) =>
-        value !== undefined && isChatConfigProperty(schema, key),
-    ),
-  );
+    return Object.fromEntries(
+        Object.entries(values ?? {}).filter(([key, value]) => value !== undefined && isChatConfigProperty(schema, key))
+    );
 }
 
 /**
@@ -392,21 +325,21 @@ export function filterChatConfigValues(
  * value falls back to its schema default.
  */
 export function withChatSchemaDefaults(
-  schema: SessionConfigSchema,
-  values: Readonly<Record<string, unknown>> | undefined,
+    schema: SessionConfigSchema,
+    values: Readonly<Record<string, unknown>> | undefined
 ): Record<string, unknown> {
-  const result: Record<string, unknown> = {};
-  for (const [key, property] of Object.entries(schema.properties)) {
-    if (property.default !== undefined) {
-      result[key] = property.default;
+    const result: Record<string, unknown> = {};
+    for (const [key, property] of Object.entries(schema.properties)) {
+        if (property.default !== undefined) {
+            result[key] = property.default;
+        }
     }
-  }
-  for (const [key, value] of Object.entries(values ?? {})) {
-    if (value !== undefined) {
-      result[key] = value;
+    for (const [key, value] of Object.entries(values ?? {})) {
+        if (value !== undefined) {
+            result[key] = value;
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 /**
@@ -415,33 +348,25 @@ export function withChatSchemaDefaults(
  * agent's defaults (`values`) and then with `existing` values the schema accepts.
  */
 export function toOwnChatConfig(
-  agentConfig: SessionConfigState,
-  existing?: Readonly<Record<string, unknown>>,
+    agentConfig: SessionConfigState,
+    existing?: Readonly<Record<string, unknown>>
 ): SessionConfigState {
-  const properties = Object.fromEntries(
-    Object.entries(agentConfig.schema.properties).filter(
-      ([, property]) => property.chatMutable === true,
-    ),
-  );
-  const schema: SessionConfigSchema = { ...agentConfig.schema, properties };
-  const candidates = { ...agentConfig.values, ...existing };
-  const values: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(candidates)) {
-    if (
-      value !== undefined &&
-      Object.hasOwn(properties, key) &&
-      !getSessionConfigWriteError(
-        agentConfig.schema,
-        candidates,
-        key,
-        value,
-        () => true,
-      )
-    ) {
-      values[key] = value;
+    const properties = Object.fromEntries(
+        Object.entries(agentConfig.schema.properties).filter(([, property]) => property.chatMutable === true)
+    );
+    const schema: SessionConfigSchema = { ...agentConfig.schema, properties };
+    const candidates = { ...agentConfig.values, ...existing };
+    const values: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(candidates)) {
+        if (
+            value !== undefined &&
+            Object.hasOwn(properties, key) &&
+            !getSessionConfigWriteError(agentConfig.schema, candidates, key, value, () => true)
+        ) {
+            values[key] = value;
+        }
     }
-  }
-  return { schema, values };
+    return { schema, values };
 }
 
 /**
@@ -449,22 +374,22 @@ export function toOwnChatConfig(
  * (`readOnly`), with a value the schema offers. Used when a moved chat's config schema changes with its agent.
  */
 export function getValidChatConfigValues(
-  schema: SessionConfigSchema,
-  values: Readonly<Record<string, unknown>>,
+    schema: SessionConfigSchema,
+    values: Readonly<Record<string, unknown>>
 ): Record<string, unknown> {
-  const valid: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(values)) {
-    const property = schema.properties[key];
-    if (
-      value !== undefined &&
-      property?.chatMutable === true &&
-      property.readOnly !== true &&
-      !getSessionConfigWriteError(schema, values, key, value, () => true)
-    ) {
-      valid[key] = value;
+    const valid: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(values)) {
+        const property = schema.properties[key];
+        if (
+            value !== undefined &&
+            property?.chatMutable === true &&
+            property.readOnly !== true &&
+            !getSessionConfigWriteError(schema, values, key, value, () => true)
+        ) {
+            valid[key] = value;
+        }
     }
-  }
-  return valid;
+    return valid;
 }
 
 /**
@@ -472,10 +397,10 @@ export function getValidChatConfigValues(
  * chat whose agent differs from its session's), else its session's.
  */
 export function getChatConfigSchema(
-  session: SessionConfigState | undefined,
-  chat: ChatConfigState | undefined,
+    session: SessionConfigState | undefined,
+    chat: ChatConfigState | undefined
 ): SessionConfigSchema | undefined {
-  return chat?.schema ?? session?.schema;
+    return chat?.schema ?? session?.schema;
 }
 
 /**
@@ -486,16 +411,13 @@ export function getChatConfigSchema(
  * are host-reported, so neither is copied from the session.
  */
 export function getCompleteChatConfigValues(
-  session: SessionConfigState,
-  overlay?: Readonly<Record<string, unknown>>,
+    session: SessionConfigState,
+    overlay?: Readonly<Record<string, unknown>>
 ): Record<string, unknown> {
-  const inherited = Object.entries(
-    filterChatConfigValues(session.schema, session.values),
-  ).filter(([key]) => session.schema.properties[key]?.readOnly !== true);
-  return {
-    ...Object.fromEntries(inherited),
-    ...filterChatConfigValues(session.schema, overlay),
-  };
+    const inherited = Object.entries(filterChatConfigValues(session.schema, session.values)).filter(
+        ([key]) => session.schema.properties[key]?.readOnly !== true
+    );
+    return { ...Object.fromEntries(inherited), ...filterChatConfigValues(session.schema, overlay) };
 }
 
 /**
@@ -516,52 +438,37 @@ export function getCompleteChatConfigValues(
  *   properties from the session.
  */
 export function getEffectiveChatConfig(
-  session: SessionConfigState,
-  chat: ChatConfigState | undefined,
-  completeValues = false,
+    session: SessionConfigState,
+    chat: ChatConfigState | undefined,
+    completeValues = false
 ): SessionConfigState {
-  if (chat?.schema) {
-    return {
-      schema: chat.schema,
-      values: withChatSchemaDefaults(chat.schema, chat.values),
-    };
-  }
-  if (!chat) {
-    return session;
-  }
-  if (!completeValues) {
-    const own = filterChatConfigValues(session.schema, chat.values);
-    return Object.keys(own).length === 0
-      ? session
-      : {
-          schema: session.schema,
-          values: applyChatConfigLayers(session.values, [own]),
-        };
-  }
-  const values: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(session.values)) {
-    if (!isChatConfigProperty(session.schema, key)) {
-      values[key] = value;
+    if (chat?.schema) {
+        return { schema: chat.schema, values: withChatSchemaDefaults(chat.schema, chat.values) };
     }
-  }
-  for (const [key, property] of Object.entries(session.schema.properties)) {
-    if (property.chatMutable === true && property.default !== undefined) {
-      values[key] = property.default;
+    if (!chat) {
+        return session;
     }
-  }
-  return {
-    schema: session.schema,
-    values: {
-      ...values,
-      ...filterChatConfigValues(session.schema, chat.values),
-    },
-  };
+    if (!completeValues) {
+        const own = filterChatConfigValues(session.schema, chat.values);
+        return Object.keys(own).length === 0
+            ? session
+            : { schema: session.schema, values: applyChatConfigLayers(session.values, [own]) };
+    }
+    const values: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(session.values)) {
+        if (!isChatConfigProperty(session.schema, key)) {
+            values[key] = value;
+        }
+    }
+    for (const [key, property] of Object.entries(session.schema.properties)) {
+        if (property.chatMutable === true && property.default !== undefined) {
+            values[key] = property.default;
+        }
+    }
+    return { schema: session.schema, values: { ...values, ...filterChatConfigValues(session.schema, chat.values) } };
 }
 
-const APPROVAL_KEYS: readonly string[] = [
-  SessionConfigKey.AutoApprove,
-  "approvalMode",
-];
+const APPROVAL_KEYS: readonly string[] = [SessionConfigKey.AutoApprove, 'approvalMode'];
 
 /**
  * Applies a chat's own config layers (innermost first: the chat, then the
@@ -571,23 +478,20 @@ const APPROVAL_KEYS: readonly string[] = [
  * chose its own approvals does not apply.
  */
 export function applyChatConfigLayers(
-  base: Readonly<Record<string, unknown>>,
-  layers: readonly Readonly<Record<string, unknown>>[],
+    base: Readonly<Record<string, unknown>>,
+    layers: readonly Readonly<Record<string, unknown>>[]
 ): Record<string, unknown> {
-  const values: Record<string, unknown> = {};
-  let approvalsChosen = false;
-  for (const layer of [...layers, base]) {
-    for (const [key, value] of Object.entries(layer)) {
-      if (
-        !Object.hasOwn(values, key) &&
-        !(key === "effectiveApprovalMode" && approvalsChosen)
-      ) {
-        values[key] = value;
-      }
+    const values: Record<string, unknown> = {};
+    let approvalsChosen = false;
+    for (const layer of [...layers, base]) {
+        for (const [key, value] of Object.entries(layer)) {
+            if (!Object.hasOwn(values, key) && !(key === 'effectiveApprovalMode' && approvalsChosen)) {
+                values[key] = value;
+            }
+        }
+        approvalsChosen ||= APPROVAL_KEYS.some((key) => Object.hasOwn(layer, key));
     }
-    approvalsChosen ||= APPROVAL_KEYS.some((key) => Object.hasOwn(layer, key));
-  }
-  return values;
+    return values;
 }
 
 /**
@@ -596,21 +500,19 @@ export function applyChatConfigLayers(
  * session's chat catalog (as the host does), never the chat URI's shape.
  */
 export function getChatConfigChain(
-  chats: readonly Pick<ChatSummary, "resource" | "origin">[] | undefined,
-  chat: string,
+    chats: readonly Pick<ChatSummary, 'resource' | 'origin'>[] | undefined,
+    chat: string
 ): readonly string[] {
-  const chain = [chat];
-  let current = chat;
-  while (true) {
-    const origin = chats?.find(
-      (summary) => summary.resource === current,
-    )?.origin;
-    if (origin?.kind !== ChatOriginKind.Tool || chain.includes(origin.chat)) {
-      return chain;
+    const chain = [chat];
+    let current = chat;
+    while (true) {
+        const origin = chats?.find((summary) => summary.resource === current)?.origin;
+        if (origin?.kind !== ChatOriginKind.Tool || chain.includes(origin.chat)) {
+            return chain;
+        }
+        current = origin.chat;
+        chain.push(current);
     }
-    current = origin.chat;
-    chain.push(current);
-  }
 }
 
 /**
@@ -619,48 +521,41 @@ export function getChatConfigChain(
  * for a subagent's writes.
  */
 export function getChatConfigWriteTarget(
-  chats: readonly Pick<ChatSummary, "resource" | "origin">[] | undefined,
-  chat: string,
+    chats: readonly Pick<ChatSummary, 'resource' | 'origin'>[] | undefined,
+    chat: string
 ): string {
-  return getChatConfigChain(chats, chat).at(-1)!;
+    return getChatConfigChain(chats, chat).at(-1)!;
 }
 
 /**
  * The config of a chat chain (innermost first) as one chat's (see {@link applyChatConfigLayers}), keeping the
  * innermost own `schema`: a subagent has no config of its own and uses the chat that spawned it.
  */
-export function mergeChatConfigChain(
-  configs: readonly (ChatConfigState | undefined)[],
-): ChatConfigState | undefined {
-  const present = configs.filter(
-    (config): config is ChatConfigState => config !== undefined,
-  );
-  const schema = present.find((config) => config.schema !== undefined)?.schema;
-  return present.length === 0
-    ? undefined
-    : {
-        ...(schema ? { schema } : {}),
-        values: applyChatConfigLayers(
-          {},
-          present.map((config) => config.values),
-        ),
-      };
+export function mergeChatConfigChain(configs: readonly (ChatConfigState | undefined)[]): ChatConfigState | undefined {
+    const present = configs.filter((config): config is ChatConfigState => config !== undefined);
+    const schema = present.find((config) => config.schema !== undefined)?.schema;
+    return present.length === 0
+        ? undefined
+        : {
+              ...(schema ? { schema } : {}),
+              values: applyChatConfigLayers(
+                  {},
+                  present.map((config) => config.values)
+              )
+          };
 }
 
 /** Splits a config patch into the values a chat sets for itself and the values set on the session. */
 export function splitChatConfigPatch(
-  schema: SessionConfigSchema | undefined,
-  patch: Readonly<Record<string, unknown>>,
-): {
-  readonly chat: Record<string, unknown>;
-  readonly session: Record<string, unknown>;
-} {
-  const chat: Record<string, unknown> = {};
-  const session: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(patch)) {
-    (isChatConfigProperty(schema, key) ? chat : session)[key] = value;
-  }
-  return { chat, session };
+    schema: SessionConfigSchema | undefined,
+    patch: Readonly<Record<string, unknown>>
+): { readonly chat: Record<string, unknown>; readonly session: Record<string, unknown> } {
+    const chat: Record<string, unknown> = {};
+    const session: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(patch)) {
+        (isChatConfigProperty(schema, key) ? chat : session)[key] = value;
+    }
+    return { chat, session };
 }
 
 /**
@@ -669,25 +564,19 @@ export function splitChatConfigPatch(
  * the property being settable per chat.
  */
 export function validateChatConfigWrite(
-  schema: SessionConfigSchema,
-  values: Readonly<Record<string, unknown>>,
-  key: string,
-  value: unknown,
+    schema: SessionConfigSchema,
+    values: Readonly<Record<string, unknown>>,
+    key: string,
+    value: unknown
 ): void {
-  if (!isChatConfigProperty(schema, key)) {
-    throw new Error(`Session configuration '${key}' cannot be set for a chat.`);
-  }
-  // A chat may set a `chatMutable` property for itself even when the session's value is fixed; read-only ones are host-written.
-  const error = getSessionConfigWriteError(
-    schema,
-    values,
-    key,
-    value,
-    (property) => property.readOnly !== true,
-  );
-  if (error) {
-    throw new Error(error);
-  }
+    if (!isChatConfigProperty(schema, key)) {
+        throw new Error(`Session configuration '${key}' cannot be set for a chat.`);
+    }
+    // A chat may set a `chatMutable` property for itself even when the session's value is fixed; read-only ones are host-written.
+    const error = getSessionConfigWriteError(schema, values, key, value, (property) => property.readOnly !== true);
+    if (error) {
+        throw new Error(error);
+    }
 }
 
 /**
@@ -696,15 +585,15 @@ export function validateChatConfigWrite(
  * the session.
  */
 export function validateChatPickerConfigWrite(
-  schema: SessionConfigSchema,
-  values: Readonly<Record<string, unknown>>,
-  key: string,
-  value: unknown,
-  isNewSession: boolean,
+    schema: SessionConfigSchema,
+    values: Readonly<Record<string, unknown>>,
+    key: string,
+    value: unknown,
+    isNewSession: boolean
 ): void {
-  if (!isNewSession && isChatConfigProperty(schema, key)) {
-    validateChatConfigWrite(schema, values, key, value);
-  } else {
-    validateSessionConfigWrite(schema, values, key, value, isNewSession);
-  }
+    if (!isNewSession && isChatConfigProperty(schema, key)) {
+        validateChatConfigWrite(schema, values, key, value);
+    } else {
+        validateSessionConfigWrite(schema, values, key, value, isNewSession);
+    }
 }

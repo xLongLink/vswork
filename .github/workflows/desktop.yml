@@ -2,6 +2,9 @@ name: Desktop
 
 on:
   workflow_call:
+    inputs:
+      shared-electron:
+        type: boolean
   workflow_dispatch:
     inputs:
       desktop:
@@ -19,6 +22,7 @@ jobs:
     uses: ./.github/workflows/component.yml
     with:
       component: desktop
+      mode: ${{ inputs.shared-electron && 'node' || 'both' }}
 
   desktop:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
@@ -30,7 +34,7 @@ jobs:
     timeout-minutes: 120
     env:
       ARTCRAFT_ARCHIVE: .build/artcraft.tar.gz
-      PACKAGE: ${{ matrix.os != 'macos-15-intel' && (github.ref_type == 'tag' || (inputs.desktop && inputs.desktop != 'all')) }}
+      PACKAGE: ${{ matrix.os != 'macos-15-intel' }}
     defaults:
       run:
         shell: bash

@@ -3,178 +3,167 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { getWindow } from "@vswork/core/browser/dom.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { isEqual } from "@vswork/core/common/resources.js";
-import { URI, UriComponents } from "@vswork/core/common/uri.js";
+import { getWindow } from '@vswork/core/browser/dom.js';
+import { asPromise } from '@vswork/core/common/async.js';
+import { onUnexpectedError } from '@vswork/core/common/errors.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { isEqual } from '@vswork/core/common/resources.js';
+import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { IActiveCodeEditor, IViewZone } from '@vswork/editor/browser/editorBrowser.js';
+import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
+
+import { IWebviewElement, IWebviewService } from '../../contrib/webview/browser/webview.js';
+import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import {
-  IActiveCodeEditor,
-  IViewZone,
-} from "@vswork/editor/browser/editorBrowser.js";
-import { ICodeEditorService } from "@vswork/editor/browser/services/codeEditorService.js";
-import { ExtensionIdentifier } from "@vswork/platform/extensions/common/extensions.js";
-import { reviveWebviewContentOptions } from "./mainThreadWebviews.js";
-import {
-  ExtHostContext,
-  ExtHostEditorInsetsShape,
-  IWebviewContentOptions,
-  MainContext,
-  MainThreadEditorInsetsShape,
-} from "../common/extHost.protocol.js";
-import {
-  IWebviewService,
-  IWebviewElement,
-} from "../../contrib/webview/browser/webview.js";
-import {
-  extHostNamedCustomer,
-  IExtHostContext,
-} from "../../services/extensions/common/extHostCustomers.js";
+    ExtHostContext,
+    ExtHostEditorInsetsShape,
+    IWebviewContentOptions,
+    MainContext,
+    MainThreadEditorInsetsShape
+} from '../common/extHost.protocol.js';
+import { reviveWebviewContentOptions } from './mainThreadWebviews.js';
 
 // todo@jrieken move these things back into something like contrib/insets
 class EditorWebviewZone implements IViewZone {
-  readonly domNode: HTMLElement;
-  readonly afterLineNumber: number;
-  readonly afterColumn: number;
-  readonly heightInLines: number;
+    readonly domNode: HTMLElement;
+    readonly afterLineNumber: number;
+    readonly afterColumn: number;
+    readonly heightInLines: number;
 
-  private _id?: string;
-  // suppressMouseDown?: boolean | undefined;
-  // heightInPx?: number | undefined;
-  // minWidthInPx?: number | undefined;
-  // marginDomNode?: HTMLElement | null | undefined;
-  // onDomNodeTop?: ((top: number) => void) | undefined;
-  // onComputedHeight?: ((height: number) => void) | undefined;
+    private _id?: string;
+    // suppressMouseDown?: boolean | undefined;
+    // heightInPx?: number | undefined;
+    // minWidthInPx?: number | undefined;
+    // marginDomNode?: HTMLElement | null | undefined;
+    // onDomNodeTop?: ((top: number) => void) | undefined;
+    // onComputedHeight?: ((height: number) => void) | undefined;
 
-  constructor(
-    readonly editor: IActiveCodeEditor,
-    readonly line: number,
-    readonly height: number,
-    readonly webview: IWebviewElement,
-  ) {
-    this.domNode = document.createElement("div");
-    this.domNode.style.zIndex = "10"; // without this, the webview is not interactive
-    this.afterLineNumber = line;
-    this.afterColumn = 1;
-    this.heightInLines = height;
+    constructor(
+        readonly editor: IActiveCodeEditor,
+        readonly line: number,
+        readonly height: number,
+        readonly webview: IWebviewElement
+    ) {
+        this.domNode = document.createElement('div');
+        this.domNode.style.zIndex = '10'; // without this, the webview is not interactive
+        this.afterLineNumber = line;
+        this.afterColumn = 1;
+        this.heightInLines = height;
 
-    editor.changeViewZones((accessor) => (this._id = accessor.addZone(this)));
-    webview.mountTo(this.domNode, getWindow(editor.getDomNode()));
-  }
+        editor.changeViewZones((accessor) => (this._id = accessor.addZone(this)));
+        webview.mountTo(this.domNode, getWindow(editor.getDomNode()));
+    }
 
-  dispose(): void {
-    this.editor.changeViewZones(
-      (accessor) => this._id && accessor.removeZone(this._id),
-    );
-  }
+    dispose(): void {
+        this.editor.changeViewZones((accessor) => this._id && accessor.removeZone(this._id));
+    }
 }
 
 @extHostNamedCustomer(MainContext.MainThreadEditorInsets)
 export class MainThreadEditorInsets implements MainThreadEditorInsetsShape {
-  private readonly _proxy: ExtHostEditorInsetsShape;
-  private readonly _disposables = new DisposableStore();
-  private readonly _insets = new Map<number, EditorWebviewZone>();
+    private readonly _proxy: ExtHostEditorInsetsShape;
+    private readonly _disposables = new DisposableStore();
+    private readonly _insets = new Map<number, EditorWebviewZone>();
 
-  constructor(
-    context: IExtHostContext,
-    @ICodeEditorService private readonly _editorService: ICodeEditorService,
-    @IWebviewService private readonly _webviewService: IWebviewService,
-  ) {
-    this._proxy = context.getProxy(ExtHostContext.ExtHostEditorInsets);
-  }
-
-  dispose(): void {
-    this._disposables.dispose();
-  }
-
-  async $createEditorInset(
-    handle: number,
-    id: string,
-    uri: UriComponents,
-    line: number,
-    height: number,
-    options: IWebviewContentOptions,
-    extensionId: ExtensionIdentifier,
-    extensionLocation: UriComponents,
-  ): Promise<void> {
-    let editor: IActiveCodeEditor | undefined;
-    id = id.substr(0, id.indexOf(",")); //todo@jrieken HACK
-
-    for (const candidate of this._editorService.listCodeEditors()) {
-      if (
-        candidate.getId() === id &&
-        candidate.hasModel() &&
-        isEqual(candidate.getModel().uri, URI.revive(uri))
-      ) {
-        editor = candidate;
-        break;
-      }
+    constructor(
+        context: IExtHostContext,
+        @ICodeEditorService private readonly _editorService: ICodeEditorService,
+        @IWebviewService private readonly _webviewService: IWebviewService
+    ) {
+        this._proxy = context.getProxy(ExtHostContext.ExtHostEditorInsets);
     }
 
-    if (!editor) {
-      setTimeout(() => this._proxy.$onDidDispose(handle));
-      return;
+    dispose(): void {
+        this._disposables.dispose();
     }
 
-    const disposables = new DisposableStore();
+    $createEditorInset(
+        handle: number,
+        id: string,
+        uri: UriComponents,
+        line: number,
+        height: number,
+        options: IWebviewContentOptions,
+        extensionId: ExtensionIdentifier,
+        extensionLocation: UriComponents
+    ): Promise<void> {
+        return asPromise(() => {
+            let editor: IActiveCodeEditor | undefined;
+            id = id.substr(0, id.indexOf(',')); //todo@jrieken HACK
 
-    const webview = this._webviewService.createWebviewElement({
-      title: undefined,
-      options: {
-        enableFindWidget: false,
-      },
-      contentOptions: reviveWebviewContentOptions(options),
-      extension: { id: extensionId, location: URI.revive(extensionLocation) },
-    });
+            for (const candidate of this._editorService.listCodeEditors()) {
+                if (
+                    candidate.getId() === id &&
+                    candidate.hasModel() &&
+                    isEqual(candidate.getModel().uri, URI.revive(uri))
+                ) {
+                    editor = candidate;
+                    break;
+                }
+            }
 
-    const webviewZone = new EditorWebviewZone(editor, line, height, webview);
+            if (!editor) {
+                setTimeout(() => this._proxy.$onDidDispose(handle));
+                return;
+            }
 
-    const remove = () => {
-      disposables.dispose();
-      this._proxy.$onDidDispose(handle);
-      this._insets.delete(handle);
-    };
+            const disposables = new DisposableStore();
 
-    disposables.add(editor.onDidChangeModel(remove));
-    disposables.add(editor.onDidDispose(remove));
-    disposables.add(webviewZone);
-    disposables.add(webview);
-    disposables.add(
-      webview.onMessage((msg) =>
-        this._proxy.$onDidReceiveMessage(handle, msg.message),
-      ),
-    );
+            const webview = this._webviewService.createWebviewElement({
+                title: undefined,
+                options: { enableFindWidget: false },
+                contentOptions: reviveWebviewContentOptions(options),
+                extension: { id: extensionId, location: URI.revive(extensionLocation) }
+            });
 
-    this._insets.set(handle, webviewZone);
-  }
+            const webviewZone = new EditorWebviewZone(editor, line, height, webview);
 
-  $disposeEditorInset(handle: number): void {
-    const inset = this.getInset(handle);
-    this._insets.delete(handle);
-    inset.dispose();
-  }
+            const remove = () => {
+                disposables.dispose();
+                this._proxy.$onDidDispose(handle);
+                this._insets.delete(handle);
+            };
 
-  $setHtml(handle: number, value: string): void {
-    const inset = this.getInset(handle);
-    inset.webview.setHtml(value);
-  }
+            disposables.add(editor.onDidChangeModel(remove));
+            disposables.add(editor.onDidDispose(remove));
+            disposables.add(webviewZone);
+            disposables.add(webview);
+            disposables.add(webview.onMessage((msg) => this._proxy.$onDidReceiveMessage(handle, msg.message)));
 
-  $setOptions(handle: number, options: IWebviewContentOptions): void {
-    const inset = this.getInset(handle);
-    inset.webview.contentOptions = reviveWebviewContentOptions(options);
-  }
-
-  async $postMessage(handle: number, value: unknown): Promise<boolean> {
-    const inset = this.getInset(handle);
-    inset.webview.postMessage(value)?.catch(onUnexpectedError);
-    return true;
-  }
-
-  private getInset(handle: number): EditorWebviewZone {
-    const inset = this._insets.get(handle);
-    if (!inset) {
-      throw new Error("Unknown inset");
+            this._insets.set(handle, webviewZone);
+        });
     }
-    return inset;
-  }
+
+    $disposeEditorInset(handle: number): void {
+        const inset = this.getInset(handle);
+        this._insets.delete(handle);
+        inset.dispose();
+    }
+
+    $setHtml(handle: number, value: string): void {
+        const inset = this.getInset(handle);
+        inset.webview.setHtml(value);
+    }
+
+    $setOptions(handle: number, options: IWebviewContentOptions): void {
+        const inset = this.getInset(handle);
+        inset.webview.contentOptions = reviveWebviewContentOptions(options);
+    }
+
+    $postMessage(handle: number, value: unknown): Promise<boolean> {
+        return asPromise(() => {
+            const inset = this.getInset(handle);
+            inset.webview.postMessage(value)?.catch(onUnexpectedError);
+            return true;
+        });
+    }
+
+    private getInset(handle: number): EditorWebviewZone {
+        const inset = this._insets.get(handle);
+        if (!inset) {
+            throw new Error('Unknown inset');
+        }
+        return inset;
+    }
 }

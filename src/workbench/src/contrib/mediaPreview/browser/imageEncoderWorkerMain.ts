@@ -3,7 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { create } from "./imageEncoderWorker.js";
-import { bootstrapWebWorker } from "@vswork/core/common/worker/webWorkerBootstrap.js";
+import { bootstrapWebWorker } from '@vswork/core/common/worker/webWorkerBootstrap.js';
+
+import { create } from './imageEncoderWorker.js';
 
 bootstrapWebWorker(create);

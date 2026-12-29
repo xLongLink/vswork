@@ -3,346 +3,301 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { DeferredPromise } from "@vswork/core/common/async.js";
-import {
-  IReference,
-  MutableDisposable,
-  trackDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { NullLogService } from "@vswork/platform/log/common/log.js";
-import { ChatModel } from "../../../../../src/contrib/chat/common/model/chatModel.js";
-import {
-  ChatModelStore,
-  IStartSessionProps,
-} from "../../../../../src/contrib/chat/common/model/chatModelStore.js";
-import { ChatAgentLocation } from "../../../../../src/contrib/chat/common/constants.js";
-import { MockChatModel } from "./mockChatModel.js";
+import assert from 'assert';
 
-suite("ChatModelStore", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { DeferredPromise } from '@vswork/core/common/async.js';
+import { IReference, MutableDisposable, trackDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
 
-  let testObject: ChatModelStore;
-  let createdModels: MockChatModel[];
-  let willDisposePromises: DeferredPromise<void>[];
+import { ChatAgentLocation } from '../../../../../src/contrib/chat/common/constants.js';
+import { ChatModel } from '../../../../../src/contrib/chat/common/model/chatModel.js';
+import { ChatModelStore, IStartSessionProps } from '../../../../../src/contrib/chat/common/model/chatModelStore.js';
+import { MockChatModel } from './mockChatModel.js';
 
-  setup(() => {
-    createdModels = [];
-    willDisposePromises = [];
-    testObject = store.add(
-      new ChatModelStore(
-        {
-          createModel: (props: IStartSessionProps) => {
-            const model = new MockChatModel(props.sessionResource);
-            createdModels.push(model);
-            return model as unknown as ChatModel;
-          },
-          willDisposeModel: async (model: ChatModel) => {
-            const p = new DeferredPromise<void>();
-            willDisposePromises.push(p);
-            await p.p;
-          },
-        },
-        new NullLogService(),
-      ),
-    );
-  });
+suite('ChatModelStore', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("create and dispose", async () => {
-    const uri = URI.parse("test://session");
-    const props: IStartSessionProps = {
-      sessionResource: uri,
-      location: ChatAgentLocation.Chat,
-      canUseTools: true,
-    };
+    let testObject: ChatModelStore;
+    let createdModels: MockChatModel[];
+    let willDisposePromises: DeferredPromise<void>[];
 
-    const ref = testObject.acquireOrCreate(props);
-    assert.strictEqual(createdModels.length, 1);
-    assert.strictEqual(ref.object, createdModels[0]);
-
-    ref.dispose();
-    assert.strictEqual(willDisposePromises.length, 1);
-
-    void willDisposePromises[0].complete();
-    await testObject.waitForModelDisposals();
-    assert.strictEqual(testObject.get(uri), undefined);
-  });
-
-  for (const acquireExisting of [false, true]) {
-    test(`disposes an unparented ${acquireExisting ? "existing" : "new"} reference without leaving a tracked wrapper`, async () => {
-      const uri = URI.parse("test://session");
-      const initial = testObject.acquireOrCreate({
-        sessionResource: uri,
-        location: ChatAgentLocation.Chat,
-        canUseTools: true,
-      });
-      const reference = acquireExisting
-        ? testObject.acquireExisting(uri)
-        : initial;
-      assert.ok(reference);
-      if (acquireExisting) {
-        initial.dispose();
-      }
-      const holder = store.add(new MutableDisposable<IReference<ChatModel>>());
-      holder.value = reference;
-      const detached = holder.clearAndLeak();
-      assert.ok(detached);
-      // The GC tracker starts tracking plain references when their parent is removed.
-      trackDisposable(detached);
-      detached.dispose();
-      detached.dispose();
-      void willDisposePromises[0].complete();
-      await testObject.waitForModelDisposals();
-      assert.deepStrictEqual(
-        {
-          modelRetained: testObject.has(uri),
-          referenceCount:
-            testObject.getReferenceDebugSnapshot().totalReferences,
-          referencedObject: detached.object,
-          disposalCalls: willDisposePromises.length,
-        },
-        {
-          modelRetained: false,
-          referenceCount: 0,
-          referencedObject: null,
-          disposalCalls: 1,
-        },
-      );
-    });
-  }
-
-  test("resurrection", async () => {
-    const uri = URI.parse("test://session");
-    const props: IStartSessionProps = {
-      sessionResource: uri,
-      location: ChatAgentLocation.Chat,
-      canUseTools: true,
-    };
-
-    const ref1 = testObject.acquireOrCreate(props);
-    const model1 = ref1.object;
-    ref1.dispose();
-
-    // Model is pending disposal
-    assert.strictEqual(willDisposePromises.length, 1);
-    assert.strictEqual(testObject.get(uri), model1);
-
-    // Acquire again - should be resurrected
-    const ref2 = testObject.acquireOrCreate(props);
-    assert.strictEqual(ref2.object, model1);
-    assert.strictEqual(createdModels.length, 1);
-
-    // Finish disposal of the first ref
-    void willDisposePromises[0].complete();
-    await testObject.waitForModelDisposals();
-
-    // Model should still exist because ref2 holds it
-    assert.strictEqual(testObject.get(uri), model1);
-
-    ref2.dispose();
-  });
-
-  test("get and has", async () => {
-    const uri = URI.parse("test://session");
-    const props: IStartSessionProps = {
-      sessionResource: uri,
-      location: ChatAgentLocation.Chat,
-      canUseTools: true,
-    };
-
-    const ref = testObject.acquireOrCreate(props);
-    assert.strictEqual(testObject.get(uri), ref.object);
-    assert.strictEqual(testObject.has(uri), true);
-
-    ref.dispose();
-    void willDisposePromises[0].complete();
-    await testObject.waitForModelDisposals();
-
-    assert.strictEqual(testObject.get(uri), undefined);
-    assert.strictEqual(testObject.has(uri), false);
-  });
-
-  test("acquireExisting", async () => {
-    const uri = URI.parse("test://session");
-    const props: IStartSessionProps = {
-      sessionResource: uri,
-      location: ChatAgentLocation.Chat,
-      canUseTools: true,
-    };
-
-    assert.strictEqual(testObject.acquireExisting(uri), undefined);
-
-    const ref1 = testObject.acquireOrCreate(props);
-    const ref2 = testObject.acquireExisting(uri);
-    assert.ok(ref2);
-    assert.strictEqual(ref2.object, ref1.object);
-
-    ref1.dispose();
-    ref2.dispose();
-    void willDisposePromises[0].complete();
-    await testObject.waitForModelDisposals();
-  });
-
-  test("values", async () => {
-    const uri1 = URI.parse("test://session1");
-    const uri2 = URI.parse("test://session2");
-    const props1: IStartSessionProps = {
-      sessionResource: uri1,
-      location: ChatAgentLocation.Chat,
-      canUseTools: true,
-    };
-    const props2: IStartSessionProps = {
-      sessionResource: uri2,
-      location: ChatAgentLocation.Chat,
-      canUseTools: true,
-    };
-
-    const ref1 = testObject.acquireOrCreate(props1);
-    const ref2 = testObject.acquireOrCreate(props2);
-
-    const values = Array.from(testObject.values());
-    assert.strictEqual(values.length, 2);
-    assert.ok(values.includes(ref1.object));
-    assert.ok(values.includes(ref2.object));
-
-    ref1.dispose();
-    ref2.dispose();
-    void willDisposePromises[0].complete();
-    void willDisposePromises[1].complete();
-    await testObject.waitForModelDisposals();
-  });
-
-  test("dispose store", async () => {
-    const uri = URI.parse("test://session");
-    const props: IStartSessionProps = {
-      sessionResource: uri,
-      location: ChatAgentLocation.Chat,
-      canUseTools: true,
-    };
-
-    const ref = testObject.acquireOrCreate(props);
-    const model = ref.object as unknown as MockChatModel;
-    testObject.dispose();
-
-    assert.strictEqual(model.isDisposed, true);
-  });
-
-  test("tracks reference owners and creation owner", async () => {
-    const uri = URI.parse("test://session");
-    const props: IStartSessionProps = {
-      sessionResource: uri,
-      location: ChatAgentLocation.Chat,
-      canUseTools: true,
-    };
-
-    const ref1 = testObject.acquireOrCreate(props, "ChatModelStoreTest#create");
-    const ref2 = testObject.acquireExisting(uri, "ChatModelStoreTest#existing");
-    const ref3 = testObject.acquireExisting(uri, "ChatModelStoreTest#existing");
-
-    assert.deepStrictEqual(testObject.getReferenceDebugSnapshot(), {
-      totalModels: 1,
-      totalReferences: 3,
-      models: [
-        {
-          sessionResource: uri,
-          title: "",
-          createdBy: "ChatModelStoreTest#create",
-          initialLocation: ChatAgentLocation.Chat,
-          isImported: false,
-          willKeepAlive: true,
-          hasPendingEdits: false,
-          pendingDisposal: false,
-          referenceCount: 3,
-          holders: [
-            { holder: "ChatModelStoreTest#existing", count: 2 },
-            { holder: "ChatModelStoreTest#create", count: 1 },
-          ],
-        },
-      ],
+    setup(() => {
+        createdModels = [];
+        willDisposePromises = [];
+        testObject = store.add(
+            new ChatModelStore(
+                {
+                    createModel: (props: IStartSessionProps) => {
+                        const model = new MockChatModel(props.sessionResource);
+                        createdModels.push(model);
+                        return model as unknown as ChatModel;
+                    },
+                    willDisposeModel: async (_model: ChatModel) => {
+                        const p = new DeferredPromise<void>();
+                        willDisposePromises.push(p);
+                        await p.p;
+                    }
+                },
+                new NullLogService()
+            )
+        );
     });
 
-    ref1.dispose();
-    ref2?.dispose();
-    ref3?.dispose();
-    void willDisposePromises[0].complete();
-    await testObject.waitForModelDisposals();
-  });
+    test('create and dispose', async () => {
+        const uri = URI.parse('test://session');
+        const props: IStartSessionProps = { sessionResource: uri, location: ChatAgentLocation.Chat, canUseTools: true };
 
-  test("reports pending disposal models without holders", async () => {
-    const uri = URI.parse("test://session");
-    const props: IStartSessionProps = {
-      sessionResource: uri,
-      location: ChatAgentLocation.Chat,
-      canUseTools: true,
-    };
+        const ref = testObject.acquireOrCreate(props);
+        assert.strictEqual(createdModels.length, 1);
+        assert.strictEqual(ref.object, createdModels[0]);
 
-    const ref = testObject.acquireOrCreate(props, "ChatModelStoreTest#create");
-    ref.dispose();
+        ref.dispose();
+        assert.strictEqual(willDisposePromises.length, 1);
 
-    assert.deepStrictEqual(testObject.getReferenceDebugSnapshot(), {
-      totalModels: 1,
-      totalReferences: 0,
-      models: [
-        {
-          sessionResource: uri,
-          title: "",
-          createdBy: "ChatModelStoreTest#create",
-          initialLocation: ChatAgentLocation.Chat,
-          isImported: false,
-          willKeepAlive: true,
-          hasPendingEdits: false,
-          pendingDisposal: true,
-          referenceCount: 0,
-          holders: [],
-        },
-      ],
+        void willDisposePromises[0].complete();
+        await testObject.waitForModelDisposals();
+        assert.strictEqual(testObject.get(uri), undefined);
     });
 
-    void willDisposePromises[0].complete();
-    await testObject.waitForModelDisposals();
-  });
+    for (const acquireExisting of [false, true]) {
+        test(`disposes an unparented ${acquireExisting ? 'existing' : 'new'} reference without leaving a tracked wrapper`, async () => {
+            const uri = URI.parse('test://session');
+            const initial = testObject.acquireOrCreate({
+                sessionResource: uri,
+                location: ChatAgentLocation.Chat,
+                canUseTools: true
+            });
+            const reference = acquireExisting ? testObject.acquireExisting(uri) : initial;
+            assert.ok(reference);
+            if (acquireExisting) {
+                initial.dispose();
+            }
+            const holder = store.add(new MutableDisposable<IReference<ChatModel>>());
+            holder.value = reference;
+            const detached = holder.clearAndLeak();
+            assert.ok(detached);
+            // The GC tracker starts tracking plain references when their parent is removed.
+            trackDisposable(detached);
+            detached.dispose();
+            detached.dispose();
+            void willDisposePromises[0].complete();
+            await testObject.waitForModelDisposals();
+            assert.deepStrictEqual(
+                {
+                    modelRetained: testObject.has(uri),
+                    referenceCount: testObject.getReferenceDebugSnapshot().totalReferences,
+                    referencedObject: detached.object,
+                    disposalCalls: willDisposePromises.length
+                },
+                { modelRetained: false, referenceCount: 0, referencedObject: null, disposalCalls: 1 }
+            );
+        });
+    }
 
-  test("resurrection preserves debug tracking", async () => {
-    const uri = URI.parse("test://session");
-    const props: IStartSessionProps = {
-      sessionResource: uri,
-      location: ChatAgentLocation.Chat,
-      canUseTools: true,
-    };
+    test('resurrection', async () => {
+        const uri = URI.parse('test://session');
+        const props: IStartSessionProps = { sessionResource: uri, location: ChatAgentLocation.Chat, canUseTools: true };
 
-    const ref1 = testObject.acquireOrCreate(props, "OriginalCreator");
-    ref1.dispose();
+        const ref1 = testObject.acquireOrCreate(props);
+        const model1 = ref1.object;
+        ref1.dispose();
 
-    // Model is pending disposal — re-acquire before disposal completes
-    const ref2 = testObject.acquireOrCreate(props, "Rescuer");
+        // Model is pending disposal
+        assert.strictEqual(willDisposePromises.length, 1);
+        assert.strictEqual(testObject.get(uri), model1);
 
-    // Complete the old disposal — should NOT wipe the model or tracking
-    void willDisposePromises[0].complete();
-    await testObject.waitForModelDisposals();
+        // Acquire again - should be resurrected
+        const ref2 = testObject.acquireOrCreate(props);
+        assert.strictEqual(ref2.object, model1);
+        assert.strictEqual(createdModels.length, 1);
 
-    assert.deepStrictEqual(testObject.getReferenceDebugSnapshot(), {
-      totalModels: 1,
-      totalReferences: 1,
-      models: [
-        {
-          sessionResource: uri,
-          title: "",
-          createdBy: "OriginalCreator",
-          initialLocation: ChatAgentLocation.Chat,
-          isImported: false,
-          willKeepAlive: true,
-          hasPendingEdits: false,
-          pendingDisposal: false,
-          referenceCount: 1,
-          holders: [{ holder: "Rescuer", count: 1 }],
-        },
-      ],
+        // Finish disposal of the first ref
+        void willDisposePromises[0].complete();
+        await testObject.waitForModelDisposals();
+
+        // Model should still exist because ref2 holds it
+        assert.strictEqual(testObject.get(uri), model1);
+
+        ref2.dispose();
     });
 
-    ref2.dispose();
-    void willDisposePromises[1].complete();
-    await testObject.waitForModelDisposals();
-  });
+    test('get and has', async () => {
+        const uri = URI.parse('test://session');
+        const props: IStartSessionProps = { sessionResource: uri, location: ChatAgentLocation.Chat, canUseTools: true };
+
+        const ref = testObject.acquireOrCreate(props);
+        assert.strictEqual(testObject.get(uri), ref.object);
+        assert.strictEqual(testObject.has(uri), true);
+
+        ref.dispose();
+        void willDisposePromises[0].complete();
+        await testObject.waitForModelDisposals();
+
+        assert.strictEqual(testObject.get(uri), undefined);
+        assert.strictEqual(testObject.has(uri), false);
+    });
+
+    test('acquireExisting', async () => {
+        const uri = URI.parse('test://session');
+        const props: IStartSessionProps = { sessionResource: uri, location: ChatAgentLocation.Chat, canUseTools: true };
+
+        assert.strictEqual(testObject.acquireExisting(uri), undefined);
+
+        const ref1 = testObject.acquireOrCreate(props);
+        const ref2 = testObject.acquireExisting(uri);
+        assert.ok(ref2);
+        assert.strictEqual(ref2.object, ref1.object);
+
+        ref1.dispose();
+        ref2.dispose();
+        void willDisposePromises[0].complete();
+        await testObject.waitForModelDisposals();
+    });
+
+    test('values', async () => {
+        const uri1 = URI.parse('test://session1');
+        const uri2 = URI.parse('test://session2');
+        const props1: IStartSessionProps = {
+            sessionResource: uri1,
+            location: ChatAgentLocation.Chat,
+            canUseTools: true
+        };
+        const props2: IStartSessionProps = {
+            sessionResource: uri2,
+            location: ChatAgentLocation.Chat,
+            canUseTools: true
+        };
+
+        const ref1 = testObject.acquireOrCreate(props1);
+        const ref2 = testObject.acquireOrCreate(props2);
+
+        const values = Array.from(testObject.values());
+        assert.strictEqual(values.length, 2);
+        assert.ok(values.includes(ref1.object));
+        assert.ok(values.includes(ref2.object));
+
+        ref1.dispose();
+        ref2.dispose();
+        void willDisposePromises[0].complete();
+        void willDisposePromises[1].complete();
+        await testObject.waitForModelDisposals();
+    });
+
+    test('dispose store', () => {
+        const uri = URI.parse('test://session');
+        const props: IStartSessionProps = { sessionResource: uri, location: ChatAgentLocation.Chat, canUseTools: true };
+
+        const ref = testObject.acquireOrCreate(props);
+        const model = ref.object as unknown as MockChatModel;
+        testObject.dispose();
+
+        assert.strictEqual(model.isDisposed, true);
+    });
+
+    test('tracks reference owners and creation owner', async () => {
+        const uri = URI.parse('test://session');
+        const props: IStartSessionProps = { sessionResource: uri, location: ChatAgentLocation.Chat, canUseTools: true };
+
+        const ref1 = testObject.acquireOrCreate(props, 'ChatModelStoreTest#create');
+        const ref2 = testObject.acquireExisting(uri, 'ChatModelStoreTest#existing');
+        const ref3 = testObject.acquireExisting(uri, 'ChatModelStoreTest#existing');
+
+        assert.deepStrictEqual(testObject.getReferenceDebugSnapshot(), {
+            totalModels: 1,
+            totalReferences: 3,
+            models: [
+                {
+                    sessionResource: uri,
+                    title: '',
+                    createdBy: 'ChatModelStoreTest#create',
+                    initialLocation: ChatAgentLocation.Chat,
+                    isImported: false,
+                    willKeepAlive: true,
+                    hasPendingEdits: false,
+                    pendingDisposal: false,
+                    referenceCount: 3,
+                    holders: [
+                        { holder: 'ChatModelStoreTest#existing', count: 2 },
+                        { holder: 'ChatModelStoreTest#create', count: 1 }
+                    ]
+                }
+            ]
+        });
+
+        ref1.dispose();
+        ref2?.dispose();
+        ref3?.dispose();
+        void willDisposePromises[0].complete();
+        await testObject.waitForModelDisposals();
+    });
+
+    test('reports pending disposal models without holders', async () => {
+        const uri = URI.parse('test://session');
+        const props: IStartSessionProps = { sessionResource: uri, location: ChatAgentLocation.Chat, canUseTools: true };
+
+        const ref = testObject.acquireOrCreate(props, 'ChatModelStoreTest#create');
+        ref.dispose();
+
+        assert.deepStrictEqual(testObject.getReferenceDebugSnapshot(), {
+            totalModels: 1,
+            totalReferences: 0,
+            models: [
+                {
+                    sessionResource: uri,
+                    title: '',
+                    createdBy: 'ChatModelStoreTest#create',
+                    initialLocation: ChatAgentLocation.Chat,
+                    isImported: false,
+                    willKeepAlive: true,
+                    hasPendingEdits: false,
+                    pendingDisposal: true,
+                    referenceCount: 0,
+                    holders: []
+                }
+            ]
+        });
+
+        void willDisposePromises[0].complete();
+        await testObject.waitForModelDisposals();
+    });
+
+    test('resurrection preserves debug tracking', async () => {
+        const uri = URI.parse('test://session');
+        const props: IStartSessionProps = { sessionResource: uri, location: ChatAgentLocation.Chat, canUseTools: true };
+
+        const ref1 = testObject.acquireOrCreate(props, 'OriginalCreator');
+        ref1.dispose();
+
+        // Model is pending disposal — re-acquire before disposal completes
+        const ref2 = testObject.acquireOrCreate(props, 'Rescuer');
+
+        // Complete the old disposal — should NOT wipe the model or tracking
+        void willDisposePromises[0].complete();
+        await testObject.waitForModelDisposals();
+
+        assert.deepStrictEqual(testObject.getReferenceDebugSnapshot(), {
+            totalModels: 1,
+            totalReferences: 1,
+            models: [
+                {
+                    sessionResource: uri,
+                    title: '',
+                    createdBy: 'OriginalCreator',
+                    initialLocation: ChatAgentLocation.Chat,
+                    isImported: false,
+                    willKeepAlive: true,
+                    hasPendingEdits: false,
+                    pendingDisposal: false,
+                    referenceCount: 1,
+                    holders: [{ holder: 'Rescuer', count: 1 }]
+                }
+            ]
+        });
+
+        ref2.dispose();
+        void willDisposePromises[1].complete();
+        await testObject.waitForModelDisposals();
+    });
 });

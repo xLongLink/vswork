@@ -3,20 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as DOM from "@vswork/core/browser/dom.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { localize } from "@vswork/core/nls.js";
-import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
-import { ILanguageService } from "@vswork/editor/common/languages/language.js";
+import * as DOM from '@vswork/core/browser/dom.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { localize } from '@vswork/core/nls.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
+import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
+
 import {
-  IChatDebugUserMessageEvent,
-  IChatDebugAgentResponseEvent,
-  IChatDebugEventMessageContent,
-} from "../../common/chatDebugService.js";
-import {
-  renderSection,
-  tokenizeContent,
-} from "./chatDebugToolCallContentRenderer.js";
+    IChatDebugAgentResponseEvent,
+    IChatDebugEventMessageContent,
+    IChatDebugUserMessageEvent
+} from '../../common/chatDebugService.js';
+import { renderSection, tokenizeContent } from './chatDebugToolCallContentRenderer.js';
 
 const $ = DOM.$;
 
@@ -25,65 +23,48 @@ const $ = DOM.$;
  * JSON content in sections is syntax-highlighted.
  */
 export async function renderUserMessageContent(
-  event: IChatDebugUserMessageEvent,
-  languageService: ILanguageService,
-  clipboardService?: IClipboardService,
-  scrollable?: { scanDomNode(): void },
+    event: IChatDebugUserMessageEvent,
+    languageService: ILanguageService,
+    clipboardService?: IClipboardService,
+    scrollable?: { scanDomNode(): void }
 ): Promise<{ element: HTMLElement; disposables: DisposableStore }> {
-  const disposables = new DisposableStore();
-  const container = $("div.chat-debug-message-content");
-  container.tabIndex = 0;
+    const disposables = new DisposableStore();
+    const container = $('div.chat-debug-message-content');
+    container.tabIndex = 0;
 
-  DOM.append(
-    container,
-    $(
-      "div.chat-debug-message-content-title",
-      undefined,
-      localize("chatDebug.userMessage", "User Message"),
-    ),
-  );
-  DOM.append(
-    container,
-    $("div.chat-debug-message-content-summary", undefined, event.message),
-  );
-
-  if (event.sections.length > 0) {
-    const sectionsContainer = DOM.append(
-      container,
-      $("div.chat-debug-message-sections"),
-    );
     DOM.append(
-      sectionsContainer,
-      $(
-        "div.chat-debug-message-sections-label",
-        undefined,
-        localize(
-          "chatDebug.promptSections",
-          "Prompt Sections ({0})",
-          event.sections.length,
-        ),
-      ),
+        container,
+        $('div.chat-debug-message-content-title', undefined, localize('chatDebug.userMessage', 'User Message'))
     );
+    DOM.append(container, $('div.chat-debug-message-content-summary', undefined, event.message));
 
-    for (const section of event.sections) {
-      const { plainText, tokenizedHtml } = await tokenizeContent(
-        section.content,
-        languageService,
-      );
-      renderSection(
-        sectionsContainer,
-        section.name,
-        plainText,
-        tokenizedHtml,
-        disposables,
-        false,
-        clipboardService,
-        scrollable,
-      );
+    if (event.sections.length > 0) {
+        const sectionsContainer = DOM.append(container, $('div.chat-debug-message-sections'));
+        DOM.append(
+            sectionsContainer,
+            $(
+                'div.chat-debug-message-sections-label',
+                undefined,
+                localize('chatDebug.promptSections', 'Prompt Sections ({0})', event.sections.length)
+            )
+        );
+
+        for (const section of event.sections) {
+            const { plainText, tokenizedHtml } = await tokenizeContent(section.content, languageService);
+            renderSection(
+                sectionsContainer,
+                section.name,
+                plainText,
+                tokenizedHtml,
+                disposables,
+                false,
+                clipboardService,
+                scrollable
+            );
+        }
     }
-  }
 
-  return { element: container, disposables };
+    return { element: container, disposables };
 }
 
 /**
@@ -91,88 +72,69 @@ export async function renderUserMessageContent(
  * JSON content in sections is syntax-highlighted.
  */
 export async function renderAgentResponseContent(
-  event: IChatDebugAgentResponseEvent,
-  languageService: ILanguageService,
-  clipboardService?: IClipboardService,
-  scrollable?: { scanDomNode(): void },
+    event: IChatDebugAgentResponseEvent,
+    languageService: ILanguageService,
+    clipboardService?: IClipboardService,
+    scrollable?: { scanDomNode(): void }
 ): Promise<{ element: HTMLElement; disposables: DisposableStore }> {
-  const disposables = new DisposableStore();
-  const container = $("div.chat-debug-message-content");
-  container.tabIndex = 0;
+    const disposables = new DisposableStore();
+    const container = $('div.chat-debug-message-content');
+    container.tabIndex = 0;
 
-  DOM.append(
-    container,
-    $(
-      "div.chat-debug-message-content-title",
-      undefined,
-      localize("chatDebug.agentResponse", "Agent Response"),
-    ),
-  );
-  DOM.append(
-    container,
-    $("div.chat-debug-message-content-summary", undefined, event.message),
-  );
-
-  if (event.sections.length > 0) {
-    const sectionsContainer = DOM.append(
-      container,
-      $("div.chat-debug-message-sections"),
-    );
     DOM.append(
-      sectionsContainer,
-      $(
-        "div.chat-debug-message-sections-label",
-        undefined,
-        localize(
-          "chatDebug.responseSections",
-          "Response Sections ({0})",
-          event.sections.length,
-        ),
-      ),
+        container,
+        $('div.chat-debug-message-content-title', undefined, localize('chatDebug.agentResponse', 'Agent Response'))
     );
+    DOM.append(container, $('div.chat-debug-message-content-summary', undefined, event.message));
 
-    for (const section of event.sections) {
-      const { plainText, tokenizedHtml } = await tokenizeContent(
-        section.content,
-        languageService,
-      );
-      renderSection(
-        sectionsContainer,
-        section.name,
-        plainText,
-        tokenizedHtml,
-        disposables,
-        false,
-        clipboardService,
-        scrollable,
-      );
+    if (event.sections.length > 0) {
+        const sectionsContainer = DOM.append(container, $('div.chat-debug-message-sections'));
+        DOM.append(
+            sectionsContainer,
+            $(
+                'div.chat-debug-message-sections-label',
+                undefined,
+                localize('chatDebug.responseSections', 'Response Sections ({0})', event.sections.length)
+            )
+        );
+
+        for (const section of event.sections) {
+            const { plainText, tokenizedHtml } = await tokenizeContent(section.content, languageService);
+            renderSection(
+                sectionsContainer,
+                section.name,
+                plainText,
+                tokenizedHtml,
+                disposables,
+                false,
+                clipboardService,
+                scrollable
+            );
+        }
     }
-  }
 
-  return { element: container, disposables };
+    return { element: container, disposables };
 }
 
 /**
  * Convert a user message or agent response event to plain text for clipboard / editor output.
  */
-export function messageEventToPlainText(
-  event: IChatDebugUserMessageEvent | IChatDebugAgentResponseEvent,
-): string {
-  const lines: string[] = [];
-  const label =
-    event.kind === "userMessage"
-      ? localize("chatDebug.userMessage", "User Message")
-      : localize("chatDebug.agentResponse", "Agent Response");
-  lines.push(`${label}: ${event.message}`);
-  lines.push("");
+export function messageEventToPlainText(event: IChatDebugUserMessageEvent | IChatDebugAgentResponseEvent): string {
+    const lines: string[] = [];
+    const label =
+        event.kind === 'userMessage'
+            ? localize('chatDebug.userMessage', 'User Message')
+            : localize('chatDebug.agentResponse', 'Agent Response');
+    lines.push(`${label}: ${event.message}`);
+    lines.push('');
 
-  for (const section of event.sections) {
-    lines.push(`--- ${section.name} ---`);
-    lines.push(section.content);
-    lines.push("");
-  }
+    for (const section of event.sections) {
+        lines.push(`--- ${section.name} ---`);
+        lines.push(section.content);
+        lines.push('');
+    }
 
-  return lines.join("\n");
+    return lines.join('\n');
 }
 
 /**
@@ -180,90 +142,65 @@ export function messageEventToPlainText(
  * JSON content in sections is syntax-highlighted.
  */
 export async function renderResolvedMessageContent(
-  content: IChatDebugEventMessageContent,
-  languageService: ILanguageService,
-  clipboardService?: IClipboardService,
-  scrollable?: { scanDomNode(): void },
+    content: IChatDebugEventMessageContent,
+    languageService: ILanguageService,
+    clipboardService?: IClipboardService,
+    scrollable?: { scanDomNode(): void }
 ): Promise<{ element: HTMLElement; disposables: DisposableStore }> {
-  const disposables = new DisposableStore();
-  const container = $("div.chat-debug-message-content");
-  container.tabIndex = 0;
+    const disposables = new DisposableStore();
+    const container = $('div.chat-debug-message-content');
+    container.tabIndex = 0;
 
-  const title =
-    content.type === "user"
-      ? localize("chatDebug.userMessage", "User Message")
-      : localize("chatDebug.agentResponse", "Agent Response");
-  DOM.append(
-    container,
-    $("div.chat-debug-message-content-title", undefined, title),
-  );
-  DOM.append(
-    container,
-    $("div.chat-debug-message-content-summary", undefined, content.message),
-  );
+    const title =
+        content.type === 'user'
+            ? localize('chatDebug.userMessage', 'User Message')
+            : localize('chatDebug.agentResponse', 'Agent Response');
+    DOM.append(container, $('div.chat-debug-message-content-title', undefined, title));
+    DOM.append(container, $('div.chat-debug-message-content-summary', undefined, content.message));
 
-  if (content.sections.length > 0) {
-    const sectionsContainer = DOM.append(
-      container,
-      $("div.chat-debug-message-sections"),
-    );
-    const label =
-      content.type === "user"
-        ? localize(
-            "chatDebug.promptSections",
-            "Prompt Sections ({0})",
-            content.sections.length,
-          )
-        : localize(
-            "chatDebug.responseSections",
-            "Response Sections ({0})",
-            content.sections.length,
-          );
-    DOM.append(
-      sectionsContainer,
-      $("div.chat-debug-message-sections-label", undefined, label),
-    );
+    if (content.sections.length > 0) {
+        const sectionsContainer = DOM.append(container, $('div.chat-debug-message-sections'));
+        const label =
+            content.type === 'user'
+                ? localize('chatDebug.promptSections', 'Prompt Sections ({0})', content.sections.length)
+                : localize('chatDebug.responseSections', 'Response Sections ({0})', content.sections.length);
+        DOM.append(sectionsContainer, $('div.chat-debug-message-sections-label', undefined, label));
 
-    for (const section of content.sections) {
-      const { plainText, tokenizedHtml } = await tokenizeContent(
-        section.content,
-        languageService,
-      );
-      renderSection(
-        sectionsContainer,
-        section.name,
-        plainText,
-        tokenizedHtml,
-        disposables,
-        false,
-        clipboardService,
-        scrollable,
-      );
+        for (const section of content.sections) {
+            const { plainText, tokenizedHtml } = await tokenizeContent(section.content, languageService);
+            renderSection(
+                sectionsContainer,
+                section.name,
+                plainText,
+                tokenizedHtml,
+                disposables,
+                false,
+                clipboardService,
+                scrollable
+            );
+        }
     }
-  }
 
-  return { element: container, disposables };
+    return { element: container, disposables };
 }
 
 /**
  * Convert a resolved message content to plain text.
  */
-export function resolvedMessageToPlainText(
-  content: IChatDebugEventMessageContent,
-): string {
-  const lines: string[] = [];
-  const label =
-    content.type === "user"
-      ? localize("chatDebug.userMessage", "User Message")
-      : localize("chatDebug.agentResponse", "Agent Response");
-  lines.push(`${label}: ${content.message}`);
-  lines.push("");
+export function resolvedMessageToPlainText(content: IChatDebugEventMessageContent): string {
+    const lines: string[] = [];
+    const label =
+        content.type === 'user'
+            ? localize('chatDebug.userMessage', 'User Message')
+            : localize('chatDebug.agentResponse', 'Agent Response');
+    lines.push(`${label}: ${content.message}`);
+    lines.push('');
 
-  for (const section of content.sections) {
-    lines.push(`--- ${section.name} ---`);
-    lines.push(section.content);
-    lines.push("");
-  }
+    for (const section of content.sections) {
+        lines.push(`--- ${section.name} ---`);
+        lines.push(section.content);
+        lines.push('');
+    }
 
-  return lines.join("\n");
+    return lines.join('\n');
 }

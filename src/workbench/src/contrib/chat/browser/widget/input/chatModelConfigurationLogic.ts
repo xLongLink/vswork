@@ -3,103 +3,97 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IStringDictionary } from "@vswork/core/common/collections.js";
-import { IJSONSchema } from "@vswork/core/common/jsonSchema.js";
-import { ILanguageModelConfigurationSchema } from "../../../common/languageModels.js";
 import {
-  modelConfigurationSourceKey,
-  isModelConfigurationDefault,
-} from "@vswork/agents/common/agentModelConfiguration.js";
-import { localize } from "@vswork/core/nls.js";
+    isModelConfigurationDefault,
+    modelConfigurationSourceKey
+} from '@vswork/agents/common/agentModelConfiguration.js';
+import { IStringDictionary } from '@vswork/core/common/collections.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
+import { localize } from '@vswork/core/nls.js';
+
+import { ILanguageModelConfigurationSchema } from '../../../common/languageModels.js';
 
 /** Applies host-owned read-only values while retaining the provenance of displayed defaults. */
 export function applyModelConfigurationDefaults(
-  configuration: IStringDictionary<unknown>,
-  preferences: IStringDictionary<unknown> | undefined,
-  schema: ILanguageModelConfigurationSchema | undefined,
-  keys: readonly string[] | undefined,
-  startupDefaults: readonly string[] = [],
+    configuration: IStringDictionary<unknown>,
+    preferences: IStringDictionary<unknown> | undefined,
+    schema: ILanguageModelConfigurationSchema | undefined,
+    keys: readonly string[] | undefined,
+    startupDefaults: readonly string[] = []
 ): IStringDictionary<unknown> {
-  const result = { ...configuration };
-  if (!schema) {
+    const result = { ...configuration };
+    if (!schema) {
+        return result;
+    }
+    const trackedKeys = new Set([
+        ...(keys ?? []),
+        ...startupDefaults,
+        ...Object.keys(configuration).filter((key) => Object.hasOwn(configuration, modelConfigurationSourceKey(key))),
+        ...Object.entries(schema.properties ?? {})
+            .filter(([, property]) => property.readOnly)
+            .map(([key]) => key)
+    ]);
+    for (const key of trackedKeys) {
+        const property = schema?.properties?.[key];
+        if (!property) {
+            delete result[key];
+            delete result[modelConfigurationSourceKey(key)];
+            continue;
+        }
+        const startupDefault = startupDefaults.includes(key) && property.default !== undefined;
+        const preference = startupDefault ? undefined : preferences?.[key];
+        const supportedPreference = preference !== undefined && satisfiesPropertySchema(preference, property);
+        if (property.readOnly && property.default !== undefined) {
+            result[key] = property.default;
+        } else if (startupDefault) {
+            result[key] = property.default;
+        } else if (configuration[modelConfigurationSourceKey(key)] === 'managed') {
+            result[key] = supportedPreference ? preference : property.default;
+        } else if (result[key] !== undefined && !satisfiesPropertySchema(result[key], property)) {
+            result[key] = property.default;
+        }
+        result[modelConfigurationSourceKey(key)] = property.readOnly
+            ? 'managed'
+            : configuration[modelConfigurationSourceKey(key)] === 'default' ||
+                !supportedPreference ||
+                isModelConfigurationDefault(preferences, key)
+              ? 'default'
+              : 'explicit';
+    }
     return result;
-  }
-  const trackedKeys = new Set([
-    ...(keys ?? []),
-    ...startupDefaults,
-    ...Object.keys(configuration).filter((key) =>
-      Object.hasOwn(configuration, modelConfigurationSourceKey(key)),
-    ),
-    ...Object.entries(schema.properties ?? {})
-      .filter(([, property]) => property.readOnly)
-      .map(([key]) => key),
-  ]);
-  for (const key of trackedKeys) {
-    const property = schema?.properties?.[key];
-    if (!property) {
-      delete result[key];
-      delete result[modelConfigurationSourceKey(key)];
-      continue;
-    }
-    const startupDefault =
-      startupDefaults.includes(key) && property.default !== undefined;
-    const preference = startupDefault ? undefined : preferences?.[key];
-    const supportedPreference =
-      preference !== undefined && satisfiesPropertySchema(preference, property);
-    if (property.readOnly && property.default !== undefined) {
-      result[key] = property.default;
-    } else if (startupDefault) {
-      result[key] = property.default;
-    } else if (configuration[modelConfigurationSourceKey(key)] === "managed") {
-      result[key] = supportedPreference ? preference : property.default;
-    } else if (
-      result[key] !== undefined &&
-      !satisfiesPropertySchema(result[key], property)
-    ) {
-      result[key] = property.default;
-    }
-    result[modelConfigurationSourceKey(key)] = property.readOnly
-      ? "managed"
-      : configuration[modelConfigurationSourceKey(key)] === "default" ||
-          !supportedPreference ||
-          isModelConfigurationDefault(preferences, key)
-        ? "default"
-        : "explicit";
-  }
-  return result;
 }
 
 export function assertModelConfigurationWritable(
-  values: IStringDictionary<unknown>,
-  schema: ILanguageModelConfigurationSchema | undefined,
+    values: IStringDictionary<unknown>,
+    schema: ILanguageModelConfigurationSchema | undefined
 ): void {
-  for (const key of Object.keys(values)) {
-    const property = schema?.properties?.[key];
-    if (property?.readOnly) {
-      throw new Error(
-        localize(
-          "chat.modelConfiguration.readOnly",
-          "{0} is managed by the agent host and cannot be changed.",
-          property.title ?? key,
-        ),
-      );
+    for (const key of Object.keys(values)) {
+        const property = schema?.properties?.[key];
+        if (property?.readOnly) {
+            throw new Error(
+                localize(
+                    'chat.modelConfiguration.readOnly',
+                    '{0} is managed by the agent host and cannot be changed.',
+                    property.title ?? key
+                )
+            );
+        }
     }
-  }
 }
 
 /** Keeps serialized defaults out of durable preferences, including before a model re-registers. */
 export function modelConfigurationPreferences(
-  values: IStringDictionary<unknown>,
-  preserveDefaults = false,
+    values: IStringDictionary<unknown>,
+    preserveDefaults = false
 ): IStringDictionary<unknown> {
-  const result = { ...values };
-  for (const key of Object.keys(values)) {
-    if (!preserveDefaults && isModelConfigurationDefault(values, key)) {
-      delete result[key];
+    const result = { ...values };
+    for (const key of Object.keys(values)) {
+        if (!preserveDefaults && isModelConfigurationDefault(values, key)) {
+            delete result[key];
+        }
+        delete result[modelConfigurationSourceKey(key)];
     }
-    delete result[modelConfigurationSourceKey(key)];
-  }
-  return result;
+    return result;
 }
 
 /**
@@ -107,17 +101,17 @@ export function modelConfigurationPreferences(
  * property name. Properties without a `default` are omitted.
  */
 export function extractSchemaDefaults(
-  schema: ILanguageModelConfigurationSchema | undefined,
+    schema: ILanguageModelConfigurationSchema | undefined
 ): IStringDictionary<unknown> {
-  const defaults: IStringDictionary<unknown> = {};
-  if (schema?.properties) {
-    for (const [key, propSchema] of Object.entries(schema.properties)) {
-      if (propSchema.default !== undefined) {
-        defaults[key] = propSchema.default;
-      }
+    const defaults: IStringDictionary<unknown> = {};
+    if (schema?.properties) {
+        for (const [key, propSchema] of Object.entries(schema.properties)) {
+            if (propSchema.default !== undefined) {
+                defaults[key] = propSchema.default;
+            }
+        }
     }
-  }
-  return defaults;
+    return defaults;
 }
 
 /**
@@ -134,123 +128,104 @@ export function extractSchemaDefaults(
  * schema is missing entirely, nothing can be validated and an empty configuration is returned.
  */
 export function filterConfigurationToSchema(
-  values: IStringDictionary<unknown>,
-  schema: ILanguageModelConfigurationSchema | undefined,
+    values: IStringDictionary<unknown>,
+    schema: ILanguageModelConfigurationSchema | undefined
 ): IStringDictionary<unknown> {
-  const properties = schema?.properties;
-  if (!properties) {
-    return {};
-  }
-  const result: IStringDictionary<unknown> = {};
-  for (const [key, value] of Object.entries(values)) {
-    const propSchema = Object.hasOwn(properties, key)
-      ? properties[key]
-      : undefined;
-    if (!propSchema) {
-      continue;
+    const properties = schema?.properties;
+    if (!properties) {
+        return {};
     }
-    if (satisfiesPropertySchema(value, propSchema)) {
-      result[key] = value;
+    const result: IStringDictionary<unknown> = {};
+    for (const [key, value] of Object.entries(values)) {
+        const propSchema = Object.hasOwn(properties, key) ? properties[key] : undefined;
+        if (!propSchema) {
+            continue;
+        }
+        if (satisfiesPropertySchema(value, propSchema)) {
+            result[key] = value;
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 export function isDisabledEnumValue(
-  value: unknown,
-  schema: { enum?: unknown[]; enumItemDisabled?: boolean[] } & IJSONSchema,
+    value: unknown,
+    schema: { enum?: unknown[]; enumItemDisabled?: boolean[] } & IJSONSchema
 ): boolean {
-  const index = Array.isArray(schema.enum) ? schema.enum.indexOf(value) : -1;
-  return index >= 0 && schema.enumItemDisabled?.[index] === true;
+    const index = Array.isArray(schema.enum) ? schema.enum.indexOf(value) : -1;
+    return index >= 0 && schema.enumItemDisabled?.[index] === true;
 }
 
 function satisfiesPropertySchema(value: unknown, schema: IJSONSchema): boolean {
-  // A shape this does not interpret cannot be checked, so the value is not kept.
-  if (
-    schema.anyOf ||
-    schema.oneOf ||
-    schema.allOf ||
-    schema.not ||
-    schema.$ref
-  ) {
-    return false;
-  }
-  if (schema.const !== undefined && value !== schema.const) {
-    return false;
-  }
-  if (
-    Array.isArray(schema.enum) &&
-    (!schema.enum.includes(value) || isDisabledEnumValue(value, schema))
-  ) {
-    return false;
-  }
-  if (schema.type !== undefined) {
-    const types = Array.isArray(schema.type) ? schema.type : [schema.type];
-    if (!types.some((type) => matchesJSONSchemaType(value, type))) {
-      return false;
-    }
-  }
-  if (typeof value === "number") {
-    // `exclusiveMinimum`/`exclusiveMaximum` are a boolean modifier in draft 4 and a number
-    // in later drafts, so only the numeric form is comparable.
-    const exclusiveMinimum =
-      typeof schema.exclusiveMinimum === "number"
-        ? schema.exclusiveMinimum
-        : undefined;
-    const exclusiveMaximum =
-      typeof schema.exclusiveMaximum === "number"
-        ? schema.exclusiveMaximum
-        : undefined;
-    if (
-      (schema.minimum !== undefined && value < schema.minimum) ||
-      (schema.maximum !== undefined && value > schema.maximum) ||
-      (exclusiveMinimum !== undefined && value <= exclusiveMinimum) ||
-      (exclusiveMaximum !== undefined && value >= exclusiveMaximum)
-    ) {
-      return false;
-    }
-  }
-  if (typeof value === "string") {
-    if (
-      (schema.minLength !== undefined && value.length < schema.minLength) ||
-      (schema.maxLength !== undefined && value.length > schema.maxLength)
-    ) {
-      return false;
-    }
-    if (schema.pattern !== undefined) {
-      try {
-        if (!new RegExp(schema.pattern).test(value)) {
-          return false;
-        }
-      } catch {
+    // A shape this does not interpret cannot be checked, so the value is not kept.
+    if (schema.anyOf || schema.oneOf || schema.allOf || schema.not || schema.$ref) {
         return false;
-      }
     }
-  }
-  return true;
+    if (schema.const !== undefined && value !== schema.const) {
+        return false;
+    }
+    if (Array.isArray(schema.enum) && (!schema.enum.includes(value) || isDisabledEnumValue(value, schema))) {
+        return false;
+    }
+    if (schema.type !== undefined) {
+        const types = Array.isArray(schema.type) ? schema.type : [schema.type];
+        if (!types.some((type) => matchesJSONSchemaType(value, type))) {
+            return false;
+        }
+    }
+    if (typeof value === 'number') {
+        // `exclusiveMinimum`/`exclusiveMaximum` are a boolean modifier in draft 4 and a number
+        // in later drafts, so only the numeric form is comparable.
+        const exclusiveMinimum = typeof schema.exclusiveMinimum === 'number' ? schema.exclusiveMinimum : undefined;
+        const exclusiveMaximum = typeof schema.exclusiveMaximum === 'number' ? schema.exclusiveMaximum : undefined;
+        if (
+            (schema.minimum !== undefined && value < schema.minimum) ||
+            (schema.maximum !== undefined && value > schema.maximum) ||
+            (exclusiveMinimum !== undefined && value <= exclusiveMinimum) ||
+            (exclusiveMaximum !== undefined && value >= exclusiveMaximum)
+        ) {
+            return false;
+        }
+    }
+    if (typeof value === 'string') {
+        if (
+            (schema.minLength !== undefined && value.length < schema.minLength) ||
+            (schema.maxLength !== undefined && value.length > schema.maxLength)
+        ) {
+            return false;
+        }
+        if (schema.pattern !== undefined) {
+            try {
+                if (!new RegExp(schema.pattern).test(value)) {
+                    return false;
+                }
+            } catch {
+                return false;
+            }
+        }
+    }
+    return true;
 }
 
 function matchesJSONSchemaType(value: unknown, type: string): boolean {
-  switch (type) {
-    case "string":
-      return typeof value === "string";
-    case "number":
-      return typeof value === "number" && Number.isFinite(value);
-    case "integer":
-      return typeof value === "number" && Number.isInteger(value);
-    case "boolean":
-      return typeof value === "boolean";
-    case "null":
-      return value === null;
-    case "array":
-      return Array.isArray(value);
-    case "object":
-      return (
-        typeof value === "object" && value !== null && !Array.isArray(value)
-      );
-    default:
-      return false;
-  }
+    switch (type) {
+        case 'string':
+            return typeof value === 'string';
+        case 'number':
+            return typeof value === 'number' && Number.isFinite(value);
+        case 'integer':
+            return typeof value === 'number' && Number.isInteger(value);
+        case 'boolean':
+            return typeof value === 'boolean';
+        case 'null':
+            return value === null;
+        case 'array':
+            return Array.isArray(value);
+        case 'object':
+            return typeof value === 'object' && value !== null && !Array.isArray(value);
+        default:
+            return false;
+    }
 }
 
 /**
@@ -274,16 +249,14 @@ function matchesJSONSchemaType(value: unknown, type: string): boolean {
  * profile-global value. See issue #320393.
  */
 export function resolveModelConfiguration(
-  storedEntry: IStringDictionary<unknown> | undefined,
-  schemaDefaults: IStringDictionary<unknown>,
-  globalConfig: IStringDictionary<unknown> | undefined,
+    storedEntry: IStringDictionary<unknown> | undefined,
+    schemaDefaults: IStringDictionary<unknown>,
+    globalConfig: IStringDictionary<unknown> | undefined
 ): IStringDictionary<unknown> {
-  if (storedEntry) {
-    return { ...schemaDefaults, ...storedEntry };
-  }
-  return globalConfig
-    ? { ...schemaDefaults, ...globalConfig }
-    : { ...schemaDefaults };
+    if (storedEntry) {
+        return { ...schemaDefaults, ...storedEntry };
+    }
+    return globalConfig ? { ...schemaDefaults, ...globalConfig } : { ...schemaDefaults };
 }
 
 /**
@@ -296,16 +269,16 @@ export function resolveModelConfiguration(
  * profile-global value on the next read. See issue #320393.
  */
 export function computeStoredConfiguration(
-  current: IStringDictionary<unknown>,
-  values: IStringDictionary<unknown>,
-  schemaDefaults: IStringDictionary<unknown>,
+    current: IStringDictionary<unknown>,
+    values: IStringDictionary<unknown>,
+    schemaDefaults: IStringDictionary<unknown>
 ): IStringDictionary<unknown> {
-  const merged = { ...current, ...values };
-  const stripped: IStringDictionary<unknown> = {};
-  for (const [key, value] of Object.entries(merged)) {
-    if (schemaDefaults[key] !== value) {
-      stripped[key] = value;
+    const merged = { ...current, ...values };
+    const stripped: IStringDictionary<unknown> = {};
+    for (const [key, value] of Object.entries(merged)) {
+        if (schemaDefaults[key] !== value) {
+            stripped[key] = value;
+        }
     }
-  }
-  return stripped;
+    return stripped;
 }

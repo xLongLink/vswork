@@ -3,13 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export function getStrings(): { [key: string]: string } {
-  const store = document.getElementById("vscode-markdown-preview-data");
-  if (store) {
-    const data = store.getAttribute("data-strings");
-    if (data) {
-      return JSON.parse(data);
+import { getData } from './settings';
+
+function isStringMap(value: Record<string, unknown>): value is Record<string, string> {
+    return Object.values(value).every((entry) => typeof entry === 'string');
+}
+
+export function getStrings(): Record<string, string> {
+    const strings = getData('data-strings');
+    if (!isStringMap(strings)) {
+        throw new Error('Could not load strings');
     }
-  }
-  throw new Error("Could not load strings");
+    return strings;
 }

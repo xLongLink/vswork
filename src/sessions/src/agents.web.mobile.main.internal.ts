@@ -7,27 +7,21 @@
 // It mirrors sessions.web.main.internal.ts but loads the allow-listed mobile
 // entry point and creates the mobile workbench.
 
-import "./agents.web.mobile.main.js";
-import { create as createSessionsWorkbench } from "./browser/web.factory.js";
-import { createMobileSessionsWorkbench } from "./browser/mobile/mobileWorkbench.js";
-import { IWorkbenchConstructionOptions } from "@vswork/workbench/browser/web.api.js";
-import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { Event, Emitter } from "@vswork/core/common/event.js";
-import { LogLevel } from "@vswork/platform/log/common/log.js";
+import './agents.web.mobile.main.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { LogLevel } from '@vswork/platform/log/common/log.js';
+import { IWorkbenchConstructionOptions } from '@vswork/workbench/browser/web.api.js';
+
+import { createMobileSessionsWorkbench } from './browser/mobile/mobileWorkbench.js';
+import { create as createSessionsWorkbench } from './browser/web.factory.js';
 
 /**
  * Creates the mobile Sessions workbench in the provided container.
  */
-function create(
-  domElement: HTMLElement,
-  options: IWorkbenchConstructionOptions,
-): IDisposable {
-  return createSessionsWorkbench(
-    domElement,
-    options,
-    createMobileSessionsWorkbench,
-  );
+function create(domElement: HTMLElement, options: IWorkbenchConstructionOptions): IDisposable {
+    return createSessionsWorkbench(domElement, options, createMobileSessionsWorkbench);
 }
 
 export { create, URI, Event, Emitter, Disposable, LogLevel };

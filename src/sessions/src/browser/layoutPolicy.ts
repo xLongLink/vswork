@@ -3,34 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import {
-  observableValue,
-  derived,
-  IObservable,
-} from "@vswork/core/common/observable.js";
-import { isIOS, isMobile } from "@vswork/core/common/platform.js";
-import { isAndroid } from "@vswork/core/browser/browser.js";
-import { Gesture } from "@vswork/core/browser/touch.js";
+import { isAndroid } from '@vswork/core/browser/browser.js';
+import { Gesture } from '@vswork/core/browser/touch.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { derived, IObservable, observableValue } from '@vswork/core/common/observable.js';
+import { isIOS, isMobile } from '@vswork/core/common/platform.js';
 
 /** Viewport classification based on container width. */
-export type ViewportClass = "phone" | "tablet" | "desktop";
+export type ViewportClass = 'phone' | 'tablet' | 'desktop';
 
 /** Default visibility for each workbench part. */
 export interface IPartVisibilityDefaults {
-  readonly sidebar: boolean;
-  readonly auxiliaryBar: boolean;
-  readonly panel: boolean;
-  readonly sessions: boolean;
-  readonly editor: boolean;
+    readonly sidebar: boolean;
+    readonly auxiliaryBar: boolean;
+    readonly panel: boolean;
+    readonly sessions: boolean;
+    readonly editor: boolean;
 }
 
 /** Default sizes (in pixels) for each workbench part. */
 export interface IPartSizeDefaults {
-  readonly sideBarSize: number;
-  readonly auxiliaryBarSize: number;
-  readonly panelSize: number;
-  readonly sessionsWidth: number;
+    readonly sideBarSize: number;
+    readonly auxiliaryBarSize: number;
+    readonly panelSize: number;
+    readonly sessionsWidth: number;
 }
 
 const PHONE_MAX_WIDTH = 640;
@@ -49,16 +45,16 @@ const isMobilePlatform = isMobile;
  * browsers and Electron always report `desktop` regardless of width.
  */
 export function classifyViewport(width: number): ViewportClass {
-  if (!isMobilePlatform) {
-    return "desktop";
-  }
-  if (width < PHONE_MAX_WIDTH) {
-    return "phone";
-  }
-  if (width < TABLET_MAX_WIDTH) {
-    return "tablet";
-  }
-  return "desktop";
+    if (!isMobilePlatform) {
+        return 'desktop';
+    }
+    if (width < PHONE_MAX_WIDTH) {
+        return 'phone';
+    }
+    if (width < TABLET_MAX_WIDTH) {
+        return 'tablet';
+    }
+    return 'desktop';
 }
 
 /**
@@ -68,137 +64,106 @@ export function classifyViewport(width: number): ViewportClass {
  * and platform.
  */
 export class SessionsLayoutPolicy extends Disposable {
-  // --- Platform flags (static, read once) ---
+    // --- Platform flags (static, read once) ---
 
-  /** Whether the current platform is iOS. */
-  readonly isIOS: boolean;
+    /** Whether the current platform is iOS. */
+    readonly isIOS: boolean;
 
-  /** Whether the current platform is Android. */
-  readonly isAndroid: boolean;
+    /** Whether the current platform is Android. */
+    readonly isAndroid: boolean;
 
-  /** Whether the current device supports touch input. */
-  readonly isTouchDevice: boolean;
+    /** Whether the current device supports touch input. */
+    readonly isTouchDevice: boolean;
 
-  // --- Observables ---
+    // --- Observables ---
 
-  private readonly _viewportClass = observableValue<ViewportClass>(
-    this,
-    "desktop",
-  );
+    private readonly _viewportClass = observableValue<ViewportClass>(this, 'desktop');
 
-  /** Current viewport class derived from the most recent `update()` call. */
-  readonly viewportClass: IObservable<ViewportClass> = this._viewportClass;
+    /** Current viewport class derived from the most recent `update()` call. */
+    readonly viewportClass: IObservable<ViewportClass> = this._viewportClass;
 
-  /**
-   * Whether the agents window uses the desktop layout (editor spans the
-   * detail panel as a docked auxiliary bar). Fixed by the workbench selected at
-   * startup. Never active on phone, which has its own mobile layout.
-   */
-  private _desktop = false;
+    /**
+     * Whether the agents window uses the desktop layout (editor spans the
+     * detail panel as a docked auxiliary bar). Fixed by the workbench selected at
+     * startup. Never active on phone, which has its own mobile layout.
+     */
+    private _desktop = false;
 
-  get isDesktop(): boolean {
-    return this._desktop && this._viewportClass.get() !== "phone";
-  }
-
-  /** Set once at startup from the selected workbench before the first layout. */
-  setDesktop(value: boolean): void {
-    this._desktop = value;
-  }
-
-  /** `true` when the viewport class is `phone`. */
-  readonly isPhoneLayout: IObservable<boolean> = derived(this, (reader) => {
-    return this._viewportClass.read(reader) === "phone";
-  });
-
-  /** An entry point may fix the viewport class instead of deriving it from the container width. */
-  constructor(private readonly fixedViewportClass?: ViewportClass) {
-    super();
-
-    this.isIOS = isIOS;
-    this.isAndroid = isAndroid;
-    this.isTouchDevice = Gesture.isTouchDevice();
-
-    if (fixedViewportClass) {
-      this._viewportClass.set(fixedViewportClass, undefined);
+    get isDesktop(): boolean {
+        return this._desktop && this._viewportClass.get() !== 'phone';
     }
-  }
 
-  /**
-   * Update the viewport classification. Call this from the workbench
-   * `layout()` method whenever the container dimensions change.
-   *
-   * @param width  Container width in pixels.
-   * @param height Container height in pixels (reserved for future use).
-   */
-  update(width: number, _height: number): void {
-    const next = this.fixedViewportClass ?? classifyViewport(width);
-    if (this._viewportClass.get() !== next) {
-      this._viewportClass.set(next, undefined);
+    /** Set once at startup from the selected workbench before the first layout. */
+    setDesktop(value: boolean): void {
+        this._desktop = value;
     }
-  }
 
-  /**
-   * Returns the default part visibility for the given viewport class.
-   * If no class is supplied the current observed class is used.
-   */
-  getPartVisibilityDefaults(
-    viewportClass?: ViewportClass,
-  ): IPartVisibilityDefaults {
-    const vc = viewportClass ?? this._viewportClass.get();
-    switch (vc) {
-      case "phone":
-        return {
-          sidebar: false,
-          auxiliaryBar: false,
-          panel: false,
-          sessions: true,
-          editor: false,
-        };
-      case "tablet":
-      case "desktop":
-        // Tablet and desktop share the standard multi-part workbench defaults.
-        // A dedicated tablet layout has not been designed yet.
-        return {
-          sidebar: true,
-          auxiliaryBar: true,
-          panel: false,
-          sessions: true,
-          editor: false,
-        };
-    }
-  }
+    /** `true` when the viewport class is `phone`. */
+    readonly isPhoneLayout: IObservable<boolean> = derived(this, (reader) => {
+        return this._viewportClass.read(reader) === 'phone';
+    });
 
-  /**
-   * Returns the default part sizes for the given viewport dimensions.
-   * If no viewport class is supplied the current observed class is used.
-   *
-   * @param width  Container width in pixels.
-   * @param height Container height in pixels (reserved for future use).
-   * @param viewportClass Optional explicit viewport class override.
-   */
-  getPartSizes(
-    width: number,
-    _height: number,
-    viewportClass?: ViewportClass,
-  ): IPartSizeDefaults {
-    const vc = viewportClass ?? this._viewportClass.get();
-    switch (vc) {
-      case "phone":
-        return {
-          sideBarSize: 0,
-          auxiliaryBarSize: 0,
-          panelSize: 0,
-          sessionsWidth: width,
-        };
-      case "tablet":
-      case "desktop":
-        // Tablet currently falls back to desktop sizing.
-        return {
-          sideBarSize: 300,
-          auxiliaryBarSize: 340,
-          panelSize: 300,
-          sessionsWidth: width - 300,
-        };
+    /** An entry point may fix the viewport class instead of deriving it from the container width. */
+    constructor(private readonly fixedViewportClass?: ViewportClass) {
+        super();
+
+        this.isIOS = isIOS;
+        this.isAndroid = isAndroid;
+        this.isTouchDevice = Gesture.isTouchDevice();
+
+        if (fixedViewportClass) {
+            this._viewportClass.set(fixedViewportClass, undefined);
+        }
     }
-  }
+
+    /**
+     * Update the viewport classification. Call this from the workbench
+     * `layout()` method whenever the container dimensions change.
+     *
+     * @param width  Container width in pixels.
+     * @param height Container height in pixels (reserved for future use).
+     */
+    update(width: number, _height: number): void {
+        const next = this.fixedViewportClass ?? classifyViewport(width);
+        if (this._viewportClass.get() !== next) {
+            this._viewportClass.set(next, undefined);
+        }
+    }
+
+    /**
+     * Returns the default part visibility for the given viewport class.
+     * If no class is supplied the current observed class is used.
+     */
+    getPartVisibilityDefaults(viewportClass?: ViewportClass): IPartVisibilityDefaults {
+        const vc = viewportClass ?? this._viewportClass.get();
+        switch (vc) {
+            case 'phone':
+                return { sidebar: false, auxiliaryBar: false, panel: false, sessions: true, editor: false };
+            case 'tablet':
+            case 'desktop':
+                // Tablet and desktop share the standard multi-part workbench defaults.
+                // A dedicated tablet layout has not been designed yet.
+                return { sidebar: true, auxiliaryBar: true, panel: false, sessions: true, editor: false };
+        }
+    }
+
+    /**
+     * Returns the default part sizes for the given viewport dimensions.
+     * If no viewport class is supplied the current observed class is used.
+     *
+     * @param width  Container width in pixels.
+     * @param height Container height in pixels (reserved for future use).
+     * @param viewportClass Optional explicit viewport class override.
+     */
+    getPartSizes(width: number, _height: number, viewportClass?: ViewportClass): IPartSizeDefaults {
+        const vc = viewportClass ?? this._viewportClass.get();
+        switch (vc) {
+            case 'phone':
+                return { sideBarSize: 0, auxiliaryBarSize: 0, panelSize: 0, sessionsWidth: width };
+            case 'tablet':
+            case 'desktop':
+                // Tablet currently falls back to desktop sizing.
+                return { sideBarSize: 300, auxiliaryBarSize: 340, panelSize: 300, sessionsWidth: width - 300 };
+        }
+    }
 }

@@ -3,319 +3,211 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as sinon from "sinon";
-import {
-  DisposableStore,
-  IDisposable,
-  toDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import {
-  SyncDescriptor,
-  SyncDescriptor0,
-} from "../../../src/instantiation/common/descriptors.js";
-import {
-  GetLeadingNonServiceArgs,
-  ServiceIdentifier,
-  ServicesAccessor,
-} from "../../../src/instantiation/common/instantiation.js";
-import {
-  InstantiationService,
-  Trace,
-} from "../../../src/instantiation/common/instantiationService.js";
-import { ServiceCollection } from "../../../src/instantiation/common/serviceCollection.js";
+import { DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import * as sinon from 'sinon';
 
-interface IServiceMock<T> {
-  id: ServiceIdentifier<T>;
-  service: any;
+import { SyncDescriptor, SyncDescriptor0 } from '../../../src/instantiation/common/descriptors.js';
+import {
+    GetLeadingNonServiceArgs,
+    ServiceIdentifier,
+    ServicesAccessor
+} from '../../../src/instantiation/common/instantiation.js';
+import { InstantiationService, Trace } from '../../../src/instantiation/common/instantiationService.js';
+import { ServiceCollection } from '../../../src/instantiation/common/serviceCollection.js';
+
+type Constructor<T> = new (...args: never[]) => T;
+type Method = (...args: never[]) => unknown;
+type StubResult<V> = V extends Method | Constructor<unknown> ? sinon.SinonSpy : sinon.SinonStub;
+
+function isObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null;
 }
 
-const isSinonSpyLike = (fn: Function): fn is sinon.SinonSpy =>
-  fn && "callCount" in fn;
+function isConstructor(value: unknown): value is Constructor<object> {
+    return typeof value === 'function' && 'prototype' in value;
+}
 
-export class TestInstantiationService
-  extends InstantiationService
-  implements IDisposable, ServicesAccessor
-{
-  private _servciesMap: Map<ServiceIdentifier<any>, any>;
-  private readonly _classStubs: Map<Function, any> = new Map();
-  private readonly _parentTestService: TestInstantiationService | undefined;
+function hasMethod<K extends string>(value: unknown, key: K): value is Record<K, () => void> {
+    return (isObject(value) || typeof value === 'function') && typeof Reflect.get(value, key) === 'function';
+}
 
-  constructor(
-    private _serviceCollection: ServiceCollection = new ServiceCollection(),
-    strict: boolean = false,
-    parent?: InstantiationService,
-    private _properDispose?: boolean,
-  ) {
-    super(_serviceCollection, strict, parent);
+export class TestInstantiationService extends InstantiationService implements IDisposable, ServicesAccessor {
+    private readonly _classStubs = new Map<Constructor<unknown>, unknown>();
+    private readonly _parentTestService: TestInstantiationService | undefined;
 
-    this._servciesMap = new Map<ServiceIdentifier<any>, any>();
-    if (parent instanceof TestInstantiationService) {
-      this._parentTestService = parent;
-    }
-  }
+    constructor(
+        private _serviceCollection: ServiceCollection = new ServiceCollection(),
+        strict: boolean = false,
+        parent?: InstantiationService,
+        private _properDispose?: boolean
+    ) {
+        super(_serviceCollection, strict, parent);
 
-  public get<T>(service: ServiceIdentifier<T>): T {
-    return super._getOrCreateServiceInstance(
-      service,
-      Trace.traceCreation(false, TestInstantiationService),
-    );
-  }
-
-  public set<T>(service: ServiceIdentifier<T>, instance: T): T {
-    return <T>this._serviceCollection.set(service, instance);
-  }
-
-  public mock<T>(service: ServiceIdentifier<T>): T | sinon.SinonMock {
-    return <T>this._create(service, { mock: true });
-  }
-
-  public stubInstance<T>(
-    ctor: new (...args: any[]) => T,
-    instance: Partial<T>,
-  ): void {
-    this._classStubs.set(ctor, instance);
-  }
-
-  protected _getClassStub(ctor: Function): unknown {
-    return (
-      this._classStubs.get(ctor) ?? this._parentTestService?._getClassStub(ctor)
-    );
-  }
-
-  public override createInstance<T>(descriptor: SyncDescriptor0<T>): T;
-  public override createInstance<
-    Ctor extends new (...args: any[]) => unknown,
-    R extends InstanceType<Ctor>,
-  >(
-    ctor: Ctor,
-    ...args: GetLeadingNonServiceArgs<ConstructorParameters<Ctor>>
-  ): R;
-  public override createInstance(
-    ctorOrDescriptor: any | SyncDescriptor<any>,
-    ...rest: unknown[]
-  ): unknown {
-    const stub = this._getClassStub(ctorOrDescriptor as Function);
-    if (stub) {
-      return stub;
-    }
-    return super.createInstance(ctorOrDescriptor, ...rest);
-  }
-
-  public stub<T>(
-    service: ServiceIdentifier<T>,
-    obj: Partial<NoInfer<T>> | Function,
-  ): T;
-  public stub<T, V>(
-    service: ServiceIdentifier<T>,
-    obj: Partial<NoInfer<T>> | Function,
-    property: string,
-    value: V,
-  ): V extends Function ? sinon.SinonSpy : sinon.SinonStub;
-  public stub<T, V>(
-    service: ServiceIdentifier<T>,
-    property: string,
-    value: V,
-  ): V extends Function ? sinon.SinonSpy : sinon.SinonStub;
-  public stub<T>(
-    serviceIdentifier: ServiceIdentifier<T>,
-    arg2: any,
-    arg3?: string,
-    arg4?: any,
-  ): sinon.SinonStub | sinon.SinonSpy {
-    const service = typeof arg2 !== "string" ? arg2 : undefined;
-    const serviceMock: IServiceMock<any> = {
-      id: serviceIdentifier,
-      service: service,
-    };
-    const property = typeof arg2 === "string" ? arg2 : arg3;
-    const value = typeof arg2 === "string" ? arg3 : arg4;
-
-    const stubObject = this._create(
-      serviceMock,
-      { stub: true },
-      service && !property,
-    );
-    if (property) {
-      if (stubObject[property]) {
-        if (stubObject[property].hasOwnProperty("restore")) {
-          stubObject[property].restore();
+        if (parent instanceof TestInstantiationService) {
+            this._parentTestService = parent;
         }
-        if (typeof value === "function") {
-          const spy = isSinonSpyLike(value) ? value : sinon.spy(value);
-          stubObject[property] = spy;
-          return spy;
-        } else {
-          const stub = value ? sinon.stub().returns(value) : sinon.stub();
-          stubObject[property] = stub;
-          return stub;
+    }
+
+    public get<T>(service: ServiceIdentifier<T>): T {
+        return super._getOrCreateServiceInstance(service, Trace.traceCreation(false, TestInstantiationService));
+    }
+
+    public set<T>(service: ServiceIdentifier<T>, instance: T): T;
+    public set<T>(service: ServiceIdentifier<T>, instance: T): T | SyncDescriptor<T> {
+        return this._serviceCollection.set(service, instance);
+    }
+
+    public mock<T>(service: ServiceIdentifier<T>): T | sinon.SinonMock {
+        return sinon.mock(service);
+    }
+
+    public stubInstance<T>(ctor: Constructor<T>, instance: Partial<T>): void {
+        this._classStubs.set(ctor, instance);
+    }
+
+    protected _getClassStub(ctor: Constructor<unknown>): unknown {
+        return this._classStubs.get(ctor) ?? this._parentTestService?._getClassStub(ctor);
+    }
+
+    public override createInstance<T>(descriptor: SyncDescriptor0<T>): T;
+    public override createInstance<Ctor extends Constructor<unknown>, R extends InstanceType<Ctor>>(
+        ctor: Ctor,
+        ...args: GetLeadingNonServiceArgs<ConstructorParameters<Ctor>>
+    ): R;
+    public override createInstance<Ctor extends Constructor<unknown>>(
+        ctorOrDescriptor: Ctor | SyncDescriptor0<unknown>,
+        ...rest: GetLeadingNonServiceArgs<ConstructorParameters<Ctor>>
+    ): unknown {
+        if (typeof ctorOrDescriptor !== 'function') {
+            return super.createInstance(ctorOrDescriptor);
         }
-      } else {
-        stubObject[property] = value;
-      }
+        return this._getClassStub(ctorOrDescriptor) ?? super.createInstance(ctorOrDescriptor, ...rest);
     }
-    return stubObject;
-  }
 
-  public stubPromise<T>(
-    service?: ServiceIdentifier<T>,
-    fnProperty?: string,
-    value?: any,
-  ): T | sinon.SinonStub;
-  public stubPromise<T, V>(
-    service?: ServiceIdentifier<T>,
-    ctor?: any,
-    fnProperty?: string,
-    value?: V,
-  ): V extends Function ? sinon.SinonSpy : sinon.SinonStub;
-  public stubPromise<T, V>(
-    service?: ServiceIdentifier<T>,
-    obj?: any,
-    fnProperty?: string,
-    value?: V,
-  ): V extends Function ? sinon.SinonSpy : sinon.SinonStub;
-  public stubPromise(
-    arg1?: any,
-    arg2?: any,
-    arg3?: any,
-    arg4?: any,
-  ): sinon.SinonStub | sinon.SinonSpy {
-    arg3 = typeof arg2 === "string" ? Promise.resolve(arg3) : arg3;
-    arg4 =
-      typeof arg2 !== "string" && typeof arg3 === "string"
-        ? Promise.resolve(arg4)
-        : arg4;
-    return this.stub(arg1, arg2, arg3, arg4);
-  }
-
-  public spy<T>(
-    service: ServiceIdentifier<T>,
-    fnProperty: string,
-  ): sinon.SinonSpy {
-    const spy = sinon.spy();
-    this.stub(service, fnProperty, spy);
-    return spy;
-  }
-
-  private _create<T>(
-    serviceMock: IServiceMock<T>,
-    options: SinonOptions,
-    reset?: boolean,
-  ): any;
-  private _create<T>(ctor: any, options: SinonOptions): any;
-  private _create(
-    arg1: any,
-    options: SinonOptions,
-    reset: boolean = false,
-  ): any {
-    if (this.isServiceMock(arg1)) {
-      const service = this._getOrCreateService(arg1, options, reset);
-      this._serviceCollection.set(arg1.id, service);
-      return service;
+    public stub<T>(service: ServiceIdentifier<T>, obj: Partial<NoInfer<T>> | Constructor<unknown> | Method): T;
+    public stub<T, V>(
+        service: ServiceIdentifier<T>,
+        obj: Partial<NoInfer<T>> | Constructor<unknown> | Method,
+        property: string,
+        value: V
+    ): StubResult<V>;
+    public stub<T, V>(service: ServiceIdentifier<T>, property: string, value: V): StubResult<V>;
+    public stub(id: ServiceIdentifier<unknown>, target: unknown, propertyOrValue?: unknown, value?: unknown): unknown {
+        return typeof target === 'string'
+            ? this._stub(id, undefined, target, propertyOrValue)
+            : this._stub(id, target, typeof propertyOrValue === 'string' ? propertyOrValue : undefined, value);
     }
-    return options.mock ? sinon.mock(arg1) : this._createStub(arg1);
-  }
 
-  private _getOrCreateService<T>(
-    serviceMock: IServiceMock<T>,
-    opts: SinonOptions,
-    reset?: boolean,
-  ): any {
-    const service: any = this._serviceCollection.get(serviceMock.id);
-    if (!reset && service) {
-      if (opts.mock && service.sinonOptions && !!service.sinonOptions.mock) {
+    public stubPromise<T>(service?: ServiceIdentifier<T>, fnProperty?: string, value?: unknown): T | sinon.SinonStub;
+    public stubPromise<T, V>(
+        service?: ServiceIdentifier<T>,
+        target?: unknown,
+        fnProperty?: string,
+        value?: V
+    ): StubResult<V>;
+    public stubPromise(
+        id?: ServiceIdentifier<unknown>,
+        target?: unknown,
+        propertyOrValue?: unknown,
+        value?: unknown
+    ): unknown {
+        if (!id) {
+            throw new TypeError('Missing service identifier');
+        }
+        if (typeof target === 'string') {
+            return this._stub(id, undefined, target, Promise.resolve(propertyOrValue));
+        }
+        return typeof propertyOrValue === 'string'
+            ? this._stub(id, target, propertyOrValue, Promise.resolve(value))
+            : this._stub(id, target);
+    }
+
+    public spy<T>(service: ServiceIdentifier<T>, fnProperty: string): sinon.SinonSpy {
+        const spy = sinon.spy();
+        this.stub(service, fnProperty, spy);
+        return spy;
+    }
+
+    private _stub(id: ServiceIdentifier<unknown>, target: unknown, property?: string, value?: unknown): unknown {
+        const service = this._getOrCreateStub(id, target, property);
+        if (!property) {
+            return service;
+        }
+        const current = service[property];
+        if (!current) {
+            service[property] = value;
+            return service;
+        }
+        if (hasMethod(current, 'restore') && Object.hasOwn(current, 'restore')) {
+            current.restore();
+        }
+        const replacement =
+            typeof value === 'function'
+                ? 'callCount' in value
+                    ? value
+                    : sinon.spy(value)
+                : value
+                  ? sinon.stub().returns(value)
+                  : sinon.stub();
+        service[property] = replacement;
+        return replacement;
+    }
+
+    private _getOrCreateStub(
+        id: ServiceIdentifier<unknown>,
+        target: unknown,
+        property?: string
+    ): Record<string, unknown> {
+        const current = this._serviceCollection.get(id);
+        if ((!target || property) && isObject(current) && isObject(current.sinonOptions) && current.sinonOptions.stub) {
+            return current;
+        }
+        const service = isConstructor(target) ? sinon.createStubInstance(target) : target;
+        if (!isObject(service)) {
+            throw new TypeError('Expected a service instance or constructor');
+        }
+        service.sinonOptions = { stub: true };
+        this._serviceCollection.set(id, service);
         return service;
-      }
-      if (opts.stub && service.sinonOptions && !!service.sinonOptions.stub) {
-        return service;
-      }
     }
-    return this._createService(serviceMock, opts);
-  }
 
-  private _createService(
-    serviceMock: IServiceMock<any>,
-    opts: SinonOptions,
-  ): any {
-    serviceMock.service = serviceMock.service
-      ? serviceMock.service
-      : this._servciesMap.get(serviceMock.id);
-    const service = opts.mock
-      ? sinon.mock(serviceMock.service)
-      : this._createStub(serviceMock.service);
-    service.sinonOptions = opts;
-    return service;
-  }
-
-  private _createStub(arg: any): any {
-    return typeof arg === "object" ? arg : sinon.createStubInstance(arg);
-  }
-
-  private isServiceMock(arg1: any): boolean {
-    return typeof arg1 === "object" && arg1.hasOwnProperty("id");
-  }
-
-  override createChild(services: ServiceCollection): TestInstantiationService {
-    return new TestInstantiationService(services, false, this);
-  }
-
-  override dispose() {
-    sinon.restore();
-    if (this._properDispose) {
-      super.dispose();
+    override createChild(services: ServiceCollection): TestInstantiationService {
+        return new TestInstantiationService(services, false, this);
     }
-  }
+
+    override dispose() {
+        sinon.restore();
+        if (this._properDispose) {
+            super.dispose();
+        }
+    }
 }
 
-interface SinonOptions {
-  mock?: boolean;
-  stub?: boolean;
-}
-
-export type ServiceIdCtorPair<T> = [
-  id: ServiceIdentifier<T>,
-  ctorOrInstance: T | (new (...args: any[]) => T),
-];
+export type ServiceIdCtorPair<T> = [id: ServiceIdentifier<T>, ctorOrInstance: T | Constructor<T>];
 
 export function createServices(
-  disposables: DisposableStore,
-  services: ServiceIdCtorPair<any>[],
+    disposables: DisposableStore,
+    services: ServiceIdCtorPair<unknown>[]
 ): TestInstantiationService {
-  const serviceIdentifiers: ServiceIdentifier<any>[] = [];
-  const serviceCollection = new ServiceCollection();
-
-  const define = <T>(
-    id: ServiceIdentifier<T>,
-    ctorOrInstance: T | (new (...args: any[]) => T),
-  ) => {
-    if (!serviceCollection.has(id)) {
-      if (typeof ctorOrInstance === "function") {
-        serviceCollection.set(
-          id,
-          new SyncDescriptor(ctorOrInstance as new (...args: any[]) => T),
-        );
-      } else {
-        serviceCollection.set(id, ctorOrInstance);
-      }
-    }
-    serviceIdentifiers.push(id);
-  };
-
-  for (const [id, ctor] of services) {
-    define(id, ctor);
-  }
-
-  const instantiationService = disposables.add(
-    new TestInstantiationService(serviceCollection, true),
-  );
-  disposables.add(
-    toDisposable(() => {
-      for (const id of serviceIdentifiers) {
-        const instanceOrDescriptor = serviceCollection.get(id);
-        if (typeof instanceOrDescriptor.dispose === "function") {
-          instanceOrDescriptor.dispose();
+    const serviceCollection = new ServiceCollection();
+    const serviceIdentifiers: ServiceIdentifier<unknown>[] = [];
+    for (const [id, service] of services) {
+        if (!serviceCollection.has(id)) {
+            serviceCollection.set(id, isConstructor(service) ? new SyncDescriptor(service) : service);
         }
-      }
-    }),
-  );
-  return instantiationService;
+        serviceIdentifiers.push(id);
+    }
+
+    const instantiationService = disposables.add(new TestInstantiationService(serviceCollection, true));
+    disposables.add(
+        toDisposable(() => {
+            for (const id of serviceIdentifiers) {
+                const instanceOrDescriptor = serviceCollection.get(id);
+                if (hasMethod(instanceOrDescriptor, 'dispose')) {
+                    instanceOrDescriptor.dispose();
+                }
+            }
+        })
+    );
+    return instantiationService;
 }

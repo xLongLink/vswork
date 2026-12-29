@@ -3,72 +3,56 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { mainWindow } from "../../../../src/browser/window.js";
-import { Client as MessagePortClient } from "../../../../src/parts/ipc/browser/ipc.mp.js";
-import {
-  acquirePort,
-  MessagePortAcquisitionError,
-} from "../../../../src/parts/ipc/electron-browser/ipc.mp.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "../../../common/utils.js";
+import assert from 'assert';
 
-suite("IPC, MessagePorts", () => {
-  test("message port close event", async () => {
-    const { port1, port2 } = new MessageChannel();
+import { mainWindow } from '../../../../src/browser/window.js';
+import { Client as MessagePortClient } from '../../../../src/parts/ipc/browser/ipc.mp.js';
+import { acquirePort, MessagePortAcquisitionError } from '../../../../src/parts/ipc/electron-browser/ipc.mp.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
-    const client1 = new MessagePortClient(port1, "client1");
-    const client2 = new MessagePortClient(port2, "client2");
+suite('IPC, MessagePorts', () => {
+    test('message port close event', async () => {
+        const { port1, port2 } = new MessageChannel();
 
-    // This test ensures that Electron's API for the close event
-    // does not break because we rely on it to dispose client
-    // connections from the server.
-    //
-    // This event is not provided by browser MessagePort API though.
-    const whenClosed = new Promise<boolean>((resolve) => {
-      port1.addEventListener("close", () => resolve(true));
+        const client1 = new MessagePortClient(port1, 'client1');
+        const client2 = new MessagePortClient(port2, 'client2');
+
+        // This test ensures that Electron's API for the close event
+        // does not break because we rely on it to dispose client
+        // connections from the server.
+        //
+        // This event is not provided by browser MessagePort API though.
+        const whenClosed = new Promise<boolean>((resolve) => {
+            port1.addEventListener('close', () => resolve(true));
+        });
+
+        client2.dispose();
+
+        assert.ok(await whenClosed);
+
+        client1.dispose();
     });
 
-    client2.dispose();
+    test('message port acquisition reports structured errors', async () => {
+        async function acquireError(nonce: string, fatal: boolean): Promise<{ message: string; fatal: boolean }> {
+            const result = acquirePort(undefined, 'test:messagePortError', nonce, () => {});
+            mainWindow.postMessage(null, '*');
+            mainWindow.postMessage(42, '*');
+            mainWindow.postMessage({ nonce, error: `failure-${fatal}`, fatal }, '*');
+            try {
+                await result;
+                throw new Error('Expected acquirePort to reject.');
+            } catch (error) {
+                assert.ok(error instanceof MessagePortAcquisitionError);
+                return { message: error.message, fatal: error.fatal };
+            }
+        }
 
-    assert.ok(await whenClosed);
+        assert.deepStrictEqual(
+            { nonFatal: await acquireError('non-fatal', false), fatal: await acquireError('fatal', true) },
+            { nonFatal: { message: 'failure-false', fatal: false }, fatal: { message: 'failure-true', fatal: true } }
+        );
+    });
 
-    client1.dispose();
-  });
-
-  test("message port acquisition reports structured errors", async () => {
-    async function acquireError(
-      nonce: string,
-      fatal: boolean,
-    ): Promise<{ message: string; fatal: boolean }> {
-      const result = acquirePort(
-        undefined,
-        "test:messagePortError",
-        nonce,
-        () => {},
-      );
-      mainWindow.postMessage(null, "*");
-      mainWindow.postMessage(42, "*");
-      mainWindow.postMessage({ nonce, error: `failure-${fatal}`, fatal }, "*");
-      try {
-        await result;
-        throw new Error("Expected acquirePort to reject.");
-      } catch (error) {
-        assert.ok(error instanceof MessagePortAcquisitionError);
-        return { message: error.message, fatal: error.fatal };
-      }
-    }
-
-    assert.deepStrictEqual(
-      {
-        nonFatal: await acquireError("non-fatal", false),
-        fatal: await acquireError("fatal", true),
-      },
-      {
-        nonFatal: { message: "failure-false", fatal: false },
-        fatal: { message: "failure-true", fatal: true },
-      },
-    );
-  });
-
-  ensureNoDisposablesAreLeakedInTestSuite();
+    ensureNoDisposablesAreLeakedInTestSuite();
 });

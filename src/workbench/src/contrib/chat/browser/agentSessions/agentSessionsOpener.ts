@@ -3,80 +3,64 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IDisposable } from "@vswork/core/common/lifecycle.js";
-import {
-  IAgentSession,
-  isLocalAgentSessionItem,
-} from "./agentSessionsModel.js";
-import { ServicesAccessor } from "@vswork/editor/browser/editorExtensions.js";
-import { IChatEditorOptions } from "../widgetHosts/editor/chatEditor.js";
-import {
-  ChatViewPaneTarget,
-  IChatWidget,
-  IChatWidgetService,
-  isIChatViewViewContext,
-} from "../chat.js";
-import {
-  ChatConfiguration,
-  ChatViewSessionsOpenChatIn,
-} from "../../common/constants.js";
-import { IWorkbenchEnvironmentService } from "../../../../services/environment/common/environmentService.js";
-import {
-  ACTIVE_GROUP,
-  SIDE_GROUP,
-} from "../../../../services/editor/common/editorService.js";
-import { IEditorOptions } from "@vswork/platform/editor/common/editor.js";
-import {
-  IChatSessionsService,
-  localChatSessionType,
-} from "../../common/chatSessionsService.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { getChatSessionType } from "../../common/model/chatUri.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { INotificationService } from "@vswork/platform/notification/common/notification.js";
-import { localize } from "@vswork/core/nls.js";
-import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { IAgentSessionsService } from "./agentSessionsService.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
+import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
+import { IDisposable } from '@vswork/core/common/lifecycle.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+
+import { ACTIVE_GROUP, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
+import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
+import { IChatSessionsService, localChatSessionType } from '../../common/chatSessionsService.js';
+import { ChatConfiguration, ChatViewSessionsOpenChatIn } from '../../common/constants.js';
+import { getChatSessionType } from '../../common/model/chatUri.js';
+import { ChatViewPaneTarget, IChatWidget, IChatWidgetService, isIChatViewViewContext } from '../chat.js';
+import { IChatEditorOptions } from '../widgetHosts/editor/chatEditor.js';
+import { IAgentSession, isLocalAgentSessionItem } from './agentSessionsModel.js';
+import { IAgentSessionsService } from './agentSessionsService.js';
 
 //#region Session Opener Registry
 
 export interface ISessionOpenerParticipant {
-  handleOpenSession(
-    accessor: ServicesAccessor,
-    session: IAgentSession,
-    openOptions?: ISessionOpenOptions,
-  ): Promise<boolean>;
-  handleOpenSessionResource?(
-    accessor: ServicesAccessor,
-    resource: URI,
-    openOptions?: ISessionOpenOptions,
-  ): Promise<boolean>;
+    handleOpenSession(
+        accessor: ServicesAccessor,
+        session: IAgentSession,
+        openOptions?: ISessionOpenOptions
+    ): Promise<boolean>;
+    handleOpenSessionResource?(
+        accessor: ServicesAccessor,
+        resource: URI,
+        openOptions?: ISessionOpenOptions
+    ): Promise<boolean>;
 }
 
 export interface ISessionOpenOptions {
-  readonly sideBySide?: boolean;
-  readonly editorOptions?: IEditorOptions;
+    readonly sideBySide?: boolean;
+    readonly editorOptions?: IEditorOptions;
 }
 
 class SessionOpenerRegistry {
-  private readonly participants = new Set<ISessionOpenerParticipant>();
+    private readonly participants = new Set<ISessionOpenerParticipant>();
 
-  registerParticipant(participant: ISessionOpenerParticipant): IDisposable {
-    this.participants.add(participant);
+    registerParticipant(participant: ISessionOpenerParticipant): IDisposable {
+        this.participants.add(participant);
 
-    return {
-      dispose: () => {
-        this.participants.delete(participant);
-      },
-    };
-  }
+        return {
+            dispose: () => {
+                this.participants.delete(participant);
+            }
+        };
+    }
 
-  getParticipants(): readonly ISessionOpenerParticipant[] {
-    return Array.from(this.participants);
-  }
+    getParticipants(): readonly ISessionOpenerParticipant[] {
+        return Array.from(this.participants);
+    }
 }
 
 export const sessionOpenerRegistry = new SessionOpenerRegistry();
@@ -84,41 +68,37 @@ export const sessionOpenerRegistry = new SessionOpenerRegistry();
 //#endregion
 
 export async function openSessionByResource(
-  accessor: ServicesAccessor,
-  resource: URI,
-  openOptions?: ISessionOpenOptions,
+    accessor: ServicesAccessor,
+    resource: URI,
+    openOptions?: ISessionOpenOptions
 ): Promise<IChatWidget | undefined> {
-  const instantiationService = accessor.get(IInstantiationService);
-  const logService = accessor.get(ILogService);
-  for (const participant of sessionOpenerRegistry.getParticipants()) {
-    if (!participant.handleOpenSessionResource) {
-      continue;
+    const instantiationService = accessor.get(IInstantiationService);
+    const logService = accessor.get(ILogService);
+    for (const participant of sessionOpenerRegistry.getParticipants()) {
+        if (!participant.handleOpenSessionResource) {
+            continue;
+        }
+
+        try {
+            const handled = await instantiationService.invokeFunction((accessor) =>
+                participant.handleOpenSessionResource?.(accessor, resource, openOptions)
+            );
+            if (handled) {
+                return undefined;
+            }
+        } catch (error) {
+            logService.error(error as Error | string);
+        }
     }
 
-    try {
-      const handled = await instantiationService.invokeFunction((accessor) =>
-        participant.handleOpenSessionResource?.(
-          accessor,
-          resource,
-          openOptions,
-        ),
-      );
-      if (handled) {
-        return undefined;
-      }
-    } catch (error) {
-      logService.error(error);
+    const session = instantiationService.invokeFunction((accessor) =>
+        accessor.get(IAgentSessionsService).getSession(resource)
+    );
+    if (!session) {
+        throw new Error(`Chat session not found: ${resource.toString()}`);
     }
-  }
 
-  const session = instantiationService.invokeFunction((accessor) =>
-    accessor.get(IAgentSessionsService).getSession(resource),
-  );
-  if (!session) {
-    throw new Error(`Chat session not found: ${resource.toString()}`);
-  }
-
-  return instantiationService.invokeFunction(openSession, session, openOptions);
+    return instantiationService.invokeFunction(openSession, session, openOptions);
 }
 
 /**
@@ -126,141 +106,110 @@ export async function openSessionByResource(
  * editor is revealed, including an inactive tab without a widget, while a session
  * shown in the Chat view opens in a new editor, which moves it out of the Chat view.
  */
-export function shouldRevealSessionEditor(
-  chatWidgetService: IChatWidgetService,
-  sessionResource: URI,
-): boolean {
-  const existingWidget =
-    chatWidgetService.getWidgetBySessionResource(sessionResource);
-  return !existingWidget || !isIChatViewViewContext(existingWidget.viewContext);
+export function shouldRevealSessionEditor(chatWidgetService: IChatWidgetService, sessionResource: URI): boolean {
+    const existingWidget = chatWidgetService.getWidgetBySessionResource(sessionResource);
+    return !existingWidget || !isIChatViewViewContext(existingWidget.viewContext);
 }
 
 export async function openSession(
-  accessor: ServicesAccessor,
-  session: IAgentSession,
-  openOptions?: ISessionOpenOptions,
+    accessor: ServicesAccessor,
+    session: IAgentSession,
+    openOptions?: ISessionOpenOptions
 ): Promise<IChatWidget | undefined> {
-  const instantiationService = accessor.get(IInstantiationService);
-  const logService = accessor.get(ILogService);
+    const instantiationService = accessor.get(IInstantiationService);
+    const logService = accessor.get(ILogService);
 
-  logService.trace(
-    `[AgentSessions] openSession start: ${session.resource.toString()}`,
-  );
+    logService.trace(`[AgentSessions] openSession start: ${session.resource.toString()}`);
 
-  // First, give registered participants a chance to handle the session
-  for (const participant of sessionOpenerRegistry.getParticipants()) {
-    try {
-      const handled = await instantiationService.invokeFunction((accessor) =>
-        participant.handleOpenSession(accessor, session, openOptions),
-      );
-      if (handled) {
-        logService.trace(
-          `[AgentSessions] openSession handled by participant: ${session.resource.toString()}`,
-        );
-        return undefined; // Participant handled the session, skip default opening
-      }
-    } catch (error) {
-      logService.error(error); // log error but continue to support opening from default logic
+    // First, give registered participants a chance to handle the session
+    for (const participant of sessionOpenerRegistry.getParticipants()) {
+        try {
+            const handled = await instantiationService.invokeFunction((accessor) =>
+                participant.handleOpenSession(accessor, session, openOptions)
+            );
+            if (handled) {
+                logService.trace(`[AgentSessions] openSession handled by participant: ${session.resource.toString()}`);
+                return undefined; // Participant handled the session, skip default opening
+            }
+        } catch (error) {
+            logService.error(error as Error | string); // log error but continue to support opening from default logic
+        }
     }
-  }
 
-  // Default session opening logic
-  return instantiationService.invokeFunction((accessor) =>
-    openSessionDefault(accessor, session, openOptions),
-  );
+    // Default session opening logic
+    return instantiationService.invokeFunction((accessor) => openSessionDefault(accessor, session, openOptions));
 }
 
 async function openSessionDefault(
-  accessor: ServicesAccessor,
-  session: IAgentSession,
-  openOptions?: ISessionOpenOptions,
+    accessor: ServicesAccessor,
+    session: IAgentSession,
+    openOptions?: ISessionOpenOptions
 ): Promise<IChatWidget | undefined> {
-  const chatSessionsService = accessor.get(IChatSessionsService);
-  const chatWidgetService = accessor.get(IChatWidgetService);
-  const configurationService = accessor.get(IConfigurationService);
-  const notificationService = accessor.get(INotificationService);
-  const logService = accessor.get(ILogService);
-  const environmentService = accessor.get(IWorkbenchEnvironmentService);
+    const chatSessionsService = accessor.get(IChatSessionsService);
+    const chatWidgetService = accessor.get(IChatWidgetService);
+    const configurationService = accessor.get(IConfigurationService);
+    const notificationService = accessor.get(INotificationService);
+    const logService = accessor.get(ILogService);
+    const environmentService = accessor.get(IWorkbenchEnvironmentService);
 
-  try {
-    session.setRead(true); // mark as read when opened
+    try {
+        session.setRead(true); // mark as read when opened
 
-    let sessionOptions: IChatEditorOptions;
-    if (isLocalAgentSessionItem(session)) {
-      sessionOptions = {};
-    } else {
-      sessionOptions = { title: { preferred: session.label } };
+        let sessionOptions: IChatEditorOptions;
+        if (isLocalAgentSessionItem(session)) {
+            sessionOptions = {};
+        } else {
+            sessionOptions = { title: { preferred: session.label } };
+        }
+
+        let options: IChatEditorOptions = {
+            ...sessionOptions,
+            ...openOptions?.editorOptions,
+            revealIfOpened: true // always try to reveal if already opened
+        };
+
+        await chatSessionsService.activateChatSessionItemProvider(session.providerType); // ensure provider is activated before trying to open
+        logService.trace(
+            `[AgentSessions] openSession: provider '${session.providerType}' activated for ${session.resource.toString()}`
+        );
+
+        let target: typeof SIDE_GROUP | typeof ACTIVE_GROUP | typeof ChatViewPaneTarget | undefined;
+        // The Agents window keeps its own presentation: the setting is shared with it
+        if (
+            configurationService.getValue<ChatViewSessionsOpenChatIn>(ChatConfiguration.ChatViewSessionsOpenChatIn) ===
+                ChatViewSessionsOpenChatIn.EditorArea &&
+            !environmentService.isSessionsWindow
+        ) {
+            // Like files: a click opens the session in the active group, a modifier-click to the side.
+            target = openOptions?.sideBySide ? SIDE_GROUP : ACTIVE_GROUP;
+            options = {
+                ...options,
+                revealIfOpened:
+                    !openOptions?.sideBySide && shouldRevealSessionEditor(chatWidgetService, session.resource)
+            };
+        } else if (openOptions?.sideBySide) {
+            target = ACTIVE_GROUP;
+        } else {
+            target = ChatViewPaneTarget;
+        }
+
+        const isLocalChatSession =
+            session.resource.scheme === Schemas.vscodeChatEditor ||
+            getChatSessionType(session.resource) === localChatSessionType;
+        if (
+            !isLocalChatSession &&
+            !(await chatSessionsService.canResolveChatSession(getChatSessionType(session.resource)))
+        ) {
+            target = openOptions?.sideBySide ? SIDE_GROUP : ACTIVE_GROUP; // force to open in editor if session cannot be resolved in panel
+            options = { ...options, revealIfOpened: true };
+        }
+
+        return await chatWidgetService.openSession(session.resource, target, options);
+    } catch (error) {
+        logService.error(`[AgentSessions] openSession failed: ${session.resource.toString()}`, error);
+        notificationService.error(
+            localize('chat.openSessionFailed', 'Failed to open chat session: {0}', toErrorMessage(error))
+        );
+        return undefined;
     }
-
-    let options: IChatEditorOptions = {
-      ...sessionOptions,
-      ...openOptions?.editorOptions,
-      revealIfOpened: true, // always try to reveal if already opened
-    };
-
-    await chatSessionsService.activateChatSessionItemProvider(
-      session.providerType,
-    ); // ensure provider is activated before trying to open
-    logService.trace(
-      `[AgentSessions] openSession: provider '${session.providerType}' activated for ${session.resource.toString()}`,
-    );
-
-    let target:
-      | typeof SIDE_GROUP
-      | typeof ACTIVE_GROUP
-      | typeof ChatViewPaneTarget
-      | undefined;
-    // The Agents window keeps its own presentation: the setting is shared with it
-    if (
-      configurationService.getValue<ChatViewSessionsOpenChatIn>(
-        ChatConfiguration.ChatViewSessionsOpenChatIn,
-      ) === ChatViewSessionsOpenChatIn.EditorArea &&
-      !environmentService.isSessionsWindow
-    ) {
-      // Like files: a click opens the session in the active group, a modifier-click to the side.
-      target = openOptions?.sideBySide ? SIDE_GROUP : ACTIVE_GROUP;
-      options = {
-        ...options,
-        revealIfOpened:
-          !openOptions?.sideBySide &&
-          shouldRevealSessionEditor(chatWidgetService, session.resource),
-      };
-    } else if (openOptions?.sideBySide) {
-      target = ACTIVE_GROUP;
-    } else {
-      target = ChatViewPaneTarget;
-    }
-
-    const isLocalChatSession =
-      session.resource.scheme === Schemas.vscodeChatEditor ||
-      getChatSessionType(session.resource) === localChatSessionType;
-    if (
-      !isLocalChatSession &&
-      !(await chatSessionsService.canResolveChatSession(
-        getChatSessionType(session.resource),
-      ))
-    ) {
-      target = openOptions?.sideBySide ? SIDE_GROUP : ACTIVE_GROUP; // force to open in editor if session cannot be resolved in panel
-      options = { ...options, revealIfOpened: true };
-    }
-
-    return await chatWidgetService.openSession(
-      session.resource,
-      target,
-      options,
-    );
-  } catch (error) {
-    logService.error(
-      `[AgentSessions] openSession failed: ${session.resource.toString()}`,
-      error,
-    );
-    notificationService.error(
-      localize(
-        "chat.openSessionFailed",
-        "Failed to open chat session: {0}",
-        toErrorMessage(error),
-      ),
-    );
-    return undefined;
-  }
 }

@@ -3,24 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  PickRemoteSourceOptions,
-  PickRemoteSourceResult,
-} from "./typings/git-base";
-import { GitBaseApi } from "./git-base";
+import { GitBaseApi } from './git-base';
+import { PickRemoteSourceOptions, PickRemoteSourceResult } from './typings/git-base';
 
 export async function pickRemoteSource(
-  options: PickRemoteSourceOptions & { branch?: false | undefined },
+    options: PickRemoteSourceOptions & { branch?: false | undefined }
 ): Promise<string | undefined>;
 export async function pickRemoteSource(
-  options: PickRemoteSourceOptions & { branch: true },
+    options: PickRemoteSourceOptions & { branch: true }
 ): Promise<PickRemoteSourceResult | undefined>;
 export async function pickRemoteSource(
-  options: PickRemoteSourceOptions = {},
+    options: PickRemoteSourceOptions = {}
 ): Promise<string | PickRemoteSourceResult | undefined> {
-  return GitBaseApi.getAPI().pickRemoteSource(options);
+    return GitBaseApi.getAPI().pickRemoteSource(options);
 }
 
 export async function getRemoteSourceActions(url: string) {
-  return GitBaseApi.getAPI().getRemoteSourceActions(url);
+    return GitBaseApi.getAPI().getRemoteSourceActions(url);
 }

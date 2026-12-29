@@ -3,312 +3,131 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { deepStrictEqual, strictEqual } from "assert";
-import type * as cp from "child_process";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import { deepStrictEqual, ok, strictEqual } from 'assert';
+import * as cp from 'child_process';
+
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { stub } from 'sinon';
+
+import { DEFAULT_TERMINAL_OSX } from '../../../src/externalTerminal/common/externalTerminal.js';
 import {
-  DEFAULT_TERMINAL_OSX,
-  IExternalTerminalConfiguration,
-} from "../../../src/externalTerminal/common/externalTerminal.js";
-import {
-  LinuxExternalTerminalService,
-  MacExternalTerminalService,
-  WindowsExternalTerminalService,
-} from "../../../src/externalTerminal/node/externalTerminalService.js";
+    LinuxExternalTerminalService,
+    MacExternalTerminalService,
+    WindowsExternalTerminalService
+} from '../../../src/externalTerminal/node/externalTerminalService.js';
 
-const mockConfig = Object.freeze<IExternalTerminalConfiguration>({
-  terminal: {
-    explorerKind: "external",
-    external: {
-      windowsExec: "testWindowsShell",
-      osxExec: "testOSXShell",
-      linuxExec: "testLinuxShell",
-    },
-  },
-});
+async function captureSpawn(run: (spawner: typeof cp) => Promise<void>) {
+    const spawner = { ...cp };
+    const spawn = stub(spawner, 'spawn').callsFake(() => {
+        const child = new cp.ChildProcess();
+        queueMicrotask(() => child.emit('exit', 0, null));
+        return child;
+    });
+    try {
+        await run(spawner);
+        strictEqual(spawn.callCount, 1);
+        const [command, args, options] = spawn.firstCall.args;
+        return { command, args, options };
+    } finally {
+        spawn.restore();
+    }
+}
 
-suite("ExternalTerminalService", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('ExternalTerminalService', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
+    const cwd = 'path/to/workspace';
+    const settings = { windowsExec: 'testWindowsShell', osxExec: 'testOSXShell', linuxExec: 'testLinuxShell' };
 
-  test(`WinTerminalService - uses terminal from configuration`, (done) => {
-    const testShell = "cmd";
-    const testCwd = "path/to/workspace";
-    const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
-        strictEqual(command, testShell, "shell should equal expected");
-        strictEqual(
-          args[args.length - 1],
-          mockConfig.terminal.external.windowsExec,
+    test(`WinTerminalService - uses terminal from configuration`, async () => {
+        const { command, args, options } = await captureSpawn((spawner) =>
+            new WindowsExternalTerminalService().spawnTerminal(spawner, settings, 'cmd', cwd)
         );
-        strictEqual(opts.cwd, testCwd);
-        done();
-        return {
-          on: (evt: any) => evt,
-        };
-      },
-    };
-    const testService = new WindowsExternalTerminalService();
-    Promise.resolve(
-      testService.spawnTerminal(
-        mockSpawner,
-        mockConfig.terminal.external,
-        testShell,
-        testCwd,
-      ),
-    ).catch(onUnexpectedError);
-  });
+        strictEqual(command, 'cmd');
+        strictEqual(args?.at(-1), settings.windowsExec);
+        strictEqual(options?.cwd, cwd);
+    });
 
-  test(`WinTerminalService - uses default terminal when configuration.terminal.external.windowsExec is undefined`, (done) => {
-    const testShell = "cmd";
-    const testCwd = "path/to/workspace";
-    const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
-        strictEqual(
-          args[args.length - 1],
-          WindowsExternalTerminalService.getDefaultTerminalWindows(),
+    test(`WinTerminalService - uses default terminal when configuration.terminal.external.windowsExec is undefined`, async () => {
+        const { args } = await captureSpawn((spawner) =>
+            new WindowsExternalTerminalService().spawnTerminal(spawner, {}, 'cmd', cwd)
         );
-        done();
-        return {
-          on: (evt: any) => evt,
-        };
-      },
-    };
-    mockConfig.terminal.external.windowsExec = undefined;
-    const testService = new WindowsExternalTerminalService();
-    Promise.resolve(
-      testService.spawnTerminal(
-        mockSpawner,
-        mockConfig.terminal.external,
-        testShell,
-        testCwd,
-      ),
-    ).catch(onUnexpectedError);
-  });
+        strictEqual(args?.at(-1), WindowsExternalTerminalService.getDefaultTerminalWindows());
+    });
 
-  test(`WinTerminalService - cwd is correct regardless of case`, (done) => {
-    const testShell = "cmd";
-    const testCwd = "c:/foo";
-    const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
-        strictEqual(
-          opts.cwd,
-          "C:/foo",
-          `cwd should be uppercase regardless of the case that's passed in`,
+    test(`WinTerminalService - cwd is correct regardless of case`, async () => {
+        const { options } = await captureSpawn((spawner) =>
+            new WindowsExternalTerminalService().spawnTerminal(spawner, settings, 'cmd', 'c:/foo')
         );
-        done();
-        return {
-          on: (evt: any) => evt,
-        };
-      },
-    };
-    const testService = new WindowsExternalTerminalService();
-    Promise.resolve(
-      testService.spawnTerminal(
-        mockSpawner,
-        mockConfig.terminal.external,
-        testShell,
-        testCwd,
-      ),
-    ).catch(onUnexpectedError);
-  });
+        strictEqual(options?.cwd, 'C:/foo');
+    });
 
-  test(`WinTerminalService - cmder should be spawned differently`, (done) => {
-    const testShell = "cmd";
-    const testCwd = "c:/foo";
-    const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
-        deepStrictEqual(args, ["C:/foo"]);
-        strictEqual(opts, undefined);
-        done();
-        return { on: (evt: any) => evt };
-      },
-    };
-    const testService = new WindowsExternalTerminalService();
-    Promise.resolve(
-      testService.spawnTerminal(
-        mockSpawner,
-        { windowsExec: "cmder" },
-        testShell,
-        testCwd,
-      ),
-    ).catch(onUnexpectedError);
-  });
+    test(`WinTerminalService - cmder should be spawned differently`, async () => {
+        const { args, options } = await captureSpawn((spawner) =>
+            new WindowsExternalTerminalService().spawnTerminal(spawner, { windowsExec: 'cmder' }, 'cmd', 'c:/foo')
+        );
+        deepStrictEqual(args, ['C:/foo']);
+        strictEqual(options, undefined);
+    });
 
-  test(`WinTerminalService - windows terminal should open workspace directory`, (done) => {
-    const testShell = "wt";
-    const testCwd = "c:/foo";
-    const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
-        strictEqual(opts.cwd, "C:/foo");
-        done();
-        return { on: (evt: any) => evt };
-      },
-    };
-    const testService = new WindowsExternalTerminalService();
-    Promise.resolve(
-      testService.spawnTerminal(
-        mockSpawner,
-        mockConfig.terminal.external,
-        testShell,
-        testCwd,
-      ),
-    ).catch(onUnexpectedError);
-  });
+    test(`WinTerminalService - windows terminal should open workspace directory`, async () => {
+        const { options } = await captureSpawn((spawner) =>
+            new WindowsExternalTerminalService().spawnTerminal(spawner, settings, 'wt', 'c:/foo')
+        );
+        strictEqual(options?.cwd, 'C:/foo');
+    });
 
-  test(`WinTerminalService - does not spawn detached, which would disable Ctrl+C in the terminal (#205417)`, async () => {
-    const spawnOptions: cp.SpawnOptions[] = [];
-    const mockSpawner = {
-      spawn: (_command: string, _args: string[], opts: cp.SpawnOptions) => {
-        spawnOptions.push(opts);
-        return {
-          on(event: string, listener: () => void) {
-            if (event === "exit") {
-              listener();
-            }
-          },
-        };
-      },
-    } as unknown as typeof cp;
-    await new WindowsExternalTerminalService().spawnTerminal(
-      mockSpawner,
-      mockConfig.terminal.external,
-      "cmd",
-      "c:/foo",
-    );
-    deepStrictEqual(
-      spawnOptions.map((options) => !!options.detached),
-      [false],
-    );
-  });
+    test(`WinTerminalService - does not spawn detached, which would disable Ctrl+C in the terminal (#205417)`, async () => {
+        const { options } = await captureSpawn((spawner) =>
+            new WindowsExternalTerminalService().spawnTerminal(spawner, settings, 'cmd', 'c:/foo')
+        );
+        ok(options);
+        strictEqual(!!options.detached, false);
+    });
 
-  test(`MacTerminalService - uses terminal from configuration`, (done) => {
-    const testCwd = "path/to/workspace";
-    const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
-        strictEqual(args[1], mockConfig.terminal.external.osxExec);
-        done();
-        return {
-          on: (evt: any) => evt,
-        };
-      },
-    };
-    const testService = new MacExternalTerminalService();
-    Promise.resolve(
-      testService.spawnTerminal(
-        mockSpawner,
-        mockConfig.terminal.external,
-        testCwd,
-      ),
-    ).catch(onUnexpectedError);
-  });
+    test(`MacTerminalService - uses terminal from configuration`, async () => {
+        const { args } = await captureSpawn((spawner) =>
+            new MacExternalTerminalService().spawnTerminal(spawner, settings, cwd)
+        );
+        strictEqual(args?.[1], settings.osxExec);
+    });
 
-  test(`MacTerminalService - uses default terminal when configuration.terminal.external.osxExec is undefined`, (done) => {
-    const testCwd = "path/to/workspace";
-    const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
-        strictEqual(args[1], DEFAULT_TERMINAL_OSX);
-        done();
-        return {
-          on: (evt: any) => evt,
-        };
-      },
-    };
-    const testService = new MacExternalTerminalService();
-    Promise.resolve(
-      testService.spawnTerminal(mockSpawner, { osxExec: undefined }, testCwd),
-    ).catch(onUnexpectedError);
-  });
+    test(`MacTerminalService - uses default terminal when configuration.terminal.external.osxExec is undefined`, async () => {
+        const { args } = await captureSpawn((spawner) =>
+            new MacExternalTerminalService().spawnTerminal(spawner, {}, cwd)
+        );
+        strictEqual(args?.[1], DEFAULT_TERMINAL_OSX);
+    });
 
-  test(`MacTerminalService - Ghostty.app should be spawned correctly`, (done) => {
-    const testCwd = "path/to/workspace";
-    const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
-        strictEqual(command, "/usr/bin/open");
-        strictEqual(args[0], "-a");
-        strictEqual(args[1], "Ghostty.app");
-        strictEqual(args[2], testCwd);
-        strictEqual(opts.cwd, testCwd);
-        done();
-        return {
-          on: (evt: any) => evt,
-        };
-      },
-    };
-    const testService = new MacExternalTerminalService();
-    Promise.resolve(
-      testService.spawnTerminal(
-        mockSpawner,
-        { osxExec: "Ghostty.app" },
-        testCwd,
-      ),
-    ).catch(onUnexpectedError);
-  });
+    test(`MacTerminalService - Ghostty.app should be spawned correctly`, async () => {
+        const { command, args, options } = await captureSpawn((spawner) =>
+            new MacExternalTerminalService().spawnTerminal(spawner, { osxExec: 'Ghostty.app' }, cwd)
+        );
+        strictEqual(command, '/usr/bin/open');
+        deepStrictEqual(args, ['-a', 'Ghostty.app', cwd]);
+        strictEqual(options?.cwd, cwd);
+    });
 
-  test(`LinuxTerminalService - uses terminal from configuration`, (done) => {
-    const testCwd = "path/to/workspace";
-    const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
-        strictEqual(command, mockConfig.terminal.external.linuxExec);
-        strictEqual(opts.cwd, testCwd);
-        done();
-        return {
-          on: (evt: any) => evt,
-        };
-      },
-    };
-    const testService = new LinuxExternalTerminalService();
-    Promise.resolve(
-      testService.spawnTerminal(
-        mockSpawner,
-        mockConfig.terminal.external,
-        testCwd,
-      ),
-    ).catch(onUnexpectedError);
-  });
+    test(`LinuxTerminalService - uses terminal from configuration`, async () => {
+        const { command, options } = await captureSpawn((spawner) =>
+            new LinuxExternalTerminalService().spawnTerminal(spawner, settings, cwd)
+        );
+        strictEqual(command, settings.linuxExec);
+        strictEqual(options?.cwd, cwd);
+    });
 
-  test(`LinuxTerminalService - Ghostty should be spawned with working directory`, (done) => {
-    const testCwd = "path/to/workspace";
-    const mockSpawner: any = {
-      spawn: (command: any, args: any, opts: any) => {
-        strictEqual(command, "ghostty");
-        deepStrictEqual(args, [`--working-directory=${testCwd}`]);
-        strictEqual(opts.cwd, testCwd);
-        done();
-        return {
-          on: (evt: any) => evt,
-        };
-      },
-    };
-    const testService = new LinuxExternalTerminalService();
-    Promise.resolve(
-      testService.spawnTerminal(mockSpawner, { linuxExec: "ghostty" }, testCwd),
-    ).catch(onUnexpectedError);
-  });
+    test(`LinuxTerminalService - Ghostty should be spawned with working directory`, async () => {
+        const { command, args, options } = await captureSpawn((spawner) =>
+            new LinuxExternalTerminalService().spawnTerminal(spawner, { linuxExec: 'ghostty' }, cwd)
+        );
+        strictEqual(command, 'ghostty');
+        deepStrictEqual(args, [`--working-directory=${cwd}`]);
+        strictEqual(options?.cwd, cwd);
+    });
 
-  test(`LinuxTerminalService - uses default terminal when configuration.terminal.external.linuxExec is undefined`, (done) => {
-    LinuxExternalTerminalService.getDefaultTerminalLinuxReady()
-      .then((defaultTerminalLinux) => {
-        const testCwd = "path/to/workspace";
-        const mockSpawner: any = {
-          spawn: (command: any, args: any, opts: any) => {
-            strictEqual(command, defaultTerminalLinux);
-            done();
-            return {
-              on: (evt: any) => evt,
-            };
-          },
-        };
-        mockConfig.terminal.external.linuxExec = undefined;
-        const testService = new LinuxExternalTerminalService();
-        Promise.resolve(
-          testService.spawnTerminal(
-            mockSpawner,
-            mockConfig.terminal.external,
-            testCwd,
-          ),
-        ).catch(onUnexpectedError);
-      })
-      .catch(done);
-  });
+    test(`LinuxTerminalService - uses default terminal when configuration.terminal.external.linuxExec is undefined`, async () => {
+        const { command } = await captureSpawn((spawner) =>
+            new LinuxExternalTerminalService().spawnTerminal(spawner, {}, cwd)
+        );
+        strictEqual(command, await LinuxExternalTerminalService.getDefaultTerminalLinuxReady());
+    });
 });

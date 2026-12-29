@@ -3,26 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from "@vswork/core/common/codicons.js";
-import { IReader } from "@vswork/core/common/observable.js";
-import { ThemeIcon } from "@vswork/core/common/themables.js";
-import {
-  getSessionWorkspaceKind,
-  IChat,
-  ISession,
-  SessionWorkspaceKind,
-} from "./session.js";
-import {
-  getSessionWorkspaceFileName,
-  ISessionWorkspacesService,
-} from "./sessionWorkspaces.js";
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { IReader } from '@vswork/core/common/observable.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+
+import { getSessionWorkspaceKind, IChat, ISession, SessionWorkspaceKind } from './session.js';
+import { getSessionWorkspaceFileName, ISessionWorkspacesService } from './sessionWorkspaces.js';
 
 export interface ISessionWorkspaceDisplayInfo {
-  readonly label: string;
-  readonly icon: ThemeIcon;
-  readonly workingDirectoryPath: string | undefined;
-  readonly branch: string | undefined;
-  readonly worktreePending: boolean;
+    readonly label: string;
+    readonly icon: ThemeIcon;
+    readonly workingDirectoryPath: string | undefined;
+    readonly branch: string | undefined;
+    readonly worktreePending: boolean;
 }
 
 /**
@@ -32,42 +25,37 @@ export interface ISessionWorkspaceDisplayInfo {
  * labeled with the workspace's name, as the sessions list groups it.
  */
 export function getSessionWorkspaceDisplayInfo(
-  session: ISession | undefined,
-  chat: IChat | undefined,
-  reader: IReader,
-  workspaces?: Pick<
-    ISessionWorkspacesService,
-    "enabled" | "workspaces" | "getWorkspace"
-  >,
+    session: ISession | undefined,
+    chat: IChat | undefined,
+    reader: IReader,
+    workspaces?: Pick<ISessionWorkspacesService, 'enabled' | 'workspaces' | 'getWorkspace'>
 ): ISessionWorkspaceDisplayInfo | undefined {
-  const workspace = chat?.workspace.read(reader);
-  if (!workspace?.label) {
-    return undefined;
-  }
+    const workspace = chat?.workspace.read(reader);
+    if (!workspace?.label) {
+        return undefined;
+    }
 
-  let label = workspace.label;
-  if (workspace.workspaceConfig && workspaces?.enabled.read(reader)) {
-    // Follows a rename of the workspace
-    workspaces.workspaces.read(reader);
-    label = getSessionWorkspaceFileName(workspace, workspaces) ?? label;
-  }
+    let label = workspace.label;
+    if (workspace.workspaceConfig && workspaces?.enabled.read(reader)) {
+        // Follows a rename of the workspace
+        workspaces.workspaces.read(reader);
+        label = getSessionWorkspaceFileName(workspace, workspaces) ?? label;
+    }
 
-  const worktreePending = session?.worktreePending?.read(reader) ?? false;
-  const kind = getSessionWorkspaceKind(workspace, worktreePending);
-  const icon =
-    workspace.typeIcon ??
-    (kind === SessionWorkspaceKind.Virtual
-      ? Codicon.cloudCompact
-      : kind === SessionWorkspaceKind.Folder
-        ? Codicon.folderCompact
-        : Codicon.worktreeCompact);
-  const folder = workspace.folders[0];
-  const branch =
-    kind === SessionWorkspaceKind.Worktree && !worktreePending
-      ? folder?.gitRepository?.branchName?.trim() || undefined
-      : undefined;
-  const workingDirectoryPath = worktreePending
-    ? undefined
-    : folder?.workingDirectory.fsPath;
-  return { label, icon, workingDirectoryPath, branch, worktreePending };
+    const worktreePending = session?.worktreePending?.read(reader) ?? false;
+    const kind = getSessionWorkspaceKind(workspace, worktreePending);
+    const icon =
+        workspace.typeIcon ??
+        (kind === SessionWorkspaceKind.Virtual
+            ? Codicon.cloudCompact
+            : kind === SessionWorkspaceKind.Folder
+              ? Codicon.folderCompact
+              : Codicon.worktreeCompact);
+    const folder = workspace.folders[0];
+    const branch =
+        kind === SessionWorkspaceKind.Worktree && !worktreePending
+            ? folder?.gitRepository?.branchName?.trim() || undefined
+            : undefined;
+    const workingDirectoryPath = worktreePending ? undefined : folder?.workingDirectory.fsPath;
+    return { label, icon, workingDirectoryPath, branch, worktreePending };
 }

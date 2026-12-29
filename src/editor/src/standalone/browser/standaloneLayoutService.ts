@@ -3,97 +3,77 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as dom from "@vswork/core/browser/dom.js";
-import { mainWindow } from "@vswork/core/browser/window.js";
-import { coalesce } from "@vswork/core/common/arrays.js";
-import { Event } from "@vswork/core/common/event.js";
-import { ICodeEditorService } from "../../browser/services/codeEditorService.js";
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import {
-  ILayoutOffsetInfo,
-  ILayoutService,
-} from "@vswork/platform/layout/browser/layoutService.js";
+import * as dom from '@vswork/core/browser/dom.js';
+import { mainWindow } from '@vswork/core/browser/window.js';
+import { coalesce } from '@vswork/core/common/arrays.js';
+import { Event } from '@vswork/core/common/event.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILayoutOffsetInfo, ILayoutService } from '@vswork/platform/layout/browser/layoutService.js';
+
+import { ICodeEditorService } from '../../browser/services/codeEditorService.js';
 
 class StandaloneLayoutService implements ILayoutService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  readonly onDidLayoutMainContainer = Event.None;
-  readonly onDidLayoutActiveContainer = Event.None;
-  readonly onDidLayoutContainer = Event.None;
-  readonly onDidChangeActiveContainer = Event.None;
-  readonly onDidAddContainer = Event.None;
+    readonly onDidLayoutMainContainer = Event.None;
+    readonly onDidLayoutActiveContainer = Event.None;
+    readonly onDidLayoutContainer = Event.None;
+    readonly onDidChangeActiveContainer = Event.None;
+    readonly onDidAddContainer = Event.None;
 
-  get mainContainer(): HTMLElement {
-    return (
-      this._codeEditorService.listCodeEditors().at(0)?.getContainerDomNode() ??
-      mainWindow.document.body
-    );
-  }
+    get mainContainer(): HTMLElement {
+        return this._codeEditorService.listCodeEditors().at(0)?.getContainerDomNode() ?? mainWindow.document.body;
+    }
 
-  get activeContainer(): HTMLElement {
-    const activeCodeEditor =
-      this._codeEditorService.getFocusedCodeEditor() ??
-      this._codeEditorService.getActiveCodeEditor();
+    get activeContainer(): HTMLElement {
+        const activeCodeEditor =
+            this._codeEditorService.getFocusedCodeEditor() ?? this._codeEditorService.getActiveCodeEditor();
 
-    return activeCodeEditor?.getContainerDomNode() ?? this.mainContainer;
-  }
+        return activeCodeEditor?.getContainerDomNode() ?? this.mainContainer;
+    }
 
-  get mainContainerDimension(): dom.IDimension {
-    return dom.getClientArea(this.mainContainer);
-  }
+    get mainContainerDimension(): dom.IDimension {
+        return dom.getClientArea(this.mainContainer);
+    }
 
-  get activeContainerDimension() {
-    return dom.getClientArea(this.activeContainer);
-  }
+    get activeContainerDimension() {
+        return dom.getClientArea(this.activeContainer);
+    }
 
-  readonly mainContainerOffset: ILayoutOffsetInfo = { top: 0, quickPickTop: 0 };
-  readonly activeContainerOffset: ILayoutOffsetInfo = {
-    top: 0,
-    quickPickTop: 0,
-  };
+    readonly mainContainerOffset: ILayoutOffsetInfo = { top: 0, quickPickTop: 0 };
+    readonly activeContainerOffset: ILayoutOffsetInfo = { top: 0, quickPickTop: 0 };
 
-  get containers(): Iterable<HTMLElement> {
-    return coalesce(
-      this._codeEditorService
-        .listCodeEditors()
-        .map((codeEditor) => codeEditor.getContainerDomNode()),
-    );
-  }
+    get containers(): Iterable<HTMLElement> {
+        return coalesce(
+            this._codeEditorService.listCodeEditors().map((codeEditor) => codeEditor.getContainerDomNode())
+        );
+    }
 
-  getContainer() {
-    return this.activeContainer;
-  }
+    getContainer() {
+        return this.activeContainer;
+    }
 
-  whenContainerStylesLoaded() {
-    return undefined;
-  }
+    whenContainerStylesLoaded() {
+        return undefined;
+    }
 
-  focus(): void {
-    this._codeEditorService.getFocusedCodeEditor()?.focus();
-  }
+    focus(): void {
+        this._codeEditorService.getFocusedCodeEditor()?.focus();
+    }
 
-  constructor(
-    @ICodeEditorService private _codeEditorService: ICodeEditorService,
-  ) {}
+    constructor(@ICodeEditorService private _codeEditorService: ICodeEditorService) {}
 }
 
 export class EditorScopedLayoutService extends StandaloneLayoutService {
-  override get mainContainer(): HTMLElement {
-    return this._container;
-  }
-  constructor(
-    private _container: HTMLElement,
-    @ICodeEditorService codeEditorService: ICodeEditorService,
-  ) {
-    super(codeEditorService);
-  }
+    override get mainContainer(): HTMLElement {
+        return this._container;
+    }
+    constructor(
+        private _container: HTMLElement,
+        @ICodeEditorService codeEditorService: ICodeEditorService
+    ) {
+        super(codeEditorService);
+    }
 }
 
-registerSingleton(
-  ILayoutService,
-  StandaloneLayoutService,
-  InstantiationType.Delayed,
-);
+registerSingleton(ILayoutService, StandaloneLayoutService, InstantiationType.Delayed);

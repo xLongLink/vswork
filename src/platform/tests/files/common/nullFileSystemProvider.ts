@@ -3,111 +3,104 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { Emitter, Event } from "@vswork/core/common/event.js";
-import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
-import { ReadableStreamEvents } from "@vswork/core/common/stream.js";
-import { URI } from "@vswork/core/common/uri.js";
+import { asPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ReadableStreamEvents } from '@vswork/core/common/stream.js';
+import { URI } from '@vswork/core/common/uri.js';
+
 import {
-  IFileDeleteOptions,
-  IFileOpenOptions,
-  IFileOverwriteOptions,
-  FileSystemProviderCapabilities,
-  FileType,
-  IFileWriteOptions,
-  IFileChange,
-  IFileSystemProvider,
-  IStat,
-  IWatchOptions,
-  IFileReadStreamOptions,
-} from "../../../src/files/common/files.js";
+    FileSystemProviderCapabilities,
+    FileType,
+    IFileChange,
+    IFileDeleteOptions,
+    IFileOpenOptions,
+    IFileOverwriteOptions,
+    IFileReadStreamOptions,
+    IFileSystemProvider,
+    IFileWriteOptions,
+    IStat,
+    IWatchOptions
+} from '../../../src/files/common/files.js';
 
 export class NullFileSystemProvider implements IFileSystemProvider {
-  capabilities: FileSystemProviderCapabilities =
-    FileSystemProviderCapabilities.Readonly;
+    capabilities: FileSystemProviderCapabilities = FileSystemProviderCapabilities.Readonly;
 
-  private readonly _onDidChangeCapabilities = new Emitter<void>();
-  readonly onDidChangeCapabilities: Event<void> =
-    this._onDidChangeCapabilities.event;
+    private readonly _onDidChangeCapabilities = new Emitter<void>();
+    readonly onDidChangeCapabilities: Event<void> = this._onDidChangeCapabilities.event;
 
-  private readonly _onDidChangeFile = new Emitter<readonly IFileChange[]>();
-  readonly onDidChangeFile: Event<readonly IFileChange[]> =
-    this._onDidChangeFile.event;
+    private readonly _onDidChangeFile = new Emitter<readonly IFileChange[]>();
+    readonly onDidChangeFile: Event<readonly IFileChange[]> = this._onDidChangeFile.event;
 
-  constructor(
-    private disposableFactory: () => IDisposable = () => Disposable.None,
-  ) {}
+    constructor(private disposableFactory: () => IDisposable = () => Disposable.None) {}
 
-  emitFileChangeEvents(changes: IFileChange[]): void {
-    this._onDidChangeFile.fire(changes);
-  }
+    emitFileChangeEvents(changes: IFileChange[]): void {
+        this._onDidChangeFile.fire(changes);
+    }
 
-  setCapabilities(capabilities: FileSystemProviderCapabilities): void {
-    this.capabilities = capabilities;
+    setCapabilities(capabilities: FileSystemProviderCapabilities): void {
+        this.capabilities = capabilities;
 
-    this._onDidChangeCapabilities.fire();
-  }
+        this._onDidChangeCapabilities.fire();
+    }
 
-  watch(resource: URI, opts: IWatchOptions): IDisposable {
-    return this.disposableFactory();
-  }
-  async stat(resource: URI): Promise<IStat> {
-    return undefined!;
-  }
-  async mkdir(resource: URI): Promise<void> {
-    return undefined;
-  }
-  async readdir(resource: URI): Promise<[string, FileType][]> {
-    return undefined!;
-  }
-  async delete(resource: URI, opts: IFileDeleteOptions): Promise<void> {
-    return undefined;
-  }
-  async rename(from: URI, to: URI, opts: IFileOverwriteOptions): Promise<void> {
-    return undefined;
-  }
-  async copy(from: URI, to: URI, opts: IFileOverwriteOptions): Promise<void> {
-    return undefined;
-  }
-  async readFile(resource: URI): Promise<Uint8Array> {
-    return undefined!;
-  }
-  readFileStream(
-    resource: URI,
-    opts: IFileReadStreamOptions,
-    token: CancellationToken,
-  ): ReadableStreamEvents<Uint8Array> {
-    return undefined!;
-  }
-  async writeFile(
-    resource: URI,
-    content: Uint8Array,
-    opts: IFileWriteOptions,
-  ): Promise<void> {
-    return undefined;
-  }
-  async open(resource: URI, opts: IFileOpenOptions): Promise<number> {
-    return undefined!;
-  }
-  async close(fd: number): Promise<void> {
-    return undefined;
-  }
-  async read(
-    fd: number,
-    pos: number,
-    data: Uint8Array,
-    offset: number,
-    length: number,
-  ): Promise<number> {
-    return undefined!;
-  }
-  async write(
-    fd: number,
-    pos: number,
-    data: Uint8Array,
-    offset: number,
-    length: number,
-  ): Promise<number> {
-    return undefined!;
-  }
+    watch(_resource: URI, _opts: IWatchOptions): IDisposable {
+        return this.disposableFactory();
+    }
+    stat(_resource: URI): Promise<IStat> {
+        return asPromise(() => {
+            return undefined!;
+        });
+    }
+    mkdir(_resource: URI): Promise<void> {
+        return Promise.resolve(undefined);
+    }
+    readdir(_resource: URI): Promise<[string, FileType][]> {
+        return asPromise(() => {
+            return undefined!;
+        });
+    }
+    delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {
+        return Promise.resolve(undefined);
+    }
+    rename(_from: URI, _to: URI, _opts: IFileOverwriteOptions): Promise<void> {
+        return Promise.resolve(undefined);
+    }
+    copy(_from: URI, _to: URI, _opts: IFileOverwriteOptions): Promise<void> {
+        return Promise.resolve(undefined);
+    }
+    readFile(_resource: URI): Promise<Uint8Array> {
+        return asPromise(() => {
+            return undefined!;
+        });
+    }
+    readFileStream(
+        _resource: URI,
+        _opts: IFileReadStreamOptions,
+        _token: CancellationToken
+    ): ReadableStreamEvents<Uint8Array> {
+        return undefined!;
+    }
+    writeFile(_resource: URI, _content: Uint8Array, _opts: IFileWriteOptions): Promise<void> {
+        return Promise.resolve(undefined);
+    }
+    open(_resource: URI, _opts: IFileOpenOptions): Promise<number> {
+        return asPromise(() => {
+            return undefined!;
+        });
+    }
+    close(_fd: number): Promise<void> {
+        return Promise.resolve(undefined);
+    }
+    read(_fd: number, _pos: number, _data: Uint8Array, _offset: number, _length: number): Promise<number> {
+        return asPromise(() => {
+            return undefined!;
+        });
+    }
+    write(_fd: number, _pos: number, _data: Uint8Array, _offset: number, _length: number): Promise<number> {
+        return asPromise(() => {
+            return undefined!;
+        });
+    }
 }

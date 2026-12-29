@@ -3,14 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { autorun } from "@vswork/core/common/observable.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { IMeteredConnectionService } from "@vswork/platform/meteredConnection/common/meteredConnection.js";
-import { IWorkbenchContribution } from "../../../common/contributions.js";
-import { IPluginInstallService } from "../common/plugins/pluginInstallService.js";
-import { IPluginMarketplaceService } from "../common/plugins/pluginMarketplaceService.js";
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { autorun } from '@vswork/core/common/observable.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IMeteredConnectionService } from '@vswork/platform/meteredConnection/common/meteredConnection.js';
+
+import { IWorkbenchContribution } from '../../../common/contributions.js';
+import { IPluginInstallService } from '../common/plugins/pluginInstallService.js';
+import { IPluginMarketplaceService } from '../common/plugins/pluginMarketplaceService.js';
 
 /**
  * Bridges the periodic plugin update *check* performed by
@@ -28,87 +29,68 @@ import { IPluginMarketplaceService } from "../common/plugins/pluginMarketplaceSe
  * Processed marketplace IDs are acknowledged after every attempt, including
  * failures. IDs reported while an update is running remain queued.
  */
-export class PluginAutoUpdate
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.pluginAutoUpdate";
+export class PluginAutoUpdate extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.pluginAutoUpdate';
 
-  private _updateInFlight = false;
+    private _updateInFlight = false;
 
-  constructor(
-    @IPluginMarketplaceService
-    private readonly _pluginMarketplaceService: IPluginMarketplaceService,
-    @IPluginInstallService
-    private readonly _pluginInstallService: IPluginInstallService,
-    @ILogService private readonly _logService: ILogService,
-    @IMeteredConnectionService
-    private readonly _meteredConnectionService: IMeteredConnectionService,
-  ) {
-    super();
-
-    this._register(
-      autorun((reader) => {
-        const marketplaceIds =
-          this._pluginMarketplaceService.marketplacesWithUpdates.read(reader);
-        if (marketplaceIds.size === 0) {
-          return;
-        }
-        void this._triggerAutoUpdate(marketplaceIds);
-      }),
-    );
-
-    this._register(
-      this._meteredConnectionService.onDidChangeIsConnectionMetered(
-        (isMetered) => {
-          if (!isMetered) {
-            this._triggerQueuedAutoUpdate();
-          }
-        },
-      ),
-    );
-  }
-
-  private _triggerQueuedAutoUpdate(): void {
-    const marketplaceIds =
-      this._pluginMarketplaceService.marketplacesWithUpdates.get();
-    if (marketplaceIds.size > 0) {
-      void this._triggerAutoUpdate(marketplaceIds);
-    }
-  }
-
-  private async _triggerAutoUpdate(
-    marketplaceIds: ReadonlySet<string>,
-  ): Promise<void> {
-    if (
-      this._store.isDisposed ||
-      this._updateInFlight ||
-      this._meteredConnectionService.isConnectionMetered
+    constructor(
+        @IPluginMarketplaceService
+        private readonly _pluginMarketplaceService: IPluginMarketplaceService,
+        @IPluginInstallService
+        private readonly _pluginInstallService: IPluginInstallService,
+        @ILogService private readonly _logService: ILogService,
+        @IMeteredConnectionService
+        private readonly _meteredConnectionService: IMeteredConnectionService
     ) {
-      return;
+        super();
+
+        this._register(
+            autorun((reader) => {
+                const marketplaceIds = this._pluginMarketplaceService.marketplacesWithUpdates.read(reader);
+                if (marketplaceIds.size === 0) {
+                    return;
+                }
+                void this._triggerAutoUpdate(marketplaceIds);
+            })
+        );
+
+        this._register(
+            this._meteredConnectionService.onDidChangeIsConnectionMetered((isMetered) => {
+                if (!isMetered) {
+                    this._triggerQueuedAutoUpdate();
+                }
+            })
+        );
     }
 
-    this._updateInFlight = true;
-    try {
-      await this._pluginInstallService.updateAllPlugins(
-        { silent: true, automatic: true, marketplaceIds },
-        CancellationToken.None,
-      );
-    } catch (err) {
-      this._logService.error(
-        "[PluginAutoUpdate] Failed to auto-update plugins:",
-        err,
-      );
-    } finally {
-      this._pluginMarketplaceService.clearUpdatesAvailable(marketplaceIds);
-      this._updateInFlight = false;
-
-      if (
-        !this._store.isDisposed &&
-        !this._meteredConnectionService.isConnectionMetered
-      ) {
-        this._triggerQueuedAutoUpdate();
-      }
+    private _triggerQueuedAutoUpdate(): void {
+        const marketplaceIds = this._pluginMarketplaceService.marketplacesWithUpdates.get();
+        if (marketplaceIds.size > 0) {
+            void this._triggerAutoUpdate(marketplaceIds);
+        }
     }
-  }
+
+    private async _triggerAutoUpdate(marketplaceIds: ReadonlySet<string>): Promise<void> {
+        if (this._store.isDisposed || this._updateInFlight || this._meteredConnectionService.isConnectionMetered) {
+            return;
+        }
+
+        this._updateInFlight = true;
+        try {
+            await this._pluginInstallService.updateAllPlugins(
+                { silent: true, automatic: true, marketplaceIds },
+                CancellationToken.None
+            );
+        } catch (err) {
+            this._logService.error('[PluginAutoUpdate] Failed to auto-update plugins:', err);
+        } finally {
+            this._pluginMarketplaceService.clearUpdatesAvailable(marketplaceIds);
+            this._updateInFlight = false;
+
+            if (!this._store.isDisposed && !this._meteredConnectionService.isConnectionMetered) {
+                this._triggerQueuedAutoUpdate();
+            }
+        }
+    }
 }

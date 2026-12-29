@@ -3,83 +3,70 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync } from "@vswork/core/common/errors.js";
-import * as dom from "@vswork/core/browser/dom.js";
-import { Codicon } from "@vswork/core/common/codicons.js";
-import {
-  createMarkdownCommandLink,
-  MarkdownString,
-} from "@vswork/core/common/htmlContent.js";
-import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
-import { ThemeIcon } from "@vswork/core/common/themables.js";
-import {
-  IMarkdownRendererService,
-  openLinkFromMarkdown,
-} from "@vswork/platform/markdown/browser/markdownRenderer.js";
-import { localize } from "@vswork/core/nls.js";
-import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
-import { IChatRendererContent } from "../../../common/model/chatViewModel.js";
-import {
-  IChatContentPart,
-  IChatContentPartRenderContext,
-} from "./chatContentParts.js";
-import { PromptsConfig } from "../../../common/promptSyntax/config/config.js";
-import "./media/chatDisabledClaudeHooksContent.css";
+import * as dom from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { handleAsync } from '@vswork/core/common/errors.js';
+import { createMarkdownCommandLink, MarkdownString } from '@vswork/core/common/htmlContent.js';
+import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+import { localize } from '@vswork/core/nls.js';
+import { IMarkdownRendererService, openLinkFromMarkdown } from '@vswork/platform/markdown/browser/markdownRenderer.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 
-export class ChatDisabledClaudeHooksContentPart
-  extends Disposable
-  implements IChatContentPart
-{
-  public readonly domNode: HTMLElement;
+import { IChatRendererContent } from '../../../common/model/chatViewModel.js';
+import { PromptsConfig } from '../../../common/promptSyntax/config/config.js';
+import { IChatContentPart, IChatContentPartRenderContext } from './chatContentParts.js';
+import './media/chatDisabledClaudeHooksContent.css';
 
-  constructor(
-    _context: IChatContentPartRenderContext,
-    @IOpenerService private readonly _openerService: IOpenerService,
-    @IMarkdownRendererService
-    private readonly _markdownRendererService: IMarkdownRendererService,
-  ) {
-    super();
+export class ChatDisabledClaudeHooksContentPart extends Disposable implements IChatContentPart {
+    public readonly domNode: HTMLElement;
 
-    this.domNode = dom.$(".chat-disabled-claude-hooks");
-    const messageContainer = dom.$(".chat-disabled-claude-hooks-message");
+    constructor(
+        _context: IChatContentPartRenderContext,
+        @IOpenerService private readonly _openerService: IOpenerService,
+        @IMarkdownRendererService
+        private readonly _markdownRendererService: IMarkdownRendererService
+    ) {
+        super();
 
-    const icon = dom.$(".chat-disabled-claude-hooks-icon");
-    icon.classList.add(...ThemeIcon.asClassNameArray(Codicon.info));
+        this.domNode = dom.$('.chat-disabled-claude-hooks');
+        const messageContainer = dom.$('.chat-disabled-claude-hooks-message');
 
-    const enableLink = createMarkdownCommandLink({
-      text: localize("chat.disabledClaudeHooks.enableLink", "Enable"),
-      id: "workbench.action.openSettings",
-      arguments: [PromptsConfig.USE_CLAUDE_HOOKS],
-      tooltip: localize(
-        "chat.disabledClaudeHooks.enableLink.tooltip",
-        "Open settings to enable Claude Code hooks",
-      ),
-    });
-    const message = localize(
-      "chat.disabledClaudeHooks.message",
-      "Claude Code hooks are available for this workspace. {0}",
-      enableLink,
-    );
-    const content = new MarkdownString(message, { isTrusted: true });
+        const icon = dom.$('.chat-disabled-claude-hooks-icon');
+        icon.classList.add(...ThemeIcon.asClassNameArray(Codicon.info));
 
-    const rendered = this._register(
-      this._markdownRendererService.render(content, {
-        actionHandler: handleAsync((href) =>
-          openLinkFromMarkdown(this._openerService, href, true),
-        ),
-      }),
-    );
+        const enableLink = createMarkdownCommandLink({
+            text: localize('chat.disabledClaudeHooks.enableLink', 'Enable'),
+            id: 'workbench.action.openSettings',
+            arguments: [PromptsConfig.USE_CLAUDE_HOOKS],
+            tooltip: localize(
+                'chat.disabledClaudeHooks.enableLink.tooltip',
+                'Open settings to enable Claude Code hooks'
+            )
+        });
+        const message = localize(
+            'chat.disabledClaudeHooks.message',
+            'Claude Code hooks are available for this workspace. {0}',
+            enableLink
+        );
+        const content = new MarkdownString(message, { isTrusted: true });
 
-    messageContainer.appendChild(icon);
-    messageContainer.appendChild(rendered.element);
-    this.domNode.appendChild(messageContainer);
-  }
+        const rendered = this._register(
+            this._markdownRendererService.render(content, {
+                actionHandler: handleAsync((href) => openLinkFromMarkdown(this._openerService, href, true))
+            })
+        );
 
-  hasSameContent(other: IChatRendererContent): boolean {
-    return other.kind === "disabledClaudeHooks";
-  }
+        messageContainer.appendChild(icon);
+        messageContainer.appendChild(rendered.element);
+        this.domNode.appendChild(messageContainer);
+    }
 
-  addDisposable(disposable: IDisposable): void {
-    this._register(disposable);
-  }
+    hasSameContent(other: IChatRendererContent): boolean {
+        return other.kind === 'disabledClaudeHooks';
+    }
+
+    addDisposable(disposable: IDisposable): void {
+        this._register(disposable);
+    }
 }

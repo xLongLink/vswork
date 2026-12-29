@@ -1,0 +1,61 @@
+name: Distributions
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  VSCODE_NO_SOURCEMAP: '1'
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+  ARTCRAFT_ARCHIVE: .build/artcraft.tar.gz
+
+jobs:
+  linux:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      VSCODE_SKIP_REMOTE_INSTALL: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run build:linux
+      - run: dpkg-deb --info dist/*.deb
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: bun run playwright-install --with-deps chromium
+      - run: bun run build
+      - run: bun run test-browser-no-install --browser chromium --workers 4
+
+  remote:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: sudo apt-get install -y pigz
+      - run: |
+          bun run build:client
+          test -s dist/client/index.html
+          bun run build:server
+          dist/server/bin/work-server --version
+          test ! -e dist/server/out/vs/code/browser
+      - if: github.ref_type != 'tag'
+        run: |
+          bun run build:server:web
+          bun run build:docker --reuse --tag vswork:test
+          bash build/docker/test.sh

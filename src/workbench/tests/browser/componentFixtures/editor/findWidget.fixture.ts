@@ -3,32 +3,30 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { URI } from "@vswork/core/common/uri.js";
-import { IContextViewProvider } from "@vswork/core/browser/ui/contextview/contextview.js";
+import { IContextViewProvider } from '@vswork/core/browser/ui/contextview/contextview.js';
+import { URI } from '@vswork/core/common/uri.js';
 import {
-  ComponentFixtureContext,
-  createEditorServices,
-  createTextModel,
-  defineComponentFixture,
-  defineThemedFixtureGroup,
-} from "../fixtureUtils.js";
-import {
-  CodeEditorWidget,
-  ICodeEditorWidgetOptions,
-} from "@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js";
-import { FindReplaceState } from "@vswork/editor/contrib/find/browser/findState.js";
-import {
-  FindWidget,
-  IFindController,
-} from "@vswork/editor/contrib/find/browser/findWidget.js";
-import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
-import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
-import { IHoverService } from "@vswork/platform/hover/browser/hover.js";
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import { IAccessibilityService } from "@vswork/platform/accessibility/common/accessibility.js";
+    CodeEditorWidget,
+    ICodeEditorWidgetOptions
+} from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
+import { FindReplaceState } from '@vswork/editor/contrib/find/browser/findState.js';
+import { FindWidget, IFindController } from '@vswork/editor/contrib/find/browser/findWidget.js';
+import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IHoverService } from '@vswork/platform/hover/browser/hover.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 
-import "@vswork/editor/contrib/find/browser/findWidget.css";
-import "@vswork/core/browser/ui/codicons/codiconStyles.js";
+import {
+    ComponentFixtureContext,
+    createEditorServices,
+    createTextModel,
+    defineComponentFixture,
+    defineThemedFixtureGroup
+} from '../fixtureUtils.js';
+
+import '@vswork/editor/contrib/find/browser/findWidget.css';
+import '@vswork/core/browser/ui/codicons/codiconStyles.js';
 
 const SAMPLE_CODE = `import { useState } from 'react';
 
@@ -48,119 +46,104 @@ export default Counter;
 `;
 
 interface FindFixtureOptions extends ComponentFixtureContext {
-  searchString?: string;
-  replaceString?: string;
-  showReplace?: boolean;
-  matchesCount?: number;
-  matchesPosition?: number;
+    searchString?: string;
+    replaceString?: string;
+    showReplace?: boolean;
+    matchesCount?: number;
+    matchesPosition?: number;
 }
 
 async function renderFindWidget(options: FindFixtureOptions): Promise<void> {
-  const { container, disposableStore, theme } = options;
-  container.style.width = "600px";
-  container.style.height = "350px";
-  container.style.border = "1px solid var(--vscode-editorWidget-border)";
+    const { container, disposableStore, theme } = options;
+    container.style.width = '600px';
+    container.style.height = '350px';
+    container.style.border = '1px solid var(--vscode-editorWidget-border)';
 
-  const instantiationService = createEditorServices(disposableStore, {
-    colorTheme: theme,
-  });
+    const instantiationService = createEditorServices(disposableStore, { colorTheme: theme });
 
-  const textModel = disposableStore.add(
-    createTextModel(
-      instantiationService,
-      SAMPLE_CODE,
-      URI.parse("inmemory://find-fixture.tsx"),
-      "typescript",
-    ),
-  );
+    const textModel = disposableStore.add(
+        createTextModel(instantiationService, SAMPLE_CODE, URI.parse('inmemory://find-fixture.tsx'), 'typescript')
+    );
 
-  const editorWidgetOptions: ICodeEditorWidgetOptions = {
-    contributions: [],
-  };
+    const editorWidgetOptions: ICodeEditorWidgetOptions = { contributions: [] };
 
-  const editor = disposableStore.add(
-    instantiationService.createInstance(
-      CodeEditorWidget,
-      container,
-      {
-        automaticLayout: true,
-        minimap: { enabled: false },
-        lineNumbers: "on",
-        scrollBeyondLastLine: false,
-        fontSize: 14,
-        cursorBlinking: "solid",
-        find: { addExtraSpaceOnTop: false },
-      },
-      editorWidgetOptions,
-    ),
-  );
+    const editor = disposableStore.add(
+        instantiationService.createInstance(
+            CodeEditorWidget,
+            container,
+            {
+                automaticLayout: true,
+                minimap: { enabled: false },
+                lineNumbers: 'on',
+                scrollBeyondLastLine: false,
+                fontSize: 14,
+                cursorBlinking: 'solid',
+                find: { addExtraSpaceOnTop: false }
+            },
+            editorWidgetOptions
+        )
+    );
 
-  editor.setModel(textModel);
-  options.focus(editor);
+    editor.setModel(textModel);
+    options.focus(editor);
 
-  const state = disposableStore.add(new FindReplaceState());
+    const state = disposableStore.add(new FindReplaceState());
 
-  const mockController: IFindController = {
-    replace: () => {},
-    replaceAll: () => {},
-    getGlobalBufferTerm: async () => "",
-  };
+    const mockController: IFindController = {
+        replace: () => {},
+        replaceAll: () => {},
+        getGlobalBufferTerm: () => Promise.resolve('')
+    };
 
-  const mockContextViewProvider: IContextViewProvider = {
-    showContextView: () => {},
-    hideContextView: () => {},
-    layout: () => {},
-  };
+    const mockContextViewProvider: IContextViewProvider = {
+        showContextView: () => {},
+        hideContextView: () => {},
+        layout: () => {}
+    };
 
-  disposableStore.add(
-    new FindWidget(
-      editor,
-      mockController,
-      state,
-      mockContextViewProvider,
-      instantiationService.get(IKeybindingService),
-      instantiationService.get(IContextKeyService),
-      instantiationService.get(IHoverService),
-      undefined,
-      undefined,
-      instantiationService.get(IConfigurationService),
-      instantiationService.get(IAccessibilityService),
-    ),
-  );
+    disposableStore.add(
+        new FindWidget(
+            editor,
+            mockController,
+            state,
+            mockContextViewProvider,
+            instantiationService.get(IKeybindingService),
+            instantiationService.get(IContextKeyService),
+            instantiationService.get(IHoverService),
+            undefined,
+            undefined,
+            instantiationService.get(IConfigurationService),
+            instantiationService.get(IAccessibilityService)
+        )
+    );
 
-  state.change(
-    {
-      searchString: options.searchString ?? "count",
-      isRevealed: true,
-      isReplaceRevealed: options.showReplace ?? false,
-      replaceString: options.replaceString ?? "",
-    },
-    false,
-  );
+    state.change(
+        {
+            searchString: options.searchString ?? 'count',
+            isRevealed: true,
+            isReplaceRevealed: options.showReplace ?? false,
+            replaceString: options.replaceString ?? ''
+        },
+        false
+    );
 
-  // Wait for the CSS transition (top: -64px → 0, 200ms linear)
-  await new Promise((resolve) => {
-    setTimeout(resolve, 300);
-  });
+    // Wait for the CSS transition (top: -64px → 0, 200ms linear)
+    await new Promise((resolve) => {
+        setTimeout(resolve, 300);
+    });
 }
 
 export default defineThemedFixtureGroup(
-  { path: "editor/" },
-  {
-    Find: defineComponentFixture({
-      labels: { kind: "animated" },
-      render: (context) =>
-        renderFindWidget({ ...context, searchString: "count" }),
-    }),
-    FindAndReplace: defineComponentFixture({
-      labels: { kind: "animated" },
-      render: (context) =>
-        renderFindWidget({
-          ...context,
-          searchString: "count",
-          replaceString: "value",
-          showReplace: true,
+    { path: 'editor/' },
+    {
+        Find: defineComponentFixture({
+            labels: { kind: 'animated' },
+            render: (context) => renderFindWidget({ ...context, searchString: 'count' })
         }),
-    }),
-  },
+        FindAndReplace: defineComponentFixture({
+            labels: { kind: 'animated' },
+            render: (context) =>
+                renderFindWidget({ ...context, searchString: 'count', replaceString: 'value', showReplace: true })
+        })
+    }
 );

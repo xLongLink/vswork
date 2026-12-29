@@ -3,210 +3,158 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { CancellationToken } from "@vswork/core/common/cancellation.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
+import assert from 'assert';
+
+import { asPromise } from '@vswork/core/common/async.js';
+import { CancellationToken } from '@vswork/core/common/cancellation.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { autorun, constObservable, IObservable } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+
 import {
-  autorun,
-  constObservable,
-  IObservable,
-} from "@vswork/core/common/observable.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import {
-  ChatSideChatService,
-  IChatSideChatOrigin,
-  IChatSideChatProvider,
-  IChatSideChatRequestOptions,
-  IChatSideChatSelection,
-} from "../../../../src/contrib/chat/common/chatSideChatService.js";
+    ChatSideChatService,
+    IChatSideChatOrigin,
+    IChatSideChatProvider,
+    IChatSideChatRequestOptions,
+    IChatSideChatSelection
+} from '../../../../src/contrib/chat/common/chatSideChatService.js';
 
-suite("ChatSideChatService", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
-  const resource = URI.parse("test:///side-chat");
-  const origin: IChatSideChatOrigin = {
-    sourceSessionResource: URI.parse("test:///source-chat"),
-    sourceTurnId: "turn-1",
-    sourceTitle: "Source Chat",
-  };
-
-  function createProvider(
-    sideChatOrigin: IObservable<IChatSideChatOrigin | undefined>,
-    reveal?: () => void,
-  ): IChatSideChatProvider {
-    return {
-      canAskInSideChat: () => false,
-      askInSideChat: async () => {},
-      observeSideChatOrigin: (sessionResource) =>
-        sessionResource.toString() === resource.toString()
-          ? sideChatOrigin
-          : constObservable(undefined),
-      revealSideChatSource: async () => {
-        reveal?.();
-      },
+suite('ChatSideChatService', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+    const resource = URI.parse('test:///side-chat');
+    const origin: IChatSideChatOrigin = {
+        sourceSessionResource: URI.parse('test:///source-chat'),
+        sourceTurnId: 'turn-1',
+        sourceTitle: 'Source Chat'
     };
-  }
 
-  function createService(): {
-    store: DisposableStore;
-    service: ChatSideChatService;
-  } {
-    const store = disposables.add(new DisposableStore());
-    return { store, service: store.add(new ChatSideChatService()) };
-  }
+    function createProvider(
+        sideChatOrigin: IObservable<IChatSideChatOrigin | undefined>,
+        reveal?: () => void
+    ): IChatSideChatProvider {
+        return {
+            canAskInSideChat: () => false,
+            askInSideChat: async () => {},
+            observeSideChatOrigin: (sessionResource) =>
+                sessionResource.toString() === resource.toString() ? sideChatOrigin : constObservable(undefined),
+            revealSideChatSource: () =>
+                asPromise(() => {
+                    reveal?.();
+                })
+        };
+    }
 
-  test("reacts when a provider is registered", () => {
-    const { store, service } = createService();
-    const observed = service.observeSideChatOrigin(resource);
-    const before = observed.get();
-    store.add(
-      service.registerProvider(createProvider(constObservable(origin))),
-    );
+    function createService(): { store: DisposableStore; service: ChatSideChatService } {
+        const store = disposables.add(new DisposableStore());
+        return { store, service: store.add(new ChatSideChatService()) };
+    }
 
-    assert.deepStrictEqual([before, observed.get()], [undefined, origin]);
-  });
+    test('reacts when a provider is registered', () => {
+        const { store, service } = createService();
+        const observed = service.observeSideChatOrigin(resource);
+        const before = observed.get();
+        store.add(service.registerProvider(createProvider(constObservable(origin))));
 
-  test("routes requests and attachments without inventing an origin", async () => {
-    const { store, service } = createService();
-    const calls: {
-      resource: URI;
-      query: string;
-      selection?: IChatSideChatSelection;
-      options?: IChatSideChatRequestOptions;
-    }[] = [];
-    const registration = store.add(
-      service.registerProvider({
-        canAskInSideChat: (sessionResource) =>
-          sessionResource.toString() === resource.toString(),
-        askInSideChat: async (resource, query, selection, options) => {
-          calls.push({ resource, query, selection, options });
-        },
-        observeSideChatOrigin: () => constObservable(undefined),
-        revealSideChatSource: async () =>
-          assert.fail("A chat without an origin cannot reveal a source"),
-      }),
-    );
-    const options: IChatSideChatRequestOptions = {
-      attachedContext: [
-        { id: "context", name: "context", kind: "generic", value: "attached" },
-      ],
-      token: CancellationToken.None,
-    };
-    await service.askInSideChat(
-      resource,
-      "question",
-      { text: "selection" },
-      options,
-    );
-    await service.revealSideChatSource(resource);
-    assert.deepStrictEqual(
-      { calls, origin: service.observeSideChatOrigin(resource).get() },
-      {
-        calls: [
-          {
-            resource,
-            query: "question",
-            selection: { text: "selection" },
-            options,
-          },
-        ],
-        origin: undefined,
-      },
-    );
-    registration.dispose();
-    await assert.rejects(
-      service.askInSideChat(resource, "question"),
-      /No side chat provider/,
-    );
-  });
+        assert.deepStrictEqual([before, observed.get()], [undefined, origin]);
+    });
 
-  test("returns undefined after a provider is unregistered", () => {
-    const { store, service } = createService();
-    const observed = service.observeSideChatOrigin(resource);
-    const registration = store.add(
-      service.registerProvider(createProvider(constObservable(origin))),
-    );
-    const before = observed.get();
-    registration.dispose();
+    test('routes requests and attachments without inventing an origin', async () => {
+        const { store, service } = createService();
+        const calls: {
+            resource: URI;
+            query: string;
+            selection?: IChatSideChatSelection;
+            options?: IChatSideChatRequestOptions;
+        }[] = [];
+        const registration = store.add(
+            service.registerProvider({
+                canAskInSideChat: (sessionResource) => sessionResource.toString() === resource.toString(),
+                askInSideChat: (resource, query, selection, options) =>
+                    asPromise(() => {
+                        calls.push({ resource, query, selection, options });
+                    }),
+                observeSideChatOrigin: () => constObservable(undefined),
+                revealSideChatSource: () =>
+                    asPromise(() => assert.fail('A chat without an origin cannot reveal a source'))
+            })
+        );
+        const options: IChatSideChatRequestOptions = {
+            attachedContext: [{ id: 'context', name: 'context', kind: 'generic', value: 'attached' }],
+            token: CancellationToken.None
+        };
+        await service.askInSideChat(resource, 'question', { text: 'selection' }, options);
+        await service.revealSideChatSource(resource);
+        assert.deepStrictEqual(
+            { calls, origin: service.observeSideChatOrigin(resource).get() },
+            { calls: [{ resource, query: 'question', selection: { text: 'selection' }, options }], origin: undefined }
+        );
+        registration.dispose();
+        await assert.rejects(service.askInSideChat(resource, 'question'), /No side chat provider/);
+    });
 
-    assert.deepStrictEqual([before, observed.get()], [origin, undefined]);
-  });
+    test('returns undefined after a provider is unregistered', () => {
+        const { store, service } = createService();
+        const observed = service.observeSideChatOrigin(resource);
+        const registration = store.add(service.registerProvider(createProvider(constObservable(origin))));
+        const before = observed.get();
+        registration.dispose();
 
-  test("caches origin observables by resource", () => {
-    const { service } = createService();
+        assert.deepStrictEqual([before, observed.get()], [origin, undefined]);
+    });
 
-    assert.strictEqual(
-      service.observeSideChatOrigin(resource),
-      service.observeSideChatOrigin(resource),
-    );
-  });
+    test('caches origin observables by resource', () => {
+        const { service } = createService();
 
-  test("releases origin observables after the last observer leaves", () => {
-    const { store, service } = createService();
-    const previous = service.observeSideChatOrigin(resource);
-    const first = store.add(autorun((reader) => previous.read(reader)));
-    const second = store.add(autorun((reader) => previous.read(reader)));
+        assert.strictEqual(service.observeSideChatOrigin(resource), service.observeSideChatOrigin(resource));
+    });
 
-    first.dispose();
-    const preservedWhileObserved =
-      service.observeSideChatOrigin(resource) === previous;
-    second.dispose();
+    test('releases origin observables after the last observer leaves', () => {
+        const { store, service } = createService();
+        const previous = service.observeSideChatOrigin(resource);
+        const first = store.add(autorun((reader) => previous.read(reader)));
+        const second = store.add(autorun((reader) => previous.read(reader)));
 
-    assert.deepStrictEqual(
-      {
-        preservedWhileObserved,
-        reusesUnobservedOrigin:
-          service.observeSideChatOrigin(resource) === previous,
-      },
-      { preservedWhileObserved: true, reusesUnobservedOrigin: false },
-    );
-  });
+        first.dispose();
+        const preservedWhileObserved = service.observeSideChatOrigin(resource) === previous;
+        second.dispose();
 
-  test("an old unobserved origin cannot remove a newer observation", () => {
-    const { store, service } = createService();
-    const previous = service.observeSideChatOrigin(resource);
-    const first = store.add(autorun((reader) => previous.read(reader)));
-    first.dispose();
-    const current = service.observeSideChatOrigin(resource);
-    store.add(autorun((reader) => current.read(reader)));
+        assert.deepStrictEqual(
+            { preservedWhileObserved, reusesUnobservedOrigin: service.observeSideChatOrigin(resource) === previous },
+            { preservedWhileObserved: true, reusesUnobservedOrigin: false }
+        );
+    });
 
-    previous.get();
+    test('an old unobserved origin cannot remove a newer observation', () => {
+        const { store, service } = createService();
+        const previous = service.observeSideChatOrigin(resource);
+        const first = store.add(autorun((reader) => previous.read(reader)));
+        first.dispose();
+        const current = service.observeSideChatOrigin(resource);
+        store.add(autorun((reader) => current.read(reader)));
 
-    assert.strictEqual(service.observeSideChatOrigin(resource), current);
-  });
+        previous.get();
 
-  test("uses the first provider that reports an origin", () => {
-    const { store, service } = createService();
-    store.add(
-      service.registerProvider(createProvider(constObservable(undefined))),
-    );
-    store.add(
-      service.registerProvider(createProvider(constObservable(origin))),
-    );
+        assert.strictEqual(service.observeSideChatOrigin(resource), current);
+    });
 
-    assert.deepStrictEqual(
-      service.observeSideChatOrigin(resource).get(),
-      origin,
-    );
-  });
+    test('uses the first provider that reports an origin', () => {
+        const { store, service } = createService();
+        store.add(service.registerProvider(createProvider(constObservable(undefined))));
+        store.add(service.registerProvider(createProvider(constObservable(origin))));
 
-  test("reveals through the provider that owns the side chat", async () => {
-    const { store, service } = createService();
-    const calls: string[] = [];
-    store.add(
-      service.registerProvider(
-        createProvider(constObservable(undefined), () => calls.push("first")),
-      ),
-    );
-    store.add(
-      service.registerProvider(
-        createProvider(constObservable(origin), () => calls.push("second")),
-      ),
-    );
+        assert.deepStrictEqual(service.observeSideChatOrigin(resource).get(), origin);
+    });
 
-    await service.revealSideChatSource(resource);
-    await service.revealSideChatSource(URI.parse("test:///not-a-side-chat"));
+    test('reveals through the provider that owns the side chat', async () => {
+        const { store, service } = createService();
+        const calls: string[] = [];
+        store.add(service.registerProvider(createProvider(constObservable(undefined), () => calls.push('first'))));
+        store.add(service.registerProvider(createProvider(constObservable(origin), () => calls.push('second'))));
 
-    assert.deepStrictEqual(calls, ["second"]);
-  });
+        await service.revealSideChatSource(resource);
+        await service.revealSideChatSource(URI.parse('test:///not-a-side-chat'));
+
+        assert.deepStrictEqual(calls, ['second']);
+    });
 });

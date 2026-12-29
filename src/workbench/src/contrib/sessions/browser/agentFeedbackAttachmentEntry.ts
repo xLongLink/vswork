@@ -3,25 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from "@vswork/core/common/codicons.js";
-import {
-  basename,
-  isEqualOrParent,
-  relativePath,
-} from "@vswork/core/common/resources.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { localize } from "@vswork/core/nls.js";
-import { authorForFeedbackKind } from "@vswork/agents/common/meta/agentFeedbackAnnotations.js";
-import { IAgentFeedbackVariableEntry } from "../../chat/common/attachments/chatVariableEntries.js";
-import { IAgentFeedback } from "./agentFeedbackModel.js";
+import { authorForFeedbackKind } from '@vswork/agents/common/meta/agentFeedbackAnnotations.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { basename, isEqualOrParent, relativePath } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+
+import { IAgentFeedbackVariableEntry } from '../../chat/common/attachments/chatVariableEntries.js';
+import { IAgentFeedback } from './agentFeedbackModel.js';
 
 /**
  * Stable prefix used for the id of the agent feedback chat attachment. One
  * attachment exists per session resource, so the id is the prefix plus the
  * session resource string.
  */
-export const ATTACHMENT_ID_PREFIX = "agentFeedback:";
+export const ATTACHMENT_ID_PREFIX = 'agentFeedback:';
 
 /**
  * Builds the chat attachment variable entry that carries the given feedback
@@ -34,33 +31,33 @@ export const ATTACHMENT_ID_PREFIX = "agentFeedback:";
  * {@link MessageAnnotationsAttachment}s referencing the specific comments.
  */
 export function createAgentFeedbackVariableEntry(
-  sessionResource: URI,
-  feedbackItems: readonly IAgentFeedback[],
-  annotationsResource?: URI,
+    sessionResource: URI,
+    feedbackItems: readonly IAgentFeedback[],
+    annotationsResource?: URI
 ): IAgentFeedbackVariableEntry {
-  return {
-    kind: "agentFeedback",
-    id: ATTACHMENT_ID_PREFIX + sessionResource.toString(),
-    name:
-      feedbackItems.length === 1
-        ? localize("agentFeedback.one", "1 comment")
-        : localize("agentFeedback.many", "{0} comments", feedbackItems.length),
-    icon: Codicon.comment,
-    sessionResource,
-    annotationsResource,
-    feedbackItems: feedbackItems.map((f) => ({
-      id: f.id,
-      text: f.text,
-      resourceUri: f.resourceUri,
-      range: f.range,
-      codeSelection: f.codeSelection,
-      diffHunks: f.diffHunks,
-      sourcePRReviewCommentId: f.sourcePRReviewCommentId,
-      sourcePullRequest: f.sourcePullRequest,
-      replies: f.replies?.map((reply) => reply.text),
-    })),
-    value: buildAgentFeedbackValue(feedbackItems),
-  };
+    return {
+        kind: 'agentFeedback',
+        id: ATTACHMENT_ID_PREFIX + sessionResource.toString(),
+        name:
+            feedbackItems.length === 1
+                ? localize('agentFeedback.one', '1 comment')
+                : localize('agentFeedback.many', '{0} comments', feedbackItems.length),
+        icon: Codicon.comment,
+        sessionResource,
+        annotationsResource,
+        feedbackItems: feedbackItems.map((f) => ({
+            id: f.id,
+            text: f.text,
+            resourceUri: f.resourceUri,
+            range: f.range,
+            codeSelection: f.codeSelection,
+            diffHunks: f.diffHunks,
+            sourcePRReviewCommentId: f.sourcePRReviewCommentId,
+            sourcePullRequest: f.sourcePullRequest,
+            replies: f.replies?.map((reply) => reply.text)
+        })),
+        value: buildAgentFeedbackValue(feedbackItems)
+    };
 }
 
 /**
@@ -69,95 +66,77 @@ export function createAgentFeedbackVariableEntry(
  * is what the agent ultimately reads as the textual representation of the
  * feedback.
  */
-export function buildAgentFeedbackValue(
-  feedbackItems: readonly IAgentFeedback[],
-): string {
-  const parts: string[] = [
-    "The following comments were made on the code changes:",
-  ];
-  for (const item of feedbackItems) {
-    const fileName = basename(item.resourceUri);
-    const lineRef =
-      item.range.startLineNumber === item.range.endLineNumber
-        ? `${item.range.startLineNumber}`
-        : `${item.range.startLineNumber}-${item.range.endLineNumber}`;
+export function buildAgentFeedbackValue(feedbackItems: readonly IAgentFeedback[]): string {
+    const parts: string[] = ['The following comments were made on the code changes:'];
+    for (const item of feedbackItems) {
+        const fileName = basename(item.resourceUri);
+        const lineRef =
+            item.range.startLineNumber === item.range.endLineNumber
+                ? `${item.range.startLineNumber}`
+                : `${item.range.startLineNumber}-${item.range.endLineNumber}`;
 
-    let part = `[${fileName}:${lineRef}]`;
-    if (item.sourcePRReviewCommentId) {
-      const pullRequest = item.sourcePullRequest
-        ? ` on ${item.sourcePullRequest.owner}/${item.sourcePullRequest.repo}#${item.sourcePullRequest.number}`
-        : "";
-      part += `\n(PR review comment${pullRequest}, thread ID: ${item.sourcePRReviewCommentId} — resolve this thread when addressed)`;
+        let part = `[${fileName}:${lineRef}]`;
+        if (item.sourcePRReviewCommentId) {
+            const pullRequest = item.sourcePullRequest
+                ? ` on ${item.sourcePullRequest.owner}/${item.sourcePullRequest.repo}#${item.sourcePullRequest.number}`
+                : '';
+            part += `\n(PR review comment${pullRequest}, thread ID: ${item.sourcePRReviewCommentId} — resolve this thread when addressed)`;
+        }
+        if (item.codeSelection) {
+            part += `\nSelection:\n\`\`\`\n${item.codeSelection}\n\`\`\``;
+        }
+        if (item.diffHunks) {
+            part += `\nDiff Hunks:\n\`\`\`diff\n${item.diffHunks}\n\`\`\``;
+        }
+        part += `\nComment (${authorForFeedbackKind(item.kind)}): ${item.text}`;
+        if (item.replies?.length) {
+            for (const reply of item.replies) {
+                part += `\nReply (${reply.author}): ${reply.text}`;
+            }
+        }
+        parts.push(part);
     }
-    if (item.codeSelection) {
-      part += `\nSelection:\n\`\`\`\n${item.codeSelection}\n\`\`\``;
-    }
-    if (item.diffHunks) {
-      part += `\nDiff Hunks:\n\`\`\`diff\n${item.diffHunks}\n\`\`\``;
-    }
-    part += `\nComment (${authorForFeedbackKind(item.kind)}): ${item.text}`;
-    if (item.replies?.length) {
-      for (const reply of item.replies) {
-        part += `\nReply (${reply.author}): ${reply.text}`;
-      }
-    }
-    parts.push(part);
-  }
 
-  return parts.join("\n\n");
+    return parts.join('\n\n');
 }
 
 /** Appends draft feedback comments to a new-session prompt. */
 export function buildNewSessionPrompt(
-  prompt: string,
-  feedbackItems: readonly IAgentFeedback[],
-  workspaceRoots: readonly URI[],
+    prompt: string,
+    feedbackItems: readonly IAgentFeedback[],
+    workspaceRoots: readonly URI[]
 ): string {
-  const parts: string[] = [];
-  const trimmedPrompt = prompt.trim();
-  if (trimmedPrompt) {
-    parts.push(trimmedPrompt);
-  }
-
-  const useCommentBullets = !!trimmedPrompt || feedbackItems.length !== 1;
-  for (const item of feedbackItems) {
-    const location = formatFeedbackLocation(item, workspaceRoots);
-    parts.push(
-      formatPromptLine(
-        `${item.text} (${location})`,
-        useCommentBullets ? "- " : "",
-        useCommentBullets ? "  " : "",
-      ),
-    );
-    for (const reply of item.replies ?? []) {
-      parts.push(formatPromptLine(`reply: ${reply.text}`, "  - ", "    "));
+    const parts: string[] = [];
+    const trimmedPrompt = prompt.trim();
+    if (trimmedPrompt) {
+        parts.push(trimmedPrompt);
     }
-  }
 
-  return parts.join("\n");
+    const useCommentBullets = !!trimmedPrompt || feedbackItems.length !== 1;
+    for (const item of feedbackItems) {
+        const location = formatFeedbackLocation(item, workspaceRoots);
+        parts.push(
+            formatPromptLine(`${item.text} (${location})`, useCommentBullets ? '- ' : '', useCommentBullets ? '  ' : '')
+        );
+        for (const reply of item.replies ?? []) {
+            parts.push(formatPromptLine(`reply: ${reply.text}`, '  - ', '    '));
+        }
+    }
+
+    return parts.join('\n');
 }
 
-function formatFeedbackLocation(
-  item: IAgentFeedback,
-  workspaceRoots: readonly URI[],
-): string {
-  const containingRoot = workspaceRoots.find((root) =>
-    isEqualOrParent(item.resourceUri, root),
-  );
-  const workspaceRelativePath =
-    containingRoot && relativePath(containingRoot, item.resourceUri);
-  const resourcePath =
-    workspaceRelativePath ||
-    (item.resourceUri.scheme === Schemas.file
-      ? item.resourceUri.fsPath.replaceAll("\\", "/")
-      : item.resourceUri.path);
-  return `${resourcePath}:${item.range.startLineNumber}:${item.range.startColumn}-${item.range.endLineNumber}:${item.range.endColumn}`;
+function formatFeedbackLocation(item: IAgentFeedback, workspaceRoots: readonly URI[]): string {
+    const containingRoot = workspaceRoots.find((root) => isEqualOrParent(item.resourceUri, root));
+    const workspaceRelativePath = containingRoot && relativePath(containingRoot, item.resourceUri);
+    const resourcePath =
+        workspaceRelativePath ||
+        (item.resourceUri.scheme === Schemas.file
+            ? item.resourceUri.fsPath.replaceAll('\\', '/')
+            : item.resourceUri.path);
+    return `${resourcePath}:${item.range.startLineNumber}:${item.range.startColumn}-${item.range.endLineNumber}:${item.range.endColumn}`;
 }
 
-function formatPromptLine(
-  text: string,
-  prefix: string,
-  continuationPrefix: string,
-): string {
-  return prefix + text.replace(/\r?\n/g, `\n${continuationPrefix}`);
+function formatPromptLine(text: string, prefix: string, continuationPrefix: string): string {
+    return prefix + text.replace(/\r?\n/g, `\n${continuationPrefix}`);
 }

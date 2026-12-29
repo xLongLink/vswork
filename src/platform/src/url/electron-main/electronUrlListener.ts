@@ -3,19 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
-import { app, Event as ElectronEvent } from "electron";
-import { disposableTimeout } from "@vswork/core/common/async.js";
-import { Event } from "@vswork/core/common/event.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { isWindows } from "@vswork/core/common/platform.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { IEnvironmentMainService } from "../../environment/electron-main/environmentMainService.js";
-import { ILogService } from "../../log/common/log.js";
-import { IProductService } from "../../product/common/productService.js";
-import { IURLService } from "../common/url.js";
-import { IProtocolUrl } from "./url.js";
-import { IWindowsMainService } from "../../windows/electron-main/windows.js";
+import { disposableTimeout } from '@vswork/core/common/async.js';
+import { handleAsync, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { app, Event as ElectronEvent } from 'electron';
+
+import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';
+import { ILogService } from '../../log/common/log.js';
+import { IProductService } from '../../product/common/productService.js';
+import { IWindowsMainService } from '../../windows/electron-main/windows.js';
+import { IURLService } from '../common/url.js';
+import { IProtocolUrl } from './url.js';
 
 /**
  * A listener for URLs that are opened from the OS and handled by VSCode.
@@ -28,142 +29,112 @@ import { IWindowsMainService } from "../../windows/electron-main/windows.js";
  *            (https://github.com/microsoft/vscode/pull/56727)
  */
 export class ElectronURLListener extends Disposable {
-  private uris: IProtocolUrl[] = [];
-  private retryCount = 0;
+    private uris: IProtocolUrl[] = [];
+    private retryCount = 0;
 
-  constructor(
-    initialProtocolUrls: IProtocolUrl[] | undefined,
-    private readonly urlService: IURLService,
-    windowsMainService: IWindowsMainService,
-    environmentMainService: IEnvironmentMainService,
-    productService: IProductService,
-    private readonly logService: ILogService,
-  ) {
-    super();
+    constructor(
+        initialProtocolUrls: IProtocolUrl[] | undefined,
+        private readonly urlService: IURLService,
+        windowsMainService: IWindowsMainService,
+        environmentMainService: IEnvironmentMainService,
+        productService: IProductService,
+        private readonly logService: ILogService
+    ) {
+        super();
 
-    if (initialProtocolUrls) {
-      logService.trace(
-        "ElectronURLListener initialUrisToHandle:",
-        initialProtocolUrls.map((url) => url.originalUrl),
-      );
+        if (initialProtocolUrls) {
+            logService.trace(
+                'ElectronURLListener initialUrisToHandle:',
+                initialProtocolUrls.map((url) => url.originalUrl)
+            );
 
-      // the initial set of URIs we need to handle once the window is ready
-      this.uris = initialProtocolUrls;
-    }
-
-    // Windows: install as protocol handler
-    // Skip in portable mode: the registered command wouldn't preserve
-    // portable mode settings, causing issues with OAuth flows.
-    if (isWindows && !environmentMainService.isPortable) {
-      const windowsParameters = environmentMainService.isBuilt
-        ? []
-        : [`"${environmentMainService.appRoot}"`];
-      windowsParameters.push("--open-url", "--");
-      app.setAsDefaultProtocolClient(
-        productService.urlProtocol,
-        process.execPath,
-        windowsParameters,
-      );
-    }
-
-    // macOS: listen to `open-url` events from here on to handle
-    const onOpenElectronUrl = Event.map(
-      Event.fromNodeEventEmitter(
-        app,
-        "open-url",
-        (event: ElectronEvent, url: string) => ({ event, url }),
-      ),
-      ({ event, url }) => {
-        event.preventDefault(); // always prevent default and return the url as string
-
-        return url;
-      },
-    );
-
-    this._register(
-      onOpenElectronUrl((url) => {
-        const uri = this.uriFromRawUrl(url);
-        if (!uri) {
-          return;
+            // the initial set of URIs we need to handle once the window is ready
+            this.uris = initialProtocolUrls;
         }
 
-        this.urlService
-          .open(uri, { originalUrl: url })
-          ?.catch(onUnexpectedError);
-      }),
-    );
+        // Windows: install as protocol handler
+        // Skip in portable mode: the registered command wouldn't preserve
+        // portable mode settings, causing issues with OAuth flows.
+        if (isWindows && !environmentMainService.isPortable) {
+            const windowsParameters = environmentMainService.isBuilt ? [] : [`"${environmentMainService.appRoot}"`];
+            windowsParameters.push('--open-url', '--');
+            app.setAsDefaultProtocolClient(productService.urlProtocol, process.execPath, windowsParameters);
+        }
 
-    // Send initial links to the window once it has loaded
-    const isWindowReady =
-      windowsMainService.getWindows().filter((window) => window.isReady)
-        .length > 0;
+        // macOS: listen to `open-url` events from here on to handle
+        const onOpenElectronUrl = Event.map(
+            Event.fromNodeEventEmitter(app, 'open-url', (event: ElectronEvent, url: string) => ({ event, url })),
+            ({ event, url }) => {
+                event.preventDefault(); // always prevent default and return the url as string
 
-    if (isWindowReady) {
-      logService.trace("ElectronURLListener: window is ready to handle URLs");
-
-      this.flush()?.catch(onUnexpectedError);
-    } else {
-      logService.trace(
-        "ElectronURLListener: waiting for window to be ready to handle URLs...",
-      );
-
-      this._register(
-        Event.once(windowsMainService.onDidSignalReadyWindow)(() =>
-          this.flush(),
-        ),
-      );
-    }
-  }
-
-  private uriFromRawUrl(url: string): URI | undefined {
-    try {
-      return URI.parse(url);
-    } catch (e) {
-      return undefined;
-    }
-  }
-
-  private async flush(): Promise<void> {
-    if (this.retryCount++ > 10) {
-      this.logService.trace(
-        "ElectronURLListener#flush(): giving up after 10 retries",
-      );
-
-      return;
-    }
-
-    this.logService.trace("ElectronURLListener#flush(): flushing URLs");
-
-    const uris: IProtocolUrl[] = [];
-
-    for (const obj of this.uris) {
-      const handled = await this.urlService.open(obj.uri, {
-        originalUrl: obj.originalUrl,
-      });
-      if (handled) {
-        this.logService.trace(
-          "ElectronURLListener#flush(): URL was handled",
-          obj.originalUrl,
-        );
-      } else {
-        this.logService.trace(
-          "ElectronURLListener#flush(): URL was not yet handled",
-          obj.originalUrl,
+                return url;
+            }
         );
 
-        uris.push(obj);
-      }
+        this._register(
+            onOpenElectronUrl((url) => {
+                const uri = this.uriFromRawUrl(url);
+                if (!uri) {
+                    return;
+                }
+
+                this.urlService.open(uri, { originalUrl: url })?.catch(onUnexpectedError);
+            })
+        );
+
+        // Send initial links to the window once it has loaded
+        const isWindowReady = windowsMainService.getWindows().filter((window) => window.isReady).length > 0;
+
+        if (isWindowReady) {
+            logService.trace('ElectronURLListener: window is ready to handle URLs');
+
+            this.flush()?.catch(onUnexpectedError);
+        } else {
+            logService.trace('ElectronURLListener: waiting for window to be ready to handle URLs...');
+
+            this._register(Event.once(windowsMainService.onDidSignalReadyWindow)(() => this.flush()));
+        }
     }
 
-    if (uris.length === 0) {
-      return;
+    private uriFromRawUrl(url: string): URI | undefined {
+        try {
+            return URI.parse(url);
+        } catch {
+            return undefined;
+        }
     }
 
-    this.uris = uris;
-    disposableTimeout(
-      handleAsync(() => this.flush()),
-      500,
-      this._store,
-    );
-  }
+    private async flush(): Promise<void> {
+        if (this.retryCount++ > 10) {
+            this.logService.trace('ElectronURLListener#flush(): giving up after 10 retries');
+
+            return;
+        }
+
+        this.logService.trace('ElectronURLListener#flush(): flushing URLs');
+
+        const uris: IProtocolUrl[] = [];
+
+        for (const obj of this.uris) {
+            const handled = await this.urlService.open(obj.uri, { originalUrl: obj.originalUrl });
+            if (handled) {
+                this.logService.trace('ElectronURLListener#flush(): URL was handled', obj.originalUrl);
+            } else {
+                this.logService.trace('ElectronURLListener#flush(): URL was not yet handled', obj.originalUrl);
+
+                uris.push(obj);
+            }
+        }
+
+        if (uris.length === 0) {
+            return;
+        }
+
+        this.uris = uris;
+        disposableTimeout(
+            handleAsync(() => this.flush()),
+            500,
+            this._store
+        );
+    }
 }

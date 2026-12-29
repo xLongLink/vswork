@@ -3,25 +3,24 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { writeFileSync } from "fs";
-import { tmpdir } from "os";
-import { randomPath } from "@vswork/core/common/extpath.js";
+import { writeFileSync } from 'fs';
+import { tmpdir } from 'os';
 
-export function createWaitMarkerFileSync(
-  verbose?: boolean,
-): string | undefined {
-  const randomWaitMarkerPath = randomPath(tmpdir());
+import { randomPath } from '@vswork/core/common/extpath.js';
 
-  try {
-    writeFileSync(randomWaitMarkerPath, ""); // use built-in fs to avoid dragging in more dependencies
-    if (verbose) {
-      console.log(`Marker file for --wait created: ${randomWaitMarkerPath}`);
+export function createWaitMarkerFileSync(verbose?: boolean): string | undefined {
+    const randomWaitMarkerPath = randomPath(tmpdir());
+
+    try {
+        writeFileSync(randomWaitMarkerPath, ''); // use built-in fs to avoid dragging in more dependencies
+        if (verbose) {
+            console.log(`Marker file for --wait created: ${randomWaitMarkerPath}`);
+        }
+        return randomWaitMarkerPath;
+    } catch (err) {
+        if (verbose) {
+            console.error(`Failed to create marker file for --wait: ${err}`);
+        }
+        return undefined;
     }
-    return randomWaitMarkerPath;
-  } catch (err) {
-    if (verbose) {
-      console.error(`Failed to create marker file for --wait: ${err}`);
-    }
-    return undefined;
-  }
 }

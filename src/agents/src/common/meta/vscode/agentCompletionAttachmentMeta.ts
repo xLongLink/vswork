@@ -4,10 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  MessageAttachmentKind,
-  type MessageResourceAttachment,
-  type SimpleMessageAttachment,
-} from "@vswork/platform/agentHost/common/state/protocol/state.js";
+    MessageAttachmentKind,
+    type MessageResourceAttachment,
+    type SimpleMessageAttachment
+} from '@vswork/platform/agentHost/common/state/protocol/state.js';
 
 /**
  * A client-side side effect a command completion carries. When present, the
@@ -21,13 +21,13 @@ import {
  * typed, with {@link ICommandCompletionAttachmentMeta.argumentHint} as ghost text).
  */
 export interface IAgentHostCompletionAction {
-  /**
-   * A partial agent-host session-config change to apply when the completion is
-   * accepted, keyed by well-known session-config property (e.g. `autoApprove`,
-   * `mode`) to the string-enum value. Applied via the active session's provider
-   * so the corresponding picker updates reactively.
-   */
-  readonly applyConfig?: Readonly<Record<string, string>>;
+    /**
+     * A partial agent-host session-config change to apply when the completion is
+     * accepted, keyed by well-known session-config property (e.g. `autoApprove`,
+     * `mode`) to the string-enum value. Applied via the active session's provider
+     * so the corresponding picker updates reactively.
+     */
+    readonly applyConfig?: Readonly<Record<string, string>>;
 }
 
 /**
@@ -35,60 +35,52 @@ export interface IAgentHostCompletionAction {
  * command.
  */
 export interface ICommandCompletionAttachmentMeta {
-  /** The slash command name (without the leading `/`). */
-  readonly command: string;
-  /** Whether this text-dispatched command originated from a runtime skill. */
-  readonly isSkill?: true;
-  /** Optional human-readable description of the command. */
-  readonly description?: string;
-  /**
-   * Optional hint describing the argument the command expects. Rendered as
-   * inline placeholder (ghost text) after an accepted command completion.
-   */
-  readonly argumentHint?: string;
-  /** Whether accepting the completion should immediately request the next completion level. */
-  readonly retriggerSuggestions?: true;
-  /** Whether accepting the completion should immediately submit the completed command. */
-  readonly submitOnAccept?: true;
-  /**
-   * Optional client-side action to run when the completion is accepted (e.g. a
-   * permission/mode session-config toggle). See {@link IAgentHostCompletionAction}.
-   */
-  readonly action?: IAgentHostCompletionAction;
+    /** The slash command name (without the leading `/`). */
+    readonly command: string;
+    /** Whether this text-dispatched command originated from a runtime skill. */
+    readonly isSkill?: true;
+    /** Optional human-readable description of the command. */
+    readonly description?: string;
+    /**
+     * Optional hint describing the argument the command expects. Rendered as
+     * inline placeholder (ghost text) after an accepted command completion.
+     */
+    readonly argumentHint?: string;
+    /** Whether accepting the completion should immediately request the next completion level. */
+    readonly retriggerSuggestions?: true;
+    /** Whether accepting the completion should immediately submit the completed command. */
+    readonly submitOnAccept?: true;
+    /**
+     * Optional client-side action to run when the completion is accepted (e.g. a
+     * permission/mode session-config toggle). See {@link IAgentHostCompletionAction}.
+     */
+    readonly action?: IAgentHostCompletionAction;
 }
 
-export type CompletionAttachmentMeta = {
-  readonly kind: "command";
-} & ICommandCompletionAttachmentMeta;
+export type CompletionAttachmentMeta = { readonly kind: 'command' } & ICommandCompletionAttachmentMeta;
 
 /** Reads command completion metadata. Resource skills use standard attachment fields instead. */
 export function readCompletionAttachmentMeta(
-  attachment: SimpleMessageAttachment,
+    attachment: SimpleMessageAttachment
 ): CompletionAttachmentMeta | undefined {
-  const meta = attachment._meta;
-  if (!meta || typeof meta !== "object" || Array.isArray(meta)) {
+    const meta = attachment._meta;
+    if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
+        return undefined;
+    }
+    if (typeof meta.command === 'string') {
+        const action = readCompletionActionMeta(meta.action);
+        return {
+            kind: 'command',
+            command: meta.command,
+            ...(meta.isSkill === true ? { isSkill: true } : {}),
+            ...(typeof meta.description === 'string' ? { description: meta.description } : {}),
+            ...(typeof meta.argumentHint === 'string' ? { argumentHint: meta.argumentHint } : {}),
+            ...(meta.retriggerSuggestions === true ? { retriggerSuggestions: true } : {}),
+            ...(meta.submitOnAccept === true ? { submitOnAccept: true } : {}),
+            ...(action ? { action } : {})
+        };
+    }
     return undefined;
-  }
-  if (typeof meta.command === "string") {
-    const action = readCompletionActionMeta(meta.action);
-    return {
-      kind: "command",
-      command: meta.command,
-      ...(meta.isSkill === true ? { isSkill: true } : {}),
-      ...(typeof meta.description === "string"
-        ? { description: meta.description }
-        : {}),
-      ...(typeof meta.argumentHint === "string"
-        ? { argumentHint: meta.argumentHint }
-        : {}),
-      ...(meta.retriggerSuggestions === true
-        ? { retriggerSuggestions: true }
-        : {}),
-      ...(meta.submitOnAccept === true ? { submitOnAccept: true } : {}),
-      ...(action ? { action } : {}),
-    };
-  }
-  return undefined;
 }
 
 /**
@@ -96,31 +88,24 @@ export function readCompletionAttachmentMeta(
  * older VS Code host compatibility boundaries. New skills use Resource fields.
  */
 export function restoreLegacySkillAttachment(
-  attachment: SimpleMessageAttachment,
+    attachment: SimpleMessageAttachment
 ): MessageResourceAttachment | undefined {
-  if (
-    attachment.displayKind !== "skill" ||
-    typeof attachment._meta?.uri !== "string"
-  ) {
-    return undefined;
-  }
-  return {
-    type: MessageAttachmentKind.Resource,
-    uri: attachment._meta.uri,
-    label: attachment.label,
-    displayKind: "skill",
-    ...(attachment.range ? { range: attachment.range } : {}),
-    ...(attachment._meta ? { _meta: attachment._meta } : {}),
-  };
+    if (attachment.displayKind !== 'skill' || typeof attachment._meta?.uri !== 'string') {
+        return undefined;
+    }
+    return {
+        type: MessageAttachmentKind.Resource,
+        uri: attachment._meta.uri,
+        label: attachment.label,
+        displayKind: 'skill',
+        ...(attachment.range ? { range: attachment.range } : {}),
+        ...(attachment._meta ? { _meta: attachment._meta } : {})
+    };
 }
 
 /** Reads optional presentation text without using metadata to determine attachment identity. */
-export function getCompletionDescription(attachment: {
-  readonly _meta?: Record<string, unknown>;
-}): string | undefined {
-  return typeof attachment._meta?.description === "string"
-    ? attachment._meta.description
-    : undefined;
+export function getCompletionDescription(attachment: { readonly _meta?: Record<string, unknown> }): string | undefined {
+    return typeof attachment._meta?.description === 'string' ? attachment._meta.description : undefined;
 }
 
 /**
@@ -129,30 +114,28 @@ export function getCompletionDescription(attachment: {
  * `_meta` through this so producers stay in lock-step with
  * {@link readCompletionAttachmentMeta}.
  */
-export function toCommandCompletionAttachmentMeta(
-  meta: ICommandCompletionAttachmentMeta,
-): Record<string, unknown> {
-  const result: Record<string, unknown> = { command: meta.command };
-  if (meta.isSkill === true) {
-    result.isSkill = true;
-  }
-  if (meta.description !== undefined) {
-    result.description = meta.description;
-  }
-  if (meta.argumentHint !== undefined) {
-    result.argumentHint = meta.argumentHint;
-  }
-  if (meta.retriggerSuggestions === true) {
-    result.retriggerSuggestions = true;
-  }
-  if (meta.submitOnAccept === true) {
-    result.submitOnAccept = true;
-  }
-  const action = toCompletionActionMeta(meta.action);
-  if (action !== undefined) {
-    result.action = action;
-  }
-  return result;
+export function toCommandCompletionAttachmentMeta(meta: ICommandCompletionAttachmentMeta): Record<string, unknown> {
+    const result: Record<string, unknown> = { command: meta.command };
+    if (meta.isSkill === true) {
+        result.isSkill = true;
+    }
+    if (meta.description !== undefined) {
+        result.description = meta.description;
+    }
+    if (meta.argumentHint !== undefined) {
+        result.argumentHint = meta.argumentHint;
+    }
+    if (meta.retriggerSuggestions === true) {
+        result.retriggerSuggestions = true;
+    }
+    if (meta.submitOnAccept === true) {
+        result.submitOnAccept = true;
+    }
+    const action = toCompletionActionMeta(meta.action);
+    if (action !== undefined) {
+        result.action = action;
+    }
+    return result;
 }
 
 /**
@@ -161,13 +144,11 @@ export function toCommandCompletionAttachmentMeta(
  * seam consumers use to obtain the action, mirroring {@link getCommandArgumentHint}.
  * Returns `undefined` when absent or malformed; wrong-typed sub-fields are dropped.
  */
-export function getCompletionAction(
-  meta: Record<string, unknown> | undefined,
-): IAgentHostCompletionAction | undefined {
-  if (!meta || typeof meta !== "object" || Array.isArray(meta)) {
-    return undefined;
-  }
-  return readCompletionActionMeta(meta.action);
+export function getCompletionAction(meta: Record<string, unknown> | undefined): IAgentHostCompletionAction | undefined {
+    if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
+        return undefined;
+    }
+    return readCompletionActionMeta(meta.action);
 }
 
 /**
@@ -175,33 +156,25 @@ export function getCompletionAction(
  * object with a string-map `applyConfig`; returns `undefined` when no valid
  * `applyConfig` is present.
  */
-function readCompletionActionMeta(
-  value: unknown,
-): IAgentHostCompletionAction | undefined {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return undefined;
-  }
-  const raw = value as Record<string, unknown>;
-  let applyConfig: Record<string, string> | undefined;
-  const rawApplyConfig = raw.applyConfig;
-  if (
-    rawApplyConfig &&
-    typeof rawApplyConfig === "object" &&
-    !Array.isArray(rawApplyConfig)
-  ) {
-    for (const [key, entry] of Object.entries(
-      rawApplyConfig as Record<string, unknown>,
-    )) {
-      if (typeof entry === "string") {
-        applyConfig ??= {};
-        applyConfig[key] = entry;
-      }
+function readCompletionActionMeta(value: unknown): IAgentHostCompletionAction | undefined {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return undefined;
     }
-  }
-  if (applyConfig === undefined) {
-    return undefined;
-  }
-  return { applyConfig };
+    const raw = value as Record<string, unknown>;
+    let applyConfig: Record<string, string> | undefined;
+    const rawApplyConfig = raw.applyConfig;
+    if (rawApplyConfig && typeof rawApplyConfig === 'object' && !Array.isArray(rawApplyConfig)) {
+        for (const [key, entry] of Object.entries(rawApplyConfig as Record<string, unknown>)) {
+            if (typeof entry === 'string') {
+                applyConfig ??= {};
+                applyConfig[key] = entry;
+            }
+        }
+    }
+    if (applyConfig === undefined) {
+        return undefined;
+    }
+    return { applyConfig };
 }
 
 /**
@@ -209,13 +182,11 @@ function readCompletionActionMeta(
  * `_meta` bag, dropping empty entries. Returns `undefined` when the action
  * carries nothing meaningful.
  */
-function toCompletionActionMeta(
-  action: IAgentHostCompletionAction | undefined,
-): Record<string, unknown> | undefined {
-  if (!action?.applyConfig || Object.keys(action.applyConfig).length === 0) {
-    return undefined;
-  }
-  return { applyConfig: { ...action.applyConfig } };
+function toCompletionActionMeta(action: IAgentHostCompletionAction | undefined): Record<string, unknown> | undefined {
+    if (!action?.applyConfig || Object.keys(action.applyConfig).length === 0) {
+        return undefined;
+    }
+    return { applyConfig: { ...action.applyConfig } };
 }
 
 /**
@@ -225,11 +196,9 @@ function toCompletionActionMeta(
  * attachment field only needs to change this reader. Returns `undefined` when
  * absent or wrong-typed.
  */
-export function getCommandArgumentHint(
-  meta: Record<string, unknown> | undefined,
-): string | undefined {
-  if (!meta || typeof meta !== "object" || Array.isArray(meta)) {
-    return undefined;
-  }
-  return typeof meta.argumentHint === "string" ? meta.argumentHint : undefined;
+export function getCommandArgumentHint(meta: Record<string, unknown> | undefined): string | undefined {
+    if (!meta || typeof meta !== 'object' || Array.isArray(meta)) {
+        return undefined;
+    }
+    return typeof meta.argumentHint === 'string' ? meta.argumentHint : undefined;
 }

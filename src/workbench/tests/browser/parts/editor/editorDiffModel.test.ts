@@ -3,114 +3,94 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { TextDiffEditorModel } from "../../../../src/common/editor/textDiffEditorModel.js";
-import { DiffEditorInput } from "../../../../src/common/editor/diffEditorInput.js";
-import { TextResourceEditorInput } from "../../../../src/common/editor/textResourceEditorInput.js";
-import { URI } from "@vswork/core/common/uri.js";
-import {
-  workbenchInstantiationService,
-  TestServiceAccessor,
-} from "../../workbenchTestServices.js";
-import { ITextModel } from "@vswork/editor/common/model.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import assert from 'assert';
 
-suite("TextDiffEditorModel", () => {
-  const disposables = new DisposableStore();
-  let instantiationService: IInstantiationService;
-  let accessor: TestServiceAccessor;
+import { asPromise } from '@vswork/core/common/async.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
-  setup(() => {
-    instantiationService = workbenchInstantiationService(
-      undefined,
-      disposables,
-    );
-    accessor = instantiationService.createInstance(TestServiceAccessor);
-  });
+import { DiffEditorInput } from '../../../../src/common/editor/diffEditorInput.js';
+import { TextDiffEditorModel } from '../../../../src/common/editor/textDiffEditorModel.js';
+import { TextResourceEditorInput } from '../../../../src/common/editor/textResourceEditorInput.js';
+import { TestServiceAccessor, workbenchInstantiationService } from '../../workbenchTestServices.js';
 
-  teardown(() => {
-    disposables.clear();
-  });
+suite('TextDiffEditorModel', () => {
+    const disposables = new DisposableStore();
+    let instantiationService: IInstantiationService;
+    let accessor: TestServiceAccessor;
 
-  test("basics", async () => {
-    disposables.add(
-      accessor.textModelResolverService.registerTextModelContentProvider(
-        "test",
-        {
-          provideTextContent: async function (
-            resource: URI,
-          ): Promise<ITextModel | null> {
-            if (resource.scheme === "test") {
-              const modelContent = "Hello Test";
-              const languageSelection =
-                accessor.languageService.createById("json");
+    setup(() => {
+        instantiationService = workbenchInstantiationService(undefined, disposables);
+        accessor = instantiationService.createInstance(TestServiceAccessor);
+    });
 
-              return disposables.add(
-                accessor.modelService.createModel(
-                  modelContent,
-                  languageSelection,
-                  resource,
-                ),
-              );
-            }
+    teardown(() => {
+        disposables.clear();
+    });
 
-            return null;
-          },
-        },
-      ),
-    );
+    test('basics', async () => {
+        disposables.add(
+            accessor.textModelResolverService.registerTextModelContentProvider('test', {
+                provideTextContent: function (resource: URI): Promise<ITextModel | null> {
+                    return asPromise(() => {
+                        if (resource.scheme === 'test') {
+                            const modelContent = 'Hello Test';
+                            const languageSelection = accessor.languageService.createById('json');
 
-    const input = disposables.add(
-      instantiationService.createInstance(
-        TextResourceEditorInput,
-        URI.from({ scheme: "test", authority: null!, path: "thePath" }),
-        "name",
-        "description",
-        undefined,
-        undefined,
-      ),
-    );
-    const otherInput = disposables.add(
-      instantiationService.createInstance(
-        TextResourceEditorInput,
-        URI.from({ scheme: "test", authority: null!, path: "thePath" }),
-        "name2",
-        "description",
-        undefined,
-        undefined,
-      ),
-    );
-    const diffInput = disposables.add(
-      instantiationService.createInstance(
-        DiffEditorInput,
-        "name",
-        "description",
-        input,
-        otherInput,
-        undefined,
-      ),
-    );
+                            return disposables.add(
+                                accessor.modelService.createModel(modelContent, languageSelection, resource)
+                            );
+                        }
 
-    let model = disposables.add(
-      (await diffInput.resolve()) as TextDiffEditorModel,
-    );
+                        return null;
+                    });
+                }
+            })
+        );
 
-    assert(model);
-    assert(model instanceof TextDiffEditorModel);
+        const input = disposables.add(
+            instantiationService.createInstance(
+                TextResourceEditorInput,
+                URI.from({ scheme: 'test', authority: null!, path: 'thePath' }),
+                'name',
+                'description',
+                undefined,
+                undefined
+            )
+        );
+        const otherInput = disposables.add(
+            instantiationService.createInstance(
+                TextResourceEditorInput,
+                URI.from({ scheme: 'test', authority: null!, path: 'thePath' }),
+                'name2',
+                'description',
+                undefined,
+                undefined
+            )
+        );
+        const diffInput = disposables.add(
+            instantiationService.createInstance(DiffEditorInput, 'name', 'description', input, otherInput, undefined)
+        );
 
-    const diffEditorModel = model.textDiffEditorModel!;
-    assert(diffEditorModel.original);
-    assert(diffEditorModel.modified);
+        let model = disposables.add((await diffInput.resolve()) as TextDiffEditorModel);
 
-    model = disposables.add((await diffInput.resolve()) as TextDiffEditorModel);
-    assert(model.isResolved());
+        assert(model);
+        assert(model instanceof TextDiffEditorModel);
 
-    assert(diffEditorModel !== model.textDiffEditorModel);
-    diffInput.dispose();
-    assert(!model.textDiffEditorModel);
-  });
+        const diffEditorModel = model.textDiffEditorModel!;
+        assert(diffEditorModel.original);
+        assert(diffEditorModel.modified);
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+        model = disposables.add((await diffInput.resolve()) as TextDiffEditorModel);
+        assert(model.isResolved());
+
+        assert(diffEditorModel !== model.textDiffEditorModel);
+        diffInput.dispose();
+        assert(!model.textDiffEditorModel);
+    });
+
+    ensureNoDisposablesAreLeakedInTestSuite();
 });

@@ -3,79 +3,76 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable, ITransaction } from "../observable.js";
-import { observableValueOpts } from "./observables/observableValueOpts.js";
+import { IObservable, ITransaction } from '../observable.js';
+import { observableValueOpts } from './observables/observableValueOpts.js';
 
 export class ObservableMap<K, V> implements Map<K, V> {
-  private readonly _data = new Map<K, V>();
+    private readonly _data = new Map<K, V>();
 
-  private readonly _obs = observableValueOpts({ equalsFn: () => false }, this);
+    private readonly _obs = observableValueOpts({ equalsFn: () => false }, this);
 
-  readonly observable: IObservable<Map<K, V>> = this._obs;
+    readonly observable: IObservable<Map<K, V>> = this._obs;
 
-  get size(): number {
-    return this._data.size;
-  }
-
-  has(key: K): boolean {
-    return this._data.has(key);
-  }
-
-  get(key: K): V | undefined {
-    return this._data.get(key);
-  }
-
-  set(key: K, value: V, tx?: ITransaction): this {
-    const hadKey = this._data.has(key);
-    const oldValue = this._data.get(key);
-    if (!hadKey || oldValue !== value) {
-      this._data.set(key, value);
-      this._obs.set(this, tx);
+    get size(): number {
+        return this._data.size;
     }
-    return this;
-  }
 
-  delete(key: K, tx?: ITransaction): boolean {
-    const result = this._data.delete(key);
-    if (result) {
-      this._obs.set(this, tx);
+    has(key: K): boolean {
+        return this._data.has(key);
     }
-    return result;
-  }
 
-  clear(tx?: ITransaction): void {
-    if (this._data.size > 0) {
-      this._data.clear();
-      this._obs.set(this, tx);
+    get(key: K): V | undefined {
+        return this._data.get(key);
     }
-  }
 
-  forEach(
-    callbackfn: (value: V, key: K, map: Map<K, V>) => void,
-    thisArg?: unknown,
-  ): void {
-    this._data.forEach((value, key, _map) => {
-      callbackfn.call(thisArg, value, key, this);
-    });
-  }
+    set(key: K, value: V, tx?: ITransaction): this {
+        const hadKey = this._data.has(key);
+        const oldValue = this._data.get(key);
+        if (!hadKey || oldValue !== value) {
+            this._data.set(key, value);
+            this._obs.set(this, tx);
+        }
+        return this;
+    }
 
-  *entries(): MapIterator<[K, V]> {
-    yield* this._data.entries();
-  }
+    delete(key: K, tx?: ITransaction): boolean {
+        const result = this._data.delete(key);
+        if (result) {
+            this._obs.set(this, tx);
+        }
+        return result;
+    }
 
-  *keys(): MapIterator<K> {
-    yield* this._data.keys();
-  }
+    clear(tx?: ITransaction): void {
+        if (this._data.size > 0) {
+            this._data.clear();
+            this._obs.set(this, tx);
+        }
+    }
 
-  *values(): MapIterator<V> {
-    yield* this._data.values();
-  }
+    forEach(callbackfn: (value: V, key: K, map: Map<K, V>) => void, thisArg?: unknown): void {
+        this._data.forEach((value, key, _map) => {
+            callbackfn.call(thisArg, value, key, this);
+        });
+    }
 
-  [Symbol.iterator](): MapIterator<[K, V]> {
-    return this.entries();
-  }
+    *entries(): MapIterator<[K, V]> {
+        yield* this._data.entries();
+    }
 
-  get [Symbol.toStringTag](): string {
-    return "ObservableMap";
-  }
+    *keys(): MapIterator<K> {
+        yield* this._data.keys();
+    }
+
+    *values(): MapIterator<V> {
+        yield* this._data.values();
+    }
+
+    [Symbol.iterator](): MapIterator<[K, V]> {
+        return this.entries();
+    }
+
+    get [Symbol.toStringTag](): string {
+        return 'ObservableMap';
+    }
 }

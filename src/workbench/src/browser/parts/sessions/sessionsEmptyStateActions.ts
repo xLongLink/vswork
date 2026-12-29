@@ -3,68 +3,54 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import "./media/sessionsEmptyState.css";
-import { ActionsOrientation } from "@vswork/core/browser/ui/actionbar/actionbar.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
+import './media/sessionsEmptyState.css';
+import { ActionsOrientation } from '@vswork/core/browser/ui/actionbar/actionbar.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
-  HiddenItemStrategy,
-  IMenuWorkbenchToolBarOptions,
-  MenuWorkbenchToolBar,
-} from "@vswork/platform/actions/browser/toolbar.js";
-import { MenuId } from "@vswork/platform/actions/common/actions.js";
-import { IContextKeyService } from "@vswork/platform/contextkey/common/contextkey.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { ServiceCollection } from "@vswork/platform/instantiation/common/serviceCollection.js";
-import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
-import { SessionsWatermarkActionViewItem } from "./emptyEditorGroupAddTab.js";
+    HiddenItemStrategy,
+    IMenuWorkbenchToolBarOptions,
+    MenuWorkbenchToolBar
+} from '@vswork/platform/actions/browser/toolbar.js';
+import { MenuId } from '@vswork/platform/actions/common/actions.js';
+import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
+import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
+
+import { SessionsWatermarkActionViewItem } from './emptyEditorGroupAddTab.js';
 
 export class SessionsEmptyStateActions extends Disposable {
-  private readonly toolbar: MenuWorkbenchToolBar;
+    private readonly toolbar: MenuWorkbenchToolBar;
 
-  constructor(
-    container: HTMLElement,
-    menuId: MenuId,
-    options: IMenuWorkbenchToolBarOptions,
-    @IContextKeyService contextKeyService: IContextKeyService,
-    @IInstantiationService instantiationService: IInstantiationService,
-    @IKeybindingService keybindingService: IKeybindingService,
-  ) {
-    super();
-    container.classList.add("sessions-watermark-actions");
-    const scopedContextKeyService = this._register(
-      contextKeyService.createScoped(container),
-    );
-    const scopedInstantiationService = this._register(
-      instantiationService.createChild(
-        new ServiceCollection([IContextKeyService, scopedContextKeyService]),
-      ),
-    );
-    this.toolbar = this._register(
-      scopedInstantiationService.createInstance(
-        MenuWorkbenchToolBar,
-        container,
-        menuId,
-        {
-          ...options,
-          orientation: ActionsOrientation.VERTICAL,
-          hiddenItemStrategy: HiddenItemStrategy.NoHide,
-          toolbarOptions: { primaryGroup: (group) => group === "navigation" },
-          actionViewItemProvider: (action) =>
-            scopedInstantiationService.createInstance(
-              SessionsWatermarkActionViewItem,
-              action,
-              (commandId) =>
-                keybindingService.lookupKeybinding(
-                  commandId,
-                  scopedContextKeyService,
-                ),
-            ),
-        },
-      ),
-    );
-  }
+    constructor(
+        container: HTMLElement,
+        menuId: MenuId,
+        options: IMenuWorkbenchToolBarOptions,
+        @IContextKeyService contextKeyService: IContextKeyService,
+        @IInstantiationService instantiationService: IInstantiationService,
+        @IKeybindingService keybindingService: IKeybindingService
+    ) {
+        super();
+        container.classList.add('sessions-watermark-actions');
+        const scopedContextKeyService = this._register(contextKeyService.createScoped(container));
+        const scopedInstantiationService = this._register(
+            instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]))
+        );
+        this.toolbar = this._register(
+            scopedInstantiationService.createInstance(MenuWorkbenchToolBar, container, menuId, {
+                ...options,
+                orientation: ActionsOrientation.VERTICAL,
+                hiddenItemStrategy: HiddenItemStrategy.NoHide,
+                toolbarOptions: { primaryGroup: (group) => group === 'navigation' },
+                actionViewItemProvider: (action) =>
+                    scopedInstantiationService.createInstance(SessionsWatermarkActionViewItem, action, (commandId) =>
+                        keybindingService.lookupKeybinding(commandId, scopedContextKeyService)
+                    )
+            })
+        );
+    }
 
-  focus(): void {
-    this.toolbar.focus();
-  }
+    focus(): void {
+        this.toolbar.focus();
+    }
 }

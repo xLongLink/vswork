@@ -3,99 +3,88 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { SequencerByKey } from "@vswork/core/common/async.js";
-import { IEncryptionService } from "@vswork/platform/encryption/common/encryptionService.js";
+import { SequencerByKey } from '@vswork/core/common/async.js';
+import { IEncryptionService } from '@vswork/platform/encryption/common/encryptionService.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
 import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import {
-  ISecretStorageProvider,
-  ISecretStorageService,
-  BaseSecretStorageService,
-} from "@vswork/platform/secrets/common/secrets.js";
-import { IStorageService } from "@vswork/platform/storage/common/storage.js";
-import { IBrowserWorkbenchEnvironmentService } from "../../environment/browser/environmentService.js";
+    BaseSecretStorageService,
+    ISecretStorageProvider,
+    ISecretStorageService
+} from '@vswork/platform/secrets/common/secrets.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
+
+import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 
 export class BrowserSecretStorageService extends BaseSecretStorageService {
-  private readonly _secretStorageProvider: ISecretStorageProvider | undefined;
-  private readonly _embedderSequencer: SequencerByKey<string> | undefined;
+    private readonly _secretStorageProvider: ISecretStorageProvider | undefined;
+    private readonly _embedderSequencer: SequencerByKey<string> | undefined;
 
-  constructor(
-    @IStorageService storageService: IStorageService,
-    @IEncryptionService encryptionService: IEncryptionService,
-    @IBrowserWorkbenchEnvironmentService
-    environmentService: IBrowserWorkbenchEnvironmentService,
-    @ILogService logService: ILogService,
-  ) {
-    // We don't have encryption in the browser so instead we use the
-    // in-memory base class implementation instead.
-    super(true, storageService, encryptionService, logService);
+    constructor(
+        @IStorageService storageService: IStorageService,
+        @IEncryptionService encryptionService: IEncryptionService,
+        @IBrowserWorkbenchEnvironmentService
+        environmentService: IBrowserWorkbenchEnvironmentService,
+        @ILogService logService: ILogService
+    ) {
+        // We don't have encryption in the browser so instead we use the
+        // in-memory base class implementation instead.
+        super(true, storageService, encryptionService, logService);
 
-    if (environmentService.options?.secretStorageProvider) {
-      this._secretStorageProvider =
-        environmentService.options.secretStorageProvider;
-      this._embedderSequencer = new SequencerByKey<string>();
-    }
-  }
-
-  override get(key: string): Promise<string | undefined> {
-    if (this._secretStorageProvider) {
-      return this._embedderSequencer!.queue(key, () =>
-        this._secretStorageProvider!.get(key),
-      );
+        if (environmentService.options?.secretStorageProvider) {
+            this._secretStorageProvider = environmentService.options.secretStorageProvider;
+            this._embedderSequencer = new SequencerByKey<string>();
+        }
     }
 
-    return super.get(key);
-  }
+    override get(key: string): Promise<string | undefined> {
+        if (this._secretStorageProvider) {
+            return this._embedderSequencer!.queue(key, () => this._secretStorageProvider!.get(key));
+        }
 
-  override set(key: string, value: string): Promise<void> {
-    if (this._secretStorageProvider) {
-      return this._embedderSequencer!.queue(key, async () => {
-        await this._secretStorageProvider!.set(key, value);
-        this.onDidChangeSecretEmitter.fire(key);
-      });
+        return super.get(key);
     }
 
-    return super.set(key, value);
-  }
+    override set(key: string, value: string): Promise<void> {
+        if (this._secretStorageProvider) {
+            return this._embedderSequencer!.queue(key, async () => {
+                await this._secretStorageProvider!.set(key, value);
+                this.onDidChangeSecretEmitter.fire(key);
+            });
+        }
 
-  override delete(key: string): Promise<void> {
-    if (this._secretStorageProvider) {
-      return this._embedderSequencer!.queue(key, async () => {
-        await this._secretStorageProvider!.delete(key);
-        this.onDidChangeSecretEmitter.fire(key);
-      });
+        return super.set(key, value);
     }
 
-    return super.delete(key);
-  }
+    override delete(key: string): Promise<void> {
+        if (this._secretStorageProvider) {
+            return this._embedderSequencer!.queue(key, async () => {
+                await this._secretStorageProvider!.delete(key);
+                this.onDidChangeSecretEmitter.fire(key);
+            });
+        }
 
-  override get type() {
-    if (this._secretStorageProvider) {
-      return this._secretStorageProvider.type;
+        return super.delete(key);
     }
 
-    return super.type;
-  }
+    override get type() {
+        if (this._secretStorageProvider) {
+            return this._secretStorageProvider.type;
+        }
 
-  override keys(): Promise<string[]> {
-    if (this._secretStorageProvider) {
-      if (!this._secretStorageProvider.keys) {
-        throw new Error(
-          "Secret storage provider does not support keys() method",
-        );
-      }
-      return this._secretStorageProvider.keys();
+        return super.type;
     }
 
-    return super.keys();
-  }
+    override keys(): Promise<string[]> {
+        if (this._secretStorageProvider) {
+            if (!this._secretStorageProvider.keys) {
+                throw new Error('Secret storage provider does not support keys() method');
+            }
+            return this._secretStorageProvider.keys();
+        }
+
+        return super.keys();
+    }
 }
 
-registerSingleton(
-  ISecretStorageService,
-  BrowserSecretStorageService,
-  InstantiationType.Delayed,
-);
+registerSingleton(ISecretStorageService, BrowserSecretStorageService, InstantiationType.Delayed);

@@ -236,8 +236,8 @@
   },
   "scripts": {
     "vscode:prepublish": "bun run compile",
-    "compile": "bun run --cwd ../../.. task compile-extension:github",
-    "watch": "bun run --cwd ../../.. task watch-extension:github"
+    "compile": "bun run --cwd .. build github",
+    "watch": "bun run --cwd .. dev github"
   },
   "dependencies": {
     "@vscode/extension-telemetry": "^1.0.0"

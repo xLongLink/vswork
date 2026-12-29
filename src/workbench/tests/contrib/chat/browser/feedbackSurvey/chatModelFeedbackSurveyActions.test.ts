@@ -3,49 +3,49 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { IAction } from "@vswork/core/common/actions.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import assert from 'assert';
+
+import { IAction } from '@vswork/core/common/actions.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+
 import {
-  ChatModelFeedbackSurveyActionId,
-  focusChatModelFeedbackSurveyAction,
-  IFeedbackSurveyToolBar,
-} from "../../../../../src/contrib/chat/browser/actions/chatModelFeedbackSurveyActions.js";
+    ChatModelFeedbackSurveyActionId,
+    focusChatModelFeedbackSurveyAction,
+    IFeedbackSurveyToolBar
+} from '../../../../../src/contrib/chat/browser/actions/chatModelFeedbackSurveyActions.js';
 
-suite("ChatModelFeedbackSurveyActions", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('ChatModelFeedbackSurveyActions', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  function createToolBar(
-    actionIds: readonly string[],
-  ): IFeedbackSurveyToolBar & { focused: number | undefined } {
-    return {
-      focused: undefined,
-      getItemsLength: () => actionIds.length,
-      getItemAction: (index: number) => ({ id: actionIds[index] }) as IAction,
-      focus(index?: number) {
-        this.focused = index;
-      },
-    };
-  }
+    function createToolBar(actionIds: readonly string[]): IFeedbackSurveyToolBar & { focused: number | undefined } {
+        return {
+            focused: undefined,
+            getItemsLength: () => actionIds.length,
+            getItemAction: (index: number) => ({ id: actionIds[index] }) as IAction,
+            focus(index?: number) {
+                this.focused = index;
+            }
+        };
+    }
 
-  test("focuses the feedback control rather than whichever action comes first", () => {
-    // The copy action sits before the survey control in the response footer.
-    const toolbar = createToolBar([
-      "workbench.action.chat.copyItem",
-      ChatModelFeedbackSurveyActionId,
-      "workbench.action.chat.reportIssueForBug",
-    ]);
+    test('focuses the feedback control rather than whichever action comes first', () => {
+        // The copy action sits before the survey control in the response footer.
+        const toolbar = createToolBar([
+            'workbench.action.chat.copyItem',
+            ChatModelFeedbackSurveyActionId,
+            'workbench.action.chat.reportIssueForBug'
+        ]);
 
-    focusChatModelFeedbackSurveyAction(toolbar);
+        focusChatModelFeedbackSurveyAction(toolbar);
 
-    assert.strictEqual(toolbar.focused, 1);
-  });
+        assert.strictEqual(toolbar.focused, 1);
+    });
 
-  test("falls back to the toolbar when the control is not shown", () => {
-    const toolbar = createToolBar(["workbench.action.chat.copyItem"]);
+    test('falls back to the toolbar when the control is not shown', () => {
+        const toolbar = createToolBar(['workbench.action.chat.copyItem']);
 
-    focusChatModelFeedbackSurveyAction(toolbar);
+        focusChatModelFeedbackSurveyAction(toolbar);
 
-    assert.strictEqual(toolbar.focused, undefined);
-  });
+        assert.strictEqual(toolbar.focused, undefined);
+    });
 });

@@ -1,7 +1,5 @@
 /* SPDX-License-Identifier: MIT */
 
-import { bundle, runProject } from "@vswork/build";
+import { bundle, runProject } from '@vswork/build';
 
-await runProject(import.meta.dirname, {
-  bundle: (args) => bundle("mobile", args),
-});
+await runProject(import.meta.dirname, { bundle: (args) => bundle('mobile', args) });

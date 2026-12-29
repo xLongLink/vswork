@@ -3,37 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
-import {
-  Disposable,
-  DisposableMap,
-  toDisposable,
-} from "@vswork/core/common/lifecycle.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ITextModel } from "@vswork/editor/common/model.js";
-import { IModelService } from "@vswork/editor/common/services/model.js";
-import { isUserEdit } from "@vswork/editor/common/textModelEditSource.js";
-import { IModelContentChangedEvent } from "@vswork/editor/common/textModelEvents.js";
-import { ISession } from "@vswork/workbench/services/sessions/common/session.js";
+import { RunOnceScheduler } from '@vswork/core/common/async.js';
+import { Disposable, DisposableMap, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
+import { IModelService } from '@vswork/editor/common/services/model.js';
+import { isUserEdit } from '@vswork/editor/common/textModelEditSource.js';
+import { IModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
+import { ISession } from '@vswork/workbench/services/sessions/common/session.js';
 
 /** Characters the user typed into one resource while `session` was active. */
 export interface ITypedCharactersEntry {
-  /**
-   * The session that was active while the characters were typed, captured at
-   * that moment so attribution does not depend on which session is active
-   * when the buffered batch is eventually reported.
-   */
-  readonly session: ISession;
-  readonly resource: URI;
-  readonly characters: number;
+    /**
+     * The session that was active while the characters were typed, captured at
+     * that moment so attribution does not depend on which session is active
+     * when the buffered batch is eventually reported.
+     */
+    readonly session: ISession;
+    readonly resource: URI;
+    readonly characters: number;
 }
 
 /** Buffered {@link ITypedCharactersEntry} plus the bookkeeping used to retry it. */
 interface IPendingEntry {
-  readonly session: ISession;
-  readonly resource: URI;
-  characters: number;
-  retries: number;
+    readonly session: ISession;
+    readonly resource: URI;
+    characters: number;
+    retries: number;
 }
 
 /** How long typed characters are buffered before they are reported. Exported for tests. */
@@ -61,109 +57,89 @@ export const MAX_TYPED_CHARACTERS_RETRIES = 3;
  * stays attributed to the session it was typed into.
  */
 export class SessionsTypedCharactersTracker extends Disposable {
-  private readonly _pending = new Map<string, IPendingEntry>();
-  private readonly _modelListeners = this._register(
-    new DisposableMap<ITextModel>(),
-  );
-  private readonly _reportScheduler: RunOnceScheduler;
+    private readonly _pending = new Map<string, IPendingEntry>();
+    private readonly _modelListeners = this._register(new DisposableMap<ITextModel>());
+    private readonly _reportScheduler: RunOnceScheduler;
 
-  /**
-   * @param _report Consumes a batch and returns the entries it could not
-   * attribute yet, which are retried instead of being dropped.
-   */
-  constructor(
-    private readonly _getActiveSession: () => ISession | undefined,
-    private readonly _report: (
-      entries: readonly ITypedCharactersEntry[],
-    ) => readonly ITypedCharactersEntry[],
-    @IModelService modelService: IModelService,
-  ) {
-    super();
+    /**
+     * @param _report Consumes a batch and returns the entries it could not
+     * attribute yet, which are retried instead of being dropped.
+     */
+    constructor(
+        private readonly _getActiveSession: () => ISession | undefined,
+        private readonly _report: (entries: readonly ITypedCharactersEntry[]) => readonly ITypedCharactersEntry[],
+        @IModelService modelService: IModelService
+    ) {
+        super();
 
-    // Registered first so it runs before the scheduler is cancelled.
-    this._register(toDisposable(() => this.flush()));
-    this._reportScheduler = this._register(
-      new RunOnceScheduler(() => this.flush(), TYPED_CHARACTERS_REPORT_DELAY),
-    );
+        // Registered first so it runs before the scheduler is cancelled.
+        this._register(toDisposable(() => this.flush()));
+        this._reportScheduler = this._register(new RunOnceScheduler(() => this.flush(), TYPED_CHARACTERS_REPORT_DELAY));
 
-    for (const model of modelService.getModels()) {
-      this._trackModel(model);
-    }
-    this._register(
-      modelService.onModelAdded((model) => this._trackModel(model)),
-    );
-    this._register(
-      modelService.onModelRemoved((model) =>
-        this._modelListeners.deleteAndDispose(model),
-      ),
-    );
-  }
-
-  /** Reports everything buffered so far, retaining whatever the consumer could not attribute yet. */
-  flush(): void {
-    if (this._pending.size === 0) {
-      return;
-    }
-    const flushed = new Map(this._pending);
-    this._pending.clear();
-
-    for (const entry of this._report([...flushed.values()])) {
-      const key = toKey(entry.session.sessionId, entry.resource);
-      const deferred = flushed.get(key);
-      if (!deferred || deferred.retries >= MAX_TYPED_CHARACTERS_RETRIES) {
-        continue;
-      }
-      deferred.retries++;
-      this._add(key, deferred);
+        for (const model of modelService.getModels()) {
+            this._trackModel(model);
+        }
+        this._register(modelService.onModelAdded((model) => this._trackModel(model)));
+        this._register(modelService.onModelRemoved((model) => this._modelListeners.deleteAndDispose(model)));
     }
 
-    if (this._pending.size > 0) {
-      this._reportScheduler.schedule();
-    }
-  }
+    /** Reports everything buffered so far, retaining whatever the consumer could not attribute yet. */
+    flush(): void {
+        if (this._pending.size === 0) {
+            return;
+        }
+        const flushed = new Map(this._pending);
+        this._pending.clear();
 
-  private _trackModel(model: ITextModel): void {
-    this._modelListeners.set(
-      model,
-      model.onDidChangeContent((e) => this._handleContentChange(model, e)),
-    );
-  }
+        for (const entry of this._report([...flushed.values()])) {
+            const key = toKey(entry.session.sessionId, entry.resource);
+            const deferred = flushed.get(key);
+            if (!deferred || deferred.retries >= MAX_TYPED_CHARACTERS_RETRIES) {
+                continue;
+            }
+            deferred.retries++;
+            this._add(key, deferred);
+        }
 
-  private _handleContentChange(
-    model: ITextModel,
-    e: IModelContentChangedEvent,
-  ): void {
-    const characters = countTypedCharacters(e);
-    if (characters === 0) {
-      return;
+        if (this._pending.size > 0) {
+            this._reportScheduler.schedule();
+        }
     }
-    const session = this._getActiveSession();
-    if (!session) {
-      return;
-    }
-    this._add(toKey(session.sessionId, model.uri), {
-      session,
-      resource: model.uri,
-      characters,
-      retries: 0,
-    });
-    if (!this._reportScheduler.isScheduled()) {
-      this._reportScheduler.schedule();
-    }
-  }
 
-  private _add(key: string, entry: IPendingEntry): void {
-    const existing = this._pending.get(key);
-    if (existing) {
-      existing.characters += entry.characters;
-    } else {
-      this._pending.set(key, entry);
+    private _trackModel(model: ITextModel): void {
+        this._modelListeners.set(
+            model,
+            model.onDidChangeContent((e) => this._handleContentChange(model, e))
+        );
     }
-  }
+
+    private _handleContentChange(model: ITextModel, e: IModelContentChangedEvent): void {
+        const characters = countTypedCharacters(e);
+        if (characters === 0) {
+            return;
+        }
+        const session = this._getActiveSession();
+        if (!session) {
+            return;
+        }
+        this._add(toKey(session.sessionId, model.uri), { session, resource: model.uri, characters, retries: 0 });
+        if (!this._reportScheduler.isScheduled()) {
+            this._reportScheduler.schedule();
+        }
+    }
+
+    private _add(key: string, entry: IPendingEntry): void {
+        const existing = this._pending.get(key);
+        if (existing) {
+            existing.characters += entry.characters;
+        } else {
+            this._pending.set(key, entry);
+        }
+    }
 }
 
 function toKey(sessionId: string, resource: URI): string {
-  return `${sessionId}\u0000${resource.toString()}`;
+    return `${sessionId}\u0000${resource.toString()}`;
 }
 
 /**
@@ -175,22 +151,19 @@ function toKey(sessionId: string, resource: URI): string {
  * entries of `changes`, so both lists are walked in lockstep.
  */
 export function countTypedCharacters(e: IModelContentChangedEvent): number {
-  if (e.isUndoing || e.isRedoing) {
-    return 0;
-  }
-  let characters = 0;
-  let changeIndex = 0;
-  for (let i = 0; i < e.detailedReasons.length; i++) {
-    const changeEnd = Math.min(
-      changeIndex + e.detailedReasonsChangeLengths[i],
-      e.changes.length,
-    );
-    if (isUserEdit(e.detailedReasons[i])) {
-      for (let j = changeIndex; j < changeEnd; j++) {
-        characters += e.changes[j].text.length;
-      }
+    if (e.isUndoing || e.isRedoing) {
+        return 0;
     }
-    changeIndex = changeEnd;
-  }
-  return characters;
+    let characters = 0;
+    let changeIndex = 0;
+    for (let i = 0; i < e.detailedReasons.length; i++) {
+        const changeEnd = Math.min(changeIndex + e.detailedReasonsChangeLengths[i], e.changes.length);
+        if (isUserEdit(e.detailedReasons[i])) {
+            for (let j = changeIndex; j < changeEnd; j++) {
+                characters += e.changes[j].text.length;
+            }
+        }
+        changeIndex = changeEnd;
+    }
+    return characters;
 }

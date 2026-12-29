@@ -3,144 +3,123 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { mock } from "@vswork/core/tests/common/mock.js";
-import { Event } from "@vswork/core/common/event.js";
-import { IProductService } from "@vswork/platform/product/common/productService.js";
+import { Event } from '@vswork/core/common/event.js';
+import { mock } from '@vswork/core/tests/common/mock.js';
 import {
-  ManagedSettingsFreshnessFailure,
-  ManagedSettingsFreshnessState,
-} from "@vswork/platform/policy/common/managedSettingsFreshness.js";
-import { IWorkbenchLayoutService } from "@vswork/workbench/services/layout/browser/layoutService.js";
+    ManagedSettingsFreshnessFailure,
+    ManagedSettingsFreshnessState
+} from '@vswork/platform/policy/common/managedSettingsFreshness.js';
+import { IProductService } from '@vswork/platform/product/common/productService.js';
+import { ISessionsService } from '@vswork/workbench/contrib/sessions/browser/sessionsService.js';
+import { IWorkbenchLayoutService } from '@vswork/workbench/services/layout/browser/layoutService.js';
+import { ISessionsPartService } from '@vswork/workbench/services/sessions/browser/sessionsPartService.js';
 import {
-  ComponentFixtureContext,
-  createEditorServices,
-  defineComponentFixture,
-  defineThemedFixtureGroup,
-} from "@vswork/workbench/tests/browser/componentFixtures/fixtureUtils.js";
+    ComponentFixtureContext,
+    createEditorServices,
+    defineComponentFixture,
+    defineThemedFixtureGroup
+} from '@vswork/workbench/tests/browser/componentFixtures/fixtureUtils.js';
+
 import {
-  ISessionsBlockedOverlayOptions,
-  SessionsBlockedReason,
-  SessionsPolicyBlockedOverlay,
-} from "../../../../src/contrib/policyBlocked/browser/sessionsPolicyBlocked.js";
-import { ISessionsPartService } from "@vswork/workbench/services/sessions/browser/sessionsPartService.js";
-import { ISessionsService } from "@vswork/workbench/contrib/sessions/browser/sessionsService.js";
+    ISessionsBlockedOverlayOptions,
+    SessionsBlockedReason,
+    SessionsPolicyBlockedOverlay
+} from '../../../../src/contrib/policyBlocked/browser/sessionsPolicyBlocked.js';
 
-const supportUrl = "https://example.com/copilot-help";
+const supportUrl = 'https://example.com/copilot-help';
 
-function createOverlay(
-  ctx: ComponentFixtureContext,
-  options: ISessionsBlockedOverlayOptions,
-): void {
-  ctx.container.style.width = "600px";
-  ctx.container.style.height = "400px";
-  ctx.container.style.position = "relative";
+function createOverlay(ctx: ComponentFixtureContext, options: ISessionsBlockedOverlayOptions): void {
+    ctx.container.style.width = '600px';
+    ctx.container.style.height = '400px';
+    ctx.container.style.position = 'relative';
 
-  const instantiationService = createEditorServices(ctx.disposableStore, {
-    colorTheme: ctx.theme,
-    additionalServices: (reg) => {
-      reg.defineInstance(
-        IProductService,
-        new (class extends mock<IProductService>() {
-          override readonly nameShort = "Code - OSS";
-          override readonly quality = "insider";
-          override readonly urlProtocol = "vscode-insiders";
-        })(),
-      );
-      reg.definePartialInstance(IWorkbenchLayoutService, {
-        mainContainer: ctx.container,
-        onDidLayoutMainContainer: Event.None,
-      });
-      reg.definePartialInstance(ISessionsPartService, {
-        focusNewSessionSlot: () => {},
-      });
-      reg.definePartialInstance(ISessionsService, {
-        focusActiveSession: () => {},
-      });
-    },
-  });
+    const instantiationService = createEditorServices(ctx.disposableStore, {
+        colorTheme: ctx.theme,
+        additionalServices: (reg) => {
+            reg.defineInstance(
+                IProductService,
+                new (class extends mock<IProductService>() {
+                    override readonly nameShort = 'Code - OSS';
+                    override readonly quality = 'insider';
+                    override readonly urlProtocol = 'vscode-insiders';
+                })()
+            );
+            reg.definePartialInstance(IWorkbenchLayoutService, {
+                mainContainer: ctx.container,
+                onDidLayoutMainContainer: Event.None
+            });
+            reg.definePartialInstance(ISessionsPartService, { focusNewSessionSlot: () => {} });
+            reg.definePartialInstance(ISessionsService, { focusActiveSession: () => {} });
+        }
+    });
 
-  ctx.disposableStore.add(
-    instantiationService.createInstance(
-      SessionsPolicyBlockedOverlay,
-      ctx.container,
-      options,
-    ),
-  );
+    ctx.disposableStore.add(instantiationService.createInstance(SessionsPolicyBlockedOverlay, ctx.container, options));
 }
 
 export default defineThemedFixtureGroup(
-  { path: "sessions/" },
-  {
-    PolicyBlocked: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (ctx) =>
-        createOverlay(ctx, { reason: SessionsBlockedReason.AgentDisabled }),
-    }),
-    PolicyBlockedWithSupport: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (ctx) =>
-        createOverlay(ctx, {
-          reason: SessionsBlockedReason.AgentDisabled,
-          supportUrl,
+    { path: 'sessions/' },
+    {
+        PolicyBlocked: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (ctx) => createOverlay(ctx, { reason: SessionsBlockedReason.AgentDisabled })
         }),
-    }),
-    Loading: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (ctx) =>
-        createOverlay(ctx, { reason: SessionsBlockedReason.Loading }),
-    }),
-    AccountPolicyGate: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (ctx) =>
-        createOverlay(ctx, {
-          reason: SessionsBlockedReason.AccountPolicyGate,
-          accountName: "octocat",
-          approvedOrganizations: ["github", "microsoft"],
+        PolicyBlockedWithSupport: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (ctx) => createOverlay(ctx, { reason: SessionsBlockedReason.AgentDisabled, supportUrl })
         }),
-    }),
-    AccountPolicyGateWithSupport: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (ctx) =>
-        createOverlay(ctx, {
-          reason: SessionsBlockedReason.AccountPolicyGate,
-          accountName: "octocat",
-          approvedOrganizations: ["github", "microsoft"],
-          supportUrl,
+        Loading: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (ctx) => createOverlay(ctx, { reason: SessionsBlockedReason.Loading })
         }),
-    }),
-    AccountPolicyGateNoAccount: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (ctx) =>
-        createOverlay(ctx, {
-          reason: SessionsBlockedReason.AccountPolicyGate,
+        AccountPolicyGate: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (ctx) =>
+                createOverlay(ctx, {
+                    reason: SessionsBlockedReason.AccountPolicyGate,
+                    accountName: 'octocat',
+                    approvedOrganizations: ['github', 'microsoft']
+                })
         }),
-    }),
-    ManagedSettingsUnavailable: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (ctx) =>
-        createOverlay(ctx, {
-          reason: SessionsBlockedReason.ManagedSettingsRefresh,
-          freshness: {
-            state: ManagedSettingsFreshnessState.Blocked,
-            source: "server",
-            failure: ManagedSettingsFreshnessFailure.Network,
-            lastAttemptAt: Date.now(),
-          },
+        AccountPolicyGateWithSupport: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (ctx) =>
+                createOverlay(ctx, {
+                    reason: SessionsBlockedReason.AccountPolicyGate,
+                    accountName: 'octocat',
+                    approvedOrganizations: ['github', 'microsoft'],
+                    supportUrl
+                })
         }),
-    }),
-    ManagedSettingsUnavailableWithSupport: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (ctx) =>
-        createOverlay(ctx, {
-          reason: SessionsBlockedReason.ManagedSettingsRefresh,
-          freshness: {
-            state: ManagedSettingsFreshnessState.Blocked,
-            source: "server",
-            failure: ManagedSettingsFreshnessFailure.Network,
-            lastAttemptAt: Date.now(),
-          },
-          supportUrl,
+        AccountPolicyGateNoAccount: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (ctx) => createOverlay(ctx, { reason: SessionsBlockedReason.AccountPolicyGate })
         }),
-    }),
-  },
+        ManagedSettingsUnavailable: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (ctx) =>
+                createOverlay(ctx, {
+                    reason: SessionsBlockedReason.ManagedSettingsRefresh,
+                    freshness: {
+                        state: ManagedSettingsFreshnessState.Blocked,
+                        source: 'server',
+                        failure: ManagedSettingsFreshnessFailure.Network,
+                        lastAttemptAt: Date.now()
+                    }
+                })
+        }),
+        ManagedSettingsUnavailableWithSupport: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (ctx) =>
+                createOverlay(ctx, {
+                    reason: SessionsBlockedReason.ManagedSettingsRefresh,
+                    freshness: {
+                        state: ManagedSettingsFreshnessState.Blocked,
+                        source: 'server',
+                        failure: ManagedSettingsFreshnessFailure.Network,
+                        lastAttemptAt: Date.now()
+                    },
+                    supportUrl
+                })
+        })
+    }
 );

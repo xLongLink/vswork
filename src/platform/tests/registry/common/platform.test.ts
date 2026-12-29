@@ -3,48 +3,43 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { isFunction } from "@vswork/core/common/types.js";
-import { Registry } from "../../../src/registry/common/platform.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import assert from 'assert';
 
-suite("Platform / Registry", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("registry - api", function () {
-    assert.ok(isFunction(Registry.add));
-    assert.ok(isFunction(Registry.as));
-    assert.ok(isFunction(Registry.knows));
-  });
+import { Registry } from '../../../src/registry/common/platform.js';
 
-  test("registry - mixin", function () {
-    Registry.add("foo", { bar: true });
+suite('Platform / Registry', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-    assert.ok(Registry.knows("foo"));
-    assert.ok(Registry.as<any>("foo").bar);
-    assert.strictEqual(Registry.as<any>("foo").bar, true);
-  });
+    test('registry - api', function () {
+        assert.strictEqual(typeof Registry.add, 'function');
+        assert.strictEqual(typeof Registry.as, 'function');
+        assert.strictEqual(typeof Registry.knows, 'function');
+    });
 
-  test("registry - knows, as", function () {
-    const ext = {};
+    test('registry - mixin', function () {
+        Registry.add('foo', { bar: true });
 
-    Registry.add("knows,as", ext);
+        assert.ok(Registry.knows('foo'));
+        assert.strictEqual(Registry.as<{ bar: boolean }>('foo').bar, true);
+    });
 
-    assert.ok(Registry.knows("knows,as"));
-    assert.ok(!Registry.knows("knows,as1234"));
+    test('registry - knows, as', function () {
+        const ext = {};
 
-    assert.ok(Registry.as("knows,as") === ext);
-    assert.ok(Registry.as("knows,as1234") === null);
-  });
+        Registry.add('knows,as', ext);
 
-  test("registry - mixin, fails on duplicate ids", function () {
-    Registry.add("foo-dup", { bar: true });
+        assert.ok(Registry.knows('knows,as'));
+        assert.ok(!Registry.knows('knows,as1234'));
 
-    try {
-      Registry.add("foo-dup", { bar: false });
-      assert.ok(false);
-    } catch (e) {
-      assert.ok(true);
-    }
-  });
+        assert.ok(Registry.as('knows,as') === ext);
+        assert.ok(Registry.as('knows,as1234') === null);
+    });
+
+    test('registry - mixin, fails on duplicate ids', function () {
+        Registry.add('foo-dup', { bar: true });
+
+        assert.throws(() => Registry.add('foo-dup', { bar: false }), /already an extension/);
+    });
 });

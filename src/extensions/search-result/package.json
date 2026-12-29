@@ -16,7 +16,7 @@
   ],
   "scripts": {
     "generate-grammar": "bun ./syntaxes/generateTMLanguage.mts",
-    "vscode:prepublish": "bun run --cwd ../../.. task compile-extension:search-result",
+    "vscode:prepublish": "bun run --cwd .. build search-result",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "bun ./esbuild.browser.mts",
     "typecheck-web": "bun check --no-script -p tsconfig.json --incremental",

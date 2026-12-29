@@ -3,124 +3,103 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { AddFirstParameterToFunctions } from "@vswork/core/common/types.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { IBackupMainService } from "../../backup/electron-main/backup.js";
-import { IWindowsMainService } from "../../windows/electron-main/windows.js";
+import { Event } from '@vswork/core/common/event.js';
+import { AddFirstParameterToFunctions } from '@vswork/core/common/types.js';
+import { URI } from '@vswork/core/common/uri.js';
+
+import { IFolderBackupInfo, IWorkspaceBackupInfo } from '../../backup/common/backup.js';
+import { IBackupMainService } from '../../backup/electron-main/backup.js';
+import { IWindowsMainService } from '../../windows/electron-main/windows.js';
+import { IWorkspaceIdentifier } from '../../workspace/common/workspace.js';
 import {
-  IEnterWorkspaceResult,
-  IRecent,
-  IRecentlyOpened,
-  IWorkspaceFolderCreationData,
-  IWorkspacesService,
-} from "../common/workspaces.js";
-import { IWorkspaceIdentifier } from "../../workspace/common/workspace.js";
-import { IWorkspacesHistoryMainService } from "./workspacesHistoryMainService.js";
-import { IWorkspacesManagementMainService } from "./workspacesManagementMainService.js";
-import {
-  IWorkspaceBackupInfo,
-  IFolderBackupInfo,
-} from "../../backup/common/backup.js";
-import { Event } from "@vswork/core/common/event.js";
+    IEnterWorkspaceResult,
+    IRecent,
+    IRecentlyOpened,
+    IWorkspaceFolderCreationData,
+    IWorkspacesService
+} from '../common/workspaces.js';
+import { IWorkspacesHistoryMainService } from './workspacesHistoryMainService.js';
+import { IWorkspacesManagementMainService } from './workspacesManagementMainService.js';
 
 export class WorkspacesMainService implements AddFirstParameterToFunctions<
-  IWorkspacesService,
-  Promise<unknown> /* only methods, not events */,
-  number /* window ID */
+    IWorkspacesService,
+    Promise<unknown> /* only methods, not events */,
+    number /* window ID */
 > {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  constructor(
-    @IWorkspacesManagementMainService
-    private readonly workspacesManagementMainService: IWorkspacesManagementMainService,
-    @IWindowsMainService
-    private readonly windowsMainService: IWindowsMainService,
-    @IWorkspacesHistoryMainService
-    private readonly workspacesHistoryMainService: IWorkspacesHistoryMainService,
-    @IBackupMainService private readonly backupMainService: IBackupMainService,
-  ) {
-    this.onDidChangeRecentlyOpened =
-      this.workspacesHistoryMainService.onDidChangeRecentlyOpened;
-  }
-
-  //#region Workspace Management
-
-  async enterWorkspace(
-    windowId: number,
-    path: URI,
-  ): Promise<IEnterWorkspaceResult | undefined> {
-    const window = this.windowsMainService.getWindowById(windowId);
-    if (window) {
-      return this.workspacesManagementMainService.enterWorkspace(
-        window,
-        this.windowsMainService.getWindows(),
-        path,
-      );
+    constructor(
+        @IWorkspacesManagementMainService
+        private readonly workspacesManagementMainService: IWorkspacesManagementMainService,
+        @IWindowsMainService
+        private readonly windowsMainService: IWindowsMainService,
+        @IWorkspacesHistoryMainService
+        private readonly workspacesHistoryMainService: IWorkspacesHistoryMainService,
+        @IBackupMainService private readonly backupMainService: IBackupMainService
+    ) {
+        this.onDidChangeRecentlyOpened = this.workspacesHistoryMainService.onDidChangeRecentlyOpened;
     }
 
-    return undefined;
-  }
+    //#region Workspace Management
 
-  createUntitledWorkspace(
-    windowId: number,
-    folders?: IWorkspaceFolderCreationData[],
-    remoteAuthority?: string,
-  ): Promise<IWorkspaceIdentifier> {
-    return this.workspacesManagementMainService.createUntitledWorkspace(
-      folders,
-      remoteAuthority,
-    );
-  }
+    async enterWorkspace(windowId: number, path: URI): Promise<IEnterWorkspaceResult | undefined> {
+        const window = this.windowsMainService.getWindowById(windowId);
+        if (window) {
+            return this.workspacesManagementMainService.enterWorkspace(
+                window,
+                this.windowsMainService.getWindows(),
+                path
+            );
+        }
 
-  deleteUntitledWorkspace(
-    windowId: number,
-    workspace: IWorkspaceIdentifier,
-  ): Promise<void> {
-    return this.workspacesManagementMainService.deleteUntitledWorkspace(
-      workspace,
-    );
-  }
+        return undefined;
+    }
 
-  getWorkspaceIdentifier(
-    windowId: number,
-    workspacePath: URI,
-  ): Promise<IWorkspaceIdentifier> {
-    return this.workspacesManagementMainService.getWorkspaceIdentifier(
-      workspacePath,
-    );
-  }
+    createUntitledWorkspace(
+        windowId: number,
+        folders?: IWorkspaceFolderCreationData[],
+        remoteAuthority?: string
+    ): Promise<IWorkspaceIdentifier> {
+        return this.workspacesManagementMainService.createUntitledWorkspace(folders, remoteAuthority);
+    }
 
-  //#endregion
+    deleteUntitledWorkspace(windowId: number, workspace: IWorkspaceIdentifier): Promise<void> {
+        return this.workspacesManagementMainService.deleteUntitledWorkspace(workspace);
+    }
 
-  //#region Workspaces History
+    getWorkspaceIdentifier(windowId: number, workspacePath: URI): Promise<IWorkspaceIdentifier> {
+        return this.workspacesManagementMainService.getWorkspaceIdentifier(workspacePath);
+    }
 
-  readonly onDidChangeRecentlyOpened: Event<void>;
+    //#endregion
 
-  getRecentlyOpened(windowId: number): Promise<IRecentlyOpened> {
-    return this.workspacesHistoryMainService.getRecentlyOpened();
-  }
+    //#region Workspaces History
 
-  addRecentlyOpened(windowId: number, recents: IRecent[]): Promise<void> {
-    return this.workspacesHistoryMainService.addRecentlyOpened(recents);
-  }
+    readonly onDidChangeRecentlyOpened: Event<void>;
 
-  removeRecentlyOpened(windowId: number, paths: URI[]): Promise<void> {
-    return this.workspacesHistoryMainService.removeRecentlyOpened(paths);
-  }
+    getRecentlyOpened(_windowId: number): Promise<IRecentlyOpened> {
+        return this.workspacesHistoryMainService.getRecentlyOpened();
+    }
 
-  clearRecentlyOpened(windowId: number): Promise<void> {
-    return this.workspacesHistoryMainService.clearRecentlyOpened();
-  }
+    addRecentlyOpened(windowId: number, recents: IRecent[]): Promise<void> {
+        return this.workspacesHistoryMainService.addRecentlyOpened(recents);
+    }
 
-  //#endregion
+    removeRecentlyOpened(windowId: number, paths: URI[]): Promise<void> {
+        return this.workspacesHistoryMainService.removeRecentlyOpened(paths);
+    }
 
-  //#region Dirty Workspaces
+    clearRecentlyOpened(_windowId: number): Promise<void> {
+        return this.workspacesHistoryMainService.clearRecentlyOpened();
+    }
 
-  async getDirtyWorkspaces(): Promise<
-    Array<IWorkspaceBackupInfo | IFolderBackupInfo>
-  > {
-    return this.backupMainService.getDirtyWorkspaces();
-  }
+    //#endregion
 
-  //#endregion
+    //#region Dirty Workspaces
+
+    async getDirtyWorkspaces(): Promise<Array<IWorkspaceBackupInfo | IFolderBackupInfo>> {
+        return this.backupMainService.getDirtyWorkspaces();
+    }
+
+    //#endregion
 }

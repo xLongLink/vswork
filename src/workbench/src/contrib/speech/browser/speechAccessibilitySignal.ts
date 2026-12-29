@@ -3,40 +3,34 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
-  AccessibilitySignal,
-  IAccessibilitySignalService,
-} from "@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js";
-import { IWorkbenchContribution } from "../../../common/contributions.js";
-import { ISpeechService } from "../common/speechService.js";
+    AccessibilitySignal,
+    IAccessibilitySignalService
+} from '@vswork/platform/accessibilitySignal/browser/accessibilitySignalService.js';
 
-export class SpeechAccessibilitySignalContribution
-  extends Disposable
-  implements IWorkbenchContribution
-{
-  static readonly ID = "workbench.contrib.speechAccessibilitySignal";
+import { IWorkbenchContribution } from '../../../common/contributions.js';
+import { ISpeechService } from '../common/speechService.js';
 
-  constructor(
-    @IAccessibilitySignalService
-    private readonly _accessibilitySignalService: IAccessibilitySignalService,
-    @ISpeechService private readonly _speechService: ISpeechService,
-  ) {
-    super();
+export class SpeechAccessibilitySignalContribution extends Disposable implements IWorkbenchContribution {
+    static readonly ID = 'workbench.contrib.speechAccessibilitySignal';
 
-    this._register(
-      this._speechService.onDidStartSpeechToTextSession(() =>
-        this._accessibilitySignalService.playSignal(
-          AccessibilitySignal.voiceRecordingStarted,
-        ),
-      ),
-    );
-    this._register(
-      this._speechService.onDidEndSpeechToTextSession(() =>
-        this._accessibilitySignalService.playSignal(
-          AccessibilitySignal.voiceRecordingStopped,
-        ),
-      ),
-    );
-  }
+    constructor(
+        @IAccessibilitySignalService
+        private readonly _accessibilitySignalService: IAccessibilitySignalService,
+        @ISpeechService private readonly _speechService: ISpeechService
+    ) {
+        super();
+
+        this._register(
+            this._speechService.onDidStartSpeechToTextSession(() =>
+                this._accessibilitySignalService.playSignal(AccessibilitySignal.voiceRecordingStarted)
+            )
+        );
+        this._register(
+            this._speechService.onDidEndSpeechToTextSession(() =>
+                this._accessibilitySignalService.playSignal(AccessibilitySignal.voiceRecordingStopped)
+            )
+        );
+    }
 }

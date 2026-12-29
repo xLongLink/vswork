@@ -3,12 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
-export const INotebookKeymapService = createDecorator<INotebookKeymapService>(
-  "notebookKeymapService",
-);
+export const INotebookKeymapService = createDecorator<INotebookKeymapService>('notebookKeymapService');
 
 export interface INotebookKeymapService {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 }

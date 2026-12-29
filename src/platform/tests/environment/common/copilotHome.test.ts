@@ -3,60 +3,48 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { join } from "@vswork/core/common/path.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import assert from 'assert';
+
+import { join } from '@vswork/core/common/path.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+
 import {
-  getCopilotHomePath,
-  getCopilotMcpConfigurationPath,
-  getCopilotRootPaths,
-} from "../../../src/environment/common/copilotHome.js";
+    getCopilotHomePath,
+    getCopilotMcpConfigurationPath,
+    getCopilotRootPaths
+} from '../../../src/environment/common/copilotHome.js';
 
-suite("copilotHome", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('copilotHome', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("resolves the configured or default Copilot home", () => {
-    assert.deepStrictEqual(
-      [
-        getCopilotHomePath("user-home", {}),
-        getCopilotHomePath("user-home", { COPILOT_HOME: "custom-copilot" }),
-        getCopilotHomePath("user-home", {
-          XDG_STATE_HOME: "legacy-state-home",
-        }),
-      ],
-      [
-        join("user-home", ".copilot"),
-        "custom-copilot",
-        join("user-home", ".copilot"),
-      ],
-    );
-  });
+    test('resolves the configured or default Copilot home', () => {
+        assert.deepStrictEqual(
+            [
+                getCopilotHomePath('user-home', {}),
+                getCopilotHomePath('user-home', { COPILOT_HOME: 'custom-copilot' }),
+                getCopilotHomePath('user-home', { XDG_STATE_HOME: 'legacy-state-home' })
+            ],
+            [join('user-home', '.copilot'), 'custom-copilot', join('user-home', '.copilot')]
+        );
+    });
 
-  test("resolves all Copilot roots", () => {
-    assert.deepStrictEqual(
-      [
-        getCopilotRootPaths("user-home", join("user-home", ".copilot")),
-        getCopilotRootPaths("user-home", "custom-copilot"),
-      ],
-      [
-        [join("user-home", ".copilot")],
-        ["custom-copilot", join("user-home", ".copilot")],
-      ],
-    );
-  });
+    test('resolves all Copilot roots', () => {
+        assert.deepStrictEqual(
+            [
+                getCopilotRootPaths('user-home', join('user-home', '.copilot')),
+                getCopilotRootPaths('user-home', 'custom-copilot')
+            ],
+            [[join('user-home', '.copilot')], ['custom-copilot', join('user-home', '.copilot')]]
+        );
+    });
 
-  test("resolves the MCP configuration path", () => {
-    assert.deepStrictEqual(
-      [
-        getCopilotMcpConfigurationPath("user-home", {}),
-        getCopilotMcpConfigurationPath("user-home", {
-          COPILOT_HOME: "custom-copilot",
-        }),
-      ],
-      [
-        join("user-home", ".copilot", "mcp-config.json"),
-        join("custom-copilot", "mcp-config.json"),
-      ],
-    );
-  });
+    test('resolves the MCP configuration path', () => {
+        assert.deepStrictEqual(
+            [
+                getCopilotMcpConfigurationPath('user-home', {}),
+                getCopilotMcpConfigurationPath('user-home', { COPILOT_HOME: 'custom-copilot' })
+            ],
+            [join('user-home', '.copilot', 'mcp-config.json'), join('custom-copilot', 'mcp-config.json')]
+        );
+    });
 });

@@ -3,48 +3,46 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { FileAccess, Schemas } from "@vswork/core/common/network.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { ChecksumService } from "../../../src/checksum/node/checksumService.js";
-import { IFileService } from "../../../src/files/common/files.js";
-import { FileService } from "../../../src/files/common/fileService.js";
-import { DiskFileSystemProvider } from "../../../src/files/node/diskFileSystemProvider.js";
-import { NullLogService } from "../../../src/log/common/log.js";
+import assert from 'assert';
 
-suite("Checksum Service", () => {
-  let diskFileSystemProvider: DiskFileSystemProvider;
-  let fileService: IFileService;
+import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  setup(() => {
-    const logService = new NullLogService();
-    fileService = new FileService(logService);
+import { ChecksumService } from '../../../src/checksum/node/checksumService.js';
+import { IFileService } from '../../../src/files/common/files.js';
+import { FileService } from '../../../src/files/common/fileService.js';
+import { DiskFileSystemProvider } from '../../../src/files/node/diskFileSystemProvider.js';
+import { NullLogService } from '../../../src/log/common/log.js';
 
-    diskFileSystemProvider = new DiskFileSystemProvider(logService);
-    fileService.registerProvider(Schemas.file, diskFileSystemProvider);
-  });
+suite('Checksum Service', () => {
+    let diskFileSystemProvider: DiskFileSystemProvider;
+    let fileService: IFileService;
 
-  teardown(() => {
-    diskFileSystemProvider.dispose();
-    fileService.dispose();
-  });
+    setup(() => {
+        const logService = new NullLogService();
+        fileService = new FileService(logService);
 
-  test("checksum", async () => {
-    const checksumService = new ChecksumService(fileService);
+        diskFileSystemProvider = new DiskFileSystemProvider(logService);
+        fileService.registerProvider(Schemas.file, diskFileSystemProvider);
+    });
 
-    const checksum = await checksumService.checksum(
-      URI.file(
-        FileAccess.asFileUri(
-          "vs/platform/checksum/test/node/fixtures/lorem.txt",
-        ).fsPath,
-      ),
-    );
-    assert.ok(
-      checksum === "d/9bMU0ydNCmc/hg8ItWeiLT/ePnf7gyPRQVGpd6tRI" ||
-        checksum === "eJeeTIS0dzi8MZY+nHhjPBVtNbmGqxfVvgEOB4sqVIc",
-    ); // depends on line endings git config
-  });
+    teardown(() => {
+        diskFileSystemProvider.dispose();
+        fileService.dispose();
+    });
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+    test('checksum', async () => {
+        const checksumService = new ChecksumService(fileService);
+
+        const checksum = await checksumService.checksum(
+            URI.file(FileAccess.asFileUri('vs/platform/checksum/test/node/fixtures/lorem.txt').fsPath)
+        );
+        assert.ok(
+            checksum === 'd/9bMU0ydNCmc/hg8ItWeiLT/ePnf7gyPRQVGpd6tRI' ||
+                checksum === 'eJeeTIS0dzi8MZY+nHhjPBVtNbmGqxfVvgEOB4sqVIc'
+        ); // depends on line endings git config
+    });
+
+    ensureNoDisposablesAreLeakedInTestSuite();
 });

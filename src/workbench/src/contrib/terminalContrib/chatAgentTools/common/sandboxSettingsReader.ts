@@ -3,36 +3,33 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IConfigurationService } from "@vswork/platform/configuration/common/configuration.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { AgentNetworkDomainSettingId } from "@vswork/platform/networkFilter/common/settings.js";
+import { AgentHostSandboxKey, sandboxSettingIdToAgentHostKey } from '@vswork/agents/common/sandboxConfigSchema.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
 import {
-  AgentSandboxSettingId,
-  type IAgentSandboxMaskedCredentials,
-} from "@vswork/platform/sandbox/common/settings.js";
-import {
-  AgentHostSandboxKey,
-  sandboxSettingIdToAgentHostKey,
-} from "@vswork/agents/common/sandboxConfigSchema.js";
+    AgentSandboxSettingId,
+    type IAgentSandboxMaskedCredentials
+} from '@vswork/platform/sandbox/common/settings.js';
 
 /** Setting IDs that affect the engine's sandbox configuration. */
 export const SANDBOX_SETTING_KEYS: readonly string[] = [
-  AgentSandboxSettingId.AgentSandboxEnabled,
-  AgentSandboxSettingId.AgentSandboxAllowNetwork,
-  AgentSandboxSettingId.AgentSandboxAllowLocalNetwork,
-  AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
-  AgentSandboxSettingId.AgentSandboxMcpServers,
-  AgentSandboxSettingId.AgentSandboxLspServers,
-  AgentSandboxSettingId.AgentSandboxAuthenticateGit,
-  AgentSandboxSettingId.AgentSandboxAuthenticateGh,
-  AgentSandboxSettingId.AgentSandboxCredentialEnvVars,
-  AgentSandboxSettingId.AgentSandboxAllowDevToolAccess,
-  AgentSandboxSettingId.AgentSandboxUserConfiguredPaths,
-  AgentSandboxSettingId.AgentSandboxLinuxFileSystem,
-  AgentSandboxSettingId.AgentSandboxMacFileSystem,
-  AgentSandboxSettingId.AgentSandboxAdvancedRuntime,
-  AgentNetworkDomainSettingId.AllowedNetworkDomains,
-  AgentNetworkDomainSettingId.DeniedNetworkDomains,
+    AgentSandboxSettingId.AgentSandboxEnabled,
+    AgentSandboxSettingId.AgentSandboxAllowNetwork,
+    AgentSandboxSettingId.AgentSandboxAllowLocalNetwork,
+    AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
+    AgentSandboxSettingId.AgentSandboxMcpServers,
+    AgentSandboxSettingId.AgentSandboxLspServers,
+    AgentSandboxSettingId.AgentSandboxAuthenticateGit,
+    AgentSandboxSettingId.AgentSandboxAuthenticateGh,
+    AgentSandboxSettingId.AgentSandboxCredentialEnvVars,
+    AgentSandboxSettingId.AgentSandboxAllowDevToolAccess,
+    AgentSandboxSettingId.AgentSandboxUserConfiguredPaths,
+    AgentSandboxSettingId.AgentSandboxLinuxFileSystem,
+    AgentSandboxSettingId.AgentSandboxMacFileSystem,
+    AgentSandboxSettingId.AgentSandboxAdvancedRuntime,
+    AgentNetworkDomainSettingId.AllowedNetworkDomains,
+    AgentNetworkDomainSettingId.DeniedNetworkDomains
 ];
 
 /**
@@ -41,14 +38,11 @@ export const SANDBOX_SETTING_KEYS: readonly string[] = [
  * `'on' | 'off'` enum.
  */
 export function readSandboxSetting<T>(
-  configurationService: IConfigurationService,
-  _logService: ILogService,
-  settingId: string,
+    configurationService: IConfigurationService,
+    _logService: ILogService,
+    settingId: string
 ): T | undefined {
-  return normalizeSandboxSettingValue<T>(
-    settingId,
-    configurationService.inspect<T>(settingId).value,
-  );
+    return normalizeSandboxSettingValue<T>(settingId, configurationService.inspect<T>(settingId).value);
 }
 
 /**
@@ -59,33 +53,25 @@ export function readSandboxSetting<T>(
  * top-level `sandbox` config key when dispatching a `RootConfigChanged`.
  */
 export function readAgentHostSandboxValues(
-  configurationService: IConfigurationService,
-  logService: ILogService,
+    configurationService: IConfigurationService,
+    logService: ILogService
 ): Record<string, unknown> {
-  const values: Record<string, unknown> = {};
-  for (const [settingId, sandboxKey] of Object.entries(
-    sandboxSettingIdToAgentHostKey,
-  )) {
-    const value = readSandboxSetting<unknown>(
-      configurationService,
-      logService,
-      settingId,
-    );
-    if (value !== undefined) {
-      values[sandboxKey] = value;
+    const values: Record<string, unknown> = {};
+    for (const [settingId, sandboxKey] of Object.entries(sandboxSettingIdToAgentHostKey)) {
+        const value = readSandboxSetting<unknown>(configurationService, logService, settingId);
+        if (value !== undefined) {
+            values[sandboxKey] = value;
+        }
     }
-  }
-  const envVars = readSandboxSetting<
-    IAgentSandboxMaskedCredentials["envVars"] | null
-  >(
-    configurationService,
-    logService,
-    AgentSandboxSettingId.AgentSandboxCredentialEnvVars,
-  );
-  if (envVars !== undefined && envVars !== null) {
-    values[AgentHostSandboxKey.MaskedCredentials] = { envVars };
-  }
-  return values;
+    const envVars = readSandboxSetting<IAgentSandboxMaskedCredentials['envVars'] | null>(
+        configurationService,
+        logService,
+        AgentSandboxSettingId.AgentSandboxCredentialEnvVars
+    );
+    if (envVars !== undefined && envVars !== null) {
+        values[AgentHostSandboxKey.MaskedCredentials] = { envVars };
+    }
+    return values;
 }
 
 /**
@@ -94,17 +80,14 @@ export function readAgentHostSandboxValues(
  * which are forwarded as the `'on' | 'off'` enum for
  * agent-host compatibility.
  */
-function normalizeSandboxSettingValue<T>(
-  settingId: string,
-  value: T | undefined,
-): T | undefined {
-  if (settingId === AgentSandboxSettingId.AgentSandboxEnabled) {
-    if (value === true) {
-      return "on" as unknown as T;
+function normalizeSandboxSettingValue<T>(settingId: string, value: T | undefined): T | undefined {
+    if (settingId === AgentSandboxSettingId.AgentSandboxEnabled) {
+        if (value === true) {
+            return 'on' as unknown as T;
+        }
+        if (value === false) {
+            return 'off' as unknown as T;
+        }
     }
-    if (value === false) {
-      return "off" as unknown as T;
-    }
-  }
-  return value;
+    return value;
 }

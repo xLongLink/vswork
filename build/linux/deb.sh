@@ -1,7 +1,7 @@
 set -eu
 app=$1
 deb_arch=$2
-root=$(mktemp -d)
+root=$(mktemp -d .build/desktop-package.XXXXXXXX)
 trap 'rm -rf "$root"' EXIT
 mkdir -p "$root"/{DEBIAN,opt,usr/bin,usr/share/applications,usr/share/pixmaps}
 cp -a "$app" "$root/opt/vswork"

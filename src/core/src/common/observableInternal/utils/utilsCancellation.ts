@@ -3,134 +3,116 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IReader, IObservable } from "../base.js";
-import { DebugOwner, DebugNameData } from "../debugName.js";
-import {
-  CancellationError,
-  CancellationToken,
-  CancellationTokenSource,
-} from "../commonFacade/cancellation.js";
-import { IDisposable, strictEquals } from "../commonFacade/deps.js";
-import { autorun } from "../reactions/autorun.js";
-import { Derived } from "../observables/derivedImpl.js";
-import { DebugLocation } from "../debugLocation.js";
+import { IObservable, IReader } from '../base.js';
+import { CancellationError, CancellationToken, CancellationTokenSource } from '../commonFacade/cancellation.js';
+import { IDisposable, strictEquals } from '../commonFacade/deps.js';
+import { DebugLocation } from '../debugLocation.js';
+import { DebugNameData } from '../debugName.js';
+import { Derived } from '../observables/derivedImpl.js';
+import { autorun } from '../reactions/autorun.js';
 
 /**
  * Resolves the promise when the observables state matches the predicate.
  */
-export function waitForState<T>(
-  observable: IObservable<T | null | undefined>,
-): Promise<T>;
+export function waitForState<T>(observable: IObservable<T | null | undefined>): Promise<T>;
 export function waitForState<T, TState extends T>(
-  observable: IObservable<T>,
-  predicate: (state: T) => state is TState,
-  isError?: (state: T) => boolean | unknown | undefined,
-  cancellationToken?: CancellationToken,
+    observable: IObservable<T>,
+    predicate: (state: T) => state is TState,
+    isError?: (state: T) => unknown,
+    cancellationToken?: CancellationToken
 ): Promise<TState>;
 export function waitForState<T>(
-  observable: IObservable<T>,
-  predicate: (state: T) => boolean,
-  isError?: (state: T) => boolean | unknown | undefined,
-  cancellationToken?: CancellationToken,
+    observable: IObservable<T>,
+    predicate: (state: T) => boolean,
+    isError?: (state: T) => unknown,
+    cancellationToken?: CancellationToken
 ): Promise<T>;
 export function waitForState<T>(
-  observable: IObservable<T>,
-  predicate?: (state: T) => boolean,
-  isError?: (state: T) => boolean | unknown | undefined,
-  cancellationToken?: CancellationToken,
+    observable: IObservable<T>,
+    predicate?: (state: T) => boolean,
+    isError?: (state: T) => unknown,
+    cancellationToken?: CancellationToken
 ): Promise<T> {
-  if (!predicate) {
-    predicate = (state) => state !== null && state !== undefined;
-  }
-  return new Promise((resolve, reject) => {
-    let isImmediateRun = true;
-    let shouldDispose = false;
-    let cancellationListener: IDisposable | undefined;
-    const stateObs = observable.map((state) => {
-      /** @description waitForState.state */
-      return {
-        isFinished: predicate(state),
-        error: isError ? isError(state) : false,
-        state,
-      };
-    });
-    const d = autorun((reader) => {
-      /** @description waitForState */
-      const { isFinished, error, state } = stateObs.read(reader);
-      if (isFinished || error) {
-        if (isImmediateRun) {
-          // The variable `d` is not initialized yet
-          shouldDispose = true;
-        } else {
-          d.dispose();
-          // A long-lived token would otherwise keep this listener, and the observable it captures, until it is cancelled.
-          cancellationListener?.dispose();
-        }
-        if (error) {
-          reject(error === true ? state : error);
-        } else {
-          resolve(state);
-        }
-      }
-    });
-    isImmediateRun = false;
-    if (shouldDispose) {
-      d.dispose();
-      return;
+    if (!predicate) {
+        predicate = (state) => state !== null && state !== undefined;
     }
-    if (cancellationToken) {
-      if (cancellationToken.isCancellationRequested) {
-        d.dispose();
-        reject(new CancellationError());
-        return;
-      }
-      cancellationListener = cancellationToken.onCancellationRequested(() => {
-        d.dispose();
-        cancellationListener?.dispose();
-        reject(new CancellationError());
-      });
+    const pending = Promise.withResolvers<T>();
+    try {
+        let isImmediateRun = true;
+        let shouldDispose = false;
+        let cancellationListener: IDisposable | undefined;
+        const stateObs = observable.map((state) => {
+            /** @description waitForState.state */
+            return { isFinished: predicate(state), error: isError?.(state), state };
+        });
+        const d = autorun((reader) => {
+            /** @description waitForState */
+            const { isFinished, error, state } = stateObs.read(reader);
+            if (isFinished || error) {
+                if (isImmediateRun) {
+                    // The variable `d` is not initialized yet
+                    shouldDispose = true;
+                } else {
+                    d.dispose();
+                    // A long-lived token would otherwise keep this listener, and the observable it captures, until it is cancelled.
+                    cancellationListener?.dispose();
+                }
+                if (error) {
+                    pending.reject(error === true ? state : error);
+                } else {
+                    pending.resolve(state);
+                }
+            }
+        });
+        isImmediateRun = false;
+        if (shouldDispose) {
+            d.dispose();
+        } else if (cancellationToken) {
+            if (cancellationToken.isCancellationRequested) {
+                d.dispose();
+                pending.reject(new CancellationError());
+            } else {
+                cancellationListener = cancellationToken.onCancellationRequested(() => {
+                    d.dispose();
+                    cancellationListener?.dispose();
+                    pending.reject(new CancellationError());
+                });
+            }
+        }
+    } catch (error) {
+        pending.reject(error);
     }
-  });
+    return pending.promise;
 }
 
 export function derivedWithCancellationToken<T>(
-  computeFn: (reader: IReader, cancellationToken: CancellationToken) => T,
+    computeFn: (reader: IReader, cancellationToken: CancellationToken) => T
 ): IObservable<T>;
 export function derivedWithCancellationToken<T>(
-  owner: object,
-  computeFn: (reader: IReader, cancellationToken: CancellationToken) => T,
+    owner: object,
+    computeFn: (reader: IReader, cancellationToken: CancellationToken) => T
 ): IObservable<T>;
 export function derivedWithCancellationToken<T>(
-  computeFnOrOwner:
-    ((reader: IReader, cancellationToken: CancellationToken) => T) | object,
-  computeFnOrUndefined?: (
-    reader: IReader,
-    cancellationToken: CancellationToken,
-  ) => T,
+    ...args:
+        | [computeFn: (reader: IReader, cancellationToken: CancellationToken) => T]
+        | [owner: object, computeFn: (reader: IReader, cancellationToken: CancellationToken) => T]
 ): IObservable<T> {
-  let computeFn: (reader: IReader, store: CancellationToken) => T;
-  let owner: DebugOwner;
-  if (computeFnOrUndefined === undefined) {
-    computeFn = computeFnOrOwner as any;
-    owner = undefined;
-  } else {
-    owner = computeFnOrOwner;
-    computeFn = computeFnOrUndefined;
-  }
+    const owner = args.length === 1 ? undefined : args[0];
+    const computeFn = args.length === 1 ? args[0] : args[1];
 
-  let cancellationTokenSource: CancellationTokenSource | undefined = undefined;
-  return new Derived(
-    new DebugNameData(owner, undefined, computeFn),
-    (r) => {
-      if (cancellationTokenSource) {
-        cancellationTokenSource.dispose(true);
-      }
-      cancellationTokenSource = new CancellationTokenSource();
-      return computeFn(r, cancellationTokenSource.token);
-    },
-    undefined,
-    () => cancellationTokenSource?.dispose(),
-    strictEquals,
-    DebugLocation.ofCaller(),
-  );
+    let cancellationTokenSource: CancellationTokenSource | undefined = undefined;
+    return new Derived(
+        new DebugNameData(owner, undefined, computeFn),
+        (r) => {
+            if (cancellationTokenSource) {
+                cancellationTokenSource.dispose(true);
+            }
+            cancellationTokenSource = new CancellationTokenSource();
+            return computeFn(r, cancellationTokenSource.token);
+        },
+        undefined,
+        () => cancellationTokenSource?.dispose(),
+        strictEquals,
+        DebugLocation.ofCaller()
+    );
 }

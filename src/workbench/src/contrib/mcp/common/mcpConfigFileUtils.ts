@@ -3,42 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  findNodeAtLocation,
-  parseTree as jsonParseTree,
-} from "@vswork/core/common/json.js";
-import { Location } from "@vswork/editor/common/languages.js";
-import { ITextModel } from "@vswork/editor/common/model.js";
+import { findNodeAtLocation, parseTree as jsonParseTree } from '@vswork/core/common/json.js';
+import { Location } from '@vswork/editor/common/languages.js';
+import { ITextModel } from '@vswork/editor/common/model.js';
 
 export const getMcpServerMapping = (opts: {
-  model: ITextModel;
-  // Path to MCP servers in the config.
-  pathToServers: string[];
+    model: ITextModel;
+    // Path to MCP servers in the config.
+    pathToServers: string[];
 }): Map<string, Location> => {
-  const tree = jsonParseTree(opts.model.getValue());
-  const servers = findNodeAtLocation(tree, opts.pathToServers);
-  if (!servers || servers.type !== "object") {
-    return new Map();
-  }
-
-  const result = new Map<string, Location>();
-  for (const node of servers.children || []) {
-    if (node.type !== "property" || node.children?.[0]?.type !== "string") {
-      continue;
+    const tree = jsonParseTree(opts.model.getValue());
+    const servers = findNodeAtLocation(tree, opts.pathToServers);
+    if (!servers || servers.type !== 'object') {
+        return new Map();
     }
 
-    const start = opts.model.getPositionAt(node.offset);
-    const end = opts.model.getPositionAt(node.offset + node.length);
-    result.set(node.children[0].value, {
-      uri: opts.model.uri,
-      range: {
-        startLineNumber: start.lineNumber,
-        startColumn: start.column,
-        endLineNumber: end.lineNumber,
-        endColumn: end.column,
-      },
-    });
-  }
+    const result = new Map<string, Location>();
+    for (const node of servers.children || []) {
+        if (node.type !== 'property' || node.children?.[0]?.type !== 'string') {
+            continue;
+        }
 
-  return result;
+        const start = opts.model.getPositionAt(node.offset);
+        const end = opts.model.getPositionAt(node.offset + node.length);
+        result.set(node.children[0].value as string, {
+            uri: opts.model.uri,
+            range: {
+                startLineNumber: start.lineNumber,
+                startColumn: start.column,
+                endLineNumber: end.lineNumber,
+                endColumn: end.column
+            }
+        });
+    }
+
+    return result;
 };

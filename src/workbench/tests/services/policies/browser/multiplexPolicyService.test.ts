@@ -3,556 +3,461 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { VSBuffer } from "@vswork/core/common/buffer.js";
+import assert from 'assert';
+
+import { asPromise } from '@vswork/core/common/async.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import {
-  IDefaultAccount,
-  IDefaultAccountAuthenticationProvider,
-  IPolicyData,
-} from "@vswork/core/common/defaultAccount.js";
-import { Event } from "@vswork/core/common/event.js";
-import { PolicyCategory } from "@vswork/core/common/policy.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+    IDefaultAccount,
+    IDefaultAccountAuthenticationProvider,
+    IPolicyData
+} from '@vswork/core/common/defaultAccount.js';
+import { Event } from '@vswork/core/common/event.js';
+import { PolicyCategory } from '@vswork/core/common/policy.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 import {
-  Extensions,
-  IConfigurationNode,
-  IConfigurationRegistry,
-} from "@vswork/platform/configuration/common/configurationRegistry.js";
+    Extensions,
+    IConfigurationNode,
+    IConfigurationRegistry
+} from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { DefaultConfiguration, PolicyConfiguration } from '@vswork/platform/configuration/common/configurations.js';
 import {
-  DefaultConfiguration,
-  PolicyConfiguration,
-} from "@vswork/platform/configuration/common/configurations.js";
-import {
-  IDefaultAccountProvider,
-  IDefaultAccountService,
-  MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED,
-} from "@vswork/platform/defaultAccount/common/defaultAccount.js";
-import { IFileService } from "@vswork/platform/files/common/files.js";
-import { createInMemoryFileService } from "@vswork/platform/tests/files/common/inMemoryFileService.js";
-import { NullLogService } from "@vswork/platform/log/common/log.js";
-import { FilePolicyService } from "@vswork/platform/policy/common/filePolicyService.js";
-import { PolicyValueSource } from "@vswork/platform/policy/common/policy.js";
-import { Registry } from "@vswork/platform/registry/common/platform.js";
-import { TestProductService } from "../../../common/workbenchTestServices.js";
-import { DefaultAccountService } from "../../../../src/services/accounts/browser/defaultAccount.js";
-import { AccountPolicyService } from "../../../../src/services/policies/common/accountPolicyService.js";
-import { MultiplexPolicyService } from "@vswork/platform/policy/common/multiplexPolicyService.js";
+    IDefaultAccountProvider,
+    IDefaultAccountService,
+    MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED
+} from '@vswork/platform/defaultAccount/common/defaultAccount.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { FilePolicyService } from '@vswork/platform/policy/common/filePolicyService.js';
+import { MultiplexPolicyService } from '@vswork/platform/policy/common/multiplexPolicyService.js';
+import { PolicyValueSource } from '@vswork/platform/policy/common/policy.js';
+import { Registry } from '@vswork/platform/registry/common/platform.js';
+import { createInMemoryFileService } from '@vswork/platform/tests/files/common/inMemoryFileService.js';
+
+import { DefaultAccountService } from '../../../../src/services/accounts/browser/defaultAccount.js';
+import { AccountPolicyService } from '../../../../src/services/policies/common/accountPolicyService.js';
+import { TestProductService } from '../../../common/workbenchTestServices.js';
 
 const BASE_DEFAULT_ACCOUNT: IDefaultAccount = {
-  authenticationProvider: {
-    id: "github",
-    name: "GitHub",
+    authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false },
+    accountName: 'testuser',
     enterprise: false,
-  },
-  accountName: "testuser",
-  enterprise: false,
-  sessionId: "abc123",
+    sessionId: 'abc123'
 };
 
 class DefaultAccountProvider implements IDefaultAccountProvider {
-  readonly onDidChangeDefaultAccount = Event.None;
-  readonly onDidChangePolicyData = Event.None;
-  readonly copilotTokenInfo = null;
-  readonly onDidChangeCopilotTokenInfo = Event.None;
-  readonly managedSettingsFetchStatus: null = null;
-  readonly managedSettingsFetchedAt: null = null;
-  readonly managedSettingsRawResponse: unknown = null;
-  readonly managedSettingsCompatibilityError = null;
-  readonly onDidChangeManagedSettingsCompatibilityError = Event.None;
-  readonly managedSettingsFreshness = MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED;
-  readonly onDidChangeManagedSettingsFreshness = Event.None;
+    readonly onDidChangeDefaultAccount: IDefaultAccountProvider['onDidChangeDefaultAccount'] = Event.None;
+    readonly onDidChangePolicyData: IDefaultAccountProvider['onDidChangePolicyData'] = Event.None;
+    readonly copilotTokenInfo = null;
+    readonly onDidChangeCopilotTokenInfo = Event.None;
+    readonly managedSettingsFetchStatus: null = null;
+    readonly managedSettingsFetchedAt: null = null;
+    readonly managedSettingsRawResponse: unknown = null;
+    readonly managedSettingsCompatibilityError = null;
+    readonly onDidChangeManagedSettingsCompatibilityError = Event.None;
+    readonly managedSettingsFreshness = MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED;
+    readonly onDidChangeManagedSettingsFreshness: IDefaultAccountProvider['onDidChangeManagedSettingsFreshness'] =
+        Event.None;
 
-  constructor(
-    readonly defaultAccount: IDefaultAccount,
-    readonly policyData: IPolicyData = {},
-  ) {}
+    constructor(
+        readonly defaultAccount: IDefaultAccount,
+        readonly policyData: IPolicyData = {}
+    ) {}
 
-  getDefaultAccountAuthenticationProvider(): IDefaultAccountAuthenticationProvider {
-    return this.defaultAccount.authenticationProvider;
-  }
+    getDefaultAccountAuthenticationProvider(): IDefaultAccountAuthenticationProvider {
+        return this.defaultAccount.authenticationProvider;
+    }
 
-  resolveGitHubUrl(path: string): string {
-    return `https://github.com/${path}`;
-  }
+    resolveGitHubUrl(path: string): string {
+        return `https://github.com/${path}`;
+    }
 
-  async refresh(): Promise<IDefaultAccount | null> {
-    return this.defaultAccount;
-  }
+    refresh(): Promise<IDefaultAccount | null> {
+        return asPromise(() => {
+            return this.defaultAccount;
+        });
+    }
 
-  async signIn(): Promise<IDefaultAccount | null> {
-    return null;
-  }
+    signIn(): Promise<IDefaultAccount | null> {
+        return Promise.resolve(null);
+    }
 
-  async signOut(): Promise<void> {}
+    async signOut(): Promise<void> {}
 }
 
-suite("MultiplexPolicyService", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+suite('MultiplexPolicyService', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  let policyService: MultiplexPolicyService;
-  let fileService: IFileService;
-  let defaultAccountService: IDefaultAccountService;
-  let policyConfiguration: PolicyConfiguration;
-  const logService = new NullLogService();
+    let policyService: MultiplexPolicyService;
+    let fileService: IFileService;
+    let defaultAccountService: IDefaultAccountService;
+    let policyConfiguration: PolicyConfiguration;
+    const logService = new NullLogService();
 
-  const policyFile = URI.file("policyFile").with({ scheme: "vscode-tests" });
-  const policyConfigurationNode: IConfigurationNode = {
-    id: "policyConfiguration",
-    order: 1,
-    title: "a",
-    type: "object",
-    properties: {
-      "setting.A": {
-        type: "string",
-        default: "defaultValueA",
-        policy: {
-          name: "PolicySettingA",
-          category: PolicyCategory.Extensions,
-          minimumVersion: "1.0.0",
-          localization: { description: { key: "", value: "" } },
-        },
-      },
-      "setting.B": {
-        type: "string",
-        default: "defaultValueB",
-        policy: {
-          name: "PolicySettingB",
-          category: PolicyCategory.Extensions,
-          minimumVersion: "1.0.0",
-          localization: { description: { key: "", value: "" } },
-          value: (policyData) =>
-            policyData.chat_preview_features_enabled === false
-              ? "policyValueB"
-              : undefined,
-        },
-      },
-      "setting.C": {
-        type: "array",
-        default: ["defaultValueC1", "defaultValueC2"],
-        policy: {
-          name: "PolicySettingC",
-          category: PolicyCategory.Extensions,
-          minimumVersion: "1.0.0",
-          localization: { description: { key: "", value: "" } },
-          value: (policyData) =>
-            policyData.chat_preview_features_enabled === false
-              ? JSON.stringify(["policyValueC1", "policyValueC2"])
-              : undefined,
-        },
-      },
-      "setting.D": {
-        type: "boolean",
-        default: true,
-        policy: {
-          name: "PolicySettingD",
-          category: PolicyCategory.Extensions,
-          minimumVersion: "1.0.0",
-          localization: { description: { key: "", value: "" } },
-          value: (policyData) =>
-            policyData.chat_preview_features_enabled === false
-              ? false
-              : undefined,
-        },
-      },
-      "setting.E": {
-        type: "boolean",
-        default: true,
-      },
-      "setting.F": {
-        type: "boolean",
-        default: true,
-        policy: {
-          name: "PolicySettingF",
-          category: PolicyCategory.Extensions,
-          minimumVersion: "1.0.0",
-          localization: { description: { key: "", value: "" } },
-          value: (policyData) =>
-            policyData.cloud_session_storage_enabled === false
-              ? false
-              : undefined,
-        },
-      },
-      "setting.G": {
-        type: ["array", "null"],
-        default: null,
-        policy: {
-          name: "PolicySettingG",
-          category: PolicyCategory.Extensions,
-          minimumVersion: "1.0.0",
-          localization: { description: { key: "", value: "" } },
-          value: (policyData) =>
-            policyData.chat_preview_features_enabled === false
-              ? JSON.stringify(["policyValueG1", "policyValueG2"])
-              : undefined,
-        },
-      },
-      "setting.H": {
-        type: ["array", "null"],
-        default: null,
-        policy: {
-          name: "PolicySettingH",
-          category: PolicyCategory.Extensions,
-          minimumVersion: "1.0.0",
-          localization: { description: { key: "", value: "" } },
-          value: (policyData) =>
-            policyData.chat_preview_features_enabled === false
-              ? JSON.stringify([])
-              : undefined,
-        },
-      },
-    },
-  };
+    const policyFile = URI.file('policyFile').with({ scheme: 'vscode-tests' });
+    const policyConfigurationNode: IConfigurationNode = {
+        id: 'policyConfiguration',
+        order: 1,
+        title: 'a',
+        type: 'object',
+        properties: {
+            'setting.A': {
+                type: 'string',
+                default: 'defaultValueA',
+                policy: {
+                    name: 'PolicySettingA',
+                    category: PolicyCategory.Extensions,
+                    minimumVersion: '1.0.0',
+                    localization: { description: { key: '', value: '' } }
+                }
+            },
+            'setting.B': {
+                type: 'string',
+                default: 'defaultValueB',
+                policy: {
+                    name: 'PolicySettingB',
+                    category: PolicyCategory.Extensions,
+                    minimumVersion: '1.0.0',
+                    localization: { description: { key: '', value: '' } },
+                    value: (policyData) =>
+                        policyData.chat_preview_features_enabled === false ? 'policyValueB' : undefined
+                }
+            },
+            'setting.C': {
+                type: 'array',
+                default: ['defaultValueC1', 'defaultValueC2'],
+                policy: {
+                    name: 'PolicySettingC',
+                    category: PolicyCategory.Extensions,
+                    minimumVersion: '1.0.0',
+                    localization: { description: { key: '', value: '' } },
+                    value: (policyData) =>
+                        policyData.chat_preview_features_enabled === false
+                            ? JSON.stringify(['policyValueC1', 'policyValueC2'])
+                            : undefined
+                }
+            },
+            'setting.D': {
+                type: 'boolean',
+                default: true,
+                policy: {
+                    name: 'PolicySettingD',
+                    category: PolicyCategory.Extensions,
+                    minimumVersion: '1.0.0',
+                    localization: { description: { key: '', value: '' } },
+                    value: (policyData) => (policyData.chat_preview_features_enabled === false ? false : undefined)
+                }
+            },
+            'setting.E': { type: 'boolean', default: true },
+            'setting.F': {
+                type: 'boolean',
+                default: true,
+                policy: {
+                    name: 'PolicySettingF',
+                    category: PolicyCategory.Extensions,
+                    minimumVersion: '1.0.0',
+                    localization: { description: { key: '', value: '' } },
+                    value: (policyData) => (policyData.cloud_session_storage_enabled === false ? false : undefined)
+                }
+            },
+            'setting.G': {
+                type: ['array', 'null'],
+                default: null,
+                policy: {
+                    name: 'PolicySettingG',
+                    category: PolicyCategory.Extensions,
+                    minimumVersion: '1.0.0',
+                    localization: { description: { key: '', value: '' } },
+                    value: (policyData) =>
+                        policyData.chat_preview_features_enabled === false
+                            ? JSON.stringify(['policyValueG1', 'policyValueG2'])
+                            : undefined
+                }
+            },
+            'setting.H': {
+                type: ['array', 'null'],
+                default: null,
+                policy: {
+                    name: 'PolicySettingH',
+                    category: PolicyCategory.Extensions,
+                    minimumVersion: '1.0.0',
+                    localization: { description: { key: '', value: '' } },
+                    value: (policyData) =>
+                        policyData.chat_preview_features_enabled === false ? JSON.stringify([]) : undefined
+                }
+            }
+        }
+    };
 
-  suiteSetup(() =>
-    Registry.as<IConfigurationRegistry>(
-      Extensions.Configuration,
-    ).registerConfiguration(policyConfigurationNode),
-  );
-  suiteTeardown(() =>
-    Registry.as<IConfigurationRegistry>(
-      Extensions.Configuration,
-    ).deregisterConfigurations([policyConfigurationNode]),
-  );
-
-  setup(async () => {
-    const defaultConfiguration = disposables.add(
-      new DefaultConfiguration(new NullLogService()),
+    suiteSetup(() =>
+        Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration(policyConfigurationNode)
     );
-    await defaultConfiguration.initialize();
-
-    fileService = createInMemoryFileService(disposables, policyFile.scheme);
-
-    defaultAccountService = disposables.add(
-      new DefaultAccountService(TestProductService),
+    suiteTeardown(() =>
+        Registry.as<IConfigurationRegistry>(Extensions.Configuration).deregisterConfigurations([
+            policyConfigurationNode
+        ])
     );
-    policyService = disposables.add(
-      new MultiplexPolicyService(
-        [
-          disposables.add(
-            new FilePolicyService(
-              policyFile,
-              fileService,
-              new NullLogService(),
-            ),
-          ),
-          disposables.add(
-            new AccountPolicyService(logService, defaultAccountService),
-          ),
-        ],
-        logService,
-      ),
-    );
-    policyConfiguration = disposables.add(
-      new PolicyConfiguration(
-        defaultConfiguration,
-        policyService,
-        new NullLogService(),
-      ),
-    );
-  });
 
-  async function clear() {
-    await fileService.writeFile(
-      policyFile,
-      VSBuffer.fromString(JSON.stringify({})),
-    );
-  }
+    setup(async () => {
+        const defaultConfiguration = disposables.add(new DefaultConfiguration(new NullLogService()));
+        await defaultConfiguration.initialize();
 
-  test("no policy", async () => {
-    await clear();
+        fileService = createInMemoryFileService(disposables, policyFile.scheme);
 
-    await policyConfiguration.initialize();
+        defaultAccountService = disposables.add(new DefaultAccountService(TestProductService));
+        policyService = disposables.add(
+            new MultiplexPolicyService(
+                [
+                    disposables.add(new FilePolicyService(policyFile, fileService, new NullLogService())),
+                    disposables.add(new AccountPolicyService(logService, defaultAccountService))
+                ],
+                logService
+            )
+        );
+        policyConfiguration = disposables.add(
+            new PolicyConfiguration(defaultConfiguration, policyService, new NullLogService())
+        );
+    });
 
-    {
-      const A = policyService.getPolicyValue("PolicySettingA");
-      const B = policyService.getPolicyValue("PolicySettingB");
-      const C = policyService.getPolicyValue("PolicySettingC");
-      const D = policyService.getPolicyValue("PolicySettingD");
-
-      // No policy is set
-      assert.strictEqual(A, undefined);
-      assert.strictEqual(B, undefined);
-      assert.strictEqual(C, undefined);
-      assert.strictEqual(D, undefined);
+    async function clear() {
+        await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({})));
     }
 
-    {
-      const A = policyConfiguration.configurationModel.getValue("setting.A");
-      const B = policyConfiguration.configurationModel.getValue("setting.B");
-      const C = policyConfiguration.configurationModel.getValue("setting.C");
-      const D = policyConfiguration.configurationModel.getValue("setting.D");
-      const E = policyConfiguration.configurationModel.getValue("setting.E");
+    test('no policy', async () => {
+        await clear();
 
-      assert.strictEqual(A, undefined);
-      assert.strictEqual(B, undefined);
-      assert.deepStrictEqual(C, undefined);
-      assert.strictEqual(D, undefined);
-      assert.strictEqual(E, undefined);
-    }
-  });
+        await policyConfiguration.initialize();
 
-  test("policy from file only", async () => {
-    await clear();
+        {
+            const A = policyService.getPolicyValue('PolicySettingA');
+            const B = policyService.getPolicyValue('PolicySettingB');
+            const C = policyService.getPolicyValue('PolicySettingC');
+            const D = policyService.getPolicyValue('PolicySettingD');
 
-    defaultAccountService.setDefaultAccountProvider(
-      new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT),
-    );
-    await defaultAccountService.refresh();
+            // No policy is set
+            assert.strictEqual(A, undefined);
+            assert.strictEqual(B, undefined);
+            assert.strictEqual(C, undefined);
+            assert.strictEqual(D, undefined);
+        }
 
-    await fileService.writeFile(
-      policyFile,
-      VSBuffer.fromString(JSON.stringify({ PolicySettingA: "policyValueA" })),
-    );
+        {
+            const A = policyConfiguration.configurationModel.getValue('setting.A');
+            const B = policyConfiguration.configurationModel.getValue('setting.B');
+            const C = policyConfiguration.configurationModel.getValue('setting.C');
+            const D = policyConfiguration.configurationModel.getValue('setting.D');
+            const E = policyConfiguration.configurationModel.getValue('setting.E');
 
-    await policyConfiguration.initialize();
+            assert.strictEqual(A, undefined);
+            assert.strictEqual(B, undefined);
+            assert.deepStrictEqual(C, undefined);
+            assert.strictEqual(D, undefined);
+            assert.strictEqual(E, undefined);
+        }
+    });
 
-    {
-      const A = policyService.getPolicyValue("PolicySettingA");
-      const B = policyService.getPolicyValue("PolicySettingB");
-      const C = policyService.getPolicyValue("PolicySettingC");
-      const D = policyService.getPolicyValue("PolicySettingD");
+    test('policy from file only', async () => {
+        await clear();
 
-      assert.strictEqual(A, "policyValueA");
-      assert.strictEqual(
-        policyService.getPolicyValueSource("PolicySettingA"),
-        PolicyValueSource.Device,
-      );
-      assert.strictEqual(B, undefined);
-      assert.strictEqual(C, undefined);
-      assert.strictEqual(D, undefined);
-    }
+        defaultAccountService.setDefaultAccountProvider(new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT));
+        await defaultAccountService.refresh();
 
-    {
-      const A = policyConfiguration.configurationModel.getValue("setting.A");
-      const B = policyConfiguration.configurationModel.getValue("setting.B");
-      const C = policyConfiguration.configurationModel.getValue("setting.C");
-      const D = policyConfiguration.configurationModel.getValue("setting.D");
-      const E = policyConfiguration.configurationModel.getValue("setting.E");
+        await fileService.writeFile(
+            policyFile,
+            VSBuffer.fromString(JSON.stringify({ PolicySettingA: 'policyValueA' }))
+        );
 
-      assert.strictEqual(A, "policyValueA");
-      assert.strictEqual(B, undefined);
-      assert.deepStrictEqual(C, undefined);
-      assert.strictEqual(D, undefined);
-      assert.strictEqual(E, undefined);
-    }
-  });
+        await policyConfiguration.initialize();
 
-  test("policy from default account only", async () => {
-    await clear();
+        {
+            const A = policyService.getPolicyValue('PolicySettingA');
+            const B = policyService.getPolicyValue('PolicySettingB');
+            const C = policyService.getPolicyValue('PolicySettingC');
+            const D = policyService.getPolicyValue('PolicySettingD');
 
-    const policyData: IPolicyData = { chat_preview_features_enabled: false };
-    defaultAccountService.setDefaultAccountProvider(
-      new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData),
-    );
-    await defaultAccountService.refresh();
+            assert.strictEqual(A, 'policyValueA');
+            assert.strictEqual(policyService.getPolicyValueSource('PolicySettingA'), PolicyValueSource.Device);
+            assert.strictEqual(B, undefined);
+            assert.strictEqual(C, undefined);
+            assert.strictEqual(D, undefined);
+        }
 
-    await fileService.writeFile(
-      policyFile,
-      VSBuffer.fromString(JSON.stringify({})),
-    );
+        {
+            const A = policyConfiguration.configurationModel.getValue('setting.A');
+            const B = policyConfiguration.configurationModel.getValue('setting.B');
+            const C = policyConfiguration.configurationModel.getValue('setting.C');
+            const D = policyConfiguration.configurationModel.getValue('setting.D');
+            const E = policyConfiguration.configurationModel.getValue('setting.E');
 
-    await policyConfiguration.initialize();
-    const actualConfigurationModel = policyConfiguration.configurationModel;
+            assert.strictEqual(A, 'policyValueA');
+            assert.strictEqual(B, undefined);
+            assert.deepStrictEqual(C, undefined);
+            assert.strictEqual(D, undefined);
+            assert.strictEqual(E, undefined);
+        }
+    });
 
-    {
-      const A = policyService.getPolicyValue("PolicySettingA");
-      const B = policyService.getPolicyValue("PolicySettingB");
-      const C = policyService.getPolicyValue("PolicySettingC");
-      const D = policyService.getPolicyValue("PolicySettingD");
+    test('policy from default account only', async () => {
+        await clear();
 
-      assert.strictEqual(A, undefined); // Not tagged with preview tags
-      assert.strictEqual(B, "policyValueB");
-      assert.strictEqual(C, JSON.stringify(["policyValueC1", "policyValueC2"]));
-      assert.strictEqual(D, false);
-    }
+        const policyData: IPolicyData = { chat_preview_features_enabled: false };
+        defaultAccountService.setDefaultAccountProvider(new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData));
+        await defaultAccountService.refresh();
 
-    {
-      const A = policyConfiguration.configurationModel.getValue("setting.A");
-      const B = actualConfigurationModel.getValue("setting.B");
-      const C = actualConfigurationModel.getValue("setting.C");
-      const D = actualConfigurationModel.getValue("setting.D");
+        await fileService.writeFile(policyFile, VSBuffer.fromString(JSON.stringify({})));
 
-      assert.strictEqual(A, undefined);
-      assert.strictEqual(B, "policyValueB");
-      assert.deepStrictEqual(C, ["policyValueC1", "policyValueC2"]);
-      assert.strictEqual(D, false);
-    }
-  });
+        await policyConfiguration.initialize();
+        const actualConfigurationModel = policyConfiguration.configurationModel;
 
-  test("policy from file and default account", async () => {
-    await clear();
+        {
+            const A = policyService.getPolicyValue('PolicySettingA');
+            const B = policyService.getPolicyValue('PolicySettingB');
+            const C = policyService.getPolicyValue('PolicySettingC');
+            const D = policyService.getPolicyValue('PolicySettingD');
 
-    const policyData: IPolicyData = { chat_preview_features_enabled: false };
-    defaultAccountService.setDefaultAccountProvider(
-      new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData),
-    );
-    await defaultAccountService.refresh();
+            assert.strictEqual(A, undefined); // Not tagged with preview tags
+            assert.strictEqual(B, 'policyValueB');
+            assert.strictEqual(C, JSON.stringify(['policyValueC1', 'policyValueC2']));
+            assert.strictEqual(D, false);
+        }
 
-    await fileService.writeFile(
-      policyFile,
-      VSBuffer.fromString(
-        JSON.stringify({
-          PolicySettingA: "policyValueA",
-          PolicySettingD: false,
-        }),
-      ),
-    );
+        {
+            const A = policyConfiguration.configurationModel.getValue('setting.A');
+            const B = actualConfigurationModel.getValue('setting.B');
+            const C = actualConfigurationModel.getValue('setting.C');
+            const D = actualConfigurationModel.getValue('setting.D');
 
-    await policyConfiguration.initialize();
-    const actualConfigurationModel = policyConfiguration.configurationModel;
+            assert.strictEqual(A, undefined);
+            assert.strictEqual(B, 'policyValueB');
+            assert.deepStrictEqual(C, ['policyValueC1', 'policyValueC2']);
+            assert.strictEqual(D, false);
+        }
+    });
 
-    {
-      const A = policyService.getPolicyValue("PolicySettingA");
-      const B = policyService.getPolicyValue("PolicySettingB");
-      const C = policyService.getPolicyValue("PolicySettingC");
-      const D = policyService.getPolicyValue("PolicySettingD");
+    test('policy from file and default account', async () => {
+        await clear();
 
-      assert.strictEqual(A, "policyValueA");
-      assert.strictEqual(B, "policyValueB");
-      assert.strictEqual(C, JSON.stringify(["policyValueC1", "policyValueC2"]));
-      assert.strictEqual(D, false);
-      assert.strictEqual(
-        policyService.getPolicyValueSource("PolicySettingA"),
-        PolicyValueSource.Device,
-      );
-      assert.strictEqual(
-        policyService.getPolicyValueSource("PolicySettingD"),
-        PolicyValueSource.Account,
-      );
-    }
+        const policyData: IPolicyData = { chat_preview_features_enabled: false };
+        defaultAccountService.setDefaultAccountProvider(new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData));
+        await defaultAccountService.refresh();
 
-    {
-      const A = actualConfigurationModel.getValue("setting.A");
-      const B = actualConfigurationModel.getValue("setting.B");
-      const C = actualConfigurationModel.getValue("setting.C");
-      const D = actualConfigurationModel.getValue("setting.D");
+        await fileService.writeFile(
+            policyFile,
+            VSBuffer.fromString(JSON.stringify({ PolicySettingA: 'policyValueA', PolicySettingD: false }))
+        );
 
-      assert.strictEqual(A, "policyValueA");
-      assert.strictEqual(B, "policyValueB");
-      assert.deepStrictEqual(C, ["policyValueC1", "policyValueC2"]);
-      assert.strictEqual(D, false);
-    }
-  });
+        await policyConfiguration.initialize();
+        const actualConfigurationModel = policyConfiguration.configurationModel;
 
-  test("cloud_session_storage_enabled policy disabled overrides setting", async () => {
-    await clear();
+        {
+            const A = policyService.getPolicyValue('PolicySettingA');
+            const B = policyService.getPolicyValue('PolicySettingB');
+            const C = policyService.getPolicyValue('PolicySettingC');
+            const D = policyService.getPolicyValue('PolicySettingD');
 
-    const policyData: IPolicyData = { cloud_session_storage_enabled: false };
-    defaultAccountService.setDefaultAccountProvider(
-      new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData),
-    );
-    await defaultAccountService.refresh();
+            assert.strictEqual(A, 'policyValueA');
+            assert.strictEqual(B, 'policyValueB');
+            assert.strictEqual(C, JSON.stringify(['policyValueC1', 'policyValueC2']));
+            assert.strictEqual(D, false);
+            assert.strictEqual(policyService.getPolicyValueSource('PolicySettingA'), PolicyValueSource.Device);
+            assert.strictEqual(policyService.getPolicyValueSource('PolicySettingD'), PolicyValueSource.Account);
+        }
 
-    await policyConfiguration.initialize();
+        {
+            const A = actualConfigurationModel.getValue('setting.A');
+            const B = actualConfigurationModel.getValue('setting.B');
+            const C = actualConfigurationModel.getValue('setting.C');
+            const D = actualConfigurationModel.getValue('setting.D');
 
-    assert.strictEqual(policyService.getPolicyValue("PolicySettingF"), false);
-    assert.strictEqual(
-      policyConfiguration.configurationModel.getValue("setting.F"),
-      false,
-    );
-  });
+            assert.strictEqual(A, 'policyValueA');
+            assert.strictEqual(B, 'policyValueB');
+            assert.deepStrictEqual(C, ['policyValueC1', 'policyValueC2']);
+            assert.strictEqual(D, false);
+        }
+    });
 
-  test("cloud_session_storage_enabled policy enabled does not override setting", async () => {
-    await clear();
+    test('cloud_session_storage_enabled policy disabled overrides setting', async () => {
+        await clear();
 
-    const policyData: IPolicyData = { cloud_session_storage_enabled: true };
-    defaultAccountService.setDefaultAccountProvider(
-      new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData),
-    );
-    await defaultAccountService.refresh();
+        const policyData: IPolicyData = { cloud_session_storage_enabled: false };
+        defaultAccountService.setDefaultAccountProvider(new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData));
+        await defaultAccountService.refresh();
 
-    await policyConfiguration.initialize();
+        await policyConfiguration.initialize();
 
-    assert.strictEqual(
-      policyService.getPolicyValue("PolicySettingF"),
-      undefined,
-    );
-    assert.strictEqual(
-      policyConfiguration.configurationModel.getValue("setting.F"),
-      undefined,
-    );
-  });
+        assert.strictEqual(policyService.getPolicyValue('PolicySettingF'), false);
+        assert.strictEqual(policyConfiguration.configurationModel.getValue('setting.F'), false);
+    });
 
-  test("cloud_session_storage_enabled policy unset does not override setting", async () => {
-    await clear();
+    test('cloud_session_storage_enabled policy enabled does not override setting', async () => {
+        await clear();
 
-    const policyData: IPolicyData = {};
-    defaultAccountService.setDefaultAccountProvider(
-      new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData),
-    );
-    await defaultAccountService.refresh();
+        const policyData: IPolicyData = { cloud_session_storage_enabled: true };
+        defaultAccountService.setDefaultAccountProvider(new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData));
+        await defaultAccountService.refresh();
 
-    await policyConfiguration.initialize();
+        await policyConfiguration.initialize();
 
-    assert.strictEqual(
-      policyService.getPolicyValue("PolicySettingF"),
-      undefined,
-    );
-    assert.strictEqual(
-      policyConfiguration.configurationModel.getValue("setting.F"),
-      undefined,
-    );
-  });
+        assert.strictEqual(policyService.getPolicyValue('PolicySettingF'), undefined);
+        assert.strictEqual(policyConfiguration.configurationModel.getValue('setting.F'), undefined);
+    });
 
-  test("union-typed (array | null) policy registers and parses JSON string value", async () => {
-    await clear();
+    test('cloud_session_storage_enabled policy unset does not override setting', async () => {
+        await clear();
 
-    const policyData: IPolicyData = { chat_preview_features_enabled: false };
-    defaultAccountService.setDefaultAccountProvider(
-      new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData),
-    );
-    await defaultAccountService.refresh();
+        const policyData: IPolicyData = {};
+        defaultAccountService.setDefaultAccountProvider(new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData));
+        await defaultAccountService.refresh();
 
-    await policyConfiguration.initialize();
+        await policyConfiguration.initialize();
 
-    assert.strictEqual(
-      policyService.getPolicyValue("PolicySettingG"),
-      JSON.stringify(["policyValueG1", "policyValueG2"]),
-    );
-    assert.deepStrictEqual(
-      policyConfiguration.configurationModel.getValue("setting.G"),
-      ["policyValueG1", "policyValueG2"],
-    );
-  });
+        assert.strictEqual(policyService.getPolicyValue('PolicySettingF'), undefined);
+        assert.strictEqual(policyConfiguration.configurationModel.getValue('setting.F'), undefined);
+    });
 
-  test("union-typed (array | null) policy preserves an empty array (lockdown) distinct from unset", async () => {
-    await clear();
+    test('union-typed (array | null) policy registers and parses JSON string value', async () => {
+        await clear();
 
-    // Policy set to an empty array (e.g. a lockdown allowlist): must round-trip to `[]`, not `undefined`.
-    const setPolicyData: IPolicyData = { chat_preview_features_enabled: false };
-    defaultAccountService.setDefaultAccountProvider(
-      new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, setPolicyData),
-    );
-    await defaultAccountService.refresh();
-    await policyConfiguration.initialize();
+        const policyData: IPolicyData = { chat_preview_features_enabled: false };
+        defaultAccountService.setDefaultAccountProvider(new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, policyData));
+        await defaultAccountService.refresh();
 
-    assert.strictEqual(
-      policyService.getPolicyValue("PolicySettingH"),
-      JSON.stringify([]),
-    );
-    assert.deepStrictEqual(
-      policyConfiguration.configurationModel.getValue("setting.H"),
-      [],
-    );
-  });
+        await policyConfiguration.initialize();
 
-  test("union-typed (array | null) policy unset leaves the setting at its default (distinct from empty array)", async () => {
-    await clear();
+        assert.strictEqual(
+            policyService.getPolicyValue('PolicySettingG'),
+            JSON.stringify(['policyValueG1', 'policyValueG2'])
+        );
+        assert.deepStrictEqual(policyConfiguration.configurationModel.getValue('setting.G'), [
+            'policyValueG1',
+            'policyValueG2'
+        ]);
+    });
 
-    defaultAccountService.setDefaultAccountProvider(
-      new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, {}),
-    );
-    await defaultAccountService.refresh();
-    await policyConfiguration.initialize();
+    test('union-typed (array | null) policy preserves an empty array (lockdown) distinct from unset', async () => {
+        await clear();
 
-    assert.strictEqual(
-      policyService.getPolicyValue("PolicySettingH"),
-      undefined,
-    );
-    assert.strictEqual(
-      policyConfiguration.configurationModel.getValue("setting.H"),
-      undefined,
-    );
-  });
+        // Policy set to an empty array (e.g. a lockdown allowlist): must round-trip to `[]`, not `undefined`.
+        const setPolicyData: IPolicyData = { chat_preview_features_enabled: false };
+        defaultAccountService.setDefaultAccountProvider(
+            new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, setPolicyData)
+        );
+        await defaultAccountService.refresh();
+        await policyConfiguration.initialize();
+
+        assert.strictEqual(policyService.getPolicyValue('PolicySettingH'), JSON.stringify([]));
+        assert.deepStrictEqual(policyConfiguration.configurationModel.getValue('setting.H'), []);
+    });
+
+    test('union-typed (array | null) policy unset leaves the setting at its default (distinct from empty array)', async () => {
+        await clear();
+
+        defaultAccountService.setDefaultAccountProvider(new DefaultAccountProvider(BASE_DEFAULT_ACCOUNT, {}));
+        await defaultAccountService.refresh();
+        await policyConfiguration.initialize();
+
+        assert.strictEqual(policyService.getPolicyValue('PolicySettingH'), undefined);
+        assert.strictEqual(policyConfiguration.configurationModel.getValue('setting.H'), undefined);
+    });
 });

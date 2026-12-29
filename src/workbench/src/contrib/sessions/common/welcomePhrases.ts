@@ -3,89 +3,73 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { localize } from "@vswork/core/nls.js";
+import { localize } from '@vswork/core/nls.js';
 
 /** Placeholder users put in custom welcome phrases to position the welcome name. */
-export const NEW_SESSION_WELCOME_NAME_PLACEHOLDER = "${name}";
+export const NEW_SESSION_WELCOME_NAME_PLACEHOLDER = '${name}';
 
 export interface INewSessionWelcomeMessagesConfiguration {
-  readonly mode?: "replace" | "append";
-  readonly phrases?: readonly string[];
+    readonly mode?: 'replace' | 'append';
+    readonly phrases?: readonly string[];
 }
 
 const WELCOME_NAME_PLACEHOLDER = /\$?\{name\}/gu;
 /** Matches `${name}` or legacy `{name}` together with an adjoining separator and whitespace. */
-const WELCOME_NAME_PLACEHOLDER_SEGMENT =
-  /\s*[,\u2014\u2013-]?\s*\$?\{name\}\s*[,\u2014\u2013-]?\s*/gu;
+const WELCOME_NAME_PLACEHOLDER_SEGMENT = /\s*[,\u2014\u2013-]?\s*\$?\{name\}\s*[,\u2014\u2013-]?\s*/gu;
 const SPACE_BEFORE_PUNCTUATION = /\s+([!?.,;:])/gu;
 
 function getDefaultWelcomePhrases(accountName: string | undefined): string[] {
-  return accountName
-    ? [
-        localize(
-          "newSession.welcome.named.building",
-          "What are we building, {0}?",
-          accountName,
-        ),
-        localize(
-          "newSession.welcome.named.move",
-          // allow-any-unicode-next-line
-          "What’s the move, {0}?",
-          accountName,
-        ),
-        localize(
-          "newSession.welcome.named.cook",
-          // allow-any-unicode-next-line
-          "Let’s cook, {0}",
-          accountName,
-        ),
-        localize(
-          "newSession.welcome.named.lockIn",
-          "Time to lock in, {0}",
-          accountName,
-        ),
-        localize(
-          "newSession.welcome.named.ship",
-          // allow-any-unicode-next-line
-          "Let’s ship something, {0}",
-          accountName,
-        ),
-      ]
-    : [
-        localize("newSession.welcome.building", "What are we building?"),
-        // allow-any-unicode-next-line
-        localize("newSession.welcome.move", "What’s the move?"),
-        // allow-any-unicode-next-line
-        localize("newSession.welcome.cook", "Let’s cook"),
-        localize("newSession.welcome.lockIn", "Time to lock in"),
-        // allow-any-unicode-next-line
-        localize("newSession.welcome.ship", "Let’s ship something"),
-      ];
+    return accountName
+        ? [
+              localize('newSession.welcome.named.building', 'What are we building, {0}?', accountName),
+              localize(
+                  'newSession.welcome.named.move',
+                  // allow-any-unicode-next-line
+                  'What’s the move, {0}?',
+                  accountName
+              ),
+              localize(
+                  'newSession.welcome.named.cook',
+                  // allow-any-unicode-next-line
+                  'Let’s cook, {0}',
+                  accountName
+              ),
+              localize('newSession.welcome.named.lockIn', 'Time to lock in, {0}', accountName),
+              localize(
+                  'newSession.welcome.named.ship',
+                  // allow-any-unicode-next-line
+                  'Let’s ship something, {0}',
+                  accountName
+              )
+          ]
+        : [
+              localize('newSession.welcome.building', 'What are we building?'),
+              // allow-any-unicode-next-line
+              localize('newSession.welcome.move', 'What’s the move?'),
+              // allow-any-unicode-next-line
+              localize('newSession.welcome.cook', 'Let’s cook'),
+              localize('newSession.welcome.lockIn', 'Time to lock in'),
+              // allow-any-unicode-next-line
+              localize('newSession.welcome.ship', 'Let’s ship something')
+          ];
 }
 
 /**
  * Resolves a custom welcome phrase template, including the legacy `{name}` syntax.
  */
-export function resolveWelcomePhraseTemplate(
-  phrase: string,
-  accountName: string | undefined,
-): string {
-  if (accountName) {
-    return phrase.replace(WELCOME_NAME_PLACEHOLDER, () => accountName).trim();
-  }
+export function resolveWelcomePhraseTemplate(phrase: string, accountName: string | undefined): string {
+    if (accountName) {
+        return phrase.replace(WELCOME_NAME_PLACEHOLDER, () => accountName).trim();
+    }
 
-  const startsWithPlaceholder = /^\s*\$?\{name\}/u.test(phrase);
-  const stripped = phrase
-    .replace(
-      WELCOME_NAME_PLACEHOLDER_SEGMENT,
-      (match, offset: number, source: string) =>
-        offset === 0 || offset + match.length === source.length ? "" : " ",
-    )
-    .replace(SPACE_BEFORE_PUNCTUATION, "$1")
-    .trim();
-  return startsWithPlaceholder
-    ? stripped.charAt(0).toLocaleUpperCase() + stripped.slice(1)
-    : stripped;
+    const startsWithPlaceholder = /^\s*\$?\{name\}/u.test(phrase);
+    const stripped = phrase
+        .replace(WELCOME_NAME_PLACEHOLDER_SEGMENT, (match, offset: number, source: string) =>
+            offset === 0 || offset + match.length === source.length ? '' : ' '
+        )
+        .replace(SPACE_BEFORE_PUNCTUATION, '$1')
+        .trim();
+    return startsWithPlaceholder ? stripped.charAt(0).toLocaleUpperCase() + stripped.slice(1) : stripped;
 }
 
 /**
@@ -94,15 +78,15 @@ export function resolveWelcomePhraseTemplate(
  * resolve to nothing are dropped.
  */
 export function getNewSessionWelcomePhrases(
-  configuration: INewSessionWelcomeMessagesConfiguration | undefined,
-  accountName: string | undefined,
+    configuration: INewSessionWelcomeMessagesConfiguration | undefined,
+    accountName: string | undefined
 ): string[] {
-  const customPhrases = (configuration?.phrases ?? [])
-    .filter((phrase) => typeof phrase === "string")
-    .map((phrase) => resolveWelcomePhraseTemplate(phrase, accountName))
-    .filter((phrase) => phrase.length > 0);
-  if (configuration?.mode === "replace") {
-    return customPhrases;
-  }
-  return [...getDefaultWelcomePhrases(accountName), ...customPhrases];
+    const customPhrases = (configuration?.phrases ?? [])
+        .filter((phrase) => typeof phrase === 'string')
+        .map((phrase) => resolveWelcomePhraseTemplate(phrase, accountName))
+        .filter((phrase) => phrase.length > 0);
+    if (configuration?.mode === 'replace') {
+        return customPhrases;
+    }
+    return [...getDefaultWelcomePhrases(accountName), ...customPhrases];
 }

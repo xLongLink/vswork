@@ -3,11 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  IMatch,
-  matchesContiguousSubString,
-  matchesWords,
-} from "@vswork/core/common/filters.js";
+import { IMatch, matchesContiguousSubString, matchesWords } from '@vswork/core/common/filters.js';
 
 const customizationSearchSeparators = /[\s\-_./]+/;
 
@@ -17,7 +13,7 @@ const customizationSearchSeparators = /[\s\-_./]+/;
  * match ranges stay valid for the original text.
  */
 function normalizeSeparators(value: string): string {
-  return value.replace(/_/g, "-");
+    return value.replace(/_/g, '-');
 }
 
 /**
@@ -33,39 +29,29 @@ function normalizeSeparators(value: string): string {
  *
  * @returns highlight ranges in `target`, or `null` when it does not match.
  */
-export function matchesCustomizationSearchQuery(
-  query: string,
-  target: string,
-): IMatch[] | null {
-  const trimmedQuery = normalizeSeparators(query.trim());
-  if (!trimmedQuery) {
-    return [];
-  }
-  const normalizedTarget = normalizeSeparators(target);
-  const collapsedQuery = trimmedQuery.replace(/\s+/g, " ");
-  return (
-    matchesContiguousSubString(trimmedQuery, normalizedTarget) ??
-    (collapsedQuery !== trimmedQuery
-      ? matchesContiguousSubString(collapsedQuery, normalizedTarget)
-      : null) ??
-    matchesWords(collapsedQuery, normalizedTarget, true)
-  );
+export function matchesCustomizationSearchQuery(query: string, target: string): IMatch[] | null {
+    const trimmedQuery = normalizeSeparators(query.trim());
+    if (!trimmedQuery) {
+        return [];
+    }
+    const normalizedTarget = normalizeSeparators(target);
+    const collapsedQuery = trimmedQuery.replace(/\s+/g, ' ');
+    return (
+        matchesContiguousSubString(trimmedQuery, normalizedTarget) ??
+        (collapsedQuery !== trimmedQuery ? matchesContiguousSubString(collapsedQuery, normalizedTarget) : null) ??
+        matchesWords(collapsedQuery, normalizedTarget, true)
+    );
 }
 
 /**
  * Returns whether any of `values` matches `query` according to
  * {@link matchesCustomizationSearchQuery}. An empty query matches everything.
  */
-export function customizationSearchMatchesAny(
-  query: string,
-  values: readonly (string | undefined)[],
-): boolean {
-  if (!query.trim()) {
-    return true;
-  }
-  return values.some(
-    (value) => !!value && !!matchesCustomizationSearchQuery(query, value),
-  );
+export function customizationSearchMatchesAny(query: string, values: readonly (string | undefined)[]): boolean {
+    if (!query.trim()) {
+        return true;
+    }
+    return values.some((value) => !!value && !!matchesCustomizationSearchQuery(query, value));
 }
 
 /**
@@ -74,8 +60,8 @@ export function customizationSearchMatchesAny(
  * score words independently (for example relevance-ranked connectors).
  */
 export function splitCustomizationSearchWords(query: string): string[] {
-  return query
-    .toLowerCase()
-    .split(customizationSearchSeparators)
-    .filter((word) => word.length > 0);
+    return query
+        .toLowerCase()
+        .split(customizationSearchSeparators)
+        .filter((word) => word.length > 0);
 }

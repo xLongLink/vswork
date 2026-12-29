@@ -25,8 +25,8 @@
   "main": "./out/mergeConflictMain",
   "browser": "./dist/browser/mergeConflictMain",
   "scripts": {
-    "compile": "bun run --cwd ../../.. task compile-extension:merge-conflict",
-    "watch": "bun run --cwd ../../.. task watch-extension:merge-conflict",
+    "compile": "bun run --cwd .. build merge-conflict",
+    "watch": "bun run --cwd .. dev merge-conflict",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "bun ./esbuild.browser.mts",
     "typecheck-web": "bun check --no-script -p tsconfig.json --incremental",

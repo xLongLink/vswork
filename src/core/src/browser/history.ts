@@ -3,16 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from "../common/event.js";
+import { Event } from '../common/event.js';
 
 export interface IHistoryNavigationWidget {
-  readonly element: HTMLElement;
+    readonly element: HTMLElement;
 
-  showPreviousValue(): void | Promise<void>;
+    showPreviousValue(): void | Promise<void>;
 
-  showNextValue(): void | Promise<void>;
+    showNextValue(): void | Promise<void>;
 
-  readonly onDidFocus: Event<void>;
+    readonly onDidFocus: Event<void>;
 
-  readonly onDidBlur: Event<void>;
+    readonly onDidBlur: Event<void>;
 }

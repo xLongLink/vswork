@@ -3,68 +3,57 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from "@vswork/core/common/event.js";
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
-import {
-  IPowerService,
-  PowerSaveBlockerType,
-  SystemIdleState,
-  ThermalState,
-} from "../common/powerService.js";
+import { Event } from '@vswork/core/common/event.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+
+import { IPowerService, PowerSaveBlockerType, SystemIdleState, ThermalState } from '../common/powerService.js';
 
 /**
  * Browser stub implementation of IPowerService.
  * Power APIs are not available in web environments.
  */
 export class BrowserPowerService extends Disposable implements IPowerService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  // Events never fire in browser
-  readonly onDidSuspend = Event.None;
-  readonly onDidResume = Event.None;
-  readonly onDidChangeOnBatteryPower = Event.None;
-  readonly onDidChangeThermalState = Event.None;
-  readonly onDidChangeSpeedLimit = Event.None;
-  readonly onWillShutdown = Event.None;
-  readonly onDidLockScreen = Event.None;
-  readonly onDidUnlockScreen = Event.None;
+    // Events never fire in browser
+    readonly onDidSuspend = Event.None;
+    readonly onDidResume = Event.None;
+    readonly onDidChangeOnBatteryPower = Event.None;
+    readonly onDidChangeThermalState = Event.None;
+    readonly onDidChangeSpeedLimit = Event.None;
+    readonly onWillShutdown = Event.None;
+    readonly onDidLockScreen = Event.None;
+    readonly onDidUnlockScreen = Event.None;
 
-  async getSystemIdleState(_idleThreshold: number): Promise<SystemIdleState> {
-    return "unknown";
-  }
+    getSystemIdleState(_idleThreshold: number): Promise<SystemIdleState> {
+        return Promise.resolve('unknown');
+    }
 
-  async getSystemIdleTime(): Promise<number> {
-    return 0;
-  }
+    getSystemIdleTime(): Promise<number> {
+        return Promise.resolve(0);
+    }
 
-  async getCurrentThermalState(): Promise<ThermalState> {
-    return "unknown";
-  }
+    getCurrentThermalState(): Promise<ThermalState> {
+        return Promise.resolve('unknown');
+    }
 
-  async isOnBatteryPower(): Promise<boolean> {
-    return false;
-  }
+    isOnBatteryPower(): Promise<boolean> {
+        return Promise.resolve(false);
+    }
 
-  async startPowerSaveBlocker(_type: PowerSaveBlockerType): Promise<number> {
-    // Return a fake ID (no-op in browser)
-    return -1;
-  }
+    startPowerSaveBlocker(_type: PowerSaveBlockerType): Promise<number> {
+        // Return a fake ID (no-op in browser)
+        return Promise.resolve(-1);
+    }
 
-  async stopPowerSaveBlocker(_id: number): Promise<boolean> {
-    return false;
-  }
+    stopPowerSaveBlocker(_id: number): Promise<boolean> {
+        return Promise.resolve(false);
+    }
 
-  async isPowerSaveBlockerStarted(_id: number): Promise<boolean> {
-    return false;
-  }
+    isPowerSaveBlockerStarted(_id: number): Promise<boolean> {
+        return Promise.resolve(false);
+    }
 }
 
-registerSingleton(
-  IPowerService,
-  BrowserPowerService,
-  InstantiationType.Delayed,
-);
+registerSingleton(IPowerService, BrowserPowerService, InstantiationType.Delayed);

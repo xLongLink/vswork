@@ -3,28 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as assert from "assert";
-import { createGenerationGuardedHandler } from "../../utils/generation";
+import * as assert from 'assert';
 
-suite("Generation guarded handler", () => {
-  test("ignores values after the generation changes or the source becomes inactive", () => {
-    let currentGeneration = 1;
-    let isActive = true;
-    const handled: string[] = [];
-    const handler = createGenerationGuardedHandler<string>(
-      currentGeneration,
-      () => currentGeneration,
-      () => isActive,
-      (value) => handled.push(value),
-    );
+import { createGenerationGuardedHandler } from '../../utils/generation';
 
-    handler("current");
-    isActive = false;
-    handler("inactive");
-    isActive = true;
-    currentGeneration++;
-    handler("stale");
+suite('Generation guarded handler', () => {
+    test('ignores values after the generation changes or the source becomes inactive', () => {
+        let currentGeneration = 1;
+        let isActive = true;
+        const handled: string[] = [];
+        const handler = createGenerationGuardedHandler<string>(
+            currentGeneration,
+            () => currentGeneration,
+            () => isActive,
+            (value) => handled.push(value)
+        );
 
-    assert.deepStrictEqual(handled, ["current"]);
-  });
+        handler('current');
+        isActive = false;
+        handler('inactive');
+        isActive = true;
+        currentGeneration++;
+        handler('stale');
+
+        assert.deepStrictEqual(handled, ['current']);
+    });
 });

@@ -19,7 +19,9 @@ if (command === 'check') {
         outputs.add(`${directory}/dist`);
         outputs.add(`${directory}/tsconfig.tsbuildinfo`);
     }
-    await Promise.all(Array.from(outputs, (output) => rm(path.join(root, output), { recursive: true, force: true })));
+    await Promise.all(
+        Array.from(outputs, (output) => rm(path.join(root, output), { recursive: true, force: true, maxRetries: 5 }))
+    );
 } else {
     throw new Error(`Unknown extensions command: ${command}`);
 }

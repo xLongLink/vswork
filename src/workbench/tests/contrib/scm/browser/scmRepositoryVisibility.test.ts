@@ -3,84 +3,61 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { mock } from "@vswork/core/tests/common/mock.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
-import { ContextKeyService } from "@vswork/platform/contextkey/browser/contextKeyService.js";
-import { RawContextKey } from "@vswork/platform/contextkey/common/contextkey.js";
-import { ContextKeys } from "../../../../src/contrib/scm/browser/scmViewPane.js";
-import {
-  ISCMProvider,
-  ISCMRepository,
-} from "../../../../src/contrib/scm/common/scm.js";
+import assert from 'assert';
 
-suite("SCM repository visibility context keys", () => {
-  const disposables = ensureNoDisposablesAreLeakedInTestSuite();
+import { mock } from '@vswork/core/tests/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
+import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
 
-  function repository(providerId: string): ISCMRepository {
-    const provider = new (class extends mock<ISCMProvider>() {
-      override readonly id = providerId;
-    })();
-    return new (class extends mock<ISCMRepository>() {
-      override readonly provider = provider;
-    })();
-  }
+import { ContextKeys } from '../../../../src/contrib/scm/browser/scmViewPane.js';
+import { ISCMProvider, ISCMRepository } from '../../../../src/contrib/scm/common/scm.js';
 
-  test("does not register metadata for per-repository context keys", () => {
-    const key = ContextKeys.RepositoryVisibility(
-      repository("visibility-metadata-test"),
-    );
+suite('SCM repository visibility context keys', () => {
+    const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-    assert.strictEqual(
-      [...RawContextKey.all()].some((info) => info.key === key.key),
-      false,
-    );
-  });
+    function repository(providerId: string): ISCMRepository {
+        const provider = new (class extends mock<ISCMProvider>() {
+            override readonly id = providerId;
+        })();
+        return new (class extends mock<ISCMRepository>() {
+            override readonly provider = provider;
+        })();
+    }
 
-  test("removes a repository visibility key when its owner resets it", () => {
-    const service = disposables.add(
-      new ContextKeyService(new TestConfigurationService()),
-    );
-    const context = service.getContextValuesContainer(service.contextId);
-    const rawKey = ContextKeys.RepositoryVisibility(
-      repository("visibility-reset-test"),
-    );
-    const key = rawKey.bindTo(service);
-    key.set(true);
-    assert.strictEqual(Object.hasOwn(context.value, rawKey.key), true);
+    test('does not register metadata for per-repository context keys', () => {
+        const key = ContextKeys.RepositoryVisibility(repository('visibility-metadata-test'));
 
-    key.reset();
+        assert.strictEqual(
+            [...RawContextKey.all()].some((info) => info.key === key.key),
+            false
+        );
+    });
 
-    assert.strictEqual(Object.hasOwn(context.value, rawKey.key), false);
-  });
+    test('removes a repository visibility key when its owner resets it', () => {
+        const service = disposables.add(new ContextKeyService(new TestConfigurationService()));
+        const context = service.getContextValuesContainer(service.contextId);
+        const rawKey = ContextKeys.RepositoryVisibility(repository('visibility-reset-test'));
+        const key = rawKey.bindTo(service);
+        key.set(true);
+        assert.strictEqual(Object.hasOwn(context.value, rawKey.key), true);
 
-  test("preserves visible and hidden expressions while a repository is active", () => {
-    const service = disposables.add(
-      new ContextKeyService(new TestConfigurationService()),
-    );
-    const rawKey = ContextKeys.RepositoryVisibility(
-      repository("visibility-expression-test"),
-    );
-    const key = rawKey.bindTo(service);
+        key.reset();
 
-    key.set(false);
-    assert.strictEqual(
-      service.contextMatchesRules(rawKey.isEqualTo(false)),
-      true,
-    );
-    assert.strictEqual(
-      service.contextMatchesRules(rawKey.isEqualTo(true)),
-      false,
-    );
-    key.set(true);
-    assert.strictEqual(
-      service.contextMatchesRules(rawKey.isEqualTo(false)),
-      false,
-    );
-    assert.strictEqual(
-      service.contextMatchesRules(rawKey.isEqualTo(true)),
-      true,
-    );
-  });
+        assert.strictEqual(Object.hasOwn(context.value, rawKey.key), false);
+    });
+
+    test('preserves visible and hidden expressions while a repository is active', () => {
+        const service = disposables.add(new ContextKeyService(new TestConfigurationService()));
+        const rawKey = ContextKeys.RepositoryVisibility(repository('visibility-expression-test'));
+        const key = rawKey.bindTo(service);
+
+        key.set(false);
+        assert.strictEqual(service.contextMatchesRules(rawKey.isEqualTo(false)), true);
+        assert.strictEqual(service.contextMatchesRules(rawKey.isEqualTo(true)), false);
+        key.set(true);
+        assert.strictEqual(service.contextMatchesRules(rawKey.isEqualTo(false)), false);
+        assert.strictEqual(service.contextMatchesRules(rawKey.isEqualTo(true)), true);
+    });
 });

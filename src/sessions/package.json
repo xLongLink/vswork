@@ -8,10 +8,12 @@
 	},
 	"scripts": {
 		"build": "bun build/index.ts",
-		"check": "bun check --no-script -p tsconfig.json",
+		"dev": "bun build/index.ts assemble && bun build/dev.mts",
+		"check": "bun check --no-script -p tsconfig.json && bun check --no-script -p tests/e2e/tsconfig.json",
 		"test": "bun build/index.ts test",
 		"lint": "bun run --cwd ../.. lint src/sessions",
-		"ci": "bun build/index.ts ci",
+		"ci": "bun run check && bun run test",
+		"ci:electron": "bun build/index.ts ci:electron",
 		"clean": "bun build/index.ts clean",
 		"bundle": "bun build/index.ts bundle"
 	},
@@ -23,8 +25,11 @@
 		"@vswork/workbench": "workspace:*"
 	},
 	"devDependencies": {
+		"@types/bun": "1.5.0",
+		"@types/node": "24.x",
 		"@vswork/build": "workspace:*",
 		"jsonc-parser": "3.3.1",
+		"open": "^10.1.2",
 		"sinon": "^12.0.1"
 	}
 }

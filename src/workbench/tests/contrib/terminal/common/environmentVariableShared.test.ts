@@ -3,113 +3,48 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { deepStrictEqual } from "assert";
-import {
-  deserializeEnvironmentVariableCollection,
-  serializeEnvironmentVariableCollection,
-} from "@vswork/platform/terminal/common/environmentVariableShared.js";
-import {
-  EnvironmentVariableMutatorType,
-  IEnvironmentVariableMutator,
-} from "@vswork/platform/terminal/common/environmentVariable.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
+import { deepStrictEqual } from 'assert';
 
-suite("EnvironmentVariable - deserializeEnvironmentVariableCollection", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import {
+    EnvironmentVariableMutatorType,
+    IEnvironmentVariableMutator
+} from '@vswork/platform/terminal/common/environmentVariable.js';
+import {
+    deserializeEnvironmentVariableCollection,
+    serializeEnvironmentVariableCollection
+} from '@vswork/platform/terminal/common/environmentVariableShared.js';
 
-  test("should construct correctly with 3 arguments", () => {
-    const c = deserializeEnvironmentVariableCollection([
-      [
-        "A",
-        {
-          value: "a",
-          type: EnvironmentVariableMutatorType.Replace,
-          variable: "A",
-        },
-      ],
-      [
-        "B",
-        {
-          value: "b",
-          type: EnvironmentVariableMutatorType.Append,
-          variable: "B",
-        },
-      ],
-      [
-        "C",
-        {
-          value: "c",
-          type: EnvironmentVariableMutatorType.Prepend,
-          variable: "C",
-        },
-      ],
-    ]);
-    const keys = [...c.keys()];
-    deepStrictEqual(keys, ["A", "B", "C"]);
-    deepStrictEqual(c.get("A"), {
-      value: "a",
-      type: EnvironmentVariableMutatorType.Replace,
-      variable: "A",
+suite('EnvironmentVariable - deserializeEnvironmentVariableCollection', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('should construct correctly with 3 arguments', () => {
+        const c = deserializeEnvironmentVariableCollection([
+            ['A', { value: 'a', type: EnvironmentVariableMutatorType.Replace, variable: 'A' }],
+            ['B', { value: 'b', type: EnvironmentVariableMutatorType.Append, variable: 'B' }],
+            ['C', { value: 'c', type: EnvironmentVariableMutatorType.Prepend, variable: 'C' }]
+        ]);
+        const keys = [...c.keys()];
+        deepStrictEqual(keys, ['A', 'B', 'C']);
+        deepStrictEqual(c.get('A'), { value: 'a', type: EnvironmentVariableMutatorType.Replace, variable: 'A' });
+        deepStrictEqual(c.get('B'), { value: 'b', type: EnvironmentVariableMutatorType.Append, variable: 'B' });
+        deepStrictEqual(c.get('C'), { value: 'c', type: EnvironmentVariableMutatorType.Prepend, variable: 'C' });
     });
-    deepStrictEqual(c.get("B"), {
-      value: "b",
-      type: EnvironmentVariableMutatorType.Append,
-      variable: "B",
-    });
-    deepStrictEqual(c.get("C"), {
-      value: "c",
-      type: EnvironmentVariableMutatorType.Prepend,
-      variable: "C",
-    });
-  });
 });
 
-suite("EnvironmentVariable - serializeEnvironmentVariableCollection", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('EnvironmentVariable - serializeEnvironmentVariableCollection', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("should correctly serialize the object", () => {
-    const collection = new Map<string, IEnvironmentVariableMutator>();
-    deepStrictEqual(serializeEnvironmentVariableCollection(collection), []);
-    collection.set("A", {
-      value: "a",
-      type: EnvironmentVariableMutatorType.Replace,
-      variable: "A",
+    test('should correctly serialize the object', () => {
+        const collection = new Map<string, IEnvironmentVariableMutator>();
+        deepStrictEqual(serializeEnvironmentVariableCollection(collection), []);
+        collection.set('A', { value: 'a', type: EnvironmentVariableMutatorType.Replace, variable: 'A' });
+        collection.set('B', { value: 'b', type: EnvironmentVariableMutatorType.Append, variable: 'B' });
+        collection.set('C', { value: 'c', type: EnvironmentVariableMutatorType.Prepend, variable: 'C' });
+        deepStrictEqual(serializeEnvironmentVariableCollection(collection), [
+            ['A', { value: 'a', type: EnvironmentVariableMutatorType.Replace, variable: 'A' }],
+            ['B', { value: 'b', type: EnvironmentVariableMutatorType.Append, variable: 'B' }],
+            ['C', { value: 'c', type: EnvironmentVariableMutatorType.Prepend, variable: 'C' }]
+        ]);
     });
-    collection.set("B", {
-      value: "b",
-      type: EnvironmentVariableMutatorType.Append,
-      variable: "B",
-    });
-    collection.set("C", {
-      value: "c",
-      type: EnvironmentVariableMutatorType.Prepend,
-      variable: "C",
-    });
-    deepStrictEqual(serializeEnvironmentVariableCollection(collection), [
-      [
-        "A",
-        {
-          value: "a",
-          type: EnvironmentVariableMutatorType.Replace,
-          variable: "A",
-        },
-      ],
-      [
-        "B",
-        {
-          value: "b",
-          type: EnvironmentVariableMutatorType.Append,
-          variable: "B",
-        },
-      ],
-      [
-        "C",
-        {
-          value: "c",
-          type: EnvironmentVariableMutatorType.Prepend,
-          variable: "C",
-        },
-      ],
-    ]);
-  });
 });

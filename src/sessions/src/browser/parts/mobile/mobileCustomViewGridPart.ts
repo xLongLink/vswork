@@ -3,11 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Parts } from "@vswork/workbench/services/layout/browser/layoutService.js";
-import { Part } from "@vswork/workbench/browser/part.js";
-import { clearAgentsPartCardStyles } from "@vswork/workbench/browser/parts/sessions/agentsPartCard.js";
-import { CustomViewGridPart } from "../customViewGridPart.js";
-import { isPhoneLayout } from "@vswork/workbench/browser/parts/sessions/mobileLayout.js";
+import { Part } from '@vswork/workbench/browser/part.js';
+import { clearAgentsPartCardStyles } from '@vswork/workbench/browser/parts/sessions/agentsPartCard.js';
+import { isPhoneLayout } from '@vswork/workbench/browser/parts/sessions/mobileLayout.js';
+import { Parts } from '@vswork/workbench/services/layout/browser/layoutService.js';
+
+import { CustomViewGridPart } from '../customViewGridPart.js';
 
 /**
  * Mobile variant of {@link CustomViewGridPart}.
@@ -18,38 +19,33 @@ import { isPhoneLayout } from "@vswork/workbench/browser/parts/sessions/mobileLa
  * desktop implementation so layout math stays correct.
  */
 export class MobileCustomViewGridPart extends CustomViewGridPart {
-  override updateStyles(): void {
-    // Always run the desktop implementation first so inline styles are set on
-    // tablet/desktop transitions; clear them again in phone mode so CSS takes over.
-    super.updateStyles();
+    override updateStyles(): void {
+        // Always run the desktop implementation first so inline styles are set on
+        // tablet/desktop transitions; clear them again in phone mode so CSS takes over.
+        super.updateStyles();
 
-    if (!isPhoneLayout(this.layoutService)) {
-      return;
+        if (!isPhoneLayout(this.layoutService)) {
+            return;
+        }
+
+        const container = this.getContainer();
+        if (container) {
+            clearAgentsPartCardStyles(container);
+        }
     }
 
-    const container = this.getContainer();
-    if (container) {
-      clearAgentsPartCardStyles(container);
-    }
-  }
+    override layout(width: number, height: number, top: number, left: number): void {
+        if (!isPhoneLayout(this.layoutService)) {
+            super.layout(width, height, top, left);
+            return;
+        }
 
-  override layout(
-    width: number,
-    height: number,
-    top: number,
-    left: number,
-  ): void {
-    if (!isPhoneLayout(this.layoutService)) {
-      super.layout(width, height, top, left);
-      return;
-    }
+        if (!this.layoutService.isVisible(Parts.CUSTOM_VIEW_GRID_PART)) {
+            return;
+        }
 
-    if (!this.layoutService.isVisible(Parts.CUSTOM_VIEW_GRID_PART)) {
-      return;
+        const { contentSize } = this.layoutContents(width, height);
+        this._layoutNode(contentSize.width, contentSize.height);
+        Part.prototype.layout.call(this, width, height, top, left);
     }
-
-    const { contentSize } = this.layoutContents(width, height);
-    this._layoutNode(contentSize.width, contentSize.height);
-    Part.prototype.layout.call(this, width, height, top, left);
-  }
 }

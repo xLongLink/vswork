@@ -3,8 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isWeb } from "@vswork/core/common/platform.js";
-import { SessionTypeAuthRequirement } from "../common/session.js";
+import { isWeb } from '@vswork/core/common/platform.js';
+
+import { SessionTypeAuthRequirement } from '../common/session.js';
 
 /**
  * Predicates behind the Agents window's conditional authentication — when the
@@ -35,41 +36,35 @@ import { SessionTypeAuthRequirement } from "../common/session.js";
  * at least one session type.
  */
 export const enum SignedOutWindowGate {
-  /** Providers have not advertised any session types yet. */
-  Unresolved,
-  /** At least one type can operate without GitHub sign-in. */
-  Proceed,
-  /** Every advertised type requires GitHub sign-in. */
-  ForceGitHubSignIn,
+    /** Providers have not advertised any session types yet. */
+    Unresolved,
+    /** At least one type can operate without GitHub sign-in. */
+    Proceed,
+    /** Every advertised type requires GitHub sign-in. */
+    ForceGitHubSignIn
 }
 
 export function resolveSignedOutWindowGate(
-  authRequirements: readonly SessionTypeAuthRequirement[],
-  canInitializeWithoutGitHub = false,
+    authRequirements: readonly SessionTypeAuthRequirement[],
+    canInitializeWithoutGitHub = false
 ): SignedOutWindowGate {
-  if (canInitializeWithoutGitHub) {
-    return authRequirements.length === 0
-      ? SignedOutWindowGate.Unresolved
-      : SignedOutWindowGate.Proceed;
-  }
-  if (isWeb) {
-    return SignedOutWindowGate.ForceGitHubSignIn;
-  }
-  if (authRequirements.length === 0) {
-    return SignedOutWindowGate.Unresolved;
-  }
-  return authRequirements.some(
-    (requirement) => requirement !== SessionTypeAuthRequirement.GitHub,
-  )
-    ? SignedOutWindowGate.Proceed
-    : SignedOutWindowGate.ForceGitHubSignIn;
+    if (canInitializeWithoutGitHub) {
+        return authRequirements.length === 0 ? SignedOutWindowGate.Unresolved : SignedOutWindowGate.Proceed;
+    }
+    if (isWeb) {
+        return SignedOutWindowGate.ForceGitHubSignIn;
+    }
+    if (authRequirements.length === 0) {
+        return SignedOutWindowGate.Unresolved;
+    }
+    return authRequirements.some((requirement) => requirement !== SessionTypeAuthRequirement.GitHub)
+        ? SignedOutWindowGate.Proceed
+        : SignedOutWindowGate.ForceGitHubSignIn;
 }
 
 /** Whether the GitHub workspace group should offer sign-in. */
-export function shouldShowGitHubWorkspaceGroupSignIn(
-  signedIn: boolean,
-): boolean {
-  return !signedIn && !isWeb;
+export function shouldShowGitHubWorkspaceGroupSignIn(signedIn: boolean): boolean {
+    return !signedIn && !isWeb;
 }
 
 /**
@@ -82,12 +77,12 @@ export function shouldShowGitHubWorkspaceGroupSignIn(
  * retires. So consumers must ignore the account while {@link Unresolved}.
  */
 export const enum ConditionalAuthState {
-  /** Not resolved yet — treat as unknown; act on neither the signed-in nor signed-out branch. */
-  Unresolved,
-  /** Resolved: a GitHub account is signed in. */
-  SignedIn,
-  /** Resolved: no GitHub account is signed in. */
-  SignedOut,
+    /** Not resolved yet — treat as unknown; act on neither the signed-in nor signed-out branch. */
+    Unresolved,
+    /** Resolved: a GitHub account is signed in. */
+    SignedIn,
+    /** Resolved: no GitHub account is signed in. */
+    SignedOut
 }
 
 /**
@@ -97,14 +92,9 @@ export const enum ConditionalAuthState {
  * distinction). `signedIn` must be read from the account snapshot only; this
  * helper decides whether that snapshot can be trusted yet.
  */
-export function conditionalAuthState(
-  accountResolved: boolean,
-  signedIn: boolean,
-): ConditionalAuthState {
-  if (!accountResolved) {
-    return ConditionalAuthState.Unresolved;
-  }
-  return signedIn
-    ? ConditionalAuthState.SignedIn
-    : ConditionalAuthState.SignedOut;
+export function conditionalAuthState(accountResolved: boolean, signedIn: boolean): ConditionalAuthState {
+    if (!accountResolved) {
+        return ConditionalAuthState.Unresolved;
+    }
+    return signedIn ? ConditionalAuthState.SignedIn : ConditionalAuthState.SignedOut;
 }

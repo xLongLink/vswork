@@ -3,359 +3,245 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { VSBuffer } from "@vswork/core/common/buffer.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
-import { waitForState } from "@vswork/core/common/observable.js";
-import { FileService } from "@vswork/platform/files/common/fileService.js";
-import { InMemoryFileSystemProvider } from "@vswork/platform/files/common/inMemoryFilesystemProvider.js";
-import { NullLogService } from "@vswork/platform/log/common/log.js";
-import { TestContextService } from "../../../../common/workbenchTestServices.js";
-import { testWorkspace } from "@vswork/platform/tests/workspace/common/testWorkspace.js";
-import { WorkspacePluginSettingsService } from "../../../../../src/contrib/chat/common/plugins/workspacePluginSettingsService.js";
+import assert from 'assert';
 
-suite("WorkspacePluginSettingsService", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
-  const logService = new NullLogService();
+import { VSBuffer } from '@vswork/core/common/buffer.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { waitForState } from '@vswork/core/common/observable.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { runWithFakedTimers } from '@vswork/core/tests/common/timeTravelScheduler.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+import { FileService } from '@vswork/platform/files/common/fileService.js';
+import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
+import { NullLogService } from '@vswork/platform/log/common/log.js';
+import { testWorkspace } from '@vswork/platform/tests/workspace/common/testWorkspace.js';
 
-  let fileService: FileService;
-  let workspaceContextService: TestContextService;
-  const workspaceRoot = URI.from({
-    scheme: Schemas.inMemory,
-    path: "/workspace",
-  });
+import { WorkspacePluginSettingsService } from '../../../../../src/contrib/chat/common/plugins/workspacePluginSettingsService.js';
+import { TestContextService } from '../../../../common/workbenchTestServices.js';
 
-  setup(() => {
-    workspaceContextService = new TestContextService(
-      testWorkspace(workspaceRoot),
-    );
-    fileService = store.add(new FileService(logService));
-    store.add(
-      fileService.registerProvider(
-        Schemas.inMemory,
-        store.add(new InMemoryFileSystemProvider()),
-      ),
-    );
-  });
+suite('WorkspacePluginSettingsService', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
+    const logService = new NullLogService();
 
-  function createService(): WorkspacePluginSettingsService {
-    return store.add(
-      new WorkspacePluginSettingsService(
-        fileService,
-        workspaceContextService,
-        logService,
-      ),
-    );
-  }
+    let fileService: FileService;
+    let workspaceContextService: TestContextService;
+    const workspaceRoot = URI.from({ scheme: Schemas.inMemory, path: '/workspace' });
 
-  async function writeClaudeSettings(content: string): Promise<void> {
-    const uri = URI.from({
-      scheme: Schemas.inMemory,
-      path: "/workspace/.claude/settings.json",
+    setup(() => {
+        workspaceContextService = new TestContextService(testWorkspace(workspaceRoot));
+        fileService = store.add(new FileService(logService));
+        store.add(fileService.registerProvider(Schemas.inMemory, store.add(new InMemoryFileSystemProvider())));
     });
-    await fileService.writeFile(uri, VSBuffer.fromString(content));
-  }
 
-  async function writeClaudeLocalSettings(content: string): Promise<void> {
-    const uri = URI.from({
-      scheme: Schemas.inMemory,
-      path: "/workspace/.claude/settings.local.json",
-    });
-    await fileService.writeFile(uri, VSBuffer.fromString(content));
-  }
+    function createService(): WorkspacePluginSettingsService {
+        return store.add(new WorkspacePluginSettingsService(fileService, workspaceContextService, logService));
+    }
 
-  async function writeCopilotSettings(content: string): Promise<void> {
-    const uri = URI.from({
-      scheme: Schemas.inMemory,
-      path: "/workspace/.github/copilot/settings.json",
-    });
-    await fileService.writeFile(uri, VSBuffer.fromString(content));
-  }
+    async function writeClaudeSettings(content: string): Promise<void> {
+        const uri = URI.from({ scheme: Schemas.inMemory, path: '/workspace/.claude/settings.json' });
+        await fileService.writeFile(uri, VSBuffer.fromString(content));
+    }
 
-  // --- enabledPlugins parsing ---
+    async function writeClaudeLocalSettings(content: string): Promise<void> {
+        const uri = URI.from({ scheme: Schemas.inMemory, path: '/workspace/.claude/settings.local.json' });
+        await fileService.writeFile(uri, VSBuffer.fromString(content));
+    }
 
-  test("parses enabledPlugins from Claude settings", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      await writeClaudeSettings(
-        JSON.stringify({
-          enabledPlugins: {
-            "my-plugin@my-marketplace": true,
-            "disabled-plugin@my-marketplace": false,
-          },
-        }),
-      );
+    async function writeCopilotSettings(content: string): Promise<void> {
+        const uri = URI.from({ scheme: Schemas.inMemory, path: '/workspace/.github/copilot/settings.json' });
+        await fileService.writeFile(uri, VSBuffer.fromString(content));
+    }
 
-      const service = createService();
-      await waitForState(service.enabledPlugins, (v) => v.size > 0);
+    // --- enabledPlugins parsing ---
 
-      const enabled = service.enabledPlugins.get();
-      assert.strictEqual(enabled.get("my-plugin@my-marketplace"), true);
-      assert.strictEqual(enabled.get("disabled-plugin@my-marketplace"), false);
-      assert.strictEqual(enabled.size, 2);
-    }));
+    test('parses enabledPlugins from Claude settings', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            await writeClaudeSettings(
+                JSON.stringify({
+                    enabledPlugins: { 'my-plugin@my-marketplace': true, 'disabled-plugin@my-marketplace': false }
+                })
+            );
 
-  test("settings.local.json overrides settings.json for enabledPlugins", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      await writeClaudeSettings(
-        JSON.stringify({
-          enabledPlugins: {
-            "my-plugin@mp": true,
-            "other-plugin@mp": true,
-          },
-        }),
-      );
-      await writeClaudeLocalSettings(
-        JSON.stringify({
-          enabledPlugins: {
-            "my-plugin@mp": false,
-          },
-        }),
-      );
+            const service = createService();
+            await waitForState(service.enabledPlugins, (v) => v.size > 0);
 
-      const service = createService();
-      await waitForState(service.enabledPlugins, (v) => v.size > 0);
+            const enabled = service.enabledPlugins.get();
+            assert.strictEqual(enabled.get('my-plugin@my-marketplace'), true);
+            assert.strictEqual(enabled.get('disabled-plugin@my-marketplace'), false);
+            assert.strictEqual(enabled.size, 2);
+        }));
 
-      const enabled = service.enabledPlugins.get();
-      assert.strictEqual(
-        enabled.get("my-plugin@mp"),
-        false,
-        "local should override shared",
-      );
-      assert.strictEqual(
-        enabled.get("other-plugin@mp"),
-        true,
-        "non-overridden key preserved",
-      );
-    }));
+    test('settings.local.json overrides settings.json for enabledPlugins', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            await writeClaudeSettings(
+                JSON.stringify({ enabledPlugins: { 'my-plugin@mp': true, 'other-plugin@mp': true } })
+            );
+            await writeClaudeLocalSettings(JSON.stringify({ enabledPlugins: { 'my-plugin@mp': false } }));
 
-  test("merges enabledPlugins from Claude and Copilot settings", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      await writeClaudeSettings(
-        JSON.stringify({
-          enabledPlugins: { "from-claude@mp": true },
-        }),
-      );
-      await writeCopilotSettings(
-        JSON.stringify({
-          enabledPlugins: { "from-copilot@mp": true },
-        }),
-      );
+            const service = createService();
+            await waitForState(service.enabledPlugins, (v) => v.size > 0);
 
-      const service = createService();
-      await waitForState(service.enabledPlugins, (v) => v.size >= 2);
+            const enabled = service.enabledPlugins.get();
+            assert.strictEqual(enabled.get('my-plugin@mp'), false, 'local should override shared');
+            assert.strictEqual(enabled.get('other-plugin@mp'), true, 'non-overridden key preserved');
+        }));
 
-      const enabled = service.enabledPlugins.get();
-      assert.strictEqual(enabled.get("from-claude@mp"), true);
-      assert.strictEqual(enabled.get("from-copilot@mp"), true);
-    }));
+    test('merges enabledPlugins from Claude and Copilot settings', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            await writeClaudeSettings(JSON.stringify({ enabledPlugins: { 'from-claude@mp': true } }));
+            await writeCopilotSettings(JSON.stringify({ enabledPlugins: { 'from-copilot@mp': true } }));
 
-  test("Claude enabledPlugins take precedence over Copilot for same key", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      await writeClaudeSettings(
-        JSON.stringify({
-          enabledPlugins: { "shared-plugin@mp": false },
-        }),
-      );
-      await writeCopilotSettings(
-        JSON.stringify({
-          enabledPlugins: { "shared-plugin@mp": true },
-        }),
-      );
+            const service = createService();
+            await waitForState(service.enabledPlugins, (v) => v.size >= 2);
 
-      const service = createService();
-      await waitForState(service.enabledPlugins, (v) => v.size > 0);
+            const enabled = service.enabledPlugins.get();
+            assert.strictEqual(enabled.get('from-claude@mp'), true);
+            assert.strictEqual(enabled.get('from-copilot@mp'), true);
+        }));
 
-      const enabled = service.enabledPlugins.get();
-      assert.strictEqual(
-        enabled.get("shared-plugin@mp"),
-        false,
-        "Claude should win",
-      );
-    }));
+    test('Claude enabledPlugins take precedence over Copilot for same key', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            await writeClaudeSettings(JSON.stringify({ enabledPlugins: { 'shared-plugin@mp': false } }));
+            await writeCopilotSettings(JSON.stringify({ enabledPlugins: { 'shared-plugin@mp': true } }));
 
-  // --- extraKnownMarketplaces parsing ---
+            const service = createService();
+            await waitForState(service.enabledPlugins, (v) => v.size > 0);
 
-  test("parses GitHub shorthand from extraKnownMarketplaces", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      await writeClaudeSettings(
-        JSON.stringify({
-          extraKnownMarketplaces: {
-            "my-marketplace": {
-              source: "github",
-              repo: "owner/repo",
-            },
-          },
-        }),
-      );
+            const enabled = service.enabledPlugins.get();
+            assert.strictEqual(enabled.get('shared-plugin@mp'), false, 'Claude should win');
+        }));
 
-      const service = createService();
-      await waitForState(service.extraMarketplaces, (v) => v.length > 0);
+    // --- extraKnownMarketplaces parsing ---
 
-      const marketplaces = service.extraMarketplaces.get();
-      assert.strictEqual(marketplaces.length, 1);
-      assert.strictEqual(marketplaces[0].name, "my-marketplace");
-      assert.strictEqual(
-        marketplaces[0].reference.displayLabel,
-        "my-marketplace",
-      );
-      assert.strictEqual(marketplaces[0].reference.githubRepo, "owner/repo");
-    }));
+    test('parses GitHub shorthand from extraKnownMarketplaces', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            await writeClaudeSettings(
+                JSON.stringify({
+                    extraKnownMarketplaces: { 'my-marketplace': { source: 'github', repo: 'owner/repo' } }
+                })
+            );
 
-  test("parses marketplace refs from extraKnownMarketplaces", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      await writeClaudeSettings(
-        JSON.stringify({
-          extraKnownMarketplaces: {
-            "my-marketplace": {
-              source: "github",
-              repo: "owner/repo",
-              ref: "marketplace",
-            },
-          },
-        }),
-      );
+            const service = createService();
+            await waitForState(service.extraMarketplaces, (v) => v.length > 0);
 
-      const service = createService();
-      await waitForState(service.extraMarketplaces, (v) => v.length > 0);
+            const marketplaces = service.extraMarketplaces.get();
+            assert.strictEqual(marketplaces.length, 1);
+            assert.strictEqual(marketplaces[0].name, 'my-marketplace');
+            assert.strictEqual(marketplaces[0].reference.displayLabel, 'my-marketplace');
+            assert.strictEqual(marketplaces[0].reference.githubRepo, 'owner/repo');
+        }));
 
-      const marketplaces = service.extraMarketplaces.get();
-      assert.strictEqual(marketplaces[0].reference.ref, "marketplace");
-      assert.strictEqual(
-        marketplaces[0].reference.canonicalId,
-        "github:owner/repo#marketplace",
-      );
-    }));
+    test('parses marketplace refs from extraKnownMarketplaces', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            await writeClaudeSettings(
+                JSON.stringify({
+                    extraKnownMarketplaces: {
+                        'my-marketplace': { source: 'github', repo: 'owner/repo', ref: 'marketplace' }
+                    }
+                })
+            );
 
-  test("parses nested source object from extraKnownMarketplaces", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      await writeClaudeSettings(
-        JSON.stringify({
-          extraKnownMarketplaces: {
-            "nested-mp": {
-              source: {
-                source: "github",
-                repo: "nested-owner/nested-repo",
-              },
-            },
-          },
-        }),
-      );
+            const service = createService();
+            await waitForState(service.extraMarketplaces, (v) => v.length > 0);
 
-      const service = createService();
-      await waitForState(service.extraMarketplaces, (v) => v.length > 0);
+            const marketplaces = service.extraMarketplaces.get();
+            assert.strictEqual(marketplaces[0].reference.ref, 'marketplace');
+            assert.strictEqual(marketplaces[0].reference.canonicalId, 'github:owner/repo#marketplace');
+        }));
 
-      const marketplaces = service.extraMarketplaces.get();
-      assert.strictEqual(marketplaces.length, 1);
-      assert.strictEqual(
-        marketplaces[0].reference.githubRepo,
-        "nested-owner/nested-repo",
-      );
-      assert.strictEqual(marketplaces[0].reference.displayLabel, "nested-mp");
-    }));
+    test('parses nested source object from extraKnownMarketplaces', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            await writeClaudeSettings(
+                JSON.stringify({
+                    extraKnownMarketplaces: {
+                        'nested-mp': { source: { source: 'github', repo: 'nested-owner/nested-repo' } }
+                    }
+                })
+            );
 
-  test("deduplicates marketplaces across Claude and Copilot by canonical ID", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      await writeClaudeSettings(
-        JSON.stringify({
-          extraKnownMarketplaces: {
-            "claude-name": { source: "github", repo: "owner/repo" },
-          },
-        }),
-      );
-      await writeCopilotSettings(
-        JSON.stringify({
-          extraKnownMarketplaces: {
-            "copilot-name": { source: "github", repo: "owner/repo" },
-          },
-        }),
-      );
+            const service = createService();
+            await waitForState(service.extraMarketplaces, (v) => v.length > 0);
 
-      const service = createService();
-      await waitForState(service.extraMarketplaces, (v) => v.length > 0);
+            const marketplaces = service.extraMarketplaces.get();
+            assert.strictEqual(marketplaces.length, 1);
+            assert.strictEqual(marketplaces[0].reference.githubRepo, 'nested-owner/nested-repo');
+            assert.strictEqual(marketplaces[0].reference.displayLabel, 'nested-mp');
+        }));
 
-      const marketplaces = service.extraMarketplaces.get();
-      assert.strictEqual(
-        marketplaces.length,
-        1,
-        "should deduplicate by canonical ID",
-      );
-      assert.strictEqual(
-        marketplaces[0].name,
-        "claude-name",
-        "Claude entry should win",
-      );
-    }));
+    test('deduplicates marketplaces across Claude and Copilot by canonical ID', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            await writeClaudeSettings(
+                JSON.stringify({ extraKnownMarketplaces: { 'claude-name': { source: 'github', repo: 'owner/repo' } } })
+            );
+            await writeCopilotSettings(
+                JSON.stringify({ extraKnownMarketplaces: { 'copilot-name': { source: 'github', repo: 'owner/repo' } } })
+            );
 
-  // --- Invalid input handling ---
+            const service = createService();
+            await waitForState(service.extraMarketplaces, (v) => v.length > 0);
 
-  test("ignores invalid enabledPlugins shapes", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      await writeClaudeSettings(
-        JSON.stringify({
-          enabledPlugins: "not-an-object",
-        }),
-      );
+            const marketplaces = service.extraMarketplaces.get();
+            assert.strictEqual(marketplaces.length, 1, 'should deduplicate by canonical ID');
+            assert.strictEqual(marketplaces[0].name, 'claude-name', 'Claude entry should win');
+        }));
 
-      const service = createService();
-      // Give the async read a chance to complete with faked timers.
-      await new Promise<void>((r) => {
-        queueMicrotask(r);
-      });
+    // --- Invalid input handling ---
 
-      assert.strictEqual(service.enabledPlugins.get().size, 0);
-    }));
+    test('ignores invalid enabledPlugins shapes', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            await writeClaudeSettings(JSON.stringify({ enabledPlugins: 'not-an-object' }));
 
-  test("ignores non-boolean values in enabledPlugins", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      await writeClaudeSettings(
-        JSON.stringify({
-          enabledPlugins: {
-            "valid@mp": true,
-            "number@mp": 42,
-            "string@mp": "yes",
-          },
-        }),
-      );
+            const service = createService();
+            // Give the async read a chance to complete with faked timers.
+            await new Promise<void>((r) => {
+                queueMicrotask(r);
+            });
 
-      const service = createService();
-      await waitForState(service.enabledPlugins, (v) => v.size > 0);
+            assert.strictEqual(service.enabledPlugins.get().size, 0);
+        }));
 
-      const enabled = service.enabledPlugins.get();
-      assert.strictEqual(enabled.size, 1);
-      assert.strictEqual(enabled.get("valid@mp"), true);
-    }));
+    test('ignores non-boolean values in enabledPlugins', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            await writeClaudeSettings(
+                JSON.stringify({ enabledPlugins: { 'valid@mp': true, 'number@mp': 42, 'string@mp': 'yes' } })
+            );
 
-  test("ignores non-object marketplace entries", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      await writeClaudeSettings(
-        JSON.stringify({
-          extraKnownMarketplaces: {
-            valid: { source: "github", repo: "owner/repo" },
-            "invalid-string": "not-valid",
-            "invalid-number": 42,
-          },
-        }),
-      );
+            const service = createService();
+            await waitForState(service.enabledPlugins, (v) => v.size > 0);
 
-      const service = createService();
-      await waitForState(service.extraMarketplaces, (v) => v.length > 0);
+            const enabled = service.enabledPlugins.get();
+            assert.strictEqual(enabled.size, 1);
+            assert.strictEqual(enabled.get('valid@mp'), true);
+        }));
 
-      const marketplaces = service.extraMarketplaces.get();
-      assert.strictEqual(marketplaces.length, 1);
-      assert.strictEqual(marketplaces[0].name, "valid");
-    }));
+    test('ignores non-object marketplace entries', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            await writeClaudeSettings(
+                JSON.stringify({
+                    extraKnownMarketplaces: {
+                        valid: { source: 'github', repo: 'owner/repo' },
+                        'invalid-string': 'not-valid',
+                        'invalid-number': 42
+                    }
+                })
+            );
 
-  test("returns empty observables when no settings files exist", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
-      const service = createService();
-      await new Promise<void>((r) => {
-        queueMicrotask(r);
-      });
+            const service = createService();
+            await waitForState(service.extraMarketplaces, (v) => v.length > 0);
 
-      assert.strictEqual(service.enabledPlugins.get().size, 0);
-      assert.strictEqual(service.extraMarketplaces.get().length, 0);
-    }));
+            const marketplaces = service.extraMarketplaces.get();
+            assert.strictEqual(marketplaces.length, 1);
+            assert.strictEqual(marketplaces[0].name, 'valid');
+        }));
+
+    test('returns empty observables when no settings files exist', () =>
+        runWithFakedTimers({ useFakeTimers: true }, async () => {
+            const service = createService();
+            await new Promise<void>((r) => {
+                queueMicrotask(r);
+            });
+
+            assert.strictEqual(service.enabledPlugins.get().size, 0);
+            assert.strictEqual(service.extraMarketplaces.get().length, 0);
+        }));
 });

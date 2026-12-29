@@ -3,76 +3,56 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-  encodeBase64,
-  VSBuffer,
-  decodeBase64,
-} from "@vswork/core/common/buffer.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { extUri } from "@vswork/core/common/resources.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { generateUuid } from "@vswork/core/common/uuid.js";
-import { localChatSessionType } from "../chatSessionsService.js";
+import { decodeBase64, encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { Schemas } from '@vswork/core/common/network.js';
+import { extUri } from '@vswork/core/common/resources.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { generateUuid } from '@vswork/core/common/uuid.js';
 
-type ChatSessionIdentifier = {
-  readonly chatSessionType: string;
-  readonly sessionId: string;
-};
+import { localChatSessionType } from '../chatSessionsService.js';
 
-export namespace LocalChatSessionUri {
-  export const scheme = Schemas.vscodeLocalChatSession;
+type ChatSessionIdentifier = { readonly chatSessionType: string; readonly sessionId: string };
 
-  export function forSession(sessionId: string): URI {
-    const encodedId = encodeBase64(
-      VSBuffer.wrap(new TextEncoder().encode(sessionId)),
-      false,
-      true,
-    );
-    return URI.from({
-      scheme,
-      authority: localChatSessionType,
-      path: "/" + encodedId,
-    });
-  }
+const scheme = Schemas.vscodeLocalChatSession;
 
-  export function getNewSessionUri(): URI {
+function forSession(sessionId: string): URI {
+    const encodedId = encodeBase64(VSBuffer.wrap(new TextEncoder().encode(sessionId)), false, true);
+    return URI.from({ scheme, authority: localChatSessionType, path: '/' + encodedId });
+}
+
+function getNewSessionUri(): URI {
     const handle = Math.floor(Math.random() * 1e9);
     return forSession(`chat-${handle}`);
-  }
+}
 
-  export function parseLocalSessionId(resource: URI): string | undefined {
+function parseLocalSessionId(resource: URI): string | undefined {
     const parsed = parse(resource);
-    return parsed?.chatSessionType === localChatSessionType
-      ? parsed.sessionId
-      : undefined;
-  }
+    return parsed?.chatSessionType === localChatSessionType ? parsed.sessionId : undefined;
+}
 
-  export function isLocalSession(resource: URI): boolean {
+function isLocalSession(resource: URI): boolean {
     return !!parseLocalSessionId(resource);
-  }
+}
 
-  function parse(resource: URI): ChatSessionIdentifier | undefined {
+function parse(resource: URI): ChatSessionIdentifier | undefined {
     if (resource.scheme !== scheme) {
-      return undefined;
+        return undefined;
     }
 
     if (!resource.authority) {
-      return undefined;
+        return undefined;
     }
 
-    const parts = resource.path.split("/");
+    const parts = resource.path.split('/');
     if (parts.length !== 2) {
-      return undefined;
+        return undefined;
     }
 
     const chatSessionType = resource.authority;
     const decodedSessionId = decodeBase64(parts[1]);
-    return {
-      chatSessionType,
-      sessionId: new TextDecoder().decode(decodedSessionId.buffer),
-    };
-  }
+    return { chatSessionType, sessionId: new TextDecoder().decode(decodedSessionId.buffer) };
 }
+export const LocalChatSessionUri = { scheme, forSession, getNewSessionUri, parseLocalSessionId, isLocalSession };
 
 /**
  * Converts a chat session resource URI to a string ID.
@@ -80,28 +60,24 @@ export namespace LocalChatSessionUri {
  * This exists mainly for backwards compatibility with existing code that uses string IDs in telemetry and storage.
  */
 export function chatSessionResourceToId(resource: URI): string {
-  // If we have a local session, prefer using just the id part
-  const localId = LocalChatSessionUri.parseLocalSessionId(resource);
-  if (localId) {
-    return localId;
-  }
+    // If we have a local session, prefer using just the id part
+    const localId = LocalChatSessionUri.parseLocalSessionId(resource);
+    if (localId) {
+        return localId;
+    }
 
-  return resource.toString();
+    return resource.toString();
 }
 
 /**
  * Resolves a session resource that must be an immediate child of its storage root.
  */
-export function getChatSessionStorageResource(
-  storageRoot: URI,
-  sessionId: string,
-  suffix: string = "",
-): URI {
-  const resource = extUri.joinPath(storageRoot, `${sessionId}${suffix}`);
-  if (!extUri.isEqual(extUri.dirname(resource), storageRoot)) {
-    throw new Error(`Invalid chat session ID: ${sessionId}`);
-  }
-  return resource;
+export function getChatSessionStorageResource(storageRoot: URI, sessionId: string, suffix: string = ''): URI {
+    const resource = extUri.joinPath(storageRoot, `${sessionId}${suffix}`);
+    if (!extUri.isEqual(extUri.dirname(resource), storageRoot)) {
+        throw new Error(`Invalid chat session ID: ${sessionId}`);
+    }
+    return resource;
 }
 
 /**
@@ -113,19 +89,19 @@ export function getChatSessionStorageResource(
  *          for contributed sessions.
  */
 export function getChatSessionType(resource: URI): string {
-  if (resource.scheme === Schemas.vscodeChatEditor) {
-    return localChatSessionType;
-  }
+    if (resource.scheme === Schemas.vscodeChatEditor) {
+        return localChatSessionType;
+    }
 
-  if (resource.scheme === LocalChatSessionUri.scheme) {
-    return resource.authority || localChatSessionType;
-  }
+    if (resource.scheme === LocalChatSessionUri.scheme) {
+        return resource.authority || localChatSessionType;
+    }
 
-  return resource.scheme;
+    return resource.scheme;
 }
 
 export function isUntitledChatSession(resource: URI): boolean {
-  return resource.path.startsWith("/untitled-");
+    return resource.path.startsWith('/untitled-');
 }
 
 /**
@@ -134,7 +110,7 @@ export function isUntitledChatSession(resource: URI): boolean {
  * their own scheme.
  */
 export function getNewChatSessionResource(sessionType: string): URI {
-  return sessionType === localChatSessionType
-    ? LocalChatSessionUri.getNewSessionUri()
-    : URI.from({ scheme: sessionType, path: `/untitled-${generateUuid()}` });
+    return sessionType === localChatSessionType
+        ? LocalChatSessionUri.getNewSessionUri()
+        : URI.from({ scheme: sessionType, path: `/untitled-${generateUuid()}` });
 }

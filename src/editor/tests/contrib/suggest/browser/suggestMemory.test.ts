@@ -3,208 +3,154 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { IPosition } from "../../../../src/common/core/position.js";
-import { ITextModel } from "../../../../src/common/model.js";
-import { CompletionItem } from "../../../../src/contrib/suggest/browser/suggest.js";
-import {
-  LRUMemory,
-  Memory,
-  NoMemory,
-  PrefixMemory,
-} from "../../../../src/contrib/suggest/browser/suggestMemory.js";
-import { createSuggestItem } from "./completionModel.test.js";
-import { createTextModel } from "../../../common/testTextModel.js";
+import assert from 'assert';
 
-suite("SuggestMemories", function () {
-  let pos: IPosition;
-  let buffer: ITextModel;
-  let items: CompletionItem[];
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  setup(function () {
-    pos = { lineNumber: 1, column: 1 };
-    buffer = createTextModel("This is some text.\nthis.\nfoo: ,");
-    items = [createSuggestItem("foo", 0), createSuggestItem("bar", 0)];
-  });
+import { IPosition } from '../../../../src/common/core/position.js';
+import { ITextModel } from '../../../../src/common/model.js';
+import { CompletionItem } from '../../../../src/contrib/suggest/browser/suggest.js';
+import { LRUMemory, Memory, NoMemory, PrefixMemory } from '../../../../src/contrib/suggest/browser/suggestMemory.js';
+import { createTextModel } from '../../../common/testTextModel.js';
+import { createSuggestItem } from './completionModel.test.js';
 
-  teardown(() => {
-    buffer.dispose();
-  });
+suite('SuggestMemories', function () {
+    let pos: IPosition;
+    let buffer: ITextModel;
+    let items: CompletionItem[];
 
-  ensureNoDisposablesAreLeakedInTestSuite();
+    setup(function () {
+        pos = { lineNumber: 1, column: 1 };
+        buffer = createTextModel('This is some text.\nthis.\nfoo: ,');
+        items = [createSuggestItem('foo', 0), createSuggestItem('bar', 0)];
+    });
 
-  test("AbstractMemory, select", function () {
-    const mem = new (class extends Memory {
-      constructor() {
-        super("first");
-      }
-      memorize(model: ITextModel, pos: IPosition, item: CompletionItem): void {
-        throw new Error("Method not implemented.");
-      }
-      toJSON(): object {
-        throw new Error("Method not implemented.");
-      }
-      fromJSON(data: object): void {
-        throw new Error("Method not implemented.");
-      }
-    })();
+    teardown(() => {
+        buffer.dispose();
+    });
 
-    const item1 = createSuggestItem("fazz", 0);
-    const item2 = createSuggestItem("bazz", 0);
-    const item3 = createSuggestItem("bazz", 0);
-    const item4 = createSuggestItem("bazz", 0);
-    item1.completion.preselect = false;
-    item2.completion.preselect = true;
-    item3.completion.preselect = true;
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-    assert.strictEqual(
-      mem.select(buffer, pos, [item1, item2, item3, item4]),
-      1,
-    );
-  });
+    test('AbstractMemory, select', function () {
+        const mem = new (class extends Memory {
+            constructor() {
+                super('first');
+            }
+            memorize(_model: ITextModel, _pos: IPosition, _item: CompletionItem): void {
+                throw new Error('Method not implemented.');
+            }
+            toJSON(): object {
+                throw new Error('Method not implemented.');
+            }
+            fromJSON(_data: object): void {
+                throw new Error('Method not implemented.');
+            }
+        })();
 
-  test("[No|Prefix|LRU]Memory honor selection boost", function () {
-    const item1 = createSuggestItem("fazz", 0);
-    const item2 = createSuggestItem("bazz", 0);
-    const item3 = createSuggestItem("bazz", 0);
-    const item4 = createSuggestItem("bazz", 0);
-    item1.completion.preselect = false;
-    item2.completion.preselect = true;
-    item3.completion.preselect = true;
-    const items = [item1, item2, item3, item4];
+        const item1 = createSuggestItem('fazz', 0);
+        const item2 = createSuggestItem('bazz', 0);
+        const item3 = createSuggestItem('bazz', 0);
+        const item4 = createSuggestItem('bazz', 0);
+        item1.completion.preselect = false;
+        item2.completion.preselect = true;
+        item3.completion.preselect = true;
 
-    assert.strictEqual(new NoMemory().select(buffer, pos, items), 1);
-    assert.strictEqual(new LRUMemory().select(buffer, pos, items), 1);
-    assert.strictEqual(new PrefixMemory().select(buffer, pos, items), 1);
-  });
+        assert.strictEqual(mem.select(buffer, pos, [item1, item2, item3, item4]), 1);
+    });
 
-  test("NoMemory", () => {
-    const mem = new NoMemory();
+    test('[No|Prefix|LRU]Memory honor selection boost', function () {
+        const item1 = createSuggestItem('fazz', 0);
+        const item2 = createSuggestItem('bazz', 0);
+        const item3 = createSuggestItem('bazz', 0);
+        const item4 = createSuggestItem('bazz', 0);
+        item1.completion.preselect = false;
+        item2.completion.preselect = true;
+        item3.completion.preselect = true;
+        const items = [item1, item2, item3, item4];
 
-    assert.strictEqual(mem.select(buffer, pos, items), 0);
-    assert.strictEqual(mem.select(buffer, pos, []), 0);
+        assert.strictEqual(new NoMemory().select(buffer, pos, items), 1);
+        assert.strictEqual(new LRUMemory().select(buffer, pos, items), 1);
+        assert.strictEqual(new PrefixMemory().select(buffer, pos, items), 1);
+    });
 
-    mem.memorize(buffer, pos, items[0]);
-    mem.memorize(buffer, pos, null!);
-  });
+    test('NoMemory', () => {
+        const mem = new NoMemory();
 
-  test("LRUMemory", () => {
-    pos = { lineNumber: 2, column: 6 };
+        assert.strictEqual(mem.select(buffer, pos, items), 0);
+        assert.strictEqual(mem.select(buffer, pos, []), 0);
 
-    const mem = new LRUMemory();
-    mem.memorize(buffer, pos, items[1]);
+        mem.memorize(buffer, pos, items[0]);
+        mem.memorize(buffer, pos, null!);
+    });
 
-    assert.strictEqual(mem.select(buffer, pos, items), 1);
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 1, column: 3 }, items),
-      0,
-    );
+    test('LRUMemory', () => {
+        pos = { lineNumber: 2, column: 6 };
 
-    mem.memorize(buffer, pos, items[0]);
-    assert.strictEqual(mem.select(buffer, pos, items), 0);
+        const mem = new LRUMemory();
+        mem.memorize(buffer, pos, items[1]);
 
-    assert.strictEqual(
-      mem.select(buffer, pos, [
-        createSuggestItem("new", 0),
-        createSuggestItem("bar", 0),
-      ]),
-      1,
-    );
+        assert.strictEqual(mem.select(buffer, pos, items), 1);
+        assert.strictEqual(mem.select(buffer, { lineNumber: 1, column: 3 }, items), 0);
 
-    assert.strictEqual(
-      mem.select(buffer, pos, [
-        createSuggestItem("new1", 0),
-        createSuggestItem("new2", 0),
-      ]),
-      0,
-    );
-  });
+        mem.memorize(buffer, pos, items[0]);
+        assert.strictEqual(mem.select(buffer, pos, items), 0);
 
-  test('`"editor.suggestSelection": "recentlyUsed"` should be a little more sticky #78571', function () {
-    const item1 = createSuggestItem("gamma", 0);
-    const item2 = createSuggestItem("game", 0);
-    items = [item1, item2];
+        assert.strictEqual(mem.select(buffer, pos, [createSuggestItem('new', 0), createSuggestItem('bar', 0)]), 1);
 
-    const mem = new LRUMemory();
-    buffer.setValue("    foo.");
-    mem.memorize(buffer, { lineNumber: 1, column: 1 }, item2);
+        assert.strictEqual(mem.select(buffer, pos, [createSuggestItem('new1', 0), createSuggestItem('new2', 0)]), 0);
+    });
 
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 1, column: 2 }, items),
-      0,
-    ); // leading whitespace -> ignore recent items
+    test('`"editor.suggestSelection": "recentlyUsed"` should be a little more sticky #78571', function () {
+        const item1 = createSuggestItem('gamma', 0);
+        const item2 = createSuggestItem('game', 0);
+        items = [item1, item2];
 
-    mem.memorize(buffer, { lineNumber: 1, column: 9 }, item2);
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 1, column: 9 }, items),
-      1,
-    ); // foo.
+        const mem = new LRUMemory();
+        buffer.setValue('    foo.');
+        mem.memorize(buffer, { lineNumber: 1, column: 1 }, item2);
 
-    buffer.setValue("    foo.g");
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 1, column: 10 }, items),
-      1,
-    ); // foo.g, 'gamma' and 'game' have the same score
+        assert.strictEqual(mem.select(buffer, { lineNumber: 1, column: 2 }, items), 0); // leading whitespace -> ignore recent items
 
-    item1.score = [10, 0, 0];
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 1, column: 10 }, items),
-      0,
-    ); // foo.g, 'gamma' has higher score
-  });
+        mem.memorize(buffer, { lineNumber: 1, column: 9 }, item2);
+        assert.strictEqual(mem.select(buffer, { lineNumber: 1, column: 9 }, items), 1); // foo.
 
-  test("intellisense is not showing top options first #43429", function () {
-    // ensure we don't memorize for whitespace prefixes
+        buffer.setValue('    foo.g');
+        assert.strictEqual(mem.select(buffer, { lineNumber: 1, column: 10 }, items), 1); // foo.g, 'gamma' and 'game' have the same score
 
-    pos = { lineNumber: 2, column: 6 };
-    const mem = new LRUMemory();
+        item1.score = [10, 0, 0];
+        assert.strictEqual(mem.select(buffer, { lineNumber: 1, column: 10 }, items), 0); // foo.g, 'gamma' has higher score
+    });
 
-    mem.memorize(buffer, pos, items[1]);
-    assert.strictEqual(mem.select(buffer, pos, items), 1);
+    test('intellisense is not showing top options first #43429', function () {
+        // ensure we don't memorize for whitespace prefixes
 
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 3, column: 5 }, items),
-      0,
-    ); // foo: |,
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 3, column: 6 }, items),
-      1,
-    ); // foo: ,|
-  });
+        pos = { lineNumber: 2, column: 6 };
+        const mem = new LRUMemory();
 
-  test("PrefixMemory", () => {
-    const mem = new PrefixMemory();
-    buffer.setValue("constructor");
-    const item0 = createSuggestItem("console", 0);
-    const item1 = createSuggestItem("const", 0);
-    const item2 = createSuggestItem("constructor", 0);
-    const item3 = createSuggestItem("constant", 0);
-    const items = [item0, item1, item2, item3];
+        mem.memorize(buffer, pos, items[1]);
+        assert.strictEqual(mem.select(buffer, pos, items), 1);
 
-    mem.memorize(buffer, { lineNumber: 1, column: 2 }, item1); // c -> const
-    mem.memorize(buffer, { lineNumber: 1, column: 3 }, item0); // co -> console
-    mem.memorize(buffer, { lineNumber: 1, column: 4 }, item2); // con -> constructor
+        assert.strictEqual(mem.select(buffer, { lineNumber: 3, column: 5 }, items), 0); // foo: |,
+        assert.strictEqual(mem.select(buffer, { lineNumber: 3, column: 6 }, items), 1); // foo: ,|
+    });
 
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 1, column: 1 }, items),
-      0,
-    );
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 1, column: 2 }, items),
-      1,
-    );
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 1, column: 3 }, items),
-      0,
-    );
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 1, column: 4 }, items),
-      2,
-    );
-    assert.strictEqual(
-      mem.select(buffer, { lineNumber: 1, column: 7 }, items),
-      2,
-    ); // find substr
-  });
+    test('PrefixMemory', () => {
+        const mem = new PrefixMemory();
+        buffer.setValue('constructor');
+        const item0 = createSuggestItem('console', 0);
+        const item1 = createSuggestItem('const', 0);
+        const item2 = createSuggestItem('constructor', 0);
+        const item3 = createSuggestItem('constant', 0);
+        const items = [item0, item1, item2, item3];
+
+        mem.memorize(buffer, { lineNumber: 1, column: 2 }, item1); // c -> const
+        mem.memorize(buffer, { lineNumber: 1, column: 3 }, item0); // co -> console
+        mem.memorize(buffer, { lineNumber: 1, column: 4 }, item2); // con -> constructor
+
+        assert.strictEqual(mem.select(buffer, { lineNumber: 1, column: 1 }, items), 0);
+        assert.strictEqual(mem.select(buffer, { lineNumber: 1, column: 2 }, items), 1);
+        assert.strictEqual(mem.select(buffer, { lineNumber: 1, column: 3 }, items), 0);
+        assert.strictEqual(mem.select(buffer, { lineNumber: 1, column: 4 }, items), 2);
+        assert.strictEqual(mem.select(buffer, { lineNumber: 1, column: 7 }, items), 2); // find substr
+    });
 });

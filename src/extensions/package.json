@@ -5,7 +5,10 @@
   "license": "MIT",
   "description": "Dependencies shared by all extensions",
   "scripts": {
-    "build": "bun run --cwd ../.. build-fast-extensions",
+    "build": "bun run --cwd ../.. src/extensions/build/compile.mts compile",
+    "dev": "bun run --cwd ../.. src/extensions/build/compile.mts watch",
+    "build:web": "bun build/extensionMedia.mts",
+    "watch:web": "bun build/extensionMedia.mts --watch",
     "check": "bun build/index.mts check",
     "test": "bun run --cwd ../.. test:integration --only-extension-host-tests",
     "lint": "bun run --cwd ../.. lint src/extensions",

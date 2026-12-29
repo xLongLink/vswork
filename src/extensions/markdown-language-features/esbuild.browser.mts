@@ -2,45 +2,39 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import * as fs from "node:fs";
-import * as path from "node:path";
-import { resolvePackageDirectory } from "../esbuild-common.mts";
-import { run } from "../esbuild-extension-common.mts";
-import { updateMarkdownEditorManifestFiles } from "./scripts/updateMarkdownEditorPackageJson.mts";
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 
-const srcDir = path.join(import.meta.dirname, "src");
-const outDir = path.join(import.meta.dirname, "dist", "browser");
+import { resolvePackageDirectory } from '../esbuild-common.mts';
+import { run } from '../esbuild-extension-common.mts';
+import { updateMarkdownEditorManifestFiles } from './scripts/updateMarkdownEditorPackageJson.mts';
+
+const srcDir = path.join(import.meta.dirname, 'src');
+const outDir = path.join(import.meta.dirname, 'dist', 'browser');
 
 /**
  * Copy the language server worker main file to the output directory.
  */
 async function copyServerWorkerMain(outDir: string): Promise<void> {
-  const srcPath = path.join(
-    resolvePackageDirectory(
-      import.meta.dirname,
-      "vscode-markdown-languageserver",
-    ),
-    "dist",
-    "browser",
-    "workerMain.js",
-  );
-  const destPath = path.join(outDir, "serverWorkerMain.js");
-  await fs.promises.copyFile(srcPath, destPath);
+    const srcPath = path.join(
+        resolvePackageDirectory(import.meta.dirname, 'vscode-markdown-languageserver'),
+        'dist',
+        'browser',
+        'workerMain.js'
+    );
+    const destPath = path.join(outDir, 'serverWorkerMain.js');
+    await fs.promises.copyFile(srcPath, destPath);
 }
 
 await run(
-  {
-    platform: "browser",
-    entryPoints: {
-      extension: path.join(srcDir, "extension.browser.ts"),
+    {
+        platform: 'browser',
+        entryPoints: { extension: path.join(srcDir, 'extension.browser.ts') },
+        srcDir,
+        outdir: outDir,
+        beforeBuild: () => updateMarkdownEditorManifestFiles('write'),
+        additionalOptions: { tsconfig: path.join(import.meta.dirname, 'tsconfig.browser.json') }
     },
-    srcDir,
-    outdir: outDir,
-    beforeBuild: () => updateMarkdownEditorManifestFiles("write"),
-    additionalOptions: {
-      tsconfig: path.join(import.meta.dirname, "tsconfig.browser.json"),
-    },
-  },
-  process.argv,
-  copyServerWorkerMain,
+    process.argv,
+    copyServerWorkerMain
 );

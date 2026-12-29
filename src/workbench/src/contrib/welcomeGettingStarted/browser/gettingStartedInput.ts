@@ -3,138 +3,125 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import "./media/gettingStarted.css";
-import { localize } from "@vswork/core/nls.js";
-import { EditorInput } from "../../../common/editor/editorInput.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { Schemas } from "@vswork/core/common/network.js";
-import { IUntypedEditorInput } from "../../../common/editor.js";
-import { IEditorOptions } from "@vswork/platform/editor/common/editor.js";
+import './media/gettingStarted.css';
+import { Schemas } from '@vswork/core/common/network.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
+import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 
-export const gettingStartedInputTypeId =
-  "workbench.editors.gettingStartedInput";
+import { IUntypedEditorInput } from '../../../common/editor.js';
+import { EditorInput } from '../../../common/editor/editorInput.js';
+
+export const gettingStartedInputTypeId = 'workbench.editors.gettingStartedInput';
 
 export interface GettingStartedEditorOptions extends IEditorOptions {
-  selectedCategory?: string;
-  selectedStep?: string;
-  showTelemetryNotice?: boolean;
-  showWelcome?: boolean;
-  walkthroughPageTitle?: string;
-  showNewExperience?: boolean;
-  /** Command to execute when pressing "Go Back" instead of showing the categories slide */
-  returnToCommand?: string;
+    selectedCategory?: string;
+    selectedStep?: string;
+    showTelemetryNotice?: boolean;
+    showWelcome?: boolean;
+    walkthroughPageTitle?: string;
+    showNewExperience?: boolean;
+    /** Command to execute when pressing "Go Back" instead of showing the categories slide */
+    returnToCommand?: string;
 }
 
 export class GettingStartedInput extends EditorInput {
-  static readonly ID = gettingStartedInputTypeId;
-  static readonly RESOURCE = URI.from({
-    scheme: Schemas.walkThrough,
-    authority: "vscode_getting_started_page",
-  });
-  private _selectedCategory: string | undefined;
-  private _selectedStep: string | undefined;
-  private _showTelemetryNotice: boolean;
-  private _showWelcome: boolean;
-  private _returnToCommand: string | undefined;
+    static readonly ID = gettingStartedInputTypeId;
+    static readonly RESOURCE = URI.from({ scheme: Schemas.walkThrough, authority: 'vscode_getting_started_page' });
+    private _selectedCategory: string | undefined;
+    private _selectedStep: string | undefined;
+    private _showTelemetryNotice: boolean;
+    private _showWelcome: boolean;
+    private _returnToCommand: string | undefined;
 
-  private _walkthroughPageTitle: string | undefined;
+    private _walkthroughPageTitle: string | undefined;
 
-  override get typeId(): string {
-    return GettingStartedInput.ID;
-  }
-
-  override get editorId(): string | undefined {
-    return this.typeId;
-  }
-
-  override toUntyped(): IUntypedEditorInput {
-    return {
-      resource: GettingStartedInput.RESOURCE,
-      options: {
-        override: GettingStartedInput.ID,
-        pinned: false,
-      },
-    };
-  }
-
-  get resource(): URI | undefined {
-    return GettingStartedInput.RESOURCE;
-  }
-
-  override matches(other: EditorInput | IUntypedEditorInput): boolean {
-    if (super.matches(other)) {
-      return true;
+    override get typeId(): string {
+        return GettingStartedInput.ID;
     }
 
-    return other instanceof GettingStartedInput;
-  }
+    override get editorId(): string | undefined {
+        return this.typeId;
+    }
 
-  constructor(options: GettingStartedEditorOptions) {
-    super();
-    this._selectedCategory = options.selectedCategory;
-    this._selectedStep = options.selectedStep;
-    this._showTelemetryNotice = !!options.showTelemetryNotice;
-    this._showWelcome = options.showWelcome ?? true;
-    this._walkthroughPageTitle = options.walkthroughPageTitle;
-    this._returnToCommand = options.returnToCommand;
-  }
+    override toUntyped(): IUntypedEditorInput {
+        return { resource: GettingStartedInput.RESOURCE, options: { override: GettingStartedInput.ID, pinned: false } };
+    }
 
-  override getName() {
-    return this.walkthroughPageTitle
-      ? localize(
-          "walkthroughPageTitle",
-          "Walkthrough: {0}",
-          this.walkthroughPageTitle,
-        )
-      : localize("getStarted", "Welcome");
-  }
+    get resource(): URI | undefined {
+        return GettingStartedInput.RESOURCE;
+    }
 
-  get selectedCategory() {
-    return this._selectedCategory;
-  }
+    override matches(other: EditorInput | IUntypedEditorInput): boolean {
+        if (super.matches(other)) {
+            return true;
+        }
 
-  set selectedCategory(selectedCategory: string | undefined) {
-    this._selectedCategory = selectedCategory;
-    this._onDidChangeLabel.fire();
-  }
+        return other instanceof GettingStartedInput;
+    }
 
-  get selectedStep() {
-    return this._selectedStep;
-  }
+    constructor(options: GettingStartedEditorOptions) {
+        super();
+        this._selectedCategory = options.selectedCategory;
+        this._selectedStep = options.selectedStep;
+        this._showTelemetryNotice = !!options.showTelemetryNotice;
+        this._showWelcome = options.showWelcome ?? true;
+        this._walkthroughPageTitle = options.walkthroughPageTitle;
+        this._returnToCommand = options.returnToCommand;
+    }
 
-  set selectedStep(selectedStep: string | undefined) {
-    this._selectedStep = selectedStep;
-  }
+    override getName() {
+        return this.walkthroughPageTitle
+            ? localize('walkthroughPageTitle', 'Walkthrough: {0}', this.walkthroughPageTitle)
+            : localize('getStarted', 'Welcome');
+    }
 
-  get showTelemetryNotice(): boolean {
-    return this._showTelemetryNotice;
-  }
+    get selectedCategory() {
+        return this._selectedCategory;
+    }
 
-  set showTelemetryNotice(value: boolean) {
-    this._showTelemetryNotice = value;
-  }
+    set selectedCategory(selectedCategory: string | undefined) {
+        this._selectedCategory = selectedCategory;
+        this._onDidChangeLabel.fire();
+    }
 
-  get showWelcome(): boolean {
-    return this._showWelcome;
-  }
+    get selectedStep() {
+        return this._selectedStep;
+    }
 
-  set showWelcome(value: boolean) {
-    this._showWelcome = value;
-  }
+    set selectedStep(selectedStep: string | undefined) {
+        this._selectedStep = selectedStep;
+    }
 
-  get walkthroughPageTitle(): string | undefined {
-    return this._walkthroughPageTitle;
-  }
+    get showTelemetryNotice(): boolean {
+        return this._showTelemetryNotice;
+    }
 
-  set walkthroughPageTitle(value: string | undefined) {
-    this._walkthroughPageTitle = value;
-  }
+    set showTelemetryNotice(value: boolean) {
+        this._showTelemetryNotice = value;
+    }
 
-  get returnToCommand(): string | undefined {
-    return this._returnToCommand;
-  }
+    get showWelcome(): boolean {
+        return this._showWelcome;
+    }
 
-  set returnToCommand(value: string | undefined) {
-    this._returnToCommand = value;
-  }
+    set showWelcome(value: boolean) {
+        this._showWelcome = value;
+    }
+
+    get walkthroughPageTitle(): string | undefined {
+        return this._walkthroughPageTitle;
+    }
+
+    set walkthroughPageTitle(value: string | undefined) {
+        this._walkthroughPageTitle = value;
+    }
+
+    get returnToCommand(): string | undefined {
+        return this._returnToCommand;
+    }
+
+    set returnToCommand(value: string | undefined) {
+        this._returnToCommand = value;
+    }
 }

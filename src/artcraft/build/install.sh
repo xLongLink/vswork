@@ -3,7 +3,8 @@ target=$1/out/vs/artcraft
 test -d "$1/out/vs"
 archive=${ARTCRAFT_ARCHIVE:-}
 if [[ -z "$archive" ]]; then
-	archive=$(mktemp)
+	mkdir -p .build
+	archive=$(mktemp .build/artcraft.XXXXXXXX)
 	trap 'rm -f "$archive"' EXIT
 fi
 if [[ ! -s "$archive" ]]; then

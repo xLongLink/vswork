@@ -3,130 +3,113 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { promises as fs } from "fs";
-import { tmpdir } from "os";
-import { join } from "@vswork/core/common/path.js";
-import { isWindows } from "@vswork/core/common/platform.js";
-import { URI } from "@vswork/core/common/uri.js";
-import { mock } from "@vswork/core/tests/common/mock.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { ArtifactIntegrationStore } from "../../../src/artifactIntegrations/common/artifactIntegrationStore.js";
-import { ArtifactStorageCommitError } from "../../../src/artifactIntegrations/common/artifactRuntime.js";
-import { FileArtifactIntegrationStorage } from "../../../src/artifactIntegrations/node/artifactIntegrationStorage.js";
+import assert from 'assert';
+import { promises as fs } from 'fs';
+import { tmpdir } from 'os';
 
-suite("Artifact file storage", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
-  let directory: string;
-  let resource: URI;
+import { join } from '@vswork/core/common/path.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { mock } from '@vswork/core/tests/common/mock.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  setup(async () => {
-    directory = await fs.mkdtemp(join(tmpdir(), "vscode-artifact-ledger-"));
-    resource = URI.file(join(directory, "ledger.json"));
-  });
+import { ArtifactIntegrationStore } from '../../../src/artifactIntegrations/common/artifactIntegrationStore.js';
+import { ArtifactStorageCommitError } from '../../../src/artifactIntegrations/common/artifactRuntime.js';
+import { FileArtifactIntegrationStorage } from '../../../src/artifactIntegrations/node/artifactIntegrationStorage.js';
 
-  teardown(async () => {
-    await fs.rm(directory, { recursive: true, force: true });
-  });
+suite('Artifact file storage', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
+    let directory: string;
+    let resource: URI;
 
-  test("a failure before replacement leaves storage and the published state unchanged", async () => {
-    const storage = new FileArtifactIntegrationStorage(resource, {
-      ...fs,
-      rename: async () => {
-        throw new Error("Rename failed");
-      },
+    setup(async () => {
+        directory = await fs.mkdtemp(join(tmpdir(), 'vscode-artifact-ledger-'));
+        resource = URI.file(join(directory, 'ledger.json'));
     });
-    const ledger = new ArtifactIntegrationStore(
-      "authority",
-      storage,
-      () => true,
-    );
-    await assert.rejects(
-      ledger.transact((state) => {
-        state.revision = 1;
-      }),
-      /Rename failed/,
-    );
-    assert.deepStrictEqual(
-      {
-        stored: await storage.read(),
-        revision: ledger.state.get().revision,
-        files: await fs.readdir(directory),
-      },
-      { stored: undefined, revision: 0, files: [] },
-    );
-  });
 
-  for (const operation of ["open", "sync", "close"] as const) {
-    (isWindows ? test.skip : test)(
-      `a directory ${operation} failure publishes the committed state and blocks further writes`,
-      async () => {
-        const failure = new Error(`Directory ${operation} failed`);
+    teardown(async () => {
+        await fs.rm(directory, { recursive: true, force: true });
+    });
+
+    test('a failure before replacement leaves storage and the published state unchanged', async () => {
         const storage = new FileArtifactIntegrationStorage(resource, {
-          ...fs,
-          open: async (path, flags, mode) => {
-            if (path === directory && operation === "open") {
-              throw failure;
+            ...fs,
+            rename: () => {
+                return Promise.reject(new Error('Rename failed'));
             }
-            const handle = await fs.open(path, flags, mode);
-            return path !== directory
-              ? handle
-              : new (class extends mock<fs.FileHandle>() {
-                  override async sync() {
-                    if (operation === "sync") {
-                      throw failure;
-                    }
-                    await handle.sync();
-                  }
-                  override async close() {
-                    await handle.close();
-                    if (operation === "close") {
-                      throw failure;
-                    }
-                  }
-                })();
-          },
         });
-        const ledger = new ArtifactIntegrationStore(
-          "authority",
-          storage,
-          () => true,
-        );
+        const ledger = new ArtifactIntegrationStore('authority', storage, () => true);
         await assert.rejects(
-          ledger.transact((state) => {
-            state.revision = 1;
-          }),
-          (error) =>
-            error instanceof ArtifactStorageCommitError &&
-            error.cause === failure,
+            ledger.transact((state) => {
+                state.revision = 1;
+            }),
+            /Rename failed/
         );
-        await assert.rejects(
-          ledger.transact((state) => {
-            state.revision = 100;
-          }),
-          ArtifactStorageCommitError,
-        );
-        const restored = new ArtifactIntegrationStore(
-          "authority",
-          new FileArtifactIntegrationStorage(resource),
-          () => true,
-        );
-        await restored.initialize();
         assert.deepStrictEqual(
-          {
-            revision: ledger.state.get().revision,
-            stored: JSON.parse((await storage.read())!),
-            restored: restored.state.get(),
-            files: await fs.readdir(directory),
-          },
-          {
-            revision: 2,
-            stored: ledger.state.get(),
-            restored: ledger.state.get(),
-            files: ["ledger.json"],
-          },
+            { stored: await storage.read(), revision: ledger.state.get().revision, files: await fs.readdir(directory) },
+            { stored: undefined, revision: 0, files: [] }
         );
-      },
-    );
-  }
+    });
+
+    for (const operation of ['open', 'sync', 'close'] as const) {
+        (isWindows ? test.skip : test)(
+            `a directory ${operation} failure publishes the committed state and blocks further writes`,
+            async () => {
+                const failure = new Error(`Directory ${operation} failed`);
+                const storage = new FileArtifactIntegrationStorage(resource, {
+                    ...fs,
+                    open: async (path, flags, mode) => {
+                        if (path === directory && operation === 'open') {
+                            throw failure;
+                        }
+                        const handle = await fs.open(path, flags, mode);
+                        return path !== directory
+                            ? handle
+                            : new (class extends mock<fs.FileHandle>() {
+                                  override async sync() {
+                                      if (operation === 'sync') {
+                                          throw failure;
+                                      }
+                                      await handle.sync();
+                                  }
+                                  override async close() {
+                                      await handle.close();
+                                      if (operation === 'close') {
+                                          throw failure;
+                                      }
+                                  }
+                              })();
+                    }
+                });
+                const ledger = new ArtifactIntegrationStore('authority', storage, () => true);
+                await assert.rejects(
+                    ledger.transact((state) => {
+                        state.revision = 1;
+                    }),
+                    (error) => error instanceof ArtifactStorageCommitError && error.cause === failure
+                );
+                await assert.rejects(
+                    ledger.transact((state) => {
+                        state.revision = 100;
+                    }),
+                    ArtifactStorageCommitError
+                );
+                const restored = new ArtifactIntegrationStore(
+                    'authority',
+                    new FileArtifactIntegrationStorage(resource),
+                    () => true
+                );
+                await restored.initialize();
+                assert.deepStrictEqual(
+                    {
+                        revision: ledger.state.get().revision,
+                        stored: JSON.parse((await storage.read())!) as unknown,
+                        restored: restored.state.get(),
+                        files: await fs.readdir(directory)
+                    },
+                    { revision: 2, stored: ledger.state.get(), restored: ledger.state.get(), files: ['ledger.json'] }
+                );
+            }
+        );
+    }
 });

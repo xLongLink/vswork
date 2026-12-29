@@ -3,30 +3,31 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { Terminal } from "@xterm/xterm";
-import { isMacintosh } from "@vswork/core/common/platform.js";
-import type { ITerminalConfiguration } from "../../common/terminal.js";
-import "./terminalFontRendering.css";
+import { isMacintosh } from '@vswork/core/common/platform.js';
+import type { Terminal } from '@xterm/xterm';
+
+import type { ITerminalConfiguration } from '../../common/terminal.js';
+import './terminalFontRendering.css';
 
 const enum CssClasses {
-  Grayscale = "terminal-font-rendering-grayscale",
+    Grayscale = 'terminal-font-rendering-grayscale'
 }
 
 export function updateTerminalFontRendering(
-  terminal: Terminal,
-  fontRendering: ITerminalConfiguration["fontRendering"],
+    terminal: Terminal,
+    fontRendering: ITerminalConfiguration['fontRendering']
 ): void {
-  const element = terminal.element;
-  if (!element) {
-    return;
-  }
+    const element = terminal.element;
+    if (!element) {
+        return;
+    }
 
-  const grayscale = isMacintosh && fontRendering === "grayscale";
-  if (element.classList.contains(CssClasses.Grayscale) === grayscale) {
-    return;
-  }
-  element.classList.toggle(CssClasses.Grayscale, grayscale);
+    const grayscale = isMacintosh && fontRendering === 'grayscale';
+    if (element.classList.contains(CssClasses.Grayscale) === grayscale) {
+        return;
+    }
+    element.classList.toggle(CssClasses.Grayscale, grayscale);
 
-  // This clears glyph bitmaps, but xterm's cached Canvas2D font state can still retain the previous policy.
-  terminal.clearTextureAtlas();
+    // This clears glyph bitmaps, but xterm's cached Canvas2D font state can still retain the previous policy.
+    terminal.clearTextureAtlas();
 }

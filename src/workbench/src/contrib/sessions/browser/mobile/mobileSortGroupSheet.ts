@@ -3,12 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import "./media/mobileSortGroupSheet.css";
-import * as DOM from "@vswork/core/browser/dom.js";
-import { Codicon } from "@vswork/core/common/codicons.js";
-import { ThemeIcon } from "@vswork/core/common/themables.js";
-import { DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { showMobileContentSheet } from "./mobilePickerSheet.js";
+import './media/mobileSortGroupSheet.css';
+import * as DOM from '@vswork/core/browser/dom.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { ThemeIcon } from '@vswork/core/common/themables.js';
+
+import { showMobileContentSheet } from './mobilePickerSheet.js';
 
 const $ = DOM.$;
 
@@ -16,20 +17,20 @@ const $ = DOM.$;
  * One row in the {@link showMobileSortGroupSheet} bottom sheet.
  */
 export interface IMobileSortGroupSheetItem<T extends string = string> {
-  readonly id: T;
-  readonly label: string;
-  readonly checked: boolean;
-  /**
-   * Logical group used for visually separating sort vs. group toggles
-   * with a divider. Items with the same `group` value render together.
-   */
-  readonly group: string;
-  /**
-   * Optional section title rendered above this group's first item. Only
-   * the first item of a `group` should set `groupTitle` — subsequent
-   * items reuse the existing section.
-   */
-  readonly groupTitle?: string;
+    readonly id: T;
+    readonly label: string;
+    readonly checked: boolean;
+    /**
+     * Logical group used for visually separating sort vs. group toggles
+     * with a divider. Items with the same `group` value render together.
+     */
+    readonly group: string;
+    /**
+     * Optional section title rendered above this group's first item. Only
+     * the first item of a `group` should set `groupTitle` — subsequent
+     * items reuse the existing section.
+     */
+    readonly groupTitle?: string;
 }
 
 /**
@@ -53,83 +54,70 @@ export interface IMobileSortGroupSheetItem<T extends string = string> {
  * `undefined` if dismissed without selection.
  */
 export async function showMobileSortGroupSheet<T extends string>(
-  workbenchContainer: HTMLElement,
-  title: string,
-  items: readonly IMobileSortGroupSheetItem<T>[],
+    workbenchContainer: HTMLElement,
+    title: string,
+    items: readonly IMobileSortGroupSheetItem<T>[]
 ): Promise<T | undefined> {
-  let selectedId: T | undefined;
-  await showMobileContentSheet(
-    workbenchContainer,
-    title,
-    (list, api) => {
-      const disposables = new DisposableStore();
-      const focusTargets: HTMLElement[] = [];
-      list.classList.add("mobile-sort-group-sheet-list");
-      list.setAttribute("role", "listbox");
+    let selectedId: T | undefined;
+    await showMobileContentSheet(
+        workbenchContainer,
+        title,
+        (list, api) => {
+            const disposables = new DisposableStore();
+            const focusTargets: HTMLElement[] = [];
+            list.classList.add('mobile-sort-group-sheet-list');
+            list.setAttribute('role', 'listbox');
 
-      let lastGroup: string | undefined;
-      let firstRow: HTMLButtonElement | undefined;
-      let firstCheckedRow: HTMLButtonElement | undefined;
-      for (const item of items) {
-        if (item.group !== lastGroup) {
-          if (lastGroup !== undefined) {
-            DOM.append(list, $("div.mobile-sort-group-sheet-divider"));
-          }
-          if (item.groupTitle) {
-            const sectionTitle = DOM.append(
-              list,
-              $("div.mobile-sort-group-sheet-section-title"),
-            );
-            sectionTitle.textContent = item.groupTitle;
-          }
-          lastGroup = item.group;
-        }
+            let lastGroup: string | undefined;
+            let firstRow: HTMLButtonElement | undefined;
+            let firstCheckedRow: HTMLButtonElement | undefined;
+            for (const item of items) {
+                if (item.group !== lastGroup) {
+                    if (lastGroup !== undefined) {
+                        DOM.append(list, $('div.mobile-sort-group-sheet-divider'));
+                    }
+                    if (item.groupTitle) {
+                        const sectionTitle = DOM.append(list, $('div.mobile-sort-group-sheet-section-title'));
+                        sectionTitle.textContent = item.groupTitle;
+                    }
+                    lastGroup = item.group;
+                }
 
-        const row = DOM.append(
-          list,
-          $<HTMLButtonElement>("button.mobile-sort-group-sheet-item", {
-            type: "button",
-          }),
-        );
-        row.setAttribute("role", "option");
-        row.setAttribute("aria-selected", String(item.checked));
-        if (item.checked) {
-          row.classList.add("checked");
-        }
-        focusTargets.push(row);
-        firstRow ??= row;
-        if (item.checked && !firstCheckedRow) {
-          firstCheckedRow = row;
-        }
+                const row = DOM.append(
+                    list,
+                    $<HTMLButtonElement>('button.mobile-sort-group-sheet-item', { type: 'button' })
+                );
+                row.setAttribute('role', 'option');
+                row.setAttribute('aria-selected', String(item.checked));
+                if (item.checked) {
+                    row.classList.add('checked');
+                }
+                focusTargets.push(row);
+                firstRow ??= row;
+                if (item.checked && !firstCheckedRow) {
+                    firstCheckedRow = row;
+                }
 
-        const checkSlot = DOM.append(
-          row,
-          $("span.mobile-sort-group-sheet-check", { "aria-hidden": "true" }),
-        );
-        if (item.checked) {
-          checkSlot.classList.add(...ThemeIcon.asClassNameArray(Codicon.check));
-        }
-        DOM.append(row, $("span.mobile-sort-group-sheet-label")).textContent =
-          item.label;
+                const checkSlot = DOM.append(row, $('span.mobile-sort-group-sheet-check', { 'aria-hidden': 'true' }));
+                if (item.checked) {
+                    checkSlot.classList.add(...ThemeIcon.asClassNameArray(Codicon.check));
+                }
+                DOM.append(row, $('span.mobile-sort-group-sheet-label')).textContent = item.label;
 
-        disposables.add(
-          DOM.addDisposableListener(
-            row,
-            DOM.EventType.CLICK,
-            (e: MouseEvent) => {
-              e.preventDefault();
-              selectedId = item.id;
-              api.close();
-            },
-          ),
-        );
-      }
+                disposables.add(
+                    DOM.addDisposableListener(row, DOM.EventType.CLICK, (e: MouseEvent) => {
+                        e.preventDefault();
+                        selectedId = item.id;
+                        api.close();
+                    })
+                );
+            }
 
-      api.setBodyFocusTargets(focusTargets);
-      (firstCheckedRow ?? firstRow)?.focus();
-      return disposables;
-    },
-    { iconClose: true, trapFocus: true },
-  );
-  return selectedId;
+            api.setBodyFocusTargets(focusTargets);
+            (firstCheckedRow ?? firstRow)?.focus();
+            return disposables;
+        },
+        { iconClose: true, trapFocus: true }
+    );
+    return selectedId;
 }

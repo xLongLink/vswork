@@ -3,57 +3,44 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { sessionStorageCleanupSuggestionConfigurationMigration } from "../../../../../src/contrib/sessions/browser/sessionInputBanners/sessionStorageCleanupConfiguration.js";
+import assert from 'assert';
+
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
+
+import { sessionStorageCleanupSuggestionConfigurationMigration } from '../../../../../src/contrib/sessions/browser/sessionInputBanners/sessionStorageCleanupConfiguration.js';
 import {
-  AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING,
-  LEGACY_AGENT_SESSIONS_WORKTREE_LIMIT_PROMPT_SETTING,
-} from "../../../../../src/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService.js";
+    AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING,
+    LEGACY_AGENT_SESSIONS_WORKTREE_LIMIT_PROMPT_SETTING
+} from '../../../../../src/contrib/sessions/browser/sessionInputBanners/sessionWorktreeCleanupService.js';
 
-suite("SessionStorageCleanupConfiguration", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+suite('SessionStorageCleanupConfiguration', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
 
-  test("migrates the legacy prompt setting without overwriting the cleanup suggestion setting", async () => {
-    const copiedValue =
-      await sessionStorageCleanupSuggestionConfigurationMigration.migrateFn(
-        true,
-        () => undefined,
-      );
-    const preservedValue =
-      await sessionStorageCleanupSuggestionConfigurationMigration.migrateFn(
-        false,
-        (key) =>
-          key === AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING
-            ? true
-            : undefined,
-      );
+    test('migrates the legacy prompt setting without overwriting the cleanup suggestion setting', async () => {
+        const copiedValue = await sessionStorageCleanupSuggestionConfigurationMigration.migrateFn(
+            true,
+            () => undefined
+        );
+        const preservedValue = await sessionStorageCleanupSuggestionConfigurationMigration.migrateFn(false, (key) =>
+            key === AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING ? true : undefined
+        );
 
-    assert.deepStrictEqual(
-      {
-        key: sessionStorageCleanupSuggestionConfigurationMigration.key,
-        includeApplication:
-          sessionStorageCleanupSuggestionConfigurationMigration.includeApplication,
-        copiedValue,
-        preservedValue,
-      },
-      {
-        key: LEGACY_AGENT_SESSIONS_WORKTREE_LIMIT_PROMPT_SETTING,
-        includeApplication: true,
-        copiedValue: [
-          [
-            LEGACY_AGENT_SESSIONS_WORKTREE_LIMIT_PROMPT_SETTING,
-            { value: undefined },
-          ],
-          [AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING, { value: true }],
-        ],
-        preservedValue: [
-          [
-            LEGACY_AGENT_SESSIONS_WORKTREE_LIMIT_PROMPT_SETTING,
-            { value: undefined },
-          ],
-        ],
-      },
-    );
-  });
+        assert.deepStrictEqual(
+            {
+                key: sessionStorageCleanupSuggestionConfigurationMigration.key,
+                includeApplication: sessionStorageCleanupSuggestionConfigurationMigration.includeApplication,
+                copiedValue,
+                preservedValue
+            },
+            {
+                key: LEGACY_AGENT_SESSIONS_WORKTREE_LIMIT_PROMPT_SETTING,
+                includeApplication: true,
+                copiedValue: [
+                    [LEGACY_AGENT_SESSIONS_WORKTREE_LIMIT_PROMPT_SETTING, { value: undefined }],
+                    [AGENT_SESSIONS_STORAGE_CLEANUP_SUGGESTION_SETTING, { value: true }]
+                ],
+                preservedValue: [[LEGACY_AGENT_SESSIONS_WORKTREE_LIMIT_PROMPT_SETTING, { value: undefined }]]
+            }
+        );
+    });
 });

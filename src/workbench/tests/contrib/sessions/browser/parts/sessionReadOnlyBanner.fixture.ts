@@ -3,127 +3,112 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from "@vswork/core/common/codicons.js";
-import { constObservable } from "@vswork/core/common/observable.js";
-import { mock } from "@vswork/core/tests/common/mock.js";
-import { ChatSessionArchiveActionWording } from "@vswork/platform/chat/common/sessionArchiveActions.js";
-import { ICommandService } from "@vswork/platform/commands/common/commands.js";
+import { asPromise } from '@vswork/core/common/async.js';
+import { Codicon } from '@vswork/core/common/codicons.js';
+import { constObservable } from '@vswork/core/common/observable.js';
+import { mock } from '@vswork/core/tests/common/mock.js';
+import { ChatSessionArchiveActionWording } from '@vswork/platform/chat/common/sessionArchiveActions.js';
+import { ICommandService } from '@vswork/platform/commands/common/commands.js';
+
 import {
-  ComponentFixtureContext,
-  createEditorServices,
-  defineComponentFixture,
-  defineThemedFixtureGroup,
-} from "../../../../browser/componentFixtures/fixtureUtils.js";
+    ChatReadOnlyBanner,
+    IChatReadOnlyBannerContent
+} from '../../../../../src/contrib/chat/browser/widget/chatReadOnlyBanner.js';
+import { getArchivedChatBannerContent } from '../../../../../src/contrib/sessions/browser/parts/sessionReadOnlyBanner.js';
+import { IChat, ISession } from '../../../../../src/services/sessions/common/session.js';
 import {
-  ChatReadOnlyBanner,
-  IChatReadOnlyBannerContent,
-} from "../../../../../src/contrib/chat/browser/widget/chatReadOnlyBanner.js";
-import { getArchivedChatBannerContent } from "../../../../../src/contrib/sessions/browser/parts/sessionReadOnlyBanner.js";
-import {
-  IChat,
-  ISession,
-} from "../../../../../src/services/sessions/common/session.js";
+    ComponentFixtureContext,
+    createEditorServices,
+    defineComponentFixture,
+    defineThemedFixtureGroup
+} from '../../../../browser/componentFixtures/fixtureUtils.js';
 
 export default defineThemedFixtureGroup(
-  { path: "sessions/readOnlyBanner/" },
-  {
-    // Generic read-only chat (e.g. a subagent transcript): message only.
-    ReadOnly: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (context) =>
-        renderBanner(context, { message: "This chat is read-only" }),
-    }),
-
-    // Archived session: archived-specific message plus an inline "Restore" action.
-    Archived: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (context) =>
-        renderBanner(context, {
-          message: "This session is archived and read-only.",
-          action: { label: "Restore", run: () => console.log("Restore") },
+    { path: 'sessions/readOnlyBanner/' },
+    {
+        // Generic read-only chat (e.g. a subagent transcript): message only.
+        ReadOnly: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (context) => renderBanner(context, { message: 'This chat is read-only' })
         }),
-    }),
 
-    // Archived nested chat of a session that is not archived: the same archived banner, whose Restore acts on the chat alone.
-    ArchivedNestedChat: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (context) => {
-        const session = new (class extends mock<ISession>() {
-          override readonly isArchived = constObservable(false);
-        })();
-        const chat = new (class extends mock<IChat>() {
-          override readonly isArchived = constObservable(true);
-        })();
-        const commandService = new (class extends mock<ICommandService>() {
-          override async executeCommand<R>(id: string): Promise<R | undefined> {
-            console.log(id);
-            return undefined;
-          }
-        })();
-        const content = getArchivedChatBannerContent(
-          session,
-          chat,
-          ChatSessionArchiveActionWording.MarkAsDone,
-          commandService,
-          undefined,
-        );
-        if (!content) {
-          throw new Error(
-            "Expected the archived banner for an archived nested chat.",
-          );
-        }
-        renderBanner(context, content);
-      },
-    }),
-
-    Reconnecting: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (context) =>
-        renderBanner(context, {
-          icon: Codicon.sync,
-          message: "Reconnecting to WSL: Ubuntu...",
+        // Archived session: archived-specific message plus an inline "Restore" action.
+        Archived: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (context) =>
+                renderBanner(context, {
+                    message: 'This session is archived and read-only.',
+                    action: { label: 'Restore', run: () => console.log('Restore') }
+                })
         }),
-    }),
 
-    HostNotRunning: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (context) =>
-        renderBanner(context, {
-          icon: Codicon.debugDisconnect,
-          message: "WSL: Ubuntu is not running.",
-          action: {
-            label: "Start WSL: Ubuntu",
-            run: () => console.log("Start"),
-          },
+        // Archived nested chat of a session that is not archived: the same archived banner, whose Restore acts on the chat alone.
+        ArchivedNestedChat: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (context) => {
+                const session = new (class extends mock<ISession>() {
+                    override readonly isArchived = constObservable(false);
+                })();
+                const chat = new (class extends mock<IChat>() {
+                    override readonly isArchived = constObservable(true);
+                })();
+                const commandService = new (class extends mock<ICommandService>() {
+                    override executeCommand<R>(id: string): Promise<R | undefined> {
+                        return asPromise(() => {
+                            console.log(id);
+                            return undefined;
+                        });
+                    }
+                })();
+                const content = getArchivedChatBannerContent(
+                    session,
+                    chat,
+                    ChatSessionArchiveActionWording.MarkAsDone,
+                    commandService,
+                    undefined
+                );
+                if (!content) {
+                    throw new Error('Expected the archived banner for an archived nested chat.');
+                }
+                renderBanner(context, content);
+            }
         }),
-    }),
 
-    HostDisconnected: defineComponentFixture({
-      labels: { kind: "screenshot" },
-      render: (context) =>
-        renderBanner(context, {
-          icon: Codicon.debugDisconnect,
-          message: "Cannot reach WSL: Ubuntu.",
+        Reconnecting: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (context) =>
+                renderBanner(context, { icon: Codicon.sync, message: 'Reconnecting to WSL: Ubuntu...' })
         }),
-    }),
-  },
+
+        HostNotRunning: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (context) =>
+                renderBanner(context, {
+                    icon: Codicon.debugDisconnect,
+                    message: 'WSL: Ubuntu is not running.',
+                    action: { label: 'Start WSL: Ubuntu', run: () => console.log('Start') }
+                })
+        }),
+
+        HostDisconnected: defineComponentFixture({
+            labels: { kind: 'screenshot' },
+            render: (context) =>
+                renderBanner(context, { icon: Codicon.debugDisconnect, message: 'Cannot reach WSL: Ubuntu.' })
+        })
+    }
 );
 
 function renderBanner(
-  { container, disposableStore, theme }: ComponentFixtureContext,
-  content: IChatReadOnlyBannerContent,
+    { container, disposableStore, theme }: ComponentFixtureContext,
+    content: IChatReadOnlyBannerContent
 ): void {
-  container.style.width = "480px";
-  container.style.padding = "8px";
-  container.style.backgroundColor = "var(--vscode-editorWidget-background)";
+    container.style.width = '480px';
+    container.style.padding = '8px';
+    container.style.backgroundColor = 'var(--vscode-editorWidget-background)';
 
-  const instantiationService = createEditorServices(disposableStore, {
-    colorTheme: theme,
-  });
-  const banner = disposableStore.add(
-    instantiationService.createInstance(ChatReadOnlyBanner),
-  );
-  banner.setContent(content);
-  banner.setVisible(true);
-  container.appendChild(banner.domNode);
+    const instantiationService = createEditorServices(disposableStore, { colorTheme: theme });
+    const banner = disposableStore.add(instantiationService.createInstance(ChatReadOnlyBanner));
+    banner.setContent(content);
+    banner.setVisible(true);
+    container.appendChild(banner.domNode);
 }

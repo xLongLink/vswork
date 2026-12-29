@@ -17,7 +17,7 @@ export const mermaidEditorBaseCss = `
  * `webview-out/`. `configSpan` carries the `markdown-mermaid` settings, as in the Markdown preview.
  */
 export function renderMermaidEditorHtml(configSpan: string): string {
-  return `<!DOCTYPE html>
+    return `<!DOCTYPE html>
 <html>
 <head>
 	<meta charset="UTF-8">

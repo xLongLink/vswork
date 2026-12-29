@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 /** Registered name of the PCM capture audio worklet processor. */
-const PCM_CAPTURE_PROCESSOR = "vscode-pcm-capture";
+const PCM_CAPTURE_PROCESSOR = 'vscode-pcm-capture';
 
 /**
  * Control message the main thread posts to the worklet to ask it to emit any
@@ -12,10 +12,10 @@ const PCM_CAPTURE_PROCESSOR = "vscode-pcm-capture";
  * chunk size) and acknowledge. Used to flush the trailing audio before capture
  * is torn down so the final spoken words are not dropped.
  */
-export const PCM_FLUSH_REQUEST = "vscode-pcm-flush";
+export const PCM_FLUSH_REQUEST = 'vscode-pcm-flush';
 
 /** Control message the worklet posts back after emitting its buffered tail. */
-export const PCM_FLUSH_ACK = "vscode-pcm-flushed";
+export const PCM_FLUSH_ACK = 'vscode-pcm-flushed';
 
 /**
  * How long the main thread waits for the worklet's flush acknowledgment before
@@ -37,7 +37,7 @@ const FLUSH_TIMEOUT_MS = 250;
  * can drain the trailing audio before tearing the node down.
  */
 function pcmCaptureWorkletSource(chunkSize: number): string {
-  return `
+    return `
 class PcmCaptureProcessor extends AudioWorkletProcessor {
 	constructor() {
 		super();
@@ -82,13 +82,10 @@ registerProcessor('${PCM_CAPTURE_PROCESSOR}', PcmCaptureProcessor);
  * Subset of {@link MessagePort} used by {@link wirePcmCapturePort}: it posts
  * flush requests and receives chunk/ack messages.
  */
-export type IPcmCapturePort = Pick<MessagePort, "postMessage" | "onmessage">;
+export type IPcmCapturePort = Pick<MessagePort, 'postMessage' | 'onmessage'>;
 
 /** Timer functions used by {@link wirePcmCapturePort} (satisfied by `window`). */
-export type IPcmCaptureTimers = Pick<
-  Window & typeof globalThis,
-  "setTimeout" | "clearTimeout"
->;
+export type IPcmCaptureTimers = Pick<Window & typeof globalThis, 'setTimeout' | 'clearTimeout'>;
 
 /**
  * Wire the main-thread side of the capture worklet's message port: route audio
@@ -97,38 +94,38 @@ export type IPcmCaptureTimers = Pick<
  * a timeout if the audio thread never responds).
  */
 export function wirePcmCapturePort(
-  port: IPcmCapturePort,
-  timers: IPcmCaptureTimers,
-  onChunk: (samples: Float32Array) => void,
-): { flush(): Promise<void> } {
-  let onFlushed: (() => void) | undefined;
-  port.onmessage = (e) => {
-    const data = e.data;
-    if (data && (data as { type?: string }).type === PCM_FLUSH_ACK) {
-      onFlushed?.();
-      return;
-    }
-    onChunk(data as Float32Array);
-  };
-
-  const flush = (): Promise<void> =>
-    new Promise<void>((resolve) => {
-      let settled = false;
-      const done = () => {
-        if (settled) {
-          return;
+    port: IPcmCapturePort,
+    timers: IPcmCaptureTimers,
+    onChunk: (samples: Float32Array) => void
+): { flush(this: void): Promise<void> } {
+    let onFlushed: (() => void) | undefined;
+    port.onmessage = (e) => {
+        const data: unknown = e.data;
+        if (data && (data as { type?: string }).type === PCM_FLUSH_ACK) {
+            onFlushed?.();
+            return;
         }
-        settled = true;
-        onFlushed = undefined;
-        timers.clearTimeout(timer);
-        resolve();
-      };
-      onFlushed = done;
-      const timer = timers.setTimeout(done, FLUSH_TIMEOUT_MS);
-      port.postMessage({ type: PCM_FLUSH_REQUEST });
-    });
+        onChunk(data as Float32Array);
+    };
 
-  return { flush };
+    const flush = (): Promise<void> =>
+        new Promise<void>((resolve) => {
+            let settled = false;
+            const done = () => {
+                if (settled) {
+                    return;
+                }
+                settled = true;
+                onFlushed = undefined;
+                timers.clearTimeout(timer);
+                resolve();
+            };
+            onFlushed = done;
+            const timer = timers.setTimeout(done, FLUSH_TIMEOUT_MS);
+            port.postMessage({ type: PCM_FLUSH_REQUEST });
+        });
+
+    return { flush };
 }
 
 /**
@@ -136,22 +133,22 @@ export function wirePcmCapturePort(
  * partially-filled trailing buffer.
  */
 export interface IPcmCaptureNode {
-  /**
-   * The capture node. Not connected to the audio graph; the caller is
-   * responsible for connecting it (typically source -> node -> destination)
-   * and for disposing it via `node.disconnect()` and clearing
-   * `node.port.onmessage`.
-   */
-  readonly node: AudioWorkletNode;
-  /**
-   * Ask the worklet to emit any audio buffered so far (a partial chunk that
-   * has not yet reached the chunk size) and resolve once it has. The buffered
-   * samples are delivered through the same `onChunk` callback before this
-   * resolves, so callers can flush the trailing audio to their backend before
-   * stopping capture. Resolves after a short timeout even if the audio thread
-   * never acknowledges (e.g. the context is already closing).
-   */
-  flush(): Promise<void>;
+    /**
+     * The capture node. Not connected to the audio graph; the caller is
+     * responsible for connecting it (typically source -> node -> destination)
+     * and for disposing it via `node.disconnect()` and clearing
+     * `node.port.onmessage`.
+     */
+    readonly node: AudioWorkletNode;
+    /**
+     * Ask the worklet to emit any audio buffered so far (a partial chunk that
+     * has not yet reached the chunk size) and resolve once it has. The buffered
+     * samples are delivered through the same `onChunk` callback before this
+     * resolves, so callers can flush the trailing audio to their backend before
+     * stopping capture. Resolves after a short timeout even if the audio thread
+     * never acknowledges (e.g. the context is already closing).
+     */
+    flush(this: void): Promise<void>;
 }
 
 /**
@@ -161,27 +158,25 @@ export interface IPcmCaptureNode {
  * CSP allows (worklet scripts fall back to `script-src`).
  */
 export async function createPcmCaptureNode(
-  window: Window & typeof globalThis,
-  context: AudioContext,
-  chunkSize: number,
-  onChunk: (samples: Float32Array) => void,
+    window: Window & typeof globalThis,
+    context: AudioContext,
+    chunkSize: number,
+    onChunk: (samples: Float32Array) => void
 ): Promise<IPcmCaptureNode> {
-  const moduleUrl = URL.createObjectURL(
-    new Blob([pcmCaptureWorkletSource(chunkSize)], {
-      type: "application/javascript",
-    }),
-  );
-  try {
-    await context.audioWorklet.addModule(moduleUrl);
-  } finally {
-    URL.revokeObjectURL(moduleUrl);
-  }
+    const moduleUrl = URL.createObjectURL(
+        new Blob([pcmCaptureWorkletSource(chunkSize)], { type: 'application/javascript' })
+    );
+    try {
+        await context.audioWorklet.addModule(moduleUrl);
+    } finally {
+        URL.revokeObjectURL(moduleUrl);
+    }
 
-  const node = new window.AudioWorkletNode(context, PCM_CAPTURE_PROCESSOR, {
-    numberOfInputs: 1,
-    numberOfOutputs: 1,
-    channelCount: 1,
-  });
-  const { flush } = wirePcmCapturePort(node.port, window, onChunk);
-  return { node, flush };
+    const node = new window.AudioWorkletNode(context, PCM_CAPTURE_PROCESSOR, {
+        numberOfInputs: 1,
+        numberOfOutputs: 1,
+        channelCount: 1
+    });
+    const { flush } = wirePcmCapturePort(node.port, window, onChunk);
+    return { node, flush };
 }

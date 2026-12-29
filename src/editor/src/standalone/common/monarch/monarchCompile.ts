@@ -8,9 +8,10 @@
  * into a typed and checked ILexer definition.
  */
 
-import { isString } from "@vswork/core/common/types.js";
-import * as monarchCommon from "./monarchCommon.js";
-import { IMonarchLanguage, IMonarchLanguageBracket } from "./monarchTypes.js";
+import { isString, isStringArray } from '@vswork/core/common/types.js';
+
+import * as monarchCommon from './monarchCommon.js';
+import { IMonarchLanguage, IMonarchLanguageBracket, IMonarchLanguageRule } from './monarchTypes.js';
 
 /*
  * Type helpers
@@ -21,65 +22,27 @@ import { IMonarchLanguage, IMonarchLanguageBracket } from "./monarchTypes.js";
  *
  */
 
-function isArrayOf(elemType: (x: any) => boolean, obj: any): boolean {
-  if (!obj) {
-    return false;
-  }
-  if (!Array.isArray(obj)) {
-    return false;
-  }
-  for (const el of obj) {
-    if (!elemType(el)) {
-      return false;
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null;
+}
+
+function bool(prop: unknown, defValue: boolean): boolean {
+    if (typeof prop === 'boolean') {
+        return prop;
     }
-  }
-  return true;
+    return defValue;
 }
 
-function bool(prop: any, defValue: boolean): boolean {
-  if (typeof prop === "boolean") {
-    return prop;
-  }
-  return defValue;
+function string(prop: unknown, defValue: string): string {
+    if (typeof prop === 'string') {
+        return prop;
+    }
+    return defValue;
 }
 
-function string(prop: any, defValue: string): string {
-  if (typeof prop === "string") {
-    return prop;
-  }
-  return defValue;
-}
-
-function arrayToHash(array: string[]): { [name: string]: true } {
-  const result: any = {};
-  for (const e of array) {
-    result[e] = true;
-  }
-  return result;
-}
-
-function createKeywordMatcher(
-  arr: string[],
-  caseInsensitive: boolean = false,
-): (str: string) => boolean {
-  if (caseInsensitive) {
-    arr = arr.map(function (x) {
-      return x.toLowerCase();
-    });
-  }
-  const hash = arrayToHash(arr);
-  if (caseInsensitive) {
-    return function (word) {
-      return (
-        hash[word.toLowerCase()] !== undefined &&
-        hash.hasOwnProperty(word.toLowerCase())
-      );
-    };
-  } else {
-    return function (word) {
-      return hash[word] !== undefined && hash.hasOwnProperty(word);
-    };
-  }
+function createKeywordMatcher(arr: string[], caseInsensitive: boolean = false): (str: string) => boolean {
+    const words = new Set(caseInsensitive ? arr.map((word) => word.toLowerCase()) : arr);
+    return (word) => words.has(caseInsensitive ? word.toLowerCase() : word);
 }
 
 // Lexer helpers
@@ -92,79 +55,67 @@ function createKeywordMatcher(
  * @example /@@text/ will not be replaced and will become /@text/.
  */
 function compileRegExp<S extends true | false>(
-  lexer: monarchCommon.ILexerMin,
-  str: string,
-  handleSn: S,
+    lexer: monarchCommon.ILexerMin,
+    str: string,
+    handleSn: S
 ): S extends true ? RegExp | DynamicRegExp : RegExp;
-function compileRegExp(
-  lexer: monarchCommon.ILexerMin,
-  str: string,
-  handleSn: true | false,
-): RegExp | DynamicRegExp {
-  // @@ must be interpreted as a literal @, so we replace all occurences of @@ with a placeholder character
-  str = str.replace(/@@/g, `\x01`);
+function compileRegExp(lexer: monarchCommon.ILexerMin, str: string, handleSn: true | false): RegExp | DynamicRegExp {
+    // @@ must be interpreted as a literal @, so we replace all occurences of @@ with a placeholder character
+    str = str.replace(/@@/g, `\x01`);
 
-  let n = 0;
-  let hadExpansion: boolean;
-  do {
-    hadExpansion = false;
-    str = str.replace(/@(\w+)/g, function (s, attr?) {
-      hadExpansion = true;
-      let sub = "";
-      if (typeof lexer[attr] === "string") {
-        sub = lexer[attr];
-      } else if (lexer[attr] && lexer[attr] instanceof RegExp) {
-        sub = lexer[attr].source;
-      } else {
-        if (lexer[attr] === undefined) {
-          throw monarchCommon.createError(
-            lexer,
-            `language definition does not contain attribute '` +
-              attr +
-              `', used at: ` +
-              str,
-          );
-        } else {
-          throw monarchCommon.createError(
-            lexer,
-            `attribute reference '` +
-              attr +
-              `' must be a string, used at: ` +
-              str,
-          );
+    let n = 0;
+    let hadExpansion: boolean;
+    do {
+        hadExpansion = false;
+        str = str.replace(/@(\w+)/g, function (_s, attr: string) {
+            hadExpansion = true;
+            const value = lexer[attr];
+            let sub: string;
+            if (typeof value === 'string') {
+                sub = value;
+            } else if (value instanceof RegExp) {
+                sub = value.source;
+            } else {
+                if (value === undefined) {
+                    throw monarchCommon.createError(
+                        lexer,
+                        `language definition does not contain attribute '` + attr + `', used at: ` + str
+                    );
+                } else {
+                    throw monarchCommon.createError(
+                        lexer,
+                        `attribute reference '` + attr + `' must be a string, used at: ` + str
+                    );
+                }
+            }
+            return monarchCommon.empty(sub) ? '' : '(?:' + sub + ')';
+        });
+        n++;
+    } while (hadExpansion && n < 5);
+
+    // handle escaped @@
+    str = str.replaceAll('\x01', '@');
+
+    const flags = (lexer.ignoreCase ? 'i' : '') + (lexer.unicode ? 'u' : '');
+
+    // handle $Sn
+    if (handleSn) {
+        const match = str.match(/\$[sS](\d\d?)/g);
+        if (match) {
+            let lastState: string | null = null;
+            let lastRegEx: RegExp | null = null;
+            return (state: string) => {
+                if (lastRegEx && lastState === state) {
+                    return lastRegEx;
+                }
+                lastState = state;
+                lastRegEx = new RegExp(monarchCommon.substituteMatchesRe(lexer, str, state), flags);
+                return lastRegEx;
+            };
         }
-      }
-      return monarchCommon.empty(sub) ? "" : "(?:" + sub + ")";
-    });
-    n++;
-  } while (hadExpansion && n < 5);
-
-  // handle escaped @@
-  str = str.replace(/\x01/g, "@");
-
-  const flags = (lexer.ignoreCase ? "i" : "") + (lexer.unicode ? "u" : "");
-
-  // handle $Sn
-  if (handleSn) {
-    const match = str.match(/\$[sS](\d\d?)/g);
-    if (match) {
-      let lastState: string | null = null;
-      let lastRegEx: RegExp | null = null;
-      return (state: string) => {
-        if (lastRegEx && lastState === state) {
-          return lastRegEx;
-        }
-        lastState = state;
-        lastRegEx = new RegExp(
-          monarchCommon.substituteMatchesRe(lexer, str, state),
-          flags,
-        );
-        return lastRegEx;
-      };
     }
-  }
 
-  return new RegExp(str, flags);
+    return new RegExp(str, flags);
 }
 
 /**
@@ -172,166 +123,140 @@ function compileRegExp(
  * This compiles 'cases' attributes into efficient match functions.
  *
  */
-function selectScrutinee(
-  id: string,
-  matches: string[],
-  state: string,
-  num: number,
-): string | null {
-  if (num < 0) {
-    return id;
-  }
-  if (num < matches.length) {
-    return matches[num];
-  }
-  if (num >= 100) {
-    num = num - 100;
-    const parts = state.split(".");
-    parts.unshift(state);
-    if (num < parts.length) {
-      return parts[num];
+function selectScrutinee(id: string, matches: string[], state: string, num: number): string | null {
+    if (num < 0) {
+        return id;
     }
-  }
-  return null;
+    if (num < matches.length) {
+        return matches[num];
+    }
+    if (num >= 100) {
+        num = num - 100;
+        const parts = state.split('.');
+        parts.unshift(state);
+        if (num < parts.length) {
+            return parts[num];
+        }
+    }
+    return null;
 }
 
 function createGuard(
-  lexer: monarchCommon.ILexerMin,
-  ruleName: string,
-  tkey: string,
-  val: monarchCommon.FuzzyAction,
+    lexer: monarchCommon.ILexerMin,
+    ruleName: string,
+    tkey: string,
+    val: monarchCommon.FuzzyAction
 ): monarchCommon.IBranch {
-  // get the scrutinee and pattern
-  let scrut = -1; // -1: $!, 0-99: $n, 100+n: $Sn
-  let oppat = tkey;
-  let matches = tkey.match(/^\$(([sS]?)(\d\d?)|#)(.*)$/);
-  if (matches) {
-    if (matches[3]) {
-      // if digits
-      scrut = parseInt(matches[3]);
-      if (matches[2]) {
-        scrut = scrut + 100; // if [sS] present
-      }
-    }
-    oppat = matches[4];
-  }
-  // get operator
-  let op = "~";
-  let pat = oppat;
-  if (!oppat || oppat.length === 0) {
-    op = "!=";
-    pat = "";
-  } else if (/^\w*$/.test(pat)) {
-    // just a word
-    op = "==";
-  } else {
-    matches = oppat.match(/^(@|!@|~|!~|==|!=)(.*)$/);
+    // get the scrutinee and pattern
+    let scrut = -1; // -1: $!, 0-99: $n, 100+n: $Sn
+    let oppat = tkey;
+    let matches = tkey.match(/^\$(([sS]?)(\d\d?)|#)(.*)$/);
     if (matches) {
-      op = matches[1];
-      pat = matches[2];
+        if (matches[3]) {
+            // if digits
+            scrut = parseInt(matches[3]);
+            if (matches[2]) {
+                scrut = scrut + 100; // if [sS] present
+            }
+        }
+        oppat = matches[4];
     }
-  }
-
-  // set the tester function
-  let tester: (
-    s: string,
-    id: string,
-    matches: string[],
-    state: string,
-    eos: boolean,
-  ) => boolean;
-
-  // special case a regexp that matches just words
-  if ((op === "~" || op === "!~") && /^(\w|\|)*$/.test(pat)) {
-    const inWords = createKeywordMatcher(pat.split("|"), lexer.ignoreCase);
-    tester = function (s) {
-      return op === "~" ? inWords(s) : !inWords(s);
-    };
-  } else if (op === "@" || op === "!@") {
-    const words = lexer[pat];
-    if (!words) {
-      throw monarchCommon.createError(
-        lexer,
-        `the @ match target '` + pat + `' is not defined, in rule: ` + ruleName,
-      );
-    }
-    if (
-      !isArrayOf(function (elem) {
-        return typeof elem === "string";
-      }, words)
-    ) {
-      throw monarchCommon.createError(
-        lexer,
-        `the @ match target '` +
-          pat +
-          `' must be an array of strings, in rule: ` +
-          ruleName,
-      );
-    }
-    const inWords = createKeywordMatcher(words, lexer.ignoreCase);
-    tester = function (s) {
-      return op === "@" ? inWords(s) : !inWords(s);
-    };
-  } else if (op === "~" || op === "!~") {
-    if (pat.indexOf("$") < 0) {
-      // precompile regular expression
-      const re = compileRegExp(lexer, "^" + pat + "$", false);
-      tester = function (s) {
-        return op === "~" ? re.test(s) : !re.test(s);
-      };
+    // get operator
+    let op = '~';
+    let pat = oppat;
+    if (!oppat || oppat.length === 0) {
+        op = '!=';
+        pat = '';
+    } else if (/^\w*$/.test(pat)) {
+        // just a word
+        op = '==';
     } else {
-      tester = function (s, id, matches, state) {
-        const re = compileRegExp(
-          lexer,
-          "^" +
-            monarchCommon.substituteMatches(lexer, pat, id, matches, state) +
-            "$",
-          false,
-        );
-        return re.test(s);
-      };
+        matches = oppat.match(/^(@|!@|~|!~|==|!=)(.*)$/);
+        if (matches) {
+            op = matches[1];
+            pat = matches[2];
+        }
     }
-  } else {
-    // if (op==='==' || op==='!=') {
-    if (pat.indexOf("$") < 0) {
-      const patx = monarchCommon.fixCase(lexer, pat);
-      tester = function (s) {
-        return op === "==" ? s === patx : s !== patx;
-      };
-    } else {
-      const patx = monarchCommon.fixCase(lexer, pat);
-      tester = function (s, id, matches, state, eos) {
-        const patexp = monarchCommon.substituteMatches(
-          lexer,
-          patx,
-          id,
-          matches,
-          state,
-        );
-        return op === "==" ? s === patexp : s !== patexp;
-      };
-    }
-  }
 
-  // return the branch object
-  if (scrut === -1) {
-    return {
-      name: tkey,
-      value: val,
-      test: function (id, matches, state, eos) {
-        return tester(id, id, matches, state, eos);
-      },
-    };
-  } else {
-    return {
-      name: tkey,
-      value: val,
-      test: function (id, matches, state, eos) {
-        const scrutinee = selectScrutinee(id, matches, state, scrut);
-        return tester(!scrutinee ? "" : scrutinee, id, matches, state, eos);
-      },
-    };
-  }
+    // set the tester function
+    let tester: (s: string, id: string, matches: string[], state: string, eos: boolean) => boolean;
+
+    // special case a regexp that matches just words
+    if ((op === '~' || op === '!~') && /^(\w|\|)*$/.test(pat)) {
+        const inWords = createKeywordMatcher(pat.split('|'), lexer.ignoreCase);
+        tester = function (s) {
+            return op === '~' ? inWords(s) : !inWords(s);
+        };
+    } else if (op === '@' || op === '!@') {
+        const words = lexer[pat];
+        if (!words) {
+            throw monarchCommon.createError(
+                lexer,
+                `the @ match target '` + pat + `' is not defined, in rule: ` + ruleName
+            );
+        }
+        if (!isStringArray(words)) {
+            throw monarchCommon.createError(
+                lexer,
+                `the @ match target '` + pat + `' must be an array of strings, in rule: ` + ruleName
+            );
+        }
+        const inWords = createKeywordMatcher(words, lexer.ignoreCase);
+        tester = function (s) {
+            return op === '@' ? inWords(s) : !inWords(s);
+        };
+    } else if (op === '~' || op === '!~') {
+        if (pat.indexOf('$') < 0) {
+            // precompile regular expression
+            const re = compileRegExp(lexer, '^' + pat + '$', false);
+            tester = function (s) {
+                return op === '~' ? re.test(s) : !re.test(s);
+            };
+        } else {
+            tester = function (s, id, matches, state) {
+                const re = compileRegExp(
+                    lexer,
+                    '^' + monarchCommon.substituteMatches(lexer, pat, id, matches, state) + '$',
+                    false
+                );
+                return re.test(s);
+            };
+        }
+    } else {
+        // if (op==='==' || op==='!=') {
+        if (pat.indexOf('$') < 0) {
+            const patx = monarchCommon.fixCase(lexer, pat);
+            tester = function (s) {
+                return op === '==' ? s === patx : s !== patx;
+            };
+        } else {
+            const patx = monarchCommon.fixCase(lexer, pat);
+            tester = function (s, id, matches, state, _eos) {
+                const patexp = monarchCommon.substituteMatches(lexer, patx, id, matches, state);
+                return op === '==' ? s === patexp : s !== patexp;
+            };
+        }
+    }
+
+    // return the branch object
+    if (scrut === -1) {
+        return {
+            name: tkey,
+            value: val,
+            test: function (id, matches, state, eos) {
+                return tester(id, id, matches, state, eos);
+            }
+        };
+    } else {
+        return {
+            name: tkey,
+            value: val,
+            test: function (id, matches, state, eos) {
+                const scrutinee = selectScrutinee(id, matches, state, scrut);
+                return tester(!scrutinee ? '' : scrutinee, id, matches, state, eos);
+            }
+        };
+    }
 }
 
 /**
@@ -342,149 +267,137 @@ function createGuard(
  * contains user functions as actions (which is usually not allowed), then this
  * may be called during lexing. It is important therefore to compile common cases efficiently
  */
-function compileAction(
-  lexer: monarchCommon.ILexerMin,
-  ruleName: string,
-  action: any,
-): monarchCommon.FuzzyAction {
-  if (!action) {
-    return { token: "" };
-  } else if (typeof action === "string") {
-    return action; // { token: action };
-  } else if (action.token || action.token === "") {
-    if (typeof action.token !== "string") {
-      throw monarchCommon.createError(
-        lexer,
-        `a 'token' attribute must be of type string, in rule: ` + ruleName,
-      );
-    } else {
-      // only copy specific typed fields (only happens once during compile Lexer)
-      const newAction: monarchCommon.IAction = { token: action.token };
-      if (action.token.indexOf("$") >= 0) {
-        newAction.tokenSubst = true;
-      }
-      if (typeof action.bracket === "string") {
-        if (action.bracket === "@open") {
-          newAction.bracket = monarchCommon.MonarchBracket.Open;
-        } else if (action.bracket === "@close") {
-          newAction.bracket = monarchCommon.MonarchBracket.Close;
+function compileAction(lexer: monarchCommon.ILexerMin, ruleName: string, action: unknown): monarchCommon.FuzzyAction {
+    if (!action) {
+        return { token: '' };
+    } else if (typeof action === 'string') {
+        return action; // { token: action };
+    } else if (isRecord(action) && (action.token || action.token === '')) {
+        if (typeof action.token !== 'string') {
+            throw monarchCommon.createError(lexer, `a 'token' attribute must be of type string, in rule: ` + ruleName);
         } else {
-          throw monarchCommon.createError(
-            lexer,
-            `a 'bracket' attribute must be either '@open' or '@close', in rule: ` +
-              ruleName,
-          );
-        }
-      }
-      if (action.next) {
-        if (typeof action.next !== "string") {
-          throw monarchCommon.createError(
-            lexer,
-            "the next state must be a string value in rule: " + ruleName,
-          );
-        } else {
-          let next: string = action.next;
-          if (!/^(@pop|@push|@popall)$/.test(next)) {
-            if (next[0] === "@") {
-              next = next.substr(1); // peel off starting @ sign
+            // only copy specific typed fields (only happens once during compile Lexer)
+            const newAction: monarchCommon.IAction = { token: action.token };
+            if (action.token.indexOf('$') >= 0) {
+                newAction.tokenSubst = true;
             }
-            if (next.indexOf("$") < 0) {
-              // no dollar substitution, we can check if the state exists
-              if (
-                !monarchCommon.stateExists(
-                  lexer,
-                  monarchCommon.substituteMatches(lexer, next, "", [], ""),
-                )
-              ) {
-                throw monarchCommon.createError(
-                  lexer,
-                  `the next state '` +
-                    action.next +
-                    `' is not defined in rule: ` +
-                    ruleName,
-                );
-              }
+            if (typeof action.bracket === 'string') {
+                if (action.bracket === '@open') {
+                    newAction.bracket = monarchCommon.MonarchBracket.Open;
+                } else if (action.bracket === '@close') {
+                    newAction.bracket = monarchCommon.MonarchBracket.Close;
+                } else {
+                    throw monarchCommon.createError(
+                        lexer,
+                        `a 'bracket' attribute must be either '@open' or '@close', in rule: ` + ruleName
+                    );
+                }
             }
-          }
-          newAction.next = next;
+            if (action.next) {
+                if (typeof action.next !== 'string') {
+                    throw monarchCommon.createError(
+                        lexer,
+                        'the next state must be a string value in rule: ' + ruleName
+                    );
+                } else {
+                    let next: string = action.next;
+                    if (!/^(@pop|@push|@popall)$/.test(next)) {
+                        if (next[0] === '@') {
+                            next = next.substr(1); // peel off starting @ sign
+                        }
+                        if (next.indexOf('$') < 0) {
+                            // no dollar substitution, we can check if the state exists
+                            if (
+                                !monarchCommon.stateExists(
+                                    lexer,
+                                    monarchCommon.substituteMatches(lexer, next, '', [], '')
+                                )
+                            ) {
+                                throw monarchCommon.createError(
+                                    lexer,
+                                    `the next state '` + action.next + `' is not defined in rule: ` + ruleName
+                                );
+                            }
+                        }
+                    }
+                    newAction.next = next;
+                }
+            }
+            if (typeof action.goBack === 'number') {
+                newAction.goBack = action.goBack;
+            }
+            if (typeof action.switchTo === 'string') {
+                newAction.switchTo = action.switchTo;
+            }
+            if (typeof action.log === 'string') {
+                newAction.log = action.log;
+            }
+            if (typeof action.nextEmbedded === 'string') {
+                newAction.nextEmbedded = action.nextEmbedded;
+                lexer.usesEmbedded = true;
+            }
+            return newAction;
         }
-      }
-      if (typeof action.goBack === "number") {
-        newAction.goBack = action.goBack;
-      }
-      if (typeof action.switchTo === "string") {
-        newAction.switchTo = action.switchTo;
-      }
-      if (typeof action.log === "string") {
-        newAction.log = action.log;
-      }
-      if (typeof action.nextEmbedded === "string") {
-        newAction.nextEmbedded = action.nextEmbedded;
-        lexer.usesEmbedded = true;
-      }
-      return newAction;
-    }
-  } else if (Array.isArray(action)) {
-    const results: monarchCommon.FuzzyAction[] = [];
-    for (let i = 0, len = action.length; i < len; i++) {
-      results[i] = compileAction(lexer, ruleName, action[i]);
-    }
-    return { group: results };
-  } else if (action.cases) {
-    // build an array of test cases
-    const cases: monarchCommon.IBranch[] = [];
+    } else if (Array.isArray(action)) {
+        const results: monarchCommon.FuzzyAction[] = [];
+        for (let i = 0, len = action.length; i < len; i++) {
+            results[i] = compileAction(lexer, ruleName, action[i]);
+        }
+        return { group: results };
+    } else if (isRecord(action) && isRecord(action.cases)) {
+        // build an array of test cases
+        const cases: monarchCommon.IBranch[] = [];
 
-    let hasEmbeddedEndInCases = false;
-    // for each case, push a test function and result value
-    for (const tkey in action.cases) {
-      if (action.cases.hasOwnProperty(tkey)) {
-        const val = compileAction(lexer, ruleName, action.cases[tkey]);
+        let hasEmbeddedEndInCases = false;
+        // for each case, push a test function and result value
+        for (const tkey in action.cases) {
+            if (Object.hasOwn(action.cases, tkey)) {
+                const val = compileAction(lexer, ruleName, action.cases[tkey]);
 
-        // what kind of case
-        if (tkey === "@default" || tkey === "@" || tkey === "") {
-          cases.push({ test: undefined, value: val, name: tkey });
-        } else if (tkey === "@eos") {
-          cases.push({
+                // what kind of case
+                if (tkey === '@default' || tkey === '@' || tkey === '') {
+                    cases.push({ test: undefined, value: val, name: tkey });
+                } else if (tkey === '@eos') {
+                    cases.push({
+                        test: function (id, matches, state, eos) {
+                            return eos;
+                        },
+                        value: val,
+                        name: tkey
+                    });
+                } else {
+                    cases.push(createGuard(lexer, ruleName, tkey, val)); // call separate function to avoid local variable capture
+                }
+
+                if (!hasEmbeddedEndInCases) {
+                    hasEmbeddedEndInCases =
+                        !isString(val) &&
+                        (val.hasEmbeddedEndInCases || ['@pop', '@popall'].includes(val.nextEmbedded || ''));
+                }
+            }
+        }
+
+        // create a matching function
+        const def = lexer.defaultToken;
+        return {
+            hasEmbeddedEndInCases,
             test: function (id, matches, state, eos) {
-              return eos;
-            },
-            value: val,
-            name: tkey,
-          });
-        } else {
-          cases.push(createGuard(lexer, ruleName, tkey, val)); // call separate function to avoid local variable capture
-        }
-
-        if (!hasEmbeddedEndInCases) {
-          hasEmbeddedEndInCases =
-            !isString(val) &&
-            (val.hasEmbeddedEndInCases ||
-              ["@pop", "@popall"].includes(val.nextEmbedded || ""));
-        }
-      }
+                for (const _case of cases) {
+                    const didmatch = !_case.test || _case.test(id, matches, state, eos);
+                    if (didmatch) {
+                        return _case.value;
+                    }
+                }
+                return def;
+            }
+        };
+    } else {
+        throw monarchCommon.createError(
+            lexer,
+            `an action must be a string, an object with a 'token' or 'cases' attribute, or an array of actions; in rule: ` +
+                ruleName
+        );
     }
-
-    // create a matching function
-    const def = lexer.defaultToken;
-    return {
-      hasEmbeddedEndInCases,
-      test: function (id, matches, state, eos) {
-        for (const _case of cases) {
-          const didmatch = !_case.test || _case.test(id, matches, state, eos);
-          if (didmatch) {
-            return _case.value;
-          }
-        }
-        return def;
-      },
-    };
-  } else {
-    throw monarchCommon.createError(
-      lexer,
-      `an action must be a string, an object with a 'token' or 'cases' attribute, or an array of actions; in rule: ` +
-        ruleName,
-    );
-  }
 }
 
 type DynamicRegExp = (state: string) => RegExp;
@@ -493,49 +406,44 @@ type DynamicRegExp = (state: string) => RegExp;
  * Helper class for creating matching rules
  */
 class Rule implements monarchCommon.IRule {
-  private regex: RegExp | DynamicRegExp = new RegExp("");
-  public action: monarchCommon.FuzzyAction = { token: "" };
-  public matchOnlyAtLineStart: boolean = false;
-  public name: string = "";
+    private regex: RegExp | DynamicRegExp = new RegExp('');
+    public action: monarchCommon.FuzzyAction = { token: '' };
+    public matchOnlyAtLineStart: boolean = false;
+    public name: string = '';
 
-  constructor(name: string) {
-    this.name = name;
-  }
-
-  public setRegex(lexer: monarchCommon.ILexerMin, re: string | RegExp): void {
-    let sregex: string;
-    if (typeof re === "string") {
-      sregex = re;
-    } else if (re instanceof RegExp) {
-      sregex = re.source;
-    } else {
-      throw monarchCommon.createError(
-        lexer,
-        "rules must start with a match string or regular expression: " +
-          this.name,
-      );
+    constructor(name: string) {
+        this.name = name;
     }
 
-    this.matchOnlyAtLineStart = sregex.length > 0 && sregex[0] === "^";
-    this.name = this.name + ": " + sregex;
-    this.regex = compileRegExp(
-      lexer,
-      "^(?:" + (this.matchOnlyAtLineStart ? sregex.substr(1) : sregex) + ")",
-      true,
-    );
-  }
+    public setRegex(lexer: monarchCommon.ILexerMin, re: string | RegExp): void {
+        let sregex: string;
+        if (typeof re === 'string') {
+            sregex = re;
+        } else if (re instanceof RegExp) {
+            sregex = re.source;
+        } else {
+            throw monarchCommon.createError(
+                lexer,
+                'rules must start with a match string or regular expression: ' + this.name
+            );
+        }
 
-  public setAction(lexer: monarchCommon.ILexerMin, act: monarchCommon.IAction) {
-    this.action = compileAction(lexer, this.name, act);
-  }
-
-  public resolveRegex(state: string): RegExp {
-    if (this.regex instanceof RegExp) {
-      return this.regex;
-    } else {
-      return this.regex(state);
+        this.matchOnlyAtLineStart = sregex.length > 0 && sregex[0] === '^';
+        this.name = this.name + ': ' + sregex;
+        this.regex = compileRegExp(lexer, '^(?:' + (this.matchOnlyAtLineStart ? sregex.substr(1) : sregex) + ')', true);
     }
-  }
+
+    public setAction(lexer: monarchCommon.ILexerMin, act: unknown) {
+        this.action = compileAction(lexer, this.name, act);
+    }
+
+    public resolveRegex(state: string): RegExp {
+        if (this.regex instanceof RegExp) {
+            return this.regex;
+        } else {
+            return this.regex(state);
+        }
+    }
 }
 
 /**
@@ -547,190 +455,160 @@ class Rule implements monarchCommon.IRule {
  * (Currently we have no samples that need this so perhaps we should always have
  * jsonStrict to true).
  */
-export function compile(
-  languageId: string,
-  json: IMonarchLanguage,
-): monarchCommon.ILexer {
-  if (!json || typeof json !== "object") {
-    throw new Error("Monarch: expecting a language definition object");
-  }
+export function compile(languageId: string, json: IMonarchLanguage): monarchCommon.ILexer {
+    if (!json || typeof json !== 'object') {
+        throw new Error('Monarch: expecting a language definition object');
+    }
 
-  // Create our lexer
-  const lexer: monarchCommon.ILexer = {
-    languageId: languageId,
-    includeLF: bool(json.includeLF, false),
-    noThrow: false, // raise exceptions during compilation
-    maxStack: 100,
-    start: typeof json.start === "string" ? json.start : null,
-    ignoreCase: bool(json.ignoreCase, false),
-    unicode: bool(json.unicode, false),
-    tokenPostfix: string(json.tokenPostfix, "." + languageId),
-    defaultToken: string(json.defaultToken, "source"),
-    usesEmbedded: false, // becomes true if we find a nextEmbedded action
-    stateNames: {},
-    tokenizer: {},
-    brackets: [],
-  };
+    // Create our lexer
+    const lexer: monarchCommon.ILexer = {
+        languageId: languageId,
+        includeLF: bool(json.includeLF, false),
+        noThrow: false, // raise exceptions during compilation
+        maxStack: 100,
+        start: typeof json.start === 'string' ? json.start : null,
+        ignoreCase: bool(json.ignoreCase, false),
+        unicode: bool(json.unicode, false),
+        tokenPostfix: string(json.tokenPostfix, '.' + languageId),
+        defaultToken: string(json.defaultToken, 'source'),
+        usesEmbedded: false, // becomes true if we find a nextEmbedded action
+        stateNames: {},
+        tokenizer: {},
+        brackets: []
+    };
 
-  // For calling compileAction later on
-  const lexerMin: monarchCommon.ILexerMin = <any>json;
-  lexerMin.languageId = languageId;
-  lexerMin.includeLF = lexer.includeLF;
-  lexerMin.ignoreCase = lexer.ignoreCase;
-  lexerMin.unicode = lexer.unicode;
-  lexerMin.noThrow = lexer.noThrow;
-  lexerMin.usesEmbedded = lexer.usesEmbedded;
-  lexerMin.stateNames = json.tokenizer;
-  lexerMin.defaultToken = lexer.defaultToken;
+    // For calling compileAction later on
+    const lexerMin: monarchCommon.ILexerMin = Object.assign(json, {
+        languageId,
+        includeLF: lexer.includeLF,
+        ignoreCase: lexer.ignoreCase,
+        unicode: lexer.unicode,
+        noThrow: lexer.noThrow,
+        usesEmbedded: lexer.usesEmbedded,
+        stateNames: json.tokenizer,
+        defaultToken: lexer.defaultToken
+    });
 
-  // Compile an array of rules into newrules where RegExp objects are created.
-  function addRules(
-    state: string,
-    newrules: monarchCommon.IRule[],
-    rules: any[],
-  ) {
-    for (const rule of rules) {
-      let include = rule.include;
-      if (include) {
-        if (typeof include !== "string") {
-          throw monarchCommon.createError(
-            lexer,
-            `an 'include' attribute must be a string at: ` + state,
-          );
-        }
-        if (include[0] === "@") {
-          include = include.substr(1); // peel off starting @
-        }
-        if (!json.tokenizer[include]) {
-          throw monarchCommon.createError(
-            lexer,
-            `include target '` + include + `' is not defined at: ` + state,
-          );
-        }
-        addRules(state + "." + include, newrules, json.tokenizer[include]);
-      } else {
-        const newrule = new Rule(state);
-
-        // Set up new rule attributes
-        if (Array.isArray(rule) && rule.length >= 1 && rule.length <= 3) {
-          newrule.setRegex(lexerMin, rule[0]);
-          if (rule.length >= 3) {
-            if (typeof rule[1] === "string") {
-              newrule.setAction(lexerMin, { token: rule[1], next: rule[2] });
-            } else if (typeof rule[1] === "object") {
-              const rule1 = rule[1];
-              rule1.next = rule[2];
-              newrule.setAction(lexerMin, rule1);
+    // Compile an array of rules into newrules where RegExp objects are created.
+    function addRules(state: string, newrules: monarchCommon.IRule[], rules: IMonarchLanguageRule[]) {
+        for (const rule of rules) {
+            let include = Array.isArray(rule) ? undefined : rule.include;
+            if (include) {
+                if (typeof include !== 'string') {
+                    throw monarchCommon.createError(lexer, `an 'include' attribute must be a string at: ` + state);
+                }
+                if (include[0] === '@') {
+                    include = include.substr(1); // peel off starting @
+                }
+                if (!json.tokenizer[include]) {
+                    throw monarchCommon.createError(
+                        lexer,
+                        `include target '` + include + `' is not defined at: ` + state
+                    );
+                }
+                addRules(state + '.' + include, newrules, json.tokenizer[include]);
             } else {
-              throw monarchCommon.createError(
-                lexer,
-                "a next state as the last element of a rule can only be given if the action is either an object or a string, at: " +
-                  state,
-              );
+                const newrule = new Rule(state);
+
+                // Set up new rule attributes
+                if (Array.isArray(rule) && rule.length >= 1 && rule.length <= 3) {
+                    newrule.setRegex(lexerMin, rule[0]);
+                    if (rule.length === 3) {
+                        if (typeof rule[1] === 'string') {
+                            newrule.setAction(lexerMin, { token: rule[1], next: rule[2] });
+                        } else if (typeof rule[1] === 'object') {
+                            newrule.setAction(lexerMin, Object.assign(rule[1], { next: rule[2] }));
+                        } else {
+                            throw monarchCommon.createError(
+                                lexer,
+                                'a next state as the last element of a rule can only be given if the action is either an object or a string, at: ' +
+                                    state
+                            );
+                        }
+                    } else {
+                        newrule.setAction(lexerMin, rule[1]);
+                    }
+                } else {
+                    if (Array.isArray(rule) || !rule.regex) {
+                        throw monarchCommon.createError(
+                            lexer,
+                            `a rule must either be an array, or an object with a 'regex' or 'include' field at: ` +
+                                state
+                        );
+                    }
+                    if ('name' in rule && typeof rule.name === 'string' && rule.name) {
+                        newrule.name = rule.name;
+                    }
+                    newrule.setRegex(lexerMin, rule.regex);
+                    newrule.setAction(lexerMin, rule.action);
+                }
+
+                newrules.push(newrule);
             }
-          } else {
-            newrule.setAction(lexerMin, rule[1]);
-          }
-        } else {
-          if (!rule.regex) {
-            throw monarchCommon.createError(
-              lexer,
-              `a rule must either be an array, or an object with a 'regex' or 'include' field at: ` +
-                state,
-            );
-          }
-          if (rule.name) {
-            if (typeof rule.name === "string") {
-              newrule.name = rule.name;
-            }
-          }
-          if (rule.matchOnlyAtStart) {
-            newrule.matchOnlyAtLineStart = bool(
-              rule.matchOnlyAtLineStart,
-              false,
-            );
-          }
-          newrule.setRegex(lexerMin, rule.regex);
-          newrule.setAction(lexerMin, rule.action);
         }
-
-        newrules.push(newrule);
-      }
     }
-  }
 
-  // compile the tokenizer rules
-  if (!json.tokenizer || typeof json.tokenizer !== "object") {
-    throw monarchCommon.createError(
-      lexer,
-      `a language definition must define the 'tokenizer' attribute as an object`,
-    );
-  }
+    // compile the tokenizer rules
+    if (!json.tokenizer || typeof json.tokenizer !== 'object') {
+        throw monarchCommon.createError(
+            lexer,
+            `a language definition must define the 'tokenizer' attribute as an object`
+        );
+    }
 
-  lexer.tokenizer = <any>[];
-  for (const key in json.tokenizer) {
-    if (json.tokenizer.hasOwnProperty(key)) {
-      if (!lexer.start) {
-        lexer.start = key;
-      }
+    for (const key in json.tokenizer) {
+        if (Object.hasOwn(json.tokenizer, key)) {
+            if (!lexer.start) {
+                lexer.start = key;
+            }
 
-      const rules = json.tokenizer[key];
-      lexer.tokenizer[key] = [];
-      addRules("tokenizer." + key, lexer.tokenizer[key], rules);
+            const rules = json.tokenizer[key];
+            lexer.tokenizer[key] = [];
+            addRules('tokenizer.' + key, lexer.tokenizer[key], rules);
+        }
     }
-  }
-  lexer.usesEmbedded = lexerMin.usesEmbedded; // can be set during compileAction
+    lexer.usesEmbedded = lexerMin.usesEmbedded; // can be set during compileAction
 
-  // Set simple brackets
-  if (json.brackets) {
-    if (!Array.isArray(<any>json.brackets)) {
-      throw monarchCommon.createError(
-        lexer,
-        `the 'brackets' attribute must be defined as an array`,
-      );
-    }
-  } else {
-    json.brackets = [
-      { open: "{", close: "}", token: "delimiter.curly" },
-      { open: "[", close: "]", token: "delimiter.square" },
-      { open: "(", close: ")", token: "delimiter.parenthesis" },
-      { open: "<", close: ">", token: "delimiter.angle" },
-    ];
-  }
-  const brackets: IMonarchLanguageBracket[] = [];
-  for (const el of json.brackets) {
-    let desc: any = el;
-    if (desc && Array.isArray(desc) && desc.length === 3) {
-      desc = { token: desc[2], open: desc[0], close: desc[1] };
-    }
-    if (desc.open === desc.close) {
-      throw monarchCommon.createError(
-        lexer,
-        `open and close brackets in a 'brackets' attribute must be different: ` +
-          desc.open +
-          `\n hint: use the 'bracket' attribute if matching on equal brackets is required.`,
-      );
-    }
-    if (
-      typeof desc.open === "string" &&
-      typeof desc.token === "string" &&
-      typeof desc.close === "string"
-    ) {
-      brackets.push({
-        token: desc.token + lexer.tokenPostfix,
-        open: monarchCommon.fixCase(lexer, desc.open),
-        close: monarchCommon.fixCase(lexer, desc.close),
-      });
+    // Set simple brackets
+    if (json.brackets) {
+        if (!Array.isArray(json.brackets)) {
+            throw monarchCommon.createError(lexer, `the 'brackets' attribute must be defined as an array`);
+        }
     } else {
-      throw monarchCommon.createError(
-        lexer,
-        `every element in the 'brackets' array must be a '{open,close,token}' object or array`,
-      );
+        json.brackets = [
+            { open: '{', close: '}', token: 'delimiter.curly' },
+            { open: '[', close: ']', token: 'delimiter.square' },
+            { open: '(', close: ')', token: 'delimiter.parenthesis' },
+            { open: '<', close: '>', token: 'delimiter.angle' }
+        ];
     }
-  }
-  lexer.brackets = brackets;
+    const brackets: IMonarchLanguageBracket[] = [];
+    for (const el of json.brackets) {
+        const desc = isStringArray(el) && el.length === 3 ? { token: el[2], open: el[0], close: el[1] } : el;
+        if (desc.open === desc.close) {
+            throw monarchCommon.createError(
+                lexer,
+                `open and close brackets in a 'brackets' attribute must be different: ` +
+                    desc.open +
+                    `\n hint: use the 'bracket' attribute if matching on equal brackets is required.`
+            );
+        }
+        if (typeof desc.open === 'string' && typeof desc.token === 'string' && typeof desc.close === 'string') {
+            brackets.push({
+                token: desc.token + lexer.tokenPostfix,
+                open: monarchCommon.fixCase(lexer, desc.open),
+                close: monarchCommon.fixCase(lexer, desc.close)
+            });
+        } else {
+            throw monarchCommon.createError(
+                lexer,
+                `every element in the 'brackets' array must be a '{open,close,token}' object or array`
+            );
+        }
+    }
+    lexer.brackets = brackets;
 
-  // Disable throw so the syntax highlighter goes, no matter what
-  lexer.noThrow = true;
-  return lexer;
+    // Disable throw so the syntax highlighter goes, no matter what
+    lexer.noThrow = true;
+    return lexer;
 }

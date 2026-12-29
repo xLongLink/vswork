@@ -3,103 +3,90 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Emitter } from "@vswork/core/common/event.js";
-import { Disposable, DisposableStore } from "@vswork/core/common/lifecycle.js";
-import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
-import { WebviewThemeDataProvider } from "./themeing.js";
-import {
-  IOverlayWebview,
-  IWebview,
-  IWebviewElement,
-  IWebviewService,
-  WebviewInitInfo,
-} from "./webview.js";
-import { WebviewElement } from "./webviewElement.js";
-import { OverlayWebview } from "./overlayWebview.js";
+import { Emitter } from '@vswork/core/common/event.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+
+import { OverlayWebview } from './overlayWebview.js';
+import { WebviewThemeDataProvider } from './themeing.js';
+import { IOverlayWebview, IWebview, IWebviewElement, IWebviewService, WebviewInitInfo } from './webview.js';
+import { WebviewElement } from './webviewElement.js';
 
 export class WebviewService extends Disposable implements IWebviewService {
-  declare readonly _serviceBrand: undefined;
+    declare readonly _serviceBrand: undefined;
 
-  protected readonly _webviewThemeDataProvider: WebviewThemeDataProvider;
+    protected readonly _webviewThemeDataProvider: WebviewThemeDataProvider;
 
-  constructor(
-    @IInstantiationService
-    protected readonly _instantiationService: IInstantiationService,
-  ) {
-    super();
-    this._webviewThemeDataProvider = this._instantiationService.createInstance(
-      WebviewThemeDataProvider,
-    );
-  }
-
-  private _activeWebview?: IWebview;
-
-  public get activeWebview() {
-    return this._activeWebview;
-  }
-
-  private _updateActiveWebview(value: IWebview | undefined) {
-    if (value !== this._activeWebview) {
-      this._activeWebview = value;
-      this._onDidChangeActiveWebview.fire(value);
+    constructor(
+        @IInstantiationService
+        protected readonly _instantiationService: IInstantiationService
+    ) {
+        super();
+        this._webviewThemeDataProvider = this._instantiationService.createInstance(WebviewThemeDataProvider);
     }
-  }
 
-  private _webviews = new Set<IWebview>();
+    private _activeWebview?: IWebview;
 
-  public get webviews(): Iterable<IWebview> {
-    return this._webviews.values();
-  }
+    public get activeWebview() {
+        return this._activeWebview;
+    }
 
-  private readonly _onDidChangeActiveWebview = this._register(
-    new Emitter<IWebview | undefined>(),
-  );
-  public readonly onDidChangeActiveWebview =
-    this._onDidChangeActiveWebview.event;
+    private _updateActiveWebview(value: IWebview | undefined) {
+        if (value !== this._activeWebview) {
+            this._activeWebview = value;
+            this._onDidChangeActiveWebview.fire(value);
+        }
+    }
 
-  createWebviewElement(initInfo: WebviewInitInfo): IWebviewElement {
-    const webview = this._instantiationService.createInstance(
-      WebviewElement,
-      initInfo,
-      this._webviewThemeDataProvider,
-    );
-    this.registerNewWebview(webview);
-    return webview;
-  }
+    private _webviews = new Set<IWebview>();
 
-  createWebviewOverlay(initInfo: WebviewInitInfo): IOverlayWebview {
-    const webview = this._instantiationService.createInstance(
-      OverlayWebview,
-      initInfo,
-    );
-    this.registerNewWebview(webview);
-    return webview;
-  }
+    public get webviews(): Iterable<IWebview> {
+        return this._webviews.values();
+    }
 
-  protected registerNewWebview(webview: IWebview) {
-    this._webviews.add(webview);
+    private readonly _onDidChangeActiveWebview = this._register(new Emitter<IWebview | undefined>());
+    public readonly onDidChangeActiveWebview = this._onDidChangeActiveWebview.event;
 
-    const store = new DisposableStore();
+    createWebviewElement(initInfo: WebviewInitInfo): IWebviewElement {
+        const webview = this._instantiationService.createInstance(
+            WebviewElement,
+            initInfo,
+            this._webviewThemeDataProvider
+        );
+        this.registerNewWebview(webview);
+        return webview;
+    }
 
-    store.add(
-      webview.onDidFocus(() => {
-        this._updateActiveWebview(webview);
-      }),
-    );
+    createWebviewOverlay(initInfo: WebviewInitInfo): IOverlayWebview {
+        const webview = this._instantiationService.createInstance(OverlayWebview, initInfo);
+        this.registerNewWebview(webview);
+        return webview;
+    }
 
-    const onBlur = () => {
-      if (this._activeWebview === webview) {
-        this._updateActiveWebview(undefined);
-      }
-    };
+    protected registerNewWebview(webview: IWebview) {
+        this._webviews.add(webview);
 
-    store.add(webview.onDidBlur(onBlur));
-    store.add(
-      webview.onDidDispose(() => {
-        onBlur();
-        store.dispose();
-        this._webviews.delete(webview);
-      }),
-    );
-  }
+        const store = new DisposableStore();
+
+        store.add(
+            webview.onDidFocus(() => {
+                this._updateActiveWebview(webview);
+            })
+        );
+
+        const onBlur = () => {
+            if (this._activeWebview === webview) {
+                this._updateActiveWebview(undefined);
+            }
+        };
+
+        store.add(webview.onDidBlur(onBlur));
+        store.add(
+            webview.onDidDispose(() => {
+                onBlur();
+                store.dispose();
+                this._webviews.delete(webview);
+            })
+        );
+    }
 }

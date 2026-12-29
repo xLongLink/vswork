@@ -3,23 +3,25 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
-import { getAgentSessionProviderIcon } from "../../../../../src/contrib/chat/browser/agentSessions/agentSessions.js";
+import assert from 'assert';
 
-suite("Agent session provider presentation", () => {
-  ensureNoDisposablesAreLeakedInTestSuite();
+import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-  test("uses the Copilot icon for both local and remote Copilot provider IDs", () => {
-    assert.deepStrictEqual(
-      [
-        "agent-host-copilotcli",
-        "agent-host-copilot",
-        "remote-mission-control-mac-cli-copilotcli",
-        "remote-mission-control-mac-cli-copilot",
-        "remote-mission-control-mac-cli-other",
-      ].map((type) => getAgentSessionProviderIcon(type).id),
-      ["copilot", "copilot", "copilot", "copilot", "extensions"],
-    );
-  });
+import { getAgentSessionProviderIcon } from '../../../../../src/contrib/chat/browser/agentSessions/agentSessions.js';
+
+suite('Agent session provider presentation', () => {
+    ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('uses the Copilot icon for both local and remote Copilot provider IDs', () => {
+        assert.deepStrictEqual(
+            [
+                'agent-host-copilotcli',
+                'agent-host-copilot',
+                'remote-mission-control-mac-cli-copilotcli',
+                'remote-mission-control-mac-cli-copilot',
+                'remote-mission-control-mac-cli-other'
+            ].map((type) => getAgentSessionProviderIcon(type).id),
+            ['copilot', 'copilot', 'copilot', 'copilot', 'extensions']
+        );
+    });
 });

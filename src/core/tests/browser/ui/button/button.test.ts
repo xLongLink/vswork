@@ -3,35 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import assert from "assert";
-import {
-  Button,
-  unthemedButtonStyles,
-} from "../../../../src/browser/ui/button/button.js";
-import { ensureNoDisposablesAreLeakedInTestSuite } from "../../../common/utils.js";
+import assert from 'assert';
 
-suite("Button", () => {
-  const store = ensureNoDisposablesAreLeakedInTestSuite();
+import { Button, unthemedButtonStyles } from '../../../../src/browser/ui/button/button.js';
+import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
-  test("disabling a hovered button clears its hover background", () => {
-    const container = document.createElement("div");
-    const button = store.add(
-      new Button(container, {
-        ...unthemedButtonStyles,
-        buttonBackground: "red",
-        buttonHoverBackground: "blue",
-      }),
-    );
+suite('Button', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-    const backgrounds: string[] = [button.element.style.backgroundColor];
-    button.element.dispatchEvent(new MouseEvent("mouseover"));
-    backgrounds.push(button.element.style.backgroundColor);
-    button.enabled = false;
-    backgrounds.push(button.element.style.backgroundColor);
-    button.element.dispatchEvent(new MouseEvent("mouseout"));
-    button.element.dispatchEvent(new MouseEvent("mouseover"));
-    backgrounds.push(button.element.style.backgroundColor);
+    test('disabling a hovered button clears its hover background', () => {
+        const container = document.createElement('div');
+        const button = store.add(
+            new Button(container, { ...unthemedButtonStyles, buttonBackground: 'red', buttonHoverBackground: 'blue' })
+        );
 
-    assert.deepStrictEqual(backgrounds, ["red", "blue", "red", "red"]);
-  });
+        const backgrounds: string[] = [button.element.style.backgroundColor];
+        button.element.dispatchEvent(new MouseEvent('mouseover'));
+        backgrounds.push(button.element.style.backgroundColor);
+        button.enabled = false;
+        backgrounds.push(button.element.style.backgroundColor);
+        button.element.dispatchEvent(new MouseEvent('mouseout'));
+        button.element.dispatchEvent(new MouseEvent('mouseover'));
+        backgrounds.push(button.element.style.backgroundColor);
+
+        assert.deepStrictEqual(backgrounds, ['red', 'blue', 'red', 'red']);
+    });
 });

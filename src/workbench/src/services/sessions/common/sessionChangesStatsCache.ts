@@ -3,30 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import {
-  IReader,
-  ISettableObservable,
-  observableValue,
-} from "@vswork/core/common/observable.js";
-import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
-import {
-  IStorageService,
-  StorageScope,
-  StorageTarget,
-} from "@vswork/platform/storage/common/storage.js";
-import {
-  IChat,
-  ISession,
-  ISessionChangeset,
-  ISessionFileChange,
-} from "./session.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IReader, ISettableObservable, observableValue } from '@vswork/core/common/observable.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
+
+import { IChat, ISession, ISessionChangeset, ISessionFileChange } from './session.js';
 
 /** The aggregate diff counts the changes pill reports for a session. */
 export interface ISessionChangesStats {
-  readonly files: number;
-  readonly insertions: number;
-  readonly deletions: number;
+    readonly files: number;
+    readonly insertions: number;
+    readonly deletions: number;
 }
 
 /**
@@ -39,38 +27,29 @@ export interface ISessionChangesStats {
  * authoritatively reported no changes.
  */
 export function readSessionChangesStats(
-  session: ISession,
-  reader: IReader | undefined,
+    session: ISession,
+    reader: IReader | undefined
 ): ISessionChangesStats | undefined {
-  const summary = session.changesSummary?.read(reader);
-  if (summary) {
-    return {
-      files: summary.files,
-      insertions: summary.additions,
-      deletions: summary.deletions,
-    };
-  }
+    const summary = session.changesSummary?.read(reader);
+    if (summary) {
+        return { files: summary.files, insertions: summary.additions, deletions: summary.deletions };
+    }
 
-  const mainChat = session.mainChat.read(reader);
-  const changes = mainChat.changes.read(reader);
-  if (changes.length === 0 && mainChat.changesets.read(reader) === undefined) {
-    return undefined;
-  }
-  return readFileChangesStats(changes);
+    const mainChat = session.mainChat.read(reader);
+    const changes = mainChat.changes.read(reader);
+    if (changes.length === 0 && mainChat.changesets.read(reader) === undefined) {
+        return undefined;
+    }
+    return readFileChangesStats(changes);
 }
 
 /** The active chat's changes as represented by the preferred or default changeset. */
 export function readChatChangesStats(
-  chat: IChat,
-  reader: IReader | undefined,
-  preferredChangesetId?: string,
+    chat: IChat,
+    reader: IReader | undefined,
+    preferredChangesetId?: string
 ): ISessionChangesStats | undefined {
-  return readChangesStats(
-    chat.changesets.read(reader),
-    chat.changes.read(reader),
-    reader,
-    preferredChangesetId,
-  );
+    return readChangesStats(chat.changesets.read(reader), chat.changes.read(reader), reader, preferredChangesetId);
 }
 
 /**
@@ -82,88 +61,64 @@ export function readChatChangesStats(
  * provider only knows the summary until it resolves the files.
  */
 export function readLoadedChatChangesStats(
-  chat: IChat,
-  reader: IReader | undefined,
-  preferredChangesetId?: string,
+    chat: IChat,
+    reader: IReader | undefined,
+    preferredChangesetId?: string
 ): ISessionChangesStats | undefined {
-  const changeset = selectChangeset(
-    chat.changesets.read(reader),
-    reader,
-    preferredChangesetId,
-  );
-  if (changeset?.isLoadingChanges.read(reader)) {
-    return undefined;
-  }
-  const stats = readChatChangesStats(chat, reader, preferredChangesetId);
-  if (
-    stats?.files === 0 &&
-    (chat.changesSummary?.read(reader)?.files ?? 0) > 0
-  ) {
-    return undefined;
-  }
-  return stats;
+    const changeset = selectChangeset(chat.changesets.read(reader), reader, preferredChangesetId);
+    if (changeset?.isLoadingChanges.read(reader)) {
+        return undefined;
+    }
+    const stats = readChatChangesStats(chat, reader, preferredChangesetId);
+    if (stats?.files === 0 && (chat.changesSummary?.read(reader)?.files ?? 0) > 0) {
+        return undefined;
+    }
+    return stats;
 }
 
 function selectChangeset(
-  changesets: readonly ISessionChangeset[] | undefined,
-  reader: IReader | undefined,
-  preferredChangesetId?: string,
+    changesets: readonly ISessionChangeset[] | undefined,
+    reader: IReader | undefined,
+    preferredChangesetId?: string
 ): ISessionChangeset | undefined {
-  const preferredChangeset = preferredChangesetId
-    ? changesets?.find((changeset) => changeset.id === preferredChangesetId)
-    : undefined;
-  return (
-    preferredChangeset ??
-    changesets?.find((changeset) => changeset.isDefault.read(reader))
-  );
+    const preferredChangeset = preferredChangesetId
+        ? changesets?.find((changeset) => changeset.id === preferredChangesetId)
+        : undefined;
+    return preferredChangeset ?? changesets?.find((changeset) => changeset.isDefault.read(reader));
 }
 
 function readChangesStats(
-  changesets: readonly ISessionChangeset[] | undefined,
-  fallbackChanges: readonly ISessionFileChange[],
-  reader: IReader | undefined,
-  preferredChangesetId?: string,
+    changesets: readonly ISessionChangeset[] | undefined,
+    fallbackChanges: readonly ISessionFileChange[],
+    reader: IReader | undefined,
+    preferredChangesetId?: string
 ): ISessionChangesStats | undefined {
-  const defaultChangeset = selectChangeset(
-    changesets,
-    reader,
-    preferredChangesetId,
-  );
-  const changes = defaultChangeset?.changes.read(reader) ?? fallbackChanges;
-  if (changesets === undefined && fallbackChanges.length === 0) {
-    return undefined;
-  }
-  return readFileChangesStats(changes);
+    const defaultChangeset = selectChangeset(changesets, reader, preferredChangesetId);
+    const changes = defaultChangeset?.changes.read(reader) ?? fallbackChanges;
+    if (changesets === undefined && fallbackChanges.length === 0) {
+        return undefined;
+    }
+    return readFileChangesStats(changes);
 }
 
-function readFileChangesStats(
-  changes: readonly ISessionFileChange[],
-): ISessionChangesStats {
-  let insertions = 0;
-  let deletions = 0;
-  for (const change of changes) {
-    insertions += change.insertions;
-    deletions += change.deletions;
-  }
-  return { files: changes.length, insertions, deletions };
+function readFileChangesStats(changes: readonly ISessionFileChange[]): ISessionChangesStats {
+    let insertions = 0;
+    let deletions = 0;
+    for (const change of changes) {
+        insertions += change.insertions;
+        deletions += change.deletions;
+    }
+    return { files: changes.length, insertions, deletions };
 }
 
-function sessionChangesStatsEqual(
-  a: ISessionChangesStats | undefined,
-  b: ISessionChangesStats | undefined,
-): boolean {
-  if (!a || !b) {
-    return a === b;
-  }
-  return (
-    a.files === b.files &&
-    a.insertions === b.insertions &&
-    a.deletions === b.deletions
-  );
+function sessionChangesStatsEqual(a: ISessionChangesStats | undefined, b: ISessionChangesStats | undefined): boolean {
+    if (!a || !b) {
+        return a === b;
+    }
+    return a.files === b.files && a.insertions === b.insertions && a.deletions === b.deletions;
 }
 
-export const ISessionChangesStatsCache =
-  createDecorator<ISessionChangesStatsCache>("sessionChangesStatsCache");
+export const ISessionChangesStatsCache = createDecorator<ISessionChangesStatsCache>('sessionChangesStatsCache');
 
 /**
  * Remembers the changes pill last shown for a session so it can be rendered
@@ -174,155 +129,137 @@ export const ISessionChangesStatsCache =
  * and is shared by every window.
  */
 export interface ISessionChangesStatsCache {
-  readonly _serviceBrand: undefined;
+    readonly _serviceBrand: undefined;
 
-  /** The stats last recorded for `sessionId`, if still cached. */
-  get(
-    sessionId: string,
-    reader: IReader | undefined,
-  ): ISessionChangesStats | undefined;
+    /** The stats last recorded for `sessionId`, if still cached. */
+    get(sessionId: string, reader: IReader | undefined): ISessionChangesStats | undefined;
 
-  /**
-   * Records the stats currently shown for `sessionId`, making it the most
-   * recent entry. Stats without files drop the entry, so a session whose
-   * changes went away does not keep an optimistic pill.
-   */
-  set(sessionId: string, stats: ISessionChangesStats): void;
+    /**
+     * Records the stats currently shown for `sessionId`, making it the most
+     * recent entry. Stats without files drop the entry, so a session whose
+     * changes went away does not keep an optimistic pill.
+     */
+    set(sessionId: string, stats: ISessionChangesStats): void;
 }
 
 /** How many sessions are remembered; the oldest entry is evicted beyond this. */
 export const MAX_CACHED_SESSION_CHANGES_STATS = 30;
 
-const STORAGE_KEY = "sessions.changesStatsCache";
+const STORAGE_KEY = 'sessions.changesStatsCache';
 
 interface IStoredEntry {
-  readonly sessionId: string;
-  readonly files: number;
-  readonly insertions: number;
-  readonly deletions: number;
+    readonly sessionId: string;
+    readonly files: number;
+    readonly insertions: number;
+    readonly deletions: number;
 }
 
 /** Exported for direct instantiation in tests; consumers should depend on {@link ISessionChangesStatsCache}. */
-export class SessionChangesStatsCache
-  extends Disposable
-  implements ISessionChangesStatsCache
-{
-  declare readonly _serviceBrand: undefined;
+export class SessionChangesStatsCache extends Disposable implements ISessionChangesStatsCache {
+    declare readonly _serviceBrand: undefined;
 
-  /** Insertion ordered, oldest entry first. */
-  private readonly _entries: ISettableObservable<
-    ReadonlyMap<string, ISessionChangesStats>
-  >;
+    /** Insertion ordered, oldest entry first. */
+    private readonly _entries: ISettableObservable<ReadonlyMap<string, ISessionChangesStats>>;
 
-  constructor(
-    @IStorageService private readonly _storageService: IStorageService,
-  ) {
-    super();
+    constructor(@IStorageService private readonly _storageService: IStorageService) {
+        super();
 
-    this._entries = observableValue<ReadonlyMap<string, ISessionChangesStats>>(
-      this,
-      this._load(),
-    );
+        this._entries = observableValue<ReadonlyMap<string, ISessionChangesStats>>(this, this._load());
 
-    // Every window shares the cache, so pick up what another window recorded.
-    this._register(
-      this._storageService.onDidChangeValue(
-        StorageScope.APPLICATION,
-        STORAGE_KEY,
-        this._store,
-      )((e) => {
-        if (e.external) {
-          this._entries.set(this._load(), undefined);
+        // Every window shares the cache, so pick up what another window recorded.
+        this._register(
+            this._storageService.onDidChangeValue(
+                StorageScope.APPLICATION,
+                STORAGE_KEY,
+                this._store
+            )((e) => {
+                if (e.external) {
+                    this._entries.set(this._load(), undefined);
+                }
+            })
+        );
+    }
+
+    get(sessionId: string, reader: IReader | undefined): ISessionChangesStats | undefined {
+        return this._entries.read(reader).get(sessionId);
+    }
+
+    set(sessionId: string, stats: ISessionChangesStats): void {
+        const current = this._entries.get();
+        const existing = current.get(sessionId);
+        if (stats.files === 0 && existing === undefined) {
+            return;
         }
-      }),
-    );
-  }
+        const isNewest = sessionId === Array.from(current.keys()).at(-1);
+        if (isNewest && sessionChangesStatsEqual(existing, stats)) {
+            return;
+        }
 
-  get(
-    sessionId: string,
-    reader: IReader | undefined,
-  ): ISessionChangesStats | undefined {
-    return this._entries.read(reader).get(sessionId);
-  }
+        // Re-inserting moves the session to the end, so eviction always drops the
+        // session whose pill was recorded longest ago.
+        const updated = new Map(current);
+        updated.delete(sessionId);
+        if (stats.files > 0) {
+            updated.set(sessionId, stats);
+        }
 
-  set(sessionId: string, stats: ISessionChangesStats): void {
-    const current = this._entries.get();
-    const existing = current.get(sessionId);
-    if (stats.files === 0 && existing === undefined) {
-      return;
-    }
-    const isNewest = sessionId === Array.from(current.keys()).at(-1);
-    if (isNewest && sessionChangesStatsEqual(existing, stats)) {
-      return;
-    }
+        while (updated.size > MAX_CACHED_SESSION_CHANGES_STATS) {
+            const oldest = updated.keys().next().value;
+            if (oldest === undefined) {
+                break;
+            }
+            updated.delete(oldest);
+        }
 
-    // Re-inserting moves the session to the end, so eviction always drops the
-    // session whose pill was recorded longest ago.
-    const updated = new Map(current);
-    updated.delete(sessionId);
-    if (stats.files > 0) {
-      updated.set(sessionId, stats);
+        this._entries.set(updated, undefined);
+        this._save(updated);
     }
 
-    while (updated.size > MAX_CACHED_SESSION_CHANGES_STATS) {
-      const oldest = updated.keys().next().value;
-      if (oldest === undefined) {
-        break;
-      }
-      updated.delete(oldest);
-    }
+    private _load(): ReadonlyMap<string, ISessionChangesStats> {
+        const entries = new Map<string, ISessionChangesStats>();
+        const raw = this._storageService.get(STORAGE_KEY, StorageScope.APPLICATION);
+        if (!raw) {
+            return entries;
+        }
 
-    this._entries.set(updated, undefined);
-    this._save(updated);
-  }
-
-  private _load(): ReadonlyMap<string, ISessionChangesStats> {
-    const entries = new Map<string, ISessionChangesStats>();
-    const raw = this._storageService.get(STORAGE_KEY, StorageScope.APPLICATION);
-    if (!raw) {
-      return entries;
-    }
-
-    try {
-      const stored: readonly IStoredEntry[] = JSON.parse(raw);
-      if (!Array.isArray(stored)) {
+        try {
+            const stored = JSON.parse(raw) as IStoredEntry[];
+            if (!Array.isArray(stored)) {
+                return entries;
+            }
+            for (const entry of stored.slice(-MAX_CACHED_SESSION_CHANGES_STATS)) {
+                if (
+                    typeof entry?.sessionId === 'string' &&
+                    typeof entry.files === 'number' &&
+                    typeof entry.insertions === 'number' &&
+                    typeof entry.deletions === 'number'
+                ) {
+                    entries.set(entry.sessionId, {
+                        files: entry.files,
+                        insertions: entry.insertions,
+                        deletions: entry.deletions
+                    });
+                }
+            }
+        } catch {
+            // Corrupt state starts over rather than breaking the pill.
+            return new Map();
+        }
         return entries;
-      }
-      for (const entry of stored.slice(-MAX_CACHED_SESSION_CHANGES_STATS)) {
-        if (
-          typeof entry?.sessionId === "string" &&
-          typeof entry.files === "number" &&
-          typeof entry.insertions === "number" &&
-          typeof entry.deletions === "number"
-        ) {
-          entries.set(entry.sessionId, {
-            files: entry.files,
-            insertions: entry.insertions,
-            deletions: entry.deletions,
-          });
+    }
+
+    private _save(entries: ReadonlyMap<string, ISessionChangesStats>): void {
+        if (entries.size === 0) {
+            this._storageService.remove(STORAGE_KEY, StorageScope.APPLICATION);
+            return;
         }
-      }
-    } catch {
-      // Corrupt state starts over rather than breaking the pill.
-      return new Map();
-    }
-    return entries;
-  }
 
-  private _save(entries: ReadonlyMap<string, ISessionChangesStats>): void {
-    if (entries.size === 0) {
-      this._storageService.remove(STORAGE_KEY, StorageScope.APPLICATION);
-      return;
+        const stored = [...entries].map(([sessionId, stats]) => ({ sessionId, ...stats }) satisfies IStoredEntry);
+        this._storageService.store(
+            STORAGE_KEY,
+            JSON.stringify(stored),
+            StorageScope.APPLICATION,
+            StorageTarget.MACHINE
+        );
     }
-
-    const stored = [...entries].map(
-      ([sessionId, stats]) => ({ sessionId, ...stats }) satisfies IStoredEntry,
-    );
-    this._storageService.store(
-      STORAGE_KEY,
-      JSON.stringify(stored),
-      StorageScope.APPLICATION,
-      StorageTarget.MACHINE,
-    );
-  }
 }

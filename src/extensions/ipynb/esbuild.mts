@@ -2,24 +2,22 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import * as path from "node:path";
-import { run } from "../esbuild-extension-common.mts";
+import * as path from 'node:path';
 
-const srcDir = path.join(import.meta.dirname, "src");
-const outDir = path.join(import.meta.dirname, "dist");
+import { run } from '../esbuild-extension-common.mts';
+
+const srcDir = path.join(import.meta.dirname, 'src');
+const outDir = path.join(import.meta.dirname, 'dist');
 
 await run(
-  {
-    platform: "node",
-    entryPoints: {
-      "ipynbMain.node": path.join(srcDir, "ipynbMain.node.ts"),
-      notebookSerializerWorker: path.join(
+    {
+        platform: 'node',
+        entryPoints: {
+            'ipynbMain.node': path.join(srcDir, 'ipynbMain.node.ts'),
+            notebookSerializerWorker: path.join(srcDir, 'notebookSerializerWorker.ts')
+        },
         srcDir,
-        "notebookSerializerWorker.ts",
-      ),
+        outdir: outDir
     },
-    srcDir,
-    outdir: outDir,
-  },
-  process.argv,
+    process.argv
 );

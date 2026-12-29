@@ -3,47 +3,40 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { buffer, ExtractError } from "@vswork/core/node/zip.js";
-import { localize } from "@vswork/core/nls.js";
-import { toExtensionManagementError } from "../common/abstractExtensionManagementService.js";
-import {
-  ExtensionManagementError,
-  ExtensionManagementErrorCode,
-} from "../common/extensionManagement.js";
-import { IExtensionManifest } from "../../extensions/common/extensions.js";
+import { localize } from '@vswork/core/nls.js';
+import { buffer, ExtractError } from '@vswork/core/node/zip.js';
 
-export function fromExtractError(e: Error): ExtensionManagementError {
-  let errorCode: ExtensionManagementErrorCode =
-    ExtensionManagementErrorCode.Extract;
-  if (e instanceof ExtractError) {
-    if (e.type === "CorruptZip") {
-      errorCode = ExtensionManagementErrorCode.CorruptZip;
-    } else if (e.type === "Incomplete") {
-      errorCode = ExtensionManagementErrorCode.IncompleteZip;
+import { IExtensionManifest } from '../../extensions/common/extensions.js';
+import { toExtensionManagementError } from '../common/abstractExtensionManagementService.js';
+import { ExtensionManagementError, ExtensionManagementErrorCode } from '../common/extensionManagement.js';
+import { parseExtensionManifest } from '../common/extensionManagementUtil.js';
+
+export function fromExtractError(e: unknown): ExtensionManagementError {
+    let errorCode: ExtensionManagementErrorCode = ExtensionManagementErrorCode.Extract;
+    if (e instanceof ExtractError) {
+        if (e.type === 'CorruptZip') {
+            errorCode = ExtensionManagementErrorCode.CorruptZip;
+        } else if (e.type === 'Incomplete') {
+            errorCode = ExtensionManagementErrorCode.IncompleteZip;
+        }
     }
-  }
-  return toExtensionManagementError(e, errorCode);
+    return toExtensionManagementError(e, errorCode);
 }
 
-export async function getManifest(
-  vsixPath: string,
-): Promise<IExtensionManifest> {
-  let data;
-  try {
-    data = await buffer(vsixPath, "extension/package.json");
-  } catch (e) {
-    throw fromExtractError(e);
-  }
+export async function getManifest(vsixPath: string): Promise<IExtensionManifest> {
+    let data;
+    try {
+        data = await buffer(vsixPath, 'extension/package.json');
+    } catch (e) {
+        throw fromExtractError(e);
+    }
 
-  try {
-    return JSON.parse(data.toString("utf8"));
-  } catch (err) {
-    throw new ExtensionManagementError(
-      localize(
-        "invalidManifest",
-        "VSIX invalid: package.json is not a JSON file.",
-      ),
-      ExtensionManagementErrorCode.Invalid,
-    );
-  }
+    try {
+        return parseExtensionManifest(data.toString('utf8'));
+    } catch {
+        throw new ExtensionManagementError(
+            localize('invalidManifest', 'VSIX invalid: package.json is not a JSON file.'),
+            ExtensionManagementErrorCode.Invalid
+        );
+    }
 }

@@ -8,6 +8,6 @@
 // difficulties in removing the dependency. These are explicitly defined here to avoid an eslint
 // line override.
 export {
-  MENU_CHAT_TERMINAL_TOOL_PROGRESS,
-  TerminalChatContextKeys,
-} from "../terminalContrib/chat/browser/terminalChat.js";
+    MENU_CHAT_TERMINAL_TOOL_PROGRESS,
+    TerminalChatContextKeys
+} from '../terminalContrib/chat/browser/terminalChat.js';

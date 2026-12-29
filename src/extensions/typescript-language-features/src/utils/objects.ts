@@ -3,46 +3,39 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as array from "./arrays";
+import * as array from './arrays';
 
-export function equals(one: any, other: any): boolean {
-  if (one === other) {
-    return true;
-  }
-  if (
-    one === null ||
-    one === undefined ||
-    other === null ||
-    other === undefined
-  ) {
-    return false;
-  }
-  if (typeof one !== typeof other) {
-    return false;
-  }
-  if (typeof one !== "object") {
-    return false;
-  }
-  if (Array.isArray(one) !== Array.isArray(other)) {
-    return false;
-  }
+export function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null;
+}
 
-  if (Array.isArray(one)) {
-    return array.equals(one, other, equals);
-  } else {
-    const oneKeys: string[] = [];
-    for (const key in one) {
-      oneKeys.push(key);
+export function equals(one: unknown, other: unknown): boolean {
+    if (one === other) {
+        return true;
     }
-    oneKeys.sort();
-    const otherKeys: string[] = [];
-    for (const key in other) {
-      otherKeys.push(key);
+    if (!isRecord(one) || !isRecord(other)) {
+        return false;
     }
-    otherKeys.sort();
-    if (!array.equals(oneKeys, otherKeys)) {
-      return false;
+    if (Array.isArray(one) !== Array.isArray(other)) {
+        return false;
     }
-    return oneKeys.every((key) => equals(one[key], other[key]));
-  }
+
+    if (Array.isArray(one) && Array.isArray(other)) {
+        return array.equals(one, other, equals);
+    } else {
+        const oneKeys: string[] = [];
+        for (const key in one) {
+            oneKeys.push(key);
+        }
+        oneKeys.sort();
+        const otherKeys: string[] = [];
+        for (const key in other) {
+            otherKeys.push(key);
+        }
+        otherKeys.sort();
+        if (!array.equals(oneKeys, otherKeys)) {
+            return false;
+        }
+        return oneKeys.every((key) => equals(one[key], other[key]));
+    }
 }

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { registerMainProcessRemoteService } from "@vswork/platform/ipc/electron-browser/services.js";
-import { IEncryptionService } from "@vswork/platform/encryption/common/encryptionService.js";
+import { IEncryptionService } from '@vswork/platform/encryption/common/encryptionService.js';
+import { registerMainProcessRemoteService } from '@vswork/platform/ipc/electron-browser/services.js';
 
-registerMainProcessRemoteService(IEncryptionService, "encryption");
+registerMainProcessRemoteService(IEncryptionService, 'encryption');

@@ -3,67 +3,56 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isHTMLElement } from "@vswork/core/browser/dom.js";
-import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
-import { ActionRunner, IAction } from "@vswork/core/common/actions.js";
-import { asArray } from "@vswork/core/common/arrays.js";
-import { dispose, IDisposable } from "@vswork/core/common/lifecycle.js";
-import { MarshalledId } from "@vswork/core/common/marshallingIds.js";
-import { SingleOrMany } from "@vswork/core/common/types.js";
-import { getFlatContextMenuActions } from "@vswork/platform/actions/browser/menuEntryActionViewItem.js";
-import { IMenu } from "@vswork/platform/actions/common/actions.js";
-import { IContextMenuService } from "@vswork/platform/contextview/browser/contextView.js";
-import { ITerminalInstance } from "./terminal.js";
-import {
-  ISerializedTerminalInstanceContext,
-  TerminalCommandId,
-} from "../common/terminal.js";
+import { isHTMLElement } from '@vswork/core/browser/dom.js';
+import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
+import { ActionRunner, IAction } from '@vswork/core/common/actions.js';
+import { asArray } from '@vswork/core/common/arrays.js';
+import { dispose, IDisposable } from '@vswork/core/common/lifecycle.js';
+import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
+import { SingleOrMany } from '@vswork/core/common/types.js';
+import { getFlatContextMenuActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
+import { IMenu } from '@vswork/platform/actions/common/actions.js';
+import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
+
+import { ISerializedTerminalInstanceContext, TerminalCommandId } from '../common/terminal.js';
+import { ITerminalInstance } from './terminal.js';
 
 /**
  * A context that is passed to actions as arguments to represent the terminal instance(s) being
  * acted upon.
  */
 export class InstanceContext {
-  readonly instanceId: number;
+    readonly instanceId: number;
 
-  constructor(instance: ITerminalInstance) {
-    // Only store the instance to avoid contexts holding on to disposed instances.
-    this.instanceId = instance.instanceId;
-  }
+    constructor(instance: ITerminalInstance) {
+        // Only store the instance to avoid contexts holding on to disposed instances.
+        this.instanceId = instance.instanceId;
+    }
 
-  toJSON(): ISerializedTerminalInstanceContext {
-    return {
-      $mid: MarshalledId.TerminalContext,
-      instanceId: this.instanceId,
-    };
-  }
+    toJSON(): ISerializedTerminalInstanceContext {
+        return { $mid: MarshalledId.TerminalContext, instanceId: this.instanceId };
+    }
 }
 
 export class TerminalContextActionRunner extends ActionRunner {
-  protected override async runAction(
-    action: IAction,
-    context?: SingleOrMany<InstanceContext>,
-  ): Promise<void> {
-    if (
-      Array.isArray(context) &&
-      context.every((e) => e instanceof InstanceContext)
-    ) {
-      // arg1: The (first) focused instance
-      // arg2: All selected instances
-      await action.run(context?.[0], context);
-      return;
+    protected override async runAction(action: IAction, context?: SingleOrMany<InstanceContext>): Promise<void> {
+        if (Array.isArray(context) && context.every((e) => e instanceof InstanceContext)) {
+            // arg1: The (first) focused instance
+            // arg2: All selected instances
+            await action.run(context?.[0], context);
+            return;
+        }
+        return super.runAction(action, context);
     }
-    return super.runAction(action, context);
-  }
 }
 
 const appearanceCommandIds: ReadonlySet<string> = new Set([
-  TerminalCommandId.ChangeColorActiveTab,
-  TerminalCommandId.ChangeColor,
-  TerminalCommandId.ChangeIconActiveTab,
-  TerminalCommandId.ChangeIcon,
-  TerminalCommandId.RenameActiveTab,
-  TerminalCommandId.Rename,
+    TerminalCommandId.ChangeColorActiveTab,
+    TerminalCommandId.ChangeColor,
+    TerminalCommandId.ChangeIconActiveTab,
+    TerminalCommandId.ChangeIcon,
+    TerminalCommandId.RenameActiveTab,
+    TerminalCommandId.Rename
 ]);
 
 /**
@@ -72,20 +61,20 @@ const appearanceCommandIds: ReadonlySet<string> = new Set([
  * Change Icon.
  */
 export function withTerminalAppearanceActions(
-  actions: readonly IAction[],
-  appearanceItems: readonly IAction[],
+    actions: readonly IAction[],
+    appearanceItems: readonly IAction[]
 ): IAction[] {
-  const result: IAction[] = [];
-  let replaced = false;
-  for (const action of actions) {
-    if (!appearanceCommandIds.has(action.id)) {
-      result.push(action);
-    } else if (!replaced) {
-      replaced = true;
-      result.push(...appearanceItems);
+    const result: IAction[] = [];
+    let replaced = false;
+    for (const action of actions) {
+        if (!appearanceCommandIds.has(action.id)) {
+            result.push(action);
+        } else if (!replaced) {
+            replaced = true;
+            result.push(...appearanceItems);
+        }
     }
-  }
-  return result;
+    return result;
 }
 
 /**
@@ -94,42 +83,36 @@ export function withTerminalAppearanceActions(
  * are disposed when the menu hides.
  */
 export function openContextMenu(
-  targetWindow: Window,
-  anchor: MouseEvent | HTMLElement,
-  contextInstances: SingleOrMany<ITerminalInstance> | undefined,
-  menu: IMenu,
-  contextMenuService: IContextMenuService,
-  extraActions?: IAction[],
-  appearanceActions?: readonly (IAction & IDisposable)[],
+    targetWindow: Window,
+    anchor: MouseEvent | HTMLElement,
+    contextInstances: SingleOrMany<ITerminalInstance> | undefined,
+    menu: IMenu,
+    contextMenuService: IContextMenuService,
+    extraActions?: IAction[],
+    appearanceActions?: readonly (IAction & IDisposable)[]
 ): void {
-  const menuAnchor = isHTMLElement(anchor)
-    ? anchor
-    : new StandardMouseEvent(targetWindow, anchor);
+    const menuAnchor = isHTMLElement(anchor) ? anchor : new StandardMouseEvent(targetWindow, anchor);
 
-  const menuActions = getFlatContextMenuActions(
-    menu.getActions({ shouldForwardArgs: true }),
-  );
-  const actions = appearanceActions
-    ? withTerminalAppearanceActions(menuActions, appearanceActions)
-    : menuActions;
+    const menuActions = getFlatContextMenuActions(menu.getActions({ shouldForwardArgs: true }));
+    const actions = appearanceActions ? withTerminalAppearanceActions(menuActions, appearanceActions) : menuActions;
 
-  if (extraActions) {
-    actions.push(...extraActions);
-  }
+    if (extraActions) {
+        actions.push(...extraActions);
+    }
 
-  const context: InstanceContext[] = contextInstances
-    ? asArray(contextInstances).map((e) => new InstanceContext(e))
-    : [];
+    const context: InstanceContext[] = contextInstances
+        ? asArray(contextInstances).map((e) => new InstanceContext(e))
+        : [];
 
-  const actionRunner = new TerminalContextActionRunner();
-  contextMenuService.showContextMenu({
-    actionRunner,
-    getAnchor: () => menuAnchor,
-    getActions: () => actions,
-    getActionsContext: () => context,
-    onHide: () => {
-      actionRunner.dispose();
-      dispose(appearanceActions ?? []);
-    },
-  });
+    const actionRunner = new TerminalContextActionRunner();
+    contextMenuService.showContextMenu({
+        actionRunner,
+        getAnchor: () => menuAnchor,
+        getActions: () => actions,
+        getActionsContext: () => context,
+        onHide: () => {
+            actionRunner.dispose();
+            dispose(appearanceActions ?? []);
+        }
+    });
 }

@@ -4,12 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 export const ttPolicy =
-  typeof window !== "undefined"
-    ? (window as Window & { trustedTypes?: any }).trustedTypes?.createPolicy(
-        "notebookRenderer",
-        {
-          createHTML: (value: string) => value,
-          createScript: (value: string) => value,
-        },
-      )
-    : undefined;
+    typeof window !== 'undefined'
+        ? window.trustedTypes?.createPolicy('notebookRenderer', {
+              createHTML: (value: string) => value,
+              createScript: (value: string) => value
+          })
+        : undefined;
+
+export function setHtml(element: { innerHTML: string | TrustedHTML }, value: string) {
+    element.innerHTML = ttPolicy?.createHTML(value) ?? value;
+}

@@ -42,71 +42,67 @@ export type EnvVarEnvironment = Readonly<Record<string, string | undefined>>;
 
 /** Restricts which references are resolved. By default, all references are resolved, as in the Copilot runtime. */
 export interface IEnvVarResolverOptions {
-  /** Whether bare `$VAR` references are resolved. Defaults to `true`. */
-  readonly bareReferences?: boolean;
+    /** Whether bare `$VAR` references are resolved. Defaults to `true`. */
+    readonly bareReferences?: boolean;
 }
 
 const enum Char {
-  Dollar = 0x24, // $
-  OpenBrace = 0x7b, // {
-  CloseBrace = 0x7d, // }
-  OpenParen = 0x28, // (
-  CloseParen = 0x29, // )
-  Colon = 0x3a, // :
-  Dash = 0x2d, // -
-  Backslash = 0x5c, // \
-  SingleQuote = 0x27, // '
-  DoubleQuote = 0x22, // "
-  Hash = 0x23, // #
-  Backtick = 0x60, // `
-  LessThan = 0x3c, // <
-  Underscore = 0x5f, // _
+    Dollar = 0x24, // $
+    OpenBrace = 0x7b, // {
+    CloseBrace = 0x7d, // }
+    OpenParen = 0x28, // (
+    CloseParen = 0x29, // )
+    Colon = 0x3a, // :
+    Dash = 0x2d, // -
+    Backslash = 0x5c, // \
+    SingleQuote = 0x27, // '
+    DoubleQuote = 0x22, // "
+    Hash = 0x23, // #
+    Backtick = 0x60, // `
+    LessThan = 0x3c, // <
+    Underscore = 0x5f // _
 }
 
 const enum ShellQuoting {
-  Unquoted,
-  Single,
-  Double,
+    Unquoted,
+    Single,
+    Double
 }
 
 const enum ShellGroup {
-  Brace,
-  Parenthesis,
+    Brace,
+    Parenthesis
 }
 
 interface IEnvVarReference {
-  readonly name: string;
-  readonly defaultValue: string | undefined;
-  /** The full source text of the reference, kept when it cannot be resolved. */
-  readonly verbatim: string;
+    readonly name: string;
+    readonly defaultValue: string | undefined;
+    /** The full source text of the reference, kept when it cannot be resolved. */
+    readonly verbatim: string;
 }
 
 function isAsciiAlpha(code: number): boolean {
-  return (code >= 0x41 && code <= 0x5a) || (code >= 0x61 && code <= 0x7a);
+    return (code >= 0x41 && code <= 0x5a) || (code >= 0x61 && code <= 0x7a);
 }
 
 function isAsciiDigit(code: number): boolean {
-  return code >= 0x30 && code <= 0x39;
+    return code >= 0x30 && code <= 0x39;
 }
 
 function identifierEnd(value: string, start: number): number | undefined {
-  const first: Char = value.charCodeAt(start);
-  if (!isAsciiAlpha(first) && first !== Char.Underscore) {
-    return undefined;
-  }
-  let end = start + 1;
-  while (end < value.length) {
-    const code: Char = value.charCodeAt(end);
-    if (
-      !isAsciiAlpha(code) &&
-      !isAsciiDigit(code) &&
-      code !== Char.Underscore
-    ) {
-      break;
+    const first: Char = value.charCodeAt(start);
+    if (!isAsciiAlpha(first) && first !== Char.Underscore) {
+        return undefined;
     }
-    end++;
-  }
-  return end;
+    let end = start + 1;
+    while (end < value.length) {
+        const code: Char = value.charCodeAt(end);
+        if (!isAsciiAlpha(code) && !isAsciiDigit(code) && code !== Char.Underscore) {
+            break;
+        }
+        end++;
+    }
+    return end;
 }
 
 /**
@@ -114,161 +110,146 @@ function identifierEnd(value: string, start: number): number | undefined {
  * the default uses syntax that is not modelled or is unbalanced.
  */
 function balancedCloseBrace(value: string, start: number): number | undefined {
-  let quoting = ShellQuoting.Unquoted;
-  const open: [ShellGroup, ShellQuoting][] = [];
-  const openGroup = (group: ShellGroup) => {
-    open.push([group, quoting]);
-    quoting = ShellQuoting.Unquoted;
-  };
-
-  let cursor = start;
-  while (cursor < value.length) {
-    const code: Char = value.charCodeAt(cursor);
-    const next: Char = value.charCodeAt(cursor + 1);
-    let consumed = 1;
-
-    if (quoting === ShellQuoting.Single) {
-      if (code === Char.SingleQuote) {
+    let quoting = ShellQuoting.Unquoted;
+    const open: [ShellGroup, ShellQuoting][] = [];
+    const openGroup = (group: ShellGroup) => {
+        open.push([group, quoting]);
         quoting = ShellQuoting.Unquoted;
-      } else if (code === Char.CloseBrace) {
-        return undefined;
-      }
-    } else if (code === Char.Backslash) {
-      if (quoting === ShellQuoting.Double && next === Char.CloseBrace) {
-        return undefined;
-      }
-      consumed = 2;
-    } else if (quoting === ShellQuoting.Double) {
-      if (code === Char.CloseBrace) {
-        return undefined;
-      } else if (code === Char.DoubleQuote) {
-        quoting = ShellQuoting.Unquoted;
-      } else if (code === Char.Dollar && next === Char.OpenBrace) {
-        openGroup(ShellGroup.Brace);
-        consumed = 2;
-      } else if (code === Char.Dollar && next === Char.OpenParen) {
-        openGroup(ShellGroup.Parenthesis);
-        consumed = 2;
-      }
-    } else {
-      const top = open.at(-1);
-      switch (code) {
-        case Char.SingleQuote:
-          quoting = ShellQuoting.Single;
-          break;
-        case Char.DoubleQuote:
-          quoting = ShellQuoting.Double;
-          break;
-        case Char.Hash:
-        case Char.Backtick:
-          return undefined;
-        case Char.Dollar:
-          if (next === Char.SingleQuote || next === Char.DoubleQuote) {
-            return undefined;
-          } else if (next === Char.OpenBrace) {
-            openGroup(ShellGroup.Brace);
+    };
+
+    let cursor = start;
+    while (cursor < value.length) {
+        const code: Char = value.charCodeAt(cursor);
+        const next: Char = value.charCodeAt(cursor + 1);
+        let consumed = 1;
+
+        if (quoting === ShellQuoting.Single) {
+            if (code === Char.SingleQuote) {
+                quoting = ShellQuoting.Unquoted;
+            } else if (code === Char.CloseBrace) {
+                return undefined;
+            }
+        } else if (code === Char.Backslash) {
+            if (quoting === ShellQuoting.Double && next === Char.CloseBrace) {
+                return undefined;
+            }
             consumed = 2;
-          } else if (next === Char.OpenParen) {
-            openGroup(ShellGroup.Parenthesis);
-            consumed = 2;
-          }
-          break;
-        case Char.LessThan:
-          if (next === Char.LessThan) {
-            return undefined;
-          }
-          break;
-        case Char.OpenParen:
-          if (top?.[0] === ShellGroup.Parenthesis) {
-            open.push([ShellGroup.Parenthesis, quoting]);
-          }
-          break;
-        case Char.CloseParen:
-          if (top?.[0] === ShellGroup.Parenthesis) {
-            quoting = top[1];
-            open.pop();
-          }
-          break;
-        case Char.CloseBrace:
-          if (!top) {
-            return cursor;
-          }
-          if (top[0] === ShellGroup.Brace) {
-            quoting = top[1];
-            open.pop();
-          }
-          break;
-      }
+        } else if (quoting === ShellQuoting.Double) {
+            if (code === Char.CloseBrace) {
+                return undefined;
+            } else if (code === Char.DoubleQuote) {
+                quoting = ShellQuoting.Unquoted;
+            } else if (code === Char.Dollar && next === Char.OpenBrace) {
+                openGroup(ShellGroup.Brace);
+                consumed = 2;
+            } else if (code === Char.Dollar && next === Char.OpenParen) {
+                openGroup(ShellGroup.Parenthesis);
+                consumed = 2;
+            }
+        } else {
+            const top = open.at(-1);
+            switch (code) {
+                case Char.SingleQuote:
+                    quoting = ShellQuoting.Single;
+                    break;
+                case Char.DoubleQuote:
+                    quoting = ShellQuoting.Double;
+                    break;
+                case Char.Hash:
+                case Char.Backtick:
+                    return undefined;
+                case Char.Dollar:
+                    if (next === Char.SingleQuote || next === Char.DoubleQuote) {
+                        return undefined;
+                    } else if (next === Char.OpenBrace) {
+                        openGroup(ShellGroup.Brace);
+                        consumed = 2;
+                    } else if (next === Char.OpenParen) {
+                        openGroup(ShellGroup.Parenthesis);
+                        consumed = 2;
+                    }
+                    break;
+                case Char.LessThan:
+                    if (next === Char.LessThan) {
+                        return undefined;
+                    }
+                    break;
+                case Char.OpenParen:
+                    if (top?.[0] === ShellGroup.Parenthesis) {
+                        open.push([ShellGroup.Parenthesis, quoting]);
+                    }
+                    break;
+                case Char.CloseParen:
+                    if (top?.[0] === ShellGroup.Parenthesis) {
+                        quoting = top[1];
+                        open.pop();
+                    }
+                    break;
+                case Char.CloseBrace:
+                    if (!top) {
+                        return cursor;
+                    }
+                    if (top[0] === ShellGroup.Brace) {
+                        quoting = top[1];
+                        open.pop();
+                    }
+                    break;
+            }
+        }
+        cursor += consumed;
     }
-    cursor += consumed;
-  }
-  return undefined;
+    return undefined;
 }
 
 function defaultWordEnd(value: string, start: number): number | undefined {
-  const balanced = balancedCloseBrace(value, start);
-  if (balanced !== undefined) {
-    return balanced;
-  }
-  const first = value.indexOf("}", start);
-  return first === -1 ? undefined : first;
+    const balanced = balancedCloseBrace(value, start);
+    if (balanced !== undefined) {
+        return balanced;
+    }
+    const first = value.indexOf('}', start);
+    return first === -1 ? undefined : first;
 }
 
-function parseBracedReference(
-  value: string,
-  start: number,
-): IEnvVarReference | undefined {
-  const nameStart = start + 2;
-  const nameEnd = identifierEnd(value, nameStart);
-  if (nameEnd === undefined) {
-    return undefined;
-  }
-  const name = value.slice(nameStart, nameEnd);
+function parseBracedReference(value: string, start: number): IEnvVarReference | undefined {
+    const nameStart = start + 2;
+    const nameEnd = identifierEnd(value, nameStart);
+    if (nameEnd === undefined) {
+        return undefined;
+    }
+    const name = value.slice(nameStart, nameEnd);
 
-  if (value[nameEnd] === "}") {
-    return {
-      name,
-      defaultValue: undefined,
-      verbatim: value.slice(start, nameEnd + 1),
-    };
-  }
+    if (value[nameEnd] === '}') {
+        return { name, defaultValue: undefined, verbatim: value.slice(start, nameEnd + 1) };
+    }
 
-  if (value[nameEnd] !== ":" || value[nameEnd + 1] !== "-") {
-    return undefined;
-  }
-  const defaultStart = nameEnd + 2;
-  const close = defaultWordEnd(value, defaultStart);
-  if (close === undefined) {
-    return undefined;
-  }
-  return {
-    name,
-    defaultValue: value.slice(defaultStart, close),
-    verbatim: value.slice(start, close + 1),
-  };
+    if (value[nameEnd] !== ':' || value[nameEnd + 1] !== '-') {
+        return undefined;
+    }
+    const defaultStart = nameEnd + 2;
+    const close = defaultWordEnd(value, defaultStart);
+    if (close === undefined) {
+        return undefined;
+    }
+    return { name, defaultValue: value.slice(defaultStart, close), verbatim: value.slice(start, close + 1) };
 }
 
 /** Parses the reference starting at the `$` at `start`, if any. */
 function parseReference(
-  value: string,
-  start: number,
-  options: IEnvVarResolverOptions | undefined,
+    value: string,
+    start: number,
+    options: IEnvVarResolverOptions | undefined
 ): IEnvVarReference | undefined {
-  if (value[start + 1] === "{") {
-    return parseBracedReference(value, start);
-  }
-  if (options?.bareReferences === false) {
-    return undefined;
-  }
-  const nameEnd = identifierEnd(value, start + 1);
-  if (nameEnd === undefined) {
-    return undefined;
-  }
-  return {
-    name: value.slice(start + 1, nameEnd),
-    defaultValue: undefined,
-    verbatim: value.slice(start, nameEnd),
-  };
+    if (value[start + 1] === '{') {
+        return parseBracedReference(value, start);
+    }
+    if (options?.bareReferences === false) {
+        return undefined;
+    }
+    const nameEnd = identifierEnd(value, start + 1);
+    if (nameEnd === undefined) {
+        return undefined;
+    }
+    return { name: value.slice(start + 1, nameEnd), defaultValue: undefined, verbatim: value.slice(start, nameEnd) };
 }
 
 /**
@@ -281,50 +262,44 @@ function parseReference(
  * Windows, where e.g. `${PATH}` must resolve against a `Path` entry.
  */
 export function createEnvVarResolver(
-  env: EnvVarEnvironment | undefined,
-  caseInsensitive: boolean,
-  options?: IEnvVarResolverOptions,
+    env: EnvVarEnvironment | undefined,
+    caseInsensitive: boolean,
+    options?: IEnvVarResolverOptions
 ): (value: string) => string {
-  if (!env) {
-    return (value) => value;
-  }
-
-  const lookup = new Map<string, string>();
-  for (const [name, value] of Object.entries(env)) {
-    if (typeof value === "string") {
-      lookup.set(caseInsensitive ? name.toLowerCase() : name, value);
-    }
-  }
-
-  return (value) => {
-    if (value.length > MAX_ENV_VAR_RESOLVE_LENGTH) {
-      return value;
+    if (!env) {
+        return (value) => value;
     }
 
-    let result = "";
-    let cursor = 0;
-    for (
-      let start = value.indexOf("$");
-      start !== -1;
-      start = value.indexOf("$", cursor)
-    ) {
-      result += value.slice(cursor, start);
-      const reference = parseReference(value, start, options);
-      if (reference) {
-        result +=
-          lookup.get(
-            caseInsensitive ? reference.name.toLowerCase() : reference.name,
-          ) ??
-          reference.defaultValue ??
-          reference.verbatim;
-        cursor = start + reference.verbatim.length;
-      } else {
-        result += "$";
-        cursor = start + 1;
-      }
+    const lookup = new Map<string, string>();
+    for (const [name, value] of Object.entries(env)) {
+        if (typeof value === 'string') {
+            lookup.set(caseInsensitive ? name.toLowerCase() : name, value);
+        }
     }
-    return result + value.slice(cursor);
-  };
+
+    return (value) => {
+        if (value.length > MAX_ENV_VAR_RESOLVE_LENGTH) {
+            return value;
+        }
+
+        let result = '';
+        let cursor = 0;
+        for (let start = value.indexOf('$'); start !== -1; start = value.indexOf('$', cursor)) {
+            result += value.slice(cursor, start);
+            const reference = parseReference(value, start, options);
+            if (reference) {
+                result +=
+                    lookup.get(caseInsensitive ? reference.name.toLowerCase() : reference.name) ??
+                    reference.defaultValue ??
+                    reference.verbatim;
+                cursor = start + reference.verbatim.length;
+            } else {
+                result += '$';
+                cursor = start + 1;
+            }
+        }
+        return result + value.slice(cursor);
+    };
 }
 
 /**
@@ -333,12 +308,12 @@ export function createEnvVarResolver(
  * {@link MAX_ENV_VAR_RESOLVE_LENGTH}.
  */
 export function resolveEnvVars(
-  value: string,
-  env: EnvVarEnvironment | undefined,
-  caseInsensitive: boolean,
-  options?: IEnvVarResolverOptions,
+    value: string,
+    env: EnvVarEnvironment | undefined,
+    caseInsensitive: boolean,
+    options?: IEnvVarResolverOptions
 ): string {
-  return createEnvVarResolver(env, caseInsensitive, options)(value);
+    return createEnvVarResolver(env, caseInsensitive, options)(value);
 }
 
 /**
@@ -346,21 +321,14 @@ export function resolveEnvVars(
  * independent of any environment. Uses the same length cap and parser as
  * resolution.
  */
-export function hasEnvVarReferences(
-  value: string,
-  options?: IEnvVarResolverOptions,
-): boolean {
-  if (value.length > MAX_ENV_VAR_RESOLVE_LENGTH) {
-    return false;
-  }
-  for (
-    let start = value.indexOf("$");
-    start !== -1;
-    start = value.indexOf("$", start + 1)
-  ) {
-    if (parseReference(value, start, options)) {
-      return true;
+export function hasEnvVarReferences(value: string, options?: IEnvVarResolverOptions): boolean {
+    if (value.length > MAX_ENV_VAR_RESOLVE_LENGTH) {
+        return false;
     }
-  }
-  return false;
+    for (let start = value.indexOf('$'); start !== -1; start = value.indexOf('$', start + 1)) {
+        if (parseReference(value, start, options)) {
+            return true;
+        }
+    }
+    return false;
 }

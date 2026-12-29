@@ -3,69 +3,49 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable } from "@vswork/core/common/lifecycle.js";
-import { ILanguageService } from "../languages/language.js";
-import { DocumentTokensProvider } from "./model.js";
-import { IThemeService } from "@vswork/platform/theme/common/themeService.js";
-import { ILogService } from "@vswork/platform/log/common/log.js";
-import { SemanticTokensProviderStyling } from "./semanticTokensProviderStyling.js";
-import { ISemanticTokensStylingService } from "./semanticTokensStyling.js";
-import {
-  InstantiationType,
-  registerSingleton,
-} from "@vswork/platform/instantiation/common/extensions.js";
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ILogService } from '@vswork/platform/log/common/log.js';
+import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 
-export class SemanticTokensStylingService
-  extends Disposable
-  implements ISemanticTokensStylingService
-{
-  public _serviceBrand: undefined;
+import { ILanguageService } from '../languages/language.js';
+import { DocumentTokensProvider } from './model.js';
+import { SemanticTokensProviderStyling } from './semanticTokensProviderStyling.js';
+import { ISemanticTokensStylingService } from './semanticTokensStyling.js';
 
-  private _caches: WeakMap<
-    DocumentTokensProvider,
-    SemanticTokensProviderStyling
-  >;
+export class SemanticTokensStylingService extends Disposable implements ISemanticTokensStylingService {
+    public _serviceBrand: undefined;
 
-  constructor(
-    @IThemeService private readonly _themeService: IThemeService,
-    @ILogService private readonly _logService: ILogService,
-    @ILanguageService private readonly _languageService: ILanguageService,
-  ) {
-    super();
-    this._caches = new WeakMap<
-      DocumentTokensProvider,
-      SemanticTokensProviderStyling
-    >();
-    this._register(
-      this._themeService.onDidColorThemeChange(() => {
-        this._caches = new WeakMap<
-          DocumentTokensProvider,
-          SemanticTokensProviderStyling
-        >();
-      }),
-    );
-  }
+    private _caches: WeakMap<DocumentTokensProvider, SemanticTokensProviderStyling>;
 
-  public getStyling(
-    provider: DocumentTokensProvider,
-  ): SemanticTokensProviderStyling {
-    if (!this._caches.has(provider)) {
-      this._caches.set(
-        provider,
-        new SemanticTokensProviderStyling(
-          provider.getLegend(),
-          this._themeService,
-          this._languageService,
-          this._logService,
-        ),
-      );
+    constructor(
+        @IThemeService private readonly _themeService: IThemeService,
+        @ILogService private readonly _logService: ILogService,
+        @ILanguageService private readonly _languageService: ILanguageService
+    ) {
+        super();
+        this._caches = new WeakMap<DocumentTokensProvider, SemanticTokensProviderStyling>();
+        this._register(
+            this._themeService.onDidColorThemeChange(() => {
+                this._caches = new WeakMap<DocumentTokensProvider, SemanticTokensProviderStyling>();
+            })
+        );
     }
-    return this._caches.get(provider)!;
-  }
+
+    public getStyling(provider: DocumentTokensProvider): SemanticTokensProviderStyling {
+        if (!this._caches.has(provider)) {
+            this._caches.set(
+                provider,
+                new SemanticTokensProviderStyling(
+                    provider.getLegend(),
+                    this._themeService,
+                    this._languageService,
+                    this._logService
+                )
+            );
+        }
+        return this._caches.get(provider)!;
+    }
 }
 
-registerSingleton(
-  ISemanticTokensStylingService,
-  SemanticTokensStylingService,
-  InstantiationType.Delayed,
-);
+registerSingleton(ISemanticTokensStylingService, SemanticTokensStylingService, InstantiationType.Delayed);

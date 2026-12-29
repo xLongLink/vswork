@@ -3,22 +3,29 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as vscode from "vscode";
+import * as vscode from 'vscode';
+
+import { isRecord } from './objects';
 
 export interface PackageInfo {
-  name: string;
-  version: string;
-  aiKey: string;
+    name: string;
+    version: string;
+    aiKey: string;
 }
 
-export function getPackageInfo(context: vscode.ExtensionContext) {
-  const packageJSON = context.extension.packageJSON;
-  if (packageJSON && typeof packageJSON === "object") {
-    return {
-      name: packageJSON.name ?? "",
-      version: packageJSON.version ?? "",
-      aiKey: packageJSON.aiKey ?? "",
-    };
-  }
-  return null;
+export function getPackageVersion(manifest: unknown): string | undefined {
+    return isRecord(manifest) && typeof manifest.version === 'string' ? manifest.version : undefined;
+}
+
+export function getPackageInfo(context: vscode.ExtensionContext): PackageInfo | null {
+    const packageJSON: unknown = context.extension.packageJSON;
+    if (isRecord(packageJSON)) {
+        const { name, aiKey } = packageJSON;
+        return {
+            name: typeof name === 'string' ? name : '',
+            version: getPackageVersion(packageJSON) ?? '',
+            aiKey: typeof aiKey === 'string' ? aiKey : ''
+        };
+    }
+    return null;
 }

@@ -3,25 +3,19 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { compareFileExtensions, compareFileNames, comparePaths } from '@vswork/core/common/comparers.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+
+import { SearchSortOrder } from '../../../services/search/common/search.js';
+import { isSearchTreeAIFileMatch } from './AISearch/aiSearchModelBase.js';
+import { IMatchInNotebook, isIMatchInNotebook } from './notebookSearch/notebookSearchModelBase.js';
 import {
-  IMatchInNotebook,
-  isIMatchInNotebook,
-} from "./notebookSearch/notebookSearchModelBase.js";
-import {
-  compareFileExtensions,
-  compareFileNames,
-  comparePaths,
-} from "@vswork/core/common/comparers.js";
-import { SearchSortOrder } from "../../../services/search/common/search.js";
-import { Range } from "@vswork/editor/common/core/range.js";
-import {
-  createParentList,
-  isSearchTreeFileMatch,
-  isSearchTreeFolderMatch,
-  isSearchTreeMatch,
-  RenderableMatch,
-} from "./searchTreeModel/searchTreeCommon.js";
-import { isSearchTreeAIFileMatch } from "./AISearch/aiSearchModelBase.js";
+    createParentList,
+    isSearchTreeFileMatch,
+    isSearchTreeFolderMatch,
+    isSearchTreeMatch,
+    RenderableMatch
+} from './searchTreeModel/searchTreeCommon.js';
 
 let elemAIndex: number = -1;
 let elemBIndex: number = -1;
@@ -31,143 +25,131 @@ let elemBIndex: number = -1;
  * and their sort order is undefined.
  */
 export function searchMatchComparer(
-  elementA: RenderableMatch,
-  elementB: RenderableMatch,
-  sortOrder: SearchSortOrder = SearchSortOrder.Default,
+    elementA: RenderableMatch,
+    elementB: RenderableMatch,
+    sortOrder: SearchSortOrder = SearchSortOrder.Default
 ): number {
-  if (isSearchTreeFileMatch(elementA) && isSearchTreeFolderMatch(elementB)) {
-    return 1;
-  }
-
-  if (isSearchTreeFileMatch(elementB) && isSearchTreeFolderMatch(elementA)) {
-    return -1;
-  }
-
-  if (isSearchTreeFolderMatch(elementA) && isSearchTreeFolderMatch(elementB)) {
-    elemAIndex = elementA.index();
-    elemBIndex = elementB.index();
-    if (elemAIndex !== -1 && elemBIndex !== -1) {
-      return elemAIndex - elemBIndex;
+    if (isSearchTreeFileMatch(elementA) && isSearchTreeFolderMatch(elementB)) {
+        return 1;
     }
 
-    if (
-      isSearchTreeAIFileMatch(elementA) &&
-      isSearchTreeAIFileMatch(elementB)
-    ) {
-      return elementA.rank - elementB.rank;
+    if (isSearchTreeFileMatch(elementB) && isSearchTreeFolderMatch(elementA)) {
+        return -1;
     }
-    switch (sortOrder) {
-      case SearchSortOrder.CountDescending:
-        return elementB.count() - elementA.count();
-      case SearchSortOrder.CountAscending:
-        return elementA.count() - elementB.count();
-      case SearchSortOrder.Type:
-        return compareFileExtensions(elementA.name(), elementB.name());
-      case SearchSortOrder.FileNames:
-        return compareFileNames(elementA.name(), elementB.name());
-      // Fall through otherwise
-      default:
-        if (!elementA.resource || !elementB.resource) {
-          return 0;
+
+    if (isSearchTreeFolderMatch(elementA) && isSearchTreeFolderMatch(elementB)) {
+        elemAIndex = elementA.index();
+        elemBIndex = elementB.index();
+        if (elemAIndex !== -1 && elemBIndex !== -1) {
+            return elemAIndex - elemBIndex;
         }
-        return (
-          comparePaths(elementA.resource.fsPath, elementB.resource.fsPath) ||
-          compareFileNames(elementA.name(), elementB.name())
-        );
-    }
-  }
 
-  if (isSearchTreeFileMatch(elementA) && isSearchTreeFileMatch(elementB)) {
-    switch (sortOrder) {
-      case SearchSortOrder.CountDescending:
-        return elementB.count() - elementA.count();
-      case SearchSortOrder.CountAscending:
-        return elementA.count() - elementB.count();
-      case SearchSortOrder.Type:
-        return compareFileExtensions(elementA.name(), elementB.name());
-      case SearchSortOrder.FileNames:
-        return compareFileNames(elementA.name(), elementB.name());
-      case SearchSortOrder.Modified: {
-        const fileStatA = elementA.fileStat;
-        const fileStatB = elementB.fileStat;
-        if (fileStatA && fileStatB) {
-          return fileStatB.mtime - fileStatA.mtime;
+        if (isSearchTreeAIFileMatch(elementA) && isSearchTreeAIFileMatch(elementB)) {
+            return elementA.rank - elementB.rank;
         }
-      }
-      // Fall through otherwise
-      default:
-        return (
-          comparePaths(elementA.resource.fsPath, elementB.resource.fsPath) ||
-          compareFileNames(elementA.name(), elementB.name())
-        );
+        switch (sortOrder) {
+            case SearchSortOrder.CountDescending:
+                return elementB.count() - elementA.count();
+            case SearchSortOrder.CountAscending:
+                return elementA.count() - elementB.count();
+            case SearchSortOrder.Type:
+                return compareFileExtensions(elementA.name(), elementB.name());
+            case SearchSortOrder.FileNames:
+                return compareFileNames(elementA.name(), elementB.name());
+            // Fall through otherwise
+            default:
+                if (!elementA.resource || !elementB.resource) {
+                    return 0;
+                }
+                return (
+                    comparePaths(elementA.resource.fsPath, elementB.resource.fsPath) ||
+                    compareFileNames(elementA.name(), elementB.name())
+                );
+        }
     }
-  }
 
-  if (isIMatchInNotebook(elementA) && isIMatchInNotebook(elementB)) {
-    return compareNotebookPos(elementA, elementB);
-  }
+    if (isSearchTreeFileMatch(elementA) && isSearchTreeFileMatch(elementB)) {
+        switch (sortOrder) {
+            case SearchSortOrder.CountDescending:
+                return elementB.count() - elementA.count();
+            case SearchSortOrder.CountAscending:
+                return elementA.count() - elementB.count();
+            case SearchSortOrder.Type:
+                return compareFileExtensions(elementA.name(), elementB.name());
+            case SearchSortOrder.FileNames:
+                return compareFileNames(elementA.name(), elementB.name());
+            case SearchSortOrder.Modified: {
+                const fileStatA = elementA.fileStat;
+                const fileStatB = elementB.fileStat;
+                if (fileStatA && fileStatB) {
+                    return fileStatB.mtime - fileStatA.mtime;
+                }
+            }
+            // Fall through otherwise
+            default:
+                return (
+                    comparePaths(elementA.resource.fsPath, elementB.resource.fsPath) ||
+                    compareFileNames(elementA.name(), elementB.name())
+                );
+        }
+    }
 
-  if (isSearchTreeMatch(elementA) && isSearchTreeMatch(elementB)) {
-    return Range.compareRangesUsingStarts(elementA.range(), elementB.range());
-  }
+    if (isIMatchInNotebook(elementA) && isIMatchInNotebook(elementB)) {
+        return compareNotebookPos(elementA, elementB);
+    }
 
-  return 0;
+    if (isSearchTreeMatch(elementA) && isSearchTreeMatch(elementB)) {
+        return Range.compareRangesUsingStarts(elementA.range(), elementB.range());
+    }
+
+    return 0;
 }
 
-function compareNotebookPos(
-  match1: IMatchInNotebook,
-  match2: IMatchInNotebook,
-): number {
-  if (match1.cellIndex === match2.cellIndex) {
-    if (
-      match1.webviewIndex !== undefined &&
-      match2.webviewIndex !== undefined
-    ) {
-      return match1.webviewIndex - match2.webviewIndex;
-    } else if (
-      match1.webviewIndex === undefined &&
-      match2.webviewIndex === undefined
-    ) {
-      return Range.compareRangesUsingStarts(match1.range(), match2.range());
-    } else {
-      // webview matches should always be after content matches
-      if (match1.webviewIndex !== undefined) {
-        return 1;
-      } else {
+function compareNotebookPos(match1: IMatchInNotebook, match2: IMatchInNotebook): number {
+    if (match1.cellIndex === match2.cellIndex) {
+        if (match1.webviewIndex !== undefined && match2.webviewIndex !== undefined) {
+            return match1.webviewIndex - match2.webviewIndex;
+        } else if (match1.webviewIndex === undefined && match2.webviewIndex === undefined) {
+            return Range.compareRangesUsingStarts(match1.range(), match2.range());
+        } else {
+            // webview matches should always be after content matches
+            if (match1.webviewIndex !== undefined) {
+                return 1;
+            } else {
+                return -1;
+            }
+        }
+    } else if (match1.cellIndex < match2.cellIndex) {
         return -1;
-      }
+    } else {
+        return 1;
     }
-  } else if (match1.cellIndex < match2.cellIndex) {
-    return -1;
-  } else {
-    return 1;
-  }
 }
 
 export function searchComparer(
-  elementA: RenderableMatch,
-  elementB: RenderableMatch,
-  sortOrder: SearchSortOrder = SearchSortOrder.Default,
+    elementA: RenderableMatch,
+    elementB: RenderableMatch,
+    sortOrder: SearchSortOrder = SearchSortOrder.Default
 ): number {
-  const elemAParents = createParentList(elementA);
-  const elemBParents = createParentList(elementB);
+    const elemAParents = createParentList(elementA);
+    const elemBParents = createParentList(elementB);
 
-  let i = elemAParents.length - 1;
-  let j = elemBParents.length - 1;
-  while (i >= 0 && j >= 0) {
-    if (elemAParents[i].id() !== elemBParents[j].id()) {
-      return searchMatchComparer(elemAParents[i], elemBParents[j], sortOrder);
+    let i = elemAParents.length - 1;
+    let j = elemBParents.length - 1;
+    while (i >= 0 && j >= 0) {
+        if (elemAParents[i].id() !== elemBParents[j].id()) {
+            return searchMatchComparer(elemAParents[i], elemBParents[j], sortOrder);
+        }
+        i--;
+        j--;
     }
-    i--;
-    j--;
-  }
-  const elemAAtEnd = i === 0;
-  const elemBAtEnd = j === 0;
+    const elemAAtEnd = i === 0;
+    const elemBAtEnd = j === 0;
 
-  if (elemAAtEnd && !elemBAtEnd) {
-    return 1;
-  } else if (!elemAAtEnd && elemBAtEnd) {
-    return -1;
-  }
-  return 0;
+    if (elemAAtEnd && !elemBAtEnd) {
+        return 1;
+    } else if (!elemAAtEnd && elemBAtEnd) {
+        return -1;
+    }
+    return 0;
 }

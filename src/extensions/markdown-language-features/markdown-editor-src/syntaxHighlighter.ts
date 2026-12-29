@@ -3,16 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { LengthEdit, OffsetRange, StringEdit } from "@vscode/markdown-editor";
-import {
-  observableValue,
-  type ISettableObservable,
-  type ITransaction,
-} from "@vscode/observables";
-import type {
-  MarkdownEditorHost,
-  HighlightResult,
-} from "../src/preview/markdownEditorProtocol";
+import { LengthEdit, OffsetRange, StringEdit } from '@vscode/markdown-editor';
+import { type ISettableObservable, type ITransaction, observableValue } from '@vscode/observables';
+
+import type { HighlightResult, MarkdownEditorHost } from '../src/preview/markdownEditorProtocol';
 
 /**
  * A single coloured run as returned by the `documentSyntaxHighlighting`
@@ -21,15 +15,12 @@ import type {
  */
 /** A `Token` as consumed by `@vscode/markdown-editor`'s code block view. */
 interface IRenderToken {
-  readonly length: number;
-  readonly className: string | undefined;
+    readonly length: number;
+    readonly className: string | undefined;
 }
 
 interface ISnapshot {
-  getTokens(queryRange: OffsetRange): {
-    readonly range: OffsetRange;
-    readonly tokens: readonly IRenderToken[];
-  };
+    getTokens(queryRange: OffsetRange): { readonly range: OffsetRange; readonly tokens: readonly IRenderToken[] };
 }
 
 /**
@@ -41,61 +32,56 @@ interface ISnapshot {
  * They cannot be imported here because this module is bundled into the webview.
  */
 function fontStyleRules(): string {
-  const rules: string[] = [];
-  for (let fontStyle = 1; fontStyle <= 15; fontStyle++) {
-    const declarations: string[] = [];
-    if (fontStyle & 1) {
-      declarations.push("font-style: italic;");
+    const rules: string[] = [];
+    for (let fontStyle = 1; fontStyle <= 15; fontStyle++) {
+        const declarations: string[] = [];
+        if (fontStyle & 1) {
+            declarations.push('font-style: italic;');
+        }
+        if (fontStyle & 2) {
+            declarations.push('font-weight: bold;');
+        }
+        const decorations: string[] = [];
+        if (fontStyle & 4) {
+            decorations.push('underline');
+        }
+        if (fontStyle & 8) {
+            decorations.push('line-through');
+        }
+        if (decorations.length) {
+            declarations.push(`text-decoration: ${decorations.join(' ')};`);
+        }
+        rules.push(`.tok-mdhl-fs-${fontStyle} { ${declarations.join(' ')} }`);
     }
-    if (fontStyle & 2) {
-      declarations.push("font-weight: bold;");
-    }
-    const decorations: string[] = [];
-    if (fontStyle & 4) {
-      decorations.push("underline");
-    }
-    if (fontStyle & 8) {
-      decorations.push("line-through");
-    }
-    if (decorations.length) {
-      declarations.push(`text-decoration: ${decorations.join(" ")};`);
-    }
-    rules.push(`.tok-mdhl-fs-${fontStyle} { ${declarations.join(" ")} }`);
-  }
-  return rules.join("\n");
+    return rules.join('\n');
 }
 
 function colorRules(colorMap: readonly string[]): string {
-  return colorMap
-    .map((color, index) => `.tok-mdhl-fg-${index} { color: ${color}; }`)
-    .join("\n");
+    return colorMap.map((color, index) => `.tok-mdhl-fg-${index} { color: ${color}; }`).join('\n');
 }
 
-function classNameFor(
-  foreground: number,
-  fontStyle: number,
-): string | undefined {
-  const parts: string[] = [];
-  if (foreground > 0) {
-    parts.push(`mdhl-fg-${foreground}`);
-  }
-  if (fontStyle > 0) {
-    parts.push(`mdhl-fs-${fontStyle}`);
-  }
-  return parts.length ? parts.join(".") : undefined;
+function classNameFor(foreground: number, fontStyle: number): string | undefined {
+    const parts: string[] = [];
+    if (foreground > 0) {
+        parts.push(`mdhl-fg-${foreground}`);
+    }
+    if (fontStyle > 0) {
+        parts.push(`mdhl-fs-${fontStyle}`);
+    }
+    return parts.length ? parts.join('.') : undefined;
 }
 
 function makeSnapshot(tokens: readonly IRenderToken[]): ISnapshot {
-  let total = 0;
-  for (const token of tokens) {
-    total += token.length;
-  }
-  const range = OffsetRange.ofLength(total);
-  return { getTokens: () => ({ range, tokens }) };
+    let total = 0;
+    for (const token of tokens) {
+        total += token.length;
+    }
+    const range = OffsetRange.ofLength(total);
+    return { getTokens: () => ({ range, tokens }) };
 }
 
 function unstyledTokens(length: number): readonly IRenderToken[] {
-  return length > 0 ? [{ length, className: undefined }] : [];
+    return length > 0 ? [{ length, className: undefined }] : [];
 }
 
 /**
@@ -105,26 +91,23 @@ function unstyledTokens(length: number): readonly IRenderToken[] {
  * unstyled run when the adjustment is not representable.
  */
 function adjustTokens(
-  tokens: readonly IRenderToken[],
-  previousLength: number,
-  newLength: number,
+    tokens: readonly IRenderToken[],
+    previousLength: number,
+    newLength: number
 ): readonly IRenderToken[] {
-  const delta = newLength - previousLength;
-  if (delta === 0) {
-    return tokens;
-  }
-  if (tokens.length === 0) {
-    return unstyledTokens(newLength);
-  }
-  const last = tokens[tokens.length - 1];
-  const newLastLength = last.length + delta;
-  if (newLastLength <= 0) {
-    return unstyledTokens(newLength);
-  }
-  return [
-    ...tokens.slice(0, -1),
-    { length: newLastLength, className: last.className },
-  ];
+    const delta = newLength - previousLength;
+    if (delta === 0) {
+        return tokens;
+    }
+    if (tokens.length === 0) {
+        return unstyledTokens(newLength);
+    }
+    const last = tokens[tokens.length - 1];
+    const newLastLength = last.length + delta;
+    if (newLastLength <= 0) {
+        return unstyledTokens(newLength);
+    }
+    return [...tokens.slice(0, -1), { length: newLastLength, className: last.className }];
 }
 
 /**
@@ -133,82 +116,71 @@ function adjustTokens(
  * tokens once the asynchronous `documentSyntaxHighlighting` response lands.
  */
 class HighlighterDocument {
-  #text: string;
-  #tokens: readonly IRenderToken[];
-  readonly snapshot: ISettableObservable<ISnapshot, LengthEdit>;
-  readonly #owner: WebviewSyntaxHighlighter;
-  readonly #languageId: string;
-  #requestVersion = 0;
-  #disposed = false;
+    #text: string;
+    #tokens: readonly IRenderToken[];
+    readonly snapshot: ISettableObservable<ISnapshot, LengthEdit>;
+    readonly #owner: WebviewSyntaxHighlighter;
+    readonly #languageId: string;
+    #requestVersion = 0;
+    #disposed = false;
 
-  constructor(
-    owner: WebviewSyntaxHighlighter,
-    languageId: string,
-    initialText: string,
-  ) {
-    this.#owner = owner;
-    this.#languageId = languageId;
-    this.#text = initialText;
-    this.#tokens = unstyledTokens(initialText.length);
-    this.snapshot = observableValue(
-      "mdSyntaxHighlight",
-      makeSnapshot(this.#tokens),
-    );
-    this.#request(initialText).catch(console.error);
-  }
-
-  update(edit: StringEdit, tx: ITransaction): void {
-    const newText = edit.apply(this.#text);
-    const previousLength = this.#text.length;
-    this.#tokens = adjustTokens(this.#tokens, previousLength, newText.length);
-    this.#text = newText;
-    this.snapshot.set(
-      makeSnapshot(this.#tokens),
-      tx,
-      LengthEdit.replace(OffsetRange.ofLength(previousLength), newText.length),
-    );
-    this.#request(newText).catch(console.error);
-  }
-
-  /** Re-highlights the current text, e.g. after a theme change. */
-  refresh(): void {
-    this.#request(this.#text).catch(console.error);
-  }
-
-  dispose(): void {
-    this.#disposed = true;
-    this.#owner._remove(this);
-  }
-
-  async #request(text: string): Promise<void> {
-    const version = ++this.#requestVersion;
-    let result: HighlightResult;
-    try {
-      result = await this.#owner.request(text, this.#languageId);
-    } catch (error) {
-      if (!this.#disposed && !this.#owner.isDisposed) {
-        console.error("Markdown editor highlight failed", error);
-      }
-      return;
+    constructor(owner: WebviewSyntaxHighlighter, languageId: string, initialText: string) {
+        this.#owner = owner;
+        this.#languageId = languageId;
+        this.#text = initialText;
+        this.#tokens = unstyledTokens(initialText.length);
+        this.snapshot = observableValue('mdSyntaxHighlight', makeSnapshot(this.#tokens));
+        this.#request(initialText).catch(console.error);
     }
-    if (
-      this.#disposed ||
-      this.#owner.isDisposed ||
-      version !== this.#requestVersion
-    ) {
-      return;
+
+    update(edit: StringEdit, tx: ITransaction): void {
+        const newText = edit.apply(this.#text);
+        const previousLength = this.#text.length;
+        this.#tokens = adjustTokens(this.#tokens, previousLength, newText.length);
+        this.#text = newText;
+        this.snapshot.set(
+            makeSnapshot(this.#tokens),
+            tx,
+            LengthEdit.replace(OffsetRange.ofLength(previousLength), newText.length)
+        );
+        this.#request(newText).catch(console.error);
     }
-    this.#owner.updateColors(result.colorMap);
-    this.#tokens = result.tokens.map((token) => ({
-      length: token.length,
-      className: classNameFor(token.foreground, token.fontStyle),
-    }));
-    this.snapshot.set(
-      makeSnapshot(this.#tokens),
-      undefined,
-      LengthEdit.replace(OffsetRange.ofLength(text.length), text.length),
-    );
-  }
+
+    /** Re-highlights the current text, e.g. after a theme change. */
+    refresh(): void {
+        this.#request(this.#text).catch(console.error);
+    }
+
+    dispose(): void {
+        this.#disposed = true;
+        this.#owner._remove(this);
+    }
+
+    async #request(text: string): Promise<void> {
+        const version = ++this.#requestVersion;
+        let result: HighlightResult;
+        try {
+            result = await this.#owner.request(text, this.#languageId);
+        } catch (error) {
+            if (!this.#disposed && !this.#owner.isDisposed) {
+                console.error('Markdown editor highlight failed', error);
+            }
+            return;
+        }
+        if (this.#disposed || this.#owner.isDisposed || version !== this.#requestVersion) {
+            return;
+        }
+        this.#owner.updateColors(result.colorMap);
+        this.#tokens = result.tokens.map((token) => ({
+            length: token.length,
+            className: classNameFor(token.foreground, token.fontStyle)
+        }));
+        this.snapshot.set(
+            makeSnapshot(this.#tokens),
+            undefined,
+            LengthEdit.replace(OffsetRange.ofLength(text.length), text.length)
+        );
+    }
 }
 
 /**
@@ -218,49 +190,49 @@ class HighlighterDocument {
  * highlight request is proxied to the host and the themed result posted back.
  */
 export class WebviewSyntaxHighlighter {
-  readonly #documents = new Set<HighlighterDocument>();
-  readonly #styleElement: HTMLStyleElement;
-  readonly #host: Pick<MarkdownEditorHost, "highlight">;
-  #disposed = false;
+    readonly #documents = new Set<HighlighterDocument>();
+    readonly #styleElement: HTMLStyleElement;
+    readonly #host: Pick<MarkdownEditorHost, 'highlight'>;
+    #disposed = false;
 
-  constructor(host: Pick<MarkdownEditorHost, "highlight">) {
-    this.#host = host;
-    this.#styleElement = document.createElement("style");
-    this.#styleElement.textContent = fontStyleRules();
-    document.head.appendChild(this.#styleElement);
-  }
-
-  create(languageId: string, initialText: string): HighlighterDocument {
-    const document = new HighlighterDocument(this, languageId, initialText);
-    this.#documents.add(document);
-    return document;
-  }
-
-  get isDisposed(): boolean {
-    return this.#disposed;
-  }
-
-  request(source: string, languageId: string): Promise<HighlightResult> {
-    return this.#host.highlight({ source, languageId });
-  }
-
-  themeChanged(): void {
-    for (const document of this.#documents) {
-      document.refresh();
+    constructor(host: Pick<MarkdownEditorHost, 'highlight'>) {
+        this.#host = host;
+        this.#styleElement = document.createElement('style');
+        this.#styleElement.textContent = fontStyleRules();
+        document.head.appendChild(this.#styleElement);
     }
-  }
 
-  dispose(): void {
-    this.#disposed = true;
-    this.#documents.clear();
-    this.#styleElement.remove();
-  }
+    create(languageId: string, initialText: string): HighlighterDocument {
+        const document = new HighlighterDocument(this, languageId, initialText);
+        this.#documents.add(document);
+        return document;
+    }
 
-  _remove(document: HighlighterDocument): void {
-    this.#documents.delete(document);
-  }
+    get isDisposed(): boolean {
+        return this.#disposed;
+    }
 
-  updateColors(colorMap: readonly string[]): void {
-    this.#styleElement.textContent = `${fontStyleRules()}\n${colorRules(colorMap)}`;
-  }
+    request(source: string, languageId: string): Promise<HighlightResult> {
+        return this.#host.highlight({ source, languageId });
+    }
+
+    themeChanged(): void {
+        for (const document of this.#documents) {
+            document.refresh();
+        }
+    }
+
+    dispose(): void {
+        this.#disposed = true;
+        this.#documents.clear();
+        this.#styleElement.remove();
+    }
+
+    _remove(document: HighlighterDocument): void {
+        this.#documents.delete(document);
+    }
+
+    updateColors(colorMap: readonly string[]): void {
+        this.#styleElement.textContent = `${fontStyleRules()}\n${colorRules(colorMap)}`;
+    }
 }

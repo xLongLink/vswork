@@ -4,21 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-  ILinuxKeyboardMapping,
-  macLinuxKeyboardMappingEquals,
-} from "@vswork/platform/keyboardLayout/common/keyboardLayout.js";
-import { IKeyboardLayoutData } from "@vswork/platform/keyboardLayout/common/keyboardLayoutService.js";
+    ILinuxKeyboardMapping,
+    macLinuxKeyboardMappingEquals
+} from '@vswork/platform/keyboardLayout/common/keyboardLayout.js';
+import { IKeyboardLayoutData } from '@vswork/platform/keyboardLayout/common/keyboardLayoutService.js';
 
 /**
  * What a key press tells about the keyboard layout that produced it.
  */
 export interface IKeyPress {
-  /** The physical key, such as `Slash`. */
-  readonly code: string;
-  /** The character the key produced, or the name of a key that produces none, such as `Enter` or `Dead`. */
-  readonly key: string;
-  readonly altGraphKey: boolean;
-  readonly isComposing: boolean;
+    /** The physical key, such as `Slash`. */
+    readonly code: string;
+    /** The character the key produced, or the name of a key that produces none, such as `Enter` or `Dead`. */
+    readonly key: string;
+    readonly altGraphKey: boolean;
+    readonly isComposing: boolean;
 }
 
 /**
@@ -30,39 +30,29 @@ export interface IKeyPress {
  * doesn't tell which one is active.
  */
 export function findKeyboardLayoutOfKeyPress(
-  current: ILinuxKeyboardMapping,
-  layouts: readonly IKeyboardLayoutData[],
-  keyPress: IKeyPress,
+    current: ILinuxKeyboardMapping,
+    layouts: readonly IKeyboardLayoutData[],
+    keyPress: IKeyPress
 ): IKeyboardLayoutData | undefined {
-  if (
-    keyPress.isComposing ||
-    keyPress.altGraphKey ||
-    [...keyPress.key].length !== 1
-  ) {
-    // An IME, a dead key or a key without a character.
-    return undefined;
-  }
-  const currentKey = current[keyPress.code];
-  if (!currentKey || Object.values(currentKey).includes(keyPress.key)) {
-    return undefined;
-  }
-  const candidates = layouts.filter((layout) => {
-    const key = layout.keyboardMapping[keyPress.code];
-    return (
-      key && (key.value === keyPress.key || key.withShift === keyPress.key)
-    );
-  });
-  if (
-    candidates.length === 0 ||
-    candidates.some(
-      (candidate) =>
-        !macLinuxKeyboardMappingEquals(
-          candidate.keyboardMapping,
-          candidates[0].keyboardMapping,
-        ),
-    )
-  ) {
-    return undefined;
-  }
-  return candidates[0];
+    if (keyPress.isComposing || keyPress.altGraphKey || [...keyPress.key].length !== 1) {
+        // An IME, a dead key or a key without a character.
+        return undefined;
+    }
+    const currentKey = current[keyPress.code];
+    if (!currentKey || Object.values(currentKey).includes(keyPress.key)) {
+        return undefined;
+    }
+    const candidates = layouts.filter((layout) => {
+        const key = layout.keyboardMapping[keyPress.code];
+        return key && (key.value === keyPress.key || key.withShift === keyPress.key);
+    });
+    if (
+        candidates.length === 0 ||
+        candidates.some(
+            (candidate) => !macLinuxKeyboardMappingEquals(candidate.keyboardMapping, candidates[0].keyboardMapping)
+        )
+    ) {
+        return undefined;
+    }
+    return candidates[0];
 }

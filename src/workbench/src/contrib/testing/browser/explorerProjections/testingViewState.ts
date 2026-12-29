@@ -3,32 +3,32 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { TestId } from "../../common/testId.js";
+import { TestId } from '../../common/testId.js';
 
 export interface ISerializedTestTreeCollapseState {
-  collapsed?: boolean;
-  children?: { [localId: string]: ISerializedTestTreeCollapseState };
+    collapsed?: boolean;
+    children?: { [localId: string]: ISerializedTestTreeCollapseState };
 }
 
 /**
  * Gets whether the given test ID is collapsed.
  */
 export function isCollapsedInSerializedTestTree(
-  serialized: ISerializedTestTreeCollapseState,
-  id: TestId | string,
+    serialized: ISerializedTestTreeCollapseState,
+    id: TestId | string
 ): boolean | undefined {
-  if (!(id instanceof TestId)) {
-    id = TestId.fromString(id);
-  }
-
-  let node = serialized;
-  for (const part of id.path) {
-    if (!node.children?.hasOwnProperty(part)) {
-      return undefined;
+    if (!(id instanceof TestId)) {
+        id = TestId.fromString(id);
     }
 
-    node = node.children[part];
-  }
+    let node = serialized;
+    for (const part of id.path) {
+        if (!node.children || !Object.hasOwn(node.children, part)) {
+            return undefined;
+        }
 
-  return node.collapsed;
+        node = node.children[part];
+    }
+
+    return node.collapsed;
 }
