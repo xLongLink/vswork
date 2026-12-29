@@ -62,7 +62,7 @@ export abstract class AbstractTextCodeEditor<T extends IEditorViewState>
   }
 
   protected getCodeEditorWidgetOptions(): ICodeEditorWidgetOptions {
-    return Object.create(null);
+    return {};
   }
 
   protected updateEditorControlOptions(options: ICodeEditorOptions): void {

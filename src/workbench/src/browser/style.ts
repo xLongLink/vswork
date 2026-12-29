@@ -19,14 +19,14 @@ registerThemingParticipant((theme, collector) => {
   // Background (helps for subpixel-antialiasing on Windows)
   const workbenchBackground = WORKBENCH_BACKGROUND(theme);
   collector.addRule(
-    `.monaco-workbench { background-color: ${workbenchBackground}; }`,
+    `.monaco-workbench { background-color: ${String(workbenchBackground)}; }`,
   );
 
   // Selection (do NOT remove - https://github.com/microsoft/vscode/issues/169662)
   const windowSelectionBackground = theme.getColor(selectionBackground);
   if (windowSelectionBackground) {
     collector.addRule(
-      `.monaco-workbench ::selection { background-color: ${windowSelectionBackground}; }`,
+      `.monaco-workbench ::selection { background-color: ${String(windowSelectionBackground)}; }`,
     );
   }
 
@@ -65,6 +65,8 @@ registerThemingParticipant((theme, collector) => {
 
   // Update body background color to ensure the home indicator area looks similar to the workbench
   if (isIOS && isStandalone()) {
-    collector.addRule(`body { background-color: ${workbenchBackground}; }`);
+    collector.addRule(
+      `body { background-color: ${String(workbenchBackground)}; }`,
+    );
   }
 });

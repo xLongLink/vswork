@@ -1555,11 +1555,11 @@ export class MultiEditorTabsControl extends EditorTabsControl {
     const tabActionsContainer = $(".tab-actions");
     tabContainer.appendChild(tabActionsContainer);
 
-    const that = this;
+    const getEditorIndex = () => this.toEditorIndex(tabIndex);
     const tabActionRunner = new EditorCommandsContextActionRunner({
       groupId: this.groupView.id,
       get editorIndex() {
-        return that.toEditorIndex(tabIndex);
+        return getEditorIndex();
       },
     });
 
@@ -4472,7 +4472,7 @@ registerThemingParticipant((theme, collector) => {
   if (borderColor) {
     collector.addRule(`
 			.monaco-workbench .part.editor > .content .editor-group-container > .title > .tabs-and-actions-container.wrapping .tabs-container > .tab {
-				border-bottom: 1px solid ${borderColor};
+				border-bottom: 1px solid ${String(borderColor)};
 			}
 		`);
   }
@@ -4521,7 +4521,7 @@ registerThemingParticipant((theme, collector) => {
   if (contrastBorderColor) {
     collector.addRule(`
 			.monaco-workbench .part.editor > .content .editor-group-container > .title .editor-actions {
-				outline: 1px solid ${contrastBorderColor}
+				outline: 1px solid ${String(contrastBorderColor)}
 			}
 		`);
   }
@@ -4531,7 +4531,7 @@ registerThemingParticipant((theme, collector) => {
   if (tabHoverBackground) {
     collector.addRule(`
 			.monaco-workbench .part.editor > .content .editor-group-container.active > .title .tabs-container > .tab:not(.selected):hover {
-				background-color: ${tabHoverBackground} !important;
+				background-color: ${String(tabHoverBackground)} !important;
 			}
 		`);
   }
@@ -4542,7 +4542,7 @@ registerThemingParticipant((theme, collector) => {
   if (tabUnfocusedHoverBackground) {
     collector.addRule(`
 			.monaco-workbench .part.editor > .content .editor-group-container > .title .tabs-container > .tab:not(.selected):hover  {
-				background-color: ${tabUnfocusedHoverBackground} !important;
+				background-color: ${String(tabUnfocusedHoverBackground)} !important;
 			}
 		`);
   }
@@ -4552,7 +4552,7 @@ registerThemingParticipant((theme, collector) => {
   if (tabHoverForeground) {
     collector.addRule(`
 			.monaco-workbench .part.editor > .content .editor-group-container.active > .title .tabs-container > .tab:not(.selected):hover  {
-				color: ${tabHoverForeground} !important;
+				color: ${String(tabHoverForeground)} !important;
 			}
 		`);
   }
@@ -4563,7 +4563,7 @@ registerThemingParticipant((theme, collector) => {
   if (tabUnfocusedHoverForeground) {
     collector.addRule(`
 			.monaco-workbench .part.editor > .content .editor-group-container > .title .tabs-container > .tab:not(.selected):hover  {
-				color: ${tabUnfocusedHoverForeground} !important;
+				color: ${String(tabUnfocusedHoverForeground)} !important;
 			}
 		`);
   }
@@ -4585,7 +4585,7 @@ registerThemingParticipant((theme, collector) => {
 				z-index: 10;
 				bottom: 0;
 				height: 1px;
-				background-color: ${tabHoverBorder};
+				background-color: ${String(tabHoverBorder)};
 			}
 		`);
   }
@@ -4602,7 +4602,7 @@ registerThemingParticipant((theme, collector) => {
 				z-index: 10;
 				bottom: 0;
 				height: 1px;
-				background-color: ${tabUnfocusedHoverBorder};
+				background-color: ${String(tabUnfocusedHoverBorder)};
 			}
 		`);
   }
@@ -4654,12 +4654,12 @@ registerThemingParticipant((theme, collector) => {
     ) => `
 			.monaco-workbench .part.editor > .content:not(.dragged-over) .editor-group-container${hasFocus ? ".active" : ""} > .title .tabs-container > .tab.sizing-shrink:not(.dragged):not(.sticky-compact):hover > .tab-label > .monaco-icon-label-container::after,
 			.monaco-workbench .part.editor > .content:not(.dragged-over) .editor-group-container${hasFocus ? ".active" : ""} > .title .tabs-container > .tab.sizing-fixed:not(.dragged):not(.sticky-compact):hover > .tab-label > .monaco-icon-label-container::after {
-				background: linear-gradient(to left, ${color}, transparent) !important;
+				background: linear-gradient(to left, ${String(color)}, transparent) !important;
 			}
 
 			.monaco-workbench .part.editor > .content.dragged-over .editor-group-container${hasFocus ? ".active" : ""} > .title .tabs-container > .tab.sizing-shrink:not(.dragged):not(.sticky-compact):hover > .tab-label > .monaco-icon-label-container::after,
 			.monaco-workbench .part.editor > .content.dragged-over .editor-group-container${hasFocus ? ".active" : ""} > .title .tabs-container > .tab.sizing-fixed:not(.dragged):not(.sticky-compact):hover > .tab-label > .monaco-icon-label-container::after {
-				background: linear-gradient(to left, ${colorDrag}, transparent) !important;
+				background: linear-gradient(to left, ${String(colorDrag)}, transparent) !important;
 			}
 		`;
 
@@ -4705,7 +4705,7 @@ registerThemingParticipant((theme, collector) => {
 				.monaco-workbench .part.editor > .content.dragged-over .editor-group-container:not(.active) > .title .tabs-container > .tab.sizing-shrink.dragged-over:not(.dragged):not(.sticky-compact) > .tab-label > .monaco-icon-label-container::after,
 				.monaco-workbench .part.editor > .content.dragged-over .editor-group-container.active > .title .tabs-container > .tab.sizing-fixed.dragged-over:not(.active):not(.dragged):not(.sticky-compact) > .tab-label > .monaco-icon-label-container::after,
 				.monaco-workbench .part.editor > .content.dragged-over .editor-group-container:not(.active) > .title .tabs-container > .tab.sizing-fixed.dragged-over:not(.dragged):not(.sticky-compact) > .tab-label > .monaco-icon-label-container::after {
-					background: linear-gradient(to left, ${adjustedColorDrag}, transparent) !important;
+					background: linear-gradient(to left, ${String(adjustedColorDrag)}, transparent) !important;
 				}
 		`);
     }
@@ -4718,12 +4718,12 @@ registerThemingParticipant((theme, collector) => {
     ) => `
 				.monaco-workbench .part.editor > .content:not(.dragged-over) .editor-group-container${focused ? ".active" : ":not(.active)"} > .title .tabs-container > .tab.sizing-shrink${active ? ".active" : ""}:not(.dragged):not(.sticky-compact) > .tab-label > .monaco-icon-label-container::after,
 				.monaco-workbench .part.editor > .content:not(.dragged-over) .editor-group-container${focused ? ".active" : ":not(.active)"} > .title .tabs-container > .tab.sizing-fixed${active ? ".active" : ""}:not(.dragged):not(.sticky-compact) > .tab-label > .monaco-icon-label-container::after {
-					background: linear-gradient(to left, ${color}, transparent);
+					background: linear-gradient(to left, ${String(color)}, transparent);
 				}
 
 				.monaco-workbench .part.editor > .content.dragged-over .editor-group-container${focused ? ".active" : ":not(.active)"} > .title .tabs-container > .tab.sizing-shrink${active ? ".active" : ""}:not(.dragged):not(.sticky-compact) > .tab-label > .monaco-icon-label-container::after,
 				.monaco-workbench .part.editor > .content.dragged-over .editor-group-container${focused ? ".active" : ":not(.active)"} > .title .tabs-container > .tab.sizing-fixed${active ? ".active" : ""}:not(.dragged):not(.sticky-compact) > .tab-label > .monaco-icon-label-container::after {
-					background: linear-gradient(to left, ${colorDrag}, transparent);
+					background: linear-gradient(to left, ${String(colorDrag)}, transparent);
 				}
 		`;
 

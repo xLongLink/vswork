@@ -176,7 +176,7 @@ class OutlineItem extends BreadcrumbsItem {
       return;
     }
 
-    const template = renderer.renderTemplate(container);
+    const template: unknown = renderer.renderTemplate(container);
     renderer.renderElement(
       {
         element,
@@ -194,7 +194,13 @@ class OutlineItem extends BreadcrumbsItem {
       undefined,
     );
 
-    if (!this.options.showSymbolIcons) {
+    if (
+      !this.options.showSymbolIcons &&
+      template &&
+      typeof template === "object" &&
+      "iconClass" in template &&
+      dom.isHTMLElement(template.iconClass)
+    ) {
       dom.hide(template.iconClass);
     }
 
@@ -530,11 +536,19 @@ export class BreadcrumbsControl {
       separatorIcon,
       styles,
     );
-    this._widget.onDidSelectItem(this._onSelectEvent, this, this._disposables);
-    this._widget.onDidFocusItem(this._onFocusEvent, this, this._disposables);
+    this._widget.onDidSelectItem(
+      this._onSelectEvent.bind(this),
+      undefined,
+      this._disposables,
+    );
+    this._widget.onDidFocusItem(
+      this._onFocusEvent.bind(this),
+      undefined,
+      this._disposables,
+    );
     this._widget.onDidChangeFocus(
-      this._updateCkBreadcrumbsActive,
-      this,
+      this._updateCkBreadcrumbsActive.bind(this),
+      undefined,
       this._disposables,
     );
 
@@ -1576,7 +1590,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
       return;
     }
 
-    const element = <IFileStat | unknown>tree.getFocus()[0];
+    const element: unknown = tree.getFocus()[0];
 
     if (URI.isUri((<IFileStat>element)?.resource)) {
       // IFileStat: open file in editor
@@ -1590,7 +1604,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     }
 
     // IOutline: check if this the outline and iff so reveal element
-    const input = tree.getInput();
+    const input: unknown = tree.getInput();
     if (input && typeof (<IOutline<unknown>>input).outlineKind === "string") {
       return (<IOutline<unknown>>input).reveal(
         element,

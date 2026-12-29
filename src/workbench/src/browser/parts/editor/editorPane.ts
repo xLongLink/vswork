@@ -182,7 +182,7 @@ export abstract class EditorPane<MementoType extends object = object>
    * The provided cancellation token should be used to test if the operation
    * was cancelled.
    */
-  async setInput(
+  setInput(
     input: EditorInput,
     options: IEditorOptions | undefined,
     _context: IEditorOpenContext,
@@ -190,6 +190,7 @@ export abstract class EditorPane<MementoType extends object = object>
   ): Promise<void> {
     this._input = input;
     this._options = options;
+    return Promise.resolve();
   }
 
   /**

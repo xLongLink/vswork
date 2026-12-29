@@ -148,16 +148,19 @@ export abstract class BaseWindow extends Disposable {
   //#region focus handling in multi-window applications
 
   protected enableWindowFocusOnElementFocus(targetWindow: CodeWindow): void {
-    const originalFocus = targetWindow.HTMLElement.prototype.focus;
+    const prototype: {
+      focus: (this: HTMLElement, options?: FocusOptions) => void;
+    } = targetWindow.HTMLElement.prototype;
+    const originalFocus = prototype.focus;
 
-    const that = this;
+    const onElementFocus = this.onElementFocus.bind(this);
     targetWindow.HTMLElement.prototype.focus = function (
       this: HTMLElement,
       options?: FocusOptions,
     ): void {
       // Ensure the window the element belongs to is focused
       // in scenarios where auxiliary windows are present
-      that.onElementFocus(getWindow(this));
+      onElementFocus(getWindow(this));
 
       // Pass to original focus() method
       originalFocus.apply(this, [options]);
@@ -205,18 +208,25 @@ export abstract class BaseWindow extends Disposable {
     // to throttle timeouts in minimized windows, so with this we can ensure the
     // timeout is scheduled without being throttled (unless all windows are minimized).
 
-    const originalSetTimeout = targetWindow.setTimeout;
+    const timers: {
+      setTimeout: (
+        this: Window,
+        ...args: Parameters<Window["setTimeout"]>
+      ) => number;
+      clearTimeout: (this: Window, handle?: number) => void;
+    } = targetWindow;
+    const originalSetTimeout = timers.setTimeout;
     Object.defineProperty(targetWindow, "vscodeOriginalSetTimeout", {
       get: () => originalSetTimeout,
     });
 
-    const originalClearTimeout = targetWindow.clearTimeout;
+    const originalClearTimeout = timers.clearTimeout;
     Object.defineProperty(targetWindow, "vscodeOriginalClearTimeout", {
       get: () => originalClearTimeout,
     });
 
     targetWindow.setTimeout = function (
-      this: unknown,
+      this: Window,
       handler: TimerHandler,
       timeout = 0,
       ...args: unknown[]
@@ -283,7 +293,7 @@ export abstract class BaseWindow extends Disposable {
     };
 
     targetWindow.clearTimeout = function (
-      this: unknown,
+      this: Window,
       timeoutHandle: number | undefined,
     ): void {
       const timeoutDisposables =

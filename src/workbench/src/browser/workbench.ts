@@ -62,7 +62,10 @@ import { NotificationsStatus } from "./parts/notifications/notificationsStatus.j
 import { registerNotificationCommands } from "./parts/notifications/notificationsCommands.js";
 import { NotificationsToasts } from "./parts/notifications/notificationsToasts.js";
 import { setARIAContainer } from "@vswork/core/browser/ui/aria/aria.js";
-import { FontMeasurements } from "@vswork/editor/browser/config/fontMeasurements.js";
+import {
+  FontMeasurements,
+  ISerializedFontInfo,
+} from "@vswork/editor/browser/config/fontMeasurements.js";
 import { createBareFontInfoFromRawSettings } from "@vswork/editor/common/config/fontInfoFromSettings.js";
 import {
   createUnexpectedErrorHandler,
@@ -390,19 +393,16 @@ export class Workbench extends Layout {
     storageService: IStorageService,
     configurationService: IConfigurationService,
   ): void {
-    const storedFontInfoRaw = storageService.get(
-      "editorFontInfo",
-      StorageScope.APPLICATION,
-    );
-    if (storedFontInfoRaw) {
-      try {
-        const storedFontInfo = JSON.parse(storedFontInfoRaw);
-        if (Array.isArray(storedFontInfo)) {
-          FontMeasurements.restoreFontInfo(mainWindow, storedFontInfo);
-        }
-      } catch {
-        /* ignore */
+    try {
+      const storedFontInfo = storageService.getObject<ISerializedFontInfo[]>(
+        "editorFontInfo",
+        StorageScope.APPLICATION,
+      );
+      if (Array.isArray(storedFontInfo)) {
+        FontMeasurements.restoreFontInfo(mainWindow, storedFontInfo);
       }
+    } catch {
+      /* ignore invalid font measurements */
     }
 
     FontMeasurements.readFontInfo(

@@ -238,7 +238,8 @@ export class BrowserTitleService
 
   private registerActions(): void {
     // Focus action
-    const that = this;
+    const focusTitleBar = () =>
+      this.getPartByDocument(getActiveDocument())?.focus();
     this._register(
       registerAction2(
         class FocusTitleBar extends Action2 {
@@ -253,7 +254,7 @@ export class BrowserTitleService
           }
 
           run(): void {
-            that.getPartByDocument(getActiveDocument())?.focus();
+            focusTitleBar();
           }
         },
       ),

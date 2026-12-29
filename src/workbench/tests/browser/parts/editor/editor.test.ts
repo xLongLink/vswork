@@ -461,8 +461,8 @@ suite("Workbench editor utils", () => {
     assert.strictEqual(
       EditorResourceAccessor.getCanonicalUri(untitled, {
         supportSideBySide: SideBySideEditor.BOTH,
-      })?.toString(),
-      untitled.resource.toString(),
+      }),
+      untitled.resource,
     );
     assert.strictEqual(
       EditorResourceAccessor.getCanonicalUri(untitled, {
@@ -507,8 +507,8 @@ suite("Workbench editor utils", () => {
     assert.strictEqual(
       EditorResourceAccessor.getOriginalUri(untitled, {
         supportSideBySide: SideBySideEditor.BOTH,
-      })?.toString(),
-      untitled.resource.toString(),
+      }),
+      untitled.resource,
     );
     assert.strictEqual(
       EditorResourceAccessor.getOriginalUri(untitled, {
@@ -557,8 +557,8 @@ suite("Workbench editor utils", () => {
     assert.strictEqual(
       EditorResourceAccessor.getCanonicalUri(file, {
         supportSideBySide: SideBySideEditor.BOTH,
-      })?.toString(),
-      file.resource.toString(),
+      }),
+      file.resource,
     );
     assert.strictEqual(
       EditorResourceAccessor.getCanonicalUri(file, {
@@ -603,8 +603,8 @@ suite("Workbench editor utils", () => {
     assert.strictEqual(
       EditorResourceAccessor.getOriginalUri(file, {
         supportSideBySide: SideBySideEditor.BOTH,
-      })?.toString(),
-      file.resource.toString(),
+      }),
+      file.resource,
     );
     assert.strictEqual(
       EditorResourceAccessor.getOriginalUri(file, {
@@ -921,8 +921,8 @@ suite("Workbench editor utils", () => {
     assert.strictEqual(
       EditorResourceAccessor.getCanonicalUri(untitled, {
         supportSideBySide: SideBySideEditor.BOTH,
-      })?.toString(),
-      untitled.resource?.toString(),
+      }),
+      untitled.resource,
     );
     assert.strictEqual(
       EditorResourceAccessor.getCanonicalUri(untitled, {
@@ -967,8 +967,8 @@ suite("Workbench editor utils", () => {
     assert.strictEqual(
       EditorResourceAccessor.getOriginalUri(untitled, {
         supportSideBySide: SideBySideEditor.BOTH,
-      })?.toString(),
-      untitled.resource?.toString(),
+      }),
+      untitled.resource,
     );
     assert.strictEqual(
       EditorResourceAccessor.getOriginalUri(untitled, {
@@ -1017,8 +1017,8 @@ suite("Workbench editor utils", () => {
     assert.strictEqual(
       EditorResourceAccessor.getCanonicalUri(file, {
         supportSideBySide: SideBySideEditor.BOTH,
-      })?.toString(),
-      file.resource.toString(),
+      }),
+      file.resource,
     );
     assert.strictEqual(
       EditorResourceAccessor.getCanonicalUri(file, {
@@ -1063,8 +1063,8 @@ suite("Workbench editor utils", () => {
     assert.strictEqual(
       EditorResourceAccessor.getOriginalUri(file, {
         supportSideBySide: SideBySideEditor.BOTH,
-      })?.toString(),
-      file.resource.toString(),
+      }),
+      file.resource,
     );
     assert.strictEqual(
       EditorResourceAccessor.getOriginalUri(file, {

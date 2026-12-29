@@ -9,7 +9,7 @@ import {
   addDisposableListener,
   EventType,
 } from "@vswork/core/browser/dom.js";
-import { raceTimeout } from "@vswork/core/common/async.js";
+import { asPromise, raceTimeout } from "@vswork/core/common/async.js";
 import {
   DisposableStore,
   IDisposable,
@@ -96,7 +96,7 @@ export function createChatImageHoverContent(
       disposables.add(
         registerOpenEditorListeners(
           imageContainer,
-          handleAsync(async () => clickHandler()),
+          handleAsync(() => asPromise(() => clickHandler())),
         ),
       );
     }

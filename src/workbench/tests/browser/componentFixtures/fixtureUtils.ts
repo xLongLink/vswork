@@ -21,6 +21,7 @@ import {
   toDisposable,
 } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
+import { isFunction } from "@vswork/core/common/types.js";
 import { $, ModifierKeyEmitter } from "@vswork/core/browser/dom.js";
 import {
   getBaseLayerHoverDelegate,
@@ -288,7 +289,9 @@ sourceMapSupport.install({
       if (xhr.status === 200) {
         return { url: null as never, map: xhr.responseText };
       }
-    } catch {}
+    } catch {
+      return null;
+    }
     return null;
   },
 });
@@ -297,13 +300,13 @@ sourceMapSupport.install({
 // with the native generator, so that a fixture's seeded Math.random (pushRandomOverwrite) yields
 // the same values whether or not an earlier fixture on the page has already parsed the map.
 const nativeRandom = Math.random;
-const sourceMappedPrepareStackTrace = Error.prepareStackTrace;
+const sourceMappedPrepareStackTrace = Error.prepareStackTrace?.bind(Error);
 if (sourceMappedPrepareStackTrace) {
   Error.prepareStackTrace = (error, stackTraces) => {
     const random = Math.random;
     Math.random = nativeRandom;
     try {
-      return sourceMappedPrepareStackTrace(error, stackTraces);
+      return sourceMappedPrepareStackTrace(error, stackTraces) as unknown;
     } finally {
       Math.random = random;
     }
@@ -1017,7 +1020,7 @@ function getPlatformClass(): string {
 
 export interface ServiceRegistration {
   define<T>(id: ServiceIdentifier<T>, ctor: new (...args: never[]) => T): void;
-  defineInstance<T>(id: ServiceIdentifier<T>, instance: T): void;
+  defineInstance<T>(this: void, id: ServiceIdentifier<T>, instance: T): void;
   /** Like defineInstance but accepts a partial mock - provides type checking on provided properties */
   definePartialInstance<T>(
     id: ServiceIdentifier<T>,
@@ -1119,7 +1122,7 @@ export function createEditorServices(
 
   const define = <T>(
     id: ServiceIdentifier<T>,
-    ctor: new (...args: any[]) => T,
+    ctor: new (...args: never[]) => T,
   ) => {
     if (!services.has(id)) {
       services.set(id, new SyncDescriptor(ctor));
@@ -1364,8 +1367,10 @@ export function createEditorServices(
 
   // Allow additional services to override defaults
   options?.additionalServices?.({
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    define: <T>(id: ServiceIdentifier<T>, ctor: new (...args: any[]) => T) => {
+    define: <T>(
+      id: ServiceIdentifier<T>,
+      ctor: new (...args: never[]) => T,
+    ) => {
       services.set(id, new SyncDescriptor(ctor));
       serviceIdentifiers.push(id);
     },
@@ -1394,7 +1399,7 @@ export function createEditorServices(
             const layout = instantiationService.get(IWorkbenchLayoutService);
             return property === "sidePane"
               ? layout
-              : Reflect.get(layout, property);
+              : (Reflect.get(layout, property) as unknown);
           },
         },
       ) as ISessionsHostLayoutService,
@@ -1417,8 +1422,13 @@ export function createEditorServices(
   disposables.add(
     toDisposable(() => {
       for (const id of serviceIdentifiers) {
-        const instanceOrDescriptor = services.get(id);
-        if (typeof instanceOrDescriptor?.dispose === "function") {
+        const instanceOrDescriptor: unknown = services.get(id);
+        if (
+          instanceOrDescriptor &&
+          typeof instanceOrDescriptor === "object" &&
+          "dispose" in instanceOrDescriptor &&
+          isFunction(instanceOrDescriptor.dispose)
+        ) {
           instanceOrDescriptor.dispose();
         }
       }
@@ -1713,7 +1723,7 @@ export interface ComponentFixtureContext {
   /** Fires after the shared Enable Animations control changes the fixture container state. */
   readonly onDidChangeEnableAnimations: Event<boolean>;
   /** Applies initial focus only while deterministic fixture focus is enabled. */
-  focus(target: { focus(): void }): void;
+  focus: (target: { focus(): void }) => void;
 }
 
 export interface ComponentFixtureOptions {

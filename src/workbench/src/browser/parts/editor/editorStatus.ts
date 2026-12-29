@@ -12,10 +12,7 @@ import {
 } from "@vswork/core/browser/dom.js";
 import { format, compare, splitLines } from "@vswork/core/common/strings.js";
 import { extname, basename, isEqual } from "@vswork/core/common/resources.js";
-import {
-  areFunctions,
-  assertReturnsDefined,
-} from "@vswork/core/common/types.js";
+import { assertReturnsDefined } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IAction, toAction } from "@vswork/core/common/actions.js";
 import { Language } from "@vswork/core/common/platform.js";
@@ -186,7 +183,10 @@ function toEditorWithEncodingSupport(
 
   // File or Resource Editor
   const encodingSupport = input as IFileEditorInput;
-  if (areFunctions(encodingSupport.setEncoding, encodingSupport.getEncoding)) {
+  if (
+    typeof encodingSupport.setEncoding === "function" &&
+    typeof encodingSupport.getEncoding === "function"
+  ) {
     return encodingSupport;
   }
 
@@ -1201,7 +1201,7 @@ class EditorStatus extends Disposable {
   }
 
   private onSelectionChange(editorWidget: ICodeEditor | undefined): void {
-    const info: IEditorSelectionStatus = Object.create(null);
+    const info: IEditorSelectionStatus = {};
 
     // We only support text based editors
     if (editorWidget) {
@@ -1527,7 +1527,7 @@ class ShowCurrentMarkerInStatusbarContribution extends Disposable {
     this.updateStatus();
   }
 
-  private compareMarker(a: IMarker, b: IMarker): number {
+  private compareMarker(this: void, a: IMarker, b: IMarker): number {
     let res = compare(a.resource.toString(), b.resource.toString());
     if (res === 0) {
       res = MarkerSeverity.compare(a.severity, b.severity);
@@ -1908,9 +1908,9 @@ export class ChangeLanguageAction extends Action2 {
           ),
         });
         if (language) {
-          const fileAssociationsConfig = configurationService.inspect<{}>(
-            FILES_ASSOCIATIONS_CONFIG,
-          );
+          const fileAssociationsConfig = configurationService.inspect<
+            Record<string, string>
+          >(FILES_ASSOCIATIONS_CONFIG);
 
           let associationKey: string;
           if (extension && base[0] !== ".") {
@@ -1921,21 +1921,17 @@ export class ChangeLanguageAction extends Action2 {
 
           // If the association is already being made in the workspace, make sure to target workspace settings
           let target = ConfigurationTarget.USER;
-          if (
-            fileAssociationsConfig.workspaceValue?.[
-              associationKey as keyof typeof fileAssociationsConfig.workspaceValue
-            ]
-          ) {
+          if (fileAssociationsConfig.workspaceValue?.[associationKey]) {
             target = ConfigurationTarget.WORKSPACE;
           }
 
           // Make sure to write into the value of the target and not the merged value from USER and WORKSPACE config
-          const currentAssociations =
+          const currentAssociations: Record<string, string | undefined> =
             deepClone(
               target === ConfigurationTarget.WORKSPACE
                 ? fileAssociationsConfig.workspaceValue
                 : fileAssociationsConfig.userValue,
-            ) || Object.create(null);
+            ) || (Object.create(null) as Record<string, string>);
           currentAssociations[associationKey] = language.id;
 
           configurationService

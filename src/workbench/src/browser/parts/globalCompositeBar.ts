@@ -3,7 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
+import { asPromise } from "@vswork/core/common/async.js";
+import {
+  toError,
+  handleAsync,
+  onUnexpectedError,
+} from "@vswork/core/common/errors.js";
 import "./media/globalCompositeBar.css";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -345,14 +350,16 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
       addDisposableListener(
         this.container,
         EventType.MOUSE_DOWN,
-        handleAsync(async (e: MouseEvent) => {
-          EventHelper.stop(e, true);
-          const isLeftClick = e?.button !== 2;
-          // Left-click run
-          if (isLeftClick) {
-            this.run()?.catch(onUnexpectedError);
-          }
-        }),
+        handleAsync((e: MouseEvent) =>
+          asPromise(() => {
+            EventHelper.stop(e, true);
+            const isLeftClick = e?.button !== 2;
+            // Left-click run
+            if (isLeftClick) {
+              this.run()?.catch(onUnexpectedError);
+            }
+          }),
+        ),
       ),
     );
 
@@ -407,10 +414,12 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
     );
   }
 
-  protected async resolveContextMenuActions(
+  protected resolveContextMenuActions(
     _disposables: DisposableStore,
   ): Promise<IAction[]> {
-    return this.contextMenuActionsProvider();
+    return asPromise(() => {
+      return this.contextMenuActionsProvider();
+    });
   }
 
   private async run(): Promise<void> {
@@ -437,12 +446,14 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
     });
   }
 
-  protected async resolveMainMenuActions(
+  protected resolveMainMenuActions(
     menu: IMenu,
     _disposable: DisposableStore,
   ): Promise<IAction[]> {
-    return getActionBarActions(menu.getActions({ renderShortTitle: true }))
-      .secondary;
+    return asPromise(() => {
+      return getActionBarActions(menu.getActions({ renderShortTitle: true }))
+        .secondary;
+    });
   }
 }
 
@@ -556,7 +567,7 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
           try {
             await this.addOrUpdateAccount(e.providerId, changed.account);
           } catch (e) {
-            this.logService.error(e);
+            this.logService.error(toError(e));
           }
         }
         this.updateAvatar();
@@ -612,7 +623,7 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
     // Log any errors that occurred while initializing. We try to be best effort here to show the most amount of accounts
     for (const result of results) {
       if (result.status === "rejected") {
-        this.logService.error(result.reason);
+        this.logService.error(toError(result.reason));
       }
     }
 
@@ -744,7 +755,7 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
             try {
               await this.addAccountsFromProvider(providerId);
             } catch (e) {
-              this.logService.error(e);
+              this.logService.error(toError(e));
             }
           }
           continue;
@@ -848,7 +859,7 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
             try {
               await this.addAccountsFromProvider(providerId);
             } catch (e) {
-              this.logService.error(e);
+              this.logService.error(toError(e));
             }
           }
           menus.push(manageDynamicAuthProvidersAction);
@@ -1003,11 +1014,11 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
         try {
           await this.addOrUpdateAccount(providerId, session.account);
         } catch (e) {
-          this.logService.error(e);
+          this.logService.error(toError(e));
         }
       }
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(toError(e));
       this.problematicProviders.add(providerId);
     }
   }

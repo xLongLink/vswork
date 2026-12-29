@@ -11,7 +11,7 @@ import {
   PaneCompositeRegistry,
   PaneComposite,
 } from "../../src/browser/panecomposite.js";
-import { isFunction } from "@vswork/core/common/types.js";
+
 import { IBoundarySashes } from "@vswork/core/browser/ui/sash/sash.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 
@@ -21,7 +21,7 @@ suite("Viewlets", () => {
       super("id", null!, null!, null!, null!, null!, null!, null!);
     }
 
-    override layout(_dimension: any): void {
+    override layout(_dimension: unknown): void {
       throw new Error("Method not implemented.");
     }
 
@@ -66,22 +66,16 @@ suite("Viewlets", () => {
 
   test("Viewlet extension point and registration", function () {
     assert(
-      isFunction(
-        Registry.as<PaneCompositeRegistry>(Extensions.Viewlets)
-          .registerPaneComposite,
-      ),
+      typeof Registry.as<PaneCompositeRegistry>(Extensions.Viewlets)
+        .registerPaneComposite === "function",
     );
     assert(
-      isFunction(
-        Registry.as<PaneCompositeRegistry>(Extensions.Viewlets)
-          .getPaneComposite,
-      ),
+      typeof Registry.as<PaneCompositeRegistry>(Extensions.Viewlets)
+        .getPaneComposite === "function",
     );
     assert(
-      isFunction(
-        Registry.as<PaneCompositeRegistry>(Extensions.Viewlets)
-          .getPaneComposites,
-      ),
+      typeof Registry.as<PaneCompositeRegistry>(Extensions.Viewlets)
+        .getPaneComposites === "function",
     );
 
     const oldCount = Registry.as<PaneCompositeRegistry>(

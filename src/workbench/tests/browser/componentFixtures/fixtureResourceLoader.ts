@@ -22,7 +22,7 @@ export function readFixtureTextResource(resource: URI): Promise<string> {
 
 export function readFixtureBinaryResource(resource: URI): Promise<ArrayBuffer> {
   return requestFixtureResource(resource, "arraybuffer").then(
-    (request) => request.response,
+    (request) => request.response as ArrayBuffer,
   );
 }
 

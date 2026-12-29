@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/paneCompositePart.css";
 import { localize } from "@vswork/core/nls.js";
@@ -230,7 +231,7 @@ export class CompositeBarActionViewItem extends BaseActionViewItem {
     this.options = options;
 
     this._register(
-      this.themeService.onDidColorThemeChange(this.onThemeChange, this),
+      this.themeService.onDidColorThemeChange(this.onThemeChange.bind(this)),
     );
     this._register(
       action.onDidChangeCompositeBarActionItem(() => this.update()),
@@ -606,8 +607,10 @@ export class CompositeOverflowActivityAction extends CompositeBarAction {
     });
   }
 
-  override async run(): Promise<void> {
-    this.showMenu();
+  override run(): Promise<void> {
+    return asPromise(() => {
+      this.showMenu();
+    });
   }
 }
 
@@ -997,14 +1000,16 @@ export class ToggleCompositePinnedAction extends Action {
       !!this.activity && this.compositeBar.isPinned(this.activity.id);
   }
 
-  override async run(context: string): Promise<void> {
-    const id = this.activity ? this.activity.id : context;
+  override run(context: string): Promise<void> {
+    return asPromise(() => {
+      const id = this.activity ? this.activity.id : context;
 
-    if (this.compositeBar.isPinned(id)) {
-      this.compositeBar.unpin(id);
-    } else {
-      Promise.resolve(this.compositeBar.pin(id)).catch(onUnexpectedError);
-    }
+      if (this.compositeBar.isPinned(id)) {
+        this.compositeBar.unpin(id);
+      } else {
+        Promise.resolve(this.compositeBar.pin(id)).catch(onUnexpectedError);
+      }
+    });
   }
 }
 
@@ -1023,11 +1028,13 @@ export class ToggleCompositeBadgeAction extends Action {
     this.checked = false;
   }
 
-  override async run(context: string): Promise<void> {
-    const id = this.compositeBarActionItem
-      ? this.compositeBarActionItem.id
-      : context;
-    this.compositeBar.toggleBadgeEnablement(id);
+  override run(context: string): Promise<void> {
+    return asPromise(() => {
+      const id = this.compositeBarActionItem
+        ? this.compositeBarActionItem.id
+        : context;
+      this.compositeBar.toggleBadgeEnablement(id);
+    });
   }
 }
 

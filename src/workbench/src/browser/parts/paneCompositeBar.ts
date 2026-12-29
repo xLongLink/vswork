@@ -161,9 +161,9 @@ export function getPinnedViewContainers(
   storageService: IStorageService,
   key: string,
 ): IPinnedViewContainerState[] {
-  const pinnedViewContainers: IPinnedViewContainer[] = JSON.parse(
+  const pinnedViewContainers = JSON.parse(
     getStoredPinnedViewContainersValue(storageService, key),
-  );
+  ) as IPinnedViewContainer[];
   return pinnedViewContainers.map(({ id, pinned, order }) =>
     order === undefined ? { id, pinned } : { id, pinned, order },
   );
@@ -203,9 +203,9 @@ export function setWindowPinnedViewContainers(
   }
 
   // Keeps what the stored value knows about the visibility of the view containers, as the bars do when they store it
-  const stored: IPinnedViewContainer[] = JSON.parse(
+  const stored = JSON.parse(
     getStoredPinnedViewContainersValue(storageService, key),
-  );
+  ) as IPinnedViewContainer[];
   const value: IPinnedViewContainer[] = pinnedViewContainers.map(
     ({ id, pinned, order }) => ({
       id,
@@ -1234,7 +1234,7 @@ export class PaneCompositeBar extends Disposable {
   }
 
   private getPinnedViewContainers(): IPinnedViewContainer[] {
-    return JSON.parse(this.pinnedViewContainersValue);
+    return JSON.parse(this.pinnedViewContainersValue) as IPinnedViewContainer[];
   }
 
   private setPinnedViewContainers(
@@ -1292,7 +1292,9 @@ export class PaneCompositeBar extends Disposable {
   }
 
   private getPlaceholderViewContainers(): IPlaceholderViewContainer[] {
-    return JSON.parse(this.placeholderViewContainersValue);
+    return JSON.parse(
+      this.placeholderViewContainersValue,
+    ) as IPlaceholderViewContainer[];
   }
 
   private setPlaceholderViewContainers(
@@ -1342,7 +1344,9 @@ export class PaneCompositeBar extends Disposable {
   }
 
   private getViewContainersWorkspaceState(): IViewContainerWorkspaceState[] {
-    return JSON.parse(this.viewContainersWorkspaceStateValue);
+    return JSON.parse(
+      this.viewContainersWorkspaceStateValue,
+    ) as IViewContainerWorkspaceState[];
   }
 
   private setViewContainersWorkspaceState(

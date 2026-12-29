@@ -475,7 +475,7 @@ export class SideBySideEditor
       ? options?.viewState
       : this.loadEditorViewState(input, context);
 
-    let primaryOptions: IEditorOptions = Object.create(null);
+    let primaryOptions: IEditorOptions = {};
     let secondaryOptions: IEditorOptions | undefined = undefined;
 
     // Depending on the optional `target` property, we apply

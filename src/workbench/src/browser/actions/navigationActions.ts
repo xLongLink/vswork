@@ -140,7 +140,7 @@ abstract class BaseNavigationAction extends Action2 {
     }
 
     if (isAuxiliaryBarFocus) {
-      neighborPart = neighborPart = layoutService.getVisibleNeighborPart(
+      neighborPart = layoutService.getVisibleNeighborPart(
         Parts.AUXILIARYBAR_PART,
         this.direction,
       );

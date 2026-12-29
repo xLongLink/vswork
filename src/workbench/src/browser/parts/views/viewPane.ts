@@ -280,13 +280,17 @@ class ViewWelcomeController {
     );
 
     this.contextKeyService.onDidChangeContext(
-      this.onDidChangeContext,
-      this,
+      this.onDidChangeContext.bind(this),
+      undefined,
       this.enabledDisposables,
     );
     Event.chain(viewsRegistry.onDidChangeViewWelcomeContent, ($) =>
       $.filter((id) => id === this.delegate.id),
-    )(this.onDidChangeViewWelcomeContent, this, this.enabledDisposables);
+    )(
+      this.onDidChangeViewWelcomeContent.bind(this),
+      undefined,
+      this.enabledDisposables,
+    );
     this.onDidChangeViewWelcomeContent();
   }
 
@@ -754,9 +758,7 @@ export abstract class ViewPane extends Pane implements IView {
       this._register(
         this.viewDescriptorService
           .getViewContainerModel(viewContainerModel)
-          .onDidChangeContainerInfo(({ title }) =>
-            this.updateTitle(this.title),
-          ),
+          .onDidChangeContainerInfo(() => this.updateTitle(this.title)),
       );
     } else {
       console.error(`View container model not found for view ${this.id}`);
@@ -767,7 +769,7 @@ export abstract class ViewPane extends Pane implements IView {
       (e) => e.affectsConfiguration(ViewPane.AlwaysShowActionsConfig),
     );
     this._register(
-      onDidRelevantConfigurationChange(this.updateActionsVisibility, this),
+      onDidRelevantConfigurationChange(this.updateActionsVisibility.bind(this)),
     );
     this.updateActionsVisibility();
   }
@@ -1028,19 +1030,18 @@ export abstract class ViewPane extends Pane implements IView {
     }
 
     if (this.progressIndicator === undefined) {
-      const that = this;
+      const { id, onDidChangeBodyVisibility } = this;
+      const visible = this.isBodyVisible();
       this.progressIndicator = this._register(
         new ScopedProgressIndicator(
           assertReturnsDefined(this.progressBar),
           this._register(
             new (class extends AbstractProgressScope {
               constructor() {
-                super(that.id, that.isBodyVisible());
+                super(id, visible);
                 this._register(
-                  that.onDidChangeBodyVisibility((isVisible) =>
-                    isVisible
-                      ? this.onScopeOpened(that.id)
-                      : this.onScopeClosed(that.id),
+                  onDidChangeBodyVisibility((isVisible) =>
+                    isVisible ? this.onScopeOpened(id) : this.onScopeClosed(id),
                   ),
                 );
               }
@@ -1113,7 +1114,7 @@ export abstract class ViewPane extends Pane implements IView {
     options?: IDropdownMenuActionViewItemOptions,
   ): IActionViewItem | undefined {
     if (action.id === VIEWPANE_FILTER_ACTION.id) {
-      const that = this;
+      const getFilterWidget = () => this.getFilterWidget();
       return new (class extends BaseActionViewItem {
         constructor() {
           super(null, action);
@@ -1126,7 +1127,7 @@ export abstract class ViewPane extends Pane implements IView {
         }
         override render(container: HTMLElement): void {
           container.classList.add("viewpane-filter-container");
-          const filter = that.getFilterWidget()!;
+          const filter = getFilterWidget()!;
           append(container, filter.element);
           filter.relayout();
         }

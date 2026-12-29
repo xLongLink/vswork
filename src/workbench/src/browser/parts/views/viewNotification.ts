@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import "./media/viewNotification.css";
 import {
   $,
@@ -87,7 +88,9 @@ export class ViewNotification extends Disposable {
             actionHandler: (link) => {
               void openerService
                 .open(link, { allowCommands })
-                .catch((error) => this.notificationService.error(error));
+                .catch((error) =>
+                  this.notificationService.error(toError(error)),
+                );
             },
           },
           messageElement,
@@ -218,7 +221,7 @@ export class ViewNotification extends Disposable {
     try {
       await action.run();
     } catch (error) {
-      this.notificationService.error(error);
+      this.notificationService.error(toError(error));
     }
   }
 

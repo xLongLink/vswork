@@ -160,7 +160,7 @@ export class EditorHeaderControl extends Disposable {
       this.breadcrumbsControl?.isHidden() === false &&
       this.breadcrumbsContainer
     ) {
-      let breadcrumbsWidth = 0;
+      let breadcrumbsWidth: number;
       if (this.headerContainer) {
         breadcrumbsWidth = Math.max(
           0,

@@ -53,29 +53,38 @@ export function isSessionGridState(value: unknown): value is ISessionGridState {
   }
   const ids = new Set<string>();
   const resources = new Set<string | undefined>();
-  for (const session of value.sessions) {
+  const sessions: unknown[] = value.sessions;
+  for (const session of sessions) {
     if (
       !session ||
       typeof session !== "object" ||
+      !("id" in session) ||
+      !("sticky" in session)
+    ) {
+      return false;
+    }
+    const resource = "resource" in session ? session.resource : undefined;
+    const chatResource =
+      "chatResource" in session ? session.chatResource : undefined;
+    if (
       typeof session.id !== "string" ||
       !session.id ||
       typeof session.sticky !== "boolean" ||
-      (session.resource !== undefined &&
-        typeof session.resource !== "string") ||
-      (session.chatResource !== undefined &&
-        (typeof session.chatResource !== "string" || !session.resource)) ||
+      (resource !== undefined && typeof resource !== "string") ||
+      (chatResource !== undefined &&
+        (typeof chatResource !== "string" || !resource)) ||
       ids.has(session.id) ||
-      resources.has(JSON.stringify([session.resource, session.chatResource]))
+      resources.has(JSON.stringify([resource, chatResource]))
     ) {
       return false;
     }
     ids.add(session.id);
-    resources.add(JSON.stringify([session.resource, session.chatResource]));
-    if (session.resource !== undefined) {
+    resources.add(JSON.stringify([resource, chatResource]));
+    if (resource !== undefined) {
       try {
-        URI.parse(session.resource, true);
-        if (session.chatResource !== undefined) {
-          URI.parse(session.chatResource, true);
+        URI.parse(resource, true);
+        if (chatResource !== undefined) {
+          URI.parse(chatResource, true);
         }
       } catch {
         return false;

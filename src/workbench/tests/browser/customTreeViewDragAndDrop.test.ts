@@ -32,7 +32,7 @@ suite("CustomTreeViewDragAndDrop", () => {
     // Synthetic browser DragEvents reset dropEffect to 'none'.
     return new (class extends mock<DragEvent>() {
       override readonly dataTransfer = new (class extends mock<DataTransfer>() {
-        override dropEffect: "copy" = "copy";
+        override dropEffect = "copy" as const;
       })();
     })();
   }
@@ -46,7 +46,7 @@ suite("CustomTreeViewDragAndDrop", () => {
     const operations: Map<
       string,
       Promise<VSDataTransfer | undefined>
-    > = Reflect.get(service, "_dragOperations");
+    > = service["_dragOperations"];
     const transfer = new VSDataTransfer();
     transfer.replace(
       "application/test-transfer",

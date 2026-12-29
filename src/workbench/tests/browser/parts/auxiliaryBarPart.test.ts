@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { mock } from "@vswork/core/tests/common/mock.js";
 import assert from "assert";
 import { $, append, getWindow } from "@vswork/core/browser/dom.js";
 import { ToggleMenuAction } from "@vswork/core/browser/ui/toolbar/toolbar.js";
@@ -43,6 +44,8 @@ import { TestConfigurationService } from "@vswork/platform/tests/configuration/c
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import {
   Extensions as ViewExtensions,
+  IView,
+  IViewPaneContainer,
   IViewContainersRegistry,
   IViewDescriptor,
   IViewDescriptorService,
@@ -470,7 +473,7 @@ suite("Auxiliary Bar - Auto-hide view container bar", () => {
       {
         id,
         title: localize2("test", "test"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IViewPaneContainer>()),
       },
       ViewContainerLocation.AuxiliaryBar,
     );
@@ -478,7 +481,7 @@ suite("Auxiliary Bar - Auto-hide view container bar", () => {
       {
         id: `${id}.view`,
         name: localize2("view", "view"),
-        ctorDescriptor: new SyncDescriptor(<any>{}),
+        ctorDescriptor: new SyncDescriptor(mock<IView>()),
       },
     ];
     viewsRegistry.registerViews(views, container);

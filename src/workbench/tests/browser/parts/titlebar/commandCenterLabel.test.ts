@@ -47,7 +47,11 @@ suite("CommandCenterLabel", () => {
         content:
           string | HTMLElement | (() => string | HTMLElement | undefined),
       ) {
-        hovers.push(String(content));
+        hovers.push(
+          typeof content === "object"
+            ? Object.prototype.toString.call(content)
+            : String(content),
+        );
         hoverContents?.set(
           target,
           typeof content === "function" ? content : () => content,

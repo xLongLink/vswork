@@ -3,7 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { IEditorOptions as ICodeEditorOptions } from "@vswork/editor/common/config/editorOptions.js";
+import {
+  mock,
+  upcastPartial,
+  upcastDeepPartial,
+} from "@vswork/core/tests/common/mock.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IContextMenuDelegate } from "@vswork/core/browser/contextmenu.js";
 import { IDimension } from "@vswork/core/browser/dom.js";
 import { Direction, IViewSize } from "@vswork/core/browser/ui/grid/grid.js";
@@ -170,6 +176,7 @@ import {
   IFileReadStreamOptions,
   IFileService,
   IFileStatWithMetadata,
+  IFilesConfiguration,
   IFileSystemProvider,
   IFileSystemProviderWithFileReadStreamCapability,
   IFileWriteOptions,
@@ -669,7 +676,7 @@ Registry.as<IEditorFactoryRegistry>(
 export class TestTextResourceEditor extends TextResourceEditor {
   protected override createEditorControl(
     parent: HTMLElement,
-    configuration: any,
+    configuration: ICodeEditorOptions,
   ): void {
     this.editorControl = this._register(
       this.instantiationService.createInstance(
@@ -685,7 +692,7 @@ export class TestTextResourceEditor extends TextResourceEditor {
 export class TestTextFileEditor extends TextFileEditor {
   protected override createEditorControl(
     parent: HTMLElement,
-    configuration: any,
+    configuration: ICodeEditorOptions,
   ): void {
     this.editorControl = this._register(
       this.instantiationService.createInstance(
@@ -731,7 +738,7 @@ export class TestTextFileEditor extends TextFileEditor {
 }
 
 export interface ITestInstantiationService extends IInstantiationService {
-  stub<T>(service: ServiceIdentifier<T>, ctor: any): T;
+  stub<T>(service: ServiceIdentifier<T>, stub: unknown): T;
 }
 
 export class TestWorkingCopyService extends WorkingCopyService {
@@ -1359,23 +1366,23 @@ class TestEnvironmentServiceWithArgs extends BrowserWorkbenchEnvironmentService 
 export const TestEnvironmentService = new TestEnvironmentServiceWithArgs(
   "",
   URI.file("tests").with({ scheme: "vscode-tests" }),
-  Object.create(null),
+  {},
   TestProductService,
 );
 
 export class TestProgressService implements IProgressService {
   declare readonly _serviceBrand: undefined;
 
-  withProgress(
+  withProgress<T>(
     options:
       | IProgressOptions
       | IProgressDialogOptions
       | IProgressWindowOptions
       | IProgressNotificationOptions
       | IProgressCompositeOptions,
-    task: (progress: IProgress<IProgressStep>) => Promise<any>,
+    task: (progress: IProgress<IProgressStep>) => Promise<T>,
     _onDidCancel?: (choice?: number) => void,
-  ): Promise<any> {
+  ): Promise<T> {
     return task(Progress.None);
   }
 }
@@ -1444,17 +1451,17 @@ export class TestFileDialogService implements IFileDialogService {
   async preferredHome(_schemeFilter?: string): Promise<URI> {
     return this.pathService.userHome();
   }
-  pickFileFolderAndOpen(_options: IPickAndOpenOptions): Promise<any> {
-    return Promise.resolve(0);
+  pickFileFolderAndOpen(_options: IPickAndOpenOptions): Promise<void> {
+    return Promise.resolve();
   }
-  pickFileAndOpen(_options: IPickAndOpenOptions): Promise<any> {
-    return Promise.resolve(0);
+  pickFileAndOpen(_options: IPickAndOpenOptions): Promise<void> {
+    return Promise.resolve();
   }
-  pickFolderAndOpen(_options: IPickAndOpenOptions): Promise<any> {
-    return Promise.resolve(0);
+  pickFolderAndOpen(_options: IPickAndOpenOptions): Promise<void> {
+    return Promise.resolve();
   }
-  pickWorkspaceAndOpen(_options: IPickAndOpenOptions): Promise<any> {
-    return Promise.resolve(0);
+  pickWorkspaceAndOpen(_options: IPickAndOpenOptions): Promise<void> {
+    return Promise.resolve();
   }
 
   private fileToSave!: URI;
@@ -1672,7 +1679,7 @@ export class TestLayoutService implements IWorkbenchLayoutService {
   focus() {}
 }
 
-const activeViewlet: PaneComposite = {} as any;
+const activeViewlet = new (mock<PaneComposite & PaneCompositeDescriptor>())();
 
 export class TestPaneCompositeService
   extends Disposable
@@ -1894,7 +1901,7 @@ export class TestPanelPart implements IPaneCompositePart {
   openPaneComposite(_id?: string, _focus?: boolean): Promise<undefined> {
     return Promise.resolve(undefined);
   }
-  getPaneComposite(_id: string): any {
+  getPaneComposite(_id: string): PaneCompositeDescriptor {
     return activeViewlet;
   }
   getPaneComposites() {
@@ -2160,7 +2167,7 @@ export class TestEditorGroupsService implements IEditorGroupsService {
 
   readonly mainPart = this;
   readonly activeModalEditorPart: IModalEditorPart | undefined = undefined;
-  registerEditorPart(_part: any): IDisposable {
+  registerEditorPart(_part: IEditorPart): IDisposable {
     return Disposable.None;
   }
   createAuxiliaryEditorPart(): Promise<IAuxiliaryEditorPart> {
@@ -2301,8 +2308,14 @@ export class TestEditorGroupView implements IEditorGroupView {
   ): Promise<boolean> {
     return Promise.resolve(true);
   }
-  closeAllEditors(_options?: ICloseAllEditorsOptions): any {
-    return true;
+  closeAllEditors(
+    options: ICloseAllEditorsOptions & { excludeConfirming: true },
+  ): boolean;
+  closeAllEditors(options?: ICloseAllEditorsOptions): Promise<boolean>;
+  closeAllEditors(
+    options?: ICloseAllEditorsOptions,
+  ): boolean | Promise<boolean> {
+    return options?.excludeConfirming ? true : Promise.resolve(true);
   }
   async replaceEditors(_editors: IEditorReplacement[]): Promise<void> {}
   pinEditor(_editor?: EditorInput): void {}
@@ -2318,7 +2331,7 @@ export class TestEditorGroupView implements IEditorGroupView {
   notifyLabelChanged(_label: string): void {}
   dispose(): void {}
   toJSON(): object {
-    return Object.create(null);
+    return {};
   }
   layout(_width: number, _height: number): void {}
   relayout() {}
@@ -2463,7 +2476,7 @@ export class TestEditorService extends Disposable implements EditorServiceImpl {
     return [];
   }
   findEditors() {
-    return [] as any;
+    return [];
   }
   openEditor(
     editor: EditorInput,
@@ -2513,7 +2526,10 @@ export class TestEditorService extends Disposable implements EditorServiceImpl {
       undefined,
     ];
   }
-  openEditors(_editors: any, _group?: any): Promise<IEditorPane[]> {
+  openEditors(
+    _editors: EditorInputWithOptions[] | IUntypedEditorInput[],
+    _group?: PreferredGroup,
+  ): Promise<IEditorPane[]> {
     throw new Error("not implemented");
   }
   isOpened(_editor: IResourceEditorInputIdentifier): boolean {
@@ -2522,7 +2538,7 @@ export class TestEditorService extends Disposable implements EditorServiceImpl {
   isVisible(_editor: EditorInput): boolean {
     return false;
   }
-  replaceEditors(_editors: any, _group: any) {
+  replaceEditors(..._args: Parameters<IEditorService["replaceEditors"]>) {
     return Promise.resolve(undefined);
   }
   save(
@@ -2586,8 +2602,8 @@ export function toTypedWorkingCopyId(
 }
 
 export class InMemoryTestWorkingCopyBackupService extends BrowserWorkingCopyBackupService {
-  private backupResourceJoiners: Function[];
-  private discardBackupJoiners: Function[];
+  private backupResourceJoiners: (() => void)[];
+  private discardBackupJoiners: (() => void)[];
 
   discardedBackups: IWorkingCopyIdentifier[];
 
@@ -2643,7 +2659,7 @@ export class InMemoryTestWorkingCopyBackupService extends BrowserWorkingCopyBack
     identifier: IWorkingCopyIdentifier,
     content?: VSBufferReadableStream | VSBufferReadable,
     versionId?: number,
-    meta?: any,
+    meta?: IWorkingCopyBackupMeta,
     token?: CancellationToken,
   ): Promise<void> {
     await super.backup(identifier, content, versionId, meta, token);
@@ -2715,7 +2731,11 @@ export class TestTextResourceConfigurationService implements ITextResourceConfig
     return { dispose() {} };
   }
 
-  getValue<T>(resource: URI, arg2?: any, arg3?: any): T {
+  getValue<T>(
+    resource: URI,
+    arg2?: IPosition | string | null,
+    arg3?: string,
+  ): T {
     const position: IPosition | null = EditorPosition.isIPosition(arg2)
       ? arg2
       : null;
@@ -2740,7 +2760,7 @@ export class TestTextResourceConfigurationService implements ITextResourceConfig
   updateValue(
     resource: URI,
     key: string,
-    value: any,
+    value: unknown,
     _configurationTarget?: ConfigurationTarget,
   ): Promise<void> {
     return this.configurationService.updateValue(key, value);
@@ -2894,7 +2914,8 @@ export class TestInMemoryFileSystemProvider
         await timeout(0);
         stream.end();
       } catch (error) {
-        stream.end(error);
+        stream.error(toError(error));
+        stream.end();
       }
     })().catch(onUnexpectedError);
 
@@ -2992,8 +3013,13 @@ export class TestHostService implements IHostService {
 }
 
 export class TestFilesConfigurationService extends FilesConfigurationService {
-  testOnFilesConfigurationChange(configuration: any): void {
-    super.onFilesConfigurationChange(configuration, true);
+  testOnFilesConfigurationChange(configuration: {
+    files: { hotExit: string };
+  }): void {
+    super.onFilesConfigurationChange(
+      upcastDeepPartial<IFilesConfiguration>(configuration),
+      true,
+    );
   }
 }
 
@@ -3099,9 +3125,9 @@ export function registerTestEditor(
         instantiationService: IInstantiationService,
         serializedEditorInput: string,
       ): EditorInput {
-        const testInput: ISerializedTestInput = JSON.parse(
+        const testInput = JSON.parse(
           serializedEditorInput,
-        );
+        ) as ISerializedTestInput;
 
         return new TestFileEditorInput(
           URI.parse(testInput.resource),
@@ -3488,7 +3514,7 @@ export async function createEditorPart(
 export class TestListService implements IListService {
   declare readonly _serviceBrand: undefined;
 
-  lastFocusedList: any | undefined = undefined;
+  lastFocusedList: IListService["lastFocusedList"] = undefined;
 
   register(): IDisposable {
     return Disposable.None;
@@ -3732,7 +3758,7 @@ export class TestTerminalGroupService implements ITerminalGroupService {
   onDidChangeInstanceCapability = Event.None;
   onDidChangeActiveInstance = Event.None;
   onDidChangeInstances = Event.None;
-  createGroup(_instance?: any): ITerminalGroup {
+  createGroup(_instance?: ITerminalInstance): ITerminalGroup {
     throw new Error("Method not implemented.");
   }
   getGroupForInstance(
@@ -3911,10 +3937,10 @@ export class TestTerminalProfileResolverService implements ITerminalProfileResol
   getEnvironment(): Promise<IProcessEnvironment> {
     return Promise.resolve(env);
   }
-  getSafeConfigValue(_key: string, _os: OperatingSystem): unknown | undefined {
+  getSafeConfigValue(_key: string, _os: OperatingSystem): unknown {
     return undefined;
   }
-  getSafeConfigValueFullKey(_key: string): unknown | undefined {
+  getSafeConfigValueFullKey(_key: string): unknown {
     return undefined;
   }
   createProfileFromShellAndShellArgs(
@@ -3930,7 +3956,7 @@ export class TestTerminalConfigurationService extends TerminalConfigurationServi
     return this._fontMetrics;
   }
   setConfig(config: Partial<ITerminalConfiguration>) {
-    this._config = config as any;
+    this._config = upcastPartial(config);
   }
 }
 
@@ -3970,10 +3996,10 @@ export class TestQuickInputService implements IQuickInputService {
     picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
     _options?: Omit<IPickOptions<T>, "canPickMany">,
     _token?: CancellationToken,
-  ): Promise<T | undefined> {
+  ): Promise<IQuickPickItem | IQuickPickItem[] | undefined> {
     return asPromise(() => {
       if (Array.isArray(picks)) {
-        return <any>{
+        return {
           label: "selectedPick",
           description: "pick description",
           value: "selectedPick",

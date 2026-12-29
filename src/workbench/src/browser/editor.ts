@@ -35,7 +35,7 @@ import { Emitter } from "@vswork/core/common/event.js";
 
 //#region Editor Pane Registry
 
-export interface IEditorPaneDescriptor extends ICommonEditorDescriptor<EditorPane> {}
+export type IEditorPaneDescriptor = ICommonEditorDescriptor<EditorPane>;
 
 export interface IEditorPaneRegistry {
   /**

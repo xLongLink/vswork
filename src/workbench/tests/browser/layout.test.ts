@@ -868,7 +868,7 @@ suite("Workbench layout chat part", () => {
     const stateModel = Reflect.get(layout, "stateModel") as {
       getRuntimeValue(key: { readonly name: string }): unknown;
     };
-    const getRuntimeValue = stateModel.getRuntimeValue;
+    const getRuntimeValue = stateModel.getRuntimeValue.bind(stateModel);
     const keys = new Map<string, { readonly name: string }>();
     stateModel.getRuntimeValue = (key) => {
       keys.set(key.name, key);
@@ -1435,7 +1435,7 @@ suite("Workbench layout chat part", () => {
       layout.setPartHidden(true, Parts.CHAT_PART);
       // As in Agents mode: the empty editor area hides again as soon as the chat part shows, while the grid shows it
       const chatPart = views.get(Parts.CHAT_PART)!;
-      const setVisible = chatPart.setVisible;
+      const setVisible = chatPart.setVisible.bind(chatPart);
       Object.assign(chatPart, {
         setVisible: (visible: boolean) => {
           setVisible(visible);
@@ -1497,7 +1497,7 @@ suite("Workbench layout chat part", () => {
       });
       const auxiliaryBar = views.get(Parts.AUXILIARYBAR_PART)!;
       const chatPart = views.get(Parts.CHAT_PART)!;
-      const setVisible = chatPart.setVisible;
+      const setVisible = chatPart.setVisible.bind(chatPart);
       // As in Agents mode: the empty editor area hides again as soon as the chat part shows, while the grid shows it
       Object.assign(chatPart, {
         setVisible: (visible: boolean) => {
@@ -2643,7 +2643,7 @@ suite("Workbench layout chat part", () => {
 
     /** The grid that the layout shows now: applying a state replaces it. */
     function currentGrid(layout: Layout): SerializableGrid<ISerializableView> {
-      return Reflect.get(layout, "workbenchGrid");
+      return layout["workbenchGrid"];
     }
 
     function currentMiddle(layout: Layout): unknown {
@@ -2928,7 +2928,7 @@ suite("Workbench layout chat part", () => {
             Parts.PANEL_PART,
             Parts.AUXILIARYBAR_PART,
           ].map((part) => [
-            part.split(".").pop(),
+            part.split(".").pop()!,
             currentGrid(layout).isViewVisible(views.get(part)!)
               ? currentGrid(layout).getViewSize(views.get(part)).width
               : "hidden",
@@ -2997,7 +2997,7 @@ suite("Workbench layout chat part", () => {
 
       assert.deepStrictEqual(
         {
-          saved: JSON.parse(saved.stored!),
+          saved: JSON.parse(saved.stored!) as IPartsLayoutState,
           restored: currentGrid(layout).getViewSize(views.get(Parts.CHAT_PART))
             .width,
         },

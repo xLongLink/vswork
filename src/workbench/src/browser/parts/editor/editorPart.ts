@@ -125,7 +125,11 @@ import {
 } from "../../../services/layout/browser/layoutService.js";
 import { DeepPartial, assertType } from "@vswork/core/common/types.js";
 import { CompositeDragAndDropObserver } from "../../dnd.js";
-import { DeferredPromise, Promises } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  Promises,
+} from "@vswork/core/common/async.js";
 import { findGroup } from "../../../services/editor/common/editorGroupFinder.js";
 import { SIDE_GROUP } from "../../../services/editor/common/editorService.js";
 import { IBoundarySashes } from "@vswork/core/browser/ui/sash/sash.js";
@@ -1869,7 +1873,7 @@ export class EditorPart
     container: HTMLElement,
   ): void {
     // Editor drop target
-    this._register(this.createEditorDropTarget(container, Object.create(null)));
+    this._register(this.createEditorDropTarget(container, {}));
 
     // No drop in the editor
     const overlay = $(".drop-block-overlay");
@@ -2489,24 +2493,26 @@ export class EditorPart
   /**
    * Returns the editors that survived, read before their groups get disposed.
    */
-  private async doPrepareApplyState(
+  private doPrepareApplyState(
     closeContext?: EditorCloseContext,
   ): Promise<EditorInput[]> {
-    // Before disposing groups, try to close as many editors as
-    // possible, but skip over those that would trigger a dialog
-    // (for example when being dirty). This is to be able to later
-    // restore these editors after state has been applied.
+    return asPromise(() => {
+      // Before disposing groups, try to close as many editors as
+      // possible, but skip over those that would trigger a dialog
+      // (for example when being dirty). This is to be able to later
+      // restore these editors after state has been applied.
 
-    const groups = this.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE);
-    for (const group of groups) {
-      group.closeAllEditors({
-        excludeConfirming: true,
-        force: true,
-        context: closeContext,
-      });
-    }
+      const groups = this.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE);
+      for (const group of groups) {
+        group.closeAllEditors({
+          excludeConfirming: true,
+          force: true,
+          context: closeContext,
+        });
+      }
 
-    return groups.flatMap((group) => group.editors);
+      return groups.flatMap((group) => group.editors);
+    });
   }
 
   private doApplyGridState(

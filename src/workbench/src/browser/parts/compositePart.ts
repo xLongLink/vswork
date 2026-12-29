@@ -232,7 +232,7 @@ export abstract class CompositePart<
     const compositeDescriptor = this.registry.getComposite(id);
     if (compositeDescriptor) {
       const disposable = new DisposableStore();
-      const that = this;
+      const { onDidCompositeOpen, onDidCompositeClose } = this;
       const compositeProgressIndicator = disposable.add(
         new ScopedProgressIndicator(
           assertReturnsDefined(this.progressBar),
@@ -241,12 +241,12 @@ export abstract class CompositePart<
               constructor() {
                 super(compositeDescriptor!.id, !!isActive);
                 this._register(
-                  that.onDidCompositeOpen.event((e) =>
+                  onDidCompositeOpen.event((e) =>
                     this.onScopeOpened(e.composite.getId()),
                   ),
                 );
                 this._register(
-                  that.onDidCompositeClose.event((e) =>
+                  onDidCompositeClose.event((e) =>
                     this.onScopeClosed(e.getId()),
                   ),
                 );
@@ -575,7 +575,6 @@ export abstract class CompositePart<
       ),
     );
 
-    const $this = this;
     return {
       updateTitle: (id, title, keybinding) => {
         // The title label is shared for all composites in the base CompositePart
@@ -592,11 +591,11 @@ export abstract class CompositePart<
       },
 
       updateStyles: () => {
-        titleLabel.style.color = $this.titleForegroundColor
-          ? $this.getColor($this.titleForegroundColor) || ""
+        titleLabel.style.color = this.titleForegroundColor
+          ? this.getColor(this.titleForegroundColor) || ""
           : "";
-        const borderColor = $this.titleBorderColor
-          ? $this.getColor($this.titleBorderColor)
+        const borderColor = this.titleBorderColor
+          ? this.getColor(this.titleBorderColor)
           : undefined;
         parent.style.borderBottom = borderColor
           ? `1px solid ${borderColor}`

@@ -48,7 +48,7 @@ type FileInfo = { path: FileElement[]; folder?: IWorkspaceFolder; home?: URI };
 
 export class OutlineElement2 {
   constructor(
-    readonly element: IOutline<unknown> | unknown,
+    readonly element: unknown,
     readonly outline: IOutline<unknown>,
   ) {}
 }
@@ -90,8 +90,8 @@ export class BreadcrumbsModel {
       this._cfgSymbolPath.onDidChange((_) => this._onDidUpdate.fire(this)),
     );
     this._workspaceService.onDidChangeWorkspaceFolders(
-      this._onDidChangeWorkspaceFolders,
-      this,
+      this._onDidChangeWorkspaceFolders.bind(this),
+      undefined,
       this._disposables,
     );
     this._disposables.add(

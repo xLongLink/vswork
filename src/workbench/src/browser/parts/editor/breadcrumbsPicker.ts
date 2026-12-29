@@ -151,7 +151,7 @@ export abstract class BreadcrumbsPicker<TInput, TElement> {
     this._treeContainer.style.paddingTop = "2px";
     this._treeContainer.style.borderRadius = "3px";
     this._treeContainer.style.boxShadow = "var(--vscode-shadow-lg)";
-    this._treeContainer.style.border = `1px solid ${this._themeService.getColorTheme().getColor(widgetBorder)}`;
+    this._treeContainer.style.border = `1px solid ${String(this._themeService.getColorTheme().getColor(widgetBorder))}`;
     this._domNode.appendChild(this._treeContainer);
 
     this._layoutInfo = {

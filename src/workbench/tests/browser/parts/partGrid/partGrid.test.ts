@@ -2090,7 +2090,7 @@ suite("Part Grid", () => {
     grid.layout(900, 600);
 
     let previews = 0;
-    const preview = grid.previewArrangement;
+    const preview = grid.previewArrangement.bind(grid);
     grid.previewArrangement = (id, drop) => {
       previews++;
       return preview.call(grid, id, drop);
@@ -2365,7 +2365,7 @@ suite("Part Grid", () => {
       middleY: y,
     } = await createRowOfThree(true);
     let merges = 0;
-    const merge = grid.mergeCell;
+    const merge = grid.mergeCell.bind(grid);
     grid.mergeCell = (id, targetId) => {
       merges++;
       return merge.call(grid, id, targetId);

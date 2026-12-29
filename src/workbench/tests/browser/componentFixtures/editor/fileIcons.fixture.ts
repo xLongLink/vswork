@@ -58,7 +58,7 @@ async function renderModernIcons(
       `Failed to load icon theme ${themeUrl}: ${response.status} ${response.statusText}`,
     );
   }
-  const theme: FileIconThemeDocument = await response.json();
+  const theme = (await response.json()) as FileIconThemeDocument;
   const definitions = Object.keys(theme.iconDefinitions).sort();
 
   const modelService = new (class extends mock<IModelService>() {

@@ -1747,11 +1747,11 @@ export class PartGrid extends Disposable {
    * preview of where a dragged cell goes.
    */
   private arrangement(): IArrangement<PartGridCell> {
-    const partGrid = this;
+    const currentGrid = () => this.grid!;
     return {
       // The grid as it is now: a change can replace it
       get grid() {
-        return partGrid.grid!;
+        return currentGrid();
       },
       isPart: (id) => !!this.cells.get(id)?.part,
       edgeChromeOf: (id) => this.cells.get(id)?.options.edgeChrome,
@@ -2367,10 +2367,7 @@ export class PartGrid extends Disposable {
   static restore(
     container: HTMLElement,
     state: IPartGridState,
-    createContent: (
-      id: string,
-      partState: unknown | undefined,
-    ) => PartGridCellContent,
+    createContent: (id: string, partState: unknown) => PartGridCellContent,
     editorGroupsService: IEditorGroupsService,
   ): PartGrid {
     const partGrid = new PartGrid(container, editorGroupsService);

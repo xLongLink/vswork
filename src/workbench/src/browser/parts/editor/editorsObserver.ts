@@ -307,9 +307,9 @@ export class EditorsObserver extends Disposable {
   private updateEditorResourcesMap(editor: EditorInput, add: boolean): void {
     // Distill the editor resource and type id with support
     // for side by side editor's primary side too.
-    let resource: URI | undefined = undefined;
-    let typeId: string | undefined = undefined;
-    let editorId: string | undefined = undefined;
+    let resource: URI | undefined;
+    let typeId: string | undefined;
+    let editorId: string | undefined;
     if (editor instanceof SideBySideEditorInput) {
       resource = editor.primary.resource;
       typeId = editor.primary.typeId;
@@ -629,13 +629,13 @@ export class EditorsObserver extends Disposable {
     // unless we are running in scoped mode
     let hasRestorableState = false;
     if (!this.isScoped) {
-      const serialized = this.storageService.get(
+      const serialized = this.storageService.getObject<ISerializedEditorsList>(
         EditorsObserver.STORAGE_KEY,
         StorageScope.WORKSPACE,
       );
       if (serialized) {
         hasRestorableState = true;
-        this.deserialize(JSON.parse(serialized));
+        this.deserialize(serialized);
       }
     }
 

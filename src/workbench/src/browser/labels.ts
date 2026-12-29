@@ -578,7 +578,7 @@ class ResourceLabelWidget extends IconLabel {
 
   setResource(
     label: IResourceLabelProps,
-    options: IResourceLabelOptions = Object.create(null),
+    options: IResourceLabelOptions = {},
   ): void {
     const resource = toResource(label);
     const isSideBySideEditor = label?.resource && !URI.isUri(label.resource);

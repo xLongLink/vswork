@@ -161,12 +161,15 @@ suite("ResourceEditorInput", () => {
         "**/resource.txt": "Label 3",
       },
     );
-    testConfigurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration(configuration: string) {
-        return configuration === CustomEditorLabelService.SETTING_ID_PATTERNS;
-      },
-      source: ConfigurationTarget.USER,
-    } as any);
+    function fireConfigurationChange(key: string): void {
+      testConfigurationService.onDidChangeConfigurationEmitter.fire({
+        affectsConfiguration: (configuration) => configuration === key,
+        source: ConfigurationTarget.USER,
+        affectedKeys: new Set([key]),
+        change: { keys: [key], overrides: [] },
+      });
+    }
+    fireConfigurationChange(CustomEditorLabelService.SETTING_ID_PATTERNS);
 
     let label1Name: string = "";
     let label2Name = "";
@@ -181,12 +184,7 @@ suite("ResourceEditorInput", () => {
       CustomEditorLabelService.SETTING_ID_ENABLED,
       true,
     );
-    testConfigurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration(configuration: string) {
-        return configuration === CustomEditorLabelService.SETTING_ID_ENABLED;
-      },
-      source: ConfigurationTarget.USER,
-    } as any);
+    fireConfigurationChange(CustomEditorLabelService.SETTING_ID_ENABLED);
 
     assert.ok(label1Name === "Label 3");
     assert.ok(label2Name === "Label 1");
@@ -195,12 +193,7 @@ suite("ResourceEditorInput", () => {
       CustomEditorLabelService.SETTING_ID_ENABLED,
       false,
     );
-    testConfigurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration(configuration: string) {
-        return configuration === CustomEditorLabelService.SETTING_ID_ENABLED;
-      },
-      source: ConfigurationTarget.USER,
-    } as any);
+    fireConfigurationChange(CustomEditorLabelService.SETTING_ID_ENABLED);
 
     assert.ok(label1Name === ("resource.txt" as string));
     assert.ok(label2Name === ("resource.md" as string));
@@ -209,12 +202,7 @@ suite("ResourceEditorInput", () => {
       CustomEditorLabelService.SETTING_ID_ENABLED,
       true,
     );
-    testConfigurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration(configuration: string) {
-        return configuration === CustomEditorLabelService.SETTING_ID_ENABLED;
-      },
-      source: ConfigurationTarget.USER,
-    } as any);
+    fireConfigurationChange(CustomEditorLabelService.SETTING_ID_ENABLED);
 
     await testConfigurationService.setUserConfiguration(
       CustomEditorLabelService.SETTING_ID_PATTERNS,
@@ -223,12 +211,7 @@ suite("ResourceEditorInput", () => {
         "thePath/of/*/resource.txt": "Label 5",
       },
     );
-    testConfigurationService.onDidChangeConfigurationEmitter.fire({
-      affectsConfiguration(configuration: string) {
-        return configuration === CustomEditorLabelService.SETTING_ID_PATTERNS;
-      },
-      source: ConfigurationTarget.USER,
-    } as any);
+    fireConfigurationChange(CustomEditorLabelService.SETTING_ID_PATTERNS);
 
     assert.ok(label1Name === ("Label 5" as string));
     assert.ok(label2Name === ("resource.md" as string));

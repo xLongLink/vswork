@@ -3,7 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { asPromise } from "@vswork/core/common/async.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { Action } from "@vswork/core/common/actions.js";
 import {
@@ -158,24 +159,23 @@ abstract class AbstractSplitEditorAction extends Action2 {
     return preferredSideBySideGroupDirection(configurationService);
   }
 
-  override async run(
-    accessor: ServicesAccessor,
-    ...args: unknown[]
-  ): Promise<void> {
-    const editorGroupsService = accessor.get(IEditorGroupsService);
-    const configurationService = accessor.get(IConfigurationService);
-    const editorService = accessor.get(IEditorService);
-    const listService = accessor.get(IListService);
+  override run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+    return asPromise(() => {
+      const editorGroupsService = accessor.get(IEditorGroupsService);
+      const configurationService = accessor.get(IConfigurationService);
+      const editorService = accessor.get(IEditorService);
+      const listService = accessor.get(IListService);
 
-    const direction = this.getDirection(configurationService);
-    const commandContext = resolveCommandsContext(
-      args,
-      editorService,
-      editorGroupsService,
-      listService,
-    );
+      const direction = this.getDirection(configurationService);
+      const commandContext = resolveCommandsContext(
+        args,
+        editorService,
+        editorGroupsService,
+        listService,
+      );
 
-    splitEditor(editorGroupsService, direction, commandContext);
+      splitEditor(editorGroupsService, direction, commandContext);
+    });
   }
 }
 
@@ -322,38 +322,40 @@ export class JoinTwoGroupsAction extends Action2 {
     });
   }
 
-  override async run(
+  override run(
     accessor: ServicesAccessor,
     context?: IEditorIdentifier,
   ): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
 
-    let sourceGroup: IEditorGroup | undefined;
-    if (context && typeof context.groupId === "number") {
-      sourceGroup = editorGroupService.getGroup(context.groupId);
-    } else {
-      sourceGroup = editorGroupService.activeGroup;
-    }
+      let sourceGroup: IEditorGroup | undefined;
+      if (context && typeof context.groupId === "number") {
+        sourceGroup = editorGroupService.getGroup(context.groupId);
+      } else {
+        sourceGroup = editorGroupService.activeGroup;
+      }
 
-    if (sourceGroup) {
-      const targetGroupDirections = [
-        GroupDirection.RIGHT,
-        GroupDirection.DOWN,
-        GroupDirection.LEFT,
-        GroupDirection.UP,
-      ];
-      for (const targetGroupDirection of targetGroupDirections) {
-        const targetGroup = editorGroupService.findGroup(
-          { direction: targetGroupDirection },
-          sourceGroup,
-        );
-        if (targetGroup && sourceGroup !== targetGroup) {
-          editorGroupService.mergeGroup(sourceGroup, targetGroup);
+      if (sourceGroup) {
+        const targetGroupDirections = [
+          GroupDirection.RIGHT,
+          GroupDirection.DOWN,
+          GroupDirection.LEFT,
+          GroupDirection.UP,
+        ];
+        for (const targetGroupDirection of targetGroupDirections) {
+          const targetGroup = editorGroupService.findGroup(
+            { direction: targetGroupDirection },
+            sourceGroup,
+          );
+          if (targetGroup && sourceGroup !== targetGroup) {
+            editorGroupService.mergeGroup(sourceGroup, targetGroup);
 
-          break;
+            break;
+          }
         }
       }
-    }
+    });
   }
 }
 
@@ -367,10 +369,12 @@ export class JoinAllGroupsAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
 
-    editorGroupService.mergeAllGroups(editorGroupService.activeGroup);
+      editorGroupService.mergeAllGroups(editorGroupService.activeGroup);
+    });
   }
 }
 
@@ -387,15 +391,17 @@ export class NavigateBetweenGroupsAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
 
-    const nextGroup = editorGroupService.findGroup(
-      { location: GroupLocation.NEXT },
-      editorGroupService.activeGroup,
-      true,
-    );
-    nextGroup?.focus();
+      const nextGroup = editorGroupService.findGroup(
+        { location: GroupLocation.NEXT },
+        editorGroupService.activeGroup,
+        true,
+      );
+      nextGroup?.focus();
+    });
   }
 }
 
@@ -409,10 +415,12 @@ export class FocusActiveGroupAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
 
-    editorGroupService.activeGroup.focus();
+      editorGroupService.activeGroup.focus();
+    });
   }
 }
 
@@ -424,15 +432,17 @@ abstract class AbstractFocusGroupAction extends Action2 {
     super(desc);
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
 
-    const group = editorGroupService.findGroup(
-      this.scope,
-      editorGroupService.activeGroup,
-      true,
-    );
-    group?.focus();
+      const group = editorGroupService.findGroup(
+        this.scope,
+        editorGroupService.activeGroup,
+        true,
+      );
+      group?.focus();
+    });
   }
 }
 
@@ -742,7 +752,7 @@ export class RevertAndCloseEditorAction extends Action2 {
       try {
         await editorService.revert({ editor, groupId: group.id });
       } catch (error) {
-        logService.error(error);
+        logService.error(toError(error));
 
         // if that fails, since we are about to close the editor, we accept that
         // the editor cannot be reverted and instead do a soft revert that just
@@ -858,7 +868,7 @@ abstract class AbstractCloseAllAction extends Action2 {
         try {
           confirmClose = editor.closeHandler.showConfirm(); // custom handling of confirmation on close
         } catch (error) {
-          logService.error(error);
+          logService.error(toError(error));
           handlerDidError = true;
         }
       }
@@ -1024,7 +1034,7 @@ abstract class AbstractCloseAllAction extends Action2 {
       // saving.
       await editorService.revert(editors);
     } catch (error) {
-      logService.error(error);
+      logService.error(toError(error));
 
       // if that fails, since we are about to close the editor, we accept that
       // the editor cannot be reverted and instead do a soft revert that just
@@ -1198,45 +1208,47 @@ abstract class AbstractMoveCopyGroupAction extends Action2 {
     super(desc);
   }
 
-  override async run(
+  override run(
     accessor: ServicesAccessor,
     context?: IEditorIdentifier,
   ): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
 
-    let sourceGroup: IEditorGroup | undefined;
-    if (context && typeof context.groupId === "number") {
-      sourceGroup = editorGroupService.getGroup(context.groupId);
-    } else {
-      sourceGroup = editorGroupService.activeGroup;
-    }
+      let sourceGroup: IEditorGroup | undefined;
+      if (context && typeof context.groupId === "number") {
+        sourceGroup = editorGroupService.getGroup(context.groupId);
+      } else {
+        sourceGroup = editorGroupService.activeGroup;
+      }
 
-    if (sourceGroup) {
-      let resultGroup: IEditorGroup | undefined = undefined;
-      if (this.isMove) {
-        const targetGroup = this.findTargetGroup(
-          editorGroupService,
-          sourceGroup,
-        );
-        if (targetGroup) {
-          resultGroup = editorGroupService.moveGroup(
+      if (sourceGroup) {
+        let resultGroup: IEditorGroup | undefined = undefined;
+        if (this.isMove) {
+          const targetGroup = this.findTargetGroup(
+            editorGroupService,
             sourceGroup,
-            targetGroup,
+          );
+          if (targetGroup) {
+            resultGroup = editorGroupService.moveGroup(
+              sourceGroup,
+              targetGroup,
+              this.direction,
+            );
+          }
+        } else {
+          resultGroup = editorGroupService.copyGroup(
+            sourceGroup,
+            sourceGroup,
             this.direction,
           );
         }
-      } else {
-        resultGroup = editorGroupService.copyGroup(
-          sourceGroup,
-          sourceGroup,
-          this.direction,
-        );
-      }
 
-      if (resultGroup) {
-        editorGroupService.activateGroup(resultGroup);
+        if (resultGroup) {
+          editorGroupService.activateGroup(resultGroup);
+        }
       }
-    }
+    });
   }
 
   private findTargetGroup(
@@ -1437,10 +1449,12 @@ export class MinimizeOtherGroupsAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
 
-    editorGroupService.arrangeGroups(GroupsArrangement.EXPAND);
+      editorGroupService.arrangeGroups(GroupsArrangement.EXPAND);
+    });
   }
 }
 
@@ -1462,13 +1476,15 @@ export class MinimizeOtherGroupsHideSidebarAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
-    const layoutService = accessor.get(IWorkbenchLayoutService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
+      const layoutService = accessor.get(IWorkbenchLayoutService);
 
-    layoutService.setPartHidden(true, Parts.SIDEBAR_PART);
-    layoutService.setPartHidden(true, Parts.AUXILIARYBAR_PART);
-    editorGroupService.arrangeGroups(GroupsArrangement.EXPAND);
+      layoutService.setPartHidden(true, Parts.SIDEBAR_PART);
+      layoutService.setPartHidden(true, Parts.AUXILIARYBAR_PART);
+      editorGroupService.arrangeGroups(GroupsArrangement.EXPAND);
+    });
   }
 }
 
@@ -1487,10 +1503,12 @@ export class ResetGroupSizesAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
 
-    editorGroupService.arrangeGroups(GroupsArrangement.EVEN);
+      editorGroupService.arrangeGroups(GroupsArrangement.EVEN);
+    });
   }
 }
 
@@ -1504,10 +1522,12 @@ export class ToggleGroupSizesAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
 
-    editorGroupService.toggleExpandGroup();
+      editorGroupService.toggleExpandGroup();
+    });
   }
 }
 
@@ -1532,16 +1552,18 @@ export class MaximizeGroupHideSidebarAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const layoutService = accessor.get(IWorkbenchLayoutService);
-    const editorGroupService = accessor.get(IEditorGroupsService);
-    const editorService = accessor.get(IEditorService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const layoutService = accessor.get(IWorkbenchLayoutService);
+      const editorGroupService = accessor.get(IEditorGroupsService);
+      const editorService = accessor.get(IEditorService);
 
-    if (editorService.activeEditor) {
-      layoutService.setPartHidden(true, Parts.SIDEBAR_PART);
-      layoutService.setPartHidden(true, Parts.AUXILIARYBAR_PART);
-      editorGroupService.arrangeGroups(GroupsArrangement.MAXIMIZE);
-    }
+      if (editorService.activeEditor) {
+        layoutService.setPartHidden(true, Parts.SIDEBAR_PART);
+        layoutService.setPartHidden(true, Parts.AUXILIARYBAR_PART);
+        editorGroupService.arrangeGroups(GroupsArrangement.MAXIMIZE);
+      }
+    });
   }
 }
 
@@ -1588,25 +1610,24 @@ export class ToggleMaximizeEditorGroupAction extends Action2 {
     });
   }
 
-  override async run(
-    accessor: ServicesAccessor,
-    ...args: unknown[]
-  ): Promise<void> {
-    const editorGroupsService = accessor.get(IEditorGroupsService);
-    const editorService = accessor.get(IEditorService);
-    const listService = accessor.get(IListService);
+  override run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+    return asPromise(() => {
+      const editorGroupsService = accessor.get(IEditorGroupsService);
+      const editorService = accessor.get(IEditorService);
+      const listService = accessor.get(IListService);
 
-    const resolvedContext = resolveCommandsContext(
-      args,
-      editorService,
-      editorGroupsService,
-      listService,
-    );
-    if (resolvedContext.groupedEditors.length) {
-      editorGroupsService.toggleMaximizeGroup(
-        resolvedContext.groupedEditors[0].group,
+      const resolvedContext = resolveCommandsContext(
+        args,
+        editorService,
+        editorGroupsService,
+        listService,
       );
-    }
+      if (resolvedContext.groupedEditors.length) {
+        editorGroupsService.toggleMaximizeGroup(
+          resolvedContext.groupedEditors[0].group,
+        );
+      }
+    });
   }
 }
 
@@ -2235,12 +2256,14 @@ export class ShowEditorsInActiveGroupByMostRecentlyUsedAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const quickInputService = accessor.get(IQuickInputService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const quickInputService = accessor.get(IQuickInputService);
 
-    quickInputService.quickAccess.show(
-      ActiveGroupEditorsByMostRecentlyUsedQuickAccess.PREFIX,
-    );
+      quickInputService.quickAccess.show(
+        ActiveGroupEditorsByMostRecentlyUsedQuickAccess.PREFIX,
+      );
+    });
   }
 }
 
@@ -2266,12 +2289,14 @@ export class ShowAllEditorsByAppearanceAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const quickInputService = accessor.get(IQuickInputService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const quickInputService = accessor.get(IQuickInputService);
 
-    quickInputService.quickAccess.show(
-      AllEditorsByAppearanceQuickAccess.PREFIX,
-    );
+      quickInputService.quickAccess.show(
+        AllEditorsByAppearanceQuickAccess.PREFIX,
+      );
+    });
   }
 }
 
@@ -2290,12 +2315,14 @@ export class ShowAllEditorsByMostRecentlyUsedAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const quickInputService = accessor.get(IQuickInputService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const quickInputService = accessor.get(IQuickInputService);
 
-    quickInputService.quickAccess.show(
-      AllEditorsByMostRecentlyUsedQuickAccess.PREFIX,
-    );
+      quickInputService.quickAccess.show(
+        AllEditorsByMostRecentlyUsedQuickAccess.PREFIX,
+      );
+    });
   }
 }
 
@@ -2308,15 +2335,17 @@ abstract class AbstractQuickAccessEditorAction extends Action2 {
     super(desc);
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const keybindingService = accessor.get(IKeybindingService);
-    const quickInputService = accessor.get(IQuickInputService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const keybindingService = accessor.get(IKeybindingService);
+      const quickInputService = accessor.get(IQuickInputService);
 
-    const keybindings = keybindingService.lookupKeybindings(this.desc.id);
+      const keybindings = keybindingService.lookupKeybindings(this.desc.id);
 
-    quickInputService.quickAccess.show(this.prefix, {
-      quickNavigateConfiguration: { keybindings },
-      itemActivation: this.itemActivation,
+      quickInputService.quickAccess.show(this.prefix, {
+        quickNavigateConfiguration: { keybindings },
+        itemActivation: this.itemActivation,
+      });
     });
   }
 }
@@ -2423,25 +2452,27 @@ export class QuickAccessPreviousEditorFromHistoryAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const keybindingService = accessor.get(IKeybindingService);
-    const quickInputService = accessor.get(IQuickInputService);
-    const editorGroupService = accessor.get(IEditorGroupsService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const keybindingService = accessor.get(IKeybindingService);
+      const quickInputService = accessor.get(IQuickInputService);
+      const editorGroupService = accessor.get(IEditorGroupsService);
 
-    const keybindings = keybindingService.lookupKeybindings(
-      QuickAccessPreviousEditorFromHistoryAction.ID,
-    );
+      const keybindings = keybindingService.lookupKeybindings(
+        QuickAccessPreviousEditorFromHistoryAction.ID,
+      );
 
-    // Enforce to activate the first item in quick access if
-    // the currently active editor group has n editor opened
-    let itemActivation: ItemActivation | undefined = undefined;
-    if (editorGroupService.activeGroup.count === 0) {
-      itemActivation = ItemActivation.FIRST;
-    }
+      // Enforce to activate the first item in quick access if
+      // the currently active editor group has n editor opened
+      let itemActivation: ItemActivation | undefined = undefined;
+      if (editorGroupService.activeGroup.count === 0) {
+        itemActivation = ItemActivation.FIRST;
+      }
 
-    quickInputService.quickAccess.show("", {
-      quickNavigateConfiguration: { keybindings },
-      itemActivation,
+      quickInputService.quickAccess.show("", {
+        quickNavigateConfiguration: { keybindings },
+        itemActivation,
+      });
     });
   }
 }
@@ -2545,11 +2576,13 @@ export class ClearEditorHistoryWithoutConfirmAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const historyService = accessor.get(IHistoryService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const historyService = accessor.get(IHistoryService);
 
-    // Clear editor history
-    historyService.clear();
+      // Clear editor history
+      historyService.clear();
+    });
   }
 }
 
@@ -3173,35 +3206,37 @@ abstract class AbstractCreateEditorGroupAction extends Action2 {
     super(desc);
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
-    const layoutService = accessor.get(IWorkbenchLayoutService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
+      const layoutService = accessor.get(IWorkbenchLayoutService);
 
-    // We are about to create a new empty editor group. We make an opiniated
-    // decision here whether to focus that new editor group or not based
-    // on what is currently focused. If focus is outside the editor area not
-    // in the <body>, we do not focus, with the rationale that a user might
-    // have focus on a tree/list with the intention to pick an element to
-    // open in the new group from that tree/list.
-    //
-    // If focus is inside the editor area, we want to prevent the situation
-    // of an editor having keyboard focus in an inactive editor group
-    // (see https://github.com/microsoft/vscode/issues/189256)
+      // We are about to create a new empty editor group. We make an opiniated
+      // decision here whether to focus that new editor group or not based
+      // on what is currently focused. If focus is outside the editor area not
+      // in the <body>, we do not focus, with the rationale that a user might
+      // have focus on a tree/list with the intention to pick an element to
+      // open in the new group from that tree/list.
+      //
+      // If focus is inside the editor area, we want to prevent the situation
+      // of an editor having keyboard focus in an inactive editor group
+      // (see https://github.com/microsoft/vscode/issues/189256)
 
-    const activeDocument = getActiveDocument();
-    const focusNewGroup =
-      layoutService.hasFocus(Parts.EDITOR_PART) ||
-      activeDocument.activeElement === activeDocument.body;
+      const activeDocument = getActiveDocument();
+      const focusNewGroup =
+        layoutService.hasFocus(Parts.EDITOR_PART) ||
+        activeDocument.activeElement === activeDocument.body;
 
-    const group = editorGroupService.addGroup(
-      editorGroupService.activeGroup,
-      this.direction,
-    );
-    editorGroupService.activateGroup(group);
+      const group = editorGroupService.addGroup(
+        editorGroupService.activeGroup,
+        this.direction,
+      );
+      editorGroupService.activateGroup(group);
 
-    if (focusNewGroup) {
-      group.focus();
-    }
+      if (focusNewGroup) {
+        group.focus();
+      }
+    });
   }
 }
 
@@ -3555,10 +3590,14 @@ export class RestoreEditorsToMainWindowAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const editorGroupService = accessor.get(IEditorGroupsService);
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorGroupService = accessor.get(IEditorGroupsService);
 
-    editorGroupService.mergeAllGroups(editorGroupService.mainPart.activeGroup);
+      editorGroupService.mergeAllGroups(
+        editorGroupService.mainPart.activeGroup,
+      );
+    });
   }
 }
 

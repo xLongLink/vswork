@@ -195,7 +195,7 @@ export class BrowserDialogHandler extends AbstractDialogHandler {
             const result = dialogDisposables.add(
               this.markdownRendererService.render(markdownDetail.markdown, {
                 actionHandler:
-                  markdownDetail.actionHandler ||
+                  markdownDetail.actionHandler?.bind(markdownDetail) ||
                   handleAsync((link, mdStr) =>
                     this.defaultMarkdownActionHandler(link, mdStr),
                   ),

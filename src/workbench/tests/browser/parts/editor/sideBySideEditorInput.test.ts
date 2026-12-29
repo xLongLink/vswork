@@ -48,8 +48,8 @@ suite("SideBySideEditorInput", () => {
     override get typeId(): string {
       return "myEditorInput";
     }
-    override resolve(): any {
-      return null;
+    override resolve() {
+      return Promise.resolve(null);
     }
 
     override toUntyped() {

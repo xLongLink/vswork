@@ -1077,7 +1077,7 @@ function policyValueSourceLabel(source: PolicyValueSource | undefined): string {
 
 function managedSettingsPipeline(
   rawLabel: string,
-  raw: unknown | undefined,
+  raw: unknown,
   normalized: ManagedSettingsData,
   projected: ManagedSettingsData,
   rawUnavailableMessage?: string,
@@ -1704,19 +1704,14 @@ class PolicyDiagnosticsAction extends Action2 {
       policyConfigurations.size > 0 ||
       policyReferenceConfigurations.size > 0
     ) {
-      const appliedPolicy: Array<{
+      type PolicySetting = {
         name: string;
         key: string;
-        property: any;
-        inspection: any;
-      }> = [];
-      const notAppliedPolicy: Array<{
-        name: string;
-        key: string;
-        property: any;
-        inspection: any;
-      }> = [];
-
+        property: (typeof configurationProperties)[string];
+        inspection: ReturnType<typeof configurationService.inspect>;
+      };
+      const appliedPolicy: PolicySetting[] = [];
+      const notAppliedPolicy: PolicySetting[] = [];
       const collectPolicySetting = (policyName: string, settingKey: string) => {
         const property =
           configurationProperties[settingKey] ?? excludedProperties[settingKey];

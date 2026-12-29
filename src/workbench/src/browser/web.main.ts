@@ -59,6 +59,7 @@ import {
 } from "@vswork/platform/workspace/common/workspace.js";
 import { IWorkbenchConfigurationService } from "../services/configuration/common/configuration.js";
 import {
+  toError,
   onUnexpectedError,
   ErrorNoTelemetry,
 } from "@vswork/core/common/errors.js";
@@ -158,7 +159,11 @@ import { ILabelService } from "@vswork/platform/label/common/label.js";
 import { UserDataProfileService } from "../services/userDataProfile/common/userDataProfileService.js";
 import { IUserDataProfileService } from "../services/userDataProfile/common/userDataProfile.js";
 import { BrowserUserDataProfilesService } from "@vswork/platform/userDataProfile/browser/userDataProfile.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   windowLogGroup,
   windowLogId,
@@ -301,8 +306,8 @@ export class BrowserMain extends Disposable {
             commandService.executeCommand(command, ...args),
         },
         env: {
-          async getUriScheme(): Promise<string> {
-            return productService.urlProtocol;
+          getUriScheme(): Promise<string> {
+            return Promise.resolve(productService.urlProtocol);
           },
           async retrievePerformanceMarks() {
             await timerService.whenReady();
@@ -333,8 +338,8 @@ export class BrowserMain extends Disposable {
         window: {
           withProgress: (options, task) =>
             progressService.withProgress(options, task),
-          createTerminal: async (options) =>
-            embedderTerminalService.createTerminal(options),
+          createTerminal: (options) =>
+            asPromise(() => embedderTerminalService.createTerminal(options)),
           showInformationMessage: (message, ...items) =>
             showMessage(Severity.Info, message, ...items),
         },
@@ -780,7 +785,7 @@ export class BrowserMain extends Disposable {
         ),
       ]);
     } catch (error) {
-      logService.error(error);
+      logService.error(toError(error));
     }
 
     return configurationService;
@@ -1006,7 +1011,7 @@ export class BrowserMain extends Disposable {
                   await storageService.clear();
                 }
               } catch (error) {
-                logService.error(error);
+                logService.error(toError(error));
                 throw error;
               }
             }
@@ -1040,7 +1045,7 @@ export class BrowserMain extends Disposable {
       return storageService;
     } catch (error) {
       onUnexpectedError(error);
-      logService.error(error);
+      logService.error(toError(error));
 
       return storageService;
     }
@@ -1107,7 +1112,7 @@ export class BrowserMain extends Disposable {
       return workspaceService;
     } catch (error) {
       onUnexpectedError(error);
-      logService.error(error);
+      logService.error(toError(error));
 
       return workspaceService;
     }

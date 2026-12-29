@@ -58,7 +58,9 @@ suite("GlobalCompositeBar", () => {
       accountAction,
       accountsVisibilityPreference: accountsVisible,
       _onDidChange: store.add(new Emitter<void>()),
-      getHeight: GlobalCompositeBar.prototype.getHeight,
+      getHeight(height: number, gap: number) {
+        return GlobalCompositeBar.prototype.getHeight.call(this, height, gap);
+      },
       toggleAccountsActivity,
     };
   }

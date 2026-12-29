@@ -1357,8 +1357,7 @@ class ChatEnabledContextKeyService extends MockContextKeyService {
 
   override contextMatchesRules(rules: ContextKeyExpression): boolean {
     return rules.evaluate({
-      getValue: <T>(key: string) =>
-        this.getContextKeyValue(key) as T | undefined,
+      getValue: <T>(key: string) => this.getContextKeyValue<T>(key),
     });
   }
 }

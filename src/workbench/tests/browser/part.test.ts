@@ -348,7 +348,7 @@ suite("Workbench parts", () => {
     let memento = part.testGetMemento(
       StorageScope.PROFILE,
       StorageTarget.MACHINE,
-    ) as any;
+    ) as { foo?: string; bar?: number[] };
     assert(memento);
     memento.foo = "bar";
     memento.bar = [1, 2, 3];
@@ -361,7 +361,7 @@ suite("Workbench parts", () => {
     memento = part.testGetMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
     assert(memento);
     assert.strictEqual(memento.foo, "bar");
-    assert.strictEqual(memento.bar.length, 3);
+    assert.strictEqual(memento.bar?.length, 3);
 
     // Empty Memento stores empty object
     delete memento.foo;
