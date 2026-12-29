@@ -25,7 +25,7 @@ import { createURITransformer } from '@vswork/core/common/uriTransformer.js';
 import { Promises } from '@vswork/core/node/pfs.js';
 import { IMessagePassingProtocol } from '@vswork/core/parts/ipc/common/ipc.js';
 import { BufferedEmitter, PersistentProtocol, ProtocolConstants } from '@vswork/core/parts/ipc/common/ipc.net.js';
-import { NodeSocket, WebSocketNodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
+import { NodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
 import type {
     MessageEvent as UtilityMessageEvent,
     MessagePortMain
@@ -264,21 +264,11 @@ function _createExtHostProtocol(): Promise<IMessagePassingProtocol> {
                 if (msg && msg.type === 'VSCODE_EXTHOST_IPC_SOCKET') {
                     // Disable Nagle's algorithm. We also do this on the server process,
                     // but nodejs doesn't document if this option is transferred with the socket
-                    handle.setNoDelay(true);
+                    const stream = msg.pipeName ? net.createConnection(msg.pipeName) : handle;
+                    stream.setNoDelay(true);
 
                     const initialDataChunk = VSBuffer.wrap(Buffer.from(msg.initialDataChunk, 'base64'));
-                    let socket: NodeSocket | WebSocketNodeSocket;
-                    if (msg.skipWebSocketFrames) {
-                        socket = new NodeSocket(handle, 'extHost-socket');
-                    } else {
-                        const inflateBytes = VSBuffer.wrap(Buffer.from(msg.inflateBytes, 'base64'));
-                        socket = new WebSocketNodeSocket(
-                            new NodeSocket(handle, 'extHost-socket'),
-                            msg.permessageDeflate,
-                            inflateBytes,
-                            false
-                        );
-                    }
+                    const socket = new NodeSocket(stream, 'extHost-socket');
                     if (protocol) {
                         // reconnection case
                         // The renderer can notice a lost connection that this side never saw

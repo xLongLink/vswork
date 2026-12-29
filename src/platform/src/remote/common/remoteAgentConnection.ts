@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
 import { CancelablePromise, createCancelablePromise, ProcessTimeRunOnceScheduler } from '@vswork/core/common/async.js';
 import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
@@ -20,7 +21,7 @@ import * as performance from '@vswork/core/common/performance.js';
 import { StopWatch } from '@vswork/core/common/stopwatch.js';
 import { isObject } from '@vswork/core/common/types.js';
 import { generateUuid } from '@vswork/core/common/uuid.js';
-import { IIPCLogger } from '@vswork/core/parts/ipc/common/ipc.js';
+import { IIPCLogger, IPCClient } from '@vswork/core/parts/ipc/common/ipc.js';
 import {
     Client,
     ISocket,
@@ -28,11 +29,13 @@ import {
     ProtocolConstants,
     SocketCloseEventType
 } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import type { Socket } from 'socket.io-client';
 
 import { ILogService } from '../../log/common/log.js';
 import { ISignService } from '../../sign/common/sign.js';
+import { ManagementEvents, ManagementProtocol } from './managementProtocol.js';
 import { RemoteAgentConnectionContext } from './remoteAgentEnvironment.js';
-import { RemoteAuthorityResolverError, RemoteConnection } from './remoteAuthorityResolver.js';
+import { RemoteAuthorityResolverError, RemoteConnection, RemoteConnectionType } from './remoteAuthorityResolver.js';
 import { IRemoteSocketFactoryService } from './remoteSocketFactoryService.js';
 
 const RECONNECT_TIMEOUT = 30 * 1000; /* 30s */
@@ -529,8 +532,53 @@ export async function connectRemoteAgentManagement(
     clientId: string
 ): Promise<ManagementPersistentConnection> {
     return createInitialConnection(options, async (simpleOptions) => {
+        const { connectTo, connectionToken, reconnectionToken, commit } = simpleOptions;
+        if (
+            connectTo.type === RemoteConnectionType.WebSocket &&
+            !options.remoteSocketFactoryService.hasCustomWebSocketFactory
+        ) {
+            const { io } =
+                typeof location === 'undefined'
+                    ? await import('socket.io-client')
+                    : await importAMDNodeModule<typeof import('socket.io-client')>(
+                          'socket.io-client',
+                          'dist/socket.io.min.js'
+                      );
+            const host =
+                connectTo.host.includes(':') && !connectTo.host.startsWith('[')
+                    ? `[${connectTo.host}]`
+                    : connectTo.host;
+            const scheme = typeof location !== 'undefined' && location.protocol === 'https:' ? 'https' : 'http';
+            const socket: Socket<ManagementEvents, ManagementEvents> = io(`${scheme}://${host}:${connectTo.port}`, {
+                path: `${RemoteAuthorities.getServerRootPath().replace(/\/$/, '')}/management`,
+                auth: { token: connectionToken, session: reconnectionToken, commit },
+                transports: ['websocket'],
+                forceNew: true,
+                reconnection: false,
+                autoConnect: false
+            });
+            await new Promise<void>((resolve, reject) => {
+                socket.once('connect_error', (error) => {
+                    socket.disconnect();
+                    reject(error);
+                });
+                socket.once('connect', () => {
+                    socket.off('connect_error');
+                    resolve();
+                });
+                socket.connect();
+            });
+            return new SocketManagementConnection(
+                socket,
+                options,
+                reconnectionToken,
+                { remoteAuthority, clientId },
+                connectTo
+            );
+        }
+        // Extension-managed and embedder-provided streams may have no direct HTTP endpoint.
         const { protocol } = await doConnectRemoteAgentManagement(simpleOptions, CancellationToken.None);
-        return new ManagementPersistentConnection(
+        return new ManagedStreamConnection(
             options,
             remoteAuthority,
             clientId,
@@ -563,7 +611,7 @@ export async function connectRemoteAgentExtensionHost(
 /**
  * Will attempt to connect 5 times. If it fails 5 consecutive times, it will give up.
  */
-async function createInitialConnection<T extends PersistentConnection, O extends RemoteConnection>(
+async function createInitialConnection<T, O extends RemoteConnection>(
     options: IConnectionOptions<O>,
     connectionFactory: (simpleOptions: ISimpleConnectionOptions<O>) => Promise<T>
 ): Promise<T> {
@@ -1029,7 +1077,105 @@ export abstract class PersistentConnection extends Disposable {
     ): Promise<void>;
 }
 
-export class ManagementPersistentConnection extends PersistentConnection {
+export type ManagementPersistentConnection = ManagedStreamConnection | SocketManagementConnection;
+
+class SocketManagementConnection extends Disposable {
+    private readonly state = this._register(new Emitter<PersistentConnectionEvent>());
+    readonly onDidStateChange = this.state.event;
+    readonly client: IPCClient<RemoteAgentConnectionContext>;
+    private graceTime: number = ProtocolConstants.ReconnectionGraceTime;
+
+    constructor(
+        private readonly socket: Socket<ManagementEvents, ManagementEvents>,
+        options: IConnectionOptions,
+        readonly reconnectionToken: string,
+        context: RemoteAgentConnectionContext,
+        endpoint: RemoteConnection
+    ) {
+        super();
+        const protocol = this._register(new ManagementProtocol());
+        protocol.attach(socket);
+        this.client = this._register(new IPCClient(protocol, context, options.ipcLogger));
+        let lost = 0;
+        let attempt = 0;
+        let expiry: ReturnType<typeof setTimeout> | undefined;
+        const fail = () => {
+            this.state.fire(
+                new ReconnectionPermanentFailureEvent(reconnectionToken, Date.now() - lost, attempt, false)
+            );
+            this.dispose();
+        };
+        socket.auth = (send) => {
+            const engine = socket.io.engine;
+            options.addressProvider.getAddress().then(
+                (address) => {
+                    if (socket.io.engine !== engine || !socket.active) {
+                        return;
+                    }
+                    if (address.connectTo.toString() !== endpoint.toString()) {
+                        fail();
+                        return;
+                    }
+                    send({
+                        token: address.connectionToken,
+                        session: reconnectionToken,
+                        commit: options.commit,
+                        resume: true
+                    });
+                },
+                () => engine.close()
+            );
+        };
+        socket.io.reconnection(true);
+        socket.on('disconnect', () => {
+            lost = Date.now();
+            attempt = 0;
+            this.state.fire(new ConnectionLostEvent(reconnectionToken, 0));
+            if (!socket.active || !this.graceTime) {
+                fail();
+                return;
+            }
+            expiry = setTimeout(fail, this.graceTime);
+        });
+        socket.io.on('reconnect_attempt', (n) => {
+            attempt = n;
+            this.state.fire(new ReconnectionRunningEvent(reconnectionToken, Date.now() - lost, n));
+        });
+        socket.on('connect_error', () => {
+            if (!socket.active) {
+                fail();
+            }
+        });
+        socket.on('connect', () => {
+            clearTimeout(expiry);
+            protocol.attach(socket);
+            this.state.fire(new ConnectionGainEvent(reconnectionToken, Date.now() - lost, attempt));
+        });
+        this._register(
+            toDisposable(() => {
+                clearTimeout(expiry);
+                socket.io.off('reconnect_attempt');
+                socket.off();
+                socket.disconnect();
+            })
+        );
+    }
+
+    get isConnected(): boolean {
+        return this.socket.connected;
+    }
+
+    updateGraceTime(graceTime: number): void {
+        this.graceTime = sanitizeGraceTime(graceTime, ProtocolConstants.ReconnectionGraceTime);
+    }
+
+    end(): Promise<void> {
+        this.dispose();
+        return Promise.resolve();
+    }
+}
+
+class ManagedStreamConnection extends PersistentConnection {
     public readonly client: Client<RemoteAgentConnectionContext>;
 
     constructor(
@@ -1040,6 +1186,7 @@ export class ManagementPersistentConnection extends PersistentConnection {
         protocol: PersistentProtocol
     ) {
         super(ConnectionType.Management, options, reconnectionToken, protocol, /*reconnectionFailureIsFatal*/ true);
+        this._register(protocol.onDidDispose(() => this.dispose()));
         this.client = this._register(
             new Client<RemoteAgentConnectionContext>(
                 protocol,
@@ -1047,6 +1194,11 @@ export class ManagementPersistentConnection extends PersistentConnection {
                 options.ipcLogger
             )
         );
+    }
+
+    end(): Promise<void> {
+        this.protocol.sendDisconnect();
+        return this.protocol.drain();
     }
 
     protected async _reconnect(

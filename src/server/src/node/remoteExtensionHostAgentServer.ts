@@ -7,6 +7,7 @@ import * as fs from 'fs';
 import type * as http from 'http';
 import * as net from 'net';
 import { createRequire } from 'node:module';
+import type { Duplex } from 'node:stream';
 import { performance } from 'perf_hooks';
 
 import { VSBuffer } from '@vswork/core/common/buffer.js';
@@ -24,7 +25,7 @@ import { getOSReleaseInfo } from '@vswork/core/node/osReleaseInfo.js';
 import { findFreePort } from '@vswork/core/node/ports.js';
 import { addUNCHostToAllowlist, disableUNCAccessRestrictions } from '@vswork/core/node/unc.js';
 import { PersistentProtocol } from '@vswork/core/parts/ipc/common/ipc.net.js';
-import { NodeSocket, upgradeToISocket, WebSocketNodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
+import { NodeSocket, upgradeToISocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
@@ -43,6 +44,7 @@ import { RemoteAgentConnectionContext } from '@vswork/platform/remote/common/rem
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 
 import { ExtensionHostConnection } from './extensionHostConnection.js';
+import { ManagementServer } from './managementServer.js';
 import { ManagementConnection } from './remoteExtensionManagement.js';
 import { getRemoteResourceResponseHeaders } from './remoteResourceResponse.js';
 import {
@@ -72,9 +74,9 @@ interface VsdaModule {
 }
 
 class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
+    private readonly management: ManagementServer;
     private readonly _extHostConnections: { [reconnectionToken: string]: ExtensionHostConnection };
     private readonly _managementConnections: { [reconnectionToken: string]: ManagementConnection };
-    private readonly _allReconnectionTokens: Set<string>;
     private readonly _extHostLifetimeTokens = this._register(new DisposableMap<string>());
     private readonly _webClientServer: WebClientServer | null;
     private readonly _webEndpointOriginChecker: WebEndpointOriginChecker;
@@ -109,7 +111,6 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
         this._serverProductPath = `/${getServerProductSegment(_productService)}`; // starts with a slash
         this._extHostConnections = Object.create(null) as typeof this._extHostConnections;
         this._managementConnections = Object.create(null) as typeof this._managementConnections;
-        this._allReconnectionTokens = new Set<string>();
         this._webClientServer = hasWebClient
             ? this._instantiationService.createInstance(
                   WebClientServer,
@@ -120,6 +121,15 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
             : null;
         this._logService.info(`Extension host agent started.`);
         this._reconnectionGraceTime = this._environmentService.reconnectionGraceTime;
+        this.management = this._register(
+            new ManagementServer(
+                this._connectionToken,
+                this._productService.commit,
+                this._reconnectionGraceTime,
+                !this._environmentService.args['disable-websocket-compression'],
+                (protocol, closed) => this._socketServer.acceptConnection(protocol, closed)
+            )
+        );
     }
 
     public async handleRequest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
@@ -211,7 +221,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
         return void res.end('Not found');
     }
 
-    public handleUpgrade(req: http.IncomingMessage, socket: net.Socket) {
+    public handleUpgrade(req: http.IncomingMessage, socket: net.Socket, head: Buffer) {
         let reconnectionToken = generateUuid();
         let isReconnection = false;
         let skipWebSocketFrames = false;
@@ -221,6 +231,10 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
             if (!parsedUrl) {
                 this._logService.warn('WebSocket connection rejected: invalid request URL');
                 socket.end('HTTP/1.1 400 Bad Request\r\nConnection: close\r\n\r\n');
+                return;
+            }
+            if (parsedUrl.pathname.endsWith('/management/')) {
+                this.management.handleUpgrade(req, socket, head);
                 return;
             }
             const query = parsedUrl.searchParams;
@@ -236,34 +250,28 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
             }
         }
 
-        const upgraded = upgradeToISocket(req, socket, {
-            debugLabel: `server-connection-${reconnectionToken}`,
-            skipWebSocketFrames,
-            disableWebSocketCompression: this._environmentService.args['disable-websocket-compression']
-        });
-
-        if (!upgraded) {
-            return;
-        }
-
-        this._handleWebSocketConnection(upgraded, isReconnection, reconnectionToken);
+        upgradeToISocket(
+            req,
+            socket,
+            head,
+            {
+                debugLabel: `server-connection-${reconnectionToken}`,
+                skipWebSocketFrames,
+                disableWebSocketCompression: this._environmentService.args['disable-websocket-compression']
+            },
+            (upgraded) =>
+                this._handleWebSocketConnection(
+                    upgraded,
+                    isReconnection,
+                    reconnectionToken,
+                    socket.remoteAddress ?? '<unknown>'
+                )
+        );
     }
 
     public handleServerError(err: Error): void {
         this._logService.error(`Error occurred in server`);
         this._logService.error(err);
-    }
-
-    // Eventually cleanup
-
-    private _getRemoteAddress(socket: NodeSocket | WebSocketNodeSocket): string {
-        let _socket: net.Socket;
-        if (socket instanceof NodeSocket) {
-            _socket = socket.socket;
-        } else {
-            _socket = socket.socket.socket;
-        }
-        return _socket.remoteAddress || `<unknown>`;
     }
 
     private async _rejectWebSocketConnection(
@@ -286,11 +294,11 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
      * This can lead to some bytes being received and interpreted and a control message being emitted before the next listener has a chance to be registered.
      */
     private _handleWebSocketConnection(
-        socket: NodeSocket | WebSocketNodeSocket,
+        socket: NodeSocket<Duplex>,
         isReconnection: boolean,
-        reconnectionToken: string
+        reconnectionToken: string,
+        remoteAddress: string
     ): void {
-        const remoteAddress = this._getRemoteAddress(socket);
         const logPrefix = `[${remoteAddress}][${reconnectionToken.substr(0, 8)}]`;
         const protocol = new PersistentProtocol({ socket });
 
@@ -429,7 +437,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
         remoteAddress: string,
         _logPrefix: string,
         protocol: PersistentProtocol,
-        socket: NodeSocket | WebSocketNodeSocket,
+        socket: NodeSocket<Duplex>,
         isReconnection: boolean,
         reconnectionToken: string,
         msg: ConnectionTypeRequest
@@ -442,43 +450,20 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
                   : _logPrefix;
 
         if (msg.desiredConnectionType === ConnectionType.Management) {
-            // This should become a management connection
-            if (socket instanceof WebSocketNodeSocket) {
-                socket.setRecordInflateBytes(false);
+            const existing = this._managementConnections[reconnectionToken];
+            if (isReconnection !== !!existing) {
+                return this._rejectWebSocketConnection(
+                    logPrefix,
+                    protocol,
+                    existing ? 'Duplicate reconnection token' : 'Unknown reconnection token'
+                );
             }
-
-            if (isReconnection) {
-                // This is a reconnection
-                if (!this._managementConnections[reconnectionToken]) {
-                    if (!this._allReconnectionTokens.has(reconnectionToken)) {
-                        // This is an unknown reconnection token
-                        return this._rejectWebSocketConnection(
-                            logPrefix,
-                            protocol,
-                            `Unknown reconnection token (never seen)`
-                        );
-                    } else {
-                        // This is a connection that was seen in the past, but is no longer valid
-                        return this._rejectWebSocketConnection(
-                            logPrefix,
-                            protocol,
-                            `Unknown reconnection token (seen before)`
-                        );
-                    }
-                }
-
-                protocol.sendControl(VSBuffer.fromString(JSON.stringify({ type: 'ok' })));
+            protocol.sendControl(VSBuffer.fromString(JSON.stringify({ type: 'ok' })));
+            if (existing) {
                 const dataChunk = protocol.readEntireBuffer();
                 protocol.dispose();
-                this._managementConnections[reconnectionToken].acceptReconnection(remoteAddress, socket, dataChunk);
+                existing.acceptReconnection(remoteAddress, socket, dataChunk);
             } else {
-                // This is a fresh connection
-                if (this._managementConnections[reconnectionToken]) {
-                    // Cannot have two concurrent connections using the same reconnection token
-                    return this._rejectWebSocketConnection(logPrefix, protocol, `Duplicate reconnection token`);
-                }
-
-                protocol.sendControl(VSBuffer.fromString(JSON.stringify({ type: 'ok' })));
                 const con = new ManagementConnection(
                     this._logService,
                     reconnectionToken,
@@ -488,7 +473,6 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
                 );
                 this._socketServer.acceptConnection(con.protocol, con.onClose);
                 this._managementConnections[reconnectionToken] = con;
-                this._allReconnectionTokens.add(reconnectionToken);
                 con.onClose(() => {
                     delete this._managementConnections[reconnectionToken];
                 });
@@ -504,46 +488,23 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
             this._logService.trace(`${logPrefix} - startParams language: ${startParams.language}`);
             this._logService.trace(`${logPrefix} - startParams env: ${JSON.stringify(startParams.env)}`);
 
-            if (isReconnection) {
-                // This is a reconnection
-                if (!this._extHostConnections[reconnectionToken]) {
-                    if (!this._allReconnectionTokens.has(reconnectionToken)) {
-                        // This is an unknown reconnection token
-                        return this._rejectWebSocketConnection(
-                            logPrefix,
-                            protocol,
-                            `Unknown reconnection token (never seen)`
-                        );
-                    } else {
-                        // This is a connection that was seen in the past, but is no longer valid
-                        return this._rejectWebSocketConnection(
-                            logPrefix,
-                            protocol,
-                            `Unknown reconnection token (seen before)`
-                        );
-                    }
-                }
-
-                protocol.sendPause();
-                protocol.sendControl(
-                    VSBuffer.fromString(JSON.stringify(startParams.port ? { debugPort: startParams.port } : {}))
+            const existing = this._extHostConnections[reconnectionToken];
+            if (isReconnection !== !!existing) {
+                return this._rejectWebSocketConnection(
+                    logPrefix,
+                    protocol,
+                    existing ? 'Duplicate reconnection token' : 'Unknown reconnection token'
                 );
-                const dataChunk = protocol.readEntireBuffer();
-                protocol.dispose();
-                this._extHostConnections[reconnectionToken].acceptReconnection(remoteAddress, socket, dataChunk);
+            }
+            protocol.sendPause();
+            protocol.sendControl(
+                VSBuffer.fromString(JSON.stringify(startParams.port ? { debugPort: startParams.port } : {}))
+            );
+            const dataChunk = protocol.readEntireBuffer();
+            protocol.dispose();
+            if (existing) {
+                existing.acceptReconnection(remoteAddress, socket, dataChunk);
             } else {
-                // This is a fresh connection
-                if (this._extHostConnections[reconnectionToken]) {
-                    // Cannot have two concurrent connections using the same reconnection token
-                    return this._rejectWebSocketConnection(logPrefix, protocol, `Duplicate reconnection token`);
-                }
-
-                protocol.sendPause();
-                protocol.sendControl(
-                    VSBuffer.fromString(JSON.stringify(startParams.port ? { debugPort: startParams.port } : {}))
-                );
-                const dataChunk = protocol.readEntireBuffer();
-                protocol.dispose();
                 const con = this._instantiationService.createInstance(
                     ExtensionHostConnection,
                     reconnectionToken,
@@ -552,7 +513,6 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
                     dataChunk
                 );
                 this._extHostConnections[reconnectionToken] = con;
-                this._allReconnectionTokens.add(reconnectionToken);
                 this._extHostLifetimeTokens.set(
                     reconnectionToken,
                     this._serverLifetimeService.active(`ExtensionHost:${reconnectionToken.substring(0, 8)}`)
@@ -567,10 +527,6 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
                 });
             }
         } else if (msg.desiredConnectionType === ConnectionType.Tunnel) {
-            if (socket instanceof WebSocketNodeSocket) {
-                socket.setRecordInflateBytes(false);
-            }
-
             const tunnelStartParams = <ITunnelConnectionStartParams>msg.args;
             this._createTunnel(protocol, tunnelStartParams)?.catch(onUnexpectedError);
         } else {
@@ -603,7 +559,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
         const okMessage: OKMessage = { type: 'ok' };
         protocol.sendControl(VSBuffer.fromString(JSON.stringify(okMessage)));
 
-        const remoteNodeSocket = <NodeSocket>protocol.getSocket();
+        const remoteNodeSocket = <NodeSocket<Duplex>>protocol.getSocket();
         const remoteSocket = remoteNodeSocket.socket;
         const dataChunk = protocol.readEntireBuffer();
         protocol.dispose();
@@ -663,7 +619,7 @@ export interface IServerAPI {
     /**
      * Do not remove!!. Called from server-main.js
      */
-    handleUpgrade(req: http.IncomingMessage, socket: net.Socket): void;
+    handleUpgrade(req: http.IncomingMessage, socket: net.Socket, head: Buffer): void;
     /**
      * Do not remove!!. Called from server-main.js
      */

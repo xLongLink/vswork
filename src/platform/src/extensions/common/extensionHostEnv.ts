@@ -97,9 +97,7 @@ export interface IExtHostReadyMessage {
 export interface IExtHostSocketMessage {
     type: 'VSCODE_EXTHOST_IPC_SOCKET';
     initialDataChunk: string;
-    skipWebSocketFrames: boolean;
-    permessageDeflate: boolean;
-    inflateBytes: string;
+    pipeName?: string;
 }
 
 export interface IExtHostReduceGraceTimeMessage {

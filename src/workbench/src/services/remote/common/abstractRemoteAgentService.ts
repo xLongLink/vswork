@@ -6,8 +6,7 @@
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Emitter } from '@vswork/core/common/event.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
-import { getDelayedChannel, IChannel, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
-import { Client } from '@vswork/core/parts/ipc/common/ipc.net.js';
+import { getDelayedChannel, IChannel, IPCClient, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import { IDiagnosticInfo, IDiagnosticInfoOptions } from '@vswork/platform/diagnostics/common/diagnostics.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
@@ -192,7 +191,7 @@ class RemoteAgentConnection extends Disposable implements IRemoteAgentConnection
     public readonly onDidStateChange = this._onDidStateChange.event;
 
     readonly remoteAuthority: string;
-    private _connection: Promise<Client<RemoteAgentConnectionContext>> | null;
+    private _connection: Promise<IPCClient<RemoteAgentConnectionContext>> | null;
     private _managementConnection: ManagementPersistentConnection | null = null;
 
     get isConnected(): boolean {
@@ -253,14 +252,14 @@ class RemoteAgentConnection extends Disposable implements IRemoteAgentConnection
         }
     }
 
-    private _getOrCreateConnection(): Promise<Client<RemoteAgentConnectionContext>> {
+    private _getOrCreateConnection(): Promise<IPCClient<RemoteAgentConnectionContext>> {
         if (!this._connection) {
             this._connection = this._createConnection();
         }
         return this._connection;
     }
 
-    private async _createConnection(): Promise<Client<RemoteAgentConnectionContext>> {
+    private async _createConnection(): Promise<IPCClient<RemoteAgentConnectionContext>> {
         let firstCall = true;
         const options: IConnectionOptions = {
             commit: this._commit,
@@ -292,15 +291,7 @@ class RemoteAgentConnection extends Disposable implements IRemoteAgentConnection
             this._initialConnectionMs = Date.now() - start;
         }
 
-        this._register(
-            connection.protocol.onDidDispose(() => {
-                connection.dispose();
-            })
-        );
-        this.end = () => {
-            connection.protocol.sendDisconnect();
-            return connection.protocol.drain();
-        };
+        this.end = () => connection.end();
         this._register(connection.onDidStateChange((e) => this._onDidStateChange.fire(e)));
         if (connection.isConnected) {
             this._onDidStateChange.fire(new ConnectionGainEvent(connection.reconnectionToken, 0, 0));

@@ -159,7 +159,6 @@ import {
 import { HOOK_SCHEMA_URI, hookFileSchema } from '../common/promptSyntax/hookSchema.js';
 import { getDocumentationUrl, PromptFileSource, PromptsType } from '../common/promptSyntax/promptTypes.js';
 import { BuiltinToolsContribution } from '../common/tools/builtinTools/tools.js';
-import { LanguageModelToolsExtensionPointHandler } from '../common/tools/languageModelToolsContribution.js';
 import { ILanguageModelToolsService } from '../common/tools/languageModelToolsService.js';
 import { agentsWindowHandoffConfigurationProperties } from './agentSessionsConfiguration.js';
 import {
@@ -3992,11 +3991,6 @@ registerWorkbenchContribution2(
 registerWorkbenchContribution2(ChatOutlineCreator.ID, ChatOutlineCreator, WorkbenchPhase.AfterRestored);
 
 registerWorkbenchContribution2(ChatExtensionPointHandler.ID, ChatExtensionPointHandler, WorkbenchPhase.BlockStartup);
-registerWorkbenchContribution2(
-    LanguageModelToolsExtensionPointHandler.ID,
-    LanguageModelToolsExtensionPointHandler,
-    WorkbenchPhase.BlockStartup
-);
 registerWorkbenchContribution2(
     ChatPromptFilesExtensionPointHandler.ID,
     ChatPromptFilesExtensionPointHandler,
