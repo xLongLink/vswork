@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { RemoteAgentHostTransport } from '@vswork/agents/common/state/remoteAgentHostTransport.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Emitter } from '@vswork/core/common/event.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
@@ -215,6 +216,14 @@ class RemoteAgentConnection extends Disposable implements IRemoteAgentConnection
     }
 
     end: () => Promise<void> = () => Promise.resolve();
+
+    async connectAgentHost(): Promise<RemoteAgentHostTransport> {
+        const client = await this._getOrCreateConnection();
+        const transport = this._register(new RemoteAgentHostTransport(client, this.onDidStateChange));
+        transport.onClose(() => this._store.deleteAndLeak(transport));
+        await transport.connect();
+        return transport;
+    }
 
     getChannel<T extends IChannel>(channelName: string): T {
         return getDelayedChannel(this._getOrCreateConnection().then((c) => c.getChannel(channelName)));

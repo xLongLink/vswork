@@ -49,6 +49,19 @@ One editor that can **open and edit any file**.
 
 <br >
 
+## Remote Agent Host
+
+Set `VSWORK_AGENT_HOST_URL` on the workspace server to a trusted Agent Host
+Protocol endpoint, for example `ws://127.0.0.1:19449`. Leave it unset to disable
+the bridge. All clients authorized to use that server can access the configured
+host. Use `wss://` for connections outside loopback.
+
+Workbench integrations can call `IRemoteAgentConnection.connectAgentHost()`
+to get a connected transport. Agent requests and replies share the workspace's
+Socket.IO connection. During a temporary disconnect the server keeps the provider
+connection open until the management session expires. Dispose the transport when
+the session ends.
+
 ## Build from source
 
 Run `bun install` for web development and isolated Node tests.
