@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { readFileSync } from 'node:fs';
-import { join, posix } from 'node:path';
+import { basename, join, posix, resolve } from 'node:path';
 
 export const clientOutput = '.build/out';
 export const productOutput = '.build/out-build';
@@ -21,6 +21,14 @@ export const moduleRoots = new Map([
     ['web', 'vs/code/browser'],
     ['server', 'vs/server']
 ]);
+
+export function currentComponent() {
+    const component = basename(process.cwd());
+    if (!moduleRoots.has(component) || process.cwd() !== resolve(import.meta.dirname, '../..', component)) {
+        throw new Error(`Unknown component: ${component}`);
+    }
+    return component;
+}
 
 interface WorkspaceManifest {
     name: string;

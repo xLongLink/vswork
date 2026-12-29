@@ -37,7 +37,7 @@
 		"./build/nodeModules.ts": "./build/nodeModules.ts"
 	},
 	"scripts": {
-		"build": "bun build/index.ts",
+		"build": "bun build/compile.ts",
 		"check": "bun check --no-script -p tsconfig.json",
 		"test": "bun ../../test/unit/component.mts node",
 		"lint": "bun run --cwd ../.. lint src/core",
