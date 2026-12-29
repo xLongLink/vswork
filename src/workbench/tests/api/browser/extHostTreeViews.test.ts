@@ -29,7 +29,7 @@ import {
   TreeCommand,
 } from "../../../src/common/views.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
-import type { IDisposable } from "@vswork/core/common/lifecycle.js";
+import { Disposable, type IDisposable } from "@vswork/core/common/lifecycle.js";
 import { nullExtensionDescription as extensionsDescription } from "../../../src/services/extensions/common/extensions.js";
 import { runWithFakedTimers } from "@vswork/core/tests/common/timeTravelScheduler.js";
 import { IExtHostTelemetry } from "../../../src/api/common/extHostTelemetry.js";
@@ -1190,8 +1190,9 @@ suite("ExtHostTreeView", function () {
         },
         extensionsDescription,
       );
-      const viewStore =
-        testObject["_treeViews"].get("leakTestProvider")!["_store"];
+      const view = testObject["_treeViews"].get("leakTestProvider");
+      assert.ok(view instanceof Disposable);
+      const viewStore = view["_store"];
 
       await testObject.$getChildren("leakTestProvider");
       await refreshRoot(onDidChange);

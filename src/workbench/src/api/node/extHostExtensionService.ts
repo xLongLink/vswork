@@ -5,7 +5,6 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as performance from "@vswork/core/common/performance.js";
-import type * as vscode from "vscode";
 import { createApiFactoryAndRegisterActors } from "../common/extHost.api.impl.js";
 import {
   INodeModuleFactory,
@@ -111,7 +110,7 @@ class NodeModuleRequireInterceptor extends RequireInterceptor {
       return request;
     };
 
-    const apiInstances = new BidirectionalMap<typeof vscode, string>();
+    const apiInstances = new BidirectionalMap<object, string>();
     const apiImportDataUrl = new Map<string, string>();
 
     // define a global function that can be used to get API instances given a random key
