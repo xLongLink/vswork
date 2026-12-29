@@ -56,6 +56,12 @@ class TestNewChatInSessionWidget extends NewChatInSessionWidget {
   }
 }
 
+function createWidgetStub(): TestNewChatInSessionWidget {
+  return Object.create(
+    TestNewChatInSessionWidget.prototype,
+  ) as TestNewChatInSessionWidget;
+}
+
 suite("NewChatInSessionWidget", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -90,9 +96,14 @@ suite("NewChatInSessionWidget", () => {
                 refresh: () => controlsCalls.push("refresh"),
                 dispose: () => {},
               }
-            : Object.assign(Object.create(SharedChatInputComposer.prototype), {
-                dispose: () => {},
-              })) as IInstantiationService["createInstance"];
+            : Object.assign(
+                Object.create(
+                  SharedChatInputComposer.prototype,
+                ) as SharedChatInputComposer,
+                {
+                  dispose: () => {},
+                },
+              )) as IInstantiationService["createInstance"];
       })();
     const widget = store.add(
       new NewChatInSessionWidget(
@@ -134,7 +145,7 @@ suite("NewChatInSessionWidget", () => {
     );
     store.add(
       autorun((reader) => {
-        Reflect.get(widget, "_workspaceSupport").read(reader);
+        widget["_workspaceSupport"].read(reader);
       }),
     );
 
@@ -162,7 +173,7 @@ suite("NewChatInSessionWidget", () => {
     const resets: (ICreateNewChatInSessionOptions | undefined)[] = [];
     const host = upcastPartial<ISessionHost>({ id: "pane" });
     const widget: TestNewChatInSessionWidget = Object.assign(
-      Object.create(TestNewChatInSessionWidget.prototype),
+      createWidgetStub(),
       {
         _session: constObservable(session),
         _workspaceSupport: constObservable(undefined),
@@ -221,7 +232,7 @@ suite("NewChatInSessionWidget", () => {
     const host = upcastPartial<ISessionHost>({ id: "pane" });
     const deleted: string[] = [];
     const widget: TestNewChatInSessionWidget = Object.assign(
-      Object.create(TestNewChatInSessionWidget.prototype),
+      createWidgetStub(),
       {
         _session: constObservable(session),
         _chat: constObservable(undefined),
@@ -291,7 +302,7 @@ suite("NewChatInSessionWidget", () => {
     });
     let input: IChatDraft = { inputText: "", attachments: [] };
     const widget: TestNewChatInSessionWidget = Object.assign(
-      Object.create(TestNewChatInSessionWidget.prototype),
+      createWidgetStub(),
       {
         _session: constObservable(session),
         _chat: observableValue<IChat | undefined>("chat", undefined),
@@ -360,7 +371,7 @@ suite("NewChatInSessionWidget", () => {
     let input: IChatDraft = { inputText: "", attachments: [] };
     let finishOpen!: () => void;
     const widget: TestNewChatInSessionWidget = Object.assign(
-      Object.create(TestNewChatInSessionWidget.prototype),
+      createWidgetStub(),
       {
         _session: constObservable(session),
         _chat: observableValue<IChat | undefined>("chat", undefined),
@@ -434,7 +445,7 @@ suite("NewChatInSessionWidget", () => {
     let input: IChatDraft = { inputText: "", attachments: [] };
     let finishDelete!: () => void;
     const widget: TestNewChatInSessionWidget = Object.assign(
-      Object.create(TestNewChatInSessionWidget.prototype),
+      createWidgetStub(),
       {
         _session: constObservable(session),
         _chat: observableValue<IChat | undefined>("chat", undefined),
@@ -514,7 +525,7 @@ suite("NewChatInSessionWidget", () => {
     const deleted: string[] = [];
     let finishOpen!: () => void;
     const widget: TestNewChatInSessionWidget = Object.assign(
-      Object.create(TestNewChatInSessionWidget.prototype),
+      createWidgetStub(),
       {
         _session: activeSession,
         _chat: constObservable(undefined),
@@ -581,7 +592,7 @@ suite("NewChatInSessionWidget", () => {
     const events: string[] = [];
     let finishOpen!: () => void;
     const widget: TestNewChatInSessionWidget = Object.assign(
-      Object.create(TestNewChatInSessionWidget.prototype),
+      createWidgetStub(),
       {
         _session: constObservable(session),
         _workspaceSupport: constObservable(undefined),

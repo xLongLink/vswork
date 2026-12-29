@@ -132,7 +132,7 @@ suite("Sessions list - New Session on a workspace section", () => {
         INotificationService,
         upcastPartial<INotificationService>({
           warn: (message) => {
-            opened = `warning: ${message}`;
+            opened = `warning: ${String(message)}`;
             return undefined!;
           },
         }),

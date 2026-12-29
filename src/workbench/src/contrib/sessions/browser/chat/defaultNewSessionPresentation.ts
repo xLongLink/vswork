@@ -182,7 +182,7 @@ export class DefaultNewSessionPresentation
                 this.telemetryService,
                 COLLAPSED_SESSION_OPTIONS_SHOW_ICONS_SETTING,
               ),
-        onDidChangeLayout: options.onDidChangeLayout,
+        onDidChangeLayout: options.onDidChangeLayout?.bind(options),
         iconOnlyPickers: this.isNewChatInSession
           ? undefined
           : store.add(

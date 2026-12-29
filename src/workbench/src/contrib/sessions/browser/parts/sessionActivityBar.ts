@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import "./media/sessionActivityBar.css";
 import {
   $,
@@ -942,7 +943,7 @@ export class SessionActivityBarActionViewItem extends MenuActivityBarActionViewI
     try {
       await this.actionRunner.run(this.getActionToRun(event), this._context);
     } catch (error) {
-      this._notificationService.error(error);
+      this._notificationService.error(toNotificationError(error));
     }
   }
 }

@@ -226,13 +226,15 @@ registerAction2(
           "sessionPorts.forward.prompt",
           "Enter the port of a server that runs in this session.",
         ),
-        validateInput: async (input) =>
-          !input.trim() || parseSessionPort(input) !== undefined
-            ? undefined
-            : localize(
-                "sessionPorts.forward.invalid",
-                "Enter a port number between 1 and 65535.",
-              ),
+        validateInput: (input) =>
+          Promise.resolve(
+            !input.trim() || parseSessionPort(input) !== undefined
+              ? undefined
+              : localize(
+                  "sessionPorts.forward.invalid",
+                  "Enter a port number between 1 and 65535.",
+                ),
+          ),
       });
       const port = value === undefined ? undefined : parseSessionPort(value);
       if (port === undefined) {

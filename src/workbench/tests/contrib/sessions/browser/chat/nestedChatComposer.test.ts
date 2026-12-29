@@ -174,7 +174,7 @@ suite("Sessions - New Nested Session composer", () => {
           rows: items.map((item) =>
             item.kind === ActionListItemKind.Separator
               ? "---"
-              : `${item.label}${item.description ? ` · ${item.description}` : ""}`,
+              : `${item.label}${item.description ? ` · ${typeof item.description === "string" ? item.description : item.description.value}` : ""}`,
           ),
           icons: items.map((item) => item.group?.icon?.id),
           options: {
@@ -261,10 +261,12 @@ suite("Sessions - New Nested Session composer", () => {
         )?.content;
         const resolved = typeof content === "function" ? content() : content;
         const markdown =
-          resolved && typeof resolved === "object"
-            ? Reflect.get(resolved, "markdown")
+          resolved && typeof resolved === "object" && "markdown" in resolved
+            ? resolved.markdown
             : undefined;
-        return typeof markdown === "function" ? markdown() : resolved;
+        return typeof markdown === "function"
+          ? markdown(CancellationToken.None)
+          : resolved;
       },
       hoverPresentation() {
         return Array.from(hovers, ([target, hover]) => ({
@@ -948,7 +950,7 @@ suite("Sessions - New Nested Session composer", () => {
     const h = {
       controls,
       pick: (folder: URI) =>
-        Reflect.get(controls, "_select").call(controls, {
+        controls["_select"]({
           kind: "folder",
           folder,
         }),
@@ -1018,13 +1020,13 @@ suite("Sessions - New Nested Session composer", () => {
         setTimeout(resolve, 0);
       });
     const answerAll = () => answers.splice(0).forEach((answer) => answer());
-    Reflect.get(controls, "_select").call(controls, {
+    controls["_select"]({
       kind: "folder",
       folder: other,
     });
     answerAll();
     await settle();
-    Reflect.get(controls, "_setWorktree").call(controls, true);
+    controls["_setWorktree"](true);
 
     // The new chat's agent changed: the folder is re-read, and the chat is sent before that finishes.
     controls.refresh();
@@ -1268,10 +1270,15 @@ suite("Sessions - New Nested Session composer", () => {
         sessionTypePicker: fakeHarnessPicker(harnessVisible),
       },
       storageService: { getBoolean: () => true },
-      _renderSubSessionTip: Reflect.get(
-        NewChatInSessionWidget.prototype,
-        "_renderSubSessionTip",
-      ),
+      _renderSubSessionTip: function (
+        this: NewChatInSessionWidget,
+        ...args: Parameters<NewChatInSessionWidget["_renderSubSessionTip"]>
+      ) {
+        return NewChatInSessionWidget.prototype["_renderSubSessionTip"].apply(
+          this,
+          args,
+        );
+      },
     };
     Reflect.get(NewChatInSessionWidget.prototype, "render").call(owner, parent);
     const structure = () => {
@@ -1429,10 +1436,15 @@ suite("Sessions - New Nested Session composer", () => {
       const calls: string[] = [];
       const owner = {
         send: Reflect.get(NewChatInSessionWidget.prototype, "_send") as Send,
-        _applyWorkspace: Reflect.get(
-          NewChatInSessionWidget.prototype,
-          "_applyWorkspace",
-        ),
+        _applyWorkspace: function (
+          this: NewChatInSessionWidget,
+          ...args: Parameters<NewChatInSessionWidget["_applyWorkspace"]>
+        ) {
+          return NewChatInSessionWidget.prototype["_applyWorkspace"].apply(
+            this,
+            args,
+          );
+        },
         _appliedWorkspace: undefined as
           { chat: URI; workspace: INestedChatWorkspace } | undefined,
         _store: { isDisposed: false },

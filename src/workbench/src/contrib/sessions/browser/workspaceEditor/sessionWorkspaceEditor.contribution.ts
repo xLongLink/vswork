@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import Severity from "@vswork/core/common/severity.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -634,7 +635,7 @@ registerAction2(
           current.folders.length,
           error instanceof SessionWorkspaceError ? error.code : "unknown",
         );
-        logService.error(error);
+        logService.error(toNotificationError(error));
         // A refusal of the workspaces service explains itself; any other error stays in the log
         notificationService.error(
           error instanceof SessionWorkspaceError
@@ -654,7 +655,7 @@ registerAction2(
           getSessionWorkspaceUris(current),
         );
       } catch (error) {
-        logService.error(error);
+        logService.error(toNotificationError(error));
         notificationService.error(
           localize(
             "removeWorkspace.detachFailed",

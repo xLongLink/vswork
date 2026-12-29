@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Disposable, DisposableMap } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -54,31 +55,33 @@ export class AgentFeedbackAttachmentContribution extends Disposable {
     return session ? isAgentHostProviderId(session.providerId) : false;
   }
 
-  private async _updateAttachment(sessionResource: URI): Promise<void> {
-    const widget =
-      this._chatWidgetService.getWidgetBySessionResource(sessionResource);
-    if (!widget) {
-      return;
-    }
+  private _updateAttachment(sessionResource: URI): Promise<void> {
+    return asPromise(() => {
+      const widget =
+        this._chatWidgetService.getWidgetBySessionResource(sessionResource);
+      if (!widget) {
+        return;
+      }
 
-    const feedbackItems = this._agentFeedbackService
-      .getFeedback(sessionResource)
-      .filter((item) => item.state === AgentFeedbackState.Accepted);
-    const attachmentId = ATTACHMENT_ID_PREFIX + sessionResource.toString();
+      const feedbackItems = this._agentFeedbackService
+        .getFeedback(sessionResource)
+        .filter((item) => item.state === AgentFeedbackState.Accepted);
+      const attachmentId = ATTACHMENT_ID_PREFIX + sessionResource.toString();
 
-    if (feedbackItems.length === 0) {
+      if (feedbackItems.length === 0) {
+        widget.attachmentModel.delete(attachmentId);
+        return;
+      }
+
+      const entry = createAgentFeedbackVariableEntry(
+        sessionResource,
+        feedbackItems,
+      );
+
+      // Upsert
       widget.attachmentModel.delete(attachmentId);
-      return;
-    }
-
-    const entry = createAgentFeedbackVariableEntry(
-      sessionResource,
-      feedbackItems,
-    );
-
-    // Upsert
-    widget.attachmentModel.delete(attachmentId);
-    widget.attachmentModel.addContext(entry);
+      widget.attachmentModel.addContext(entry);
+    });
   }
 
   /**

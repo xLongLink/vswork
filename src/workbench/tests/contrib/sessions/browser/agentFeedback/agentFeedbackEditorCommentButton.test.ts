@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -124,105 +125,108 @@ suite("AgentFeedbackEditorCommentButtonContribution", () => {
     await withAsyncTestCodeEditor(
       ["const value = 1;", "const other = 2;"],
       { serviceCollection: services },
-      async (testEditor, _viewModel, instantiationService) => {
-        const disposables = new DisposableStore();
-        const container = append(mainWindow.document.body, $("div"));
-        container.style.width = "600px";
-        container.style.height = "200px";
-        let contribution:
-          AgentFeedbackEditorCommentButtonContribution | undefined;
-        try {
-          const editor = disposables.add(
-            instantiationService.createInstance(
-              CodeEditorWidget,
-              container,
-              { dimension: { width: 600, height: 200 } },
-              {
-                contributions: [
-                  {
-                    id: commentControllerId,
-                    ctor: TestCommentController,
-                    instantiation: EditorContributionInstantiation.Eager,
-                  },
-                ],
-              },
-            ),
-          );
-          editor.setModel(testEditor.getModel());
-          contribution = instantiationService.createInstance(
-            AgentFeedbackEditorCommentButtonContribution,
-            editor,
-          );
-          editor.focus();
-
-          const getButton = () => {
-            const button = container.querySelector<HTMLButtonElement>(
-              ".agent-feedback-comment-button",
+      (testEditor, _viewModel, instantiationService) =>
+        asPromise(() => {
+          const disposables = new DisposableStore();
+          const container = append(mainWindow.document.body, $("div"));
+          container.style.width = "600px";
+          container.style.height = "200px";
+          let contribution:
+            AgentFeedbackEditorCommentButtonContribution | undefined;
+          try {
+            const editor = disposables.add(
+              instantiationService.createInstance(
+                CodeEditorWidget,
+                container,
+                { dimension: { width: 600, height: 200 } },
+                {
+                  contributions: [
+                    {
+                      id: commentControllerId,
+                      ctor: TestCommentController,
+                      instantiation: EditorContributionInstantiation.Eager,
+                    },
+                  ],
+                },
+              ),
             );
-            return button &&
-              container.querySelector<HTMLElement>(
-                ".agent-feedback-comment-button-widget",
-              )!.style.display !== "none"
-              ? button
-              : undefined;
-          };
-          const record = (step: string) =>
-            results.push({
-              step,
-              button: getButton()?.getAttribute("aria-label") ?? undefined,
-              addedComments: [...addedComments],
-            });
-          const textArea = editor.getDomNode()!.querySelector("textarea")!;
-          const commandKey: KeyboardEventInit = {
-            ctrlKey: !isMacintosh,
-            metaKey: isMacintosh,
-          };
+            editor.setModel(testEditor.getModel());
+            contribution = instantiationService.createInstance(
+              AgentFeedbackEditorCommentButtonContribution,
+              editor,
+            );
+            editor.focus();
 
-          editor.setSelection(new Selection(1, 7, 1, 12));
-          record("select before the commenting ranges are computed");
-          commentingOwners = ["vscode.agentFeedback"];
-          onDidUpdateCommentingRanges.fire();
-          record("commenting ranges computed");
-          getButton()?.click();
-          record("click");
+            const getButton = () => {
+              const button = container.querySelector<HTMLButtonElement>(
+                ".agent-feedback-comment-button",
+              );
+              return button &&
+                container.querySelector<HTMLElement>(
+                  ".agent-feedback-comment-button-widget",
+                )!.style.display !== "none"
+                ? button
+                : undefined;
+            };
+            const record = (step: string) =>
+              results.push({
+                step,
+                button: getButton()?.getAttribute("aria-label") ?? undefined,
+                addedComments: [...addedComments],
+              });
+            const textArea = editor.getDomNode()!.querySelector("textarea")!;
+            const commandKey: KeyboardEventInit = {
+              ctrlKey: !isMacintosh,
+              metaKey: isMacintosh,
+            };
 
-          editor.setSelection(new Selection(2, 1, 2, 6));
-          record("select again");
-          keybindingService.inChordMode = true;
-          const chordKeydown = pressKey(textArea, "i", 73, commandKey);
-          keybindingService.inChordMode = false;
-          record(
-            `keybinding as the second key of a chord (default prevented: ${chordKeydown.defaultPrevented})`,
-          );
-          const keydown = pressKey(textArea, "i", 73, commandKey);
-          record(`keybinding (default prevented: ${keydown.defaultPrevented})`);
+            editor.setSelection(new Selection(1, 7, 1, 12));
+            record("select before the commenting ranges are computed");
+            commentingOwners = ["vscode.agentFeedback"];
+            onDidUpdateCommentingRanges.fire();
+            record("commenting ranges computed");
+            getButton()?.click();
+            record("click");
 
-          editor.setSelection(new Selection(2, 7, 2, 12));
-          const button = getButton()!;
-          button.focus();
-          const escape = pressKey(button, "Escape", 27);
-          record(
-            `escape on the focused button (default prevented: ${escape.defaultPrevented}, editor focused: ${editor.hasTextFocus()})`,
-          );
+            editor.setSelection(new Selection(2, 1, 2, 6));
+            record("select again");
+            keybindingService.inChordMode = true;
+            const chordKeydown = pressKey(textArea, "i", 73, commandKey);
+            keybindingService.inChordMode = false;
+            record(
+              `keybinding as the second key of a chord (default prevented: ${chordKeydown.defaultPrevented})`,
+            );
+            const keydown = pressKey(textArea, "i", 73, commandKey);
+            record(
+              `keybinding (default prevented: ${keydown.defaultPrevented})`,
+            );
 
-          void configurationService.setUserConfiguration(
-            AGENTS_WINDOW_EDITOR_COMMENTS_SETTING,
-            false,
-          );
-          configurationService.onDidChangeConfigurationEmitter.fire(
-            upcastPartial<IConfigurationChangeEvent>({
-              affectsConfiguration: (key) =>
-                key === AGENTS_WINDOW_EDITOR_COMMENTS_SETTING,
-            }),
-          );
-          editor.setSelection(new Selection(1, 1, 1, 6));
-          record("select with the setting off");
-        } finally {
-          contribution?.dispose();
-          disposables.dispose();
-          container.remove();
-        }
-      },
+            editor.setSelection(new Selection(2, 7, 2, 12));
+            const button = getButton()!;
+            button.focus();
+            const escape = pressKey(button, "Escape", 27);
+            record(
+              `escape on the focused button (default prevented: ${escape.defaultPrevented}, editor focused: ${editor.hasTextFocus()})`,
+            );
+
+            void configurationService.setUserConfiguration(
+              AGENTS_WINDOW_EDITOR_COMMENTS_SETTING,
+              false,
+            );
+            configurationService.onDidChangeConfigurationEmitter.fire(
+              upcastPartial<IConfigurationChangeEvent>({
+                affectsConfiguration: (key) =>
+                  key === AGENTS_WINDOW_EDITOR_COMMENTS_SETTING,
+              }),
+            );
+            editor.setSelection(new Selection(1, 1, 1, 6));
+            record("select with the setting off");
+          } finally {
+            contribution?.dispose();
+            disposables.dispose();
+            container.remove();
+          }
+        }),
     );
 
     const keybinding = isMacintosh ? "Command+I" : "Control+I";

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import "./media/externalSessionBanner.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { Button } from "@vswork/core/browser/ui/button/button.js";
@@ -284,7 +285,7 @@ export class ExternalSessionBanner extends Disposable {
     this._register(
       this._saveButton.onDidClick(() => {
         void this._saveSelection().catch((error) =>
-          this._notificationService.error(error),
+          this._notificationService.error(toNotificationError(error)),
         );
       }),
     );

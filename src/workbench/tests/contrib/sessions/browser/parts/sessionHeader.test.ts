@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parseStoredObject } from "../../common/sessionStorageTestUtils.js";
 import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import {
@@ -325,13 +326,13 @@ suite("Sessions - Headers", () => {
   test("reports only actual integer border-box height changes, including hidden ancestors and disposal", () => {
     const { instantiationService, session, mainChat } =
       createHarness(disposables);
-    let observer: TestResizeObserver | undefined;
+    const observers: TestResizeObserver[] = [];
     class TestResizeObserver implements ResizeObserver {
       private target: Element | undefined;
       options: ResizeObserverOptions | undefined;
       disconnected = false;
       constructor(private readonly callback: ResizeObserverCallback) {
-        observer = this;
+        observers.push(this);
       }
       observe(target: Element, options?: ResizeObserverOptions): void {
         this.target = target;
@@ -370,6 +371,7 @@ suite("Sessions - Headers", () => {
     const initialHeight = bar.height;
     const heights: number[] = [];
     disposables.add(bar.onDidChangeHeight(() => heights.push(bar.height)));
+    const observer = observers.at(-1);
     assert.ok(observer);
     observer.deliver(200, 35);
     mainChat.title.set("A changed title with the same height", undefined);
@@ -484,7 +486,7 @@ suite("Sessions - Headers", () => {
       {
         prevented: dragEvent.defaultPrevented,
         editorDrag,
-        session: JSON.parse(
+        session: parseStoredObject(
           dragEvent.dataTransfer!.getData(SessionsDataTransfers.SESSION) ||
             "{}",
         ).sessionId,
@@ -516,7 +518,7 @@ suite("Sessions - Headers", () => {
       {
         toolbarPrevented: fromToolbar.defaultPrevented,
         headerPrevented: fromHeader.defaultPrevented,
-        session: JSON.parse(
+        session: parseStoredObject(
           fromHeader.dataTransfer!.getData(SessionsDataTransfers.SESSION) ||
             "{}",
         ).sessionId,
@@ -732,7 +734,7 @@ suite("Sessions - Headers", () => {
         chat: getSessionChatDragData(chatDrag),
         session: JSON.parse(
           sessionDrag.dataTransfer!.getData(SessionsDataTransfers.SESSION),
-        ),
+        ) as unknown,
         cleaned:
           !LocalSelectionTransfer.getInstance<DraggedSessionIdentifier>().hasData(
             DraggedSessionIdentifier.prototype,

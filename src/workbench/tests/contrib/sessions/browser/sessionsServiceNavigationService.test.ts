@@ -370,12 +370,14 @@ suite("SessionsServiceNavigationService", () => {
           upcastPartial<ISessionView>({
             selectWorkspace: (folderUri, options) => {
               calls.push(
-                `selectWorkspace ${sessionId} ${folderUri.toString()} ${options?.providerId}`,
+                `selectWorkspace ${typeof sessionId === "object" ? sessionId.sessionId : String(sessionId)} ${folderUri.toString()} ${options?.providerId}`,
               );
               return undefined!;
             },
             selectEnvironment: (providerId) => {
-              calls.push(`selectEnvironment ${sessionId} ${providerId}`);
+              calls.push(
+                `selectEnvironment ${typeof sessionId === "object" ? sessionId.sessionId : String(sessionId)} ${providerId}`,
+              );
               return undefined!;
             },
           }),

@@ -113,73 +113,89 @@ suite("GitHubService", () => {
       IWorkbenchGitHubService,
       new (class extends mock<IWorkbenchGitHubService>() {
         override readonly onDidChangeDefaultClient = Event.None;
-        override async acquireDefaultAccountApiClient() {
-          return upcastPartial<IGitHubAccountClient>({
-            onDidInvalidate: Event.None,
-            dispose: () => {},
-            repositories: upcastPartial<IGitHubAccountClient["repositories"]>({
-              getCommit: (repository, sha, _signal, options) =>
-                asPromise(() => {
-                  domainCalls.push({
-                    operation: "repositories.getCommit",
-                    args: [repository, sha, options],
-                  });
-                  return upcastPartial<Commit>({
-                    sha,
-                    html_url: "https://github.com/o/r/commit/abc",
-                    author: null,
-                    commit: {
-                      message: "Message",
-                      author: { name: "Author", date: "2026-10-14T00:00:00Z" },
-                      committer: null,
-                      tree: { sha: "tree", url: "https://api.github.com/tree" },
-                    },
-                  });
-                }),
-            }),
-            content: upcastPartial<IGitHubAccountClient["content"]>({
-              getContent: (repository, path, _signal, options) =>
-                asPromise(() => {
-                  domainCalls.push({
-                    operation: "content.getContent",
-                    args: [repository, path, options],
-                  });
-                  return upcastPartial<FileContent>({
-                    type: "file",
-                    encoding: "base64",
-                    content: "aGVsbG8=",
-                  });
-                }),
-            }),
-            reviews: upcastPartial<IGitHubAccountClient["reviews"]>({
-              list: () => Promise.resolve([]),
-            }),
-            pullRequests: upcastPartial<IGitHubAccountClient["pullRequests"]>({
-              get: (repository, prNumber) =>
-                asPromise(() => {
-                  pullRequestGets.push(repository.repo);
-                  return upcastPartial<PullRequest>({
-                    number: prNumber,
-                    state: "open",
-                    user: null,
-                    head: upcastPartial<PullRequest["head"]>({
-                      ref: "topic",
-                      sha:
-                        headShas.get(repository.repo) ??
-                        `${repository.repo}-head`,
+        override acquireDefaultAccountApiClient() {
+          return asPromise(() => {
+            return upcastPartial<IGitHubAccountClient>({
+              onDidInvalidate: Event.None,
+              dispose: () => {},
+              repositories: upcastPartial<IGitHubAccountClient["repositories"]>(
+                {
+                  getCommit: (repository, sha, _signal, options) =>
+                    asPromise(() => {
+                      domainCalls.push({
+                        operation: "repositories.getCommit",
+                        args: [repository, sha, options],
+                      });
+                      return upcastPartial<Commit>({
+                        sha,
+                        html_url: "https://github.com/o/r/commit/abc",
+                        author: null,
+                        commit: {
+                          message: "Message",
+                          author: {
+                            name: "Author",
+                            date: "2026-10-14T00:00:00Z",
+                          },
+                          committer: null,
+                          tree: {
+                            sha: "tree",
+                            url: "https://api.github.com/tree",
+                          },
+                        },
+                      });
                     }),
-                    base: upcastPartial<PullRequest["base"]>({ ref: "main" }),
-                  });
-                }),
-              list: (repository, _signal, options) =>
-                asPromise(() => {
-                  domainCalls.push({
-                    operation: "pullRequests.list",
-                    args: [repository, options],
-                  });
-                  return [upcastPartial<PullRequestSummary>({ number: 42 })];
-                }),
-            }),
+                },
+              ),
+              content: upcastPartial<IGitHubAccountClient["content"]>({
+                getContent: (repository, path, _signal, options) =>
+                  asPromise(() => {
+                    domainCalls.push({
+                      operation: "content.getContent",
+                      args: [repository, path, options],
+                    });
+                    return upcastPartial<FileContent>({
+                      type: "file",
+                      encoding: "base64",
+                      content: "aGVsbG8=",
+                    });
+                  }),
+              }),
+              reviews: upcastPartial<IGitHubAccountClient["reviews"]>({
+                list: () => Promise.resolve([]),
+              }),
+              pullRequests: upcastPartial<IGitHubAccountClient["pullRequests"]>(
+                {
+                  get: (repository, prNumber) =>
+                    asPromise(() => {
+                      pullRequestGets.push(repository.repo);
+                      return upcastPartial<PullRequest>({
+                        number: prNumber,
+                        state: "open",
+                        user: null,
+                        head: upcastPartial<PullRequest["head"]>({
+                          ref: "topic",
+                          sha:
+                            headShas.get(repository.repo) ??
+                            `${repository.repo}-head`,
+                        }),
+                        base: upcastPartial<PullRequest["base"]>({
+                          ref: "main",
+                        }),
+                      });
+                    }),
+                  list: (repository, _signal, options) =>
+                    asPromise(() => {
+                      domainCalls.push({
+                        operation: "pullRequests.list",
+                        args: [repository, options],
+                      });
+                      return [
+                        upcastPartial<PullRequestSummary>({ number: 42 }),
+                      ];
+                    }),
+                },
+              ),
+            });
           });
         }
       })(),

@@ -3,6 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
+import { isStringArray } from "@vswork/core/common/types.js";
+import { isRecord } from "../common/sessionStorage.js";
 import { distinct } from "@vswork/core/common/arrays.js";
 import {
   disposableTimeout,
@@ -366,6 +369,31 @@ export interface IOpenSessionsOptions extends IOpenSessionOptions {
   readonly activate?: "first" | "last" | false;
   /** Target a specific pane, including a standalone child of the reference session. */
   readonly referenceSlotId?: string;
+}
+
+function isSessionState(value: unknown): value is ISessionState {
+  return (
+    isRecord(value) &&
+    typeof value.sessionResource === "string" &&
+    (value.gridLayout === undefined ||
+      value.gridLayout === "columns" ||
+      value.gridLayout === "grid") &&
+    (value.isActive === undefined || typeof value.isActive === "boolean") &&
+    (value.isSticky === undefined || typeof value.isSticky === "boolean") &&
+    (value.visibleOrder === undefined ||
+      typeof value.visibleOrder === "number") &&
+    (value.activeChatOrigin === undefined ||
+      value.activeChatOrigin === ChatOriginKind.User ||
+      value.activeChatOrigin === ChatOriginKind.Fork ||
+      value.activeChatOrigin === ChatOriginKind.SideChat ||
+      value.activeChatOrigin === ChatOriginKind.Tool) &&
+    (value.activeChatResource === undefined ||
+      typeof value.activeChatResource === "string") &&
+    (value.closedChatResources === undefined ||
+      isStringArray(value.closedChatResources)) &&
+    (value.openedChatResources === undefined ||
+      isStringArray(value.openedChatResources))
+  );
 }
 
 /**
@@ -2319,7 +2347,9 @@ export class SessionsService extends Disposable implements ISessionsService {
         this.uriIdentityService.extUri.isEqual(chat.resource, chatResource),
       );
     if (!chat) {
-      throw new Error(`Cannot move unavailable chat '${chatResource}'`);
+      throw new Error(
+        `Cannot move unavailable chat '${chatResource.toString()}'`,
+      );
     }
     // Once the grid can take it, the chat leaves where it shows: its window closes with its last chat. While it cannot
     // leave, such as when its close is vetoed, it stays there; when the grid changed as it left, it goes back there.
@@ -2366,7 +2396,9 @@ export class SessionsService extends Disposable implements ISessionsService {
         await closed.restore();
       }
       if (failure !== undefined) {
-        throw failure;
+        throw failure instanceof Error
+          ? failure
+          : new Error(toErrorMessage(failure), { cause: failure });
       }
       return;
     }
@@ -4168,8 +4200,14 @@ export class SessionsService extends Disposable implements ISessionsService {
       return map;
     }
     try {
-      const entries: ISessionState[] = JSON.parse(raw);
+      const entries: unknown = JSON.parse(raw);
+      if (!Array.isArray(entries)) {
+        return map;
+      }
       for (const entry of entries) {
+        if (!isSessionState(entry)) {
+          continue;
+        }
         const uri = URI.parse(entry.sessionResource);
         map.set(uri, entry);
       }

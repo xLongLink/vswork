@@ -1380,7 +1380,7 @@ export class SessionWorktreeCleanupService
       this.userDataProfilesService.profiles.map((profile) =>
         this.userDataProfileStorageService.withProfileScopedStorageService(
           profile,
-          async (storage) => readSessionPinnedIds(storage),
+          (storage) => Promise.resolve(readSessionPinnedIds(storage)),
         ),
       ),
     );

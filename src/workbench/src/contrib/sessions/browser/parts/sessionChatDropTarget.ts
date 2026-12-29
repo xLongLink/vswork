@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isRecord } from "../../common/sessionStorage.js";
 import "./media/sessionChatDropTarget.css";
 import {
   $,
@@ -278,10 +279,11 @@ export class SessionChatDropTarget extends Themable {
   /** The session of a drag from another window, whose payload is only in the data transfer. */
   private _readSessionPayload(e: DragEvent): DraggedSessionIdentifier[] {
     try {
-      const payload = JSON.parse(
+      const payload: unknown = JSON.parse(
         e.dataTransfer?.getData(SessionsDataTransfers.SESSION) || "{}",
       );
       if (
+        isRecord(payload) &&
         typeof payload.sessionId === "string" &&
         typeof payload.resource === "string"
       ) {

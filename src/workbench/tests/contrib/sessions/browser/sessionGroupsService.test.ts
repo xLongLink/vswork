@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { parseStoredObject } from "../common/sessionStorageTestUtils.js";
 import assert from "assert";
 import { spy } from "sinon";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -1675,15 +1676,17 @@ suite("SessionGroupsService", () => {
       changed: [],
     });
 
-    assert.deepStrictEqual(
-      JSON.parse(
-        storageService.get(
-          "sessionsListControl.localGroups.bookkeeping",
-          StorageScope.APPLICATION,
-        ) ?? "{}",
-      ).explicitlyUngroupedSessionIds.sort(),
-      ["archived", "other"],
+    const { explicitlyUngroupedSessionIds } = parseStoredObject(
+      storageService.get(
+        "sessionsListControl.localGroups.bookkeeping",
+        StorageScope.APPLICATION,
+      ) ?? "{}",
     );
+    assert.ok(Array.isArray(explicitlyUngroupedSessionIds));
+    assert.deepStrictEqual(explicitlyUngroupedSessionIds.sort(), [
+      "archived",
+      "other",
+    ]);
   });
 
   test("a window takes the groups and top-level order that another window stores", () => {
@@ -2959,7 +2962,7 @@ suite("SessionGroupsService", () => {
       const reloaded = disposables.add(
         instantiationService.createInstance(SessionGroupsService),
       );
-      const stored = JSON.parse(
+      const stored = parseStoredObject(
         storageService.get(
           "sessionsListControl.localGroups",
           StorageScope.APPLICATION,

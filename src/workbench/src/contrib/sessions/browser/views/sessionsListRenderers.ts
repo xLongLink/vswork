@@ -6253,7 +6253,11 @@ export class SessionGroupRenderer implements ITreeRenderer<
       .closest(".monaco-list-row")
       ?.classList.toggle("sessions-disclosure-row", node.collapsible);
     template.elementDisposables.clear();
-    renderSessionHeaderToolbar(template, element, this.delegate.select);
+    renderSessionHeaderToolbar(
+      template,
+      element,
+      this.delegate.select.bind(this.delegate),
+    );
     this.renderedGroups.set(template, element);
     template.container.classList.remove(SESSION_HEADER_DROP_TARGET_CLASS);
     setSessionGroupDepth(template.container, element.depth);

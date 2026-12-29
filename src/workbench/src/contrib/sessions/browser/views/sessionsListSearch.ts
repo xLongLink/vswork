@@ -76,7 +76,7 @@ export interface ISessionSearchMatch {
 const COMBINING_DIACRITICAL_MARKS = /[\u0300-\u036f]/g;
 /** Greek final sigma, which case folding maps to sigma; lowercasing a lone capital sigma (U+03A3) can only produce the latter. */
 const GREEK_FINAL_SIGMA = /\u03c2/g;
-const ASCII_TEXT = /^[\x00-\x7f]*$/;
+const ASCII_TEXT = /^\p{ASCII}*$/u;
 
 interface IFoldedSearchText {
   readonly folded: string;

@@ -687,6 +687,7 @@ export class SessionsListFilters
    * @internal Used only within this file, by the workspace options and the pick the list adds to them.
    */
   static compareInboxWorkspaces(
+    this: void,
     a: IInboxWorkspaceFilter,
     b: IInboxWorkspaceFilter,
   ): number {

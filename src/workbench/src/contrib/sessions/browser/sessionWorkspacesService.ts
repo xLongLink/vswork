@@ -847,7 +847,7 @@ export class SessionWorkspacesService
 
   private _isNotFoundError(error: unknown): boolean {
     return (
-      toFileSystemProviderErrorCode(error as Error) ===
+      toFileSystemProviderErrorCode(error) ===
         FileSystemProviderErrorCode.FileNotFound ||
       (error as FileOperationError).fileOperationResult ===
         FileOperationResult.FILE_NOT_FOUND

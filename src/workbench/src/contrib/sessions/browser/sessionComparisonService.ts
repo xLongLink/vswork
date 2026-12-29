@@ -2133,12 +2133,12 @@ export class SessionComparisonService
     if (profileRaw && profileRaw !== raw) {
       try {
         const shared = raw
-          ? (parse(raw) as readonly IStoredSessionComparison[])
+          ? parse<readonly IStoredSessionComparison[]>(raw)
           : [];
         const sharedIds = new Set(shared.map((comparison) => comparison.id));
         const merged = [
           ...shared,
-          ...(parse(profileRaw) as readonly IStoredSessionComparison[]).filter(
+          ...parse<readonly IStoredSessionComparison[]>(profileRaw).filter(
             (comparison) => !sharedIds.has(comparison.id),
           ),
         ];
@@ -2196,7 +2196,7 @@ export class SessionComparisonService
       return [];
     }
     try {
-      const stored = parse(raw) as readonly IStoredSessionComparison[];
+      const stored = parse<readonly IStoredSessionComparison[]>(raw);
       return stored.map((comparison) => ({
         ...comparison,
         judgeHarness:
@@ -2349,7 +2349,7 @@ function snapshotAttachedContext(
   attachedContext: readonly IChatRequestVariableEntry[],
 ): readonly IChatRequestVariableEntry[] {
   const stored = attachedContext.map(IChatRequestVariableEntry.toExport);
-  return (parse(stringify(stored)) as IChatRequestVariableEntry[]).map(
+  return parse<IChatRequestVariableEntry[]>(stringify(stored)).map(
     IChatRequestVariableEntry.fromExport,
   );
 }

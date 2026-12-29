@@ -555,12 +555,12 @@ export class AgentFeedbackWorkbenchCommentsContribution
     });
   }
 
-  async getNotebookComments(): Promise<INotebookCommentInfo> {
-    return {
+  getNotebookComments(): Promise<INotebookCommentInfo> {
+    return Promise.resolve({
       uniqueOwner: AGENT_FEEDBACK_COMMENT_CONTROLLER_ID,
       label: this.label,
       threads: [],
-    };
+    });
   }
 
   createCommentThreadTemplate(

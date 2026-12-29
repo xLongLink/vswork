@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
+import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import {
@@ -370,10 +372,13 @@ export class AgentFeedbackContextView extends Disposable {
       anchorPosition: AnchorPosition.BELOW,
       render: (container) => this._render(container),
       focus: () => this._tree?.domFocus(),
-      onDOMEvent: (e) => {
-        const eventType = e.browserEvent?.type ?? e.type;
+      onDOMEvent: (
+        e: FocusEvent | StandardMouseEvent | StandardKeyboardEvent,
+      ) => {
+        const eventType = "browserEvent" in e ? e.browserEvent.type : e.type;
         if (
           eventType === dom.EventType.KEY_DOWN &&
+          "keyCode" in e &&
           e.keyCode === KeyCode.Escape
         ) {
           e.preventDefault();

@@ -277,7 +277,7 @@ export class ArtifactDetailsPanel extends Disposable {
       data.lists,
       data.selectedList,
       data.stateActions,
-      data.selectList,
+      (id) => data.selectList(id),
     );
     this.autopilot.update(data.autopilot);
     this.activities.update(data.activities);

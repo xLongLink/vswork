@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { storedRecords } from "../common/sessionStorageTestUtils.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import assert from "assert";
 import {
@@ -277,8 +278,10 @@ suite("SessionComparisonService", () => {
       });
       const parent = sessions[0];
       service.dispose();
-      const stored: { id: string; sessionResource?: string }[] = JSON.parse(
-        storageService.get("sessions.comparisons", StorageScope.APPLICATION)!,
+      const stored = storedRecords(
+        JSON.parse(
+          storageService.get("sessions.comparisons", StorageScope.APPLICATION)!,
+        ),
       );
       stored.find((record) => record.id === comparison.id)!.sessionResource =
         parent.resource.toString();
@@ -359,7 +362,7 @@ suite("SessionComparisonService", () => {
             "sessions.comparisons",
             StorageScope.APPLICATION,
           ) ?? "[]",
-        ),
+        ) as unknown,
       },
       {
         comparisons: [],
@@ -2117,9 +2120,11 @@ suite("SessionComparisonService", () => {
     await timeout(0);
 
     const comparison = service.comparisons.get()[0];
-    const stored = JSON.parse(
-      storageService.get("sessions.comparisons", StorageScope.APPLICATION) ??
-        "[]",
+    const stored = storedRecords(
+      JSON.parse(
+        storageService.get("sessions.comparisons", StorageScope.APPLICATION) ??
+          "[]",
+      ),
     );
     assert.deepStrictEqual(
       {
@@ -2130,12 +2135,8 @@ suite("SessionComparisonService", () => {
           sessionResource: participant.sessionResource?.toString(),
           launchError: participant.launchError,
         })),
-        storedParticipants: stored[0].participants.map(
-          (participant: {
-            id: string;
-            sessionResource?: string;
-            launchError?: string;
-          }) => ({
+        storedParticipants: storedRecords(stored[0].participants).map(
+          (participant) => ({
             id: participant.id,
             sessionResource: participant.sessionResource,
             launchError: participant.launchError,
@@ -3077,11 +3078,13 @@ suite("SessionComparisonService", () => {
           )
           .map((participant) => participant.completion),
         eventCount: telemetryService.events.length,
-        persistedCompletionCount: JSON.parse(
-          storageService.get(
-            "sessions.comparisonAttemptTelemetry",
-            StorageScope.PROFILE,
-          ) ?? "[]",
+        persistedCompletionCount: (
+          JSON.parse(
+            storageService.get(
+              "sessions.comparisonAttemptTelemetry",
+              StorageScope.PROFILE,
+            ) ?? "[]",
+          ) as unknown[]
         ).length,
       },
       {
@@ -4056,7 +4059,7 @@ suite("SessionComparisonService", () => {
         "sessions.comparisonAttemptTelemetry",
         StorageScope.PROFILE,
       ) ?? "[]",
-    );
+    ) as unknown;
 
     groupsService.deleteGroup("group");
     const afterArchive = JSON.parse(
@@ -4064,7 +4067,7 @@ suite("SessionComparisonService", () => {
         "sessions.comparisonAttemptTelemetry",
         StorageScope.PROFILE,
       ) ?? "[]",
-    );
+    ) as unknown;
 
     assert.deepStrictEqual(
       { afterLoad, afterArchive },

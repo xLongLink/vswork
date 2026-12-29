@@ -784,7 +784,7 @@ suite("SessionInputBanners", () => {
             "sessions.inputBanners.dismissedItems",
             StorageScope.PROFILE,
           ) ?? "[]",
-        ),
+        ) as unknown,
       },
       {
         current: {

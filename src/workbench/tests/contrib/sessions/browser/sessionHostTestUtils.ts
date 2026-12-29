@@ -628,7 +628,10 @@ export function stubPaneHost(
     const current = existing(service);
     instantiationService.stub(
       service,
-      Object.assign(Object.create(current ?? null), members(current)),
+      Object.assign(
+        Object.create(current ?? null) as Partial<T>,
+        members(current),
+      ),
     );
   };
   extend(ISessionHostService, (current) => ({

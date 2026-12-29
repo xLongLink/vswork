@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import { $, reset } from "@vswork/core/browser/dom.js";
 import { IActionViewItemOptions } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
 import { ActionWithDropdownActionViewItem } from "@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js";
@@ -51,7 +52,7 @@ class NewSplitButtonMenuActionRunner extends ActionRunner {
       await action.run(context);
     } catch (error) {
       if (!isCancellationError(error)) {
-        this._notificationService.error(error);
+        this._notificationService.error(toNotificationError(error));
       }
     }
   }

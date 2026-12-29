@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { structuralEquals } from "@vswork/core/common/equals.js";
 import { DisposableStore } from "@vswork/core/common/lifecycle.js";
@@ -82,50 +83,53 @@ export function createClientArtifactRuntime(
       admission: "bestEffort",
       available: connection.connectionAvailable ?? constObservable(false),
       onDidAction: connection.onDidAction,
-      acquireChat: async (session, chat) => {
-        const store = new DisposableStore();
-        try {
-          const sessionReference = store.add(
-            connection.getSubscription(
-              StateComponents.Session,
-              URI.parse(session),
-              "artifactIntegrations",
-            ),
-          );
-          const chatReference = store.add(
-            connection.getSubscription(
-              StateComponents.Chat,
-              URI.parse(chat),
-              "artifactIntegrations",
-            ),
-          );
-          const sessionState = subscriptionObservable(sessionReference.object);
-          const chatState = subscriptionObservable(chatReference.object);
-          return {
-            object: derived((reader) => {
-              const state = sessionState.read(reader);
-              if (!state || state instanceof Error) {
-                return state;
-              }
-              if (
-                !state.chats.some((candidate) => candidate.resource === chat)
-              ) {
-                return new Error(
-                  localize(
-                    "artifactClientChatMoved",
-                    "The artifact's chat no longer belongs to this session.",
-                  ),
-                );
-              }
-              return chatState.read(reader);
-            }),
-            dispose: () => store.dispose(),
-          };
-        } catch (error) {
-          store.dispose();
-          throw error;
-        }
-      },
+      acquireChat: (session, chat) =>
+        asPromise(() => {
+          const store = new DisposableStore();
+          try {
+            const sessionReference = store.add(
+              connection.getSubscription(
+                StateComponents.Session,
+                URI.parse(session),
+                "artifactIntegrations",
+              ),
+            );
+            const chatReference = store.add(
+              connection.getSubscription(
+                StateComponents.Chat,
+                URI.parse(chat),
+                "artifactIntegrations",
+              ),
+            );
+            const sessionState = subscriptionObservable(
+              sessionReference.object,
+            );
+            const chatState = subscriptionObservable(chatReference.object);
+            return {
+              object: derived((reader) => {
+                const state = sessionState.read(reader);
+                if (!state || state instanceof Error) {
+                  return state;
+                }
+                if (
+                  !state.chats.some((candidate) => candidate.resource === chat)
+                ) {
+                  return new Error(
+                    localize(
+                      "artifactClientChatMoved",
+                      "The artifact's chat no longer belongs to this session.",
+                    ),
+                  );
+                }
+                return chatState.read(reader);
+              }),
+              dispose: () => store.dispose(),
+            };
+          } catch (error) {
+            store.dispose();
+            throw error;
+          }
+        }),
       dispatch: (chat, action) => {
         const startsWork =
           action.type === ActionType.ChatTurnStarted ||
@@ -289,26 +293,27 @@ export function createClientArtifactRuntime(
       );
       return { object: value, dispose: () => reference.dispose() };
     },
-    authorize: async (_context, scope) => {
-      if (!available.get()) {
-        return {
-          kind: "blocked",
-          reason: localize(
-            "artifactClientPaused",
-            "Runs on this computer while connected. This runtime is currently paused.",
-          ),
-        };
-      }
-      return scope === "resourceAndWorkspace"
-        ? {
+    authorize: (_context, scope) =>
+      asPromise(() => {
+        if (!available.get()) {
+          return {
             kind: "blocked",
             reason: localize(
-              "artifactRemoteWorkspaceUnavailable",
-              "This client cannot reserve the agent host's workspace for an artifact action.",
+              "artifactClientPaused",
+              "Runs on this computer while connected. This runtime is currently paused.",
             ),
-          }
-        : { kind: "allowed" };
-    },
+          };
+        }
+        return scope === "resourceAndWorkspace"
+          ? {
+              kind: "blocked",
+              reason: localize(
+                "artifactRemoteWorkspaceUnavailable",
+                "This client cannot reserve the agent host's workspace for an artifact action.",
+              ),
+            }
+          : { kind: "allowed" };
+      }),
   };
   return new ClientArtifactIntegrationService(
     runtime,

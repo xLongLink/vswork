@@ -418,9 +418,12 @@ suite("waitForSessionChat", () => {
       // Its former resources come with its metadata, which no observable of it reports
       const metadata: { previousIdentities?: ISession["previousIdentities"] } =
         {};
-      const session: ISession = Object.create(canonical.session, {
-        previousIdentities: { get: () => metadata.previousIdentities },
-      });
+      const session: ISession = {
+        ...canonical.session,
+        get previousIdentities() {
+          return metadata.previousIdentities;
+        },
+      };
       const { sessionChanged, sessionsManagementService } = create([]);
       const cts = disposables.add(new CancellationTokenSource());
 

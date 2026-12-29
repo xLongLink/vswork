@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "../media/sessionsViewPane.css";
 import * as DOM from "@vswork/core/browser/dom.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
@@ -2049,7 +2050,7 @@ export class SessionsView extends ViewPane {
             .filter((session) => sessionsControl.isSessionInScope(session)),
         (session) => this.sessionsService.canOpenSession(session),
         (session) =>
-          this.sessionsService
+          void this.sessionsService
             .openSession(session.resource, {
               preserveFocus: false,
               source: "sessionsList",
@@ -2413,11 +2414,12 @@ export class SessionsView extends ViewPane {
         "filtersResetHelp",
         "This notice appears after resetting the filters. Undo restores the previous filters, including which sessions are shown and how many each section lists.",
       ),
-      undo: async () => {
-        restore();
-        this.syncFilterContextKeys(sessionsControl);
-        status(localize("filtersRestored", "Filters restored."));
-      },
+      undo: () =>
+        asPromise(() => {
+          restore();
+          this.syncFilterContextKeys(sessionsControl);
+          status(localize("filtersRestored", "Filters restored."));
+        }),
     });
   }
 

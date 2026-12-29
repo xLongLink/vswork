@@ -3136,7 +3136,9 @@ export class SessionsManagementService
     }
 
     if (firstError !== undefined) {
-      throw firstError;
+      throw firstError instanceof Error
+        ? firstError
+        : new Error(toErrorMessage(firstError), { cause: firstError });
     }
   }
 
@@ -3243,7 +3245,7 @@ export class SessionsManagementService
       throw failures.length === 1
         ? failures[0].reason
         : new AggregateError(
-            failures.map((failure) => failure.reason),
+            failures.map((failure): unknown => failure.reason),
             "Detaching sessions from their workspace failed.",
           );
     }
@@ -3403,7 +3405,8 @@ export class SessionsManagementService
       .getProviders()
       .find(
         (candidate) =>
-          candidate.supportsQuickChats && candidate.createCanvasDraft,
+          candidate.supportsQuickChats &&
+          typeof candidate.createCanvasDraft === "function",
       );
     if (!provider?.createCanvasDraft) {
       throw new Error(

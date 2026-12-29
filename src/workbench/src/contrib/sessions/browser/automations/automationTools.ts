@@ -3,7 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isRecord } from "../../common/sessionStorage.js";
 import {
+  asPromise,
   disposableTimeout,
   raceCancellation,
 } from "@vswork/core/common/async.js";
@@ -274,11 +276,11 @@ export class ListAutomationsTool implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    return {
+    return Promise.resolve({
       invocationMessage: localize(
         "automation.tool.list.invocationMessage",
         "Reading automations",
@@ -287,7 +289,7 @@ export class ListAutomationsTool implements IToolImpl {
         "automation.tool.list.pastTenseMessage",
         "Read automations",
       ),
-    };
+    });
   }
 
   async invoke(
@@ -506,68 +508,70 @@ export class RunAutomationTool implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    if (!isAutomationsEnabled(this.configurationService)) {
-      throw new AutomationToolInputError("Automations are disabled.");
-    }
-    const automation = resolveAutomationInput(
-      this.automationService,
-      context.parameters,
-      "runAutomation",
-    );
-    const activeRun = this.automationService.getActiveRunFor(automation.id);
-    if (activeRun) {
+    return asPromise(() => {
+      if (!isAutomationsEnabled(this.configurationService)) {
+        throw new AutomationToolInputError("Automations are disabled.");
+      }
+      const automation = resolveAutomationInput(
+        this.automationService,
+        context.parameters,
+        "runAutomation",
+      );
+      const activeRun = this.automationService.getActiveRunFor(automation.id);
+      if (activeRun) {
+        return {
+          invocationMessage: localize(
+            "automation.tool.run.alreadyRunning",
+            "Automation {0} is already running",
+            automation.name,
+          ),
+          pastTenseMessage: localize(
+            "automation.tool.run.wasAlreadyRunning",
+            "Automation {0} was already running",
+            automation.name,
+          ),
+        };
+      }
       return {
         invocationMessage: localize(
-          "automation.tool.run.alreadyRunning",
-          "Automation {0} is already running",
+          "automation.tool.run.invocationMessage",
+          "Running automation {0}",
           automation.name,
         ),
         pastTenseMessage: localize(
-          "automation.tool.run.wasAlreadyRunning",
-          "Automation {0} was already running",
+          "automation.tool.run.pastTenseMessage",
+          "Started automation {0}",
           automation.name,
         ),
+        confirmationMessages: {
+          title: localize(
+            "automation.tool.run.confirmationTitle",
+            "Run Automation?",
+          ),
+          message: automation.conversation
+            ? new MarkdownString(
+                localize(
+                  "automation.tool.run.conversationConfirmation",
+                  "Send **{0}** (`{1}`) now? This queues the request in its original conversation without interrupting the current turn. Queue acceptance does not mean the requested work has completed.",
+                  automation.name,
+                  automation.id,
+                ),
+              )
+            : new MarkdownString(
+                localize(
+                  "automation.tool.run.confirmationMessage",
+                  "Run **{0}** (`{1}`) now? This starts a new agent session using the automation's configured prompt and permissions.",
+                  automation.name,
+                  automation.id,
+                ),
+              ),
+        },
       };
-    }
-    return {
-      invocationMessage: localize(
-        "automation.tool.run.invocationMessage",
-        "Running automation {0}",
-        automation.name,
-      ),
-      pastTenseMessage: localize(
-        "automation.tool.run.pastTenseMessage",
-        "Started automation {0}",
-        automation.name,
-      ),
-      confirmationMessages: {
-        title: localize(
-          "automation.tool.run.confirmationTitle",
-          "Run Automation?",
-        ),
-        message: automation.conversation
-          ? new MarkdownString(
-              localize(
-                "automation.tool.run.conversationConfirmation",
-                "Send **{0}** (`{1}`) now? This queues the request in its original conversation without interrupting the current turn. Queue acceptance does not mean the requested work has completed.",
-                automation.name,
-                automation.id,
-              ),
-            )
-          : new MarkdownString(
-              localize(
-                "automation.tool.run.confirmationMessage",
-                "Run **{0}** (`{1}`) now? This starts a new agent session using the automation's configured prompt and permissions.",
-                automation.name,
-                automation.id,
-              ),
-            ),
-      },
-    };
+    });
   }
 
   async invoke(
@@ -725,65 +729,67 @@ export class DeleteAutomationTool implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    if (!isAutomationsEnabled(this.configurationService)) {
-      throw new AutomationToolInputError("Automations are disabled.");
-    }
-    const automation = resolveAutomationInput(
-      this.automationService,
-      context.parameters,
-      "deleteAutomation",
-    );
-    return {
-      invocationMessage: localize(
-        "automation.tool.delete.invocationMessage",
-        "Deleting automation {0}",
-        automation.name,
-      ),
-      pastTenseMessage: localize(
-        "automation.tool.delete.pastTenseMessage",
-        "Deleted automation {0}",
-        automation.name,
-      ),
-      confirmationMessages: {
-        title: localize(
-          "automation.tool.delete.confirmationTitle",
-          "Delete Automation?",
+    return asPromise(() => {
+      if (!isAutomationsEnabled(this.configurationService)) {
+        throw new AutomationToolInputError("Automations are disabled.");
+      }
+      const automation = resolveAutomationInput(
+        this.automationService,
+        context.parameters,
+        "deleteAutomation",
+      );
+      return {
+        invocationMessage: localize(
+          "automation.tool.delete.invocationMessage",
+          "Deleting automation {0}",
+          automation.name,
         ),
-        message: automation.conversation
-          ? new MarkdownString(
-              localize(
-                "automation.tool.delete.conversationConfirmation",
-                "Delete **{0}** (`{1}`) and its scheduling history? This does not delete the original conversation or stop a request already queued there. To cancel a pending send without deleting its record, disable its schedule instead.",
-                automation.name,
-                automation.id,
+        pastTenseMessage: localize(
+          "automation.tool.delete.pastTenseMessage",
+          "Deleted automation {0}",
+          automation.name,
+        ),
+        confirmationMessages: {
+          title: localize(
+            "automation.tool.delete.confirmationTitle",
+            "Delete Automation?",
+          ),
+          message: automation.conversation
+            ? new MarkdownString(
+                localize(
+                  "automation.tool.delete.conversationConfirmation",
+                  "Delete **{0}** (`{1}`) and its scheduling history? This does not delete the original conversation or stop a request already queued there. To cancel a pending send without deleting its record, disable its schedule instead.",
+                  automation.name,
+                  automation.id,
+                ),
+              )
+            : new MarkdownString(
+                localize(
+                  "automation.tool.delete.confirmationMessage",
+                  "Delete **{0}** (`{1}`)? This will permanently delete the automation, its run history, and the associated sessions. This cannot be undone. Runs already in flight will continue.",
+                  automation.name,
+                  automation.id,
+                ),
               ),
-            )
-          : new MarkdownString(
-              localize(
-                "automation.tool.delete.confirmationMessage",
-                "Delete **{0}** (`{1}`)? This will permanently delete the automation, its run history, and the associated sessions. This cannot be undone. Runs already in flight will continue.",
-                automation.name,
-                automation.id,
-              ),
-            ),
-        customOptions: [
-          {
-            id: deleteAutomationConfirmationId,
-            label: localize("automation.tool.delete.confirm", "Delete"),
-            kind: ConfirmationOptionKind.Approve,
-          },
-          {
-            id: "cancel",
-            label: localize("automation.tool.delete.cancel", "Cancel"),
-            kind: ConfirmationOptionKind.Deny,
-          },
-        ],
-      },
-    };
+          customOptions: [
+            {
+              id: deleteAutomationConfirmationId,
+              label: localize("automation.tool.delete.confirm", "Delete"),
+              kind: ConfirmationOptionKind.Approve,
+            },
+            {
+              id: "cancel",
+              label: localize("automation.tool.delete.cancel", "Cancel"),
+              kind: ConfirmationOptionKind.Deny,
+            },
+          ],
+        },
+      };
+    });
   }
 
   async invoke(
@@ -1124,125 +1130,132 @@ The change uses the current tool-approval policy. When approval is required, the
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    if (!isAutomationsEnabled(this.configurationService)) {
-      logAutomationConfigureOutcome(
-        this.telemetryService,
-        "unknown",
-        "blocked",
-      );
-      throw new AutomationToolInputError("Automations are disabled.");
-    }
-    let proposal: IAutomationProposal;
-    try {
-      proposal = this.parseProposal(
-        context.parameters,
-        context.chatSessionResource,
-        context.originatingChatResource,
-        context.toolCallId,
-      );
-    } catch (error) {
-      logAutomationConfigureOutcome(
-        this.telemetryService,
-        "unknown",
-        error instanceof AutomationToolInputError ? "blocked" : "failed",
-      );
-      throw error;
-    }
-    const existing = proposal.kind === "update" ? proposal.existing : undefined;
-    const schedule = proposal.initialValues.schedule ?? existing?.schedule;
-    const prompt = proposal.initialValues.prompt ?? existing?.prompt;
-    const conversation =
-      proposal.kind === "update"
-        ? proposal.existing.conversation
-        : proposal.kind === "create"
-          ? proposal.initialValues.conversation
+    return asPromise(() => {
+      if (!isAutomationsEnabled(this.configurationService)) {
+        logAutomationConfigureOutcome(
+          this.telemetryService,
+          "unknown",
+          "blocked",
+        );
+        throw new AutomationToolInputError("Automations are disabled.");
+      }
+      let proposal: IAutomationProposal;
+      try {
+        proposal = this.parseProposal(
+          context.parameters,
+          context.chatSessionResource,
+          context.originatingChatResource,
+          context.toolCallId,
+        );
+      } catch (error) {
+        logAutomationConfigureOutcome(
+          this.telemetryService,
+          "unknown",
+          error instanceof AutomationToolInputError ? "blocked" : "failed",
+        );
+        throw error;
+      }
+      const existing =
+        proposal.kind === "update" ? proposal.existing : undefined;
+      const schedule = proposal.initialValues.schedule ?? existing?.schedule;
+      const prompt = proposal.initialValues.prompt ?? existing?.prompt;
+      const conversation =
+        proposal.kind === "update"
+          ? proposal.existing.conversation
+          : proposal.kind === "create"
+            ? proposal.initialValues.conversation
+            : undefined;
+      const cancelScheduledRequest =
+        existing?.purpose === "scheduledChat" &&
+        proposal.initialValues.enabled === false;
+      const scheduledMessage =
+        schedule?.interval === "once"
+          ? new MarkdownString().appendText(
+              localize(
+                "automation.tool.configure.scheduleConfirmation",
+                "{0}\n\nSend time: {1} ({2})\n\nDestination: {3}\n\n{4}\n\nThe local agent host sends when available. This does not approve future tool actions.",
+                cancelScheduledRequest
+                  ? localize(
+                      "automation.tool.configure.cancelRequest",
+                      "Cancel this scheduled request?",
+                    )
+                  : localize(
+                      "automation.tool.configure.scheduleRequest",
+                      "Schedule this request once?",
+                    ),
+                new Date(schedule.runAt!).toLocaleString(),
+                Intl.DateTimeFormat().resolvedOptions().timeZone,
+                conversation
+                  ? localize(
+                      "automation.tool.configure.existingChat",
+                      "The original conversation",
+                    )
+                  : localize(
+                      "automation.tool.configure.newSession",
+                      "A new session",
+                    ),
+                prompt,
+              ),
+            )
           : undefined;
-    const cancelScheduledRequest =
-      existing?.purpose === "scheduledChat" &&
-      proposal.initialValues.enabled === false;
-    const scheduledMessage =
-      schedule?.interval === "once"
-        ? new MarkdownString().appendText(
-            localize(
-              "automation.tool.configure.scheduleConfirmation",
-              "{0}\n\nSend time: {1} ({2})\n\nDestination: {3}\n\n{4}\n\nThe local agent host sends when available. This does not approve future tool actions.",
-              cancelScheduledRequest
-                ? localize(
-                    "automation.tool.configure.cancelRequest",
-                    "Cancel this scheduled request?",
-                  )
-                : localize(
-                    "automation.tool.configure.scheduleRequest",
-                    "Schedule this request once?",
-                  ),
-              new Date(schedule.runAt!).toLocaleString(),
-              Intl.DateTimeFormat().resolvedOptions().timeZone,
-              conversation
-                ? localize(
-                    "automation.tool.configure.existingChat",
-                    "The original conversation",
-                  )
-                : localize(
-                    "automation.tool.configure.newSession",
-                    "A new session",
-                  ),
-              prompt,
-            ),
-          )
-        : undefined;
-    return {
-      invocationMessage: existing
-        ? localize(
-            "automation.tool.configure.update.invocationMessage",
-            "Configuring automation",
-          )
-        : localize(
-            "automation.tool.configure.create.invocationMessage",
-            "Configuring a new automation",
-          ),
-      pastTenseMessage: existing
-        ? localize(
-            "automation.tool.configure.update.pastTenseMessage",
-            "Configured automation",
-          )
-        : localize(
-            "automation.tool.configure.create.pastTenseMessage",
-            "Configured a new automation",
-          ),
-      confirmationMessages: {
-        title: existing
+      return {
+        invocationMessage: existing
           ? localize(
-              "automation.tool.configure.update.confirmationTitle",
-              "Update Automation?",
+              "automation.tool.configure.update.invocationMessage",
+              "Configuring automation",
             )
           : localize(
-              "automation.tool.configure.create.confirmationTitle",
-              "Create Automation?",
+              "automation.tool.configure.create.invocationMessage",
+              "Configuring a new automation",
             ),
-        message:
-          scheduledMessage ??
-          (proposal.kind === "update"
-            ? this.getUpdateConfirmationMessage(
-                proposal.existing,
-                proposal.initialValues,
+        pastTenseMessage: existing
+          ? localize(
+              "automation.tool.configure.update.pastTenseMessage",
+              "Configured automation",
+            )
+          : localize(
+              "automation.tool.configure.create.pastTenseMessage",
+              "Configured a new automation",
+            ),
+        confirmationMessages: {
+          title: existing
+            ? localize(
+                "automation.tool.configure.update.confirmationTitle",
+                "Update Automation?",
               )
-            : this.getCreateConfirmationMessage(proposal.initialValues)),
-      },
-      toolSpecificData:
-        proposal.kind === "update"
-          ? {
-              kind: "automationConfiguration",
-              expectedAutomationId: proposal.existing.id,
-              expectedEditableState: serializeAutomationEditableState(
-                proposal.existing,
+            : localize(
+                "automation.tool.configure.create.confirmationTitle",
+                "Create Automation?",
               ),
-            }
-          : { kind: "input", rawInput: context.parameters, editable: false },
-    };
+          message:
+            scheduledMessage ??
+            (proposal.kind === "update"
+              ? this.getUpdateConfirmationMessage(
+                  proposal.existing,
+                  proposal.initialValues,
+                )
+              : this.getCreateConfirmationMessage(proposal.initialValues)),
+        },
+        toolSpecificData:
+          proposal.kind === "update"
+            ? {
+                kind: "automationConfiguration",
+                expectedAutomationId: proposal.existing.id,
+                expectedEditableState: serializeAutomationEditableState(
+                  proposal.existing,
+                ),
+              }
+            : {
+                kind: "input",
+                rawInput: context.parameters as unknown,
+                editable: false,
+              },
+      };
+    });
   }
 
   async invoke(
@@ -2838,7 +2851,7 @@ function cloneJsonObject(
   state: { nodes: number; readonly rootField: string },
   depth: number,
 ): Record<string, unknown> {
-  const prototype = Object.getPrototypeOf(value);
+  const prototype: unknown = Object.getPrototypeOf(value);
   if (prototype !== Object.prototype && prototype !== null) {
     throw new AutomationToolInputError(
       `"${field}" must contain only JSON values.`,
@@ -3425,10 +3438,6 @@ function readOptionalNullableEnum<const T extends string>(
     );
   }
   return candidate;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
 function isAllowedString<const T extends string>(

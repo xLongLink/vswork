@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../common/sessionErrors.js";
 import { toAction } from "@vswork/core/common/actions.js";
 import { RunOnceScheduler, Sequencer } from "@vswork/core/common/async.js";
 import {
@@ -562,7 +563,7 @@ export class SessionDraftsService
           "[SessionDrafts] Could not restore the backed-up composer",
           error,
         );
-        this.notificationService.error(error);
+        this.notificationService.error(toNotificationError(error));
       });
     }
     this.updateNavigation(composer);

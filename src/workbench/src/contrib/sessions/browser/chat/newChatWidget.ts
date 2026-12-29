@@ -3,12 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import "./media/chatWidget.css";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardMouseEvent } from "@vswork/core/browser/mouseEvent.js";
 import { renderIcon } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
 import { Action, toAction } from "@vswork/core/common/actions.js";
-import { disposableTimeout, raceTimeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  disposableTimeout,
+  raceTimeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -1337,7 +1342,7 @@ export class NewChatWidget extends Disposable {
                 this._newChatInput.getDraft(),
               );
             } catch (error) {
-              this.notificationService.error(error);
+              this.notificationService.error(toNotificationError(error));
               return false;
             }
           }
@@ -1492,23 +1497,24 @@ export class NewChatWidget extends Disposable {
     // (which this composer is not registered with).
     this._register(
       this.openerService.registerOpener({
-        open: async (resource: URI | string): Promise<boolean> => {
-          if (!this._chatTipPresenter.value?.current) {
+        open: (resource: URI | string): Promise<boolean> =>
+          asPromise(() => {
+            if (!this._chatTipPresenter.value?.current) {
+              return false;
+            }
+            const link =
+              typeof resource === "string" ? resource : resource.toString();
+            if (link === "command:workbench.action.chat.openModelPicker") {
+              this._newChatInput.openModelPicker();
+              return true;
+            }
+            if (link === "command:workbench.action.chat.openPlan") {
+              // Plan mode is not available in the new-session composer; consume
+              // the link without action so it does not misfire on a stale widget.
+              return true;
+            }
             return false;
-          }
-          const link =
-            typeof resource === "string" ? resource : resource.toString();
-          if (link === "command:workbench.action.chat.openModelPicker") {
-            this._newChatInput.openModelPicker();
-            return true;
-          }
-          if (link === "command:workbench.action.chat.openPlan") {
-            // Plan mode is not available in the new-session composer; consume
-            // the link without action so it does not misfire on a stale widget.
-            return true;
-          }
-          return false;
-        },
+          }),
       }),
     );
 
@@ -2705,7 +2711,7 @@ export class NewChatWidget extends Disposable {
         try {
           this.sessionDraftsService.stowAndClear(composer);
         } catch (error) {
-          this.notificationService.error(error);
+          this.notificationService.error(toNotificationError(error));
         }
       }
       wasVisible = visible;
@@ -5864,7 +5870,7 @@ export class NewChatWidget extends Disposable {
         }
       } catch (error) {
         this.logService.error("Failed to open session comparison:", error);
-        this.notificationService.error(error);
+        this.notificationService.error(toNotificationError(error));
       } finally {
         if (!background) {
           this._comparisonSelection.reset();
@@ -5873,7 +5879,7 @@ export class NewChatWidget extends Disposable {
       return true;
     } catch (error) {
       this.logService.error("Failed to start session comparison:", error);
-      this.notificationService.error(error);
+      this.notificationService.error(toNotificationError(error));
       return false;
     }
   }

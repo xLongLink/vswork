@@ -3,6 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import {
+  parseStoredObject,
+  storedRecords,
+} from "../common/sessionStorageTestUtils.js";
 import assert from "assert";
 import {
   asPromise,
@@ -85,6 +89,11 @@ import {
   localFile,
   pathOf,
 } from "../common/sessionWorkspaceTestPaths.js";
+
+function parseWorkspaceFile(content: string) {
+  const file = parseStoredObject(content);
+  return { ...file, name: file.name, folders: storedRecords(file.folders) };
+}
 
 suite("SessionWorkspacesService", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
@@ -325,7 +334,9 @@ suite("SessionWorkspacesService", () => {
     assert.deepStrictEqual(
       {
         file: extUri.relativePath(ownedHome, workspace.uri)?.split("/")[1],
-        content: JSON.parse(await readFile(fileService, workspace.uri)),
+        content: JSON.parse(
+          await readFile(fileService, workspace.uri),
+        ) as unknown,
         workspaces: snapshot(service.managedWorkspaces.get()),
       },
       {
@@ -381,7 +392,7 @@ suite("SessionWorkspacesService", () => {
           extUri.dirname(owned.uri),
         ),
         oldFileExists: await fileService.exists(owned.uri),
-        name: JSON.parse(await readFile(fileService, renamed.uri)).name,
+        name: parseWorkspaceFile(await readFile(fileService, renamed.uri)).name,
         byOldFile: restarted.getWorkspace(owned.uri)?.name,
         previousUrisAfterRestart: restarted
           .getWorkspace(owned.uri)
@@ -416,7 +427,7 @@ suite("SessionWorkspacesService", () => {
       {
         files: folder.children?.map((child) => child.name),
         file: extUri.basename(renamed.uri),
-        name: JSON.parse(await readFile(fileService, renamed.uri)).name,
+        name: parseWorkspaceFile(await readFile(fileService, renamed.uri)).name,
         byOldFile: service.getWorkspace(owned.uri)?.name,
       },
       {
@@ -710,7 +721,7 @@ suite("SessionWorkspacesService", () => {
           (recencies.get(newer.uri)?.lastUsed ?? 0) >=
           (recencies.get(older.uri)?.lastUsed ?? 0),
         repaired: Object.keys(
-          JSON.parse(
+          parseStoredObject(
             storage.get(
               "sessions.workspacesLastUsed",
               StorageScope.APPLICATION,
@@ -747,14 +758,19 @@ suite("SessionWorkspacesService", () => {
         moved: !extUri.isEqual(renamed.uri, owned.uri),
         renamed: service.getRecencies().get(renamed.uri),
         older: service.getRecencies().get(older.uri),
-        stored: Object.values<number>(
-          JSON.parse(
+        stored: Object.values(
+          parseStoredObject(
             storage.get(
               "sessions.workspacesLastUsed",
               StorageScope.APPLICATION,
             )!,
           ),
-        ).sort((a, b) => a - b),
+        )
+          .map((value) => {
+            assert.ok(typeof value === "number");
+            return value;
+          })
+          .sort((a, b) => a - b),
       },
       {
         moved: true,
@@ -1081,7 +1097,9 @@ suite("SessionWorkspacesService", () => {
     const { service, fileService } = await createService();
     const agents = await service.createWorkspace("Agents", [vscode]);
     const tools = await service.createWorkspace("Tools", [vscode]);
-    const agentsContent = JSON.parse(await readFile(fileService, agents.uri));
+    const agentsContent = JSON.parse(
+      await readFile(fileService, agents.uri),
+    ) as unknown;
 
     const grown = await service.updateWorkspace(agents.uri, {
       folders: [vscode, chat],
@@ -1089,7 +1107,9 @@ suite("SessionWorkspacesService", () => {
     const shrunk = await service.updateWorkspace(grown.uri, {
       folders: [chat],
     });
-    const shrunkContent = JSON.parse(await readFile(fileService, shrunk.uri));
+    const shrunkContent = JSON.parse(
+      await readFile(fileService, shrunk.uri),
+    ) as unknown;
     const workspacesAfterShrink = snapshot(service.managedWorkspaces.get());
     await service.removeWorkspace(shrunk.uri, { deleteFile: true });
 
@@ -1205,7 +1225,8 @@ suite("SessionWorkspacesService", () => {
         deleted: await update(deleted.uri),
         kept: await update(kept.uri),
         deletedFileExists: await fileService.exists(deleted.uri),
-        keptFileName: JSON.parse(await readFile(fileService, kept.uri)).name,
+        keptFileName: parseWorkspaceFile(await readFile(fileService, kept.uri))
+          .name,
         workspaces: service.managedWorkspaces
           .get()
           .map((workspace) => workspace.name),
@@ -1329,7 +1350,7 @@ suite("SessionWorkspacesService", () => {
       {
         restored: snapshot([restored]),
         restoredColor: restored.color,
-        goneFile: JSON.parse(await readFile(fileService, gone.uri)),
+        goneFile: JSON.parse(await readFile(fileService, gone.uri)) as unknown,
         followed: snapshot([followed]),
         backFile: await readFile(fileService, back.uri),
         refused,
@@ -1546,7 +1567,7 @@ suite("SessionWorkspacesService", () => {
           .map((workspace) => [workspace.icon, workspace.color]),
         file: JSON.parse(
           (await fileService.readFile(platform)).value.toString(),
-        ),
+        ) as unknown,
         warnings: warnings.length,
       },
       {
@@ -1972,7 +1993,7 @@ suite("SessionWorkspacesService", () => {
           name: recentRenamed.name,
           icon: recentRenamed.icon,
           color: recentRenamed.color,
-          file: JSON.parse(await readFile(fileService, recent)),
+          file: JSON.parse(await readFile(fileService, recent)) as unknown,
         },
         renameError,
         warnings: warnings.length,
@@ -2004,7 +2025,7 @@ suite("SessionWorkspacesService", () => {
     const { service } = await createService({ fileService });
     const owned = await service.createWorkspace("Agents", [vscode, chat]);
     // Edited in another editor, so that the refresh reads something new
-    const content = JSON.parse(await readFile(fileService, owned.uri));
+    const content = parseWorkspaceFile(await readFile(fileService, owned.uri));
     await fileService.writeFile(
       owned.uri,
       VSBuffer.fromString(JSON.stringify({ ...content, color: "blue" })),
@@ -2089,7 +2110,7 @@ suite("SessionWorkspacesService", () => {
       {
         icon: updated.icon,
         color: updated.color,
-        file: JSON.parse(await readFile(fileService, file)),
+        file: JSON.parse(await readFile(fileService, file)) as unknown,
       },
       {
         icon: "beaker",
@@ -2158,7 +2179,7 @@ suite("SessionWorkspacesService", () => {
       {
         resolved: resolved.folders.map(pathOf),
         updated: updated.folders.map(pathOf),
-        file: JSON.parse(await readFile(fileService, file)).folders,
+        file: parseWorkspaceFile(await readFile(fileService, file)).folders,
       },
       {
         resolved: [],
@@ -2317,7 +2338,7 @@ suite("SessionWorkspacesService", () => {
         reduceFailed,
         unchanged,
         sameFile: renamed.uri.toString() === agents.uri.toString(),
-        fileFolders: JSON.parse(await readFile(fileService, agents.uri))
+        fileFolders: parseWorkspaceFile(await readFile(fileService, agents.uri))
           .folders,
         workspaces: snapshot(service.managedWorkspaces.get()),
       },
@@ -2372,7 +2393,7 @@ suite("SessionWorkspacesService", () => {
       {
         sameFile: renamed.uri.toString() === agents.uri.toString(),
         workspaces: snapshot(service.managedWorkspaces.get()),
-        fileFolders: JSON.parse(await readFile(fileService, agents.uri))
+        fileFolders: parseWorkspaceFile(await readFile(fileService, agents.uri))
           .folders,
       },
       {
@@ -2404,7 +2425,8 @@ suite("SessionWorkspacesService", () => {
       {
         sameFile: updated.uri.toString() === agents.uri.toString(),
         folders: updated.folders.map(pathOf),
-        file: JSON.parse(await readFile(fileService, agents.uri)).folders,
+        file: parseWorkspaceFile(await readFile(fileService, agents.uri))
+          .folders,
       },
       {
         sameFile: true,
@@ -2422,7 +2444,9 @@ suite("SessionWorkspacesService", () => {
       [named, 0],
       [droppedName, 1],
     ] as const) {
-      const content = JSON.parse(await readFile(fileService, workspace.uri));
+      const content = parseWorkspaceFile(
+        await readFile(fileService, workspace.uri),
+      );
       content.folders[index].name = "Core";
       await fileService.writeFile(
         workspace.uri,
@@ -2437,8 +2461,8 @@ suite("SessionWorkspacesService", () => {
       folders: [vscode],
     });
     const folderNames = async (uri: URI) =>
-      JSON.parse(await readFile(fileService, uri)).folders.map(
-        (folder: { name?: string }) => folder.name ?? null,
+      parseWorkspaceFile(await readFile(fileService, uri)).folders.map(
+        (folder) => folder.name ?? null,
       );
 
     assert.deepStrictEqual(
@@ -2807,8 +2831,8 @@ suite("SessionWorkspacesService", () => {
     }));
 
     const created = await refusal(service.createWorkspace("Docs", [docs]));
-    const stored: { name: string; previousUris?: unknown[] }[] = JSON.parse(
-      storage.get("sessions.workspaces", StorageScope.APPLICATION)!,
+    const stored = storedRecords(
+      JSON.parse(storage.get("sessions.workspaces", StorageScope.APPLICATION)!),
     );
 
     assert.deepStrictEqual(
@@ -2817,7 +2841,9 @@ suite("SessionWorkspacesService", () => {
         created,
         stored: stored.map(({ name, previousUris }) => ({
           name,
-          previousUris: previousUris?.length,
+          previousUris: Array.isArray(previousUris)
+            ? previousUris.length
+            : previousUris,
         })),
       },
       {
@@ -3041,13 +3067,8 @@ suite("SessionWorkspacesService", () => {
     }));
     // Writing the catalogue again keeps what was loaded, and only that
     service.touchWorkspace(localFile("/work/last.code-workspace"));
-    const stored: {
-      name: string;
-      owned: boolean;
-      icon?: string;
-      local?: unknown;
-    }[] = JSON.parse(
-      storage.get("sessions.workspaces", StorageScope.APPLICATION)!,
+    const stored = storedRecords(
+      JSON.parse(storage.get("sessions.workspaces", StorageScope.APPLICATION)!),
     );
 
     assert.deepStrictEqual(

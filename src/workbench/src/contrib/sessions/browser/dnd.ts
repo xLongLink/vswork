@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isRecord } from "../common/sessionStorage.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -160,13 +161,19 @@ export function getSessionChatDragData(
     return undefined;
   }
   try {
-    const parsed = JSON.parse(raw);
+    const parsed: unknown = JSON.parse(raw);
     if (
-      parsed &&
+      isRecord(parsed) &&
       typeof parsed.sessionId === "string" &&
       typeof parsed.resource === "string"
     ) {
-      return parsed;
+      return {
+        sessionId: parsed.sessionId,
+        resource: parsed.resource,
+        ...(typeof parsed.isDetached === "boolean"
+          ? { isDetached: parsed.isDetached }
+          : {}),
+      };
     }
   } catch {
     // ignore malformed payloads

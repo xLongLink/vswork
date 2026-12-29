@@ -2476,7 +2476,7 @@ export class WorkspacePicker extends Disposable {
     const repositoryId = this._getRepositoryId(workspace);
     const provider = environment.providerIds
       .map((id) => this.sessionsProvidersService.getProvider(id))
-      .find((provider) => provider?.cloneRepository);
+      .find((provider) => typeof provider?.cloneRepository === "function");
     if (!provider?.cloneRepository || !repositoryId) {
       this.notificationService.warn(
         localize(
@@ -3573,7 +3573,7 @@ export class WorkspacePicker extends Disposable {
       await this.fileService.stat(folderUri);
       return undefined;
     } catch (error) {
-      return error;
+      return error instanceof Error ? error : new Error(String(error));
     }
   }
 
@@ -5214,13 +5214,14 @@ export class WorkspacePicker extends Disposable {
         }
       },
     );
-    let connected = false;
+    let connected: boolean;
     try {
       await provider.connect();
       connected = RemoteAgentHostConnectionStatus.isConnected(
         provider.connectionStatus.get(),
       );
     } catch {
+      connected = false;
     } finally {
       progressListener?.dispose();
       handle.close();

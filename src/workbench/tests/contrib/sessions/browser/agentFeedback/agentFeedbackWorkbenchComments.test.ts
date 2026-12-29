@@ -309,7 +309,7 @@ suite("Agent Feedback Workbench Comments", () => {
       ): Promise<readonly IPRReviewCommentTarget[]> {
         return asPromise(() => {
           calls.push(
-            `getPRReviewCommentTargets:${Range.lift(range)}:#${pullRequest?.number ?? "any"}`,
+            `getPRReviewCommentTargets:${Range.lift(range).toString()}:#${pullRequest?.number ?? "any"}`,
           );
           if (isNextTargetsRequestCancelled) {
             isNextTargetsRequestCancelled = false;

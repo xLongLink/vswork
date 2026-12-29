@@ -19,7 +19,7 @@ suite("SessionGroupAppearancePicker", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
   for (const result of [Codicon.rocket, null, undefined]) {
-    test(`shared icon picker result ${result?.id ?? result} preserves reset versus cancellation`, async () => {
+    test(`shared icon picker result ${result ? result.id : String(result)} preserves reset versus cancellation`, async () => {
       const instantiationService = workbenchInstantiationService(
         undefined,
         disposables,

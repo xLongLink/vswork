@@ -417,7 +417,7 @@ function getFileLocationAction(
   actions: ISessionArtifactActions,
 ): IChatPillAction | undefined {
   const localUri = toLocalFileUri(uri);
-  const revealInOS = actions.revealInOS;
+  const revealInOS = actions.revealInOS?.bind(actions);
   if (localUri && revealInOS) {
     return toAction({
       id: "sessions.artifacts.revealInOS",
@@ -426,7 +426,7 @@ function getFileLocationAction(
       run: () => revealInOS(localUri),
     });
   }
-  const downloadResource = actions.downloadResource;
+  const downloadResource = actions.downloadResource?.bind(actions);
   if (downloadResource && isRemoteFileUri(uri)) {
     return toAction({
       id: "sessions.artifacts.download",
@@ -488,7 +488,7 @@ function withRemoveAction(
   entry: IChatPillEntry,
   actions: ISessionArtifactActions,
 ): IChatPillEntry {
-  const remove = actions.remove;
+  const remove = actions.remove?.bind(actions);
   if (!remove || artifact.generatedImageMimeType) {
     return entry;
   }
@@ -783,10 +783,10 @@ function toEntry(
           resource: link,
           fallbackLabel: artifact.label,
           enrich: !artifact.isArtifact,
-          onDidClickRepository: actions.openExternal,
+          onDidClickRepository: actions.openExternal.bind(actions),
           onDidClickReference: () =>
             openArtifact(artifact, actions, () => actions.openExternal(link)),
-          onDidClickBranch: actions.copy,
+          onDidClickBranch: actions.copy.bind(actions),
         })
       : undefined;
   const gitHubPresentation = gitHubDetails

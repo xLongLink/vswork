@@ -258,7 +258,7 @@ export class GitHubPullRequestCIModel extends Disposable {
       return new Map();
     }
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
         return new Map(
           Object.entries(parsed).filter(

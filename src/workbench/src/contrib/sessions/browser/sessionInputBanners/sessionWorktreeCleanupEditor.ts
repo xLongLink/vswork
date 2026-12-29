@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toNotificationError } from "../../common/sessionErrors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import { BaseActionViewItem } from "@vswork/core/browser/ui/actionbar/actionViewItems.js";
@@ -1094,7 +1095,7 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
             );
       }
       if (!isCancellationError(error)) {
-        this.notificationService.error(error);
+        this.notificationService.error(toNotificationError(error));
       }
     } finally {
       if (version === this.renderVersion && !this._store.isDisposed) {
@@ -1174,7 +1175,7 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
       }
     } catch (error) {
       if (!token.isCancellationRequested && !isCancellationError(error)) {
-        this.notificationService.error(error);
+        this.notificationService.error(toNotificationError(error));
         this.pendingCleanupDelay = Math.min(
           this.pendingCleanupDelay * 2,
           30_000,
@@ -1379,7 +1380,7 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
           const worktree = this.displayWorktreesById.get(event.element)!;
           if (worktree.session) {
             void this.openSession(worktree.session).catch((error) =>
-              this.notificationService.error(error),
+              this.notificationService.error(toNotificationError(error)),
             );
           }
         }
@@ -1404,7 +1405,8 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
       renderElement: (sessionId, _index, template) => {
         let cells = this.renderedCells.get(sessionId);
         if (!cells) {
-          this.renderedCells.set(sessionId, (cells = new Map()));
+          cells = new Map();
+          this.renderedCells.set(sessionId, cells);
         }
         cells.set(column, template);
         this.renderWorktreeCell(
@@ -1940,7 +1942,7 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
         const session = template.worktree?.session;
         if (session) {
           void this.openSession(session).catch((error) =>
-            this.notificationService.error(error),
+            this.notificationService.error(toNotificationError(error)),
           );
         } else if (template.worktree?.unlinkedWorktree) {
           this.hoverService.showInstantHover(
@@ -2802,7 +2804,7 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
           }
         }
       }
-      this.notificationService.error(error);
+      this.notificationService.error(toNotificationError(error));
     } finally {
       if (generation === this.cleanupGeneration && !this._store.isDisposed) {
         this.cleanupRenderScheduler.cancel();
@@ -2960,7 +2962,9 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
             checkbox.checked,
             ConfigurationTarget.APPLICATION,
           )
-          .then(update, (error) => this.notificationService.error(error));
+          .then(update, (error) =>
+            this.notificationService.error(toNotificationError(error)),
+          );
       }),
     );
   }
@@ -3011,7 +3015,9 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
           : 0;
         void this.configurationService
           .updateValue(setting, value, ConfigurationTarget.APPLICATION)
-          .then(update, (error) => this.notificationService.error(error));
+          .then(update, (error) =>
+            this.notificationService.error(toNotificationError(error)),
+          );
       }),
     );
     const saveDays = (normalize: boolean) => {
@@ -3026,12 +3032,16 @@ export class SessionWorktreeCleanupEditor extends EditorPane {
         days.value = "1";
         void this.configurationService
           .updateValue(setting, 1, ConfigurationTarget.APPLICATION)
-          .then(update, (error) => this.notificationService.error(error));
+          .then(update, (error) =>
+            this.notificationService.error(toNotificationError(error)),
+          );
         return;
       }
       void this.configurationService
         .updateValue(setting, value, ConfigurationTarget.APPLICATION)
-        .then(update, (error) => this.notificationService.error(error));
+        .then(update, (error) =>
+          this.notificationService.error(toNotificationError(error)),
+        );
     };
     this.editorDisposables.add(
       dom.addDisposableListener(days, dom.EventType.INPUT, () =>

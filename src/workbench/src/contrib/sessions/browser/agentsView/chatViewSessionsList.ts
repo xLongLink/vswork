@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IActionViewItem } from "@vswork/core/browser/ui/actionbar/actionbar.js";
 import { IDropdownMenuActionViewItemOptions } from "@vswork/core/browser/ui/dropdown/dropdownActionViewItem.js";
 import { IAction } from "@vswork/core/common/actions.js";
@@ -79,9 +80,11 @@ export class ChatViewSessionsListControl implements IChatViewSessionsListControl
   refresh(): void {
     this._view.sessionsControl?.refresh();
   }
-  async update(): Promise<boolean> {
-    this._view.sessionsControl?.update();
-    return true;
+  update(): Promise<boolean> {
+    return asPromise(() => {
+      this._view.sessionsControl?.update();
+      return true;
+    });
   }
   /** Reveals the session of `resource`, which the Chat view gives as the chat it shows, such as a peer chat of a session. */
   reveal(resource: URI): boolean {
