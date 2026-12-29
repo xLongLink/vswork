@@ -279,7 +279,7 @@ function markNodes(ts: typeof import('typescript'), languageService: ts.Language
 
     const black_queue: ts.Node[] = [];
     const gray_queue: ts.Node[] = [];
-    const export_import_queue: ts.Node[] = [];
+    const export_import_queue: ts.ExportSpecifier[] = [];
     const sourceFilesLoaded: { [fileName: string]: boolean } = {};
 
     function enqueueTopLevelModuleStatements(sourceFile: ts.SourceFile): void {
@@ -527,9 +527,16 @@ function markNodes(ts: typeof import('typescript'), languageService: ts.Language
                     }
                 }
 
-                if (isSymbolWithDeclarations(symbol) && !nodeIsInItsOwnDeclaration(nodeSourceFile, node, symbol)) {
+                if (isSymbolWithDeclarations(symbol)) {
                     for (let i = 0, len = symbol.declarations.length; i < len; i++) {
                         const declaration = symbol.declarations[i];
+                        if (
+                            nodeSourceFile === declaration.getSourceFile() &&
+                            declaration.pos <= node.pos &&
+                            node.end <= declaration.end
+                        ) {
+                            continue;
+                        }
                         if (ts.isSourceFile(declaration)) {
                             // Do not enqueue full source files
                             // (they can be the declaration of a module import)
@@ -551,8 +558,7 @@ function markNodes(ts: typeof import('typescript'), languageService: ts.Language
                                     ts.isConstructSignatureDeclaration(member) ||
                                     ts.isIndexSignatureDeclaration(member) ||
                                     ts.isCallSignatureDeclaration(member) ||
-                                    memberName === '[Symbol.iterator]' ||
-                                    memberName === '[Symbol.toStringTag]' ||
+                                    (member.name && ts.isComputedPropertyName(member.name)) ||
                                     memberName === 'toJSON' ||
                                     memberName === 'toString' ||
                                     memberName === 'dispose' || // TODO: keeping all `dispose` methods
@@ -592,31 +598,20 @@ function markNodes(ts: typeof import('typescript'), languageService: ts.Language
             continue;
         }
         const aliased = checker.getAliasedSymbol(node.symbol);
-        if (aliased.declarations && aliased.declarations.length > 0) {
-            if (nodeOrParentIsBlack(aliased.declarations[0]) || nodeOrChildIsBlack(aliased.declarations[0])) {
-                setColor(node, NodeColor.Black);
+        if (
+            aliased.declarations?.some(
+                (declaration) => nodeOrParentIsBlack(declaration) || nodeOrChildIsBlack(declaration)
+            )
+        ) {
+            setColor(node, NodeColor.Black);
+            if (!node.parent.parent.moduleSpecifier) {
+                const local = checker.getExportSpecifierLocalTargetSymbol(node);
+                for (const declaration of local?.declarations ?? []) {
+                    if (findParentImportDeclaration(declaration)) setColor(declaration, NodeColor.Black);
+                }
             }
         }
     }
-}
-
-function nodeIsInItsOwnDeclaration(
-    nodeSourceFile: ts.SourceFile,
-    node: ts.Node,
-    symbol: ts.Symbol & { declarations: ts.Declaration[] }
-): boolean {
-    for (let i = 0, len = symbol.declarations.length; i < len; i++) {
-        const declaration = symbol.declarations[i];
-        const declarationSourceFile = declaration.getSourceFile();
-
-        if (nodeSourceFile === declarationSourceFile) {
-            if (declaration.pos <= node.pos && node.end <= declaration.end) {
-                return true;
-            }
-        }
-    }
-
-    return false;
 }
 
 function generateResult(
@@ -726,7 +721,7 @@ function generateResult(
             }
 
             if (ts.isExportDeclaration(node)) {
-                if (node.exportClause && node.moduleSpecifier && ts.isNamedExports(node.exportClause)) {
+                if (node.exportClause && ts.isNamedExports(node.exportClause)) {
                     const survivingExports: string[] = [];
                     for (const exportSpecifier of node.exportClause.elements) {
                         if (getColor(exportSpecifier) === NodeColor.Black) {
@@ -736,8 +731,9 @@ function generateResult(
                     const leadingTriviaWidth = node.getLeadingTriviaWidth();
                     const leadingTrivia = sourceFile.text.substr(node.pos, leadingTriviaWidth);
                     if (survivingExports.length > 0) {
+                        const from = node.moduleSpecifier ? ` from${node.moduleSpecifier.getFullText(sourceFile)}` : '';
                         return write(
-                            `${leadingTrivia}export {${survivingExports.join(',')} } from${node.moduleSpecifier.getFullText(sourceFile)};`
+                            `${leadingTrivia}export ${node.isTypeOnly ? 'type ' : ''}{${survivingExports.join(',')} }${from};`
                         );
                     }
                 }

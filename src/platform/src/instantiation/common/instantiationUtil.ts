@@ -16,8 +16,8 @@ export function getServiceDependencies(
   return ctor[DI_DEPENDENCIES] || [];
 }
 
-export interface DI_TARGET_OBJ {
+export type DI_TARGET_OBJ = {
   readonly name: string;
   [DI_TARGET]?: DI_TARGET_OBJ;
   [DI_DEPENDENCIES]?: { id: ServiceIdentifier<unknown>; index: number }[];
-}
+};

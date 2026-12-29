@@ -9,7 +9,50 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
+import { compileEditor } from '../../../src/editor/build/compilation.ts';
 import { extractEditor } from '../../../src/editor/build/standalone.ts';
+import { shake } from '../../../src/editor/build/treeshaking.ts';
+
+test('shaken editor modules compile with local exports, merged types and computed keys', (t) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'editor-shake-'));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const compilerOptions = { target: 'es2024', module: 'esnext', strict: true, types: [], skipLibCheck: true };
+    fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ compilerOptions }));
+    fs.writeFileSync(
+        path.join(root, 'model.ts'),
+        `
+        export const key = 'value';
+        export interface Model { [key]: number }
+        export function read(model: Model) { return model[key]; }
+        export type Entry = [number];
+        export const Entry = { is(value: unknown): value is Entry { return Array.isArray(value); } };
+        export function unused() {}
+    `
+    );
+    fs.writeFileSync(path.join(root, 'api.ts'), `import * as model from './model'; export { model };`);
+    fs.writeFileSync(
+        path.join(root, 'main.ts'),
+        `
+        import { model } from './api';
+        console.log(model.Entry.is([model.read({ value: 1 })]));
+    `
+    );
+    const result = shake({
+        sourcesRoot: root,
+        entryPoints: ['main.ts'],
+        inlineEntryPoints: [],
+        typings: [],
+        compilerOptions,
+        shakeLevel: 2,
+        importIgnorePattern: /\.css$/
+    });
+    for (const name of ['main.ts', 'api.ts', 'model.ts']) {
+        const file = path.join(root, name);
+        fs.writeFileSync(file, result[file]);
+    }
+    assert.doesNotMatch(result[path.join(root, 'model.ts')], /unused/);
+    compileEditor(root);
+});
 
 test('editor extraction copies runtime and type-only assets without modifying external dependencies', (t) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'editor-extraction-'));

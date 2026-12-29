@@ -297,17 +297,10 @@ function createScopedContextKeyService(
   return result;
 }
 
-// Note: We must declare IScrollObservarable as the arithmetic of concrete classes,
-// instead of object type like { onDidScroll: Event<any>; ... }. The latter will not mark
-// those properties as referenced during tree-shaking, causing them to be shaked away.
-type IScrollObservarable = Pick<
-  List<unknown>,
-  "scrollTop" | "scrollHeight" | "renderHeight" | "onDidScroll"
->;
-
-function createScrollObserver(
+// Monaco's tree shaker needs references to each concrete widget's scroll members.
+function createScrollObserver<T, TInput, TFilterData>(
   contextKeyService: IContextKeyService,
-  widget: IScrollObservarable,
+  widget: Exclude<ListWidget<T, TInput, TFilterData>, PagedList<T>>,
 ): IDisposable {
   const listScrollAt =
     RawWorkbenchListScrollAtBoundaryContextKey.bindTo(contextKeyService);
