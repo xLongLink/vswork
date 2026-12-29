@@ -250,7 +250,7 @@ suite("CopilotConnectorsService", () => {
           connectorsApiBaseUri:
             productService.defaultChatAgent.mcpConnectorsUrl,
           fetch: async (input, options, fetchToken) => {
-            const url = String(input);
+            const url = input instanceof Request ? input.url : String(input);
             if (url === "https://api.github.com/user") {
               return Response.json({ id: 101 });
             }
@@ -583,7 +583,9 @@ suite("CopilotConnectorsService", () => {
         session: AuthenticationSession;
         cancellationToken: CancellationToken;
       }>();
-      const acquire = fixture.gitHubService.acquireAccountApiClient;
+      const acquire = fixture.gitHubService.acquireAccountApiClient.bind(
+        fixture.gitHubService,
+      );
       fixture.gitHubService.acquireAccountApiClient = async (...args) => {
         assert.ok(args.length === 3);
         const [providerId, session, cancellationToken] = args;
@@ -2548,6 +2550,7 @@ suite("CopilotConnectorsService", () => {
       await fixture.service.connect("mail", CancellationToken.None);
       return { requests: fixture.requests.length };
     } catch (e) {
+      assert.ok(e instanceof Error);
       return { error: e.message, requests: fixture.requests.length };
     }
   }

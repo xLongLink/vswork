@@ -288,7 +288,7 @@ export class VoiceCodeTranscriptionClient
         return;
       default:
         this._logService.warn(
-          `[chat-stt] ignored unsupported transcription frame type ${message.type}`,
+          `[chat-stt] ignored unsupported transcription frame type ${String(message.type)}`,
         );
     }
   }

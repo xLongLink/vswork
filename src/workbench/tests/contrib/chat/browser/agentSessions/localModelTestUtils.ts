@@ -54,13 +54,13 @@ export class TestLocalModelConnection extends mock<IAgentConnection>() {
   readonly requests: Omit<ILocalModelRequest, "nonce">[] = [];
 
   override readonly rootState: IAgentSubscription<RootState> = (() => {
-    const self = this;
+    const getValue = () => this._value;
     return {
       get value() {
-        return self._value;
+        return getValue();
       },
       get verifiedValue() {
-        return self._value;
+        return getValue();
       },
       onDidChange: this._onDidChange.event,
       onWillApplyAction: Event.None,

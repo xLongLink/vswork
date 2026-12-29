@@ -162,7 +162,7 @@ export class PluginInstallService implements IPluginInstallService {
       options?.path !== undefined &&
       (options.path.length > maxPluginSubdirectoryLength ||
         options.path.startsWith("/") ||
-        /[:\\\u0000-\u001f\u007f]/.test(options.path) ||
+        /(?:[:\\]|[\p{ASCII}&&\p{Cc}])/v.test(options.path) ||
         options.path
           .split("/")
           .some(

@@ -1169,7 +1169,8 @@ export class LanguageModelToolsService
           }
 
           if (dto.toolSpecificData?.kind === "input") {
-            dto.parameters = dto.toolSpecificData.rawInput;
+            dto.parameters = dto.toolSpecificData
+              .rawInput as typeof dto.parameters;
             dto.toolSpecificData = undefined;
           }
         } else {
@@ -2401,7 +2402,7 @@ export class LanguageModelToolsService
     const autoConfirm =
       value === true ||
       (typeof value === "object" &&
-        value.hasOwnProperty(toolId) &&
+        Object.hasOwn(value, toolId) &&
         value[toolId] === true);
     if (autoConfirm) {
       if (await this._checkGlobalAutoApprove()) {
@@ -2896,21 +2897,22 @@ export class LanguageModelToolsService
       hiddenInToolsPicker?: boolean;
     },
   ): ToolSet & IDisposable {
-    const that = this;
+    const { _toolSets } = this;
+    const isAllowedByPolicy = this.isAllowedByPolicy.bind(this);
 
     referenceName = this.getSpecedToolSetName(referenceName);
 
     const result = new (class extends ToolSet implements IDisposable {
       override getTools(reader?: IReader): Iterable<IToolData> {
         return Iterable.filter(super.getTools(reader), (tool) =>
-          that.isAllowedByPolicy(tool, reader),
+          isAllowedByPolicy(tool, reader),
         );
       }
 
       dispose(): void {
-        if (that._toolSets.has(result)) {
+        if (_toolSets.has(result)) {
           this._tools.clear();
-          that._toolSets.delete(result);
+          _toolSets.delete(result);
         }
       }
     })(

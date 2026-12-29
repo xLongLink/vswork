@@ -3750,7 +3750,10 @@ suite("ChatTipService", () => {
     const originalInspect = workspaceConfigService.inspect.bind(
       workspaceConfigService,
     );
-    workspaceConfigService.inspect = <T>(key: string, overrides?: any) => {
+    workspaceConfigService.inspect = <T>(
+      key: string,
+      overrides?: IConfigurationOverrides,
+    ) => {
       if (key === "chat.agent.thinking.phrases") {
         return {
           ...originalInspect(key, overrides),

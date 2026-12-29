@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -147,18 +148,20 @@ export class UsagesTool extends Disposable implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const input = context.parameters as ISymbolToolInput;
-    return {
-      invocationMessage: localize(
-        "tool.usages.invocationMessage",
-        "Analyzing usages of `{0}`",
-        input.symbol,
-      ),
-    };
+    return asPromise(() => {
+      const input = context.parameters as ISymbolToolInput;
+      return {
+        invocationMessage: localize(
+          "tool.usages.invocationMessage",
+          "Analyzing usages of `{0}`",
+          input.symbol,
+        ),
+      };
+    });
   }
 
   async invoke(

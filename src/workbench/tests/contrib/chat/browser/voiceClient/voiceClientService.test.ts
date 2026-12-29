@@ -290,11 +290,11 @@ function createTestWindow(language = "en-US"): Window & typeof globalThis {
               navigatorTarget,
               navigatorProperty,
               navigatorReceiver,
-            );
+            ) as unknown;
           },
         });
       }
-      return Reflect.get(target, property, receiver);
+      return Reflect.get(target, property, receiver) as unknown;
     },
   });
 }

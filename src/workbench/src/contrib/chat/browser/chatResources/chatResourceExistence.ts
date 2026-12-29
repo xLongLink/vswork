@@ -29,7 +29,7 @@ export function observeChatResourceExists(
   let version = 0;
   const refresh = async () => {
     const current = ++version;
-    let result = false;
+    let result: boolean;
     try {
       await fileService.activateProvider(resource.scheme);
       result =

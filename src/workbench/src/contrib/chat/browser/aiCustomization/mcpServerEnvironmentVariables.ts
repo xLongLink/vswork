@@ -168,7 +168,7 @@ function getInputDeclaration(
 ):
   | IMcpServerCustomizationMigrationInputDeclaration
   | McpServerCustomizationMigrationFailureReason {
-  const declaration = Array.isArray(inputs)
+  const declaration: unknown = Array.isArray(inputs)
     ? inputs.filter((input) => isJsonObject(input) && input.id === id).pop()
     : undefined;
   // VS Code can't prompt for an input without a description, so such a server never started.

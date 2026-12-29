@@ -2713,7 +2713,7 @@ function registerNewSessionInPlaceAction(
           chatSessionPosition !== ChatSessionPosition.Editor
         ) {
           throw new BugIndicatingError(
-            `Invalid chat session position argument: ${chatSessionPosition}`,
+            `Invalid chat session position argument: ${String(chatSessionPosition)}`,
           );
         }
 
@@ -2964,7 +2964,10 @@ export async function openChatSessionAndSend(
         break;
       }
       default:
-        assertNever(position, `Unknown chat session position: ${position}`);
+        assertNever(
+          position,
+          `Unknown chat session position: ${String(position)}`,
+        );
     }
   } catch (e) {
     activeClientService?.clearSessionTools(sessionResource);
@@ -3051,7 +3054,10 @@ export async function openChatSessionAndSend(
             break;
           }
           default:
-            assertNever(position, `Unknown chat session position: ${position}`);
+            assertNever(
+              position,
+              `Unknown chat session position: ${String(position)}`,
+            );
         }
       }
       if (result.kind === "rejected") {
@@ -3140,7 +3146,14 @@ function normalizeSessionOptions(
     return options;
   }
   if (Array.isArray(options)) {
-    return new Map(options.map((o) => [o.optionId, o.value]));
+    return new Map(
+      options.map(
+        (o: {
+          optionId: string;
+          value: string | IChatSessionProviderOptionItem;
+        }) => [o.optionId, o.value],
+      ),
+    );
   }
   // Plain object fallback (e.g. from JSON deserialization)
   return ChatSessionOptionsMap.fromRecord(

@@ -466,7 +466,7 @@ function statusToString(status: AgentSessionStatus): string {
     case AgentSessionStatus.NeedsInput:
       return "NeedsInput";
     default:
-      return `Unknown(${status})`;
+      return `Unknown(${String(status)})`;
   }
 }
 

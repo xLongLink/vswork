@@ -393,7 +393,16 @@ suite("CopilotConnectorTools", () => {
         { report() {} },
         CancellationToken.None,
       );
-      return JSON.parse(textOf(result));
+      return JSON.parse(textOf(result)) as {
+        message: string;
+        connectors: {
+          name: string;
+          connection: string;
+          canSuggest: boolean;
+          cannotSuggestReason?: string;
+          authenticationRequired?: boolean;
+        }[];
+      };
     };
 
     const prepare = (
@@ -436,7 +445,11 @@ suite("CopilotConnectorTools", () => {
         { report() {} },
         CancellationToken.None,
       );
-      return JSON.parse(textOf(result));
+      return JSON.parse(textOf(result)) as {
+        outcome: string;
+        reason?: string;
+        message?: string;
+      };
     };
 
     /** Prepares a suggestion, picks `button` when a card is shown, and returns what the user and the agent see. */

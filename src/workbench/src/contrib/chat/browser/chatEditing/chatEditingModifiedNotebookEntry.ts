@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { streamToBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -327,7 +328,9 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
     this.initialContent = initialContent;
     this.initializeModelsFromDiff()?.catch(onUnexpectedError);
     this._register(
-      this.modifiedModel.onDidChangeContent(this.mirrorNotebookEdits, this),
+      this.modifiedModel.onDidChangeContent(
+        this.mirrorNotebookEdits.bind(this),
+      ),
     );
   }
 
@@ -718,10 +721,10 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
     }
   }
 
-  private async _collapse(
-    transaction: ITransaction | undefined,
-  ): Promise<void> {
-    this._multiDiffEntryDelegate.collapse(transaction);
+  private _collapse(transaction: ITransaction | undefined): Promise<void> {
+    return asPromise(() => {
+      this._multiDiffEntryDelegate.collapse(transaction);
+    });
   }
 
   protected override _createEditorIntegration(
@@ -784,51 +787,55 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
       label,
       code: "chat.edit",
       confirmBeforeUndo: false,
-      undo: async () => {
-        last = createSnapshot(
-          this.modifiedModel,
-          transientOptions,
-          outputSizeLimit,
-        );
-        this._isEditFromUs = true;
-        try {
-          restoreSnapshot(this.modifiedModel, initial);
-          restoreSnapshot(this.originalModel, initial);
-        } finally {
-          this._isEditFromUs = false;
-        }
-        redoState =
-          this._stateObs.get() === ModifiedFileEntryState.Accepted
-            ? ModifiedFileEntryState.Accepted
-            : ModifiedFileEntryState.Rejected;
-        this._stateObs.set(ModifiedFileEntryState.Rejected, undefined);
-        this.updateCellDiffInfo([], undefined);
-        this.initializeModelsFromDiff()?.catch(onUnexpectedError);
-        this._notifySessionAction("userModified");
-      },
-      redo: async () => {
-        initial = createSnapshot(
-          this.modifiedModel,
-          transientOptions,
-          outputSizeLimit,
-        );
-        this._isEditFromUs = true;
-        try {
-          restoreSnapshot(this.modifiedModel, last);
-          restoreSnapshot(this.originalModel, last);
-        } finally {
-          this._isEditFromUs = false;
-        }
-        this._stateObs.set(redoState, undefined);
-        this.updateCellDiffInfo([], undefined);
-        this.initializeModelsFromDiff()?.catch(onUnexpectedError);
-        this._notifySessionAction("userModified");
-      },
+      undo: () =>
+        asPromise(() => {
+          last = createSnapshot(
+            this.modifiedModel,
+            transientOptions,
+            outputSizeLimit,
+          );
+          this._isEditFromUs = true;
+          try {
+            restoreSnapshot(this.modifiedModel, initial);
+            restoreSnapshot(this.originalModel, initial);
+          } finally {
+            this._isEditFromUs = false;
+          }
+          redoState =
+            this._stateObs.get() === ModifiedFileEntryState.Accepted
+              ? ModifiedFileEntryState.Accepted
+              : ModifiedFileEntryState.Rejected;
+          this._stateObs.set(ModifiedFileEntryState.Rejected, undefined);
+          this.updateCellDiffInfo([], undefined);
+          this.initializeModelsFromDiff()?.catch(onUnexpectedError);
+          this._notifySessionAction("userModified");
+        }),
+      redo: () =>
+        asPromise(() => {
+          initial = createSnapshot(
+            this.modifiedModel,
+            transientOptions,
+            outputSizeLimit,
+          );
+          this._isEditFromUs = true;
+          try {
+            restoreSnapshot(this.modifiedModel, last);
+            restoreSnapshot(this.originalModel, last);
+          } finally {
+            this._isEditFromUs = false;
+          }
+          this._stateObs.set(redoState, undefined);
+          this.updateCellDiffInfo([], undefined);
+          this.initializeModelsFromDiff()?.catch(onUnexpectedError);
+          this._notifySessionAction("userModified");
+        }),
     };
   }
 
-  protected override async _areOriginalAndModifiedIdentical(): Promise<boolean> {
-    return this._areOriginalAndModifiedIdenticalImpl();
+  protected override _areOriginalAndModifiedIdentical(): Promise<boolean> {
+    return asPromise(() => {
+      return this._areOriginalAndModifiedIdenticalImpl();
+    });
   }
 
   private _areOriginalAndModifiedIdenticalImpl(): boolean {
@@ -1020,7 +1027,7 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
       );
     });
 
-    let diff: ICellDiffInfo[] = [];
+    let diff: ICellDiffInfo[];
     if (edit.count === 0) {
       // All existing indexes are shifted by number of cells added.
       diff = sortCellChanges(this._cellsDiffInfo.get());
@@ -1158,16 +1165,18 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
       this.modelService.getModel(originalModelUri) ||
       this._register(this.modelService.createModel("", null, originalModelUri));
     this.modifiedToOriginalCell.set(cell.uri, originalModelUri);
-    const keep = async () => {
-      this._applyEditsSync(() => this.keepPreviouslyInsertedCell(cell));
-      this.computeStateAfterAcceptingRejectingChanges(true);
-      return true;
-    };
-    const undo = async () => {
-      this._applyEditsSync(() => this.undoPreviouslyInsertedCell(cell));
-      this.computeStateAfterAcceptingRejectingChanges(false);
-      return true;
-    };
+    const keep = () =>
+      asPromise(() => {
+        this._applyEditsSync(() => this.keepPreviouslyInsertedCell(cell));
+        this.computeStateAfterAcceptingRejectingChanges(true);
+        return true;
+      });
+    const undo = () =>
+      asPromise(() => {
+        this._applyEditsSync(() => this.undoPreviouslyInsertedCell(cell));
+        this.computeStateAfterAcceptingRejectingChanges(false);
+        return true;
+      });
     this.resolveCellModel(cell.uri)
       .then((modifiedModel) => {
         if (this._store.isDisposed) {
@@ -1225,25 +1234,27 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
     const modifiedModel =
       this.modelService.getModel(modifiedModelUri) ||
       this._register(this.modelService.createModel("", null, modifiedModelUri));
-    const keep = async () => {
-      this._applyEditsSync(() =>
-        this.keepPreviouslyDeletedCell(
-          this.originalModel.cells.indexOf(originalCell),
-        ),
-      );
-      this.computeStateAfterAcceptingRejectingChanges(true);
-      return true;
-    };
-    const undo = async () => {
-      this._applyEditsSync(() =>
-        this.undoPreviouslyDeletedCell(
-          this.originalModel.cells.indexOf(originalCell),
-          originalCell,
-        ),
-      );
-      this.computeStateAfterAcceptingRejectingChanges(false);
-      return true;
-    };
+    const keep = () =>
+      asPromise(() => {
+        this._applyEditsSync(() =>
+          this.keepPreviouslyDeletedCell(
+            this.originalModel.cells.indexOf(originalCell),
+          ),
+        );
+        this.computeStateAfterAcceptingRejectingChanges(true);
+        return true;
+      });
+    const undo = () =>
+      asPromise(() => {
+        this._applyEditsSync(() =>
+          this.undoPreviouslyDeletedCell(
+            this.originalModel.cells.indexOf(originalCell),
+            originalCell,
+          ),
+        );
+        this.computeStateAfterAcceptingRejectingChanges(false);
+        return true;
+      });
 
     // This will be deleted.
     return {
@@ -1448,32 +1459,38 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
     );
   }
 
-  override async restoreFromSnapshot(
+  override restoreFromSnapshot(
     snapshot: ISnapshotEntry,
     restoreToDisk = true,
   ): Promise<void> {
-    this.updateCellDiffInfo([], undefined);
-    this._stateObs.set(snapshot.state, undefined);
-    restoreSnapshot(this.originalModel, snapshot.original);
-    if (restoreToDisk) {
-      this.restoreSnapshotInModifiedModel(snapshot.current);
-    }
-    this.initializeModelsFromDiff()?.catch(onUnexpectedError);
+    return asPromise(() => {
+      this.updateCellDiffInfo([], undefined);
+      this._stateObs.set(snapshot.state, undefined);
+      restoreSnapshot(this.originalModel, snapshot.original);
+      if (restoreToDisk) {
+        this.restoreSnapshotInModifiedModel(snapshot.current);
+      }
+      this.initializeModelsFromDiff()?.catch(onUnexpectedError);
+    });
   }
 
-  async resetEditTrackerToInitialContent() {
-    if (this.initialContent) {
-      restoreSnapshot(this.originalModel, this.initialContent);
-    }
+  resetEditTrackerToInitialContent() {
+    return asPromise(() => {
+      if (this.initialContent) {
+        restoreSnapshot(this.originalModel, this.initialContent);
+      }
 
-    this.updateCellDiffInfo([], undefined);
-    this.initializeModelsFromDiff()?.catch(onUnexpectedError);
+      this.updateCellDiffInfo([], undefined);
+      this.initializeModelsFromDiff()?.catch(onUnexpectedError);
+    });
   }
 
-  override async resetToInitialContent(): Promise<void> {
-    this.updateCellDiffInfo([], undefined);
-    this.restoreSnapshotInModifiedModel(this.initialContent);
-    this.initializeModelsFromDiff()?.catch(onUnexpectedError);
+  override resetToInitialContent(): Promise<void> {
+    return asPromise(() => {
+      this.updateCellDiffInfo([], undefined);
+      this.restoreSnapshotInModifiedModel(this.initialContent);
+      this.initializeModelsFromDiff()?.catch(onUnexpectedError);
+    });
   }
 
   public restoreModifiedModelFromSnapshot(snapshot: string) {
@@ -1608,37 +1625,39 @@ export class ChatEditingModifiedNotebookEntry extends AbstractChatEditingModifie
     return cellEntry;
   }
 
-  async computeEditsFromSnapshots(
+  computeEditsFromSnapshots(
     beforeSnapshot: string,
     afterSnapshot: string,
   ): Promise<(TextEdit | ICellEditOperation)[]> {
-    // For notebooks, we restore the snapshot and compute the cell-level edits
-    // This is a simplified approach that replaces cells as needed
+    return asPromise(() => {
+      // For notebooks, we restore the snapshot and compute the cell-level edits
+      // This is a simplified approach that replaces cells as needed
 
-    const beforeData = deserializeSnapshot(beforeSnapshot);
-    const afterData = deserializeSnapshot(afterSnapshot);
+      const beforeData = deserializeSnapshot(beforeSnapshot);
+      const afterData = deserializeSnapshot(afterSnapshot);
 
-    const edits: ICellEditOperation[] = [];
+      const edits: ICellEditOperation[] = [];
 
-    // Simple approach: replace all cells
-    // A more sophisticated approach would diff individual cells
-    if (beforeData.data.cells.length > 0) {
-      edits.push({
-        editType: CellEditType.Replace,
-        index: 0,
-        count: beforeData.data.cells.length,
-        cells: afterData.data.cells,
-      });
-    } else if (afterData.data.cells.length > 0) {
-      edits.push({
-        editType: CellEditType.Replace,
-        index: 0,
-        count: 0,
-        cells: afterData.data.cells,
-      });
-    }
+      // Simple approach: replace all cells
+      // A more sophisticated approach would diff individual cells
+      if (beforeData.data.cells.length > 0) {
+        edits.push({
+          editType: CellEditType.Replace,
+          index: 0,
+          count: beforeData.data.cells.length,
+          cells: afterData.data.cells,
+        });
+      } else if (afterData.data.cells.length > 0) {
+        edits.push({
+          editType: CellEditType.Replace,
+          index: 0,
+          count: 0,
+          cells: afterData.data.cells,
+        });
+      }
 
-    return edits;
+      return edits;
+    });
   }
 
   private _shouldAutoSave() {

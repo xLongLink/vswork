@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -1017,20 +1018,22 @@ registerAction2(
         icon: Codicon.eyeClosed,
       });
     }
-    async run(
+    run(
       accessor: ServicesAccessor,
       context: AICustomizationContext,
     ): Promise<void> {
-      const promptsService = accessor.get(IPromptsService);
-      const uri = extractURI(context);
-      const promptType = extractPromptType(context);
-      if (!promptType) {
-        return;
-      }
+      return asPromise(() => {
+        const promptsService = accessor.get(IPromptsService);
+        const uri = extractURI(context);
+        const promptType = extractPromptType(context);
+        if (!promptType) {
+          return;
+        }
 
-      const disabled = promptsService.getDisabledPromptFiles(promptType);
-      disabled.add(uri);
-      promptsService.setDisabledPromptFiles(promptType, disabled);
+        const disabled = promptsService.getDisabledPromptFiles(promptType);
+        disabled.add(uri);
+        promptsService.setDisabledPromptFiles(promptType, disabled);
+      });
     }
   },
 );
@@ -1047,20 +1050,22 @@ registerAction2(
         icon: Codicon.eye,
       });
     }
-    async run(
+    run(
       accessor: ServicesAccessor,
       context: AICustomizationContext,
     ): Promise<void> {
-      const promptsService = accessor.get(IPromptsService);
-      const uri = extractURI(context);
-      const promptType = extractPromptType(context);
-      if (!promptType) {
-        return;
-      }
+      return asPromise(() => {
+        const promptsService = accessor.get(IPromptsService);
+        const uri = extractURI(context);
+        const promptType = extractPromptType(context);
+        if (!promptType) {
+          return;
+        }
 
-      const disabled = promptsService.getDisabledPromptFiles(promptType);
-      disabled.delete(uri);
-      promptsService.setDisabledPromptFiles(promptType, disabled);
+        const disabled = promptsService.getDisabledPromptFiles(promptType);
+        disabled.delete(uri);
+        promptsService.setDisabledPromptFiles(promptType, disabled);
+      });
     }
   },
 );

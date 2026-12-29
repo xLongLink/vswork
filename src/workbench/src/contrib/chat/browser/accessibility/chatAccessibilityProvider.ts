@@ -245,7 +245,7 @@ export class ChatAccessibilityProvider implements IListAccessibilityProvider<Cha
     const accessibleViewHint = this._accessibleViewService.getOpenAriaHint(
       AccessibilityVerbositySettingId.Chat,
     );
-    let label: string = "";
+    let label: string;
 
     const toolInvocation = element.response.value.filter(
       (v) => v.kind === "toolInvocation",

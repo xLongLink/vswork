@@ -25,7 +25,6 @@ import {
   ModifiedFileEntryState,
 } from "../../../../../src/contrib/chat/common/editing/chatEditingService.js";
 import { LocalChatSessionUri } from "../../../../../src/contrib/chat/common/model/chatUri.js";
-import { hasKey } from "@vswork/core/common/types.js";
 
 suite("ChatEditingSessionStorage", () => {
   const ds = ensureNoDisposablesAreLeakedInTestSuite();
@@ -47,7 +46,7 @@ suite("ChatEditingSessionStorage", () => {
     );
     workspaceContextService = {
       getWorkspace: () => ({ id: "workspaceId" }),
-    } as any;
+    } as IWorkspaceContextService;
 
     storage = new TestChatEditingSessionStorage(
       sessionResource,
@@ -142,11 +141,11 @@ suite("ChatEditingSessionStorage", () => {
     const original = generateState();
     await storage.storeState(original);
 
-    const changer = (x: any) => {
+    const changer = (x: unknown): unknown => {
       if (
         typeof x === "object" &&
         x &&
-        hasKey(x, { isDeleted: true }) &&
+        "isDeleted" in x &&
         x.isDeleted === undefined
       ) {
         delete x.isDeleted;

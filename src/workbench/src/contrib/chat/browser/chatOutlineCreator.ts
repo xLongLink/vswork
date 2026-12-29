@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IEditorPane } from "../../../common/editor.js";
 import {
@@ -35,15 +36,17 @@ export class ChatOutlineCreator implements IOutlineCreator<
     return candidate instanceof ChatEditor;
   }
 
-  async createOutline(
+  createOutline(
     editor: ChatEditor,
     target: OutlineTarget,
     _token: CancellationToken,
   ): Promise<IOutline<ChatOutlineEntry> | undefined> {
-    const widget = editor.widget;
-    if (!widget) {
-      return undefined;
-    }
-    return new ChatOutline(widget, target);
+    return asPromise(() => {
+      const widget = editor.widget;
+      if (!widget) {
+        return undefined;
+      }
+      return new ChatOutline(widget, target);
+    });
   }
 }

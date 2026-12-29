@@ -178,7 +178,7 @@ class MockLanguageModelsService implements ILanguageModelsService {
     });
   }
 
-  sendChatRequest(): Promise<any> {
+  sendChatRequest(): Promise<never> {
     throw new Error("Method not implemented.");
   }
 

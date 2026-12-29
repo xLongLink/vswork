@@ -84,6 +84,7 @@ export function createChatImageCopyActions(
                 "Unable to read the image. In a browser, the image server must allow cross-origin access. Try opening the chat in the desktop application. {0}",
                 toErrorMessage(error),
               ),
+              { cause: error },
             );
           }
           if (context.res.statusCode !== 200) {

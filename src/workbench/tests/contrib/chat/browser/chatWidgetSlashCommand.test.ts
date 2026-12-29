@@ -404,8 +404,9 @@ suite("ChatWidget Slash Commands", () => {
         asPromise(() => {
           assert.strictEqual(command, "btw");
           assert.ok(acceptedInput);
-          executedPrompt = prompt;
-          executedRequestOptions = requestOptions;
+          executedPrompt = prompt as string;
+          executedRequestOptions = requestOptions as
+            IChatSendRequestOptions | undefined;
         }),
     );
     instantiationService.stub(

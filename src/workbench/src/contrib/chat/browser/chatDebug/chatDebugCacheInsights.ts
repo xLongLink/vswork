@@ -18,6 +18,7 @@
  * in isolation.
  */
 
+import { format } from "@vswork/core/common/strings.js";
 import { safeIntl } from "@vswork/core/common/date.js";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -381,7 +382,7 @@ function parseToolList(
     try {
       serialized = JSON.stringify(item);
     } catch {
-      serialized = String(item);
+      serialized = format("{0}", item);
     }
     // Collisions (duplicate names) concatenate so a duplicated entry still
     // reads as a modification rather than silently matching.

@@ -46,7 +46,7 @@ export async function commitChatSession(
   const logService = accessor.get(ILogService);
 
   logService.trace(
-    `commitChatSession: type(${chatSessionType}), original(${originalResource}), modified(${modifiedResource})`,
+    `commitChatSession: type(${chatSessionType}), original(${String(originalResource)}), modified(${String(modifiedResource)})`,
   );
 
   const originalEditor = editorService.editors.find(

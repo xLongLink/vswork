@@ -110,162 +110,164 @@ suite("PluginMarketplacesWidget", () => {
     };
   }
 
-  async function createFixture(
+  function createFixture(
     operations: ICustomizationMarketplaceOperations | undefined,
     options: { existingFolders?: readonly URI[] } = {},
   ) {
-    const instantiationService = workbenchInstantiationService({}, store);
-    const commands: { id: string; args: unknown[] }[] = [];
-    const errors: string[] = [];
-    const infos: string[] = [];
-    const confirmations: IConfirmation[] = [];
-    const state = { confirm: true, back: 0 };
-    let actions: readonly IAction[] = [];
-    const activeOperations = observableValue<
-      ICustomizationHarnessOperations | undefined
-    >("activeOperations", toHarnessOperations(operations));
-    instantiationService.stub(
-      ICustomizationHarnessService,
-      new (class extends mock<ICustomizationHarnessService>() {
-        override readonly activeSessionResource = constObservable(session);
-        override readonly activeOperations = activeOperations;
-      })(),
-    );
-    instantiationService.stub(
-      ICustomizationMarketplaceService,
-      new (class extends mock<ICustomizationMarketplaceService>() {
-        override readonly onDidChangeSources = Event.None;
-        override getPluginMarketplaceSourceId(
-          _sessionResource: URI,
-          marketplace: ICustomizationMarketplace,
-        ) {
-          // The test's GitHub Feed includes the superseded marketplace.
-          return marketplace.source.endsWith("superseded")
-            ? undefined
-            : `source.${marketplace.id}`;
-        }
-      })(),
-    );
-    instantiationService.stub(IHoverService, NullHoverService);
-    instantiationService.stub(
-      IFileService,
-      new (class extends mock<IFileService>() {
-        override exists(resource: URI) {
-          return asPromise(() => {
-            return (
-              options.existingFolders?.some(
-                (folder) => folder.toString() === resource.toString(),
-              ) ?? false
-            );
-          });
-        }
-      })(),
-    );
-    instantiationService.stub(
-      ICommandService,
-      new (class extends mock<ICommandService>() {
-        override executeCommand<T>(
-          id: string,
-          ...args: unknown[]
-        ): Promise<T | undefined> {
-          return asPromise(() => {
-            commands.push({ id, args });
-            return undefined;
-          });
-        }
-      })(),
-    );
-    instantiationService.stub(
-      INotificationService,
-      new (class extends mock<INotificationService>() {
-        override error(error: string | Error): void {
-          errors.push(String(error));
-        }
-        override info(message: string): void {
-          infos.push(message);
-        }
-      })(),
-    );
-    instantiationService.stub(
-      IDialogService,
-      new (class extends mock<IDialogService>() {
-        override confirm(confirmation: IConfirmation) {
-          return asPromise(() => {
-            confirmations.push(confirmation);
-            return { confirmed: state.confirm };
-          });
-        }
-      })(),
-    );
-    instantiationService.stub(
-      IContextMenuService,
-      new (class extends mock<IContextMenuService>() {
-        override showContextMenu(
-          delegate: Parameters<IContextMenuService["showContextMenu"]>[0],
-        ): void {
-          actions = delegate.getActions!();
-          store.add(toDisposable(() => delegate.onHide?.(false)));
-        }
-      })(),
-    );
-    const container = DOM.append(
-      DOM.getActiveDocument().body,
-      DOM.$(".ai-customization-management-editor"),
-    );
-    store.add(toDisposable(() => container.remove()));
-    const widget = store.add(
-      instantiationService.createInstance(PluginMarketplacesWidget, () => {
-        state.back++;
-      }),
-    );
-    container.appendChild(widget.element);
-    widget.layout(500, 700);
-    widget.setVisible(true);
-    const menu = (index = 0) => {
-      const row = widget.element.querySelectorAll(".marketplace-list-item")[
-        index
-      ];
-      assert.ok(row, "Expected a rendered marketplace row");
-      row.dispatchEvent(
-        new MouseEvent("contextmenu", { bubbles: true, button: 2 }),
+    return asPromise(() => {
+      const instantiationService = workbenchInstantiationService({}, store);
+      const commands: { id: string; args: unknown[] }[] = [];
+      const errors: string[] = [];
+      const infos: string[] = [];
+      const confirmations: IConfirmation[] = [];
+      const state = { confirm: true, back: 0 };
+      let actions: readonly IAction[] = [];
+      const activeOperations = observableValue<
+        ICustomizationHarnessOperations | undefined
+      >("activeOperations", toHarnessOperations(operations));
+      instantiationService.stub(
+        ICustomizationHarnessService,
+        new (class extends mock<ICustomizationHarnessService>() {
+          override readonly activeSessionResource = constObservable(session);
+          override readonly activeOperations = activeOperations;
+        })(),
       );
-      return actions;
-    };
-    const run = (id: string, index = 0) =>
-      menu(index)
-        .find((action) => action.id === id)!
-        .run();
-    const search = (value: string) => {
-      const input = widget.element.querySelector("input")!;
-      input.value = value;
-      input.dispatchEvent(new InputEvent("input", { bubbles: true }));
-    };
-    const message = () => {
-      const element = widget.element.querySelector<HTMLElement>(
-        ".marketplaces-message",
-      )!;
-      const retry = widget.element.querySelector<HTMLElement>(
-        ".marketplaces-message + .monaco-button",
-      )!;
-      return {
-        text: element.textContent,
-        visible: element.style.display !== "none",
-        retry: retry.style.display !== "none",
+      instantiationService.stub(
+        ICustomizationMarketplaceService,
+        new (class extends mock<ICustomizationMarketplaceService>() {
+          override readonly onDidChangeSources = Event.None;
+          override getPluginMarketplaceSourceId(
+            _sessionResource: URI,
+            marketplace: ICustomizationMarketplace,
+          ) {
+            // The test's GitHub Feed includes the superseded marketplace.
+            return marketplace.source.endsWith("superseded")
+              ? undefined
+              : `source.${marketplace.id}`;
+          }
+        })(),
+      );
+      instantiationService.stub(IHoverService, NullHoverService);
+      instantiationService.stub(
+        IFileService,
+        new (class extends mock<IFileService>() {
+          override exists(resource: URI) {
+            return asPromise(() => {
+              return (
+                options.existingFolders?.some(
+                  (folder) => folder.toString() === resource.toString(),
+                ) ?? false
+              );
+            });
+          }
+        })(),
+      );
+      instantiationService.stub(
+        ICommandService,
+        new (class extends mock<ICommandService>() {
+          override executeCommand<T>(
+            id: string,
+            ...args: unknown[]
+          ): Promise<T | undefined> {
+            return asPromise(() => {
+              commands.push({ id, args });
+              return undefined;
+            });
+          }
+        })(),
+      );
+      instantiationService.stub(
+        INotificationService,
+        new (class extends mock<INotificationService>() {
+          override error(error: string | Error): void {
+            errors.push(String(error));
+          }
+          override info(message: string): void {
+            infos.push(message);
+          }
+        })(),
+      );
+      instantiationService.stub(
+        IDialogService,
+        new (class extends mock<IDialogService>() {
+          override confirm(confirmation: IConfirmation) {
+            return asPromise(() => {
+              confirmations.push(confirmation);
+              return { confirmed: state.confirm };
+            });
+          }
+        })(),
+      );
+      instantiationService.stub(
+        IContextMenuService,
+        new (class extends mock<IContextMenuService>() {
+          override showContextMenu(
+            delegate: Parameters<IContextMenuService["showContextMenu"]>[0],
+          ): void {
+            actions = delegate.getActions!();
+            store.add(toDisposable(() => delegate.onHide?.(false)));
+          }
+        })(),
+      );
+      const container = DOM.append(
+        DOM.getActiveDocument().body,
+        DOM.$(".ai-customization-management-editor"),
+      );
+      store.add(toDisposable(() => container.remove()));
+      const widget = store.add(
+        instantiationService.createInstance(PluginMarketplacesWidget, () => {
+          state.back++;
+        }),
+      );
+      container.appendChild(widget.element);
+      widget.layout(500, 700);
+      widget.setVisible(true);
+      const menu = (index = 0) => {
+        const row = widget.element.querySelectorAll(".marketplace-list-item")[
+          index
+        ];
+        assert.ok(row, "Expected a rendered marketplace row");
+        row.dispatchEvent(
+          new MouseEvent("contextmenu", { bubbles: true, button: 2 }),
+        );
+        return actions;
       };
-    };
-    return {
-      widget,
-      commands,
-      errors,
-      infos,
-      confirmations,
-      state,
-      menu,
-      run,
-      search,
-      message,
-      activeOperations,
-    };
+      const run = (id: string, index = 0) =>
+        menu(index)
+          .find((action) => action.id === id)!
+          .run();
+      const search = (value: string) => {
+        const input = widget.element.querySelector("input")!;
+        input.value = value;
+        input.dispatchEvent(new InputEvent("input", { bubbles: true }));
+      };
+      const message = () => {
+        const element = widget.element.querySelector<HTMLElement>(
+          ".marketplaces-message",
+        )!;
+        const retry = widget.element.querySelector<HTMLElement>(
+          ".marketplaces-message + .monaco-button",
+        )!;
+        return {
+          text: element.textContent,
+          visible: element.style.display !== "none",
+          retry: retry.style.display !== "none",
+        };
+      };
+      return {
+        widget,
+        commands,
+        errors,
+        infos,
+        confirmations,
+        state,
+        menu,
+        run,
+        search,
+        message,
+        activeOperations,
+      };
+    });
   }
 
   test("aligns marketplace status messages with the search field at wide and narrow widths", async () => {

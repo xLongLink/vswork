@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { compareBy, delta } from "@vswork/core/common/arrays.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
@@ -152,13 +153,11 @@ export class ChatEditingService
       ),
     );
 
-    // TODO@jrieken
-    // some ugly casting so that this service can pass itself as argument instad as service dependeny
     this._register(
       textModelService.registerTextModelContentProvider(
         ChatEditingTextModelContentProvider.scheme,
         _instantiationService.createInstance(
-          ChatEditingTextModelContentProvider as any,
+          ChatEditingTextModelContentProvider,
           this,
         ),
       ),
@@ -167,7 +166,7 @@ export class ChatEditingService
       textModelService.registerTextModelContentProvider(
         Schemas.chatEditingSnapshotScheme,
         _instantiationService.createInstance(
-          ChatEditingSnapshotTextModelContentProvider as any,
+          ChatEditingSnapshotTextModelContentProvider,
           this,
         ),
       ),
@@ -202,13 +201,11 @@ export class ChatEditingService
       extensionService.onDidChangeExtensions(setReadonlyFilesEnabled),
     );
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let storageTask: Promise<any> | undefined;
+    let storageTask: Promise<void> | undefined;
 
     this._register(
       storageService.onWillSaveState(() => {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const tasks: Promise<any>[] = [];
+        const tasks: Promise<void>[] = [];
 
         for (const session of this._editingSessions.values()) {
           // Provider sessions (e.g. agent host review) can be global but own their persistence.
@@ -222,7 +219,9 @@ export class ChatEditingService
         }
 
         storageTask = Promise.resolve(storageTask)
-          .then(() => Promise.all(tasks))
+          .then(async () => {
+            await Promise.all(tasks);
+          })
           .finally(() => (storageTask = undefined));
       }),
     );
@@ -331,7 +330,7 @@ export class ChatEditingService
     }
 
     store.add(
-      session.onDidDispose((e) => {
+      session.onDidDispose(() => {
         removeSession();
         if (
           this._editingSessions.get(session.chatSessionResource) === session
@@ -377,28 +376,30 @@ export class ChatEditingService
   ): IDisposable {
     if (!chatModel) {
       throw new ErrorNoTelemetry(
-        `Edit session was created for a non-existing chat session: ${session.chatSessionResource}`,
+        `Edit session was created for a non-existing chat session: ${String(session.chatSessionResource)}`,
       );
     }
 
     const observerDisposables = new DisposableStore();
 
     observerDisposables.add(
-      chatModel.onDidChange(async (e) => {
-        if (e.kind !== "addRequest") {
-          return;
-        }
-        session.createSnapshot(e.request.id, undefined);
-        const responseModel = e.request.response;
-        if (responseModel) {
-          this.observerEditsInResponse(
-            e.request.id,
-            responseModel,
-            session,
-            observerDisposables,
-          );
-        }
-      }),
+      chatModel.onDidChange((e) =>
+        asPromise(() => {
+          if (e.kind !== "addRequest") {
+            return;
+          }
+          session.createSnapshot(e.request.id, undefined);
+          const responseModel = e.request.response;
+          if (responseModel) {
+            this.observerEditsInResponse(
+              e.request.id,
+              responseModel,
+              session,
+              observerDisposables,
+            );
+          }
+        }),
+      ),
     );
     observerDisposables.add(
       chatModel.onDidDispose(() => observerDisposables.dispose()),
@@ -494,105 +495,106 @@ export class ChatEditingService
       editorOpenPromises.clear();
     };
 
-    const handleResponseParts = async () => {
-      if (responseModel.isCanceled) {
-        return;
-      }
-
-      let undoStop: undefined | string;
-      for (let i = 0; i < responseModel.response.value.length; i++) {
-        const part = responseModel.response.value[i];
-
-        if (part.kind === "undoStop") {
-          undoStop = part.id;
-          continue;
+    const handleResponseParts = () =>
+      asPromise(() => {
+        if (responseModel.isCanceled) {
+          return;
         }
 
-        if (part.kind === "workspaceEdit") {
-          // Track if we've already started processing this workspace edit
-          if (!editsSeen[i]) {
-            editsSeen[i] = { kind: K.Workspace };
-            session.applyWorkspaceEdit(
-              part,
-              responseModel,
-              undoStop ?? responseModel.requestId,
-            );
+        let undoStop: undefined | string;
+        for (let i = 0; i < responseModel.response.value.length; i++) {
+          const part = responseModel.response.value[i];
+
+          if (part.kind === "undoStop") {
+            undoStop = part.id;
+            continue;
           }
-          continue;
-        }
 
-        if (
-          part.kind !== "textEditGroup" &&
-          part.kind !== "notebookEditGroup"
-        ) {
-          continue;
-        }
+          if (part.kind === "workspaceEdit") {
+            // Track if we've already started processing this workspace edit
+            if (!editsSeen[i]) {
+              editsSeen[i] = { kind: K.Workspace };
+              session.applyWorkspaceEdit(
+                part,
+                responseModel,
+                undoStop ?? responseModel.requestId,
+              );
+            }
+            continue;
+          }
 
-        // Skip external edits - they're already applied on disk
-        if (part.isExternalEdit) {
-          continue;
-        }
+          if (
+            part.kind !== "textEditGroup" &&
+            part.kind !== "notebookEditGroup"
+          ) {
+            continue;
+          }
 
-        if (openChatEditedFiles) {
-          ensureEditorOpen(part.uri);
-        }
+          // Skip external edits - they're already applied on disk
+          if (part.isExternalEdit) {
+            continue;
+          }
 
-        // get new edits and start editing session
-        let entry = editsSeen[i];
-        if (!entry) {
-          entry = {
-            kind: K.Stream,
-            seen: 0,
-            stream: session.startStreamingEdits(
-              CellUri.parse(part.uri)?.notebook ?? part.uri,
-              responseModel,
-              undoStop,
-            ),
-          };
-          editsSeen[i] = entry;
-        }
+          if (openChatEditedFiles) {
+            ensureEditorOpen(part.uri);
+          }
 
-        if (entry.kind !== K.Stream) {
-          continue;
-        }
+          // get new edits and start editing session
+          let entry = editsSeen[i];
+          if (!entry) {
+            entry = {
+              kind: K.Stream,
+              seen: 0,
+              stream: session.startStreamingEdits(
+                CellUri.parse(part.uri)?.notebook ?? part.uri,
+                responseModel,
+                undoStop,
+              ),
+            };
+            editsSeen[i] = entry;
+          }
 
-        const isFirst = entry.seen === 0;
-        const newEdits = part.edits.slice(entry.seen);
-        const newMetadata = part.editMetadata?.slice(entry.seen);
-        entry.seen = part.edits.length;
+          if (entry.kind !== K.Stream) {
+            continue;
+          }
 
-        if (newEdits.length > 0 || isFirst) {
-          for (let i = 0; i < newEdits.length; i++) {
-            const edit = newEdits[i];
-            const done = part.done ? i === newEdits.length - 1 : false;
-            const metadata = newMetadata?.[i] ?? {};
+          const isFirst = entry.seen === 0;
+          const newEdits = part.edits.slice(entry.seen);
+          const newMetadata = part.editMetadata?.slice(entry.seen);
+          entry.seen = part.edits.length;
 
-            if (isTextEditOperationArray(edit)) {
-              entry.stream.pushText(edit, done, metadata);
-            } else if (isCellTextEditOperationArray(edit)) {
-              for (const edits of Object.values(
-                groupBy(edit, (e) => e.uri.toString()),
-              )) {
-                if (edits) {
-                  entry.stream.pushNotebookCellText(
-                    edits[0].uri,
-                    edits.map((e) => e.edit),
-                    done,
-                    metadata,
-                  );
+          if (newEdits.length > 0 || isFirst) {
+            for (let i = 0; i < newEdits.length; i++) {
+              const edit = newEdits[i];
+              const done = part.done ? i === newEdits.length - 1 : false;
+              const metadata = newMetadata?.[i] ?? {};
+
+              if (isTextEditOperationArray(edit)) {
+                entry.stream.pushText(edit, done, metadata);
+              } else if (isCellTextEditOperationArray(edit)) {
+                for (const edits of Object.values(
+                  groupBy(edit, (e) => e.uri.toString()),
+                )) {
+                  if (edits) {
+                    entry.stream.pushNotebookCellText(
+                      edits[0].uri,
+                      edits.map((e) => e.edit),
+                      done,
+                      metadata,
+                    );
+                  }
                 }
+              } else {
+                entry.stream.pushNotebook(edit, done, metadata);
               }
-            } else {
-              entry.stream.pushNotebook(edit, done, metadata);
             }
           }
-        }
 
-        if (part.done) {
-          entry.stream.complete();
+          if (part.done) {
+            entry.stream.complete();
+          }
         }
-      }
-    };
+      });
 
     if (responseModel.isComplete) {
       handleResponseParts()
@@ -745,18 +747,20 @@ export class ChatEditingMultiDiffSourceResolver implements IMultiDiffSourceResol
     return uri.scheme === CHAT_EDITING_MULTI_DIFF_SOURCE_RESOLVER_SCHEME;
   }
 
-  async resolveDiffSource(uri: URI): Promise<IResolvedMultiDiffSource> {
-    const parsed = parseChatMultiDiffUri(uri);
-    const thisSession = derived(this, (r) => {
-      this._editingSessionsObs.read(r);
-      return this._getEditingSession(parsed.chatSessionResource);
-    });
+  resolveDiffSource(uri: URI): Promise<IResolvedMultiDiffSource> {
+    return asPromise(() => {
+      const parsed = parseChatMultiDiffUri(uri);
+      const thisSession = derived(this, (r) => {
+        this._editingSessionsObs.read(r);
+        return this._getEditingSession(parsed.chatSessionResource);
+      });
 
-    return this._instantiationService.createInstance(
-      ChatEditingMultiDiffSource,
-      thisSession,
-      parsed.showPreviousChanges,
-    );
+      return this._instantiationService.createInstance(
+        ChatEditingMultiDiffSource,
+        thisSession,
+        parsed.showPreviousChanges,
+      );
+    });
   }
 }
 

@@ -112,11 +112,15 @@ suite("PromptTimelineModel", () => {
     return {
       widget,
       olderHistoryUnavailable,
-      setRequests(requests: readonly IChatRequestViewModel[]): void {
+      setRequests(
+        this: void,
+        requests: readonly IChatRequestViewModel[],
+      ): void {
         items.splice(0, items.length, ...requests);
         onDidChange.fire(null);
       },
       setSessionResource(
+        this: void,
         resource: URI,
         requests?: readonly IChatRequestViewModel[],
       ): void {
@@ -135,7 +139,7 @@ suite("PromptTimelineModel", () => {
           currentSessionResource: resource,
         });
       },
-      scrollTo(top: number): void {
+      scrollTo(this: void, top: number): void {
         scrollTop = top;
         onDidScroll.fire();
       },

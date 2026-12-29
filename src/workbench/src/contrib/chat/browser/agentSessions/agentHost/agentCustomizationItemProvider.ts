@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { raceCancellation, raceTimeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  raceCancellation,
+  raceTimeout,
+} from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { isCancellationError } from "@vswork/core/common/errors.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -750,40 +754,42 @@ export class AgentCustomizationItemProvider
     );
   }
 
-  async provideSectionNotices(
+  provideSectionNotices(
     sessionResource: URI,
     type: PromptsType,
   ): Promise<readonly ICustomizationSectionNotice[]> {
-    if (type !== PromptsType.hook) {
-      return [];
-    }
-    const notices: ICustomizationSectionNotice[] = [];
-    for (const customization of this._customAgentsService.getCustomizations(
-      sessionResource,
-    )) {
-      // A hook directory with no files of its own that failed to load reports problems with the section's hooks,
-      // such as files that could not be loaded, rather than with an item.
-      // Disabled directories without hooks explain why hooks won't run and are listed as rows instead.
-      if (
-        isDirectoryCustomization(customization) &&
-        customization.contents === CustomizationType.Hook &&
-        !customization.children?.length &&
-        customization.enabled !== false &&
-        !hasReadableCustomizationContent(URI.parse(customization.uri)) &&
-        (customization.load?.kind === CustomizationLoadStatus.Error ||
-          customization.load?.kind === CustomizationLoadStatus.Degraded)
-      ) {
-        notices.push({
-          severity:
-            customization.load.kind === CustomizationLoadStatus.Error
-              ? "error"
-              : "warning",
-          title: customization.name,
-          message: customization.load.message,
-        });
+    return asPromise(() => {
+      if (type !== PromptsType.hook) {
+        return [];
       }
-    }
-    return notices;
+      const notices: ICustomizationSectionNotice[] = [];
+      for (const customization of this._customAgentsService.getCustomizations(
+        sessionResource,
+      )) {
+        // A hook directory with no files of its own that failed to load reports problems with the section's hooks,
+        // such as files that could not be loaded, rather than with an item.
+        // Disabled directories without hooks explain why hooks won't run and are listed as rows instead.
+        if (
+          isDirectoryCustomization(customization) &&
+          customization.contents === CustomizationType.Hook &&
+          !customization.children?.length &&
+          customization.enabled !== false &&
+          !hasReadableCustomizationContent(URI.parse(customization.uri)) &&
+          (customization.load?.kind === CustomizationLoadStatus.Error ||
+            customization.load?.kind === CustomizationLoadStatus.Degraded)
+        ) {
+          notices.push({
+            severity:
+              customization.load.kind === CustomizationLoadStatus.Error
+                ? "error"
+                : "warning",
+            title: customization.name,
+            message: customization.load.message,
+          });
+        }
+      }
+      return notices;
+    });
   }
 
   async provideChatSessionCustomizations(

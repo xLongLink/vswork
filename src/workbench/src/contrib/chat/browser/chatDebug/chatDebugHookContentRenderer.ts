@@ -208,7 +208,7 @@ export function hookContentToPlainText(
     lines.push("");
     lines.push(`[${localize("chatDebug.hook.input", "Input")}]`);
     try {
-      const parsed = JSON.parse(content.input);
+      const parsed: unknown = JSON.parse(content.input);
       lines.push(JSON.stringify(parsed, null, 2));
     } catch {
       lines.push(content.input);
@@ -219,7 +219,7 @@ export function hookContentToPlainText(
     lines.push("");
     lines.push(`[${localize("chatDebug.hook.output", "Output")}]`);
     try {
-      const parsed = JSON.parse(content.output);
+      const parsed: unknown = JSON.parse(content.output);
       lines.push(JSON.stringify(parsed, null, 2));
     } catch {
       lines.push(content.output);

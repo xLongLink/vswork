@@ -109,7 +109,7 @@ import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
-import { Delayer } from "@vswork/core/common/async.js";
+import { asPromise, Delayer } from "@vswork/core/common/async.js";
 import { Action, IAction, Separator } from "@vswork/core/common/actions.js";
 import {
   ConfigureModelAccessAction,
@@ -2207,7 +2207,12 @@ function getMcpEntrySource(
   extensionsWorkbenchService?: IExtensionsWorkbenchService,
   openPlugin?: (plugin: IAgentPlugin) => void,
 ):
-  | { label: string; hover: string; ariaLabel?: string; open?(): void }
+  | {
+      label: string;
+      hover: string;
+      ariaLabel?: string;
+      open?(this: void): void;
+    }
   | undefined {
   const sourceUri = getMcpEntrySourceUri(element);
   const origin = getMcpEntryOrigin(element);
@@ -2835,7 +2840,15 @@ export function getAgentHostMcpServerEnablementActions(
       server.disabledReason.plugin,
       decision.kind,
     );
-    return [new Action(action.id, action.label, undefined, true, action.run)];
+    return [
+      new Action(
+        action.id,
+        action.label,
+        undefined,
+        true,
+        action.run.bind(action),
+      ),
+    ];
   }
   const enablement = getCustomizationScopeEnablement(server);
   const actions: IAction[] = [];
@@ -6157,12 +6170,13 @@ export class McpListWidget extends Disposable {
               localize("showPlugin", "Show Plugin"),
               undefined,
               true,
-              async () => {
-                this._onDidRequestShowPlugin.fire({
-                  uri: plugin.uri,
-                  name: plugin.label,
-                });
-              },
+              () =>
+                asPromise(() => {
+                  this._onDidRequestShowPlugin.fire({
+                    uri: plugin.uri,
+                    name: plugin.label,
+                  });
+                }),
             ),
           ),
         );

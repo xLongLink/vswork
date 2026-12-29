@@ -659,7 +659,7 @@ export class ChatSetup {
       setupStrategy = ChatSetupStrategy.SetupWithEnterpriseProvider; // users with a configured provider go through provider setup
     }
 
-    let success: ChatSetupResultValue = undefined;
+    let success: ChatSetupResultValue;
     let setupError: Error | undefined;
     let errorAlreadyHandled = false;
     const setupCancellation = new CancellationTokenSource(

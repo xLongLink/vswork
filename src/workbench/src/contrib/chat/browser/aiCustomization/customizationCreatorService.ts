@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IAICustomizationWorkspaceService } from "../../common/aiCustomizationWorkspaceService.js";
 import { IChatWidgetService } from "../chat.js";
 import { IChatService } from "../../common/chatService/chatService.js";
@@ -63,12 +64,13 @@ export class CustomizationCreatorService {
         "e.g., my-{0}",
         typeLabel,
       ),
-      validateInput: async (value) => {
-        if (!value || !value.trim()) {
-          return localize("nameRequired", "Name is required");
-        }
-        return undefined;
-      },
+      validateInput: (value) =>
+        asPromise(() => {
+          if (!value || !value.trim()) {
+            return localize("nameRequired", "Name is required");
+          }
+          return undefined;
+        }),
     });
     if (!name) {
       return;

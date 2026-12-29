@@ -257,7 +257,7 @@ export class ChatArtifactPillSource extends Disposable {
     try {
       await action();
     } catch (error) {
-      this.notificationService.error(error);
+      this.notificationService.error(error as Error | string);
     }
   }
 }

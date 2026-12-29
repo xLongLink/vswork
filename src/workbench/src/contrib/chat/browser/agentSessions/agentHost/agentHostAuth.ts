@@ -2371,7 +2371,7 @@ export async function resolveMcpServerAuthentication(
   const authenticationOperations = getMcpAuthenticationOperations(
     authenticationService,
   );
-  let providerError: unknown;
+  let rethrowProviderError: (() => never) | undefined;
   for (const authorizationServer of protectedResource.authorization_servers ??
     []) {
     const authorizationServerUri = URI.parse(authorizationServer);
@@ -2401,7 +2401,12 @@ export async function resolveMcpServerAuthentication(
           if (!options.allowInteraction || isCancellationError(error)) {
             throw error;
           }
-          providerError = error;
+          rethrowProviderError =
+            error === undefined
+              ? undefined
+              : () => {
+                  throw error;
+                };
           return false;
         }
         if (!providerId) {
@@ -2498,9 +2503,7 @@ export async function resolveMcpServerAuthentication(
       return true;
     }
   }
-  if (providerError !== undefined) {
-    throw providerError;
-  }
+  rethrowProviderError?.();
   return false;
 }
 

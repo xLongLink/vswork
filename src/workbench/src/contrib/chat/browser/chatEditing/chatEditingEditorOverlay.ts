@@ -290,7 +290,13 @@ class ChatEditorOverlayWidget extends Disposable {
           },
           menuOptions: { renderShortTitle: true },
           actionViewItemProvider: (action, options) => {
-            const that = this;
+            const {
+              _navigationBearings,
+              isBusy,
+              _entry,
+              _editor,
+              _keybindingService,
+            } = this;
 
             if (action.id === navigationBearingFakeActionId) {
               return new (class extends ActionViewItem {
@@ -313,7 +319,7 @@ class ChatEditorOverlayWidget extends Disposable {
                       assertType(this.label);
 
                       const { changeCount, activeIdx } =
-                        that._navigationBearings.read(r);
+                        _navigationBearings.read(r);
 
                       if (changeCount > 0) {
                         const n = activeIdx === -1 ? "1" : `${activeIdx + 1}`;
@@ -335,7 +341,7 @@ class ChatEditorOverlayWidget extends Disposable {
 
                 protected override getTooltip(): string | undefined {
                   const { changeCount, entriesCount } =
-                    that._navigationBearings.get();
+                    _navigationBearings.get();
                   if (changeCount === -1 || entriesCount === -1) {
                     return undefined;
                   }
@@ -362,7 +368,7 @@ class ChatEditorOverlayWidget extends Disposable {
                       entriesCount,
                     );
                   }
-                  if (!that.isBusy.get()) {
+                  if (!isBusy.get()) {
                     return result;
                   }
                   return localize("tooltip_busy", "{0} - Working...", result);
@@ -377,9 +383,9 @@ class ChatEditorOverlayWidget extends Disposable {
               return new ChatEditingAcceptRejectActionViewItem(
                 action,
                 options,
-                that._entry,
-                that._editor,
-                that._keybindingService,
+                _entry,
+                _editor,
+                _keybindingService,
               );
             }
 

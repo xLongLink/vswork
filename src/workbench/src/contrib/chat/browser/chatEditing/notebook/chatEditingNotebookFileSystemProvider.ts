@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -92,13 +93,15 @@ export class ChatEditingNotebookFileSystemProvider implements IFileSystemProvide
   watch(_resource: URI, _opts: IWatchOptions): IDisposable {
     return Disposable.None;
   }
-  async stat(_resource: URI): Promise<IStat> {
-    return {
-      type: FileType.File,
-      ctime: 0,
-      mtime: 0,
-      size: 0,
-    };
+  stat(_resource: URI): Promise<IStat> {
+    return asPromise(() => {
+      return {
+        type: FileType.File,
+        ctime: 0,
+        mtime: 0,
+        size: 0,
+      };
+    });
   }
   mkdir(_resource: URI): Promise<void> {
     throw new Error("Method not implemented1.");

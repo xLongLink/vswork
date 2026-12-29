@@ -249,7 +249,7 @@ function serializeSnapshot(
   };
   return JSON.stringify([
     JSON.stringify(transientOptions),
-    JSON.stringify(dataDto, (_key, value) => {
+    JSON.stringify(dataDto, (_key, value: unknown) => {
       if (value instanceof VSBuffer) {
         return {
           type: BufferMarker,
@@ -265,17 +265,25 @@ export function deserializeSnapshot(snapshot: string): {
   transientOptions: TransientOptions | undefined;
   data: NotebookData;
 } {
-  const [transientOptionsStr, dataStr] = JSON.parse(snapshot);
+  const [transientOptionsStr, dataStr] = JSON.parse(snapshot) as [
+    string | null,
+    string,
+  ];
   const transientOptions = transientOptionsStr
     ? (JSON.parse(transientOptionsStr) as TransientOptions)
     : undefined;
 
-  const data: NotebookData = JSON.parse(dataStr, (_key, value) => {
-    if (value && value.type === BufferMarker) {
-      return decodeBase64(value.data);
+  const data = JSON.parse(dataStr, (_key, value: unknown) => {
+    if (
+      value &&
+      typeof value === "object" &&
+      "type" in value &&
+      value.type === BufferMarker
+    ) {
+      return decodeBase64((value as { type: string; data: string }).data);
     }
     return value;
-  });
+  }) as NotebookData;
 
   return { transientOptions, data };
 }

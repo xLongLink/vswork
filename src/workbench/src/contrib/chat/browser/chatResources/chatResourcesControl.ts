@@ -405,8 +405,10 @@ export class ChatResourcesControl extends Disposable {
         ),
       );
       const result: Record<string, readonly string[]> = {};
-      for (const [chat, ids] of Object.entries(
-        value && typeof value === "object" ? value : {},
+      for (const [chat, ids] of Object.entries<unknown>(
+        value && typeof value === "object"
+          ? (value as Record<string, unknown>)
+          : {},
       )) {
         if (Array.isArray(ids)) {
           result[chat] = ids.filter(
@@ -483,7 +485,9 @@ export class ChatResourcesControl extends Disposable {
       )) {
         result[chat] = Object.fromEntries(
           Object.entries(
-            requests && typeof requests === "object" ? requests : {},
+            requests && typeof requests === "object"
+              ? (requests as Record<string, unknown>)
+              : {},
           ).filter(
             (entry): entry is [string, string] => typeof entry[1] === "string",
           ),
@@ -502,7 +506,9 @@ export class ChatResourcesControl extends Disposable {
     }
     this._editorService
       .openEditor({ resource: resource.resource, options: { pinned: true } })
-      .catch((error) => this._notificationService.error(error));
+      .catch((error) =>
+        this._notificationService.error(error as Error | string),
+      );
   }
 
   private _getSize(
@@ -647,12 +653,10 @@ class ChatShownResourceFrame extends Disposable {
     addButton(
       localize("chatResources.openInEditorButton", "Open in Editor"),
       Codicon.goToFile,
-      actions.openInEditor,
+      () => actions.openInEditor(),
     );
-    addButton(
-      localize("chatResources.close", "Close"),
-      Codicon.close,
-      actions.close,
+    addButton(localize("chatResources.close", "Close"), Codicon.close, () =>
+      actions.close(),
     );
 
     const height = derived(this, (reader) =>

@@ -21,6 +21,7 @@ import {
   CellEditType,
   CellKind,
   ICell,
+  ICellDto2,
   ICellEditOperation,
   NotebookCellsChangeType,
 } from "../../../../../src/contrib/notebook/common/notebookCommon.js";
@@ -38,6 +39,12 @@ import { hash } from "@vswork/core/common/hash.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 
 suite("ChatEditingModifiedNotebookEntry", function () {
+  function createModifiedModel(id: string): ObservablePromise<ITextModel> {
+    return `Modified:${id}` as unknown as ObservablePromise<ITextModel>;
+  }
+  function createOriginalModel(id: string): ObservablePromise<ITextModel> {
+    return `Original:${id}` as unknown as ObservablePromise<ITextModel>;
+  }
   suite("Keep Inserted Cell", function () {
     const keep = () => Promise.resolve(true);
     const undo = () => Promise.resolve(true);
@@ -47,12 +54,6 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       appliedEdits.length = 0;
     });
     ensureNoDisposablesAreLeakedInTestSuite();
-    function createModifiedModel(id: string): ObservablePromise<ITextModel> {
-      return `Modified:${id}` as any;
-    }
-    function createOriginalModel(id: string): ObservablePromise<ITextModel> {
-      return `Original:${id}` as any;
-    }
     function applyEdits(edits: ICellEditOperation[]): boolean {
       appliedEdits.push(...edits);
       return true;
@@ -104,7 +105,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       const result = adjustCellDiffForKeepingAnInsertedCell(
         0,
         cellsDiffInfo,
-        {} as any,
+        {} as ICellDto2,
         applyEdits,
         createModifiedCellDiffInfo,
       );
@@ -135,7 +136,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Keep first inserted with multiple cells", async function () {
+    test("Keep first inserted with multiple cells", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -192,7 +193,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       const result = adjustCellDiffForKeepingAnInsertedCell(
         0,
         cellsDiffInfo,
-        {} as any,
+        {} as ICellDto2,
         applyEdits,
         createModifiedCellDiffInfo,
       );
@@ -253,7 +254,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Keep second inserted with multiple cells", async function () {
+    test("Keep second inserted with multiple cells", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -310,7 +311,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       const result = adjustCellDiffForKeepingAnInsertedCell(
         2,
         cellsDiffInfo,
-        {} as any,
+        {} as ICellDto2,
         applyEdits,
         createModifiedCellDiffInfo,
       );
@@ -382,12 +383,6 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       appliedEdits.length = 0;
     });
     ensureNoDisposablesAreLeakedInTestSuite();
-    function createModifiedModel(id: string): ObservablePromise<ITextModel> {
-      return `Modified:${id}` as any;
-    }
-    function createOriginalModel(id: string): ObservablePromise<ITextModel> {
-      return `Original:${id}` as any;
-    }
     function applyEdits(edits: ICellEditOperation[]): boolean {
       appliedEdits.push(...edits);
       return true;
@@ -439,7 +434,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Delete first inserted with multiple cells", async function () {
+    test("Delete first inserted with multiple cells", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -545,7 +540,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Delete second inserted with multiple cells", async function () {
+    test("Delete second inserted with multiple cells", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -651,7 +646,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Delete second inserted with multiple cells (subsequent inserts)", async function () {
+    test("Delete second inserted with multiple cells (subsequent inserts)", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -788,12 +783,6 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       appliedEdits.length = 0;
     });
     ensureNoDisposablesAreLeakedInTestSuite();
-    function createModifiedModel(id: string): ObservablePromise<ITextModel> {
-      return `Modified:${id}` as any;
-    }
-    function createOriginalModel(id: string): ObservablePromise<ITextModel> {
-      return `Original:${id}` as any;
-    }
     function applyEdits(edits: ICellEditOperation[]): boolean {
       appliedEdits.push(...edits);
       return true;
@@ -818,7 +807,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       };
     }
 
-    test("Revert first deleted cell", async function () {
+    test("Revert first deleted cell", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -865,7 +854,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       const result = adjustCellDiffForRevertingADeletedCell(
         0,
         cellsDiffInfo,
-        {} as any,
+        {} as ICellDto2,
         applyEdits,
         createModifiedCellDiffInfo,
       );
@@ -916,7 +905,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Revert second deleted cell", async function () {
+    test("Revert second deleted cell", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -963,7 +952,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       const result = adjustCellDiffForRevertingADeletedCell(
         1,
         cellsDiffInfo,
-        {} as any,
+        {} as ICellDto2,
         applyEdits,
         createModifiedCellDiffInfo,
       );
@@ -1015,7 +1004,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       ]);
     });
 
-    test("Revert first deleted with multiple cells", async function () {
+    test("Revert first deleted with multiple cells", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -1082,7 +1071,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       const result = adjustCellDiffForRevertingADeletedCell(
         1,
         cellsDiffInfo,
-        {} as any,
+        {} as ICellDto2,
         applyEdits,
         createModifiedCellDiffInfo,
       );
@@ -1164,12 +1153,6 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       appliedEdits.length = 0;
     });
     ensureNoDisposablesAreLeakedInTestSuite();
-    function createModifiedModel(id: string): ObservablePromise<ITextModel> {
-      return `Modified:${id}` as any;
-    }
-    function createOriginalModel(id: string): ObservablePromise<ITextModel> {
-      return `Original:${id}` as any;
-    }
     function applyEdits(edits: ICellEditOperation[]): boolean {
       appliedEdits.push(...edits);
       return true;
@@ -1191,7 +1174,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
           return source;
         },
         internalMetadata: {},
-      } as any;
+      } as unknown as ICell;
     }
     function createModifiedCellDiffInfo(
       modifiedCellIndex: number,
@@ -1212,7 +1195,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         ),
       };
     }
-    test("Insert a new cell into an unchanged notebook", async function () {
+    test("Insert a new cell into an unchanged notebook", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -1296,7 +1279,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Insert a new cell into a notebook with 3 cells deleted", async function () {
+    test("Insert a new cell into a notebook with 3 cells deleted", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -1501,7 +1484,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Insert 2 new cells into an notebook with 3 cells deleted", async function () {
+    test("Insert 2 new cells into an notebook with 3 cells deleted", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -1815,7 +1798,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Delete the first cell, then insert a new cell at the top", async function () {
+    test("Delete the first cell, then insert a new cell at the top", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -1901,7 +1884,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Delete a new cell from a notebook with 3 cells deleted", async function () {
+    test("Delete a new cell from a notebook with 3 cells deleted", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -2055,7 +2038,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Delete 2 cells from a notebook with 3 cells deleted", async function () {
+    test("Delete 2 cells from a notebook with 3 cells deleted", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -2200,7 +2183,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Delete 3 cells from a notebook with 3 cells deleted", async function () {
+    test("Delete 3 cells from a notebook with 3 cells deleted", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -2362,7 +2345,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       ]);
     });
 
-    test("Insert 1 cell at the bottom via chat, then user creats a new cell just below that", async function () {
+    test("Insert 1 cell at the bottom via chat, then user creats a new cell just below that", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -2447,7 +2430,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Insert 1 cell at the bottom via chat, then user creats anew cells above the previous new cell", async function () {
+    test("Insert 1 cell at the bottom via chat, then user creats anew cells above the previous new cell", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -2552,7 +2535,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Insert 1 cell at the bottom via chat, then user inserts a new cells below the  previous new cell", async function () {
+    test("Insert 1 cell at the bottom via chat, then user inserts a new cells below the  previous new cell", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -2665,12 +2648,6 @@ suite("ChatEditingModifiedNotebookEntry", function () {
     const diff = observableValue("cell1", nullDocumentDiff);
 
     ensureNoDisposablesAreLeakedInTestSuite();
-    function createModifiedModel(id: string): ObservablePromise<ITextModel> {
-      return `Modified:${id}` as any;
-    }
-    function createOriginalModel(id: string): ObservablePromise<ITextModel> {
-      return `Original:${id}` as any;
-    }
     test("Swap first two inserted cells in a previously empty notebook", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
@@ -2730,7 +2707,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Swap first two inserted cells in a notebook that had 2 cells", async function () {
+    test("Swap first two inserted cells in a notebook that had 2 cells", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -2829,7 +2806,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Move first inserted cell to the very bottom of notebook that had 2 cells", async function () {
+    test("Move first inserted cell to the very bottom of notebook that had 2 cells", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -2928,7 +2905,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Move last cell to top of notebook after 2 cells were inserted", async function () {
+    test("Move last cell to top of notebook after 2 cells were inserted", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -3035,7 +3012,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       ]);
     });
 
-    test("Move second inserted cell to the very bottom of notebook that had 2 cells", async function () {
+    test("Move second inserted cell to the very bottom of notebook that had 2 cells", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -3134,7 +3111,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Move second inserted cell to the second last position of notebook that had 2 cells", async function () {
+    test("Move second inserted cell to the second last position of notebook that had 2 cells", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -3233,7 +3210,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Move first cell to the last position of notebook that had 3 cells deleted from the middle", async function () {
+    test("Move first cell to the last position of notebook that had 3 cells deleted from the middle", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -3379,7 +3356,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Move second cell to the last position of notebook that had 3 cells deleted from the middle", async function () {
+    test("Move second cell to the last position of notebook that had 3 cells deleted from the middle", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -3526,7 +3503,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
       ]);
     });
 
-    test("Move second cell to the last position of notebook that had 3 cells deleted from middle and 1 inserted in the middle", async function () {
+    test("Move second cell to the last position of notebook that had 3 cells deleted from middle and 1 inserted in the middle", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,
@@ -3692,7 +3669,7 @@ suite("ChatEditingModifiedNotebookEntry", function () {
         },
       ]);
     });
-    test("Move last cell to the second position of notebook that had 3 cells deleted from middle and 1 inserted in the middle", async function () {
+    test("Move last cell to the second position of notebook that had 3 cells deleted from middle and 1 inserted in the middle", function () {
       const cellsDiffInfo: ICellDiffInfo[] = [
         {
           diff,

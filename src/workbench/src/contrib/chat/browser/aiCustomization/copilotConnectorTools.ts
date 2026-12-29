@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { disposableTimeout } from "@vswork/core/common/async.js";
+import { asPromise, disposableTimeout } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -476,20 +476,22 @@ export class ListConnectorsTool implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    return {
-      invocationMessage: localize(
-        "copilotConnectors.tool.list.invocationMessage",
-        "Reading connectors",
-      ),
-      pastTenseMessage: localize(
-        "copilotConnectors.tool.list.pastTenseMessage",
-        "Read connectors",
-      ),
-    };
+    return asPromise(() => {
+      return {
+        invocationMessage: localize(
+          "copilotConnectors.tool.list.invocationMessage",
+          "Reading connectors",
+        ),
+        pastTenseMessage: localize(
+          "copilotConnectors.tool.list.pastTenseMessage",
+          "Read connectors",
+        ),
+      };
+    });
   }
 
   async invoke(
@@ -666,8 +668,9 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
       context.originatingChatResource,
       context.chatSessionResource,
     );
+    const parameters = context.parameters as Record<string, unknown>;
     let decision = await this.decide(
-      context.parameters,
+      parameters,
       conversation,
       context.chatSessionResource,
       token,
@@ -722,10 +725,7 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
       token,
     );
     const reconnect = connector.connectionStatus === "error";
-    const reason = truncate(
-      String(context.parameters.reason).trim(),
-      maxReasonLength,
-    );
+    const reason = truncate(String(parameters.reason).trim(), maxReasonLength);
     return {
       invocationMessage: localize(
         "copilotConnectors.tool.suggest.invocationMessage",

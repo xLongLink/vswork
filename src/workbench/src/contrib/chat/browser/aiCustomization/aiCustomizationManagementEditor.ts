@@ -35,6 +35,7 @@ import { dirname as dirnamePath } from "@vswork/core/common/path.js";
 
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import {
+  asPromise,
   Delayer,
   RunOnceScheduler,
   Sequencer,
@@ -9641,41 +9642,43 @@ export class AICustomizationManagementEditor extends EditorPane {
     );
   }
 
-  private async showEmbeddedMcpDetail(
+  private showEmbeddedMcpDetail(
     server: IMcpServerDetailInput,
     origin: CustomizationDetailBaseOrigin = this.getCurrentDetailBaseOrigin(),
     migrationDetail?: IMigrationDetailContext,
   ): Promise<void> {
-    if (!this.embeddedMcpDetail) {
-      this.createEmbeddedMcpDetail();
-    }
-    if (!this.embeddedMcpDetail) {
-      return;
-    }
+    return asPromise(() => {
+      if (!this.embeddedMcpDetail) {
+        this.createEmbeddedMcpDetail();
+      }
+      if (!this.embeddedMcpDetail) {
+        return;
+      }
 
-    this.mcpDetailOrigin = origin;
-    this.currentMigrationDetail = migrationDetail;
-    this.viewMode = "mcpDetail";
-    this.mcpDetailInput = server;
-    this.updateContentVisibility();
+      this.mcpDetailOrigin = origin;
+      this.currentMigrationDetail = migrationDetail;
+      this.viewMode = "mcpDetail";
+      this.mcpDetailInput = server;
+      this.updateContentVisibility();
 
-    this.mcpDetailDisposables.clear();
-    this.embeddedMcpDetail.setInput(server);
-    this.mcpDetailScrollable?.setScrollPosition({ scrollTop: 0 });
-    this.mcpDetailScrollable?.scanDomNode();
-    const label = this.getDetailOriginLabel(origin);
-    this.mcpDetailBackButton?.setAttribute("aria-label", label);
-    Promise.resolve(this.mcpDetailBackHover?.update(label)).catch(
-      onUnexpectedError,
-    );
-    this.refreshMcpDetailMigrationState();
-    this.updateMigrationDetailActions();
-    void this.refreshCustomizationMigrationInfo();
+      this.mcpDetailDisposables.clear();
+      this.embeddedMcpDetail.setInput(server);
+      this.mcpDetailScrollable?.setScrollPosition({ scrollTop: 0 });
+      this.mcpDetailScrollable?.scanDomNode();
+      const label = this.getDetailOriginLabel(origin);
+      this.mcpDetailBackButton?.setAttribute("aria-label", label);
+      Promise.resolve(this.mcpDetailBackHover?.update(label)).catch(
+        onUnexpectedError,
+      );
+      this.refreshMcpDetailMigrationState();
+      this.updateMigrationDetailActions();
+      void this.refreshCustomizationMigrationInfo();
 
-    if (this.dimension) {
-      this.layout(this.dimension);
-    }
-    this.focusDetailPage();
+      if (this.dimension) {
+        this.layout(this.dimension);
+      }
+      this.focusDetailPage();
+    });
   }
 
   private goBackFromMcpDetail(preserveFocus?: boolean): void {
@@ -10162,31 +10165,33 @@ export class AICustomizationManagementEditor extends EditorPane {
     );
   }
 
-  private async showEmbeddedPluginDetail(
+  private showEmbeddedPluginDetail(
     item: PluginDetailInput,
     origin: CustomizationDetailBaseOrigin = this.getCurrentDetailBaseOrigin(),
     preserveFocus?: boolean,
   ): Promise<void> {
-    if (!this.embeddedPluginDetail) {
-      return;
-    }
+    return asPromise(() => {
+      if (!this.embeddedPluginDetail) {
+        return;
+      }
 
-    this.pluginDetailInput = item;
-    this.pluginDetailOrigin = origin;
-    this.viewMode = "pluginDetail";
-    this.updatePluginDetailBackButton();
-    this.updateContentVisibility();
+      this.pluginDetailInput = item;
+      this.pluginDetailOrigin = origin;
+      this.viewMode = "pluginDetail";
+      this.updatePluginDetailBackButton();
+      this.updateContentVisibility();
 
-    this.pluginDetailDisposables.clear();
-    this.embeddedPluginDetail.setInput(item);
-    this.pluginDetailScrollable?.scanDomNode();
+      this.pluginDetailDisposables.clear();
+      this.embeddedPluginDetail.setInput(item);
+      this.pluginDetailScrollable?.scanDomNode();
 
-    if (this.dimension) {
-      this.layout(this.dimension);
-    }
-    if (!preserveFocus) {
-      this.focusDetailPage();
-    }
+      if (this.dimension) {
+        this.layout(this.dimension);
+      }
+      if (!preserveFocus) {
+        this.focusDetailPage();
+      }
+    });
   }
 
   private updatePluginDetailBackButton(): void {

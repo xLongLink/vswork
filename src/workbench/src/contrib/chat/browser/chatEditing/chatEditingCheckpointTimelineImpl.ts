@@ -615,7 +615,8 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
       Event.fromObservableLight(this._operations)(() => {
         scheduler
           .trigger(async () => {
-            if (this._operations.get().at(-1)?.epoch! >= target) {
+            const last = this._operations.get().at(-1);
+            if (last && last.epoch >= target) {
               store.dispose();
             }
 

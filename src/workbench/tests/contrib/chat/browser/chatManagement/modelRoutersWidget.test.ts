@@ -1090,8 +1090,8 @@ suite("ModelRoutersWidget", () => {
         inView: true,
       },
       JSON.stringify({
-        field: field.toJSON(),
-        view: view.toJSON(),
+        field: field.toJSON() as unknown,
+        view: view.toJSON() as unknown,
         scrollTop: viewport.scrollTop,
         scrollHeight: viewport.scrollHeight,
       }),

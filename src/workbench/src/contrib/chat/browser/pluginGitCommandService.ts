@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -113,7 +114,7 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
       this._logService,
     );
     const attempts: Array<() => Promise<AuthenticationSession | undefined>> = [
-      async () => initialSession,
+      () => Promise.resolve(initialSession),
     ];
     if (initialSession) {
       attempts.push(() => Promise.resolve(undefined));
@@ -314,22 +315,24 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
     }
   }
 
-  async revParse(repoDir: URI, ref: string): Promise<string> {
-    const entry = this._getCacheEntry(repoDir);
-    if (!entry) {
-      throw new Error(
-        `Cannot resolve ref: no cached metadata for ${repoDir.toString()}`,
-      );
-    }
-    // Reject unrelated SHAs so callers notice they got a cache hit instead of `git rev-parse`.
-    const trimmed = ref.trim();
-    const isFullSha = isGitObjectId(trimmed);
-    if (isFullSha && trimmed.toLowerCase() !== entry.sha.toLowerCase()) {
-      throw new Error(
-        `Cannot resolve ref '${ref}' in tree-cached plugin: only HEAD/${entry.sha} is materialised`,
-      );
-    }
-    return entry.sha;
+  revParse(repoDir: URI, ref: string): Promise<string> {
+    return asPromise(() => {
+      const entry = this._getCacheEntry(repoDir);
+      if (!entry) {
+        throw new Error(
+          `Cannot resolve ref: no cached metadata for ${repoDir.toString()}`,
+        );
+      }
+      // Reject unrelated SHAs so callers notice they got a cache hit instead of `git rev-parse`.
+      const trimmed = ref.trim();
+      const isFullSha = isGitObjectId(trimmed);
+      if (isFullSha && trimmed.toLowerCase() !== entry.sha.toLowerCase()) {
+        throw new Error(
+          `Cannot resolve ref '${ref}' in tree-cached plugin: only HEAD/${entry.sha} is materialised`,
+        );
+      }
+      return entry.sha;
+    });
   }
 
   async fetch(_repoDir: URI, _token?: CancellationToken): Promise<void> {
@@ -488,6 +491,7 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
           "Sign in to GitHub with an account that has access to '{0}' to install this plugin.",
           `${repo.owner}/${repo.repo}`,
         ),
+        { cause: err },
       );
     }
   }

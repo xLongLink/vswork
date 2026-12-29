@@ -100,10 +100,10 @@ export function wirePcmCapturePort(
   port: IPcmCapturePort,
   timers: IPcmCaptureTimers,
   onChunk: (samples: Float32Array) => void,
-): { flush(): Promise<void> } {
+): { flush(this: void): Promise<void> } {
   let onFlushed: (() => void) | undefined;
   port.onmessage = (e) => {
-    const data = e.data;
+    const data: unknown = e.data;
     if (data && (data as { type?: string }).type === PCM_FLUSH_ACK) {
       onFlushed?.();
       return;
@@ -151,7 +151,7 @@ export interface IPcmCaptureNode {
    * stopping capture. Resolves after a short timeout even if the audio thread
    * never acknowledges (e.g. the context is already closing).
    */
-  flush(): Promise<void>;
+  flush(this: void): Promise<void>;
 }
 
 /**

@@ -461,7 +461,11 @@ suite("LocalCustomizationHarness", () => {
       ...(server.pluginId ? { pluginId: server.pluginId } : {}),
       ...(server.supplier ? { supplier: server.supplier } : {}),
       ...(server.description ? { description: server.description } : {}),
-      ...(server.icon ? { icon: server.icon.toString() } : {}),
+      ...(server.icon
+        ? {
+            icon: URI.isUri(server.icon) ? server.icon.toString() : server.icon,
+          }
+        : {}),
       ...(server.definitionUri
         ? { definitionUri: server.definitionUri.path }
         : {}),
@@ -1153,9 +1157,9 @@ suite("LocalCustomizationHarness", () => {
         contentUris,
         contents:
           contents &&
-          Object.entries(contents).map(([kind, items]) => [
+          Object.entries({ ...contents }).map(([kind, items]) => [
             kind,
-            items.map((item: { readonly name: string }) => item.name),
+            items.map((item) => item.name),
           ]),
         missing,
         ensured,

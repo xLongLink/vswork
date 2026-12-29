@@ -387,7 +387,7 @@ suite("VoiceToolDispatchService - session actions", () => {
         }
         override sendRequest(target: URI) {
           return asPromise(() => {
-            calls.push(`send:${target}`);
+            calls.push(`send:${String(target)}`);
             return sentResult();
           });
         }
@@ -416,12 +416,12 @@ suite("VoiceToolDispatchService - session actions", () => {
           }
           override switchToSession(target: URI) {
             return asPromise(() => {
-              calls.push(`show:${target}`);
+              calls.push(`show:${String(target)}`);
               return canShow;
             });
           }
           override setTargetSession(target: URI) {
-            calls.push(`target:${target}`);
+            calls.push(`target:${String(target)}`);
           }
         })(),
       );
@@ -436,15 +436,15 @@ suite("VoiceToolDispatchService - session actions", () => {
           ? {
               result: "ok",
               calls: [
-                `show:${resource}`,
-                `target:${resource}`,
-                `send:${resource}`,
+                `show:${String(resource)}`,
+                `target:${String(resource)}`,
+                `send:${String(resource)}`,
                 "dispose",
               ],
             }
           : {
               result: "error: unable to show the new chat session",
-              calls: [`show:${resource}`, "dispose"],
+              calls: [`show:${String(resource)}`, "dispose"],
             },
       );
     });
@@ -484,7 +484,7 @@ suite("VoiceToolDispatchService - session actions", () => {
           });
         }
         override async sendRequest(resource: URI): Promise<ChatSendResult> {
-          calls.push(`send:${resource}`);
+          calls.push(`send:${String(resource)}`);
           void started.complete();
           return outcome === "queued"
             ? { kind: "queued", deferred: sent.p }
@@ -515,7 +515,7 @@ suite("VoiceToolDispatchService - session actions", () => {
           }
           override switchToSession(resource: URI) {
             return asPromise(() => {
-              calls.push(`show:${resource}`);
+              calls.push(`show:${String(resource)}`);
               if (resource.toString() === materialized.toString()) {
                 if (outcome === "error") {
                   throw new Error("materialized switch failed");
@@ -534,7 +534,7 @@ suite("VoiceToolDispatchService - session actions", () => {
             });
           }
           override setTargetSession(resource: URI) {
-            calls.push(`target:${resource}`);
+            calls.push(`target:${String(resource)}`);
             target = resource;
           }
         })(),
@@ -601,13 +601,13 @@ suite("VoiceToolDispatchService - session actions", () => {
               : draft
           ).toString(),
           calls: [
-            `show:${draft}`,
-            `target:${draft}`,
-            `send:${draft}`,
+            `show:${String(draft)}`,
+            `target:${String(draft)}`,
+            `send:${String(draft)}`,
             ...(outcome !== "retargeted" && outcome !== "canceled"
-              ? [`show:${materialized}`]
+              ? [`show:${String(materialized)}`]
               : []),
-            ...(adopted ? [`target:${materialized}`] : []),
+            ...(adopted ? [`target:${String(materialized)}`] : []),
             "dispose",
           ],
         },
@@ -621,7 +621,7 @@ suite("VoiceToolDispatchService - session actions", () => {
     const chat = new (class extends mock<IChatService>() {
       override sendRequest(target: URI) {
         return asPromise(() => {
-          calls.push(`send:${target}`);
+          calls.push(`send:${String(target)}`);
           return { kind: "rejected", reason: "test" } as const;
         });
       }
@@ -657,7 +657,7 @@ suite("VoiceToolDispatchService - session actions", () => {
       name: "send_to_chat",
       args: { text: "Hello" },
     });
-    assert.deepStrictEqual(calls, [`send:${resource}`]);
+    assert.deepStrictEqual(calls, [`send:${String(resource)}`]);
   });
 
   test("bounds recent turns and excludes unfinished assistant text only when requested", () => {
@@ -813,7 +813,11 @@ suite("VoiceToolDispatchService - session actions", () => {
   ) {
     return JSON.parse(
       await service.dispatchToolCall({ name, args } as IVoiceToolCall),
-    );
+    ) as {
+      total_sessions: number;
+      counts: unknown;
+      sessions: { state: string }[];
+    };
   }
 
   test("focusing a session also retargets subsequent voice turns", async () => {

@@ -231,7 +231,7 @@ export class AHPAgentSettingsWidget extends Disposable {
     try {
       await this.target?.setValue(key, value);
     } catch (error) {
-      this.notificationService.error(error);
+      this.notificationService.error(error as Error | string);
     }
   }
 

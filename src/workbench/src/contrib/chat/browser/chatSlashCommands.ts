@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   MarkdownString,
   isMarkdownString,
@@ -102,9 +102,10 @@ export class ChatSlashCommandsContribution extends Disposable {
           silent: true,
           locations: [ChatAgentLocation.Chat],
         },
-        async () => {
-          chatPetService.toggle();
-        },
+        () =>
+          asPromise(() => {
+            chatPetService.toggle();
+          }),
       ),
     );
     this._register(
@@ -151,12 +152,13 @@ export class ChatSlashCommandsContribution extends Disposable {
           executeImmediately: true,
           locations: [ChatAgentLocation.Chat],
         },
-        async (_prompt, _progress, _history, _location, sessionResource) => {
-          agentSessionsService.getSession(sessionResource)?.setArchived(true);
-          commandService
-            .executeCommand(ACTION_ID_NEW_CHAT)
-            ?.catch(onUnexpectedError);
-        },
+        (_prompt, _progress, _history, _location, sessionResource) =>
+          asPromise(() => {
+            agentSessionsService.getSession(sessionResource)?.setArchived(true);
+            commandService
+              .executeCommand(ACTION_ID_NEW_CHAT)
+              ?.catch(onUnexpectedError);
+          }),
       );
     };
     registerClearCommand();
@@ -409,14 +411,15 @@ export class ChatSlashCommandsContribution extends Disposable {
           locations: [ChatAgentLocation.Chat],
           sessionTypes: [SessionType.Local],
         },
-        async (prompt, _progress, _history, _location, sessionResource) => {
-          const title = prompt.trim();
-          if (title) {
-            Promise.resolve(
-              chatService.setChatSessionTitle(sessionResource, title),
-            ).catch(onUnexpectedError);
-          }
-        },
+        (prompt, _progress, _history, _location, sessionResource) =>
+          asPromise(() => {
+            const title = prompt.trim();
+            if (title) {
+              Promise.resolve(
+                chatService.setChatSessionTitle(sessionResource, title),
+              ).catch(onUnexpectedError);
+            }
+          }),
       ),
     );
     const setPermissionLevelForSession = (
@@ -448,12 +451,13 @@ export class ChatSlashCommandsContribution extends Disposable {
             locations: [ChatAgentLocation.Chat],
             sessionTypes: [SessionType.Local, SessionType.CopilotCLI],
           },
-          async (_prompt, _progress, _history, _location, sessionResource) => {
-            setPermissionLevelForSession(
-              sessionResource,
-              ChatPermissionLevel.AutoApprove,
-            );
-          },
+          (_prompt, _progress, _history, _location, sessionResource) =>
+            asPromise(() => {
+              setPermissionLevelForSession(
+                sessionResource,
+                ChatPermissionLevel.AutoApprove,
+              );
+            }),
         ),
       );
       this._store.add(
@@ -470,12 +474,13 @@ export class ChatSlashCommandsContribution extends Disposable {
             locations: [ChatAgentLocation.Chat],
             sessionTypes: [SessionType.Local, SessionType.CopilotCLI],
           },
-          async (_prompt, _progress, _history, _location, sessionResource) => {
-            setPermissionLevelForSession(
-              sessionResource,
-              ChatPermissionLevel.Default,
-            );
-          },
+          (_prompt, _progress, _history, _location, sessionResource) =>
+            asPromise(() => {
+              setPermissionLevelForSession(
+                sessionResource,
+                ChatPermissionLevel.Default,
+              );
+            }),
         ),
       );
       this._store.add(
@@ -489,12 +494,13 @@ export class ChatSlashCommandsContribution extends Disposable {
             locations: [ChatAgentLocation.Chat],
             sessionTypes: [SessionType.Local, SessionType.CopilotCLI],
           },
-          async (_prompt, _progress, _history, _location, sessionResource) => {
-            setPermissionLevelForSession(
-              sessionResource,
-              ChatPermissionLevel.AutoApprove,
-            );
-          },
+          (_prompt, _progress, _history, _location, sessionResource) =>
+            asPromise(() => {
+              setPermissionLevelForSession(
+                sessionResource,
+                ChatPermissionLevel.AutoApprove,
+              );
+            }),
         ),
       );
       this._store.add(
@@ -511,12 +517,13 @@ export class ChatSlashCommandsContribution extends Disposable {
             locations: [ChatAgentLocation.Chat],
             sessionTypes: [SessionType.Local, SessionType.CopilotCLI],
           },
-          async (_prompt, _progress, _history, _location, sessionResource) => {
-            setPermissionLevelForSession(
-              sessionResource,
-              ChatPermissionLevel.Default,
-            );
-          },
+          (_prompt, _progress, _history, _location, sessionResource) =>
+            asPromise(() => {
+              setPermissionLevelForSession(
+                sessionResource,
+                ChatPermissionLevel.Default,
+              );
+            }),
         ),
       );
       this._store.add(
@@ -533,12 +540,13 @@ export class ChatSlashCommandsContribution extends Disposable {
             locations: [ChatAgentLocation.Chat],
             sessionTypes: [SessionType.Local, SessionType.CopilotCLI],
           },
-          async (_prompt, _progress, _history, _location, sessionResource) => {
-            setPermissionLevelForSession(
-              sessionResource,
-              ChatPermissionLevel.Autopilot,
-            );
-          },
+          (_prompt, _progress, _history, _location, sessionResource) =>
+            asPromise(() => {
+              setPermissionLevelForSession(
+                sessionResource,
+                ChatPermissionLevel.Autopilot,
+              );
+            }),
         ),
       );
       this._store.add(
@@ -555,12 +563,13 @@ export class ChatSlashCommandsContribution extends Disposable {
             locations: [ChatAgentLocation.Chat],
             sessionTypes: [SessionType.Local, SessionType.CopilotCLI],
           },
-          async (_prompt, _progress, _history, _location, sessionResource) => {
-            setPermissionLevelForSession(
-              sessionResource,
-              ChatPermissionLevel.Default,
-            );
-          },
+          (_prompt, _progress, _history, _location, sessionResource) =>
+            asPromise(() => {
+              setPermissionLevelForSession(
+                sessionResource,
+                ChatPermissionLevel.Default,
+              );
+            }),
         ),
       );
     }
@@ -608,24 +617,28 @@ export class ChatSlashCommandsContribution extends Disposable {
               agents
                 .filter((a) => !a.isDefault && !a.isCore)
                 .filter((a) => a.locations.includes(ChatAgentLocation.Chat))
-                .map(async (a) => {
-                  const description = a.description ? `- ${a.description}` : "";
-                  const agentMarkdown = instantiationService.invokeFunction(
-                    (accessor) =>
-                      agentToMarkdown(a, sessionResource, true, accessor),
-                  );
-                  const agentLine = `- ${agentMarkdown} ${description}`;
-                  const commandText = a.slashCommands
-                    .map((c) => {
-                      const description = c.description
-                        ? `- ${c.description}`
-                        : "";
-                      return `\t* ${agentSlashCommandToMarkdown(a, c, sessionResource)} ${description}`;
-                    })
-                    .join("\n");
+                .map((a) =>
+                  asPromise(() => {
+                    const description = a.description
+                      ? `- ${a.description}`
+                      : "";
+                    const agentMarkdown = instantiationService.invokeFunction(
+                      (accessor) =>
+                        agentToMarkdown(a, sessionResource, true, accessor),
+                    );
+                    const agentLine = `- ${agentMarkdown} ${description}`;
+                    const commandText = a.slashCommands
+                      .map((c) => {
+                        const description = c.description
+                          ? `- ${c.description}`
+                          : "";
+                        return `\t* ${agentSlashCommandToMarkdown(a, c, sessionResource)} ${description}`;
+                      })
+                      .join("\n");
 
-                  return (agentLine + "\n" + commandText).trim();
-                }),
+                    return (agentLine + "\n" + commandText).trim();
+                  }),
+                ),
             )
           ).join("\n");
           progress.report({
@@ -763,16 +776,17 @@ export class ChatSessionOptionSlashCommandsContribution extends Disposable {
         locations: [ChatAgentLocation.Chat],
         sessionTypes: [chatSessionType],
       },
-      async (_prompt, _progress, _history, _location, sessionResource) => {
-        if (!sessionResource) {
-          return;
-        }
-        this.chatSessionsService.setSessionOption(
-          sessionResource,
-          group.id,
-          item,
-        );
-      },
+      (_prompt, _progress, _history, _location, sessionResource) =>
+        asPromise(() => {
+          if (!sessionResource) {
+            return;
+          }
+          this.chatSessionsService.setSessionOption(
+            sessionResource,
+            group.id,
+            item,
+          );
+        }),
     );
   }
 }

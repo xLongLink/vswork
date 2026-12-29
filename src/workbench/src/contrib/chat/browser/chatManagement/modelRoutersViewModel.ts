@@ -504,6 +504,7 @@ export class ModelRoutersViewModel extends Disposable {
               "The router could not be saved. {0}",
               getErrorMessage(error),
             ),
+        { cause: error },
       );
     }
     return file;
@@ -529,7 +530,7 @@ export class ModelRoutersViewModel extends Disposable {
     );
     await this.writes.queue(async () => {
       this.assertSaved(read.file);
-      let isChanged = false;
+      let isChanged: boolean;
       try {
         const { value, etag, mtime } = await this.fileService.readFile(
           read.file,
@@ -555,6 +556,7 @@ export class ModelRoutersViewModel extends Disposable {
                 "The router could not be saved. {0}",
                 getErrorMessage(error),
               ),
+          { cause: error },
         );
       }
       if (isChanged) {

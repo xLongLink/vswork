@@ -65,7 +65,7 @@ function createTestWindow(): Window & typeof globalThis {
       if (property === "clearInterval") {
         return () => {};
       }
-      return Reflect.get(target, property, receiver);
+      return Reflect.get(target, property, receiver) as unknown;
     },
   });
 }
@@ -118,7 +118,7 @@ suite("VoiceCodeTranscriptionClient", () => {
     assert.deepStrictEqual(
       {
         url: socket.url,
-        messages: socket.sent.map((message) => JSON.parse(message)),
+        messages: socket.sent.map((message) => JSON.parse(message) as unknown),
       },
       {
         url: "wss://voice.test/voice-code/api/v1/realtime/transcription?token=github-token",
@@ -316,7 +316,7 @@ suite("VoiceCodeTranscriptionClient", () => {
     assert.ok(TestWebSocket.ping);
     TestWebSocket.ping();
     assert.deepStrictEqual(
-      socket.sent.map((message) => JSON.parse(message)),
+      socket.sent.map((message) => JSON.parse(message) as unknown),
       [{ type: "ping" }],
     );
     socket.receive({ type: "pong" });

@@ -162,7 +162,7 @@ suite("AgentPickerSpotlight", () => {
         },
       }),
     );
-    const inputPart: ChatInputPart = Object.create(ChatInputPart.prototype, {
+    const inputPart = Object.create(ChatInputPart.prototype, {
       inputActionsToolbar: { value: toolbar },
       executeToolbar: { value: executeToolbar },
       currentModeObs: { get: () => mode },
@@ -174,7 +174,7 @@ suite("AgentPickerSpotlight", () => {
         get: () => (button.isConnected ? button : undefined),
       },
       onDidChangeAttachContextButton: { value: buttonChanged.event },
-    });
+    }) as ChatInputPart;
     const widget = new (class extends mock<IChatWidget>() {
       override readonly domNode = root;
       override get visible() {

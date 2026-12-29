@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync } from "@vswork/core/common/errors.js";
 import { isFalsyOrEmpty } from "@vswork/core/common/arrays.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
@@ -144,7 +145,9 @@ export abstract class RawToolSetsShape {
 
     const map = new Map<string, Exclude<IRawToolSetContribution, "name">>();
 
-    for (const [name, value] of Object.entries(data as RawToolSetsShape)) {
+    for (const [name, value] of Object.entries(
+      data as Record<string, IRawToolSetContribution>,
+    )) {
       if (isFalsyOrWhitespace(name)) {
         logService.error(`Tool set name cannot be empty`);
       }
@@ -194,7 +197,7 @@ export class UserToolSetsContributions
       lifecycleService.when(LifecyclePhase.Restored),
     ])
       .then(() => this._initToolSets())
-      .catch((error) => this._logService.error(error));
+      .catch((error) => this._logService.error(error as Error | string));
 
     const toolsObs = observableFromEvent(
       this,
@@ -697,15 +700,16 @@ export class ConfigureToolSets extends Action2 {
             "toolSetName.placeholder",
             "Type new tool set name",
           ),
-          validateInput: async (input) => {
-            if (isFalsyOrWhitespace(input)) {
-              return localize(
-                "toolSetName.bad_name",
-                "Tool set name cannot be empty",
-              );
-            }
-            return undefined;
-          },
+          validateInput: (input) =>
+            asPromise(() => {
+              if (isFalsyOrWhitespace(input)) {
+                return localize(
+                  "toolSetName.bad_name",
+                  "Tool set name cannot be empty",
+                );
+              }
+              return undefined;
+            }),
         });
 
         if (!toolSetName || isFalsyOrWhitespace(toolSetName)) {

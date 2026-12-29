@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Action } from "@vswork/core/common/actions.js";
-import { CancelablePromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  CancelablePromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -255,7 +259,7 @@ abstract class AbstractGitPluginSource implements IPluginSource {
             "pullPluginSourceFailed",
             "Failed to update plugin '{0}': {1}",
             failureLabel,
-            err?.message ?? String(err),
+            (err as { message?: string } | null)?.message ?? String(err),
           ),
         });
       }
@@ -303,7 +307,7 @@ abstract class AbstractGitPluginSource implements IPluginSource {
           "cloneFailed",
           "Failed to install plugin '{0}': {1}",
           failureLabel,
-          err?.message ?? String(err),
+          (err as { message?: string } | null)?.message ?? String(err),
         ),
       });
       throw err;
@@ -341,7 +345,7 @@ abstract class AbstractGitPluginSource implements IPluginSource {
           "checkoutPluginSourceFailed",
           "Failed to checkout plugin '{0}' to requested revision: {1}",
           failureLabel,
-          err?.message ?? String(err),
+          (err as { message?: string } | null)?.message ?? String(err),
         ),
       });
       throw err;
@@ -360,20 +364,24 @@ export class RelativePathPluginSource implements IPluginSource {
     throw new Error("Use getPluginInstallUri() for relative-path sources");
   }
 
-  async ensure(
+  ensure(
     _cacheRoot: URI,
     _plugin: IMarketplacePlugin,
     _options?: IEnsureRepositoryOptions,
   ): Promise<URI> {
-    throw new Error("Use ensureRepository() for relative-path sources");
+    return asPromise(() => {
+      throw new Error("Use ensureRepository() for relative-path sources");
+    });
   }
 
-  async update(
+  update(
     _cacheRoot: URI,
     _plugin: IMarketplacePlugin,
     _options?: IPullRepositoryOptions,
   ): Promise<boolean> {
-    throw new Error("Use pullRepository() for relative-path sources");
+    return asPromise(() => {
+      throw new Error("Use pullRepository() for relative-path sources");
+    });
   }
 
   getCleanupTarget(
@@ -648,7 +656,7 @@ export abstract class AbstractPackagePluginSource implements IPluginSource {
                 localize("install", "Install"),
                 undefined,
                 true,
-                async () => resolve(true),
+                () => asPromise(() => resolve(true)),
               ),
             ],
           },
@@ -723,7 +731,7 @@ export abstract class AbstractPackagePluginSource implements IPluginSource {
         message: localize(
           "terminalCommandFailed",
           "Plugin installation command failed: {0}",
-          err?.message ?? String(err),
+          (err as { message?: string } | null)?.message ?? String(err),
         ),
       });
       return { success: false, terminal };

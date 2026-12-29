@@ -721,7 +721,7 @@ export class AgentPluginEditor extends EditorPane {
     return this.renderBody(content);
   }
 
-  private renderBody(body: TrustedHTML): string {
+  private renderBody(body: TrustedHTML & { toString(): string }): string {
     const nonce = generateUuid();
     const colorMap = TokenizationRegistry.getColorMap();
     const css = colorMap ? generateTokensCSSForColorMap(colorMap) : "";
@@ -778,7 +778,7 @@ export class AgentPluginEditor extends EditorPane {
 			</head>
 			<body>
 				<a id="scroll-to-top" role="button" aria-label="scroll to top" href="#"><span class="icon"></span></a>
-				${body}
+				${body.toString()}
 			</body>
 		</html>`;
   }

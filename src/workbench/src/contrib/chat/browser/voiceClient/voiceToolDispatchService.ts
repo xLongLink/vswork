@@ -52,7 +52,7 @@ import {
 import { getVoiceConfirmationType } from "../../common/voiceClient/voiceConfirmation.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { isExplicitFileOrImageVariableEntry } from "../../common/attachments/chatVariableEntries.js";
-import { raceCancellationError } from "@vswork/core/common/async.js";
+import { asPromise, raceCancellationError } from "@vswork/core/common/async.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
 import { isEqual } from "@vswork/core/common/resources.js";
 import { IAgentHostEnablementService } from "@vswork/agents/common/agentHostEnablementService.js";
@@ -693,72 +693,76 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
     }
   }
 
-  private async _applyResponse(
+  private _applyResponse(
     model: IChatModel,
     requestId: string,
     pendingId: string,
     responseType: "approve" | "reject" | "answer" | "skip",
     response: Record<string, unknown>,
   ): Promise<IVoiceDispatchResult> {
-    const request = model.getRequests().at(-1);
-    const parts = request?.response?.response.value;
-    if (
-      !request ||
-      request.id !== requestId ||
-      !parts ||
-      request.response?.isCanceled
-    ) {
-      return { ok: false, reason: "stale_pending" };
-    }
-    const index = parts.findIndex(
-      (candidate) => peekPendingId(request.id, candidate) === pendingId,
-    );
-    if (index < 0) {
-      return { ok: false, reason: "stale_pending" };
-    }
-    const part = parts[index];
+    return asPromise(() => {
+      const request = model.getRequests().at(-1);
+      const parts = request?.response?.response.value;
+      if (
+        !request ||
+        request.id !== requestId ||
+        !parts ||
+        request.response?.isCanceled
+      ) {
+        return { ok: false, reason: "stale_pending" };
+      }
+      const index = parts.findIndex(
+        (candidate) => peekPendingId(request.id, candidate) === pendingId,
+      );
+      if (index < 0) {
+        return { ok: false, reason: "stale_pending" };
+      }
+      const part = parts[index];
 
-    if (part.kind === "questionCarousel") {
-      if (responseType !== "answer" && responseType !== "skip") {
+      if (part.kind === "questionCarousel") {
+        if (responseType !== "answer" && responseType !== "skip") {
+          return { ok: false, reason: "unsupported" };
+        }
+        return this._answerCarousel(
+          request.id,
+          part,
+          response,
+          responseType === "skip",
+        );
+      }
+
+      if (responseType === "answer" || responseType === "skip") {
         return { ok: false, reason: "unsupported" };
       }
-      return this._answerCarousel(
-        request.id,
-        part,
-        response,
-        responseType === "skip",
-      );
-    }
+      const approve = responseType === "approve";
 
-    if (responseType === "answer" || responseType === "skip") {
+      if (part.kind === "planReview" && part instanceof ChatPlanReviewData) {
+        return this._resolvePlanReview(part, approve)
+          ? { ok: true }
+          : { ok: false, reason: "stale_pending" };
+      }
+
+      if (part.kind === "toolInvocation") {
+        if (getVoiceConfirmationType([part]) !== "tool") {
+          return { ok: false, reason: "unsupported" };
+        }
+        // A provider may keep multiple rehydrated copies pending while it sends
+        // this response. Retire the shared occurrence before invoking the callback
+        // so none of those copies can submit the same approval a second time.
+        markPendingIdResolved(pendingId);
+        const confirmed = IChatToolInvocation.confirmWith(
+          part,
+          approve
+            ? { type: ToolConfirmKind.UserAction }
+            : { type: ToolConfirmKind.Denied, source: "user" },
+        );
+        return confirmed
+          ? { ok: true }
+          : { ok: false, reason: "stale_pending" };
+      }
+
       return { ok: false, reason: "unsupported" };
-    }
-    const approve = responseType === "approve";
-
-    if (part.kind === "planReview" && part instanceof ChatPlanReviewData) {
-      return this._resolvePlanReview(part, approve)
-        ? { ok: true }
-        : { ok: false, reason: "stale_pending" };
-    }
-
-    if (part.kind === "toolInvocation") {
-      if (getVoiceConfirmationType([part]) !== "tool") {
-        return { ok: false, reason: "unsupported" };
-      }
-      // A provider may keep multiple rehydrated copies pending while it sends
-      // this response. Retire the shared occurrence before invoking the callback
-      // so none of those copies can submit the same approval a second time.
-      markPendingIdResolved(pendingId);
-      const confirmed = IChatToolInvocation.confirmWith(
-        part,
-        approve
-          ? { type: ToolConfirmKind.UserAction }
-          : { type: ToolConfirmKind.Denied, source: "user" },
-      );
-      return confirmed ? { ok: true } : { ok: false, reason: "stale_pending" };
-    }
-
-    return { ok: false, reason: "unsupported" };
+    });
   }
 
   private _resolvePlanReview(
@@ -1115,7 +1119,10 @@ export class VoiceToolDispatchService implements IVoiceToolDispatchService {
     let totalFiles = 0;
 
     if (Array.isArray(changes)) {
-      for (const c of changes) {
+      for (const c of changes as Extract<
+        typeof session.changes,
+        readonly unknown[]
+      >) {
         // Both IChatSessionFileChange and IChatSessionFileChange2 carry a URI;
         // prefer modifiedUri (most accurate post-edit), fall back to uri.
         const uri =

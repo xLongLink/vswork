@@ -93,21 +93,21 @@ export class TipEligibilityTracker extends Disposable {
       TipEligibilityStorageKeys.ExecutedCommands,
     );
     this._executedCommands = new Set<string>(
-      storedCmds ? JSON.parse(storedCmds) : [],
+      storedCmds ? (JSON.parse(storedCmds) as string[]) : [],
     );
 
     const storedModes = this._readApplicationWithProfileFallback(
       TipEligibilityStorageKeys.UsedModes,
     );
     this._usedModes = new Set<string>(
-      storedModes ? JSON.parse(storedModes) : [],
+      storedModes ? (JSON.parse(storedModes) as string[]) : [],
     );
 
     const storedTools = this._readApplicationWithProfileFallback(
       TipEligibilityStorageKeys.InvokedTools,
     );
     this._invokedTools = new Set<string>(
-      storedTools ? JSON.parse(storedTools) : [],
+      storedTools ? (JSON.parse(storedTools) as string[]) : [],
     );
 
     // --- Derive what still needs tracking ----------------------------------

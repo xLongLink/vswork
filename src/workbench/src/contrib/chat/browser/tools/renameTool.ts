@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -149,19 +150,21 @@ export class RenameTool extends Disposable implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const input = context.parameters as IRenameToolInput;
-    return {
-      invocationMessage: localize(
-        "tool.rename.invocationMessage",
-        "Renaming `{0}` to `{1}`",
-        input.symbol,
-        input.newName,
-      ),
-    };
+    return asPromise(() => {
+      const input = context.parameters as IRenameToolInput;
+      return {
+        invocationMessage: localize(
+          "tool.rename.invocationMessage",
+          "Renaming `{0}` to `{1}`",
+          input.symbol,
+          input.newName,
+        ),
+      };
+    });
   }
 
   async invoke(
@@ -309,7 +312,9 @@ export class RenameTool extends Disposable implements IToolImpl {
       // Fallback: apply via bulk edit service when no chat context is available
       await this._bulkEditService.apply(renameResult);
       const fileCount = new ResourceSet(
-        renameResult.edits.filter(ResourceTextEdit.is).map((e) => e.resource),
+        renameResult.edits
+          .filter((edit) => ResourceTextEdit.is(edit))
+          .map((e) => e.resource),
       ).size;
       return this._successResult(input, fileCount, renameResult.edits.length);
     } finally {

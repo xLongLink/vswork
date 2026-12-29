@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Event } from "@vswork/core/common/event.js";
 import { ResourceSet } from "@vswork/core/common/map.js";
@@ -307,29 +308,30 @@ export class AgentHostClientCustomizationsService implements IAgentHostClientCus
             ),
           }
         : {}),
-      setEnabled: async (enabled) => {
-        const current = this._findBundledMcpServer(name);
-        if (!current) {
-          throw new Error(
-            localize(
-              "agentHostClientMcpServer.unavailable",
-              "The MCP server '{0}' is no longer configured.",
-              name,
-            ),
-          );
-        }
-        const model = this._mcpService.enablementModel;
-        if (model.setGlobalEnabled) {
-          model.setGlobalEnabled(current.definition.id, enabled);
-        } else {
-          model.setEnabled(
-            current.definition.id,
-            enabled
-              ? ContributionEnablementState.EnabledProfile
-              : ContributionEnablementState.DisabledProfile,
-          );
-        }
-      },
+      setEnabled: (enabled) =>
+        asPromise(() => {
+          const current = this._findBundledMcpServer(name);
+          if (!current) {
+            throw new Error(
+              localize(
+                "agentHostClientMcpServer.unavailable",
+                "The MCP server '{0}' is no longer configured.",
+                name,
+              ),
+            );
+          }
+          const model = this._mcpService.enablementModel;
+          if (model.setGlobalEnabled) {
+            model.setGlobalEnabled(current.definition.id, enabled);
+          } else {
+            model.setEnabled(
+              current.definition.id,
+              enabled
+                ? ContributionEnablementState.EnabledProfile
+                : ContributionEnablementState.DisabledProfile,
+            );
+          }
+        }),
     };
   }
 

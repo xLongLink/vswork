@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Sequencer } from "@vswork/core/common/async.js";
+import { asPromise, Sequencer } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   CancellationError,
@@ -1015,58 +1015,60 @@ class LocalMcpServerOperations
     await this._mcpWorkbenchService.uninstall(server);
   }
 
-  async setEnabled(
+  setEnabled(
     serverId: string,
     scope: CustomizationEnablementScope,
     enabled: boolean | null,
   ): Promise<void> {
-    const model = this._mcpService.enablementModel;
-    if (scope === "global") {
+    return asPromise(() => {
+      const model = this._mcpService.enablementModel;
+      if (scope === "global") {
+        if (enabled === null) {
+          throw new Error(
+            localize(
+              "localHarness.enablement.globalInheritance",
+              "Global enablement must be enabled or disabled.",
+            ),
+          );
+        }
+        if (!model.setGlobalEnabled) {
+          throw new Error(
+            localize(
+              "localHarness.mcp.globalEnablementUnavailable",
+              "The global enablement of this MCP server can't be changed.",
+            ),
+          );
+        }
+        model.setGlobalEnabled(serverId, enabled);
+        return;
+      }
+      if (!this.enablementScopes.includes(scope)) {
+        throw new Error(
+          localize(
+            "localHarness.enablement.scopeUnavailable",
+            "Enablement can't be changed for this scope here.",
+          ),
+        );
+      }
       if (enabled === null) {
-        throw new Error(
-          localize(
-            "localHarness.enablement.globalInheritance",
-            "Global enablement must be enabled or disabled.",
-          ),
-        );
+        if (!model.clearWorkspaceEnabled) {
+          throw new Error(
+            localize(
+              "localHarness.mcp.workspaceEnablementUnavailable",
+              "The workspace enablement of this MCP server can't be removed.",
+            ),
+          );
+        }
+        model.clearWorkspaceEnabled(serverId);
+        return;
       }
-      if (!model.setGlobalEnabled) {
-        throw new Error(
-          localize(
-            "localHarness.mcp.globalEnablementUnavailable",
-            "The global enablement of this MCP server can't be changed.",
-          ),
-        );
-      }
-      model.setGlobalEnabled(serverId, enabled);
-      return;
-    }
-    if (!this.enablementScopes.includes(scope)) {
-      throw new Error(
-        localize(
-          "localHarness.enablement.scopeUnavailable",
-          "Enablement can't be changed for this scope here.",
-        ),
+      model.setEnabled(
+        serverId,
+        enabled
+          ? ContributionEnablementState.EnabledWorkspace
+          : ContributionEnablementState.DisabledWorkspace,
       );
-    }
-    if (enabled === null) {
-      if (!model.clearWorkspaceEnabled) {
-        throw new Error(
-          localize(
-            "localHarness.mcp.workspaceEnablementUnavailable",
-            "The workspace enablement of this MCP server can't be removed.",
-          ),
-        );
-      }
-      model.clearWorkspaceEnabled(serverId);
-      return;
-    }
-    model.setEnabled(
-      serverId,
-      enabled
-        ? ContributionEnablementState.EnabledWorkspace
-        : ContributionEnablementState.DisabledWorkspace,
-    );
+    });
   }
 
   async start(serverId: string): Promise<void> {

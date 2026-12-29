@@ -171,11 +171,11 @@ for (const key of [
         if (
           accessor(ChatConfiguration.AgentsWindowBannerEnabled) === undefined
         ) {
-          const parallel =
+          const parallel: unknown =
             key === ChatConfiguration.AgentsParallelWorkBannerEnabled
               ? value
               : accessor(ChatConfiguration.AgentsParallelWorkBannerEnabled);
-          const handoff =
+          const handoff: unknown =
             key === ChatConfiguration.AgentsHandoffTipMode
               ? value
               : accessor(ChatConfiguration.AgentsHandoffTipMode);

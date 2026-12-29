@@ -1372,26 +1372,29 @@ suite("mcpListWidget", () => {
         readonly element: { readonly type: string; readonly label?: string };
       };
       let renderedChildren: readonly TreeNode[] = [];
-      const widget = Object.assign(Object.create(McpListWidget.prototype), {
-        list: {
-          setChildren: (_input: null, children?: readonly TreeNode[]) => {
-            renderedChildren = children ?? [];
+      const widget = Object.assign(
+        Object.create(McpListWidget.prototype) as object,
+        {
+          list: {
+            setChildren: (_input: null, children?: readonly TreeNode[]) => {
+              renderedChildren = children ?? [];
+            },
           },
+          installedEntries: entries.map((entry) => ({ entry })),
+          collapsedGroups: new Set<string>(),
+          searchQuery: "",
+          isGalleryDiscoveryEnabled: () => true,
+          shouldShowLegacyGallery: () => false,
+          getAvailableGalleryServers: () => [],
+          updateMcpTreeEmptyState: () => {},
+          workspaceContextService:
+            new (class extends mock<IWorkspaceContextService>() {
+              override getWorkspace() {
+                return testIWorkspace({ id: "test", folders: [] });
+              }
+            })(),
         },
-        installedEntries: entries.map((entry) => ({ entry })),
-        collapsedGroups: new Set<string>(),
-        searchQuery: "",
-        isGalleryDiscoveryEnabled: () => true,
-        shouldShowLegacyGallery: () => false,
-        getAvailableGalleryServers: () => [],
-        updateMcpTreeEmptyState: () => {},
-        workspaceContextService:
-          new (class extends mock<IWorkspaceContextService>() {
-            override getWorkspace() {
-              return testIWorkspace({ id: "test", folders: [] });
-            }
-          })(),
-      });
+      );
       const renderMcpTree = Reflect.get(
         McpListWidget.prototype,
         "renderMcpTree",
@@ -1436,30 +1439,33 @@ suite("mcpListWidget", () => {
       readonly children?: readonly unknown[];
     };
     const renders: (readonly TreeNode[] | undefined)[] = [];
-    const widget = Object.assign(Object.create(McpListWidget.prototype), {
-      list: {
-        setChildren: (_input: null, children?: readonly TreeNode[]) =>
-          renders.push(children),
+    const widget = Object.assign(
+      Object.create(McpListWidget.prototype) as object,
+      {
+        list: {
+          setChildren: (_input: null, children?: readonly TreeNode[]) =>
+            renders.push(children),
+        },
+        installedEntries: [
+          localEntry("workspace-one", LocalMcpServerScope.Workspace),
+          localEntry("user-one", LocalMcpServerScope.User),
+        ].map((entry) => ({
+          entry,
+        })),
+        collapsedGroups: new Set<string>(["user"]),
+        searchQuery: "",
+        isGalleryDiscoveryEnabled: () => true,
+        shouldShowLegacyGallery: () => false,
+        getAvailableGalleryServers: () => [],
+        updateMcpTreeEmptyState: () => {},
+        workspaceContextService:
+          new (class extends mock<IWorkspaceContextService>() {
+            override getWorkspace() {
+              return testIWorkspace({ id: "test", folders: [] });
+            }
+          })(),
       },
-      installedEntries: [
-        localEntry("workspace-one", LocalMcpServerScope.Workspace),
-        localEntry("user-one", LocalMcpServerScope.User),
-      ].map((entry) => ({
-        entry,
-      })),
-      collapsedGroups: new Set<string>(["user"]),
-      searchQuery: "",
-      isGalleryDiscoveryEnabled: () => true,
-      shouldShowLegacyGallery: () => false,
-      getAvailableGalleryServers: () => [],
-      updateMcpTreeEmptyState: () => {},
-      workspaceContextService:
-        new (class extends mock<IWorkspaceContextService>() {
-          override getWorkspace() {
-            return testIWorkspace({ id: "test", folders: [] });
-          }
-        })(),
-    });
+    );
     const renderMcpTree = Reflect.get(
       McpListWidget.prototype,
       "renderMcpTree",
@@ -1531,35 +1537,38 @@ suite("mcpListWidget", () => {
       readonly children?: readonly { readonly element: IMcpInstalledEntry }[];
     };
     let renderedChildren: readonly TreeNode[] = [];
-    const widget = Object.assign(Object.create(McpListWidget.prototype), {
-      list: {
-        setChildren: (_input: null, children?: readonly TreeNode[]) =>
-          (renderedChildren = children ?? []),
+    const widget = Object.assign(
+      Object.create(McpListWidget.prototype) as object,
+      {
+        list: {
+          setChildren: (_input: null, children?: readonly TreeNode[]) =>
+            (renderedChildren = children ?? []),
+        },
+        installedEntries: [
+          createEntry("first", folders[0]),
+          createEntry("second", folders[1]),
+        ].map((entry) => ({ entry })),
+        collapsedGroups: new Set<string>(),
+        searchQuery: "",
+        isGalleryDiscoveryEnabled: () => true,
+        shouldShowLegacyGallery: () => false,
+        getAvailableGalleryServers: () => [],
+        updateMcpTreeEmptyState: () => {},
+        workspaceContextService:
+          new (class extends mock<IWorkspaceContextService>() {
+            override getWorkspace() {
+              return testIWorkspace({ id: "test", folders });
+            }
+            override getWorkspaceFolder(resource: URI) {
+              return (
+                folders.find((folder) =>
+                  resource.path.startsWith(folder.uri.path),
+                ) ?? null
+              );
+            }
+          })(),
       },
-      installedEntries: [
-        createEntry("first", folders[0]),
-        createEntry("second", folders[1]),
-      ].map((entry) => ({ entry })),
-      collapsedGroups: new Set<string>(),
-      searchQuery: "",
-      isGalleryDiscoveryEnabled: () => true,
-      shouldShowLegacyGallery: () => false,
-      getAvailableGalleryServers: () => [],
-      updateMcpTreeEmptyState: () => {},
-      workspaceContextService:
-        new (class extends mock<IWorkspaceContextService>() {
-          override getWorkspace() {
-            return testIWorkspace({ id: "test", folders });
-          }
-          override getWorkspaceFolder(resource: URI) {
-            return (
-              folders.find((folder) =>
-                resource.path.startsWith(folder.uri.path),
-              ) ?? null
-            );
-          }
-        })(),
-    });
+    );
 
     (
       Reflect.get(McpListWidget.prototype, "renderMcpTree") as (
@@ -2444,11 +2453,12 @@ suite("mcpListWidget", () => {
     assert.deepStrictEqual(
       widget.installedEntries.map(({ entry }) => {
         const detail = createInstalledMcpServerDetailInput(entry);
+        const entryIcon = getMcpInstalledEntryIcon(entry);
         return {
           type: entry.type,
           label: detail.label,
           name: detail.name,
-          icon: getMcpInstalledEntryIcon(entry)?.toString(),
+          icon: URI.isUri(entryIcon) ? entryIcon.toString() : entryIcon,
         };
       }),
       [
@@ -2951,40 +2961,43 @@ suite("mcpListWidget", () => {
     const run = async (galleryEnabled: boolean, serviceUrl?: string) => {
       const manifestCalls: string[] = [];
       const queryCalls: string[] = [];
-      const widget = Object.assign(Object.create(McpListWidget.prototype), {
-        productService,
-        configurationService: {
-          getValue: (key: string) =>
-            key === mcpGalleryServiceEnablementConfig
-              ? galleryEnabled
-              : key === mcpGalleryServiceUrlConfig
-                ? serviceUrl
-                : undefined,
+      const widget = Object.assign(
+        Object.create(McpListWidget.prototype) as object,
+        {
+          productService,
+          configurationService: {
+            getValue: (key: string) =>
+              key === mcpGalleryServiceEnablementConfig
+                ? galleryEnabled
+                : key === mcpGalleryServiceUrlConfig
+                  ? serviceUrl
+                  : undefined,
+          },
+          mcpGalleryManifestService: {
+            getMcpGalleryManifest: () =>
+              asPromise(() => {
+                manifestCalls.push("custom");
+                return { url: "https://custom.test" };
+              }),
+            getDefaultMcpGalleryManifest: () =>
+              asPromise(() => {
+                manifestCalls.push("default");
+                return { url: "https://default.test" };
+              }),
+          },
+          mcpWorkbenchService: {
+            queryGallery: (
+              _options: undefined,
+              _token: CancellationToken,
+              manifest: { url: string },
+            ) =>
+              asPromise(() => {
+                queryCalls.push(manifest.url);
+                return { firstPage: { items: [] } };
+              }),
+          },
         },
-        mcpGalleryManifestService: {
-          getMcpGalleryManifest: () =>
-            asPromise(() => {
-              manifestCalls.push("custom");
-              return { url: "https://custom.test" };
-            }),
-          getDefaultMcpGalleryManifest: () =>
-            asPromise(() => {
-              manifestCalls.push("default");
-              return { url: "https://default.test" };
-            }),
-        },
-        mcpWorkbenchService: {
-          queryGallery: (
-            _options: undefined,
-            _token: CancellationToken,
-            manifest: { url: string },
-          ) =>
-            asPromise(() => {
-              queryCalls.push(manifest.url);
-              return { firstPage: { items: [] } };
-            }),
-        },
-      });
+      );
       const cancellation = disposables.add(new CancellationTokenSource());
       await queryLegacyGallery.call(widget, undefined, cancellation.token);
       return { manifestCalls, queryCalls };
@@ -3628,7 +3641,7 @@ suite("mcpListWidget", () => {
       source?: AgentHostMcpServer["source"],
       displayName?: string,
     ) => {
-      const widget = Object.create(McpListWidget.prototype);
+      const widget = Object.create(McpListWidget.prototype) as object;
       Object.assign(widget, {
         installedEntries: [
           {

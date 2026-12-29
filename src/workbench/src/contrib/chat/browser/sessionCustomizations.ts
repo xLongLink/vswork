@@ -200,7 +200,9 @@ export class SessionCustomizations extends Disposable {
         section: customizationSections.get(customization.kind),
         revealUri: customization.uri,
       })
-      .catch((error) => this._notificationService.error(error));
+      .catch((error) =>
+        this._notificationService.error(error as Error | string),
+      );
   }
 }
 

@@ -656,7 +656,7 @@ suite("SyncedCustomizationBundler", () => {
       scheme: SYNCED_CUSTOMIZATION_SCHEME,
       path: `/test-agent/${SYNCED_CUSTOMIZATION_EXECUTABLES}`,
     });
-    const executable = JSON.parse(
+    const executable: unknown = JSON.parse(
       (await fileService.readFile(metadata)).value.toString(),
     );
     memFs.setExecutable(script, false);
@@ -668,7 +668,7 @@ suite("SyncedCustomizationBundler", () => {
         reverted: first?.ref.nonce === third?.ref.nonce,
         after: JSON.parse(
           (await fileService.readFile(metadata)).value.toString(),
-        ),
+        ) as unknown,
       },
       {
         executable: ["skills/my-skill/scripts/run"],
@@ -1105,7 +1105,7 @@ suite("SyncedCustomizationBundler", () => {
       path: "/test-agent/.plugin/plugin.json",
     });
     const manifest = await fileService.readFile(manifestUri);
-    const parsed = JSON.parse(manifest.value.toString());
+    const parsed = JSON.parse(manifest.value.toString()) as { name: string };
     assert.strictEqual(parsed.name, "VS Code Synced Data");
   });
 
@@ -1129,8 +1129,10 @@ suite("SyncedCustomizationBundler", () => {
         name: result?.ref.name,
         standalone: result && isClientPluginStandalone(result.ref),
         meta: result?.ref._meta,
-        manifestName: JSON.parse(
-          (await fileService.readFile(manifestUri)).value.toString(),
+        manifestName: (
+          JSON.parse(
+            (await fileService.readFile(manifestUri)).value.toString(),
+          ) as { name: string }
         ).name,
       },
       {
@@ -1179,7 +1181,9 @@ suite("SyncedCustomizationBundler", () => {
           customizations: [result.ref],
         }),
       );
-      const echoed: SessionActiveClient[] = JSON.parse(JSON.stringify(clients));
+      const echoed = JSON.parse(
+        JSON.stringify(clients),
+      ) as SessionActiveClient[];
       assert.deepStrictEqual(
         {
           echoed,
@@ -1926,7 +1930,7 @@ suite("SyncedCustomizationBundler", () => {
       [enabledMcpServer("srv", { type: McpServerType.LOCAL, command: "v2" })],
     );
 
-    const parsed = JSON.parse(
+    const parsed: unknown = JSON.parse(
       (await fileService.readFile(mcpUri)).value.toString(),
     );
     assert.deepStrictEqual(parsed, {
@@ -1984,7 +1988,7 @@ suite("SyncedCustomizationBundler", () => {
       scheme: SYNCED_CUSTOMIZATION_SCHEME,
       path: "/test-agent/.mcp.json",
     });
-    const parsed = JSON.parse(
+    const parsed: unknown = JSON.parse(
       (await fileService.readFile(mcpUri)).value.toString(),
     );
     assert.deepStrictEqual(parsed, {

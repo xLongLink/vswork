@@ -285,8 +285,8 @@ suite("ChatStatusPromo", () => {
         return resource!;
       }
     })();
-    const select = sinon.stub().returns(true);
-    const request = sinon.stub().resolves(true);
+    const select = sinon.stub<[string], boolean>().returns(true);
+    const request = sinon.stub<[string], Promise<boolean>>().resolves(true);
     const input = new (class extends mock<ChatInputPart>() {
       override switchModelByIdentifier(id: string) {
         return select(id);

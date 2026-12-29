@@ -153,7 +153,7 @@ export function parseInputMessages(
     if (!m || typeof m !== "object" || !Array.isArray(m.parts)) {
       continue;
     }
-    for (const p of m.parts) {
+    for (const p of m.parts as readonly IRawPart[]) {
       if (
         p &&
         typeof p === "object" &&
@@ -181,7 +181,7 @@ export function parseInputMessages(
     let hasToolSearchOutput = false;
     let hasText = false;
     if (Array.isArray(m.parts)) {
-      for (const p of m.parts) {
+      for (const p of m.parts as readonly IRawPart[]) {
         if (!p || typeof p !== "object") {
           continue;
         }

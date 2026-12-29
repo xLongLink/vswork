@@ -1823,7 +1823,9 @@ suite("AgentCustomizationItemProvider", () => {
     class TestCustomizationService extends NullAgentHostCustomizationService {
       // The host's metadata reaches the client as JSON.
       override getCustomizations(): readonly Customization[] {
-        return JSON.parse(JSON.stringify(customizations));
+        return JSON.parse(
+          JSON.stringify(customizations),
+        ) as readonly Customization[];
       }
     }
     const provider = disposables.add(

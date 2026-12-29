@@ -641,7 +641,7 @@ suite("AICustomizationDiscoveryPage", () => {
       );
       assert.ok(button);
       button.click();
-      assert.ok(sourceMenu?.getActions);
+      assert.ok(typeof sourceMenu?.getActions === "function");
       return sourceMenu.getActions();
     }
     return {

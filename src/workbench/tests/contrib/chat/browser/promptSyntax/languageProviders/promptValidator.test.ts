@@ -92,7 +92,7 @@ suite("PromptValidator", () => {
   const existingRef2 = URI.parse("myFs://test/reference2.md");
   const existingHomeRef = URI.parse("myFs://test/home/work/vscode/");
 
-  setup(async () => {
+  setup(() => {
     activeTarget = Target.Undefined;
     modelCatalogueStatus = observableValue("modelCatalogueStatus", "pending");
     copilotToolInventory = undefined;

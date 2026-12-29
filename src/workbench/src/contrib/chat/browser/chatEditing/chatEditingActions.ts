@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { equals } from "@vswork/core/common/arrays.js";
@@ -106,7 +107,7 @@ export abstract class EditingSessionAction extends Action2 {
     editingSession: IChatEditingSession,
     chatWidget: IChatWidget,
     ...args: unknown[]
-  ): any;
+  ): void | Promise<void>;
 }
 
 export type EditingSessionActionContext = {
@@ -119,7 +120,7 @@ export type EditingSessionActionContext = {
  */
 export function getEditingSessionContext(
   accessor: ServicesAccessor,
-  args: any[],
+  args: unknown[],
 ): EditingSessionActionContext | undefined {
   const arg0 = args.at(0);
   const context = isChatViewTitleActionContext(arg0) ? arg0 : undefined;
@@ -204,7 +205,7 @@ abstract class WorkingSetAction extends EditingSessionAction {
     editingSession: IChatEditingSession,
     chatWidget: IChatWidget | undefined,
     ...uris: URI[]
-  ): any;
+  ): void | Promise<void>;
 
   abstract runSessionWorkingSetAction(
     accessor: ServicesAccessor,
@@ -1259,24 +1260,28 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor, ...args: unknown[]) {
-      let item = args[0] as ChatTreeItem | undefined;
-      const chatWidgetService = accessor.get(IChatWidgetService);
-      const widget =
-        (isChatTreeItem(item) &&
-          chatWidgetService.getWidgetBySessionResource(item.sessionResource)) ||
-        chatWidgetService.lastFocusedWidget;
-      if (!isResponseVM(item) && !isRequestVM(item)) {
-        item = widget?.getFocus();
-      }
+    run(accessor: ServicesAccessor, ...args: unknown[]) {
+      return asPromise(() => {
+        let item = args[0] as ChatTreeItem | undefined;
+        const chatWidgetService = accessor.get(IChatWidgetService);
+        const widget =
+          (isChatTreeItem(item) &&
+            chatWidgetService.getWidgetBySessionResource(
+              item.sessionResource,
+            )) ||
+          chatWidgetService.lastFocusedWidget;
+        if (!isResponseVM(item) && !isRequestVM(item)) {
+          item = widget?.getFocus();
+        }
 
-      if (!item) {
-        return;
-      }
+        if (!item) {
+          return;
+        }
 
-      if (isRequestVM(item)) {
-        widget?.startEditing(item.id);
-      }
+        if (isRequestVM(item)) {
+          widget?.startEditing(item.id);
+        }
+      });
     }
   },
 );

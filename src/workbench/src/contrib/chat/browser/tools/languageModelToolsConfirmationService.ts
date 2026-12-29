@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
-import { Sequencer } from "@vswork/core/common/async.js";
+import { asPromise, Sequencer } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Lazy } from "@vswork/core/common/lazy.js";
 import {
@@ -205,7 +205,7 @@ class ToolConfirmStore extends Disposable {
     const raw = storageService.get(this._storageKey, this._scope);
     if (raw) {
       try {
-        const parsed = JSON.parse(raw);
+        const parsed = JSON.parse(raw) as string[] | Record<string, unknown>;
         if (Array.isArray(parsed)) {
           // Legacy format: string[]
           for (const key of parsed) {
@@ -484,15 +484,16 @@ export class LanguageModelToolsConfirmationService
           ),
           divider: !!actions.length,
           scope: "session",
-          select: async () => {
-            this._combinationConfirmStore.setAutoConfirmation(
-              combinationKey,
-              "session",
-              combinationLabel,
-              combinationArgs,
-            );
-            return true;
-          },
+          select: () =>
+            asPromise(() => {
+              this._combinationConfirmStore.setAutoConfirmation(
+                combinationKey,
+                "session",
+                combinationLabel,
+                combinationArgs,
+              );
+              return true;
+            }),
         },
         {
           label: localize(
@@ -505,15 +506,16 @@ export class LanguageModelToolsConfirmationService
             "Allow this particular combination of tool and arguments in this workspace without confirmation.",
           ),
           scope: "workspace",
-          select: async () => {
-            this._combinationConfirmStore.setAutoConfirmation(
-              combinationKey,
-              "workspace",
-              combinationLabel,
-              combinationArgs,
-            );
-            return true;
-          },
+          select: () =>
+            asPromise(() => {
+              this._combinationConfirmStore.setAutoConfirmation(
+                combinationKey,
+                "workspace",
+                combinationLabel,
+                combinationArgs,
+              );
+              return true;
+            }),
         },
         {
           label: localize(
@@ -526,15 +528,16 @@ export class LanguageModelToolsConfirmationService
             "Always allow this particular combination of tool and arguments without confirmation.",
           ),
           scope: "profile",
-          select: async () => {
-            this._combinationConfirmStore.setAutoConfirmation(
-              combinationKey,
-              "profile",
-              combinationLabel,
-              combinationArgs,
-            );
-            return true;
-          },
+          select: () =>
+            asPromise(() => {
+              this._combinationConfirmStore.setAutoConfirmation(
+                combinationKey,
+                "profile",
+                combinationLabel,
+                combinationArgs,
+              );
+              return true;
+            }),
         },
       );
     }
@@ -549,13 +552,14 @@ export class LanguageModelToolsConfirmationService
         ),
         divider: !!actions.length,
         scope: "session",
-        select: async () => {
-          this._preExecutionToolConfirmStore.setAutoConfirmation(
-            ref.toolId,
-            "session",
-          );
-          return true;
-        },
+        select: () =>
+          asPromise(() => {
+            this._preExecutionToolConfirmStore.setAutoConfirmation(
+              ref.toolId,
+              "session",
+            );
+            return true;
+          }),
       },
       {
         label: localize("allowWorkspace", "Allow in this Workspace"),
@@ -564,13 +568,14 @@ export class LanguageModelToolsConfirmationService
           "Allow this tool to run in this workspace without confirmation.",
         ),
         scope: "workspace",
-        select: async () => {
-          this._preExecutionToolConfirmStore.setAutoConfirmation(
-            ref.toolId,
-            "workspace",
-          );
-          return true;
-        },
+        select: () =>
+          asPromise(() => {
+            this._preExecutionToolConfirmStore.setAutoConfirmation(
+              ref.toolId,
+              "workspace",
+            );
+            return true;
+          }),
       },
       {
         label: localize("allowGlobally", "Always Allow"),
@@ -579,13 +584,14 @@ export class LanguageModelToolsConfirmationService
           "Always allow this tool to run without confirmation.",
         ),
         scope: "profile",
-        select: async () => {
-          this._preExecutionToolConfirmStore.setAutoConfirmation(
-            ref.toolId,
-            "profile",
-          );
-          return true;
-        },
+        select: () =>
+          asPromise(() => {
+            this._preExecutionToolConfirmStore.setAutoConfirmation(
+              ref.toolId,
+              "profile",
+            );
+            return true;
+          }),
       },
     );
 
@@ -605,13 +611,14 @@ export class LanguageModelToolsConfirmationService
           ),
           divider: true,
           scope: "session",
-          select: async () => {
-            this._preExecutionServerConfirmStore.setAutoConfirmation(
-              definitionId,
-              "session",
-            );
-            return true;
-          },
+          select: () =>
+            asPromise(() => {
+              this._preExecutionServerConfirmStore.setAutoConfirmation(
+                definitionId,
+                "session",
+              );
+              return true;
+            }),
         },
         {
           label: localize(
@@ -624,13 +631,14 @@ export class LanguageModelToolsConfirmationService
             "Allow all tools from this server to run in this workspace without confirmation.",
           ),
           scope: "workspace",
-          select: async () => {
-            this._preExecutionServerConfirmStore.setAutoConfirmation(
-              definitionId,
-              "workspace",
-            );
-            return true;
-          },
+          select: () =>
+            asPromise(() => {
+              this._preExecutionServerConfirmStore.setAutoConfirmation(
+                definitionId,
+                "workspace",
+              );
+              return true;
+            }),
         },
         {
           label: localize(
@@ -643,13 +651,14 @@ export class LanguageModelToolsConfirmationService
             "Always allow all tools from this server to run without confirmation.",
           ),
           scope: "profile",
-          select: async () => {
-            this._preExecutionServerConfirmStore.setAutoConfirmation(
-              definitionId,
-              "profile",
-            );
-            return true;
-          },
+          select: () =>
+            asPromise(() => {
+              this._preExecutionServerConfirmStore.setAutoConfirmation(
+                definitionId,
+                "profile",
+              );
+              return true;
+            }),
         },
       );
     }
@@ -690,13 +699,14 @@ export class LanguageModelToolsConfirmationService
         ),
         divider: !!actions.length,
         scope: "session",
-        select: async () => {
-          this._postExecutionToolConfirmStore.setAutoConfirmation(
-            ref.toolId,
-            "session",
-          );
-          return true;
-        },
+        select: () =>
+          asPromise(() => {
+            this._postExecutionToolConfirmStore.setAutoConfirmation(
+              ref.toolId,
+              "session",
+            );
+            return true;
+          }),
       },
       {
         label: localize(
@@ -708,13 +718,14 @@ export class LanguageModelToolsConfirmationService
           "Allow results from this tool to be sent without confirmation in this workspace.",
         ),
         scope: "workspace",
-        select: async () => {
-          this._postExecutionToolConfirmStore.setAutoConfirmation(
-            ref.toolId,
-            "workspace",
-          );
-          return true;
-        },
+        select: () =>
+          asPromise(() => {
+            this._postExecutionToolConfirmStore.setAutoConfirmation(
+              ref.toolId,
+              "workspace",
+            );
+            return true;
+          }),
       },
       {
         label: localize("allowGloballyPost", "Always Allow Without Review"),
@@ -723,13 +734,14 @@ export class LanguageModelToolsConfirmationService
           "Always allow results from this tool to be sent without confirmation.",
         ),
         scope: "profile",
-        select: async () => {
-          this._postExecutionToolConfirmStore.setAutoConfirmation(
-            ref.toolId,
-            "profile",
-          );
-          return true;
-        },
+        select: () =>
+          asPromise(() => {
+            this._postExecutionToolConfirmStore.setAutoConfirmation(
+              ref.toolId,
+              "profile",
+            );
+            return true;
+          }),
       },
     );
 
@@ -749,13 +761,14 @@ export class LanguageModelToolsConfirmationService
           ),
           divider: true,
           scope: "session",
-          select: async () => {
-            this._postExecutionServerConfirmStore.setAutoConfirmation(
-              definitionId,
-              "session",
-            );
-            return true;
-          },
+          select: () =>
+            asPromise(() => {
+              this._postExecutionServerConfirmStore.setAutoConfirmation(
+                definitionId,
+                "session",
+              );
+              return true;
+            }),
         },
         {
           label: localize(
@@ -768,13 +781,14 @@ export class LanguageModelToolsConfirmationService
             "Allow results from all tools from this server to be sent without confirmation in this workspace.",
           ),
           scope: "workspace",
-          select: async () => {
-            this._postExecutionServerConfirmStore.setAutoConfirmation(
-              definitionId,
-              "workspace",
-            );
-            return true;
-          },
+          select: () =>
+            asPromise(() => {
+              this._postExecutionServerConfirmStore.setAutoConfirmation(
+                definitionId,
+                "workspace",
+              );
+              return true;
+            }),
         },
         {
           label: localize(
@@ -787,13 +801,14 @@ export class LanguageModelToolsConfirmationService
             "Always allow results from all tools from this server to be sent without confirmation.",
           ),
           scope: "profile",
-          select: async () => {
-            this._postExecutionServerConfirmStore.setAutoConfirmation(
-              definitionId,
-              "profile",
-            );
-            return true;
-          },
+          select: () =>
+            asPromise(() => {
+              this._postExecutionServerConfirmStore.setAutoConfirmation(
+                definitionId,
+                "profile",
+              );
+              return true;
+            }),
         },
       );
     }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -161,20 +162,21 @@ export class LanguageModelsConfigurationService
     toAdd: ILanguageModelsProviderGroup,
   ): Promise<ILanguageModelsProviderGroup> {
     await this.withLanguageModelsProviderGroups(
-      async (languageModelsProviderGroups) => {
-        if (
-          languageModelsProviderGroups.some(
-            ({ name, vendor }) =>
-              name === toAdd.name && vendor === toAdd.vendor,
-          )
-        ) {
-          throw new Error(
-            `Language model group with name ${toAdd.name} already exists for vendor ${toAdd.vendor}`,
-          );
-        }
-        languageModelsProviderGroups.push(toAdd);
-        return languageModelsProviderGroups;
-      },
+      (languageModelsProviderGroups) =>
+        asPromise(() => {
+          if (
+            languageModelsProviderGroups.some(
+              ({ name, vendor }) =>
+                name === toAdd.name && vendor === toAdd.vendor,
+            )
+          ) {
+            throw new Error(
+              `Language model group with name ${toAdd.name} already exists for vendor ${toAdd.vendor}`,
+            );
+          }
+          languageModelsProviderGroups.push(toAdd);
+          return languageModelsProviderGroups;
+        }),
     );
 
     await this.updateLanguageModelsConfiguration();
@@ -194,17 +196,18 @@ export class LanguageModelsConfigurationService
     to: ILanguageModelsProviderGroup,
   ): Promise<ILanguageModelsProviderGroup> {
     await this.withLanguageModelsProviderGroups(
-      async (languageModelsProviderGroups) => {
-        const result: LanguageModelsProviderGroups = [];
-        for (const group of languageModelsProviderGroups) {
-          if (group.name === from.name && group.vendor === from.vendor) {
-            result.push(to);
-          } else {
-            result.push(group);
+      (languageModelsProviderGroups) =>
+        asPromise(() => {
+          const result: LanguageModelsProviderGroups = [];
+          for (const group of languageModelsProviderGroups) {
+            if (group.name === from.name && group.vendor === from.vendor) {
+              result.push(to);
+            } else {
+              result.push(group);
+            }
           }
-        }
-        return result;
-      },
+          return result;
+        }),
     );
 
     await this.updateLanguageModelsConfiguration();
@@ -223,19 +226,20 @@ export class LanguageModelsConfigurationService
     toRemove: ILanguageModelsProviderGroup,
   ): Promise<void> {
     await this.withLanguageModelsProviderGroups(
-      async (languageModelsProviderGroups) => {
-        const result: LanguageModelsProviderGroups = [];
-        for (const group of languageModelsProviderGroups) {
-          if (
-            group.name === toRemove.name &&
-            group.vendor === toRemove.vendor
-          ) {
-            continue;
+      (languageModelsProviderGroups) =>
+        asPromise(() => {
+          const result: LanguageModelsProviderGroups = [];
+          for (const group of languageModelsProviderGroups) {
+            if (
+              group.name === toRemove.name &&
+              group.vendor === toRemove.vendor
+            ) {
+              continue;
+            }
+            result.push(group);
           }
-          result.push(group);
-        }
-        return result;
-      },
+          return result;
+        }),
     );
     await this.updateLanguageModelsConfiguration();
   }

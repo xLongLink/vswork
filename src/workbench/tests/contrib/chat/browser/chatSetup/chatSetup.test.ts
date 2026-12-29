@@ -1385,9 +1385,9 @@ suite("Chat setup dialog telemetry", () => {
 
   test("does not log arbitrary command arguments", async () => {
     const { setup, impressions, dialogShown, dialogResult } = createSetup();
-    const options: IChatSetupRunOptions = JSON.parse(
+    const options = JSON.parse(
       '{"telemetrySource":"private source","dialogTitle":"private title","additionalScopes":["private scope"]}',
-    );
+    ) as IChatSetupRunOptions;
     const result = setup.run(options);
     await dialogShown.p;
     await dialogResult.complete(ChatSetupStrategy.Canceled);

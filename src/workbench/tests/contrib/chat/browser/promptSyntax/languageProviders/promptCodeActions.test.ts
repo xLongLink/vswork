@@ -56,7 +56,7 @@ suite("PromptCodeActionProvider", () => {
   let fileService: IFileService;
   let markerData: IMarker[] = [];
 
-  setup(async () => {
+  setup(() => {
     const testConfigService = new TestConfigurationService();
     void testConfigService.setUserConfiguration(
       ChatConfiguration.ExtensionToolsEnabled,

@@ -1050,7 +1050,7 @@ suite("CustomizationMarketplaceWorkbenchService", () => {
     );
   });
 
-  test("keeps all source metadata current when configured marketplaces change", async () => {
+  test("keeps all source metadata current when configured marketplaces change", () => {
     const configuration = new TestConfigurationService({
       [CustomizationMarketplaceConfiguration.MarketplaceEnabled]: true,
       [ChatConfiguration.PluginsEnabled]: true,
