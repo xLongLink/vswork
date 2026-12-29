@@ -8,82 +8,69 @@ import {
   autorunWithStore,
   IObservable,
 } from "@vswork/core/common/observable.js";
+import { SyncDescriptor } from "../../instantiation/common/descriptors.js";
 import {
   BrandedService,
   IInstantiationService,
 } from "../../instantiation/common/instantiation.js";
 
-export function hotClassGetOriginalInstance<T>(value: T): T {
-  if (value instanceof BaseClass) {
-    return value._instance as any;
+type Contribution<Args extends unknown[]> = new (...args: Args) => IDisposable;
+
+type Source<Args extends unknown[]> = Pick<
+  IObservable<Contribution<Args>>,
+  "get" | "read"
+>;
+
+class ReloadableContribution implements IDisposable {
+  private readonly autorun: IDisposable;
+  instance!: IDisposable;
+
+  constructor(
+    clazz: Source<never>,
+    service: IInstantiationService,
+    ...args: unknown[]
+  ) {
+    this.autorun = autorunWithStore((reader, store) => {
+      const descriptor = new SyncDescriptor(clazz.read(reader), args);
+      this.instance = store.add(service.createInstance(descriptor));
+    });
   }
-  return value;
+
+  dispose(): void {
+    this.autorun.dispose();
+  }
 }
 
-/**
- * Wrap a class in a reloadable wrapper.
- * When the wrapper is created, the original class is created.
- * When the original class changes, the instance is re-created.
- */
-export function wrapInHotClass0<TArgs extends BrandedService[]>(
-  clazz: IObservable<Result<TArgs>>,
-): Result<TArgs> {
-  return !isHotReloadEnabled() ? clazz.get() : createWrapper(clazz, BaseClass0);
+export function hotClassGetOriginalInstance<T>(value: T): T;
+export function hotClassGetOriginalInstance(value: unknown): unknown {
+  return value instanceof ReloadableContribution ? value.instance : value;
 }
 
-type Result<TArgs extends any[]> = new (...args: TArgs) => IDisposable;
-
-class BaseClass {
-  public _instance: unknown;
-
-  constructor(public readonly instantiationService: IInstantiationService) {}
-
-  public init(..._params: any[]): void {}
-}
-
-function createWrapper<T extends any[]>(
-  clazz: IObservable<any>,
-  B: new (...args: T) => BaseClass,
-) {
-  return class ReloadableWrapper extends B {
-    private _autorun: IDisposable | undefined = undefined;
-
-    override init(...params: any[]) {
-      this._autorun = autorunWithStore((reader, store) => {
-        const clazz_ = clazz.read(reader);
-        this._instance = store.add(
-          this.instantiationService.createInstance(clazz_, ...params),
-        );
-      });
+export function wrapInHotClass0<Args extends BrandedService[]>(
+  clazz: Source<Args>,
+): Contribution<Args>;
+export function wrapInHotClass0(clazz: Source<never>): Contribution<never> {
+  if (!isHotReloadEnabled()) return clazz.get();
+  class Wrapper extends ReloadableContribution {
+    constructor(@IInstantiationService service: IInstantiationService) {
+      super(clazz, service);
     }
+  }
+  return Wrapper;
+}
 
-    dispose(): void {
-      this._autorun?.dispose();
+export function wrapInHotClass1<Args extends [unknown, ...BrandedService[]]>(
+  clazz: Source<Args>,
+): Contribution<Args>;
+export function wrapInHotClass1(clazz: Source<never>): Contribution<never> {
+  if (!isHotReloadEnabled()) return clazz.get();
+  class Wrapper extends ReloadableContribution {
+    constructor(
+      arg: unknown,
+      @IInstantiationService service: IInstantiationService,
+    ) {
+      super(clazz, service, arg);
     }
-  } as any;
-}
-
-class BaseClass0 extends BaseClass {
-  constructor(@IInstantiationService i: IInstantiationService) {
-    super(i);
-    this.init();
   }
-}
-
-/**
- * Wrap a class in a reloadable wrapper.
- * When the wrapper is created, the original class is created.
- * When the original class changes, the instance is re-created.
- */
-export function wrapInHotClass1<TArgs extends [any, ...BrandedService[]]>(
-  clazz: IObservable<Result<TArgs>>,
-): Result<TArgs> {
-  return !isHotReloadEnabled() ? clazz.get() : createWrapper(clazz, BaseClass1);
-}
-
-class BaseClass1 extends BaseClass {
-  constructor(param1: any, @IInstantiationService i: IInstantiationService) {
-    super(i);
-    this.init(param1);
-  }
+  return Wrapper;
 }
