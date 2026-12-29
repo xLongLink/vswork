@@ -344,7 +344,7 @@ class ExtensionFeaturesManagementService
       "{}",
     );
     try {
-      data = JSON.parse(raw);
+      data = JSON.parse(raw) as typeof data;
     } catch {
       // ignore
     }

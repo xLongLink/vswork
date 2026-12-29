@@ -19,10 +19,9 @@ import { ResolvedKeybinding } from "@vswork/core/common/keybindings.js";
 import { Color } from "@vswork/core/common/color.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 
-export namespace Extensions {
-  export const ExtensionFeaturesRegistry =
-    "workbench.registry.extensionFeatures";
-}
+export const Extensions = {
+  ExtensionFeaturesRegistry: "workbench.registry.extensionFeatures",
+} as const;
 
 export interface IExtensionFeatureRenderer extends IDisposable {
   type: string;

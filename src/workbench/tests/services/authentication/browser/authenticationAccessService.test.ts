@@ -476,7 +476,7 @@ suite("AuthenticationAccessService", () => {
         StorageScope.APPLICATION,
       );
       assert.ok(storedData);
-      const parsedData = JSON.parse(storedData);
+      const parsedData = JSON.parse(storedData) as AllowedExtension[];
       assert.strictEqual(parsedData.length, 1);
       assert.strictEqual(parsedData[0].id, "regular-extension");
 
@@ -528,7 +528,7 @@ suite("AuthenticationAccessService", () => {
         StorageScope.APPLICATION,
       );
       assert.ok(storedData);
-      const parsedData = JSON.parse(storedData);
+      const parsedData = JSON.parse(storedData) as AllowedExtension[];
       assert.strictEqual(parsedData.length, 2);
       assert.ok(
         parsedData.find((e: AllowedExtension) => e.id === "regular-ext"),

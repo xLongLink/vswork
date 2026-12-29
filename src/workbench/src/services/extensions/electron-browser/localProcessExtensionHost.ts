@@ -588,9 +588,11 @@ export class NativeLocalProcessExtensionHost
     );
 
     return new Promise<IMessagePassingProtocol>((resolve, reject) => {
-      const handle = setTimeout(() => {
-        reject("The local extension host took longer than 60s to connect.");
-      }, 60 * 1000);
+      const handle = setTimeout(
+        reject,
+        60 * 1000,
+        "The local extension host took longer than 60s to connect.",
+      );
 
       portPromise
         .then((port) => {
@@ -606,7 +608,7 @@ export class NativeLocalProcessExtensionHost
           const onMessage = new BufferedEmitter<VSBuffer>();
           port.onmessage = (e) => {
             if (e.data) {
-              onMessage.fire(VSBuffer.wrap(e.data));
+              onMessage.fire(VSBuffer.wrap(e.data as Uint8Array));
             }
           };
           port.start();
@@ -635,7 +637,7 @@ export class NativeLocalProcessExtensionHost
             );
           }
         },
-        (err) => {
+        (err: Error) => {
           // Starting the ext host process resulted in an error
           reject(err);
         },
@@ -649,11 +651,11 @@ export class NativeLocalProcessExtensionHost
     return new Promise<void>((resolve, reject) => {
       let timeoutHandle: Timeout;
       const installTimeoutCheck = () => {
-        timeoutHandle = setTimeout(() => {
-          reject(
-            "The local extension host took longer than 60s to send its ready message.",
-          );
-        }, 60 * 1000);
+        timeoutHandle = setTimeout(
+          reject,
+          60 * 1000,
+          "The local extension host took longer than 60s to send its ready message.",
+        );
       };
       const uninstallTimeoutCheck = () => {
         clearTimeout(timeoutHandle);

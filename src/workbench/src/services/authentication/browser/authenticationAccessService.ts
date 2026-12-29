@@ -120,9 +120,13 @@ export class AuthenticationAccessService
         StorageScope.APPLICATION,
       );
       if (trustedExtensionSrc) {
-        trustedExtensions = JSON.parse(trustedExtensionSrc);
+        trustedExtensions = JSON.parse(
+          trustedExtensionSrc,
+        ) as AllowedExtension[];
       }
-    } catch {}
+    } catch {
+      trustedExtensions = [];
+    }
 
     // Add trusted extensions from product.json if they're not already in the list
     const trustedExtensionAuthAccess =

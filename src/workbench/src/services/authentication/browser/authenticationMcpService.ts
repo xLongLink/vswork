@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   Disposable,
   DisposableStore,
@@ -250,63 +251,73 @@ export class AuthenticationMcpService
     );
   }
 
-  private async updateNewSessionRequests(
+  private updateNewSessionRequests(
     providerId: string,
     addedSessions: readonly AuthenticationSession[],
   ): Promise<void> {
-    const existingRequestsForProvider =
-      this._signInRequestItems.get(providerId);
-    if (!existingRequestsForProvider) {
-      return;
-    }
-
-    Object.keys(existingRequestsForProvider).forEach((requestedScopes) => {
-      // Parse the requested scopes from the stored key
-      const requestedScopesArray = requestedScopes.split(SCOPESLIST_SEPARATOR);
-
-      // Check if any added session has matching scopes (order-independent)
-      if (
-        addedSessions.some((session) =>
-          scopesMatch(session.scopes, requestedScopesArray),
-        )
-      ) {
-        const sessionRequest = existingRequestsForProvider[requestedScopes];
-        sessionRequest?.disposables.forEach((item) => item.dispose());
-
-        delete existingRequestsForProvider[requestedScopes];
-        if (Object.keys(existingRequestsForProvider).length === 0) {
-          this._signInRequestItems.delete(providerId);
-        } else {
-          this._signInRequestItems.set(providerId, existingRequestsForProvider);
-        }
+    return asPromise(() => {
+      const existingRequestsForProvider =
+        this._signInRequestItems.get(providerId);
+      if (!existingRequestsForProvider) {
+        return;
       }
+
+      Object.keys(existingRequestsForProvider).forEach((requestedScopes) => {
+        // Parse the requested scopes from the stored key
+        const requestedScopesArray =
+          requestedScopes.split(SCOPESLIST_SEPARATOR);
+
+        // Check if any added session has matching scopes (order-independent)
+        if (
+          addedSessions.some((session) =>
+            scopesMatch(session.scopes, requestedScopesArray),
+          )
+        ) {
+          const sessionRequest = existingRequestsForProvider[requestedScopes];
+          sessionRequest?.disposables.forEach((item) => item.dispose());
+
+          delete existingRequestsForProvider[requestedScopes];
+          if (Object.keys(existingRequestsForProvider).length === 0) {
+            this._signInRequestItems.delete(providerId);
+          } else {
+            this._signInRequestItems.set(
+              providerId,
+              existingRequestsForProvider,
+            );
+          }
+        }
+      });
     });
   }
 
-  private async updateAccessRequests(
+  private updateAccessRequests(
     providerId: string,
     removedSessions: readonly AuthenticationSession[],
   ) {
-    const providerRequests = this._sessionAccessRequestItems.get(providerId);
-    if (providerRequests) {
-      Object.keys(providerRequests).forEach((mcpServerId) => {
-        removedSessions.forEach((removed) => {
-          const indexOfSession = providerRequests[
-            mcpServerId
-          ].possibleSessions.findIndex((session) => session.id === removed.id);
-          if (indexOfSession) {
-            providerRequests[mcpServerId].possibleSessions.splice(
-              indexOfSession,
-              1,
+    return asPromise(() => {
+      const providerRequests = this._sessionAccessRequestItems.get(providerId);
+      if (providerRequests) {
+        Object.keys(providerRequests).forEach((mcpServerId) => {
+          removedSessions.forEach((removed) => {
+            const indexOfSession = providerRequests[
+              mcpServerId
+            ].possibleSessions.findIndex(
+              (session) => session.id === removed.id,
             );
+            if (indexOfSession) {
+              providerRequests[mcpServerId].possibleSessions.splice(
+                indexOfSession,
+                1,
+              );
+            }
+          });
+
+          if (!providerRequests[mcpServerId].possibleSessions.length) {
+            this.removeAccessRequest(providerId, mcpServerId);
           }
         });
-
-        if (!providerRequests[mcpServerId].possibleSessions.length) {
-          this.removeAccessRequest(providerId, mcpServerId);
-        }
-      });
-    }
+      }
+    });
   }
 
   private updateBadgeCount(): void {
@@ -638,7 +649,7 @@ export class AuthenticationMcpService
                 { ...options, account },
               );
             } catch (e) {
-              reject(e);
+              reject(e as Error);
               return;
             }
           }
@@ -762,14 +773,15 @@ export class AuthenticationMcpService
 
     const accessCommand = CommandsRegistry.registerCommand({
       id: `${providerId}${mcpServerId}Access`,
-      handler: async (_accessor) => {
-        this.completeSessionAccessRequest(
-          provider,
-          mcpServerId,
-          mcpServerName,
-          scopes,
-        )?.catch(onUnexpectedError);
-      },
+      handler: (_accessor) =>
+        asPromise(() => {
+          this.completeSessionAccessRequest(
+            provider,
+            mcpServerId,
+            mcpServerName,
+            scopes,
+          )?.catch(onUnexpectedError);
+        }),
     });
 
     providerRequests[mcpServerId] = {

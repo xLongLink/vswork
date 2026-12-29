@@ -783,7 +783,8 @@ export const schema: IJSONSchema = {
             },
             { label: "false", body: { supported: false, description: "${2}" } },
           ],
-          default: true.valueOf,
+          default: Object.getOwnPropertyDescriptor(Boolean.prototype, "valueOf")
+            ?.value as typeof Boolean.prototype.valueOf,
           properties: {
             supported: {
               markdownDescription: nls.localize(
@@ -972,7 +973,10 @@ export interface IExtensionPointDescriptor<T> {
 }
 
 export class ExtensionsRegistryImpl {
-  private readonly _extensionPoints = new Map<string, ExtensionPoint<any>>();
+  private readonly _extensionPoints = new Map<
+    string,
+    ExtensionPoint<unknown>
+  >();
 
   public registerExtensionPoint<T>(
     desc: IExtensionPointDescriptor<T>,
@@ -985,7 +989,10 @@ export class ExtensionsRegistryImpl {
       desc.defaultExtensionKind,
       desc.canHandleResolver,
     );
-    this._extensionPoints.set(desc.extensionPoint, result);
+    this._extensionPoints.set(
+      desc.extensionPoint,
+      result as ExtensionPoint<unknown>,
+    );
     if (desc.activationEventsGenerator) {
       ImplicitActivationEvents.register(
         desc.extensionPoint,

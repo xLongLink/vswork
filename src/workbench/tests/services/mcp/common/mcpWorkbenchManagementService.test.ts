@@ -343,12 +343,16 @@ suite("WorkbenchMcpManagementService - workspace configurations", () => {
       service,
       fileService,
       profileService,
-      changeWorkspace(next: Workspace, event: IWorkspaceFoldersChangeEvent) {
+      changeWorkspace(
+        this: void,
+        next: Workspace,
+        event: IWorkspaceFoldersChangeEvent,
+      ) {
         workspace = next;
         foldersChanged.fire(event);
       },
       // Like entering or leaving Agents mode from a saved workspace: the workspace file changes, the state and folders don't
-      changeWorkspaceFile(next: Workspace) {
+      changeWorkspaceFile(this: void, next: Workspace) {
         workspace = next;
         modeChanged.fire(WorkbenchMode.Editor);
       },
@@ -396,14 +400,14 @@ suite("WorkbenchMcpManagementService - workspace configurations", () => {
                   removeFromUser ? userResource : legacyResource,
                 )
               ).value.toString(),
-            ),
+            ) as unknown,
             consumer: JSON.parse(
               (
                 await fileService.readFile(
                   removeFromUser ? legacyResource : userResource,
                 )
               ).value.toString(),
-            ),
+            ) as unknown,
           },
           { source: { servers: {}, inputs: [shared] }, consumer },
         );
@@ -501,14 +505,14 @@ suite("WorkbenchMcpManagementService - workspace configurations", () => {
                   removeFromRemote ? remoteUserResource : userResource,
                 )
               ).value.toString(),
-            ),
+            ) as unknown,
             consumer: JSON.parse(
               (
                 await fileService.readFile(
                   removeFromRemote ? userResource : remoteUserResource,
                 )
               ).value.toString(),
-            ),
+            ) as unknown,
           },
           { source: { servers: {}, inputs: [shared] }, consumer },
         );
@@ -542,7 +546,7 @@ suite("WorkbenchMcpManagementService - workspace configurations", () => {
             (
               await fileService.readFile(remoteProfileResource)
             ).value.toString(),
-          ),
+          ) as unknown,
           defaultProfile: (
             await fileService.readFile(remoteUserResource)
           ).value.toString(),
@@ -701,8 +705,10 @@ suite("WorkbenchMcpManagementService - workspace configurations", () => {
     assert.deepStrictEqual(
       {
         resource: local.mcpResource.toString(),
-        servers: JSON.parse(
-          (await fileService.readFile(resource)).value.toString(),
+        servers: (
+          JSON.parse(
+            (await fileService.readFile(resource)).value.toString(),
+          ) as { settings: { mcp: { servers: unknown } } }
         ).settings.mcp.servers,
       },
       {
@@ -882,11 +888,15 @@ suite("WorkbenchMcpManagementService - workspace configurations", () => {
       {
         installed,
         remaining: (await service.getInstalled()).map((local) => local.id),
-        legacy: JSON.parse(
-          (await fileService.readFile(legacyResource)).value.toString(),
+        legacy: (
+          JSON.parse(
+            (await fileService.readFile(legacyResource)).value.toString(),
+          ) as { servers: unknown }
         ).servers,
-        root: JSON.parse(
-          (await fileService.readFile(rootResource)).value.toString(),
+        root: (
+          JSON.parse(
+            (await fileService.readFile(rootResource)).value.toString(),
+          ) as { mcpServers: unknown }
         ).mcpServers,
       },
       {

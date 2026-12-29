@@ -695,10 +695,9 @@ suite("AuthenticationQueryService Integration Tests", () => {
     const [providerId, accountName, extensions] = calls[0].args;
     assert.strictEqual(providerId, "github");
     assert.strictEqual(accountName, "user@example.com");
-    assert.strictEqual(extensions.length, 1);
-    assert.strictEqual(extensions[0].id, "my-extension");
-    assert.strictEqual(extensions[0].name, "My Extension");
-    assert.strictEqual(extensions[0].allowed, true);
+    assert.deepStrictEqual(extensions, [
+      { id: "my-extension", name: "My Extension", allowed: true },
+    ]);
   });
 
   test("addUsage calls addAccountUsage with correct parameters", () => {
@@ -788,10 +787,9 @@ suite("AuthenticationQueryService Integration Tests", () => {
     const [providerId, accountName, servers] = calls[0].args;
     assert.strictEqual(providerId, "github");
     assert.strictEqual(accountName, "user@example.com");
-    assert.strictEqual(servers.length, 1);
-    assert.strictEqual(servers[0].id, "my-server");
-    assert.strictEqual(servers[0].name, "My MCP Server");
-    assert.strictEqual(servers[0].allowed, false);
+    assert.deepStrictEqual(servers, [
+      { id: "my-server", name: "My MCP Server", allowed: false },
+    ]);
   });
 
   test("MCP addUsage calls addAccountUsage with correct parameters", () => {

@@ -100,6 +100,7 @@ import {
 import { IProductService } from "@vswork/platform/product/common/productService.js";
 import { Mutable, isUndefined } from "@vswork/core/common/types.js";
 import {
+  asPromise,
   CancelablePromise,
   createCancelablePromise,
 } from "@vswork/core/common/async.js";
@@ -617,7 +618,9 @@ export class UserDataProfileImportExportService
     let profileTemplate: Mutable<IUserDataProfileTemplate>;
 
     try {
-      profileTemplate = JSON.parse(profileContent);
+      profileTemplate = JSON.parse(
+        profileContent,
+      ) as Mutable<IUserDataProfileTemplate>;
     } catch {
       throw new Error(
         localize("invalid profile content", "This profile is not valid."),
@@ -1174,7 +1177,13 @@ class UserDataProfileExportState extends UserDataProfileImportExportState {
       if (content) {
         await this.fileService.writeFile(
           globalStateResource,
-          VSBuffer.fromString(JSON.stringify(JSON.parse(content), null, "\t")),
+          VSBuffer.fromString(
+            JSON.stringify(
+              JSON.parse(content) as Mutable<IUserDataProfileTemplate>,
+              null,
+              "\t",
+            ),
+          ),
         );
         roots.push(globalStateResourceTreeItem);
       }
@@ -1241,14 +1250,16 @@ class UserDataProfileExportState extends UserDataProfileImportExportState {
       name = await this.quickInputService.input({
         placeHolder: localize("export profile name", "Name the profile"),
         title: localize("export profile title", "Export Profile"),
-        async validateInput(input) {
-          if (!input.trim()) {
-            return localize(
-              "profile name required",
-              "Profile name must be provided.",
-            );
-          }
-          return undefined;
+        validateInput(input) {
+          return asPromise(() => {
+            if (!input.trim()) {
+              return localize(
+                "profile name required",
+                "Profile name must be provided.",
+              );
+            }
+            return undefined;
+          });
         },
       });
       if (!name) {

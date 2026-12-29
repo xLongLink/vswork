@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { localize } from "@vswork/core/nls.js";
@@ -41,21 +42,23 @@ export class GlobalStateResourceInitializer implements IProfileResourceInitializ
     @IStorageService private readonly storageService: IStorageService,
   ) {}
 
-  async initialize(content: string): Promise<void> {
-    const globalState: IGlobalState = JSON.parse(content);
-    const storageKeys = Object.keys(globalState.storage);
-    if (storageKeys.length) {
-      const storageEntries: Array<IStorageEntry> = [];
-      for (const key of storageKeys) {
-        storageEntries.push({
-          key,
-          value: globalState.storage[key],
-          scope: StorageScope.PROFILE,
-          target: StorageTarget.USER,
-        });
+  initialize(content: string): Promise<void> {
+    return asPromise(() => {
+      const globalState = JSON.parse(content) as IGlobalState;
+      const storageKeys = Object.keys(globalState.storage);
+      if (storageKeys.length) {
+        const storageEntries: Array<IStorageEntry> = [];
+        for (const key of storageKeys) {
+          storageEntries.push({
+            key,
+            value: globalState.storage[key],
+            scope: StorageScope.PROFILE,
+            target: StorageTarget.USER,
+          });
+        }
+        this.storageService.storeAll(storageEntries, true);
       }
-      this.storageService.storeAll(storageEntries, true);
-    }
+    });
   }
 }
 
@@ -73,7 +76,7 @@ export class GlobalStateResource implements IProfileResource {
   }
 
   async apply(content: string, profile: IUserDataProfile): Promise<void> {
-    const globalState: IGlobalState = JSON.parse(content);
+    const globalState = JSON.parse(content) as IGlobalState;
     await this.writeGlobalState(globalState, profile);
   }
 
@@ -138,23 +141,25 @@ export abstract class GlobalStateResourceTreeItem implements IProfileResourceTre
     private readonly uriIdentityService: IUriIdentityService,
   ) {}
 
-  async getChildren(): Promise<IProfileResourceChildTreeItem[]> {
-    return [
-      {
-        handle: this.resource.toString(),
-        resourceUri: this.resource,
-        collapsibleState: TreeItemCollapsibleState.None,
-        accessibilityInformation: {
-          label: this.uriIdentityService.extUri.basename(this.resource),
+  getChildren(): Promise<IProfileResourceChildTreeItem[]> {
+    return asPromise(() => {
+      return [
+        {
+          handle: this.resource.toString(),
+          resourceUri: this.resource,
+          collapsibleState: TreeItemCollapsibleState.None,
+          accessibilityInformation: {
+            label: this.uriIdentityService.extUri.basename(this.resource),
+          },
+          parent: this,
+          command: {
+            id: API_OPEN_EDITOR_COMMAND_ID,
+            title: "",
+            arguments: [this.resource, undefined, undefined],
+          },
         },
-        parent: this,
-        command: {
-          id: API_OPEN_EDITOR_COMMAND_ID,
-          title: "",
-          arguments: [this.resource, undefined, undefined],
-        },
-      },
-    ];
+      ];
+    });
   }
 
   abstract getContent(): Promise<string>;
@@ -201,8 +206,10 @@ export class GlobalStateResourceImportTreeItem extends GlobalStateResourceTreeIt
     super(resource, uriIdentityService);
   }
 
-  async getContent(): Promise<string> {
-    return this.content;
+  getContent(): Promise<string> {
+    return asPromise(() => {
+      return this.content;
+    });
   }
 
   isFromDefaultProfile(): boolean {

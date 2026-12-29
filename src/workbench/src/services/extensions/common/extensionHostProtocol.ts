@@ -37,7 +37,7 @@ export interface IExtensionHostInitData {
   /**
    * When set to `0`, no polling for the parent process still running will happen.
    */
-  parentPid: number | 0;
+  parentPid: number;
   environment: IEnvironment;
   workspace?: IStaticWorkspaceData | null;
   extensions: IExtensionDescriptionSnapshot;

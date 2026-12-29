@@ -93,7 +93,7 @@ import { ILogService } from "@vswork/platform/log/common/log.js";
 import { IInstantiationService } from "@vswork/platform/instantiation/common/instantiation.js";
 import { equals } from "@vswork/core/common/arrays.js";
 import { isString } from "@vswork/core/common/types.js";
-import { Delayer } from "@vswork/core/common/async.js";
+import { asPromise, Delayer } from "@vswork/core/common/async.js";
 import { IProductService } from "@vswork/platform/product/common/productService.js";
 import { isWeb } from "@vswork/core/common/platform.js";
 import {
@@ -936,7 +936,7 @@ export class ExtensionEnablementService
   private _isEnabledInEnv(extension: IExtension): boolean {
     const enabledExtensions = this.environmentService.enableExtensions;
     if (Array.isArray(enabledExtensions)) {
-      return enabledExtensions.some((id) =>
+      return enabledExtensions.some((id: string) =>
         areSameExtensions({ id }, extension.identifier),
       );
     }
@@ -1285,22 +1285,24 @@ export class ExtensionEnablementService
     return Promise.resolve(false);
   }
 
-  private async _removeFromWorkspaceDisabledExtensions(
+  private _removeFromWorkspaceDisabledExtensions(
     identifier: IExtensionIdentifier,
   ): Promise<boolean> {
-    if (!this.hasWorkspace) {
-      return false;
-    }
-    const disabledExtensions = this._getWorkspaceDisabledExtensions();
-    for (let index = 0; index < disabledExtensions.length; index++) {
-      const disabledExtension = disabledExtensions[index];
-      if (areSameExtensions(disabledExtension, identifier)) {
-        disabledExtensions.splice(index, 1);
-        this._setDisabledExtensions(disabledExtensions);
-        return true;
+    return asPromise(() => {
+      if (!this.hasWorkspace) {
+        return false;
       }
-    }
-    return false;
+      const disabledExtensions = this._getWorkspaceDisabledExtensions();
+      for (let index = 0; index < disabledExtensions.length; index++) {
+        const disabledExtension = disabledExtensions[index];
+        if (areSameExtensions(disabledExtension, identifier)) {
+          disabledExtensions.splice(index, 1);
+          this._setDisabledExtensions(disabledExtensions);
+          return true;
+        }
+      }
+      return false;
+    });
   }
 
   private _addToWorkspaceEnabledExtensions(
@@ -1508,7 +1510,7 @@ export class ExtensionEnablementService
         this._onDidChangeExtensions([], [], false);
       }
     } catch (err) {
-      this.logService.error(err);
+      this.logService.error(err as Error);
     }
   }
 
@@ -1604,7 +1606,7 @@ class ExtensionsManager extends Disposable {
         isProfileSwitch: false,
       });
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error as Error);
     }
     this._register(
       this.extensionManagementService.onDidInstallExtensions((e) =>

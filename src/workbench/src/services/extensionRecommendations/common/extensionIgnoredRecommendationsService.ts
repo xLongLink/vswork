@@ -114,9 +114,9 @@ export class ExtensionIgnoredRecommendationsService
   }
 
   private getCachedIgnoredRecommendations(): string[] {
-    const ignoredRecommendations: string[] = JSON.parse(
+    const ignoredRecommendations = JSON.parse(
       this.ignoredRecommendationsValue,
-    );
+    ) as string[];
     return ignoredRecommendations.map((e) => e.toLowerCase());
   }
 

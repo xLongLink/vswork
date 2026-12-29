@@ -87,7 +87,9 @@ export class BuiltinExtensionsScannerService implements IBuiltinExtensionsScanne
             : undefined;
           if (builtinExtensionsElementAttribute) {
             try {
-              bundledExtensions = JSON.parse(builtinExtensionsElementAttribute);
+              bundledExtensions = JSON.parse(
+                builtinExtensionsElementAttribute,
+              ) as IBundledExtension[];
             } catch {
               /* ignore error*/
             }
@@ -149,7 +151,7 @@ export class BuiltinExtensionsScannerService implements IBuiltinExtensionsScanne
     try {
       const res =
         await this.extensionResourceLoaderService.readExtensionResource(uri);
-      const json = JSON.parse(res.toString());
+      const json = JSON.parse(res.toString()) as ITranslations;
       return localizeManifest(
         this.logService,
         manifest,
@@ -157,7 +159,7 @@ export class BuiltinExtensionsScannerService implements IBuiltinExtensionsScanne
         fallbackTranslations,
       );
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(e as Error);
       return localizeManifest(this.logService, manifest, fallbackTranslations);
     }
   }

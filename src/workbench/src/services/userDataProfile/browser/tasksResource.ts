@@ -43,7 +43,7 @@ export class TasksResourceInitializer implements IProfileResourceInitializer {
   ) {}
 
   async initialize(content: string): Promise<void> {
-    const tasksContent: ITasksResourceContent = JSON.parse(content);
+    const tasksContent = JSON.parse(content) as ITasksResourceContent;
     if (!tasksContent.tasks) {
       this.logService.info(`Initializing Profile: No tasks to apply...`);
       return;
@@ -74,7 +74,7 @@ export class TasksResource implements IProfileResource {
   }
 
   async apply(content: string, profile: IUserDataProfile): Promise<void> {
-    const tasksContent: ITasksResourceContent = JSON.parse(content);
+    const tasksContent = JSON.parse(content) as ITasksResourceContent;
     if (!tasksContent.tasks) {
       this.logService.info(
         `Importing Profile (${profile.name}): No tasks to apply...`,
@@ -122,8 +122,8 @@ export class TasksResourceTreeItem implements IProfileResourceTreeItem {
     private readonly instantiationService: IInstantiationService,
   ) {}
 
-  async getChildren(): Promise<IProfileResourceChildTreeItem[]> {
-    return [
+  getChildren(): Promise<IProfileResourceChildTreeItem[]> {
+    return Promise.resolve([
       {
         handle: this.profile.tasksResource.toString(),
         resourceUri: this.profile.tasksResource,
@@ -140,7 +140,7 @@ export class TasksResourceTreeItem implements IProfileResourceTreeItem {
           arguments: [this.profile.tasksResource, undefined, undefined],
         },
       },
-    ];
+    ]);
   }
 
   async hasContent(): Promise<boolean> {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import { debounce } from "@vswork/core/common/decorators.js";
@@ -95,7 +96,7 @@ export interface Tunnel {
   localPort?: number;
   name?: string;
   closeable?: boolean;
-  privacy: TunnelPrivacyId | string;
+  privacy: string;
   runningProcess: string | undefined;
   hasRunningProcess?: boolean;
   pid: number | undefined;
@@ -246,9 +247,12 @@ interface HostAndPort {
   port: number;
 }
 
-export function isCandidatePort(candidate: any): candidate is CandidatePort {
+export function isCandidatePort(
+  candidate: unknown,
+): candidate is CandidatePort {
   return (
-    candidate &&
+    typeof candidate === "object" &&
+    candidate !== null &&
     "host" in candidate &&
     typeof candidate.host === "string" &&
     "port" in candidate &&
@@ -523,11 +527,11 @@ export class PortsAttributes extends Disposable {
     attributes: Partial<Attributes>,
     target: ConfigurationTarget,
   ) {
-    const settingValue = this.configurationService.inspect(
-      PortsAttributes.SETTING,
-    );
-    const remoteValue: any = settingValue.userRemoteValue;
-    let newRemoteValue: any;
+    const settingValue = this.configurationService.inspect<
+      Record<string, Record<string, unknown>>
+    >(PortsAttributes.SETTING);
+    const remoteValue = settingValue.userRemoteValue;
+    let newRemoteValue: Record<string, Record<string, unknown>>;
     if (!remoteValue || !isObject(remoteValue)) {
       newRemoteValue = {};
     } else {
@@ -609,9 +613,8 @@ export class TunnelModel extends Disposable {
     this.configPortsAttributes = new PortsAttributes(configurationService);
     this.tunnelRestoreValue = this.getTunnelRestoreValue();
     this._register(
-      this.configPortsAttributes.onDidChangeAttributes(
-        this.updateAttributes,
-        this,
+      this.configPortsAttributes.onDidChangeAttributes(() =>
+        this.updateAttributes(),
       ),
     );
     this.forwarded = new Map();
@@ -633,7 +636,7 @@ export class TunnelModel extends Disposable {
               tunnel.tunnelRemotePort,
             );
             const matchingCandidate = mapHasAddressLocalhostOrAllInterfaces(
-              this._candidates ?? new Map(),
+              this._candidates ?? new Map<string, CandidatePort>(),
               tunnel.tunnelRemoteHost,
               tunnel.tunnelRemotePort,
             );
@@ -688,7 +691,7 @@ export class TunnelModel extends Disposable {
           tunnel.localAddress
         ) {
           const matchingCandidate = mapHasAddressLocalhostOrAllInterfaces(
-            this._candidates ?? new Map(),
+            this._candidates ?? new Map<string, CandidatePort>(),
             tunnel.tunnelRemoteHost,
             tunnel.tunnelRemotePort,
           );
@@ -784,18 +787,20 @@ export class TunnelModel extends Disposable {
     return URI.parse(`${protocol}://${localAddress}`);
   }
 
-  private async addStorageKeyPostfix(
-    prefix: string,
-  ): Promise<string | undefined> {
-    const workspace = this.workspaceContextService.getWorkspace();
-    const workspaceHash = workspace.uri ? hash(workspace.uri.path) : undefined;
-    if (workspaceHash === undefined) {
-      this.logService.debug(
-        "Could not get workspace hash for forwarded ports storage key.",
-      );
-      return undefined;
-    }
-    return `${prefix}.${this.environmentService.remoteAuthority}.${workspaceHash}`;
+  private addStorageKeyPostfix(prefix: string): Promise<string | undefined> {
+    return asPromise(() => {
+      const workspace = this.workspaceContextService.getWorkspace();
+      const workspaceHash = workspace.uri
+        ? hash(workspace.uri.path)
+        : undefined;
+      if (workspaceHash === undefined) {
+        this.logService.debug(
+          "Could not get workspace hash for forwarded ports storage key.",
+        );
+        return undefined;
+      }
+      return `${prefix}.${this.environmentService.remoteAuthority}.${workspaceHash}`;
+    });
   }
 
   private async getTunnelRestoreStorageKey(): Promise<string | undefined> {
@@ -1068,7 +1073,7 @@ export class TunnelModel extends Disposable {
       } else if (tunnel && tunnel.localAddress) {
         const matchingCandidate =
           mapHasAddressLocalhostOrAllInterfaces<CandidatePort>(
-            this._candidates ?? new Map(),
+            this._candidates ?? new Map<string, CandidatePort>(),
             tunnelProperties.remote.host,
             tunnelProperties.remote.port,
           );
@@ -1243,7 +1248,7 @@ export class TunnelModel extends Disposable {
     if (tunnels) {
       for (const tunnel of tunnels) {
         const matchingCandidate = mapHasAddressLocalhostOrAllInterfaces(
-          this._candidates ?? new Map(),
+          this._candidates ?? new Map<string, CandidatePort>(),
           tunnel.remoteAddress.host,
           tunnel.remoteAddress.port,
         );
@@ -1317,7 +1322,8 @@ export class TunnelModel extends Disposable {
   private updateInResponseToCandidates(
     candidates: CandidatePort[],
   ): Map<string, { host: string; port: number }> {
-    const removedCandidates = this._candidates ?? new Map();
+    const removedCandidates =
+      this._candidates ?? new Map<string, CandidatePort>();
     const candidatesMap = new Map();
     this._candidates = candidatesMap;
     candidates.forEach((value) => {
@@ -1428,7 +1434,7 @@ export class TunnelModel extends Disposable {
     forwardedPorts.forEach((forwardedPort) => {
       const matchingCandidate =
         mapHasAddressLocalhostOrAllInterfaces<CandidatePort>(
-          this._candidates ?? new Map(),
+          this._candidates ?? new Map<string, CandidatePort>(),
           LOCALHOST_ADDRESSES[0],
           forwardedPort.port,
         ) ?? forwardedPort;

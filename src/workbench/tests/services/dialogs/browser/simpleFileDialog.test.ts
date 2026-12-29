@@ -397,19 +397,24 @@ suite("SimpleFileDialog", () => {
     options: { isWindows?: boolean } = {},
   ) {
     let promptedUri: URI | undefined;
-    const dialog = Object.assign(Object.create(SimpleFileDialog.prototype), {
-      fileService,
-      filePickBox: { validationMessage: undefined },
-      requiresTrailing: false,
-      allowFolderSelection: true,
-      allowFileSelection: false,
-      isWindows: options.isWindows ?? false,
-      yesNoPrompt: (uri: URI) =>
-        asPromise(() => {
-          promptedUri = uri;
-          return true;
-        }),
-    });
+    const dialog = Object.assign(
+      Object.create(SimpleFileDialog.prototype) as {
+        validate(uri: URI): Promise<boolean>;
+      },
+      {
+        fileService,
+        filePickBox: { validationMessage: undefined },
+        requiresTrailing: false,
+        allowFolderSelection: true,
+        allowFileSelection: false,
+        isWindows: options.isWindows ?? false,
+        yesNoPrompt: (uri: URI) =>
+          asPromise(() => {
+            promptedUri = uri;
+            return true;
+          }),
+      },
+    );
 
     return {
       dialog,
@@ -428,22 +433,27 @@ suite("SimpleFileDialog", () => {
       });
       const navigatedFolders: { value: string; path: string }[] = [];
       const filteredValues: string[] = [];
-      const dialog = Object.assign(Object.create(SimpleFileDialog.prototype), {
-        currentFolder,
-        filePickBox: { value, validationMessage: undefined },
-        isWindows: true,
-        scheme: AGENT_HOST_SCHEME,
-        scopedAuthority: "windows-host",
-        separator: "\\",
-        userEnteredPathSegment: "",
-        autoCompletePathSegment: "",
-        setActiveItems: (value: string) => filteredValues.push(value),
-        tryUpdateItems: (value: string, folder: URI) =>
-          asPromise(() => {
-            navigatedFolders.push({ value, path: folder.path });
-            return 0;
-          }),
-      });
+      const dialog = Object.assign(
+        Object.create(SimpleFileDialog.prototype) as {
+          handleValueChange(value: string): Promise<void>;
+        },
+        {
+          currentFolder,
+          filePickBox: { value, validationMessage: undefined },
+          isWindows: true,
+          scheme: AGENT_HOST_SCHEME,
+          scopedAuthority: "windows-host",
+          separator: "\\",
+          userEnteredPathSegment: "",
+          autoCompletePathSegment: "",
+          setActiveItems: (value: string) => filteredValues.push(value),
+          tryUpdateItems: (value: string, folder: URI) =>
+            asPromise(() => {
+              navigatedFolders.push({ value, path: folder.path });
+              return 0;
+            }),
+        },
+      );
 
       await dialog.handleValueChange(value);
 

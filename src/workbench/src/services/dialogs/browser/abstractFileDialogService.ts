@@ -44,7 +44,7 @@ import { IOpenerService } from "@vswork/platform/opener/common/opener.js";
 import { IHostService } from "../../host/browser/host.js";
 import Severity from "@vswork/core/common/severity.js";
 import { coalesce, distinct } from "@vswork/core/common/arrays.js";
-import { trim } from "@vswork/core/common/strings.js";
+import { trim, format } from "@vswork/core/common/strings.js";
 import { ILanguageService } from "@vswork/editor/common/languages/language.js";
 import { ILabelService } from "@vswork/platform/label/common/label.js";
 import { IPathService } from "../../path/common/pathService.js";
@@ -100,7 +100,7 @@ export abstract class AbstractFileDialogService implements IFileDialogService {
     // Skip user data files (e.g. Machine/settings.json) as default path candidates
     if (candidate && (await this.isRemoteUserData(candidate))) {
       this.logService.debug(
-        `[FileDialogService] Skipping last active file as it is a remote user data resource: ${candidate}`,
+        `[FileDialogService] Skipping last active file as it is a remote user data resource: ${String(candidate)}`,
       );
       candidate = undefined;
     }
@@ -113,12 +113,12 @@ export abstract class AbstractFileDialogService implements IFileDialogService {
       );
       if (candidate) {
         this.logService.debug(
-          `[FileDialogService] Default file path using last active workspace root: ${candidate}`,
+          `[FileDialogService] Default file path using last active workspace root: ${String(candidate)}`,
         );
       }
     } else {
       this.logService.debug(
-        `[FileDialogService] Default file path using parent of last active file: ${candidate}`,
+        `[FileDialogService] Default file path using parent of last active file: ${String(candidate)}`,
       );
       candidate = resources.dirname(candidate);
     }
@@ -126,7 +126,7 @@ export abstract class AbstractFileDialogService implements IFileDialogService {
     if (!candidate) {
       candidate = await this.preferredHome(schemeFilter);
       this.logService.debug(
-        `[FileDialogService] Default file path using preferred home: ${candidate}`,
+        `[FileDialogService] Default file path using preferred home: ${String(candidate)}`,
       );
     }
 
@@ -153,26 +153,26 @@ export abstract class AbstractFileDialogService implements IFileDialogService {
       // Skip user data files (e.g. Machine/settings.json) as default path candidates
       if (candidate && (await this.isRemoteUserData(candidate))) {
         this.logService.debug(
-          `[FileDialogService] Skipping last active file as it is a remote user data resource: ${candidate}`,
+          `[FileDialogService] Skipping last active file as it is a remote user data resource: ${String(candidate)}`,
         );
         candidate = undefined;
       }
 
       if (candidate) {
         this.logService.debug(
-          `[FileDialogService] Default folder path using parent of last active file: ${candidate}`,
+          `[FileDialogService] Default folder path using parent of last active file: ${String(candidate)}`,
         );
       }
     } else {
       this.logService.debug(
-        `[FileDialogService] Default folder path using last active workspace root: ${candidate}`,
+        `[FileDialogService] Default folder path using last active workspace root: ${String(candidate)}`,
       );
     }
 
     if (!candidate) {
       const preferredHome = await this.preferredHome(schemeFilter);
       this.logService.debug(
-        `[FileDialogService] Default folder path using preferred home: ${preferredHome}`,
+        `[FileDialogService] Default folder path using preferred home: ${String(preferredHome)}`,
       );
       return preferredHome;
     }
@@ -208,12 +208,12 @@ export abstract class AbstractFileDialogService implements IFileDialogService {
         );
         if (await this.fileService.exists(preferredHome)) {
           this.logService.debug(
-            `[FileDialogService] Preferred home using files.dialog.defaultPath setting: ${preferredHome}`,
+            `[FileDialogService] Preferred home using files.dialog.defaultPath setting: ${String(preferredHome)}`,
           );
           return preferredHome;
         }
         this.logService.debug(
-          `[FileDialogService] Preferred home files.dialog.defaultPath path does not exist: ${preferredHome}`,
+          `[FileDialogService] Preferred home files.dialog.defaultPath path does not exist: ${String(preferredHome)}`,
         );
       } else {
         this.logService.debug(
@@ -224,7 +224,10 @@ export abstract class AbstractFileDialogService implements IFileDialogService {
 
     const userHome = this.pathService.userHome({ preferLocal });
     this.logService.debug(
-      `[FileDialogService] Preferred home using user home: ${userHome}`,
+      format(
+        "[FileDialogService] Preferred home using user home: {0}",
+        userHome,
+      ),
     );
     return userHome;
   }

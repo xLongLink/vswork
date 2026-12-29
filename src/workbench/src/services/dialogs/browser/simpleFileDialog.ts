@@ -59,6 +59,7 @@ import {
   MutableDisposable,
 } from "@vswork/core/common/lifecycle.js";
 import {
+  asPromise,
   createCancelablePromise,
   CancelablePromise,
 } from "@vswork/core/common/async.js";
@@ -79,10 +80,10 @@ import {
   StorageTarget,
 } from "@vswork/platform/storage/common/storage.js";
 
-export namespace OpenLocalFileCommand {
-  export const ID = "workbench.action.files.openLocalFile";
-  export const LABEL = nls.localize("openLocalFile", "Open Local File...");
-  export function handler(): ICommandHandler {
+export const OpenLocalFileCommand = {
+  ID: "workbench.action.files.openLocalFile",
+  LABEL: nls.localize("openLocalFile", "Open Local File..."),
+  handler(): ICommandHandler {
     return (accessor) => {
       const dialogService = accessor.get(IFileDialogService);
       return dialogService.pickFileAndOpen({
@@ -90,13 +91,13 @@ export namespace OpenLocalFileCommand {
         availableFileSystems: [Schemas.file],
       });
     };
-  }
-}
+  },
+};
 
-export namespace SaveLocalFileCommand {
-  export const ID = "workbench.action.files.saveLocalFile";
-  export const LABEL = nls.localize("saveLocalFile", "Save Local File...");
-  export function handler(): ICommandHandler {
+export const SaveLocalFileCommand = {
+  ID: "workbench.action.files.saveLocalFile",
+  LABEL: nls.localize("saveLocalFile", "Save Local File..."),
+  handler(): ICommandHandler {
     return (accessor) => {
       const editorService = accessor.get(IEditorService);
       const activeEditorPane = editorService.activeEditorPane;
@@ -116,13 +117,13 @@ export namespace SaveLocalFileCommand {
 
       return Promise.resolve(undefined);
     };
-  }
-}
+  },
+};
 
-export namespace OpenLocalFolderCommand {
-  export const ID = "workbench.action.files.openLocalFolder";
-  export const LABEL = nls.localize("openLocalFolder", "Open Local Folder...");
-  export function handler(): ICommandHandler {
+export const OpenLocalFolderCommand = {
+  ID: "workbench.action.files.openLocalFolder",
+  LABEL: nls.localize("openLocalFolder", "Open Local Folder..."),
+  handler(): ICommandHandler {
     return (accessor) => {
       const dialogService = accessor.get(IFileDialogService);
       return dialogService.pickFolderAndOpen({
@@ -130,13 +131,13 @@ export namespace OpenLocalFolderCommand {
         availableFileSystems: [Schemas.file],
       });
     };
-  }
-}
+  },
+};
 
-export namespace OpenLocalFileFolderCommand {
-  export const ID = "workbench.action.files.openLocalFileFolder";
-  export const LABEL = nls.localize("openLocalFileFolder", "Open Local...");
-  export function handler(): ICommandHandler {
+export const OpenLocalFileFolderCommand = {
+  ID: "workbench.action.files.openLocalFileFolder",
+  LABEL: nls.localize("openLocalFileFolder", "Open Local..."),
+  handler(): ICommandHandler {
     return (accessor) => {
       const dialogService = accessor.get(IFileDialogService);
       return dialogService.pickFileFolderAndOpen({
@@ -144,8 +145,8 @@ export namespace OpenLocalFileFolderCommand {
         availableFileSystems: [Schemas.file],
       });
     };
-  }
-}
+  },
+};
 
 interface FileQuickPickItem extends IQuickPickItem {
   uri: URI;
@@ -1032,7 +1033,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
         : UpdateResult.Updated;
     } else if (value === "\\") {
       valueUri = this.root(this.currentFolder);
-      value = this.pathFromUri(valueUri);
+
       return (await this.updateItems(valueUri, true))
         ? UpdateResult.UpdatedWithTrailing
         : UpdateResult.Updated;
@@ -1463,7 +1464,7 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
             this.filePickBox.validationMessage = nls.localize(
               "remoteFileDialog.createFolderFailed",
               "Could not create folder: {0}",
-              e.message,
+              (e as Error).message,
             );
             return false;
           }
@@ -1786,46 +1787,48 @@ export class SimpleFileDialog extends Disposable implements ISimpleFileDialog {
     return true;
   }
 
-  private async createItem(
+  private createItem(
     stat: IFileStat,
     parent: URI,
     token: CancellationToken,
   ): Promise<FileQuickPickItem | undefined> {
-    if (token.isCancellationRequested) {
+    return asPromise(() => {
+      if (token.isCancellationRequested) {
+        return undefined;
+      }
+      let fullPath = resources.joinPath(parent, stat.name);
+      if (stat.isDirectory) {
+        const filename = resources.basename(fullPath);
+        fullPath = resources.addTrailingPathSeparator(fullPath, this.separator);
+        return {
+          label: filename,
+          uri: fullPath,
+          isFolder: true,
+          pickable: this.allowFolderSelection,
+          iconClasses: getIconClasses(
+            this.modelService,
+            this.languageService,
+            fullPath || undefined,
+            FileKind.FOLDER,
+          ),
+        };
+      } else if (
+        !stat.isDirectory &&
+        this.allowFileSelection &&
+        this.filterFile(fullPath)
+      ) {
+        return {
+          label: stat.name,
+          uri: fullPath,
+          isFolder: false,
+          iconClasses: getIconClasses(
+            this.modelService,
+            this.languageService,
+            fullPath || undefined,
+          ),
+        };
+      }
       return undefined;
-    }
-    let fullPath = resources.joinPath(parent, stat.name);
-    if (stat.isDirectory) {
-      const filename = resources.basename(fullPath);
-      fullPath = resources.addTrailingPathSeparator(fullPath, this.separator);
-      return {
-        label: filename,
-        uri: fullPath,
-        isFolder: true,
-        pickable: this.allowFolderSelection,
-        iconClasses: getIconClasses(
-          this.modelService,
-          this.languageService,
-          fullPath || undefined,
-          FileKind.FOLDER,
-        ),
-      };
-    } else if (
-      !stat.isDirectory &&
-      this.allowFileSelection &&
-      this.filterFile(fullPath)
-    ) {
-      return {
-        label: stat.name,
-        uri: fullPath,
-        isFolder: false,
-        iconClasses: getIconClasses(
-          this.modelService,
-          this.languageService,
-          fullPath || undefined,
-        ),
-      };
-    }
-    return undefined;
+    });
   }
 }

@@ -106,7 +106,7 @@ import {
 import { registerSingleton } from "@vswork/platform/instantiation/common/extensions.js";
 import { isUndefined } from "@vswork/core/common/types.js";
 import { EditorsObserver } from "../../../browser/parts/editor/editorsObserver.js";
-import { Promises, timeout } from "@vswork/core/common/async.js";
+import { asPromise, Promises, timeout } from "@vswork/core/common/async.js";
 import { IWorkspaceContextService } from "@vswork/platform/workspace/common/workspace.js";
 import { indexOfPath } from "@vswork/core/common/extpath.js";
 import { IUriIdentityService } from "@vswork/platform/uriIdentity/common/uriIdentity.js";
@@ -416,25 +416,27 @@ export class EditorService extends Disposable implements EditorServiceImpl {
 
   //#region File Changes: Move & Deletes to move or close opend editors
 
-  private async onDidRunFileOperation(e: FileOperationEvent): Promise<void> {
-    // Handle moves specially when file is opened
-    if (e.isOperation(FileOperation.MOVE)) {
-      this.handleMovedFile(e.resource, e.target.resource)?.catch(
-        onUnexpectedError,
-      );
-    }
+  private onDidRunFileOperation(e: FileOperationEvent): Promise<void> {
+    return asPromise(() => {
+      // Handle moves specially when file is opened
+      if (e.isOperation(FileOperation.MOVE)) {
+        this.handleMovedFile(e.resource, e.target.resource)?.catch(
+          onUnexpectedError,
+        );
+      }
 
-    // Handle deletes
-    if (
-      e.isOperation(FileOperation.DELETE) ||
-      e.isOperation(FileOperation.MOVE)
-    ) {
-      this.handleDeletedFile(
-        e.resource,
-        false,
-        e.target ? e.target.resource : undefined,
-      );
-    }
+      // Handle deletes
+      if (
+        e.isOperation(FileOperation.DELETE) ||
+        e.isOperation(FileOperation.MOVE)
+      ) {
+        this.handleDeletedFile(
+          e.resource,
+          false,
+          e.target ? e.target.resource : undefined,
+        );
+      }
+    });
   }
 
   private onDidFilesChange(e: FileChangesEvent): void {
@@ -567,7 +569,7 @@ export class EditorService extends Disposable implements EditorServiceImpl {
             return;
           }
 
-          let matches = false;
+          let matches: boolean;
           if (arg1 instanceof FileChangesEvent) {
             matches = arg1.contains(resource, FileChangeType.DELETED);
           } else {
@@ -666,7 +668,7 @@ export class EditorService extends Disposable implements EditorServiceImpl {
   }
 
   get activeTextEditorLanguageId(): string | undefined {
-    let activeCodeEditor: ICodeEditor | undefined = undefined;
+    let activeCodeEditor: ICodeEditor | undefined;
 
     const activeTextEditorControl = this.activeTextEditorControl;
     if (isDiffEditor(activeTextEditorControl)) {
@@ -875,7 +877,7 @@ export class EditorService extends Disposable implements EditorServiceImpl {
 
     // If group still isn't defined because of a disabled override we resolve it
     if (!group) {
-      let activation: EditorActivation | undefined = undefined;
+      let activation: EditorActivation | undefined;
       const findGroupResult = this.instantiationService.invokeFunction(
         findGroup,
         { editor: typedEditor, options },

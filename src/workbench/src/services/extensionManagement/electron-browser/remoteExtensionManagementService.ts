@@ -120,7 +120,7 @@ export class NativeRemoteExtensionManagementService extends RemoteExtensionManag
         },
       });
     } catch (error) {
-      switch (error.name) {
+      switch ((error as Error).name) {
         case ExtensionManagementErrorCode.Download:
         case ExtensionManagementErrorCode.DownloadSignature:
         case ExtensionManagementErrorCode.Gallery:
@@ -133,11 +133,14 @@ export class NativeRemoteExtensionManagementService extends RemoteExtensionManag
             );
             return await this.downloadAndInstall(extension, installOptions);
           } catch (e) {
-            this.logService.error(e);
+            this.logService.error(e as Error);
             throw e;
           }
         default:
-          this.logService.debug("Remote Install Error Name", error.name);
+          this.logService.debug(
+            "Remote Install Error Name",
+            (error as Error).name,
+          );
           throw error;
       }
     }
@@ -225,7 +228,7 @@ export class NativeRemoteExtensionManagementService extends RemoteExtensionManag
       try {
         await this.fileService.del(location);
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(error as Error);
       }
     }
   }

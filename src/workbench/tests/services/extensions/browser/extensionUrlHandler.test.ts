@@ -40,7 +40,9 @@ suite("ExtensionUrlHandler", () => {
     )?.[1];
     assert.ok(descriptor);
 
-    const handler = Object.create(descriptor.ctor.prototype) as IURLHandler;
+    const handler = Object.create(
+      descriptor.ctor.prototype as object,
+    ) as IURLHandler;
     const extensionHandler: IExtensionContributedURLHandler = {
       extensionDisplayName: "Copilot Chat",
       handleURL: sinon.stub().resolves(false),
@@ -146,7 +148,7 @@ suite("ExtensionUrlHandler", () => {
     Reflect.set(handler, "commandService", {
       executeCommand: (id: string, ...args: unknown[]) =>
         asPromise(() => {
-          executedCommands.push(`${id}(${args[0]})`);
+          executedCommands.push(`${String(id)}(${String(args[0])})`);
           if (!registeredCommands.includes(id)) {
             throw new Error(`command '${id}' not found`);
           }

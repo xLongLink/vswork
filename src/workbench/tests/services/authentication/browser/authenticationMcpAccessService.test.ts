@@ -565,7 +565,7 @@ suite("AuthenticationMcpAccessService", () => {
 
     test("handles non-array product.json configuration gracefully", () => {
       // Set up invalid configuration
-      productService.trustedMcpAuthAccess = "invalid-string" as any;
+      Reflect.set(productService, "trustedMcpAuthAccess", "invalid-string");
 
       const result = authenticationMcpAccessService.readAllowedMcpServers(
         "github",
@@ -718,7 +718,7 @@ suite("AuthenticationMcpAccessService", () => {
       const storageKey = "mcpserver-github-user@example.com";
       const storedData = JSON.parse(
         storageService.get(storageKey, StorageScope.APPLICATION) || "[]",
-      );
+      ) as AllowedMcpServer[];
 
       // Should only contain the user-managed server, not the trusted one
       assert.strictEqual(storedData.length, 1);

@@ -160,7 +160,7 @@ export class CachedExtensionScanner {
           );
         }
       } catch (error) {
-        this._logService.error(error);
+        this._logService.error(error as Error);
       }
 
       const system = scannedSystemExtensions.map((e) =>
@@ -210,7 +210,7 @@ export class CachedExtensionScanner {
       return r;
     } catch (err) {
       this._logService.error(`Error scanning installed extensions:`);
-      this._logService.error(err);
+      this._logService.error(err as Error);
       return [];
     }
   }

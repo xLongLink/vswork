@@ -45,7 +45,9 @@ export class KeybindingsResourceInitializer implements IProfileResourceInitializ
   ) {}
 
   async initialize(content: string): Promise<void> {
-    const keybindingsContent: IKeybindingsResourceContent = JSON.parse(content);
+    const keybindingsContent = JSON.parse(
+      content,
+    ) as IKeybindingsResourceContent;
     if (keybindingsContent.keybindings === null) {
       this.logService.info(`Initializing Profile: No keybindings to apply...`);
       return;
@@ -77,7 +79,9 @@ export class KeybindingsResource implements IProfileResource {
   }
 
   async apply(content: string, profile: IUserDataProfile): Promise<void> {
-    const keybindingsContent: IKeybindingsResourceContent = JSON.parse(content);
+    const keybindingsContent = JSON.parse(
+      content,
+    ) as IKeybindingsResourceContent;
     if (keybindingsContent.keybindings === null) {
       this.logService.info(
         `Importing Profile (${profile.name}): No keybindings to apply...`,
@@ -133,8 +137,8 @@ export class KeybindingsResourceTreeItem implements IProfileResourceTreeItem {
     );
   }
 
-  async getChildren(): Promise<IProfileResourceChildTreeItem[]> {
-    return [
+  getChildren(): Promise<IProfileResourceChildTreeItem[]> {
+    return Promise.resolve([
       {
         handle: this.profile.keybindingsResource.toString(),
         resourceUri: this.profile.keybindingsResource,
@@ -151,7 +155,7 @@ export class KeybindingsResourceTreeItem implements IProfileResourceTreeItem {
           arguments: [this.profile.keybindingsResource, undefined, undefined],
         },
       },
-    ];
+    ]);
   }
 
   async hasContent(): Promise<boolean> {

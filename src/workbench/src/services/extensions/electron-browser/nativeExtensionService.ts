@@ -570,7 +570,7 @@ export class NativeExtensionService
 
     const remoteAuthority = this._environmentService.remoteAuthority;
 
-    let remoteEnv: IRemoteAgentEnvironment | null = null;
+    let remoteEnv: IRemoteAgentEnvironment | null;
     let remoteExtensions: IExtensionDescription[] = [];
 
     if (remoteAuthority) {
@@ -646,7 +646,7 @@ export class NativeExtensionService
         }
         this._remoteAuthorityResolverService._setResolvedAuthorityError(
           remoteAuthority,
-          err,
+          err as Error,
         );
 
         // Proceed with the local extension host
@@ -666,7 +666,7 @@ export class NativeExtensionService
       const connection = this._remoteAgentService.getConnection();
       if (connection) {
         this._register(
-          connection.onDidStateChange(async (e) => {
+          connection.onDidStateChange((e) => {
             if (e.type === PersistentConnectionEventType.ConnectionLost) {
               this._remoteAuthorityResolverService._clearResolvedAuthority(
                 remoteAuthority,
@@ -715,8 +715,8 @@ export class NativeExtensionService
         useHostProxyDefault,
       );
     } else {
-      this._remoteAuthorityResolverService._setCanonicalURIProvider(
-        async (uri) => uri,
+      this._remoteAuthorityResolverService._setCanonicalURIProvider((uri) =>
+        Promise.resolve(uri),
       );
     }
 

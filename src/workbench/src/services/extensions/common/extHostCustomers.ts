@@ -66,15 +66,15 @@ export function extHostCustomer<
   );
 }
 
-export namespace ExtHostCustomersRegistry {
-  export function getNamedCustomers(): IExtHostNamedCustomer<IDisposable>[] {
+export const ExtHostCustomersRegistry = {
+  getNamedCustomers(): IExtHostNamedCustomer<IDisposable>[] {
     return ExtHostCustomersRegistryImpl.INSTANCE.getNamedCustomers();
-  }
+  },
 
-  export function getCustomers(): IExtHostCustomerCtor<IDisposable>[] {
+  getCustomers(): IExtHostCustomerCtor<IDisposable>[] {
     return ExtHostCustomersRegistryImpl.INSTANCE.getCustomers();
-  }
-}
+  },
+};
 
 class ExtHostCustomersRegistryImpl {
   public static readonly INSTANCE = new ExtHostCustomersRegistryImpl();

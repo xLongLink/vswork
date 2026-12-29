@@ -399,7 +399,7 @@ export function checkProposedApiEnabled(
 /**
  * Extension id or one of the four known program states.
  */
-export type ProfileSegmentId = string | "idle" | "program" | "gc" | "self";
+export type ProfileSegmentId = string;
 
 export interface ExtensionActivationReason {
   readonly startup: boolean;
@@ -737,7 +737,7 @@ export class NullExtensionService implements IExtensionService {
     return Promise.resolve(Object.create(null));
   }
   getExtensionsStatus(): { [id: string]: IExtensionsStatus } {
-    return Object.create(null);
+    return Object.create(null) as Record<string, IExtensionsStatus>;
   }
   getInspectPorts(
     _extensionHostKind: ExtensionHostKind,

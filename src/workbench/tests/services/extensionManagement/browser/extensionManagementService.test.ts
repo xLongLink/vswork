@@ -63,7 +63,7 @@ function collectLinks(
 ): string[] {
   for (const token of tokens ?? []) {
     if (token.type === "link") {
-      links.push(token.href);
+      links.push(token.href as string);
     }
     collectLinks((token as { tokens?: Token[] }).tokens, links);
     collectLinks((token as { items?: Token[] }).items, links);

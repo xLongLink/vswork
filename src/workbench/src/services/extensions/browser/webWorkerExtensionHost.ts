@@ -220,18 +220,18 @@ export class WebWorkerExtensionHost
 
     const barrier = new Barrier();
     let port!: MessagePort;
-    let barrierError: Error | null = null;
-    let barrierHasError = false;
+    const startup: { error?: Error } = {};
+
     let startTimeout: Timeout | undefined = undefined;
 
     const rejectBarrier = (exitCode: number, error: Error) => {
-      barrierError = error;
-      barrierHasError = true;
-      onUnexpectedError(barrierError);
+      startup.error = error;
+
+      onUnexpectedError(startup.error);
       clearTimeout(startTimeout);
       this._onDidExit.fire([
         ExtensionHostExitCode.UnexpectedError,
-        barrierError.message,
+        startup.error.message,
       ]);
       barrier.open();
     };
@@ -249,48 +249,61 @@ export class WebWorkerExtensionHost
     }, 60000);
 
     this._register(
-      dom.addDisposableListener(mainWindow, "message", (event) => {
-        if (event.source !== iframe.contentWindow) {
-          return;
-        }
-        if (event.data.vscodeWebWorkerExtHostId !== vscodeWebWorkerExtHostId) {
-          return;
-        }
-        if (event.data.error) {
-          const { name, message, stack } = event.data.error;
-          const err = new Error();
-          err.message = message;
-          err.name = name;
-          err.stack = stack;
-          return rejectBarrier(ExtensionHostExitCode.UnexpectedError, err);
-        }
-        if (event.data.type === "vscode.bootstrap.nls") {
-          iframe.contentWindow!.postMessage(
-            {
-              type: event.data.type,
-              data: {
-                workerUrl: this._webWorkerService.getWorkerUrl(
-                  extensionHostWorkerMainDescriptor,
-                ),
-                fileRoot: globalThis._VSCODE_FILE_ROOT,
-                nls: {
-                  messages: getNLSMessages(),
-                  language: getNLSLanguage(),
+      dom.addDisposableListener(
+        mainWindow,
+        "message",
+        (
+          event: MessageEvent<{
+            vscodeWebWorkerExtHostId: string;
+            error?: Error;
+            type?: string;
+            data?: unknown;
+          }>,
+        ) => {
+          if (event.source !== iframe.contentWindow) {
+            return;
+          }
+          if (
+            event.data.vscodeWebWorkerExtHostId !== vscodeWebWorkerExtHostId
+          ) {
+            return;
+          }
+          if (event.data.error) {
+            const { name, message, stack } = event.data.error;
+            const err = new Error();
+            err.message = message;
+            err.name = name;
+            err.stack = stack;
+            return rejectBarrier(ExtensionHostExitCode.UnexpectedError, err);
+          }
+          if (event.data.type === "vscode.bootstrap.nls") {
+            iframe.contentWindow!.postMessage(
+              {
+                type: event.data.type,
+                data: {
+                  workerUrl: this._webWorkerService.getWorkerUrl(
+                    extensionHostWorkerMainDescriptor,
+                  ),
+                  fileRoot: globalThis._VSCODE_FILE_ROOT,
+                  nls: {
+                    messages: getNLSMessages(),
+                    language: getNLSLanguage(),
+                  },
                 },
               },
-            },
-            "*",
-          );
-          return;
-        }
-        const { data } = event.data;
-        if (barrier.isOpen() || !(data instanceof MessagePort)) {
-          console.warn("UNEXPECTED message", event);
-          const err = new Error("UNEXPECTED message");
-          return rejectBarrier(ExtensionHostExitCode.UnexpectedError, err);
-        }
-        resolveBarrier(data);
-      }),
+              "*",
+            );
+            return;
+          }
+          const { data } = event.data;
+          if (barrier.isOpen() || !(data instanceof MessagePort)) {
+            console.warn("UNEXPECTED message", event);
+            const err = new Error("UNEXPECTED message");
+            return rejectBarrier(ExtensionHostExitCode.UnexpectedError, err);
+          }
+          resolveBarrier(data);
+        },
+      ),
     );
 
     this._layoutService.mainContainer.appendChild(iframe);
@@ -300,8 +313,8 @@ export class WebWorkerExtensionHost
     // with the worker extension host
     await barrier.wait();
 
-    if (barrierHasError) {
-      throw barrierError;
+    if (startup.error) {
+      throw startup.error;
     }
 
     // Send over message ports for extension API
@@ -313,7 +326,7 @@ export class WebWorkerExtensionHost
       [...messagePorts.values()],
     );
 
-    port.onmessage = (event) => {
+    port.onmessage = (event: MessageEvent<unknown>) => {
       const { data } = event;
       if (!(data instanceof ArrayBuffer)) {
         console.warn("UNKNOWN data received", data);

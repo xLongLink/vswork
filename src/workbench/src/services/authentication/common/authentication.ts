@@ -60,7 +60,7 @@ export interface AuthenticationProviderInformation {
 /**
  * Options for creating an authentication session via the service.
  */
-export interface IAuthenticationCreateSessionOptions extends IAuthenticationProviderSessionOptions {
+export interface IAuthenticationCreateSessionOptions extends IAuthenticationGetSessionsOptions {
   activateImmediate?: boolean;
 }
 
@@ -111,8 +111,10 @@ export interface IAuthenticationConstraint {
 /**
  * Options for getting authentication sessions via the service.
  */
-export type IAuthenticationGetSessionsOptions =
-  IAuthenticationProviderSessionOptions;
+export interface IAuthenticationGetSessionsOptions extends IAuthenticationProviderSessionOptions {
+  /** Additional parameters defined by the authentication provider. */
+  [key: string]: unknown;
+}
 
 export interface AllowedExtension {
   id: string;
@@ -470,7 +472,7 @@ export interface IAuthenticationExtensionsService {
 /**
  * Options passed to the authentication provider when asking for sessions.
  */
-export interface IAuthenticationProviderSessionOptions {
+export type IAuthenticationProviderSessionOptions = {
   /**
    * Whether the provider must avoid user interaction while resolving existing sessions.
    */
@@ -501,14 +503,11 @@ export interface IAuthenticationProviderSessionOptions {
    * ignore this option.
    */
   audience?: string;
-  /**
-   * Allows the authentication provider to take in additional parameters.
-   * It is up to the provider to define what these parameters are and handle them.
-   * This is useful for passing in additional information that is specific to the provider
-   * and not part of the standard authentication flow.
-   */
-  [key: string]: any;
-}
+  createIfNone?: unknown;
+  forceNewSession?: unknown;
+  _workbenchIncludeUnapprovedAccounts?: boolean;
+  _workbenchEntraExchangeProbe?: { subjectTokens: string[] };
+};
 
 /**
  * Prefix for {@link IAuthenticationProviderSessionOptions} keys that only the workbench may set.
@@ -521,8 +520,6 @@ export const WORKBENCH_ONLY_SESSION_OPTION_PREFIX = "_workbench";
 export function withoutWorkbenchOnlySessionOptions<T extends object>(
   options: T,
 ): T {
-  // Reserved keys are never declared on `T` (they only exist through its index signature), so
-  // every property `T` does declare survives and the result is still a `T`.
   return filter(
     options,
     (key) => !key.startsWith(WORKBENCH_ONLY_SESSION_OPTION_PREFIX),
@@ -532,7 +529,7 @@ export function withoutWorkbenchOnlySessionOptions<T extends object>(
 /** Builds a value-sensitive request key without splitting opaque provider scope strings. */
 export function getAuthenticationSessionRequestKey(
   scopeListOrRequest: readonly string[] | IAuthenticationWwwAuthenticateRequest,
-  options: IAuthenticationProviderSessionOptions = {},
+  options: IAuthenticationGetSessionsOptions = {},
 ): string {
   const request = isAuthenticationWwwAuthenticateRequest(scopeListOrRequest)
     ? {

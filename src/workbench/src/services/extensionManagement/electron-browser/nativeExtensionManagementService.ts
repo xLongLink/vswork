@@ -103,7 +103,7 @@ export class NativeExtensionManagementService
       try {
         await this.fileService.del(location);
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(error as Error);
       }
     };
     return { location, cleanup };

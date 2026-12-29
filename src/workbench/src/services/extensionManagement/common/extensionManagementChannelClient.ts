@@ -397,12 +397,12 @@ export abstract class ProfileAwareExtensionManagementChannelClient
 
   protected getProfileLocation(profileLocation: URI): Promise<URI>;
   protected getProfileLocation(profileLocation?: URI): Promise<URI | undefined>;
-  protected async getProfileLocation(
+  protected getProfileLocation(
     profileLocation?: URI,
   ): Promise<URI | undefined> {
-    return (
+    return Promise.resolve(
       profileLocation ??
-      this.userDataProfileService.currentProfile.extensionsResource
+        this.userDataProfileService.currentProfile.extensionsResource,
     );
   }
 

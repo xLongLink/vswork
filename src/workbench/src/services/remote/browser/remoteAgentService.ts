@@ -64,7 +64,7 @@ class RemoteConnectionFailureNotificationContribution implements IWorkbenchContr
     @IHostService private readonly _hostService: IHostService,
   ) {
     // Let's cover the case where connecting to fetch the remote extension info fails
-    remoteAgentService.getRawEnvironment().then(undefined, (err) => {
+    remoteAgentService.getRawEnvironment().then(undefined, (err: Error) => {
       if (!RemoteAuthorityResolverError.isHandled(err)) {
         this._presentConnectionError(err)?.catch(onUnexpectedError);
       }

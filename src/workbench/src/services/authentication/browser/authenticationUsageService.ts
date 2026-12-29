@@ -134,7 +134,7 @@ export class AuthenticationUsageService
     let usages: IAccountUsage[] = [];
     if (storedUsages) {
       try {
-        usages = JSON.parse(storedUsages);
+        usages = JSON.parse(storedUsages) as IAccountUsage[];
       } catch {
         // ignore
       }
@@ -200,7 +200,7 @@ export class AuthenticationUsageService
         }
       }
     } catch (e) {
-      this._logService.error(e);
+      this._logService.error(e as Error);
     }
   }
 }

@@ -51,7 +51,7 @@ export class SettingsResourceInitializer implements IProfileResourceInitializer 
   ) {}
 
   async initialize(content: string): Promise<void> {
-    const settingsContent: ISettingsContent = JSON.parse(content);
+    const settingsContent = JSON.parse(content) as ISettingsContent;
     if (settingsContent.settings === null) {
       this.logService.info(`Initializing Profile: No settings to apply...`);
       return;
@@ -99,7 +99,7 @@ export class SettingsResource implements IProfileResource {
   }
 
   async apply(content: string, profile: IUserDataProfile): Promise<void> {
-    const settingsContent: ISettingsContent = JSON.parse(content);
+    const settingsContent = JSON.parse(content) as ISettingsContent;
     if (settingsContent.settings === null) {
       this.logService.info(
         `Importing Profile (${profile.name}): No settings to apply...`,
@@ -171,8 +171,8 @@ export class SettingsResourceTreeItem implements IProfileResourceTreeItem {
     private readonly instantiationService: IInstantiationService,
   ) {}
 
-  async getChildren(): Promise<IProfileResourceChildTreeItem[]> {
-    return [
+  getChildren(): Promise<IProfileResourceChildTreeItem[]> {
+    return Promise.resolve([
       {
         handle: this.profile.settingsResource.toString(),
         resourceUri: this.profile.settingsResource,
@@ -189,7 +189,7 @@ export class SettingsResourceTreeItem implements IProfileResourceTreeItem {
           arguments: [this.profile.settingsResource, undefined, undefined],
         },
       },
-    ];
+    ]);
   }
 
   async hasContent(): Promise<boolean> {

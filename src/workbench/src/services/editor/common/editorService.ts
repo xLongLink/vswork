@@ -80,13 +80,7 @@ export const USE_MODAL_EDITOR_SETTING = "workbench.editor.useModal";
  */
 export type UseModalEditorMode = "off" | "some" | "all";
 
-export type PreferredGroup =
-  | IEditorGroup
-  | GroupIdentifier
-  | SIDE_GROUP_TYPE
-  | ACTIVE_GROUP_TYPE
-  | AUX_WINDOW_GROUP_TYPE
-  | MODAL_GROUP_TYPE;
+export type PreferredGroup = IEditorGroup | GroupIdentifier;
 
 export function isPreferredGroup(obj: unknown): obj is PreferredGroup {
   const candidate = obj as PreferredGroup | undefined;
