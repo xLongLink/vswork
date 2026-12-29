@@ -7,22 +7,17 @@ import { mobileEntryPoint } from '@vswork/sessions/build/mobile.ts';
 
 import { desktopWorkbenchEntryPoint } from './startup.ts';
 
-export const bundleOutputs = {
-    desktop: 'out-vscode',
-    server: 'out-vscode-reh',
-    'server-web': 'out-vscode-reh-web',
-    web: 'out-vscode-web'
-};
+const bundleTargets = ['desktop', 'server', 'server-web', 'web'] as const;
 
-export type BundleTarget = keyof typeof bundleOutputs;
+export type BundleTarget = (typeof bundleTargets)[number];
 export type BuildTarget = BundleTarget | 'mobile';
 
 export function isBundleTarget(name: string): name is BundleTarget {
-    return Object.hasOwn(bundleOutputs, name);
+    return bundleTargets.some((target) => target === name);
 }
 
 export function bundleDirectory(target: BundleTarget, minify: boolean) {
-    return bundleOutputs[target] + (minify ? '-min' : '');
+    return `.build/bundles/${target}${minify ? '-min' : ''}`;
 }
 
 export function getBootstrapEntryPointsForTarget(target: BuildTarget): string[] {

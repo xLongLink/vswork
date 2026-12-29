@@ -89,7 +89,7 @@ export async function main(argv: string[]): Promise<void> {
                 const stdio: StdioOptions = ['ignore', 'pipe', 'pipe'];
                 if (process.env['VSCODE_DEV']) {
                     tunnelProcess = spawn('cargo', ['run', '--', subcommand, ...tunnelArgs], {
-                        cwd: join(getAppRoot(), 'src', 'cli'),
+                        cwd: join(FileAccess.appRoot.fsPath, 'src', 'cli'),
                         stdio,
                         env
                     });
@@ -149,7 +149,7 @@ export async function main(argv: string[]): Promise<void> {
             default:
                 throw new Error('Error using --locate-shell-integration-path: Invalid shell type');
         }
-        console.log(join(getAppRoot(), 'out', 'vs', 'workbench', 'contrib', 'terminal', 'common', 'scripts', file));
+        console.log(FileAccess.asFileUri(`vs/workbench/contrib/terminal/common/scripts/${file}`).fsPath);
     }
 
     // Extensions Management
@@ -628,10 +628,6 @@ export async function main(argv: string[]): Promise<void> {
 
         await Promise.all(processCallbacks.map((callback) => callback(child)));
     }
-}
-
-function getAppRoot() {
-    return dirname(FileAccess.asFileUri('').fsPath);
 }
 
 function eventuallyExit(code: number): void {

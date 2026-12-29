@@ -6,7 +6,7 @@
 import { toLocalISOString } from '@vswork/core/common/date.js';
 import { memoize } from '@vswork/core/common/decorators.js';
 import { FileAccess, Schemas } from '@vswork/core/common/network.js';
-import { dirname, join, normalize, posix, resolve, win32 } from '@vswork/core/common/path.js';
+import { join, normalize, posix, resolve, win32 } from '@vswork/core/common/path.js';
 import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
 import { env } from '@vswork/core/common/process.js';
 import { joinPath } from '@vswork/core/common/resources.js';
@@ -45,7 +45,7 @@ export abstract class AbstractNativeEnvironmentService implements INativeEnviron
 
     @memoize
     get appRoot(): string {
-        return dirname(FileAccess.asFileUri('').fsPath);
+        return FileAccess.appRoot.fsPath;
     }
 
     @memoize
@@ -151,7 +151,7 @@ export abstract class AbstractNativeEnvironmentService implements INativeEnviron
             return resolve(cliBuiltinExtensionsDir);
         }
 
-        return normalize(join(FileAccess.asFileUri('').fsPath, '..', this.isBuilt ? 'extensions' : 'src/extensions'));
+        return join(this.appRoot, this.isBuilt ? 'extensions' : 'src/extensions');
     }
 
     @memoize

@@ -9,7 +9,7 @@ import * as path from 'path';
 
 import { build, write } from 'bun';
 
-import { linkModules, moduleRoots, runtimePath } from './layout.ts';
+import { clientOutput, linkModules, moduleRoots, runtimePath } from './layout.ts';
 import { watchBuild } from './watchBuild.ts';
 
 export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
@@ -187,7 +187,7 @@ export async function applyIncrementalClientChanges(
         MAX_CONCURRENT_FILE_OPERATIONS,
         async (destination) => {
             const destinationPath = path.join(repoRoot, outDir, runtimePath(destination));
-            const dist = outDir === 'out' ? workspaceOutput(destination) : undefined;
+            const dist = outDir === clientOutput ? workspaceOutput(destination) : undefined;
             const outputs = dist ? [destinationPath, path.join(repoRoot, dist)] : [destinationPath];
             const resourceSource = path.join(repoRoot, 'src', destination);
 
@@ -235,7 +235,7 @@ export async function applyIncrementalClientChanges(
             await copyFile(operation.outputs[0], operation.outputs[1]);
         }
     });
-    if (outDir === 'out') {
+    if (outDir === clientOutput) {
         await mapWithConcurrency(changedPaths, MAX_CONCURRENT_FILE_OPERATIONS, async (file) => {
             if (!isClientSource(file) || !file.endsWith('.ts') || file.endsWith('.d.ts')) return;
             await emitBundleInput(repoRoot, file.slice('src/'.length));

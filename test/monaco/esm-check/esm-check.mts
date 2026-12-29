@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-// Bundles `out-monaco-editor-core` like Monaco's users do (Vite, with `?esm` worker URLs handled by
+// Bundles `.build/monaco` like Monaco's users do (Vite, with `?esm` worker URLs handled by
 // @vscode/rollup-plugin-esm-url), then loads the bundle in a browser: an editor, and a diff editor whose
 // diff is computed in the editor worker. This checks that everything the standalone editor imports,
 // including npm packages and workers, can be bundled and runs.
@@ -22,7 +22,7 @@ declare global {
 }
 
 const DEBUG_TESTS = false;
-const MONACO_ESM_DIR = path.join(import.meta.dirname, '../../../out-monaco-editor-core/esm');
+const MONACO_ESM_DIR = path.join(import.meta.dirname, '../../../.build/monaco/esm');
 const OUT_DIR = path.join(import.meta.dirname, './out');
 
 /** The diff of `a b c` against `a B c d` in index.js, as [originalStart, originalEnd, modifiedStart, modifiedEnd]. */

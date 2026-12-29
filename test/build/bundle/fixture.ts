@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import path from 'node:path';
+import { after } from 'node:test';
 
 import type { RawSourceMap } from 'source-map';
 
@@ -16,14 +17,24 @@ export function parseSourceMap(text: string): RawSourceMap {
     return map as RawSourceMap;
 }
 
-export function stageSources(target: 'bundle-test' | 'resource-test' | 'standalone-test') {
-    const cwd = path.resolve(import.meta.dirname, '../../../src');
-    const root = path.resolve(cwd, '..', `out-src-${target}`);
-    fs.rmSync(root, { recursive: true, force: true });
-    fs.mkdirSync(root, { recursive: true });
-    fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ extends: '../build/config/tsconfig.json' }));
-    const { sources, resources } = clientFiles(['*/tests/**'], cwd);
-    for (const file of [...sources, ...resources]) {
+export function stageSources(scope: 'workbench' | 'resources' | 'bootstrap') {
+    const repo = path.resolve(import.meta.dirname, '../../..');
+    const cwd = path.join(repo, 'src');
+    const tmp = path.join(repo, '.build/tmp');
+    fs.mkdirSync(tmp, { recursive: true });
+    const stage = fs.mkdtempDisposableSync(path.join(tmp, 'bundle-test-'));
+    after(() => stage.remove());
+    const root = stage.path;
+    const config = path.join(repo, 'build/config/tsconfig.json');
+    fs.writeFileSync(path.join(root, 'tsconfig.json'), JSON.stringify({ extends: config }));
+    const { sources, resources } = clientFiles(
+        ['*/tests/**'],
+        cwd,
+        scope === 'bootstrap' ? ['core', 'desktop', 'platform'] : undefined,
+        false
+    );
+    const files = scope === 'resources' ? resources : scope === 'bootstrap' ? sources : [...sources, ...resources];
+    for (const file of files) {
         const source = path.relative(cwd, file).replaceAll('\\', '/');
         const destination = path.join(root, runtimePath(source));
         fs.mkdirSync(path.dirname(destination), { recursive: true });

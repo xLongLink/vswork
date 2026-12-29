@@ -8,7 +8,7 @@ import { readFileSync } from 'fs';
 
 import { asPromise, Barrier, raceTimeout, timeout } from '@vswork/core/common/async.js';
 import { FileAccess } from '@vswork/core/common/network.js';
-import { join, resolve } from '@vswork/core/common/path.js';
+import { join } from '@vswork/core/common/path.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 import { runWithFakedTimers } from '@vswork/core/tests/common/virtualScheduling/index.js';
 
@@ -18,11 +18,11 @@ suite('Webview service worker', () => {
     ensureNoDisposablesAreLeakedInTestSuite();
 
     function readWorkerSource(): string {
-        const compiledDir = FileAccess.asFileUri('vs/workbench/contrib/webview/test/node').fsPath;
-        const sourceDir = resolve(compiledDir)
-            .replaceAll('\\', '/')
-            .replace('/out/vs/workbench/', '/src/workbench/src/');
-        return readFileSync(join(sourceDir, '../../browser/pre/service-worker.js'), 'utf8');
+        const script = join(
+            FileAccess.appRoot.fsPath,
+            'src/workbench/src/contrib/webview/browser/pre/service-worker.js'
+        );
+        return readFileSync(script, 'utf8');
     }
 
     test('removes only resource caches from older versions on activation', async () => {

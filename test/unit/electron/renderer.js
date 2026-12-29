@@ -107,15 +107,15 @@ const _loaderErrors = [];
 
 function initNls(opts) {
     if (opts.build) {
-        // when running from `out-build`, ensure to load the default
+        // when running from `.build/out-build`, ensure to load the default
         // messages file, because all `nls.localize` calls have their
         // english values removed and replaced by an index.
-        globalThis._VSCODE_NLS_MESSAGES = require(`../../../out-build/nls.messages.json`);
+        globalThis._VSCODE_NLS_MESSAGES = require(`../../../.build/out-build/nls.messages.json`);
     }
 }
 
 function initLoadFn(opts) {
-    const outdir = opts.build ? 'out-build' : 'out';
+    const outdir = opts.build ? '.build/out-build' : '.build/out';
     const out = path.join(__dirname, `../../../${outdir}`);
 
     const baseUrl = pathToFileURL(path.join(__dirname, `../../../${outdir}/`));

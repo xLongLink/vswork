@@ -118,9 +118,9 @@ const GITHUB_SERVER = process.env.GITHUB_SERVER_URL ?? 'https://github.com';
 const GITHUB_REPO = process.env.GITHUB_REPOSITORY;
 const GITHUB_SHA = process.env.GITHUB_SHA;
 
-/** Maps a bundled `out/…` document path back to its `src/…` source. */
+/** Maps a bundled `.build/out/…` document path back to its `src/…` source. */
 function toSourcePath(path: string): string {
-    return path.startsWith('out/') ? `src/${path.slice('out/'.length)}` : path;
+    return path.replace(/^(?:\.build\/)?out\//, 'src/');
 }
 
 /** A Markdown link to the source file on GitHub (when running in Actions), else inline code. */

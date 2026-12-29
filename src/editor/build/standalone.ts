@@ -104,7 +104,10 @@ export function extractEditor(
     });
 
     copyFile('typings/css.d.ts');
-    copyFile('../node_modules/@vscode/tree-sitter-wasm/wasm/web-tree-sitter.d.ts', '@vscode/tree-sitter-wasm.d.ts');
+    copyFile(
+        Bun.resolveSync('@vscode/tree-sitter-wasm/wasm/web-tree-sitter.d.ts', options.sourcesRoot),
+        '@vscode/tree-sitter-wasm.d.ts'
+    );
 }
 
 function transportCSS(

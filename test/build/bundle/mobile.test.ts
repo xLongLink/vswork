@@ -22,6 +22,7 @@ import {
     mobileDirectory,
     mobileEntryPoint,
     mobileManifestName,
+    mobilePlugin,
     mobileQuality,
     packageMobileExtensions,
     prepareMobile,
@@ -33,6 +34,7 @@ import { getResourcePaths } from '../../../src/workbench/build/resources.ts';
 import { getBootstrapEntryPointsForTarget } from '../../../src/workbench/build/targets.ts';
 import { writeBunLockfile } from '../packaging/bunLockfileFixture.ts';
 
+const normalNls = '.build/out-build/nls.messages.json';
 const entrypoints = {
     workbench: `out/${mobileEntryPoint}.js`,
     stylesheet: `out/${mobileEntryPoint}.css`,
@@ -46,10 +48,11 @@ const build = {
 };
 
 async function createFixture(t: TestContext) {
-    const directory = path.resolve(import.meta.dirname, '../../../.build/mobile-tests');
+    const directory = path.resolve(import.meta.dirname, '../../../.build/tmp');
     await fs.mkdir(directory, { recursive: true });
-    const root = await fs.mkdtemp(path.join(directory, 'fixture-'));
-    t.after(() => fs.rm(root, { recursive: true, force: true }));
+    const stage = await fs.mkdtempDisposable(path.join(directory, 'mobile-test-'));
+    t.after(() => stage.remove());
+    const root = stage.path;
     const write = async (file: string, contents: string) => {
         await fs.mkdir(path.dirname(path.join(root, file)), { recursive: true });
         await fs.writeFile(path.join(root, file), contents);
@@ -85,8 +88,9 @@ suite('isolated mobile package', () => {
         await write('out-mobile-preview/keep', 'previous output');
         for (const out of [
             'out',
-            'out-build',
-            'out-vscode-web',
+            '.build/out',
+            '.build/out-build',
+            '.build/bundles/web',
             'out-mobile-preview/out',
             '.',
             '../out',
@@ -116,7 +120,7 @@ suite('isolated mobile package', () => {
         async (t) => {
             const { root, out, mobileRoot, write } = await createFixture(t);
             await write('marker.json', '{"schemaVersion":1,"kind":"sessions-mobile"}');
-            await fs.mkdir(mobileRoot);
+            await fs.mkdir(mobileRoot, { recursive: true });
             await fs.symlink(path.join(root, 'marker.json'), path.join(mobileRoot, '.mobile-build.json'));
             await assert.rejects(prepareMobile(root, out), /unowned/);
             assert.equal(
@@ -133,6 +137,8 @@ suite('isolated mobile package', () => {
             await fs.mkdir(other);
             if (location) {
                 await prepareMobile(root, out);
+            } else {
+                await fs.mkdir(path.dirname(mobileRoot), { recursive: true });
             }
             await fs.symlink(other, path.join(mobileRoot, location), 'junction');
             await assert.rejects(prepareMobile(root, out), /regular directory/);
@@ -145,14 +151,14 @@ suite('isolated mobile package', () => {
         await write(`${mobileDirectory}/${mobileManifestName}`, '{}');
         await write(`${mobileDirectory}/node_modules/old.js`, 'old');
         await write(`${mobileDirectory}/extensions/old/package.json`, '{}');
-        await write('out-build/nls.messages.json', 'original');
+        await write(normalNls, 'original');
         await release();
         const releaseRebuild = await prepareMobile(root, out);
         await releaseRebuild();
         assert.deepStrictEqual(
             {
                 contents: (await fs.readdir(mobileRoot)).sort(),
-                normalNls: await fs.readFile(path.join(root, 'out-build/nls.messages.json'), 'utf8')
+                normalNls: await fs.readFile(path.join(root, normalNls), 'utf8')
             },
             { contents: ['.mobile-build.json'], normalNls: 'original' }
         );
@@ -238,6 +244,16 @@ suite('isolated mobile package', () => {
         await write(reviewed, 'console.log("reviewed registration");');
         assert.deepStrictEqual(await checkMobileBoundary(root), [reviewed]);
         await assert.rejects(fs.access(path.join(root, mobileDirectory)), { code: 'ENOENT' });
+    });
+
+    test('staged mobile checks report reviewed contributions by their source paths', async (t) => {
+        const { root, write } = await createFixture(t);
+        const [reviewed] = policy.contributions;
+        const entry = reviewed.replace(/^src\//, '.build/tmp/mobile-check-abc123/');
+        await write(entry, 'console.log("reviewed registration");');
+        const inputs = new Set<string>();
+        await Bun.build({ entrypoints: [path.join(root, entry)], plugins: [mobilePlugin(root, inputs)] });
+        assert.deepStrictEqual([...inputs], [reviewed]);
     });
 
     test('the measured contribution baseline has no duplicates or forbidden modules', () => {
@@ -606,7 +622,7 @@ suite('isolated mobile package', () => {
         for (const [file, contents] of Object.entries(files)) {
             await write(`${mobileDirectory}/${file}`, contents);
         }
-        await write('out-build/nls.messages.json', '["Normal"]');
+        await write(normalNls, '["Normal"]');
         const manifest = await writeMobileManifest(root, build, []);
         assert.deepStrictEqual(
             {
@@ -615,7 +631,7 @@ suite('isolated mobile package', () => {
                 entrypoints: manifest.entrypoints,
                 preload: manifest.preload,
                 extensions: manifest.extensions,
-                normalNls: await fs.readFile(path.join(root, 'out-build/nls.messages.json'), 'utf8'),
+                normalNls: await fs.readFile(path.join(root, normalNls), 'utf8'),
                 assets: manifest.assets,
                 stored: JSON.parse(await fs.readFile(path.join(mobileRoot, mobileManifestName), 'utf8')) as unknown
             },

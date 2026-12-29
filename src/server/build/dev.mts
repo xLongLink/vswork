@@ -5,12 +5,13 @@
 
 import path from 'node:path';
 
+import { clientOutput } from '@vswork/core/build/layout.ts';
 import { prepareLaunch } from '@vswork/desktop/build/launch.ts';
 import open from 'open';
 
 import { parseServerArgs, startServer } from './startServer.mts';
 
-const entryPoint = path.join(import.meta.dirname, '../../../out/server-main.js');
+const entryPoint = path.join(import.meta.dirname, '../../..', clientOutput, 'server-main.js');
 
 async function main() {
     const { values: args, forwarded, enabled } = parseServerArgs('launch');

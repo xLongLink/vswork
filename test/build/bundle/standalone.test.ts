@@ -26,7 +26,7 @@ import {
 } from '../../../src/workbench/build/standalone.ts';
 import { parseSourceMap, stageSources } from './fixture.ts';
 
-const srcDir = stageSources('standalone-test');
+const srcDir = stageSources('bootstrap');
 const sourceMapRoot = 'https://example.test/sourcemaps/commit';
 const sourceMapBaseUrl = `${sourceMapRoot}/core`;
 const preloads = [

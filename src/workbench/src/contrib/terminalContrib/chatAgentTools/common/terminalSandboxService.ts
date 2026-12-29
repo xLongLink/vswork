@@ -11,7 +11,6 @@ import { Emitter, Event } from '@vswork/core/common/event.js';
 import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { FileAccess } from '@vswork/core/common/network.js';
-import { dirname } from '@vswork/core/common/path.js';
 import { OperatingSystem, OS } from '@vswork/core/common/platform.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
@@ -267,9 +266,8 @@ export class TerminalSandboxService extends Disposable implements ITerminalSandb
         }
         // Local workbench: app root is local and exec path points at the Electron binary,
         // so the engine must prefix `ELECTRON_RUN_AS_NODE=1` when invoking it.
-        const localAppRootUri = FileAccess.asFileUri('');
-        const localAppRoot =
-            OS === OperatingSystem.Windows ? dirname(localAppRootUri.fsPath) : dirname(localAppRootUri.path);
+        const localAppRootUri = FileAccess.appRoot;
+        const localAppRoot = OS === OperatingSystem.Windows ? localAppRootUri.fsPath : localAppRootUri.path;
         const nativeEnv = this._environmentService as IEnvironmentService & { execPath?: string };
         const nativeModulesDir = this._environmentService.isBuilt ? 'node_modules.asar.unpacked' : 'node_modules';
         return { appRoot: localAppRoot, execPath: nativeEnv.execPath, runAsNode: true, nativeModulesDir };

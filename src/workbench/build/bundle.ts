@@ -10,6 +10,7 @@ import * as path from 'path';
 import { assembleBundle } from '@vswork/core/build/components.ts';
 import { getGitCommitDate } from '@vswork/core/build/date.ts';
 import { getVersion } from '@vswork/core/build/getVersion.ts';
+import { productOutput } from '@vswork/core/build/layout.ts';
 import { bundleMobile, mobilePlugin } from '@vswork/sessions/build/mobile.ts';
 import { Transpiler } from 'bun';
 import type { RawSourceMap } from 'source-map';
@@ -44,19 +45,20 @@ const quality = (product as { quality?: string }).quality;
 const version = quality && quality !== 'stable' ? `${packageJson.version}-${quality}` : packageJson.version;
 
 async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boolean, sourceMapBaseUrl?: string) {
-    const root = await assembleBundle(target);
+    await using stage = await assembleBundle(target);
+    const root = stage.path;
     const mobile = target === 'mobile';
     const outDirPath = path.join(REPO_ROOT, outDir);
     await fs.promises.rm(outDirPath, { recursive: true, force: true });
 
     // Write build date file (used by packaging to embed in product.json).
-    // Reuse the date from out-build/date if it exists (written by the
+    // Reuse the date from .build/out-build/date if it exists (written by the
     // writeISODate task) so that all parallel bundle outputs share the same
     // timestamp - this is required for deterministic builds (e.g. macOS Universal).
     await fs.promises.mkdir(outDirPath, { recursive: true });
     let buildDate: string;
     try {
-        buildDate = await fs.promises.readFile(path.join(REPO_ROOT, 'out-build', 'date'), 'utf8');
+        buildDate = await fs.promises.readFile(path.join(REPO_ROOT, productOutput, 'date'), 'utf8');
     } catch {
         buildDate = getGitCommitDate();
     }
@@ -122,7 +124,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
     const { indexMap } = await finalizeNLS(
         nlsCollector,
         outDirPath,
-        mobile ? undefined : [path.join(REPO_ROOT, 'out-build')]
+        mobile ? undefined : [path.join(REPO_ROOT, productOutput)]
     );
     report('localization metadata');
 

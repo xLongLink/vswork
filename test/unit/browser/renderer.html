@@ -82,7 +82,7 @@
 
 	<script>
 		const isBuild = urlParams.get('build');
-		const out = !!isBuild ? 'out-build' : 'out';
+		const out = isBuild ? '.build/out-build' : '.build/out';
 		const tasks =[];
 
 		// configure loader

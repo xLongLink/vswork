@@ -685,7 +685,7 @@ export abstract class AbstractExtensionsScannerService extends Disposable implem
         const builtinExtensionControl = checkControlFile ? await this.getBuiltInExtensionControl() : {};
         const devSystemExtensionsLocations: URI[] = [];
         const devSystemExtensionsLocation = URI.file(
-            path.normalize(path.join(FileAccess.asFileUri('').fsPath, '..', '.build', 'builtInExtensions'))
+            path.join(FileAccess.appRoot.fsPath, '.build', 'builtInExtensions')
         );
         for (const extension of devSystemExtensionsList) {
             const controlState = builtinExtensionControl[extension.name] || 'marketplace';

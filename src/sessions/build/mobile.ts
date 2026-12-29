@@ -16,7 +16,7 @@ import { listExtensionFiles } from 'vscode-extensions/build/vsce.mts';
 
 import policy from './mobilePolicy.json' with { type: 'json' };
 
-export const mobileDirectory = 'out-mobile';
+export const mobileDirectory = '.build/mobile';
 export const mobileEntryPoint = 'vs/sessions/agents.web.mobile.main.internal';
 export const mobileManifestName = 'mobile.json';
 const manifestKind = 'sessions-mobile';
@@ -92,6 +92,7 @@ export async function prepareMobile(root: string, outDir: string): Promise<() =>
         throw new Error(`Mobile output must be ${mobileDirectory}/out, not ${outDir}`);
     }
     for (const directory of [
+        path.dirname(mobileRoot),
         mobileRoot,
         output,
         path.join(mobileRoot, 'node_modules'),
@@ -205,11 +206,11 @@ const mobilePolicyHelp =
  */
 export async function checkMobileBoundary(root: string, entryPoint = mobileEntryPoint): Promise<string[]> {
     const inputs = new Set<string>();
+    await using stage =
+        root === path.resolve(import.meta.dirname, '../../..') ? await assembleBundle('mobile-check') : undefined;
     await compileWorkbench(
         entryPoint,
-        root === path.resolve(import.meta.dirname, '../../..')
-            ? await assembleBundle('mobile-check')
-            : path.join(root, 'src'),
+        stage?.path ?? path.join(root, 'src'),
         path.join(root, mobileDirectory, 'out'),
         false,
         false,
@@ -239,7 +240,7 @@ export function mobilePlugin(root: string, inputs: Set<string>): Bun.BunPlugin {
                             .relative(root, file)
                             .split(path.sep)
                             .join('/')
-                            .replace(/^out-src-mobile(-check)?\//, 'src/')
+                            .replace(/^\.build\/tmp\/mobile-[^/]+\//, 'src/')
                     );
                 }
                 checkMobileDependencies(inputs);

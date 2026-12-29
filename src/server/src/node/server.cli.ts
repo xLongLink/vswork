@@ -182,7 +182,7 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
             default:
                 throw new Error('Error using --locate-shell-integration-path: Invalid shell type');
         }
-        console.log(join(getAppRoot(), 'out', 'vs', 'workbench', 'contrib', 'terminal', 'common', 'scripts', file));
+        console.log(FileAccess.asFileUri(`vs/workbench/contrib/terminal/common/scripts/${file}`).fsPath);
         return;
     }
     if (cliPipe) {
@@ -581,10 +581,6 @@ function translatePath(input: string, mapFileUri: (input: string) => string, fol
 
 function mapFileToRemoteUri(uri: string): string {
     return uri.replace(/^file:\/\//, 'vscode-remote://' + cliRemoteAuthority);
-}
-
-function getAppRoot() {
-    return dirname(FileAccess.asFileUri('').fsPath);
 }
 
 const [, , productName, version, commit, executableName, ...remainingArgs] = process.argv;

@@ -38,7 +38,7 @@ if (args.help) {
     console.log(`Usage: bun run test-node [options]
 
 Options:
---build          Run from out-build
+--build          Run from .build/out-build
 --run <file>     Run a single file
 --runList <file> Only run the tests whose files are listed in <file>, one per line
 --grep <pattern> Only run tests matching <pattern>
@@ -90,8 +90,7 @@ const excludeGlobs = [
 ];
 
 const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
-const out = args.build ? 'out-build' : 'out';
-const src = path.join(REPO_ROOT, out);
+const src = path.join(REPO_ROOT, '.build', args.build ? 'out-build' : 'out');
 const baseUrl = pathToFileURL(src);
 
 /**
@@ -155,10 +154,10 @@ function main() {
     Object.assign(globalThis, { _VSCODE_FILE_ROOT: baseUrl.href });
 
     if (args.build) {
-        // when running from `out-build`, ensure to load the default
+        // when running from `.build/out-build`, ensure to load the default
         // messages file, because all `nls.localize` calls have their
         // english values removed and replaced by an index.
-        Object.assign(globalThis, { _VSCODE_NLS_MESSAGES: loadJson(`${REPO_ROOT}/${out}/nls.messages.json`) });
+        Object.assign(globalThis, { _VSCODE_NLS_MESSAGES: loadJson(path.join(src, 'nls.messages.json')) });
     }
 
     // Test file operations that are common across platforms. Used for test infra, namely snapshot tests
@@ -242,7 +241,7 @@ function main() {
     } else if (args.run) {
         const tests = args.run;
         const modulesToLoad = tests.map(function (test) {
-            test = test.replace(/^src\/(.*)$/, (_, name: string) => 'out/' + runtimePath(name));
+            test = test.replace(/^src\/(.*)$/, (_, name: string) => path.join(src, runtimePath(name)));
             test = test.replace(/\.ts$/, '.js');
             return path
                 .relative(src, path.resolve(test))

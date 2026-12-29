@@ -8,7 +8,7 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'fs
 
 import { setUnexpectedErrorHandler } from '@vswork/core/common/errors.js';
 import { FileAccess, nodeModulesPath } from '@vswork/core/common/network.js';
-import { join, resolve } from '@vswork/core/common/path.js';
+import { join } from '@vswork/core/common/path.js';
 import { isElectron } from '@vswork/core/common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
@@ -31,12 +31,7 @@ suite('diffing fixtures', () => {
         });
     });
 
-    const fixturesOutDir = FileAccess.asFileUri('vs/editor/test/node/diffing/fixtures').fsPath;
-    // We want the dir in src, so we can directly update the source files if they disagree and create invalid files to capture the previous state.
-    // This makes it very easy to update the fixtures.
-    const fixturesSrcDir = resolve(fixturesOutDir)
-        .replaceAll('\\', '/')
-        .replace('/out/vs/editor/test/', '/src/editor/tests/');
+    const fixturesSrcDir = join(FileAccess.appRoot.fsPath, 'src/editor/tests/node/diffing/fixtures');
     const folders = readdirSync(fixturesSrcDir).sort();
 
     function readFixture(folder: string) {

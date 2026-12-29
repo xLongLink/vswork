@@ -69,7 +69,7 @@ suite('Sessions - Built-in theme borders', () => {
     ensureNoDisposablesAreLeakedInTestSuite();
 
     test('every built-in theme gives Agents panels and connected frames visible borders', async () => {
-        const extensionsPath = join(FileAccess.asFileUri('').fsPath, '..', 'src', 'extensions');
+        const extensionsPath = join(FileAccess.appRoot.fsPath, 'src', 'extensions');
         const extensions = (await fs.readdir(extensionsPath, { withFileTypes: true }))
             .filter((entry) => entry.isDirectory() && entry.name.startsWith('theme-'))
             .sort((a, b) => a.name.localeCompare(b.name));

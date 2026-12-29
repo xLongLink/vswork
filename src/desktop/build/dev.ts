@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { electronExecutable } from './electronVersion.ts';
-import { prepareLaunch } from './launch.ts';
+import { cliEntry, prepareLaunch } from './launch.ts';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 
@@ -34,7 +34,7 @@ export async function launchDesktop(cli: boolean) {
     }
     args.unshift('.');
     if (cli) {
-        args.unshift('--inspect=5874', path.join(root, 'out/cli.js'));
+        args.unshift('--inspect=5874', cliEntry);
     }
     const env = {
         ...process.env,

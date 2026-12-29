@@ -40,7 +40,7 @@ export async function bootstrapWindow(
         Array.isArray(configuration.extensionDevelopmentPath) && configuration.extensionDevelopmentPath.length > 0;
     const removeKeybindings = isDev || isExtensionDevelopment ? registerDeveloperKeybindings() : undefined;
     setupNLS(configuration);
-    const baseUrl = getBaseUrl(configuration.appRoot);
+    const baseUrl = getBaseUrl(configuration.appRoot, isDev);
     globalThis._VSCODE_FILE_ROOT = baseUrl.toString();
     globalThis._VSCODE_PRODUCT_JSON = { ...configuration.product };
     setupCSSImportMaps(configuration, baseUrl);
@@ -132,7 +132,7 @@ function onUnexpectedError(error: unknown, showDevtoolsOnError: boolean): void {
     }
 }
 
-function getBaseUrl(appRoot: string): URL {
+function getBaseUrl(appRoot: string, isDev: boolean): URL {
     let pathName = appRoot.replace(/\\/g, '/');
     if (pathName.length > 0 && pathName.charAt(0) !== '/') {
         pathName = `/${pathName}`;
@@ -140,7 +140,8 @@ function getBaseUrl(appRoot: string): URL {
 
     // Windows UNC paths already include an authority.
     const authority = safeProcess.platform === 'win32' && pathName.startsWith('//') ? '' : '//vscode-app';
-    return new URL(`vscode-file:${authority}${encodeURI(pathName).replace(/#/g, '%23')}/out/`);
+    const output = isDev ? '.build/out' : 'out';
+    return new URL(`vscode-file:${authority}${encodeURI(pathName).replace(/#/g, '%23')}/${output}/`);
 }
 
 function setupCSSImportMaps(configuration: INativeWindowConfiguration, baseUrl: URL) {

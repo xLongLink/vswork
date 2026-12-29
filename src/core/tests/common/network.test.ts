@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 
-import { FileAccess, Schemas } from '../../src/common/network.js';
+import { FileAccess, nodeModulesPath, Schemas } from '../../src/common/network.js';
 import { isWeb } from '../../src/common/platform.js';
 import { isEqual } from '../../src/common/resources.js';
 import { URI } from '../../src/common/uri.js';
@@ -13,6 +13,19 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('network', () => {
     ensureNoDisposablesAreLeakedInTestSuite();
+
+    test('FileAccess resolves dependencies from the application root in development and packaged builds', () => {
+        const previousRoot = globalThis._VSCODE_FILE_ROOT;
+        try {
+            for (const output of ['.build/out/', 'out/']) {
+                globalThis._VSCODE_FILE_ROOT = `https://example.com/static/${output}`;
+                assert.strictEqual(FileAccess.asBrowserUri('vs/main.js').path, `/static/${output}vs/main.js`);
+                assert.strictEqual(FileAccess.asBrowserUri(`${nodeModulesPath}/lib`).path, '/static/node_modules/lib');
+            }
+        } finally {
+            globalThis._VSCODE_FILE_ROOT = previousRoot;
+        }
+    });
 
     (isWeb ? test.skip : test)('FileAccess: URI (native)', () => {
         // asCodeUri() & asFileUri(): simple, without authority

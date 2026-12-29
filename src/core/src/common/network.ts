@@ -325,6 +325,12 @@ class FileAccessImpl {
     private static readonly FALLBACK_AUTHORITY = VSCODE_AUTHORITY;
     private readonly browserUriProviders = new Map<string, BrowserUriProvider>();
 
+    /** The application directory containing `.build/out` in development or `out` in packaged builds. */
+    get appRoot(): URI {
+        const output = this.asFileUri('');
+        return URI.joinPath(output, /\/\.build\/out(?:-build)?\/?$/.test(output.path) ? '../..' : '..');
+    }
+
     /** Registers a browser-resource transport for a filesystem scheme. */
     registerBrowserUriProvider(scheme: string, provider: BrowserUriProvider): IDisposable {
         if (this.browserUriProviders.has(scheme)) {
@@ -427,6 +433,9 @@ class FileAccessImpl {
 
         if (globalThis._VSCODE_FILE_ROOT) {
             const rootUriOrPath = globalThis._VSCODE_FILE_ROOT;
+            if (uriOrModule.startsWith('vs/../../')) {
+                return URI.joinPath(this.appRoot, uriOrModule.slice('vs/../../'.length));
+            }
 
             // File URL (with scheme)
             if (/^\w[\w\d+.-]*:\/\//.test(rootUriOrPath)) {

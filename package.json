@@ -29,7 +29,7 @@
     "name": "Microsoft Corporation"
   },
   "license": "MIT",
-  "main": "./out/main.js",
+  "main": "./.build/out/main.js",
   "type": "module",
   "private": true,
   "scripts": {
@@ -44,7 +44,7 @@
     "test:web": "bun test/integration/browser/src/suites.ts",
     "test:documentation": "bun test/unit/electron/run.mts --runGlob '**/*.releaseTest.js'",
     "test-extension": "bun test/integration/extensions.mts",
-    "check-cyclic-dependencies": "bun build/config/checkCyclicDependencies.ts out",
+    "check-cyclic-dependencies": "bun build/config/checkCyclicDependencies.ts .build/out",
     "setup": "VSWORK_NATIVE=all bun install --frozen-lockfile",
     "postinstall": "bun tools/install/postinstall.ts",
     "build": "bun build/index.ts",

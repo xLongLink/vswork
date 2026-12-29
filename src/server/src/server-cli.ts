@@ -22,7 +22,7 @@ const nlsConfiguration = await resolveNLSConfiguration({
 });
 process.env['VSCODE_NLS_CONFIG'] = JSON.stringify(nlsConfiguration); // required for `bootstrap-esm` to pick up NLS messages
 
-configureServerModuleLookup(import.meta);
+configureServerModuleLookup();
 
 // Bootstrap ESM
 await bootstrapESM();

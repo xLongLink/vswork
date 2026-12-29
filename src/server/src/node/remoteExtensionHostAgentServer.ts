@@ -782,7 +782,7 @@ export async function createServer(
 
     const vsdaMod = instantiationService.invokeFunction((accessor) => {
         const logService = accessor.get(ILogService);
-        const hasVSDA = fs.existsSync(join(FileAccess.asFileUri('').fsPath, '../node_modules/vsda'));
+        const hasVSDA = fs.existsSync(join(FileAccess.appRoot.fsPath, 'node_modules/vsda'));
         if (hasVSDA) {
             try {
                 return require('vsda') as VsdaModule;

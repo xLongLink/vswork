@@ -7,6 +7,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 
+import { clientOutput } from '@vswork/core/build/layout.ts';
 import { parseServerArgs, startServer } from '@vswork/server/build/startServer.mts';
 import open from 'open';
 import { getBuiltInExtensions } from 'vscode-extensions/build/builtInExtensions.mts';
@@ -61,7 +62,8 @@ async function main() {
     const sources = await fs.promises.mkdtemp(path.join(APP_ROOT, '.build', 'test-web-'));
     process.on('exit', () => fs.rmSync(sources, { recursive: true, force: true }));
     await fs.promises.mkdir(path.join(sources, '.build'));
-    for (const name of ['out', 'build', 'node_modules', '.build/builtInExtensions', 'extensions', 'resources']) {
+    await fs.promises.symlink(path.join(APP_ROOT, clientOutput), path.join(sources, 'out'), 'junction');
+    for (const name of ['build', 'node_modules', '.build/builtInExtensions', 'extensions', 'resources']) {
         const source = name === 'extensions' || name === 'resources' ? `src/${name}` : name;
         await fs.promises.symlink(path.join(APP_ROOT, source), path.join(sources, name), 'junction');
     }

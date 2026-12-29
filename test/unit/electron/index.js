@@ -52,6 +52,7 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 const args = parseTestArgs('electron');
+const outputPath = path.join(__dirname, '../../../.build', args.build ? 'out-build' : 'out');
 
 const isCI = !!process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || !!process.env.GITHUB_WORKSPACE;
 const isolateWorkerDisplays = process.platform === 'linux' && process.env.GITHUB_ACTIONS === 'true';
@@ -76,7 +77,7 @@ Options:
 --excludeRunGlob <file_pattern> exclude tests matching <file_pattern> from --runGlob
 --testSplit <i>/<n>           split tests into <n> parts and run the <i>th part
 --testShard <i>/<n>           run every <n>th test of the loaded files, starting with the <i>th, for example to run the tests of one file in several processes
---build                       run with build output (out-build)
+--build                       run with build output (.build/out-build)
 --coverage                    generate coverage report
 --per-test-coverage           generate a per-test V8 coverage report, only valid with the full-json-stream reporter
 --dev, --dev-tools, --devTools <window> open dev tools, keep window open, reuse app data
@@ -144,10 +145,7 @@ if (
     app.exit(1);
 }
 // The number of workers for --runList depends on the listed files that run, so find them while the app starts
-const listedTestFiles =
-    workersApply && args.runList
-        ? findTestFiles(args, path.join(__dirname, `../../../${args.build ? 'out-build' : 'out'}`))
-        : undefined;
+const listedTestFiles = workersApply && args.runList ? findTestFiles(args, outputPath) : undefined;
 // Awaited when the app is ready, and an error is reported there
 listedTestFiles?.catch(() => {});
 
@@ -294,10 +292,7 @@ async function runEachTestFileAlone() {
         files = args.run;
     } else {
         try {
-            const found = await findTestFiles(
-                args,
-                path.join(__dirname, `../../../${args.build ? 'out-build' : 'out'}`)
-            );
+            const found = await findTestFiles(args, outputPath);
             files = found.files.map((file) => `src/${file.replace(/\.js$/, '.ts')}`);
         } catch (error) {
             console.error(error);
@@ -450,16 +445,12 @@ app.on('ready', async () => {
     }
     session.defaultSession.setSpellCheckerLanguages([]);
     session.defaultSession.setSpellCheckerEnabled(false);
-    const outDir = args.build ? 'out-build' : 'out';
     const [{ createRemoteResourceRequestHandler }, { getRemoteResourceResponseHeaders }] = await Promise.all([
         import(
-            url.pathToFileURL(
-                path.join(__dirname, `../../../${outDir}/vs/platform/protocol/electron-main/remoteResourceProtocol.js`)
-            ).href
+            url.pathToFileURL(path.join(outputPath, 'vs/platform/protocol/electron-main/remoteResourceProtocol.js'))
+                .href
         ),
-        import(
-            url.pathToFileURL(path.join(__dirname, `../../../${outDir}/vs/server/node/remoteResourceResponse.js`)).href
-        )
+        import(url.pathToFileURL(path.join(outputPath, 'vs/server/node/remoteResourceResponse.js')).href)
     ]);
     /** @type {import('http').IncomingHttpHeaders | undefined} */
     let remoteResourceRequestHeaders;
@@ -485,15 +476,9 @@ app.on('ready', async () => {
         'vscode:test-platform-request',
         async (_event, options, cancelOnRedirect = false, cancelOnBody = false) => {
             const [{ nodeRequest }, { CancellationTokenSource }, { streamToBuffer }] = await Promise.all([
-                import(
-                    url.pathToFileURL(
-                        path.join(__dirname, `../../../${outDir}/vs/platform/request/node/requestService.js`)
-                    ).href
-                ),
-                import(
-                    url.pathToFileURL(path.join(__dirname, `../../../${outDir}/vs/base/common/cancellation.js`)).href
-                ),
-                import(url.pathToFileURL(path.join(__dirname, `../../../${outDir}/vs/base/common/buffer.js`)).href)
+                import(url.pathToFileURL(path.join(outputPath, 'vs/platform/request/node/requestService.js')).href),
+                import(url.pathToFileURL(path.join(outputPath, 'vs/base/common/cancellation.js')).href),
+                import(url.pathToFileURL(path.join(outputPath, 'vs/base/common/buffer.js')).href)
             ]);
             const source = new CancellationTokenSource();
             /** @type {string[]} */
@@ -593,11 +578,10 @@ app.on('ready', async () => {
     ipcMain.handle('vscode:test-file-resource', async (_event, requestUrl, roots, options) => {
         const [{ ProtocolMainService }, { URI }] = await Promise.all([
             import(
-                url.pathToFileURL(
-                    path.join(__dirname, `../../../${outDir}/vs/platform/protocol/electron-main/protocolMainService.js`)
-                ).href
+                url.pathToFileURL(path.join(outputPath, 'vs/platform/protocol/electron-main/protocolMainService.js'))
+                    .href
             ),
-            import(url.pathToFileURL(path.join(__dirname, `../../../${outDir}/vs/base/common/uri.js`)).href)
+            import(url.pathToFileURL(path.join(outputPath, 'vs/base/common/uri.js')).href)
         ]);
         // Preserve the production root registration and guard; replace only protocol registration.
         class TestProtocolMainService extends ProtocolMainService {

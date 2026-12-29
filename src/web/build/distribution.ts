@@ -5,6 +5,7 @@ import path from 'node:path';
 import { copyCodicons } from '@vswork/core/build/codicons.ts';
 import { writeISODate } from '@vswork/core/build/date.ts';
 import { getVersion } from '@vswork/core/build/getVersion.ts';
+import { productOutput } from '@vswork/core/build/layout.ts';
 import { writeApiProposalNames } from '@vswork/platform/build/apiProposalNames.ts';
 import { runBundle } from '@vswork/workbench/build/runBundle.ts';
 import { bundleDirectory } from '@vswork/workbench/build/targets.ts';
@@ -21,7 +22,7 @@ export async function prepareDistribution(target: 'web' | 'server' | 'server-web
     const version = quality && quality !== 'stable' ? `${packageJson.version}-${quality}` : packageJson.version;
     writeApiProposalNames();
     if (target !== 'server') copyCodicons();
-    await writeISODate('out-build');
+    await writeISODate(productOutput);
     if (target === 'web') {
         await packageWebExtensions();
     } else {

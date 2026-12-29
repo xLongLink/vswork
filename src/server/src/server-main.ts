@@ -427,7 +427,7 @@ async function bootstrapCode(nlsConfiguration: INLSConfiguration) {
     // so logging SIGPIPE to the console will cause an infinite async loop
     process.env['VSCODE_HANDLES_SIGPIPE'] = 'true';
 
-    configureServerModuleLookup(import.meta);
+    configureServerModuleLookup();
 
     // Remove global paths from the node module lookup (node.js only)
     removeGlobalNodeJsModuleLookupPaths();
