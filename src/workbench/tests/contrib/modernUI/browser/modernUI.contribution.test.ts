@@ -145,9 +145,6 @@ import '../../../../src/browser/parts/editor/media/modalEditorPart.css';
 import '../../../../src/browser/parts/media/paneCompositePart.css';
 import '../../../../src/browser/parts/sidebar/media/sidebarpart.css';
 import '../../../../src/browser/parts/auxiliarybar/media/auxiliaryBarPart.css';
-import '../../../../src/contrib/chat/browser/widget/media/chatViewWelcome.css';
-import '../../../../src/contrib/chat/browser/widget/media/chat.css';
-import '../../../../src/contrib/chat/browser/widget/input/media/chatInputStack.css';
 import '../../../../src/contrib/modernUI/browser/media/sidebarColors.css';
 import '../../../../src/browser/parts/statusbar/media/statusbarpart.css';
 import '../../../../src/browser/parts/titlebar/media/menubarControl.css';
@@ -4140,69 +4137,7 @@ suite('ModernUIContribution', () => {
         );
     });
 
-    test('matches Agents window chat input bottom spacing in both densities', () => {
-        const root = appendElement(document.body, 'monaco-workbench modern-ui');
-        root.style.setProperty('--vscode-spacing-size40', '4px');
-        store.add(toDisposable(() => root.remove()));
-
-        const agentsRoot = appendElement(document.body, 'monaco-workbench agent-sessions-workbench modern-ui');
-        agentsRoot.style.setProperty('--vscode-spacing-size40', '4px');
-        agentsRoot.style.setProperty('--vscode-spacing-size240', '24px');
-        store.add(toDisposable(() => agentsRoot.remove()));
-
-        const createInput = (session: HTMLElement) => {
-            const input = appendElement(session, 'interactive-input-part chat-input-surface-stack');
-            const stack = appendElement(input, 'chat-input-stack');
-            appendElement(stack, 'chat-input-container').style.height = '100px';
-            const toolbar = appendElement(input, 'chat-secondary-toolbar');
-            appendElement(toolbar, 'chat-responsive-picker-container').style.height = '22px';
-            return { input, toolbar };
-        };
-        const inputs = ['chat-editor-relative', 'part auxiliarybar'].map((className) =>
-            createInput(appendElement(appendElement(root, className), 'interactive-session'))
-        );
-        const agentsSession = appendElement(appendElement(agentsRoot, 'part sessionspart'), 'interactive-session');
-        inputs.push(createInput(agentsSession));
-        const inlineContainer = appendElement(
-            appendElement(appendElement(inputs[0].input.parentElement!, 'interactive-list'), 'interactive-request'),
-            'chat-edit-input-container'
-        );
-        inputs.push(createInput(inlineContainer));
-        const read = () =>
-            inputs.map(({ input, toolbar }) => ({
-                paddingBottom: getWindow(input).getComputedStyle(input).paddingBottom,
-                bottomGap: input.getBoundingClientRect().bottom - toolbar.getBoundingClientRect().bottom
-            }));
-        const defaultDensity = read();
-        root.classList.add('modern-ui-compact');
-        const compactDensity = read();
-        root.classList.remove('modern-ui-compact');
-        const restoredDefaultDensity = read();
-        root.classList.remove('modern-ui');
-
-        const expectedModern = [
-            { paddingBottom: '4px', bottomGap: 4 },
-            { paddingBottom: '0px', bottomGap: 0 },
-            { paddingBottom: '4px', bottomGap: 4 },
-            { paddingBottom: '0px', bottomGap: 0 }
-        ];
-        assert.deepStrictEqual(
-            { defaultDensity, compactDensity, restoredDefaultDensity, classic: read() },
-            {
-                defaultDensity: expectedModern,
-                compactDensity: expectedModern,
-                restoredDefaultDensity: expectedModern,
-                classic: [
-                    { paddingBottom: '4px', bottomGap: 4 },
-                    { paddingBottom: '4px', bottomGap: 4 },
-                    { paddingBottom: '4px', bottomGap: 4 },
-                    { paddingBottom: '4px', bottomGap: 4 }
-                ]
-            }
-        );
-    });
-
-    test('preserves inherited header colors and themes chat welcome titles in side bars', () => {
+    test('preserves inherited header colors in side bars', () => {
         const root = appendElement(document.body, 'monaco-workbench modern-ui floating-panels');
         root.style.cssText = [
             '--vscode-foreground: #222222',
@@ -4223,20 +4158,15 @@ suite('ModernUIContribution', () => {
             header.style.color = 'var(--vscode-sideBarSectionHeader-foreground)';
             const icon = appendElement(header, 'icon');
             icon.style.color = 'var(--vscode-sideBarSectionHeader-foreground, var(--vscode-foreground))';
-            const welcome = appendElement(appendElement(sidebar, 'chat-welcome-view'), 'chat-welcome-view-title');
-            return { title, header, icon, welcome };
+            return { title, header, icon };
         });
-        const panel = appendElement(root, 'part panel');
-        const panelWelcome = appendElement(appendElement(panel, 'chat-welcome-view'), 'chat-welcome-view-title');
         const read = () =>
-            surfaces.map(({ title, header, icon, welcome }) => ({
+            surfaces.map(({ title, header, icon }) => ({
                 title: getWindow(title).getComputedStyle(title).color,
                 header: getWindow(header).getComputedStyle(header).color,
-                icon: getWindow(icon).getComputedStyle(icon).color,
-                welcome: getWindow(welcome).getComputedStyle(welcome).color
+                icon: getWindow(icon).getComputedStyle(icon).color
             }));
         const floating = read();
-        const panelColor = getWindow(panelWelcome).getComputedStyle(panelWelcome).color;
         root.style.setProperty('--vscode-sideBarSectionHeader-foreground', '#777777');
         const explicitHeader = read();
         root.style.removeProperty('--vscode-sideBarSectionHeader-foreground');
@@ -4257,28 +4187,17 @@ suite('ModernUIContribution', () => {
         root.classList.remove('modern-ui');
         const legacy = read();
 
-        const expected = (title: string, header: string, icon: string, welcome: string) =>
-            Array.from({ length: 2 }, () => ({ title, header, icon, welcome }));
+        const expected = (title: string, header: string, icon: string) =>
+            Array.from({ length: 2 }, () => ({ title, header, icon }));
         assert.deepStrictEqual(
-            { floating, panelColor, explicitHeader, explicitTitle, docked, unset, legacy },
+            { floating, explicitHeader, explicitTitle, docked, unset, legacy },
             {
-                floating: expected('rgb(68, 68, 68)', 'rgb(68, 68, 68)', 'rgb(34, 34, 34)', 'rgb(255, 255, 255)'),
-                panelColor: 'rgb(34, 34, 34)',
-                explicitHeader: expected(
-                    'rgb(68, 68, 68)',
-                    'rgb(119, 119, 119)',
-                    'rgb(119, 119, 119)',
-                    'rgb(255, 255, 255)'
-                ),
-                explicitTitle: expected(
-                    'rgb(153, 153, 153)',
-                    'rgb(85, 85, 85)',
-                    'rgb(34, 34, 34)',
-                    'rgb(255, 255, 255)'
-                ),
-                docked: expected('rgb(34, 34, 34)', 'rgb(34, 34, 34)', 'rgb(34, 34, 34)', 'rgb(255, 255, 255)'),
-                unset: expected('rgb(34, 34, 34)', 'rgb(34, 34, 34)', 'rgb(34, 34, 34)', 'rgb(34, 34, 34)'),
-                legacy: expected('rgb(34, 34, 34)', 'rgb(34, 34, 34)', 'rgb(34, 34, 34)', 'rgb(34, 34, 34)')
+                floating: expected('rgb(68, 68, 68)', 'rgb(68, 68, 68)', 'rgb(34, 34, 34)'),
+                explicitHeader: expected('rgb(68, 68, 68)', 'rgb(119, 119, 119)', 'rgb(119, 119, 119)'),
+                explicitTitle: expected('rgb(153, 153, 153)', 'rgb(85, 85, 85)', 'rgb(34, 34, 34)'),
+                docked: expected('rgb(34, 34, 34)', 'rgb(34, 34, 34)', 'rgb(34, 34, 34)'),
+                unset: expected('rgb(34, 34, 34)', 'rgb(34, 34, 34)', 'rgb(34, 34, 34)'),
+                legacy: expected('rgb(34, 34, 34)', 'rgb(34, 34, 34)', 'rgb(34, 34, 34)')
             }
         );
     });

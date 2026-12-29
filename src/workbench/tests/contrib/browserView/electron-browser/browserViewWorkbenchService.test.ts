@@ -461,16 +461,15 @@ suite('BrowserViewWorkbenchService', () => {
     }
 
     for (const modalMode of ['some', 'off', 'all']) {
-        test(`automatically opens agent pages in their chat widget's window with modal editors ${modalMode}`, async () => {
+        test(`agent pages follow normal browser placement with modal editors ${modalMode}`, async () => {
             const focusedGroup = upcastPartial<IEditorGroup>({ id: 1, editors: [] });
-            const owningGroup = upcastPartial<IEditorGroup>({ id: 2, editors: [] });
             const mainGroup = upcastPartial<IEditorGroup>({ id: 3, editors: [] });
             const { service, events, configurationService, instantiationService } = createService(
                 undefined,
                 upcastPartial<IEditorGroupsService>({
                     activeGroup: focusedGroup,
-                    mainPart: upcastPartial<IEditorPart>({ activeGroup: mainGroup }),
-                    getPart: () => upcastPartial<IEditorPart>({ activeGroup: owningGroup })
+                    getGroups: () => [focusedGroup, mainGroup],
+                    mainPart: upcastPartial<IEditorPart>({ activeGroup: mainGroup })
                 })
             );
             await configurationService.setUserConfiguration(USE_MODAL_EDITOR_SETTING, modalMode);
@@ -494,7 +493,7 @@ suite('BrowserViewWorkbenchService', () => {
                     {}
                 )
             );
-            assert.strictEqual(await opened.p, modalMode === 'all' ? mainGroup : owningGroup);
+            assert.strictEqual(await opened.p, modalMode === 'all' ? mainGroup : focusedGroup);
         });
     }
 

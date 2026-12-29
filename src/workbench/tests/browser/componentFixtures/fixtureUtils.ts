@@ -26,10 +26,7 @@ import { isFunction } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { z } from 'zod';
 import '../../../src/browser/media/style.css';
-// Import auxiliaryBarPart.css here (before any contrib/chat CSS) so the cascade
-// matches the product: chat.css loads later and overrides the auxiliarybar
-// rules where applicable. Fixtures that wrap content in `.part.auxiliarybar`
-// rely on these rules to recolor inline editors with `--vscode-sideBar-background`.
+// Fixtures inside `.part.auxiliarybar` rely on these rules for inline editor backgrounds.
 import '../../../src/browser/parts/auxiliarybar/media/auxiliaryBarPart.css';
 
 // Test service implementations

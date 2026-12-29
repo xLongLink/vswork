@@ -1867,7 +1867,7 @@ suite('McpWorkbenchService', () => {
                 },
                 {
                     sameModel: true,
-                    editorModels: source === 'uri' ? [true] : [],
+                    editorModels: [true],
                     state: McpServerInstallState.Installed,
                     config: local.config,
                     inventory: [{ id: local.id, isOriginal: true }]

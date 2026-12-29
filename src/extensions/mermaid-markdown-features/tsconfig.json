@@ -9,11 +9,6 @@
 	},
 	"include": [
 		"src/**/*",
-		"../../workbench/src/api/vscode-dts/vscode.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.chatOutputRenderer.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.chatParticipantAdditions.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.languageModelThinkingPart.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.chatParticipantPrivate.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.languageModelProxy.d.ts"
+		"../../workbench/src/api/vscode-dts/vscode.d.ts"
 	]
 }
