@@ -84,6 +84,18 @@ test('switching folders preserves live workbenches and closing releases only the
         }
         const active = () => app.evaluate(({ webContents }) => webContents.getFocusedWebContents()?.getTitle());
         await projectLauncher(second).click();
+        await expect(second.getByRole('main', { name: 'Projects' })).toBeVisible();
+        await expect(second.locator('.part.editor')).toBeHidden();
+        await expect(second.locator('.part.sidebar')).toBeHidden();
+        await expect(second.locator('.part.panel')).toBeHidden();
+        await expect(second.locator('.part.statusbar')).toBeHidden();
+        await expect(projectLauncher(second)).toBeVisible();
+        await second.keyboard.press('Escape');
+        await expect(second.locator('.part.editor')).toBeVisible();
+        if (process.platform === 'linux') {
+            await expect(second.locator('.terminal-wrapper .xterm').first()).toBeVisible();
+        }
+        await projectLauncher(second).click();
         await second.locator('.project-tile.running:not(.active)').click();
         await expect.poll(active).toMatch(/alpha/);
         await expect(main.locator('.view-lines')).toContainText('unsaved text');

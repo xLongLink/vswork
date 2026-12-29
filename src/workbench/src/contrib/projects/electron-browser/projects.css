@@ -1,27 +1,32 @@
-.monaco-workbench .project-switcher {
-	width: min(312px, 90vw);
-	max-height: 75vh;
-	padding: 0;
-	color: var(--vscode-quickInput-foreground);
-	background: var(--vscode-quickInput-background);
-	border: 1px solid var(--vscode-widget-border, transparent);
-	border-radius: 12px;
-	box-shadow: 0 8px 32px var(--vscode-widget-shadow);
+.monaco-workbench:has(> .project-switcher) > .monaco-grid-view :is(.part:not(.titlebar, .banner), .monaco-sash) {
+	visibility: hidden;
+	interactivity: inert;
 }
 
-.project-switcher::backdrop {
-	background: rgb(0 0 0 / 25%);
+.monaco-workbench > .project-switcher {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	box-sizing: border-box;
+	overflow: auto;
+	padding: clamp(16px, 5vw, 64px);
+	color: var(--vscode-foreground);
+	background: var(--vscode-editor-background);
 }
 
 .project-switcher .project-grid {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 16px 4px;
-	padding: 18px 12px;
+	grid-template-columns: repeat(auto-fit, min(100%, 124px));
+	width: min(100%, 840px);
+	margin: auto;
+	gap: 32px 16px;
+	justify-content: center;
 }
 
 .project-switcher .project-item {
 	position: relative;
+	width: min(100%, 128px);
+	justify-self: center;
 }
 
 .project-switcher button {
@@ -37,7 +42,7 @@
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	gap: 5px;
+	gap: 8px;
 	width: 100%;
 }
 
@@ -45,12 +50,12 @@
 	display: grid;
 	place-items: center;
 	box-sizing: border-box;
-	width: 56px;
-	height: 56px;
-	font-size: 23px;
+	width: 76px;
+	height: 76px;
+	font-size: 30px;
 	color: var(--project-color, inherit);
 	border: 1px solid var(--vscode-contrastBorder, color-mix(in srgb, var(--vscode-foreground) 25%, transparent));
-	border-radius: 11px;
+	border-radius: 15px;
 }
 
 .project-switcher .running .project-icon {
@@ -80,7 +85,7 @@
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	font-size: 12px;
+	font-size: 13px;
 }
 
 .project-switcher .project-host {
@@ -91,7 +96,7 @@
 .project-switcher .project-close {
 	position: absolute;
 	top: -5px;
-	right: 4px;
+	left: calc(50% + 23px);
 	background: var(--vscode-button-background);
 	color: var(--vscode-button-foreground);
 	border-radius: 50%;
@@ -101,8 +106,8 @@
 
 .project-switcher .project-dirty {
 	position: absolute;
-	top: 44px;
-	left: calc(50% + 15px);
+	top: 61px;
+	left: calc(50% + 22px);
 	width: 7px;
 	height: 7px;
 	background: var(--vscode-editorWarning-foreground);

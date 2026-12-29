@@ -25,6 +25,8 @@ import { IWorkbenchLayoutService } from '../../../services/layout/browser/layout
 
 registerAction2(
     class extends Action2 {
+        private leaveProjects: (() => void) | undefined;
+
         constructor() {
             super({
                 id: 'workbench.action.showProjects',
@@ -37,15 +39,23 @@ registerAction2(
         }
 
         override async run(accessor: ServicesAccessor): Promise<void> {
+            if (this.leaveProjects) {
+                this.leaveProjects();
+                return;
+            }
             const native = accessor.get(INativeHostService);
             const workspaces = accessor.get(IWorkspacesService);
             const dialogs = accessor.get(IFileDialogService);
             const input = accessor.get(IQuickInputService);
-            const container = accessor.get(IWorkbenchLayoutService).mainContainer;
+            const layout = accessor.get(IWorkbenchLayoutService);
+            const container = layout.mainContainer;
             const [windows, recent] = await Promise.all([
                 native.getWindows({ includeAuxiliaryWindows: false, currentWindowProjects: true }),
                 workspaces.getRecentlyOpened()
             ]);
+            if (this.leaveProjects) {
+                return;
+            }
             const empty = windows.some(
                 (window) => window.id === native.windowId && isEmptyWorkspaceIdentifier(window.workspace)
             );
@@ -66,15 +76,23 @@ registerAction2(
                 }
             }
 
-            const dialog = append(container, $('dialog.project-switcher')) as HTMLDialogElement;
-            dialog.setAttribute('aria-label', localize('projectsLabel', 'Projects'));
-            dialog.onclose = () => dialog.remove();
-            dialog.onclick = (event) => {
-                if (event.target === dialog) {
-                    dialog.close();
-                }
+            const previousFocus = getActiveDocument().activeElement;
+            const view = append(container, $('main.project-switcher'));
+            view.setAttribute('aria-label', localize('projectsLabel', 'Projects'));
+            const position = () => {
+                view.style.top = `${layout.mainContainerOffset.top}px`;
             };
-            const grid = append(dialog, $('.project-grid'));
+            position();
+            const resize = layout.onDidLayoutMainContainer(position);
+            const leave = (this.leaveProjects = () => {
+                this.leaveProjects = undefined;
+                resize.dispose();
+                view.remove();
+                if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+                    previousFocus.focus();
+                }
+            });
+            const grid = append(view, $('.project-grid'));
             const open = (folderUri: URI, remoteAuthority?: string) =>
                 native.openWindow([{ folderUri }], {
                     openAsProject: !empty,
@@ -93,7 +111,7 @@ registerAction2(
                 }
                 append(button, $('.project-name')).textContent = name;
                 button.onclick = () => {
-                    dialog.close();
+                    leave();
                     action().catch(onUnexpectedError);
                 };
                 return button;
@@ -135,7 +153,7 @@ registerAction2(
                         : localize('close', 'Close {0}', name);
                 close.setAttribute('aria-label', close.title);
                 close.onclick = () => {
-                    dialog.close();
+                    leave();
                     (id === undefined ? workspaces.removeRecentlyOpened([uri]) : native.closeProject(id)).catch(
                         onUnexpectedError
                     );
@@ -197,14 +215,21 @@ registerAction2(
                 },
                 'remote'
             );
-            dialog.showModal();
-            const selected = grid.querySelector<HTMLElement>('.active');
+            const selected =
+                grid.querySelector<HTMLElement>('.active') ?? grid.querySelector<HTMLElement>('.project-tile');
             selected?.focus();
-            dialog.onkeydown = (event) => {
+            view.onkeydown = (event) => {
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    leave();
+                    return;
+                }
                 if (event.key.startsWith('Arrow')) {
                     const tiles = Array.from(grid.querySelectorAll<HTMLElement>('.project-tile'));
                     const current = tiles.indexOf(getActiveDocument().activeElement as HTMLElement);
-                    const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 }[event.key];
+                    const columns = getComputedStyle(grid).gridTemplateColumns.split(' ').length;
+                    const offset = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }[event.key];
                     if (offset && current >= 0) {
                         event.preventDefault();
                         tiles[current + offset]?.focus();

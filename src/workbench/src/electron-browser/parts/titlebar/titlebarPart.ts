@@ -227,7 +227,6 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
                 pending = this._register(new RunOnceScheduler(showProjects, 350));
                 this.appIcon.title = localize('showProjects', 'Show Projects');
                 this.appIcon.setAttribute('aria-label', this.appIcon.title);
-                this.appIcon.setAttribute('aria-haspopup', 'dialog');
                 this.appIcon.setAttribute('role', 'button');
                 this.appIcon.tabIndex = 0;
                 this.appIcon.style.cursor = 'pointer';
