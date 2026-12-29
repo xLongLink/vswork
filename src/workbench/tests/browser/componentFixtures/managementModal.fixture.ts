@@ -252,11 +252,11 @@ type FixtureState =
   | "form"
   | "long";
 
-async function render(
+function render(
   ctx: ComponentFixtureContext,
   state: FixtureState,
   width = 1100,
-): Promise<void> {
+): void {
   ctx.container.style.width = `${width}px`;
   ctx.container.style.height = "560px";
   const instantiationService = createEditorServices(ctx.disposableStore, {

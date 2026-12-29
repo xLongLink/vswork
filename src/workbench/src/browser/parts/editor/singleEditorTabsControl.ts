@@ -60,7 +60,7 @@ interface IRenderedEditorLabel {
 export class SingleEditorTabsControl extends EditorTabsControl {
   private titleContainer: HTMLElement | undefined;
   private editorLabel: IResourceLabel | undefined;
-  private activeLabel: IRenderedEditorLabel = Object.create(null);
+  private activeLabel: Partial<IRenderedEditorLabel> = {};
 
   private breadcrumbsControlFactory: BreadcrumbsControlFactory | undefined;
   private get breadcrumbsControl() {

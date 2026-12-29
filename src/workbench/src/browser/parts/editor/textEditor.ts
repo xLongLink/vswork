@@ -188,7 +188,7 @@ export abstract class AbstractTextEditor<T extends IEditorViewState>
       configuration.editor,
     )
       ? deepClone(configuration.editor)
-      : Object.create(null);
+      : {};
     Object.assign(
       editorConfiguration,
       this.getConfigurationOverrides(configuration),

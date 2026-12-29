@@ -292,7 +292,7 @@ export abstract class AbstractPaneCompositePart
     this._register(
       this.onDidPaneCompositeOpen((composite) => this.onDidOpen(composite)),
     );
-    this._register(this.onDidPaneCompositeClose(this.onDidClose, this));
+    this._register(this.onDidPaneCompositeClose(this.onDidClose.bind(this)));
 
     this._register(
       this.registry.onDidDeregister(

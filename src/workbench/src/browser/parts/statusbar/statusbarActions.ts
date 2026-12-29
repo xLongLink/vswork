@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { IStatusbarService } from "../../../services/statusbar/browser/statusbar.js";
 import { Action } from "@vswork/core/common/actions.js";
@@ -39,12 +40,14 @@ export class ToggleStatusbarEntryVisibilityAction extends Action {
     this.checked = !model.isHidden(id);
   }
 
-  override async run(): Promise<void> {
-    if (this.model.isHidden(this.id)) {
-      this.model.show(this.id);
-    } else {
-      this.model.hide(this.id);
-    }
+  override run(): Promise<void> {
+    return asPromise(() => {
+      if (this.model.isHidden(this.id)) {
+        this.model.show(this.id);
+      } else {
+        this.model.hide(this.id);
+      }
+    });
   }
 }
 
@@ -57,8 +60,10 @@ export class HideStatusbarEntryAction extends Action {
     super(id, localize("hide", "Hide '{0}'", name), undefined, true);
   }
 
-  override async run(): Promise<void> {
-    this.model.hide(this.id);
+  override run(): Promise<void> {
+    return asPromise(() => {
+      this.model.hide(this.id);
+    });
   }
 }
 
@@ -155,9 +160,11 @@ class FocusStatusBarAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const layoutService = accessor.get(IWorkbenchLayoutService);
-    layoutService.focusPart(Parts.STATUSBAR_PART, getActiveWindow());
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const layoutService = accessor.get(IWorkbenchLayoutService);
+      layoutService.focusPart(Parts.STATUSBAR_PART, getActiveWindow());
+    });
   }
 }
 

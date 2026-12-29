@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/panelpart.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
@@ -119,12 +120,14 @@ export class TogglePanelAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    const layoutService = accessor.get(IWorkbenchLayoutService);
-    layoutService.setPartHidden(
-      layoutService.isVisible(Parts.PANEL_PART),
-      Parts.PANEL_PART,
-    );
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const layoutService = accessor.get(IWorkbenchLayoutService);
+      layoutService.setPartHidden(
+        layoutService.isVisible(Parts.PANEL_PART),
+        Parts.PANEL_PART,
+      );
+    });
   }
 }
 
@@ -173,20 +176,22 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<void> {
-      const layoutService = accessor.get(IWorkbenchLayoutService);
-      const paneCompositeService = accessor.get(IPaneCompositePartService);
+    override run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const layoutService = accessor.get(IWorkbenchLayoutService);
+        const paneCompositeService = accessor.get(IPaneCompositePartService);
 
-      // Show panel
-      if (!layoutService.isVisible(Parts.PANEL_PART)) {
-        layoutService.setPartHidden(false, Parts.PANEL_PART);
-      }
+        // Show panel
+        if (!layoutService.isVisible(Parts.PANEL_PART)) {
+          layoutService.setPartHidden(false, Parts.PANEL_PART);
+        }
 
-      // Focus into active panel
-      const panel = paneCompositeService.getActivePaneComposite(
-        ViewContainerLocation.Panel,
-      );
-      panel?.focus();
+        // Focus into active panel
+        const panel = paneCompositeService.getActivePaneComposite(
+          ViewContainerLocation.Panel,
+        );
+        panel?.focus();
+      });
     }
   },
 );

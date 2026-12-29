@@ -139,7 +139,10 @@ async function renderSubagent(
           ) {
             return asPromise(() => {
               container.dataset.openedChat = resource.toString();
-              container.dataset.openedGroup = String(group);
+              container.dataset.openedGroup =
+                typeof group === "object"
+                  ? Object.prototype.toString.call(group)
+                  : String(group);
               return undefined;
             });
           }

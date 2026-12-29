@@ -679,7 +679,7 @@ export function fillActiveEditorViewState(
     return options;
   }
 
-  return presetOptions || Object.create(null);
+  return presetOptions || {};
 }
 
 export function prepareMoveCopyEditors(

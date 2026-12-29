@@ -173,7 +173,7 @@ export class DynamicEditorConfigurations
       .map((e) => e.id);
 
     // Build config from registered editors
-    const autoLockGroupConfiguration: IJSONSchemaMap = Object.create(null);
+    const autoLockGroupConfiguration = Object.create(null) as IJSONSchemaMap;
     for (const editor of lockableEditors) {
       autoLockGroupConfiguration[editor.id] = {
         type: "boolean",
@@ -185,7 +185,10 @@ export class DynamicEditorConfigurations
     }
 
     // Build default config too
-    const defaultAutoLockGroupConfiguration = Object.create(null);
+    const defaultAutoLockGroupConfiguration = Object.create(null) as Record<
+      string,
+      boolean
+    >;
     for (const editor of lockableEditors) {
       defaultAutoLockGroupConfiguration[editor.id] =
         DynamicEditorConfigurations.AUTO_LOCK_DEFAULT_ENABLED.has(editor.id);

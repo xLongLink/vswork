@@ -28,7 +28,7 @@ import {
   PaneView,
 } from "@vswork/core/browser/ui/splitview/paneview.js";
 import { IAction } from "@vswork/core/common/actions.js";
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { asPromise, RunOnceScheduler } from "@vswork/core/common/async.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import {
@@ -1777,34 +1777,36 @@ class MoveViewPosition extends Action2 {
     super(desc);
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const viewDescriptorService = accessor.get(IViewDescriptorService);
-    const contextKeyService = accessor.get(IContextKeyService);
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const viewDescriptorService = accessor.get(IViewDescriptorService);
+      const contextKeyService = accessor.get(IContextKeyService);
 
-    const viewId = FocusedViewContext.getValue(contextKeyService);
-    if (viewId === undefined) {
-      return;
-    }
+      const viewId = FocusedViewContext.getValue(contextKeyService);
+      if (viewId === undefined) {
+        return;
+      }
 
-    const viewContainer =
-      viewDescriptorService.getViewContainerByViewId(viewId)!;
-    const model = viewDescriptorService.getViewContainerModel(viewContainer);
+      const viewContainer =
+        viewDescriptorService.getViewContainerByViewId(viewId)!;
+      const model = viewDescriptorService.getViewContainerModel(viewContainer);
 
-    const viewDescriptor = model.visibleViewDescriptors.find(
-      (vd) => vd.id === viewId,
-    )!;
-    const currentIndex = model.visibleViewDescriptors.indexOf(viewDescriptor);
-    if (
-      currentIndex + this.offset < 0 ||
-      currentIndex + this.offset >= model.visibleViewDescriptors.length
-    ) {
-      return;
-    }
+      const viewDescriptor = model.visibleViewDescriptors.find(
+        (vd) => vd.id === viewId,
+      )!;
+      const currentIndex = model.visibleViewDescriptors.indexOf(viewDescriptor);
+      if (
+        currentIndex + this.offset < 0 ||
+        currentIndex + this.offset >= model.visibleViewDescriptors.length
+      ) {
+        return;
+      }
 
-    const newPosition =
-      model.visibleViewDescriptors[currentIndex + this.offset];
+      const newPosition =
+        model.visibleViewDescriptors[currentIndex + this.offset];
 
-    model.move(viewDescriptor.id, newPosition.id);
+      model.move(viewDescriptor.id, newPosition.id);
+    });
   }
 }
 
@@ -1904,7 +1906,7 @@ registerAction2(
         !Array.isArray(options?.viewIds) ||
         typeof options?.destinationId !== "string"
       ) {
-        return Promise.reject("Invalid arguments");
+        return Promise.reject(new Error("Invalid arguments"));
       }
 
       const viewDescriptorService = accessor.get(IViewDescriptorService);

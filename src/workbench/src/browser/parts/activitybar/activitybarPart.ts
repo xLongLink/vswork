@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/activitybarpart.css";
 import "./media/activityaction.css";
@@ -1282,9 +1283,11 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const layoutService = accessor.get(IWorkbenchLayoutService);
-      layoutService.focusPart(Parts.ACTIVITYBAR_PART);
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const layoutService = accessor.get(IWorkbenchLayoutService);
+        layoutService.focusPart(Parts.ACTIVITYBAR_PART);
+      });
     }
   },
 );
@@ -1296,7 +1299,7 @@ registerThemingParticipant((theme, collector) => {
   if (activityBarActiveBorderColor) {
     collector.addRule(`
 			.monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item.checked .active-item-indicator:before {
-				border-left-color: ${activityBarActiveBorderColor};
+				border-left-color: ${String(activityBarActiveBorderColor)};
 			}
 		`);
   }
@@ -1312,7 +1315,7 @@ registerThemingParticipant((theme, collector) => {
 
 			.monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item.checked:focus .active-item-indicator:before {
 				visibility: visible;
-				border-left-color: ${activityBarActiveFocusBorderColor};
+				border-left-color: ${String(activityBarActiveFocusBorderColor)};
 			}
 		`);
   }
@@ -1324,7 +1327,7 @@ registerThemingParticipant((theme, collector) => {
     collector.addRule(`
 			.monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item.checked .active-item-indicator {
 				z-index: 0;
-				background-color: ${activityBarActiveBackgroundColor};
+				background-color: ${String(activityBarActiveBackgroundColor)};
 			}
 		`);
   }
@@ -1341,15 +1344,15 @@ registerThemingParticipant((theme, collector) => {
 			.monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item.active:hover .action-label::before,
 			.monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item.checked .action-label::before,
 			.monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item.checked:hover .action-label::before {
-				outline: 1px solid ${outline};
+				outline: 1px solid ${String(outline)};
 			}
 
 			.monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item:hover .action-label::before {
-				outline: 1px dashed ${outline};
+				outline: 1px dashed ${String(outline)};
 			}
 
 			.monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item:focus .active-item-indicator:before {
-				border-left-color: ${outline};
+				border-left-color: ${String(outline)};
 			}
 		`);
   }
@@ -1360,7 +1363,7 @@ registerThemingParticipant((theme, collector) => {
     if (focusBorderColor) {
       collector.addRule(`
 				.monaco-workbench .activitybar > .content :not(.monaco-menu) > .monaco-action-bar .action-item:focus .active-item-indicator::before {
-						border-left-color: ${focusBorderColor};
+						border-left-color: ${String(focusBorderColor)};
 					}
 				`);
     }

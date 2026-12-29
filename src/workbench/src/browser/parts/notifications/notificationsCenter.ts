@@ -381,7 +381,6 @@ export class NotificationsCenter
       ),
     );
 
-    const that = this;
     const notificationsToolBar = this._register(
       new ActionBar(toolbarContainer, {
         ariaLabel: localize(
@@ -424,12 +423,12 @@ export class NotificationsCenter
                 DropdownMenuActionViewItem,
                 action,
                 {
-                  getActions() {
+                  getActions: () => {
                     const actions = [
                       toAction({
                         id: ToggleDoNotDisturbAction.ID,
                         label:
-                          that.notificationService.getFilter() ===
+                          this.notificationService.getFilter() ===
                           NotificationsFilter.OFF
                             ? localize(
                                 "turnOnNotifications",
@@ -440,8 +439,8 @@ export class NotificationsCenter
                                 "Disable Do Not Disturb Mode",
                               ),
                         run: () =>
-                          that.notificationService.setFilter(
-                            that.notificationService.getFilter() ===
+                          this.notificationService.setFilter(
+                            this.notificationService.getFilter() ===
                               NotificationsFilter.OFF
                               ? NotificationsFilter.ERROR
                               : NotificationsFilter.OFF,
@@ -449,7 +448,7 @@ export class NotificationsCenter
                       }),
                     ];
 
-                    const sortedFilters = that.notificationService
+                    const sortedFilters = this.notificationService
                       .getFilters()
                       .sort((a, b) => a.label.localeCompare(b.label));
                     for (const source of sortedFilters.slice(
@@ -466,7 +465,7 @@ export class NotificationsCenter
                           label: source.label,
                           checked: source.filter !== NotificationsFilter.ERROR,
                           run: () =>
-                            that.notificationService.setFilter({
+                            this.notificationService.setFilter({
                               ...source,
                               filter:
                                 source.filter === NotificationsFilter.ERROR
@@ -483,8 +482,8 @@ export class NotificationsCenter
                     ) {
                       actions.push(new Separator());
                       actions.push(
-                        that._register(
-                          that.instantiationService.createInstance(
+                        this._register(
+                          this.instantiationService.createInstance(
                             ToggleDoNotDisturbBySourceAction,
                             ToggleDoNotDisturbBySourceAction.ID,
                             localize("moreSources", "More…"),

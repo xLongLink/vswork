@@ -50,13 +50,13 @@ interface IEditorQuickPickItem
 
 export abstract class BaseEditorQuickAccessProvider extends PickerQuickAccessProvider<IEditorQuickPickItem> {
   private readonly pickState = new (class {
-    scorerCache: FuzzyScorerCache = Object.create(null);
+    scorerCache = Object.create(null) as FuzzyScorerCache;
     isQuickNavigating: boolean | undefined = undefined;
 
     reset(isQuickNavigating: boolean): void {
       // Caches
       if (!isQuickNavigating) {
-        this.scorerCache = Object.create(null);
+        this.scorerCache = Object.create(null) as FuzzyScorerCache;
       }
 
       // Other

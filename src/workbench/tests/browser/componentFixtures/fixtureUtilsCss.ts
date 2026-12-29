@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { mock } from "@vswork/core/tests/common/mock.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import { IEnvironmentService } from "@vswork/platform/environment/common/environment.js";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
@@ -28,7 +29,7 @@ registerTerminalAnsiColors();
 const themingRegistry = Registry.as<IThemingRegistry>(
   ThemingExtensions.ThemingContribution,
 );
-const mockEnvironmentService: IEnvironmentService = Object.create(null);
+const mockEnvironmentService = new (mock<IEnvironmentService>())();
 
 let overlaySheet: CSSStyleSheet | undefined;
 let baseStylesInstalledPromise: Promise<void> | undefined;

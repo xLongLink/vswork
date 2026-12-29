@@ -179,17 +179,13 @@ export class EditorParts
       this.contextKeyService,
     );
 
-    this.editorWorkingSets = (() => {
-      const workingSetsRaw = this.storageService.get(
-        EditorParts.EDITOR_WORKING_SETS_STORAGE_KEY,
-        StorageScope.WORKSPACE,
-      );
-      if (workingSetsRaw) {
-        return JSON.parse(workingSetsRaw);
-      }
-
-      return [];
-    })();
+    const workingSetsRaw = this.storageService.get(
+      EditorParts.EDITOR_WORKING_SETS_STORAGE_KEY,
+      StorageScope.WORKSPACE,
+    );
+    this.editorWorkingSets = workingSetsRaw
+      ? (JSON.parse(workingSetsRaw) as IEditorWorkingSetState[])
+      : [];
 
     const modalState =
       this.profileMemento[EditorParts.MODAL_EDITOR_STATE_STORAGE_KEY];
@@ -1667,19 +1663,18 @@ export class EditorParts
       groupScopedContextKeys.keys.set(contextKey.key, scopedContextKey);
     }
 
-    const that = this;
     return {
       get(): T | undefined {
         return scopedContextKey.get() as T | undefined;
       },
-      set(value: T): void {
-        if (that.activeGroup === group) {
+      set: (value: T) => {
+        if (this.activeGroup === group) {
           globalContextKey.set(value);
         }
         scopedContextKey.set(value);
       },
-      reset(): void {
-        if (that.activeGroup === group) {
+      reset: () => {
+        if (this.activeGroup === group) {
           globalContextKey.reset();
         }
         scopedContextKey.reset();

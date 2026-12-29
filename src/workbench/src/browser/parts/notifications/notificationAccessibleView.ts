@@ -85,7 +85,9 @@ export class NotificationAccessibleView implements IAccessibleViewImplementation
           list.domFocus();
           try {
             list.setFocus([notificationIndex]);
-          } catch {}
+          } catch {
+            // The notification may have closed.
+          }
         }
       }
 

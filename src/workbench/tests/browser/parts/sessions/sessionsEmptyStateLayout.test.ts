@@ -178,10 +178,10 @@ suite("Sessions - Empty state layout", () => {
 
   test("observes only alignment targets and preceding toolbars while following header changes", () => {
     const observed: Element[] = [];
-    let observer: TestResizeObserver | undefined;
+    const observers: TestResizeObserver[] = [];
     class TestResizeObserver implements ResizeObserver {
       constructor(readonly callback: ResizeObserverCallback) {
-        observer = this;
+        observers.push(this);
       }
       observe(target: Element): void {
         observed.push(target);
@@ -219,6 +219,7 @@ suite("Sessions - Empty state layout", () => {
         TestResizeObserver,
       ),
     );
+    const observer = observers.at(-1);
     assert.ok(observer);
     const geometry = () => ({
       aligned:

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/editorgroupview.css";
 import {
   EditorGroupModel,
@@ -1108,7 +1108,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
     if (from instanceof EditorGroupView) {
       options = fillActiveEditorViewState(from); // if we copy from another group, ensure to copy its active editor viewstate
     } else {
-      options = Object.create(null);
+      options = {};
     }
 
     const activeEditor = this.model.activeEditor;
@@ -2737,7 +2737,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
             { editor, groupId: this.id },
           ]);
         } catch (e) {
-          this.logService.error(e);
+          this.logService.error(toError(e));
           handlerDidError = true;
         }
       }
@@ -2790,7 +2790,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
           return editor.isDirty(); // veto if still dirty
         } catch (error) {
-          this.logService.error(error);
+          this.logService.error(toError(error));
 
           // if that fails, since we are about to close the editor, we accept that
           // the editor cannot be reverted and instead do a soft revert that just
@@ -2811,7 +2811,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
       try {
         return editor.closeHandler.showConfirm(); // custom handling of confirmation on close
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(toError(error));
       }
     }
 
@@ -3066,7 +3066,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
       // Close replaced inactive editor unless they match
       if (!editor.matches(replacement)) {
-        let closed = false;
+        let closed: boolean;
         if (forceReplaceDirty) {
           this.doCloseEditor(editor, true, {
             context: EditorCloseContext.REPLACE,

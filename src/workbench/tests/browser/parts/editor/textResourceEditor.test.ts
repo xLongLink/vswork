@@ -63,12 +63,7 @@ suite("TextResourceEditor", () => {
         accessor.untitledTextEditorService.create(),
       ),
     );
-    await editor.setInput(
-      input,
-      undefined,
-      Object.create(null),
-      CancellationToken.None,
-    );
+    await editor.setInput(input, undefined, {}, CancellationToken.None);
 
     const control = editor.getControl() as ICodeEditor;
     control.trigger("keyboard", Handler.Paste, {

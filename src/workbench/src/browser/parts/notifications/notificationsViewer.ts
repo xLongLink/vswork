@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IListVirtualDelegate,
@@ -209,7 +210,9 @@ export class NotificationsListDelegate implements IListVirtualDelegate<INotifica
       return NotificationRenderer.TEMPLATE_ID;
     }
 
-    throw new Error("unknown element type: " + element);
+    throw new Error(
+      `unknown element type: ${Object.prototype.toString.call(element)}`,
+    );
   }
 }
 
@@ -331,32 +334,30 @@ export class NotificationRenderer implements IListRenderer<
   }
 
   renderTemplate(container: HTMLElement): INotificationTemplateData {
-    const data: INotificationTemplateData = Object.create(null);
-    data.toDispose = new DisposableStore();
+    const toDispose = new DisposableStore();
 
     // Container
-    data.container = $(".notification-list-item");
+    const item = $(".notification-list-item");
 
     // Main Row
-    data.mainRow = $(".notification-list-item-main-row");
+    const mainRow = $(".notification-list-item-main-row");
 
     // Icon
-    data.icon = $(".notification-list-item-icon.codicon");
+    const icon = $(".notification-list-item-icon.codicon");
 
     // Message
-    data.message = $(".notification-list-item-message");
+    const message = $(".notification-list-item-message");
 
     // Toolbar
-    const that = this;
     const toolbarContainer = $(".notification-list-item-toolbar-container");
-    data.toolbar = new ActionBar(toolbarContainer, {
+    const toolbar = new ActionBar(toolbarContainer, {
       ariaLabel: localize("notificationActions", "Notification Actions"),
       actionViewItemProvider: (action, options) => {
         if (action instanceof ConfigureNotificationAction) {
           return new DropdownMenuActionViewItem(
             action,
             {
-              getActions() {
+              getActions: () => {
                 const actions: IAction[] = [];
 
                 const source = {
@@ -365,7 +366,7 @@ export class NotificationRenderer implements IListRenderer<
                 };
                 if (isNotificationSource(source)) {
                   const isSourceFiltered =
-                    that.notificationService.getFilter(source) ===
+                    this.notificationService.getFilter(source) ===
                     NotificationsFilter.ERROR;
                   actions.push(
                     withNotificationActionTelemetry(
@@ -383,7 +384,7 @@ export class NotificationRenderer implements IListRenderer<
                               source.label,
                             ),
                         run: () =>
-                          that.notificationService.setFilter({
+                          this.notificationService.setFilter({
                             ...source,
                             filter: isSourceFiltered
                               ? NotificationsFilter.OFF
@@ -399,8 +400,9 @@ export class NotificationRenderer implements IListRenderer<
                   }
                 }
 
-                if (Array.isArray(action.notification.actions?.secondary)) {
-                  actions.push(...action.notification.actions.secondary);
+                const secondary = action.notification.actions?.secondary;
+                if (secondary) {
+                  actions.push(...secondary);
                 }
 
                 return actions;
@@ -419,36 +421,48 @@ export class NotificationRenderer implements IListRenderer<
       },
       actionRunner: this.actionRunner,
     });
-    data.toDispose.add(data.toolbar);
+    toDispose.add(toolbar);
 
     // Details Row
-    data.detailsRow = $(".notification-list-item-details-row");
+    const detailsRow = $(".notification-list-item-details-row");
 
     // Source
-    data.source = $(".notification-list-item-source");
+    const source = $(".notification-list-item-source");
 
     // Buttons Container
-    data.buttonsContainer = $(".notification-list-item-buttons-container");
+    const buttonsContainer = $(".notification-list-item-buttons-container");
 
-    container.appendChild(data.container);
+    container.appendChild(item);
 
     // the details row appears first in order for better keyboard access to notification buttons
-    data.container.appendChild(data.detailsRow);
-    data.detailsRow.appendChild(data.source);
-    data.detailsRow.appendChild(data.buttonsContainer);
+    item.appendChild(detailsRow);
+    detailsRow.appendChild(source);
+    detailsRow.appendChild(buttonsContainer);
 
     // main row
-    data.container.appendChild(data.mainRow);
-    data.mainRow.appendChild(data.icon);
-    data.mainRow.appendChild(data.message);
-    data.mainRow.appendChild(toolbarContainer);
+    item.appendChild(mainRow);
+    mainRow.appendChild(icon);
+    mainRow.appendChild(message);
+    mainRow.appendChild(toolbarContainer);
 
     // Progress: below the rows to span the entire width of the item
-    data.progress = new ProgressBar(container, defaultProgressBarStyles);
-    data.toDispose.add(data.progress);
+    const progress = new ProgressBar(container, defaultProgressBarStyles);
+    toDispose.add(progress);
 
     // Renderer
-    data.renderer = this.instantiationService.createInstance(
+    const data = {
+      container: item,
+      toDispose,
+      mainRow,
+      icon,
+      message,
+      toolbar,
+      detailsRow,
+      source,
+      buttonsContainer,
+      progress,
+    };
+    const renderer = this.instantiationService.createInstance(
       NotificationTemplateRenderer,
       data,
       this.actionRunner,
@@ -457,9 +471,9 @@ export class NotificationRenderer implements IListRenderer<
         : undefined,
       this.getPosition,
     );
-    data.toDispose.add(data.renderer);
+    toDispose.add(renderer);
 
-    return data;
+    return { ...data, renderer };
   }
 
   renderElement(
@@ -502,7 +516,7 @@ export class NotificationTemplateRenderer extends Disposable {
   private readonly inputDisposables = this._register(new DisposableStore());
 
   constructor(
-    private template: INotificationTemplateData,
+    private template: Omit<INotificationTemplateData, "renderer">,
     private actionRunner: IActionRunner,
     private readonly telemetrySurface: NotificationTelemetrySurface | undefined,
     private readonly getPosition: (() => NotificationsPosition) | undefined,
@@ -785,18 +799,20 @@ export class NotificationTemplateRenderer extends Disposable {
       ? notification.actions.primary
       : undefined;
     if (notification.expanded && isNonEmptyArray(primaryActions)) {
-      const that = this;
+      const { actionRunner: notificationActionRunner } = this;
 
       const actionRunner: IActionRunner = this.inputDisposables.add(
         new (class extends ActionRunner {
-          protected override async runAction(action: IAction): Promise<void> {
-            // Run action
-            that.actionRunner.run(action, notification);
+          protected override runAction(action: IAction): Promise<void> {
+            return asPromise(() => {
+              // Run action
+              notificationActionRunner.run(action, notification);
 
-            // Hide notification (unless explicitly prevented)
-            if (!(action instanceof ChoiceAction) || !action.keepOpen) {
-              notification.close();
-            }
+              // Hide notification (unless explicitly prevented)
+              if (!(action instanceof ChoiceAction) || !action.keepOpen) {
+                notification.close();
+              }
+            });
           }
         })(),
       );

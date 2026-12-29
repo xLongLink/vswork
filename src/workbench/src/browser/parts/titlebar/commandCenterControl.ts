@@ -203,7 +203,14 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
               return createActionViewItem(this._instaService, action, options);
             }
 
-            const that = this;
+            const {
+              _hoverService,
+              _hoverDelegate,
+              _windowTitle,
+              _editorGroupService,
+              _instaService,
+            } = this;
+            const getTooltip = () => this.getTooltip();
 
             return this._instaService.createInstance(
               class CommandCenterQuickPickItem extends BaseActionViewItem {
@@ -231,8 +238,8 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
                   reset(container, searchIcon, labelElement);
 
                   const hover = this._store.add(
-                    that._hoverService.setupManagedHover(
-                      that._hoverDelegate,
+                    _hoverService.setupManagedHover(
+                      _hoverDelegate,
                       container,
                       this.getTooltip(),
                     ),
@@ -240,7 +247,7 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 
                   // update label & tooltip when window title changes
                   this._store.add(
-                    that._windowTitle.onDidChange(() => {
+                    _windowTitle.onDidChange(() => {
                       Promise.resolve(hover.update(this.getTooltip())).catch(
                         onUnexpectedError,
                       );
@@ -250,7 +257,7 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 
                   // update label & tooltip when tabs visibility changes
                   this._store.add(
-                    that._editorGroupService.onDidChangeEditorPartOptions(
+                    _editorGroupService.onDidChangeEditorPartOptions(
                       ({ newPartOptions, oldPartOptions }) => {
                         if (
                           newPartOptions.showTabs !== oldPartOptions.showTabs
@@ -269,28 +276,28 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 
                 private _renderLabel(labelElement: HTMLElement): void {
                   this._label ??= this._store.add(
-                    that._instaService.createInstance(
+                    _instaService.createInstance(
                       CommandCenterLabel,
                       labelElement,
-                      that._hoverDelegate,
+                      _hoverDelegate,
                       () => this.getTooltip(),
                     ),
                   );
                   this._label.update(
                     this._getLabel(),
-                    that._windowTitle.folderLocationInfo,
-                    that._windowTitle.sessionWorkspaceTitle,
+                    _windowTitle.folderLocationInfo,
+                    _windowTitle.sessionWorkspaceTitle,
                   );
                 }
 
                 protected override getTooltip() {
-                  return that.getTooltip();
+                  return getTooltip();
                 }
 
                 private _getLabel(): string {
-                  return that._windowTitle.getCommandCenterLabel({
+                  return _windowTitle.getCommandCenterLabel({
                     showFileName:
-                      that._editorGroupService.partOptions.showTabs === "none",
+                      _editorGroupService.partOptions.showTabs === "none",
                   });
                 }
               },

@@ -781,7 +781,7 @@ class DropOverlay extends Themable {
         if (sourceGroup) {
           const copyEditor = this.isCopyOperation(event, firstDraggedEditor);
           const sourcePart = this.editorGroupService.getPart(sourceGroup);
-          let targetGroup: IEditorGroup | undefined = undefined;
+          let targetGroup: IEditorGroup | undefined;
 
           // Optimization: if we move the last editor of an editor group
           // and we are configured to close empty editor groups, we can

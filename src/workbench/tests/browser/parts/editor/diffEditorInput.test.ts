@@ -31,8 +31,8 @@ suite("Diff editor input", () => {
     override get typeId(): string {
       return "myEditorInput";
     }
-    override resolve(): any {
-      return null;
+    override resolve() {
+      return Promise.resolve(null);
     }
     override getDescription(): string | undefined {
       return this._description;

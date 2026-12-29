@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { deepClone } from "@vswork/core/common/objects.js";
@@ -250,7 +251,7 @@ export class TextDiffEditor
       // Start to measure input lifecycle
       this.inputLifecycleStopWatch = new StopWatch(false);
     } catch (error) {
-      await this.handleSetInputError(error, input, options);
+      await this.handleSetInputError(toError(error), input, options);
     }
   }
 

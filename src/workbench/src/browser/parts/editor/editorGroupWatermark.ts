@@ -282,10 +282,10 @@ export class EditorGroupWatermark extends Disposable {
   ) {
     super();
 
-    this.cachedWhen = this.storageService.getObject(
+    this.cachedWhen = this.storageService.getObject<Record<string, boolean>>(
       EditorGroupWatermark.CACHED_WHEN,
       StorageScope.PROFILE,
-      Object.create(null),
+      Object.create(null) as Record<string, boolean>,
     );
     this.workbenchState = this.contextService.getWorkbenchState();
 

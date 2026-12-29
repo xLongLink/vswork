@@ -5,6 +5,7 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
+  ICommand,
   ITunnel,
   ITunnelOptions,
   IWorkbench,
@@ -60,7 +61,8 @@ export function create(
 
   // Register commands if any
   if (Array.isArray(options.commands)) {
-    for (const command of options.commands) {
+    const commands: readonly ICommand[] = options.commands;
+    for (const command of commands) {
       CommandsRegistry.registerCommand(command.id, (accessor, ...args) => {
         // we currently only pass on the arguments but not the accessor
         // to the command to reduce our exposure of internal API.
@@ -108,67 +110,64 @@ function asMenuId(menu: Menu): MenuId {
   }
 }
 
-export namespace commands {
+export const commands = {
   /**
    * {@linkcode IWorkbench.commands IWorkbench.commands.executeCommand}
    */
-  export async function executeCommand(
-    command: string,
-    ...args: unknown[]
-  ): Promise<unknown> {
+  async executeCommand(command: string, ...args: unknown[]): Promise<unknown> {
     const workbench = await workbenchPromise.p;
 
     return workbench.commands.executeCommand(command, ...args);
-  }
-}
+  },
+};
 
-export namespace logger {
+export const logger = {
   /**
    * {@linkcode IWorkbench.logger IWorkbench.logger.log}
    */
-  export function log(level: LogLevel, message: string) {
+  log(level: LogLevel, message: string) {
     workbenchPromise.p
       .then((workbench) => workbench.logger.log(level, message))
       .catch(onUnexpectedError);
-  }
-}
+  },
+};
 
-export namespace env {
+export const env = {
   /**
    * {@linkcode IWorkbench.env IWorkbench.env.retrievePerformanceMarks}
    */
-  export async function retrievePerformanceMarks(): Promise<
+  async retrievePerformanceMarks(): Promise<
     [string, readonly PerformanceMark[]][]
   > {
     const workbench = await workbenchPromise.p;
 
     return workbench.env.retrievePerformanceMarks();
-  }
+  },
 
   /**
    * {@linkcode IWorkbench.env IWorkbench.env.getUriScheme}
    */
-  export async function getUriScheme(): Promise<string> {
+  async getUriScheme(): Promise<string> {
     const workbench = await workbenchPromise.p;
 
     return workbench.env.getUriScheme();
-  }
+  },
 
   /**
    * {@linkcode IWorkbench.env IWorkbench.env.openUri}
    */
-  export async function openUri(target: URI | UriComponents): Promise<boolean> {
+  async openUri(target: URI | UriComponents): Promise<boolean> {
     const workbench = await workbenchPromise.p;
 
     return workbench.env.openUri(URI.isUri(target) ? target : URI.from(target));
-  }
-}
+  },
+};
 
-export namespace window {
+export const window = {
   /**
    * {@linkcode IWorkbench.window IWorkbench.window.withProgress}
    */
-  export async function withProgress<R>(
+  async withProgress<R>(
     options:
       | IProgressOptions
       | IProgressDialogOptions
@@ -180,41 +179,37 @@ export namespace window {
     const workbench = await workbenchPromise.p;
 
     return workbench.window.withProgress(options, task);
-  }
+  },
 
-  export async function createTerminal(
-    options: IEmbedderTerminalOptions,
-  ): Promise<void> {
+  async createTerminal(options: IEmbedderTerminalOptions): Promise<void> {
     const workbench = await workbenchPromise.p;
     workbench.window.createTerminal(options)?.catch(onUnexpectedError);
-  }
+  },
 
-  export async function showInformationMessage<T extends string>(
+  async showInformationMessage<T extends string>(
     message: string,
     ...items: T[]
   ): Promise<T | undefined> {
     const workbench = await workbenchPromise.p;
     return await workbench.window.showInformationMessage(message, ...items);
-  }
-}
+  },
+};
 
-export namespace workspace {
+export const workspace = {
   /**
    * {@linkcode IWorkbench.workspace IWorkbench.workspace.didResolveRemoteAuthority}
    */
-  export async function didResolveRemoteAuthority() {
+  async didResolveRemoteAuthority() {
     const workbench = await workbenchPromise.p;
     await workbench.workspace.didResolveRemoteAuthority();
-  }
+  },
 
   /**
    * {@linkcode IWorkbench.workspace IWorkbench.workspace.openTunnel}
    */
-  export async function openTunnel(
-    tunnelOptions: ITunnelOptions,
-  ): Promise<ITunnel> {
+  async openTunnel(tunnelOptions: ITunnelOptions): Promise<ITunnel> {
     const workbench = await workbenchPromise.p;
 
     return workbench.workspace.openTunnel(tunnelOptions);
-  }
-}
+  },
+};

@@ -3,7 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { asPromise } from "@vswork/core/common/async.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CommandsRegistry } from "@vswork/platform/commands/common/commands.js";
 import { ContextKeyExpr } from "@vswork/platform/contextkey/common/contextkey.js";
 import {
@@ -124,7 +125,7 @@ export function getNotificationFromContext(
 
   const list = listService.lastFocusedList;
   if (list instanceof WorkbenchList) {
-    let element = list.getFocusedElements()[0];
+    let element: unknown = list.getFocusedElements()[0];
     if (!isNotificationViewItem(element)) {
       if (list.isDOMFocused()) {
         // the notification list might have received focus
@@ -519,19 +520,21 @@ export function registerNotificationCommands(
         picker.show();
 
         disposables.add(
-          picker.onDidAccept(async () => {
-            for (const item of picker.items) {
-              notificationService.setFilter({
-                id: item.id,
-                label: item.label,
-                filter: picker.selectedItems.includes(item)
-                  ? NotificationsFilter.OFF
-                  : NotificationsFilter.ERROR,
-              });
-            }
+          picker.onDidAccept(() =>
+            asPromise(() => {
+              for (const item of picker.items) {
+                notificationService.setFilter({
+                  id: item.id,
+                  label: item.label,
+                  filter: picker.selectedItems.includes(item)
+                    ? NotificationsFilter.OFF
+                    : NotificationsFilter.ERROR,
+                });
+              }
 
-            picker.hide();
-          }),
+              picker.hide();
+            }),
+          ),
         );
 
         disposables.add(picker.onDidHide(() => disposables.dispose()));
@@ -761,7 +764,7 @@ export class NotificationActionRunner extends ActionRunner {
     try {
       await super.runAction(action, context);
     } catch (error) {
-      this.notificationService.error(error);
+      this.notificationService.error(toError(error));
     }
   }
 }

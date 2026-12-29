@@ -39,13 +39,14 @@ import {
   IAction,
   Separator,
 } from "@vswork/core/common/actions.js";
-import { timeout } from "@vswork/core/common/async.js";
+import { asPromise, timeout } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
+  toError,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -67,7 +68,8 @@ import { Mimes } from "@vswork/core/common/mime.js";
 import { Schemas } from "@vswork/core/common/network.js";
 import { basename, dirname } from "@vswork/core/common/resources.js";
 import { isFalsyOrWhitespace } from "@vswork/core/common/strings.js";
-import { isString } from "@vswork/core/common/types.js";
+import { asArray } from "@vswork/core/common/arrays.js";
+import { isStringArray, isString } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import "./media/views.css";
@@ -545,7 +547,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
       }),
     );
     this._register(
-      this.viewDescriptorService.onDidChangeLocation(({ views, from, to }) => {
+      this.viewDescriptorService.onDidChangeLocation(({ views }) => {
         if (views.some((v) => v.id === this.id)) {
           this.tree?.updateOptions({
             overrideStyles: getLocationBasedViewColors(this.viewLocation)
@@ -587,7 +589,8 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
       if (this.visible) {
         this.activate();
       }
-      const self = this;
+      const { root, _onDidChangeCheckboxState } = this;
+      const manuallyManageCheckboxes = () => this.manuallyManageCheckboxes;
       this._dataProvider = new (class implements ITreeViewDataProvider {
         private _isEmpty: boolean = true;
         private _onDidChangeEmpty: Emitter<void> = new Emitter();
@@ -635,7 +638,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
             for (const child of children) {
               child.parent = node;
               if (
-                !self.manuallyManageCheckboxes &&
+                !manuallyManageCheckboxes() &&
                 node?.checkbox?.isChecked === true &&
                 child.checkbox?.isChecked === false
               ) {
@@ -660,7 +663,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
           ) {
             childrenGroups = nodes.map((node) => node.children);
           } else {
-            nodes = nodes ?? [self.root];
+            nodes = nodes ?? [root];
             const batchedChildren = await (nodes.length === 1 &&
             nodes[0] instanceof Root
               ? doGetChildrenOrBatch(dataProvider, undefined)
@@ -679,7 +682,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
           this.updateEmptyState(nodes, childrenGroups);
 
           if (checkboxesUpdated.length > 0) {
-            self._onDidChangeCheckboxState.fire(checkboxesUpdated);
+            _onDidChangeCheckboxState.fire(checkboxesUpdated);
           }
           return childrenGroups;
         }
@@ -859,19 +862,26 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
   }
 
   private registerActions() {
-    const that = this;
+    const {
+      id,
+      refreshContextKey,
+      collapseAllContextKey,
+      collapseAllToggleContextKey,
+    } = this;
+    const refresh = () => this.refresh();
+    const getTree = () => this.tree;
     this._register(
       registerAction2(
         class extends Action2 {
           constructor() {
             super({
-              id: `workbench.actions.treeView.${that.id}.refresh`,
+              id: `workbench.actions.treeView.${id}.refresh`,
               title: localize("refresh", "Refresh"),
               menu: {
                 id: MenuId.ViewTitle,
                 when: ContextKeyExpr.and(
-                  ContextKeyExpr.equals("view", that.id),
-                  that.refreshContextKey,
+                  ContextKeyExpr.equals("view", id),
+                  refreshContextKey,
                 ),
                 group: "navigation",
                 order: Number.MAX_SAFE_INTEGER - 1,
@@ -880,7 +890,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
             });
           }
           async run(): Promise<void> {
-            return that.refresh();
+            return refresh();
           }
         },
       ),
@@ -890,25 +900,26 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
         class extends Action2 {
           constructor() {
             super({
-              id: `workbench.actions.treeView.${that.id}.collapseAll`,
+              id: `workbench.actions.treeView.${id}.collapseAll`,
               title: localize("collapseAll", "Collapse All"),
               menu: {
                 id: MenuId.ViewTitle,
                 when: ContextKeyExpr.and(
-                  ContextKeyExpr.equals("view", that.id),
-                  that.collapseAllContextKey,
+                  ContextKeyExpr.equals("view", id),
+                  collapseAllContextKey,
                 ),
                 group: "navigation",
                 order: Number.MAX_SAFE_INTEGER,
               },
-              precondition: that.collapseAllToggleContextKey,
+              precondition: collapseAllToggleContextKey,
               icon: Codicon.collapseAll,
             });
           }
           async run(): Promise<void> {
-            if (that.tree) {
+            const tree = getTree();
+            if (tree) {
               return new CollapseAllAction<ITreeItem, ITreeItem, FuzzyScore>(
-                that.tree,
+                tree,
                 true,
               ).run();
             }
@@ -1195,9 +1206,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
           return;
         }
 
-        const element: ITreeItem = Array.isArray(e.node.element.element)
-          ? e.node.element.element[0]
-          : e.node.element.element;
+        const element = asArray<ITreeItem>(e.node.element.element)[0];
         if (e.node.collapsed) {
           this._onDidCollapseItem.fire(element);
         } else {
@@ -1245,7 +1254,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
           try {
             await this.commandService.executeCommand(command.id, ...args);
           } catch (err) {
-            this.notificationService.error(err);
+            this.notificationService.error(toError(err));
           }
         }
       }),
@@ -1567,10 +1576,12 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
     }
   }
 
-  async reveal(item: ITreeItem): Promise<void> {
-    if (this.tree) {
-      return this.tree.reveal(item);
-    }
+  reveal(item: ITreeItem): Promise<void> {
+    return asPromise(() => {
+      if (this.tree) {
+        return this.tree.reveal(item);
+      }
+    });
   }
 
   private refreshing: boolean = false;
@@ -1587,7 +1598,7 @@ abstract class AbstractTreeView extends Disposable implements ITreeView {
         // When multiple calls are made to refresh the tree in quick succession,
         // we can get a "Tree element not found" error. This is expected.
         // Ideally this is fixable, so log instead of ignoring so the error is preserved.
-        this.logService.error(e);
+        this.logService.error(toError(e));
       }
       const newSelection = tree.getSelection();
       if (
@@ -1745,7 +1756,10 @@ class TreeDataSource implements IAsyncDataSource<ITreeItem, ITreeItem> {
       const children = await batch.children;
       return children?.[index] ?? [];
     } catch (e) {
-      if ((<string>e.message).startsWith("Bad progress location:")) {
+      if (
+        e instanceof Error &&
+        e.message.startsWith("Bad progress location:")
+      ) {
         return [];
       }
       throw e;
@@ -2308,7 +2322,7 @@ class TreeRenderer
   }
 
   private updateCheckboxes(items: ITreeItem[]) {
-    let allItems: ITreeItem[] = [];
+    let allItems: ITreeItem[];
 
     if (!this.manuallyManageCheckboxes()) {
       allItems = setCascadingCheckboxUpdates(items);
@@ -3035,7 +3049,20 @@ export class CustomTreeViewDragAndDrop implements ITreeDragAndDrop<ITreeItem> {
         outDataTransfer.append(type, item);
         if (type === this.treeMimeType) {
           try {
-            treeSourceInfo = JSON.parse(await item.asString());
+            const source: unknown = JSON.parse(await item.asString());
+            if (
+              source &&
+              typeof source === "object" &&
+              "id" in source &&
+              typeof source.id === "string" &&
+              "itemHandles" in source &&
+              isStringArray(source.itemHandles)
+            ) {
+              treeSourceInfo = {
+                id: source.id,
+                itemHandles: source.itemHandles,
+              };
+            }
           } catch {
             // noop
           }

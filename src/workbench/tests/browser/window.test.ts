@@ -221,9 +221,9 @@ suite("Window", () => {
       const clearTimeoutCalls: number[] = [];
 
       function createWindow(id: number, slow?: boolean) {
-        const res = {
+        const res = Object.assign(new (mock<CodeWindow>())(), {
           setTimeout: function (
-            callback: Function,
+            callback: (id: number) => void,
             delay: number,
             ...args: unknown[]
           ): number {
@@ -240,7 +240,7 @@ suite("Window", () => {
 
             return mainWindow.clearTimeout(timeoutId);
           },
-        } as any;
+        });
 
         disposables.add(new TestWindow(res, dom));
 

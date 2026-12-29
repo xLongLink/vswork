@@ -386,7 +386,7 @@ suite("NotificationAccessibleView", () => {
       label: "Original Action",
       run: () => calls++,
     });
-    const originalRun = action.run;
+    const original = { ...action };
     const notification = setupNotification([
       {
         severity: Severity.Info,
@@ -406,7 +406,7 @@ suite("NotificationAccessibleView", () => {
     assert.deepStrictEqual(
       {
         calls,
-        originalRunPreserved: action.run === originalRun,
+        originalRunPreserved: action.run === original.run,
         originalClass: action.class,
         nextCalls: notification.getNextCalls(),
       },

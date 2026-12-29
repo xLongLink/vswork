@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { StandardKeyboardEvent } from "@vswork/core/browser/keyboardEvent.js";
 import {
@@ -216,7 +217,7 @@ class AppearanceMenuAction extends MenuContentAction {
       appearanceActionId,
       localize("appearance", "Appearance"),
       (container, delegate) => getSession().renderPanel(container, delegate),
-      async () => run(),
+      () => asPromise(() => run()),
       // A native menu cannot show the panel beside it; its item opens the panel, so it asks for more input
       localize("appearanceEllipsis", "Appearance..."),
     );

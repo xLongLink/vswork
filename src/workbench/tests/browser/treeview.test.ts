@@ -28,7 +28,7 @@ suite("TreeView", function () {
 
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-  setup(async () => {
+  setup(() => {
     largestBatchSize = 0;
     instantiationService = workbenchInstantiationService(
       undefined,

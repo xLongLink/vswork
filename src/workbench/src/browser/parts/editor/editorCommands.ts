@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IJSONSchema } from "@vswork/core/common/jsonSchema.js";
 import { KeyChord, KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -400,7 +401,7 @@ function registerEditorMoveCopyCommand(): void {
 
   function moveCopySelectedEditors(
     isMove: boolean,
-    args: SelectedEditorsMoveCopyArguments = Object.create(null),
+    args: SelectedEditorsMoveCopyArguments = {},
     accessor: ServicesAccessor,
   ): void {
     args.to = args.to || "right";
@@ -694,7 +695,7 @@ function registerOpenEditorAPICommands(): void {
     }
 
     return [
-      { ...context.editorOptions, ...(options ?? Object.create(null)) },
+      { ...context.editorOptions, ...options },
       context.sideBySide ? SIDE_GROUP : column,
     ];
   }
@@ -1690,9 +1691,8 @@ function registerFocusEditorGroupWihoutWrapCommands(): void {
   ];
 
   for (const command of commands) {
-    CommandsRegistry.registerCommand(
-      command.id,
-      async (accessor: ServicesAccessor) => {
+    CommandsRegistry.registerCommand(command.id, (accessor: ServicesAccessor) =>
+      asPromise(() => {
         const editorGroupsService = accessor.get(IEditorGroupsService);
 
         const group =
@@ -1702,7 +1702,7 @@ function registerFocusEditorGroupWihoutWrapCommands(): void {
             false,
           ) ?? editorGroupsService.activeGroup;
         group.focus();
-      },
+      }),
     );
   }
 }
@@ -2027,19 +2027,20 @@ function registerOtherEditorCommands(): void {
     weight: KeybindingWeight.WorkbenchContrib,
     when: undefined,
     primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.Enter),
-    handler: async (accessor, ...args: unknown[]) => {
-      const resolvedContext = resolveCommandsContext(
-        args,
-        accessor.get(IEditorService),
-        accessor.get(IEditorGroupsService),
-        accessor.get(IListService),
-      );
-      for (const { group, editors } of resolvedContext.groupedEditors) {
-        for (const editor of editors) {
-          group.pinEditor(editor);
+    handler: (accessor, ...args: unknown[]) =>
+      asPromise(() => {
+        const resolvedContext = resolveCommandsContext(
+          args,
+          accessor.get(IEditorService),
+          accessor.get(IEditorGroupsService),
+          accessor.get(IListService),
+        );
+        for (const { group, editors } of resolvedContext.groupedEditors) {
+          for (const editor of editors) {
+            group.pinEditor(editor);
+          }
         }
-      }
-    },
+      }),
   });
 
   CommandsRegistry.registerCommand({
@@ -2082,8 +2083,10 @@ function registerOtherEditorCommands(): void {
           f1: true,
         });
       }
-      async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-        setEditorGroupLock(accessor, undefined, ...args);
+      run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+        return asPromise(() => {
+          setEditorGroupLock(accessor, undefined, ...args);
+        });
       }
     },
   );
@@ -2099,8 +2102,10 @@ function registerOtherEditorCommands(): void {
           f1: true,
         });
       }
-      async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-        setEditorGroupLock(accessor, true, ...args);
+      run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+        return asPromise(() => {
+          setEditorGroupLock(accessor, true, ...args);
+        });
       }
     },
   );
@@ -2116,8 +2121,10 @@ function registerOtherEditorCommands(): void {
           f1: true,
         });
       }
-      async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-        setEditorGroupLock(accessor, false, ...args);
+      run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
+        return asPromise(() => {
+          setEditorGroupLock(accessor, false, ...args);
+        });
       }
     },
   );
@@ -2130,19 +2137,20 @@ function registerOtherEditorCommands(): void {
       KeyMod.CtrlCmd | KeyCode.KeyK,
       KeyMod.Shift | KeyCode.Enter,
     ),
-    handler: async (accessor, ...args: unknown[]) => {
-      const resolvedContext = resolveCommandsContext(
-        args,
-        accessor.get(IEditorService),
-        accessor.get(IEditorGroupsService),
-        accessor.get(IListService),
-      );
-      for (const { group, editors } of resolvedContext.groupedEditors) {
-        for (const editor of editors) {
-          group.stickEditor(editor);
+    handler: (accessor, ...args: unknown[]) =>
+      asPromise(() => {
+        const resolvedContext = resolveCommandsContext(
+          args,
+          accessor.get(IEditorService),
+          accessor.get(IEditorGroupsService),
+          accessor.get(IListService),
+        );
+        for (const { group, editors } of resolvedContext.groupedEditors) {
+          for (const editor of editors) {
+            group.stickEditor(editor);
+          }
         }
-      }
-    },
+      }),
   });
 
   KeybindingsRegistry.registerCommandAndKeybindingRule({
@@ -2153,19 +2161,20 @@ function registerOtherEditorCommands(): void {
       KeyMod.CtrlCmd | KeyCode.KeyK,
       KeyMod.Shift | KeyCode.Enter,
     ),
-    handler: async (accessor, ...args: unknown[]) => {
-      const resolvedContext = resolveCommandsContext(
-        args,
-        accessor.get(IEditorService),
-        accessor.get(IEditorGroupsService),
-        accessor.get(IListService),
-      );
-      for (const { group, editors } of resolvedContext.groupedEditors) {
-        for (const editor of editors) {
-          group.unstickEditor(editor);
+    handler: (accessor, ...args: unknown[]) =>
+      asPromise(() => {
+        const resolvedContext = resolveCommandsContext(
+          args,
+          accessor.get(IEditorService),
+          accessor.get(IEditorGroupsService),
+          accessor.get(IListService),
+        );
+        for (const { group, editors } of resolvedContext.groupedEditors) {
+          for (const editor of editors) {
+            group.unstickEditor(editor);
+          }
         }
-      }
-    },
+      }),
   });
 
   KeybindingsRegistry.registerCommandAndKeybindingRule({

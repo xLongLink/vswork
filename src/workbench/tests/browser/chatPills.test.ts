@@ -438,7 +438,7 @@ suite("ChatPills", () => {
         ) => {
           visible = true;
           items = shownItems as readonly IActionListItem<IChatPillEntry>[];
-          onHide = delegate.onHide;
+          onHide = delegate.onHide?.bind(delegate);
           const label = accessibility?.getAriaLabel?.(shownItems[1]);
           accessibleLabel = typeof label === "string" ? label : undefined;
         },
@@ -2605,7 +2605,7 @@ suite("ChatPills", () => {
             const ariaLabel = accessibilityProvider?.getAriaLabel?.(item);
             return typeof ariaLabel === "string" ? ariaLabel : null;
           });
-          onHide = delegate.onHide;
+          onHide = delegate.onHide?.bind(delegate);
           dropdownFocus.focus();
         }
         override updateItems<T>(

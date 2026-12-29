@@ -6,10 +6,9 @@
 import assert from "assert";
 import { Registry } from "@vswork/platform/registry/common/platform.js";
 import {
-  IQuickAccessRegistry,
   Extensions,
   IQuickAccessProvider,
-  QuickAccessRegistry,
+  IQuickAccessRegistry,
 } from "@vswork/platform/quickinput/common/quickAccess.js";
 import {
   IQuickPick,
@@ -50,6 +49,10 @@ import {
 } from "@vswork/platform/contextkey/common/contextkey.js";
 import { ContextKeyService } from "@vswork/platform/contextkey/browser/contextKeyService.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
+
+interface TestQuickAccessRegistry extends IQuickAccessRegistry {
+  clear(): () => void;
+}
 
 suite("QuickAccess", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
@@ -184,8 +187,10 @@ suite("QuickAccess", () => {
   });
 
   test("registry", () => {
-    const registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
-    const restore = (registry as QuickAccessRegistry).clear();
+    const registry = Registry.as<TestQuickAccessRegistry>(
+      Extensions.Quickaccess,
+    );
+    const restore = registry.clear();
     const contextKeyService = instantiationService.get(IContextKeyService);
 
     assert.ok(!registry.getQuickAccessProvider("test", contextKeyService));
@@ -228,8 +233,10 @@ suite("QuickAccess", () => {
   });
 
   test("registry - when condition", () => {
-    const registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
-    const restore = (registry as QuickAccessRegistry).clear();
+    const registry = Registry.as<TestQuickAccessRegistry>(
+      Extensions.Quickaccess,
+    );
+    const restore = registry.clear();
 
     // Use real ContextKeyService that properly evaluates rules
     const contextKeyService = disposables.add(
@@ -304,8 +311,10 @@ suite("QuickAccess", () => {
   });
 
   test("provider", async () => {
-    const registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
-    const restore = (registry as QuickAccessRegistry).clear();
+    const registry = Registry.as<TestQuickAccessRegistry>(
+      Extensions.Quickaccess,
+    );
+    const restore = registry.clear();
 
     const disposables = new DisposableStore();
 
@@ -379,8 +388,10 @@ suite("QuickAccess", () => {
   });
 
   test("provider can be bound independently of the input value", () => {
-    const registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
-    const restore = (registry as QuickAccessRegistry).clear();
+    const registry = Registry.as<TestQuickAccessRegistry>(
+      Extensions.Quickaccess,
+    );
+    const restore = registry.clear();
     const localDisposables = new DisposableStore();
     let defaultPicker:
       IQuickPick<IQuickPickItem, { useSeparators: true }> | undefined;
@@ -531,8 +542,10 @@ suite("QuickAccess", () => {
   };
 
   test("quick pick access - show()", async () => {
-    const registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
-    const restore = (registry as QuickAccessRegistry).clear();
+    const registry = Registry.as<TestQuickAccessRegistry>(
+      Extensions.Quickaccess,
+    );
+    const restore = registry.clear();
 
     const disposables = new DisposableStore();
 
@@ -588,8 +601,10 @@ suite("QuickAccess", () => {
   });
 
   test("quick pick access - pick()", () => {
-    const registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
-    const restore = (registry as QuickAccessRegistry).clear();
+    const registry = Registry.as<TestQuickAccessRegistry>(
+      Extensions.Quickaccess,
+    );
+    const restore = registry.clear();
 
     const disposables = new DisposableStore();
 
@@ -741,8 +756,10 @@ suite("QuickAccess", () => {
   }
 
   test("quick pick access - accept without modifier keys calls accept, not attach", async () => {
-    const registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
-    const restore = (registry as QuickAccessRegistry).clear();
+    const registry = Registry.as<TestQuickAccessRegistry>(
+      Extensions.Quickaccess,
+    );
+    const restore = registry.clear();
     const disposables = new DisposableStore();
 
     disposables.add(
@@ -761,8 +778,10 @@ suite("QuickAccess", () => {
   });
 
   test("quick pick access - accept with ctrlCmd calls attach instead of accept", async () => {
-    const registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
-    const restore = (registry as QuickAccessRegistry).clear();
+    const registry = Registry.as<TestQuickAccessRegistry>(
+      Extensions.Quickaccess,
+    );
+    const restore = registry.clear();
     const disposables = new DisposableStore();
 
     disposables.add(
@@ -790,8 +809,10 @@ suite("QuickAccess", () => {
   });
 
   test("quick pick access - accept with alt calls attach instead of accept", async () => {
-    const registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
-    const restore = (registry as QuickAccessRegistry).clear();
+    const registry = Registry.as<TestQuickAccessRegistry>(
+      Extensions.Quickaccess,
+    );
+    const restore = registry.clear();
     const disposables = new DisposableStore();
 
     disposables.add(
@@ -819,8 +840,10 @@ suite("QuickAccess", () => {
   });
 
   test("quick pick access - accept with modifier keys but no attach method calls accept", async () => {
-    const registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
-    const restore = (registry as QuickAccessRegistry).clear();
+    const registry = Registry.as<TestQuickAccessRegistry>(
+      Extensions.Quickaccess,
+    );
+    const restore = registry.clear();
     const disposables = new DisposableStore();
 
     disposables.add(

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -199,15 +200,17 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const quickInputService = accessor.get(IQuickInputService);
-      const providerOptions: AnythingQuickAccessProviderRunOptions = {
-        includeHelp: true,
-        from: "commandCenter",
-      };
-      quickInputService.quickAccess.show(undefined, {
-        preserveValue: true,
-        providerOptions,
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const quickInputService = accessor.get(IQuickInputService);
+        const providerOptions: AnythingQuickAccessProviderRunOptions = {
+          includeHelp: true,
+          from: "commandCenter",
+        };
+        quickInputService.quickAccess.show(undefined, {
+          preserveValue: true,
+          providerOptions,
+        });
       });
     }
   },
@@ -215,13 +218,14 @@ registerAction2(
 
 CommandsRegistry.registerCommand(
   "workbench.action.quickOpenPreviousEditor",
-  async (accessor) => {
-    const quickInputService = accessor.get(IQuickInputService);
+  (accessor) =>
+    asPromise(() => {
+      const quickInputService = accessor.get(IQuickInputService);
 
-    quickInputService.quickAccess.show("", {
-      itemActivation: ItemActivation.SECOND,
-    });
-  },
+      quickInputService.quickAccess.show("", {
+        itemActivation: ItemActivation.SECOND,
+      });
+    }),
 );
 
 //#endregion
@@ -239,16 +243,18 @@ class BaseQuickAccessNavigateAction extends Action2 {
     super({ id, title, f1: true, keybinding });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const keybindingService = accessor.get(IKeybindingService);
-    const quickInputService = accessor.get(IQuickInputService);
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const keybindingService = accessor.get(IKeybindingService);
+      const quickInputService = accessor.get(IQuickInputService);
 
-    const keys = keybindingService.lookupKeybindings(this.id);
-    const quickNavigate = this.quickNavigate
-      ? { keybindings: keys }
-      : undefined;
+      const keys = keybindingService.lookupKeybindings(this.id);
+      const quickNavigate = this.quickNavigate
+        ? { keybindings: keys }
+        : undefined;
 
-    quickInputService.navigate(this.next, quickNavigate);
+      quickInputService.navigate(this.next, quickNavigate);
+    });
   }
 }
 

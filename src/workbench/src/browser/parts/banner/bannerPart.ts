@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "./media/bannerpart.css";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -381,9 +382,11 @@ class FocusBannerAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const layoutService = accessor.get(IWorkbenchLayoutService);
-    layoutService.focusPart(Parts.BANNER_PART);
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const layoutService = accessor.get(IWorkbenchLayoutService);
+      layoutService.focusPart(Parts.BANNER_PART);
+    });
   }
 }
 

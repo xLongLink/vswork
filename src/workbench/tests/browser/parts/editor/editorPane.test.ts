@@ -83,7 +83,7 @@ class TestEditor extends EditorPane {
     return "testEditor";
   }
   layout(): void {}
-  protected createEditor(): any {}
+  protected createEditor(): void {}
 }
 
 class OtherTestEditor extends EditorPane {
@@ -105,7 +105,7 @@ class OtherTestEditor extends EditorPane {
   }
 
   layout(): void {}
-  protected createEditor(): any {}
+  protected createEditor(): void {}
 }
 
 class TestInputSerializer implements IEditorSerializer {
@@ -114,7 +114,7 @@ class TestInputSerializer implements IEditorSerializer {
   }
 
   serialize(input: EditorInput): string {
-    return input.toString();
+    return Object.prototype.toString.call(input);
   }
 
   deserialize(
@@ -138,8 +138,8 @@ class TestInput extends EditorInput {
     return "testInput";
   }
 
-  override resolve(): any {
-    return null;
+  override resolve() {
+    return Promise.resolve(null);
   }
 }
 
@@ -150,8 +150,8 @@ class OtherTestInput extends EditorInput {
     return "otherTestInput";
   }
 
-  override resolve(): any {
-    return null;
+  override resolve() {
+    return Promise.resolve(null);
   }
 }
 class TestResourceEditorInput extends TextResourceEditorInput {}
@@ -173,12 +173,7 @@ suite("EditorPane", () => {
     assert(!editor.isVisible());
     assert(!editor.input);
 
-    await editor.setInput(
-      input,
-      options,
-      Object.create(null),
-      CancellationToken.None,
-    );
+    await editor.setInput(input, options, {}, CancellationToken.None);
     assert.strictEqual(input, editor.input);
     editor.setVisible(true);
     assert(editor.isVisible());
@@ -379,7 +374,7 @@ suite("EditorPane", () => {
       line: number;
     }
 
-    const rawMemento = Object.create(null);
+    const rawMemento = { line: 0 };
     let memento = disposables.add(
       new EditorMemento<TestViewState>(
         "id",
@@ -460,7 +455,7 @@ suite("EditorPane", () => {
       line: number;
     }
 
-    const rawMemento = Object.create(null);
+    const rawMemento = { line: 0 };
     const memento = disposables.add(
       new EditorMemento<TestViewState>(
         "id",
@@ -547,7 +542,7 @@ suite("EditorPane", () => {
       }
     }
 
-    const rawMemento = Object.create(null);
+    const rawMemento = { line: 0 };
     const memento = disposables.add(
       new EditorMemento<TestViewState>(
         "id",
@@ -603,7 +598,7 @@ suite("EditorPane", () => {
       }
     }
 
-    const rawMemento = Object.create(null);
+    const rawMemento = { line: 0 };
     const memento = disposables.add(
       new EditorMemento<TestViewState>(
         "id",
@@ -668,7 +663,7 @@ suite("EditorPane", () => {
       line: number;
     }
 
-    const rawMemento = Object.create(null);
+    const rawMemento = { line: 0 };
     const memento = disposables.add(
       new EditorMemento<TestViewState>(
         "id",
@@ -715,7 +710,7 @@ suite("EditorPane", () => {
     class TrustRequiredTestEditor extends EditorPane {
       constructor(
         group: IEditorGroup,
-        @ITelemetryService telemetryService: ITelemetryService,
+        @ITelemetryService _telemetryService: ITelemetryService,
       ) {
         super(
           "TestEditor",
@@ -730,7 +725,7 @@ suite("EditorPane", () => {
         return "trustRequiredTestEditor";
       }
       layout(): void {}
-      protected createEditor(): any {}
+      protected createEditor(): void {}
     }
 
     class TrustRequiredTestInput extends EditorInput {
@@ -744,8 +739,8 @@ suite("EditorPane", () => {
         return EditorInputCapabilities.RequiresTrust;
       }
 
-      override resolve(): any {
-        return null;
+      override resolve() {
+        return Promise.resolve(null);
       }
     }
 

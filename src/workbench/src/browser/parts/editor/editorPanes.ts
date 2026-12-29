@@ -54,6 +54,7 @@ import {
   IEditorOptions,
 } from "@vswork/platform/editor/common/editor.js";
 import {
+  toError,
   onUnexpectedError,
   isCancellationError,
 } from "@vswork/core/common/errors.js";
@@ -210,7 +211,7 @@ export class EditorPanes extends Disposable {
     editor: EditorInput,
     options: IEditorOptions | undefined,
     internalOptions: IInternalEditorOpenOptions | undefined,
-    context: IEditorOpenContext = Object.create(null),
+    context: IEditorOpenContext = {},
   ): Promise<IOpenEditorResult> {
     try {
       return await this.doOpenEditor(
@@ -223,7 +224,7 @@ export class EditorPanes extends Disposable {
     } catch (error) {
       // First check if caller instructed us to ignore error handling
       if (options?.ignoreError) {
-        return { error };
+        return { error: toError(error) };
       }
 
       // In case of an error when opening an editor, we still want to show
@@ -233,7 +234,13 @@ export class EditorPanes extends Disposable {
       // For that reason we have place holder editors that can convey a
       // message with actions the user can click on.
 
-      return this.doShowError(error, editor, options, internalOptions, context);
+      return this.doShowError(
+        toError(error),
+        editor,
+        options,
+        internalOptions,
+        context,
+      );
     }
   }
 
@@ -365,7 +372,7 @@ export class EditorPanes extends Disposable {
     editor: EditorInput,
     options: IEditorOptions | undefined,
     internalOptions: IInternalEditorOpenOptions | undefined,
-    context: IEditorOpenContext = Object.create(null),
+    context: IEditorOpenContext = {},
   ): Promise<IOpenEditorResult> {
     // Editor pane
     const pane = this.doShowEditorPane(descriptor);
@@ -704,7 +711,7 @@ export class EditorPanes extends Disposable {
     try {
       fn();
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(toError(error));
     }
   }
 }

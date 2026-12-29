@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { CancellationError } from "@vswork/core/common/errors.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ILocalizedString, localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -1436,7 +1437,9 @@ registerAction2(
         instantiationService.invokeFunction((accessor) =>
           moveFocusedViewAction.run(accessor, viewId),
         );
-      } catch {}
+      } catch {
+        // The view picker was dismissed.
+      }
     }
 
     private getViewItems(
@@ -1571,7 +1574,7 @@ registerAction2(
             if (viewId.id) {
               resolve(viewId.id);
             } else {
-              reject();
+              reject(new CancellationError());
             }
 
             quickPick.hide();
@@ -1581,7 +1584,7 @@ registerAction2(
         disposables.add(
           quickPick.onDidHide(() => {
             disposables.dispose();
-            reject();
+            reject(new CancellationError());
           }),
         );
 

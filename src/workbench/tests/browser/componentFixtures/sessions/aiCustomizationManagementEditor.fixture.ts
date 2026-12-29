@@ -598,51 +598,53 @@ function createFixtureAgentHostItemProvider(
 ): ICustomizationItemProvider {
   return {
     onDidChange: Event.None,
-    async provideChatSessionCustomizations(): Promise<ICustomizationItem[]> {
-      const pluginItems = plugins.map((plugin): ICustomizationItem => ({
-        uri: URI.file(
-          `/home/dev/.copilot/installed-plugins/${plugin.marketplace ? `${plugin.marketplace}/` : ""}${plugin.name}`,
-        ),
-        type: "plugin",
-        name: plugin.name,
-        description: plugin.description,
-        source: AICustomizationSources.plugin,
-        groupKey: "remote-host",
-        scope: plugin.scope,
-        origin: plugin.organization
-          ? { kind: "account", label: plugin.organization }
-          : undefined,
-        status: plugin.status,
-        statusMessage: plugin.statusMessage,
-        enabled: plugin.enabled,
-        organizationControl: plugin.organizationControl,
-        teamProvided: plugin.teamProvided,
-        actions: plugin.actions,
-        extensionId: undefined,
-        pluginUri: undefined,
-      }));
-      return [
-        ...pluginItems,
-        ...files
-          .filter((file) => file.source !== PromptFileSource.UserData)
-          .map((file) => ({
-            uri: file.uri,
-            type: file.type,
-            name: file.name ?? "",
-            description: file.description,
-            source: file.storage,
-            groupKey:
-              file.storage === PromptsStorage.builtIn
-                ? undefined
-                : file.type === PromptsType.skill &&
-                    file.name === remoteClientSkillName
-                  ? "remote-client"
-                  : "remote-host",
-            extensionId: file.extensionId,
-            pluginUri: undefined,
-            organizationControl: file.organizationControl,
-          })),
-      ];
+    provideChatSessionCustomizations(): Promise<ICustomizationItem[]> {
+      return asPromise(() => {
+        const pluginItems = plugins.map((plugin): ICustomizationItem => ({
+          uri: URI.file(
+            `/home/dev/.copilot/installed-plugins/${plugin.marketplace ? `${plugin.marketplace}/` : ""}${plugin.name}`,
+          ),
+          type: "plugin",
+          name: plugin.name,
+          description: plugin.description,
+          source: AICustomizationSources.plugin,
+          groupKey: "remote-host",
+          scope: plugin.scope,
+          origin: plugin.organization
+            ? { kind: "account", label: plugin.organization }
+            : undefined,
+          status: plugin.status,
+          statusMessage: plugin.statusMessage,
+          enabled: plugin.enabled,
+          organizationControl: plugin.organizationControl,
+          teamProvided: plugin.teamProvided,
+          actions: plugin.actions,
+          extensionId: undefined,
+          pluginUri: undefined,
+        }));
+        return [
+          ...pluginItems,
+          ...files
+            .filter((file) => file.source !== PromptFileSource.UserData)
+            .map((file) => ({
+              uri: file.uri,
+              type: file.type,
+              name: file.name ?? "",
+              description: file.description,
+              source: file.storage,
+              groupKey:
+                file.storage === PromptsStorage.builtIn
+                  ? undefined
+                  : file.type === PromptsType.skill &&
+                      file.name === remoteClientSkillName
+                    ? "remote-client"
+                    : "remote-host",
+              extensionId: file.extensionId,
+              pluginUri: undefined,
+              organizationControl: file.organizationControl,
+            })),
+        ];
+      });
     },
     provideSourceFolders(
       _sessionResource,
@@ -4750,7 +4752,10 @@ async function renderEditor(
       reg.defineInstance(
         IViewsService,
         new (class extends mock<IViewsService>() {
-          override openView<T extends {}>(_id: string, _focus?: boolean) {
+          override openView<T extends NonNullable<unknown>>(
+            _id: string,
+            _focus?: boolean,
+          ) {
             return asPromise(() => {
               return null as T | null;
             });

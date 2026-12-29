@@ -207,7 +207,7 @@ export abstract class EditorPlaceholder extends EditorPane {
     input: EditorInput,
     options: IEditorOptions | undefined,
     disposables: DisposableStore,
-  ): Promise<IEditorPlaceholderContents>;
+  ): IEditorPlaceholderContents | Promise<IEditorPlaceholderContents>;
 
   override clearInput(): void {
     if (this.container) {
@@ -283,7 +283,7 @@ export class WorkspaceTrustRequiredPlaceholderEditor extends EditorPlaceholder {
     return WorkspaceTrustRequiredPlaceholderEditor.LABEL;
   }
 
-  protected async getContents(): Promise<IEditorPlaceholderContents> {
+  protected getContents(): IEditorPlaceholderContents {
     return {
       icon: "$(workspace-untrusted)",
       label: isSingleFolderWorkspaceIdentifier(
@@ -336,11 +336,11 @@ export class ErrorPlaceholderEditor extends EditorPlaceholder {
     );
   }
 
-  protected async getContents(
+  protected getContents(
     input: EditorInput,
     options: IErrorEditorPlaceholderOptions,
     disposables: DisposableStore,
-  ): Promise<IEditorPlaceholderContents> {
+  ): IEditorPlaceholderContents {
     const resource = input.resource;
     const error = options.error;
     const isFileNotFound =
@@ -379,7 +379,7 @@ export class ErrorPlaceholderEditor extends EditorPlaceholder {
     }
 
     // Actions
-    let actions: IEditorPlaceholderContentsAction[] | undefined = undefined;
+    let actions: IEditorPlaceholderContentsAction[] | undefined;
     if (isEditorOpenError(error) && error.actions.length > 0) {
       actions = error.actions.map((action) => {
         return {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IDialogHandler,
@@ -90,7 +91,7 @@ export class DialogHandlerContribution
           );
         }
       } catch (error) {
-        result = error;
+        result = toError(error);
       }
 
       this.currentDialog.close(result);

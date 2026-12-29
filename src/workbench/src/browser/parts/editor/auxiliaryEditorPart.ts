@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { onDidChangeFullscreen } from "@vswork/core/browser/browser.js";
 import { $, getActiveWindow, hide, show } from "@vswork/core/browser/dom.js";
@@ -93,10 +94,12 @@ registerAction2(
       });
     }
 
-    override async run(): Promise<void> {
-      compactWindowEmitter.fire({
-        windowId: getActiveWindow().vscodeWindowId,
-        compact: "toggle",
+    override run(): Promise<void> {
+      return asPromise(() => {
+        compactWindowEmitter.fire({
+          windowId: getActiveWindow().vscodeWindowId,
+          compact: "toggle",
+        });
       });
     }
   },
@@ -121,10 +124,12 @@ registerAction2(
       });
     }
 
-    override async run(): Promise<void> {
-      compactWindowEmitter.fire({
-        windowId: getActiveWindow().vscodeWindowId,
-        compact: true,
+    override run(): Promise<void> {
+      return asPromise(() => {
+        compactWindowEmitter.fire({
+          windowId: getActiveWindow().vscodeWindowId,
+          compact: true,
+        });
       });
     }
   },
@@ -152,10 +157,12 @@ registerAction2(
       });
     }
 
-    override async run(): Promise<void> {
-      compactWindowEmitter.fire({
-        windowId: getActiveWindow().vscodeWindowId,
-        compact: false,
+    override run(): Promise<void> {
+      return asPromise(() => {
+        compactWindowEmitter.fire({
+          windowId: getActiveWindow().vscodeWindowId,
+          compact: false,
+        });
       });
     }
   },
@@ -184,7 +191,7 @@ export class AuxiliaryEditorPart {
     label: string,
     options?: IAuxiliaryEditorPartOpenOptions,
   ): Promise<ICreateAuxiliaryEditorPartResult> {
-    const that = this;
+    const { configurationService } = this;
     const disposables = new DisposableStore();
 
     let compact = Boolean(options?.compact);
@@ -245,7 +252,7 @@ export class AuxiliaryEditorPart {
       const oldStatusbarVisible = statusbarVisible;
       statusbarVisible =
         !compact &&
-        that.configurationService.getValue<boolean>(
+        configurationService.getValue<boolean>(
           AuxiliaryEditorPart.STATUS_BAR_VISIBILITY,
         ) !== false;
       if (oldStatusbarVisible !== statusbarVisible) {

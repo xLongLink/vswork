@@ -262,7 +262,7 @@ suite("AppearanceCustomization", () => {
             INotificationService,
             new (class extends mock<INotificationService>() {
               override error(error: string | Error) {
-                throw error;
+                throw typeof error === "string" ? new Error(error) : error;
               }
             })(),
           ],

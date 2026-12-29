@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
@@ -135,8 +136,10 @@ export class ToggleAuxiliaryBarAction extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
-    accessor.get(IWorkbenchLayoutService).toggleSecondarySideBar();
+  override run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      accessor.get(IWorkbenchLayoutService).toggleSecondarySideBar();
+    });
   }
 }
 
@@ -192,20 +195,22 @@ registerAction2(
       });
     }
 
-    override async run(accessor: ServicesAccessor): Promise<void> {
-      const paneCompositeService = accessor.get(IPaneCompositePartService);
-      const layoutService = accessor.get(IWorkbenchLayoutService);
+    override run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const paneCompositeService = accessor.get(IPaneCompositePartService);
+        const layoutService = accessor.get(IWorkbenchLayoutService);
 
-      // Show auxiliary bar
-      if (!layoutService.isVisible(Parts.AUXILIARYBAR_PART)) {
-        layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART);
-      }
+        // Show auxiliary bar
+        if (!layoutService.isVisible(Parts.AUXILIARYBAR_PART)) {
+          layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART);
+        }
 
-      // Focus into active composite
-      const composite = paneCompositeService.getActivePaneComposite(
-        ViewContainerLocation.AuxiliaryBar,
-      );
-      composite?.focus();
+        // Focus into active composite
+        const composite = paneCompositeService.getActivePaneComposite(
+          ViewContainerLocation.AuxiliaryBar,
+        );
+        composite?.focus();
+      });
     }
   },
 );

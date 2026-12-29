@@ -782,7 +782,7 @@ export function renderEditorTabsFixture(
       : EDITOR_GROUP_HEADER_NO_TABS_BACKGROUND,
   );
   if (headerBackground) {
-    titleContainer.style.backgroundColor = `var(--modern-ui-editor-title-background, ${headerBackground})`;
+    titleContainer.style.backgroundColor = `var(--modern-ui-editor-title-background, ${String(headerBackground)})`;
   }
 
   const editorContainer = $(".editor-container");

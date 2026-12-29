@@ -26,7 +26,12 @@ suite("downloadFile", () => {
 
   function createServices() {
     const defaultFilePath = sinon.stub().resolves(directory);
-    const showSaveDialog = sinon.stub().resolves(target);
+    const showSaveDialog = sinon
+      .stub<
+        Parameters<IFileDialogService["showSaveDialog"]>,
+        ReturnType<IFileDialogService["showSaveDialog"]>
+      >()
+      .resolves(target);
     const readFile = sinon.stub().resolves({ value: VSBuffer.wrap(bytes) });
     const writeFile = sinon.stub().resolves();
     const readImage = sinon.stub().resolves(VSBuffer.wrap(bytes));

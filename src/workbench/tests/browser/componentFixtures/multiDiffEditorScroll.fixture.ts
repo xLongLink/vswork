@@ -1052,7 +1052,7 @@ type JsonValue =
   | { readonly [key: string]: JsonValue };
 
 function parseSerializedFixtureState(text: string): ISerializedFixtureState {
-  const value: JsonValue = JSON.parse(text);
+  const value = JSON.parse(text) as JsonValue;
   if (!isJsonObject(value)) {
     throw new Error("Fixture state must be a JSON object.");
   }
@@ -1067,7 +1067,9 @@ function parseSerializedFixtureState(text: string): ISerializedFixtureState {
     viewportHeight: readNonNegativeNumber(value, "viewportHeight", false),
     scrollTop: readNonNegativeNumber(value, "scrollTop", true),
     itemGap: readNonNegativeNumber(value, "itemGap", true),
-    items: items.map((item, index) => parseSerializedFixtureItem(item, index)),
+    items: items.map((item: JsonValue, index) =>
+      parseSerializedFixtureItem(item, index),
+    ),
   };
 }
 

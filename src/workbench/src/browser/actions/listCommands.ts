@@ -66,6 +66,55 @@ function ensureDOMFocus(widget: ListWidget | undefined): void {
   }
 }
 
+interface SelectionWidget<T> {
+  getFocus(): T[];
+  getSelection(): T[];
+  setSelection(elements: T[], event?: KeyboardEvent): void;
+  reveal(element: T): void;
+  setAnchor(element: T | undefined): void;
+}
+
+function revealFocus<T>(widget: SelectionWidget<T>, anchor = false): void {
+  const focus = widget.getFocus();
+  if (focus.length) {
+    widget.reveal(focus[0]);
+  }
+  if (anchor) {
+    widget.setAnchor(focus[0]);
+  }
+}
+
+function toggleSelection<T>(widget: SelectionWidget<T>): void {
+  const focus = widget.getFocus();
+  if (!focus.length) {
+    return;
+  }
+  const selection = widget.getSelection();
+  const index = selection.indexOf(focus[0]);
+  widget.setSelection(
+    index < 0
+      ? [...selection, focus[0]]
+      : [...selection.slice(0, index), ...selection.slice(index + 1)],
+  );
+}
+
+function selectFocus<T>(
+  widget: SelectionWidget<T>,
+  event: KeyboardEvent,
+): void {
+  widget.setSelection([widget.getFocus()[0]], event);
+}
+
+function syncSelection<T>(
+  widget: SelectionWidget<T>,
+  previousFocus: unknown[],
+): void {
+  const focus = widget.getFocus();
+  if (!equals(previousFocus, focus)) {
+    widget.setSelection(focus, new KeyboardEvent("keydown"));
+  }
+}
+
 async function updateFocus(
   widget: WorkbenchListWidget,
   updateFocusFn: (widget: WorkbenchListWidget) => void | Promise<void>,
@@ -74,23 +123,14 @@ async function updateFocus(
     return updateFocusFn(widget);
   }
 
-  const focus = widget.getFocus();
-  const selection = widget.getSelection();
+  const focus: unknown[] = widget.getFocus();
+  const selection: unknown[] = widget.getSelection();
 
   await updateFocusFn(widget);
 
-  const newFocus = widget.getFocus();
-
-  if (
-    selection.length > 1 ||
-    !equals(focus, selection) ||
-    equals(focus, newFocus)
-  ) {
-    return;
+  if (selection.length <= 1 && equals(focus, selection)) {
+    syncSelection(widget, focus);
   }
-
-  const fakeKeyboardEvent = new KeyboardEvent("keydown");
-  widget.setSelection(newFocus, fakeKeyboardEvent);
 }
 
 async function navigate(
@@ -103,13 +143,7 @@ async function navigate(
 
   await updateFocus(widget, updateFocusFn);
 
-  const listFocus = widget.getFocus();
-
-  if (listFocus.length) {
-    widget.reveal(listFocus[0]);
-  }
-
-  widget.setAnchor(listFocus[0]);
+  revealFocus(widget, true);
   ensureDOMFocus(widget);
 }
 
@@ -123,7 +157,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     secondary: [KeyMod.WinCtrl | KeyCode.KeyN],
   },
   handler: (accessor, arg2) => {
-    navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
+    navigate(accessor.get(IListService).lastFocusedList, (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
       widget.focusNext(
         typeof arg2 === "number" ? arg2 : 1,
@@ -144,7 +178,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     secondary: [KeyMod.WinCtrl | KeyCode.KeyP],
   },
   handler: (accessor, arg2) => {
-    navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
+    navigate(accessor.get(IListService).lastFocusedList, (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
       widget.focusPrevious(
         typeof arg2 === "number" ? arg2 : 1,
@@ -165,7 +199,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     secondary: [KeyMod.WinCtrl | KeyMod.Alt | KeyCode.KeyN],
   },
   handler: (accessor, arg2) => {
-    navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
+    navigate(accessor.get(IListService).lastFocusedList, (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown", { altKey: true });
       widget.focusNext(
         typeof arg2 === "number" ? arg2 : 1,
@@ -186,7 +220,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     secondary: [KeyMod.WinCtrl | KeyMod.Alt | KeyCode.KeyP],
   },
   handler: (accessor, arg2) => {
-    navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
+    navigate(accessor.get(IListService).lastFocusedList, (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown", { altKey: true });
       widget.focusPrevious(
         typeof arg2 === "number" ? arg2 : 1,
@@ -229,7 +263,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   when: WorkbenchListFocusContextKey,
   primary: KeyCode.Home,
   handler: (accessor) => {
-    navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
+    navigate(accessor.get(IListService).lastFocusedList, (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
       widget.focusFirst(fakeKeyboardEvent);
     })?.catch(onUnexpectedError);
@@ -242,7 +276,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   when: WorkbenchListFocusContextKey,
   primary: KeyCode.End,
   handler: (accessor) => {
-    navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
+    navigate(accessor.get(IListService).lastFocusedList, (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown");
       widget.focusLast(fakeKeyboardEvent);
     })?.catch(onUnexpectedError);
@@ -255,7 +289,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   when: WorkbenchListFocusContextKey,
   primary: KeyMod.Alt | KeyCode.Home,
   handler: (accessor) => {
-    navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
+    navigate(accessor.get(IListService).lastFocusedList, (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown", { altKey: true });
       widget.focusFirst(fakeKeyboardEvent);
     })?.catch(onUnexpectedError);
@@ -268,7 +302,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
   when: WorkbenchListFocusContextKey,
   primary: KeyMod.Alt | KeyCode.End,
   handler: (accessor) => {
-    navigate(accessor.get(IListService).lastFocusedList, async (widget) => {
+    navigate(accessor.get(IListService).lastFocusedList, (widget) => {
       const fakeKeyboardEvent = new KeyboardEvent("keydown", { altKey: true });
       widget.focusLast(fakeKeyboardEvent);
     })?.catch(onUnexpectedError);
@@ -294,7 +328,7 @@ function expandMultiSelection(
   ) {
     const list = focused;
 
-    const focus = list.getFocus() ? list.getFocus()[0] : undefined;
+    const focus = list.getFocus()[0];
     const selection = list.getSelection();
     // Only List exposes the groups of its items
     const isPreviousFocusSelectable =
@@ -331,7 +365,7 @@ function expandMultiSelection(
   ) {
     const list = focused;
 
-    const focus = list.getFocus() ? list.getFocus()[0] : undefined;
+    const focus: unknown = list.getFocus()[0];
 
     if (previousFocus === focus) {
       return;
@@ -396,7 +430,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     }
 
     // Focus down first
-    const previousFocus = widget.getFocus() ? widget.getFocus()[0] : undefined;
+    const previousFocus: unknown = widget.getFocus()[0];
     const fakeKeyboardEvent = new KeyboardEvent("keydown");
     widget.focusNext(
       typeof arg2 === "number" ? arg2 : 1,
@@ -407,11 +441,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     // Then adjust selection
     expandMultiSelection(widget, previousFocus);
 
-    const focus = widget.getFocus();
-
-    if (focus.length) {
-      widget.reveal(focus[0]);
-    }
+    revealFocus(widget);
 
     ensureDOMFocus(widget);
   },
@@ -433,7 +463,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     }
 
     // Focus up first
-    const previousFocus = widget.getFocus() ? widget.getFocus()[0] : undefined;
+    const previousFocus: unknown = widget.getFocus()[0];
     const fakeKeyboardEvent = new KeyboardEvent("keydown");
     widget.focusPrevious(
       typeof arg2 === "number" ? arg2 : 1,
@@ -444,11 +474,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     // Then adjust selection
     expandMultiSelection(widget, previousFocus);
 
-    const focus = widget.getFocus();
-
-    if (focus.length) {
-      widget.reveal(focus[0]);
-    }
+    revealFocus(widget);
 
     ensureDOMFocus(widget);
   },
@@ -490,13 +516,13 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
       return;
     }
 
-    const focus = focusedElements[0];
+    const focus: unknown = focusedElements[0];
 
     if (!tree.collapse(focus)) {
-      const parent = tree.getParentElement(focus);
+      const parent: unknown = tree.getParentElement(focus);
 
       if (parent) {
-        navigate(widget, (widget) => {
+        navigate(widget, () => {
           const fakeKeyboardEvent = new KeyboardEvent("keydown");
           widget.setFocus([parent], fakeKeyboardEvent);
         })?.catch(onUnexpectedError);
@@ -605,10 +631,10 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     if (focusedElements.length === 0) {
       return;
     }
-    const focus = focusedElements[0];
-    const parent = tree.getParentElement(focus);
+    const focus: unknown = focusedElements[0];
+    const parent: unknown = tree.getParentElement(focus);
     if (parent) {
-      navigate(widget, (widget) => {
+      navigate(widget, () => {
         const fakeKeyboardEvent = new KeyboardEvent("keydown");
         widget.setFocus([parent], fakeKeyboardEvent);
       })?.catch(onUnexpectedError);
@@ -642,16 +668,16 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         return;
       }
 
-      const focus = focusedElements[0];
+      const focus: unknown = focusedElements[0];
 
       if (!widget.expand(focus)) {
-        const child = widget.getFirstElementChild(focus);
+        const child: unknown = widget.getFirstElementChild(focus);
 
         if (child) {
           const node = widget.getNode(child);
 
           if (node.visible) {
-            navigate(widget, (widget) => {
+            navigate(widget, () => {
               const fakeKeyboardEvent = new KeyboardEvent("keydown");
               widget.setFocus([child], fakeKeyboardEvent);
             })?.catch(onUnexpectedError);
@@ -666,18 +692,18 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         return;
       }
 
-      const focus = focusedElements[0];
+      const focus: unknown = focusedElements[0];
       widget
         .expand(focus)
         .then((didExpand) => {
           if (focus && !didExpand) {
-            const child = widget.getFirstElementChild(focus);
+            const child: unknown = widget.getFirstElementChild(focus);
 
             if (child) {
               const node = widget.getNode(child);
 
               if (node.visible) {
-                navigate(widget, (widget) => {
+                navigate(widget, () => {
                   const fakeKeyboardEvent = new KeyboardEvent("keydown");
                   widget.setFocus([child], fakeKeyboardEvent);
                 })?.catch(onUnexpectedError);
@@ -823,7 +849,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
       const selection = tree.getSelection();
 
       // Which element should be considered to start selecting all?
-      let start: unknown | undefined = undefined;
+      let start: unknown = undefined;
 
       if (
         focus.length > 0 &&
@@ -837,13 +863,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
       }
 
       // What is the scope of select all?
-      let scope: unknown | undefined = undefined;
-
-      if (!start) {
-        scope = undefined;
-      } else {
-        scope = tree.getParentElement(start);
-      }
+      const scope: unknown = start ? tree.getParentElement(start) : undefined;
 
       const newSelection: unknown[] = [];
       const visit = (node: ITreeNode<unknown, unknown>) => {
@@ -884,23 +904,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
       return;
     }
 
-    const focus = widget.getFocus();
-
-    if (focus.length === 0) {
-      return;
-    }
-
-    const selection = widget.getSelection();
-    const index = selection.indexOf(focus[0]);
-
-    if (index > -1) {
-      widget.setSelection([
-        ...selection.slice(0, index),
-        ...selection.slice(index + 1),
-      ]);
-    } else {
-      widget.setSelection([...selection, focus[0]]);
-    }
+    toggleSelection(widget);
   },
 });
 
@@ -912,7 +916,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     KeyMod.CtrlCmd | KeyCode.KeyI,
   ),
   when: WorkbenchListFocusContextKey,
-  handler: async (accessor: ServicesAccessor) => {
+  handler: (accessor: ServicesAccessor) => {
     const listService = accessor.get(IListService);
     const lastFocusedList = listService.lastFocusedList;
     if (!lastFocusedList) {
@@ -1035,7 +1039,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
       return;
     }
 
-    const selection = widget.getSelection();
+    const selection: unknown[] = widget.getSelection();
     const fakeKeyboardEvent = new KeyboardEvent("keydown");
 
     if (selection.length > 1) {
@@ -1043,8 +1047,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
         widget.contextKeyService,
       );
       if (useSelectionNavigation) {
-        const focus = widget.getFocus();
-        widget.setSelection([focus[0]], fakeKeyboardEvent);
+        selectFocus(widget, fakeKeyboardEvent);
       } else {
         widget.setSelection([], fakeKeyboardEvent);
       }

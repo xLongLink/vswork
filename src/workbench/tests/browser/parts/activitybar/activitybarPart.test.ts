@@ -1320,7 +1320,9 @@ suite("ActivitybarPart", () => {
     const globalCompositeBar = {
       element: globalBarElement,
       globalActivityActionBar: { length: () => globalActionCount },
-      getHeight: GlobalCompositeBar.prototype.getHeight,
+      getHeight(height: number, gap: number) {
+        return GlobalCompositeBar.prototype.getHeight.call(this, height, gap);
+      },
     };
 
     let laidOut: Dimension | undefined;
@@ -1925,7 +1927,7 @@ suite("ActivitybarPart", () => {
         ),
       storageService,
       storePinned,
-      getStoredPinned: () =>
+      getStoredPinned: (): unknown =>
         JSON.parse(
           storageService.get(
             ActivitybarPart.pinnedViewContainersKey,

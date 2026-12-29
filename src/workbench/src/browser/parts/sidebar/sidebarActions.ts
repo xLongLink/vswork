@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "./media/sidebarpart.css";
 import { localize2 } from "@vswork/core/nls.js";
 import {
@@ -56,20 +57,22 @@ export class FocusSideBarAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const layoutService = accessor.get(IWorkbenchLayoutService);
-    const paneCompositeService = accessor.get(IPaneCompositePartService);
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const layoutService = accessor.get(IWorkbenchLayoutService);
+      const paneCompositeService = accessor.get(IPaneCompositePartService);
 
-    // Show side bar
-    if (!layoutService.isVisible(Parts.SIDEBAR_PART)) {
-      layoutService.setPartHidden(false, Parts.SIDEBAR_PART);
-    }
+      // Show side bar
+      if (!layoutService.isVisible(Parts.SIDEBAR_PART)) {
+        layoutService.setPartHidden(false, Parts.SIDEBAR_PART);
+      }
 
-    // Focus into active viewlet
-    const viewlet = paneCompositeService.getActivePaneComposite(
-      ViewContainerLocation.Sidebar,
-    );
-    viewlet?.focus();
+      // Focus into active viewlet
+      const viewlet = paneCompositeService.getActivePaneComposite(
+        ViewContainerLocation.Sidebar,
+      );
+      viewlet?.focus();
+    });
   }
 }
 

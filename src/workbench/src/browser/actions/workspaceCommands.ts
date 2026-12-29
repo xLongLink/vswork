@@ -188,7 +188,7 @@ CommandsRegistry.registerCommand(
     });
 
     const options: IPickOptions<IQuickPickItem> =
-      (args ? args[0] : undefined) || Object.create(null);
+      (args ? args[0] : undefined) || {};
 
     if (!options.activeItem) {
       options.activeItem = folderPicks[0];
@@ -403,7 +403,7 @@ CommandsRegistry.registerCommand(
     const label = recentEntry.label;
     const remoteAuthority = recentEntry.remoteAuthority;
 
-    let recent: IRecent | undefined = undefined;
+    let recent: IRecent | undefined;
     if (recentEntry.type === "workspace") {
       const workspace = await workspacesService.getWorkspaceIdentifier(uri);
       recent = { workspace, label, remoteAuthority };

@@ -12,7 +12,7 @@ import {
   toDisposable,
 } from "@vswork/core/common/lifecycle.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { alert } from "@vswork/core/browser/ui/aria/aria.js";
 import {
   EventType,
@@ -1697,7 +1697,7 @@ export abstract class Layout
                   { validateTrust: true },
                 );
               } catch (error) {
-                this.logService.error(error);
+                this.logService.error(toError(error));
               }
             }),
           );
@@ -2292,7 +2292,7 @@ export abstract class Layout
 
     // Check if zen mode transitioned to full screen and if now we are out of zen mode
     // -> we need to go out of full screen (same goes for the centered editor layout)
-    let toggleMainWindowFullScreen = false;
+    let toggleMainWindowFullScreen: boolean;
     const config = getZenModeConfiguration(this.configurationService);
     const zenModeExitInfo = this.stateModel.getRuntimeValue(
       LayoutStateKeys.ZEN_MODE_EXIT_INFO,
@@ -3334,7 +3334,7 @@ export abstract class Layout
     });
 
     const layout = this.editorGroupService.getLayout();
-    let hasMoreThanOneColumn = false;
+    let hasMoreThanOneColumn: boolean;
     if (layout.orientation === GroupOrientation.HORIZONTAL) {
       hasMoreThanOneColumn = layout.groups.length > 1;
     } else {
@@ -6317,11 +6317,9 @@ class LayoutStateModel extends Disposable {
       )((storageChangeEvent) => {
         let key: keyof typeof LayoutStateKeys;
         for (key in LayoutStateKeys) {
-          const stateKey = LayoutStateKeys[
-            key
-          ] as WorkbenchLayoutStateKey<StorageKeyType>;
+          const stateKey = LayoutStateKeys[key];
           if (
-            stateKey instanceof RuntimeStateKey &&
+            stateKey.runtime &&
             stateKey.scope === StorageScope.PROFILE &&
             stateKey.target === StorageTarget.USER
           ) {
@@ -6330,7 +6328,8 @@ class LayoutStateModel extends Disposable {
               storageChangeEvent.key
             ) {
               const value =
-                this.loadKeyFromStorage(stateKey) ?? stateKey.defaultValue;
+                this.loadKeyFromStorage<StorageKeyType>(stateKey) ??
+                stateKey.defaultValue;
               if (this.stateCache.get(stateKey.name) !== value) {
                 this.stateCache.set(stateKey.name, value);
                 this._onDidChangeState.fire({ key: stateKey, value });

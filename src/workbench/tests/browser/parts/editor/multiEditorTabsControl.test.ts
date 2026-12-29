@@ -2863,7 +2863,7 @@ suite("MultiEditorTabsControl", () => {
               ".tab.dirty-border-top",
             )!;
             const fill = tab.querySelector<HTMLElement>(".tab-fill")!;
-            const before = tab.getBoundingClientRect().toJSON();
+            const before = tab.getBoundingClientRect();
             tab.classList.add("hovered");
             const stroke = mainWindow.getComputedStyle(fill);
             const accent = getTabTopAccent(tab);
@@ -2883,7 +2883,7 @@ suite("MultiEditorTabsControl", () => {
               accent: [accent.color, accent.height, accent.topOffset],
               geometryStable:
                 JSON.stringify(before) ===
-                JSON.stringify(tab.getBoundingClientRect().toJSON()),
+                JSON.stringify(tab.getBoundingClientRect()),
             });
             expected.push({
               ...context,
@@ -6505,11 +6505,10 @@ suite("MultiEditorTabsControl", () => {
                 container.querySelectorAll<HTMLElement>(".tab"),
               );
               const geometry = tabs.map((tab) => ({
-                tab: tab.getBoundingClientRect().toJSON(),
+                tab: tab.getBoundingClientRect(),
                 action: tab
                   .querySelector<HTMLElement>(".action-label")!
-                  .getBoundingClientRect()
-                  .toJSON(),
+                  .getBoundingClientRect(),
               }));
               for (const multiSelected of [false, true, false]) {
                 model.setSelection(
@@ -6568,11 +6567,10 @@ suite("MultiEditorTabsControl", () => {
                     geometryStable:
                       JSON.stringify(geometry[index]) ===
                       JSON.stringify({
-                        tab: tab.getBoundingClientRect().toJSON(),
+                        tab: tab.getBoundingClientRect(),
                         action: tab
                           .querySelector<HTMLElement>(".action-label")!
-                          .getBoundingClientRect()
-                          .toJSON(),
+                          .getBoundingClientRect(),
                       }),
                     ariaSelected: tab.getAttribute("aria-selected"),
                   });
@@ -6680,7 +6678,7 @@ suite("MultiEditorTabsControl", () => {
             resting.borderBottomColor,
             resting.borderLeftColor,
           ];
-          const bounds = peer.getBoundingClientRect().toJSON();
+          const bounds = peer.getBoundingClientRect();
           peer.classList.add("hovered");
           const hoverStroke = mainWindow.getComputedStyle(fill).borderLeftColor;
           peer.classList.remove("hovered");
@@ -6724,7 +6722,7 @@ suite("MultiEditorTabsControl", () => {
               : undefined,
             geometryStable:
               JSON.stringify(bounds) ===
-              JSON.stringify(peer.getBoundingClientRect().toJSON()),
+              JSON.stringify(peer.getBoundingClientRect()),
             controlHeight: control.getHeight(),
           });
         }
@@ -8045,7 +8043,7 @@ suite("MultiEditorTabsControl", () => {
             const tab = container.querySelector<HTMLElement>(".tab.active")!;
             const fill = tab.querySelector<HTMLElement>(".tab-fill")!;
             const action = tab.querySelector<HTMLElement>(".action-label")!;
-            const beforeFill = fill.getBoundingClientRect().toJSON();
+            const beforeFill = fill.getBoundingClientRect();
             const beforeAction = action.getBoundingClientRect();
             tab.classList.add("dirty", "dirty-border-top");
             tab.style.setProperty("--tab-dirty-border-top-color", "#22d3ee");
@@ -8058,7 +8056,7 @@ suite("MultiEditorTabsControl", () => {
               thickness: indicator.height,
               fillStable:
                 JSON.stringify(beforeFill) ===
-                JSON.stringify(fill.getBoundingClientRect().toJSON()),
+                JSON.stringify(fill.getBoundingClientRect()),
               actionShift: afterAction.top - beforeAction.top,
               target: [afterAction.width, afterAction.height],
             });
@@ -8100,11 +8098,10 @@ suite("MultiEditorTabsControl", () => {
           root.classList.add("modern-ui-connected-editor-tabs");
           root.classList.remove("modern-ui-compact");
           await layoutConnectedGroup(group, 600);
-          const hitbox = tab.getBoundingClientRect().toJSON();
+          const hitbox = tab.getBoundingClientRect();
           const action = tab
             .querySelector<HTMLElement>(".action-label")!
-            .getBoundingClientRect()
-            .toJSON();
+            .getBoundingClientRect();
           const fill = tab.querySelector<HTMLElement>(".tab-fill")!;
           const beforeHeight = fill.getBoundingClientRect().height / zoom;
           root.classList.add("modern-ui-compact");
@@ -8134,14 +8131,13 @@ suite("MultiEditorTabsControl", () => {
               1 / 32,
             stableHitbox:
               JSON.stringify(hitbox) ===
-              JSON.stringify(tab.getBoundingClientRect().toJSON()),
+              JSON.stringify(tab.getBoundingClientRect()),
             stableClose:
               JSON.stringify(action) ===
               JSON.stringify(
                 tab
                   .querySelector<HTMLElement>(".action-label")!
-                  .getBoundingClientRect()
-                  .toJSON(),
+                  .getBoundingClientRect(),
               ),
             roundedCap: cap.borderTopRightRadius,
             shoulderRadius: shoulder.borderBottomLeftRadius,
@@ -8279,11 +8275,10 @@ suite("MultiEditorTabsControl", () => {
           const tab = container.querySelectorAll<HTMLElement>(".tab")[1];
           const fill = tab.querySelector<HTMLElement>(".tab-fill")!;
           const restingHeight = fill.getBoundingClientRect().height;
-          const hitbox = tab.getBoundingClientRect().toJSON();
+          const hitbox = tab.getBoundingClientRect();
           const action = tab
             .querySelector<HTMLElement>(".action-label")!
-            .getBoundingClientRect()
-            .toJSON();
+            .getBoundingClientRect();
           model.openEditor(model.getEditorByIndex(1)!, { active: true });
           control.openEditors(model.getEditors(EditorsOrder.SEQUENTIAL));
           await layoutConnectedGroup(group, width);
@@ -8300,14 +8295,13 @@ suite("MultiEditorTabsControl", () => {
             contentHeight: Math.round(contentHeight),
             hitboxStable:
               JSON.stringify(hitbox) ===
-              JSON.stringify(tab.getBoundingClientRect().toJSON()),
+              JSON.stringify(tab.getBoundingClientRect()),
             actionStable:
               JSON.stringify(action) ===
               JSON.stringify(
                 tab
                   .querySelector<HTMLElement>(".action-label")!
-                  .getBoundingClientRect()
-                  .toJSON(),
+                  .getBoundingClientRect(),
               ),
           });
         }
@@ -8767,10 +8761,10 @@ suite("MultiEditorTabsControl", () => {
           tab.style.setProperty("--tab-border-top-color", "#ffaa00");
           const action = tab.querySelector<HTMLElement>(".action-label")!;
           const actions = tab.querySelector<HTMLElement>(".tab-actions")!;
-          const before = action.getBoundingClientRect().toJSON();
+          const before = action.getBoundingClientRect();
           action.tabIndex = 0;
           action.focus();
-          const after = action.getBoundingClientRect().toJSON();
+          const after = action.getBoundingClientRect();
           const style = mainWindow.getComputedStyle(actions);
           const context = { theme, tabHeight, tabActionLocation };
           measurements.push({
@@ -8843,7 +8837,7 @@ suite("MultiEditorTabsControl", () => {
               tab.style.setProperty("--tab-dirty-border-top-color", "#22d3ee");
               const action = tab.querySelector<HTMLElement>(".action-label")!;
               const actions = tab.querySelector<HTMLElement>(".tab-actions")!;
-              const before = action.getBoundingClientRect().toJSON();
+              const before = action.getBoundingClientRect();
               action.tabIndex = 0;
               action.focus();
               const accent = getTabTopAccent(tab);
@@ -8868,7 +8862,7 @@ suite("MultiEditorTabsControl", () => {
                 accent: [accent.color, accent.height, accent.topOffset],
                 stableTarget:
                   JSON.stringify(before) ===
-                  JSON.stringify(action.getBoundingClientRect().toJSON()),
+                  JSON.stringify(action.getBoundingClientRect()),
               });
               expected.push({
                 ...context,

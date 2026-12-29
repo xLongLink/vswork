@@ -59,7 +59,7 @@ import {
   isRecentWorkspace,
   IWorkspacesService,
 } from "@vswork/platform/workspaces/common/workspaces.js";
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { asPromise, RunOnceScheduler } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
   ILabelService,
@@ -477,8 +477,10 @@ function enableFocusMenuBarAction(): Emitter<void> {
           });
         }
 
-        async run(): Promise<void> {
-          focusMenuBarEmitter?.fire();
+        run(): Promise<void> {
+          return asPromise(() => {
+            focusMenuBarEmitter?.fire();
+          });
         }
       },
     );
@@ -1014,11 +1016,12 @@ export class CustomMenubarControl extends MenubarControl {
               label: mnemonicMenuLabel(title),
               class: action.class,
               enabled: action.enabled,
-              run: async (event?: unknown) => {
-                this.commandService
-                  .executeCommand(action.id, event)
-                  ?.catch(onUnexpectedError);
-              },
+              run: (event?: unknown) =>
+                asPromise(() => {
+                  this.commandService
+                    .executeCommand(action.id, event)
+                    ?.catch(onUnexpectedError);
+                }),
             }),
           );
         }

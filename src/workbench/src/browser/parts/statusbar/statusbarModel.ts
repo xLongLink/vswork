@@ -62,16 +62,16 @@ export class StatusbarViewModel extends Disposable {
   }
 
   private restoreState(): void {
-    const hiddenRaw = this.storageService.get(
-      StatusbarViewModel.HIDDEN_ENTRIES_KEY,
-      StorageScope.PROFILE,
-    );
-    if (hiddenRaw) {
-      try {
-        this.hidden = new Set(JSON.parse(hiddenRaw));
-      } catch {
-        // ignore parsing errors
+    try {
+      const hidden = this.storageService.getObject<string[]>(
+        StatusbarViewModel.HIDDEN_ENTRIES_KEY,
+        StorageScope.PROFILE,
+      );
+      if (hidden) {
+        this.hidden = new Set(hidden);
       }
+    } catch {
+      // Ignore invalid stored entries.
     }
   }
 

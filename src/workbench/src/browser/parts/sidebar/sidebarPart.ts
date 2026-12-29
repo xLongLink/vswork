@@ -491,7 +491,9 @@ export class SidebarPart extends AbstractPaneCompositePart {
   }
 
   private registerActions(): void {
-    const that = this;
+    const { configurationService } = this;
+    const getVisiblePosition = () =>
+      this.getRememberedActivityBarVisiblePosition();
     this._register(
       registerAction2(
         class extends Action2 {
@@ -506,12 +508,12 @@ export class SidebarPart extends AbstractPaneCompositePart {
           }
           run(): Promise<void> {
             const value =
-              that.configurationService.getValue(
+              configurationService.getValue(
                 LayoutSettings.ACTIVITY_BAR_LOCATION,
               ) === ActivityBarPosition.HIDDEN
-                ? that.getRememberedActivityBarVisiblePosition()
+                ? getVisiblePosition()
                 : ActivityBarPosition.HIDDEN;
-            return that.configurationService.updateValue(
+            return configurationService.updateValue(
               LayoutSettings.ACTIVITY_BAR_LOCATION,
               value,
             );

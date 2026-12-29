@@ -459,12 +459,15 @@ suite("Pane composite part layout", () => {
     const part = store.add(instantiationService.createInstance(TestPanelPart));
     part.create(container);
     let merged = true;
-    const composite = Object.assign(Object.create(PaneComposite.prototype), {
-      getViewPaneContainer: () => ({
-        isViewMergedWithContainer: () => merged,
-        panes: [{ id: "test.view" }],
-      }),
-    });
+    const composite = Object.assign(
+      Object.create(PaneComposite.prototype) as PaneComposite,
+      {
+        getViewPaneContainer: () => ({
+          isViewMergedWithContainer: () => merged,
+          panes: [{ id: "test.view" }],
+        }),
+      },
+    );
     sinon.stub(part, "getActivePaneComposite").returns(composite);
     const titleLabel = container.querySelector(".title-label")!;
     const state = () => ({

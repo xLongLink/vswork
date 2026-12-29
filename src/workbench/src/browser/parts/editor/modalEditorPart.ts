@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import "./media/modalEditorPart.css";
 import {
@@ -281,9 +282,14 @@ export class ModalEditorPart {
     @IContextKeyService private readonly contextKeyService: IContextKeyService,
   ) {}
 
-  async create(
+  create(
     options?: IModalEditorPartOptions,
   ): Promise<ICreateModalEditorPartResult> {
+    return asPromise(() => this.createModal(options));
+  }
+  private createModal(
+    options?: IModalEditorPartOptions,
+  ): ICreateModalEditorPartResult {
     const disposables = new DisposableStore();
 
     // Modal container

@@ -351,7 +351,7 @@ async function renderReferences(
   const report = (message: string) => {
     result.textContent = message;
   };
-  const removeArtifact = session.removeArtifact;
+  const removeArtifact = session.removeArtifact.bind(session);
   session.removeArtifact = (id) => {
     removeArtifact(id);
     report(`Removed fixture record: ${id}`);
@@ -432,7 +432,7 @@ async function renderReferences(
           })),
         );
         if (scenario === "commitPending") {
-          const getCommit = gitHubService.getCommit;
+          const getCommit = gitHubService.getCommit.bind(gitHubService);
           gitHubService.getCommit = async (...args) => {
             await pendingRefresh.p;
             return getCommit(...args);

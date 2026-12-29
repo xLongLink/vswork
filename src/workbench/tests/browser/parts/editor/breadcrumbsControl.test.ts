@@ -257,7 +257,7 @@ suite("BreadcrumbsControl", () => {
       override readonly activeEditorPane = pane;
       override readonly groupsView = groupsView;
       override focus() {
-        activeGroup = this;
+        activeGroup = group;
         editorFocusCalls++;
         focusEditor();
         // Model a webview focus message whose delivery can outlive the focus request.

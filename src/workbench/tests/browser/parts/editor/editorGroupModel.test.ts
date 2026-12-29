@@ -402,7 +402,9 @@ suite("EditorGroupModel", () => {
         return undefined;
       }
 
-      const testInput: ISerializedTestInput = JSON.parse(serializedEditorInput);
+      const testInput = JSON.parse(
+        serializedEditorInput,
+      ) as ISerializedTestInput;
 
       return disposables.add(new TestEditorInput(testInput.id));
     }
@@ -2557,7 +2559,7 @@ suite("EditorGroupModel", () => {
     );
 
     let group1 = createEditorGroupModel();
-    let group2 = createEditorGroupModel();
+    const group2 = createEditorGroupModel();
 
     const serializableInput1 = input();
     const serializableInput2 = input();
@@ -2572,9 +2574,7 @@ suite("EditorGroupModel", () => {
     group1 = disposables.add(
       inst.createInstance(EditorGroupModel, group1.serialize()),
     );
-    group2 = disposables.add(
-      inst.createInstance(EditorGroupModel, group2.serialize()),
-    );
+    disposables.add(inst.createInstance(EditorGroupModel, group2.serialize()));
 
     assert.strictEqual(group1.count, 2);
     assert.strictEqual(
