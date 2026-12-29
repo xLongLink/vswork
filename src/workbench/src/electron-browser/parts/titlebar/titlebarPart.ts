@@ -222,8 +222,9 @@ export class NativeTitlebarPart extends BrowserTitlebarPart {
             let pending: RunOnceScheduler | undefined;
             if (targetWindow === mainWindow) {
                 const commands = this.instantiationService.invokeFunction((accessor) => accessor.get(ICommandService));
-                const showProjects = () =>
+                const showProjects = () => {
                     commands.executeCommand('workbench.action.showProjects').catch(onUnexpectedError);
+                };
                 pending = this._register(new RunOnceScheduler(showProjects, 350));
                 this.appIcon.title = localize('showProjects', 'Show Projects');
                 this.appIcon.setAttribute('aria-label', this.appIcon.title);

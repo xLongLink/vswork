@@ -202,10 +202,12 @@ registerAction2(
                     const host = (
                         await input.input({
                             prompt: localize('host', 'SSH host or user@host'),
-                            validateInput: async (value) =>
-                                /^(?:[^\s@/]+@)?[^\s@/]+$/.test(value.trim())
-                                    ? undefined
-                                    : localize('invalidHost', 'Enter a host or SSH config alias')
+                            validateInput: (value) =>
+                                Promise.resolve(
+                                    /^(?:[^\s@/]+@)?[^\s@/]+$/.test(value.trim())
+                                        ? undefined
+                                        : localize('invalidHost', 'Enter a host or SSH config alias')
+                                )
                         })
                     )?.trim();
                     if (!host) {
@@ -213,8 +215,10 @@ registerAction2(
                     }
                     const path = await input.input({
                         prompt: localize('path', 'Absolute folder path on {0}', host),
-                        validateInput: async (value) =>
-                            value.startsWith('/') ? undefined : localize('absolute', 'Enter an absolute path')
+                        validateInput: (value) =>
+                            Promise.resolve(
+                                value.startsWith('/') ? undefined : localize('absolute', 'Enter an absolute path')
+                            )
                     });
                     if (path) {
                         const [first, second] = host.split('@');
