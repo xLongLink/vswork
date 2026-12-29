@@ -1453,30 +1453,12 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
     @memoize
     private get cliPath(): string {
-        // Windows
-        if (isWindows) {
-            if (this.environmentMainService.isBuilt) {
-                return join(dirname(process.execPath), 'bin', `${this.productService.applicationName}.cmd`);
-            }
-
-            return join(this.environmentMainService.appRoot, 'build/scripts', 'code-cli.bat');
+        const { appRoot, isBuilt } = this.environmentMainService;
+        if (!isBuilt) {
+            return join(appRoot, 'src/desktop/build', isWindows ? 'code-cli.bat' : 'code-cli.sh');
         }
-
-        // Linux
-        if (isLinux) {
-            if (this.environmentMainService.isBuilt) {
-                return join(dirname(process.execPath), 'bin', `${this.productService.applicationName}`);
-            }
-
-            return join(this.environmentMainService.appRoot, 'build/scripts', 'code-cli.sh');
-        }
-
-        // macOS
-        if (this.environmentMainService.isBuilt) {
-            return join(this.environmentMainService.appRoot, 'bin', this.productService.applicationName);
-        }
-
-        return join(this.environmentMainService.appRoot, 'build/scripts', 'code-cli.sh');
+        const root = isWindows || isLinux ? dirname(process.execPath) : appRoot;
+        return join(root, 'bin', this.productService.applicationName + (isWindows ? '.cmd' : ''));
     }
 
     getOSStatistics(): Promise<IOSStatistics> {

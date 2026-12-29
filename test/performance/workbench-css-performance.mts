@@ -600,7 +600,7 @@ function transpileClient(): Promise<void> {
 
 function prepareCode(): Promise<void> {
     return new Promise((resolve, reject) => {
-        const child = spawn(process.execPath, [path.join(options.codeRoot, 'build', 'shared', 'launch.ts')], {
+        const child = spawn(process.execPath, [path.join(options.codeRoot, 'src/desktop/build/launch.ts')], {
             cwd: options.codeRoot,
             env: process.env,
             stdio: 'inherit'
