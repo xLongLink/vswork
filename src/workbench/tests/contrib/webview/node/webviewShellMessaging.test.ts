@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { compileFunction } from "node:vm";
 import assert from "assert";
 import { readFileSync } from "fs";
 import { createHash } from "crypto";
@@ -11,6 +12,11 @@ import { join, resolve } from "@vswork/core/common/path.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { WebviewMouseActivity } from "../../../../src/contrib/webview/common/webview.js";
+
+function runShell(source: string, bindings: Record<string, unknown>): unknown {
+  const script = compileFunction(source, Object.keys(bindings));
+  return Reflect.apply(script, undefined, Object.values(bindings));
+}
 
 suite("Webview shell messaging", () => {
   ensureNoDisposablesAreLeakedInTestSuite();
@@ -99,22 +105,16 @@ suite("Webview shell messaging", () => {
     });
     lastFocusedElements.set(contentDocument, textarea);
     let execute: ((_event: undefined, command: string) => void) | undefined;
-    new Function(
-      "hostMessaging",
-      "getActiveFrame",
-      "assertIsDefined",
-      "lastFocusedElements",
-      commandHandler,
-    )(
-      {
+    runShell(commandHandler, {
+      hostMessaging: {
         onMessage: (_channel: string, handler: typeof execute) => {
           execute = handler;
         },
       },
-      () => ({ contentDocument }),
-      <T>(value: T): T => value,
+      getActiveFrame: () => ({ contentDocument }),
+      assertIsDefined: <T>(value: T): T => value,
       lastFocusedElements,
-    );
+    });
     assert.ok(execute);
     execute(undefined, "paste");
     assert.deepStrictEqual(
@@ -167,20 +167,20 @@ suite("Webview shell messaging", () => {
     const handler = html.slice(start + startMarker.length, end);
     const frames: FrameRequestCallback[] = [];
     const messages: { channel: string; data: WebviewMouseActivity }[] = [];
-    const handleMouseMove: (event: MouseEvent) => void = new Function(
-      "window",
-      "hostMessaging",
-      `${handler}\nreturn handleMouseMove;`,
-    )(
-      {
+    const handlerResult = runShell(`${handler}\nreturn handleMouseMove;`, {
+      window: {
         requestAnimationFrame: (callback: FrameRequestCallback) =>
           frames.push(callback),
       },
-      {
+      hostMessaging: {
         postMessage: (channel: string, data: WebviewMouseActivity) =>
           messages.push({ channel, data }),
       },
-    );
+    });
+    assert.ok(typeof handlerResult === "function");
+    const handleMouseMove = (event: MouseEvent) => {
+      Reflect.apply(handlerResult, undefined, [event]);
+    };
     const event = (screenX: number, isTrusted = true) =>
       upcastPartial<MouseEvent>({
         isTrusted,
@@ -250,26 +250,20 @@ suite("Webview shell messaging", () => {
       [false, 200],
       [true, 200],
     ] as const) {
-      new Function(
-        "docEl",
-        "contentWindow",
-        "options",
-        "hostMessaging",
-        `${reporter}\npostSize();`,
-      )(
-        {
+      runShell(`${reporter}\npostSize();`, {
+        docEl: {
           offsetWidth: 440,
           offsetHeight: 200,
           clientHeight,
           getBoundingClientRect: () => ({ height: 200.45 }),
         },
-        { innerHeight: 200 },
-        { includeHorizontalScrollbarInContentHeight },
-        {
+        contentWindow: { innerHeight: 200 },
+        options: { includeHorizontalScrollbarInContentHeight },
+        hostMessaging: {
           postMessage: (_channel: string, data: (typeof sizes)[number]) =>
             sizes.push(data),
         },
-      );
+      });
     }
     assert.deepStrictEqual(
       sizes,
@@ -304,8 +298,8 @@ suite("Webview shell messaging", () => {
     ];
     const policies = cases.map((testCase) => {
       let policy: string | undefined;
-      new Function("newFrame", "isFirefox", "options", allow)(
-        {
+      runShell(allow, {
+        newFrame: {
           featurePolicy: testCase.features
             ? { features: () => testCase.features }
             : undefined,
@@ -313,9 +307,9 @@ suite("Webview shell messaging", () => {
             policy = value;
           },
         },
-        testCase.isFirefox,
-        { allowScripts: testCase.allowScripts },
-      );
+        isFirefox: testCase.isFirefox,
+        options: { allowScripts: testCase.allowScripts },
+      });
       return policy;
     });
     assert.deepStrictEqual(policies, [
@@ -377,22 +371,16 @@ suite("Webview shell messaging", () => {
         });
         lastFocusedElements.set(contentDocument, textarea);
         let execute: ((_event: undefined, command: string) => void) | undefined;
-        new Function(
-          "hostMessaging",
-          "getActiveFrame",
-          "assertIsDefined",
-          "lastFocusedElements",
-          commandHandler,
-        )(
-          {
+        runShell(commandHandler, {
+          hostMessaging: {
             onMessage: (_channel: string, handler: typeof execute) => {
               execute = handler;
             },
           },
-          () => ({ contentDocument }),
-          <T>(value: T): T => value,
+          getActiveFrame: () => ({ contentDocument }),
+          assertIsDefined: <T>(value: T): T => value,
           lastFocusedElements,
-        );
+        });
         assert.ok(execute);
         execute(undefined, command);
 
@@ -458,22 +446,16 @@ suite("Webview shell messaging", () => {
         [contentDocument, textarea],
       ]);
       let execute: ((_event: undefined, command: string) => void) | undefined;
-      new Function(
-        "hostMessaging",
-        "getActiveFrame",
-        "assertIsDefined",
-        "lastFocusedElements",
-        commandHandler,
-      )(
-        {
+      runShell(commandHandler, {
+        hostMessaging: {
           onMessage: (_channel: string, handler: typeof execute) => {
             execute = handler;
           },
         },
-        () => ({ contentDocument, contentWindow }),
-        <T>(value: T): T => value,
+        getActiveFrame: () => ({ contentDocument, contentWindow }),
+        assertIsDefined: <T>(value: T): T => value,
         lastFocusedElements,
-      );
+      });
       assert.ok(execute);
       execute(undefined, command);
       execute(undefined, command);
@@ -531,22 +513,16 @@ suite("Webview shell messaging", () => {
         },
       });
       let execute: ((_event: undefined, command: string) => void) | undefined;
-      new Function(
-        "hostMessaging",
-        "getActiveFrame",
-        "assertIsDefined",
-        "lastFocusedElements",
-        commandHandler,
-      )(
-        {
+      runShell(commandHandler, {
+        hostMessaging: {
           onMessage: (_channel: string, handler: typeof execute) => {
             execute = handler;
           },
         },
-        () => ({ contentDocument, contentWindow }),
-        <T>(value: T): T => value,
-        new WeakMap<Document, HTMLElement>(),
-      );
+        getActiveFrame: () => ({ contentDocument, contentWindow }),
+        assertIsDefined: <T>(value: T): T => value,
+        lastFocusedElements: new WeakMap<Document, HTMLElement>(),
+      });
       assert.ok(execute);
       execute(undefined, "selectAll");
       return calls;

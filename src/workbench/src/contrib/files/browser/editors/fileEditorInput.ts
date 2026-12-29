@@ -496,11 +496,8 @@ export class FileEditorInput
     return !!this.model;
   }
 
-  override async rename(
-    group: GroupIdentifier,
-    target: URI,
-  ): Promise<IMoveResult> {
-    return {
+  override rename(group: GroupIdentifier, target: URI): Promise<IMoveResult> {
+    return Promise.resolve({
       editor: {
         resource: target,
         encoding: this.getEncoding(),
@@ -508,7 +505,7 @@ export class FileEditorInput
           viewState: findViewStateForEditor(this, group, this.editorService),
         },
       },
-    };
+    });
   }
 
   override toUntyped(

@@ -133,7 +133,7 @@ export class CommentThreadAdditionalActions<
       this._contextKeyService,
       this._contextMenuService,
       container,
-      async (action: IAction) => {
+      (action: IAction) => {
         this._actionRunDelegate?.();
 
         this._commentService.logCommentAction(
@@ -145,6 +145,7 @@ export class CommentThreadAdditionalActions<
           thread: this._commentThread,
           $mid: MarshalledId.CommentThreadInstance,
         });
+        return Promise.resolve();
       },
       4,
       true,

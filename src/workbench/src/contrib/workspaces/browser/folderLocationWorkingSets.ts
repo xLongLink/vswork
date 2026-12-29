@@ -401,11 +401,12 @@ export class FolderLocationWorkingSetsContribution
 
     let stored: IStoredWorkingSets | undefined;
     try {
-      stored = JSON.parse(raw);
+      stored = JSON.parse(raw) as IStoredWorkingSets;
     } catch {
       return { owner: undefined, partial: false, entries: [] };
     }
-    if (stored?.version !== 1 || !Array.isArray(stored.entries)) {
+    const storedEntries = stored?.entries;
+    if (stored?.version !== 1 || !Array.isArray(storedEntries)) {
       return { owner: undefined, partial: false, entries: [] };
     }
 

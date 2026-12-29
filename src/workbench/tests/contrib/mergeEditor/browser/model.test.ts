@@ -430,7 +430,7 @@ class MergeModelInterface extends Disposable {
         range: this.mergeModel
           .getLineRangeInResult(r.baseRange)
           .toExclusiveRange(),
-        label: `{${this.mergeModel.getState(r).get()}}${toSmallNumbersDec(idx)}`,
+        label: `{${String(this.mergeModel.getState(r).get())}}${toSmallNumbersDec(idx)}`,
       })),
     );
 

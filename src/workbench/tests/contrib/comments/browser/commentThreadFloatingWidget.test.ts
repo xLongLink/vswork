@@ -620,7 +620,7 @@ suite("Comment thread floating widget", () => {
           new MouseEvent("mousedown", { bubbles: true, button: 0 }),
         );
       const delegate = menuDelegates[0];
-      assert.ok(delegate.getActions);
+      assert.ok(typeof delegate.getActions === "function");
       const menuContainer = dom.append(container, dom.$(".context-view"));
       menuContainer.classList.add(...delegate.getMenuClassName!().split(" "));
       menuContainer.style.position = "absolute";

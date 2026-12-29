@@ -869,7 +869,9 @@ export class SCMInputWidget {
       this.configurationService,
     );
     this.disposables.add(
-      this.inputEditorOptions.onDidChange(this.onDidChangeEditorOptions, this),
+      this.inputEditorOptions.onDidChange(
+        this.onDidChangeEditorOptions.bind(this),
+      ),
     );
     this.disposables.add(this.inputEditorOptions);
 

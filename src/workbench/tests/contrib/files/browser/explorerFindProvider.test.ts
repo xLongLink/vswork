@@ -182,11 +182,7 @@ suite("Find Provider - ExplorerView", () => {
   const fileService = new TestFileService();
   const configService = new TestConfigurationService();
 
-  function createStat(
-    this: any,
-    path: string,
-    isFolder: boolean,
-  ): ExplorerItem {
+  function createStat(path: string, isFolder: boolean): ExplorerItem {
     return new ExplorerItem(
       URI.from({ scheme: "file", path }),
       fileService,
@@ -213,17 +209,17 @@ suite("Find Provider - ExplorerView", () => {
   ]);
 
   setup(() => {
-    root = createStat.call(this, "/root", true);
-    const a = createStat.call(this, "/root/a", true);
-    const aa = createStat.call(this, "/root/a/aa", true);
-    const ab = createStat.call(this, "/root/a/ab", true);
-    const aba = createStat.call(this, "/root/a/ab/aba.txt", false);
-    const abb = createStat.call(this, "/root/a/ab/abb.txt", false);
-    const b = createStat.call(this, "/root/b", true);
-    const ba = createStat.call(this, "/root/b/ba", true);
-    const baa = createStat.call(this, "/root/b/ba/baa.txt", false);
-    const bab = createStat.call(this, "/root/b/ba/bab.txt", false);
-    const bb = createStat.call(this, "/root/b/bb", true);
+    root = createStat("/root", true);
+    const a = createStat("/root/a", true);
+    const aa = createStat("/root/a/aa", true);
+    const ab = createStat("/root/a/ab", true);
+    const aba = createStat("/root/a/ab/aba.txt", false);
+    const abb = createStat("/root/a/ab/abb.txt", false);
+    const b = createStat("/root/b", true);
+    const ba = createStat("/root/b/ba", true);
+    const baa = createStat("/root/b/ba/baa.txt", false);
+    const bab = createStat("/root/b/ba/bab.txt", false);
+    const bb = createStat("/root/b/bb", true);
 
     root.addChild(a);
     a.addChild(aa);

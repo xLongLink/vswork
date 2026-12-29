@@ -29,7 +29,10 @@ export class ResourceAttachmentEdit
     } else {
       return (
         isObject(candidate) &&
-        Boolean((<ICustomEdit>candidate).undo && (<ICustomEdit>candidate).redo)
+        "undo" in candidate &&
+        "redo" in candidate &&
+        typeof candidate.undo === "function" &&
+        typeof candidate.redo === "function"
       );
     }
   }
@@ -40,8 +43,8 @@ export class ResourceAttachmentEdit
     } else {
       return new ResourceAttachmentEdit(
         edit.resource,
-        edit.undo,
-        edit.redo,
+        edit.undo.bind(edit),
+        edit.redo.bind(edit),
         edit.metadata,
       );
     }

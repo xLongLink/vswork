@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { spy } from "sinon";
 import assert from "assert";
 import { AnchorPosition } from "@vswork/core/common/layout.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
@@ -523,20 +524,15 @@ suite("FolderLocationStatusBarContribution", () => {
       fixture.switchTo();
       await frames(5);
 
-      const original = mainWindow.requestAnimationFrame;
-      let requested = 0;
-      mainWindow.requestAnimationFrame = (callback) => {
-        requested++;
-        return original.call(mainWindow, callback);
-      };
+      const frame = spy(mainWindow, "requestAnimationFrame");
       try {
         await new Promise<void>((resolve) => {
           setTimeout(resolve, 300);
         });
       } finally {
-        mainWindow.requestAnimationFrame = original;
+        frame.restore();
       }
-      assert.strictEqual(requested, 0);
+      assert.strictEqual(frame.callCount, 0);
     });
 
     test("no observer when switching again after it was shown", async () => {
@@ -916,7 +912,7 @@ suite("FolderLocationStatusBarContribution", () => {
             shownAnchor = anchorElement;
             shownItems = items;
             delegate = shownDelegate;
-            aria = accessibility.getAriaLabel;
+            aria = accessibility.getAriaLabel.bind(accessibility);
             // Like the real widget: the checked row, else the first
             initiallyFocused = (
               items.find((item) => item.item.checked) ?? items[0]

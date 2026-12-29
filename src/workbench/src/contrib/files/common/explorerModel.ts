@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { isEqual } from "@vswork/core/common/extpath.js";
 import { posix } from "@vswork/core/common/path.js";
@@ -210,7 +211,7 @@ export class ExplorerItem {
   }
 
   get root(): ExplorerItem {
-    let item: ExplorerItem = this;
+    let item: ExplorerItem = this._parent ?? this;
     while (item._parent) {
       item = item._parent;
     }
@@ -445,7 +446,7 @@ export class ExplorerItem {
           );
           ExplorerItem.mergeLocalWithDisk(resolved, this);
         } catch (e) {
-          this.error = e;
+          this.error = toError(e);
           throw e;
         }
         this._isDirectoryResolved = true;

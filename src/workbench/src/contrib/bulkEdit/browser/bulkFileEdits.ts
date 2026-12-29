@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { WorkspaceFileEditOptions } from "@vswork/editor/common/languages.js";
 import {
   IFileService,
@@ -40,14 +41,15 @@ import { Schemas } from "@vswork/core/common/network.js";
 import { extUriBiasedIgnorePathCase } from "@vswork/core/common/resources.js";
 
 interface IFileOperation {
+  toString(): string;
   uris: URI[];
   perform(token: CancellationToken): Promise<IFileOperation>;
 }
 
 class Noop implements IFileOperation {
   readonly uris = [];
-  async perform() {
-    return this;
+  perform() {
+    return Promise.resolve(this);
   }
   toString(): string {
     return "(noop)";
@@ -124,7 +126,7 @@ class RenameOperation implements IFileOperation {
   }
 
   toString(): string {
-    return `(rename ${this._edits.map((edit) => `${edit.oldUri} to ${edit.newUri}`).join(", ")})`;
+    return `(rename ${this._edits.map((edit) => `${String(edit.oldUri)} to ${String(edit.newUri)}`).join(", ")})`;
   }
 }
 
@@ -217,7 +219,7 @@ class CopyOperation implements IFileOperation {
   }
 
   toString(): string {
-    return `(copy ${this._edits.map((edit) => `${edit.oldUri} to ${edit.newUri}`).join(", ")})`;
+    return `(copy ${this._edits.map((edit) => `${String(edit.oldUri)} to ${String(edit.newUri)}`).join(", ")})`;
   }
 }
 
@@ -306,7 +308,7 @@ class CreateOperation implements IFileOperation {
   }
 
   toString(): string {
-    return `(create ${this._edits.map((edit) => (edit.options.folder ? `folder ${edit.newUri}` : `file ${edit.newUri} with ${edit.contents?.byteLength || 0} bytes`)).join(", ")})`;
+    return `(create ${this._edits.map((edit) => (edit.options.folder ? `folder ${String(edit.newUri)}` : `file ${String(edit.newUri)} with ${edit.contents?.byteLength || 0} bytes`)).join(", ")})`;
   }
 }
 
@@ -352,7 +354,7 @@ class DeleteOperation implements IFileOperation {
       } catch {
         if (!edit.options.ignoreIfNotExists) {
           throw new Error(
-            `${edit.oldUri} does not exist and can not be deleted`,
+            `${String(edit.oldUri)} does not exist and can not be deleted`,
           );
         }
         continue;
@@ -385,7 +387,7 @@ class DeleteOperation implements IFileOperation {
           try {
             fileContent = await this._fileService.readFile(edit.oldUri);
           } catch (err) {
-            this._logService.error(err);
+            this._logService.error(toError(err));
           }
         }
       }

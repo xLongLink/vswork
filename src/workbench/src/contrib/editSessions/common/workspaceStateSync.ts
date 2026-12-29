@@ -209,7 +209,7 @@ export class WorkspaceStateSynchroniser
       return null;
     }
 
-    const storage: IStringDictionary<any> = {};
+    const storage: IStringDictionary<string> = {};
     for (const key of Object.keys(remoteWorkspaceState.storage)) {
       storage[key] = remoteWorkspaceState.storage[key];
     }

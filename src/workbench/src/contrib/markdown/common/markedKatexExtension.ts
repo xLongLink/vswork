@@ -15,120 +15,124 @@ export const katexContainerLatexAttributeName = "data-latex";
 
 const inlineRule = new RegExp("^" + mathInlineRegExp.source);
 
-export namespace MarkedKatexExtension {
-  type KatexOptions = import("katex").KatexOptions;
+type KatexOptions = import("katex").KatexOptions;
 
-  // From https://github.com/UziTech/marked-katex-extension/blob/main/src/index.js
-  // From https://github.com/UziTech/marked-katex-extension/blob/main/src/index.js
-  export interface MarkedKatexOptions extends KatexOptions {}
+// From https://github.com/UziTech/marked-katex-extension/blob/main/src/index.js
+// From https://github.com/UziTech/marked-katex-extension/blob/main/src/index.js
+export type MarkedKatexOptions = KatexOptions;
 
-  const blockRule = /^(\${1,2})\n((?:\\[^]|[^\\])+?)\n\1(?:\n|$)/;
+const blockRule = /^(\${1,2})\n((?:\\[^]|[^\\])+?)\n\1(?:\n|$)/;
 
-  export function extension(
-    katex: typeof import("katex").default,
-    options: MarkedKatexOptions = {},
-  ): marked.MarkedExtension {
-    return {
-      extensions: [
-        inlineKatex(options, createRenderer(katex, options, false)),
-        blockKatex(options, createRenderer(katex, options, true)),
-      ],
-    };
-  }
+export const MarkedKatexExtension = { extension };
+function extension(
+  katex: typeof import("katex").default,
+  options: MarkedKatexOptions = {},
+): marked.MarkedExtension {
+  return {
+    extensions: [
+      inlineKatex(options, createRenderer(katex, options, false)),
+      blockKatex(options, createRenderer(katex, options, true)),
+    ],
+  };
+}
 
-  function createRenderer(
-    katex: typeof import("katex").default,
-    options: MarkedKatexOptions,
-    isBlock: boolean,
-  ): marked.RendererExtensionFunction {
-    return (token: marked.Tokens.Generic) => {
-      let out: string;
-      try {
-        const html = katex.renderToString(token.text, {
-          ...options,
-          throwOnError: true,
-          displayMode: token.displayMode,
-        });
+function createRenderer(
+  katex: typeof import("katex").default,
+  options: MarkedKatexOptions,
+  isBlock: boolean,
+): marked.RendererExtensionFunction {
+  return (token: marked.Tokens.Generic) => {
+    let out: string;
+    if (
+      typeof token.text !== "string" ||
+      typeof token.displayMode !== "boolean"
+    )
+      return escape(token.raw);
+    try {
+      const html = katex.renderToString(token.text, {
+        ...options,
+        throwOnError: true,
+        displayMode: token.displayMode,
+      });
 
-        // Wrap in a container with attribute as a fallback for extracting the original LaTeX source
-        // This ensures we can always retrieve the source even if the annotation element is not present.
-        // Encode `$` so that theme icon rendering, which runs on the rendered HTML, cannot insert tags into the attribute.
-        out = `<span class="${katexContainerClassName}" ${katexContainerLatexAttributeName}="${htmlAttributeEncodeValue(token.text).replaceAll("$", "&#36;")}">${html}</span>`;
-      } catch {
-        // On failure, just show the original text including the wrapping $ or $$.
-        // Escape it: this output is inserted as HTML, also when the Markdown does not support HTML.
-        out = escape(token.raw);
+      // Wrap in a container with attribute as a fallback for extracting the original LaTeX source
+      // This ensures we can always retrieve the source even if the annotation element is not present.
+      // Encode `$` so that theme icon rendering, which runs on the rendered HTML, cannot insert tags into the attribute.
+      out = `<span class="${katexContainerClassName}" ${katexContainerLatexAttributeName}="${htmlAttributeEncodeValue(token.text).replaceAll("$", "&#36;")}">${html}</span>`;
+    } catch {
+      // On failure, just show the original text including the wrapping $ or $$.
+      // Escape it: this output is inserted as HTML, also when the Markdown does not support HTML.
+      out = escape(token.raw);
+    }
+    return out + (isBlock ? "\n" : "");
+  };
+}
+
+function inlineKatex(
+  options: MarkedKatexOptions,
+  renderer: marked.RendererExtensionFunction,
+): marked.TokenizerAndRendererExtension {
+  const ruleReg = inlineRule;
+  return {
+    name: "inlineKatex",
+    level: "inline",
+    start(src: string) {
+      let index;
+      let indexSrc = src;
+
+      while (indexSrc) {
+        index = indexSrc.indexOf("$");
+        if (index === -1) {
+          return;
+        }
+
+        const possibleKatex = indexSrc.substring(index);
+        if (possibleKatex.match(ruleReg)) {
+          return index;
+        }
+
+        indexSrc = indexSrc.substring(index + 1).replace(/^\$+/, "");
       }
-      return out + (isBlock ? "\n" : "");
-    };
-  }
+      return undefined;
+    },
+    tokenizer(src: string, _tokens: marked.Token[]) {
+      const match = src.match(ruleReg);
+      if (match) {
+        return {
+          type: "inlineKatex",
+          raw: match[0],
+          text: match[2].trim(),
+          displayMode: match[1].length === 2,
+        };
+      }
+      return undefined;
+    },
+    renderer,
+  };
+}
 
-  function inlineKatex(
-    options: MarkedKatexOptions,
-    renderer: marked.RendererExtensionFunction,
-  ): marked.TokenizerAndRendererExtension {
-    const ruleReg = inlineRule;
-    return {
-      name: "inlineKatex",
-      level: "inline",
-      start(src: string) {
-        let index;
-        let indexSrc = src;
-
-        while (indexSrc) {
-          index = indexSrc.indexOf("$");
-          if (index === -1) {
-            return;
-          }
-
-          const possibleKatex = indexSrc.substring(index);
-          if (possibleKatex.match(ruleReg)) {
-            return index;
-          }
-
-          indexSrc = indexSrc.substring(index + 1).replace(/^\$+/, "");
-        }
-        return undefined;
-      },
-      tokenizer(src: string, _tokens: marked.Token[]) {
-        const match = src.match(ruleReg);
-        if (match) {
-          return {
-            type: "inlineKatex",
-            raw: match[0],
-            text: match[2].trim(),
-            displayMode: match[1].length === 2,
-          };
-        }
-        return undefined;
-      },
-      renderer,
-    };
-  }
-
-  function blockKatex(
-    options: MarkedKatexOptions,
-    renderer: marked.RendererExtensionFunction,
-  ): marked.TokenizerAndRendererExtension {
-    return {
-      name: "blockKatex",
-      level: "block",
-      start(src: string) {
-        return src.match(new RegExp(blockRule.source, "m"))?.index;
-      },
-      tokenizer(src: string, _tokens: marked.Token[]) {
-        const match = src.match(blockRule);
-        if (match) {
-          return {
-            type: "blockKatex",
-            raw: match[0],
-            text: match[2].trim(),
-            displayMode: match[1].length === 2,
-          };
-        }
-        return undefined;
-      },
-      renderer,
-    };
-  }
+function blockKatex(
+  options: MarkedKatexOptions,
+  renderer: marked.RendererExtensionFunction,
+): marked.TokenizerAndRendererExtension {
+  return {
+    name: "blockKatex",
+    level: "block",
+    start(src: string) {
+      return src.match(new RegExp(blockRule.source, "m"))?.index;
+    },
+    tokenizer(src: string, _tokens: marked.Token[]) {
+      const match = src.match(blockRule);
+      if (match) {
+        return {
+          type: "blockKatex",
+          raw: match[0],
+          text: match[2].trim(),
+          displayMode: match[1].length === 2,
+        };
+      }
+      return undefined;
+    },
+    renderer,
+  };
 }

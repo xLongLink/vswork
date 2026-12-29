@@ -224,7 +224,7 @@ export function hasPortsTableOpenLinkModifier(
     multiCursorModifier: "ctrlCmd" | "alt";
   }>("editor");
 
-  let modifierKey = false;
+  let modifierKey: boolean;
   if (editorConf.multiCursorModifier === "ctrlCmd") {
     modifierKey = e.altKey;
   } else {
@@ -246,7 +246,7 @@ export function getPortsTableAddressHover(
       multiCursorModifier: "ctrlCmd" | "alt";
     }>("editor");
 
-    let clickLabel = "";
+    let clickLabel: string;
     if (editorConf.multiCursorModifier === "ctrlCmd") {
       if (isMacintosh) {
         clickLabel = nls.localize(

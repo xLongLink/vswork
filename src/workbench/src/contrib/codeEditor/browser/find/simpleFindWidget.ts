@@ -154,7 +154,7 @@ export abstract class SimpleFindWidget
             } catch (e) {
               this._foundMatch = false;
               this.updateButtons(this._foundMatch);
-              return { content: e.message };
+              return { content: e instanceof Error ? e.message : String(e) };
             }
           },
           showCommonFindToggles: options.showCommonFindToggles,
@@ -600,7 +600,7 @@ export abstract class SimpleFindWidget
       count?.resultCount === 0 &&
       !count.incomplete;
     this._matchesCount.classList.toggle("no-results", showRedOutline);
-    let label = "";
+    let label: string;
     if (count?.status) {
       label = count.status;
     } else if (count?.resultCount) {
@@ -722,6 +722,6 @@ export const simpleFindWidgetSashBorder = registerColor(
 registerThemingParticipant((theme, collector) => {
   const resizeBorderBackground = theme.getColor(simpleFindWidgetSashBorder);
   collector.addRule(
-    `.monaco-workbench .simple-find-part .monaco-sash { background-color: ${resizeBorderBackground}; border-color: ${resizeBorderBackground} }`,
+    `.monaco-workbench .simple-find-part .monaco-sash { background-color: ${String(resizeBorderBackground)}; border-color: ${String(resizeBorderBackground)} }`,
   );
 });

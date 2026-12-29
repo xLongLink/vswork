@@ -453,11 +453,9 @@ registerAction2(
       });
     }
 
-    async runInView(
-      _: ServicesAccessor,
-      view: SCMHistoryViewPane,
-    ): Promise<void> {
+    runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
       view.pickRepository()?.catch(onUnexpectedError);
+      return Promise.resolve();
     }
   },
 );
@@ -480,11 +478,9 @@ registerAction2(
       });
     }
 
-    async runInView(
-      _: ServicesAccessor,
-      view: SCMHistoryViewPane,
-    ): Promise<void> {
+    runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
       view.pickHistoryItemRef()?.catch(onUnexpectedError);
+      return Promise.resolve();
     }
   },
 );
@@ -510,11 +506,9 @@ registerAction2(
       });
     }
 
-    async runInView(
-      _: ServicesAccessor,
-      view: SCMHistoryViewPane,
-    ): Promise<void> {
+    runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
       view.revealCurrentHistoryItem()?.catch(onUnexpectedError);
+      return Promise.resolve();
     }
   },
 );
@@ -536,11 +530,9 @@ registerAction2(
       });
     }
 
-    async runInView(
-      _: ServicesAccessor,
-      view: SCMHistoryViewPane,
-    ): Promise<void> {
+    runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
       view.refresh()?.catch(onUnexpectedError);
+      return Promise.resolve();
     }
   },
 );
@@ -558,11 +550,9 @@ registerAction2(
       });
     }
 
-    async runInView(
-      _: ServicesAccessor,
-      view: SCMHistoryViewPane,
-    ): Promise<void> {
+    runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
       view.setViewMode(ViewMode.List);
+      return Promise.resolve();
     }
   },
 );
@@ -580,11 +570,9 @@ registerAction2(
       });
     }
 
-    async runInView(
-      _: ServicesAccessor,
-      view: SCMHistoryViewPane,
-    ): Promise<void> {
+    runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
       view.setViewMode(ViewMode.Tree);
+      return Promise.resolve();
     }
   },
 );
@@ -2126,13 +2114,13 @@ class SCMHistoryViewModel extends Disposable {
     this.viewMode = observableValue<ViewMode>(this, this._getViewMode());
 
     this._extensionService.onWillStop(
-      this._saveHistoryItemsFilterState,
-      this,
+      this._saveHistoryItemsFilterState.bind(this),
+      undefined,
       this._store,
     );
     this._storageService.onWillSaveState(
-      this._saveHistoryItemsFilterState,
-      this,
+      this._saveHistoryItemsFilterState.bind(this),
+      undefined,
       this._store,
     );
 
@@ -2524,12 +2512,14 @@ class SCMHistoryViewModel extends Disposable {
         "scm.graphView.referencesFilter",
         StorageScope.WORKSPACE,
       );
-      if (filterData) {
-        return new Map<string, HistoryItemRefsFilter>(JSON.parse(filterData));
-      }
-    } catch {}
-
-    return new Map<string, HistoryItemRefsFilter>();
+      return new Map<string, HistoryItemRefsFilter>(
+        filterData
+          ? (JSON.parse(filterData) as [string, HistoryItemRefsFilter][])
+          : undefined,
+      );
+    } catch {
+      return new Map<string, HistoryItemRefsFilter>();
+    }
   }
 
   private _saveHistoryItemsFilterState(): void {
@@ -3341,7 +3331,9 @@ export class SCMHistoryViewPane extends ViewPane {
         this.instantiationService.createInstance(
           HistoryItemLoadMoreRenderer,
           this._repositoryIsLoadingMore,
-          () => this._loadMore(),
+          () => {
+            this._loadMore().catch(onUnexpectedError);
+          },
         ),
         this.instantiationService.createInstance(
           HistoryItemStructuralChangeRenderer,
@@ -3379,8 +3371,12 @@ export class SCMHistoryViewPane extends ViewPane {
     >;
     this._register(this._tree);
 
-    this._tree.onDidOpen(this._onDidOpen, this, this._store);
-    this._tree.onContextMenu(this._onContextMenu, this, this._store);
+    this._tree.onDidOpen(this._onDidOpen.bind(this), undefined, this._store);
+    this._tree.onContextMenu(
+      this._onContextMenu.bind(this),
+      undefined,
+      this._store,
+    );
     this._tree.onDidChangeCollapseState(
       (e) => {
         const element = e.node.element?.element;
@@ -3397,8 +3393,8 @@ export class SCMHistoryViewPane extends ViewPane {
       this._store,
     );
     this._structuralDiff.onDidChange(
-      this._updateStructuralChanges,
-      this,
+      this._updateStructuralChanges.bind(this),
+      undefined,
       this._store,
     );
   }

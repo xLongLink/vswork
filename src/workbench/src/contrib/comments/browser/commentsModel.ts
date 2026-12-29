@@ -272,7 +272,7 @@ export class CommentsModel extends Disposable implements ICommentsModel {
     return resourceCommentThreads;
   }
 
-  private static _compareURIs(a: CommentThread, b: CommentThread) {
+  private static _compareURIs(this: void, a: CommentThread, b: CommentThread) {
     const resourceA = a.resource!.toString();
     const resourceB = b.resource!.toString();
     if (resourceA < resourceB) {

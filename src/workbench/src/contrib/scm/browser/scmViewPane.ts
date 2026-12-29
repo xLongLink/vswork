@@ -230,7 +230,7 @@ import {
   SCMStructuralDiffRenderer,
   openSCMStructuralDiff,
 } from "./scmStructuralDiffRenderer.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { IMarkdownRendererService } from "@vswork/platform/markdown/browser/markdownRenderer.js";
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import { getDefaultHoverDelegate } from "@vswork/core/browser/ui/hover/hoverDelegateFactory.js";
@@ -542,7 +542,7 @@ class RepositoryNoticeRenderer implements ICompressibleTreeRenderer<
             dismiss.tooltip,
             ThemeIcon.asClassName(Codicon.closeCompact),
             true,
-            async () => dismiss.run(),
+            () => Promise.resolve(dismiss.run()),
           ),
         ),
         { icon: true, label: false },
@@ -1053,8 +1053,8 @@ class ResourceRenderer implements ICompressibleTreeRenderer<
     @IThemeService private themeService: IThemeService,
   ) {
     themeService.onDidColorThemeChange(
-      this.onDidColorThemeChange,
-      this,
+      this.onDidColorThemeChange.bind(this),
+      undefined,
       this.disposables,
     );
   }
@@ -1819,18 +1819,18 @@ class RepositoryVisibilityActionController {
       ContextKeys.RepositoryVisibilityCount.bindTo(contextKeyService);
 
     scmViewService.onDidChangeVisibleRepositories(
-      this.onDidChangeVisibleRepositories,
-      this,
+      this.onDidChangeVisibleRepositories.bind(this),
+      undefined,
       this.disposables,
     );
     scmService.onDidAddRepository(
-      this.onDidAddRepository,
-      this,
+      this.onDidAddRepository.bind(this),
+      undefined,
       this.disposables,
     );
     scmService.onDidRemoveRepository(
-      this.onDidRemoveRepository,
-      this,
+      this.onDidRemoveRepository.bind(this),
+      undefined,
       this.disposables,
     );
 
@@ -1921,8 +1921,9 @@ class SetListViewModeAction extends ViewAction<SCMViewPane> {
     });
   }
 
-  async runInView(_: ServicesAccessor, view: SCMViewPane): Promise<void> {
+  runInView(_: ServicesAccessor, view: SCMViewPane): Promise<void> {
     view.viewMode = ViewMode.List;
+    return Promise.resolve();
   }
 }
 
@@ -1958,8 +1959,9 @@ class SetTreeViewModeAction extends ViewAction<SCMViewPane> {
     });
   }
 
-  async runInView(_: ServicesAccessor, view: SCMViewPane): Promise<void> {
+  runInView(_: ServicesAccessor, view: SCMViewPane): Promise<void> {
     view.viewMode = ViewMode.Tree;
+    return Promise.resolve();
   }
 }
 
@@ -2122,8 +2124,9 @@ abstract class SetSortKeyAction extends ViewAction<SCMViewPane> {
     });
   }
 
-  async runInView(_: ServicesAccessor, view: SCMViewPane): Promise<void> {
+  runInView(_: ServicesAccessor, view: SCMViewPane): Promise<void> {
     view.viewSortKey = this.sortKey;
+    return Promise.resolve();
   }
 }
 
@@ -2229,8 +2232,9 @@ class CollapseAllRepositoriesAction extends ViewAction<SCMViewPane> {
     });
   }
 
-  async runInView(_: ServicesAccessor, view: SCMViewPane): Promise<void> {
+  runInView(_: ServicesAccessor, view: SCMViewPane): Promise<void> {
     view.collapseAllRepositories();
+    return Promise.resolve();
   }
 }
 
@@ -2254,8 +2258,9 @@ class ExpandAllRepositoriesAction extends ViewAction<SCMViewPane> {
     });
   }
 
-  async runInView(_: ServicesAccessor, view: SCMViewPane): Promise<void> {
+  runInView(_: ServicesAccessor, view: SCMViewPane): Promise<void> {
     view.expandAllRepositories();
+    return Promise.resolve();
   }
 }
 
@@ -2278,7 +2283,7 @@ class CollapseAllAction extends ViewAction<SCMViewPane> {
     });
   }
 
-  async runInView(
+  runInView(
     _accessor: ServicesAccessor,
     view: SCMViewPane,
     context?: ISCMResourceGroup,
@@ -2286,6 +2291,7 @@ class CollapseAllAction extends ViewAction<SCMViewPane> {
     if (context) {
       view.collapseAllResources(context);
     }
+    return Promise.resolve();
   }
 }
 
@@ -2642,7 +2648,7 @@ export class SCMViewPane extends ViewPane {
     this.createTree(this.treeContainer, viewState);
 
     this.onDidChangeBodyVisibility(
-      async (visible) => {
+      (visible) => {
         this.structuralDiff.setVisible(visible);
         if (visible) {
           this.treeOperationSequencer
@@ -2673,13 +2679,13 @@ export class SCMViewPane extends ViewPane {
 
               // Add visible repositories
               this.editorService.onDidActiveEditorChange(
-                this.onDidActiveEditorChange,
-                this,
+                this.onDidActiveEditorChange.bind(this),
+                undefined,
                 this.visibilityDisposables,
               );
               this.scmViewService.onDidChangeVisibleRepositories(
-                this.onDidChangeVisibleRepositories,
-                this,
+                this.onDidChangeVisibleRepositories.bind(this),
+                undefined,
                 this.visibilityDisposables,
               );
               this.onDidChangeVisibleRepositories({
@@ -2706,6 +2712,7 @@ export class SCMViewPane extends ViewPane {
 
           this.updateRepositoryCollapseAllContextKeys();
         }
+        return Promise.resolve();
       },
       this,
       this.disposables,
@@ -2718,8 +2725,8 @@ export class SCMViewPane extends ViewPane {
     );
 
     this.themeService.onDidFileIconThemeChange(
-      this.updateIndentStyles,
-      this,
+      this.updateIndentStyles.bind(this),
+      undefined,
       this.disposables,
     );
     this.disposables.add(
@@ -2748,7 +2755,9 @@ export class SCMViewPane extends ViewPane {
           // edge case where the input has already been disposed and
           // updating the height would fail.
           this.tree.updateElementHeight(input, height);
-        } catch {}
+        } catch {
+          return;
+        }
       },
     );
     this.actionButtonRenderer =
@@ -2759,7 +2768,9 @@ export class SCMViewPane extends ViewPane {
         try {
           // The notice may have been removed meanwhile
           this.tree.updateElementHeight(element, height);
-        } catch {}
+        } catch {
+          return;
+        }
       },
     );
 
@@ -2862,7 +2873,7 @@ export class SCMViewPane extends ViewPane {
 
     this.disposables.add(this.tree);
 
-    this.tree.onDidOpen(this.open, this, this.disposables);
+    this.tree.onDidOpen(this.open.bind(this), undefined, this.disposables);
     this.structuralDiff.onDidChange(
       (resource) => this.updateStructuralChildren(resource),
       this,
@@ -2878,17 +2889,25 @@ export class SCMViewPane extends ViewPane {
       this,
       this.disposables,
     );
-    this.tree.onContextMenu(this.onListContextMenu, this, this.disposables);
+    this.tree.onContextMenu(
+      this.onListContextMenu.bind(this),
+      undefined,
+      this.disposables,
+    );
     this.tree.onDidScroll(
-      this.inputRenderer.clearValidation,
-      this.inputRenderer,
+      this.inputRenderer.clearValidation.bind(this.inputRenderer),
+      undefined,
       this.disposables,
     );
     Event.filter(
       this.tree.onDidChangeCollapseState,
       (e) => isSCMRepository(e.node.element?.element),
       this.disposables,
-    )(this.updateRepositoryCollapseAllContextKeys, this, this.disposables);
+    )(
+      this.updateRepositoryCollapseAllContextKeys.bind(this),
+      undefined,
+      this.disposables,
+    );
 
     this.disposables.add(
       autorun((reader) => {
@@ -3392,8 +3411,7 @@ export class SCMViewPane extends ViewPane {
     }
 
     try {
-      const treeViewState = JSON.parse(storageViewState);
-      return treeViewState;
+      return JSON.parse(storageViewState) as IAsyncDataTreeViewState;
     } catch {
       return undefined;
     }
@@ -4026,7 +4044,7 @@ export class SCMActionButton implements IDisposable {
     try {
       await this.commandService.executeCommand(commandId, ...args);
     } catch (ex) {
-      this.notificationService.error(ex);
+      this.notificationService.error(toError(ex));
     }
   }
 }

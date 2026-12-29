@@ -168,7 +168,7 @@ const defaultAllowedLinkProtocols = Object.freeze([
 function sanitize(
   documentContent: string,
   sanitizerConfig: MarkdownDocumentSanitizerConfig | undefined,
-): TrustedHTML {
+): ReturnType<typeof sanitizeHtml> {
   return sanitizeHtml(documentContent, {
     allowedLinkProtocols: {
       override:
@@ -234,11 +234,11 @@ export async function renderMarkdownDocument(
   languageService: ILanguageService,
   options?: IRenderMarkdownDocumentOptions,
   token: CancellationToken = CancellationToken.None,
-): Promise<TrustedHTML> {
+): Promise<ReturnType<typeof sanitizeHtml>> {
   const m = new marked.Marked(
-    MarkedHighlight.markedHighlight({
+    markedHighlight({
       async: true,
-      async highlight(code: string, lang: string): Promise<string> {
+      async highlight(code: string, lang?: string): Promise<string> {
         if (typeof lang !== "string") {
           return escape(code);
         }
@@ -267,89 +267,94 @@ export async function renderMarkdownDocument(
   return sanitize(raw, options?.sanitizerConfig);
 }
 
-namespace MarkedHighlight {
-  // Copied from https://github.com/markedjs/marked-highlight/blob/main/src/index.js
+// Copied from https://github.com/markedjs/marked-highlight/blob/main/src/index.js
 
-  export function markedHighlight(
-    options: marked.MarkedOptions & {
-      highlight: (code: string, lang: string) => string | Promise<string>;
+function markedHighlight(
+  options: marked.MarkedOptions & {
+    highlight: (code: string, lang?: string) => string | Promise<string>;
+  },
+): marked.MarkedExtension {
+  if (typeof options === "function") {
+    options = {
+      highlight: options,
+    };
+  }
+
+  if (!options || typeof options.highlight !== "function") {
+    throw new Error("Must provide highlight function");
+  }
+
+  return {
+    async: !!options.async,
+    walkTokens(token: marked.Token): Promise<void> | void {
+      if (!isCodeToken(token)) {
+        return;
+      }
+
+      if (options.async) {
+        return Promise.resolve(options.highlight(token.text, token.lang)).then(
+          updateToken(token),
+        );
+      }
+
+      const code = options.highlight(token.text, token.lang);
+      if (code instanceof Promise) {
+        throw new Error(
+          "markedHighlight is not set to async but the highlight function is async. Set the async option to true on markedHighlight to await the async highlight function.",
+        );
+      }
+      updateToken(token)(code);
     },
-  ): marked.MarkedExtension {
-    if (typeof options === "function") {
-      options = {
-        highlight: options,
-      };
-    }
-
-    if (!options || typeof options.highlight !== "function") {
-      throw new Error("Must provide highlight function");
-    }
-
-    return {
-      async: !!options.async,
-      walkTokens(token: marked.Token): Promise<void> | void {
-        if (token.type !== "code") {
-          return;
-        }
-
-        if (options.async) {
-          return Promise.resolve(
-            options.highlight(token.text, token.lang),
-          ).then(updateToken(token));
-        }
-
-        const code = options.highlight(token.text, token.lang);
-        if (code instanceof Promise) {
-          throw new Error(
-            "markedHighlight is not set to async but the highlight function is async. Set the async option to true on markedHighlight to await the async highlight function.",
-          );
-        }
-        updateToken(token)(code);
+    renderer: {
+      code({ text, lang, escaped }: marked.Tokens.Code) {
+        const classAttr = lang ? ` class="language-${escapeHtml(lang)}"` : "";
+        text = text.replace(/\n$/, "");
+        return `<pre><code${classAttr}>${escaped ? text : escapeHtml(text, true)}\n</code></pre>`;
       },
-      renderer: {
-        code({ text, lang, escaped }: marked.Tokens.Code) {
-          const classAttr = lang ? ` class="language-${escape(lang)}"` : "";
-          text = text.replace(/\n$/, "");
-          return `<pre><code${classAttr}>${escaped ? text : escape(text, true)}\n</code></pre>`;
-        },
-      },
-    };
-  }
-
-  function updateToken(token: any) {
-    return (code: string) => {
-      if (typeof code === "string" && code !== token.text) {
-        token.escaped = true;
-        token.text = code;
-      }
-    };
-  }
-
-  // copied from marked helpers
-  const escapeTest = /[&<>"']/;
-  const escapeReplace = new RegExp(escapeTest.source, "g");
-  const escapeTestNoEncode =
-    /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/;
-  const escapeReplaceNoEncode = new RegExp(escapeTestNoEncode.source, "g");
-  const escapeReplacement: Record<string, string> = {
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    [`'`]: "&#39;",
+    },
   };
-  const getEscapeReplacement = (ch: string) => escapeReplacement[ch];
-  function escape(html: string, encode?: boolean) {
-    if (encode) {
-      if (escapeTest.test(html)) {
-        return html.replace(escapeReplace, getEscapeReplacement);
-      }
-    } else {
-      if (escapeTestNoEncode.test(html)) {
-        return html.replace(escapeReplaceNoEncode, getEscapeReplacement);
-      }
-    }
+}
 
-    return html;
+function isCodeToken(token: marked.Token): token is marked.Tokens.Code {
+  return (
+    token.type === "code" &&
+    typeof token.text === "string" &&
+    (token.lang === undefined || typeof token.lang === "string")
+  );
+}
+
+function updateToken(token: marked.Tokens.Code) {
+  return (code: string) => {
+    if (typeof code === "string" && code !== token.text) {
+      token.escaped = true;
+      token.text = code;
+    }
+  };
+}
+
+// copied from marked helpers
+const escapeTest = /[&<>"']/;
+const escapeReplace = new RegExp(escapeTest.source, "g");
+const escapeTestNoEncode = /[<>"']|&(?!(#\d{1,7}|#[Xx][a-fA-F0-9]{1,6}|\w+);)/;
+const escapeReplaceNoEncode = new RegExp(escapeTestNoEncode.source, "g");
+const escapeReplacement: Record<string, string> = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  [`'`]: "&#39;",
+};
+const getEscapeReplacement = (ch: string) => escapeReplacement[ch];
+function escapeHtml(html: string, encode?: boolean) {
+  if (encode) {
+    if (escapeTest.test(html)) {
+      return html.replace(escapeReplace, getEscapeReplacement);
+    }
+  } else {
+    if (escapeTestNoEncode.test(html)) {
+      return html.replace(escapeReplaceNoEncode, getEscapeReplacement);
+    }
   }
+
+  return html;
 }

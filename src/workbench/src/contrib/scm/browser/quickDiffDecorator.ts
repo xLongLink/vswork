@@ -432,7 +432,7 @@ export class QuickDiffWorkbenchController
       (e) => e.affectsConfiguration("scm.diffDecorations"),
     );
     this._register(
-      onDidChangeConfiguration(this.onDidChangeConfiguration, this),
+      onDidChangeConfiguration(this.onDidChangeConfiguration.bind(this)),
     );
     this.onDidChangeConfiguration();
 
@@ -442,8 +442,7 @@ export class QuickDiffWorkbenchController
     );
     this._register(
       onDidChangeDiffWidthConfiguration(
-        this.onDidChangeDiffWidthConfiguration,
-        this,
+        this.onDidChangeDiffWidthConfiguration.bind(this),
       ),
     );
     this.onDidChangeDiffWidthConfiguration();
@@ -454,8 +453,7 @@ export class QuickDiffWorkbenchController
     );
     this._register(
       onDidChangeDiffVisibilityConfiguration(
-        this.onDidChangeDiffVisibilityConfiguration,
-        this,
+        this.onDidChangeDiffVisibilityConfiguration.bind(this),
       ),
     );
     this.onDidChangeDiffVisibilityConfiguration();

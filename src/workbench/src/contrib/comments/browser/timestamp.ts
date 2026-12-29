@@ -50,7 +50,7 @@ export class TimestampWidget extends Disposable {
     ).useRelativeTime;
   }
 
-  public async setTimestamp(timestamp: Date | undefined) {
+  public setTimestamp(timestamp: Date | undefined) {
     if (
       timestamp !== this._timestamp ||
       this.useRelativeTimeSetting !== this._useRelativeTime
@@ -59,6 +59,7 @@ export class TimestampWidget extends Disposable {
     }
     this._timestamp = timestamp;
     this._useRelativeTime = this.useRelativeTimeSetting;
+    return Promise.resolve();
   }
 
   private updateDate(timestamp?: Date) {

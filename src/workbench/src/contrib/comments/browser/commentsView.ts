@@ -23,6 +23,7 @@ import { IEditorService } from "../../../services/editor/common/editorService.js
 import { ResourceLabels } from "../../../browser/labels.js";
 import {
   CommentsList,
+  type CommentsTreeNode,
   COMMENTS_VIEW_TITLE,
   Filter,
 } from "./commentsTreeViewer.js";
@@ -57,10 +58,7 @@ import {
   StorageTarget,
 } from "@vswork/platform/storage/common/storage.js";
 import { FilterOptions } from "./commentsFilterOptions.js";
-import {
-  CommentThreadApplicability,
-  CommentThreadState,
-} from "@vswork/editor/common/languages.js";
+import { CommentThreadApplicability } from "@vswork/editor/common/languages.js";
 import { revealCommentThread } from "./commentsController.js";
 import { registerNavigableContainer } from "../../../browser/actions/widgetNavigationCommands.js";
 import {
@@ -98,9 +96,6 @@ interface CommentsViewState {
   showUnresolved?: boolean;
   sortBy?: CommentsSortOrder;
 }
-
-type CommentsTreeNode =
-  CommentsModel | ResourceWithCommentThreads | CommentNode;
 
 function createResourceCommentsIterator(
   model: ICommentsModel,
@@ -384,20 +379,17 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
 
     this._register(
       this.commentService.onDidSetAllCommentThreads(
-        this.onAllCommentsChanged,
-        this,
+        this.onAllCommentsChanged.bind(this),
       ),
     );
     this._register(
       this.commentService.onDidUpdateCommentThreads(
-        this.onCommentsUpdated,
-        this,
+        this.onCommentsUpdated.bind(this),
       ),
     );
     this._register(
       this.commentService.onDidDeleteDataProvider(
-        this.onDataProviderDeleted,
-        this,
+        this.onDataProviderDeleted.bind(this),
       ),
     );
 
@@ -702,7 +694,7 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
             },
           },
           accessibilityProvider: {
-            getAriaLabel: (element: any): string => {
+            getAriaLabel: (element: CommentsTreeNode): string => {
               if (element instanceof CommentsModel) {
                 return nls.localize(
                   "rootCommentsLabel",
@@ -760,7 +752,7 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
   }
 
   private openFile(
-    element: any,
+    element: unknown,
     pinned?: boolean,
     preserveFocus?: boolean,
     sideBySide?: boolean,
@@ -796,9 +788,9 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
     );
   }
 
-  private async refresh(): Promise<void> {
+  private refresh(): Promise<void> {
     if (!this.tree) {
-      return;
+      return Promise.resolve();
     }
     if (this.isVisible()) {
       this.hasCommentsContextKey.set(
@@ -820,18 +812,13 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
         }
       }
     }
+    return Promise.resolve();
   }
 
   private onAllCommentsChanged(e: IWorkspaceCommentThreadsEvent): void {
     this.cachedFilterStats = undefined;
     this.totalComments += e.commentThreads.length;
 
-    let unresolved = 0;
-    for (const thread of e.commentThreads) {
-      if (thread.state === CommentThreadState.Unresolved) {
-        unresolved++;
-      }
-    }
     this.refresh()?.catch(onUnexpectedError);
   }
 
@@ -841,15 +828,6 @@ export class CommentsPanel extends FilterViewPane implements ICommentsView {
     this.totalComments += e.added.length;
     this.totalComments -= e.removed.length;
 
-    let unresolved = 0;
-    for (const resource of this.commentService.commentsModel
-      .resourceCommentThreads) {
-      for (const thread of resource.commentThreads) {
-        if (thread.threadState === CommentThreadState.Unresolved) {
-          unresolved++;
-        }
-      }
-    }
     this.refresh()?.catch(onUnexpectedError);
   }
 

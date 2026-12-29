@@ -605,7 +605,7 @@ export class EditSessionsContribution
   }
 
   private registerShowEditSessionViewAction() {
-    const that = this;
+    const shouldShowViewsContext = this.shouldShowViewsContext;
     this._register(
       registerAction2(
         class ShowEditSessionView extends Action2 {
@@ -619,7 +619,7 @@ export class EditSessionsContribution
           }
 
           async run(accessor: ServicesAccessor) {
-            that.shouldShowViewsContext.set(true);
+            shouldShowViewsContext.set(true);
             const viewsService = accessor.get(IViewsService);
             await viewsService.openView(EDIT_SESSIONS_DATA_VIEW_ID);
           }
@@ -629,168 +629,167 @@ export class EditSessionsContribution
   }
 
   private registerContinueEditSessionAction() {
-    const that = this;
+    const run = async (
+      accessor: ServicesAccessor,
+      workspaceUri: URI | undefined,
+      destination: string | undefined,
+    ): Promise<void> => {
+      type ContinueOnEventOutcome = {
+        outcome: string;
+        hashedId?: string;
+      };
+      type ContinueOnClassificationOutcome = {
+        owner: "joyceerhl";
+        comment: "Reporting the outcome of invoking the Continue On action.";
+        outcome: {
+          classification: "SystemMetaData";
+          purpose: "FeatureInsight";
+          comment: "The outcome of invoking continue edit session.";
+        };
+        hashedId?: {
+          classification: "SystemMetaData";
+          purpose: "FeatureInsight";
+          comment: "The hash of the stored edit session id, for correlating success of stores and resumes.";
+        };
+      };
+
+      // First ask the user to pick a destination, if necessary
+      let uri: URI | "noDestinationUri" | undefined = workspaceUri;
+      if (!destination && !uri) {
+        destination = await this.pickContinueEditSessionDestination();
+        if (!destination) {
+          this.telemetryService.publicLog2<
+            ContinueOnEventOutcome,
+            ContinueOnClassificationOutcome
+          >("continueOn.editSessions.pick.outcome", {
+            outcome: "noSelection",
+          });
+          return;
+        }
+      }
+
+      // Determine if we need to store an edit session, asking for edit session auth if necessary
+      const shouldStoreEditSession =
+        await this.shouldContinueOnWithEditSession();
+
+      // Run the store action to get back a ref
+      let ref: string | undefined;
+      if (shouldStoreEditSession) {
+        type ContinueWithEditSessionEvent = Record<string, never>;
+        type ContinueWithEditSessionClassification = {
+          owner: "joyceerhl";
+          comment: "Reporting when storing an edit session as part of the Continue On flow.";
+        };
+        this.telemetryService.publicLog2<
+          ContinueWithEditSessionEvent,
+          ContinueWithEditSessionClassification
+        >("continueOn.editSessions.store");
+
+        const cancellationTokenSource = new CancellationTokenSource();
+        try {
+          ref = await this.progressService.withProgress(
+            {
+              location: ProgressLocation.Notification,
+              cancellable: true,
+              type: "syncing",
+              title: localize(
+                "store your working changes",
+                "Storing your working changes...",
+              ),
+            },
+            async () => {
+              const ref = await this.storeEditSession(
+                false,
+                cancellationTokenSource.token,
+              );
+              if (ref !== undefined) {
+                this.telemetryService.publicLog2<
+                  ContinueOnEventOutcome,
+                  ContinueOnClassificationOutcome
+                >("continueOn.editSessions.store.outcome", {
+                  outcome: "storeSucceeded",
+                  hashedId: hashedEditSessionId(ref),
+                });
+              } else {
+                this.telemetryService.publicLog2<
+                  ContinueOnEventOutcome,
+                  ContinueOnClassificationOutcome
+                >("continueOn.editSessions.store.outcome", {
+                  outcome: "storeSkipped",
+                });
+              }
+              return ref;
+            },
+            () => {
+              cancellationTokenSource.cancel();
+              cancellationTokenSource.dispose();
+              this.telemetryService.publicLog2<
+                ContinueOnEventOutcome,
+                ContinueOnClassificationOutcome
+              >("continueOn.editSessions.store.outcome", {
+                outcome: "storeCancelledByUser",
+              });
+            },
+          );
+        } catch (ex) {
+          this.telemetryService.publicLog2<
+            ContinueOnEventOutcome,
+            ContinueOnClassificationOutcome
+          >("continueOn.editSessions.store.outcome", {
+            outcome: "storeFailed",
+          });
+          throw ex;
+        }
+      }
+
+      // Append the ref to the URI
+      uri = destination ? await this.resolveDestination(destination) : uri;
+      if (uri === undefined) {
+        return;
+      }
+
+      if (ref !== undefined && uri !== "noDestinationUri") {
+        const encodedRef = encodeURIComponent(ref);
+        uri = uri.with({
+          query:
+            uri.query.length > 0
+              ? uri.query + `&${queryParamName}=${encodedRef}&continueOn=1`
+              : `${queryParamName}=${encodedRef}&continueOn=1`,
+        });
+
+        // Open the URI
+        this.logService.info(`Opening ${uri.toString()}`);
+        await this.openerService.open(uri, { openExternal: true });
+      } else if (
+        (!shouldStoreEditSession || ref === undefined) &&
+        uri !== "noDestinationUri"
+      ) {
+        // Open the URI without an edit session ref
+        this.logService.info(`Opening ${uri.toString()}`);
+        await this.openerService.open(uri, { openExternal: true });
+      } else if (ref === undefined && shouldStoreEditSession) {
+        this.logService.warn(
+          `Failed to store working changes when invoking ${continueWorkingOnCommand.id}.`,
+        );
+      }
+    };
     this._register(
       registerAction2(
         class ContinueEditSessionAction extends Action2 {
           constructor() {
             super(continueWorkingOnCommand);
           }
-
-          async run(
-            accessor: ServicesAccessor,
-            workspaceUri: URI | undefined,
-            destination: string | undefined,
-          ): Promise<void> {
-            type ContinueOnEventOutcome = {
-              outcome: string;
-              hashedId?: string;
-            };
-            type ContinueOnClassificationOutcome = {
-              owner: "joyceerhl";
-              comment: "Reporting the outcome of invoking the Continue On action.";
-              outcome: {
-                classification: "SystemMetaData";
-                purpose: "FeatureInsight";
-                comment: "The outcome of invoking continue edit session.";
-              };
-              hashedId?: {
-                classification: "SystemMetaData";
-                purpose: "FeatureInsight";
-                comment: "The hash of the stored edit session id, for correlating success of stores and resumes.";
-              };
-            };
-
-            // First ask the user to pick a destination, if necessary
-            let uri: URI | "noDestinationUri" | undefined = workspaceUri;
-            if (!destination && !uri) {
-              destination = await that.pickContinueEditSessionDestination();
-              if (!destination) {
-                that.telemetryService.publicLog2<
-                  ContinueOnEventOutcome,
-                  ContinueOnClassificationOutcome
-                >("continueOn.editSessions.pick.outcome", {
-                  outcome: "noSelection",
-                });
-                return;
-              }
-            }
-
-            // Determine if we need to store an edit session, asking for edit session auth if necessary
-            const shouldStoreEditSession =
-              await that.shouldContinueOnWithEditSession();
-
-            // Run the store action to get back a ref
-            let ref: string | undefined;
-            if (shouldStoreEditSession) {
-              type ContinueWithEditSessionEvent = {};
-              type ContinueWithEditSessionClassification = {
-                owner: "joyceerhl";
-                comment: "Reporting when storing an edit session as part of the Continue On flow.";
-              };
-              that.telemetryService.publicLog2<
-                ContinueWithEditSessionEvent,
-                ContinueWithEditSessionClassification
-              >("continueOn.editSessions.store");
-
-              const cancellationTokenSource = new CancellationTokenSource();
-              try {
-                ref = await that.progressService.withProgress(
-                  {
-                    location: ProgressLocation.Notification,
-                    cancellable: true,
-                    type: "syncing",
-                    title: localize(
-                      "store your working changes",
-                      "Storing your working changes...",
-                    ),
-                  },
-                  async () => {
-                    const ref = await that.storeEditSession(
-                      false,
-                      cancellationTokenSource.token,
-                    );
-                    if (ref !== undefined) {
-                      that.telemetryService.publicLog2<
-                        ContinueOnEventOutcome,
-                        ContinueOnClassificationOutcome
-                      >("continueOn.editSessions.store.outcome", {
-                        outcome: "storeSucceeded",
-                        hashedId: hashedEditSessionId(ref),
-                      });
-                    } else {
-                      that.telemetryService.publicLog2<
-                        ContinueOnEventOutcome,
-                        ContinueOnClassificationOutcome
-                      >("continueOn.editSessions.store.outcome", {
-                        outcome: "storeSkipped",
-                      });
-                    }
-                    return ref;
-                  },
-                  () => {
-                    cancellationTokenSource.cancel();
-                    cancellationTokenSource.dispose();
-                    that.telemetryService.publicLog2<
-                      ContinueOnEventOutcome,
-                      ContinueOnClassificationOutcome
-                    >("continueOn.editSessions.store.outcome", {
-                      outcome: "storeCancelledByUser",
-                    });
-                  },
-                );
-              } catch (ex) {
-                that.telemetryService.publicLog2<
-                  ContinueOnEventOutcome,
-                  ContinueOnClassificationOutcome
-                >("continueOn.editSessions.store.outcome", {
-                  outcome: "storeFailed",
-                });
-                throw ex;
-              }
-            }
-
-            // Append the ref to the URI
-            uri = destination
-              ? await that.resolveDestination(destination)
-              : uri;
-            if (uri === undefined) {
-              return;
-            }
-
-            if (ref !== undefined && uri !== "noDestinationUri") {
-              const encodedRef = encodeURIComponent(ref);
-              uri = uri.with({
-                query:
-                  uri.query.length > 0
-                    ? uri.query +
-                      `&${queryParamName}=${encodedRef}&continueOn=1`
-                    : `${queryParamName}=${encodedRef}&continueOn=1`,
-              });
-
-              // Open the URI
-              that.logService.info(`Opening ${uri.toString()}`);
-              await that.openerService.open(uri, { openExternal: true });
-            } else if (
-              (!shouldStoreEditSession || ref === undefined) &&
-              uri !== "noDestinationUri"
-            ) {
-              // Open the URI without an edit session ref
-              that.logService.info(`Opening ${uri.toString()}`);
-              await that.openerService.open(uri, { openExternal: true });
-            } else if (ref === undefined && shouldStoreEditSession) {
-              that.logService.warn(
-                `Failed to store working changes when invoking ${continueWorkingOnCommand.id}.`,
-              );
-            }
-          }
+          override run = run;
         },
       ),
     );
   }
 
   private registerResumeLatestEditSessionAction(): void {
-    const that = this;
+    const progressService = this.progressService;
+    const resumeEditSession = this.resumeEditSession.bind(this);
+    const quickInputService = this.quickInputService;
+    const editSessionsStorageService = this.editSessionsStorageService;
     this._register(
       registerAction2(
         class ResumeLatestEditSessionAction extends Action2 {
@@ -811,10 +810,10 @@ export class EditSessionsContribution
             editSessionId?: string,
             forceApplyUnrelatedChange?: boolean,
           ): Promise<void> {
-            await that.progressService.withProgress(
+            await progressService.withProgress(
               { ...resumeProgressOptions, title: resumeProgressOptionsTitle },
               async () =>
-                await that.resumeEditSession(
+                await resumeEditSession(
                   editSessionId,
                   undefined,
                   forceApplyUnrelatedChange,
@@ -843,19 +842,19 @@ export class EditSessionsContribution
             accessor: ServicesAccessor,
             editSessionId?: string,
           ): Promise<void> {
-            const data = await that.quickInputService.input({
+            const data = await quickInputService.input({
               prompt: "Enter serialized data",
             });
             if (data) {
-              that.editSessionsStorageService.lastReadResources.set(
-                "editSessions",
-                { content: data, ref: "" },
-              );
+              editSessionsStorageService.lastReadResources.set("editSessions", {
+                content: data,
+                ref: "",
+              });
             }
-            await that.progressService.withProgress(
+            await progressService.withProgress(
               { ...resumeProgressOptions, title: resumeProgressOptionsTitle },
               async () =>
-                await that.resumeEditSession(
+                await resumeEditSession(
                   editSessionId,
                   undefined,
                   undefined,
@@ -871,7 +870,9 @@ export class EditSessionsContribution
   }
 
   private registerStoreLatestEditSessionAction(): void {
-    const that = this;
+    const progressService = this.progressService;
+    const telemetryService = this.telemetryService;
+    const storeEditSession = this.storeEditSession.bind(this);
     this._register(
       registerAction2(
         class StoreLatestEditSessionAction extends Action2 {
@@ -889,7 +890,7 @@ export class EditSessionsContribution
 
           async run(_accessor: ServicesAccessor): Promise<void> {
             const cancellationTokenSource = new CancellationTokenSource();
-            await that.progressService.withProgress(
+            await progressService.withProgress(
               {
                 location: ProgressLocation.Notification,
                 title: localize(
@@ -898,20 +899,16 @@ export class EditSessionsContribution
                 ),
               },
               async () => {
-                type StoreEvent = {};
+                type StoreEvent = Record<string, never>;
                 type StoreClassification = {
                   owner: "joyceerhl";
                   comment: "Reporting when the store edit session action is invoked.";
                 };
-                that.telemetryService.publicLog2<
-                  StoreEvent,
-                  StoreClassification
-                >("editSessions.store");
-
-                await that.storeEditSession(
-                  true,
-                  cancellationTokenSource.token,
+                telemetryService.publicLog2<StoreEvent, StoreClassification>(
+                  "editSessions.store",
                 );
+
+                await storeEditSession(true, cancellationTokenSource.token);
               },
               () => {
                 cancellationTokenSource.cancel();
@@ -1010,7 +1007,7 @@ export class EditSessionsContribution
     }
 
     progress?.report({ message: resumeProgressOptionsTitle });
-    const editSession = JSON.parse(data.content);
+    const editSession = JSON.parse(data.content) as EditSession;
     ref = data.ref;
 
     if (editSession.version > EditSessionSchemaVersion) {
@@ -1342,11 +1339,10 @@ export class EditSessionsContribution
           relativePath(workspaceFolder.uri, uri) ?? uri.path;
 
         // Only deal with file contents for now
-        try {
-          if (!(await this.fileService.stat(uri)).isFile) {
-            continue;
-          }
-        } catch {}
+        const stat = await this.fileService.stat(uri).catch(() => undefined);
+        if (stat && !stat.isFile) {
+          continue;
+        }
 
         hasEdits = true;
 
@@ -1709,7 +1705,8 @@ export class EditSessionsContribution
   }
 
   private registerContinueInLocalFolderAction(): void {
-    const that = this;
+    const fileDialogService = this.fileDialogService;
+    const productService = this.productService;
     this._register(
       registerAction2(
         class ContinueInLocalFolderAction extends Action2 {
@@ -1718,7 +1715,7 @@ export class EditSessionsContribution
           }
 
           async run(_accessor: ServicesAccessor): Promise<URI | undefined> {
-            const selection = await that.fileDialogService.showOpenDialog({
+            const selection = await fileDialogService.showOpenDialog({
               title: localize(
                 "continueEditSession.openLocalFolder.title.v2",
                 "Select a local folder to continue working in",
@@ -1732,7 +1729,7 @@ export class EditSessionsContribution
             return selection?.length !== 1
               ? undefined
               : URI.from({
-                  scheme: that.productService.urlProtocol,
+                  scheme: productService.urlProtocol,
                   authority: Schemas.file,
                   path: selection[0].path,
                 });

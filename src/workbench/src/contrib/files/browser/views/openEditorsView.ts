@@ -982,7 +982,6 @@ interface IEditorGroupTemplateData {
   root: HTMLElement;
   name: HTMLSpanElement;
   actionBar: ActionBar;
-  editorGroup: IEditorGroup;
 }
 
 class OpenEditorActionRunner extends ActionRunner {
@@ -1036,13 +1035,12 @@ class EditorGroupRenderer implements IListRenderer<
   }
 
   renderTemplate(container: HTMLElement): IEditorGroupTemplateData {
-    const editorGroupTemplate: IEditorGroupTemplateData = Object.create(null);
-    editorGroupTemplate.root = dom.append(container, $(".editor-group"));
-    editorGroupTemplate.name = dom.append(
-      editorGroupTemplate.root,
-      $("span.name"),
-    );
-    editorGroupTemplate.actionBar = new ActionBar(container);
+    const root = dom.append(container, $(".editor-group"));
+    const editorGroupTemplate: IEditorGroupTemplateData = {
+      root,
+      name: dom.append(root, $("span.name")),
+      actionBar: new ActionBar(container),
+    };
 
     const saveAllInGroupAction = this.instantiationService.createInstance(
       SaveAllInGroupAction,
@@ -1082,7 +1080,6 @@ class EditorGroupRenderer implements IListRenderer<
     _index: number,
     templateData: IEditorGroupTemplateData,
   ): void {
-    templateData.editorGroup = editorGroup;
     templateData.name.textContent = editorGroup.label;
     templateData.actionBar.context = { groupId: editorGroup.id };
   }
@@ -1125,15 +1122,13 @@ class OpenEditorRenderer implements IListRenderer<
   }
 
   renderTemplate(container: HTMLElement): IOpenEditorTemplateData {
-    const editorTemplate: IOpenEditorTemplateData = Object.create(null);
-    editorTemplate.container = container;
-    editorTemplate.actionRunner = new OpenEditorActionRunner();
-    editorTemplate.actionBar = new ActionBar(container, {
-      actionRunner: editorTemplate.actionRunner,
-    });
-    editorTemplate.root = this.labels.create(container);
-
-    return editorTemplate;
+    const actionRunner = new OpenEditorActionRunner();
+    return {
+      container,
+      actionRunner,
+      actionBar: new ActionBar(container, { actionRunner }),
+      root: this.labels.create(container),
+    };
   }
 
   renderElement(
@@ -1350,6 +1345,7 @@ class OpenEditorsDragAndDrop implements IListDragAndDrop<
 
     if (data instanceof ElementsDragAndDropData) {
       for (const oe of data.elements) {
+        if (!(oe instanceof OpenEditor)) continue;
         const sourceEditorIndex = oe.group.getIndexOfEditor(oe.editor);
         if (oe.group === group && sourceEditorIndex < targetEditorIndex) {
           targetEditorIndex--;
@@ -1422,7 +1418,7 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
+    run(accessor: ServicesAccessor): Promise<void> {
       const editorGroupService = accessor.get(IEditorGroupsService);
       const newOrientation =
         editorGroupService.orientation === GroupOrientation.VERTICAL
@@ -1430,6 +1426,7 @@ registerAction2(
           : GroupOrientation.VERTICAL;
       editorGroupService.setGroupOrientation(newOrientation);
       editorGroupService.activeGroup.focus();
+      return Promise.resolve();
     }
   },
 );

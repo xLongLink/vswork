@@ -67,7 +67,7 @@ export class RemoteStartEntry
     const category = nls.localize2("remote.category", "Remote");
 
     // Show Remote Start Action
-    const startEntry = this;
+    const showWebRemoteStartActions = () => this.showWebRemoteStartActions();
     this._register(
       registerAction2(
         class extends Action2 {
@@ -84,7 +84,7 @@ export class RemoteStartEntry
           }
 
           async run(): Promise<void> {
-            await startEntry.showWebRemoteStartActions();
+            await showWebRemoteStartActions();
           }
         },
       ),
@@ -93,7 +93,7 @@ export class RemoteStartEntry
 
   private registerListeners(): void {
     this._register(
-      this.extensionEnablementService.onEnablementChanged(async (result) => {
+      this.extensionEnablementService.onEnablementChanged((result) => {
         for (const ext of result) {
           if (
             ExtensionIdentifier.equals(
@@ -126,7 +126,7 @@ export class RemoteStartEntry
     }
   }
 
-  private async showWebRemoteStartActions() {
+  private showWebRemoteStartActions() {
     this.commandService
       .executeCommand(this.startCommand)
       ?.catch(onUnexpectedError);
@@ -137,5 +137,6 @@ export class RemoteStartEntry
       id: this.startCommand,
       from: "remote start entry",
     });
+    return Promise.resolve();
   }
 }

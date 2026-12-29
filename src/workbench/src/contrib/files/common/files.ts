@@ -387,7 +387,10 @@ export class TextFileContentProvider
   }
 
   private static textFileToResource(resource: URI): URI {
-    const { scheme, query } = JSON.parse(resource.query);
+    const { scheme, query } = JSON.parse(resource.query) as Pick<
+      URI,
+      "scheme" | "query"
+    >;
 
     return resource.with({ scheme, query });
   }

@@ -131,11 +131,12 @@ registerAction2(
         viewId: COMMENTS_VIEW_ID,
       });
     }
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       commentsView: ICommentsView,
     ): Promise<void> {
       commentsView.focus();
+      return Promise.resolve();
     }
   },
 );
@@ -154,11 +155,12 @@ registerAction2(
         viewId: COMMENTS_VIEW_ID,
       });
     }
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       commentsView: ICommentsView,
     ): Promise<void> {
       commentsView.clearFilterText();
+      return Promise.resolve();
     }
   },
 );
@@ -177,11 +179,12 @@ registerAction2(
         viewId: COMMENTS_VIEW_ID,
       });
     }
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       commentsView: ICommentsView,
     ): Promise<void> {
       commentsView.focusFilter();
+      return Promise.resolve();
     }
   },
 );
@@ -207,11 +210,12 @@ registerAction2(
       });
     }
 
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: ICommentsView,
     ): Promise<void> {
       view.filters.showUnresolved = !view.filters.showUnresolved;
+      return Promise.resolve();
     }
   },
 );
@@ -237,11 +241,12 @@ registerAction2(
       });
     }
 
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: ICommentsView,
     ): Promise<void> {
       view.filters.showResolved = !view.filters.showResolved;
+      return Promise.resolve();
     }
   },
 );
@@ -280,11 +285,12 @@ registerAction2(
       });
     }
 
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: ICommentsView,
     ): Promise<void> {
       view.filters.sortBy = CommentsSortOrder.UpdatedAtDescending;
+      return Promise.resolve();
     }
   },
 );
@@ -314,11 +320,12 @@ registerAction2(
       });
     }
 
-    async runInView(
+    runInView(
       serviceAccessor: ServicesAccessor,
       view: ICommentsView,
     ): Promise<void> {
       view.filters.sortBy = CommentsSortOrder.ResourceAscending;
+      return Promise.resolve();
     }
   },
 );

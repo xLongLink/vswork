@@ -514,7 +514,7 @@ export class BulkEditIdentityProvider implements IIdentityProvider<BulkEditEleme
   getId(element: BulkEditElement): { toString(): string } {
     if (element instanceof FileElement) {
       return (
-        element.edit.uri +
+        element.edit.uri.toString() +
         (element.parent instanceof CategoryElement
           ? JSON.stringify(element.parent.category.metadata)
           : "")

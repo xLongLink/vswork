@@ -6,7 +6,7 @@
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { URI } from "@vswork/core/common/uri.js";
-import { mockObject } from "@vswork/core/tests/common/mock.js";
+import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { IProgress } from "@vswork/platform/progress/common/progress.js";
 import {
@@ -33,18 +33,23 @@ suite("BulkCellEdits", function () {
     const progress: IProgress<void> = { report: (_) => {} };
     const editorService = store.add(new TestEditorService());
 
-    const notebook = mockObject<NotebookTextModel>()();
-    notebook.uri.returns(URI.file("/project/notebook.ipynb"));
-
-    const notebookEditorModel = mockObject<IResolvedNotebookEditorModel>()({
-      notebook: notebook as any,
+    const notebook = upcastPartial<NotebookTextModel>({
+      uri: URI.file("/project/notebook.ipynb"),
+      applyEdits: () => true,
     });
-    notebookEditorModel.isReadonly.returns(false);
-
-    const notebookService = mockObject<INotebookEditorModelResolverService>()();
-    notebookService.resolve.returns({
-      object: notebookEditorModel,
-      dispose: () => {},
+    const notebookEditorModel = upcastPartial<IResolvedNotebookEditorModel>({
+      notebook,
+      isReadonly: () => false,
+    });
+    let resolved: URI | undefined;
+    const notebookService = upcastPartial<INotebookEditorModelResolverService>({
+      resolve: (resource) => {
+        if (URI.isUri(resource)) resolved = resource;
+        return Promise.resolve({
+          object: notebookEditorModel,
+          dispose: () => {},
+        });
+      },
     });
 
     const edits = [
@@ -62,12 +67,11 @@ suite("BulkCellEdits", function () {
       CancellationToken.None,
       edits,
       editorService,
-      notebookService as any,
+      notebookService,
     );
     await bce.apply();
 
-    const resolveArgs = notebookService.resolve.args[0];
-    assert.strictEqual(resolveArgs[0].toString(), resolveUri.toString());
+    assert.strictEqual(resolved?.toString(), resolveUri.toString());
   }
 
   const notebookUri = URI.file("/foo/bar.ipynb");

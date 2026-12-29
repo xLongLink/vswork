@@ -79,7 +79,7 @@ abstract class MergeEditorAction2 extends Action2 {
     super(desc);
   }
 
-  override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+  override run(accessor: ServicesAccessor, ...args: unknown[]): unknown {
     const { activeEditorPane } = accessor.get(IEditorService);
     if (activeEditorPane instanceof MergeEditor) {
       const vm = activeEditorPane.viewModel.get();
@@ -99,8 +99,9 @@ abstract class MergeEditorAction2 extends Action2 {
         },
         accessor,
         ...args,
-      ) as any;
+      );
     }
+    return undefined;
   }
 
   abstract runWithMergeEditor(
@@ -118,7 +119,7 @@ export class OpenMergeEditor extends Action2 {
     });
   }
   run(accessor: ServicesAccessor, ...args: unknown[]): void {
-    const validatedArgs = IRelaxedOpenArgs.validate(args[0]);
+    const validatedArgs = validateOpenArgs(args[0]);
 
     const input: IResourceMergeEditorInput = {
       base: { resource: validatedArgs.base },
@@ -141,77 +142,75 @@ export class OpenMergeEditor extends Action2 {
   }
 }
 
-namespace IRelaxedOpenArgs {
-  export function validate(obj: unknown): {
-    base: URI;
-    input1: MergeEditorInputData;
-    input2: MergeEditorInputData;
-    output: URI;
-  } {
-    if (!obj || typeof obj !== "object") {
-      throw new TypeError("invalid argument");
-    }
-
-    const o = obj as IRelaxedOpenArgs;
-    const base = toUri(o.base);
-    const output = toUri(o.output);
-    const input1 = toInputData(o.input1);
-    const input2 = toInputData(o.input2);
-    return { base, input1, input2, output };
-  }
-
-  function toInputData(obj: unknown): MergeEditorInputData {
-    if (typeof obj === "string") {
-      return new MergeEditorInputData(
-        URI.parse(obj, true),
-        undefined,
-        undefined,
-        undefined,
-      );
-    }
-    if (!obj || typeof obj !== "object") {
-      throw new TypeError("invalid argument");
-    }
-
-    if (isUriComponents(obj)) {
-      return new MergeEditorInputData(
-        URI.revive(obj),
-        undefined,
-        undefined,
-        undefined,
-      );
-    }
-
-    const o = obj as IRelaxedInputData;
-    const title = o.title;
-    const uri = toUri(o.uri);
-    const detail = o.detail;
-    const description = o.description;
-    return new MergeEditorInputData(uri, title, detail, description);
-  }
-
-  function toUri(obj: unknown): URI {
-    if (typeof obj === "string") {
-      return URI.parse(obj, true);
-    } else if (obj && typeof obj === "object") {
-      return URI.revive(<UriComponents>obj);
-    }
+function validateOpenArgs(obj: unknown): {
+  base: URI;
+  input1: MergeEditorInputData;
+  input2: MergeEditorInputData;
+  output: URI;
+} {
+  if (!obj || typeof obj !== "object") {
     throw new TypeError("invalid argument");
   }
 
-  function isUriComponents(obj: unknown): obj is UriComponents {
-    if (!obj || typeof obj !== "object") {
-      return false;
-    }
-    const o = obj as UriComponents;
-    return (
-      typeof o.scheme === "string" &&
-      typeof o.authority === "string" &&
-      typeof o.path === "string" &&
-      typeof o.query === "string" &&
-      typeof o.fragment === "string"
+  const o = obj as IRelaxedOpenArgs;
+  const base = toUri(o.base);
+  const output = toUri(o.output);
+  const input1 = toInputData(o.input1);
+  const input2 = toInputData(o.input2);
+  return { base, input1, input2, output };
+}
+
+function toInputData(obj: unknown): MergeEditorInputData {
+  if (typeof obj === "string") {
+    return new MergeEditorInputData(
+      URI.parse(obj, true),
+      undefined,
+      undefined,
+      undefined,
     );
   }
+  if (!obj || typeof obj !== "object") {
+    throw new TypeError("invalid argument");
+  }
+
+  if (isUriComponents(obj)) {
+    return new MergeEditorInputData(
+      URI.revive(obj),
+      undefined,
+      undefined,
+      undefined,
+    );
+  }
+
+  const o = obj as IRelaxedInputData;
+  const title = o.title;
+  const uri = toUri(o.uri);
+  const detail = o.detail;
+  const description = o.description;
+  return new MergeEditorInputData(uri, title, detail, description);
+}
+
+function toUri(obj: unknown): URI {
+  if (typeof obj === "string") {
+    return URI.parse(obj, true);
+  } else if (obj && typeof obj === "object") {
+    return URI.revive(<UriComponents>obj);
+  }
+  throw new TypeError("invalid argument");
+}
+
+function isUriComponents(obj: unknown): obj is UriComponents {
+  if (!obj || typeof obj !== "object") {
+    return false;
+  }
+  const o = obj as UriComponents;
+  return (
+    typeof o.scheme === "string" &&
+    typeof o.authority === "string" &&
+    typeof o.path === "string" &&
+    typeof o.query === "string" &&
+    typeof o.fragment === "string"
+  );
 }
 
 type IRelaxedInputData = {

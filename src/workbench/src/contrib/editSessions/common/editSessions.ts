@@ -53,7 +53,7 @@ export interface IEditSessionsStorageService {
 export const IEditSessionsLogService = createDecorator<IEditSessionsLogService>(
   "IEditSessionsLogService",
 );
-export interface IEditSessionsLogService extends ILogService {}
+export type IEditSessionsLogService = ILogService;
 
 export enum ChangeType {
   Addition = 1,

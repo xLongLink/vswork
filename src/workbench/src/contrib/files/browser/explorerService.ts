@@ -55,7 +55,7 @@ import {
   CancellationTokenSource,
 } from "@vswork/core/common/cancellation.js";
 import { Promises, RunOnceScheduler } from "@vswork/core/common/async.js";
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { ResourceMap } from "@vswork/core/common/map.js";
 import { IHostService } from "../../../services/host/browser/host.js";
 import { IWorkbenchEnvironmentService } from "../../../services/environment/common/environmentService.js";
@@ -600,7 +600,7 @@ export class ExplorerService implements IExplorerService {
       }
       await this.view.selectResource(item ? item.resource : undefined, reveal);
     } catch (error) {
-      root.error = error;
+      root.error = toError(error);
       await this.view.refresh(false, root);
     }
   }

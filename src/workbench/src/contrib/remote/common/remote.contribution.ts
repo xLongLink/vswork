@@ -106,8 +106,12 @@ class RemoteChannelsContribution
         new DownloadServiceChannel(downloadService),
       );
       connection
-        .withChannel("logger", async (channel) =>
-          this._register(new RemoteLoggerChannelClient(loggerService, channel)),
+        .withChannel("logger", (channel) =>
+          Promise.resolve(
+            this._register(
+              new RemoteLoggerChannelClient(loggerService, channel),
+            ),
+          ),
         )
         ?.catch(onUnexpectedError);
     }
@@ -219,8 +223,9 @@ if (enableDiagnostics) {
       });
     }
 
-    async run(_accessor: ServicesAccessor): Promise<void> {
+    run(_accessor: ServicesAccessor): Promise<void> {
       PersistentConnection.debugTriggerReconnection();
+      return Promise.resolve();
     }
   }
 
@@ -237,8 +242,9 @@ if (enableDiagnostics) {
       });
     }
 
-    async run(_accessor: ServicesAccessor): Promise<void> {
+    run(_accessor: ServicesAccessor): Promise<void> {
       PersistentConnection.debugPauseSocketWriting();
+      return Promise.resolve();
     }
   }
 

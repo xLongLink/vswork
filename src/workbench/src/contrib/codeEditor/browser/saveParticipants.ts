@@ -84,12 +84,12 @@ export class TrimWhitespaceParticipant implements ITextFileSaveParticipant {
     // Nothing
   }
 
-  async participate(
+  participate(
     model: ITextFileEditorModel,
     context: ITextFileSaveParticipantContext,
   ): Promise<void> {
     if (!model.textEditorModel) {
-      return;
+      return Promise.resolve();
     }
 
     const trimTrailingWhitespaceOption =
@@ -114,6 +114,7 @@ export class TrimWhitespaceParticipant implements ITextFileSaveParticipant {
         trimInRegexAndStrings,
       );
     }
+    return Promise.resolve();
   }
 
   private doTrimTrailingWhitespace(
@@ -239,12 +240,12 @@ export class FinalNewLineParticipant implements ITextFileSaveParticipant {
     // Nothing
   }
 
-  async participate(
+  participate(
     model: ITextFileEditorModel,
     _context: ITextFileSaveParticipantContext,
   ): Promise<void> {
     if (!model.textEditorModel) {
-      return;
+      return Promise.resolve();
     }
 
     if (
@@ -255,6 +256,7 @@ export class FinalNewLineParticipant implements ITextFileSaveParticipant {
     ) {
       this.doInsertFinalNewLine(model.textEditorModel);
     }
+    return Promise.resolve();
   }
 
   private doInsertFinalNewLine(model: ITextModel): void {
@@ -294,12 +296,12 @@ export class TrimFinalNewLinesParticipant implements ITextFileSaveParticipant {
     // Nothing
   }
 
-  async participate(
+  participate(
     model: ITextFileEditorModel,
     context: ITextFileSaveParticipantContext,
   ): Promise<void> {
     if (!model.textEditorModel) {
-      return;
+      return Promise.resolve();
     }
 
     if (
@@ -313,6 +315,7 @@ export class TrimFinalNewLinesParticipant implements ITextFileSaveParticipant {
         context.reason === SaveReason.AUTO,
       );
     }
+    return Promise.resolve();
   }
 
   /**

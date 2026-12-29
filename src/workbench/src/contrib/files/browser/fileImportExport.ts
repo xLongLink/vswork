@@ -68,6 +68,7 @@ import {
 import { createSingleCallFunction } from "@vswork/core/common/functional.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import {
+  toError,
   handleAsync,
   onUnexpectedError,
   canceled,
@@ -496,7 +497,7 @@ export class BrowserFileUpload {
       }
       writeableStream.end(undefined);
     } catch (error) {
-      writeableStream.error(error);
+      writeableStream.error(toError(error));
       writeableStream.end();
     }
 
@@ -529,7 +530,7 @@ export class BrowserFileUpload {
 
           resolve();
         } catch (error) {
-          reject(error);
+          reject(toError(error));
         }
       };
 
@@ -1063,7 +1064,7 @@ export class FileDownload {
 
         operation.progressScheduler.dispose();
       } catch (error) {
-        this.logService.warn(error);
+        this.logService.warn(toError(error).message);
         cts.cancel(); // `showDirectoryPicker` will throw an error when the user cancels
       }
     }
@@ -1132,7 +1133,7 @@ export class FileDownload {
           },
           onError: (error) => {
             disposables.dispose();
-            reject(error);
+            reject(toError(error));
           },
           onEnd: () => {
             disposables.dispose();

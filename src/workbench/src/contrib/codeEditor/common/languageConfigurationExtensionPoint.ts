@@ -123,7 +123,7 @@ export class LanguageConfigurationFileHandler extends Disposable {
 
     this._register(
       this._languageService.onDidRequestBasicLanguageFeatures(
-        async (languageIdentifier) => {
+        (languageIdentifier) => {
           // Modes can be instantiated before the extension points have finished registering
           this._extensionService
             .whenInstalledExtensionsRegistered()
@@ -175,7 +175,7 @@ export class LanguageConfigurationFileHandler extends Disposable {
           configFileLocation,
         );
       const errors: ParseError[] = [];
-      let configuration = <ILanguageConfiguration>parse(contents, errors);
+      let configuration = parse<ILanguageConfiguration>(contents, errors);
       if (errors.length) {
         console.error(
           nls.localize(

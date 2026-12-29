@@ -118,10 +118,11 @@ class GotoLineAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
+  run(accessor: ServicesAccessor): Promise<void> {
     accessor
       .get(IQuickInputService)
       .quickAccess.show(GotoLineQuickAccessProvider.GO_TO_LINE_PREFIX);
+    return Promise.resolve();
   }
 }
 
@@ -155,10 +156,11 @@ class GotoOffsetAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
+  run(accessor: ServicesAccessor): Promise<void> {
     accessor
       .get(IQuickInputService)
       .quickAccess.show(GotoLineQuickAccessProvider.GO_TO_OFFSET_PREFIX);
+    return Promise.resolve();
   }
 }
 

@@ -401,7 +401,7 @@ class DoNotShowResolveConflictLearnMoreAction extends Action {
     );
   }
 
-  override async run(notification: IDisposable): Promise<void> {
+  override run(notification: IDisposable): Promise<void> {
     // Remember this as application state
     this.storageService.store(
       LEARN_MORE_DIRTY_WRITE_IGNORE_KEY,
@@ -412,6 +412,7 @@ class DoNotShowResolveConflictLearnMoreAction extends Action {
 
     // Hide notification
     notification.dispose();
+    return Promise.resolve();
   }
 }
 

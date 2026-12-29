@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import {
   Disposable,
@@ -468,7 +469,7 @@ export class BulkEditService extends Disposable implements IBulkEditService {
     } catch (err) {
       // console.log('apply FAILED');
       // console.log(err);
-      this._logService.error(err);
+      this._logService.error(toError(err));
       throw err;
     } finally {
       this._performingEdits--;
@@ -562,7 +563,7 @@ export class BulkEditService extends Disposable implements IBulkEditService {
         isApplied: resources.length > 0,
       };
     } catch (err) {
-      this._logService.error(err);
+      this._logService.error(toError(err));
       throw err;
     } finally {
       this._performingEdits--;
@@ -582,7 +583,7 @@ export class BulkEditService extends Disposable implements IBulkEditService {
     const result = await Promise.allSettled(saves);
     for (const item of result) {
       if (item.status === "rejected") {
-        this._logService.warn(item.reason);
+        this._logService.warn(toError(item.reason).message);
       }
     }
   }

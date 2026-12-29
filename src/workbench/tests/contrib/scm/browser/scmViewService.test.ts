@@ -41,7 +41,7 @@ suite("SCMViewService", () => {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
   test("active repository follows the active editor when its repository is opened after the editor", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
+    runWithFakedTimers({ useFakeTimers: true }, () => {
       const instantiationService = workbenchInstantiationService(
         undefined,
         disposables,
@@ -122,6 +122,7 @@ suite("SCMViewService", () => {
         "repositoryA",
         "repositoryB",
       ]);
+      return Promise.resolve();
     }));
 
   function createRepository(id: string): ISCMRepository {
@@ -216,7 +217,7 @@ suite("SCMViewService", () => {
   }
 
   test("notifies when a repository that is not in the previous state is added during restoration in single selection mode", () =>
-    runWithFakedTimers({}, async () => {
+    runWithFakedTimers({}, () => {
       const onDidAddRepository = disposables.add(new Emitter<ISCMRepository>());
       const scmService = new (class extends mock<ISCMService>() {
         override readonly onDidAddRepository = onDidAddRepository.event;
@@ -291,6 +292,7 @@ suite("SCMViewService", () => {
       );
 
       scmViewService.dispose();
+      return Promise.resolve();
     }));
 
   test("shows structural changes while they are enabled, unless they are hidden in the workspace, also by another window", () =>
@@ -358,7 +360,7 @@ suite("SCMViewService", () => {
     }));
 
   test("sorts repositories by full path, keeping nested repositories after their parent", () =>
-    runWithFakedTimers({ useFakeTimers: true }, async () => {
+    runWithFakedTimers({ useFakeTimers: true }, () => {
       const instantiationService = workbenchInstantiationService(
         {
           configurationService: () =>
@@ -436,5 +438,6 @@ suite("SCMViewService", () => {
           "/ws/b/y/common2",
         ],
       );
+      return Promise.resolve();
     }));
 });

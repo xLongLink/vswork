@@ -192,7 +192,7 @@ suite("SCM input layout", () => {
       override readonly onDidChangePlaceholder = Event.None;
       override readonly onDidChangeEnablement = Event.None;
       override setValue(): void {}
-      override validateInput = async () => undefined;
+      override validateInput = () => Promise.resolve(undefined);
     })();
     const editor = input.querySelector<HTMLElement>(".monaco-editor")!;
     const box = input.querySelector<HTMLElement>(".scm-editor")!;

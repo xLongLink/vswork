@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import "./inspectEditorTokens.css";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -277,7 +278,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
     this._currentRequestCancellationTokenSource = new CancellationTokenSource();
     this._beginCompute(this._editor.getPosition());
     this._register(
-      this._editor.onDidChangeCursorPosition((e) =>
+      this._editor.onDidChangeCursorPosition(() =>
         this._beginCompute(this._editor.getPosition()),
       ),
     );
@@ -336,7 +337,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
         this._editor.layoutContentWidget(this);
       },
       (err) => {
-        this._notificationService.warn(err);
+        this._notificationService.warn(toError(err));
 
         setTimeout(() => {
           InspectEditorTokensController.get(this._editor)?.stop();
@@ -865,8 +866,13 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
     return state;
   }
 
-  private isSemanticTokens(token: any): token is SemanticTokens {
-    return token && token.data;
+  private isSemanticTokens(token: unknown): token is SemanticTokens {
+    return (
+      typeof token === "object" &&
+      token !== null &&
+      "data" in token &&
+      !!token.data
+    );
   }
 
   private async _computeSemanticTokens(
@@ -1007,7 +1013,7 @@ class InspectEditorTokensWidget extends Disposable implements IContentWidget {
   ): TreeSitter.Node | null {
     const offset = this._model.getOffsetAt(pos);
     cursor.gotoFirstChild();
-    let goChild: boolean = false;
+    let goChild: boolean;
     let lastGoodNode: TreeSitter.Node | null = null;
     do {
       if (

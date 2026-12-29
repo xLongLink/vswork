@@ -15,6 +15,7 @@ import type * as marked from "@vswork/core/common/marked/marked.js";
 import {
   katexContainerLatexAttributeName,
   MarkedKatexExtension,
+  MarkedKatexOptions,
 } from "../common/markedKatexExtension.js";
 
 export class MarkedKatexSupport {
@@ -151,7 +152,7 @@ export class MarkedKatexSupport {
 
   public static getExtension(
     window: CodeWindow,
-    options: MarkedKatexExtension.MarkedKatexOptions = {},
+    options: MarkedKatexOptions = {},
   ): marked.MarkedExtension | undefined {
     if (!this._katex) {
       return undefined;
@@ -163,7 +164,7 @@ export class MarkedKatexSupport {
 
   public static async loadExtension(
     window: CodeWindow,
-    options: MarkedKatexExtension.MarkedKatexOptions = {},
+    options: MarkedKatexOptions = {},
   ): Promise<marked.MarkedExtension> {
     const katex = await this._katexPromise.value;
     this.ensureKatexStyles(window);

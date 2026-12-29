@@ -59,7 +59,7 @@ suite("SCM repository notice", () => {
       override readonly input = new (class extends mock<ISCMInput>() {
         override readonly visible = true;
         override readonly value = "";
-        override readonly validateInput = async () => undefined;
+        override readonly validateInput = () => Promise.resolve(undefined);
       })();
     })();
     const shownNotice = observableValue<ISCMRepositoryNotice | undefined>(

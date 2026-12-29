@@ -308,20 +308,21 @@ registerAction2(
       });
     }
 
-    override async run(
+    override run(
       accessor: ServicesAccessor,
       ..._args: unknown[]
     ): Promise<void> {
       const activeEditor = getActiveEditor(accessor);
       if (!activeEditor) {
-        return;
+        return Promise.resolve();
       }
 
       const controller = CommentController.get(activeEditor);
       if (!controller) {
-        return;
+        return Promise.resolve();
       }
       controller.previousCommentingRange();
+      return Promise.resolve();
     }
   },
 );
@@ -446,18 +447,18 @@ registerAction2(
         precondition: CommentContextKeys.activeCursorHasComment,
       });
     }
-    override async run(
+    override run(
       accessor: ServicesAccessor,
       ..._args: unknown[]
     ): Promise<void> {
       const activeEditor = getActiveEditor(accessor);
       if (!activeEditor) {
-        return;
+        return Promise.resolve();
       }
 
       const controller = CommentController.get(activeEditor);
       if (!controller) {
-        return;
+        return Promise.resolve();
       }
       const position = activeEditor.getSelection();
       const notificationService = accessor.get(INotificationService);
@@ -485,6 +486,7 @@ registerAction2(
           ),
         );
       }
+      return Promise.resolve();
     }
   },
 );

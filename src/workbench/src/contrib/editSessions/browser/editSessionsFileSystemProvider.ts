@@ -7,6 +7,7 @@ import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import { Event } from "@vswork/core/common/event.js";
 import { URI } from "@vswork/core/common/uri.js";
 import {
+  createFileSystemProviderError,
   FilePermission,
   FileSystemProviderCapabilities,
   FileSystemProviderErrorCode,
@@ -43,7 +44,10 @@ export class EditSessionsFileSystemProvider implements IFileSystemProviderWithFi
       resource.path.substring(1),
     );
     if (!match?.groups) {
-      throw FileSystemProviderErrorCode.FileNotFound;
+      throw createFileSystemProviderError(
+        resource.toString(),
+        FileSystemProviderErrorCode.FileNotFound,
+      );
     }
     const { ref, folderName, filePath } = match.groups;
     const data = await this.editSessionsStorageService.read(
@@ -51,14 +55,20 @@ export class EditSessionsFileSystemProvider implements IFileSystemProviderWithFi
       ref,
     );
     if (!data) {
-      throw FileSystemProviderErrorCode.FileNotFound;
+      throw createFileSystemProviderError(
+        resource.toString(),
+        FileSystemProviderErrorCode.FileNotFound,
+      );
     }
-    const content: EditSession = JSON.parse(data.content);
+    const content = JSON.parse(data.content) as EditSession;
     const change = content.folders
       .find((f) => f.name === folderName)
       ?.workingChanges.find((change) => change.relativeFilePath === filePath);
     if (!change || change.type === ChangeType.Deletion) {
-      throw FileSystemProviderErrorCode.FileNotFound;
+      throw createFileSystemProviderError(
+        resource.toString(),
+        FileSystemProviderErrorCode.FileNotFound,
+      );
     }
     return decodeEditSessionFileContent(content.version, change.contents)
       .buffer;
@@ -96,8 +106,8 @@ export class EditSessionsFileSystemProvider implements IFileSystemProviderWithFi
   ): Promise<void> {}
   async delete(_resource: URI, _opts: IFileDeleteOptions): Promise<void> {}
 
-  async writeFile() {
-    throw new NotSupportedError();
+  writeFile() {
+    return Promise.reject(new NotSupportedError());
   }
   //#endregion
 }

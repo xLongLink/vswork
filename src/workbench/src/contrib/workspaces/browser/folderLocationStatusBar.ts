@@ -253,7 +253,7 @@ export class FolderLocationStatusBarContribution
         kind: SPOTLIGHT_PRESENTATION_KIND,
         payload: {
           steps: [],
-          resolveSteps: async () => [this.createIntroductionStep()],
+          resolveSteps: () => Promise.resolve([this.createIntroductionStep()]),
         },
       },
     };

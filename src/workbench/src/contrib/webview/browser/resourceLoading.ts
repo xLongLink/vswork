@@ -27,41 +27,46 @@ import { ILogService } from "@vswork/platform/log/common/log.js";
 import { IUriIdentityService } from "@vswork/platform/uriIdentity/common/uriIdentity.js";
 import { getWebviewContentMimeType } from "@vswork/platform/webview/common/mimeTypes.js";
 
-export namespace WebviewResourceResponse {
-  export enum Type {
-    Success,
-    Failed,
-    AccessDenied,
-    NotModified,
-  }
-
-  export class StreamSuccess {
-    readonly type = Type.Success;
-
-    constructor(
-      public readonly stream: VSBufferReadableStream,
-      public readonly etag: string | undefined,
-      public readonly mtime: number | undefined,
-      public readonly mimeType: string,
-      public readonly size: number,
-    ) {}
-  }
-
-  export const Failed = { type: Type.Failed } as const;
-  export const AccessDenied = { type: Type.AccessDenied } as const;
-
-  export class NotModified {
-    readonly type = Type.NotModified;
-
-    constructor(
-      public readonly mimeType: string,
-      public readonly mtime: number | undefined,
-    ) {}
-  }
-
-  export type StreamResponse =
-    StreamSuccess | typeof Failed | typeof AccessDenied | NotModified;
+enum Type {
+  Success,
+  Failed,
+  AccessDenied,
+  NotModified,
 }
+
+class StreamSuccess {
+  readonly type = Type.Success;
+
+  constructor(
+    public readonly stream: VSBufferReadableStream,
+    public readonly etag: string | undefined,
+    public readonly mtime: number | undefined,
+    public readonly mimeType: string,
+    public readonly size: number,
+  ) {}
+}
+
+const Failed = { type: Type.Failed } as const;
+const AccessDenied = { type: Type.AccessDenied } as const;
+
+class NotModified {
+  readonly type = Type.NotModified;
+
+  constructor(
+    public readonly mimeType: string,
+    public readonly mtime: number | undefined,
+  ) {}
+}
+
+export const WebviewResourceResponse = {
+  Type,
+  StreamSuccess,
+  Failed,
+  AccessDenied,
+  NotModified,
+} as const;
+type StreamResponse =
+  StreamSuccess | typeof Failed | typeof AccessDenied | NotModified;
 
 export async function loadLocalResource(
   accessor: ServicesAccessor,
@@ -73,7 +78,7 @@ export async function loadLocalResource(
     range?: { readonly start: number; readonly end?: number };
   },
   token: CancellationToken,
-): Promise<WebviewResourceResponse.StreamResponse> {
+): Promise<StreamResponse> {
   const uriIdentityService = accessor.get(IUriIdentityService);
   const fileService = accessor.get(IFileService);
   const logService = accessor.get(ILogService);
@@ -95,14 +100,14 @@ export async function loadLocalResource(
       : undefined;
 
   logService.trace(
-    `Webview.loadLocalResource - trying to load resource. requestUri=${requestUri}, resourceToLoad=${resourceToLoad}`,
+    `Webview.loadLocalResource - trying to load resource. requestUri=${String(requestUri)}, resourceToLoad=${String(resourceToLoad)}`,
   );
 
   if (!request || !resourceToLoad) {
     logService.trace(
-      `Webview.loadLocalResource - access denied. requestUri=${requestUri}, resourceToLoad=${resourceToLoad}`,
+      `Webview.loadLocalResource - access denied. requestUri=${String(requestUri)}, resourceToLoad=${String(resourceToLoad)}`,
     );
-    return WebviewResourceResponse.AccessDenied;
+    return AccessDenied;
   }
 
   const containment = await checkResolvedContainment(
@@ -113,15 +118,15 @@ export async function loadLocalResource(
   );
   if (containment === Containment.NotFound) {
     logService.trace(
-      `Webview.loadLocalResource - not found. requestUri=${requestUri}, resourceToLoad=${resourceToLoad}`,
+      `Webview.loadLocalResource - not found. requestUri=${String(requestUri)}, resourceToLoad=${String(resourceToLoad)}`,
     );
-    return WebviewResourceResponse.Failed;
+    return Failed;
   }
   if (containment === Containment.NotContained) {
     logService.trace(
-      `Webview.loadLocalResource - access denied, resolved resource is outside of all roots. requestUri=${requestUri}, resourceToLoad=${resourceToLoad}`,
+      `Webview.loadLocalResource - access denied, resolved resource is outside of all roots. requestUri=${String(requestUri)}, resourceToLoad=${String(resourceToLoad)}`,
     );
-    return WebviewResourceResponse.AccessDenied;
+    return AccessDenied;
   }
 
   const mime = getWebviewContentMimeType(requestUri); // Use the original path for the mime
@@ -134,7 +139,7 @@ export async function loadLocalResource(
       readOptions.position = options.range.start;
       if (options.range.end !== undefined) {
         if (options.range.end < options.range.start) {
-          return WebviewResourceResponse.Failed;
+          return Failed;
         }
         readOptions.length = options.range.end - options.range.start + 1;
       }
@@ -145,9 +150,9 @@ export async function loadLocalResource(
       token,
     );
     logService.trace(
-      `Webview.loadLocalResource - Loaded. requestUri=${requestUri}, resourceToLoad=${resourceToLoad}`,
+      `Webview.loadLocalResource - Loaded. requestUri=${String(requestUri)}, resourceToLoad=${String(resourceToLoad)}`,
     );
-    return new WebviewResourceResponse.StreamSuccess(
+    return new StreamSuccess(
       result.value,
       result.etag,
       result.mtime,
@@ -161,9 +166,9 @@ export async function loadLocalResource(
       // NotModified status is expected and can be handled gracefully
       if (result === FileOperationResult.FILE_NOT_MODIFIED_SINCE) {
         logService.trace(
-          `Webview.loadLocalResource - not modified. requestUri=${requestUri}, resourceToLoad=${resourceToLoad}`,
+          `Webview.loadLocalResource - not modified. requestUri=${String(requestUri)}, resourceToLoad=${String(resourceToLoad)}`,
         );
-        return new WebviewResourceResponse.NotModified(
+        return new NotModified(
           mime,
           (err.options as IWriteFileOptions | undefined)?.mtime,
         );
@@ -172,9 +177,9 @@ export async function loadLocalResource(
 
     // Otherwise the error is unexpected.
     logService.error(
-      `Webview.loadLocalResource - Error using fileReader. requestUri=${requestUri}, resourceToLoad=${resourceToLoad}`,
+      `Webview.loadLocalResource - Error using fileReader. requestUri=${String(requestUri)}, resourceToLoad=${String(resourceToLoad)}`,
     );
-    return WebviewResourceResponse.Failed;
+    return Failed;
   }
 }
 

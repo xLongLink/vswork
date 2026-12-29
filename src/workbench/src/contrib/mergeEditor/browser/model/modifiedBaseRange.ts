@@ -386,7 +386,7 @@ export class ModifiedBaseRangeStateBase extends AbstractModifiedBaseRangeState {
   public override withInputValue(
     inputNumber: InputNumber,
     value: boolean,
-    smartCombination: boolean = false,
+    _smartCombination: boolean = false,
   ): ModifiedBaseRangeState {
     if (inputNumber === 1) {
       return value ? new ModifiedBaseRangeStateInput1() : this;
@@ -498,7 +498,7 @@ export class ModifiedBaseRangeStateBoth extends AbstractModifiedBaseRangeState {
   public withInputValue(
     inputNumber: InputNumber,
     value: boolean,
-    smartCombination: boolean = false,
+    _smartCombination: boolean = false,
   ): ModifiedBaseRangeState {
     if (value) {
       return this;
@@ -537,7 +537,7 @@ export class ModifiedBaseRangeStateUnrecognized extends AbstractModifiedBaseRang
   public withInputValue(
     inputNumber: InputNumber,
     value: boolean,
-    smartCombination: boolean = false,
+    _smartCombination: boolean = false,
   ): ModifiedBaseRangeState {
     if (!value) {
       return this;
@@ -559,10 +559,10 @@ export type ModifiedBaseRangeState =
   | ModifiedBaseRangeStateBoth
   | ModifiedBaseRangeStateUnrecognized;
 
-export namespace ModifiedBaseRangeState {
-  export const base = new ModifiedBaseRangeStateBase();
-  export const unrecognized = new ModifiedBaseRangeStateUnrecognized();
-}
+export const ModifiedBaseRangeState = {
+  base: new ModifiedBaseRangeStateBase(),
+  unrecognized: new ModifiedBaseRangeStateUnrecognized(),
+} as const;
 
 export const enum InputState {
   excluded = 0,

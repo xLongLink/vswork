@@ -250,7 +250,7 @@ suite("FolderLocationWorkingSetsContribution", () => {
             FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY,
             StorageScope.WORKSPACE,
           )!,
-        );
+        ) as { owner?: string; partial?: boolean; entries: unknown[] };
       },
     };
   }
@@ -994,11 +994,13 @@ suite("FolderLocationWorkingSetsContribution with the editor parts", () => {
       accessor.get(IStorageService),
     );
     const owner = (): string | undefined =>
-      JSON.parse(
-        storage.get(
-          FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY,
-          StorageScope.WORKSPACE,
-        ) ?? "{}",
+      (
+        JSON.parse(
+          storage.get(
+            FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY,
+            StorageScope.WORKSPACE,
+          ) ?? "{}",
+        ) as { owner?: string }
       ).owner;
 
     /** Starts the contribution at the primary location and returns a function that switches to the alternate one. */
@@ -1144,11 +1146,13 @@ suite("FolderLocationWorkingSetsContribution with the editor parts", () => {
           disposables,
         ),
         () =>
-          JSON.parse(
-            storage.get(
-              FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY,
-              StorageScope.WORKSPACE,
-            )!,
+          (
+            JSON.parse(
+              storage.get(
+                FOLDER_LOCATION_WORKING_SETS_STORAGE_KEY,
+                StorageScope.WORKSPACE,
+              )!,
+            ) as { owner?: string }
           ).owner === alternateKey,
       ),
       disposables,

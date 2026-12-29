@@ -162,7 +162,7 @@ export class ScrollSynchronizer extends Disposable {
       if (editor2 === this.input2View) {
         return undefined;
       } else if (editor2 === this.inputResultView) {
-        return this.model?.input1ResultMapping.get()!;
+        return this.model?.input1ResultMapping.get();
       } else if (editor2 === this.baseView.get()) {
         const b = this.model?.baseInput1Diffs.get();
         if (!b) {
@@ -174,7 +174,7 @@ export class ScrollSynchronizer extends Disposable {
       if (editor2 === this.input1View) {
         return undefined;
       } else if (editor2 === this.inputResultView) {
-        return this.model?.input2ResultMapping.get()!;
+        return this.model?.input2ResultMapping.get();
       } else if (editor2 === this.baseView.get()) {
         const b = this.model?.baseInput2Diffs.get();
         if (!b) {
@@ -184,9 +184,9 @@ export class ScrollSynchronizer extends Disposable {
       }
     } else if (editor1 === this.inputResultView) {
       if (editor2 === this.input1View) {
-        return this.model?.resultInput1Mapping.get()!;
+        return this.model?.resultInput1Mapping.get();
       } else if (editor2 === this.input2View) {
-        return this.model?.resultInput2Mapping.get()!;
+        return this.model?.resultInput2Mapping.get();
       } else if (editor2 === this.baseView.get()) {
         const b = this.model?.resultBaseMapping.get();
         if (!b) {

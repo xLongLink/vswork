@@ -106,7 +106,7 @@ class TestResolver extends mock<ITextModelService>() {
     const model = [this.original, this.modified, ...this.additionalModels].find(
       (model) => extUri.isEqual(resource, model.uri),
     );
-    assert.ok(model, `Unexpected model reference: ${resource}`);
+    assert.ok(model, `Unexpected model reference: ${String(resource)}`);
     return model;
   }
 
@@ -993,7 +993,7 @@ suite("SCM structural diff model", () => {
     );
     const target = (element: SCMStructuralDiffNode, sideBySide: boolean) => {
       const { side, range } = getSCMStructuralDiffTarget(element, sideBySide);
-      return `${side} ${range}`;
+      return `${side} ${String(range)}`;
     };
     // The class opens at the deletion of run, its first change. Inserted text starts in the line above added.
     assert.deepStrictEqual(

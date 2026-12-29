@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { h } from "@vswork/core/browser/dom.js";
-import { IView, IViewSize } from "@vswork/core/browser/ui/grid/grid.js";
+import {
+  ISerializableView,
+  IViewSize,
+} from "@vswork/core/browser/ui/grid/grid.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { Disposable, IDisposable } from "@vswork/core/common/lifecycle.js";
 import {
@@ -42,7 +45,7 @@ export abstract class CodeEditorView extends Disposable {
 
   private readonly _onDidViewChange;
 
-  public readonly view: IView;
+  public readonly view: ISerializableView;
 
   protected readonly checkboxesVisible;
   protected readonly showDeletionMarkers;
@@ -82,6 +85,7 @@ export abstract class CodeEditorView extends Disposable {
       new Emitter<IViewSize | undefined>(),
     );
     this.view = {
+      toJSON: () => ({ id: this.editor.getId() }),
       element: this.htmlElements.root,
       minimumWidth: DEFAULT_EDITOR_MIN_DIMENSIONS.width,
       maximumWidth: DEFAULT_EDITOR_MAX_DIMENSIONS.width,

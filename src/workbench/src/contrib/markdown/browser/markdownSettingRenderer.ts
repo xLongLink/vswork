@@ -104,7 +104,7 @@ export class SimpleSettingRenderer {
     };
   }
 
-  settingToUriString(settingId: string, value?: unknown): string {
+  settingToUriString(settingId: string, value?: string): string {
     return `${Schemas.codeSetting}://${settingId}${value ? `/${value}` : ""}`;
   }
 
@@ -419,7 +419,7 @@ export class SimpleSettingRenderer {
     });
   }
 
-  async updateSetting(uri: URI, x: number, y: number) {
+  updateSetting(uri: URI, x: number, y: number) {
     if (uri.scheme === Schemas.codeSetting) {
       type ReleaseNotesSettingUsedClassification = {
         owner: "alexr00";
@@ -439,7 +439,8 @@ export class SimpleSettingRenderer {
       >("releaseNotesSettingAction", {
         settingId: uri.authority,
       });
-      return this.showContextMenu(uri, x, y);
+      return Promise.resolve(this.showContextMenu(uri, x, y));
     }
+    return Promise.resolve();
   }
 }

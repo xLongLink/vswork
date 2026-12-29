@@ -90,7 +90,7 @@ function encodeAuthority(authority: string): string {
 }
 
 export function decodeAuthority(authority: string) {
-  return authority.replace(/-([0-9a-f]{4})/g, (_, code) =>
+  return authority.replace(/-([0-9a-f]{4})/g, (_, code: string) =>
     String.fromCharCode(parseInt(code, 16)),
   );
 }

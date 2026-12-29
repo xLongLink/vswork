@@ -66,7 +66,7 @@ export class MergeEditorLineRange extends LineRange {
   }
 
   public getLines(model: ITextModel): string[] {
-    const result = new Array(this.length);
+    const result = new Array<string>(this.length);
     for (let i = 0; i < this.length; i++) {
       result[i] = model.getLineContent(this.startLineNumber + i);
     }

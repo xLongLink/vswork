@@ -366,7 +366,7 @@ export class MergeEditorTelemetry {
 
   reportResetToBaseInvoked(): void {
     this.telemetryService.publicLog2<
-      {},
+      Record<never, never>,
       {
         owner: "hediet";
         comment: 'This event tracks when the user invokes "Reset To Base".';
@@ -376,7 +376,7 @@ export class MergeEditorTelemetry {
 
   reportNavigationToNextConflict(): void {
     this.telemetryService.publicLog2<
-      {},
+      Record<never, never>,
       {
         owner: "hediet";
         comment: 'This event tracks when the user navigates to the next conflict".';
@@ -386,7 +386,7 @@ export class MergeEditorTelemetry {
 
   reportNavigationToPreviousConflict(): void {
     this.telemetryService.publicLog2<
-      {},
+      Record<never, never>,
       {
         owner: "hediet";
         comment: 'This event tracks when the user navigates to the previous conflict".';
@@ -396,7 +396,7 @@ export class MergeEditorTelemetry {
 
   reportConflictCounterClicked(): void {
     this.telemetryService.publicLog2<
-      {},
+      Record<never, never>,
       {
         owner: "hediet";
         comment: "This event tracks when the user clicks on the conflict counter to navigate to the next conflict.";
