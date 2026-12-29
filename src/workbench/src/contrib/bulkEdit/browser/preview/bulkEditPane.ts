@@ -227,7 +227,9 @@ export class BulkEditPane extends ViewPane {
       },
     );
 
-    this._disposables.add(this._tree.onContextMenu(this._onContextMenu, this));
+    this._disposables.add(
+      this._tree.onContextMenu(this._onContextMenu.bind(this)),
+    );
     this._disposables.add(
       this._tree.onDidOpen((e) => this._openElementInMultiDiffEditor(e)),
     );
@@ -451,7 +453,7 @@ export class BulkEditPane extends ViewPane {
       return;
     }
 
-    let selection: IRange | undefined = undefined;
+    let selection: IRange | undefined;
     let fileElement: FileElement;
     if (e.element instanceof TextEditElement) {
       fileElement = e.element.parent;
@@ -559,7 +561,7 @@ export class BulkEditPane extends ViewPane {
     };
   });
 
-  private _onContextMenu(e: ITreeContextMenuEvent<any>): void {
+  private _onContextMenu(e: ITreeContextMenuEvent<unknown>): void {
     this._contextMenuService.showContextMenu({
       menuId: MenuId.BulkEditContext,
       contextKeyService: this.contextKeyService,

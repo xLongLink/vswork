@@ -1716,7 +1716,7 @@ export class CommentController
       },
     });
     this.localToDispose.add(
-      this.editor.onDidChangeModelContent(async () => {
+      this.editor.onDidChangeModelContent(() => {
         this.beginComputeCommentingRanges();
       }),
     );
@@ -2213,7 +2213,7 @@ export class CommentController
     );
   }
 
-  public async addOrToggleCommentAtLine(
+  public addOrToggleCommentAtLine(
     commentRange: Range | undefined,
     e: IEditorMouseEvent | undefined,
   ): Promise<void> {
@@ -2239,6 +2239,7 @@ export class CommentController
     } else {
       this._emptyThreadsToAddQueue.push([commentRange, e]);
     }
+    return Promise.resolve();
   }
 
   private processNextThreadToAdd(): void {

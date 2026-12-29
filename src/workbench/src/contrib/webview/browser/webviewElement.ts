@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
+import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { isFirefox } from "@vswork/core/browser/browser.js";
 import {
   addDisposableListener,
@@ -81,30 +81,28 @@ interface WebviewContent {
   readonly state: string | undefined;
 }
 
-namespace WebviewState {
-  export const enum Type {
-    Initializing,
-    Ready,
-  }
-
-  export class Initializing {
-    readonly type = Type.Initializing;
-    focusOnReady = false;
-
-    constructor(
-      public pendingMessages: Array<{
-        readonly channel: string;
-        readonly data?: any;
-        readonly transferable: Transferable[];
-        readonly resolve: (posted: boolean) => void;
-      }>,
-    ) {}
-  }
-
-  export const Ready = { type: Type.Ready } as const;
-
-  export type State = typeof Ready | Initializing;
+const enum WebviewStateType {
+  Initializing,
+  Ready,
 }
+
+class Initializing {
+  readonly type = WebviewStateType.Initializing;
+  focusOnReady = false;
+
+  constructor(
+    public pendingMessages: Array<{
+      readonly channel: string;
+      readonly data?: unknown;
+      readonly transferable: Transferable[];
+      readonly resolve: (posted: boolean) => void;
+    }>,
+  ) {}
+}
+
+const Ready = { type: WebviewStateType.Ready } as const;
+
+type WebviewState = typeof Ready | Initializing;
 
 interface WebviewActionContext {
   readonly webview?: string;
@@ -188,7 +186,7 @@ export class WebviewElement
     return true;
   }
 
-  private _state: WebviewState.State = new WebviewState.Initializing([]);
+  private _state: WebviewState = new Initializing([]);
 
   private _content: WebviewContent;
 
@@ -215,7 +213,7 @@ export class WebviewElement
   private readonly _readyListener = this._register(new MutableDisposable());
   private readonly _messageHandlers = new Map<
     string,
-    Set<(data: any, e: MessageEvent) => void>
+    Set<(data: unknown, e: MessageEvent) => void>
   >();
 
   protected readonly _webviewFindWidget: WebviewFindWidget | undefined;
@@ -400,7 +398,7 @@ export class WebviewElement
         ]);
         contextMenuService.showContextMenu({
           menuId: MenuId.WebviewContext,
-          getActions: this._options.getContextMenuActions,
+          getActions: this._options.getContextMenuActions?.bind(this._options),
           menuActionOptions: { shouldForwardArgs: true },
           contextKeyService,
           getActionsContext: (): WebviewActionContext => ({
@@ -419,33 +417,28 @@ export class WebviewElement
     );
 
     this._register(
-      this.on(
-        "load-resource",
-        handleAsync(async (entry) => {
-          try {
-            // Restore the authority we previously encoded
-            const authority = decodeAuthority(entry.authority);
-            const uri = URI.from({
-              scheme: entry.scheme,
-              authority: authority,
-              path: decodeURIComponent(entry.path), // This gets re-encoded
-              query: entry.query
-                ? decodeURIComponent(entry.query)
-                : entry.query,
-            });
-            this.loadResource(entry.id, uri, {
-              ifNoneMatch: entry.ifNoneMatch,
-              range: entry.range,
-            })?.catch(onUnexpectedError);
-          } catch {
-            this._send("did-load-resource", {
-              id: entry.id,
-              status: 404,
-              path: entry.path,
-            })?.catch(onUnexpectedError);
-          }
-        }),
-      ),
+      this.on("load-resource", (entry) => {
+        try {
+          // Restore the authority we previously encoded
+          const authority = decodeAuthority(entry.authority);
+          const uri = URI.from({
+            scheme: entry.scheme,
+            authority: authority,
+            path: decodeURIComponent(entry.path), // This gets re-encoded
+            query: entry.query ? decodeURIComponent(entry.query) : entry.query,
+          });
+          this.loadResource(entry.id, uri, {
+            ifNoneMatch: entry.ifNoneMatch,
+            range: entry.range,
+          })?.catch(onUnexpectedError);
+        } catch {
+          this._send("did-load-resource", {
+            id: entry.id,
+            status: 404,
+            path: entry.path,
+          })?.catch(onUnexpectedError);
+        }
+      }),
     );
 
     this._register(
@@ -531,7 +524,7 @@ export class WebviewElement
     this._mountId = undefined;
     this._readyListener.clear();
 
-    if (this._state.type === WebviewState.Type.Initializing) {
+    if (this._state.type === WebviewStateType.Initializing) {
       for (const message of this._state.pendingMessages) {
         message.resolve(false);
       }
@@ -591,7 +584,10 @@ export class WebviewElement
   private readonly _onDidDispose = this._register(new Emitter<void>());
   public readonly onDidDispose = this._onDidDispose.event;
 
-  public postMessage(message: any, transfer?: ArrayBuffer[]): Promise<boolean> {
+  public postMessage(
+    message: unknown,
+    transfer?: ArrayBuffer[],
+  ): Promise<boolean> {
     return this._send("message", { message, transfer });
   }
 
@@ -600,7 +596,7 @@ export class WebviewElement
     data: ToWebviewMessage[K],
     _createElement: Transferable[] = [],
   ): Promise<boolean> {
-    if (this._state.type === WebviewState.Type.Initializing) {
+    if (this._state.type === WebviewStateType.Initializing) {
       const { promise, resolve } = Promise.withResolvers<boolean>();
       this._state.pendingMessages.push({
         channel,
@@ -781,7 +777,13 @@ export class WebviewElement
     const subscription = addDisposableListener(
       targetWindow,
       "message",
-      (e: MessageEvent) => {
+      (
+        e: MessageEvent<{
+          target?: string;
+          channel?: string;
+          data?: { keyEventToken?: unknown; mountId?: unknown };
+        }>,
+      ) => {
         if (!this._encodedWebviewOrigin || e?.data?.target !== this.id) {
           return;
         }
@@ -790,7 +792,7 @@ export class WebviewElement
           e.origin !== this._webviewContentOrigin(this._encodedWebviewOrigin)
         ) {
           console.log(
-            `Skipped renderer receiving message due to mismatched origins: ${e.origin} ${this._webviewContentOrigin}`,
+            `Skipped renderer receiving message due to mismatched origins: ${e.origin} ${this._webviewContentOrigin(this._encodedWebviewOrigin)}`,
           );
           return;
         }
@@ -820,7 +822,12 @@ export class WebviewElement
           this._keyEventToken = keyEventToken;
 
           this._messagePort = e.ports[0];
-          this._messagePort.onmessage = (e) => {
+          this._messagePort.onmessage = (
+            e: MessageEvent<{
+              channel: keyof FromWebviewMessage;
+              data: unknown;
+            }>,
+          ) => {
             const handlers = this._messageHandlers.get(e.data.channel);
             if (!handlers) {
               console.log(`No handlers found for '${e.data.channel}'`);
@@ -832,10 +839,10 @@ export class WebviewElement
           this.element?.classList.add("ready");
 
           const previousState = this._state;
-          this._state = WebviewState.Ready;
+          this._state = Ready;
           this._readyListener.clear();
 
-          if (previousState.type === WebviewState.Type.Initializing) {
+          if (previousState.type === WebviewStateType.Initializing) {
             previousState.pendingMessages.forEach(
               ({ channel, data, resolve }) =>
                 resolve(this.doPostMessage(channel, data)),
@@ -900,7 +907,7 @@ export class WebviewElement
 
   private doPostMessage(
     channel: string,
-    data?: any,
+    data?: unknown,
     transferable: Transferable[] = [],
   ): boolean {
     if (this.element && this._messagePort) {
@@ -920,9 +927,11 @@ export class WebviewElement
       this._messageHandlers.set(channel, handlers);
     }
 
-    handlers.add(handler);
+    const listener = (data: unknown, e: MessageEvent) =>
+      handler(data as FromWebviewMessage[K], e);
+    handlers.add(listener);
     return toDisposable(() => {
-      this._messageHandlers.get(channel)?.delete(handler);
+      this._messageHandlers.get(channel)?.delete(listener);
     });
   }
 
@@ -951,7 +960,7 @@ export class WebviewElement
       return;
     }
 
-    this._state = new WebviewState.Initializing([]);
+    this._state = new Initializing([]);
     this.resetHostChannel();
 
     this.mountTo(container, getWindow(container));
@@ -1387,7 +1396,7 @@ export class WebviewElement
     }
 
     const container = this._mountContainer;
-    if (container && this._state.type === WebviewState.Type.Initializing) {
+    if (container && this._state.type === WebviewStateType.Initializing) {
       // Focusing the iframe before its initial navigation finishes loses focus to the document body.
       this._state.focusOnReady = true;
       if (!container.hasAttribute("tabindex")) {
@@ -1420,9 +1429,9 @@ export class WebviewElement
     // Workaround this by debouncing the focus and making sure we are not focused on an input
     // when we try to re-focus.
     this._focusDelayer
-      .trigger(async () => {
+      .trigger(() => {
         if (!this.isFocused || !this.element) {
-          return;
+          return Promise.resolve();
         }
 
         if (
@@ -1430,10 +1439,11 @@ export class WebviewElement
           this.window.document.activeElement !== this.element &&
           this.window.document.activeElement?.tagName !== "BODY"
         ) {
-          return;
+          return Promise.resolve();
         }
 
         this._send("focus", undefined)?.catch(onUnexpectedError);
+        return Promise.resolve();
       })
       ?.catch(onUnexpectedError);
   }

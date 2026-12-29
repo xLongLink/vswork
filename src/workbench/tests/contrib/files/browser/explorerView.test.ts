@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { IResourceLabel } from "../../../../src/browser/labels.js";
+import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import assert from "assert";
 import {
   asPromise,
@@ -170,7 +172,7 @@ suite("Files - ExplorerView", () => {
   const configService = new TestConfigurationService();
 
   function createStat(
-    this: any,
+    this: Mocha.Context,
     path: string,
     name: string,
     isFolder: boolean,
@@ -1266,7 +1268,7 @@ suite("Files - ExplorerView", () => {
     });
   });
 
-  test("compressed navigation controller", async function () {
+  test("compressed navigation controller", function () {
     const container = $(".file");
     const label = $(".label");
     const labelName1 = $(".label-name");
@@ -1299,10 +1301,10 @@ suite("Files - ExplorerView", () => {
         templateDisposables: ds.add(new DisposableStore()),
         elementDisposables: ds.add(new DisposableStore()),
         contribs: [],
-        label: <any>{
-          container: label,
+        label: upcastPartial<IResourceLabel>({
+          element: label,
           onDidRender: emitter.event,
-        },
+        }),
       },
       1,
       false,

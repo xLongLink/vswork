@@ -338,7 +338,7 @@ export class SuggestEnabledInput extends Widget {
 
             const zeroIndexedColumn = position.column - 1;
             let alreadyTypedCount = 0;
-            let zeroIndexedWordStart = 0;
+            let zeroIndexedWordStart: number;
 
             if (validatedSuggestProvider.wordDefinition) {
               const wordAtText = getWordAtText(

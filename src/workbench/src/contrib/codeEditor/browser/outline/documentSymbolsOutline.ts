@@ -125,8 +125,10 @@ class DocumentSymbolBreadcrumbsSource implements IBreadcrumbsDataSource<Document
     const chain: Array<OutlineGroup | OutlineElement> = [];
     while (item) {
       chain.push(item);
-      const parent: any = item.parent;
-      if (parent instanceof OutlineModel) {
+      const parent: OutlineElement["parent"] = item.parent;
+      if (!(
+        parent instanceof OutlineGroup || parent instanceof OutlineElement
+      )) {
         break;
       }
       if (

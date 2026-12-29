@@ -169,8 +169,7 @@ export class RemoteStatusIndicator
   private measureNetworkConnectionLatencyScheduler:
     RunOnceScheduler | undefined = undefined;
 
-  private loggedInvalidGroupNames: { [group: string]: boolean } =
-    Object.create(null);
+  private readonly loggedInvalidGroupNames = new Set<string>();
 
   private _remoteExtensionMetadata: RemoteExtensionMetadata[] | undefined =
     undefined;
@@ -284,7 +283,8 @@ export class RemoteStatusIndicator
     const category = nls.localize2("remote.category", "Remote");
 
     // Show Remote Menu
-    const that = this;
+    const showRemoteMenu = () => this.showRemoteMenu();
+    const { hostService } = this;
     this._register(
       registerAction2(
         class extends Action2 {
@@ -300,7 +300,7 @@ export class RemoteStatusIndicator
               },
             });
           }
-          run = () => that.showRemoteMenu();
+          run = showRemoteMenu;
         },
       ),
     );
@@ -323,7 +323,7 @@ export class RemoteStatusIndicator
               });
             }
             run = () =>
-              that.hostService.openWindow({
+              hostService.openWindow({
                 forceReuseWindow: true,
                 remoteAuthority: null,
               });
@@ -444,7 +444,7 @@ export class RemoteStatusIndicator
     }
 
     this._register(
-      this.extensionService.onDidChangeExtensions(async (result) => {
+      this.extensionService.onDidChangeExtensions((result) => {
         for (const ext of result.added) {
           const index = this.remoteExtensionMetadata.findIndex((value) =>
             ExtensionIdentifier.equals(value.id, ext.identifier),
@@ -457,16 +457,14 @@ export class RemoteStatusIndicator
     );
 
     this._register(
-      this.extensionManagementService.onDidUninstallExtension(
-        async (result) => {
-          const index = this.remoteExtensionMetadata.findIndex((value) =>
-            ExtensionIdentifier.equals(value.id, result.identifier.id),
-          );
-          if (index > -1) {
-            this.remoteExtensionMetadata[index].installed = false;
-          }
-        },
-      ),
+      this.extensionManagementService.onDidUninstallExtension((result) => {
+        const index = this.remoteExtensionMetadata.findIndex((value) =>
+          ExtensionIdentifier.equals(value.id, result.identifier.id),
+        );
+        if (index > -1) {
+          this.remoteExtensionMetadata[index].installed = false;
+        }
+      }),
     );
   }
 
@@ -672,8 +670,8 @@ export class RemoteStatusIndicator
     if (
       !group.match(/^(remote|virtualfs)_(\d\d)_(([a-z][a-z0-9+.-]*)_(.*))$/)
     ) {
-      if (!this.loggedInvalidGroupNames[group]) {
-        this.loggedInvalidGroupNames[group] = true;
+      if (!this.loggedInvalidGroupNames.has(group)) {
+        this.loggedInvalidGroupNames.add(group);
         this.logService.warn(
           `Invalid group name used in "statusBar/remoteIndicator" menu contribution: ${group}. Entries ignored. Expected format: 'remote_$ORDER_$REMOTENAME_$GROUPING or 'virtualfs_$ORDER_$FILESCHEME_$GROUPING.`,
         );

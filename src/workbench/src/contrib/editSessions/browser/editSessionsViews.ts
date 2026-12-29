@@ -108,7 +108,7 @@ export class EditSessionsDataViews extends Disposable {
       content: localize(
         "noStoredChanges",
         "You have no stored changes in the cloud to display.\n{0}",
-        `[${localize("storeWorkingChangesTitle", "Store Working Changes")}](${createCommandUri("workbench.editSessions.actions.store")})`,
+        `[${localize("storeWorkingChangesTitle", "Store Working Changes")}](${String(createCommandUri("workbench.editSessions.actions.store"))})`,
       ),
       when: ContextKeyExpr.equals(EDIT_SESSIONS_COUNT_KEY, 0),
       order: 1,
@@ -343,7 +343,7 @@ class EditSessionDataViewDataProvider implements ITreeViewDataProvider {
       if (!sessionData) {
         continue;
       }
-      const content: EditSession = JSON.parse(sessionData.content);
+      const content = JSON.parse(sessionData.content) as EditSession;
       const label =
         content.folders.map((folder) => folder.name).join(", ") ?? session.ref;
       const machineId = content.machine;
@@ -377,7 +377,7 @@ class EditSessionDataViewDataProvider implements ITreeViewDataProvider {
     if (!data) {
       return [];
     }
-    const content: EditSession = JSON.parse(data.content);
+    const content = JSON.parse(data.content) as EditSession;
 
     if (content.folders.length === 1) {
       const folder = content.folders[0];
@@ -411,7 +411,7 @@ class EditSessionDataViewDataProvider implements ITreeViewDataProvider {
     if (!data) {
       return [];
     }
-    const content: EditSession = JSON.parse(data.content);
+    const content = JSON.parse(data.content) as EditSession;
 
     const currentWorkspaceFolder = this.workspaceContextService
       .getWorkspace()

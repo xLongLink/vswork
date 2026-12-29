@@ -320,9 +320,9 @@ class TempFileMergeEditorInputModel
     return choice;
   }
 
-  public async save(_options?: ITextFileSaveOptions): Promise<void> {
+  public save(_options?: ITextFileSaveOptions): Promise<void> {
     if (this.finished) {
-      return;
+      return Promise.resolve();
     }
     // It does not make sense to save anything in the temp file mode.
     // The file stays dirty from the first edit on.
@@ -351,6 +351,7 @@ class TempFileMergeEditorInputModel
         await this.editorService.closeEditors(editors);
       }
     })().catch(onUnexpectedError);
+    return Promise.resolve();
   }
 
   public async revert(_options?: IRevertOptions): Promise<void> {

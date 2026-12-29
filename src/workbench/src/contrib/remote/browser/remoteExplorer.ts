@@ -186,23 +186,25 @@ export class ForwardedPortsView
     }
   }
 
-  private async getViewContainer(): Promise<ViewContainer | null> {
-    return Registry.as<IViewContainersRegistry>(
-      Extensions.ViewContainersRegistry,
-    ).registerViewContainer(
-      {
-        id: TUNNEL_VIEW_CONTAINER_ID,
-        title: nls.localize2("ports", "Ports"),
-        icon: portsViewIcon,
-        ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [
-          TUNNEL_VIEW_CONTAINER_ID,
-          { mergeViewWithContainerWhenSingleView: true },
-        ]),
-        storageId: TUNNEL_VIEW_CONTAINER_ID,
-        hideIfEmpty: true,
-        order: 5,
-      },
-      ViewContainerLocation.Panel,
+  private getViewContainer(): Promise<ViewContainer | null> {
+    return Promise.resolve(
+      Registry.as<IViewContainersRegistry>(
+        Extensions.ViewContainersRegistry,
+      ).registerViewContainer(
+        {
+          id: TUNNEL_VIEW_CONTAINER_ID,
+          title: nls.localize2("ports", "Ports"),
+          icon: portsViewIcon,
+          ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [
+            TUNNEL_VIEW_CONTAINER_ID,
+            { mergeViewWithContainerWhenSingleView: true },
+          ]),
+          storageId: TUNNEL_VIEW_CONTAINER_ID,
+          hideIfEmpty: true,
+          order: 5,
+        },
+        ViewContainerLocation.Panel,
+      ),
     );
   }
 
@@ -290,7 +292,7 @@ export class ForwardedPortsView
     });
   }
 
-  private async updateActivityBadge() {
+  private updateActivityBadge() {
     if (this.remoteExplorerService.tunnelModel.forwarded.size > 0) {
       this.activityBadge.value = this.activityService.showViewActivity(
         TUNNEL_VIEW_ID,
@@ -307,6 +309,7 @@ export class ForwardedPortsView
     } else {
       this.activityBadge.clear();
     }
+    return Promise.resolve();
   }
 
   private updateStatusBar() {
@@ -1235,8 +1238,7 @@ class ProcAutomaticPortForwarding extends Disposable {
     if (this.configurationService.getValue(PORT_AUTO_FORWARD_SETTING)) {
       this.candidateListener = this._register(
         this.remoteExplorerService.tunnelModel.onCandidatesChanged(
-          this.handleCandidateUpdate,
-          this,
+          this.handleCandidateUpdate.bind(this),
         ),
       );
     }

@@ -254,7 +254,7 @@ export class MappingAlignment<T extends LineRangeMapping> {
   ) {}
 
   public toString(): string {
-    return `${this.output1Range} <- ${this.inputRange} -> ${this.output2Range}`;
+    return `${String(this.output1Range)} <- ${String(this.inputRange)} -> ${String(this.output2Range)}`;
   }
 }
 

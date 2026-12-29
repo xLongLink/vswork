@@ -215,8 +215,9 @@ export class MergeEditorLoadContentsFromFolder extends Action2 {
     const targetDirInfo = await fileService.resolve(targetDir);
 
     function findFile(name: string) {
-      return targetDirInfo.children!.find((c) => c.name.startsWith(name))
-        ?.resource!;
+      const file = targetDirInfo.children?.find((c) => c.name.startsWith(name));
+      if (!file) throw new Error(`Missing merge editor file: ${name}`);
+      return file.resource;
     }
 
     const shouldOpenInitial = await promptOpenInitial(

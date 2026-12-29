@@ -1095,7 +1095,7 @@ export class ExplorerView extends ViewPane implements IExplorerView {
     const selection = this.tree.getSelection();
 
     const roots = this.explorerService.roots; // If the click is outside of the elements pass the root resource if there is only one root. If there are multiple roots pass empty object.
-    let arg: URI | {};
+    let arg: URI | Record<string, never>;
     if (stat instanceof ExplorerItem) {
       const compressedControllers =
         this.renderer.getCompressedNavigationController(stat);
@@ -1257,7 +1257,7 @@ export class ExplorerView extends ViewPane implements IExplorerView {
         StorageScope.WORKSPACE,
       );
       if (rawViewState) {
-        viewState = JSON.parse(rawViewState);
+        viewState = JSON.parse(rawViewState) as IAsyncDataTreeViewState;
       }
     }
 
@@ -1270,7 +1270,9 @@ export class ExplorerView extends ViewPane implements IExplorerView {
           for (let i = 0; i < Math.min(input.length, 5); i++) {
             try {
               await this.tree.expand(input[i]);
-            } catch {}
+            } catch {
+              continue;
+            }
           }
         }
         // Reloaded or transitioned from an empty workspace, but only have a single folder in the workspace.
@@ -1294,7 +1296,9 @@ export class ExplorerView extends ViewPane implements IExplorerView {
               if (!previousRoots.has(item.resource)) {
                 try {
                   await this.tree.expand(item);
-                } catch {}
+                } catch {
+                  return;
+                }
               }
             }),
           );

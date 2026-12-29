@@ -402,7 +402,7 @@ class SCMInputHistory {
       try {
         const legacyHistory = JSON.parse(
           this.storageService.get(key, StorageScope.APPLICATION, ""),
-        );
+        ) as { history?: unknown; timestamp?: unknown };
         const match = /^scm\/input:([^:]+):(.+)$/.exec(key);
 
         if (

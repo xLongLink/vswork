@@ -270,7 +270,7 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
           .getConnection()
           ?.getInitialConnectionTimeMs(),
         remoteName: getRemoteName(this._environmentService.remoteAuthority),
-        message: err ? err.message : "",
+        message: err instanceof Error ? err.message : "",
       });
     }
   }

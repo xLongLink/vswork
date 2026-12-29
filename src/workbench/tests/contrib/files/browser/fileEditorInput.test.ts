@@ -99,7 +99,7 @@ suite("Files - FileEditorInput", () => {
   });
 
   test("Basics", async function () {
-    let input = createFileInput(toResource.call(this, "/foo/bar/file.js"));
+    const input = createFileInput(toResource.call(this, "/foo/bar/file.js"));
     const otherInput = createFileInput(
       toResource.call(this, "foo/bar/otherfile.js"),
     );
@@ -134,7 +134,7 @@ suite("Files - FileEditorInput", () => {
     );
     assert(input.resource instanceof URI);
 
-    input = createFileInput(toResource.call(this, "/foo/bar.html"));
+    createFileInput(toResource.call(this, "/foo/bar.html"));
 
     const inputToResolve: FileEditorInput = createFileInput(
       toResource.call(this, "/foo/bar/file.js"),
@@ -430,7 +430,6 @@ suite("Files - FileEditorInput", () => {
       toResource.call(this, "/foo/bar/updatefile.js"),
     );
 
-    let e: Error | undefined = undefined;
     accessor.textFileService.setReadStreamErrorOnce(
       new TooLargeFileOperationError(
         "error",
@@ -438,12 +437,7 @@ suite("Files - FileEditorInput", () => {
         1000,
       ),
     );
-    try {
-      await input.resolve();
-    } catch (error) {
-      e = error;
-    }
-    assert.ok(e);
+    await assert.rejects(input.resolve());
   });
 
   test("attaches to model when created and reports dirty", async function () {
@@ -484,7 +478,7 @@ suite("Files - FileEditorInput", () => {
     assert.ok(resolved instanceof TextFileEditorModel);
   });
 
-  test("file editor serializer", async function () {
+  test("file editor serializer", function () {
     instantiationService.invokeFunction((accessor) =>
       Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(
         accessor,
@@ -554,7 +548,7 @@ suite("Files - FileEditorInput", () => {
     );
   });
 
-  test("preferred name/description", async function () {
+  test("preferred name/description", function () {
     // Works with custom file input
     const customFileInput = createFileInput(
       toResource

@@ -27,7 +27,7 @@ export class OpenWebviewDeveloperToolsAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
+  run(accessor: ServicesAccessor): Promise<void> {
     const nativeHostService = accessor.get(INativeHostService);
 
     const iframeWebviewElements = getActiveWindow().document.querySelectorAll(
@@ -42,5 +42,6 @@ export class OpenWebviewDeveloperToolsAction extends Action2 {
       );
       nativeHostService.openDevTools()?.catch(onUnexpectedError);
     }
+    return Promise.resolve();
   }
 }

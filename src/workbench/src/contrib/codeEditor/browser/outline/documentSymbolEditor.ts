@@ -59,7 +59,7 @@ export function codeEditorDocumentSymbolAdapter(
     onDidChangeModelLanguage: editor.onDidChangeModelLanguage,
     onDidChangeModelContent: editor.onDidChangeModelContent,
     onDidChangeCursorPosition: editor.onDidChangeCursorPosition,
-    onDidDispose: editor.onDidDispose,
+    onDidDispose: editor.onDidDispose.bind(editor),
     getModel: () => editor.getModel(),
     getPosition: () => editor.getPosition(),
     reveal: async (resource, _range, selection, options, sideBySide) => {

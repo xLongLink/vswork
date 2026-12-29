@@ -108,25 +108,25 @@ export function elementAtOrUndefined<T>(
   return arr[index];
 }
 
-export function setFields<T extends {}>(obj: T, fields: Partial<T>): T {
+export function setFields<T extends object>(obj: T, fields: Partial<T>): T {
   return Object.assign(obj, fields);
 }
 
-export function deepMerge<T extends {}>(source1: T, source2: Partial<T>): T {
-  const result = {} as any as T;
-  for (const key in source1) {
-    result[key] = source1[key];
-  }
+export function deepMerge<T extends object>(
+  source1: T,
+  source2: Partial<T>,
+): T {
+  const result = { ...source1, ...source2 };
   for (const key in source2) {
-    const source2Value = source2[key];
+    const first = source1[key];
+    const second = source2[key];
     if (
-      typeof result[key] === "object" &&
-      source2Value &&
-      typeof source2Value === "object"
+      first &&
+      typeof first === "object" &&
+      second &&
+      typeof second === "object"
     ) {
-      result[key] = deepMerge<any>(result[key], source2Value);
-    } else {
-      result[key] = source2Value as any;
+      result[key] = deepMerge(first, second);
     }
   }
   return result;
@@ -146,7 +146,7 @@ export class PersistentStore<T> {
       const value = this.storageService.get(this.key, StorageScope.PROFILE);
       if (value !== undefined) {
         try {
-          this.value = JSON.parse(value);
+          this.value = JSON.parse(value) as T;
         } catch (e) {
           onUnexpectedError(e);
         }

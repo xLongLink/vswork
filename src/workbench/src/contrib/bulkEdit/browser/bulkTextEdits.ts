@@ -129,7 +129,7 @@ class ModelEditTask implements IDisposable {
   apply(reason?: TextModelEditSource): void {
     if (this._edits.length > 0) {
       this._edits = this._edits
-        .map(this._transformSnippetStringToInsertText, this) // no editor -> no snippet mode
+        .map(this._transformSnippetStringToInsertText.bind(this)) // no editor -> no snippet mode
         .sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range));
       this.model.pushEditOperations(
         null,
@@ -207,7 +207,7 @@ class EditorEditTask extends ModelEditTask {
       } else {
         // normal edit
         this._edits = this._edits
-          .map(this._transformSnippetStringToInsertText, this) // mixed edits (snippet and normal) -> no snippet mode
+          .map(this._transformSnippetStringToInsertText.bind(this)) // mixed edits (snippet and normal) -> no snippet mode
           .sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range));
         this._editor.executeEdits(reason, this._edits);
       }
@@ -398,7 +398,7 @@ export class BulkTextEdits {
 
   private async _createEditsTasks(): Promise<ModelEditTask[]> {
     const tasks: ModelEditTask[] = [];
-    const promises: Promise<any>[] = [];
+    const promises: Promise<void>[] = [];
 
     for (const [key, edits] of this._edits) {
       const promise = this._textModelResolverService
@@ -418,7 +418,7 @@ export class BulkTextEdits {
           tasks.push(task);
 
           if (!makeMinimal) {
-            edits.forEach(task.addEdit, task);
+            edits.forEach(task.addEdit.bind(task));
             return;
           }
 
@@ -432,7 +432,7 @@ export class BulkTextEdits {
               false,
             );
             if (!newEdits) {
-              oldEdits.forEach(task.addEdit, task);
+              oldEdits.forEach(task.addEdit.bind(task));
             } else {
               // All edits in the group have the same version id since we group the edits
               // in the constructor by the resource URI.

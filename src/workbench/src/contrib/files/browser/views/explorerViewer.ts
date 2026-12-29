@@ -166,6 +166,7 @@ import {
   TreeFindMode,
 } from "@vswork/core/browser/ui/tree/abstractTree.js";
 import {
+  toError,
   isCancellationError,
   onUnexpectedError,
 } from "@vswork/core/common/errors.js";
@@ -280,14 +281,14 @@ export class ExplorerDataSource implements IAsyncDataSource<
               undefined,
               false,
             );
-            placeholder.error = e;
+            placeholder.error = toError(e);
             return [placeholder];
           } else {
             explorerRootErrorEmitter.fire(element.resource);
           }
         } else {
           // Do not show error for roots since we already use an explorer decoration to notify user
-          this.notificationService.error(e);
+          this.notificationService.error(toError(e));
         }
 
         return []; // we could not resolve any children because of an error
@@ -1898,7 +1899,7 @@ export class FilesFilter implements ITreeFilter<ExplorerItem, FuzzyScore> {
           resource: folder.uri,
         });
       const excludesConfig: glob.IExpression =
-        configuration?.files?.exclude || Object.create(null);
+        configuration?.files?.exclude ?? {};
       const parseIgnoreFile: boolean = configuration.explorer.excludeGitIgnore;
 
       // If we should be parsing ignoreFiles for this workspace and don't have an ignore tree initialize one

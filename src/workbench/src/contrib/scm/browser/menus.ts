@@ -64,7 +64,11 @@ export class SCMTitleMenu implements IDisposable {
     this.menu = menuService.createMenu(MenuId.SCMTitle, contextKeyService);
     this.disposables.add(this.menu);
 
-    this.menu.onDidChange(this.updateTitleActions, this, this.disposables);
+    this.menu.onDidChange(
+      this.updateTitleActions.bind(this),
+      undefined,
+      this.disposables,
+    );
     this.updateTitleActions();
   }
 
@@ -279,8 +283,8 @@ export class SCMRepositoryMenus implements ISCMRepositoryMenus, IDisposable {
     this.disposables.add(this.titleMenu);
 
     provider.onDidChangeResourceGroups(
-      this.onDidChangeResourceGroups,
-      this,
+      this.onDidChangeResourceGroups.bind(this),
+      undefined,
       this.disposables,
     );
     this.onDidChangeResourceGroups();
@@ -504,8 +508,8 @@ export class SCMMenus implements ISCMMenus, IDisposable {
   ) {
     this.titleMenu = instantiationService.createInstance(SCMTitleMenu);
     scmService.onDidRemoveRepository(
-      this.onDidRemoveRepository,
-      this,
+      this.onDidRemoveRepository.bind(this),
+      undefined,
       this.disposables,
     );
   }

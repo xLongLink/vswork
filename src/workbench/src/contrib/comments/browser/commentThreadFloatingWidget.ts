@@ -1994,14 +1994,17 @@ export class ReviewFloatingWidget
     const color =
       getCommentThreadWidgetStateColor(this._commentThread.state, theme) ??
       Color.transparent;
-    this._domNode.style.setProperty(commentThreadStateColorVar, `${color}`);
+    this._domNode.style.setProperty(commentThreadStateColorVar, String(color));
     this._domNode.style.setProperty(
       commentThreadStateBackgroundColorVar,
-      `${color.transparent(0.1)}`,
+      String(color.transparent(0.1)),
     );
     // The outline and connector must stand out from the code even when the widget's frame is subtle.
     this._connector.setColor(
-      `${getCommentThreadRangeBorderColor(this._commentThread.state, theme) ?? color}`,
+      String(
+        getCommentThreadRangeBorderColor(this._commentThread.state, theme) ??
+          color,
+      ),
     );
     this._commentThreadWidget.applyTheme(
       this.editor.getOption(EditorOption.fontInfo),

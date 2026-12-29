@@ -45,37 +45,37 @@ export class CommentsInputContentProvider
 
     this._register(
       codeEditorService.registerCodeEditorOpenHandler(
-        async (
+        (
           input: ITextResourceEditorInput,
           editor: ICodeEditor | null,
           _sideBySide?: boolean,
         ): Promise<ICodeEditor | null> => {
           if (!(editor instanceof SimpleCommentEditor)) {
-            return null;
+            return Promise.resolve(null);
           }
 
           if (editor.getModel()?.uri.toString() !== input.resource.toString()) {
-            return null;
+            return Promise.resolve(null);
           }
 
           if (input.options) {
             applyTextEditorOptions(input.options, editor, ScrollType.Immediate);
           }
-          return editor;
+          return Promise.resolve(editor);
         },
       ),
     );
   }
 
-  async provideTextContent(resource: URI): Promise<ITextModel | null> {
+  provideTextContent(resource: URI): Promise<ITextModel | null> {
     const existing = this._modelService.getModel(resource);
-    return (
+    return Promise.resolve(
       existing ??
-      this._modelService.createModel(
-        "",
-        this._languageService.createById("markdown"),
-        resource,
-      )
+        this._modelService.createModel(
+          "",
+          this._languageService.createById("markdown"),
+          resource,
+        ),
     );
   }
 }

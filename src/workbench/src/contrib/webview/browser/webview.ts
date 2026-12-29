@@ -227,7 +227,7 @@ export interface WebviewExtensionDescription {
 }
 
 export interface WebviewMessageReceivedEvent {
-  readonly message: any;
+  readonly message: unknown;
   readonly transfer?: readonly ArrayBuffer[];
 }
 
@@ -306,7 +306,7 @@ export interface IWebview extends IDisposable {
   readonly onMessage: Event<WebviewMessageReceivedEvent>;
 
   postMessage(
-    message: any,
+    message: unknown,
     transfer?: readonly ArrayBuffer[],
   ): Promise<boolean>;
 
@@ -375,7 +375,7 @@ export interface IOverlayWebview extends IWebview {
    *   This must match the `claimant` passed to {@link IOverlayWebview.release}.
    */
   claim(
-    claimant: any,
+    claimant: unknown,
     targetWindow: CodeWindow,
     scopedContextKeyService: IContextKeyService | undefined,
   ): void;
@@ -389,7 +389,7 @@ export interface IOverlayWebview extends IWebview {
    * @param claimant Identifier for the object releasing its claim on the webview.
    *   This must match the `claimant` passed to {@link IOverlayWebview.claim}.
    */
-  release(claimant: any): void;
+  release(claimant: unknown): void;
 
   /**
    * Sets the webview to be absolutely positioned on top of another element in the DOM.

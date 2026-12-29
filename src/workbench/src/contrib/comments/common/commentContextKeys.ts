@@ -6,11 +6,11 @@
 import * as nls from "@vswork/core/nls.js";
 import { RawContextKey } from "@vswork/platform/contextkey/common/contextkey.js";
 
-export namespace CommentContextKeys {
+export const CommentContextKeys = {
   /**
    * A context key that is set when the active cursor is in a commenting range.
    */
-  export const activeCursorHasCommentingRange = new RawContextKey<boolean>(
+  activeCursorHasCommentingRange: new RawContextKey<boolean>(
     "activeCursorHasCommentingRange",
     false,
     {
@@ -20,12 +20,12 @@ export namespace CommentContextKeys {
       ),
       type: "boolean",
     },
-  );
+  ),
 
   /**
    * A context key that is set when the active cursor is in the range of an existing comment.
    */
-  export const activeCursorHasComment = new RawContextKey<boolean>(
+  activeCursorHasComment: new RawContextKey<boolean>(
     "activeCursorHasComment",
     false,
     {
@@ -35,12 +35,12 @@ export namespace CommentContextKeys {
       ),
       type: "boolean",
     },
-  );
+  ),
 
   /**
    * A context key that is set when the active editor has commenting ranges.
    */
-  export const activeEditorHasCommentingRange = new RawContextKey<boolean>(
+  activeEditorHasCommentingRange: new RawContextKey<boolean>(
     "activeEditorHasCommentingRange",
     false,
     {
@@ -50,12 +50,12 @@ export namespace CommentContextKeys {
       ),
       type: "boolean",
     },
-  );
+  ),
 
   /**
    * A context key that is set when the workspace has either comments or commenting ranges.
    */
-  export const WorkspaceHasCommenting = new RawContextKey<boolean>(
+  WorkspaceHasCommenting: new RawContextKey<boolean>(
     "workspaceHasCommenting",
     false,
     {
@@ -65,12 +65,12 @@ export namespace CommentContextKeys {
       ),
       type: "boolean",
     },
-  );
+  ),
 
   /**
    * A context key that is set when the comment thread has no comments.
    */
-  export const commentThreadIsEmpty = new RawContextKey<boolean>(
+  commentThreadIsEmpty: new RawContextKey<boolean>(
     "commentThreadIsEmpty",
     false,
     {
@@ -80,50 +80,38 @@ export namespace CommentContextKeys {
         "Set when the comment thread has no comments",
       ),
     },
-  );
+  ),
   /**
    * A context key that is set when the comment has no input.
    */
-  export const commentIsEmpty = new RawContextKey<boolean>(
-    "commentIsEmpty",
-    false,
-    {
-      type: "boolean",
-      description: nls.localize(
-        "commentIsEmpty",
-        "Set when the comment has no input",
-      ),
-    },
-  );
+  commentIsEmpty: new RawContextKey<boolean>("commentIsEmpty", false, {
+    type: "boolean",
+    description: nls.localize(
+      "commentIsEmpty",
+      "Set when the comment has no input",
+    ),
+  }),
   /**
    * The context value of the comment.
    */
-  export const commentContext = new RawContextKey<string>(
-    "comment",
-    undefined,
-    {
-      type: "string",
-      description: nls.localize("comment", "The context value of the comment"),
-    },
-  );
+  commentContext: new RawContextKey<string>("comment", undefined, {
+    type: "string",
+    description: nls.localize("comment", "The context value of the comment"),
+  }),
   /**
    * The context value of the comment thread.
    */
-  export const commentThreadContext = new RawContextKey<string>(
-    "commentThread",
-    undefined,
-    {
-      type: "string",
-      description: nls.localize(
-        "commentThread",
-        "The context value of the comment thread",
-      ),
-    },
-  );
+  commentThreadContext: new RawContextKey<string>("commentThread", undefined, {
+    type: "string",
+    description: nls.localize(
+      "commentThread",
+      "The context value of the comment thread",
+    ),
+  }),
   /**
    * The comment controller id associated with a comment thread.
    */
-  export const commentControllerContext = new RawContextKey<string>(
+  commentControllerContext: new RawContextKey<string>(
     "commentController",
     undefined,
     {
@@ -133,27 +121,23 @@ export namespace CommentContextKeys {
         "The comment controller id associated with a comment thread",
       ),
     },
-  );
+  ),
 
   /**
    * The comment widget is focused.
    */
-  export const commentFocused = new RawContextKey<boolean>(
-    "commentFocused",
-    false,
-    {
-      type: "boolean",
-      description: nls.localize(
-        "commentFocused",
-        "Set when the comment is focused",
-      ),
-    },
-  );
+  commentFocused: new RawContextKey<boolean>("commentFocused", false, {
+    type: "boolean",
+    description: nls.localize(
+      "commentFocused",
+      "Set when the comment is focused",
+    ),
+  }),
 
   /**
    * A context key that is set when a comment widget is visible in the editor.
    */
-  export const commentWidgetVisible = new RawContextKey<boolean>(
+  commentWidgetVisible: new RawContextKey<boolean>(
     "commentWidgetVisible",
     false,
     {
@@ -163,20 +147,16 @@ export namespace CommentContextKeys {
         "Set when a comment widget is visible in the editor",
       ),
     },
-  );
+  ),
 
   /**
    * A context key that is set when commenting is enabled.
    */
-  export const commentingEnabled = new RawContextKey<boolean>(
-    "commentingEnabled",
-    true,
-    {
-      description: nls.localize(
-        "commentingEnabled",
-        "Whether commenting functionality is enabled",
-      ),
-      type: "boolean",
-    },
-  );
-}
+  commentingEnabled: new RawContextKey<boolean>("commentingEnabled", true, {
+    description: nls.localize(
+      "commentingEnabled",
+      "Whether commenting functionality is enabled",
+    ),
+    type: "boolean",
+  }),
+} as const;

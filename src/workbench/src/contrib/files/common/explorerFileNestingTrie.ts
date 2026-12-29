@@ -242,7 +242,11 @@ const substitutionStringTokenizer =
 class SubstitutionString {
   private tokens: (string | { capture: SubstitutionType })[] = [];
 
-  constructor(pattern: string) {
+  toString(): string {
+    return this.pattern;
+  }
+
+  constructor(private readonly pattern: string) {
     substitutionStringTokenizer.lastIndex = 0;
     let token;
     let lastIndex = 0;

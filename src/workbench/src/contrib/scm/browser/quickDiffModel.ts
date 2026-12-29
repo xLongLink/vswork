@@ -253,10 +253,10 @@ export class QuickDiffModel extends Disposable {
         (e) =>
           e.affectsConfiguration("scm.diffDecorationsIgnoreTrimWhitespace") ||
           e.affectsConfiguration("diffEditor.ignoreTrimWhitespace"),
-      )(this.triggerDiff, this),
+      )(this.triggerDiff.bind(this)),
     );
     this._register(
-      scmService.onDidAddRepository(this.onDidAddRepository, this),
+      scmService.onDidAddRepository(this.onDidAddRepository.bind(this)),
     );
     for (const r of scmService.repositories) {
       this.onDidAddRepository(r);
@@ -339,7 +339,7 @@ export class QuickDiffModel extends Disposable {
     const disposables = new DisposableStore();
 
     disposables.add(
-      repository.provider.onDidChangeResources(this.triggerDiff, this),
+      repository.provider.onDidChangeResources(this.triggerDiff.bind(this)),
     );
 
     const onDidRemoveRepository = Event.filter(

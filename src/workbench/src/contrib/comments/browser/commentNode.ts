@@ -713,16 +713,17 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
                   reaction,
                 );
               } catch (e) {
-                const error = e.message
-                  ? nls.localize(
-                      "commentToggleReactionError",
-                      "Toggling the comment reaction failed: {0}.",
-                      e.message,
-                    )
-                  : nls.localize(
-                      "commentToggleReactionDefaultError",
-                      "Toggling the comment reaction failed",
-                    );
+                const error =
+                  e instanceof Error && e.message
+                    ? nls.localize(
+                        "commentToggleReactionError",
+                        "Toggling the comment reaction failed: {0}.",
+                        e.message,
+                      )
+                    : nls.localize(
+                        "commentToggleReactionDefaultError",
+                        "Toggling the comment reaction failed",
+                      );
                 this.notificationService.error(error);
               }
             },
@@ -833,27 +834,29 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
               let error: string;
 
               if (reaction.hasReacted) {
-                error = e.message
-                  ? nls.localize(
-                      "commentDeleteReactionError",
-                      "Deleting the comment reaction failed: {0}.",
-                      e.message,
-                    )
-                  : nls.localize(
-                      "commentDeleteReactionDefaultError",
-                      "Deleting the comment reaction failed",
-                    );
+                error =
+                  e instanceof Error && e.message
+                    ? nls.localize(
+                        "commentDeleteReactionError",
+                        "Deleting the comment reaction failed: {0}.",
+                        e.message,
+                      )
+                    : nls.localize(
+                        "commentDeleteReactionDefaultError",
+                        "Deleting the comment reaction failed",
+                      );
               } else {
-                error = e.message
-                  ? nls.localize(
-                      "commentAddReactionError",
-                      "Deleting the comment reaction failed: {0}.",
-                      e.message,
-                    )
-                  : nls.localize(
-                      "commentAddReactionDefaultError",
-                      "Deleting the comment reaction failed",
-                    );
+                error =
+                  e instanceof Error && e.message
+                    ? nls.localize(
+                        "commentAddReactionError",
+                        "Deleting the comment reaction failed: {0}.",
+                        e.message,
+                      )
+                    : nls.localize(
+                        "commentAddReactionDefaultError",
+                        "Deleting the comment reaction failed",
+                      );
               }
               this.notificationService.error(error);
             }
@@ -1189,7 +1192,7 @@ export class CommentNode<T extends IRange | ICellRange> extends Disposable {
     this._commentEditorActions.setActions(menu, true);
   }
 
-  setFocus(focused: boolean, visible: boolean = false) {
+  setFocus(focused: boolean, _visible: boolean = false) {
     if (focused) {
       this._domNode.focus();
       this._actionsToolbarContainer.classList.add("tabfocused");

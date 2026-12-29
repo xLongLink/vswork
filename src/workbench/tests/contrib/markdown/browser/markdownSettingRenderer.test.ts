@@ -2,6 +2,9 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { IClipboardService } from "@vswork/platform/clipboard/common/clipboardService.js";
+import { ITelemetryService } from "@vswork/platform/telemetry/common/telemetry.js";
+import { upcastPartial } from "@vswork/core/tests/common/mock.js";
 import assert from "assert";
 import { IAction } from "@vswork/core/common/actions.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -47,7 +50,7 @@ const configuration: IConfigurationNode = {
 };
 
 class MarkdownConfigurationService extends TestConfigurationService {
-  override async updateValue(key: string, value: any): Promise<void> {
+  override async updateValue(key: string, value: unknown): Promise<void> {
     const [section, setting] = key.split(".");
     return this.setUserConfiguration(section, { [setting]: value });
   }
@@ -80,8 +83,8 @@ suite("Markdown Setting Renderer Test", () => {
       configurationService,
       contextMenuService,
       preferencesService,
-      { publicLog2: () => {} } as any,
-      { writeText: async () => {} } as any,
+      upcastPartial<ITelemetryService>({ publicLog2: () => {} }),
+      upcastPartial<IClipboardService>({ writeText: () => Promise.resolve() }),
     );
   });
 

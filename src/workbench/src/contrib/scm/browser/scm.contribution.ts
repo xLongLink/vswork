@@ -771,7 +771,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     SCMInputContextKeys.SCMInputHasValidationMessage,
   ),
   primary: KeyCode.Escape,
-  handler: async (accessor) => {
+  handler: (accessor) => {
     const scmViewService = accessor.get(ISCMViewService);
     scmViewService.activeRepository.get()?.repository.input.clearValidation();
   },
@@ -788,7 +788,7 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
     EditorContextKeys.hasNonEmptySelection.toNegated(),
   ),
   primary: KeyCode.Escape,
-  handler: async (accessor) => {
+  handler: (accessor) => {
     const scmService = accessor.get(ISCMService);
     const contextKeyService = accessor.get(IContextKeyService);
 
@@ -901,7 +901,7 @@ CommandsRegistry.registerCommand(
         isActiveElement(element)
       ) {
         const [index] = list.getFocus();
-        const focusedElement = list.element(index);
+        const focusedElement: unknown = list.element(index);
 
         // Source Control Repositories
         if (isSCMRepository(focusedElement)) {

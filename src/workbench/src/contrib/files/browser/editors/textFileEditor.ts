@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import { localize } from "@vswork/core/nls.js";
 import { mark } from "@vswork/core/common/performance.js";
 import { assertReturnsDefined } from "@vswork/core/common/types.js";
@@ -222,7 +222,7 @@ export class TextFileEditor extends AbstractTextCodeEditor<ICodeEditorViewState>
         control.handleInitialized();
       }
     } catch (error) {
-      await this.handleSetInputError(error, input, options);
+      await this.handleSetInputError(toError(error), input, options);
     }
 
     mark("code/didSetInputToTextFileEditor");

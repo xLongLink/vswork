@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as dom from "@vswork/core/browser/dom.js";
@@ -187,8 +188,8 @@ export class QuickDiffPickerBaseAction extends Action {
     );
   }
 
-  override async run(event?: IQuickDiffSelectItem): Promise<void> {
-    return this.callback(event);
+  override run(event?: IQuickDiffSelectItem): Promise<void> {
+    return asPromise(() => this.callback(event));
   }
 }
 
@@ -267,7 +268,7 @@ class QuickDiffWidget extends PeekViewWidget {
     );
 
     this._disposables.add(
-      themeService.onDidColorThemeChange(this._applyTheme, this),
+      themeService.onDidColorThemeChange(this._applyTheme.bind(this)),
     );
     this._applyTheme(themeService.getColorTheme());
 
@@ -762,7 +763,7 @@ export class QuickDiffEditorController
         (e) => e.affectsConfiguration("scm.diffDecorationsGutterAction"),
       );
       this._register(
-        onDidChangeGutterAction(this.onDidChangeGutterAction, this),
+        onDidChangeGutterAction(this.onDidChangeGutterAction.bind(this)),
       );
       this.onDidChangeGutterAction();
     }
@@ -940,12 +941,12 @@ export class QuickDiffEditorController
     this.isQuickDiffVisible.set(true);
 
     const disposables = new DisposableStore();
-    disposables.add(Event.once(this.widget.onDidClose)(this.close, this));
+    disposables.add(Event.once(this.widget.onDidClose)(this.close.bind(this)));
     const onDidModelChange = Event.chain(this.model.onDidChange, ($) =>
       $.filter((e) => e.diff.length > 0).map((e) => e.diff),
     );
 
-    onDidModelChange(this.onDidModelChange, this, disposables);
+    onDidModelChange(this.onDidModelChange.bind(this), undefined, disposables);
 
     disposables.add(modelRef);
     disposables.add(this.widget);
@@ -1352,7 +1353,7 @@ function setPositionAndSelection(
   }
 }
 
-async function playAccessibilitySymbolForChange(
+function playAccessibilitySymbolForChange(
   change: IChange,
   accessibilitySignalService: IAccessibilitySignalService,
 ) {
@@ -1383,6 +1384,7 @@ async function playAccessibilitySymbolForChange(
         ?.catch(onUnexpectedError);
       break;
   }
+  return Promise.resolve();
 }
 
 function getOuterEditorFromDiffEditor(

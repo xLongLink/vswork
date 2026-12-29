@@ -420,7 +420,7 @@ export class SCMViewService implements ISCMViewService {
           StorageScope.WORKSPACE,
           "",
         ),
-      );
+      ) as ISCMViewServiceState;
 
       // If previously there were multiple visible repositories but the
       // view mode is `single`, only restore the first visible repository.
@@ -491,7 +491,7 @@ export class SCMViewService implements ISCMViewService {
         return lastValue;
       }
 
-      return Object.create(repository);
+      return Object.create(repository) as ISCMRepository;
     });
 
     this._activeRepositoryPinnedObs = observableValue<
@@ -555,13 +555,13 @@ export class SCMViewService implements ISCMViewService {
     );
 
     scmService.onDidAddRepository(
-      this.onDidAddRepository,
-      this,
+      this.onDidAddRepository.bind(this),
+      undefined,
       this.disposables,
     );
     scmService.onDidRemoveRepository(
-      this.onDidRemoveRepository,
-      this,
+      this.onDidRemoveRepository.bind(this),
+      undefined,
       this.disposables,
     );
 
@@ -570,8 +570,8 @@ export class SCMViewService implements ISCMViewService {
     }
 
     storageService.onWillSaveState(
-      this.onWillSaveState,
-      this,
+      this.onWillSaveState.bind(this),
+      undefined,
       this.disposables,
     );
 

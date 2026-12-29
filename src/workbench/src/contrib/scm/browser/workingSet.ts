@@ -84,13 +84,13 @@ export class SCMWorkingSetController
         this._workingSets = this._loadWorkingSets();
 
         this.scmService.onDidAddRepository(
-          this._onDidAddRepository,
-          this,
+          this._onDidAddRepository.bind(this),
+          undefined,
           reader.store,
         );
         this.scmService.onDidRemoveRepository(
-          this._onDidRemoveRepository,
-          this,
+          this._onDidRemoveRepository.bind(this),
+          undefined,
           reader.store,
         );
 

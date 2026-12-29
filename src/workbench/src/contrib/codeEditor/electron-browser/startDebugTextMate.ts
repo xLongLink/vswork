@@ -114,7 +114,7 @@ class StartDebugTextMate extends Action2 {
     };
 
     append(`// Open the file you want to test to the side and watch here`);
-    append(`// Output mirrored at ${pathInTemp}`);
+    append(`// Output mirrored at ${String(pathInTemp)}`);
 
     textMateService.startDebugMode(
       (str) => {

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import * as path from "@vswork/core/common/path.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -78,7 +79,7 @@ export class LargeFileOptimizationsWarner
                     );
                   },
                   (err) => {
-                    this._notificationService.error(err);
+                    this._notificationService.error(toError(err));
                   },
                 );
             },

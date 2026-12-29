@@ -189,7 +189,7 @@ export class ReviewZoneWidget
     this.create();
 
     this._globalToDispose.add(
-      this.themeService.onDidColorThemeChange(this._applyTheme, this),
+      this.themeService.onDidColorThemeChange(this._applyTheme.bind(this)),
     );
     this._globalToDispose.add(
       this.editor.onDidChangeConfiguration((e) => {
@@ -561,11 +561,11 @@ export class ReviewZoneWidget
         });
         this.container?.style.setProperty(
           commentThreadStateColorVar,
-          `${borderColor}`,
+          String(borderColor),
         );
         this.container?.style.setProperty(
           commentThreadStateBackgroundColorVar,
-          `${borderColor.transparent(0.1)}`,
+          String(borderColor.transparent(0.1)),
         );
       }),
     );

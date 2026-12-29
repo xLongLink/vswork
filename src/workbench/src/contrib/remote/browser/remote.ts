@@ -347,7 +347,9 @@ class HelpItemValue {
             this.walkthroughService.getWalkthrough(walkthroughId);
           this._description = walkthrough.title;
           this._url = walkthroughId;
-        } catch {}
+        } catch {
+          this._url = "";
+        }
       }
     }
     if (this._url === undefined) {
@@ -497,7 +499,7 @@ class GetStartedHelpItem extends HelpItemBase {
     );
   }
 
-  protected async takeAction(
+  protected takeAction(
     extensionDescription: IExtensionDescription,
     urlOrWalkthroughId: string,
   ): Promise<void> {
@@ -509,12 +511,13 @@ class GetStartedHelpItem extends HelpItemBase {
       this.openerService
         .open(urlOrWalkthroughId, { allowCommands: true })
         ?.catch(onUnexpectedError);
-      return;
+      return Promise.resolve();
     }
 
     this.commandService
       .executeCommand("workbench.action.openWalkthrough", urlOrWalkthroughId)
       ?.catch(onUnexpectedError);
+    return Promise.resolve();
   }
 }
 

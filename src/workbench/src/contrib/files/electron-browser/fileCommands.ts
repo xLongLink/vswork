@@ -23,13 +23,14 @@ export function revealResourcesInOS(
 ): void {
   if (resources.length) {
     sequence(
-      resources.map((r) => async () => {
+      resources.map((r) => () => {
         const localUri = toLocalFileUri(r);
         if (localUri) {
           nativeHostService
             .showItemInFolder(localUri.fsPath)
             ?.catch(onUnexpectedError);
         }
+        return Promise.resolve();
       }),
     )?.catch(onUnexpectedError);
   } else if (workspaceContextService.getWorkspace().folders.length) {

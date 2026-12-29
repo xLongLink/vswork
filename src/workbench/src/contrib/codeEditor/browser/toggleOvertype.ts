@@ -44,10 +44,11 @@ export class ToggleOvertypeInsertMode extends Action2 {
     });
   }
 
-  override async run(_accessor: ServicesAccessor): Promise<void> {
+  override run(_accessor: ServicesAccessor): Promise<void> {
     const oldInputMode = InputMode.getInputMode();
     const newInputMode = oldInputMode === "insert" ? "overtype" : "insert";
     InputMode.setInputMode(newInputMode);
+    return Promise.resolve();
   }
 }
 

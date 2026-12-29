@@ -59,9 +59,9 @@ export class FileEditorInputSerializer implements IEditorSerializer {
     serializedEditorInput: string,
   ): FileEditorInput {
     return instantiationService.invokeFunction((accessor) => {
-      const serializedFileEditorInput: ISerializedFileEditorInput = JSON.parse(
+      const serializedFileEditorInput = JSON.parse(
         serializedEditorInput,
-      );
+      ) as ISerializedFileEditorInput;
       const resource = URI.revive(serializedFileEditorInput.resourceJSON);
       const preferredResource = URI.revive(
         serializedFileEditorInput.preferredResourceJSON,

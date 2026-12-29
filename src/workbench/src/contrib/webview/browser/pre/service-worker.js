@@ -452,8 +452,6 @@ sw.addEventListener("message", (event) => {
     return;
   }
 
-  /** @type {Client} */
-  const source = event.source;
   switch (event.data.channel) {
     case "did-load-resource": {
       /** @type {ResourceResponse} */

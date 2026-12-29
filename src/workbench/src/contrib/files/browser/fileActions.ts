@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as nls from "@vswork/core/nls.js";
 import {
   isWindows,
@@ -663,14 +663,17 @@ export function incrementFileName(
     const suffixRegex = /^(.+ copy)( \d+)?$/;
     if (suffixRegex.test(namePrefix)) {
       return (
-        namePrefix.replace(suffixRegex, (match, g1?, g2?) => {
-          const number = g2 ? parseInt(g2) : 1;
-          return number === 0
-            ? `${g1}`
-            : number < Constants.MAX_SAFE_SMALL_INTEGER
-              ? `${g1} ${number + 1}`
-              : `${g1}${g2} copy`;
-        }) + extSuffix
+        namePrefix.replace(
+          suffixRegex,
+          (match, g1: string, g2: string = "") => {
+            const number = g2 ? parseInt(g2) : 1;
+            return number === 0
+              ? `${g1}`
+              : number < Constants.MAX_SAFE_SMALL_INTEGER
+                ? `${g1} ${number + 1}`
+                : `${g1}${g2} copy`;
+          },
+        ) + extSuffix
       );
     }
 
@@ -684,34 +687,43 @@ export function incrementFileName(
   // file.1.txt=>file.2.txt
   const suffixFileRegex = RegExp("(.*" + separators + ")(\\d+)(\\..*)$");
   if (!isFolder && name.match(suffixFileRegex)) {
-    return name.replace(suffixFileRegex, (match, g1?, g2?, g3?) => {
-      const number = parseInt(g2);
-      return number < maxNumber
-        ? g1 + String(number + 1).padStart(g2.length, "0") + g3
-        : `${g1}${g2}.1${g3}`;
-    });
+    return name.replace(
+      suffixFileRegex,
+      (match, g1: string, g2: string, g3: string) => {
+        const number = parseInt(g2);
+        return number < maxNumber
+          ? g1 + String(number + 1).padStart(g2.length, "0") + g3
+          : `${g1}${g2}.1${g3}`;
+      },
+    );
   }
 
   // 1.file.txt=>2.file.txt
   const prefixFileRegex = RegExp("(\\d+)(" + separators + ".*)(\\..*)$");
   if (!isFolder && name.match(prefixFileRegex)) {
-    return name.replace(prefixFileRegex, (match, g1?, g2?, g3?) => {
-      const number = parseInt(g1);
-      return number < maxNumber
-        ? String(number + 1).padStart(g1.length, "0") + g2 + g3
-        : `${g1}${g2}.1${g3}`;
-    });
+    return name.replace(
+      prefixFileRegex,
+      (match, g1: string, g2: string, g3: string) => {
+        const number = parseInt(g1);
+        return number < maxNumber
+          ? String(number + 1).padStart(g1.length, "0") + g2 + g3
+          : `${g1}${g2}.1${g3}`;
+      },
+    );
   }
 
   // 1.txt=>2.txt
   const prefixFileNoNameRegex = RegExp("(\\d+)(\\..*)$");
   if (!isFolder && name.match(prefixFileNoNameRegex)) {
-    return name.replace(prefixFileNoNameRegex, (match, g1?, g2?) => {
-      const number = parseInt(g1);
-      return number < maxNumber
-        ? String(number + 1).padStart(g1.length, "0") + g2
-        : `${g1}.1${g2}`;
-    });
+    return name.replace(
+      prefixFileNoNameRegex,
+      (match, g1: string, g2: string) => {
+        const number = parseInt(g1);
+        return number < maxNumber
+          ? String(number + 1).padStart(g1.length, "0") + g2
+          : `${g1}.1${g2}`;
+      },
+    );
   }
 
   // file.txt=>file.1.txt
@@ -727,7 +739,7 @@ export function incrementFileName(
     lastIndexOfDot === -1 &&
     name.match(noNameNoExtensionRegex)
   ) {
-    return name.replace(noNameNoExtensionRegex, (match, g1?) => {
+    return name.replace(noNameNoExtensionRegex, (match, g1: string) => {
       const number = parseInt(g1);
       return number < maxNumber
         ? String(number + 1).padStart(g1.length, "0")
@@ -739,7 +751,7 @@ export function incrementFileName(
   // file1 => file2
   const noExtensionRegex = RegExp("(.*)(\\d*)$");
   if (!isFolder && lastIndexOfDot === -1 && name.match(noExtensionRegex)) {
-    return name.replace(noExtensionRegex, (match, g1?, g2?) => {
+    return name.replace(noExtensionRegex, (match, g1: string, g2: string) => {
       let number = parseInt(g2);
       if (isNaN(number)) {
         number = 0;
@@ -752,22 +764,25 @@ export function incrementFileName(
 
   // folder.1=>folder.2
   if (isFolder && name.match(/(\d+)$/)) {
-    return name.replace(/(\d+)$/, (match, ...groups) => {
-      const number = parseInt(groups[0]);
+    return name.replace(/(\d+)$/, (_match, digits: string) => {
+      const number = parseInt(digits);
       return number < maxNumber
-        ? String(number + 1).padStart(groups[0].length, "0")
-        : `${groups[0]}.1`;
+        ? String(number + 1).padStart(digits.length, "0")
+        : `${digits}.1`;
     });
   }
 
   // 1.folder=>2.folder
   if (isFolder && name.match(/^(\d+)/)) {
-    return name.replace(/^(\d+)(.*)$/, (match, ...groups) => {
-      const number = parseInt(groups[0]);
-      return number < maxNumber
-        ? String(number + 1).padStart(groups[0].length, "0") + groups[1]
-        : `${groups[0]}${groups[1]}.1`;
-    });
+    return name.replace(
+      /^(\d+)(.*)$/,
+      (_match, digits: string, suffix: string) => {
+        const number = parseInt(digits);
+        return number < maxNumber
+          ? String(number + 1).padStart(digits.length, "0") + suffix
+          : `${digits}${suffix}.1`;
+      },
+    );
   }
 
   // file/folder=>file.1/folder.1
@@ -1027,7 +1042,7 @@ export class ShowActiveFileInExplorer extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
+  override run(accessor: ServicesAccessor): Promise<void> {
     const commandService = accessor.get(ICommandService);
     const editorService = accessor.get(IEditorService);
     const resource = EditorResourceAccessor.getOriginalUri(
@@ -1039,6 +1054,7 @@ export class ShowActiveFileInExplorer extends Action2 {
         .executeCommand(REVEAL_IN_EXPLORER_COMMAND_ID, resource)
         ?.catch(onUnexpectedError);
     }
+    return Promise.resolve();
   }
 }
 
@@ -1068,7 +1084,7 @@ export class OpenActiveFileInEmptyWorkspace extends Action2 {
     });
   }
 
-  override async run(accessor: ServicesAccessor): Promise<void> {
+  override run(accessor: ServicesAccessor): Promise<void> {
     const editorService = accessor.get(IEditorService);
     const hostService = accessor.get(IHostService);
     const dialogService = accessor.get(IDialogService);
@@ -1094,6 +1110,7 @@ export class OpenActiveFileInEmptyWorkspace extends Action2 {
         )
         ?.catch(onUnexpectedError);
     }
+    return Promise.resolve();
   }
 }
 
@@ -1521,7 +1538,7 @@ export const renameHandler = async (accessor: ServicesAccessor) => {
             );
             await refreshIfSeparator(value, explorerService);
           } catch (e) {
-            notificationService.error(e);
+            notificationService.error(toError(e));
           }
         }
       }
@@ -1595,7 +1612,7 @@ const downloadFileHandler = async (accessor: ServicesAccessor) => {
   try {
     await downloadHandler.download(explorerItems);
   } catch (error) {
-    notificationService.error(error);
+    notificationService.error(toError(error));
 
     throw error;
   }
@@ -1622,7 +1639,7 @@ const uploadFileHandler = async (accessor: ServicesAccessor) => {
       await browserUpload.upload(element, files);
     }
   } catch (error) {
-    notificationService.error(error);
+    notificationService.error(toError(error));
 
     throw error;
   }

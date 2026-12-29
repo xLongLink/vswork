@@ -742,10 +742,10 @@ export class SCMRepositoriesViewPane extends ViewPane {
     this.createTree(treeContainer, viewState);
 
     this.onDidChangeBodyVisibility(
-      async (visible) => {
+      (visible) => {
         if (!visible) {
           this.visibilityDisposables.clear();
-          return;
+          return Promise.resolve();
         }
 
         this.treeOperationSequencer
@@ -799,13 +799,13 @@ export class SCMRepositoriesViewPane extends ViewPane {
 
             // Add/Remove event handlers
             this.scmService.onDidAddRepository(
-              this.onDidAddRepository,
-              this,
+              this.onDidAddRepository.bind(this),
+              undefined,
               this.visibilityDisposables,
             );
             this.scmService.onDidRemoveRepository(
-              this.onDidRemoveRepository,
-              this,
+              this.onDidRemoveRepository.bind(this),
+              undefined,
               this.visibilityDisposables,
             );
             for (const repository of this.scmService.repositories) {
@@ -838,6 +838,7 @@ export class SCMRepositoriesViewPane extends ViewPane {
             );
           })
           ?.catch(onUnexpectedError);
+        return Promise.resolve();
       },
       this,
       this._store,
@@ -957,15 +958,19 @@ export class SCMRepositoriesViewPane extends ViewPane {
       }),
     );
 
-    this._register(this.tree.onDidOpen(this.onTreeDidOpen, this));
+    this._register(this.tree.onDidOpen(this.onTreeDidOpen.bind(this)));
     this._register(
-      this.tree.onDidChangeSelection(this.onTreeSelectionChange, this),
+      this.tree.onDidChangeSelection(this.onTreeSelectionChange.bind(this)),
     );
-    this._register(this.tree.onDidChangeFocus(this.onTreeDidChangeFocus, this));
-    this._register(this.tree.onDidFocus(this.onDidTreeFocus, this));
-    this._register(this.tree.onContextMenu(this.onTreeContextMenu, this));
     this._register(
-      this.tree.onDidChangeContentHeight(this.onTreeContentHeightChange, this),
+      this.tree.onDidChangeFocus(this.onTreeDidChangeFocus.bind(this)),
+    );
+    this._register(this.tree.onDidFocus(this.onDidTreeFocus.bind(this)));
+    this._register(this.tree.onContextMenu(this.onTreeContextMenu.bind(this)));
+    this._register(
+      this.tree.onDidChangeContentHeight(
+        this.onTreeContentHeightChange.bind(this),
+      ),
     );
   }
 
@@ -974,45 +979,41 @@ export class SCMRepositoriesViewPane extends ViewPane {
 
     // Artifact group changed
     disposables.add(
-      autorun(
-        handleAsync(async (reader) => {
-          const explorerEnabled =
-            this.scmViewService.explorerEnabledConfig.read(reader);
-          const artifactsProvider =
-            repository.provider.artifactProvider.read(reader);
-          if (!explorerEnabled || !artifactsProvider) {
-            return;
-          }
+      autorun((reader) => {
+        const explorerEnabled =
+          this.scmViewService.explorerEnabledConfig.read(reader);
+        const artifactsProvider =
+          repository.provider.artifactProvider.read(reader);
+        if (!explorerEnabled || !artifactsProvider) {
+          return;
+        }
 
-          reader.store.add(
-            artifactsProvider.onDidChangeArtifacts(async (_groups) => {
-              await this.updateRepository(repository);
-            }),
-          );
-        }),
-      ),
+        reader.store.add(
+          artifactsProvider.onDidChangeArtifacts(async (_groups) => {
+            await this.updateRepository(repository);
+          }),
+        );
+      }),
     );
 
     // HistoryItemRef changed
     disposables.add(
-      autorun(
-        handleAsync(async (reader) => {
-          const historyProvider =
-            repository.provider.historyProvider.read(reader);
-          if (!historyProvider) {
-            return;
-          }
+      autorun((reader) => {
+        const historyProvider =
+          repository.provider.historyProvider.read(reader);
+        if (!historyProvider) {
+          return;
+        }
 
-          reader.store.add(
-            runOnChange(
-              historyProvider.historyItemRef,
-              handleAsync(async () => {
-                await this.updateRepository(repository);
-              }),
-            ),
-          );
-        }),
-      ),
+        reader.store.add(
+          runOnChange(
+            historyProvider.historyItemRef,
+            handleAsync(async () => {
+              await this.updateRepository(repository);
+            }),
+          ),
+        );
+      }),
     );
 
     await this.updateRepository(repository);
@@ -1217,7 +1218,7 @@ export class SCMRepositoriesViewPane extends ViewPane {
     }
   }
 
-  private async updateTreeSelection(): Promise<void> {
+  private updateTreeSelection(): Promise<void> {
     const oldSelection = this.getTreeSelection();
     const oldSet = new Set(oldSelection);
 
@@ -1226,7 +1227,7 @@ export class SCMRepositoriesViewPane extends ViewPane {
     const removed = new Set(Iterable.filter(oldSet, (r) => !set.has(r)));
 
     if (added.size === 0 && removed.size === 0) {
-      return;
+      return Promise.resolve();
     }
 
     const selection = oldSelection.filter((repo) => !removed.has(repo));
@@ -1248,6 +1249,7 @@ export class SCMRepositoriesViewPane extends ViewPane {
       this.tree.setAnchor(visibleSelection[0]);
       this.tree.setFocus([visibleSelection[0]]);
     }
+    return Promise.resolve();
   }
 
   private getTreeSelection(): ISCMRepository[] {
@@ -1277,8 +1279,7 @@ export class SCMRepositoriesViewPane extends ViewPane {
     }
 
     try {
-      const treeViewState = JSON.parse(storageViewState);
-      return treeViewState;
+      return JSON.parse(storageViewState) as IAsyncDataTreeViewState;
     } catch {
       return undefined;
     }

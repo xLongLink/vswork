@@ -60,6 +60,7 @@ import {
 } from "@vswork/platform/userDataSync/common/userDataSyncMachines.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import {
+  toError,
   onUnexpectedError,
   CancellationError,
 } from "@vswork/core/common/errors.js";
@@ -236,7 +237,7 @@ export class EditSessionsWorkbenchService
         ref = result?.ref;
       }
     } catch (ex) {
-      this.logService.error(ex);
+      this.logService.error(toError(ex));
     }
 
     // TODO@joyceerhl Validate session data, check schema version
@@ -256,7 +257,7 @@ export class EditSessionsWorkbenchService
     try {
       await this.storeClient?.deleteResource(resource, ref);
     } catch (ex) {
-      this.logService.error(ex);
+      this.logService.error(toError(ex));
     }
   }
 
@@ -269,7 +270,7 @@ export class EditSessionsWorkbenchService
     try {
       return this.storeClient?.getAllResourceRefs(resource) ?? [];
     } catch (ex) {
-      this.logService.error(ex);
+      this.logService.error(toError(ex));
     }
 
     return [];
@@ -611,10 +612,12 @@ export class EditSessionsWorkbenchService
    * to the remote storage service, based on product.json configuration
    * and registered authentication providers.
    */
-  private async getAuthenticationProviders() {
+  private getAuthenticationProviders() {
     if (!this.serverConfiguration) {
-      throw new Error(
-        "Unable to get configured authentication providers as session sync preference is not configured in product.json.",
+      return Promise.reject(
+        new Error(
+          "Unable to get configured authentication providers as session sync preference is not configured in product.json.",
+        ),
       );
     }
 
@@ -632,8 +635,10 @@ export class EditSessionsWorkbenchService
     const availableAuthenticationProviders =
       this.authenticationService.declaredProviders;
 
-    return configuredAuthenticationProviders.filter(({ id }) =>
-      availableAuthenticationProviders.some((provider) => provider.id === id),
+    return Promise.resolve(
+      configuredAuthenticationProviders.filter(({ id }) =>
+        availableAuthenticationProviders.some((provider) => provider.id === id),
+      ),
     );
   }
 
@@ -670,7 +675,7 @@ export class EditSessionsWorkbenchService
     );
   }
 
-  private async onDidChangeStorage(): Promise<void> {
+  private onDidChangeStorage(): Promise<void> {
     const newSessionId = this.existingSessionId;
     const previousSessionId = this.authenticationInfo?.sessionId;
 
@@ -681,6 +686,7 @@ export class EditSessionsWorkbenchService
       this.authenticationInfo = undefined;
       this.initialized = false;
     }
+    return Promise.resolve();
   }
 
   private clearAuthenticationPreference(): void {
@@ -705,7 +711,7 @@ export class EditSessionsWorkbenchService
     if (!this.serverConfiguration?.url) {
       return;
     }
-    const that = this;
+    const initialize = this.initialize.bind(this);
     const id = "workbench.editSessions.actions.signIn";
     const when = ContextKeyExpr.and(
       ContextKeyExpr.equals(EDIT_SESSIONS_PENDING_KEY, false),
@@ -734,7 +740,7 @@ export class EditSessionsWorkbenchService
           }
 
           async run() {
-            return await that.initialize("write", false);
+            return await initialize("write", false);
           }
         },
       ),
@@ -756,7 +762,10 @@ export class EditSessionsWorkbenchService
   }
 
   private registerResetAuthenticationAction() {
-    const that = this;
+    const dialogService = this.dialogService;
+    const getStoreClient = () => this.storeClient;
+    const clearAuthenticationPreference =
+      this.clearAuthenticationPreference.bind(this);
     this._register(
       registerAction2(
         class ResetEditSessionAuthenticationAction extends Action2 {
@@ -786,7 +795,7 @@ export class EditSessionsWorkbenchService
           }
 
           async run() {
-            const result = await that.dialogService.confirm({
+            const result = await dialogService.confirm({
               message: localize(
                 "sign out of cloud changes clear data prompt",
                 "Do you want to disable storing working changes in the cloud?",
@@ -800,11 +809,11 @@ export class EditSessionsWorkbenchService
             });
             if (result.confirmed) {
               if (result.checkboxChecked) {
-                that.storeClient
+                getStoreClient()
                   ?.deleteResource("editSessions", null)
                   ?.catch(onUnexpectedError);
               }
-              that.clearAuthenticationPreference();
+              clearAuthenticationPreference();
             }
           }
         },

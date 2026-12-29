@@ -96,7 +96,7 @@ function registerLanguageConfiguration(
       throw new Error("Unknown languageId");
   }
   const configContent = fs.readFileSync(configPath, { encoding: "utf-8" });
-  const parsedConfig = <ILanguageConfiguration>parse(configContent, []);
+  const parsedConfig = parse<ILanguageConfiguration>(configContent, []);
   const languageConfig = LanguageConfigurationFileHandler.extractValidConfig(
     languageId,
     parsedConfig,
@@ -284,9 +284,9 @@ suite("Auto-Indentation - Ruby", () => {
       "ruby",
       "language-configuration.json",
     );
-    const config: ILanguageConfiguration = JSON.parse(
+    const config = JSON.parse(
       fs.readFileSync(configPath, "utf8"),
-    );
+    ) as ILanguageConfiguration;
     const languageConfigurationService = instantiationService.get(
       ILanguageConfigurationService,
     );
@@ -760,8 +760,9 @@ suite("Auto-Reindentation - TypeScript/JavaScript", () => {
       "json",
       "language-configuration.json",
     );
-    const config = <ILanguageConfiguration>(
-      parse(fs.readFileSync(configPath, { encoding: "utf-8" }), [])
+    const config = parse<ILanguageConfiguration>(
+      fs.readFileSync(configPath, { encoding: "utf-8" }),
+      [],
     );
     disposables.add(
       languageConfigurationService.register(

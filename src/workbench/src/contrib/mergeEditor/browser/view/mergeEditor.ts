@@ -8,6 +8,7 @@ import {
   Grid,
   GridNodeDescriptor,
   IView,
+  ISerializableView,
   SerializableGrid,
 } from "@vswork/core/browser/ui/grid/grid.js";
 import { Orientation } from "@vswork/core/browser/ui/splitview/splitview.js";
@@ -551,7 +552,8 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
     // detect when base, input1, and input2 become empty and replace THIS editor with its result editor
     // TODO@jrieken@hediet this needs a better/cleaner solution
     // https://github.com/microsoft/vscode/issues/155940
-    const that = this;
+    const { editorService } = this;
+    const getGroup = () => this.group;
     this._sessionDisposables.add(
       new (class {
         private readonly _disposable = new DisposableStore();
@@ -583,7 +585,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
             }
           }
           // all empty -> replace this editor with a normal editor for result
-          that.editorService
+          editorService
             .replaceEditors(
               [
                 {
@@ -595,7 +597,7 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
                   forceReplaceDirty: true,
                 },
               ],
-              that.group,
+              getGroup(),
             )
             ?.catch(onUnexpectedError);
         }
@@ -890,14 +892,14 @@ export class MergeEditor extends AbstractTextEditor<IMergeEditorViewState> {
     });
   }
 
-  private setGrid(descriptor: GridNodeDescriptor<any>[]) {
+  private setGrid(descriptor: GridNodeDescriptor<ISerializableView>[]) {
     let width = -1;
     let height = -1;
     if (this._grid.value) {
       width = this._grid.value.width;
       height = this._grid.value.height;
     }
-    this._grid.value = SerializableGrid.from<any>(
+    this._grid.value = SerializableGrid.from<ISerializableView>(
       {
         orientation: Orientation.VERTICAL,
         size: 100,
@@ -1007,7 +1009,7 @@ class MergeEditorLayoutStore {
       this._value = { kind: value, showBase: false, showBaseAtTop: true };
     } else if (value) {
       try {
-        this._value = JSON.parse(value);
+        this._value = JSON.parse(value) as IMergeEditorLayout;
       } catch (e) {
         onUnexpectedError(e);
       }
@@ -1046,7 +1048,7 @@ export class MergeEditorOpenHandlerContribution extends Disposable {
     );
   }
 
-  private async openCodeEditorFromMergeEditor(
+  private openCodeEditorFromMergeEditor(
     input: ITextResourceEditorInput,
     _source: ICodeEditor | null,
     sideBySide?: boolean,
@@ -1066,11 +1068,11 @@ export class MergeEditorOpenHandlerContribution extends Disposable {
       // targets the result editor of the merge editor.
       const targetEditor = <ICodeEditor>activePane.getControl()!;
       applyTextEditorOptions(input.options, targetEditor, ScrollType.Smooth);
-      return targetEditor;
+      return Promise.resolve(targetEditor);
     }
 
     // cannot handle this
-    return null;
+    return Promise.resolve(null);
   }
 }
 

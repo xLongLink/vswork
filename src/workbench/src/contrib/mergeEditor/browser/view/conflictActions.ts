@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { $, h, isInShadowDOM, reset } from "@vswork/core/browser/dom.js";
 import { createStyleSheet } from "@vswork/core/browser/domStylesheets.js";
 import { renderLabelWithIcons } from "@vswork/core/browser/ui/iconLabel/iconLabels.js";
@@ -170,7 +171,7 @@ export class ActionsSource {
           result.push(
             command(
               localize("accept", "Accept {0}", inputData.title),
-              async () => {
+              () => {
                 transaction((tx) => {
                   model.setState(
                     modifiedBaseRange,
@@ -204,7 +205,7 @@ export class ActionsSource {
             result.push(
               command(
                 commandName,
-                async () => {
+                () => {
                   transaction((tx) => {
                     model.setState(
                       modifiedBaseRange,
@@ -230,7 +231,7 @@ export class ActionsSource {
           result.push(
             command(
               localize("append", "Append {0}", inputData.title),
-              async () => {
+              () => {
                 transaction((tx) => {
                   model.setState(
                     modifiedBaseRange,
@@ -256,7 +257,7 @@ export class ActionsSource {
             result.push(
               command(
                 localize("combine", "Accept Combination", inputData.title),
-                async () => {
+                () => {
                   transaction((tx) => {
                     model.setState(
                       modifiedBaseRange,
@@ -284,7 +285,7 @@ export class ActionsSource {
           result.push(
             command(
               localize("ignore", "Ignore"),
-              async () => {
+              () => {
                 transaction((tx) => {
                   model.setInputHandled(
                     modifiedBaseRange,
@@ -358,7 +359,7 @@ export class ActionsSource {
       stateToggles.push(
         command(
           localize("remove", "Remove {0}", model.input1.title),
-          async () => {
+          () => {
             transaction((tx) => {
               model.setState(
                 modifiedBaseRange,
@@ -381,7 +382,7 @@ export class ActionsSource {
       stateToggles.push(
         command(
           localize("remove", "Remove {0}", model.input2.title),
-          async () => {
+          () => {
             transaction((tx) => {
               model.setState(
                 modifiedBaseRange,
@@ -412,7 +413,7 @@ export class ActionsSource {
       result.push(
         command(
           localize("resetToBase", "Reset to base"),
-          async () => {
+          () => {
             transaction((tx) => {
               model.setState(
                 modifiedBaseRange,
@@ -454,12 +455,12 @@ export class ActionsSource {
 
 function command(
   title: string,
-  action: () => Promise<void>,
+  action: () => void,
   tooltip?: string,
 ): IContentWidgetAction {
   return {
     text: title,
-    action,
+    action: () => asPromise(action),
     tooltip,
   };
 }

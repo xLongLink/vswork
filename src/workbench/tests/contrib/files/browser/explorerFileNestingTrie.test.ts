@@ -207,7 +207,7 @@ suite("StarTrie", () => {
     const expectedStr = Object.entries(expected).map(
       (e) => `${e[0]}: [${[e[1]].join()}]`,
     );
-    const bigMsg = actualStr + "===" + expectedStr;
+    const bigMsg = actualStr.join() + "===" + expectedStr.join();
     assert.strictEqual(actual.size, Object.keys(expected).length, bigMsg);
     for (const parent of actual.keys()) {
       const act = actual.get(parent)!;

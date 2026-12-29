@@ -269,7 +269,6 @@ export class TextModelDiffs extends Disposable {
     }
 
     if (!firstAfter) {
-      firstAfter = true;
       newDiffs.push(editMapping.addOutputLineDelta(delta));
     }
 

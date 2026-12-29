@@ -497,7 +497,7 @@ suite("Webview Resource Loading - getResourceToLoad", () => {
       assert.strictEqual(result.scheme, "vscode-remote");
       assert.strictEqual(result.authority, "test");
       assert.strictEqual(result.path, "/vscode-resource");
-      const query = JSON.parse(result.query);
+      const query = JSON.parse(result.query) as { requestResourcePath: string };
       assert.strictEqual(
         query.requestResourcePath,
         "/home/user/project/file.txt",
@@ -638,7 +638,8 @@ suite("Webview Resource Loading - getResourceToLoad", () => {
               os,
             );
             assert.ok(result, `OS: ${os}, root: ${root}, path: ${path}`);
-            return JSON.parse(result.query).requestResourcePath;
+            return (JSON.parse(result.query) as { requestResourcePath: string })
+              .requestResourcePath;
           }),
         ),
         cases.map(({ expected }) => expected),

@@ -140,7 +140,7 @@ suite("Edit session sync", () => {
     instantiationService.stub(
       IDialogService,
       new (class extends mock<IDialogService>() {
-        override prompt(prompt: IPrompt<any>) {
+        override prompt<T>(prompt: IPrompt<T>) {
           return asPromise(() => {
             const result = prompt.buttons?.[0].run({ checkboxChecked: false });
             return { result };
@@ -212,8 +212,8 @@ suite("Edit session sync", () => {
     instantiationService.stub(
       IEditorService,
       new (class extends mock<IEditorService>() {
-        override saveAll = async (_options: ISaveAllEditorsOptions) => {
-          return { success: true, editors: [] };
+        override saveAll = (_options: ISaveAllEditorsOptions) => {
+          return Promise.resolve({ success: true, editors: [] });
         };
       })(),
     );

@@ -80,7 +80,7 @@ export class BulkCellEdits {
       if (e.resource.scheme === CellUri.scheme) {
         const uri = CellUri.parse(e.resource)?.notebook;
         if (!uri) {
-          throw new Error(`Invalid notebook URI: ${e.resource}`);
+          throw new Error(`Invalid notebook URI: ${String(e.resource)}`);
         }
 
         return new ResourceNotebookCellEdit(
@@ -115,7 +115,7 @@ export class BulkCellEdits {
       ) {
         ref.dispose();
         throw new Error(
-          `Notebook '${first.resource}' has changed in the meantime`,
+          `Notebook '${String(first.resource)}' has changed in the meantime`,
         );
       }
 

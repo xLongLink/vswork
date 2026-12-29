@@ -173,7 +173,8 @@ export class SwitchRemoteViewItem extends Disposable {
         if (this.completedRemotes.has(authority[0])) {
           continue;
         }
-        const thisCapture = this;
+        const { switchRemoteMenu } = this;
+        const select = this.select.bind(this);
         const action = registerAction2(
           class extends Action2 {
             constructor() {
@@ -182,12 +183,13 @@ export class SwitchRemoteViewItem extends Disposable {
                 title: text,
                 toggled: SELECTED_REMOTE_IN_EXPLORER.isEqualTo(authority[0]),
                 menu: {
-                  id: thisCapture.switchRemoteMenu,
+                  id: switchRemoteMenu,
                 },
               });
             }
-            async run(): Promise<void> {
-              thisCapture.select(authority);
+            run(): Promise<void> {
+              select(authority);
+              return Promise.resolve();
             }
           },
         );

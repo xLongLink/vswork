@@ -33,7 +33,7 @@ export class MergeEditorSerializer implements IEditorSerializer {
     raw: string,
   ): MergeEditorInput | undefined {
     try {
-      const data = <MergeEditorInputJSON>parse(raw);
+      const data = parse<MergeEditorInputJSON>(raw);
       return instantiationService.createInstance(
         MergeEditorInput,
         data.base,

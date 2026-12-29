@@ -109,7 +109,7 @@ export interface IExplorerView {
   hasPhantomElements(): boolean;
 }
 
-function getFocus(listService: IListService): unknown | undefined {
+function getFocus(listService: IListService): unknown {
   const list = listService.lastFocusedList;
   const element = list?.getHTMLElement();
   if (element && isActiveElement(element)) {
@@ -186,7 +186,9 @@ export function getMultiSelectedResources(
           .map((oe: OpenEditor) => oe.getResource()),
       );
       const focusedElements = list.getFocusedElements();
-      const focus = focusedElements.length ? focusedElements[0] : undefined;
+      const focus: unknown = focusedElements.length
+        ? focusedElements[0]
+        : undefined;
       let mainUriStr: string | undefined = undefined;
       if (URI.isUri(commandArg)) {
         mainUriStr = commandArg.toString();
@@ -241,7 +243,9 @@ export function getOpenEditorsViewMultiSelection(
         list.getSelectedElements().filter((s) => s instanceof OpenEditor),
       );
       const focusedElements = list.getFocusedElements();
-      const focus = focusedElements.length ? focusedElements[0] : undefined;
+      const focus: unknown = focusedElements.length
+        ? focusedElements[0]
+        : undefined;
       let mainEditor: IEditorIdentifier | undefined = undefined;
       if (focus instanceof OpenEditor) {
         mainEditor = focus;

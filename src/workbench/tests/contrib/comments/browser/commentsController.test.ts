@@ -157,7 +157,7 @@ suite("CommentController", () => {
         _resource: URI,
         range: IRange | undefined,
       ): Promise<void> {
-        events.push(`template:${range && Range.lift(range)}`);
+        events.push(`template:${String(range && Range.lift(range))}`);
         return Promise.resolve();
       }
       override logCommentAction(
@@ -259,10 +259,7 @@ suite("CommentController", () => {
           createInstance
             .withArgs(widgetCtor)
             .callsFake((_ctor, _editor, uniqueOwner, thread) =>
-              createWidget(
-                uniqueOwner as string,
-                thread as CommentThread<IRange>,
-              ),
+              createWidget(uniqueOwner, thread),
             );
         }
 

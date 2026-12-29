@@ -60,7 +60,7 @@ export function getAlignments(m: ModifiedBaseRange): LineAlignment[] {
     ];
     const alignmentIsFullSync = isFullSync(lineAlignment);
 
-    let shouldAdd = true;
+    let shouldAdd: boolean;
     if (alignmentIsFullSync) {
       const isNewFullSyncAlignment = !result.some(
         (r) =>

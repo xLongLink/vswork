@@ -43,14 +43,14 @@ import {
   toDisposable,
   DisposableStore,
 } from "@vswork/core/common/lifecycle.js";
-import { ActionRunner, IAction } from "@vswork/core/common/actions.js";
+import { ActionRunner } from "@vswork/core/common/actions.js";
 import {
   IMenuService,
   MenuId,
   MenuRegistry,
 } from "@vswork/platform/actions/common/actions.js";
 import { ILocalizedString } from "@vswork/platform/action/common/action.js";
-import { getFlatActionBarActions } from "@vswork/platform/actions/browser/menuEntryActionViewItem.js";
+
 import {
   IRemoteExplorerService,
   TunnelType,
@@ -301,7 +301,7 @@ class IconColumn implements ITableColumn<ITunnelItem, ActionBarCell> {
     const icon = row.processDescription
       ? forwardedPortWithProcessIcon
       : forwardedPortWithoutProcessIcon;
-    let tooltip: string = "";
+    let tooltip = "";
     if (row instanceof TunnelItem) {
       tooltip = `${row.iconTooltip} ${row.tooltipPostfix}`;
     }
@@ -326,12 +326,10 @@ class PortColumn implements ITableColumn<ITunnelItem, ActionBarCell> {
   project(row: ITunnelItem): ActionBarCell {
     const isAdd = row.tunnelType === TunnelType.Add;
     const label = row.label;
-    let tooltip: string = "";
-    if (row instanceof TunnelItem && !isAdd) {
-      tooltip = `${row.portTooltip} ${row.tooltipPostfix}`;
-    } else {
-      tooltip = label;
-    }
+    const tooltip =
+      row instanceof TunnelItem && !isAdd
+        ? `${row.portTooltip} ${row.tooltipPostfix}`
+        : label;
     return {
       label,
       row,
@@ -693,7 +691,7 @@ class TunnelItem implements ITunnelItem {
     public name?: string,
     private runningProcess?: string,
     private pid?: number,
-    private _privacy?: TunnelPrivacyId | string,
+    private _privacy?: string,
     private remoteExplorerService?: IRemoteExplorerService,
     private tunnelService?: ITunnelService,
   ) {}
@@ -828,9 +826,11 @@ const TunnelCloseableContextKey = new RawContextKey<boolean>(
   false,
   true,
 );
-const TunnelPrivacyContextKey = new RawContextKey<
-  TunnelPrivacyId | string | undefined
->("tunnelPrivacy", undefined, true);
+const TunnelPrivacyContextKey = new RawContextKey<string | undefined>(
+  "tunnelPrivacy",
+  undefined,
+  true,
+);
 const TunnelPrivacyEnabledContextKey = new RawContextKey<boolean>(
   "tunnelPrivacyEnabled",
   false,
@@ -883,9 +883,7 @@ export class TunnelPanel extends ViewPane {
   );
   private tunnelTypeContext: IContextKey<TunnelType>;
   private tunnelCloseableContext: IContextKey<boolean>;
-  private tunnelPrivacyContext: IContextKey<
-    TunnelPrivacyId | string | undefined
-  >;
+  private tunnelPrivacyContext: IContextKey<string | undefined>;
   private tunnelPrivacyEnabledContext: IContextKey<boolean>;
   private tunnelProtocolContext: IContextKey<TunnelProtocol | undefined>;
   private tunnelViewFocusContext: IContextKey<boolean>;
@@ -894,9 +892,7 @@ export class TunnelPanel extends ViewPane {
   private portChangableContextKey: IContextKey<boolean>;
   private protocolChangableContextKey: IContextKey<boolean>;
   private isEditing: boolean = false;
-  // TODO: Should this be removed?
-  //@ts-expect-error
-  private titleActions: IAction[] = [];
+
   private lastFocus: number[] = [];
 
   constructor(
@@ -958,19 +954,8 @@ export class TunnelPanel extends ViewPane {
     const titleMenu = this._register(
       this.menuService.createMenu(MenuId.TunnelTitle, overlayContextKeyService),
     );
-    const updateActions = () => {
-      this.titleActions = getFlatActionBarActions(titleMenu.getActions());
-      this.updateActions();
-    };
-
-    this._register(titleMenu.onDidChange(updateActions));
-    updateActions();
-
-    this._register(
-      toDisposable(() => {
-        this.titleActions = [];
-      }),
-    );
+    this._register(titleMenu.onDidChange(() => this.updateActions()));
+    this.updateActions();
 
     this.registerPrivacyActions();
     this._register(
@@ -985,7 +970,7 @@ export class TunnelPanel extends ViewPane {
           updated = true;
         }
         if (updated) {
-          updateActions();
+          this.updateActions();
           this.registerPrivacyActions();
           this.createTable();
           this.table?.layout(this.height, this.width);
@@ -1340,16 +1325,25 @@ export class TunnelPanelDescriptor implements IViewDescriptor {
   }
 }
 
-function isITunnelItem(item: any): item is ITunnelItem {
-  return item && item.tunnelType && item.remoteHost && item.source;
+function isITunnelItem(item: unknown): item is ITunnelItem {
+  return (
+    !!item &&
+    typeof item === "object" &&
+    "tunnelType" in item &&
+    !!item.tunnelType &&
+    "remoteHost" in item &&
+    !!item.remoteHost &&
+    "source" in item &&
+    !!item.source
+  );
 }
 
-namespace LabelTunnelAction {
-  export const ID = "remote.tunnel.label";
-  export const LABEL = nls.localize("remote.tunnel.label", "Set Port Label");
-  export const COMMAND_ID_KEYWORD = "label";
+const LabelTunnelAction = (() => {
+  const ID = "remote.tunnel.label";
+  const LABEL = nls.localize("remote.tunnel.label", "Set Port Label");
+  const COMMAND_ID_KEYWORD = "label";
 
-  export function handler(): ICommandHandler {
+  function handler(): ICommandHandler {
     return async (
       accessor,
       arg,
@@ -1414,7 +1408,8 @@ namespace LabelTunnelAction {
       return undefined;
     };
   }
-}
+  return { ID, LABEL, COMMAND_ID_KEYWORD, handler } as const;
+})();
 
 const invalidPortString: string = nls.localize(
   "remote.tunnelsView.portNumberValid",
@@ -1435,14 +1430,14 @@ const alreadyForwarded: string = nls.localize(
   "Port is already forwarded",
 );
 
-export namespace ForwardPortAction {
-  export const INLINE_ID = "remote.tunnel.forwardInline";
-  export const COMMANDPALETTE_ID = "remote.tunnel.forwardCommandPalette";
-  export const LABEL: ILocalizedString = nls.localize2(
+export const ForwardPortAction = (() => {
+  const INLINE_ID = "remote.tunnel.forwardInline";
+  const COMMANDPALETTE_ID = "remote.tunnel.forwardCommandPalette";
+  const LABEL: ILocalizedString = nls.localize2(
     "remote.tunnel.forward",
     "Forward a Port",
   );
-  export const TREEITEM_LABEL = nls.localize(
+  const TREEITEM_LABEL = nls.localize(
     "remote.tunnel.forwardItem",
     "Forward Port",
   );
@@ -1504,13 +1499,13 @@ export namespace ForwardPortAction {
     }
   }
 
-  export function inlineHandler(): ICommandHandler {
-    return async (accessor, _arg) => {
+  function inlineHandler(): ICommandHandler {
+    return (accessor, _arg) => {
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
       const notificationService = accessor.get(INotificationService);
       const tunnelService = accessor.get(ITunnelService);
       remoteExplorerService.setEditable(undefined, TunnelEditId.New, {
-        onFinish: async (value, success) => {
+        onFinish: (value, success) => {
           remoteExplorerService.setEditable(undefined, TunnelEditId.New, null);
           let parsed: { host: string; port: number } | undefined;
           if (success && (parsed = parseAddress(value))) {
@@ -1529,6 +1524,7 @@ export namespace ForwardPortAction {
               )
               .catch(onUnexpectedError);
           }
+          return Promise.resolve();
         },
         validationMessage: (value) =>
           validateInput(
@@ -1542,7 +1538,7 @@ export namespace ForwardPortAction {
     };
   }
 
-  export function commandPaletteHandler(): ICommandHandler {
+  function commandPaletteHandler(): ICommandHandler {
     return async (accessor, _arg) => {
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
       const notificationService = accessor.get(INotificationService);
@@ -1576,7 +1572,15 @@ export namespace ForwardPortAction {
       }
     };
   }
-}
+  return {
+    INLINE_ID,
+    COMMANDPALETTE_ID,
+    LABEL,
+    TREEITEM_LABEL,
+    inlineHandler,
+    commandPaletteHandler,
+  } as const;
+})();
 
 interface QuickPickTunnel extends IQuickPickItem {
   tunnel?: ITunnelItem;
@@ -1611,15 +1615,15 @@ function makeTunnelPicks(
   return picks;
 }
 
-namespace ClosePortAction {
-  export const INLINE_ID = "remote.tunnel.closeInline";
-  export const COMMANDPALETTE_ID = "remote.tunnel.closeCommandPalette";
-  export const LABEL: ILocalizedString = nls.localize2(
+const ClosePortAction = (() => {
+  const INLINE_ID = "remote.tunnel.closeInline";
+  const COMMANDPALETTE_ID = "remote.tunnel.closeCommandPalette";
+  const LABEL: ILocalizedString = nls.localize2(
     "remote.tunnel.close",
     "Stop Forwarding Port",
   );
 
-  export function inlineHandler(): ICommandHandler {
+  function inlineHandler(): ICommandHandler {
     return async (accessor, arg) => {
       const contextKeyService = accessor.get(IContextKeyService);
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
@@ -1663,7 +1667,7 @@ namespace ClosePortAction {
     };
   }
 
-  export function commandPaletteHandler(): ICommandHandler {
+  function commandPaletteHandler(): ICommandHandler {
     return async (accessor) => {
       const quickInputService = accessor.get(IQuickInputService);
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
@@ -1695,13 +1699,20 @@ namespace ClosePortAction {
       }
     };
   }
-}
+  return {
+    INLINE_ID,
+    COMMANDPALETTE_ID,
+    LABEL,
+    inlineHandler,
+    commandPaletteHandler,
+  } as const;
+})();
 
-export namespace OpenPortInBrowserAction {
-  export const ID = "remote.tunnel.open";
-  export const LABEL = nls.localize("remote.tunnel.open", "Open in Browser");
+export const OpenPortInBrowserAction = (() => {
+  const ID = "remote.tunnel.open";
+  const LABEL = nls.localize("remote.tunnel.open", "Open in Browser");
 
-  export function handler(): ICommandHandler {
+  function handler(): ICommandHandler {
     return async (accessor, arg) => {
       let key: string | undefined;
       if (isITunnelItem(arg)) {
@@ -1717,11 +1728,7 @@ export namespace OpenPortInBrowserAction {
     };
   }
 
-  export function run(
-    model: TunnelModel,
-    openerService: IOpenerService,
-    key: string,
-  ) {
+  function run(model: TunnelModel, openerService: IOpenerService, key: string) {
     const tunnel = model.forwarded.get(key) || model.detected.get(key);
     if (tunnel) {
       return openerService.open(tunnel.localUri, {
@@ -1730,16 +1737,14 @@ export namespace OpenPortInBrowserAction {
     }
     return Promise.resolve();
   }
-}
+  return { ID, LABEL, handler, run } as const;
+})();
 
-export namespace OpenPortInPreviewAction {
-  export const ID = "remote.tunnel.openPreview";
-  export const LABEL = nls.localize(
-    "remote.tunnel.openPreview",
-    "Preview in Editor",
-  );
+export const OpenPortInPreviewAction = (() => {
+  const ID = "remote.tunnel.openPreview";
+  const LABEL = nls.localize("remote.tunnel.openPreview", "Preview in Editor");
 
-  export function handler(): ICommandHandler {
+  function handler(): ICommandHandler {
     return async (accessor, arg) => {
       let key: string | undefined;
       if (isITunnelItem(arg)) {
@@ -1756,7 +1761,7 @@ export namespace OpenPortInPreviewAction {
     };
   }
 
-  export async function run(
+  async function run(
     model: TunnelModel,
     openerService: IOpenerService,
     externalOpenerService: IExternalUriOpenerService,
@@ -1785,11 +1790,12 @@ export namespace OpenPortInPreviewAction {
     }
     return Promise.resolve();
   }
-}
+  return { ID, LABEL, handler, run } as const;
+})();
 
-namespace OpenPortInBrowserCommandPaletteAction {
-  export const ID = "remote.tunnel.openCommandPalette";
-  export const LABEL = nls.localize(
+const OpenPortInBrowserCommandPaletteAction = (() => {
+  const ID = "remote.tunnel.openCommandPalette";
+  const LABEL = nls.localize(
     "remote.tunnel.openCommandPalette",
     "Open Port in Browser",
   );
@@ -1798,7 +1804,7 @@ namespace OpenPortInBrowserCommandPaletteAction {
     tunnel?: TunnelItem;
   }
 
-  export function handler(): ICommandHandler {
+  function handler(): ICommandHandler {
     return async (accessor, _arg) => {
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
       const tunnelService = accessor.get(ITunnelService);
@@ -1854,16 +1860,17 @@ namespace OpenPortInBrowserCommandPaletteAction {
       return undefined;
     };
   }
-}
+  return { ID, LABEL, handler } as const;
+})();
 
-namespace CopyAddressAction {
-  export const INLINE_ID = "remote.tunnel.copyAddressInline";
-  export const COMMANDPALETTE_ID = "remote.tunnel.copyAddressCommandPalette";
-  export const INLINE_LABEL = nls.localize(
+const CopyAddressAction = (() => {
+  const INLINE_ID = "remote.tunnel.copyAddressInline";
+  const COMMANDPALETTE_ID = "remote.tunnel.copyAddressCommandPalette";
+  const INLINE_LABEL = nls.localize(
     "remote.tunnel.copyAddressInline",
     "Copy Local Address",
   );
-  export const COMMANDPALETTE_LABEL = nls.localize(
+  const COMMANDPALETTE_LABEL = nls.localize(
     "remote.tunnel.copyAddressCommandPalette",
     "Copy Forwarded Port Address",
   );
@@ -1882,7 +1889,7 @@ namespace CopyAddressAction {
     }
   }
 
-  export function inlineHandler(): ICommandHandler {
+  function inlineHandler(): ICommandHandler {
     return async (accessor, arg) => {
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
       let tunnelItem: ITunnelItem | Tunnel | undefined;
@@ -1906,7 +1913,7 @@ namespace CopyAddressAction {
     };
   }
 
-  export function commandPaletteHandler(): ICommandHandler {
+  function commandPaletteHandler(): ICommandHandler {
     return async (accessor, _arg) => {
       const quickInputService = accessor.get(IQuickInputService);
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
@@ -1939,11 +1946,19 @@ namespace CopyAddressAction {
       }
     };
   }
-}
+  return {
+    INLINE_ID,
+    COMMANDPALETTE_ID,
+    INLINE_LABEL,
+    COMMANDPALETTE_LABEL,
+    inlineHandler,
+    commandPaletteHandler,
+  } as const;
+})();
 
-namespace ChangeLocalPortAction {
-  export const ID = "remote.tunnel.changeLocalPort";
-  export const LABEL = nls.localize(
+const ChangeLocalPortAction = (() => {
+  const ID = "remote.tunnel.changeLocalPort";
+  const LABEL = nls.localize(
     "remote.tunnel.changeLocalPort",
     "Change Local Address Port",
   );
@@ -1969,8 +1984,8 @@ namespace ChangeLocalPortAction {
     return null;
   }
 
-  export function handler(): ICommandHandler {
-    return async (accessor, arg) => {
+  function handler(): ICommandHandler {
+    return (accessor, arg) => {
       const remoteExplorerService = accessor.get(IRemoteExplorerService);
       const notificationService = accessor.get(INotificationService);
       const tunnelService = accessor.get(ITunnelService);
@@ -2045,10 +2060,11 @@ namespace ChangeLocalPortAction {
       }
     };
   }
-}
+  return { ID, LABEL, handler } as const;
+})();
 
-namespace ChangeTunnelPrivacyAction {
-  export function handler(privacyId: string): ICommandHandler {
+const ChangeTunnelPrivacyAction = (() => {
+  function handler(privacyId: string): ICommandHandler {
     return async (accessor, arg) => {
       if (isITunnelItem(arg)) {
         const remoteExplorerService = accessor.get(IRemoteExplorerService);
@@ -2069,19 +2085,17 @@ namespace ChangeTunnelPrivacyAction {
       return undefined;
     };
   }
-}
+  return { handler } as const;
+})();
 
-namespace SetTunnelProtocolAction {
-  export const ID_HTTP = "remote.tunnel.setProtocolHttp";
-  export const ID_HTTPS = "remote.tunnel.setProtocolHttps";
-  export const LABEL_HTTP = nls.localize("remote.tunnel.protocolHttp", "HTTP");
-  export const LABEL_HTTPS = nls.localize(
-    "remote.tunnel.protocolHttps",
-    "HTTPS",
-  );
+const SetTunnelProtocolAction = (() => {
+  const ID_HTTP = "remote.tunnel.setProtocolHttp";
+  const ID_HTTPS = "remote.tunnel.setProtocolHttps";
+  const LABEL_HTTP = nls.localize("remote.tunnel.protocolHttp", "HTTP");
+  const LABEL_HTTPS = nls.localize("remote.tunnel.protocolHttps", "HTTPS");
 
   async function handler(
-    arg: any,
+    arg: unknown,
     protocol: TunnelProtocol,
     remoteExplorerService: IRemoteExplorerService,
     environmentService: IWorkbenchEnvironmentService,
@@ -2101,7 +2115,7 @@ namespace SetTunnelProtocolAction {
     }
   }
 
-  export function handlerHttp(): ICommandHandler {
+  function handlerHttp(): ICommandHandler {
     return async (accessor, arg) => {
       return handler(
         arg,
@@ -2112,7 +2126,7 @@ namespace SetTunnelProtocolAction {
     };
   }
 
-  export function handlerHttps(): ICommandHandler {
+  function handlerHttps(): ICommandHandler {
     return async (accessor, arg) => {
       return handler(
         arg,
@@ -2122,7 +2136,15 @@ namespace SetTunnelProtocolAction {
       );
     };
   }
-}
+  return {
+    ID_HTTP,
+    ID_HTTPS,
+    LABEL_HTTP,
+    LABEL_HTTPS,
+    handlerHttp,
+    handlerHttps,
+  } as const;
+})();
 
 const tunnelViewCommandsWeightBonus = 10; // give our commands a little bit more weight over other default list/tree commands
 

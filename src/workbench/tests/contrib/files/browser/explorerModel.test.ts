@@ -25,7 +25,7 @@ suite("Files - View Model", function () {
   const configService = new TestConfigurationService();
 
   function createStat(
-    this: any,
+    this: Mocha.Context,
     path: string,
     name: string,
     isFolder: boolean,
@@ -52,7 +52,7 @@ suite("Files - View Model", function () {
 
   test("Properties", function () {
     const d = new Date().getTime();
-    let s = createStat.call(
+    const s = createStat.call(
       this,
       "/path/to/stat",
       "sName",
@@ -71,7 +71,7 @@ suite("Files - View Model", function () {
     assert.strictEqual(s.isDirectory, true);
     assert.strictEqual(s.mtime, new Date(d).getTime());
 
-    s = createStat.call(this, "/path/to/stat", "sName", false, false, 8096, d);
+    createStat.call(this, "/path/to/stat", "sName", false, false, 8096, d);
   });
 
   test("Add and Remove Child, check for hasChild", function () {

@@ -924,7 +924,7 @@ CommandsRegistry.registerCommand({
       accessor.get(IListService),
     );
 
-    let groups: readonly IEditorGroup[] | undefined = undefined;
+    let groups: readonly IEditorGroup[] | undefined;
     if (!resolvedContext.groupedEditors.length) {
       groups = editorGroupsService.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE);
     } else {

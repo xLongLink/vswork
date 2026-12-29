@@ -290,7 +290,7 @@ export class MergeEditorModel extends EditorModel {
 
       for (const [range, state] of states) {
         let newState: ModifiedBaseRangeState;
-        let handled = false;
+        let handled: boolean;
         if (range.input1Diffs.length === 0) {
           newState = ModifiedBaseRangeState.base.withInputValue(2, true);
           handled = true;
@@ -1028,15 +1028,15 @@ function arrayCount<T>(
 class ModifiedBaseRangeData {
   constructor(private readonly baseRange: ModifiedBaseRange) {
     this.accepted = observableValue(
-      `BaseRangeState${this.baseRange.baseRange}`,
+      `BaseRangeState${String(this.baseRange.baseRange)}`,
       ModifiedBaseRangeState.base,
     );
     this.handledInput1 = observableValue(
-      `BaseRangeHandledState${this.baseRange.baseRange}.Input1`,
+      `BaseRangeHandledState${String(this.baseRange.baseRange)}.Input1`,
       false,
     );
     this.handledInput2 = observableValue(
-      `BaseRangeHandledState${this.baseRange.baseRange}.Input2`,
+      `BaseRangeHandledState${String(this.baseRange.baseRange)}.Input2`,
       false,
     );
     this.computedFromDiffing = false;

@@ -23,9 +23,9 @@ export class ToggleReactionsAction extends Action {
     );
     this.toggleDropdownMenu = toggleDropdownMenu;
   }
-  override run(): Promise<any> {
+  override run(): Promise<void> {
     this.toggleDropdownMenu();
-    return Promise.resolve(true);
+    return Promise.resolve();
   }
   get menuActions() {
     return this._menuActions;
@@ -166,7 +166,7 @@ export class ReactionAction extends Action {
     label: string = "",
     cssClass: string = "",
     enabled: boolean = true,
-    actionCallback?: (event?: any) => Promise<any>,
+    actionCallback?: (event?: unknown) => Promise<unknown>,
     public readonly reactors?: readonly string[],
     public icon?: UriComponents,
     public count?: number,

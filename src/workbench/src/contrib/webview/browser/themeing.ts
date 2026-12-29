@@ -130,7 +130,7 @@ export class WebviewThemeDataProvider extends Disposable {
         "vscode-editor-font-feature-settings": editorFontLigatures,
       };
 
-      const activeTheme = ApiThemeClassName.fromTheme(theme);
+      const activeTheme = fromTheme(theme);
       this._cachedWebViewThemeData = {
         styles,
         activeTheme,
@@ -155,17 +155,15 @@ enum ApiThemeClassName {
   highContrastLight = "vscode-high-contrast-light",
 }
 
-namespace ApiThemeClassName {
-  export function fromTheme(theme: IWorkbenchColorTheme): ApiThemeClassName {
-    switch (theme.type) {
-      case ColorScheme.LIGHT:
-        return ApiThemeClassName.light;
-      case ColorScheme.DARK:
-        return ApiThemeClassName.dark;
-      case ColorScheme.HIGH_CONTRAST_DARK:
-        return ApiThemeClassName.highContrast;
-      case ColorScheme.HIGH_CONTRAST_LIGHT:
-        return ApiThemeClassName.highContrastLight;
-    }
+function fromTheme(theme: IWorkbenchColorTheme): ApiThemeClassName {
+  switch (theme.type) {
+    case ColorScheme.LIGHT:
+      return ApiThemeClassName.light;
+    case ColorScheme.DARK:
+      return ApiThemeClassName.dark;
+    case ColorScheme.HIGH_CONTRAST_DARK:
+      return ApiThemeClassName.highContrast;
+    case ColorScheme.HIGH_CONTRAST_LIGHT:
+      return ApiThemeClassName.highContrastLight;
   }
 }

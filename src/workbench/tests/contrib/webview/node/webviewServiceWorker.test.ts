@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { compileFunction } from "node:vm";
 import assert from "assert";
 import { readFileSync } from "fs";
 import {
@@ -174,15 +175,24 @@ suite("Webview service worker", () => {
       ) => callback({ name, mode: "exclusive" }),
     };
     const quietConsole = { log: () => {}, error: () => {}, warn: () => {} };
-    const limits: { bytes: number } = new Function(
-      "self",
-      "location",
-      "caches",
-      "navigator",
-      "console",
-      "performance",
+    const runWorker = compileFunction(
       `${readWorkerSource()}\nreturn resourceCacheLimits;`,
-    )(self, location, caches, { locks }, quietConsole, { mark: () => {} });
+      ["self", "location", "caches", "navigator", "console", "performance"],
+    );
+    const limits: unknown = Reflect.apply(runWorker, undefined, [
+      self,
+      location,
+      caches,
+      { locks },
+      quietConsole,
+      { mark: () => {} },
+    ]);
+    assert.ok(
+      limits &&
+        typeof limits === "object" &&
+        "bytes" in limits &&
+        typeof limits.bytes === "number",
+    );
     if (byteBudget !== undefined) {
       limits.bytes = byteBudget;
     }

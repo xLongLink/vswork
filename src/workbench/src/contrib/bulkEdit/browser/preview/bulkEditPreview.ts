@@ -154,6 +154,7 @@ export class BulkCategory {
 
 export class BulkFileOperations {
   static async create(
+    this: void,
     accessor: ServicesAccessor,
     bulkEdit: ResourceEdit[],
   ): Promise<BulkFileOperations> {
@@ -413,7 +414,7 @@ export class BulkEditPreviewProvider implements ITextModelContentProvider {
   }
 
   private readonly _disposables = new DisposableStore();
-  private readonly _ready: Promise<any>;
+  private readonly _ready: Promise<unknown>;
   private readonly _modelPreviewEdits = new Map<
     string,
     ISingleEditOperation[]

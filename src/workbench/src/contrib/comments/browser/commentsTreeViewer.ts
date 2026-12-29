@@ -117,20 +117,24 @@ interface ICommentThreadTemplateData {
   elementDisposables: DisposableStore;
 }
 
+export type CommentsTreeNode =
+  CommentsModel | ResourceWithCommentThreads | CommentNode;
+type CommentsRendererNode = ITreeNode<CommentsTreeNode, FilterData | void>;
+
 class CommentsModelVirtualDelegate implements IListVirtualDelegate<
   ResourceWithCommentThreads | CommentNode
 > {
   private static readonly RESOURCE_ID = "resource-with-comments";
   private static readonly COMMENT_ID = "comment-node";
 
-  getHeight(element: any): number {
+  getHeight(element: CommentsTreeNode): number {
     if (element instanceof CommentNode && element.hasReply()) {
       return 44;
     }
     return 22;
   }
 
-  public getTemplateId(element: any): string {
+  public getTemplateId(element: CommentsTreeNode): string {
     if (element instanceof ResourceWithCommentThreads) {
       return CommentsModelVirtualDelegate.RESOURCE_ID;
     }
@@ -143,7 +147,7 @@ class CommentsModelVirtualDelegate implements IListVirtualDelegate<
 }
 
 export class ResourceWithCommentsRenderer implements IListRenderer<
-  ITreeNode<ResourceWithCommentThreads>,
+  CommentsRendererNode,
   IResourceTemplateData
 > {
   templateId: string = "resource-with-comments";
@@ -160,10 +164,13 @@ export class ResourceWithCommentsRenderer implements IListRenderer<
   }
 
   renderElement(
-    node: ITreeNode<ResourceWithCommentThreads>,
+    node: CommentsRendererNode,
     index: number,
     templateData: IResourceTemplateData,
   ): void {
+    if (!(node.element instanceof ResourceWithCommentThreads)) {
+      return;
+    }
     templateData.resourceLabel.setFile(node.element.resource);
     templateData.separator.innerText = "\u00b7";
 
@@ -207,7 +214,7 @@ export class CommentsMenus implements IDisposable {
       return { primary: [], secondary: [] };
     }
 
-    const overlay: [string, any][] = [
+    const overlay: [string, unknown][] = [
       ["commentController", element.owner],
       ["resourceScheme", element.resource.scheme],
       ["commentThread", element.contextValue],
@@ -227,7 +234,7 @@ export class CommentsMenus implements IDisposable {
 }
 
 export class CommentNodeRenderer implements IListRenderer<
-  ITreeNode<CommentNode>,
+  CommentsRendererNode,
   ICommentThreadTemplateData
 > {
   templateId: string = "comment-node";
@@ -380,10 +387,13 @@ export class CommentNodeRenderer implements IListRenderer<
   }
 
   renderElement(
-    node: ITreeNode<CommentNode>,
+    node: CommentsRendererNode,
     index: number,
     templateData: ICommentThreadTemplateData,
   ): void {
+    if (!(node.element instanceof CommentNode)) {
+      return;
+    }
     templateData.actionBar.clear();
 
     const commentCount = node.element.replies.length + 1;
@@ -421,7 +431,7 @@ export class CommentNodeRenderer implements IListRenderer<
       );
       templateData.threadMetadata.icon.style.setProperty(
         commentViewThreadStateColorVar,
-        `${color}`,
+        String(color),
       );
       templateData.threadMetadata.icon.style.color = `var(${commentViewThreadStateColorVar})`;
     }
@@ -525,7 +535,7 @@ export class CommentNodeRenderer implements IListRenderer<
   }
 
   disposeElement(
-    _node: ITreeNode<CommentNode>,
+    _node: CommentsRendererNode,
     _index: number,
     templateData: ICommentThreadTemplateData,
   ): void {
@@ -540,8 +550,8 @@ export class CommentNodeRenderer implements IListRenderer<
 }
 
 export interface ICommentsListOptions extends IWorkbenchAsyncDataTreeOptions<
-  any,
-  any
+  CommentsTreeNode,
+  FilterData
 > {
   overrideStyles?: IStyleOverride<IListStyles>;
 }
@@ -692,8 +702,8 @@ export class Filter implements ITreeFilter<
 }
 
 export class CommentsList extends WorkbenchObjectTree<
-  CommentsModel | ResourceWithCommentThreads | CommentNode,
-  any
+  CommentsTreeNode,
+  FilterData
 > {
   private readonly menus: CommentsMenus;
 
@@ -733,7 +743,7 @@ export class CommentsList extends WorkbenchObjectTree<
       {
         accessibilityProvider: options.accessibilityProvider,
         identityProvider: {
-          getId: (element: any) => {
+          getId: (element: CommentsTreeNode) => {
             if (element instanceof CommentsModel) {
               return "root";
             }
@@ -769,13 +779,9 @@ export class CommentsList extends WorkbenchObjectTree<
   }
 
   private commentsOnContextMenu(
-    treeEvent: ITreeContextMenuEvent<
-      CommentsModel | ResourceWithCommentThreads | CommentNode | null
-    >,
+    treeEvent: ITreeContextMenuEvent<CommentsTreeNode | null>,
   ): void {
-    const node:
-      CommentsModel | ResourceWithCommentThreads | CommentNode | null =
-      treeEvent.element;
+    const node: CommentsTreeNode | null = treeEvent.element;
     if (!(node instanceof CommentNode)) {
       return;
     }

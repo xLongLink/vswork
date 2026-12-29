@@ -322,20 +322,17 @@ export class UnresolvedCommentsBadge
     super();
     this._register(
       this._commentService.onDidSetAllCommentThreads(
-        this.onAllCommentsChanged,
-        this,
+        this.onAllCommentsChanged.bind(this),
       ),
     );
     this._register(
       this._commentService.onDidUpdateCommentThreads(
-        this.onCommentsUpdated,
-        this,
+        this.onCommentsUpdated.bind(this),
       ),
     );
     this._register(
       this._commentService.onDidDeleteDataProvider(
-        this.onCommentsUpdated,
-        this,
+        this.onCommentsUpdated.bind(this),
       ),
     );
   }

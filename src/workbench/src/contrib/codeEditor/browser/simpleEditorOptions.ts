@@ -99,10 +99,10 @@ export function setupSimpleEditorSelectionStyling(
       const inputBackgroundColor = theme.getColor(inputBackground);
       if (inputBackgroundColor) {
         collector.addRule(
-          `${editorContainerSelector} .monaco-editor-background { background-color: ${inputBackgroundColor}; } `,
+          `${editorContainerSelector} .monaco-editor-background { background-color: ${String(inputBackgroundColor)}; } `,
         );
         collector.addRule(
-          `${editorContainerSelector} .monaco-editor .selected-text { background-color: ${inputBackgroundColor.transparent(0.4)}; }`,
+          `${editorContainerSelector} .monaco-editor .selected-text { background-color: ${String(inputBackgroundColor.transparent(0.4))}; }`,
         );
       }
 
@@ -110,17 +110,17 @@ export function setupSimpleEditorSelectionStyling(
       const inputForegroundColor = theme.getColor(inputForeground);
       if (inputForegroundColor) {
         collector.addRule(
-          `${editorContainerSelector} .monaco-editor .view-line span.inline-selected-text { color: ${inputForegroundColor}; }`,
+          `${editorContainerSelector} .monaco-editor .view-line span.inline-selected-text { color: ${String(inputForegroundColor)}; }`,
         );
       }
 
       collector.addRule(
-        `${editorContainerSelector} .monaco-editor .focused .selected-text { background-color: ${selectionBackgroundColor}; }`,
+        `${editorContainerSelector} .monaco-editor .focused .selected-text { background-color: ${String(selectionBackgroundColor)}; }`,
       );
     } else {
       // Use editor selection color if theme has not set a selection background color
       collector.addRule(
-        `${editorContainerSelector} .monaco-editor .focused .selected-text { background-color: ${theme.getColor(editorSelectionBackground)}; }`,
+        `${editorContainerSelector} .monaco-editor .focused .selected-text { background-color: ${String(theme.getColor(editorSelectionBackground))}; }`,
       );
     }
   });

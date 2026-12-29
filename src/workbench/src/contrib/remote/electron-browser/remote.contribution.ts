@@ -127,7 +127,7 @@ class RemoteAgentDiagnosticListener implements IWorkbenchContribution {
             })
             .catch((e) => {
               const errorMessage =
-                e && e.message
+                e instanceof Error && e.message
                   ? `Connection to '${hostName}' could not be established  ${e.message}`
                   : `Connection to '${hostName}' could not be established `;
               ipcRenderer.send(request.replyChannel, {
@@ -325,7 +325,7 @@ class WSLContextKeyInitializer
     if (defaultValue === undefined) {
       lifecycleService
         .when(LifecyclePhase.Eventually)
-        .then(async () => {
+        .then(() => {
           nativeHostService
             .hasWSLFeatureInstalled()
             .then((res) => {

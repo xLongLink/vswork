@@ -71,7 +71,7 @@ export class MergeEditorOpenContentsFromJSON extends Action2 {
       }
       content =
         result !== ""
-          ? JSON.parse(result)
+          ? (JSON.parse(result) as MergeEditorContents)
           : {
               base: "",
               input1: "",
@@ -192,13 +192,13 @@ export class OpenSelectionInTemporaryMergeEditor extends MergeEditorAction {
     });
   }
 
-  override async runWithViewModel(
+  override runWithViewModel(
     viewModel: MergeEditorViewModel,
     accessor: ServicesAccessor,
   ) {
     const rangesInBase = viewModel.selectionInBase.get()?.rangesInBase;
     if (!rangesInBase || rangesInBase.length === 0) {
-      return;
+      return Promise.resolve();
     }
 
     const base = rangesInBase
@@ -242,5 +242,6 @@ export class OpenSelectionInTemporaryMergeEditor extends MergeEditorAction {
         },
       })
       ?.catch(onUnexpectedError);
+    return Promise.resolve();
   }
 }

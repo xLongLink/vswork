@@ -176,8 +176,10 @@ export class QuickDiffService extends Disposable implements IQuickDiffService {
     );
     if (raw) {
       try {
-        this.hiddenQuickDiffProviders = new Set(JSON.parse(raw));
-      } catch {}
+        this.hiddenQuickDiffProviders = new Set(JSON.parse(raw) as string[]);
+      } catch {
+        return;
+      }
     }
   }
 

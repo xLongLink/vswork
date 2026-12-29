@@ -59,7 +59,7 @@ class ToggleScreenReaderMode extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
+  run(accessor: ServicesAccessor): Promise<void> {
     const accessibiiltyService = accessor.get(IAccessibilityService);
     const configurationService = accessor.get(IConfigurationService);
     const isScreenReaderOptimized =
@@ -76,6 +76,7 @@ class ToggleScreenReaderMode extends Action2 {
         ? AccessibilityHelpNLS.screenReaderModeDisabled
         : AccessibilityHelpNLS.screenReaderModeEnabled,
     );
+    return Promise.resolve();
   }
 }
 
@@ -107,16 +108,16 @@ class AnnounceCursorPosition extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
+  run(accessor: ServicesAccessor): Promise<void> {
     const codeEditorService = accessor.get(ICodeEditorService);
     const editor = codeEditorService.getFocusedCodeEditor();
     if (!editor) {
-      return;
+      return Promise.resolve();
     }
     const position = editor.getPosition();
     const model = editor.getModel();
     if (!position || !model) {
-      return;
+      return Promise.resolve();
     }
     // Use visible column to match status bar display (accounts for tabs)
     const tabSize = model.getOptions().tabSize;
@@ -135,6 +136,7 @@ class AnnounceCursorPosition extends Action2 {
         visibleColumn,
       ),
     );
+    return Promise.resolve();
   }
 }
 
