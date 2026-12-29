@@ -21,8 +21,7 @@ import {
     isExcluded,
     packageManagerPackage,
     parseCargoLockfile,
-    parsePackageLockfile,
-    parsePnpmLockfile,
+    parseLockfile,
     parseReleaseAgePolicy,
     registryConfigurationProblems,
     type Release,
@@ -32,7 +31,7 @@ import {
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
 const now = new Date('2026-11-23T12:00:00Z');
 const daysAgo = (days: number) => new Date(now.getTime() - days * 86_400_000);
-const policy = { minimumReleaseAge: 10080, exclude: ['@vscode/*', 'electron'], file: 'pnpm-workspace.yaml' };
+const policy = { minimumReleaseAge: 10080, exclude: ['@vscode/*', 'electron'], file: 'bunfig.toml' };
 const npm = (
     name: string,
     version: string,
@@ -50,150 +49,24 @@ function fakeRegistry(releases: Record<string, Release>): IRegistry & { readonly
     };
 }
 
-const pnpmLockfile = `---
-lockfileVersion: '9.0'
-
-importers:
-
-  .:
-    packageManagerDependencies:
-      pnpm:
-        specifier: 12.16.0
-        version: 12.16.0
-
-packages:
-
-  pnpm@12.16.0:
-    resolution: {integrity: sha512-abc==}
-    hasBin: true
-
----
-lockfileVersion: '9.0'
-
-importers:
-
-  .:
-    dependencies:
-      left-pad:
-        specifier: ^1.3.0
-        version: 1.3.0
-
-packages:
-
-  '@scope/name@2.0.0-beta.1':
-    resolution: {integrity: sha512-def==}
-    engines: {node: '>=18'}
-
-  left-pad@1.3.0:
-    resolution: {integrity: sha512-ghi==, tarball: https://registry.npmjs.org/left-pad/-/left-pad-1.3.0.tgz}
-
-  from-git@https://codeload.github.com/owner/repo/tar.gz/0123abc:
-    resolution: {tarball: https://codeload.github.com/owner/repo/tar.gz/0123abc}
-    version: 1.0.0
-
-  git-dep@git+https://github.com/owner/repo.git#0123abc:
-    resolution: {commit: 0123abc, repo: https://github.com/owner/repo.git, type: git}
-    version: 1.0.0
-
-  keytar@file:mocks/keytar:
-    resolution: {directory: mocks/keytar, type: directory}
-
-snapshots:
-
-  left-pad@1.3.0: {}
-`;
-
 suite('dependencyReleaseAge', () => {
-    test('lists the packages of every document of a pnpm lockfile, and where they come from', () => {
-        assert.deepStrictEqual(parsePnpmLockfile(pnpmLockfile), [
-            npm('pnpm', '12.16.0'),
-            npm('@scope/name', '2.0.0-beta.1'),
-            npm('left-pad', '1.3.0'),
-            npm('from-git', 'https://codeload.github.com/owner/repo/tar.gz/0123abc', {
-                kind: 'other',
-                description: 'tarball https://codeload.github.com/owner/repo/tar.gz/0123abc'
-            }),
-            npm('git-dep', 'git+https://github.com/owner/repo.git#0123abc', {
-                kind: 'other',
-                description: 'git repository https://github.com/owner/repo.git#0123abc'
-            }),
-            npm('keytar', 'file:mocks/keytar', { kind: 'local' })
+    test('checks Bun package identities, tarballs and integrity', () => {
+        const parse = (...entries: unknown[][]) =>
+            parseLockfile('bun.lock', JSON.stringify({ lockfileVersion: 2, workspaces: {}, packages: { ...entries } }));
+        const tarball = 'https://registry.npmjs.org/@scope/pkg/-/pkg-1.0.0.tgz';
+        assert.deepStrictEqual(parse(['@scope/pkg@1.0.0', tarball, {}, 'sha512-x=='], ['local@workspace:src/local']), [
+            npm('@scope/pkg', '1.0.0'),
+            npm('local', 'workspace:src/local', { kind: 'local' })
         ]);
-    });
-
-    test('lists the installed packages of an npm lockfile', () => {
-        const lockfile = JSON.stringify({
-            lockfileVersion: 3,
-            packages: {
-                '': { name: 'root', version: '1.0.0' },
-                'packages/local': { version: '1.0.0' },
-                'node_modules/local': { resolved: 'packages/local', link: true },
-                'node_modules/hono': {
-                    version: '4.13.18',
-                    resolved: 'https://registry.npmjs.org/hono/-/hono-4.13.18.tgz'
-                },
-                'node_modules/a/node_modules/@scope/b': {
-                    version: '1.0.0',
-                    resolved: 'https://registry.npmjs.org/@scope/b/-/b-1.0.0.tgz'
-                },
-                'node_modules/alias': {
-                    name: 'real',
-                    version: '2.0.0',
-                    resolved: 'https://registry.npmjs.org/real/-/real-2.0.0.tgz'
-                },
-                'node_modules/fork': { version: '1.0.0', resolved: 'git+ssh://git@github.com/owner/fork.git#0123abc' },
-                'node_modules/mirror': {
-                    version: '1.0.0',
-                    resolved: 'https://mirror.example.com/mirror/-/mirror-1.0.0.tgz'
-                },
-                // Another tarball of the registry under a locked name and version.
-                'node_modules/swap': { version: '1.0.0', resolved: 'https://registry.npmjs.org/evil/-/evil-9.9.9.tgz' },
-                'node_modules/bundled': { version: '1.0.0', inBundle: true },
-                'node_modules/packageMocks/keytar': { extraneous: true }
-            }
-        });
-        // Version 1 lockfiles may give a git specifier as the version, with no resolved URL.
-        const version1 = JSON.stringify({
-            lockfileVersion: 1,
-            dependencies: {
-                'left-pad': { version: '1.3.0' },
-                electron: { version: 'github:owner/electron#0123abc', dependencies: { nested: { version: '2.0.0' } } }
-            }
-        });
-        assert.deepStrictEqual(parsePackageLockfile(version1), [
-            npm('left-pad', '1.3.0'),
-            npm('electron', 'github:owner/electron#0123abc', {
-                kind: 'other',
-                description: 'the version specifier github:owner/electron#0123abc'
-            }),
-            npm('nested', '2.0.0')
-        ]);
-        for (const text of [
-            '{}',
-            '{"lockfileVersion": 3, "packages": []}',
-            '{"lockfileVersion": 4, "packages": {}}',
-            '{"lockfileVersion": 1, "dependencies": []}'
+        for (const entry of [
+            ['@scope/pkg@2.0.0', tarball, {}, 'sha512-x=='],
+            ['pkg@1.0.0', 'https://mirror.example.com/pkg.tgz', {}, 'sha512-x=='],
+            ['pkg@1.0.0(peer@2.0.0)', '', {}, 'sha512-x==']
         ]) {
-            assert.throws(() => parsePackageLockfile(text), Error, text);
+            assert.strictEqual(parse(entry)[0].source.kind, 'other');
         }
-        assert.deepStrictEqual(parsePackageLockfile(lockfile), [
-            npm('hono', '4.13.18'),
-            npm('@scope/b', '1.0.0'),
-            npm('real', '2.0.0'),
-            npm('fork', '1.0.0', {
-                kind: 'other',
-                description: 'git repository git+ssh://git@github.com/owner/fork.git#0123abc'
-            }),
-            npm('mirror', '1.0.0', {
-                kind: 'other',
-                description: 'tarball https://mirror.example.com/mirror/-/mirror-1.0.0.tgz'
-            }),
-            npm('swap', '1.0.0', {
-                kind: 'other',
-                description:
-                    'tarball https://registry.npmjs.org/evil/-/evil-9.9.9.tgz, which is not the registry tarball of swap@1.0.0'
-            })
-        ]);
+        assert.throws(() => parse(['pkg@1.0.0', '', {}]), /source/);
+        assert.throws(() => parseLockfile('bun.lock', '{\n<<<<<<< HEAD\n}'), /Invalid Bun lockfile/);
     });
 
     test('lists the packages of a Cargo lockfile', () => {
@@ -237,64 +110,6 @@ suite('dependencyReleaseAge', () => {
         ]);
     });
 
-    test('rejects lockfiles with merge conflict markers', () => {
-        assert.throws(
-            () => parsePnpmLockfile('packages:\n<<<<<<< HEAD\n  a@1.0.0:\n=======\n  a@2.0.0:\n>>>>>>> main\n'),
-            /merge conflict markers/
-        );
-        assert.throws(() => parsePackageLockfile('{\n<<<<<<< HEAD\n}'), /merge conflict markers/);
-    });
-
-    test('reads every YAML form of a pnpm resolution, and fails on lockfiles and resolutions that it cannot read', () => {
-        const lockfile = (...lines: string[]) =>
-            [`lockfileVersion: '9.0'`, '', 'packages:', '', '  a@1.0.0:', ...lines, ''].join('\n');
-        const tarball = npm('a', '1.0.0', { kind: 'other', description: 'tarball https://example.com/a.tgz' });
-        assert.deepStrictEqual(
-            [
-                parsePnpmLockfile(lockfile('    resolution: {integrity: sha512-x==}')),
-                // A block-style resolution, and an inline one with a comment.
-                parsePnpmLockfile(lockfile('    resolution:', '      tarball: https://example.com/a.tgz')),
-                parsePnpmLockfile(lockfile('    resolution: {tarball: https://example.com/a.tgz} # comment')),
-                parsePnpmLockfile(`lockfileVersion: '9.0'\npackages: {}\n`),
-                parsePnpmLockfile(
-                    lockfile(
-                        '    resolution: {integrity: sha512-x==, tarball: https://registry.npmjs.org/a/-/a-1.0.0.tgz}'
-                    )
-                ),
-                parsePnpmLockfile(
-                    lockfile(
-                        '    resolution: {integrity: sha512-x==, tarball: https://registry.npmjs.org/evil/-/evil-9.9.9.tgz}'
-                    )
-                )
-            ],
-            [
-                [npm('a', '1.0.0')],
-                [tarball],
-                [tarball],
-                [],
-                [npm('a', '1.0.0')],
-                [
-                    npm('a', '1.0.0', {
-                        kind: 'other',
-                        description:
-                            'tarball https://registry.npmjs.org/evil/-/evil-9.9.9.tgz, which is not the registry tarball of a@1.0.0'
-                    })
-                ]
-            ]
-        );
-        for (const text of [
-            // A field that pnpm doesn't write, a nested value, and no resolution at all.
-            lockfile('    resolution: {integrity: sha512-x==, url: https://example.com/a.tgz}'),
-            lockfile('    resolution: {tarball: {url: https://example.com/a.tgz}}'),
-            lockfile("    engines: {node: '>=18'}"),
-            // Malformed YAML, packages that are not a mapping, and no lockfileVersion.
-            `lockfileVersion: '9.0'\npackages: [\n`,
-            `lockfileVersion: '9.0'\npackages: [a@1.0.0]\n`,
-            'packages:\n\n  a@1.0.0:\n    resolution: {integrity: sha512-x==}\n'
-        ]) {
-            assert.throws(() => parsePnpmLockfile(text), Error, text);
-        }
-    });
     test('reads only the layout that Cargo writes, and fails on any other Cargo lockfile syntax', () => {
         const cargoPackage = (...fields: string[]) => ['version = 4', '', '[[package]]', ...fields, ''].join('\n');
         assert.deepStrictEqual(
@@ -397,42 +212,14 @@ suite('dependencyReleaseAge', () => {
         );
         assert.deepStrictEqual(registry.lookups, []);
     });
-    test('reads Bun and historical pnpm release-age policies', () => {
-        assert.deepStrictEqual(
-            parseReleaseAgePolicy(
-                "packages:\n  - a\nminimumReleaseAge: 10080\nminimumReleaseAgeExclude:\n  - '@vscode/*'\n  # comment\n  - electron # comment\nnodeLinker: isolated\n",
-                'pnpm-workspace.yaml'
-            ),
-            policy
-        );
-        assert.deepStrictEqual(
-            parseReleaseAgePolicy(
-                'minimumReleaseAge: 1440\nminimumReleaseAgeExclude: []\nminimumReleaseAgeStrict: true\n',
-                'a.yaml'
-            ),
-            { minimumReleaseAge: 1440, exclude: [], file: 'a.yaml' }
-        );
-        // YAML reads a quoted key and a flow list the same.
-        assert.deepStrictEqual(
-            parseReleaseAgePolicy(
-                '"minimumReleaseAge": 10080\nminimumReleaseAgeExclude: [electron, \'@vscode/*\']\n',
-                'pnpm-workspace.yaml'
-            ),
-            { ...policy, exclude: ['electron', '@vscode/*'] }
-        );
-        // A policy that the check cannot read fails it, instead of reading as no policy.
-        for (const text of [
-            'minimumReleaseAge: 7d\n',
-            'minimumReleaseAge: [10080]\n',
-            'minimumReleaseAge: 10000000000000000\n',
-            'minimumReleaseAge: 10080\nminimumReleaseAgeExclude: [true, 123]\n',
-            'minimumReleaseAge: 10080\nminimumReleaseAgeExclude: electron\n',
-            'minimumReleaseAge: 10080\nminimumReleaseAgeExclude:\n  - {electron: true}\n',
-            'minimumReleaseAge: 10080\nminimumReleaseAgeExclude: [\n'
-        ]) {
-            assert.throws(() => parseReleaseAgePolicy(text, 'pnpm-workspace.yaml'), Error, text);
+
+    test('reads Bun release ages in seconds and rejects malformed policies', () => {
+        for (const age of ['"7d"', '-1', '1.5', '100000000']) {
+            assert.throws(
+                () => parseReleaseAgePolicy(`[install]\nminimumReleaseAge = ${age}`, 'bunfig.toml'),
+                /cannot read/
+            );
         }
-        // The policy that the check enforces must keep parsing as the files change.
         assert.throws(() => parseReleaseAgePolicy('install = []', 'bunfig.toml'), /install must be a table/);
         assert.throws(
             () => parseReleaseAgePolicy('[install]\nminimumReleaseAgeExcludes = [false]', 'bunfig.toml'),
@@ -452,11 +239,6 @@ suite('dependencyReleaseAge', () => {
                     'a/.npmrc',
                     'registry=https://registry.npmjs.org/\n@vscode:registry = "https://registry.npmjs.org"\n//registry.npmjs.org/:_authToken=x\n@corp:registry=https://mirror.example.com/\n'
                 ),
-                workspace: registryConfigurationProblems(
-                    'pnpm-workspace.yaml',
-                    'minimumReleaseAge: 10080\nregistries:\n  default: https://mirror.example.com/\n'
-                ),
-                plain: registryConfigurationProblems('pnpm-workspace.yaml', 'minimumReleaseAge: 10080\n'),
                 // INI drops inline comments from unquoted values, and a backslash escapes them.
                 comments: registryConfigurationProblems(
                     '.npmrc',
@@ -488,10 +270,6 @@ suite('dependencyReleaseAge', () => {
                 npmrc: [
                     'a/.npmrc sets @corp:registry to https://mirror.example.com/. Dependencies must come from registry.npmjs.org.'
                 ],
-                workspace: [
-                    "pnpm-workspace.yaml sets registries, which routes packages to registries that this check doesn't read. Dependencies must come from registry.npmjs.org."
-                ],
-                plain: [],
                 comments: [
                     '.npmrc sets @b:registry to https://mirror.example.com/\\#x. Dependencies must come from registry.npmjs.org.'
                 ],
@@ -505,7 +283,7 @@ suite('dependencyReleaseAge', () => {
         );
     });
 
-    test('matches minimumReleaseAgeExclude as pnpm does', () => {
+    test('matches release-age exclusions by package pattern and version', () => {
         const exclude = ['@vscode/*', 'playwright*', 'electron', 'nx@21.6.5', 'webpack@4.47.0 || 5.102.1'];
         assert.deepStrictEqual(
             [
@@ -536,7 +314,7 @@ suite('dependencyReleaseAge', () => {
         const violations = await checkChanges(
             [
                 {
-                    lockfile: 'pnpm-lock.yaml',
+                    lockfile: 'bun.lock',
                     policy: narrowed,
                     added: [npm('@vscode/vsce', '1.0.0'), npm('@vscode/other', '1.0.0'), npm('left-pad', '1.0.0')]
                 }
@@ -577,7 +355,7 @@ suite('dependencyReleaseAge', () => {
         const violations = await checkChanges(
             [
                 {
-                    lockfile: 'pnpm-lock.yaml',
+                    lockfile: 'bun.lock',
                     policy,
                     added: [
                         npm('fresh', '1.0.0'),
@@ -605,43 +383,43 @@ suite('dependencyReleaseAge', () => {
 
         assert.deepStrictEqual(violations, [
             {
-                lockfile: 'cli/Cargo.lock',
-                name: 'serde',
-                version: '1.0.229',
-                message: `serde@1.0.229 was published on ${daysAgo(2).toISOString()}. The minimumReleaseAge of pnpm-workspace.yaml (7 days) allows it from ${new Date(daysAgo(2).getTime() + 7 * 86_400_000).toISOString()}.`
-            },
-            {
-                lockfile: 'pnpm-lock.yaml',
+                lockfile: 'bun.lock',
                 name: 'fork',
                 version: '1.0.0',
                 message:
                     'fork@1.0.0 comes from git repository https://github.com/owner/fork.git. Dependencies must come from registry.npmjs.org.'
             },
             {
-                lockfile: 'pnpm-lock.yaml',
+                lockfile: 'bun.lock',
                 name: 'fresh',
                 version: '1.0.0',
                 message:
-                    'fresh@1.0.0 was published on 2026-11-20T08:30:00.000Z. The minimumReleaseAge of pnpm-workspace.yaml (7 days) allows it from 2026-11-27T08:30:00.000Z.'
+                    'fresh@1.0.0 was published on 2026-11-20T08:30:00.000Z. The minimumReleaseAge of bunfig.toml (7 days) allows it from 2026-11-27T08:30:00.000Z.'
             },
             {
-                lockfile: 'pnpm-lock.yaml',
+                lockfile: 'bun.lock',
                 name: 'missing',
                 version: '1.0.0',
                 message: 'missing@1.0.0 is not published on registry.npmjs.org.'
+            },
+            {
+                lockfile: 'cli/Cargo.lock',
+                name: 'serde',
+                version: '1.0.229',
+                message: `serde@1.0.229 was published on ${daysAgo(2).toISOString()}. The minimumReleaseAge of bunfig.toml (7 days) allows it from ${new Date(daysAgo(2).getTime() + 7 * 86_400_000).toISOString()}.`
             }
         ]);
         // A publish date that gives no valid date of eligibility fails too.
         assert.deepStrictEqual(
             (
                 await checkChanges(
-                    [{ lockfile: 'pnpm-lock.yaml', policy, added: [npm('undated', '1.0.0')] }],
+                    [{ lockfile: 'bun.lock', policy, added: [npm('undated', '1.0.0')] }],
                     new Set(),
                     fakeRegistry({ 'undated@1.0.0': { kind: 'published', publishedAt: new Date(Number.NaN) } }),
                     now
                 )
             ).map((violation) => violation.message),
-            ['undated@1.0.0 has no valid date from which the minimumReleaseAge of pnpm-workspace.yaml allows it.']
+            ['undated@1.0.0 has no valid date from which the minimumReleaseAge of bunfig.toml allows it.']
         );
         // Excluded versions, versions that main already locks and local packages need no lookup.
         assert.deepStrictEqual(registry.lookups.sort(), [
@@ -729,10 +507,10 @@ suite('dependencyReleaseAge', () => {
         );
     });
 
-    test('reads the pnpm version of the packageManager field', () => {
+    test('reads the Bun version of the packageManager field', () => {
         assert.deepStrictEqual(
-            packageManagerPackage('{"packageManager": "pnpm@12.16.0+sha512.abc"}'),
-            npm('pnpm', '12.16.0')
+            packageManagerPackage('{"packageManager": "bun@1.6.0+sha512.abc"}'),
+            npm('bun', '1.6.0')
         );
         assert.strictEqual(packageManagerPackage('{"name": "a"}'), undefined);
     });
@@ -760,8 +538,6 @@ suite('dependencyReleaseAge', () => {
                 fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
                 fs.writeFileSync(path.join(dir, file), content);
             };
-            const lockfile = (...keys: string[]) =>
-                `lockfileVersion: '9.0'\n\npackages:\n\n${keys.map((key) => `  ${key}:\n    resolution: {integrity: sha512-x==}\n`).join('\n')}`;
             const bunLock = (...keys: string[]) =>
                 JSON.stringify({
                     lockfileVersion: 2,
@@ -769,9 +545,9 @@ suite('dependencyReleaseAge', () => {
                     packages: Object.fromEntries(keys.map((key) => [key.split('@')[0], [key, '', {}, 'sha512-x==']]))
                 });
             git('init', '--quiet');
-            write('package.json', '{"packageManager": "pnpm@12.16.0"}');
-            write('pnpm-workspace.yaml', 'minimumReleaseAge: 10080\n');
-            write('pnpm-lock.yaml', lockfile('a@1.0.0', 'shared@1.0.0'));
+            write('package.json', '{"packageManager": "bun@1.6.0"}');
+            write('bunfig.toml', '[install]\nminimumReleaseAge = 604800\n');
+            write('bun.lock', bunLock('a@1.0.0', 'shared@1.0.0'));
             write(
                 'build/bunfig.toml',
                 '[install]\nminimumReleaseAge = 86400\nminimumReleaseAgeExcludes = ["excluded"]\n'
@@ -784,15 +560,15 @@ suite('dependencyReleaseAge', () => {
             git('commit', '--quiet', '-m', 'base');
             const base = git('rev-parse', 'HEAD');
 
-            write('package.json', '{"packageManager": "pnpm@12.17.0"}');
-            write('pnpm-lock.yaml', lockfile('a@1.0.0', 'a@2.0.0', 'shared@1.0.0'));
+            write('package.json', '{"packageManager": "bun@1.7.0"}');
+            write('bun.lock', bunLock('a@2.0.0', 'shared@1.0.0'));
             write('build/bun.lock', bunLock('b@2.0.0', 'excluded@1.0.0', 'shared@1.0.0'));
             // A lockfile in a folder whose name git quotes, unless it lists paths NUL-separated.
-            write('café/pnpm-lock.yaml', lockfile('c@1.0.0'));
+            write('café/bun.lock', bunLock('c@1.0.0'));
             // The same crate version from crates.io is a different package than the git one that the base locks.
             write('cli/Cargo.lock', crate('registry+https://github.com/rust-lang/crates.io-index'));
             // A change can't relax the policy that checks it.
-            write('pnpm-workspace.yaml', "minimumReleaseAge: 0\nminimumReleaseAgeExclude:\n  - '*'\n");
+            write('bunfig.toml', '[install]\nminimumReleaseAge = 0\nminimumReleaseAgeExcludes = ["*"]\n');
             git('add', '.');
             git('commit', '--quiet', '-m', 'head');
 
@@ -801,7 +577,7 @@ suite('dependencyReleaseAge', () => {
                 'b@2.0.0': { kind: 'published', publishedAt: daysAgo(2) },
                 'c@1.0.0': { kind: 'published', publishedAt: daysAgo(2) },
                 'foo@1.0.0': { kind: 'published', publishedAt: daysAgo(2) },
-                'pnpm@12.17.0': { kind: 'published', publishedAt: daysAgo(10) }
+                'bun@1.7.0': { kind: 'published', publishedAt: daysAgo(10) }
             });
             const result = await checkRevisions(base, 'HEAD', registry, now, dir);
             assert.deepStrictEqual(
@@ -816,46 +592,45 @@ suite('dependencyReleaseAge', () => {
                     lookups: registry.lookups.sort()
                 },
                 {
-                    lockfiles: [
-                        'build/bun.lock',
-                        'café/pnpm-lock.yaml',
-                        'cli/Cargo.lock',
-                        'pnpm-lock.yaml',
-                        'package.json'
-                    ],
+                    lockfiles: ['build/bun.lock', 'bun.lock', 'café/bun.lock', 'cli/Cargo.lock', 'package.json'],
                     checked: 7,
                     // build/ allows b@2.0.0 after a day, and the root lockfile already locks shared@1.0.0.
-                    violations: [
-                        'café/pnpm-lock.yaml: c@1.0.0',
-                        'cli/Cargo.lock: foo@1.0.0',
-                        'pnpm-lock.yaml: a@2.0.0'
-                    ],
+                    violations: ['bun.lock: a@2.0.0', 'café/bun.lock: c@1.0.0', 'cli/Cargo.lock: foo@1.0.0'],
                     errors: [],
                     notices: [
-                        'pnpm-workspace.yaml changes the release-age policy. This check applies the stricter of the policies of the base and of this change.'
+                        'bunfig.toml changes the release-age policy. This check applies the stricter of the policies of the base and of this change.'
                     ],
-                    lookups: ['crates:foo@1.0.0', 'npm:a@2.0.0', 'npm:b@2.0.0', 'npm:c@1.0.0', 'npm:pnpm@12.17.0']
+                    lookups: ['crates:foo@1.0.0', 'npm:a@2.0.0', 'npm:b@2.0.0', 'npm:bun@1.7.0', 'npm:c@1.0.0']
                 }
             );
 
             // A change to only the policy fails when the check can't read it.
             git('checkout', '--quiet', '-b', 'policy', base);
-            write('pnpm-workspace.yaml', 'minimumReleaseAge: 7d\n');
+            write('bunfig.toml', '[install]\nminimumReleaseAge = "7d"\n');
             git('commit', '--quiet', '-am', 'policy');
             assert.deepStrictEqual(
                 (await checkRevisions(base, 'HEAD', fakeRegistry({}), now, dir)).errors.map(
                     (error) => error.split(':')[0]
                 ),
-                ['pnpm-workspace.yaml']
+                ['bunfig.toml']
             );
 
             // So does a registry setting, even when no lockfile changes, as it applies to the locked packages.
             git('checkout', '--quiet', '-b', 'routing', base);
             write('.npmrc', 'registry=https://mirror.example.com/\n');
+            write('build/bunfig.toml', '[install.scopes]\ncorp = "https://mirror.example.com/"\n');
+            write('nested/package-lock.json', '{"lockfileVersion":3,"packages":{}}');
+            write('pnpm-lock.yaml', "lockfileVersion: '9.0'\n");
             git('add', '.');
             git('commit', '--quiet', '-m', 'routing');
-            assert.deepStrictEqual((await checkRevisions(base, 'HEAD', fakeRegistry({}), now, dir)).problems, [
-                '.npmrc sets registry to https://mirror.example.com/. Dependencies must come from registry.npmjs.org.'
+            const routing = await checkRevisions(base, 'HEAD', fakeRegistry({}), now, dir);
+            assert.deepStrictEqual(routing.problems, [
+                '.npmrc sets registry to https://mirror.example.com/. Dependencies must come from registry.npmjs.org.',
+                'build/bunfig.toml overrides the npm registry'
+            ]);
+            assert.deepStrictEqual(routing.errors, [
+                'nested/package-lock.json: unsupported lockfile',
+                'pnpm-lock.yaml: unsupported lockfile'
             ]);
         } finally {
             fs.rmSync(dir, { recursive: true, force: true });

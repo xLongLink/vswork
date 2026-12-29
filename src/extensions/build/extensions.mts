@@ -9,11 +9,11 @@ import path from 'path';
 
 import { getProductionDependencies } from '@vswork/core/build/dependencies.ts';
 import { createGlobFilter } from '@vswork/core/build/glob.ts';
+import { licenseSections } from '@vswork/core/build/licenses.ts';
 import { nodeModuleGlobs } from '@vswork/core/build/nodeModules.ts';
 import { runTypeScript } from '@vswork/core/build/typescript.ts';
 import * as jsoncParser from 'jsonc-parser';
 
-import { licenseSections } from '../../../tools/licenses/licenses.ts';
 import { builtInExtensions, ensureBuiltInExtension, webBuiltInExtensions } from './builtInExtensions.mts';
 import { bundleExtensions, getBuildRootsForExtension } from './extensionMedia.mts';
 import { isJsonObject } from './json.mts';
@@ -163,7 +163,7 @@ async function packageLocalExtension(folder: string, output: string, forWeb: boo
     }
     const prefix = `extensions/${name}/`;
     for (const [file, text] of licenseSections()) {
-        if (!file.startsWith(prefix) || file.endsWith('.json')) {
+        if (!file.startsWith(prefix)) {
             continue;
         }
         const relative = file.slice(prefix.length);

@@ -13,7 +13,6 @@ import path from 'path';
 import {
     CHROMIUM_BUILD_FILES,
     downloadChromiumFile,
-    getChromiumVersion,
     type HttpGetResult
 } from '../../../src/desktop/build/chromiumSource.ts';
 
@@ -34,10 +33,6 @@ function withTempFile(fn: (destination: string) => void): void {
 }
 
 suite('chromiumSource', () => {
-    test('reads the pinned version from cgmanifest.json', () => {
-        assert.match(getChromiumVersion(), /^\d+\.\d+\.\d+\.\d+$/);
-    });
-
     test('downloads from the GitHub API with the token first', () =>
         withTempFile((destination) => {
             const requests: string[] = [];

@@ -6,14 +6,13 @@
     "@types/node": "24.x",
     "@typescript/native": "npm:typescript@7.1.0-dev.20261105.1",
     "jsonc-parser": "3.3.1",
-    "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "yaml": "2.9.0"
+    "typescript": "npm:@typescript/typescript6@^6.0.2"
   },
   "type": "module",
   "scripts": {
     "typecheck": "bun check --no-script -p tsconfig.json --incremental",
     "update-typescript": "bun add -D typescript@npm:@typescript/typescript6@^6.0.2 @typescript/native@npm:typescript@next && bun run typecheck",
     "watch": "bun watch.ts",
-    "test": "bun test --parallel=4 --timeout 30000 ../test/build/ ../tools/licenses/ ../src/desktop/build/launcher/"
+    "test": "bun test --parallel=4 --timeout 30000 ../test/build/ ../src/desktop/build/launcher/"
   }
 }

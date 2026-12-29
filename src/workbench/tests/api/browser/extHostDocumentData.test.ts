@@ -15,7 +15,6 @@ import { IModelChangedEvent } from '@vswork/editor/common/model/mirrorTextModel.
 import { MainThreadDocumentsShape } from '../../../src/api/common/extHost.protocol.js';
 import { ExtHostDocumentData } from '../../../src/api/common/extHostDocumentData.js';
 import { Position } from '../../../src/api/common/extHostTypes.js';
-import * as perfData from './extHostDocumentData.test.perf-data.js';
 
 suite('ExtHostDocumentData', () => {
     let data: ExtHostDocumentData;
@@ -356,25 +355,16 @@ suite('ExtHostDocumentData', () => {
         const regex =
             /(https?:\/\/github\.com\/(([^\s]+)\/([^\s]+))\/([^\s]+\/)?(issues|pull)\/([0-9]+))|(([^\s]+)\/([^\s]+))?#([1-9][0-9]*)($|[\s:;\-(=])/;
 
-        data = new ExtHostDocumentData(
-            undefined!,
-            URI.file(''),
-            [perfData._$_$_expensive],
-            '\n',
-            1,
-            'text',
-            false,
-            'utf8'
-        );
+        const entry =
+            '{"name":"Task","kind":"interface","source":"/src/workbench/contrib/tasks/common/taskConfiguration"},';
+        const line = `${entry.repeat(12_000)}{"name":"TaskDefinition"},${entry.repeat(2_000)}`;
+        const pos = new Position(0, line.indexOf('TaskDefinition') + 5);
+        data = new ExtHostDocumentData(undefined!, URI.file(''), [line], '\n', 1, 'text', false, 'utf8');
 
-        // this test only ensures that we eventually give and timeout (when searching "funny" words and long lines)
-        // for the sake of speedy tests we lower the timeBudget here
         store.add(setDefaultGetWordAtTextConfig({ maxLen: 1000, windowSize: 15, timeBudget: 30 }));
-        let range = data.document.getWordRangeAtPosition(new Position(0, 1_177_170), regex)!;
-        assert.strictEqual(range, undefined);
+        assert.strictEqual(data.document.getWordRangeAtPosition(pos, regex), undefined);
 
-        const pos = new Position(0, 1177170);
-        range = data.document.getWordRangeAtPosition(pos)!;
+        const range = data.document.getWordRangeAtPosition(pos);
         assert.ok(range);
         assert.ok(range.contains(pos));
         assert.strictEqual(data.document.getText(range), 'TaskDefinition');

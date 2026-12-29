@@ -3,18 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { existsSync, readFileSync } from 'node:fs';
-import path from 'node:path';
+import { readFileSync } from 'node:fs';
 
 import { parse, type ParseError } from 'jsonc-parser';
 
 interface Manifest {
-    name?: string;
     dependencies?: Record<string, string>;
     optionalDependencies?: Record<string, string>;
     devDependencies?: Record<string, string>;
-    os?: string | string[];
-    cpu?: string | string[];
 }
 
 interface BunLock {
@@ -35,19 +31,11 @@ export function readBunLockfile(file: string): BunLock {
     return parseBunLockfile(readFileSync(file, 'utf8'));
 }
 
-export interface BunLockfilePackageEntry {
-    name: string;
-    version: string;
-    dev: boolean;
-    os?: string[];
-    integrity: string | undefined;
-}
-
-export function workspacePackages(lock: BunLock, workspace: string): BunLockfilePackageEntry[] {
-    const project = lock.workspaces[workspace];
-    const entries = new Map<string, BunLockfilePackageEntry>();
+export function rootPackages(lock: BunLock) {
+    const project = lock.workspaces[''];
+    const entries = new Map<string, { name: string; version: string; integrity?: string }>();
     const visited = new Set<string>();
-    function visit(parent: string, deps: Manifest, dev: boolean) {
+    function visit(parent: string, deps: Manifest) {
         for (const name of Object.keys({ ...deps.dependencies, ...deps.optionalDependencies })) {
             let prefix = parent;
             while (prefix && !lock.packages[`${prefix}/${name}`]) {
@@ -68,41 +56,13 @@ export function workspacePackages(lock: BunLock, workspace: string): BunLockfile
             if (/^(workspace|file|link):/.test(version)) {
                 continue;
             }
-            const os = manifest?.os;
-            if (!entries.has(id)) {
-                entries.set(id, {
-                    name: id.slice(0, at),
-                    version,
-                    integrity,
-                    dev,
-                    os: typeof os === 'string' ? [os] : os
-                });
-            }
+            entries.set(id, { name: id.slice(0, at), version, integrity });
             if (manifest) {
-                visit(key, manifest, dev);
+                visit(key, manifest);
             }
         }
     }
-    const parent = workspace ? (project.name ?? '') : '';
-    visit(parent, project, false);
-    visit(parent, { dependencies: project.devDependencies }, true);
+    visit('', project);
+    visit('', { dependencies: project.devDependencies });
     return [...entries.values()];
-}
-
-export function readBunLockfileImporters(file: string): Map<string, BunLockfilePackageEntry[]> {
-    const lock = readBunLockfile(file);
-    return new Map(Object.keys(lock.workspaces).map((dir) => [dir || '.', workspacePackages(lock, dir)]));
-}
-
-export function readBunSkippedPackages(root: string): Set<string> {
-    const store = path.join(root, 'node_modules', '.bun');
-    const skipped = new Set<string>();
-    if (existsSync(store)) {
-        for (const [id, , manifest] of Object.values(readBunLockfile(path.join(root, 'bun.lock')).packages)) {
-            if (manifest?.cpu && ![manifest.cpu].flat().includes(process.arch)) {
-                skipped.add(id);
-            }
-        }
-    }
-    return skipped;
 }

@@ -74,10 +74,7 @@ async function packageWeb() {
         files.set(name, path.join(root, 'src/resources/server', name));
     }
     files.set('index.html', path.join(root, 'src/web/src/index.html'));
-    const license = path.join(root, 'build/runtimes/LICENSE');
-    if (await file(license).exists()) {
-        files.set('LICENSE', license);
-    }
+    files.set(product.licenseFileName, path.join(root, product.licenseFileName));
 
     const manifest = { ...webRuntime, name: product.nameShort, version, type: 'module' };
     await removeOutput(destination);

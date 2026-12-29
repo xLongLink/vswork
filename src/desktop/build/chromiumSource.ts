@@ -8,8 +8,6 @@ import { createHash } from 'crypto';
 import { existsSync, readFileSync, writeFileSync } from 'fs';
 import path from 'path';
 
-import { componentVersion } from '../../../tools/licenses/licenses.ts';
-
 export type HttpGetResult =
     { readonly ok: true; readonly body: Buffer } | { readonly ok: false; readonly error: string };
 export type HttpGet = (url: string, headers: readonly string[]) => HttpGetResult;
@@ -23,6 +21,7 @@ interface ChromiumFileSource {
 
 const DEFAULT_RETRY_DELAYS_MS = [10_000, 30_000, 60_000];
 
+const chromiumVersion = '150.0.7871.250';
 const chromiumChecksums = new Map([
     ['tools/clang/scripts/update.py', '8d617f4bb7e74ce2d382541d52a0d1974d040d2b6633955c09c2169283ec8f58'],
     ['third_party/dpkg-shlibdeps/dpkg-shlibdeps.pl', '71b61bee790bf06797c901334f60b916c41f8346f9f8c333f9fa378d7e3b05bd']
@@ -31,13 +30,9 @@ export const CHROMIUM_BUILD_FILES: readonly string[] = [...chromiumChecksums.key
 
 const DEFAULT_CACHE_DIR = path.join(import.meta.dirname, '../../..', '.build', 'chromium-files');
 
-export function getChromiumVersion(): string {
-    return componentVersion('cgmanifest.json', 'chromium');
-}
-
 function getChromiumFileChecksum(version: string, filePath: string): string {
     const checksum = chromiumChecksums.get(filePath);
-    if (version === '150.0.7871.250' && checksum) {
+    if (version === chromiumVersion && checksum) {
         return checksum;
     }
     throw new Error(`No pinned SHA-256 for Chromium ${version}/${filePath}`);
@@ -108,7 +103,7 @@ export interface DownloadChromiumFileOptions {
 }
 
 /**
- * Downloads a file from the Chromium source tree at the version pinned in cgmanifest.json, trying
+ * Downloads a file from the pinned Chromium source tree, trying
  * the GitHub API, the GitHub raw host and Chromium's Gitiles host, and retrying the set with backoff.
  * A valid cached file of the same version skips the download.
  */
@@ -117,7 +112,7 @@ export function downloadChromiumFile(
     destination: string,
     options: DownloadChromiumFileOptions = {}
 ): void {
-    const version = options.version ?? getChromiumVersion();
+    const version = options.version ?? chromiumVersion;
     const checksumSha256 = options.checksumSha256 ?? getChromiumFileChecksum(version, filePath);
     const validate = options.validate ?? ((content) => content.subarray(0, 2).toString('utf8') === '#!');
     const cacheDir = options.cacheDir ?? DEFAULT_CACHE_DIR;

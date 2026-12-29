@@ -14,16 +14,15 @@ import { assembleBundle } from '@vswork/core/build/components.ts';
 import { filter } from '@vswork/core/build/fileTransforms.ts';
 import { getVersion } from '@vswork/core/build/getVersion.ts';
 import { runtimePath } from '@vswork/core/build/layout.ts';
+import { licenseSection } from '@vswork/core/build/licenses.ts';
 import * as i18n from '@vswork/core/build/nls/i18n.ts';
 import { nls } from '@vswork/core/build/nls/nls.ts';
-import { merge, streamToPromise, through } from '@vswork/core/build/streams.ts';
+import { through } from '@vswork/core/build/streams.ts';
 
 import rootPackage from '../../../package.json' with { type: 'json' };
-import { licenseSection } from '../../../tools/licenses/licenses.ts';
 import monacoPackage from '../packaging/package.json' with { type: 'json' };
 import monacoConfig from '../tsconfig.monaco.json' with { type: 'json' };
 import { compileEditor } from './compilation.ts';
-import { parseObject } from './json.ts';
 import * as monacoapi from './monaco-api.ts';
 import { applyMonacoConditionals } from './monacoConditionals.ts';
 import * as standalone from './standalone.ts';
@@ -39,7 +38,7 @@ const BUNDLED_FILE_HEADER = [
     ' * Copyright (c) Microsoft Corporation. All rights reserved.',
     ' * Version: ' + headerVersion,
     ' * Released under the MIT license',
-    ' * https://github.com/microsoft/vscode/blob/main/LICENSE.txt',
+    ' * https://github.com/xLongLink/vswork/blob/main/LICENSE',
     ' *-----------------------------------------------------------*/',
     ''
 ].join('\n');
@@ -158,68 +157,32 @@ function toExternalDTS(contents: string) {
     return lines.join('\n').replace(/\n\n\n+/g, '\n\n');
 }
 
-function finalEditorResources() {
-    return merge(
-        // other assets
-        merge(
-            Readable.from(
-                ['LICENSE', 'ThirdPartyNotices.txt'].map(
-                    (name) =>
-                        new File({
-                            base: root,
-                            path: path.join(root, name),
-                            contents: Buffer.from(licenseSection(`build/monaco/${name}`))
-                        })
-                )
-            ),
-            readFiles('src/editor/src/monaco.d.ts')
-        ).pipe(writeFiles('out-monaco-editor-core')),
-
-        // place the .d.ts in the esm folder
-        readFiles('src/editor/src/monaco.d.ts')
-            .pipe(
-                through(function (data: File) {
-                    this.push(
-                        new File({
-                            path: data.path.replace(/monaco\.d\.ts/, 'editor.api.d.ts'),
-                            base: data.base,
-                            contents: Buffer.from(toExternalDTS(data.contents.toString()))
-                        })
-                    );
-                })
-            )
-            .pipe(writeFiles('out-monaco-editor-core/esm/vs/editor')),
-
-        // package.json
-        readFiles('src/editor/packaging/package.json')
-            .pipe(
-                through(function (data: File) {
-                    const json = parseObject(data.contents.toString());
-                    json.private = false;
-
-                    setUnsetField(json, 'dependencies', {
-                        marked: rootPackage.devDependencies.marked,
-                        dompurify: rootPackage.devDependencies.dompurify,
-                        // Imported by Monaco-only code (see monacoConditionals.ts).
-                        '@vscode/diff': rootPackage.dependencies['@vscode/diff']
-                    });
-
-                    data.contents = Buffer.from(JSON.stringify(json, null, '  '));
-                    this.push(data);
-                })
-            )
-            .pipe(writeFiles('out-monaco-editor-core')),
-
-        // version.txt
-        readFiles('src/editor/packaging/version.txt')
-            .pipe(
-                through(function (data) {
-                    data.contents = Buffer.from(`monaco-editor-core: https://github.com/microsoft/vscode/tree/${sha1}`);
-                    this.push(data);
-                })
-            )
-            .pipe(writeFiles('out-monaco-editor-core'))
-    );
+async function writeEditorResources() {
+    const output = path.join(root, 'out-monaco-editor-core');
+    const declarations = await fs.promises.readFile(path.join(root, 'src/editor/src/monaco.d.ts'), 'utf8');
+    if ('dependencies' in monacoPackage) throw new Error('Monaco dependencies are supplied by the workspace build');
+    const manifest = {
+        ...monacoPackage,
+        private: false,
+        repository: rootPackage.repository,
+        bugs: rootPackage.bugs,
+        dependencies: {
+            marked: rootPackage.devDependencies.marked,
+            dompurify: rootPackage.devDependencies.dompurify,
+            '@vscode/diff': rootPackage.dependencies['@vscode/diff']
+        }
+    };
+    await Promise.all([
+        Bun.write(path.join(output, 'LICENSE'), licenseSection('build/monaco/LICENSE')),
+        Bun.write(path.join(output, 'ThirdPartyNotices.txt'), licenseSection('build/monaco/ThirdPartyNotices.txt')),
+        Bun.write(path.join(output, 'monaco.d.ts'), declarations),
+        Bun.write(path.join(output, 'esm/vs/editor/editor.api.d.ts'), toExternalDTS(declarations)),
+        Bun.write(path.join(output, 'package.json'), JSON.stringify(manifest, null, 2)),
+        Bun.write(
+            path.join(output, 'version.txt'),
+            `monaco-editor-core: https://github.com/xLongLink/vswork/tree/${sha1}`
+        )
+    ]);
 }
 
 export async function packageEditor(name: string) {
@@ -230,7 +193,7 @@ export async function packageEditor(name: string) {
         if (name === 'extract-editor-src') return;
         await removeOutput('out-monaco-editor-core');
         await compileEditorESM();
-        await streamToPromise(finalEditorResources());
+        await writeEditorResources();
         return;
     }
     if (name !== 'monacodts' && name !== 'monacodts-check') throw new Error(`Unknown editor target: ${name}`);
@@ -248,19 +211,6 @@ export async function packageEditor(name: string) {
             'Monaco declarations are no longer up to date. Run `bun run --cwd src/editor package monacodts` and commit the generated files.'
         );
     }
-}
-
-/**
- * Sets a field on an object only if it's not already set, otherwise throws an error
- * @param obj The object to modify
- * @param field The field name to set
- * @param value The value to set
- */
-function setUnsetField(obj: Record<string, unknown>, field: string, value: unknown) {
-    if (obj[field] !== undefined) {
-        throw new Error(`Field "${field}" is already set (but was expected to not be).`);
-    }
-    obj[field] = value;
 }
 
 if (import.meta.main) await packageEditor(process.argv[2] ?? 'editor-distro');

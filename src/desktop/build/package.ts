@@ -155,7 +155,7 @@ async function packageApp(platform: string, arch: string, out: string, destinati
         ...(dictationRuntime && { dictationRuntime })
     });
 
-    const license = readFiles([product.licenseFileName, 'ThirdPartyNotices.txt'], { base: '.', allowEmpty: true });
+    const license = readFiles(product.licenseFileName, { base: '.' });
 
     // TODO the API should be copied to `out` during compile, not here
     const api = readFiles('src/vscode-dts/vscode.d.ts').pipe(rename('out/vscode-dts/vscode.d.ts'));

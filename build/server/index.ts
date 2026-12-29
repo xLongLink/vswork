@@ -105,7 +105,7 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
         version
     });
 
-    const license = readFiles(['build/runtimes/server/LICENSE'], { base: 'build/runtimes/server', allowEmpty: true });
+    const license = readFiles(product.licenseFileName, { base: '.' });
 
     const productionDependencies = getProductionDependencies(REMOTE_FOLDER);
     const dependenciesSrc = productionDependencies.flatMap(({ source }) => {

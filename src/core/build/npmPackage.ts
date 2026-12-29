@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { readBunLockfile, workspacePackages } from './bunLock.ts';
+import { readBunLockfile, rootPackages } from './bunLock.ts';
 
 export interface EnsureNpmPackageOptions {
     fetch?: (url: string) => Promise<Response>;
@@ -24,7 +24,7 @@ export async function ensureNpmPackage(
     }
 
     const lockFilePath = path.join(path.dirname(nodeModulesRoot), 'bun.lock');
-    const matches = workspacePackages(readBunLockfile(lockFilePath), '').filter((entry) => entry.name === packageName);
+    const matches = rootPackages(readBunLockfile(lockFilePath)).filter((entry) => entry.name === packageName);
     if (matches.length !== 1) {
         throw new Error(
             `Expected one version of ${packageName} in ${lockFilePath}, found ${matches.length}. Run bun install to refresh the lockfile.`
