@@ -76,15 +76,6 @@ const webResourcePatterns = [
     'vs/workbench/contrib/extensions/browser/media/*.{svg,png}'
 ];
 
-const mobileResourcePatterns = [
-    ...uiResources,
-    'vs/workbench/contrib/chat/browser/widget/media/chatPet/**/*.{gif,png}',
-    'vs/sessions/contrib/chat/browser/media/*.svg',
-    'vs/sessions/contrib/welcome/browser/media/themePreviews/*.svg',
-    'vs/workbench/contrib/agentsVoice/browser/media/*.mp3',
-    'vs/workbench/contrib/extensions/browser/media/*.{svg,png}'
-];
-
 function getResourcePatternsForTarget(target: BuildTarget): string[] {
     switch (target) {
         case 'desktop':
@@ -95,8 +86,6 @@ function getResourcePatternsForTarget(target: BuildTarget): string[] {
             return [...serverResourcePatterns, ...webResourcePatterns];
         case 'web':
             return webResourcePatterns;
-        case 'mobile':
-            return mobileResourcePatterns;
         default:
             throw new Error(`Unknown target: ${String(target)}`);
     }

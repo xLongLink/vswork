@@ -187,13 +187,12 @@
         "@vscode/windows-mutex": "^0.5.0",
         "@vswork/core": "workspace:*",
         "@vswork/platform": "workspace:*",
-        "@vswork/sessions": "workspace:*",
+        "@vswork/workbench": "workspace:*",
         "minimist": "^1.2.8",
       },
       "devDependencies": {
         "@electron/get": "^5.1.1",
         "@types/plist": "^3.0.5",
-        "@vswork/workbench": "workspace:*",
         "asar": "^3.0.3",
         "chromium-pickle-js": "^0.2.0",
         "electron": "43.8.13",
@@ -795,34 +794,11 @@
         "socket.io-client": "^4.8.4",
       },
     },
-    "src/sessions": {
-      "name": "@vswork/sessions",
-      "dependencies": {
-        "@vswork/agents": "workspace:*",
-        "@vswork/core": "workspace:*",
-        "@vswork/editor": "workspace:*",
-        "@vswork/platform": "workspace:*",
-        "@vswork/workbench": "workspace:*",
-      },
-      "devDependencies": {
-        "@types/bun": "1.5.0",
-        "@types/node": "24.x",
-        "jsonc-parser": "3.3.1",
-        "open": "^10.1.2",
-        "sinon": "^12.0.1",
-        "vscode-extensions": "workspace:*",
-      },
-    },
-    "src/sessions/tests/e2e": {
-      "name": "sessions-e2e-tests",
-      "version": "0.0.1",
-    },
     "src/web": {
       "name": "@vswork/web",
       "dependencies": {
         "@vswork/core": "workspace:*",
         "@vswork/platform": "workspace:*",
-        "@vswork/sessions": "workspace:*",
         "@vswork/workbench": "workspace:*",
       },
       "devDependencies": {
@@ -869,7 +845,6 @@
       "devDependencies": {
         "@types/svgo": "2.6.4",
         "@vscode/component-explorer": "^0.2.1-161",
-        "@vswork/sessions": "workspace:*",
         "electron": "43.8.13",
         "events": "^3.3.0",
         "jsonc-parser": "3.3.1",
@@ -1739,8 +1714,6 @@
     "@vswork/platform": ["@vswork/platform@workspace:src/platform"],
 
     "@vswork/server": ["@vswork/server@workspace:src/server"],
-
-    "@vswork/sessions": ["@vswork/sessions@workspace:src/sessions"],
 
     "@vswork/web": ["@vswork/web@workspace:src/web"],
 
@@ -3036,8 +3009,6 @@
 
     "serve-static": ["serve-static@2.2.1", "", { "dependencies": { "encodeurl": "2.0.0", "escape-html": "1.0.3", "parseurl": "1.3.3", "send": "1.2.1" } }, "sha512-xRXBn0pPqQTVQiC8wyQrKs2MOlX24zQ0POGaj0kultvoOCstBQM5yvOhAVSUwOMjQtTvsPWoNCHfPGwaaQJhTw=="],
 
-    "sessions-e2e-tests": ["sessions-e2e-tests@workspace:src/sessions/tests/e2e"],
-
     "set-function-length": ["set-function-length@1.2.2", "", { "dependencies": { "define-data-property": "1.1.4", "es-errors": "1.3.0", "function-bind": "1.1.2", "get-intrinsic": "1.3.0", "gopd": "1.2.0", "has-property-descriptors": "1.0.2" } }, "sha512-pgRc4hJ4/sNjWCSS9AmnS40x3bNMDTknHgL5UaMBTMyJnU90EgWh1Rz+MC9eFu4BuN/UwZjKQuY/1v3rM7HMfg=="],
 
     "setimmediate": ["setimmediate@1.0.5", "", {}, "sha512-MATJdZp8sLqDl/68LfQmbP8zKPLQNV6BIZoIgrscFDQ+RsvK/BxeDQOgyxKKoh0y/8h3BqVFnCqQ/gd+reiIXA=="],
@@ -3548,8 +3519,6 @@
 
     "@vswork/build/@types/node": ["@types/node@24.13.2", "", { "dependencies": { "undici-types": "7.18.2" } }, "sha512-fRa09kZTgu8o71KFcDjUFuc7F+dEbZYZmkI0mg5YBTRs0yMKjYHsq/c0urDKeDb+D5qVgXOdFcuu+DZPKOITwA=="],
 
-    "@vswork/sessions/@types/node": ["@types/node@24.13.2", "", { "dependencies": { "undici-types": "7.18.2" } }, "sha512-fRa09kZTgu8o71KFcDjUFuc7F+dEbZYZmkI0mg5YBTRs0yMKjYHsq/c0urDKeDb+D5qVgXOdFcuu+DZPKOITwA=="],
-
     "@zenuml/core/highlight.js": ["highlight.js@11.11.1", "", {}, "sha512-Xwwo44whKBVCYoliBQwaPvtd/2tYFkRQtXDWj1nackaV2JPXx3L0+Jvd8/qCJ2p+ML0/XVkJ2q+Mr+UVdpJK5w=="],
 
     "@zenuml/core/marked": ["marked@4.3.0", "", { "bin": { "marked": "bin/marked.js" } }, "sha512-PRsaiG84bK+AMvxziE/lCFss8juXjNaWzVbN5tXAm4XjeaS9NAHhop+PjQxz2A9h8Q4M/xGmzP8vqNwy6JeK0A=="],
@@ -3949,8 +3918,6 @@
     "@vscode/vsce/parse5/entities": ["entities@9.0.0", "", {}, "sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg=="],
 
     "@vswork/build/@types/node/undici-types": ["undici-types@7.18.2", "", {}, "sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w=="],
-
-    "@vswork/sessions/@types/node/undici-types": ["undici-types@7.18.2", "", {}, "sha512-AsuCzffGHJybSaRrmr5eHr81mwJU3kjw6M+uprWvCXiNeN9SOGwQ3Jn8jb8m3Z6izVgknn1R0FTCEAP2QrLY/w=="],
 
     "@zenuml/core/react-dom/scheduler": ["scheduler@0.27.0", "", {}, "sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q=="],
 

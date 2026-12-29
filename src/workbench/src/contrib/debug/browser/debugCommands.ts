@@ -35,7 +35,6 @@ import { ViewContainerLocation } from '../../../common/views.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IPaneCompositePartService } from '../../../services/panecomposite/browser/panecomposite.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 import { TEXT_FILE_EDITOR_ID } from '../../files/common/files.js';
 import {
@@ -1183,12 +1182,7 @@ MenuRegistry.appendMenuItem(MenuId.EditorContext, {
         title: nls.localize('addInlineBreakpoint', 'Add Inline Breakpoint'),
         category: DEBUG_COMMAND_CATEGORY
     },
-    when: ContextKeyExpr.and(
-        CONTEXT_IN_DEBUG_MODE,
-        PanelFocusContext.toNegated(),
-        EditorContextKeys.editorTextFocus,
-        ChatContextKeys.inChatSession.toNegated()
-    ),
+    when: ContextKeyExpr.and(CONTEXT_IN_DEBUG_MODE, PanelFocusContext.toNegated(), EditorContextKeys.editorTextFocus),
     group: 'debug',
     order: 1
 });

@@ -28,7 +28,6 @@ import {
 } from '../../../../src/contrib/aiToolUsage/browser/aiToolUsageObservers.js';
 import { AiTool } from '../../../../src/contrib/aiToolUsage/common/aiToolUsage.js';
 import { AiToolUsagePeriod } from '../../../../src/contrib/aiToolUsage/common/aiToolUsagePeriod.js';
-import { IChatService } from '../../../../src/contrib/chat/common/chatService/chatService.js';
 import {
     ISCMProvider,
     ISCMRepository,
@@ -74,7 +73,6 @@ suite('AI Tool Usage - ExternalChangeObserver', () => {
                     onDidAddRepository: Event.None,
                     onDidRemoveRepository: Event.None
                 }),
-                upcastPartial<IChatService>({ requestInProgressObs: constObservable(false) }),
                 upcastPartial<IHostService>({
                     get hasFocus() {
                         return hasFocus;

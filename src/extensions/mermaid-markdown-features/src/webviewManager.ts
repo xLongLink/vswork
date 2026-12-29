@@ -9,7 +9,6 @@ export interface MermaidWebviewInfo {
     readonly webview: vscode.Webview;
     readonly mermaidSource: string;
     readonly title: string | undefined;
-    readonly type: 'chat' | 'editor';
 }
 
 export interface MermaidCommandContext {
@@ -19,7 +18,7 @@ export interface MermaidCommandContext {
 }
 
 /**
- * Manages all mermaid webviews (both chat output renderers and editor previews).
+ * Manages Mermaid editor previews.
  * Tracks the active webview and provides methods for interacting with webviews.
  */
 export class MermaidWebviewManager {
@@ -37,14 +36,13 @@ export class MermaidWebviewManager {
         id: string,
         webview: vscode.Webview,
         mermaidSource: string,
-        title: string | undefined,
-        type: 'chat' | 'editor'
+        title: string | undefined
     ): vscode.Disposable {
         if (this._webviews.has(id)) {
             throw new Error(`Webview with id ${id} is already registered.`);
         }
 
-        const info: MermaidWebviewInfo = { id, webview, mermaidSource, title, type };
+        const info: MermaidWebviewInfo = { id, webview, mermaidSource, title };
         this._webviews.set(id, info);
         return { dispose: () => this.unregisterWebview(id) };
     }

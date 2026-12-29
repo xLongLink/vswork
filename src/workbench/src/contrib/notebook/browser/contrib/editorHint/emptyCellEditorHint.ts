@@ -14,9 +14,7 @@ import { IInstantiationService } from '@vswork/platform/instantiation/common/ins
 
 import { IEditorResolverService } from '../../../../../services/editor/common/editorResolverService.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
-import { IChatAgentService } from '../../../../chat/common/participants/chatAgents.js';
 import { EmptyTextEditorHintContribution } from '../../../../codeEditor/browser/emptyTextEditorHint/emptyTextEditorHintController.js';
-import { IInlineChatSessionService } from '../../../../inlineChat/browser/inlineChatSessionService.js';
 import { getNotebookEditorFromEditorPane } from '../../notebookBrowser.js';
 
 export class EmptyCellEditorHintContribution extends EmptyTextEditorHintContribution {
@@ -25,20 +23,10 @@ export class EmptyCellEditorHintContribution extends EmptyTextEditorHintContribu
         editor: ICodeEditor,
         @IEditorService private readonly _editorService: IEditorService,
         @IConfigurationService configurationService: IConfigurationService,
-        @IInlineChatSessionService
-        inlineChatSessionService: IInlineChatSessionService,
-        @IChatAgentService chatAgentService: IChatAgentService,
         @IInstantiationService instantiationService: IInstantiationService,
         @IEditorResolverService editorResolverService: IEditorResolverService
     ) {
-        super(
-            editor,
-            configurationService,
-            inlineChatSessionService,
-            chatAgentService,
-            instantiationService,
-            editorResolverService
-        );
+        super(editor, configurationService, instantiationService, editorResolverService);
 
         const activeEditor = getNotebookEditorFromEditorPane(this._editorService.activeEditorPane);
         if (!activeEditor) {

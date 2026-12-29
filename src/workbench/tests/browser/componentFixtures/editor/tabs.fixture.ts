@@ -59,7 +59,6 @@ import {
     IDecorationsService
 } from '../../../../src/services/decorations/common/decorations.js';
 import '../../../../src/services/themes/browser/modernTabColorCustomizations.js';
-import { CHAT_PART_OPTIONS } from '../../../../src/contrib/chatWindow/browser/chatWindow.js';
 import { LayoutSettings, ModernUIEditorTabStyle } from '../../../../src/services/layout/browser/layoutService.js';
 import {
     INotebookDocumentService,
@@ -313,32 +312,6 @@ function longLabelEditorSpecs(): IEditorSpec[] {
                 '/project/documentation/architecture/decisions/0001-use-a-really-long-descriptive-file-name.md'
             ),
             icon: ThemeIcon.fromId(Codicon.markdown.id),
-            pinned: true
-        }
-    ];
-}
-
-/** Chats with long titles, as the tabs of a chat window's chat part show them, each with its status icon. */
-function longChatTitleEditorSpecs(): IEditorSpec[] {
-    const chat = (path: string) => URI.from({ scheme: 'fixture-chat', path });
-    return [
-        {
-            resource: chat('/1'),
-            name: 'Chat Windows',
-            icon: ThemeIcon.fromId(Codicon.gitPullRequest.id),
-            pinned: true,
-            active: true
-        },
-        {
-            resource: chat('/2'),
-            name: `Bug: Changes pill shows wrong chat's diffs; canvas error`,
-            icon: ThemeIcon.fromId(Codicon.gitPullRequest.id),
-            pinned: true
-        },
-        {
-            resource: chat('/3'),
-            name: 'Fix #346721: workspace child of a no-workspace session',
-            icon: ThemeIcon.fromId(Codicon.copilot.id),
             pinned: true
         }
     ];
@@ -1087,12 +1060,6 @@ function createLayoutFixtures() {
             render: render(true, { partOptions: { tabSizing: 'shrink' }, editors: longLabelEditorSpecs(), width: 520 }),
             expectedVisualDescriptions: [
                 'Shrink-sized long labels ellipsize while preserving extensions and action targets.'
-            ]
-        }),
-        ChatPartLongTitles: defineComponentFixture({
-            render: render(true, { partOptions: CHAT_PART_OPTIONS, editors: longChatTitleEditorSpecs(), width: 640 }),
-            expectedVisualDescriptions: [
-                `The tabs of a chat window's chat part are equally wide, at most as wide as fixed-size editor tabs by default, keep each chat's status icon, and ellipsize long chat titles before the Close action.`
             ]
         }),
         ModifiedAndMultiSelected: defineComponentFixture({

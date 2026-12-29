@@ -14,6 +14,6 @@ export async function compile(component: string, options: { outDir?: string; tes
 
 if (import.meta.main) {
     const component = currentComponent();
-    const assemble = (component === 'sessions' || component === 'web') && process.argv[2] === 'assemble';
+    const assemble = component === 'web' && process.argv[2] === 'assemble';
     await compile(component, assemble ? { outDir: clientOutput } : {});
 }

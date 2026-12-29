@@ -7,7 +7,6 @@ import { localize } from '@vswork/core/nls.js';
 import { ContextKeyExpr, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { TerminalSettingId } from '@vswork/platform/terminal/common/terminal.js';
 
-import { TerminalContribContextKeyStrings } from '../terminalContribExports.js';
 import { TERMINAL_VIEW_ID } from './terminal.js';
 
 export const enum TerminalContextKeyStrings {
@@ -236,7 +235,6 @@ export const TerminalContextKeys = {
     shouldShowViewInlineActions: ContextKeyExpr.and(
         ContextKeyExpr.equals('view', TERMINAL_VIEW_ID),
         ContextKeyExpr.notEquals(`config.${TerminalSettingId.TabsHideCondition}`, 'never'),
-        ContextKeyExpr.not(TerminalContribContextKeyStrings.ChatHasHiddenTerminals),
         ContextKeyExpr.or(
             ContextKeyExpr.not(`config.${TerminalSettingId.TabsEnabled}`),
             ContextKeyExpr.and(

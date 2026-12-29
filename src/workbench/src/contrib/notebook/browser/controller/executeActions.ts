@@ -18,7 +18,6 @@ import { ServicesAccessor } from '@vswork/platform/instantiation/common/instanti
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IDebugService } from '../../../debug/common/debug.js';
-import { CTX_INLINE_CHAT_FOCUSED } from '../../../inlineChat/common/inlineChat.js';
 import { CellKind, CellUri, NotebookSetting } from '../../common/notebookCommon.js';
 import {
     NOTEBOOK_CELL_EXECUTING,
@@ -566,11 +565,7 @@ registerAction2(
                 id: EXECUTE_CELL_SELECT_BELOW,
                 precondition: ContextKeyExpr.or(executeThisCellCondition, NOTEBOOK_CELL_TYPE.isEqualTo('markup')),
                 title: localize('notebookActions.executeAndSelectBelow', 'Execute Notebook Cell and Select Below'),
-                keybinding: {
-                    when: ContextKeyExpr.and(NOTEBOOK_CELL_LIST_FOCUSED, CTX_INLINE_CHAT_FOCUSED.negate()),
-                    primary: KeyMod.Shift | KeyCode.Enter,
-                    weight: NOTEBOOK_EDITOR_WIDGET_ACTION_WEIGHT
-                }
+                keybinding: { primary: KeyMod.Shift | KeyCode.Enter, weight: NOTEBOOK_EDITOR_WIDGET_ACTION_WEIGHT }
             });
         }
 

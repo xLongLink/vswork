@@ -5,7 +5,7 @@
 
 import * as assert from 'assert';
 
-import { asPromise, AsyncIterableObject, DeferredPromise, raceTimeout, timeout } from '@vswork/core/common/async.js';
+import { asPromise, DeferredPromise, raceTimeout, timeout } from '@vswork/core/common/async.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { toDisposable } from '@vswork/core/common/lifecycle.js';
@@ -14,7 +14,7 @@ import { StopWatch } from '@vswork/core/common/stopwatch.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { mock, upcastPartial } from '@vswork/core/tests/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
-import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { ILoggerService, NullLogger, NullLogService } from '@vswork/platform/log/common/log.js';
@@ -38,22 +38,14 @@ import { TestInstantiationService } from '@vswork/platform/tests/instantiation/c
 import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import * as sinon from 'sinon';
 
-import {
-    ILanguageModelChatMetadata,
-    ILanguageModelsService
-} from '../../../../src/contrib/chat/common/languageModels.js';
 import { IMcpRegistry } from '../../../../src/contrib/mcp/common/mcpRegistryTypes.js';
-import { McpSamplingService } from '../../../../src/contrib/mcp/common/mcpSamplingService.js';
 import { McpServer } from '../../../../src/contrib/mcp/common/mcpServer.js';
 import { McpServerConnection } from '../../../../src/contrib/mcp/common/mcpServerConnection.js';
 import { McpService } from '../../../../src/contrib/mcp/common/mcpService.js';
 import {
     ElicitationKind,
     IMcpElicitationService,
-    IMcpSamplingService,
-    ISamplingResult,
     McpConnectionState,
-    McpError,
     McpServerDefinition,
     McpServerLaunch,
     McpServerTransportType
@@ -966,12 +958,7 @@ suite('Workbench - MCP - McpService', () => {
         await tool.callWithProgress(
             {},
             { report: () => {} },
-            {
-                chatSessionResource: undefined,
-                chatRequestId: 'host-request',
-                traceparent: 'host-trace',
-                tracestate: 'host-state'
-            },
+            { traceparent: 'host-trace', tracestate: 'host-state' },
             CancellationToken.None,
             meta
         );
@@ -1006,7 +993,6 @@ suite('Workbench - MCP - McpService', () => {
                         _meta: {
                             ...meta,
                             progressToken: 'host-progress',
-                            'vscode.requestId': 'host-request',
                             traceparent: 'host-trace',
                             tracestate: 'host-state'
                         }
@@ -1014,83 +1000,6 @@ suite('Workbench - MCP - McpService', () => {
                     { name: 'correlation_probe', arguments: {}, task: undefined, _meta: { progressToken: undefined } }
                 ],
                 meta: originalMeta
-            }
-        );
-    });
-
-    test('app request metadata does not change sampling policy outside chat', async () => {
-        const { mcpService, registry, instantiationService } = createMcpService();
-        instantiationService.stub(IConfigurationService, new TestConfigurationService());
-        instantiationService.stub(ILanguageModelsService, {
-            lookupLanguageModel: () => upcastPartial<ILanguageModelChatMetadata>({}),
-            sendChatRequest: () =>
-                asPromise(() => ({ stream: AsyncIterableObject.EMPTY, result: Promise.resolve(undefined) }))
-        });
-        const samplingService = store.add(instantiationService.createInstance(McpSamplingService));
-        const config = { allowedDuringChat: true, allowedOutsideChat: false, allowedModels: ['test-model'] };
-        const samplingConfig = sinon.stub(samplingService, 'getConfig').returns(config);
-        store.add(toDisposable(() => samplingConfig.restore()));
-        const samples: { isDuringToolCall: boolean; result: Promise<ISamplingResult> }[] = [];
-        instantiationService.stub(IMcpSamplingService, {
-            sample: (opts) => {
-                const result = samplingService.sample(opts);
-                samples.push({ isDuringToolCall: opts.isDuringToolCall, result });
-                return result;
-            }
-        });
-        const transport = store.add(new TestMcpMessageTransport());
-        registry.makeTestTransport = () => transport;
-        transport.setResponder('tools/list', (message) => ({
-            jsonrpc: MCP.JSONRPC_VERSION,
-            id: (message as MCP.JSONRPCRequest).id,
-            result: { tools: [{ name: 'sampling_probe', inputSchema: { type: 'object' } }] }
-        }));
-        transport.setResponder('tools/call', (message) => {
-            transport.simulateReceiveMessage({
-                jsonrpc: MCP.JSONRPC_VERSION,
-                id: `sample-${samples.length}`,
-                method: 'sampling/createMessage',
-                params: { messages: [{ role: 'user', content: { type: 'text', text: 'probe' } }], maxTokens: 1 }
-            });
-            return { jsonrpc: MCP.JSONRPC_VERSION, id: (message as MCP.JSONRPCRequest).id, result: { content: [] } };
-        });
-        mcpService.updateCollectedServers();
-        const server = mcpService.servers.get()[0];
-        assert.ok(server instanceof McpServer);
-        const refresh = sinon.stub(server, 'awaitToolRefresh').resolves();
-        store.add(toDisposable(() => refresh.restore()));
-        await server.start();
-        const [tool] = await waitForState(server.tools, (tools) => tools.length > 0);
-        const results: PromiseSettledResult<ISamplingResult>[] = [];
-        for (const allowedOutsideChat of [false, true]) {
-            config.allowedOutsideChat = allowedOutsideChat;
-            config.allowedDuringChat = !allowedOutsideChat;
-            for (const meta of [undefined, {}, { 'com.example/correlation-id': 'correlation-1' }]) {
-                await tool.call({}, undefined, CancellationToken.None, meta);
-                results.push(...(await Promise.allSettled([samples[samples.length - 1].result])));
-            }
-        }
-        assert.deepStrictEqual(
-            {
-                duringToolCall: samples.map((sample) => sample.isDuringToolCall),
-                results: results.map((result) =>
-                    result.status === 'fulfilled'
-                        ? result.status
-                        : result.reason instanceof McpError
-                          ? result.reason.code
-                          : (result.reason as unknown)
-                )
-            },
-            {
-                duringToolCall: [false, false, false, false, false, false],
-                results: [
-                    McpError.notAllowed().code,
-                    McpError.notAllowed().code,
-                    McpError.notAllowed().code,
-                    'fulfilled',
-                    'fulfilled',
-                    'fulfilled'
-                ]
             }
         );
     });

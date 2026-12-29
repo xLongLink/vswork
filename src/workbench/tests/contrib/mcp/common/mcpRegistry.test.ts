@@ -42,7 +42,7 @@ import {
     ContributionEnablementState,
     EnablementModel,
     isContributionEnabled
-} from '../../../../src/contrib/chat/common/enablement.js';
+} from '../../../../src/contrib/mcp/common/enablement.js';
 import {
     McpCollisionBehavior,
     mcpServerCollisionBehaviorSection

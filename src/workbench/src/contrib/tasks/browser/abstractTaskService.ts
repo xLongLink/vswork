@@ -92,10 +92,6 @@ import {
     IWillRemoveFoldersEvent,
     IWorkspaceEditingService
 } from '../../../services/workspaces/common/workspaceEditing.js';
-import { CHAT_OPEN_ACTION_ID } from '../../chat/browser/actions/chatActions.js';
-import { IChatService } from '../../chat/common/chatService/chatService.js';
-import { ChatAgentLocation, ChatModeKind } from '../../chat/common/constants.js';
-import { IChatAgentService } from '../../chat/common/participants/chatAgents.js';
 import { Markers } from '../../markers/common/markers.js';
 import { ITerminalGroupService, ITerminalService } from '../../terminal/browser/terminal.js';
 import { ITerminalProfileResolverService } from '../../terminal/common/terminal.js';
@@ -396,8 +392,6 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
         @IRemoteAgentService remoteAgentService: IRemoteAgentService,
         @IInstantiationService
         private readonly _instantiationService: IInstantiationService,
-        @IChatService private readonly _chatService: IChatService,
-        @IChatAgentService private readonly _chatAgentService: IChatAgentService,
         @IHostService private readonly _hostService: IHostService,
         @IWorkspaceEditingService workspaceEditingService: IWorkspaceEditingService
     ) {
@@ -993,11 +987,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
         this._workspace = setup[4];
     }
 
-    protected _showOutput(
-        runSource: TaskRunSource = TaskRunSource.User,
-        userRequested?: boolean,
-        errorMessage?: string
-    ): void {
+    protected _showOutput(runSource: TaskRunSource = TaskRunSource.User, userRequested?: boolean): void {
         if (
             !VirtualWorkspaceContext.getValue(this._contextKeyService) &&
             (runSource === TaskRunSource.User || runSource === TaskRunSource.ConfigurationChange)
@@ -1005,56 +995,19 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
             if (userRequested) {
                 this._outputService.showChannel(this._outputChannel.id, true)?.catch(onUnexpectedError);
             } else {
-                const chatEnabled = this._chatService.isEnabled(ChatAgentLocation.Chat);
-                const actions = [];
-                if (chatEnabled && errorMessage) {
-                    const beforeJSONregex = /^(.*?)\s*\{[\s\S]*$/;
-                    const matches = errorMessage.match(beforeJSONregex);
-                    if (matches && matches.length > 1) {
-                        const message = matches[1];
-                        const customMessage =
-                            message === errorMessage
-                                ? `\`${message}\``
-                                : `\`${message}\`\n\`\`\`json${errorMessage}\`\`\``;
-
-                        const defaultAgent = this._chatAgentService.getDefaultAgent(ChatAgentLocation.Chat);
-                        if (defaultAgent) {
-                            actions.push({
-                                label: nls.localize('troubleshootWithChat', 'Fix with AI'),
-                                run: () => {
-                                    this._commandService
-                                        .executeCommand(CHAT_OPEN_ACTION_ID, {
-                                            mode: ChatModeKind.Agent,
-                                            query: `Fix this task configuration error: ${customMessage}`
-                                        })
-                                        ?.catch(onUnexpectedError);
-                                }
-                            });
+                const actions = [
+                    {
+                        label: nls.localize('showOutput', 'Show Output'),
+                        run: () => {
+                            this._outputService.showChannel(this._outputChannel.id, true)?.catch(onUnexpectedError);
                         }
                     }
-                }
-                actions.push({
-                    label: nls.localize('showOutput', 'Show Output'),
-                    run: () => {
-                        this._outputService.showChannel(this._outputChannel.id, true)?.catch(onUnexpectedError);
-                    }
-                });
-                if (chatEnabled && actions.length > 1) {
-                    this._notificationService.prompt(
-                        Severity.Warning,
-                        nls.localize(
-                            'taskServiceOutputPromptChat',
-                            'There are task errors. Use chat to fix them or view the output for details.'
-                        ),
-                        actions
-                    );
-                } else {
-                    this._notificationService.prompt(
-                        Severity.Warning,
-                        nls.localize('taskServiceOutputPrompt', 'There are task errors. See the output for details.'),
-                        actions
-                    );
-                }
+                ];
+                this._notificationService.prompt(
+                    Severity.Warning,
+                    nls.localize('taskServiceOutputPrompt', 'There are task errors. See the output for details.'),
+                    actions
+                );
             }
         }
     }
@@ -2917,7 +2870,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
                     if (!isCancellationError(error)) {
                         if (error && Types.isString((error as { message?: string }).message)) {
                             this._log(`Error: ${(error as { message: string }).message}\n`);
-                            this._showOutput(undefined, undefined, (error as { message: string }).message);
+                            this._showOutput();
                         } else {
                             this._log('Unknown error received while collecting tasks from providers.');
                             this._showOutput();
@@ -3299,9 +3252,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
         await ProblemMatcherRegistry.onReady();
         const taskSystemInfo: ITaskSystemInfo | undefined = this._getTaskSystemInfo(workspaceFolder.uri.scheme);
         const problemReporter = new ProblemReporter(this._outputChannel);
-        const problemReporterListener = problemReporter.onDidError((error) =>
-            this._showOutput(runSource, undefined, error)
-        );
+        const problemReporterListener = problemReporter.onDidError(() => this._showOutput(runSource));
         const parseResult = TaskConfig.parse(
             workspaceFolder,
             undefined,
@@ -3372,20 +3323,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
                         location
                     )
                 );
-                this._showOutput(
-                    undefined,
-                    undefined,
-                    nls.localize(
-                        {
-                            key: 'TaskSystem.invalidTaskJsonOther',
-                            comment: [
-                                'Message notifies of an error in one of several places there is tasks related json, not necessarily in a file named tasks.json'
-                            ]
-                        },
-                        'Error: The content of the tasks json in {0} has syntax errors. Please correct them before executing a task.',
-                        location
-                    )
-                );
+                this._showOutput();
                 return { config, hasParseErrors: true };
             }
         }
@@ -3668,14 +3606,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
                         'Error: The content of the tasks.json file has syntax errors. Please correct them before executing a task.'
                     )
                 );
-                this._showOutput(
-                    undefined,
-                    undefined,
-                    nls.localize(
-                        'TaskSystem.invalidTaskJson',
-                        'Error: The content of the tasks.json file has syntax errors. Please correct them before executing a task.'
-                    )
-                );
+                this._showOutput();
                 return { config: undefined, hasParseErrors: true };
             }
         }
@@ -3743,7 +3674,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
             );
         }
         if (showOutput) {
-            this._showOutput(undefined, undefined, Types.isString(err) ? err : undefined);
+            this._showOutput();
         }
     }
 

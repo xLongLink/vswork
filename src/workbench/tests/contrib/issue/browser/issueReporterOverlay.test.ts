@@ -59,7 +59,6 @@ import { IssueReporterEditorInput } from '../../../../src/contrib/issue/browser/
 import {
     IIssueReporterAttachmentImport,
     IIssueReporterDiagnosticsState,
-    IIssueReporterTitleRequest,
     IScreenshot,
     IssueReporterOverlay
 } from '../../../../src/contrib/issue/browser/issueReporterOverlay.js';
@@ -411,7 +410,8 @@ suite('IssueReporterOverlay', () => {
         store.add(overlay.onDidSubmit((event) => submitted.push(event.title)));
         preview.click();
         const initialErrors = container.querySelectorAll('.wizard-field-error:not(.hidden)').length;
-        overlay.setGeneratedTitle('A title');
+        container.querySelector<HTMLInputElement>('.wizard-title-field input')!.value = 'A title';
+        container.querySelector<HTMLInputElement>('.wizard-title-field input')!.dispatchEvent(new Event('input'));
         preview.click();
         const focusedDescription = document.activeElement === editor;
         setText('A description');
@@ -502,9 +502,11 @@ suite('IssueReporterOverlay', () => {
             overlay.updateModel({ versionInfo: { vscodeVersion: 'Loaded version', os: 'Loaded OS' } });
             diagnosticControls(container, 'includeSystemInfo').checkbox.click();
             dirty.push(overlay.hasUnsavedChanges());
-            overlay.setGeneratedTitle(`${title} edited`);
+            container.querySelector<HTMLInputElement>('.wizard-title-field input')!.value = `${title} edited`;
+            container.querySelector<HTMLInputElement>('.wizard-title-field input')!.dispatchEvent(new Event('input'));
             dirty.push(overlay.hasUnsavedChanges());
-            overlay.setGeneratedTitle(title);
+            container.querySelector<HTMLInputElement>('.wizard-title-field input')!.value = title;
+            container.querySelector<HTMLInputElement>('.wizard-title-field input')!.dispatchEvent(new Event('input'));
             dirty.push(overlay.hasUnsavedChanges());
             setText(`${description} edited`);
             dirty.push(overlay.hasUnsavedChanges());
@@ -2068,82 +2070,19 @@ suite('IssueReporterOverlay', () => {
             );
         });
 
-        test('the simple layout generates a missing title when previewing, or takes the first line of the description', async () => {
+        test('the simple layout takes the first line of the description', () => {
             const { overlay, container, preview, setText } = createReporter(
                 { issueTitle: '', issueBody: '' },
                 { layout: 'simple' }
             );
-            const requests: string[] = [];
             const submitted: string[] = [];
-            store.add(overlay.onDidRequestGenerateTitle(({ description }) => requests.push(description)));
             store.add(overlay.onDidSubmit((event) => submitted.push(event.title)));
             const title = container.querySelector<HTMLInputElement>('.wizard-title-field input')!;
             setText('Tabs flicker\nwhen they are dragged');
             preview.click();
-            const whileGenerating = { label: preview.textContent, disabled: preview.classList.contains('disabled') };
-            overlay.setGeneratedTitle('Tabs flicker while dragging');
-            await timeout(0);
-            title.value = '';
-            title.dispatchEvent(new Event('input'));
-            preview.click();
-            // When no title can be generated, the first line of the description becomes the title.
-            overlay.resetGenerateButton();
-            await timeout(0);
             assert.deepStrictEqual(
-                { requests, whileGenerating, submitted, title: title.value },
-                {
-                    requests: ['Tabs flicker\nwhen they are dragged', 'Tabs flicker\nwhen they are dragged'],
-                    whileGenerating: { label: 'Generating title...', disabled: true },
-                    submitted: ['Tabs flicker while dragging', 'Tabs flicker'],
-                    title: 'Tabs flicker'
-                }
-            );
-        });
-
-        test('the simple layout stops waiting for a generated title that takes too long, and can generate one again', () =>
-            runWithFakedTimers({}, async () => {
-                const { overlay, container, preview, setText } = createReporter(
-                    { issueTitle: '', issueBody: '' },
-                    { layout: 'simple' }
-                );
-                const requests: IIssueReporterTitleRequest[] = [];
-                const submitted: string[] = [];
-                store.add(overlay.onDidRequestGenerateTitle((request) => requests.push(request)));
-                store.add(overlay.onDidSubmit((event) => submitted.push(event.title)));
-                setText('Tabs flicker\nwhen they are dragged');
-                preview.click();
-                await timeout(10_000);
-                container.querySelector<HTMLElement>('.wizard-ai-title-btn')!.click();
-                assert.deepStrictEqual(
-                    { submitted, cancelled: requests.map((request) => request.token.isCancellationRequested) },
-                    { submitted: ['Tabs flicker'], cancelled: [true, false] }
-                );
-            }));
-
-        test('the simple layout checks the report again once its title is generated, since the form can change meanwhile', async () => {
-            const { overlay, editor, preview, setText } = createReporter(
-                { issueTitle: '', issueBody: '' },
-                { layout: 'simple' }
-            );
-            const submitted: string[] = [];
-            store.add(overlay.onDidSubmit((event) => submitted.push(event.title)));
-            setText('Tabs flicker');
-            preview.click();
-            setText('');
-            overlay.setGeneratedTitle('Tabs flicker while dragging');
-            await timeout(0);
-            const afterClearing = {
-                submitted: [...submitted],
-                descriptionInvalid: editor.getAttribute('aria-invalid')
-            };
-            setText('Tabs flicker while they are dragged');
-            preview.click();
-            assert.deepStrictEqual(
-                { afterClearing, submitted },
-                {
-                    afterClearing: { submitted: [], descriptionInvalid: 'true' },
-                    submitted: ['Tabs flicker while dragging']
-                }
+                { submitted, title: title.value },
+                { submitted: ['Tabs flicker'], title: 'Tabs flicker' }
             );
         });
 
@@ -2152,12 +2091,10 @@ suite('IssueReporterOverlay', () => {
                 { issueTitle: '', uri: URI.parse('https://example.com/issues/new') },
                 { layout: 'simple' }
             );
-            const requests: string[] = [];
             const submitted: string[] = [];
-            store.add(overlay.onDidRequestGenerateTitle(({ description }) => requests.push(description)));
             store.add(overlay.onDidSubmit((event) => submitted.push(event.title)));
             preview.click();
-            assert.deepStrictEqual({ requests, submitted }, { requests: [], submitted: [''] });
+            assert.deepStrictEqual({ submitted }, { submitted: [''] });
         });
 
         test('the simple layout still asks for no category after the report moves to another pane', () => {

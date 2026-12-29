@@ -11,7 +11,6 @@ import { assembleBundle } from '@vswork/core/build/components.ts';
 import { getGitCommitDate } from '@vswork/core/build/date.ts';
 import { getVersion } from '@vswork/core/build/getVersion.ts';
 import { productOutput } from '@vswork/core/build/layout.ts';
-import { bundleMobile, mobilePlugin } from '@vswork/sessions/build/mobile.ts';
 import { Transpiler } from 'bun';
 import type { RawSourceMap } from 'source-map';
 
@@ -47,7 +46,6 @@ const version = quality && quality !== 'stable' ? `${packageJson.version}-${qual
 async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boolean, sourceMapBaseUrl?: string) {
     await using stage = await assembleBundle(target);
     const root = stage.path;
-    const mobile = target === 'mobile';
     const outDirPath = path.join(REPO_ROOT, outDir);
     await fs.promises.rm(outDirPath, { recursive: true, force: true });
 
@@ -80,11 +78,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
     const { scripts: scriptEntries, workbenches } = entryPoints[target];
     const bootstrapEntryPoints = getBootstrapEntryPointsForTarget(target);
 
-    const inputs = new Set<string>();
     const plugins: Bun.BunPlugin[] = [localization, fileContentMapperPlugin(target, version, commit, buildDate)];
-    if (mobile) {
-        plugins.push(mobilePlugin(REPO_ROOT, inputs));
-    }
     const scripts = (entries: string[], target: 'node' | 'browser', extra: Bun.BunPlugin[] = []) => {
         return compileLocalizedScripts(outDirPath, sourceMaps, {
             root,
@@ -121,11 +115,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
 
     report('entry points');
 
-    const { indexMap } = await finalizeNLS(
-        nlsCollector,
-        outDirPath,
-        mobile ? undefined : [path.join(REPO_ROOT, productOutput)]
-    );
+    const { indexMap } = await finalizeNLS(nlsCollector, outDirPath, [path.join(REPO_ROOT, productOutput)]);
     report('localization metadata');
 
     // Post-process and write all output files
@@ -272,7 +262,6 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
     console.log(
         `[bundle:${target}] Done in ${Date.now() - start}ms (${scriptEntries.length + workbenches.length + bootstrapEntryPoints.length} bundles)`
     );
-    return { date: buildDate, inputs };
 }
 
 const { positionals, values } = parseArgs({
@@ -282,11 +271,9 @@ const { positionals, values } = parseArgs({
 const [target = 'desktop'] = positionals;
 if (values.help) {
     console.log('bun run bundle [desktop|server|server-web|web] [--minify] [--source-map-base-url <url>]');
-} else if (target === 'mobile' && process.argv.length === 3) {
-    await bundleMobile(REPO_ROOT, { commit, version, quality }, (outDir) => bundleToOutput('mobile', outDir, true));
 } else if (positionals.length <= 1 && isBundleTarget(target)) {
     const minify = !!values.minify;
     await bundleToOutput(target, bundleDirectory(target, minify), minify, values['source-map-base-url']);
 } else {
-    throw new Error('Expected one bundle target. Use bun run bundle --help or bun run bundle mobile.');
+    throw new Error('Expected one bundle target. Use bun run bundle --help.');
 }

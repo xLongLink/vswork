@@ -6,10 +6,10 @@
 import { bufferToStream, VSBuffer } from '@vswork/core/common/buffer.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { AsyncReferenceCollection, IReference, ReferenceCollection } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
-import { IModifiedFileEntry } from '../../../../chat/common/editing/chatEditingService.js';
 import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
 import { INotebookService } from '../../../common/notebookService.js';
 
@@ -19,7 +19,7 @@ export const INotebookOriginalModelReferenceFactory = createDecorator<INotebookO
 
 export interface INotebookOriginalModelReferenceFactory {
     readonly _serviceBrand: undefined;
-    getOrCreate(fileEntry: IModifiedFileEntry, viewType: string): Promise<IReference<NotebookTextModel>>;
+    getOrCreate(fileEntry: { readonly originalURI: URI }, viewType: string): Promise<IReference<NotebookTextModel>>;
 }
 
 export class OriginalNotebookModelReferenceCollection extends ReferenceCollection<Promise<NotebookTextModel>> {
@@ -33,7 +33,7 @@ export class OriginalNotebookModelReferenceCollection extends ReferenceCollectio
 
     protected override async createReferencedObject(
         key: string,
-        fileEntry: IModifiedFileEntry,
+        fileEntry: { readonly originalURI: URI },
         viewType: string
     ): Promise<NotebookTextModel> {
         this.modelsToDispose.delete(key);
@@ -101,7 +101,7 @@ export class NotebookOriginalModelReferenceFactory implements INotebookOriginalM
         private readonly instantiationService: IInstantiationService
     ) {}
 
-    getOrCreate(fileEntry: IModifiedFileEntry, viewType: string): Promise<IReference<NotebookTextModel>> {
+    getOrCreate(fileEntry: { readonly originalURI: URI }, viewType: string): Promise<IReference<NotebookTextModel>> {
         return this.asyncModelCollection.acquire(fileEntry.originalURI.toString(), fileEntry, viewType);
     }
 }

@@ -22,13 +22,12 @@
 		"@vscode/windows-mutex": "^0.5.0",
 		"@vswork/core": "workspace:*",
 		"@vswork/platform": "workspace:*",
-		"minimist": "^1.2.8",
-		"@vswork/sessions": "workspace:*"
+		"@vswork/workbench": "workspace:*",
+		"minimist": "^1.2.8"
 	},
 	"devDependencies": {
 		"@electron/get": "^5.1.1",
 		"@types/plist": "^3.0.5",
-		"@vswork/workbench": "workspace:*",
 		"asar": "^3.0.3",
 		"chromium-pickle-js": "^0.2.0",
 		"electron": "43.8.13",

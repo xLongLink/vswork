@@ -44,7 +44,7 @@ files = ["src/platform/src/mcp/common/modelContextProtocol{,Apps}.ts"]
 "@typescript-eslint/no-redundant-type-constituents" = "off"
 
 [[lint.overrides]]
-files = ["src/{core,editor,extensions,platform,sessions,workbench}/**/*"]
+files = ["src/{core,editor,extensions,platform,workbench}/**/*"]
 [lint.overrides.rules]
 "@typescript-eslint/unbound-method" = "error"
 "@typescript-eslint/restrict-template-expressions" = "error"

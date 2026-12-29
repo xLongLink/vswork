@@ -7,7 +7,6 @@ import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { localize } from '@vswork/core/nls.js';
 import { AccessibleViewType } from '@vswork/platform/accessibility/browser/accessibleView.js';
 import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
-import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
@@ -20,7 +19,6 @@ import {
 } from '../../../common/contributions.js';
 import { EditorExtensions } from '../../../common/editor.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { CanvasInput, ICanvasService } from '../common/canvas.js';
 import { registerCanvasCommands } from './canvasCommands.js';
 import { CanvasEditor } from './canvasEditor.js';
@@ -47,7 +45,7 @@ class CanvasesContribution extends Disposable implements IWorkbenchContribution 
                     type,
                     priority: 200,
                     name: `sessionCanvas-${type}`,
-                    when: ContextKeyExpr.and(ChatContextKeys.enabled, SessionCanvasFocusedContext),
+                    when: SessionCanvasFocusedContext,
                     getProvider: (accessor) => {
                         // Every canvas surface, such as an editor or a pinned canvas page, describes itself.
                         const focused = getFocusedCanvasView();

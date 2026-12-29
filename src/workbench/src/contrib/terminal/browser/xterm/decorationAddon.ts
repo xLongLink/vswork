@@ -45,17 +45,12 @@ import { type IDecorationAddon, TerminalSettingId } from '@vswork/platform/termi
 import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import type { IDecoration, ITerminalAddon, Terminal } from '@xterm/xterm';
 
-import { TerminalContext } from '../../../chat/browser/actions/chatContext.js';
-import { IChatContextPickService } from '../../../chat/browser/attachments/chatContextPickService.js';
-import { IChatWidgetService } from '../../../chat/browser/chat.js';
-import { ChatAgentLocation } from '../../../chat/common/constants.js';
 import {
     TERMINAL_COMMAND_DECORATION_DEFAULT_BACKGROUND_COLOR,
     TERMINAL_COMMAND_DECORATION_ERROR_BACKGROUND_COLOR,
     TERMINAL_COMMAND_DECORATION_SUCCESS_BACKGROUND_COLOR
 } from '../../common/terminalColorRegistry.js';
 import { terminalDecorationMark } from '../terminalIcons.js';
-import { getTerminalUri, parseTerminalUri } from '../terminalUri.js';
 import {
     DecorationSelector,
     getTerminalCommandDecorationState,
@@ -87,7 +82,7 @@ export class DecorationAddon extends Disposable implements ITerminalAddon, IDeco
     readonly onDidRequestCopyAsHtml = this._onDidRequestCopyAsHtml.event;
 
     constructor(
-        private readonly _resource: URI | undefined,
+        _resource: URI | undefined,
         private readonly _capabilities: ITerminalCapabilityStore,
         @IClipboardService private readonly _clipboardService: IClipboardService,
         @IContextMenuService
@@ -103,11 +98,8 @@ export class DecorationAddon extends Disposable implements ITerminalAddon, IDeco
         @INotificationService
         private readonly _notificationService: INotificationService,
         @IHoverService private readonly _hoverService: IHoverService,
-        @IChatContextPickService
-        private readonly _contextPickService: IChatContextPickService,
-        @IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
         @IInstantiationService
-        private readonly _instantiationService: IInstantiationService
+        _instantiationService: IInstantiationService
     ) {
         super();
         this._register(toDisposable(() => this._dispose()));
@@ -525,11 +517,6 @@ export class DecorationAddon extends Disposable implements ITerminalAddon, IDeco
             actions.push(...registeredMenuItems, new Separator());
         }
 
-        const attachToChatAction = this._createAttachToChatAction(command);
-        if (attachToChatAction) {
-            actions.push(attachToChatAction, new Separator());
-        }
-
         if (command.command !== '') {
             const labelRun = localize('terminal.rerunCommand', 'Rerun Command');
             actions.push({
@@ -647,62 +634,6 @@ export class DecorationAddon extends Disposable implements ITerminalAddon, IDeco
             run: () => this._openerService.open('https://code.visualstudio.com/docs/terminal/shell-integration')
         });
         return actions;
-    }
-
-    private _createAttachToChatAction(command: ITerminalCommand): IAction | undefined {
-        const chatIsEnabled = this._chatWidgetService
-            .getWidgetsByLocations(ChatAgentLocation.Chat)
-            .some((w) => w.attachmentCapabilities.supportsTerminalAttachments);
-        if (!chatIsEnabled) {
-            return undefined;
-        }
-        const labelAttachToChat = localize('terminal.attachToChat', 'Attach To Chat');
-        return {
-            class: undefined,
-            tooltip: labelAttachToChat,
-            id: 'terminal.attachToChat',
-            label: labelAttachToChat,
-            enabled: true,
-            run: async () => {
-                let widget =
-                    this._chatWidgetService.lastFocusedWidget ??
-                    this._chatWidgetService
-                        .getWidgetsByLocations(ChatAgentLocation.Chat)
-                        ?.find((w) => w.attachmentCapabilities.supportsTerminalAttachments);
-
-                // If no widget found (e.g., after window reload when chat hasn't been focused), open chat view
-                if (!widget) {
-                    widget = await this._chatWidgetService.revealWidget();
-                }
-
-                if (!widget) {
-                    return;
-                }
-
-                let terminalContext: TerminalContext | undefined;
-                if (this._resource) {
-                    const parsedUri = parseTerminalUri(this._resource);
-                    terminalContext = this._instantiationService.createInstance(
-                        TerminalContext,
-                        getTerminalUri(parsedUri.workspaceId, parsedUri.instanceId!, undefined, command.id)
-                    );
-                }
-
-                if (terminalContext && widget.attachmentCapabilities.supportsTerminalAttachments) {
-                    try {
-                        const attachment = await terminalContext.asAttachment(widget);
-                        if (attachment) {
-                            widget.attachmentModel.addContext(attachment);
-                            widget.focusInput();
-                            return;
-                        }
-                    } catch {
-                        // Fall back to the context picker.
-                    }
-                    this._store.add(this._contextPickService.registerChatContextItem(terminalContext));
-                }
-            }
-        };
     }
 
     private _showToggleVisibilityQuickPick() {

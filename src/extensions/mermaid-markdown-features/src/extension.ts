@@ -5,7 +5,6 @@ import type MarkdownIt from 'markdown-it';
  *--------------------------------------------------------------------------------------------*/
 import * as vscode from 'vscode';
 
-import { registerChatSupport } from './chatOutputRenderer';
 import { MermaidEditorManager } from './editorManager';
 import {
     MermaidCodeBlockEditorProvider,
@@ -24,8 +23,21 @@ export function activate(context: vscode.ExtensionContext) {
     const codeBlockEditorProvider = new MermaidCodeBlockEditorProvider(context.extensionUri);
     context.subscriptions.push(codeBlockEditorProvider);
 
-    // Register chat support
-    context.subscriptions.push(registerChatSupport(context, webviewManager, editorManager));
+    context.subscriptions.push(
+        vscode.commands.registerCommand('_mermaid-markdown.openInEditor', (ctx?: MermaidCommandContext) => {
+            if (typeof ctx?.mermaidSource === 'string') {
+                editorManager.openPreview(ctx.mermaidSource, typeof ctx.title === 'string' ? ctx.title : undefined);
+                return;
+            }
+
+            const webviewInfo = ctx?.mermaidWebviewId
+                ? webviewManager.getWebview(ctx.mermaidWebviewId)
+                : webviewManager.activeWebview;
+            if (webviewInfo) {
+                editorManager.openPreview(webviewInfo.mermaidSource, webviewInfo.title);
+            }
+        })
+    );
 
     // Register commands
     context.subscriptions.push(

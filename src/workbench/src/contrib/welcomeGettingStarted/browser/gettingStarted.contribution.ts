@@ -23,7 +23,6 @@ import { ServicesAccessor } from '@vswork/platform/instantiation/common/instanti
 import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
-import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 
 import { EditorPaneDescriptor, IEditorPaneRegistry } from '../../../browser/editor.js';
 import {
@@ -37,10 +36,6 @@ import { IEditorService, SIDE_GROUP } from '../../../services/editor/common/edit
 import { IExtensionManagementServerService } from '../../../services/extensionManagement/common/extensionManagement.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
-import {
-    logLevelUpWalkthroughTrigger,
-    openLevelUpInsteadOfWalkthrough
-} from '../../chat/browser/levelUp/levelUpWalkthrough.js';
 import { GettingStartedInputSerializer, GettingStartedPage, inWelcomeContext } from './gettingStarted.js';
 import { GettingStartedAccessibleView } from './gettingStartedAccessibleView.js';
 import { GettingStartedEditorOptions, GettingStartedInput } from './gettingStartedInput.js';
@@ -82,10 +77,6 @@ registerAction2(
 
             if (walkthroughID) {
                 const selectedCategory = typeof walkthroughID === 'string' ? walkthroughID : walkthroughID.category;
-
-                if (openLevelUpInsteadOfWalkthrough(accessor, selectedCategory)) {
-                    return;
-                }
 
                 // A walkthrough that is its own editor opens it instead
                 const walkthrough = walkthroughsService
@@ -272,7 +263,6 @@ registerAction2(
             const quickInputService = accessor.get(IQuickInputService);
             const gettingStartedService = accessor.get(IWalkthroughsService);
             const extensionService = accessor.get(IExtensionService);
-            logLevelUpWalkthroughTrigger(accessor.get(ITelemetryService));
 
             const disposables = new DisposableStore();
             const quickPick = disposables.add(quickInputService.createQuickPick());

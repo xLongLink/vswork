@@ -13,7 +13,7 @@ import { MenuContentAction } from '@vswork/core/browser/ui/menu/menu.js';
 import { SplitView } from '@vswork/core/browser/ui/splitview/splitview.js';
 import { asPromise } from '@vswork/core/common/async.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
-import { Emitter, Event } from '@vswork/core/common/event.js';
+import { Event } from '@vswork/core/common/event.js';
 import { DisposableStore, isDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import { isLinux } from '@vswork/core/common/platform.js';
@@ -28,7 +28,6 @@ import { spy } from 'sinon';
 
 import { ResourceLabels } from '../../../../src/browser/labels.js';
 import {
-    ITerminalChatService,
     ITerminalConfigurationService,
     ITerminalEditingService,
     ITerminalGroup,
@@ -130,8 +129,6 @@ suite('TerminalTabbedView', () => {
 
     function createTabbedView(stubServices?: (instantiationService: TestInstantiationService) => void) {
         const instantiationService = workbenchInstantiationService(undefined, store);
-        const registeredTerminal = store.add(new Emitter<ITerminalInstance>());
-        const hiddenTerminals: ITerminalInstance[] = [];
         instantiationService.stub(
             ITerminalService,
             new (class extends mock<ITerminalService>() {
@@ -144,15 +141,6 @@ suite('TerminalTabbedView', () => {
                 override setContainers(): void {}
                 override getPrimaryBackend() {
                     return undefined;
-                }
-            })()
-        );
-        instantiationService.stub(
-            ITerminalChatService,
-            new (class extends mock<ITerminalChatService>() {
-                override readonly onDidRegisterTerminalInstanceWithToolSession = registeredTerminal.event;
-                override getToolSessionTerminalInstances() {
-                    return hiddenTerminals;
                 }
             })()
         );
@@ -223,7 +211,7 @@ suite('TerminalTabbedView', () => {
         const list: unknown = Reflect.get(view, '_tabList');
         assert.ok(list instanceof TerminalTabList);
         view.layout(500, 200);
-        return { view, container, groupService, list, hiddenTerminals, registeredTerminal };
+        return { view, container, groupService, list };
     }
 
     (isLinux ? test : test.skip)(
@@ -253,9 +241,8 @@ suite('TerminalTabbedView', () => {
         }
     );
 
-    test('keeps the tab list viewport sized when hidden chat terminals change and the pane expands', async () => {
-        const { view, container, groupService, list, hiddenTerminals, registeredTerminal } = createTabbedView();
-        const terminal = createInstance(1, 'zsh');
+    test('keeps the tab list viewport sized when the pane expands', async () => {
+        const { view, container, groupService, list } = createTabbedView();
 
         const tabs = container.querySelector<HTMLElement>('.tabs-container');
         const listElement = container.querySelector<HTMLElement>('.tabs-list');
@@ -268,21 +255,7 @@ suite('TerminalTabbedView', () => {
             viewport: list.renderHeight,
             height: listElement.clientHeight
         });
-        const withoutChat = measure();
-        hiddenTerminals.push(terminal);
-        registeredTerminal.fire(terminal);
-        const withChat = measure();
-        hiddenTerminals.length = 0;
-        registeredTerminal.fire(terminal);
-        const restored = measure();
-        assert.deepStrictEqual(
-            [withoutChat, withChat, restored],
-            [
-                { gap: 4, viewport: 196, height: 196 },
-                { gap: 4, viewport: 174, height: 174 },
-                { gap: 4, viewport: 196, height: 196 }
-            ]
-        );
+        assert.deepStrictEqual(measure(), { gap: 4, viewport: 196, height: 196 });
         list.reveal(19);
         const lastRow = listElement.querySelector<HTMLElement>('.monaco-list-row[data-index="19"]');
         assert.ok(

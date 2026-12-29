@@ -23,7 +23,6 @@ import { MarkerService } from '@vswork/platform/markers/common/markerService.js'
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
 
-import { getDefaultModelPolicyDescription } from '../../../../src/contrib/chat/common/modelSelection.js';
 import { UserSettingsRenderer } from '../../../../src/contrib/preferences/browser/preferencesRenderers.js';
 import { SettingsEditorModel } from '../../../../src/services/preferences/common/preferencesModels.js';
 import { workbenchInstantiationService } from '../../../browser/workbenchTestServices.js';
@@ -42,7 +41,7 @@ suite('Settings JSON policy descriptions', () => {
                         type: 'string',
                         default: '',
                         policyValueDescription: customDescription
-                            ? (policyValue) => getDefaultModelPolicyDescription(policyValue)
+                            ? (policyValue) => `Managed value: ${String(policyValue)}`
                             : undefined,
                         policy: {
                             name: 'TestPolicyDescription',
@@ -102,7 +101,7 @@ suite('Settings JSON policy descriptions', () => {
                     managed: [
                         {
                             message: customDescription
-                                ? getDefaultModelPolicyDescription('opus')
+                                ? 'Managed value: opus'
                                 : 'This setting cannot be applied because it is configured in the system policy.',
                             severity: MarkerSeverity.Hint,
                             tags: [MarkerTag.Unnecessary]

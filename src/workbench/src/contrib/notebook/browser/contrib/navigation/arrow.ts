@@ -7,7 +7,6 @@ import { timeout } from '@vswork/core/common/async.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
-import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtensions.js';
 import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
 import { CONTEXT_ACCESSIBILITY_MODE_ENABLED } from '@vswork/platform/accessibility/common/accessibility.js';
@@ -22,7 +21,6 @@ import { ServicesAccessor } from '@vswork/platform/instantiation/common/instanti
 import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 
-import { InlineChatController } from '../../../../inlineChat/browser/inlineChatController.js';
 import {
     CellKind,
     NOTEBOOK_EDITOR_CURSOR_BOUNDARY,
@@ -41,7 +39,6 @@ import {
     NOTEBOOK_OUTPUT_INPUT_FOCUSED
 } from '../../../common/notebookContextKeys.js';
 import {
-    findTargetCellEditor,
     INotebookActionContext,
     INotebookCellActionContext,
     NOTEBOOK_EDITOR_WIDGET_ACTION_WEIGHT,
@@ -165,26 +162,12 @@ registerAction2(
                 return;
             }
 
-            const focusEditorLine = activeCell.textBuffer.getLineCount();
-            const targetCell = context.cell ?? context.selectedCells?.[0];
-            const foundEditor: ICodeEditor | undefined = targetCell
-                ? findTargetCellEditor(context, targetCell)
-                : undefined;
-
-            if (
-                foundEditor &&
-                foundEditor.hasTextFocus() &&
-                InlineChatController.get(foundEditor)?.getWidgetPosition()?.lineNumber === focusEditorLine
-            ) {
-                InlineChatController.get(foundEditor)?.focus();
-            } else {
-                const newCell = editor.cellAt(idx + 1);
-                const newFocusMode =
-                    newCell.cellKind === CellKind.Markup && newCell.getEditState() === CellEditState.Preview
-                        ? 'container'
-                        : 'editor';
-                await editor.focusNotebookCell(newCell, newFocusMode, { focusEditorLine: 1 });
-            }
+            const newCell = editor.cellAt(idx + 1);
+            const newFocusMode =
+                newCell.cellKind === CellKind.Markup && newCell.getEditState() === CellEditState.Preview
+                    ? 'container'
+                    : 'editor';
+            await editor.focusNotebookCell(newCell, newFocusMode, { focusEditorLine: 1 });
         }
     }
 );
@@ -262,15 +245,6 @@ registerAction2(
                     : 'editor';
             const focusEditorLine = newCell.textBuffer.getLineCount();
             await editor.focusNotebookCell(newCell, newFocusMode, { focusEditorLine: focusEditorLine });
-
-            const foundEditor: ICodeEditor | undefined = findTargetCellEditor(context, newCell);
-
-            if (
-                foundEditor &&
-                InlineChatController.get(foundEditor)?.getWidgetPosition()?.lineNumber === focusEditorLine
-            ) {
-                InlineChatController.get(foundEditor)?.focus();
-            }
         }
     }
 );

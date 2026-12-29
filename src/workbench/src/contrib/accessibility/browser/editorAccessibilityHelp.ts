@@ -23,11 +23,6 @@ import { IContextKeyService } from '@vswork/platform/contextkey/common/contextke
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 
-import {
-    ctxHasEditorModification,
-    ctxHasRequestInProgress
-} from '../../chat/browser/chatEditing/chatEditingEditorContextKeys.js';
-import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { CommentAccessibilityHelpNLS } from '../../comments/browser/commentsAccessibility.js';
 import { CommentContextKeys } from '../../comments/common/commentContextKeys.js';
 import { NEW_UNTITLED_FILE_COMMAND_ID } from '../../files/browser/fileConstants.js';
@@ -119,20 +114,10 @@ class EditorAccessibilityHelpProvider extends Disposable implements IAccessibleV
             )
         );
 
-        const chatEditInfo = getChatEditInfo(this._keybindingService, this._contextKeyService, this._editor);
-        if (chatEditInfo) {
-            content.push(chatEditInfo);
-        }
-
         content.push(AccessibilityHelpNLS.listSignalSounds);
         content.push(AccessibilityHelpNLS.listAlerts);
         content.push(AccessibilityHelpNLS.announceCursorPosition);
         content.push(AccessibilityHelpNLS.focusNotifications);
-
-        const chatCommandInfo = getChatCommandInfo(this._keybindingService, this._contextKeyService);
-        if (chatCommandInfo) {
-            content.push(chatCommandInfo);
-        }
 
         const commentCommandInfo = getCommentCommandInfo(
             this._keybindingService,
@@ -210,36 +195,8 @@ export function getCommentCommandInfo(
     return undefined;
 }
 
-export function getChatCommandInfo(
-    keybindingService: IKeybindingService,
-    contextKeyService: IContextKeyService
-): string | undefined {
-    if (ChatContextKeys.enabled.getValue(contextKeyService)) {
-        return [AccessibilityHelpNLS.quickChat, AccessibilityHelpNLS.startInlineChat].join('\n');
-    }
-    return undefined;
-}
-
-export function getChatEditInfo(
-    keybindingService: IKeybindingService,
-    contextKeyService: IContextKeyService,
-    editor: ICodeEditor
-): string | undefined {
-    const editorContext = contextKeyService.getContext(editor.getDomNode());
-    if (editorContext.getValue<boolean>(ctxHasEditorModification.key)) {
-        return AccessibilityHelpNLS.chatEditorModification + '\n' + AccessibilityHelpNLS.chatEditActions;
-    } else if (editorContext.getValue<boolean>(ctxHasRequestInProgress.key)) {
-        return AccessibilityHelpNLS.chatEditorRequestInProgress;
-    }
-    return undefined;
-}
-
 export function getDictationInfo(contextKeyService: IContextKeyService): string | undefined {
-    if (
-        HasSpeechProvider.getValue(contextKeyService) ||
-        (ChatContextKeys.enabled.getValue(contextKeyService) &&
-            ChatContextKeys.speechToTextConfigured.getValue(contextKeyService))
-    ) {
+    if (HasSpeechProvider.getValue(contextKeyService)) {
         return AccessibilityHelpNLS.editorDictation;
     }
     return undefined;

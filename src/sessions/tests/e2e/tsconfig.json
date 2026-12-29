@@ -1,8 +1,0 @@
-{
-  "extends": "../../../../build/tsconfig.json",
-  "compilerOptions": {
-    "types": ["node", "bun"],
-    "tsBuildInfoFile": "../../../../.build/sessions-e2e.tsbuildinfo"
-  },
-  "include": ["*.mts"]
-}

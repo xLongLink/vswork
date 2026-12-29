@@ -27,10 +27,6 @@ import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { ActiveEditorContext } from '../../../../common/contextkeys.js';
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../../common/editor.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import {
-    ctxHasEditorModification,
-    ctxHasRequestInProgress
-} from '../../../chat/browser/chatEditing/chatEditingEditorContextKeys.js';
 import { CellEditType, ICellEditOperation, NOTEBOOK_DIFF_EDITOR_ID } from '../../common/notebookCommon.js';
 import { NotebookDiffEditorInput } from '../../common/notebookDiffEditorInput.js';
 import {
@@ -828,9 +824,7 @@ registerAction2(
                     order: 10,
                     when: ContextKeyExpr.and(
                         ActiveEditorContext.isEqualTo(NotebookTextDiffEditor.ID),
-                        ContextKeyExpr.equals('config.notebook.diff.experimental.toggleInline', true),
-                        ctxHasEditorModification.negate(),
-                        ctxHasRequestInProgress.negate()
+                        ContextKeyExpr.equals('config.notebook.diff.experimental.toggleInline', true)
                     )
                 }
             });

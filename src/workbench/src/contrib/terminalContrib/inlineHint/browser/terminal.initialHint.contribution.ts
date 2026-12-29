@@ -3,7 +3,6 @@ import { IContentActionHandler, renderFormattedText } from '@vswork/core/browser
 import { StandardMouseEvent } from '@vswork/core/browser/mouseEvent.js';
 import { status } from '@vswork/core/browser/ui/aria/aria.js';
 import { KeybindingLabel } from '@vswork/core/browser/ui/keybindingLabel/keybindingLabel.js';
-import { WorkbenchActionExecutedClassification, WorkbenchActionExecutedEvent } from '@vswork/core/common/actions.js';
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
@@ -19,7 +18,6 @@ import { IConfigurationService } from '@vswork/platform/configuration/common/con
 import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
-import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import {
     ITerminalCapabilityStore,
     TerminalCapability
@@ -27,8 +25,6 @@ import {
 import type { IDecoration, ITerminalAddon, Terminal as RawXtermTerminal } from '@xterm/xterm';
 
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
-import { ChatAgentLocation } from '../../../chat/common/constants.js';
-import { IChatAgent, IChatAgentService } from '../../../chat/common/participants/chatAgents.js';
 import {
     IDetachedTerminalInstance,
     ITerminalConfigurationService,
@@ -44,7 +40,6 @@ import {
 import { TerminalInstance } from '../../../terminal/browser/terminalInstance.js';
 import { TerminalInitialHintSettingId } from '../common/terminalInitialHintConfiguration.js';
 import './media/terminalInitialHint.css';
-import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { TerminalSuggestCommandId } from '../../suggest/common/terminal.suggest.js';
 import { TerminalSuggestSettingId } from '../../suggest/common/terminalSuggestConfiguration.js';
 
@@ -57,10 +52,7 @@ export class InitialHintAddon extends Disposable implements ITerminalAddon {
     }
     private readonly _disposables = this._register(new MutableDisposable<DisposableStore>());
 
-    constructor(
-        private readonly _capabilities: ITerminalCapabilityStore,
-        private readonly _onDidChangeAgents: Event<IChatAgent | undefined>
-    ) {
+    constructor(private readonly _capabilities: ITerminalCapabilityStore) {
         super();
     }
     activate(_terminal: RawXtermTerminal): void {
@@ -88,13 +80,6 @@ export class InitialHintAddon extends Disposable implements ITerminalAddon {
                 })
             );
         }
-        const agentListener = this._onDidChangeAgents((e) => {
-            if (e?.locations.includes(ChatAgentLocation.Terminal)) {
-                this._onDidRequestCreateHint.fire();
-                agentListener.dispose();
-            }
-        });
-        this._disposables.value?.add(agentListener);
     }
 }
 
@@ -114,7 +99,6 @@ export class TerminalInitialHintContribution extends Disposable implements ITerm
 
     constructor(
         private readonly _ctx: ITerminalContributionContext | IDetachedCompatibleTerminalContributionContext,
-        @IChatAgentService private readonly _chatAgentService: IChatAgentService,
         @IConfigurationService
         private readonly _configurationService: IConfigurationService,
         @IInstantiationService
@@ -145,11 +129,7 @@ export class TerminalInitialHintContribution extends Disposable implements ITerm
         }
         this._xterm = xterm;
         this._addon = this._register(
-            this._instantiationService.createInstance(
-                InitialHintAddon,
-                this._ctx.instance.capabilities,
-                this._chatAgentService.onDidChangeAgents
-            )
+            this._instantiationService.createInstance(InitialHintAddon, this._ctx.instance.capabilities)
         );
         this._xterm.raw.loadAddon(this._addon);
         this._register(this._addon.onDidRequestCreateHint(() => this._createHint()));
@@ -274,15 +254,12 @@ class TerminalInitialHintWidget extends Disposable {
 
     constructor(
         private readonly _instance: ITerminalInstance,
-        @IChatEntitlementService
-        private readonly _chatEntitlementService: IChatEntitlementService,
         @ICommandService private readonly _commandService: ICommandService,
         @IConfigurationService
         private readonly _configurationService: IConfigurationService,
         @IContextMenuService
         private readonly _contextMenuService: IContextMenuService,
-        @IKeybindingService private readonly _keybindingService: IKeybindingService,
-        @ITelemetryService private readonly _telemetryService: ITelemetryService
+        @IKeybindingService private readonly _keybindingService: IKeybindingService
     ) {
         super();
         this._toDispose.add(
@@ -351,32 +328,7 @@ class TerminalInitialHintWidget extends Disposable {
         const hintElement = $('div.terminal-initial-hint');
         hintElement.style.display = 'block';
 
-        const aiFeaturesHidden = this._chatEntitlementService.sentiment.hidden;
-
-        // Copilot CLI hint (only shown when AI features are enabled)
-        if (!aiFeaturesHidden) {
-            const handleCopilotCliClick = () => {
-                this._telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>(
-                    'workbenchActionExecuted',
-                    { id: 'terminalCopilotCli.hintAction', from: 'hint' }
-                );
-                this._instance.sendText('copilot', false)?.catch(onUnexpectedError);
-            };
-            const copilotCliHint = localize(
-                { key: 'copilotCliHint', comment: ['Preserve double-square brackets and their order'] },
-                'Type [[copilot]] to use Copilot CLI.'
-            );
-            const copilotCliHintHandler: IContentActionHandler = {
-                callback: () => handleCopilotCliClick(),
-                disposables: this._toDispose
-            };
-            hintElement.appendChild(renderFormattedText(copilotCliHint, { actionHandler: copilotCliHintHandler }));
-            ariaLabelParts.push(localize('copilotCliHintAriaLabel', 'Type copilot to use Copilot CLI.'));
-        }
-
-        // Suggest hint - only shown when AI features are hidden (otherwise the Copilot CLI hint takes precedence)
-        const suggestEnabled =
-            aiFeaturesHidden && this._configurationService.getValue<boolean>(TerminalSuggestSettingId.Enabled);
+        const suggestEnabled = this._configurationService.getValue<boolean>(TerminalSuggestSettingId.Enabled);
         const suggestKeybinding = suggestEnabled
             ? this._keybindingService.lookupKeybinding(TerminalSuggestCommandId.TriggerSuggest)
             : undefined;

@@ -10,7 +10,6 @@ import { URI } from '@vswork/core/common/uri.js';
 import { ExtensionIdentifierMap } from '@vswork/platform/extensions/common/extensions.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
-import * as vscode from 'vscode';
 
 import { nullExtensionDescription } from '../../services/extensions/common/extensions.js';
 import { IExtensionApiFactory, IExtensionRegistries } from './extHost.api.impl.js';
@@ -173,8 +172,8 @@ class NodeModuleAliasingModuleFactory implements IAlternativeModuleProvider {
 class VSCodeNodeModuleFactory implements INodeModuleFactory {
     public readonly nodeModuleName = 'vscode';
 
-    private readonly _extApiImpl = new ExtensionIdentifierMap<typeof vscode>();
-    private _defaultApiImpl?: typeof vscode;
+    private readonly _extApiImpl = new ExtensionIdentifierMap<ReturnType<IExtensionApiFactory>>();
+    private _defaultApiImpl?: ReturnType<IExtensionApiFactory>;
 
     constructor(
         private readonly _apiFactory: IExtensionApiFactory,
@@ -184,7 +183,7 @@ class VSCodeNodeModuleFactory implements INodeModuleFactory {
         private readonly _logService: ILogService
     ) {}
 
-    public load(_request: string, parent: URI): typeof vscode {
+    public load(_request: string, parent: URI): ReturnType<IExtensionApiFactory> {
         // get extension id from filename and api for extension
         const ext = this._extensionPaths.findSubstr(parent);
         if (ext) {

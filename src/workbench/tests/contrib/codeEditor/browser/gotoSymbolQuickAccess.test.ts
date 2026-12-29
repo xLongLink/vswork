@@ -25,7 +25,6 @@ import { TestConfigurationService } from '@vswork/platform/tests/configuration/c
 
 import { IVisibleEditorPane } from '../../../../src/common/editor.js';
 import { EditorInput } from '../../../../src/common/editor/editorInput.js';
-import { IChatWidgetService } from '../../../../src/contrib/chat/browser/chat.js';
 import { GotoSymbolQuickAccessProvider } from '../../../../src/contrib/codeEditor/browser/quickaccess/gotoSymbolQuickAccess.js';
 import { IEditorGroupsService } from '../../../../src/services/editor/common/editorGroupsService.js';
 import { IEditorService, PreferredGroup, SIDE_GROUP } from '../../../../src/services/editor/common/editorService.js';
@@ -91,7 +90,6 @@ suite('GotoSymbolQuickAccessProvider', () => {
             new (class extends mock<ILanguageFeaturesService>() {})(),
             outlineService,
             new (class extends mock<IOutlineModelService>() {})(),
-            new (class extends mock<IChatWidgetService>() {})(),
             editorGroupService
         );
 

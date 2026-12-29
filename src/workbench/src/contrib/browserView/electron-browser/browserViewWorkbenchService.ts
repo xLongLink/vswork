@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getWindow, getWindowById } from '@vswork/core/browser/dom.js';
+import { getWindowById } from '@vswork/core/browser/dom.js';
 import { DEFAULT_FONT_FAMILY } from '@vswork/core/browser/fonts.js';
 import { mainWindow } from '@vswork/core/browser/window.js';
 import { DeferredPromise, raceCancellationError, raceTimeout } from '@vswork/core/common/async.js';
@@ -19,7 +19,7 @@ import {
     toDisposable
 } from '@vswork/core/common/lifecycle.js';
 import { Schemas } from '@vswork/core/common/network.js';
-import { extUri, isEqual } from '@vswork/core/common/resources.js';
+import { extUri } from '@vswork/core/common/resources.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { generateUuid } from '@vswork/core/common/uuid.js';
 import { localize } from '@vswork/core/nls.js';
@@ -51,7 +51,6 @@ import {
 } from '@vswork/platform/browserView/common/browserView.js';
 import { matchesBrowserViewSandboxSession } from '@vswork/platform/browserView/common/browserViewGroup.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import { ContextKeyExpr, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { getCopilotRootPaths } from '@vswork/platform/environment/common/copilotHome.js';
 import { FileSystemProviderCapabilities, IFileService } from '@vswork/platform/files/common/files.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
@@ -82,7 +81,6 @@ import {
     IWorkspaceTrustManagementService
 } from '@vswork/platform/workspace/common/workspaceTrust.js';
 
-import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
 import { findGroup, handOffFromSelfTitledEditor } from '../../../services/editor/common/editorGroupFinder.js';
 import {
     getWindowMainPart,
@@ -103,11 +101,6 @@ import {
 import { ICopilotHomeService } from '../../../services/environment/common/copilotHomeService.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
 import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
-import { IChatWidgetService } from '../../chat/browser/chat.js';
-import { ChatEditorInput } from '../../chat/browser/widgetHosts/editor/chatEditorInput.js';
-import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
-import { localChatSessionType } from '../../chat/common/chatSessionsService.js';
-import { ChatConfiguration } from '../../chat/common/constants.js';
 import { BrowserEditorInput, IBrowserEditorInputData } from '../common/browserEditorInput.js';
 import {
     BrowserRemoteProxyEnabledSettingId,
@@ -201,33 +194,13 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
      * itself is not tracked in memory: it is rediscovered dynamically via
      * {@link _findDedicatedGroup} so that it survives window reloads.
      */
+    readonly isSharingAvailable = false;
+    readonly onDidChangeSharingAvailable = Event.None;
+
     private _dedicatedWindowGroupPromise: Promise<IEditorGroup> | undefined;
 
     private readonly _onDidChangeBrowserViews = this._register(new Emitter<void>());
     readonly onDidChangeBrowserViews: Event<void> = this._onDidChangeBrowserViews.event;
-
-    private static readonly _sharingAvailableContext = ContextKeyExpr.and(
-        ChatContextKeys.enabled,
-        ContextKeyExpr.has(`config.${ChatConfiguration.AgentEnabled}`),
-        ContextKeyExpr.has(`config.workbench.browser.enableChatTools`),
-        // If we're in Sessions Window, we require some additional conditions.
-        ContextKeyExpr.or(
-            IsSessionsWindowContext.negate(),
-            ContextKeyExpr.or(
-                ContextKeyExpr.equals('sessionType', localChatSessionType),
-                ContextKeyExpr.equals('sessions.isAgentHostSession', true)
-            )
-        )
-    )!;
-
-    private _isSharingAvailable: boolean = false;
-
-    private readonly _onDidChangeSharingAvailable = this._register(new Emitter<boolean>());
-    readonly onDidChangeSharingAvailable: Event<boolean> = this._onDidChangeSharingAvailable.event;
-
-    get isSharingAvailable(): boolean {
-        return this._isSharingAvailable;
-    }
 
     constructor(
         @IMainProcessService mainProcessService: IMainProcessService,
@@ -246,13 +219,11 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
         @IWorkspaceTrustEnablementService
         private readonly workspaceTrustEnablementService: IWorkspaceTrustEnablementService,
         @ILogService private readonly logService: ILogService,
-        @IContextKeyService private readonly contextKeyService: IContextKeyService,
         @INativeWorkbenchEnvironmentService
         private readonly environmentService: INativeWorkbenchEnvironmentService,
         @ICopilotHomeService
         private readonly copilotHomeService: ICopilotHomeService,
         @IThemeService private readonly themeService: IThemeService,
-        @IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
         @IAccessibilityService
         private readonly accessibilityService: IAccessibilityService,
         @INotificationService
@@ -277,7 +248,6 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
         // Send the full per-window configuration as a single unit, and resend it
         // whenever any of its inputs change.
         void this._updateWindowConfiguration();
-        const chatEnabledKeys = new Set(ChatContextKeys.enabled.keys());
         this._register(this.keybindingService.onDidUpdateKeybindings(() => void this._updateWindowConfiguration()));
         this._register(this.themeService.onDidColorThemeChange(() => void this._updateWindowConfiguration()));
         this._register(
@@ -298,13 +268,6 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
                 this.fileService.onDidChangeFileSystemProviderCapabilities
             )((e) => {
                 if (e.scheme === Schemas.vscodeRemote) {
-                    void this._updateWindowConfiguration();
-                }
-            })
-        );
-        this._register(
-            this.contextKeyService.onDidChangeContext((e) => {
-                if (e.affectsSome(chatEnabledKeys)) {
                     void this._updateWindowConfiguration();
                 }
             })
@@ -333,25 +296,6 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
                     e.affectsConfiguration(BrowserRemoteProxyEnabledSettingId)
                 ) {
                     void this._updateWindowConfiguration();
-                }
-            })
-        );
-
-        // Track sharing availability from context keys
-        this._isSharingAvailable = this.contextKeyService.contextMatchesRules(
-            BrowserViewWorkbenchService._sharingAvailableContext
-        );
-        const sharingKeys = new Set(BrowserViewWorkbenchService._sharingAvailableContext.keys());
-        this._register(
-            this.contextKeyService.onDidChangeContext((e) => {
-                if (e.affectsSome(sharingKeys)) {
-                    const was = this._isSharingAvailable;
-                    this._isSharingAvailable = this.contextKeyService.contextMatchesRules(
-                        BrowserViewWorkbenchService._sharingAvailableContext
-                    );
-                    if (was !== this._isSharingAvailable) {
-                        this._onDidChangeSharingAvailable.fire(this._isSharingAvailable);
-                    }
                 }
             })
         );
@@ -1163,14 +1107,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
         } else {
             // Keep the browser docked in the main editor area even when editors
             // are forced modal via `workbench.editor.useModal: 'all'`.
-            const widget =
-                owner.type === 'agent'
-                    ? this.chatWidgetService.getWidgetBySessionResource(URI.parse(owner.sessionId))
-                    : undefined;
-            targetGroup = await this.getPreferredGroup(
-                undefined,
-                widget ? getWindow(widget.domNode).vscodeWindowId : undefined
-            );
+            targetGroup = await this.getPreferredGroup();
         }
 
         const editorOptions = {
@@ -1180,25 +1117,11 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
             auxiliary: options.auxiliaryWindow ? { bounds: options.auxiliaryWindow, compact: true } : undefined
         };
 
-        // If the browser is opened by a chat session,
-        // only open in the foreground if the session's widget is currently visible
-        // and not the active editor in the target group.
         const [group] = await this.instantiationService.invokeFunction(
             findGroup,
             { editor: view, options: editorOptions },
             targetGroup
         );
-        if (owner.type === 'agent') {
-            const sessionResource = URI.parse(owner.sessionId);
-            const widget = this.chatWidgetService.getWidgetBySessionResource(sessionResource);
-            const isWidgetVisible = !!widget && widget.domNode.offsetParent !== null;
-            const activeIsSameSession =
-                group.activeEditor instanceof ChatEditorInput &&
-                isEqual(group.activeEditor.sessionResource, sessionResource);
-            if (!isWidgetVisible || activeIsSameSession) {
-                editorOptions.inactive = true;
-            }
-        }
 
         // The active session may have changed while resolving the target group.
         if (!this._shouldOpenEditor(view, owner, options)) {
@@ -1242,7 +1165,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
         return this._browserViewService.updateWindowConfiguration(this._mainWindowId, {
             theme: this._getTheme(),
             keybindings: this._getKeybindings(),
-            aiFeaturesDisabled: !this.contextKeyService.contextMatchesRules(ChatContextKeys.enabled),
+            aiFeaturesDisabled: true,
             userAgent: this._getUserAgent(),
             maxHistoryEntries: this.configurationService.getValue<number>(BrowserMaxHistoryEntriesSettingId),
             remoteNetworks: this._getRemoteNetworks(trustedRoots, trustAllFiles),

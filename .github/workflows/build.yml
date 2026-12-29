@@ -109,9 +109,6 @@ jobs:
   workbench:
     uses: ./.github/workflows/workbench.yml
 
-  sessions:
-    uses: ./.github/workflows/sessions.yml
-
   desktop:
     uses: ./.github/workflows/desktop.yml
 
@@ -129,7 +126,7 @@ jobs:
 
   checks:
     name: VSWork PR tests
-    needs: [validate, quality, electron, distributions, core, platform, agents, artcraft, editor, workbench, sessions, desktop, server, web, extensions, cli]
+    needs: [validate, quality, electron, distributions, core, platform, agents, artcraft, editor, workbench, desktop, server, web, extensions, cli]
     if: always()
     runs-on: ubuntu-24.04
     steps:

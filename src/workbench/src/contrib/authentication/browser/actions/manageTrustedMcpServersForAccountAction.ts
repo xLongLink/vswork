@@ -27,7 +27,6 @@ import {
     IAccountQuery,
     IAuthenticationQueryService
 } from '../../../../services/authentication/common/authenticationQuery.js';
-import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import { IMcpService } from '../../../mcp/common/mcpTypes.js';
 
 export class ManageTrustedMcpServersForAccountAction extends Action2 {
@@ -37,10 +36,7 @@ export class ManageTrustedMcpServersForAccountAction extends Action2 {
             title: localize2('manageTrustedMcpServersForAccount', 'Manage Trusted MCP Servers For Account'),
             category: localize2('accounts', 'Accounts'),
             f1: true,
-            precondition: ContextKeyExpr.and(
-                ChatContextKeys.Setup.hidden.negate(),
-                ChatContextKeys.Setup.disabledInWorkspace.negate()
-            )
+            precondition: ContextKeyExpr.and()
         });
     }
 

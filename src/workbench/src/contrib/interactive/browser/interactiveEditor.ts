@@ -87,7 +87,6 @@ import { ContentHoverController } from '@vswork/editor/contrib/hover/browser/con
 import { GlyphHoverController } from '@vswork/editor/contrib/hover/browser/glyphHoverController.js';
 import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 
-import { INLINE_CHAT_ID } from '../../inlineChat/common/inlineChat.js';
 import { ReplEditorControl } from '../../replNotebook/browser/replEditor.js';
 import { ReplInputHintContentWidget } from './replInputHintContentWidget.js';
 
@@ -467,8 +466,7 @@ export class InteractiveEditor extends EditorPane implements IEditorPaneWithScro
                         TabCompletionController.ID,
                         ContentHoverController.ID,
                         GlyphHoverController.ID,
-                        MarkerController.ID,
-                        INLINE_CHAT_ID
+                        MarkerController.ID
                     ])
                 }
             }

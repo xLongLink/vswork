@@ -175,8 +175,7 @@ class MermaidPreview extends Disposable {
                 this.diagramId,
                 this._webviewPanel.webview,
                 this._mermaidSource,
-                undefined,
-                'editor'
+                undefined
             )
         );
 
