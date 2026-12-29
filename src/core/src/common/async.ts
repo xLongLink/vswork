@@ -1563,7 +1563,15 @@ export let _runWhenIdle = (
             callback,
             typeof timeout === 'number' ? { timeout } : undefined
         );
-        return toDisposable(() => cancelIdleCallback.call(targetWindow, handle));
+        let disposed = false;
+        return {
+            dispose() {
+                if (!disposed) {
+                    disposed = true;
+                    cancelIdleCallback.call(targetWindow, handle);
+                }
+            }
+        };
     }
 
     let disposed = false;
@@ -1574,9 +1582,11 @@ export let _runWhenIdle = (
         const end = Date.now() + 15; // one frame at 64fps
         callback(Object.freeze({ didTimeout: true, timeRemaining: () => Math.max(0, end - Date.now()) }));
     });
-    return toDisposable(() => {
-        disposed = true;
-    });
+    return {
+        dispose() {
+            disposed = true;
+        }
+    };
 };
 
 export function installFakeRunWhenIdle(fakeImpl: typeof _runWhenIdle): IDisposable {
