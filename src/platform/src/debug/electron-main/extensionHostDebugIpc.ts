@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { BrowserWindow } from "electron";
+import { isStringArray } from "@vswork/core/common/types.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   DisposableStore,
@@ -26,10 +27,19 @@ export class ElectronExtensionHostDebugBroadcastChannel<
     super();
   }
 
-  override call(ctx: TContext, command: string, arg?: any): Promise<any> {
+  override call<T>(ctx: TContext, command: string, arg?: unknown[]): Promise<T>;
+  override call(
+    ctx: TContext,
+    command: string,
+    arg: unknown[] = [],
+  ): Promise<unknown> {
     if (command === "openExtensionDevelopmentHostWindow") {
+      if (!isStringArray(arg[0]) || typeof arg[1] !== "boolean")
+        throw new Error("Invalid development host arguments");
       return this.openExtensionDevelopmentHostWindow(arg[0], arg[1]);
     } else if (command === "attachToCurrentWindowRenderer") {
+      if (typeof arg[0] !== "number")
+        throw new Error("Invalid renderer window ID");
       return this.attachToCurrentWindowRenderer(arg[0]);
     } else {
       return super.call(ctx, command, arg);
@@ -137,18 +147,36 @@ export class ElectronExtensionHostDebugBroadcastChannel<
 
         store.add(
           listener.onData((rawData) => {
-            let data: {
-              id: number;
-              sessionId?: string;
-              method: string;
-              params: Record<string, unknown>;
-            };
+            let message: unknown;
             try {
-              data = JSON.parse(rawData.toString());
+              message = JSON.parse(rawData.toString());
             } catch (e) {
               console.error("error reading cdp line", e);
               return;
             }
+
+            if (
+              !message ||
+              typeof message !== "object" ||
+              !("id" in message) ||
+              typeof message.id !== "number" ||
+              !("method" in message) ||
+              typeof message.method !== "string"
+            )
+              return;
+            const sessionId =
+              "sessionId" in message ? message.sessionId : undefined;
+            const params = "params" in message ? message.params : undefined;
+            if (sessionId !== undefined && typeof sessionId !== "string")
+              return;
+            if (params !== undefined && (!params || typeof params !== "object"))
+              return;
+            const data = {
+              id: message.id,
+              method: message.method,
+              sessionId,
+              params,
+            };
 
             if (debugRenderer) {
               // Emulate Target.* methods that js-debug expects but Electron's debugger doesn't support

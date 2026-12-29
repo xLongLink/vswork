@@ -93,9 +93,18 @@ suite("RendererDebugBridge", () => {
         host: `127.0.0.1:${bridge.port}`,
         origin: "https://attacker.example",
       });
-      const placeholder = new URL(
-        JSON.parse(list.body)[0].webSocketDebuggerUrl as string,
-      );
+      function debuggerUrl(value: unknown): URL {
+        assert.ok(
+          value && typeof value === "object" && "webSocketDebuggerUrl" in value,
+        );
+        assert.ok(typeof value.webSocketDebuggerUrl === "string");
+        return new URL(value.webSocketDebuggerUrl);
+      }
+      const targets: unknown = JSON.parse(list.body);
+      assert.ok(Array.isArray(targets));
+      const target: unknown = targets[0];
+      assert.ok(target && typeof target === "object" && "id" in target);
+      const placeholder = debuggerUrl(target);
       const upgradeOk = await upgrade(bridge.port, `/${ident}`, {
         host: "localhost",
       });
@@ -121,12 +130,11 @@ suite("RendererDebugBridge", () => {
         {
           listStatus: list.status,
           listContainsIdent: list.body.includes(ident),
-          listId: JSON.parse(list.body)[0].id,
+          listId: target.id,
           listPath: placeholder.pathname,
           versionStatus: version.status,
           versionContainsIdent: version.body.includes(ident),
-          versionPath: new URL(JSON.parse(version.body).webSocketDebuggerUrl)
-            .pathname,
+          versionPath: debuggerUrl(JSON.parse(version.body)).pathname,
           reboundStatus: rebound.status,
           reboundContainsIdent: rebound.body.includes(ident),
           originStatus: origin.status,
@@ -188,7 +196,7 @@ async function httpGet(
       },
       (response) => {
         const chunks: Buffer[] = [];
-        response.on("data", (chunk) => chunks.push(chunk));
+        response.on("data", (chunk: Buffer) => chunks.push(chunk));
         response.on("end", () =>
           resolve({
             status: response.statusCode ?? 0,

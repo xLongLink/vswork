@@ -35,33 +35,37 @@ export class ExtensionHostDebugBroadcastChannel<TContext>
     new Emitter<IAttachSessionEvent>(),
   );
 
-  call(ctx: TContext, command: string, arg?: any): Promise<any> {
+  call<T>(ctx: TContext, command: string, arg?: unknown[]): Promise<T>;
+  call(ctx: TContext, command: string, arg: unknown[] = []): Promise<unknown> {
+    const [sessionId, port, subId] = arg;
+    if (typeof sessionId !== "string")
+      throw new Error("Invalid debug session ID");
     switch (command) {
       case "close":
-        return Promise.resolve(
-          this._onCloseEmitter.fire({ sessionId: arg[0] }),
-        );
+        return Promise.resolve(this._onCloseEmitter.fire({ sessionId }));
       case "reload":
-        return Promise.resolve(
-          this._onReloadEmitter.fire({ sessionId: arg[0] }),
-        );
+        return Promise.resolve(this._onReloadEmitter.fire({ sessionId }));
       case "terminate":
-        return Promise.resolve(
-          this._onTerminateEmitter.fire({ sessionId: arg[0] }),
-        );
+        return Promise.resolve(this._onTerminateEmitter.fire({ sessionId }));
       case "attach":
+        if (
+          typeof port !== "number" ||
+          (subId !== undefined && typeof subId !== "string")
+        )
+          throw new Error("Invalid debug attachment");
         return Promise.resolve(
           this._onAttachEmitter.fire({
-            sessionId: arg[0],
-            port: arg[1],
-            subId: arg[2],
+            sessionId,
+            port,
+            subId,
           }),
         );
     }
     throw new Error("Method not implemented.");
   }
 
-  listen(ctx: TContext, event: string, _arg?: any): Event<any> {
+  listen<T>(ctx: TContext, event: string): Event<T>;
+  listen(ctx: TContext, event: string): Event<unknown> {
     switch (event) {
       case "close":
         return this._onCloseEmitter.event;
