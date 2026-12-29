@@ -220,7 +220,7 @@ export class ExternalUriOpenerService
         if (isCancellationError(e)) {
           return false;
         }
-        this.logService.error(e);
+        this.logService.error(e instanceof Error ? e : String(e));
       }
       return this.openWithOpener(
         requestedOpener,
@@ -301,7 +301,7 @@ export class ExternalUriOpenerService
             if (isCancellationError(e)) {
               return false;
             }
-            this.logService.error(e);
+            this.logService.error(e instanceof Error ? e : String(e));
           }
         }
         return this.openWithOpener(opener, href, ctx, token, targetUri);
@@ -424,7 +424,7 @@ export class ExternalUriOpenerService
             return { opener, priority, targetUri };
           } catch (e) {
             if (!isCancellationError(e)) {
-              this.logService.error(e);
+              this.logService.error(e instanceof Error ? e : String(e));
             }
             return undefined;
           }

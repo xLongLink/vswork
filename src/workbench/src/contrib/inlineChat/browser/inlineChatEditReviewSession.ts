@@ -143,7 +143,7 @@ export class InlineChatEditReviewSession
       void this._processExternalEdits(response);
     } catch (error) {
       this._logService.error(
-        `Failed to prepare inline chat review for ${this._targetUri}`,
+        `Failed to prepare inline chat review for ${this._targetUri.toString()}`,
         error,
       );
       await this._resetReadonlyLocks();
@@ -165,7 +165,7 @@ export class InlineChatEditReviewSession
             await entry.revertToDisk();
           } catch (error) {
             this._logService.error(
-              `Failed to reload inline chat review entry from disk for ${entry.modifiedURI}`,
+              `Failed to reload inline chat review entry from disk for ${entry.modifiedURI.toString()}`,
               error,
             );
           }
@@ -235,7 +235,7 @@ export class InlineChatEditReviewSession
         }
       } catch (error) {
         this._logService.error(
-          `Failed to create inline chat review entry for ${part.uri}`,
+          `Failed to create inline chat review entry for ${part.uri.toString()}`,
           error,
         );
       }
@@ -323,7 +323,7 @@ export class InlineChatEditReviewSession
       }
     } catch (error) {
       this._logService.warn(
-        `Failed to read model content for ${resource}; reading from disk instead.`,
+        `Failed to read model content for ${resource.toString()}; reading from disk instead.`,
         error,
       );
       return (await this._fileService.readFile(resource)).value.toString();
@@ -341,7 +341,7 @@ export class InlineChatEditReviewSession
       ).value.toString();
     } catch (error) {
       this._logService.warn(
-        `Failed to read pre-edit content for ${edit.uri}.`,
+        `Failed to read pre-edit content for ${edit.uri.toString()}.`,
         error,
       );
       return "";
@@ -443,7 +443,7 @@ export class InlineChatEditReviewSession
         await this._filesConfigurationService.updateReadonly(resource, "reset");
       } catch (error) {
         this._logService.error(
-          `Failed to release inline chat read-only lock for ${resource}`,
+          `Failed to release inline chat read-only lock for ${resource.toString()}`,
           error,
         );
       }

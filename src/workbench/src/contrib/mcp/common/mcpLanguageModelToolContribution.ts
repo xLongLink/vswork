@@ -296,8 +296,8 @@ class McpToolImplementation implements IToolImpl {
     // ToDO: need to be revisited as the first tool invocation doesnt have sandbox info and we are optimistically assuming it is not sandboxed. We should ideally have the sandbox info.
     const sandboxEnabled = await McpServer.callOn(
       server,
-      async (_handler, connection) => {
-        return connection.definition.sandboxEnabled;
+      (_handler, connection) => {
+        return Promise.resolve(connection.definition.sandboxEnabled);
       },
     );
     const isSandboxedServer = sandboxEnabled === true;
@@ -350,7 +350,7 @@ class McpToolImplementation implements IToolImpl {
       ),
       toolSpecificData: {
         kind: "input",
-        rawInput: context.parameters,
+        rawInput: context.parameters as unknown,
         mcpAppData:
           mcpUiEnabled && tool.uiResourceUri
             ? {

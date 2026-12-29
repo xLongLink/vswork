@@ -116,8 +116,7 @@ export class DefaultFormatter
     super();
     this._store.add(
       this._extensionService.onDidChangeExtensions(
-        this._updateConfigValues,
-        this,
+        this._updateConfigValues.bind(this),
       ),
     );
     this._store.add(
@@ -127,30 +126,26 @@ export class DefaultFormatter
       ),
     );
     this._store.add(
-      _editorService.onDidActiveEditorChange(this._updateStatus, this),
+      _editorService.onDidActiveEditorChange(this._updateStatus.bind(this)),
     );
     this._store.add(
       _languageFeaturesService.documentFormattingEditProvider.onDidChange(
-        this._updateStatus,
-        this,
+        this._updateStatus.bind(this),
       ),
     );
     this._store.add(
       _languageFeaturesService.documentRangeFormattingEditProvider.onDidChange(
-        this._updateStatus,
-        this,
+        this._updateStatus.bind(this),
       ),
     );
     this._store.add(
       _languageFeaturesService.documentFormattingEditProvider.onDidChange(
-        this._updateConfigValues,
-        this,
+        this._updateConfigValues.bind(this),
       ),
     );
     this._store.add(
       _languageFeaturesService.documentRangeFormattingEditProvider.onDidChange(
-        this._updateConfigValues,
-        this,
+        this._updateConfigValues.bind(this),
       ),
     );
     this._store.add(

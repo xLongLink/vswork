@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   EventType,
@@ -840,7 +841,7 @@ export class AccessibleView extends Disposable {
           case "heading":
           case "paragraph":
           case "code":
-            label = token.text;
+            label = typeof token.text === "string" ? token.text : undefined;
             break;
           case "list": {
             const firstItem = (token as marked.Tokens.List).items[0];
@@ -942,7 +943,9 @@ export class AccessibleView extends Disposable {
     );
     this._accessibleViewVerbosityEnabled.set(this._verbosityEnabled());
     this._accessibleViewGoToSymbolSupported.set(
-      this._goToSymbolsSupported() ? this.getSymbols()?.length! > 0 : false,
+      this._goToSymbolsSupported()
+        ? (this.getSymbols()?.length ?? 0) > 0
+        : false,
     );
   }
 
@@ -1283,21 +1286,23 @@ export class AccessibleView extends Disposable {
     this._editorWidget.layout({ width, height });
   }
 
-  private async _getTextModel(
+  private _getTextModel(
     resource: URI,
     isForSimpleWidget: boolean,
   ): Promise<ITextModel | null> {
-    const existing = this._modelService.getModel(resource);
-    if (existing && !existing.isDisposed()) {
-      return existing;
-    }
-    // Create an empty model - content will be set via setValue() to preserve cursor position
-    return this._modelService.createModel(
-      "",
-      null,
-      resource,
-      isForSimpleWidget,
-    );
+    return asPromise(() => {
+      const existing = this._modelService.getModel(resource);
+      if (existing && !existing.isDisposed()) {
+        return existing;
+      }
+      // Create an empty model - content will be set via setValue() to preserve cursor position
+      return this._modelService.createModel(
+        "",
+        null,
+        resource,
+        isForSimpleWidget,
+      );
+    });
   }
 
   private _goToSymbolsSupported(): boolean {
@@ -1650,7 +1655,7 @@ export class AccessibleViewService
     const keybinding = this._keybindingService
       .lookupKeybinding(AccessibilityCommandId.OpenAccessibleView)
       ?.getAriaLabel();
-    let hint = null;
+    let hint: string | null;
     if (keybinding) {
       hint = localize(
         "acessibleViewHint",

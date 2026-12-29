@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import {
   CallHierarchyProviderRegistry,
@@ -145,30 +146,32 @@ class CallHierarchyController implements IEditorContribution {
     this._dispoables.dispose();
   }
 
-  async startCallHierarchyFromEditor(): Promise<void> {
-    this._sessionDisposables.clear();
+  startCallHierarchyFromEditor(): Promise<void> {
+    return asPromise(() => {
+      this._sessionDisposables.clear();
 
-    if (!this._editor.hasModel()) {
-      return;
-    }
+      if (!this._editor.hasModel()) {
+        return;
+      }
 
-    const document = this._editor.getModel();
-    const position = this._editor.getPosition();
-    if (!CallHierarchyProviderRegistry.has(document)) {
-      return;
-    }
+      const document = this._editor.getModel();
+      const position = this._editor.getPosition();
+      if (!CallHierarchyProviderRegistry.has(document)) {
+        return;
+      }
 
-    const cts = new CancellationTokenSource();
-    const model = CallHierarchyModel.create(document, position, cts.token);
-    const direction = sanitizedDirection(
-      this._storageService.get(
-        CallHierarchyController._StorageDirection,
-        StorageScope.PROFILE,
-        CallHierarchyDirection.CallsTo,
-      ),
-    );
+      const cts = new CancellationTokenSource();
+      const model = CallHierarchyModel.create(document, position, cts.token);
+      const direction = sanitizedDirection(
+        this._storageService.get(
+          CallHierarchyController._StorageDirection,
+          StorageScope.PROFILE,
+          CallHierarchyDirection.CallsTo,
+        ),
+      );
 
-    this._showCallHierarchyWidget(position, direction, model, cts);
+      this._showCallHierarchyWidget(position, direction, model, cts);
+    });
   }
 
   async startCallHierarchyFromCallHierarchy(): Promise<void> {
@@ -209,7 +212,7 @@ class CallHierarchyController implements IEditorContribution {
     Event.any<unknown>(
       this._editor.onDidChangeModel,
       this._editor.onDidChangeModelLanguage,
-    )(this.endCallHierarchy, this, this._sessionDisposables);
+    )(this.endCallHierarchy.bind(this), undefined, this._sessionDisposables);
     this._widget = this._instantiationService.createInstance(
       CallHierarchyTreePeekWidget,
       this._editor,

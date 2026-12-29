@@ -659,7 +659,7 @@ export class BrowserUrlBarWidget extends Disposable {
       id: s.id,
       label: s.label,
       description: s.description,
-      apply: s.apply,
+      apply: (input) => s.apply(input),
     };
     if (s.iconPath) {
       item.iconPath = s.iconPath;

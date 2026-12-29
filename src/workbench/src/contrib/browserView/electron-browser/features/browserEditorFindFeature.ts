@@ -241,10 +241,10 @@ class BrowserFindWidget extends SimpleFindWidget {
     return false;
   }
 
-  protected async _getResultCount(): Promise<
+  protected _getResultCount(): Promise<
     { resultIndex: number; resultCount: number } | undefined
   > {
-    return this._lastFindResult;
+    return Promise.resolve(this._lastFindResult);
   }
 
   protected _onFocusTrackerFocus(): void {

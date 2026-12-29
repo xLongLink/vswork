@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import { safeSetInnerHtml } from "@vswork/core/browser/domSanitize.js";
 import { createStyleSheet } from "@vswork/core/browser/domStylesheets.js";
 import {
@@ -900,8 +901,10 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 
   //#region used by issue reporter
 
-  async closeReporter(): Promise<void> {
-    this.issueReporterWindow?.close();
+  closeReporter(): Promise<void> {
+    return asPromise(() => {
+      this.issueReporterWindow?.close();
+    });
   }
 
   async reloadWithExtensionsDisabled(): Promise<void> {
@@ -909,7 +912,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
       try {
         await this.hostService.reload({ disableExtensions: true });
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(error instanceof Error ? error : String(error));
       }
     }
   }

@@ -38,7 +38,7 @@ suite("ArcTracker", () => {
   function getData(name: string): IEdits {
     const path = join(fixturesSrcDir, name + ".edits.w.json");
     const src = readFileSync(path, "utf8");
-    return JSON.parse(src);
+    return JSON.parse(src) as IEdits;
   }
 
   test("issue-264048", () => {

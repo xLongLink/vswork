@@ -715,7 +715,7 @@ export class IssueReporterOverlay {
             localize("hideToolbarInScreenshots", "Hide Toolbar in Screenshots"),
             undefined,
             true,
-            async () => {
+            () => {
               this._hideToolbarInScreenshots = !this._hideToolbarInScreenshots;
             },
           );
@@ -727,7 +727,7 @@ export class IssueReporterOverlay {
               opt.label,
               undefined,
               true,
-              async () => {
+              () => {
                 this.screenshotDelay = opt.value;
               },
             );
@@ -3764,8 +3764,10 @@ export class IssueReporterOverlay {
         ["CPUs", modelData.systemInfo.cpus],
         [
           "GPU Status",
-          Object.keys(modelData.systemInfo.gpuStatus)
-            .map((key) => `${key}: ${modelData.systemInfo!.gpuStatus[key]}`)
+          Object.entries(
+            modelData.systemInfo.gpuStatus as Record<string, unknown>,
+          )
+            .map(([key, value]) => `${key}: ${String(value)}`)
             .join("<br>"),
         ],
         ["Load (avg)", modelData.systemInfo.load],

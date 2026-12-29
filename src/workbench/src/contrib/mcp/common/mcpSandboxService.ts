@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { untildify } from "@vswork/core/common/labels.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
@@ -494,15 +495,17 @@ export class McpSandboxService
     return { execPath, srtPath, rgPath, sandboxConfigPath, tempDir };
   }
 
-  private async _getExecPath(
+  private _getExecPath(
     os: OperatingSystem,
     appRoot: string,
     remoteAuthority?: string,
   ): Promise<string | undefined> {
-    if (remoteAuthority) {
-      return this._pathJoin(os, appRoot, "node");
-    }
-    return undefined; // Use Electron executable as the default exec path for local development, which will run the sandbox runtime wrapper with Electron in node mode. For remote, we need to specify the node executable to ensure it runs with Node.js.
+    return asPromise(() => {
+      if (remoteAuthority) {
+        return this._pathJoin(os, appRoot, "node");
+      }
+      return undefined; // Use Electron executable as the default exec path for local development, which will run the sandbox runtime wrapper with Electron in node mode. For remote, we need to specify the node executable to ensure it runs with Node.js.
+    });
   }
 
   private async _getSandboxEnvVariables(

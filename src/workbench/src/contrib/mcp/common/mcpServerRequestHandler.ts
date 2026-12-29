@@ -550,7 +550,7 @@ export class McpServerRequestHandler extends Disposable {
   /**
    * Send a response to a ping request
    */
-  private handlePing(_request: MCP.PingRequest): {} {
+  private handlePing(_request: MCP.PingRequest): Record<string, never> {
     return {};
   }
 

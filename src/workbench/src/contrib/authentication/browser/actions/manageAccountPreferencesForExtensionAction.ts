@@ -299,7 +299,7 @@ class ManageAccountPreferenceForExtensionActionImpl {
           );
           account = session.account;
         } catch (e) {
-          this._logService.error(e);
+          this._logService.error(e instanceof Error ? e : String(e));
           continue;
         }
       } else {

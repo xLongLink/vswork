@@ -91,7 +91,7 @@ class LayoutInfo {
     );
     const defaultInfo: LayoutInfo = { ratio: 0.7, height: 17 };
     try {
-      return { ...defaultInfo, ...JSON.parse(value) };
+      return { ...defaultInfo, ...(JSON.parse(value) as Partial<LayoutInfo>) };
     } catch {
       return defaultInfo;
     }
@@ -155,7 +155,7 @@ export class CallHierarchyTreePeekWidget extends peekView.PeekViewWidget {
     this._peekViewService.addExclusiveWidget(editor, this);
     this._applyTheme(themeService.getColorTheme());
     this._disposables.add(
-      themeService.onDidColorThemeChange(this._applyTheme, this),
+      themeService.onDidColorThemeChange(this._applyTheme.bind(this)),
     );
     this._disposables.add(this._previewDisposable);
   }
@@ -329,7 +329,7 @@ export class CallHierarchyTreePeekWidget extends peekView.PeekViewWidget {
 
     // update editor
     this._disposables.add(
-      this._tree.onDidChangeFocus(this._updatePreview, this),
+      this._tree.onDidChangeFocus(this._updatePreview.bind(this)),
     );
 
     this._disposables.add(

@@ -109,7 +109,9 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
           return;
         }
       }
-    } catch {}
+    } catch {
+      /* External terminals may be unavailable. */
+    }
 
     // Open the current file's folder if it's local or its canonical URI is local
     // Opens current file's folder, if no folder is open in editor
@@ -131,7 +133,9 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
           return;
         }
       }
-    } catch {}
+    } catch {
+      /* External terminals may be unavailable. */
+    }
 
     // Fallback to opening without a cwd which will end up using the local home path
     terminalService.openTerminal(config, undefined)?.catch(onUnexpectedError);

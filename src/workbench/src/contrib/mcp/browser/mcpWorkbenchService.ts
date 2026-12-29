@@ -136,7 +136,7 @@ import {
 import { IExtensionsWorkbenchService } from "../../extensions/common/extensions.js";
 import { autorun } from "@vswork/core/common/observable.js";
 import Severity from "@vswork/core/common/severity.js";
-import { ThrottledDelayer } from "@vswork/core/common/async.js";
+import { asPromise, ThrottledDelayer } from "@vswork/core/common/async.js";
 import { McpGalleryServerUrlError } from "@vswork/platform/mcp/common/mcpGalleryService.js";
 
 interface IMcpServerStateProvider<T> {
@@ -601,18 +601,20 @@ class McpWorkbenchServer implements IWorkbenchMcpServer {
     return Promise.reject(new Error("not available"));
   }
 
-  async getManifest(
+  getManifest(
     _token: CancellationToken,
   ): Promise<IGalleryMcpServerConfiguration> {
-    if (this.local?.manifest) {
-      return this.local.manifest;
-    }
+    return asPromise(() => {
+      if (this.local?.manifest) {
+        return this.local.manifest;
+      }
 
-    if (this.gallery) {
-      return this.gallery.configuration;
-    }
+      if (this.gallery) {
+        return this.gallery.configuration;
+      }
 
-    throw new Error("No manifest available");
+      throw new Error("No manifest available");
+    });
   }
 }
 
@@ -720,7 +722,8 @@ export class McpWorkbenchService
     );
     this.whenInitialLocalMcpServersLoaded = this.queryLocal().then(
       () => undefined,
-      (error) => this.logService.error(error),
+      (error) =>
+        this.logService.error(error instanceof Error ? error : String(error)),
     );
     urlService.registerHandler(this);
     this._register(
@@ -906,7 +909,9 @@ export class McpWorkbenchService
     const generation = ++this.registrySyncGeneration;
     void this.registrySyncDelayer
       .trigger(() => this.syncInstalledMcpServers(generation))
-      .catch((error) => this.logService.error(error));
+      .catch((error) =>
+        this.logService.error(error instanceof Error ? error : String(error)),
+      );
   }
 
   private async syncInstalledMcpServers(generation: number): Promise<void> {
@@ -1653,7 +1658,7 @@ export class McpWorkbenchService
         ),
       );
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(e instanceof Error ? e : String(e));
       throw e;
     }
     return true;
@@ -1675,7 +1680,7 @@ export class McpWorkbenchService
       }
       await this.openGallery(gallery);
     } catch (e) {
-      this.logService.error(e);
+      this.logService.error(e instanceof Error ? e : String(e));
       if (e instanceof McpGalleryServerUrlError && this.isMarketplaceEnabled) {
         this.notificationService.warn(
           localize(
@@ -1685,7 +1690,7 @@ export class McpWorkbenchService
         );
         await this.openSearch("");
       } else {
-        this.notificationService.error(e);
+        this.notificationService.error(e instanceof Error ? e : String(e));
       }
     }
     return true;

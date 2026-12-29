@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -155,49 +156,51 @@ export class HandleDialogBrowserTool implements IToolImpl {
     @IPlaywrightService private readonly playwrightService: IPlaywrightService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation> {
-    const params = context.parameters as IHandleDialogBrowserToolParams;
-    const validationError = validateParameters(params);
-    if (validationError) {
-      throw new Error(validationError);
-    }
-    const link = createBrowserPageLink(params.pageId);
-    const confirmationMessages =
-      Array.isArray(params.selectFiles) && params.selectFiles.length
-        ? {
-            title:
-              params.selectFiles.length === 1
-                ? localize(
-                    "browser.handleDialog.uploadConfirmationTitle",
-                    "Upload File?",
-                  )
-                : localize(
-                    "browser.handleDialog.uploadConfirmationTitlePlural",
-                    "Upload Files?",
-                  ),
-            message: this._getUploadConfirmationMessage(
-              params.selectFiles,
-              link,
-            ),
-            allowAutoConfirm: true,
-          }
-        : undefined;
-    return {
-      invocationMessage: new MarkdownString(
-        localize(
-          "browser.handleDialog.invocation",
-          "Handling dialog in {0}",
-          link,
+    return asPromise(() => {
+      const params = context.parameters as IHandleDialogBrowserToolParams;
+      const validationError = validateParameters(params);
+      if (validationError) {
+        throw new Error(validationError);
+      }
+      const link = createBrowserPageLink(params.pageId);
+      const confirmationMessages =
+        Array.isArray(params.selectFiles) && params.selectFiles.length
+          ? {
+              title:
+                params.selectFiles.length === 1
+                  ? localize(
+                      "browser.handleDialog.uploadConfirmationTitle",
+                      "Upload File?",
+                    )
+                  : localize(
+                      "browser.handleDialog.uploadConfirmationTitlePlural",
+                      "Upload Files?",
+                    ),
+              message: this._getUploadConfirmationMessage(
+                params.selectFiles,
+                link,
+              ),
+              allowAutoConfirm: true,
+            }
+          : undefined;
+      return {
+        invocationMessage: new MarkdownString(
+          localize(
+            "browser.handleDialog.invocation",
+            "Handling dialog in {0}",
+            link,
+          ),
         ),
-      ),
-      pastTenseMessage: new MarkdownString(
-        localize("browser.handleDialog.past", "Handled dialog in {0}", link),
-      ),
-      confirmationMessages,
-    };
+        pastTenseMessage: new MarkdownString(
+          localize("browser.handleDialog.past", "Handled dialog in {0}", link),
+        ),
+        confirmationMessages,
+      };
+    });
   }
 
   private _getUploadConfirmationMessage(

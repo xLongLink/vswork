@@ -44,8 +44,7 @@ class DefaultFoldingRangeProvider
     super();
     this._store.add(
       this._extensionService.onDidChangeExtensions(
-        this._updateConfigValues,
-        this,
+        this._updateConfigValues.bind(this),
       ),
     );
     this._store.add(

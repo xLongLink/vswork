@@ -140,7 +140,7 @@ export class StartSessionAction extends Action2 {
       ],
     });
   }
-  override run(accessor: ServicesAccessor, ...args: unknown[]): any {
+  override run(accessor: ServicesAccessor, ...args: unknown[]) {
     const codeEditorService = accessor.get(ICodeEditorService);
     const editor = codeEditorService.getActiveCodeEditor();
     if (!editor || editor.isSimpleWidget) {

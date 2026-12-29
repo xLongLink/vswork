@@ -109,7 +109,7 @@ suite("MCP - Sampling Log", () => {
     const data = (
       storage.getObject("mcp.sampling.logs", StorageScope.APPLICATION) as [
         string,
-        any,
+        ISamplingStoredData,
       ][]
     )[0][1];
 
@@ -118,14 +118,14 @@ suite("MCP - Sampling Log", () => {
 
     // Verify both requests are in the lastReqs array, with the most recent first
     assert.strictEqual(data.lastReqs.length, 2);
-    assert.strictEqual(
-      data.lastReqs[0].request[0].content.text,
-      "second request",
-    );
-    assert.strictEqual(
-      data.lastReqs[1].request[0].content.text,
-      "first request",
-    );
+    assert.deepStrictEqual(data.lastReqs[0].request[0].content, {
+      type: "text",
+      text: "second request",
+    });
+    assert.deepStrictEqual(data.lastReqs[1].request[0].content, {
+      type: "text",
+      text: "first request",
+    });
   });
 
   test("shifts bins when adding requests on different days", async () => {

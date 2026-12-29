@@ -658,7 +658,7 @@ export class McpLanguageFeatures
           if (saved) {
             pushAnnotation(
               id,
-              node.offset + node.value.indexOf(id) + id.length,
+              node.offset + (node.value as string).indexOf(id) + id.length,
               saved,
             );
           }

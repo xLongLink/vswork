@@ -52,7 +52,7 @@ export class NativeGitHubUploadService
         `Repo ID lookup failed for ${owner}/${repo}: ${r.status} ${r.statusText}${body ? ` — ${body.substring(0, 300)}` : ""}`,
       );
     }
-    const json = await r.json();
+    const json = (await r.json()) as { id: string | number };
     return String(json.id);
   }
 

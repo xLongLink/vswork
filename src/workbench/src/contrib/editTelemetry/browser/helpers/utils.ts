@@ -31,7 +31,7 @@ export function sumByCategory<T, TCategory extends string>(
       acc[category] = (acc[category] || 0) + getValue(item);
       return acc;
     },
-    {} as any as Record<TCategory, number>,
+    {} as Record<TCategory, number>,
   );
 }
 

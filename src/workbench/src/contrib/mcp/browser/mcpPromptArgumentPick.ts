@@ -136,7 +136,7 @@ export class McpPromptArgumentPick extends Disposable {
       );
       quickPick.value =
         restore?.value ??
-        ((args.hasOwnProperty(arg.name) && args[arg.name]) || "");
+        ((Object.hasOwn(args, arg.name) && args[arg.name]) || "");
       quickPick.items = restore?.items ?? [];
       quickPick.activeItems = restore?.activeItems ?? [];
       quickPick.buttons = i > 0 ? [this._quickInputService.backButton] : [];

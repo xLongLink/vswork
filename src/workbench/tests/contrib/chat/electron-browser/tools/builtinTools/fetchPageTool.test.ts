@@ -1750,7 +1750,8 @@ suite("FetchWebPageTool", () => {
         // This is expected behavior with the current test setup
         // The TestWebContentExtractorService throws when content is not found
         assert.ok(
-          error.message.includes("No content configured for URI"),
+          error instanceof Error &&
+            error.message.includes("No content configured for URI"),
           "Should throw for unconfigured URI",
         );
       }
@@ -1982,7 +1983,8 @@ suite("FetchWebPageTool", () => {
       } catch (error) {
         // Expected with TestWebContentExtractorService when no content is configured
         assert.ok(
-          error.message.includes("No content configured for URI"),
+          error instanceof Error &&
+            error.message.includes("No content configured for URI"),
           "Should throw for unconfigured URI",
         );
       }

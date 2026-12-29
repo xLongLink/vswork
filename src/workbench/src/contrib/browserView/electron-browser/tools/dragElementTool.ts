@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -100,38 +101,40 @@ export class DragElementTool implements IToolImpl {
     @IPlaywrightService private readonly playwrightService: IPlaywrightService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const params = _context.parameters as IDragElementToolParams;
-    const link = createBrowserPageLink(params.pageId);
-    const fromElement = escapeMarkdownSyntaxTokens(
-      params.fromElement ?? DEFAULT_ELEMENT_LABEL,
-    );
-    const toElement = escapeMarkdownSyntaxTokens(
-      params.toElement ?? DEFAULT_ELEMENT_LABEL,
-    );
-    return {
-      invocationMessage: new MarkdownString(
-        localize(
-          "browser.drag.invocation",
-          "Dragging {0} to {1} in {2}",
-          fromElement,
-          toElement,
-          link,
+    return asPromise(() => {
+      const params = _context.parameters as IDragElementToolParams;
+      const link = createBrowserPageLink(params.pageId);
+      const fromElement = escapeMarkdownSyntaxTokens(
+        params.fromElement ?? DEFAULT_ELEMENT_LABEL,
+      );
+      const toElement = escapeMarkdownSyntaxTokens(
+        params.toElement ?? DEFAULT_ELEMENT_LABEL,
+      );
+      return {
+        invocationMessage: new MarkdownString(
+          localize(
+            "browser.drag.invocation",
+            "Dragging {0} to {1} in {2}",
+            fromElement,
+            toElement,
+            link,
+          ),
         ),
-      ),
-      pastTenseMessage: new MarkdownString(
-        localize(
-          "browser.drag.past",
-          "Dragged {0} to {1} in {2}",
-          fromElement,
-          toElement,
-          link,
+        pastTenseMessage: new MarkdownString(
+          localize(
+            "browser.drag.past",
+            "Dragged {0} to {1} in {2}",
+            fromElement,
+            toElement,
+            link,
+          ),
         ),
-      ),
-    };
+      };
+    });
   }
 
   async invoke(

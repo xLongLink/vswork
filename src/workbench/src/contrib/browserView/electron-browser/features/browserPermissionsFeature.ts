@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { localize, localize2 } from "@vswork/core/nls.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -547,15 +548,17 @@ class ManageBrowserPermissionsAction extends Action2 {
     });
   }
 
-  async run(
+  run(
     accessor: ServicesAccessor,
     browserEditor = accessor.get(IEditorService).activeEditorPane,
   ): Promise<void> {
-    if (browserEditor instanceof BrowserEditor) {
-      browserEditor
-        .getContribution(BrowserPermissionsFeature)
-        ?.showManagementPicker();
-    }
+    return asPromise(() => {
+      if (browserEditor instanceof BrowserEditor) {
+        browserEditor
+          .getContribution(BrowserPermissionsFeature)
+          ?.showManagementPicker();
+      }
+    });
   }
 }
 

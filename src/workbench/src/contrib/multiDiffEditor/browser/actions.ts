@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -251,15 +252,17 @@ export class GoToNextChangeAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const editorService = accessor.get(IEditorService);
-    const activeEditorPane = editorService.activeEditorPane;
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorService = accessor.get(IEditorService);
+      const activeEditorPane = editorService.activeEditorPane;
 
-    if (!(activeEditorPane instanceof MultiDiffEditor)) {
-      return;
-    }
+      if (!(activeEditorPane instanceof MultiDiffEditor)) {
+        return;
+      }
 
-    activeEditorPane.goToNextChange();
+      activeEditorPane.goToNextChange();
+    });
   }
 }
 
@@ -285,15 +288,17 @@ export class GoToPreviousChangeAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const editorService = accessor.get(IEditorService);
-    const activeEditorPane = editorService.activeEditorPane;
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const editorService = accessor.get(IEditorService);
+      const activeEditorPane = editorService.activeEditorPane;
 
-    if (!(activeEditorPane instanceof MultiDiffEditor)) {
-      return;
-    }
+      if (!(activeEditorPane instanceof MultiDiffEditor)) {
+        return;
+      }
 
-    activeEditorPane.goToPreviousChange();
+      activeEditorPane.goToPreviousChange();
+    });
   }
 }
 
@@ -308,11 +313,13 @@ export class FocusFileListAction extends Action2 {
     });
   }
 
-  async run(accessor: ServicesAccessor): Promise<void> {
-    const activeEditorPane = accessor.get(IEditorService).activeEditorPane;
-    if (isMultiDiffEditorFileListHost(activeEditorPane)) {
-      activeEditorPane.focusFileList();
-    }
+  run(accessor: ServicesAccessor): Promise<void> {
+    return asPromise(() => {
+      const activeEditorPane = accessor.get(IEditorService).activeEditorPane;
+      if (isMultiDiffEditorFileListHost(activeEditorPane)) {
+        activeEditorPane.focusFileList();
+      }
+    });
   }
 }
 

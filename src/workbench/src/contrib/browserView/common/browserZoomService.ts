@@ -271,7 +271,7 @@ export class BrowserZoomService
       return {};
     }
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       if (
         typeof parsed !== "object" ||
         parsed === null ||

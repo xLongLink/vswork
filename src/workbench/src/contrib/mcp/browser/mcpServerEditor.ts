@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "./media/mcpServerEditor.css";
 import {
   $,
@@ -473,7 +474,7 @@ export class McpServerEditor extends EditorPane {
       $.map(({ error }) => error).filter((error) => !!error),
     );
 
-    this._register(onError(this.onError, this));
+    this._register(onError(this.onError.bind(this)));
 
     const body = append(root, $(".body"));
     const navbar = new NavBar(body);
@@ -521,37 +522,38 @@ export class McpServerEditor extends EditorPane {
     }
   }
 
-  private async render(
+  private render(
     mcpServer: IWorkbenchMcpServer,
     template: IExtensionEditorTemplate,
     preserveFocus: boolean,
   ): Promise<void> {
-    this.activeElement = null;
-    this.transientDisposables.clear();
+    return asPromise(() => {
+      this.activeElement = null;
+      this.transientDisposables.clear();
 
-    const token = this.transientDisposables.add(
-      new CancellationTokenSource(),
-    ).token;
+      const token = this.transientDisposables.add(
+        new CancellationTokenSource(),
+      ).token;
 
-    this.mcpServerReadme = new Cache(() => mcpServer.getReadme(token));
-    this.mcpServerManifest = new Cache(() => mcpServer.getManifest(token));
-    template.mcpServer = mcpServer;
+      this.mcpServerReadme = new Cache(() => mcpServer.getReadme(token));
+      this.mcpServerManifest = new Cache(() => mcpServer.getManifest(token));
+      template.mcpServer = mcpServer;
 
-    template.name.textContent = mcpServer.label;
-    template.name.classList.toggle("clickable", !!mcpServer.gallery?.webUrl);
-    template.description.textContent = mcpServer.description;
-    if (mcpServer.gallery?.webUrl) {
-      this.transientDisposables.add(
-        onClick(
-          template.name,
-          handleAsync(() =>
-            this.openerService.open(URI.parse(mcpServer.gallery?.webUrl!)),
+      template.name.textContent = mcpServer.label;
+      template.name.classList.toggle("clickable", !!mcpServer.gallery?.webUrl);
+      template.description.textContent = mcpServer.description;
+      const webUrl = mcpServer.gallery?.webUrl;
+      if (webUrl) {
+        this.transientDisposables.add(
+          onClick(
+            template.name,
+            handleAsync(() => this.openerService.open(URI.parse(webUrl))),
           ),
-        ),
-      );
-    }
+        );
+      }
 
-    this.renderNavbar(mcpServer, template, preserveFocus);
+      this.renderNavbar(mcpServer, template, preserveFocus);
+    });
   }
 
   override setOptions(options: IMcpServerEditorOptions | undefined): void {
@@ -852,7 +854,7 @@ export class McpServerEditor extends EditorPane {
     return this.renderBody(content);
   }
 
-  private renderBody(body: TrustedHTML): string {
+  private renderBody(body: TrustedHTML & { toString(): string }): string {
     const nonce = generateUuid();
     const colorMap = TokenizationRegistry.getColorMap();
     const css = colorMap ? generateTokensCSSForColorMap(colorMap) : "";
@@ -912,7 +914,7 @@ export class McpServerEditor extends EditorPane {
 			</head>
 			<body>
 				<a id="scroll-to-top" role="button" aria-label="scroll to top" href="#"><span class="icon"></span></a>
-				${body}
+				${body.toString()}
 			</body>
 		</html>`;
   }
@@ -952,25 +954,27 @@ export class McpServerEditor extends EditorPane {
     return activeElement;
   }
 
-  private async openConfiguration(
+  private openConfiguration(
     mcpServer: IWorkbenchMcpServer,
     template: IExtensionEditorTemplate,
     _token: CancellationToken,
   ): Promise<IActiveElement | null> {
-    const configContainer = append(template.content, $(".configuration"));
-    const content = $("div", { class: "configuration-content" });
+    return asPromise(() => {
+      const configContainer = append(template.content, $(".configuration"));
+      const content = $("div", { class: "configuration-content" });
 
-    this.renderConfigurationDetails(content, mcpServer);
+      this.renderConfigurationDetails(content, mcpServer);
 
-    const scrollableContent = new DomScrollableElement(content, {});
-    const layout = () => scrollableContent.scanDomNode();
-    this.contentDisposables.add(
-      toDisposable(arrays.insert(this.layoutParticipants, { layout })),
-    );
+      const scrollableContent = new DomScrollableElement(content, {});
+      const layout = () => scrollableContent.scanDomNode();
+      this.contentDisposables.add(
+        toDisposable(arrays.insert(this.layoutParticipants, { layout })),
+      );
 
-    append(configContainer, scrollableContent.getDomNode());
+      append(configContainer, scrollableContent.getDomNode());
 
-    return { focus: () => content.focus() };
+      return { focus: () => content.focus() };
+    });
   }
 
   private async openManifestWithAdditionalDetails(

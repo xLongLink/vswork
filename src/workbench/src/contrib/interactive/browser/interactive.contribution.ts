@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Iterable } from "@vswork/core/common/iterator.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -306,18 +307,20 @@ class InteractiveInputContentProvider implements ITextModelContentProvider {
     this._registration.dispose();
   }
 
-  async provideTextContent(resource: URI): Promise<ITextModel | null> {
-    const existing = this._modelService.getModel(resource);
-    if (existing) {
-      return existing;
-    }
-    const result: ITextModel | null = this._modelService.createModel(
-      "",
-      null,
-      resource,
-      false,
-    );
-    return result;
+  provideTextContent(resource: URI): Promise<ITextModel | null> {
+    return asPromise(() => {
+      const existing = this._modelService.getModel(resource);
+      if (existing) {
+        return existing;
+      }
+      const result: ITextModel | null = this._modelService.createModel(
+        "",
+        null,
+        resource,
+        false,
+      );
+      return result;
+    });
   }
 }
 
@@ -450,7 +453,7 @@ export class InteractiveEditorSerializer implements IEditorSerializer {
   }
 
   deserialize(instantiationService: IInstantiationService, raw: string) {
-    const data = <interactiveEditorInputData>parse(raw);
+    const data = parse<interactiveEditorInputData>(raw);
     if (!data) {
       return undefined;
     }
@@ -604,8 +607,8 @@ registerAction2(
         }
       });
 
-      let notebookUri: URI | undefined = undefined;
-      let inputUri: URI | undefined = undefined;
+      let notebookUri: URI | undefined;
+      let inputUri: URI | undefined;
       let counter = 1;
       do {
         notebookUri = URI.from({
@@ -853,23 +856,25 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const editorService = accessor.get(IEditorService);
-      const editorControl = editorService.activeEditorPane?.getControl();
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const editorService = accessor.get(IEditorService);
+        const editorControl = editorService.activeEditorPane?.getControl();
 
-      if (
-        editorControl &&
-        isReplEditorControl(editorControl) &&
-        editorControl.notebookEditor
-      ) {
-        const notebookDocument = editorControl.notebookEditor.textModel;
-        const editor = editorControl.activeCodeEditor;
-        const range = editor?.getModel()?.getFullModelRange();
+        if (
+          editorControl &&
+          isReplEditorControl(editorControl) &&
+          editorControl.notebookEditor
+        ) {
+          const notebookDocument = editorControl.notebookEditor.textModel;
+          const editor = editorControl.activeCodeEditor;
+          const range = editor?.getModel()?.getFullModelRange();
 
-        if (notebookDocument && editor && range) {
-          editor.executeEdits("", [EditOperation.replace(range, null)]);
+          if (notebookDocument && editor && range) {
+            editor.executeEdits("", [EditOperation.replace(range, null)]);
+          }
         }
-      }
+      });
     }
   },
 );
@@ -901,28 +906,30 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const editorService = accessor.get(IEditorService);
-      const historyService = accessor.get(IInteractiveHistoryService);
-      const editorControl = editorService.activeEditorPane?.getControl();
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const editorService = accessor.get(IEditorService);
+        const historyService = accessor.get(IInteractiveHistoryService);
+        const editorControl = editorService.activeEditorPane?.getControl();
 
-      if (
-        editorControl &&
-        isReplEditorControl(editorControl) &&
-        editorControl.notebookEditor
-      ) {
-        const notebookDocument = editorControl.notebookEditor.textModel;
-        const textModel = editorControl.activeCodeEditor?.getModel();
+        if (
+          editorControl &&
+          isReplEditorControl(editorControl) &&
+          editorControl.notebookEditor
+        ) {
+          const notebookDocument = editorControl.notebookEditor.textModel;
+          const textModel = editorControl.activeCodeEditor?.getModel();
 
-        if (notebookDocument && textModel) {
-          const previousValue = historyService.getPreviousValue(
-            notebookDocument.uri,
-          );
-          if (previousValue) {
-            textModel.setValue(previousValue);
+          if (notebookDocument && textModel) {
+            const previousValue = historyService.getPreviousValue(
+              notebookDocument.uri,
+            );
+            if (previousValue) {
+              textModel.setValue(previousValue);
+            }
           }
         }
-      }
+      });
     }
   },
 );
@@ -951,26 +958,28 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const editorService = accessor.get(IEditorService);
-      const historyService = accessor.get(IInteractiveHistoryService);
-      const editorControl = editorService.activeEditorPane?.getControl();
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const editorService = accessor.get(IEditorService);
+        const historyService = accessor.get(IInteractiveHistoryService);
+        const editorControl = editorService.activeEditorPane?.getControl();
 
-      if (
-        editorControl &&
-        isReplEditorControl(editorControl) &&
-        editorControl.notebookEditor
-      ) {
-        const notebookDocument = editorControl.notebookEditor.textModel;
-        const textModel = editorControl.activeCodeEditor?.getModel();
+        if (
+          editorControl &&
+          isReplEditorControl(editorControl) &&
+          editorControl.notebookEditor
+        ) {
+          const notebookDocument = editorControl.notebookEditor.textModel;
+          const textModel = editorControl.activeCodeEditor?.getModel();
 
-        if (notebookDocument && textModel) {
-          const nextValue = historyService.getNextValue(notebookDocument.uri);
-          if (nextValue !== null) {
-            textModel.setValue(nextValue);
+          if (notebookDocument && textModel) {
+            const nextValue = historyService.getNextValue(notebookDocument.uri);
+            if (nextValue !== null) {
+              textModel.setValue(nextValue);
+            }
           }
         }
-      }
+      });
     }
   },
 );
@@ -994,24 +1003,26 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const editorService = accessor.get(IEditorService);
-      const editorControl = editorService.activeEditorPane?.getControl();
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const editorService = accessor.get(IEditorService);
+        const editorControl = editorService.activeEditorPane?.getControl();
 
-      if (
-        editorControl &&
-        isReplEditorControl(editorControl) &&
-        editorControl.notebookEditor
-      ) {
-        if (editorControl.notebookEditor.getLength() === 0) {
-          return;
+        if (
+          editorControl &&
+          isReplEditorControl(editorControl) &&
+          editorControl.notebookEditor
+        ) {
+          if (editorControl.notebookEditor.getLength() === 0) {
+            return;
+          }
+
+          editorControl.notebookEditor.revealCellRangeInView({
+            start: 0,
+            end: 1,
+          });
         }
-
-        editorControl.notebookEditor.revealCellRangeInView({
-          start: 0,
-          end: 1,
-        });
-      }
+      });
     }
   },
 );
@@ -1035,25 +1046,27 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const editorService = accessor.get(IEditorService);
-      const editorControl = editorService.activeEditorPane?.getControl();
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const editorService = accessor.get(IEditorService);
+        const editorControl = editorService.activeEditorPane?.getControl();
 
-      if (
-        editorControl &&
-        isReplEditorControl(editorControl) &&
-        editorControl.notebookEditor
-      ) {
-        if (editorControl.notebookEditor.getLength() === 0) {
-          return;
+        if (
+          editorControl &&
+          isReplEditorControl(editorControl) &&
+          editorControl.notebookEditor
+        ) {
+          if (editorControl.notebookEditor.getLength() === 0) {
+            return;
+          }
+
+          const len = editorControl.notebookEditor.getLength();
+          editorControl.notebookEditor.revealCellRangeInView({
+            start: len - 1,
+            end: len,
+          });
         }
-
-        const len = editorControl.notebookEditor.getLength();
-        editorControl.notebookEditor.revealCellRangeInView({
-          start: len - 1,
-          end: len,
-        });
-      }
+      });
     }
   },
 );
@@ -1150,17 +1163,19 @@ registerAction2(
       });
     }
 
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const editorService = accessor.get(IEditorService);
-      const editorControl = editorService.activeEditorPane?.getControl();
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const editorService = accessor.get(IEditorService);
+        const editorControl = editorService.activeEditorPane?.getControl();
 
-      if (
-        editorControl &&
-        isReplEditorControl(editorControl) &&
-        editorControl.notebookEditor
-      ) {
-        editorControl.notebookEditor.focus();
-      }
+        if (
+          editorControl &&
+          isReplEditorControl(editorControl) &&
+          editorControl.notebookEditor
+        ) {
+          editorControl.notebookEditor.focus();
+        }
+      });
     }
   },
 );

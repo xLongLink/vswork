@@ -65,7 +65,9 @@ function registerOpenTerminalCommand(
         undefined;
       try {
         externalTerminalService = accessor.get(IExternalTerminalService);
-      } catch {}
+      } catch {
+        /* External terminals may be unavailable. */
+      }
 
       const resources = getMultiSelectedResources(
         resource,

@@ -128,17 +128,30 @@ export class RawObjectReplElement implements IExpression, INestingReplElement {
   }
 
   get value(): string {
-    if (this.valueObj === null) {
-      return "null";
-    } else if (Array.isArray(this.valueObj)) {
-      return `Array[${this.valueObj.length}]`;
-    } else if (typeof this.valueObj === "string") {
-      return `"${this.valueObj}"`;
-    } else if (isObject(this.valueObj)) {
-      return "Object";
+    const value = this.valueObj;
+    switch (typeof value) {
+      case "string":
+        return `"${value}"`;
+      case "object":
+        if (value === null) {
+          return "null";
+        }
+        if (Array.isArray(value)) {
+          return `Array[${value.length}]`;
+        }
+        if (value instanceof Date || value instanceof RegExp) {
+          return String(value);
+        }
+        return "Object";
+      case "undefined":
+        return "undefined";
+      case "function":
+      case "symbol":
+      case "number":
+      case "boolean":
+      case "bigint":
+        return String(value);
     }
-
-    return String(this.valueObj) || "";
   }
 
   get hasChildren(): boolean {

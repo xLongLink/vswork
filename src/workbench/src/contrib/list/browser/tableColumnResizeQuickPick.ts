@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Table } from "@vswork/core/browser/ui/table/tableWidget.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import Severity from "@vswork/core/common/severity.js";
@@ -60,23 +61,25 @@ export class TableColumnResizeQuickPick extends Disposable {
     this._table.resizeColumn(column.index, percentageValue);
   }
 
-  private async _validateColumnResizeValue(
+  private _validateColumnResizeValue(
     input: string,
   ): Promise<
     string | { content: string; severity: Severity } | null | undefined
   > {
-    const percentage = Number.parseInt(input);
-    if (input && !Number.isInteger(percentage)) {
-      return localize(
-        "table.column.resizeValue.invalidType",
-        "Please enter an integer.",
-      );
-    } else if (percentage < 0 || percentage > 100) {
-      return localize(
-        "table.column.resizeValue.invalidRange",
-        "Please enter a number greater than 0 and less than or equal to 100.",
-      );
-    }
-    return null;
+    return asPromise(() => {
+      const percentage = Number.parseInt(input);
+      if (input && !Number.isInteger(percentage)) {
+        return localize(
+          "table.column.resizeValue.invalidType",
+          "Please enter an integer.",
+        );
+      } else if (percentage < 0 || percentage > 100) {
+        return localize(
+          "table.column.resizeValue.invalidRange",
+          "Please enter a number greater than 0 and less than or equal to 100.",
+        );
+      }
+      return null;
+    });
   }
 }

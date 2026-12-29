@@ -118,7 +118,7 @@ suite("MCP Language Features", () => {
 
     return {
       markerService,
-      async provide() {
+      provide: async () => {
         const [provider] = languageFeaturesService.codeLensProvider.all(model);
         const list = await provider.provideCodeLenses(
           model,

@@ -668,8 +668,7 @@ suite("Chat window", () => {
     );
     a.window.setLayoutMode(ChatWindowLayoutMode.ChatOnly);
 
-    const restoring: Promise<void> = Reflect.get(service, "_openEditors").call(
-      service,
+    const restoring: Promise<void> = service["_openEditors"](
       { editors: [first, queued, last], activeEditor: queued },
       a.main.part,
       a.window,
@@ -1236,11 +1235,7 @@ suite("Chat window", () => {
               createPart(events, `${name} terminals`).part,
             terminalsVisible: constObservable(false),
             resizing: constObservable(false),
-            didMoveChatOut: () =>
-              void Reflect.get(service, "_didMoveChatOut").call(
-                service,
-                window,
-              ),
+            didMoveChatOut: () => void service["_didMoveChatOut"](window),
             didMoveOneChatOut: () => {},
             findGroup: (editor) =>
               parts
@@ -2027,7 +2022,7 @@ suite("Chat window", () => {
       windows: [target],
     } = createService(["a"]);
     target.chat.group.insertsAfterActive = true;
-    const addChat = Reflect.get(service, "_addChat").bind(service) as (
+    const addChat = service["_addChat"].bind(service) as (
       window: ChatWindow,
       chat: URI,
       options: unknown,

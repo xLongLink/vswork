@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -264,40 +265,42 @@ export class ScreenshotBrowserTool implements IToolImpl {
     private readonly agentNetworkFilterService: IAgentNetworkFilterService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const params = _context.parameters as IScreenshotBrowserToolParams;
-    if (params.element) {
-      const element = escapeMarkdownSyntaxTokens(params.element);
+    return asPromise(() => {
+      const params = _context.parameters as IScreenshotBrowserToolParams;
+      if (params.element) {
+        const element = escapeMarkdownSyntaxTokens(params.element);
+        return {
+          invocationMessage: new MarkdownString(
+            localize(
+              "browser.screenshot.invocation.element",
+              "Capturing screenshot of {0}",
+              element,
+            ),
+          ),
+          pastTenseMessage: new MarkdownString(
+            localize(
+              "browser.screenshot.past.element",
+              "Captured screenshot of {0}",
+              element,
+            ),
+          ),
+        };
+      }
       return {
-        invocationMessage: new MarkdownString(
-          localize(
-            "browser.screenshot.invocation.element",
-            "Capturing screenshot of {0}",
-            element,
-          ),
+        invocationMessage: localize(
+          "browser.screenshot.invocation",
+          "Capturing browser screenshot",
         ),
-        pastTenseMessage: new MarkdownString(
-          localize(
-            "browser.screenshot.past.element",
-            "Captured screenshot of {0}",
-            element,
-          ),
+        pastTenseMessage: localize(
+          "browser.screenshot.past",
+          "Captured browser screenshot",
         ),
       };
-    }
-    return {
-      invocationMessage: localize(
-        "browser.screenshot.invocation",
-        "Capturing browser screenshot",
-      ),
-      pastTenseMessage: localize(
-        "browser.screenshot.past",
-        "Captured browser screenshot",
-      ),
-    };
+    });
   }
 
   async invoke(

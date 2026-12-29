@@ -149,7 +149,9 @@ class CanvasContextPickerPick implements IChatContextPickerItem {
         try {
           await action.run();
         } catch (error) {
-          this.notificationService.error(error);
+          this.notificationService.error(
+            error instanceof Error ? error : String(error),
+          );
         }
         return "noop" as const;
       },

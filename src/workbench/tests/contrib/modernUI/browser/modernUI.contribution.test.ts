@@ -5004,16 +5004,16 @@ suite("ModernUIContribution", () => {
       },
       {
         original: Array.from({ length: 2 }, () =>
-          Array(3).fill("rgb(16, 16, 16)"),
+          Array<string>(3).fill("rgb(16, 16, 16)"),
         ),
         translucent: Array.from({ length: 2 }, () =>
-          Array(3).fill("rgb(135, 7, 7)"),
+          Array<string>(3).fill("rgb(135, 7, 7)"),
         ),
         changedBase: Array.from({ length: 2 }, () =>
-          Array(3).fill("rgb(128, 0, 0)"),
+          Array<string>(3).fill("rgb(128, 0, 0)"),
         ),
         opaque: Array.from({ length: 2 }, () =>
-          Array(3).fill("rgb(18, 52, 86)"),
+          Array<string>(3).fill("rgb(18, 52, 86)"),
         ),
         legacy: Array.from({ length: 2 }, () => [
           "rgb(16, 16, 16)",
@@ -5021,7 +5021,7 @@ suite("ModernUIContribution", () => {
           "rgb(16, 16, 16)",
         ]),
         restored: Array.from({ length: 2 }, () =>
-          Array(3).fill("rgb(16, 16, 16)"),
+          Array<string>(3).fill("rgb(16, 16, 16)"),
         ),
       },
     );
@@ -5113,7 +5113,7 @@ suite("ModernUIContribution", () => {
     const geometry = (values: string[]) =>
       values.map((value) => value.replace(/ rgba?\(.*\)$/, ""));
 
-    const none = Array(4).fill("0px none | 0px none");
+    const none = Array<string>(4).fill("0px none | 0px none");
     assert.deepStrictEqual(
       {
         unset: read({}, "modern-ui"),
@@ -7387,7 +7387,7 @@ suite("ModernUIContribution", () => {
       {
         surface: [
           "rgb(36, 104, 172)",
-          ...Array(4).fill("rgb(119, 136, 153)"),
+          ...Array<string>(4).fill("rgb(119, 136, 153)"),
           "rgba(0, 0, 0, 0)",
         ],
         header: "rgb(238, 238, 238)",
@@ -7397,7 +7397,7 @@ suite("ModernUIContribution", () => {
       {
         surface: [
           "rgba(255, 0, 0, 0.5)",
-          ...Array(4).fill("rgb(119, 136, 153)"),
+          ...Array<string>(4).fill("rgb(119, 136, 153)"),
           "rgba(0, 0, 0, 0)",
         ],
         header: "rgb(238, 238, 238)",
@@ -7407,7 +7407,7 @@ suite("ModernUIContribution", () => {
       {
         surface: [
           "rgba(0, 0, 0, 0)",
-          ...Array(4).fill("rgb(119, 136, 153)"),
+          ...Array<string>(4).fill("rgb(119, 136, 153)"),
           "rgba(0, 0, 0, 0)",
         ],
         header: "rgb(238, 238, 238)",
@@ -8281,8 +8281,12 @@ suite("ModernUIContribution", () => {
 
             assert.deepStrictEqual(
               {
-                tabBounds: tab.getBoundingClientRect().toJSON(),
-                labelBounds: label.getBoundingClientRect().toJSON(),
+                tabBounds: tab
+                  .getBoundingClientRect()
+                  .toJSON() as DOMRectReadOnly,
+                labelBounds: label
+                  .getBoundingClientRect()
+                  .toJSON() as DOMRectReadOnly,
                 fillExpansion: [
                   fillBounds.top - activeFillBounds.top,
                   fillBounds.left - activeFillBounds.left,
@@ -8294,8 +8298,8 @@ suite("ModernUIContribution", () => {
                 topRadius: activeFillStyle.borderTopLeftRadius,
               },
               {
-                tabBounds: tabBounds.toJSON(),
-                labelBounds: labelBounds.toJSON(),
+                tabBounds: tabBounds.toJSON() as DOMRectReadOnly,
+                labelBounds: labelBounds.toJSON() as DOMRectReadOnly,
                 fillExpansion: connected
                   ? [sharesEditorFrame ? 4.5 : 3.5, 2, 2]
                   : [0, 0, 0],
@@ -8355,7 +8359,7 @@ suite("ModernUIContribution", () => {
     for (const theme of ["hc-black", "hc-light"]) {
       root.className = `monaco-workbench modern-ui modern-ui-tabs modern-ui-connected-editor-tabs ${theme}`;
       tab.className = "tab active";
-      const bounds = fill.getBoundingClientRect().toJSON();
+      const bounds = fill.getBoundingClientRect().toJSON() as DOMRectReadOnly;
       const ordinaryOutline = targetWindow.getComputedStyle(fill).outlineStyle;
       tab.classList.add("selected", "multi-selected");
       const selectedStyle = targetWindow.getComputedStyle(fill);
@@ -8371,7 +8375,7 @@ suite("ModernUIContribution", () => {
             indicatorStyle.borderBottomWidth,
             indicatorStyle.borderLeftWidth,
           ],
-          bounds: fill.getBoundingClientRect().toJSON(),
+          bounds: fill.getBoundingClientRect().toJSON() as DOMRectReadOnly,
         },
         {
           ordinaryOutline: "none",
@@ -8705,7 +8709,9 @@ suite("ModernUIContribution", () => {
       for (const active of [false, true]) {
         group.classList.toggle("active", active);
         for (const customized of [false, true]) {
-          const before = fill.getBoundingClientRect().toJSON();
+          const before = fill
+            .getBoundingClientRect()
+            .toJSON() as DOMRectReadOnly;
           if (customized) {
             root.style.setProperty(
               "--modern-ui-editor-tab-custom-active-border-top",
@@ -8736,7 +8742,9 @@ suite("ModernUIContribution", () => {
             borders,
             geometryStable:
               JSON.stringify(before) ===
-              JSON.stringify(fill.getBoundingClientRect().toJSON()),
+              JSON.stringify(
+                fill.getBoundingClientRect().toJSON() as DOMRectReadOnly,
+              ),
           });
           const transparent = "rgba(0, 0, 0, 0)";
           const border = theme.startsWith("hc-")
@@ -8747,7 +8755,7 @@ suite("ModernUIContribution", () => {
           expected.push({
             ...context,
             borders: theme.startsWith("hc-")
-              ? Array(4).fill(border)
+              ? Array<string>(4).fill(border)
               : [
                   customized
                     ? active

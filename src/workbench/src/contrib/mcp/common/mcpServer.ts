@@ -742,11 +742,11 @@ export class McpServer extends Disposable implements IMcpServer {
       }),
     );
 
-    const that = this;
+    const lastModeDebugged = () => this._lastModeDebugged;
     this._register(
       this._instantiationService.createInstance(McpDevModeServerAttache, this, {
         get lastModeDebugged() {
-          return that._lastModeDebugged;
+          return lastModeDebugged();
         },
       }),
     );
@@ -1115,19 +1115,11 @@ export class McpServer extends Disposable implements IMcpServer {
 
         if (!connection) {
           this._lastModeDebugged = !!debug;
-          const that = this;
           connection = await this._mcpRegistry.resolveConnection({
             interaction,
             autoTrustChanges,
             promptType,
-            trustNonceBearer: {
-              get trustedAtNonce() {
-                return that.trustedAtNonce;
-              },
-              set trustedAtNonce(nonce: string | undefined) {
-                that.trustedAtNonce = nonce;
-              },
-            },
+            trustNonceBearer: this,
             logger: this._logger,
             collectionRef: this.collection,
             definitionRef: this.definition,

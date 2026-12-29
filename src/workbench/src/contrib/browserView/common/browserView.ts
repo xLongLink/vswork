@@ -277,7 +277,7 @@ type IntegratedBrowserShareWithAgentClassification = {
   comment: "Tracks user choices around sharing browser content with agents";
 };
 
-type IntegratedBrowserAddElementToChatStartEvent = {};
+type IntegratedBrowserAddElementToChatStartEvent = Record<never, never>;
 
 type IntegratedBrowserAddElementToChatStartClassification = {
   owner: "jruales";

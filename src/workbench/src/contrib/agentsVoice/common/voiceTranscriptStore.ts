@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Sequencer } from "@vswork/core/common/async.js";
+import { asPromise, Sequencer } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { joinPath } from "@vswork/core/common/resources.js";
@@ -306,21 +306,25 @@ export class VoiceTranscriptStore
     return this.indexCache.entries[userId];
   }
 
-  async archiveUpTo(userId: string, cutoff: string): Promise<void> {
-    const existing = this.indexCache.entries[userId];
-    if (!existing) {
-      return;
-    }
-    this.updateIndexEntry(userId, { ...existing, archivedBefore: cutoff });
+  archiveUpTo(userId: string, cutoff: string): Promise<void> {
+    return asPromise(() => {
+      const existing = this.indexCache.entries[userId];
+      if (!existing) {
+        return;
+      }
+      this.updateIndexEntry(userId, { ...existing, archivedBefore: cutoff });
+    });
   }
 
-  async unarchive(userId: string): Promise<void> {
-    const existing = this.indexCache.entries[userId];
-    if (!existing) {
-      return;
-    }
-    const { archivedBefore: _unused, ...rest } = existing;
-    this.updateIndexEntry(userId, rest);
+  unarchive(userId: string): Promise<void> {
+    return asPromise(() => {
+      const existing = this.indexCache.entries[userId];
+      if (!existing) {
+        return;
+      }
+      const { archivedBefore: _unused, ...rest } = existing;
+      this.updateIndexEntry(userId, rest);
+    });
   }
 
   async deleteAll(userId: string): Promise<void> {

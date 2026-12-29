@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { isEqual } from "@vswork/core/common/resources.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { ITextResourceConfigurationService } from "@vswork/editor/common/services/textResourceConfiguration.js";
@@ -88,19 +89,18 @@ export class ImagePreviewEditorInput
     );
   }
 
-  override async rename(
-    group: GroupIdentifier,
-    target: URI,
-  ): Promise<IMoveResult> {
-    // Let the resolver pick the editor for the new name, which may no longer be an image
-    return {
-      editor: {
-        resource: target,
-        options: {
-          viewState: findViewStateForEditor(this, group, this._editorService),
+  override rename(group: GroupIdentifier, target: URI): Promise<IMoveResult> {
+    return asPromise(() => {
+      // Let the resolver pick the editor for the new name, which may no longer be an image
+      return {
+        editor: {
+          resource: target,
+          options: {
+            viewState: findViewStateForEditor(this, group, this._editorService),
+          },
         },
-      },
-    };
+      };
+    });
   }
 
   override async saveAs(

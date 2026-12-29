@@ -65,8 +65,9 @@ export class LocalHistoryFileSystemProvider
   }
 
   static fromLocalHistoryFileSystem(resource: URI): ILocalHistoryResource {
-    const serializedLocalHistoryResource: ISerializedLocalHistoryResource =
-      JSON.parse(resource.query);
+    const serializedLocalHistoryResource = JSON.parse(
+      resource.query,
+    ) as ISerializedLocalHistoryResource;
 
     return {
       location: URI.parse(serializedLocalHistoryResource.location),

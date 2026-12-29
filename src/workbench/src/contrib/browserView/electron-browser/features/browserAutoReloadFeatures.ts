@@ -420,17 +420,18 @@ class BrowserEditorAutoReloadContribution extends BrowserEditorContribution {
   }
 
   private _getLiveReloadMenuActions(): IAction[] {
-    const contribution = this;
+    const isFile = () => this.isFile;
+    const isEnabled = () => this.isLiveReloadEnabled;
     const toggleAction: IAction = {
       id: "workbench.browser.toggleAutoReload",
       label: localize("browser.refreshAutomatically", "Refresh Automatically"),
       tooltip: "",
       class: undefined,
       get enabled() {
-        return contribution.isFile;
+        return isFile();
       },
       get checked() {
-        return contribution.isLiveReloadEnabled;
+        return isEnabled();
       },
       run: () => {
         const model = this._model;

@@ -14,7 +14,7 @@ import { ServicesAccessor } from "@vswork/platform/instantiation/common/instanti
 import { ILogService } from "@vswork/platform/log/common/log.js";
 import { INotificationService } from "@vswork/platform/notification/common/notification.js";
 
-type RunnableCommand = string | { command: string; args: any[] };
+type RunnableCommand = string | { command: string; args: unknown[] };
 
 type CommandArgs = {
   commands: RunnableCommand[];
@@ -129,7 +129,7 @@ class RunCommands extends Action2 {
         `runCommands: executing ${i}-th command resulted in an error: ${err instanceof Error ? err.message : safeStringify(err)}`,
       );
 
-      notificationService.error(err);
+      notificationService.error(err instanceof Error ? err : String(err));
     }
   }
 
@@ -140,11 +140,16 @@ class RunCommands extends Action2 {
     if (!("commands" in args) || !Array.isArray(args.commands)) {
       return false;
     }
-    for (const cmd of args.commands) {
+    for (const cmd of args.commands as unknown[]) {
       if (typeof cmd === "string") {
         continue;
       }
-      if (typeof cmd === "object" && typeof cmd.command === "string") {
+      if (
+        typeof cmd === "object" &&
+        cmd !== null &&
+        "command" in cmd &&
+        typeof cmd.command === "string"
+      ) {
         continue;
       }
       return false;

@@ -267,7 +267,10 @@ class CraftInput extends EditorInput {
     canvas.addEventListener(
       api.open ? "openwork:dirty" : this.app + ":dirty",
       (event) => {
-        if (runtime === this.runtime && (event as CustomEvent).detail.dirty) {
+        if (
+          runtime === this.runtime &&
+          (event as CustomEvent<{ dirty: boolean }>).detail.dirty
+        ) {
           this.mark(true);
         }
       },
@@ -281,7 +284,8 @@ class CraftInput extends EditorInput {
     const { canvas, api } = this.runtime;
     let output: Uint8Array | undefined;
     const receive = (event: Event) => {
-      const detail = (event as CustomEvent).detail;
+      const detail = (event as CustomEvent<{ name: string; bytes: Uint8Array }>)
+        .detail;
       if (detail.name === name) {
         output = new Uint8Array(detail.bytes);
       }
@@ -409,7 +413,10 @@ class Serializer implements IEditorSerializer {
     return JSON.stringify([input.app, input.resource]);
   }
   deserialize(service: IInstantiationService, value: string) {
-    const [app, resource] = JSON.parse(value);
+    const [app, resource] = JSON.parse(value) as [
+      AppId,
+      import("@vswork/core/common/uri.js").UriComponents,
+    ];
     return appIds.includes(app)
       ? service.createInstance(CraftInput, app, URI.revive(resource))
       : undefined;

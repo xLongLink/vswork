@@ -177,7 +177,7 @@ export class ExtensionMcpDiscovery extends Disposable implements IMcpDiscovery {
     >,
     extensionCollections: DisposableMap<string>,
   ) {
-    const serverDefs = this.cachedServers.hasOwnProperty(id)
+    const serverDefs = Object.hasOwn(this.cachedServers, id)
       ? this.cachedServers[id].servers
       : undefined;
     const dispo = this._mcpRegistry.registerCollection({

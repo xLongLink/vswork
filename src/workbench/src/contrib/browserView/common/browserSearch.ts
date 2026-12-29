@@ -164,7 +164,7 @@ const IPV4_REGEX = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
  * `HOST_CHARS_REGEX` at the call site).
  */
 function toAsciiHost(host: string): string | undefined {
-  const needsUrlParse = host.startsWith("[") || !/^[\x00-\x7F]*$/.test(host);
+  const needsUrlParse = host.startsWith("[") || /[^\p{ASCII}]/u.test(host);
   if (!needsUrlParse) {
     return host;
   }

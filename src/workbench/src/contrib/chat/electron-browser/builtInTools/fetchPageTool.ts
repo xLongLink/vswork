@@ -232,7 +232,7 @@ export class FetchWebPageTool implements IToolImpl {
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
     const { webUris, fileUris, invalidUris, blockedUris } = this._parseUris(
-      context.parameters.urls,
+      (context.parameters as IFetchWebPageToolParams).urls,
     );
 
     // Check which file URIs can actually be read

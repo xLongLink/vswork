@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { asPromise } from "@vswork/core/common/async.js";
+import { AsyncIterableObject, asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { CancellationError } from "@vswork/core/common/errors.js";
@@ -114,24 +114,26 @@ suite("ExternalUriOpenerService", () => {
     let viewColumn: ViewColumn | undefined;
     externalUriOpenerService.registerExternalOpenerProvider(
       new (class implements IExternalOpenerProvider {
-        async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-          yield {
-            id: "disabled-id",
-            label: "disabled",
-            canOpen: () => asPromise(() => ExternalUriOpenerPriority.None),
-            openExternalUri: () => Promise.resolve(true),
-          };
-          yield {
-            id: "enabled-id",
-            label: "enabled",
-            canOpen: () => asPromise(() => ExternalUriOpenerPriority.Default),
-            openExternalUri: (_uri, context) =>
-              asPromise(() => {
-                openedWithEnabled = true;
-                viewColumn = context.viewColumn;
-                return true;
-              }),
-          };
+        getOpeners(_targetUri: URI): AsyncIterable<IExternalUriOpener> {
+          return AsyncIterableObject.fromArray<IExternalUriOpener>([
+            {
+              id: "disabled-id",
+              label: "disabled",
+              canOpen: () => asPromise(() => ExternalUriOpenerPriority.None),
+              openExternalUri: () => Promise.resolve(true),
+            },
+            {
+              id: "enabled-id",
+              label: "enabled",
+              canOpen: () => asPromise(() => ExternalUriOpenerPriority.Default),
+              openExternalUri: (_uri, context) =>
+                asPromise(() => {
+                  openedWithEnabled = true;
+                  viewColumn = context.viewColumn;
+                  return true;
+                }),
+            },
+          ]);
         }
       })(),
     );
@@ -160,25 +162,28 @@ suite("ExternalUriOpenerService", () => {
     let openedWithPreferred = false;
     externalUriOpenerService.registerExternalOpenerProvider(
       new (class implements IExternalOpenerProvider {
-        async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-          yield {
-            id: "other-id",
-            label: "other",
-            canOpen: () => asPromise(() => ExternalUriOpenerPriority.Default),
-            openExternalUri: () => {
-              return Promise.resolve(true);
+        getOpeners(_targetUri: URI): AsyncIterable<IExternalUriOpener> {
+          return AsyncIterableObject.fromArray<IExternalUriOpener>([
+            {
+              id: "other-id",
+              label: "other",
+              canOpen: () => asPromise(() => ExternalUriOpenerPriority.Default),
+              openExternalUri: () => {
+                return Promise.resolve(true);
+              },
             },
-          };
-          yield {
-            id: "preferred-id",
-            label: "preferred",
-            canOpen: () => asPromise(() => ExternalUriOpenerPriority.Preferred),
-            openExternalUri: () =>
-              asPromise(() => {
-                openedWithPreferred = true;
-                return true;
-              }),
-          };
+            {
+              id: "preferred-id",
+              label: "preferred",
+              canOpen: () =>
+                asPromise(() => ExternalUriOpenerPriority.Preferred),
+              openExternalUri: () =>
+                asPromise(() => {
+                  openedWithPreferred = true;
+                  return true;
+                }),
+            },
+          ]);
         }
       })(),
     );
@@ -212,11 +217,10 @@ suite("ExternalUriOpenerService", () => {
       disposables.add(
         externalUriOpenerService.registerExternalOpenerProvider(
           new (class implements IExternalOpenerProvider {
-            async *getOpeners(
-              _targetUri: URI,
-            ): AsyncGenerator<IExternalUriOpener> {
+            getOpeners(_targetUri: URI): AsyncIterable<IExternalUriOpener> {
+              const openers: IExternalUriOpener[] = [];
               for (const [id, priority] of Object.entries(priorities)) {
-                yield {
+                openers.push({
                   id,
                   label: id,
                   canOpen: () => Promise.resolve(priority),
@@ -226,8 +230,9 @@ suite("ExternalUriOpenerService", () => {
                       sourceHrefs.push(context.sourceHref);
                       return true;
                     }),
-                };
+                });
               }
+              return AsyncIterableObject.fromArray(openers);
             }
           })(),
         ),
@@ -313,21 +318,23 @@ suite("ExternalUriOpenerService", () => {
     disposables.add(
       externalUriOpenerService.registerExternalOpenerProvider(
         new (class implements IExternalOpenerProvider {
-          async *getOpeners(
-            _targetUri: URI,
-          ): AsyncGenerator<IExternalUriOpener> {
-            yield {
-              id: "optional",
-              label: "optional",
-              canOpen: () => asPromise(() => ExternalUriOpenerPriority.Option),
-              openExternalUri: () => Promise.resolve(true),
-            };
-            yield {
-              id: "enabled",
-              label: "enabled",
-              canOpen: () => asPromise(() => ExternalUriOpenerPriority.Default),
-              openExternalUri: () => Promise.resolve(true),
-            };
+          getOpeners(_targetUri: URI): AsyncIterable<IExternalUriOpener> {
+            return AsyncIterableObject.fromArray<IExternalUriOpener>([
+              {
+                id: "optional",
+                label: "optional",
+                canOpen: () =>
+                  asPromise(() => ExternalUriOpenerPriority.Option),
+                openExternalUri: () => Promise.resolve(true),
+              },
+              {
+                id: "enabled",
+                label: "enabled",
+                canOpen: () =>
+                  asPromise(() => ExternalUriOpenerPriority.Default),
+                openExternalUri: () => Promise.resolve(true),
+              },
+            ]);
           }
         })(),
       ),
@@ -359,27 +366,27 @@ suite("ExternalUriOpenerService", () => {
     disposables.add(
       externalUriOpenerService.registerExternalOpenerProvider(
         new (class implements IExternalOpenerProvider {
-          async *getOpeners(
-            _targetUri: URI,
-          ): AsyncGenerator<IExternalUriOpener> {
-            yield {
-              id: "cancelled",
-              label: "cancelled",
-              canOpen: () =>
-                asPromise(() => {
-                  throw new CancellationError();
-                }),
-              openExternalUri: () => Promise.resolve(true),
-            };
-            yield {
-              id: "failing",
-              label: "failing",
-              canOpen: () =>
-                asPromise(() => {
-                  throw failure;
-                }),
-              openExternalUri: () => Promise.resolve(true),
-            };
+          getOpeners(_targetUri: URI): AsyncIterable<IExternalUriOpener> {
+            return AsyncIterableObject.fromArray<IExternalUriOpener>([
+              {
+                id: "cancelled",
+                label: "cancelled",
+                canOpen: () =>
+                  asPromise(() => {
+                    throw new CancellationError();
+                  }),
+                openExternalUri: () => Promise.resolve(true),
+              },
+              {
+                id: "failing",
+                label: "failing",
+                canOpen: () =>
+                  asPromise(() => {
+                    throw failure;
+                  }),
+                openExternalUri: () => Promise.resolve(true),
+              },
+            ]);
           }
         })(),
       ),
@@ -420,17 +427,17 @@ suite("ExternalUriOpenerService", () => {
       disposables.add(
         externalUriOpenerService.registerExternalOpenerProvider(
           new (class implements IExternalOpenerProvider {
-            async *getOpeners(
-              _targetUri: URI,
-            ): AsyncGenerator<IExternalUriOpener> {
+            getOpeners(_targetUri: URI): AsyncIterable<IExternalUriOpener> {
+              const openers: IExternalUriOpener[] = [];
               for (const [id, priority] of Object.entries(priorities)) {
-                yield {
+                openers.push({
                   id,
                   label: `Label ${id}`,
                   canOpen: () => Promise.resolve(priority),
                   openExternalUri: () => Promise.resolve(true),
-                };
+                });
               }
+              return AsyncIterableObject.fromArray(openers);
             }
           })(),
         ),
@@ -520,23 +527,23 @@ suite("ExternalUriOpenerService", () => {
     disposables.add(
       externalUriOpenerService.registerExternalOpenerProvider(
         new (class implements IExternalOpenerProvider {
-          async *getOpeners(
-            _targetUri: URI,
-          ): AsyncGenerator<IExternalUriOpener> {
-            yield {
-              id: "pr-target-uri",
-              label: "Open PR",
-              canOpen: () =>
-                asPromise(() => ({
-                  priority: ExternalUriOpenerPriority.Preferred,
-                  targetUri: mappedUri,
-                })),
-              openExternalUri: () =>
-                asPromise(() => {
-                  openExternalUriCalled = true;
-                  return true;
-                }),
-            };
+          getOpeners(_targetUri: URI): AsyncIterable<IExternalUriOpener> {
+            return AsyncIterableObject.fromArray<IExternalUriOpener>([
+              {
+                id: "pr-target-uri",
+                label: "Open PR",
+                canOpen: () =>
+                  asPromise(() => ({
+                    priority: ExternalUriOpenerPriority.Preferred,
+                    targetUri: mappedUri,
+                  })),
+                openExternalUri: () =>
+                  asPromise(() => {
+                    openExternalUriCalled = true;
+                    return true;
+                  }),
+              },
+            ]);
           }
         })(),
       ),
@@ -597,19 +604,19 @@ suite("ExternalUriOpenerService", () => {
     disposables.add(
       externalUriOpenerService.registerExternalOpenerProvider(
         new (class implements IExternalOpenerProvider {
-          async *getOpeners(
-            _targetUri: URI,
-          ): AsyncGenerator<IExternalUriOpener> {
-            yield {
-              id: "bad-target-uri",
-              label: "Bad Opener",
-              canOpen: () =>
-                asPromise(() => ({
-                  priority: ExternalUriOpenerPriority.Preferred,
-                  targetUri: URI.parse("command:evil"),
-                })),
-              openExternalUri: () => Promise.resolve(true),
-            };
+          getOpeners(_targetUri: URI): AsyncIterable<IExternalUriOpener> {
+            return AsyncIterableObject.fromArray<IExternalUriOpener>([
+              {
+                id: "bad-target-uri",
+                label: "Bad Opener",
+                canOpen: () =>
+                  asPromise(() => ({
+                    priority: ExternalUriOpenerPriority.Preferred,
+                    targetUri: URI.parse("command:evil"),
+                  })),
+                openExternalUri: () => Promise.resolve(true),
+              },
+            ]);
           }
         })(),
       ),
@@ -629,19 +636,19 @@ suite("ExternalUriOpenerService", () => {
     disposables.add(
       upperOpenerService.registerExternalOpenerProvider(
         new (class implements IExternalOpenerProvider {
-          async *getOpeners(
-            _targetUri: URI,
-          ): AsyncGenerator<IExternalUriOpener> {
-            yield {
-              id: "upper-http-target-uri",
-              label: "Upper HTTPS Opener",
-              canOpen: () =>
-                asPromise(() => ({
-                  priority: ExternalUriOpenerPriority.Preferred,
-                  targetUri: URI.parse("HTTPS://example.com"),
-                })),
-              openExternalUri: () => Promise.resolve(true),
-            };
+          getOpeners(_targetUri: URI): AsyncIterable<IExternalUriOpener> {
+            return AsyncIterableObject.fromArray<IExternalUriOpener>([
+              {
+                id: "upper-http-target-uri",
+                label: "Upper HTTPS Opener",
+                canOpen: () =>
+                  asPromise(() => ({
+                    priority: ExternalUriOpenerPriority.Preferred,
+                    targetUri: URI.parse("HTTPS://example.com"),
+                  })),
+                openExternalUri: () => Promise.resolve(true),
+              },
+            ]);
           }
         })(),
       ),
@@ -674,21 +681,21 @@ suite("ExternalUriOpenerService", () => {
     disposables.add(
       externalUriOpenerService.registerExternalOpenerProvider(
         new (class implements IExternalOpenerProvider {
-          async *getOpeners(
-            _targetUri: URI,
-          ): AsyncGenerator<IExternalUriOpener> {
-            yield {
-              id: "pr-target-uri",
-              label: "Open PR",
-              canOpen: () =>
-                asPromise(() => ({
-                  priority: ExternalUriOpenerPriority.Preferred,
-                  targetUri: mappedUri,
-                })),
-              openExternalUri: () => {
-                return Promise.reject(new Error("should not be called"));
+          getOpeners(_targetUri: URI): AsyncIterable<IExternalUriOpener> {
+            return AsyncIterableObject.fromArray<IExternalUriOpener>([
+              {
+                id: "pr-target-uri",
+                label: "Open PR",
+                canOpen: () =>
+                  asPromise(() => ({
+                    priority: ExternalUriOpenerPriority.Preferred,
+                    targetUri: mappedUri,
+                  })),
+                openExternalUri: () => {
+                  return Promise.reject(new Error("should not be called"));
+                },
               },
-            };
+            ]);
           }
         })(),
       ),

@@ -346,7 +346,7 @@ suite("Issue reporter media import lifecycle", () => {
     );
   }
 
-  async function createPane(
+  function createPane(
     input = createInput(),
     files = new MediaFileService(),
     recording?: IRecordingService,
@@ -355,110 +355,111 @@ suite("Issue reporter media import lifecycle", () => {
       store,
     ).service,
   ) {
-    const instantiation = workbenchInstantiationService(undefined, store);
-    instantiation.stub(IClipboardService, { writeText: async () => {} });
-    instantiation.stub(
-      IConfigurationService,
-      new TestConfigurationService({ "editor.editContext": false }),
-    );
-    instantiation.stub(IUserInteractionService, new UserInteractionService());
-    for (const dependency of _util.getServiceDependencies(
-      IssueReporterController as typeof IssueReporterController &
-        _util.DI_TARGET_OBJ,
-    )) {
-      if (
-        dependency.id !== IInstantiationService &&
-        dependency.id !== IConfigurationService &&
-        dependency.id !== IKeybindingService
-      ) {
-        instantiation.stub(dependency.id, {});
-      }
-    }
-    instantiation.stub(IScreenshotToolService, screenshotTool);
-    const submit = spy(() => Promise.resolve(false));
-    const openEditor = spy((_input: EditorInput | IUntypedEditorInput) =>
-      Promise.resolve(undefined),
-    );
-    const errors: string[] = [];
-    const warnings: string[] = [];
-    instantiation.stub(ILogService, new NullLogService());
-    instantiation.stub(
-      IRecordingService,
-      recording ?? {
-        isSupported: false,
-        onDidChangeState: Event.None,
-        onDidFailRecording: Event.None,
-      },
-    );
-    instantiation.stub(INotificationService, {
-      error: (message) => {
-        errors.push(String(message));
-      },
-      warn: (message) => {
-        warnings.push(String(message));
-      },
-      prompt: () => new NoOpNotification(),
-    });
-    instantiation.stub(IFileService, files);
-    instantiation.stub(IFilesConfigurationService, filesConfigurationService);
-    instantiation.stub(IUserDataProfilesService, {
-      defaultProfile: new (class extends mock<IUserDataProfile>() {
-        override readonly globalStorageHome = globalStorageHome.with({
-          scheme: Schemas.vscodeUserData,
-        });
-      })(),
-    });
-    instantiation.stub(IContextViewService, {
-      getContextViewElement: () => mainWindow.document.createElement("div"),
-    });
-    instantiation.stub(IMarkdownRendererService, {
-      render: (markdown) => {
-        const element = mainWindow.document.createElement("div");
-        element.textContent = markdown.value;
-        return { element, dispose: () => {} };
-      },
-    });
-    instantiation.stub(IIssueFormService, { submitIssue: submit });
-    instantiation.stub(IUpdateService, {
-      state: { type: StateType.Uninitialized },
-      onStateChange: Event.None,
-    });
-    instantiation.stub(IEditorService, { openEditor });
-    const container = mainWindow.document.createElement("div");
-    container.style.width = "800px";
-    container.style.height = "900px";
-    mainWindow.document.body.appendChild(container);
-    store.add(toDisposable(() => container.remove()));
-    instantiation.stub(
-      IWorkbenchLayoutService,
-      new (class extends TestLayoutService {
-        override getContainer(): HTMLElement {
-          return container;
+    return asPromise(() => {
+      const instantiation = workbenchInstantiationService(undefined, store);
+      instantiation.stub(IClipboardService, { writeText: async () => {} });
+      instantiation.stub(
+        IConfigurationService,
+        new TestConfigurationService({ "editor.editContext": false }),
+      );
+      instantiation.stub(IUserInteractionService, new UserInteractionService());
+      for (const dependency of _util.getServiceDependencies(
+        IssueReporterController,
+      )) {
+        if (
+          dependency.id !== IInstantiationService &&
+          dependency.id !== IConfigurationService &&
+          dependency.id !== IKeybindingService
+        ) {
+          instantiation.stub(dependency.id, {});
         }
-      })(),
-    );
-    const pane = store.add(
-      instantiation.createInstance(MediaTestController, container, {
-        reveal: async () => {
-          await openEditor(input);
+      }
+      instantiation.stub(IScreenshotToolService, screenshotTool);
+      const submit = spy(() => Promise.resolve(false));
+      const openEditor = spy((_input: EditorInput | IUntypedEditorInput) =>
+        Promise.resolve(undefined),
+      );
+      const errors: string[] = [];
+      const warnings: string[] = [];
+      instantiation.stub(ILogService, new NullLogService());
+      instantiation.stub(
+        IRecordingService,
+        recording ?? {
+          isSupported: false,
+          onDidChangeState: Event.None,
+          onDidFailRecording: Event.None,
         },
-        close: () => input.dispose(),
-      }),
-    );
-    pane.setInput(input);
-    const editor = input.descriptionInput;
-    return {
-      pane,
-      input,
-      files,
-      container,
-      submit,
-      openEditor,
-      errors,
-      warnings,
-      editor,
-      screenshotTool,
-    };
+      );
+      instantiation.stub(INotificationService, {
+        error: (message) => {
+          errors.push(String(message));
+        },
+        warn: (message) => {
+          warnings.push(String(message));
+        },
+        prompt: () => new NoOpNotification(),
+      });
+      instantiation.stub(IFileService, files);
+      instantiation.stub(IFilesConfigurationService, filesConfigurationService);
+      instantiation.stub(IUserDataProfilesService, {
+        defaultProfile: new (class extends mock<IUserDataProfile>() {
+          override readonly globalStorageHome = globalStorageHome.with({
+            scheme: Schemas.vscodeUserData,
+          });
+        })(),
+      });
+      instantiation.stub(IContextViewService, {
+        getContextViewElement: () => mainWindow.document.createElement("div"),
+      });
+      instantiation.stub(IMarkdownRendererService, {
+        render: (markdown) => {
+          const element = mainWindow.document.createElement("div");
+          element.textContent = markdown.value;
+          return { element, dispose: () => {} };
+        },
+      });
+      instantiation.stub(IIssueFormService, { submitIssue: submit });
+      instantiation.stub(IUpdateService, {
+        state: { type: StateType.Uninitialized },
+        onStateChange: Event.None,
+      });
+      instantiation.stub(IEditorService, { openEditor });
+      const container = mainWindow.document.createElement("div");
+      container.style.width = "800px";
+      container.style.height = "900px";
+      mainWindow.document.body.appendChild(container);
+      store.add(toDisposable(() => container.remove()));
+      instantiation.stub(
+        IWorkbenchLayoutService,
+        new (class extends TestLayoutService {
+          override getContainer(): HTMLElement {
+            return container;
+          }
+        })(),
+      );
+      const pane = store.add(
+        instantiation.createInstance(MediaTestController, container, {
+          reveal: async () => {
+            await openEditor(input);
+          },
+          close: () => input.dispose(),
+        }),
+      );
+      pane.setInput(input);
+      const editor = input.descriptionInput;
+      return {
+        pane,
+        input,
+        files,
+        container,
+        submit,
+        openEditor,
+        errors,
+        warnings,
+        editor,
+        screenshotTool,
+      };
+    });
   }
 
   function image(name = "image.png"): InstrumentedMediaFile {

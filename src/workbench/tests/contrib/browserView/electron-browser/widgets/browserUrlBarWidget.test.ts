@@ -176,7 +176,7 @@ suite("BrowserUrlBarWidget", () => {
     readonly ensureBrowserFocusCalls: () => number;
     readonly hoverShowCount: () => number;
     /** Simulate another picker (e.g. command palette) taking over. */
-    setReplaced(active: boolean): void;
+    setReplaced: (active: boolean) => void;
   }
 
   function makeHarness(readonly = false): ITestHarness {
@@ -828,9 +828,11 @@ suite("BrowserUrlBarWidget", () => {
     const { widget, picker } = makeHarness();
     const values: string[] = [];
     mountSuggestionProvider(widget, {
-      async getSuggestions({ text }) {
-        values.push(text);
-        return [];
+      getSuggestions({ text }) {
+        return asPromise(() => {
+          values.push(text);
+          return [];
+        });
       },
     });
 

@@ -1409,7 +1409,7 @@ suite("Workbench - MCP - McpService", () => {
             ? result.status
             : result.reason instanceof McpError
               ? result.reason.code
-              : result.reason,
+              : (result.reason as unknown),
         ),
       },
       {

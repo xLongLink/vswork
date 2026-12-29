@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 // Register voice client services
+import { asPromise } from "@vswork/core/common/async.js";
 import "../../chat/browser/voiceClient/micCaptureService.js";
 import "../../chat/browser/voiceClient/ttsPlaybackService.js";
 import "../../chat/browser/voiceClient/voiceClientService.js";
@@ -501,12 +502,14 @@ registerAction2(
         // fight on every OS key-repeat, producing rapid start/stop toggling.
       });
     }
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const voiceController = accessor.get(IVoiceSessionController);
-      // Stop recording and the auto-listen loop but keep the WebSocket
-      // connected so the user can resume without reconnecting. Use the
-      // separate "Disconnect Voice Mode" button to fully end the session.
-      voiceController.stopListening();
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const voiceController = accessor.get(IVoiceSessionController);
+        // Stop recording and the auto-listen loop but keep the WebSocket
+        // connected so the user can resume without reconnecting. Use the
+        // separate "Disconnect Voice Mode" button to fully end the session.
+        voiceController.stopListening();
+      });
     }
   },
 );
@@ -567,9 +570,11 @@ registerAction2(
         },
       });
     }
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const voiceController = accessor.get(IVoiceSessionController);
-      voiceController.disconnect("explicit");
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const voiceController = accessor.get(IVoiceSessionController);
+        voiceController.disconnect("explicit");
+      });
     }
   },
 );
@@ -612,9 +617,11 @@ registerAction2(
         },
       });
     }
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const voiceController = accessor.get(IVoiceSessionController);
-      voiceController.setMuted(!voiceController.isMuted.get());
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const voiceController = accessor.get(IVoiceSessionController);
+        voiceController.setMuted(!voiceController.isMuted.get());
+      });
     }
   },
 );
@@ -727,9 +734,11 @@ registerAction2(
         f1: true,
       });
     }
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const voiceController = accessor.get(IVoiceSessionController);
-      voiceController.simulateConnection();
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const voiceController = accessor.get(IVoiceSessionController);
+        voiceController.simulateConnection();
+      });
     }
   },
 );
@@ -748,12 +757,14 @@ registerAction2(
         f1: true,
       });
     }
-    async run(accessor: ServicesAccessor): Promise<void> {
-      const storageService = accessor.get(IStorageService);
-      storageService.remove(
-        AgentsVoiceStorageKeys.IntroBannerShown,
-        StorageScope.APPLICATION,
-      );
+    run(accessor: ServicesAccessor): Promise<void> {
+      return asPromise(() => {
+        const storageService = accessor.get(IStorageService);
+        storageService.remove(
+          AgentsVoiceStorageKeys.IntroBannerShown,
+          StorageScope.APPLICATION,
+        );
+      });
     }
   },
 );

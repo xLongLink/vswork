@@ -170,7 +170,7 @@ class TestConfigurationResolverService {
 
 class TestMcpHostDelegate implements IMcpHostDelegate {
   priority = 0;
-  resolvePolicyVariables = async () => ({});
+  resolvePolicyVariables = () => asPromise(() => ({}));
 
   substituteVariables(
     serverDefinition: McpServerDefinition,
@@ -221,7 +221,7 @@ class TestDialogService {
   }
 
   prompt<T>(options: IPrompt<T>): Promise<{ result?: T }> {
-    return this._promptSpy(options);
+    return this._promptSpy(options) as Promise<{ result?: T }>;
   }
 }
 

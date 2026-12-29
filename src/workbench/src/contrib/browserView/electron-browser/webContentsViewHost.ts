@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import "./media/browser.css";
 import {
   $,
@@ -34,7 +35,11 @@ import {
 import { BrowserOverlayManager, BrowserOverlayType } from "./overlayManager.js";
 import { BrowserDialogs } from "./browserDialogs.js";
 
-const originalHtmlElementFocus = HTMLElement.prototype.focus;
+// Capture native focus before the workbench adds window auto-focus.
+const originalHtmlElementFocus = Object.getOwnPropertyDescriptor(
+  HTMLElement.prototype,
+  "focus",
+)!.value as HTMLElement["focus"];
 
 export function focusWebContentsViewContainer(container: HTMLElement): void {
   originalHtmlElementFocus.call(container);
@@ -382,20 +387,23 @@ export class WebContentsViewHost extends Disposable {
       : "";
   }
 
-  private async _handleKeyEvent(
-    keyEvent: IBrowserViewKeyDownEvent,
-  ): Promise<void> {
-    if (!this._container) {
-      return;
-    }
-    try {
-      const event = new StandardKeyboardEvent(
-        new KeyboardEvent("keydown", keyEvent),
-      );
-      this.keybindingService.dispatchEvent(event, this._container);
-    } catch (error) {
-      this.logService.error("Failed to dispatch browser view key event", error);
-    }
+  private _handleKeyEvent(keyEvent: IBrowserViewKeyDownEvent): Promise<void> {
+    return asPromise(() => {
+      if (!this._container) {
+        return;
+      }
+      try {
+        const event = new StandardKeyboardEvent(
+          new KeyboardEvent("keydown", keyEvent),
+        );
+        this.keybindingService.dispatchEvent(event, this._container);
+      } catch (error) {
+        this.logService.error(
+          "Failed to dispatch browser view key event",
+          error,
+        );
+      }
+    });
   }
 
   private _cancelFocusTimeout(): void {

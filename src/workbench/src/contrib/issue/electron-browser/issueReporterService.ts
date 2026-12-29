@@ -2,6 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+import { asPromise } from "@vswork/core/common/async.js";
 import { $, reset } from "@vswork/core/browser/dom.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
@@ -115,27 +116,29 @@ export class IssueReporter extends BaseIssueReporterService {
     this.updateInstallationPureMode(this.data.isInstallationPure);
   }
 
-  private async checkForUpdates(): Promise<void> {
-    const updateState = this.updateService.state;
-    if (
-      updateState.type === StateType.Ready ||
-      updateState.type === StateType.Downloaded
-    ) {
-      this.needsUpdate = true;
-      const includeAcknowledgement = this.getElementById(
-        "version-acknowledgements",
-      );
-      const updateBanner = this.getElementById("update-banner");
-      if (updateBanner && includeAcknowledgement) {
-        includeAcknowledgement.classList.remove("hidden");
-        updateBanner.classList.remove("hidden");
-        updateBanner.textContent = localize(
-          "updateAvailable",
-          "A new version of {0} is available.",
-          this.product.nameLong,
+  private checkForUpdates(): Promise<void> {
+    return asPromise(() => {
+      const updateState = this.updateService.state;
+      if (
+        updateState.type === StateType.Ready ||
+        updateState.type === StateType.Downloaded
+      ) {
+        this.needsUpdate = true;
+        const includeAcknowledgement = this.getElementById(
+          "version-acknowledgements",
         );
+        const updateBanner = this.getElementById("update-banner");
+        if (updateBanner && includeAcknowledgement) {
+          includeAcknowledgement.classList.remove("hidden");
+          updateBanner.classList.remove("hidden");
+          updateBanner.textContent = localize(
+            "updateAvailable",
+            "A new version of {0} is available.",
+            this.product.nameLong,
+          );
+        }
       }
-    }
+    });
   }
 
   public override setEventHandlers(): void {
@@ -362,8 +365,8 @@ export class IssueReporter extends BaseIssueReporterService {
           $(
             "td",
             undefined,
-            Object.keys(systemInfo.gpuStatus)
-              .map((key) => `${key}: ${systemInfo.gpuStatus[key]}`)
+            Object.entries(systemInfo.gpuStatus as Record<string, unknown>)
+              .map(([key, value]) => `${key}: ${String(value)}`)
               .join("\n"),
           ),
         ),

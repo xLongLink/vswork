@@ -553,7 +553,7 @@ export class McpRegistry extends Disposable implements IMcpRegistry {
         r.definition.presentation?.origin?.uri ||
         r.collection.presentation?.origin;
       let labelWithOrigin = originURI
-        ? `[\`${r.definition.label}\`](${originURI})`
+        ? `[\`${r.definition.label}\`](${originURI.toString()})`
         : "`" + r.definition.label + "`";
 
       if (r.collection.source instanceof ExtensionIdentifier) {
@@ -767,7 +767,7 @@ export class McpRegistry extends Disposable implements IMcpRegistry {
       McpServerLaunch.toSerialized(withRemoteFilled),
     );
     for (const replacement of expr.unresolved()) {
-      if (previouslyStored.hasOwnProperty(replacement.id)) {
+      if (Object.hasOwn(previouslyStored, replacement.id)) {
         expr.resolve(replacement, previouslyStored[replacement.id]);
       }
     }

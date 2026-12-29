@@ -5,7 +5,7 @@
 
 import { renderAsPlaintext } from "@vswork/core/browser/markdownRenderer.js";
 import { alert } from "@vswork/core/browser/ui/aria/aria.js";
-import { disposableTimeout } from "@vswork/core/common/async.js";
+import { asPromise, disposableTimeout } from "@vswork/core/common/async.js";
 import { CancellationTokenSource } from "@vswork/core/common/cancellation.js";
 import {
   CancellationError,
@@ -1143,22 +1143,24 @@ export class InlineChatController implements IEditorContribution {
     await this.#instaService.invokeFunction(continueInPanelChat, session);
   }
 
-  async rephraseSession(): Promise<void> {
-    const session = this.#currentSession.get();
-    if (!session) {
-      return;
-    }
+  rephraseSession(): Promise<void> {
+    return asPromise(() => {
+      const session = this.#currentSession.get();
+      if (!session) {
+        return;
+      }
 
-    // Clear termination state and restore input text in the chat widget.
-    // The autorun watching terminationState will flip the card back automatically.
-    const requestText = this.#instaService.invokeFunction(
-      rephraseInlineChat,
-      session,
-    );
-    if (requestText) {
-      this.#zone.rawValue?.widget.chatWidget.setInput(requestText);
-    }
-    this.#zone.rawValue?.widget.focus();
+      // Clear termination state and restore input text in the chat widget.
+      // The autorun watching terminationState will flip the card back automatically.
+      const requestText = this.#instaService.invokeFunction(
+        rephraseInlineChat,
+        session,
+      );
+      if (requestText) {
+        this.#zone.rawValue?.widget.chatWidget.setInput(requestText);
+      }
+      this.#zone.rawValue?.widget.focus();
+    });
   }
 
   async #selectVendorDefaultModel(session: IInlineChatSession): Promise<void> {

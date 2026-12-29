@@ -119,7 +119,7 @@ export class InstalledMcpServersDiscovery
                     ? [...mcpConfigPath.section, "servers"]
                     : ["servers"],
                 )
-              : new Map();
+              : new Map<string, Location>();
             return mcpConfigPath ? { ...mcpConfigPath, locations } : undefined;
           })(server);
           mcpConfigPathInfos.set(server.mcpResource, mcpConfigPathPromise);
@@ -236,7 +236,7 @@ export class InstalledMcpServersDiscovery
         });
       }
     } catch (error) {
-      this.logService.error(error);
+      this.logService.error(error instanceof Error ? error : String(error));
     }
   }
 }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { localize } from "@vswork/core/nls.js";
 import {
@@ -46,7 +47,7 @@ const samplingMemento = observableMemento<
   defaultValue: new Map(),
   key: "mcp.sampling.logs",
   toStorage: (v) => JSON.stringify(Array.from(v.entries())),
-  fromStorage: (v) => new Map(JSON.parse(v)),
+  fromStorage: (v) => new Map(JSON.parse(v) as [string, ISamplingStoredData][]),
 });
 
 export class McpSamplingLog extends Disposable {
@@ -121,46 +122,51 @@ export class McpSamplingLog extends Disposable {
     return result.join("\n");
   }
 
-  public async add(
+  public add(
     server: IMcpServer,
     request: MCP.SamplingMessage[],
     response: string,
     model: string,
   ) {
-    const now = Date.now();
-    const utcOrdinal = Math.floor(now / Constants.MsPerDay);
-    const storage = this._getLogStorageForServer(server);
+    return asPromise(() => {
+      const now = Date.now();
+      const utcOrdinal = Math.floor(now / Constants.MsPerDay);
+      const storage = this._getLogStorageForServer(server);
 
-    const next = new Map(storage.get());
-    let record = next.get(server.definition.id);
-    if (!record) {
-      record = {
-        head: utcOrdinal,
-        bins: Array.from({ length: Constants.SamplingRetentionDays }, () => 0),
-        lastReqs: [],
-      };
-    } else {
-      // Shift bins back by daysSinceHead, dropping old days
-      for (
-        let i = 0;
-        i < utcOrdinal - record.head && i < Constants.SamplingRetentionDays;
-        i++
-      ) {
-        record.bins.pop();
-        record.bins.unshift(0);
+      const next = new Map(storage.get());
+      let record = next.get(server.definition.id);
+      if (!record) {
+        record = {
+          head: utcOrdinal,
+          bins: Array.from(
+            { length: Constants.SamplingRetentionDays },
+            () => 0,
+          ),
+          lastReqs: [],
+        };
+      } else {
+        // Shift bins back by daysSinceHead, dropping old days
+        for (
+          let i = 0;
+          i < utcOrdinal - record.head && i < Constants.SamplingRetentionDays;
+          i++
+        ) {
+          record.bins.pop();
+          record.bins.unshift(0);
+        }
+        record.head = utcOrdinal;
       }
-      record.head = utcOrdinal;
-    }
 
-    // Increment the current day's bin (head)
-    record.bins[0]++;
-    record.lastReqs.unshift({ request, response, at: now, model });
-    while (record.lastReqs.length > Constants.SamplingLastNMessage) {
-      record.lastReqs.pop();
-    }
+      // Increment the current day's bin (head)
+      record.bins[0]++;
+      record.lastReqs.unshift({ request, response, at: now, model });
+      while (record.lastReqs.length > Constants.SamplingLastNMessage) {
+        record.lastReqs.pop();
+      }
 
-    next.set(server.definition.id, record);
-    storage.set(next, undefined);
+      next.set(server.definition.id, record);
+      storage.set(next, undefined);
+    });
   }
 
   private _getLogStorageForServer(server: IMcpServer) {

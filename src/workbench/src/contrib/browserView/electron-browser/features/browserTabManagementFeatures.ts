@@ -132,7 +132,11 @@ import {
   StorageTarget,
 } from "@vswork/platform/storage/common/storage.js";
 import { IPreferencesService } from "../../../../services/preferences/common/preferences.js";
-import { disposableTimeout } from "@vswork/core/common/async.js";
+import {
+  AsyncIterableObject,
+  asPromise,
+  disposableTimeout,
+} from "@vswork/core/common/async.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import {
   IsSessionsWindowContext,
@@ -217,13 +221,13 @@ class BrowserTabQuickPick extends Disposable {
     this._quickPick.buttons = [closeAllButtonItem];
 
     this._register(
-      this._quickPick.onDidTriggerItemButton(async ({ item }) => {
+      this._quickPick.onDidTriggerItemButton(({ item }) => {
         item.editor?.dispose(true);
       }),
     );
 
     this._register(
-      this._quickPick.onDidTriggerButton(async () => {
+      this._quickPick.onDidTriggerButton(() => {
         for (const editor of this._browserViewService
           .getContextualBrowserViews()
           .values()) {
@@ -968,10 +972,12 @@ export class LocalhostLinkOpenerContribution
   private readonly _opener: IExternalUriOpener = {
     id: LocalhostLinkOpenerContribution.OPENER_ID,
     label: localize("browser.externalUriOpener", "Open in Integrated Browser"),
-    canOpen: async (uri) =>
-      this.opensByDefault(uri)
-        ? ExternalUriOpenerPriority.Preferred
-        : ExternalUriOpenerPriority.Option,
+    canOpen: (uri) =>
+      asPromise(() =>
+        this.opensByDefault(uri)
+          ? ExternalUriOpenerPriority.Preferred
+          : ExternalUriOpenerPriority.Option,
+      ),
     openExternalUri: (href, ctx) => this.open(href, ctx),
   };
 
@@ -1003,10 +1009,12 @@ export class LocalhostLinkOpenerContribution
     );
   }
 
-  async *getOpeners(targetUri: URI): AsyncIterable<IExternalUriOpener> {
-    if (matchesSomeScheme(targetUri, Schemas.http, Schemas.https)) {
-      yield this._opener;
-    }
+  getOpeners(targetUri: URI): AsyncIterable<IExternalUriOpener> {
+    return AsyncIterableObject.fromArray(
+      matchesSomeScheme(targetUri, Schemas.http, Schemas.https)
+        ? [this._opener]
+        : [],
+    );
   }
 
   private opensByDefault(uri: URI): boolean {
@@ -1313,12 +1321,14 @@ class BrowserTabUrlSuggestions extends BrowserEditorContribution {
       order: 100,
       actions: [],
       onDidChange: this._onDidChange.event,
-      getSuggestions: async ({ input }) => {
-        // Only surface tab suggestions on a new / empty tab.
-        if (input.url) {
-          return [];
-        }
-        return this._collectSuggestions(input);
+      getSuggestions: ({ input }) => {
+        return asPromise(() => {
+          // Only surface tab suggestions on a new / empty tab.
+          if (input.url) {
+            return [];
+          }
+          return this._collectSuggestions(input);
+        });
       },
     };
   }

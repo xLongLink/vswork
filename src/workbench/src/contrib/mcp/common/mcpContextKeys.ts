@@ -19,19 +19,15 @@ import {
   McpServerCacheState,
 } from "./mcpTypes.js";
 
-export namespace McpContextKeys {
-  export const serverCount = new RawContextKey<number>(
-    "mcp.serverCount",
-    undefined,
-    {
-      type: "number",
-      description: localize(
-        "mcp.serverCount.description",
-        "Context key that has the number of registered MCP servers",
-      ),
-    },
-  );
-  export const hasUnknownTools = new RawContextKey<boolean>(
+export const McpContextKeys = {
+  serverCount: new RawContextKey<number>("mcp.serverCount", undefined, {
+    type: "number",
+    description: localize(
+      "mcp.serverCount.description",
+      "Context key that has the number of registered MCP servers",
+    ),
+  }),
+  hasUnknownTools: new RawContextKey<boolean>(
     "mcp.hasUnknownTools",
     undefined,
     {
@@ -41,7 +37,7 @@ export namespace McpContextKeys {
         "Indicates whether there are MCP servers with unknown tools.",
       ),
     },
-  );
+  ),
   /**
    * A context key that indicates whether there are any servers with errors.
    *
@@ -49,7 +45,7 @@ export namespace McpContextKeys {
    * @default undefined
    * @description This key is used to track the presence of servers with errors in the MCP context.
    */
-  export const hasServersWithErrors = new RawContextKey<boolean>(
+  hasServersWithErrors: new RawContextKey<boolean>(
     "mcp.hasServersWithErrors",
     undefined,
     {
@@ -59,19 +55,15 @@ export namespace McpContextKeys {
         "Indicates whether there are any MCP servers with errors.",
       ),
     },
-  );
-  export const toolsCount = new RawContextKey<number>(
-    "mcp.toolsCount",
-    undefined,
-    {
-      type: "number",
-      description: localize(
-        "mcp.toolsCount.description",
-        "Context key that has the number of registered MCP tools",
-      ),
-    },
-  );
-}
+  ),
+  toolsCount: new RawContextKey<number>("mcp.toolsCount", undefined, {
+    type: "number",
+    description: localize(
+      "mcp.toolsCount.description",
+      "Context key that has the number of registered MCP tools",
+    ),
+  }),
+} as const;
 
 export class McpContextKeysController
   extends Disposable

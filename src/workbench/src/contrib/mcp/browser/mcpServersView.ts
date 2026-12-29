@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { handleAsync, onUnexpectedError } from "@vswork/core/common/errors.js";
 import * as dom from "@vswork/core/browser/dom.js";
 import { ActionBar } from "@vswork/core/browser/ui/actionbar/actionbar.js";
@@ -303,39 +304,41 @@ export class McpServersListView extends AbstractExtensionsListView<IWorkbenchMcp
     }
   }
 
-  private async onContextMenu(
+  private onContextMenu(
     e: IListContextMenuEvent<IWorkbenchMcpServer>,
   ): Promise<void> {
-    if (e.element) {
-      const disposables = new DisposableStore();
-      const mcpServer = e.element
-        ? this.mcpWorkbenchService.local.find(
-            (local) => local.id === e.element!.id,
-          ) || e.element
-        : e.element;
-      const groups: IAction[][] = getContextMenuActions(
-        mcpServer,
-        false,
-        this.instantiationService,
-      );
-      const actions: IAction[] = [];
-      for (const menuActions of groups) {
-        for (const menuAction of menuActions) {
-          actions.push(menuAction);
-          if (isDisposable(menuAction)) {
-            disposables.add(menuAction);
+    return asPromise(() => {
+      if (e.element) {
+        const disposables = new DisposableStore();
+        const mcpServer = e.element
+          ? this.mcpWorkbenchService.local.find(
+              (local) => local.id === e.element!.id,
+            ) || e.element
+          : e.element;
+        const groups: IAction[][] = getContextMenuActions(
+          mcpServer,
+          false,
+          this.instantiationService,
+        );
+        const actions: IAction[] = [];
+        for (const menuActions of groups) {
+          for (const menuAction of menuActions) {
+            actions.push(menuAction);
+            if (isDisposable(menuAction)) {
+              disposables.add(menuAction);
+            }
           }
+          actions.push(new Separator());
         }
-        actions.push(new Separator());
+        actions.pop();
+        this.contextMenuService.showContextMenu({
+          getAnchor: () => e.anchor,
+          getActions: () => actions,
+          actionRunner: this.contextMenuActionRunner,
+          onHide: () => disposables.dispose(),
+        });
       }
-      actions.pop();
-      this.contextMenuService.showContextMenu({
-        getAnchor: () => e.anchor,
-        getActions: () => actions,
-        actionRunner: this.contextMenuActionRunner,
-        onHide: () => disposables.dispose(),
-      });
-    }
+    });
   }
 
   protected override layoutBody(height: number, width: number): void {

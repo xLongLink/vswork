@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { $, append } from "@vswork/core/browser/dom.js";
 import { IconLabel } from "@vswork/core/browser/ui/iconLabel/iconLabel.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -297,27 +298,29 @@ export class CustomEditorOutlineCreator
     );
   }
 
-  async createOutline(
+  createOutline(
     pane: IEditorPane,
     target: OutlineTarget,
   ): Promise<IOutline<ICustomEditorOutlineSymbol> | undefined> {
-    const input = pane.input;
-    return input instanceof CustomEditorInput && input.outline
-      ? new CustomEditorOutlineModel(
-          input.outline,
-          input.resource,
-          target,
-          (options) => {
-            // Like opening a symbol of a text document, e.g. on a double click, which keeps a preview editor
-            if (options.pinned) {
-              pane.group.pinEditor(input);
-            }
-            if (!options.preserveFocus) {
-              pane.group.focus();
-            }
-          },
-          this._configurationService,
-        )
-      : undefined;
+    return asPromise(() => {
+      const input = pane.input;
+      return input instanceof CustomEditorInput && input.outline
+        ? new CustomEditorOutlineModel(
+            input.outline,
+            input.resource,
+            target,
+            (options) => {
+              // Like opening a symbol of a text document, e.g. on a double click, which keeps a preview editor
+              if (options.pinned) {
+                pane.group.pinEditor(input);
+              }
+              if (!options.preserveFocus) {
+                pane.group.focus();
+              }
+            },
+            this._configurationService,
+          )
+        : undefined;
+    });
   }
 }

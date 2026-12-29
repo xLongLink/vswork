@@ -2981,16 +2981,25 @@ suite("IssueReporterOverlay", () => {
       new Promise((resolve) => {
         const responses: string[] = [];
         const listener = store.add(
-          addDisposableListener(mainWindow, "message", (event) => {
-            if (
-              event.data?.replyChannel === "vscode:triggerIssueDataResponse"
-            ) {
-              responses.push(event.data.data.issueBody);
-            } else if (event.data === "issue-reporter-test-barrier") {
-              listener.dispose();
-              resolve(responses);
-            }
-          }),
+          addDisposableListener(
+            mainWindow,
+            "message",
+            (
+              event: MessageEvent<
+                string | { replyChannel?: string; data: { issueBody: string } }
+              >,
+            ) => {
+              if (
+                typeof event.data !== "string" &&
+                event.data?.replyChannel === "vscode:triggerIssueDataResponse"
+              ) {
+                responses.push(event.data.data.issueBody);
+              } else if (event.data === "issue-reporter-test-barrier") {
+                listener.dispose();
+                resolve(responses);
+              }
+            },
+          ),
         );
         mainWindow.dispatchEvent(
           new MessageEvent("message", {

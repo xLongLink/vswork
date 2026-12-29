@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -78,44 +79,51 @@ export class RunPlaywrightCodeTool implements IToolImpl {
     @IPlaywrightService private readonly playwrightService: IPlaywrightService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const params = context.parameters as IRunPlaywrightCodeToolParams;
+    return asPromise(() => {
+      const params = context.parameters as IRunPlaywrightCodeToolParams;
 
-    if (params.deferredResultId) {
+      if (params.deferredResultId) {
+        return {
+          invocationMessage: new MarkdownString(
+            localize(
+              "browser.runCode.waitInvocation",
+              "Waiting for Playwright code to complete...",
+            ),
+          ),
+          pastTenseMessage: new MarkdownString(
+            localize("browser.runCode.waitPast", "Waited for Playwright code"),
+          ),
+        };
+      }
+
+      const code = params.code ?? "";
       return {
         invocationMessage: new MarkdownString(
-          localize(
-            "browser.runCode.waitInvocation",
-            "Waiting for Playwright code to complete...",
-          ),
+          localize("browser.runCode.invocation", "Running Playwright code..."),
         ),
         pastTenseMessage: new MarkdownString(
-          localize("browser.runCode.waitPast", "Waited for Playwright code"),
+          localize("browser.runCode.past", "Ran Playwright code"),
         ),
+        confirmationMessages: {
+          title: localize(
+            "browser.runCode.confirmTitle",
+            "Run Playwright Code?",
+          ),
+          message: new MarkdownString(
+            `\`\`\`javascript\n${code.trim()}\n\`\`\``,
+          ),
+          disclaimer: localize(
+            "browser.runCode.confirmDisclaimer",
+            "Make sure you trust the code before continuing.",
+          ),
+          allowAutoConfirm: true,
+        },
       };
-    }
-
-    const code = params.code ?? "";
-    return {
-      invocationMessage: new MarkdownString(
-        localize("browser.runCode.invocation", "Running Playwright code..."),
-      ),
-      pastTenseMessage: new MarkdownString(
-        localize("browser.runCode.past", "Ran Playwright code"),
-      ),
-      confirmationMessages: {
-        title: localize("browser.runCode.confirmTitle", "Run Playwright Code?"),
-        message: new MarkdownString(`\`\`\`javascript\n${code.trim()}\n\`\`\``),
-        disclaimer: localize(
-          "browser.runCode.confirmDisclaimer",
-          "Make sure you trust the code before continuing.",
-        ),
-        allowAutoConfirm: true,
-      },
-    };
+    });
   }
 
   async invoke(

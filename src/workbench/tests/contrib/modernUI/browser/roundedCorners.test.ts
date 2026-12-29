@@ -78,7 +78,9 @@ suite("Dialog corners", () => {
               : undefined,
           surfaceBorderWidth:
             targetWindow.getComputedStyle(surface).borderTopWidth,
-          matchingBounds: shadow.getBoundingClientRect().toJSON(),
+          matchingBounds: shadow
+            .getBoundingClientRect()
+            .toJSON() as DOMRectReadOnly,
         },
         {
           surfaceRadius: expectedRadius,
@@ -92,7 +94,9 @@ suite("Dialog corners", () => {
               ? [surface.offsetWidth, surface.offsetHeight]
               : undefined,
           surfaceBorderWidth: "1px",
-          matchingBounds: surface.getBoundingClientRect().toJSON(),
+          matchingBounds: surface
+            .getBoundingClientRect()
+            .toJSON() as DOMRectReadOnly,
         },
       );
 

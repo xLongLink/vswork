@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Sequencer } from "@vswork/core/common/async.js";
+import { asPromise, Sequencer } from "@vswork/core/common/async.js";
 import {
   decodeBase64,
   encodeBase64,
@@ -49,7 +49,7 @@ export class McpRegistryInputStorage extends Disposable {
       );
       if (existing) {
         try {
-          const parsed: JsonWebKey = JSON.parse(existing);
+          const parsed = JSON.parse(existing) as JsonWebKey;
           return await crypto.subtle.importKey(
             "jwk",
             parsed,
@@ -132,7 +132,7 @@ export class McpRegistryInputStorage extends Disposable {
     delete this._record.value.values[inputKey];
     this._didChange = true;
 
-    if (secrets.hasOwnProperty(inputKey)) {
+    if (Object.hasOwn(secrets, inputKey)) {
       delete secrets[inputKey];
       await this._sealSecrets();
     }
@@ -145,9 +145,11 @@ export class McpRegistryInputStorage extends Disposable {
   }
 
   /** Updates the input data mapping. */
-  public async setPlainText(values: Record<string, IResolvedValue>) {
-    Object.assign(this._record.value.values, values);
-    this._didChange = true;
+  public setPlainText(values: Record<string, IResolvedValue>) {
+    return asPromise(() => {
+      Object.assign(this._record.value.values, values);
+      this._didChange = true;
+    });
   }
 
   /** Updates the input secrets mapping. */
@@ -210,7 +212,9 @@ export class McpRegistryInputStorage extends Disposable {
         encrypted.buffer as Uint8Array<ArrayBuffer>,
       );
 
-      const unsealedSecrets = JSON.parse(new TextDecoder().decode(decrypted));
+      const unsealedSecrets = JSON.parse(
+        new TextDecoder().decode(decrypted),
+      ) as Record<string, IResolvedValue>;
       this._record.value.unsealedSecrets = unsealedSecrets;
       return unsealedSecrets;
     } catch (e) {

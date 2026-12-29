@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   registerSingleton,
   InstantiationType,
@@ -52,8 +53,10 @@ class WebBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
     return { scheme: Schemas.vscodeRemote, caseSensitive: true };
   }
 
-  async acquireNetwork(): Promise<IReference<undefined>> {
-    return { object: undefined, dispose: () => {} };
+  acquireNetwork(): Promise<IReference<undefined>> {
+    return asPromise(() => {
+      return { object: undefined, dispose: () => {} };
+    });
   }
 
   getNetworkStatus(network: IBrowserViewNetwork): IBrowserViewNetworkStatus {
@@ -94,28 +97,30 @@ class WebBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
     return this._known;
   }
 
-  async getPreferredGroup(
+  getPreferredGroup(
     preferredGroup?: PreferredGroup,
     _sourceWindowId?: number,
   ): Promise<PreferredGroup | undefined> {
-    return preferredGroup;
+    return Promise.resolve(preferredGroup);
   }
 
   registerOpenHandler(_handler: IBrowserViewOpenHandler): IDisposable {
     return Disposable.None;
   }
 
-  async createBrowserView(
+  createBrowserView(
     _options: IBrowserViewWorkbenchCreateOptions,
     _editorOpenOptions?: IBrowserViewEditorOpenOptions,
   ): Promise<BrowserEditorInput> {
-    throw new Error("Integrated Browser is not available in web.");
+    return Promise.reject(
+      new Error("Integrated Browser is not available in web."),
+    );
   }
 
-  async createExternalBrowserView(
-    _initialUrl: string,
-  ): Promise<IBrowserViewModel> {
-    throw new Error("External browser views are not available in web.");
+  createExternalBrowserView(_initialUrl: string): Promise<IBrowserViewModel> {
+    return Promise.reject(
+      new Error("External browser views are not available in web."),
+    );
   }
 
   getOrCreateLazy(_data: IBrowserEditorInputData): BrowserEditorInput {
@@ -133,8 +138,10 @@ class WebBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
 class WebBrowserViewCDPService implements IBrowserViewCDPService {
   declare readonly _serviceBrand: undefined;
 
-  async createSessionGroup(_browserId: string): Promise<string> {
-    throw new Error("Integrated Browser is not available in web.");
+  createSessionGroup(_browserId: string): Promise<string> {
+    return Promise.reject(
+      new Error("Integrated Browser is not available in web."),
+    );
   }
 
   async destroySessionGroup(_groupId: string): Promise<void> {}

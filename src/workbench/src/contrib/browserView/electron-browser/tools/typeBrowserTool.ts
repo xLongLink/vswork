@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import {
@@ -99,122 +100,124 @@ export class TypeBrowserTool implements IToolImpl {
     @IPlaywrightService private readonly playwrightService: IPlaywrightService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const params = context.parameters as ITypeBrowserToolParams;
-    const link = createBrowserPageLink(params.pageId);
-    const hasTarget = params.ref || params.selector;
+    return asPromise(() => {
+      const params = context.parameters as ITypeBrowserToolParams;
+      const link = createBrowserPageLink(params.pageId);
+      const hasTarget = params.ref || params.selector;
 
-    if (params.key) {
-      const key = escapeMarkdownSyntaxTokens(params.key);
-      if (hasTarget && params.element) {
-        const element = escapeMarkdownSyntaxTokens(params.element);
+      if (params.key) {
+        const key = escapeMarkdownSyntaxTokens(params.key);
+        if (hasTarget && params.element) {
+          const element = escapeMarkdownSyntaxTokens(params.element);
+          return {
+            invocationMessage: new MarkdownString(
+              localize(
+                "browser.pressKey.invocation.element",
+                "Pressing key `{0}` in {1} in {2}",
+                key,
+                element,
+                link,
+              ),
+            ),
+            pastTenseMessage: new MarkdownString(
+              localize(
+                "browser.pressKey.past.element",
+                "Pressed key `{0}` in {1} in {2}",
+                key,
+                element,
+                link,
+              ),
+            ),
+          };
+        }
         return {
           invocationMessage: new MarkdownString(
             localize(
-              "browser.pressKey.invocation.element",
-              "Pressing key `{0}` in {1} in {2}",
+              "browser.pressKey.invocation",
+              "Pressing key `{0}` in {1}",
               key,
-              element,
               link,
             ),
           ),
           pastTenseMessage: new MarkdownString(
             localize(
-              "browser.pressKey.past.element",
-              "Pressed key `{0}` in {1} in {2}",
+              "browser.pressKey.past",
+              "Pressed key `{0}` in {1}",
               key,
-              element,
               link,
             ),
           ),
         };
       }
-      return {
-        invocationMessage: new MarkdownString(
-          localize(
-            "browser.pressKey.invocation",
-            "Pressing key `{0}` in {1}",
-            key,
-            link,
-          ),
-        ),
-        pastTenseMessage: new MarkdownString(
-          localize(
-            "browser.pressKey.past",
-            "Pressed key `{0}` in {1}",
-            key,
-            link,
-          ),
-        ),
-      };
-    }
 
-    if (hasTarget && params.element) {
-      const element = escapeMarkdownSyntaxTokens(params.element);
+      if (hasTarget && params.element) {
+        const element = escapeMarkdownSyntaxTokens(params.element);
+        return {
+          invocationMessage: params.submit
+            ? new MarkdownString(
+                localize(
+                  "browser.typeAndSubmit.invocation.element",
+                  "Typing text in {0} in {1} and pressing Enter",
+                  element,
+                  link,
+                ),
+              )
+            : new MarkdownString(
+                localize(
+                  "browser.type.invocation.element",
+                  "Typing text in {0} in {1}",
+                  element,
+                  link,
+                ),
+              ),
+          pastTenseMessage: params.submit
+            ? new MarkdownString(
+                localize(
+                  "browser.typeAndSubmit.past.element",
+                  "Typed text in {0} in {1} and pressed Enter",
+                  element,
+                  link,
+                ),
+              )
+            : new MarkdownString(
+                localize(
+                  "browser.type.past.element",
+                  "Typed text in {0} in {1}",
+                  element,
+                  link,
+                ),
+              ),
+        };
+      }
       return {
         invocationMessage: params.submit
           ? new MarkdownString(
               localize(
-                "browser.typeAndSubmit.invocation.element",
-                "Typing text in {0} in {1} and pressing Enter",
-                element,
+                "browser.typeAndSubmit.invocation",
+                "Typing text in {0} and pressing Enter",
                 link,
               ),
             )
           : new MarkdownString(
-              localize(
-                "browser.type.invocation.element",
-                "Typing text in {0} in {1}",
-                element,
-                link,
-              ),
+              localize("browser.type.invocation", "Typing text in {0}", link),
             ),
         pastTenseMessage: params.submit
           ? new MarkdownString(
               localize(
-                "browser.typeAndSubmit.past.element",
-                "Typed text in {0} in {1} and pressed Enter",
-                element,
+                "browser.typeAndSubmit.past",
+                "Typed text in {0} and pressed Enter",
                 link,
               ),
             )
           : new MarkdownString(
-              localize(
-                "browser.type.past.element",
-                "Typed text in {0} in {1}",
-                element,
-                link,
-              ),
+              localize("browser.type.past", "Typed text in {0}", link),
             ),
       };
-    }
-    return {
-      invocationMessage: params.submit
-        ? new MarkdownString(
-            localize(
-              "browser.typeAndSubmit.invocation",
-              "Typing text in {0} and pressing Enter",
-              link,
-            ),
-          )
-        : new MarkdownString(
-            localize("browser.type.invocation", "Typing text in {0}", link),
-          ),
-      pastTenseMessage: params.submit
-        ? new MarkdownString(
-            localize(
-              "browser.typeAndSubmit.past",
-              "Typed text in {0} and pressed Enter",
-              link,
-            ),
-          )
-        : new MarkdownString(
-            localize("browser.type.past", "Typed text in {0}", link),
-          ),
-    };
+    });
   }
 
   async invoke(

@@ -72,7 +72,7 @@ export interface CustomEditorCapabilities {
 }
 
 export interface ICustomEditorService {
-  _serviceBrand: any;
+  _serviceBrand: undefined;
 
   readonly models: ICustomEditorModelManager;
 

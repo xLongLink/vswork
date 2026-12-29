@@ -1550,7 +1550,7 @@ export class BrowserViewWorkbenchService
   }
 
   private _getKeybindings(): { [commandId: string]: string } {
-    const keybindings: { [commandId: string]: string } = Object.create(null);
+    const keybindings = Object.create(null) as Record<string, string>;
     for (const commandId of browserViewContextMenuCommands) {
       const binding = this.keybindingService.lookupKeybinding(commandId);
       const accelerator = binding?.getElectronMenuAccelerator();

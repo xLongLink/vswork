@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -91,121 +92,127 @@ export class NavigateBrowserTool implements IToolImpl {
     private readonly remoteExplorerService: IRemoteExplorerService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const params = context.parameters as INavigateBrowserToolParams;
-    const link = createBrowserPageLink(params.pageId);
-    switch (params.type) {
-      case "reload":
-        return {
-          invocationMessage: new MarkdownString(
-            localize("browser.reload.invocation", "Reloading {0}", link),
-          ),
-          pastTenseMessage: new MarkdownString(
-            localize("browser.reload.past", "Reloaded {0}", link),
-          ),
-          icon: Codicon.refresh,
-        };
-      case "back":
-        return {
-          invocationMessage: new MarkdownString(
-            localize(
-              "browser.goBack.invocation",
-              "Navigating backward in {0}",
-              link,
+    return asPromise(() => {
+      const params = context.parameters as INavigateBrowserToolParams;
+      const link = createBrowserPageLink(params.pageId);
+      switch (params.type) {
+        case "reload":
+          return {
+            invocationMessage: new MarkdownString(
+              localize("browser.reload.invocation", "Reloading {0}", link),
             ),
-          ),
-          pastTenseMessage: new MarkdownString(
-            localize("browser.goBack.past", "Navigated backward in {0}", link),
-          ),
-          icon: Codicon.arrowLeft,
-        };
-      case "forward":
-        return {
-          invocationMessage: new MarkdownString(
-            localize(
-              "browser.goForward.invocation",
-              "Navigating forward in {0}",
-              link,
+            pastTenseMessage: new MarkdownString(
+              localize("browser.reload.past", "Reloaded {0}", link),
             ),
-          ),
-          pastTenseMessage: new MarkdownString(
-            localize(
-              "browser.goForward.past",
-              "Navigated forward in {0}",
-              link,
+            icon: Codicon.refresh,
+          };
+        case "back":
+          return {
+            invocationMessage: new MarkdownString(
+              localize(
+                "browser.goBack.invocation",
+                "Navigating backward in {0}",
+                link,
+              ),
             ),
-          ),
-          icon: Codicon.arrowRight,
-        };
-      default: {
-        if (!params.url) {
-          throw new Error(
-            'The "url" parameter is required when type is "url".',
+            pastTenseMessage: new MarkdownString(
+              localize(
+                "browser.goBack.past",
+                "Navigated backward in {0}",
+                link,
+              ),
+            ),
+            icon: Codicon.arrowLeft,
+          };
+        case "forward":
+          return {
+            invocationMessage: new MarkdownString(
+              localize(
+                "browser.goForward.invocation",
+                "Navigating forward in {0}",
+                link,
+              ),
+            ),
+            pastTenseMessage: new MarkdownString(
+              localize(
+                "browser.goForward.past",
+                "Navigated forward in {0}",
+                link,
+              ),
+            ),
+            icon: Codicon.arrowRight,
+          };
+        default: {
+          if (!params.url) {
+            throw new Error(
+              'The "url" parameter is required when type is "url".',
+            );
+          }
+          const parsed = URL.parse(params.url);
+          if (!parsed) {
+            throw new Error("You must provide a complete, valid URL.");
+          }
+
+          params.url = parsed.href;
+
+          const resourceNavigationError = this.getResourceNavigationError(
+            params.pageId,
+            params.url,
           );
-        }
-        const parsed = URL.parse(params.url);
-        if (!parsed) {
-          throw new Error("You must provide a complete, valid URL.");
-        }
+          if (resourceNavigationError) {
+            throw new Error(resourceNavigationError);
+          }
 
-        params.url = parsed.href;
+          const pageNetwork = this.getPageNetwork(
+            params.pageId,
+            getSessionIdForResource(context.chatSessionResource),
+          );
+          // A resource of the page's remote is loaded as a `file:` URL, so the policy applies to that.
+          const networkPolicyError = getBrowserNetworkPolicyError(
+            remoteUrlToFileUrl(pageNetwork, params.url),
+            this.agentNetworkFilterService,
+          );
+          if (networkPolicyError) {
+            throw new Error(networkPolicyError);
+          }
 
-        const resourceNavigationError = this.getResourceNavigationError(
-          params.pageId,
-          params.url,
-        );
-        if (resourceNavigationError) {
-          throw new Error(resourceNavigationError);
+          return {
+            invocationMessage: new MarkdownString(
+              localize(
+                "browser.navigate.invocation",
+                "Navigating to {0} in {1}",
+                parsed.href,
+                link,
+              ),
+            ),
+            pastTenseMessage: new MarkdownString(
+              localize(
+                "browser.navigate.past",
+                "Navigated to {0} in {1}",
+                parsed.href,
+                link,
+              ),
+            ),
+            confirmationMessages: {
+              title: localize(
+                "browser.navigate.confirmTitle",
+                "Navigate Browser?",
+              ),
+              message: localize(
+                "browser.navigate.confirmMessage",
+                "This will navigate the browser to {0} and allow the agent to access its contents.",
+                parsed.href,
+              ),
+              allowAutoConfirm: true,
+            },
+          };
         }
-
-        const pageNetwork = this.getPageNetwork(
-          params.pageId,
-          getSessionIdForResource(context.chatSessionResource),
-        );
-        // A resource of the page's remote is loaded as a `file:` URL, so the policy applies to that.
-        const networkPolicyError = getBrowserNetworkPolicyError(
-          remoteUrlToFileUrl(pageNetwork, params.url),
-          this.agentNetworkFilterService,
-        );
-        if (networkPolicyError) {
-          throw new Error(networkPolicyError);
-        }
-
-        return {
-          invocationMessage: new MarkdownString(
-            localize(
-              "browser.navigate.invocation",
-              "Navigating to {0} in {1}",
-              parsed.href,
-              link,
-            ),
-          ),
-          pastTenseMessage: new MarkdownString(
-            localize(
-              "browser.navigate.past",
-              "Navigated to {0} in {1}",
-              parsed.href,
-              link,
-            ),
-          ),
-          confirmationMessages: {
-            title: localize(
-              "browser.navigate.confirmTitle",
-              "Navigate Browser?",
-            ),
-            message: localize(
-              "browser.navigate.confirmMessage",
-              "This will navigate the browser to {0} and allow the agent to access its contents.",
-              parsed.href,
-            ),
-            allowAutoConfirm: true,
-          },
-        };
       }
-    }
+    });
   }
 
   async invoke(

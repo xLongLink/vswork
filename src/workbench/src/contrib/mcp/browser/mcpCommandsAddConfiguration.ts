@@ -1165,7 +1165,7 @@ export class McpAddConfigurationCommand {
               "install.error",
               "Error installing MCP server {0}: {1}",
               name,
-              e.message,
+              e instanceof Error ? e.message : String(e),
             ),
           );
           await this._editorService.openEditor({ resource });
@@ -1263,7 +1263,7 @@ export class McpInstallFromManifestCommand {
         localize(
           "mcp.installFromManifest.readError",
           "Failed to read manifest file: {0}",
-          e.message,
+          e instanceof Error ? e.message : String(e),
         ),
       );
       return;
@@ -1286,10 +1286,7 @@ export class McpInstallFromManifestCommand {
 
     // Determine package type from manifest
     let packageType: RegistryType;
-    if (
-      Array.isArray(galleryManifest.packages) &&
-      galleryManifest.packages.length > 0
-    ) {
+    if (galleryManifest.packages && galleryManifest.packages.length > 0) {
       packageType = galleryManifest.packages[0].registryType;
     } else if (
       Array.isArray(galleryManifest.remotes) &&
@@ -1328,7 +1325,7 @@ export class McpInstallFromManifestCommand {
         localize(
           "mcp.installFromManifest.parseError",
           "Failed to parse manifest: {0}",
-          e.message,
+          e instanceof Error ? e.message : String(e),
         ),
       );
       return;
@@ -1370,7 +1367,7 @@ export class McpInstallFromManifestCommand {
         localize(
           "mcp.installFromManifest.installError",
           "Failed to install MCP server: {0}",
-          e.message,
+          e instanceof Error ? e.message : String(e),
         ),
       );
     }

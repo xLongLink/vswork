@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { getWindow } from "@vswork/core/browser/dom.js";
 import { CodeWindow } from "@vswork/core/browser/window.js";
 import { toAction } from "@vswork/core/common/actions.js";
@@ -539,12 +540,12 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
     return null;
   }
 
-  public override async rename(
+  public override rename(
     group: GroupIdentifier,
     newResource: URI,
   ): Promise<IMoveResult | undefined> {
     // We return an untyped editor input which can then be resolved in the editor service
-    return { editor: { resource: newResource } };
+    return Promise.resolve({ editor: { resource: newResource } });
   }
 
   public undo(): void | Promise<void> {
@@ -614,19 +615,21 @@ export class CustomEditorInput extends LazilyResolvedWebviewEditorInput {
               "reopenInOriginalWindow",
               "Open in Original Window",
             ),
-            run: async () => {
-              const originalPart = this.editorGroupsService.getPart(
-                this.layoutService.getContainer(
-                  getWindow(this.webview.container).window,
-                ),
-              );
-              const currentPart = this.editorGroupsService.getPart(
-                this.layoutService.getContainer(targetWindow.window),
-              );
-              currentPart.activeGroup.moveEditor(
-                this,
-                originalPart.activeGroup,
-              );
+            run: () => {
+              return asPromise(() => {
+                const originalPart = this.editorGroupsService.getPart(
+                  this.layoutService.getContainer(
+                    getWindow(this.webview.container).window,
+                  ),
+                );
+                const currentPart = this.editorGroupsService.getPart(
+                  this.layoutService.getContainer(targetWindow.window),
+                );
+                currentPart.activeGroup.moveEditor(
+                  this,
+                  originalPart.activeGroup,
+                );
+              });
             },
           }),
         ],

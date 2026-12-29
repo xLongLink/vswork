@@ -1587,7 +1587,7 @@ Registry.as<IConfigurationMigrationRegistry>(
       const volume = getVolumeFromConfig(accessor);
       const debouncePositionChanges =
         getDebouncePositionChangesFromConfig(accessor);
-      const result: [key: string, { value: any }][] = [];
+      const result: [key: string, { value: unknown }][] = [];
       if (volume) {
         result.push(["accessibility.signalOptions.volume", { value: volume }]);
       }
@@ -1649,22 +1649,33 @@ Registry.as<IConfigurationMigrationRegistry>(
   },
 ]);
 
+type SignalDelay = { announcement: number; sound: number };
+type SignalOptions = {
+  delays?: Record<string, SignalDelay>;
+  "experimental.delays"?: Record<string, SignalDelay>;
+  volume?: number;
+  debouncePositionChanges?: boolean;
+};
+type SignalAccessor = {
+  (key: "accessibility.signalOptions"): SignalOptions | undefined;
+  (
+    key: `accessibility.signalOptions.experimental.delays.${string}`,
+  ): SignalDelay | undefined;
+  (key: `${string}.volume`): number | undefined;
+  (key: `${string}.debouncePositionChanges`): boolean | undefined;
+};
 function getDelaysFromConfig(
-  accessor: (key: string) => any,
+  accessor: SignalAccessor,
   type: "general" | "errorAtPosition" | "warningAtPosition",
-): { announcement: number; sound: number } | undefined {
+): SignalDelay | undefined {
   return (
     accessor(`accessibility.signalOptions.experimental.delays.${type}`) ||
-    accessor("accessibility.signalOptions")?.["experimental.delays"]?.[
-      `${type}`
-    ] ||
-    accessor("accessibility.signalOptions")?.delays?.[`${type}`]
+    accessor("accessibility.signalOptions")?.["experimental.delays"]?.[type] ||
+    accessor("accessibility.signalOptions")?.delays?.[type]
   );
 }
 
-function getVolumeFromConfig(
-  accessor: (key: string) => any,
-): string | undefined {
+function getVolumeFromConfig(accessor: SignalAccessor): number | undefined {
   return (
     accessor("accessibility.signalOptions.volume") ||
     accessor("accessibility.signalOptions")?.volume ||
@@ -1674,8 +1685,8 @@ function getVolumeFromConfig(
 }
 
 function getDebouncePositionChangesFromConfig(
-  accessor: (key: string) => any,
-): number | undefined {
+  accessor: SignalAccessor,
+): boolean | undefined {
   return (
     accessor("accessibility.signalOptions.debouncePositionChanges") ||
     accessor("accessibility.signalOptions")?.debouncePositionChanges ||
@@ -1727,11 +1738,11 @@ Registry.as<IConfigurationMigrationRegistry>(
       item.legacySoundSettingsKey
         ? {
             key: item.legacySoundSettingsKey,
-            migrateFn: (sound, accessor) => {
+            migrateFn: (sound: unknown, accessor) => {
               const configurationKeyValuePairs: ConfigurationKeyValuePairs = [];
               const legacyAnnouncementSettingsKey =
                 item.legacyAnnouncementSettingsKey;
-              let announcement: string | undefined;
+              let announcement: unknown;
               if (legacyAnnouncementSettingsKey) {
                 announcement =
                   accessor(legacyAnnouncementSettingsKey) ?? undefined;
@@ -1772,11 +1783,11 @@ Registry.as<IConfigurationMigrationRegistry>(
     )
     .map((item) => ({
       key: item.legacyAnnouncementSettingsKey!,
-      migrateFn: (announcement, accessor) => {
+      migrateFn: (announcement: unknown, accessor) => {
         const configurationKeyValuePairs: ConfigurationKeyValuePairs = [];
-        const sound =
-          accessor(item.settingsKey)?.sound ||
-          accessor(item.legacySoundSettingsKey!);
+        const sound: unknown =
+          (accessor(item.settingsKey) as { sound?: unknown } | undefined)
+            ?.sound || accessor(item.legacySoundSettingsKey!);
         if (announcement !== undefined && typeof announcement !== "string") {
           announcement = announcement ? "auto" : "off";
         }

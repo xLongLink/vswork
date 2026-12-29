@@ -6,7 +6,7 @@
 import { getWindow } from "@vswork/core/browser/dom.js";
 import { status } from "@vswork/core/browser/ui/aria/aria.js";
 import { mainWindow } from "@vswork/core/browser/window.js";
-import { raceTimeout } from "@vswork/core/common/async.js";
+import { asPromise, raceTimeout } from "@vswork/core/common/async.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { Event } from "@vswork/core/common/event.js";
 import { KeyCode, KeyMod } from "@vswork/core/common/keyCodes.js";
@@ -567,13 +567,15 @@ class AppWindowScreenshotContextValuePick implements IChatContextValueItem {
     private readonly instantiationService: IInstantiationService,
   ) {}
 
-  async isEnabled(widget: IChatWidget): Promise<boolean> {
-    const model = widget.input.selectedLanguageModel.get();
-    // An automatically selected model can pick one that sees images, as the image pills assume.
-    return (
-      !!widget.attachmentCapabilities.supportsImageAttachments &&
-      (isAutoLanguageModel(model) || !!model?.metadata.capabilities?.vision)
-    );
+  isEnabled(widget: IChatWidget): Promise<boolean> {
+    return asPromise(() => {
+      const model = widget.input.selectedLanguageModel.get();
+      // An automatically selected model can pick one that sees images, as the image pills assume.
+      return (
+        !!widget.attachmentCapabilities.supportsImageAttachments &&
+        (isAutoLanguageModel(model) || !!model?.metadata.capabilities?.vision)
+      );
+    });
   }
 
   /** Attaches the screenshot to this chat itself, so that it shrinks into its attachment, and returns nothing to attach. */

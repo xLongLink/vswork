@@ -251,7 +251,7 @@ class TestTextModelService extends mock<ITextModelService>() {
         this.add(model);
       }
     }
-    assert.ok(model, `Expected a text model for ${resource}`);
+    assert.ok(model, `Expected a text model for ${resource.toString()}`);
     return {
       object: { textEditorModel: model } as IResolvedTextEditorModel,
       dispose: () => {},
