@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IJSONSchema, IJSONSchemaMap } from "@vswork/core/common/jsonSchema.js";
 import { localize } from "@vswork/core/nls.js";
@@ -90,54 +91,58 @@ export class SetArtifactRulesTool implements IToolImpl {
     private readonly _chatArtifactsService: IChatArtifactsService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    return {
-      pastTenseMessage: new MarkdownString(
-        localize("tool.setArtifactRules.pastTense", "Updated artifact rules"),
-      ),
-      presentation: ToolInvocationPresentation.Hidden,
-    };
+    return asPromise(() => {
+      return {
+        pastTenseMessage: new MarkdownString(
+          localize("tool.setArtifactRules.pastTense", "Updated artifact rules"),
+        ),
+        presentation: ToolInvocationPresentation.Hidden,
+      };
+    });
   }
 
-  async invoke(
+  invoke(
     invocation: IToolInvocation,
     _countTokens: never,
     _progress: never,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    const args = invocation.parameters as ISetArtifactRulesToolInput;
-    const chatSessionResource = invocation.context?.sessionResource;
-    if (!chatSessionResource) {
+    return asPromise(() => {
+      const args = invocation.parameters as ISetArtifactRulesToolInput;
+      const chatSessionResource = invocation.context?.sessionResource;
+      if (!chatSessionResource) {
+        return {
+          content: [
+            { kind: "text", value: "Error: No session resource available" },
+          ],
+        };
+      }
+
+      const rules: IArtifactRuleOverrides = {
+        byMimeType: args.byMimeType,
+        byFilePath: args.byFilePath,
+        byMemoryFilePath: args.byMemoryFilePath,
+      };
+
+      this._chatArtifactsService
+        .getArtifacts(chatSessionResource)
+        .setRuleOverrides(rules);
+
       return {
         content: [
-          { kind: "text", value: "Error: No session resource available" },
+          {
+            kind: "text",
+            value: localize(
+              "tool.setArtifactRules.success",
+              "Updated artifact rules",
+            ),
+          },
         ],
       };
-    }
-
-    const rules: IArtifactRuleOverrides = {
-      byMimeType: args.byMimeType,
-      byFilePath: args.byFilePath,
-      byMemoryFilePath: args.byMemoryFilePath,
-    };
-
-    this._chatArtifactsService
-      .getArtifacts(chatSessionResource)
-      .setRuleOverrides(rules);
-
-    return {
-      content: [
-        {
-          kind: "text",
-          value: localize(
-            "tool.setArtifactRules.success",
-            "Updated artifact rules",
-          ),
-        },
-      ],
-    };
+    });
   }
 }

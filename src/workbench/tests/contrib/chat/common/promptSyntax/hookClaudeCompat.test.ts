@@ -563,7 +563,9 @@ suite("HookSourceFormat", () => {
         },
       };
       const json = JSON.stringify(hooksContent, null, "\t");
-      const parsed = JSON.parse(json);
+      const parsed = JSON.parse(json) as {
+        hooks: { SubagentStart: unknown[] };
+      };
       assert.deepStrictEqual(parsed.hooks.SubagentStart[0], {
         matcher: "",
         hooks: [
@@ -583,7 +585,9 @@ suite("HookSourceFormat", () => {
         },
       };
       const json = JSON.stringify(hooksContent, null, "\t");
-      const parsed = JSON.parse(json);
+      const parsed = JSON.parse(json) as {
+        hooks: { SubagentStart: unknown[] };
+      };
       assert.deepStrictEqual(parsed.hooks.SubagentStart[0], {
         type: "command",
         command: "",

@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
+  asPromise,
   DeferredPromise,
   raceCancellationError,
   raceTimeout,
@@ -50,7 +51,7 @@ import {
 } from "@vswork/core/common/observable.js";
 import { isEqual } from "@vswork/core/common/resources.js";
 import { StopWatch } from "@vswork/core/common/stopwatch.js";
-import { isDefined } from "@vswork/core/common/types.js";
+import { isDefined, isArrayOf } from "@vswork/core/common/types.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
 import { OffsetRange } from "@vswork/editor/common/core/ranges/offsetRange.js";
@@ -106,7 +107,7 @@ import {
   IChatResponseModel,
   IExportableChatData,
   ISerializableChatData,
-  ISerializableChatDataIn,
+  isStoredChatSession,
   ISerializableChatsData,
   ISerializedChatDataReference,
   normalizeSerializableChatData,
@@ -623,7 +624,8 @@ export class ChatService extends Disposable implements IChatService {
       () => {
         this.policyInitialized = true;
       },
-      (error) => this.logService.error(error),
+      (error) =>
+        this.logService.error(error instanceof Error ? error : String(error)),
     );
 
     // Loads restore into unpublished models across tasks; cancel them so they never publish into the disposed store.
@@ -657,7 +659,7 @@ export class ChatService extends Disposable implements IChatService {
             if (model.getRequests().length === 0 && !model.customTitle) {
               logChangesToStateModel(
                 model.inputModel,
-                `disposing session ${model.sessionResource} (${localSessionId}) without title, deleting from storage`,
+                `disposing session ${model.sessionResource.toString()} (${localSessionId}) without title, deleting from storage`,
                 undefined,
                 undefined,
                 this.logService,
@@ -666,7 +668,7 @@ export class ChatService extends Disposable implements IChatService {
             } else if (this._saveModelsEnabled) {
               logChangesToStateModel(
                 model.inputModel,
-                `disposing session ${model.sessionResource} (${localSessionId}) with title, storing to storage`,
+                `disposing session ${model.sessionResource.toString()} (${localSessionId}) with title, storing to storage`,
                 undefined,
                 undefined,
                 this.logService,
@@ -684,7 +686,7 @@ export class ChatService extends Disposable implements IChatService {
           ) {
             logChangesToStateModel(
               model.inputModel,
-              `disposing external session ${model.sessionResource} with requests, draft input or persisted input state, storing metadata to storage`,
+              `disposing external session ${model.sessionResource.toString()} with requests, draft input or persisted input state, storing metadata to storage`,
               undefined,
               undefined,
               this.logService,
@@ -726,7 +728,10 @@ export class ChatService extends Disposable implements IChatService {
 
     const transferredData = this._chatSessionStore.getTransferredSessionData();
     if (transferredData) {
-      this.trace("constructor", `Transferred session ${transferredData}`);
+      this.trace(
+        "constructor",
+        `Transferred session ${transferredData.toString()}`,
+      );
       this._transferredSessionResource = transferredData;
     }
 
@@ -924,29 +929,13 @@ export class ChatService extends Disposable implements IChatService {
 
   private deserializeChats(sessionData: string): ISerializableChatsData {
     try {
-      const arrayOfSessions: ISerializableChatDataIn[] = revive(
-        JSON.parse(sessionData),
-      ); // Revive serialized URIs in session data
-      if (!Array.isArray(arrayOfSessions)) {
+      const arrayOfSessions: unknown = revive(JSON.parse(sessionData)); // Revive serialized URIs in session data
+      if (!isArrayOf(arrayOfSessions, isStoredChatSession)) {
         throw new Error("Expected array");
       }
 
       const sessions = arrayOfSessions.reduce<ISerializableChatsData>(
         (acc, session) => {
-          // Revive serialized markdown strings in response data
-          for (const request of session.requests) {
-            if (Array.isArray(request.response)) {
-              request.response = request.response.map((response) => {
-                if (typeof response === "string") {
-                  return new MarkdownString(response);
-                }
-                return response;
-              });
-            } else if (typeof request.response === "string") {
-              request.response = [new MarkdownString(request.response)];
-            }
-          }
-
           acc[session.sessionId] = normalizeSerializableChatData(session);
           return acc;
         },
@@ -1204,14 +1193,16 @@ export class ChatService extends Disposable implements IChatService {
       model.startEditingSession(true, transferEditingSession);
     }
 
-    this.initializeSession(model).catch((e) => this.logService.error(e));
+    this.initializeSession(model).catch((e) =>
+      this.logService.error(e instanceof Error ? e : String(e)),
+    );
     return model;
   }
 
   private async initializeSession(model: ChatModel): Promise<void> {
     this.trace(
       "initializeSession",
-      `Initialize session ${model.sessionResource}`,
+      `Initialize session ${model.sessionResource.toString()}`,
     );
 
     // Activate the default extension provided agent but do not wait
@@ -1288,7 +1279,7 @@ export class ChatService extends Disposable implements IChatService {
     sessionResource: URI,
     debugOwner?: string,
   ): Promise<IChatModelReference | undefined> {
-    this.trace("acquireOrRestoreSession", `${sessionResource}`);
+    this.trace("acquireOrRestoreSession", sessionResource.toString());
     const existingRef = this.acquireExistingSession(
       sessionResource,
       debugOwner,
@@ -2435,7 +2426,9 @@ export class ChatService extends Disposable implements IChatService {
     }
     const model = this._sessionModels.get(request.session.sessionResource);
     if (!model && model !== request.session) {
-      throw new Error(`Unknown session: ${request.session.sessionResource}`);
+      throw new Error(
+        `Unknown session: ${request.session.sessionResource.toString()}`,
+      );
     }
     if (model.isReadOnly.get() || model.isInputBlocked.get()) {
       return;
@@ -2445,7 +2438,7 @@ export class ChatService extends Disposable implements IChatService {
     if (cts) {
       this.trace(
         "resendRequest",
-        `Session ${request.session.sessionResource} already has a pending request, cancelling...`,
+        `Session ${request.session.sessionResource.toString()} already has a pending request, cancelling...`,
       );
       cts.cancel();
     }
@@ -2551,7 +2544,10 @@ export class ChatService extends Disposable implements IChatService {
       this.setYieldRequested(sessionResource);
     }
 
-    this.trace("sendRequest", `Queued message for session ${sessionResource}`);
+    this.trace(
+      "sendRequest",
+      `Queued message for session ${sessionResource.toString()}`,
+    );
     return { kind: "queued", deferred: deferred.p };
   }
 
@@ -2658,7 +2654,7 @@ export class ChatService extends Disposable implements IChatService {
 
     let model = this._sessionModels.get(sessionResource);
     if (!model) {
-      throw new Error(`Unknown session: ${sessionResource}`);
+      throw new Error(`Unknown session: ${sessionResource.toString()}`);
     }
     if (model.isReadOnly.get() || model.isInputBlocked.get()) {
       return {
@@ -2813,7 +2809,7 @@ export class ChatService extends Disposable implements IChatService {
     } else if (hasPendingRequest) {
       this.trace(
         "sendRequest",
-        `Session ${sessionResource} already has a pending request`,
+        `Session ${sessionResource.toString()} already has a pending request`,
       );
       return { kind: "rejected", reason: "Request already in progress" };
     }
@@ -3011,7 +3007,7 @@ export class ChatService extends Disposable implements IChatService {
       const realModel = tempRef?.object as ChatModel | undefined;
       if (!realModel) {
         throw new Error(
-          `Failed to load session for resource: ${newItem.resource}`,
+          `Failed to load session for resource: ${newItem.resource.toString()}`,
         );
       }
 
@@ -3248,7 +3244,7 @@ export class ChatService extends Disposable implements IChatService {
           if (progressItem.kind === "markdownContent") {
             this.trace(
               "sendRequest",
-              `Provider returned progress for session ${model.sessionResource}, ${progressItem.content.value.length} chars`,
+              `Provider returned progress for session ${model.sessionResource.toString()}, ${progressItem.content.value.length} chars`,
             );
           } else {
             this.trace(
@@ -3414,7 +3410,7 @@ export class ChatService extends Disposable implements IChatService {
         token.onCancellationRequested(() => {
           this.trace(
             "sendRequest",
-            `Request for session ${model.sessionResource} was cancelled`,
+            `Request for session ${model.sessionResource.toString()} was cancelled`,
           );
           if (!request) {
             return;
@@ -3850,7 +3846,7 @@ export class ChatService extends Disposable implements IChatService {
           if (!rawResult) {
             this.trace(
               "sendRequest",
-              `Provider returned no response for session ${model.sessionResource}`,
+              `Provider returned no response for session ${model.sessionResource.toString()}`,
             );
             rawResult = {
               errorDetails: {
@@ -3883,7 +3879,7 @@ export class ChatService extends Disposable implements IChatService {
           completeResponseCreated();
           this.trace(
             "sendRequest",
-            `Provider returned response for session ${model.sessionResource}`,
+            `Provider returned response for session ${model.sessionResource.toString()}`,
           );
 
           if (rawResult.errorDetails?.isRateLimited) {
@@ -3937,7 +3933,9 @@ export class ChatService extends Disposable implements IChatService {
             request,
           });
           const rawResult: IChatAgentResult = {
-            errorDetails: { message: err.message },
+            errorDetails: {
+              message: err instanceof Error ? err.message : String(err),
+            },
           };
           model.setResponse(request, rawResult);
           completeResponseCreated();
@@ -4089,7 +4087,7 @@ export class ChatService extends Disposable implements IChatService {
 
     this.trace(
       "processNextPendingRequest",
-      `Processing ${allRequests.length} queued request(s) for session ${model.sessionResource}`,
+      `Processing ${allRequests.length} queued request(s) for session ${model.sessionResource.toString()}`,
     );
 
     // Collect and remove all deferreds
@@ -4346,117 +4344,133 @@ export class ChatService extends Disposable implements IChatService {
     return history;
   }
 
-  async removeRequest(sessionResource: URI, requestId: string): Promise<void> {
-    const model = this._sessionModels.get(sessionResource);
-    if (!model) {
-      throw new Error(`Unknown session: ${sessionResource}`);
-    }
+  removeRequest(sessionResource: URI, requestId: string): Promise<void> {
+    return asPromise(() => {
+      const model = this._sessionModels.get(sessionResource);
+      if (!model) {
+        throw new Error(`Unknown session: ${sessionResource.toString()}`);
+      }
 
-    const pendingRequest = this._pendingRequests.get(sessionResource);
-    if (pendingRequest?.requestId === requestId) {
-      pendingRequest.cancel();
-      this._pendingRequests.deleteAndDispose(sessionResource);
-      this.telemetryService.publicLog2<
-        ChatPendingRequestChangeEvent,
-        ChatPendingRequestChangeClassification
-      >(ChatPendingRequestChangeEventName, {
-        action: "remove",
-        source: "removeRequest",
-        requestId,
-        ...getChatSessionTelemetryIds(model.sessionResource),
-      });
-    }
-
-    model.removeRequest(requestId);
-  }
-
-  async adoptRequest(sessionResource: URI, request: IChatRequestModel) {
-    if (!(request instanceof ChatRequestModel)) {
-      throw new TypeError("Can only adopt requests of type ChatRequestModel");
-    }
-    const target = this._sessionModels.get(sessionResource);
-    if (!target) {
-      throw new Error(`Unknown session: ${sessionResource}`);
-    }
-
-    const oldOwner = request.session;
-    target.adoptRequest(request);
-
-    if (request.response && !request.response.isComplete) {
-      const cts = this._pendingRequests.deleteAndLeak(oldOwner.sessionResource);
-      if (cts) {
-        cts.requestId = request.id;
-        this._pendingRequests.set(target.sessionResource, cts);
+      const pendingRequest = this._pendingRequests.get(sessionResource);
+      if (pendingRequest?.requestId === requestId) {
+        pendingRequest.cancel();
+        this._pendingRequests.deleteAndDispose(sessionResource);
         this.telemetryService.publicLog2<
           ChatPendingRequestChangeEvent,
           ChatPendingRequestChangeClassification
         >(ChatPendingRequestChangeEventName, {
           action: "remove",
-          source: "adoptRequest",
-          requestId: request.id,
-          ...getChatSessionTelemetryIds(oldOwner.sessionResource),
-        });
-        this.telemetryService.publicLog2<
-          ChatPendingRequestChangeEvent,
-          ChatPendingRequestChangeClassification
-        >(ChatPendingRequestChangeEventName, {
-          action: "add",
-          source: "adoptRequest",
-          requestId: request.id,
-          ...getChatSessionTelemetryIds(target.sessionResource),
+          source: "removeRequest",
+          requestId,
+          ...getChatSessionTelemetryIds(model.sessionResource),
         });
       }
-    }
+
+      model.removeRequest(requestId);
+    });
   }
 
-  async addCompleteRequest(
+  adoptRequest(sessionResource: URI, request: IChatRequestModel) {
+    return asPromise(() => {
+      if (!(request instanceof ChatRequestModel)) {
+        throw new TypeError("Can only adopt requests of type ChatRequestModel");
+      }
+      const target = this._sessionModels.get(sessionResource);
+      if (!target) {
+        throw new Error(`Unknown session: ${sessionResource.toString()}`);
+      }
+
+      const oldOwner = request.session;
+      target.adoptRequest(request);
+
+      if (request.response && !request.response.isComplete) {
+        const cts = this._pendingRequests.deleteAndLeak(
+          oldOwner.sessionResource,
+        );
+        if (cts) {
+          cts.requestId = request.id;
+          this._pendingRequests.set(target.sessionResource, cts);
+          this.telemetryService.publicLog2<
+            ChatPendingRequestChangeEvent,
+            ChatPendingRequestChangeClassification
+          >(ChatPendingRequestChangeEventName, {
+            action: "remove",
+            source: "adoptRequest",
+            requestId: request.id,
+            ...getChatSessionTelemetryIds(oldOwner.sessionResource),
+          });
+          this.telemetryService.publicLog2<
+            ChatPendingRequestChangeEvent,
+            ChatPendingRequestChangeClassification
+          >(ChatPendingRequestChangeEventName, {
+            action: "add",
+            source: "adoptRequest",
+            requestId: request.id,
+            ...getChatSessionTelemetryIds(target.sessionResource),
+          });
+        }
+      }
+    });
+  }
+
+  addCompleteRequest(
     sessionResource: URI,
     message: IParsedChatRequest | string,
     variableData: IChatRequestVariableData | undefined,
     attempt: number | undefined,
     response: IChatCompleteResponse,
   ): Promise<void> {
-    this.trace("addCompleteRequest", `message: ${message}`);
+    return asPromise(() => {
+      this.trace(
+        "addCompleteRequest",
+        `message: ${typeof message === "string" ? message : message.text}`,
+      );
 
-    const model = this._sessionModels.get(sessionResource);
-    if (!model) {
-      throw new Error(`Unknown session: ${sessionResource}`);
-    }
-
-    const parsedRequest =
-      typeof message === "string"
-        ? this.instantiationService
-            .createInstance(ChatRequestParser)
-            .parseChatRequest(sessionResource, message)
-        : message;
-    const request = model.addRequest(
-      parsedRequest,
-      variableData || { variables: [] },
-      attempt ?? 0,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      undefined,
-      true,
-    );
-    if (typeof response.message === "string") {
-      // TODO is this possible?
-      model.acceptResponseProgress(request, {
-        content: new MarkdownString(response.message),
-        kind: "markdownContent",
-      });
-    } else {
-      for (const part of response.message) {
-        model.acceptResponseProgress(request, part, true, true /* restored */);
+      const model = this._sessionModels.get(sessionResource);
+      if (!model) {
+        throw new Error(`Unknown session: ${sessionResource.toString()}`);
       }
-    }
-    model.setResponse(request, response.result || {});
-    if (response.followups !== undefined) {
-      model.setFollowups(request, response.followups);
-    }
-    request.response?.complete();
+
+      const parsedRequest =
+        typeof message === "string"
+          ? this.instantiationService
+              .createInstance(ChatRequestParser)
+              .parseChatRequest(sessionResource, message)
+          : message;
+      const request = model.addRequest(
+        parsedRequest,
+        variableData || { variables: [] },
+        attempt ?? 0,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        true,
+      );
+      if (typeof response.message === "string") {
+        // TODO is this possible?
+        model.acceptResponseProgress(request, {
+          content: new MarkdownString(response.message),
+          kind: "markdownContent",
+        });
+      } else {
+        for (const part of response.message) {
+          model.acceptResponseProgress(
+            request,
+            part,
+            true,
+            true /* restored */,
+          );
+        }
+      }
+      model.setResponse(request, response.result || {});
+      if (response.followups !== undefined) {
+        model.setFollowups(request, response.followups);
+      }
+      request.response?.complete();
+    });
   }
 
   cancelCurrentRequestForSession(
@@ -4478,7 +4492,10 @@ export class ChatService extends Disposable implements IChatService {
     source: string | undefined,
     dropQueuedSystemNotifications: boolean,
   ): Promise<void> {
-    this.trace("cancelCurrentRequestForSession", `session: ${sessionResource}`);
+    this.trace(
+      "cancelCurrentRequestForSession",
+      `session: ${sessionResource.toString()}`,
+    );
     const pendingRequest = this._pendingRequests.get(sessionResource);
     if (!pendingRequest) {
       if (source !== "archive") {
@@ -4505,7 +4522,7 @@ export class ChatService extends Disposable implements IChatService {
         });
         this.info(
           "cancelCurrentRequestForSession",
-          `No pending request was found for session ${sessionResource}. requestInProgress=${requestInProgress ?? "unknown"}, pendingRequests=${pendingRequestsCount}`,
+          `No pending request was found for session ${sessionResource.toString()}. requestInProgress=${requestInProgress ?? "unknown"}, pendingRequests=${pendingRequestsCount}`,
         );
       }
       return;
@@ -4954,20 +4971,20 @@ export class ChatService extends Disposable implements IChatService {
   ): Promise<void> {
     if (!LocalChatSessionUri.isLocalSession(transferredSessionResource)) {
       throw new Error(
-        `Can only transfer local chat sessions. Invalid session: ${transferredSessionResource}`,
+        `Can only transfer local chat sessions. Invalid session: ${transferredSessionResource.toString()}`,
       );
     }
 
     const model = this._sessionModels.get(transferredSessionResource);
     if (!model) {
       throw new Error(
-        `Failed to transfer session. Unknown session: ${transferredSessionResource}`,
+        `Failed to transfer session. Unknown session: ${transferredSessionResource.toString()}`,
       );
     }
 
     if (model.initialLocation !== ChatAgentLocation.Chat) {
       throw new Error(
-        `Can only transfer chat sessions located in the Chat view. Session ${transferredSessionResource} has location=${model.initialLocation}`,
+        `Can only transfer chat sessions located in the Chat view. Session ${transferredSessionResource.toString()} has location=${model.initialLocation}`,
       );
     }
 
@@ -4982,7 +4999,7 @@ export class ChatService extends Disposable implements IChatService {
     this.chatTransferService.addWorkspaceToTransferred(toWorkspace);
     this.trace(
       "transferChatSession",
-      `Transferred session ${model.sessionResource} to workspace ${toWorkspace.toString()}`,
+      `Transferred session ${model.sessionResource.toString()} to workspace ${toWorkspace.toString()}`,
     );
   }
 
@@ -5014,7 +5031,7 @@ export class ChatService extends Disposable implements IChatService {
       LocalChatSessionUri.parseLocalSessionId(sessionResource);
     if (!localSessionId) {
       throw new Error(
-        `Invalid local chat session resource: ${sessionResource}`,
+        `Invalid local chat session resource: ${sessionResource.toString()}`,
       );
     }
     return localSessionId;

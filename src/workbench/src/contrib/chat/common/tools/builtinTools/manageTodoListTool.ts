@@ -3,12 +3,15 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
 import { IJSONSchema, IJSONSchemaMap } from "@vswork/core/common/jsonSchema.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import {
+  CountTokensCallback,
+  ToolProgress,
   IToolData,
   IToolImpl,
   IToolInvocation,
@@ -106,107 +109,114 @@ export class ManageTodoListTool extends Disposable implements IToolImpl {
     super();
   }
 
-  async invoke(
+  invoke(
     invocation: IToolInvocation,
-    _countTokens: any,
-    _progress: any,
+    _countTokens: CountTokensCallback,
+    _progress: ToolProgress,
     _token: CancellationToken,
   ): Promise<IToolResult> {
-    const args = invocation.parameters as IManageTodoListToolInputParams;
-    let chatSessionResource = invocation.context?.sessionResource;
-    if (
-      !chatSessionResource &&
-      args.operation === "read" &&
-      args.chatSessionResource
-    ) {
+    return asPromise(() => {
+      const args = invocation.parameters as IManageTodoListToolInputParams;
+      let chatSessionResource = invocation.context?.sessionResource;
+      if (
+        !chatSessionResource &&
+        args.operation === "read" &&
+        args.chatSessionResource
+      ) {
+        try {
+          chatSessionResource = URI.parse(args.chatSessionResource);
+        } catch (error) {
+          this.logService.error(
+            "ManageTodoListTool: Invalid chatSessionResource URI",
+            error,
+          );
+        }
+      }
+      if (!chatSessionResource) {
+        return {
+          content: [
+            {
+              kind: "text",
+              value: "Error: No session resource available",
+            },
+          ],
+        };
+      }
+
+      this.logService.debug(
+        `ManageTodoListTool: Invoking with options ${JSON.stringify(args)}`,
+      );
+
       try {
-        chatSessionResource = URI.parse(args.chatSessionResource);
+        if (args.operation === "read") {
+          return this.handleReadOperation(chatSessionResource);
+        } else {
+          return this.handleWriteOperation(args, chatSessionResource);
+        }
       } catch (error) {
-        this.logService.error(
-          "ManageTodoListTool: Invalid chatSessionResource URI",
-          error,
-        );
+        const errorMessage = `Error: ${error instanceof Error ? error.message : "Unknown error"}`;
+        return {
+          content: [
+            {
+              kind: "text",
+              value: errorMessage,
+            },
+          ],
+        };
       }
-    }
-    if (!chatSessionResource) {
-      return {
-        content: [
-          {
-            kind: "text",
-            value: "Error: No session resource available",
-          },
-        ],
-      };
-    }
-
-    this.logService.debug(
-      `ManageTodoListTool: Invoking with options ${JSON.stringify(args)}`,
-    );
-
-    try {
-      if (args.operation === "read") {
-        return this.handleReadOperation(chatSessionResource);
-      } else {
-        return this.handleWriteOperation(args, chatSessionResource);
-      }
-    } catch (error) {
-      const errorMessage = `Error: ${error instanceof Error ? error.message : "Unknown error"}`;
-      return {
-        content: [
-          {
-            kind: "text",
-            value: errorMessage,
-          },
-        ],
-      };
-    }
+    });
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const args = context.parameters as IManageTodoListToolInputParams;
-    const chatSessionResource = context.chatSessionResource;
-    if (!chatSessionResource) {
-      return undefined;
-    }
+    return asPromise(() => {
+      const args = context.parameters as IManageTodoListToolInputParams;
+      const chatSessionResource = context.chatSessionResource;
+      if (!chatSessionResource) {
+        return undefined;
+      }
 
-    const currentTodoItems =
-      this.chatTodoListService.getTodos(chatSessionResource);
-    let message: string | undefined;
+      const currentTodoItems =
+        this.chatTodoListService.getTodos(chatSessionResource);
+      let message: string | undefined;
 
-    if (args.operation === "read") {
-      message = localize("todo.readOperation", "Read todo list");
-    } else if (args.todoList) {
-      message = this.generatePastTenseMessage(currentTodoItems, args.todoList);
-    }
+      if (args.operation === "read") {
+        message = localize("todo.readOperation", "Read todo list");
+      } else if (args.todoList) {
+        message = this.generatePastTenseMessage(
+          currentTodoItems,
+          args.todoList,
+        );
+      }
 
-    const items = args.todoList ?? currentTodoItems;
-    const todoList = items.map((todo) => ({
-      id: todo.id.toString(),
-      title: todo.title,
-      status: todo.status,
-    }));
+      const items = args.todoList ?? currentTodoItems;
+      const todoList = items.map((todo) => ({
+        id: todo.id.toString(),
+        title: todo.title,
+        status: todo.status,
+      }));
 
-    const invocationLabel =
-      message?.replace(/^(Starting|Completed): /i, "") ??
-      localize("todo.updatingList", "Updating todo list");
-    const invocationMessage = new MarkdownString(invocationLabel);
+      const invocationLabel =
+        message?.replace(/^(Starting|Completed): /i, "") ??
+        localize("todo.updatingList", "Updating todo list");
+      const invocationMessage = new MarkdownString(invocationLabel);
 
-    return {
-      invocationMessage,
-      presentation: items.length
-        ? undefined
-        : ToolInvocationPresentation.Hidden,
-      pastTenseMessage: new MarkdownString(
-        message ?? localize("todo.updatedList", "Updated todo list"),
-      ),
-      toolSpecificData: {
-        kind: "todoList",
-        todoList: todoList,
-      },
-    };
+      return {
+        invocationMessage,
+        presentation: items.length
+          ? undefined
+          : ToolInvocationPresentation.Hidden,
+        pastTenseMessage: new MarkdownString(
+          message ?? localize("todo.updatedList", "Updated todo list"),
+        ),
+        toolSpecificData: {
+          kind: "todoList",
+          todoList: todoList,
+        },
+      };
+    });
   }
 
   private generatePastTenseMessage(

@@ -24,10 +24,10 @@ import { TestInstantiationService } from "@vswork/platform/tests/instantiation/c
 /**
  * Base attribute for an expected filesystem node (a file or a folder).
  */
-interface IExpectedFilesystemNode extends Pick<
+type IExpectedFilesystemNode = Pick<
   IFileStat,
   "resource" | "name" | "isFile" | "isDirectory" | "isSymbolicLink"
-> {}
+>;
 
 /**
  * Represents an expected `file` info.
@@ -61,7 +61,9 @@ async function validateFile(
   try {
     readFile = await fileService.resolve(URI.file(filePath));
   } catch (error) {
-    throw new Error(`Failed to read file '${filePath}': ${error}.`);
+    throw new Error(`Failed to read file '${filePath}': ${error}.`, {
+      cause: error,
+    });
   }
 
   assert.strictEqual(
@@ -120,7 +122,9 @@ async function validateFolder(
   try {
     readFolder = await fileService.resolve(URI.file(folderPath));
   } catch (error) {
-    throw new Error(`Failed to read folder '${folderPath}': ${error}.`);
+    throw new Error(`Failed to read folder '${folderPath}': ${error}.`, {
+      cause: error,
+    });
   }
 
   assert.strictEqual(

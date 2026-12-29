@@ -175,7 +175,7 @@ class ChatModes extends Disposable implements IChatModes {
     return this.getCustomModes();
   }
 
-  findModeById(id: string | ChatModeKind): IChatMode | undefined {
+  findModeById(id: string): IChatMode | undefined {
     return (
       this.getBuiltinModes().find((mode) => mode.id === id) ??
       this._customModeInstances.get(id)
@@ -205,7 +205,10 @@ class ChatModes extends Disposable implements IChatModes {
         this.deserializeCachedModes(cachedCustomModes);
       }
     } catch (error) {
-      this.logService.error(error, "Failed to load cached custom agents");
+      this.logService.error(
+        error instanceof Error ? error : String(error),
+        "Failed to load cached custom agents",
+      );
     }
   }
 
@@ -260,7 +263,10 @@ class ChatModes extends Disposable implements IChatModes {
           const instance = new CustomChatMode(customChatMode);
           this._customModeInstances.set(instance.id, instance);
         } catch (error) {
-          this.logService.error(error, "Failed to revive cached custom agent");
+          this.logService.error(
+            error instanceof Error ? error : String(error),
+            "Failed to revive cached custom agent",
+          );
         }
       }
     }
@@ -362,7 +368,10 @@ class ChatModes extends Disposable implements IChatModes {
       if (isCancellationError(error)) {
         return;
       }
-      this.logService.error(error, "Failed to load custom agents");
+      this.logService.error(
+        error instanceof Error ? error : String(error),
+        "Failed to load custom agents",
+      );
       this._customModeInstances.clear();
       this.hasCustomModes.set(false);
       hasChanges = true;
@@ -539,8 +548,9 @@ export interface IChatModeInstructions {
   readonly metadata?: Record<string, boolean | string | number>;
 }
 
-export namespace IChatModeInstructions {
-  export function isEquals(
+export const IChatModeInstructions = {
+  isEquals(
+    this: void,
     a: IChatModeInstructions | undefined,
     b: IChatModeInstructions | undefined,
   ): boolean {
@@ -555,8 +565,8 @@ export namespace IChatModeInstructions {
       objectEquals(a.toolReferences, b.toolReferences) &&
       objectEquals(a.metadata, b.metadata)
     );
-  }
-}
+  },
+};
 
 function isCachedChatModeData(data: unknown): data is IChatModeData {
   if (typeof data !== "object" || data === null) {
@@ -950,26 +960,25 @@ export class BuiltinChatMode implements IChatMode {
   }
 }
 
-export namespace ChatMode {
-  export const Ask = new BuiltinChatMode(
-    ChatModeKind.Ask,
-    "Ask",
-    localize("chatDescription", "Explore and understand your code"),
-    Codicon.question,
-  );
-  export const Edit = new BuiltinChatMode(
-    ChatModeKind.Edit,
-    "Edit",
-    localize("editsDescription", "Edit or refactor selected code"),
-    Codicon.edit,
-  );
-  export const Agent = new BuiltinChatMode(
-    ChatModeKind.Agent,
-    "Agent",
-    localize("agentDescription", "Describe what to build"),
-    Codicon.agent,
-  );
-}
+const Ask = new BuiltinChatMode(
+  ChatModeKind.Ask,
+  "Ask",
+  localize("chatDescription", "Explore and understand your code"),
+  Codicon.question,
+);
+const Edit = new BuiltinChatMode(
+  ChatModeKind.Edit,
+  "Edit",
+  localize("editsDescription", "Edit or refactor selected code"),
+  Codicon.edit,
+);
+const Agent = new BuiltinChatMode(
+  ChatModeKind.Agent,
+  "Agent",
+  localize("agentDescription", "Describe what to build"),
+  Codicon.agent,
+);
+export const ChatMode = { Ask, Edit, Agent };
 
 export function isBuiltinChatMode(mode: IChatMode): boolean {
   return (

@@ -134,7 +134,7 @@ export class PromptValidator {
     await this.validateHeader(promptAST, promptType, target, report);
     await this.validateBody(promptAST, target, report);
     await this.validateFileName(promptAST, promptType, report);
-    await this.validateSkillAttributes(promptAST, promptType, report);
+    this.validateSkillAttributes(promptAST, promptType, report);
   }
 
   private async validateFileName(
@@ -177,11 +177,11 @@ export class PromptValidator {
     }
   }
 
-  private async validateSkillAttributes(
+  private validateSkillAttributes(
     promptAST: ParsedPromptFile,
     promptType: PromptsType,
     report: (markers: IMarkerData) => void,
-  ): Promise<void> {
+  ): void {
     if (promptType !== PromptsType.skill || !promptAST.header) {
       return;
     }
@@ -391,7 +391,7 @@ export class PromptValidator {
               }
             } catch (e) {
               this.logger.warn(
-                `Error checking existence of file reference '${ref.content}' resolved to '${resolved.toString()}' in prompt file '${promptAST.uri.toString()}': ${e.message}`,
+                `Error checking existence of file reference '${ref.content}' resolved to '${resolved.toString()}' in prompt file '${promptAST.uri.toString()}': ${e instanceof Error ? e.message : String(e)}`,
               );
             }
           })(),

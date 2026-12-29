@@ -853,7 +853,7 @@ suite("ChatRequestParser", () => {
         },
       );
       const restored = reviveParsedChatRequest(
-        JSON.parse(JSON.stringify(result)),
+        JSON.parse(JSON.stringify(result)) as typeof result,
       );
       assert.deepStrictEqual(
         [result, restored].map((request) => ({

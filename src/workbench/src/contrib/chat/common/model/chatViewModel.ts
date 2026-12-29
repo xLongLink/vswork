@@ -497,7 +497,7 @@ export class ChatViewModel extends Disposable implements IChatViewModel {
       this._onDidChange.event(() => (this._visibleItemsCache = undefined)),
     );
 
-    _model.getRequests().forEach((request, i) => {
+    _model.getRequests().forEach((request) => {
       const requestModel = this.instantiationService.createInstance(
         ChatRequestViewModel,
         request,

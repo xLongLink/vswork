@@ -946,7 +946,7 @@ export function parsePlanNudgeState(raw: string | undefined): IPlanNudgeState {
     dismissed?: unknown;
   };
   try {
-    value = JSON.parse(raw);
+    value = JSON.parse(raw) as typeof value;
   } catch {
     return empty;
   }
@@ -1025,7 +1025,8 @@ export function parseTerminalAgents(
   configuration: readonly IChatPlanAwarenessTerminalAgent[] | undefined,
 ): ITerminalAgent[] {
   const agents: ITerminalAgent[] = [];
-  for (const entry of Array.isArray(configuration) ? configuration : []) {
+  if (!Array.isArray(configuration)) return agents;
+  for (const entry of configuration as readonly IChatPlanAwarenessTerminalAgent[]) {
     if (
       typeof entry !== "object" ||
       entry === null ||
@@ -1596,7 +1597,7 @@ export function getPlanOrganizationKey(host: string, login: string): string {
 export function parsePlanOrganizationNames(raw: string | undefined): {
   readonly [key: string]: string;
 } {
-  const names: { [key: string]: string } = Object.create(null);
+  const names = Object.create(null) as Record<string, string>;
   try {
     const stored: unknown = raw ? JSON.parse(raw) : undefined;
     if (typeof stored === "object" && stored !== null) {

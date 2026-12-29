@@ -80,7 +80,7 @@ function mapToStorage(value: EnablementMap): string {
 }
 
 function mapFromStorage(value: string): EnablementMap {
-  const parsed = JSON.parse(value);
+  const parsed: unknown = JSON.parse(value);
   return new Map(Array.isArray(parsed) ? parsed : []);
 }
 

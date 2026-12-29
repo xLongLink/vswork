@@ -10,7 +10,7 @@ import { basename } from "@vswork/core/common/resources.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { generateUuid } from "@vswork/core/common/uuid.js";
-import { IRange } from "@vswork/editor/common/core/range.js";
+import { IRange, Range } from "@vswork/editor/common/core/range.js";
 import { IOffsetRange } from "@vswork/editor/common/core/ranges/offsetRange.js";
 import {
   isLocation,
@@ -446,76 +446,79 @@ export interface IDiagnosticVariableEntryFilterData {
   readonly filterRange?: IRange;
 }
 
-export namespace IDiagnosticVariableEntryFilterData {
-  export const icon = Codicon.error;
+const icon = Codicon.error;
 
-  export function fromMarker(
-    marker: IMarker,
-  ): IDiagnosticVariableEntryFilterData {
-    return {
-      filterUri: marker.resource,
-      owner: marker.owner,
-      problemMessage: marker.message,
-      filterRange: {
-        startLineNumber: marker.startLineNumber,
-        endLineNumber: marker.endLineNumber,
-        startColumn: marker.startColumn,
-        endColumn: marker.endColumn,
-      },
-    };
-  }
-
-  export function toEntry(
-    data: IDiagnosticVariableEntryFilterData,
-  ): IDiagnosticVariableEntry {
-    return {
-      id: id(data),
-      name: label(data),
-      icon,
-      value: data,
-      kind: "diagnostic",
-      ...data,
-    };
-  }
-
-  export function id(data: IDiagnosticVariableEntryFilterData) {
-    return [
-      data.filterUri,
-      data.owner,
-      data.filterSeverity,
-      data.filterRange?.startLineNumber,
-      data.filterRange?.startColumn,
-    ].join(":");
-  }
-
-  export function label(data: IDiagnosticVariableEntryFilterData) {
-    const maxChars = 30;
-    const maxSpaceLookback = 10;
-    if (data.problemMessage) {
-      if (data.problemMessage.length < maxChars) {
-        return data.problemMessage;
-      }
-
-      // Trim the message, on a space if it would not lose too much
-      // data (MaxSpaceLookback) or just blindly otherwise.
-      const lastSpace = data.problemMessage.lastIndexOf(" ", maxChars);
-      if (lastSpace === -1 || lastSpace + maxSpaceLookback < maxChars) {
-        return data.problemMessage.substring(0, maxChars) + "…";
-      }
-      return data.problemMessage.substring(0, lastSpace) + "…";
-    }
-    let labelStr = localize("chat.attachment.problems.all", "All Problems");
-    if (data.filterUri) {
-      labelStr = localize(
-        "chat.attachment.problems.inFile",
-        "Problems in {0}",
-        basename(data.filterUri),
-      );
-    }
-
-    return labelStr;
-  }
+function fromMarker(marker: IMarker): IDiagnosticVariableEntryFilterData {
+  return {
+    filterUri: marker.resource,
+    owner: marker.owner,
+    problemMessage: marker.message,
+    filterRange: {
+      startLineNumber: marker.startLineNumber,
+      endLineNumber: marker.endLineNumber,
+      startColumn: marker.startColumn,
+      endColumn: marker.endColumn,
+    },
+  };
 }
+
+function toEntry(
+  data: IDiagnosticVariableEntryFilterData,
+): IDiagnosticVariableEntry {
+  return {
+    id: id(data),
+    name: label(data),
+    icon,
+    value: data,
+    kind: "diagnostic",
+    ...data,
+  };
+}
+
+function id(data: IDiagnosticVariableEntryFilterData) {
+  return [
+    data.filterUri,
+    data.owner,
+    data.filterSeverity,
+    data.filterRange?.startLineNumber,
+    data.filterRange?.startColumn,
+  ].join(":");
+}
+
+function label(data: IDiagnosticVariableEntryFilterData) {
+  const maxChars = 30;
+  const maxSpaceLookback = 10;
+  if (data.problemMessage) {
+    if (data.problemMessage.length < maxChars) {
+      return data.problemMessage;
+    }
+
+    // Trim the message, on a space if it would not lose too much
+    // data (MaxSpaceLookback) or just blindly otherwise.
+    const lastSpace = data.problemMessage.lastIndexOf(" ", maxChars);
+    if (lastSpace === -1 || lastSpace + maxSpaceLookback < maxChars) {
+      return data.problemMessage.substring(0, maxChars) + "…";
+    }
+    return data.problemMessage.substring(0, lastSpace) + "…";
+  }
+  let labelStr = localize("chat.attachment.problems.all", "All Problems");
+  if (data.filterUri) {
+    labelStr = localize(
+      "chat.attachment.problems.inFile",
+      "Problems in {0}",
+      basename(data.filterUri),
+    );
+  }
+
+  return labelStr;
+}
+export const IDiagnosticVariableEntryFilterData = {
+  icon,
+  fromMarker,
+  toEntry,
+  id,
+  label,
+};
 
 export interface IDiagnosticVariableEntry
   extends IBaseChatRequestVariableEntry, IDiagnosticVariableEntryFilterData {
@@ -1331,19 +1334,20 @@ export type IChatRequestVariableEntry =
   | IChatRequestTranscriptContextVariableEntry
   | IChatRequestSessionLinkVariableEntry;
 
-export namespace IChatRequestVariableEntry {
+export const IChatRequestVariableEntry = {
   /**
    * Returns URI of the passed variant entry. Return undefined if not found.
    */
-  export function toUri(entry: IChatRequestVariableEntry): URI | undefined {
+  toUri(entry: IChatRequestVariableEntry): URI | undefined {
     return URI.isUri(entry.value)
       ? entry.value
       : isLocation(entry.value)
         ? entry.value.uri
         : undefined;
-  }
+  },
 
-  export function toExport(
+  toExport(
+    this: void,
     v: IChatRequestVariableEntry,
   ): IChatRequestVariableEntry {
     if (v.value instanceof Uint8Array) {
@@ -1360,18 +1364,23 @@ export namespace IChatRequestVariableEntry {
     }
 
     return v;
-  }
+  },
 
-  export function fromExport(
+  fromExport(
+    this: void,
     v: IChatRequestVariableEntry,
   ): IChatRequestVariableEntry {
     // Old variables format
     if (v && "values" in v && Array.isArray(v.values)) {
+      const first: unknown = v.values[0];
       return {
         kind: "generic",
         id: v.id ?? "",
         name: v.name,
-        value: v.values[0]?.value,
+        value:
+          first && typeof first === "object" && "value" in first
+            ? first.value
+            : undefined,
         range: v.range,
         modelDescription: v.modelDescription,
         references: v.references,
@@ -1403,8 +1412,8 @@ export namespace IChatRequestVariableEntry {
 
       return v;
     }
-  }
-}
+  },
+};
 
 export function isImplicitVariableEntry(
   obj: IChatRequestVariableEntry,
@@ -1701,7 +1710,13 @@ export function toFileVariableEntry(
   return {
     kind: "file",
     value: range ? { uri, range } : uri,
-    id: uri.toString() + (range?.toString() ?? ""),
+    id:
+      uri.toString() +
+      (range instanceof Range
+        ? range.toString()
+        : range
+          ? Object.prototype.toString.call(range)
+          : ""),
     name: basename(uri),
   };
 }

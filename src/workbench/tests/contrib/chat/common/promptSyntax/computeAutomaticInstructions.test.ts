@@ -122,7 +122,7 @@ suite("ComputeAutomaticInstructions", () => {
   let fileSystemProvider: TestInMemoryFileSystemProviderWithRealPath;
   let workspaceTrustService: TestWorkspaceTrustManagementService;
 
-  setup(async () => {
+  setup(() => {
     instaService = disposables.add(new TestInstantiationService());
     instaService.stub(IChatSessionsService, new MockChatSessionsService());
     instaService.stub(ILogService, new NullLogService());
@@ -258,7 +258,7 @@ suite("ComputeAutomaticInstructions", () => {
     instaService.stub(ISearchService, {
       schemeHasFileSearchProvider: () => true,
       async fileSearch(query: IFileQuery) {
-        const results: any[] = [];
+        const results: { resource: URI }[] = [];
         for (const folderQuery of query.folderQueries) {
           const findFilesInLocation = async (
             location: URI,

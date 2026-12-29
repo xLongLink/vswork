@@ -159,7 +159,7 @@ function pointToType(contributionPoint: ChatContributionPoint): PromptsType {
       return PromptsType.skill;
     default: {
       const exhaustiveCheck: never = contributionPoint;
-      throw new Error(`Unknown contribution point: ${exhaustiveCheck}`);
+      throw new Error(`Unknown contribution point: ${String(exhaustiveCheck)}`);
     }
   }
 }

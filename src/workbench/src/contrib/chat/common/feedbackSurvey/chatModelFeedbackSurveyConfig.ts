@@ -437,7 +437,7 @@ function readStep(
   const options: IChatModelFeedbackSurveyOption[] = [];
   const seenOptionIds = new Set<string>();
   for (let i = 0; i < raw.options.length; i++) {
-    const option = raw.options[i];
+    const option: unknown = raw.options[i];
     if (!isObject(option)) {
       return `steps[${index}].options[${i}] must be an object`;
     }

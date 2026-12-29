@@ -85,7 +85,7 @@ export interface IAgentPlugin {
   /** Whether the user's GitHub Team assigns this plugin. Provenance only; undefined when no runtime reports it. */
   readonly teamProvided?: IObservable<boolean>;
   /** Removes this plugin from its discovery source (config or installed storage). */
-  remove?(): Promise<boolean>;
+  remove?(this: void): Promise<boolean>;
   /** Persists global enablement through the runtime that owns this installation. */
   setEnabled?(enabled: boolean): Promise<void>;
   readonly hooks: IObservable<readonly IAgentPluginHook[]>;
@@ -186,6 +186,7 @@ export async function setAgentPluginEnablement(
             "Plugin '{0}' enablement was rejected and its runtime state could not be restored.",
             plugin.label,
           ),
+          { cause: rollbackError },
         );
       }
       throw error;

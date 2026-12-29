@@ -901,7 +901,7 @@ suite("PluginMarketplaceService", () => {
     assert.ok(dict);
 
     // JSON round-trip mirrors what AccountPolicyService / PolicyConfiguration do.
-    const roundTripped = JSON.parse(JSON.stringify(dict));
+    const roundTripped: unknown = JSON.parse(JSON.stringify(dict));
 
     const configService = new TestConfigurationService({
       [ChatConfiguration.ExtraMarketplaces]: roundTripped,
@@ -1094,7 +1094,12 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
   ) {
     const repoDir = URI.file("/cache/marketplace");
     const files = new Map<string, string>();
-    const ensureRepository = sinon.stub().resolves(repoDir);
+    const ensureRepository = sinon
+      .stub<
+        [IMarketplaceReference, { refreshIfOlderThanMs?: number }],
+        Promise<URI>
+      >()
+      .resolves(repoDir);
     const instantiationService = store.add(new TestInstantiationService());
     instantiationService.stub(
       IConfigurationService,
@@ -1317,7 +1322,10 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
         asPromise(
           () =>
             new Response(
-              String(input).includes("/commits/")
+              (input instanceof Request
+                ? input.url
+                : input.toString()
+              ).includes("/commits/")
                 ? commit
                 : '{"plugins":[{"name":"plugin"}]}',
             ),
@@ -1360,7 +1368,10 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
       runWithFakedTimers({}, async () => {
         const { service, ensureRepository } = createService((input) =>
           asPromise(() =>
-            phase === "definition" && String(input).includes("/commits/")
+            phase === "definition" &&
+            (input instanceof Request ? input.url : input.toString()).includes(
+              "/commits/",
+            )
               ? new Response(commit)
               : new Response("", { status: 500 }),
           ),
@@ -1393,7 +1404,12 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
       const response = new DeferredPromise<Response>();
       const { service, gitHubService, ensureRepository } = createService(
         async (input, init, fetchToken) => {
-          if (phase === "definition" && String(input).includes("/commits/")) {
+          if (
+            phase === "definition" &&
+            (input instanceof Request ? input.url : input.toString()).includes(
+              "/commits/",
+            )
+          ) {
             return new Response(commit);
           }
           const cancellationToken = fetchToken;
@@ -1435,7 +1451,10 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
           privateRepo
             ? new Response("", { status: 404 })
             : new Response(
-                String(input).includes("/commits/")
+                (input instanceof Request
+                  ? input.url
+                  : input.toString()
+                ).includes("/commits/")
                   ? commit
                   : '{"plugins":[{"name":"public"}]}',
               ),
@@ -1491,9 +1510,21 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
     const { service, fileService } = createService((input) =>
       asPromise(
         () =>
-          new Response(String(input).includes("/commits/") ? commit : "", {
-            status: String(input).includes("/commits/") ? 200 : 404,
-          }),
+          new Response(
+            (input instanceof Request ? input.url : input.toString()).includes(
+              "/commits/",
+            )
+              ? commit
+              : "",
+            {
+              status: (input instanceof Request
+                ? input.url
+                : input.toString()
+              ).includes("/commits/")
+                ? 200
+                : 404,
+            },
+          ),
       ),
     );
     sinon.stub(fileService, "readFile").rejects(new Error("Permission denied"));
@@ -1518,7 +1549,10 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
         asPromise(
           () =>
             new Response(
-              String(input).includes("/commits/")
+              (input instanceof Request
+                ? input.url
+                : input.toString()
+              ).includes("/commits/")
                 ? commit
                 : '{"plugins":[{"name":"cached"}]}',
             ),
@@ -1549,10 +1583,17 @@ suite("PluginMarketplaceService - GitHub marketplace refs", () => {
       const paths: string[] = [];
       const { service, ensureRepository } = createService((input) =>
         asPromise(() => {
-          if (String(input).includes("/commits/")) {
+          if (
+            (input instanceof Request ? input.url : input.toString()).includes(
+              "/commits/",
+            )
+          ) {
             return new Response(commit);
           }
-          paths.push(new URL(String(input)).pathname);
+          paths.push(
+            new URL(input instanceof Request ? input.url : input.toString())
+              .pathname,
+          );
           return new Response(text);
         }),
       );
@@ -2954,7 +2995,11 @@ suite("PluginMarketplaceService - hydration after restart", () => {
     instantiationService.stub(ILogService, new NullLogService());
     stubGitHubService(instantiationService, store, (input) =>
       asPromise(() => {
-        if (String(input).includes("/commits/")) {
+        if (
+          (input instanceof Request ? input.url : input.toString()).includes(
+            "/commits/",
+          )
+        ) {
           return new Response("a".repeat(40));
         }
         requests++;
@@ -3495,7 +3540,7 @@ suite("PluginMarketplaceService - hydration after restart", () => {
     const installedJson = URI.joinPath(CACHE_ROOT, "installed.json");
     const persisted = JSON.parse(
       fileService.files.get(installedJson.toString())!,
-    );
+    ) as { installed: { relativePath?: string }[] };
     assert.strictEqual(persisted.installed.length, 1);
     assert.deepStrictEqual(persisted.installed[0], {
       pluginUri: azurePluginUri.toString(),
@@ -3622,7 +3667,9 @@ suite("PluginMarketplaceService - hydration after restart", () => {
         );
         assert.deepStrictEqual(
           {
-            file: JSON.parse(fileService.files.get(installedJson.toString())!),
+            file: JSON.parse(
+              fileService.files.get(installedJson.toString())!,
+            ) as unknown,
             state: enablement.readEnabled(targetUri.toString()),
           },
           {
@@ -3722,7 +3769,9 @@ suite("PluginMarketplaceService - hydration after restart", () => {
         );
         assert.deepStrictEqual(
           {
-            file: JSON.parse(fileService.files.get(installedJson.toString())!),
+            file: JSON.parse(
+              fileService.files.get(installedJson.toString())!,
+            ) as unknown,
             installed: second.installedPlugins
               .get()
               .map((entry) => entry.pluginUri.toString()),

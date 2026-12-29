@@ -155,6 +155,12 @@ class TestFileService {
   }
 }
 
+function parseInstalled(content: string) {
+  return JSON.parse(content) as {
+    installed: { relativePath?: string; enablementUri?: string }[];
+  };
+}
+
 suite("FileBackedInstalledPluginsStore", () => {
   const store = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -241,7 +247,7 @@ suite("FileBackedInstalledPluginsStore", () => {
 
     const serialized = fileService.getFile(installedJson);
     assert.ok(serialized);
-    const parsed = JSON.parse(serialized);
+    const parsed = parseInstalled(serialized);
     assert.deepStrictEqual(parsed, {
       version: 1,
       installed: [
@@ -377,7 +383,7 @@ suite("FileBackedInstalledPluginsStore", () => {
     assert.deepStrictEqual(
       {
         pluginUri: pluginsStore.get()[0].pluginUri.toString(),
-        persisted: JSON.parse(fileService.getFile(installedJson)!),
+        persisted: parseInstalled(fileService.getFile(installedJson)!),
       },
       {
         pluginUri: existingData.installed[0].pluginUri,
@@ -455,7 +461,7 @@ suite("FileBackedInstalledPluginsStore", () => {
 
       assert.deepStrictEqual(
         {
-          persisted: JSON.parse(serialized),
+          persisted: parseInstalled(serialized),
           relocated: relocatedStore.get().map((entry) => ({
             ...entry,
             pluginUri: entry.pluginUri.toString(),
@@ -524,7 +530,7 @@ suite("FileBackedInstalledPluginsStore", () => {
 
     assert.deepStrictEqual(
       {
-        persisted: JSON.parse(serialized),
+        persisted: parseInstalled(serialized),
         locations: relocatedStore
           .get()
           .map((entry) => entry.pluginUri.toString()),
@@ -591,7 +597,7 @@ suite("FileBackedInstalledPluginsStore", () => {
         const managed = scheme !== Schemas.file || !isLinux;
         assert.deepStrictEqual(
           {
-            relativePath: JSON.parse(content).installed[0].relativePath,
+            relativePath: parseInstalled(content).installed[0].relativePath,
             relocated: relocatedStore.get()[0].pluginUri.toString(),
           },
           {
@@ -637,7 +643,7 @@ suite("FileBackedInstalledPluginsStore", () => {
     assert.deepStrictEqual(
       {
         pluginUri: pluginsStore.get()[0].pluginUri.toString(),
-        relativePath: JSON.parse(
+        relativePath: parseInstalled(
           fileService.getFile(
             URI.joinPath(agentPluginsHome, "installed.json"),
           )!,
@@ -699,7 +705,7 @@ suite("FileBackedInstalledPluginsStore", () => {
           pluginUri: entry.pluginUri.toString(),
           enablementUri: entry.enablementUri?.toString(),
         })),
-        file: JSON.parse(fileService.getFile(installedJson)!),
+        file: parseInstalled(fileService.getFile(installedJson)!),
       },
       {
         plugins: [entry],
@@ -732,7 +738,7 @@ suite("FileBackedInstalledPluginsStore", () => {
     assert.deepStrictEqual(
       {
         pluginUri: pluginsStore.get()[0].pluginUri.toString(),
-        relativePath: JSON.parse(fileService.getFile(installedJson)!)
+        relativePath: parseInstalled(fileService.getFile(installedJson)!)
           .installed[0].relativePath,
       },
       {
@@ -777,7 +783,7 @@ suite("FileBackedInstalledPluginsStore", () => {
       assert.deepStrictEqual(
         {
           plugins: pluginsStore.get(),
-          file: JSON.parse(fileService.getFile(installedJson)!),
+          file: parseInstalled(fileService.getFile(installedJson)!),
         },
         {
           plugins: [],
@@ -890,7 +896,7 @@ suite("FileBackedInstalledPluginsStore", () => {
           assert.deepStrictEqual(
             {
               loaded,
-              file: JSON.parse(serialized),
+              file: parseInstalled(serialized),
               relocated: relocatedStore.get()[0].pluginUri.toString(),
             },
             {
@@ -1019,7 +1025,7 @@ suite("FileBackedInstalledPluginsStore", () => {
                 plugins: pluginsStore
                   .get()
                   .map((entry) => entry.pluginUri.toString()),
-                file: JSON.parse(fileService.getFile(installedJson)!),
+                file: parseInstalled(fileService.getFile(installedJson)!),
               },
               {
                 plugins: expected.map((entry) => entry.pluginUri.toString()),
@@ -1136,7 +1142,7 @@ suite("FileBackedInstalledPluginsStore", () => {
         {
           attempts: fileService.attempts,
           migrations: fileService.migrations,
-          file: JSON.parse(
+          file: parseInstalled(
             (await fileService.readFile(installedJson)).value.toString(),
           ),
           plugins: pluginsStore
@@ -1208,7 +1214,7 @@ suite("FileBackedInstalledPluginsStore", () => {
           plugins.length === entries.length &&
           !!fileService.getFile(installedJson)?.includes('"relativePath"'),
       );
-      const persisted = JSON.parse(fileService.getFile(installedJson)!);
+      const persisted = parseInstalled(fileService.getFile(installedJson)!);
 
       const relocatedHome = URI.file("/relocated/data/agent-plugins");
       fileService.setFile(
@@ -1408,7 +1414,7 @@ suite("FileBackedInstalledPluginsStore", () => {
         );
         assert.deepStrictEqual(
           {
-            identity: JSON.parse(fileService.getFile(installedJson)!)
+            identity: parseInstalled(fileService.getFile(installedJson)!)
               .installed[0].enablementUri,
             states: profiles.map((storageService) =>
               store

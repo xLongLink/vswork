@@ -136,9 +136,9 @@ class IndexWriteCountingStorageService extends TestStorageService {
   }
 
   getIndexTitles(scope: StorageScope): Record<string, string> {
-    const index: { entries: Record<string, { title: string }> } = JSON.parse(
-      this.get(chatIndexStorageKey, scope, '{"entries":{}}'),
-    );
+    const index = this.getObject<{
+      entries: Record<string, { title: string }>;
+    }>(chatIndexStorageKey, scope, { entries: {} });
     return Object.fromEntries(
       Object.entries(index.entries).map(([key, entry]) => [key, entry.title]),
     );

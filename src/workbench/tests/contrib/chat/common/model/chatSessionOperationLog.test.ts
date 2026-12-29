@@ -294,7 +294,7 @@ suite("ChatSessionOperationLog", () => {
       const buffer = adapter.createInitial(initial);
 
       const content = buffer.toString();
-      const entry = JSON.parse(content.trim());
+      const entry = JSON.parse(content.trim()) as Record<string, unknown>;
       assert.strictEqual(entry.kind, 0); // EntryKind.Initial
       assert.deepStrictEqual(entry.v, initial);
     });
@@ -339,7 +339,10 @@ suite("ChatSessionOperationLog", () => {
       const result = adapter.write(updated);
 
       assert.strictEqual(result.op, "append");
-      const entry = JSON.parse(result.data.toString().trim());
+      const entry = JSON.parse(result.data.toString().trim()) as Record<
+        string,
+        unknown
+      >;
       assert.strictEqual(entry.kind, 1); // EntryKind.Set
       assert.deepStrictEqual(entry.k, ["count"]);
       assert.strictEqual(entry.v, 10);
@@ -362,7 +365,10 @@ suite("ChatSessionOperationLog", () => {
       };
       const result = adapter.write(updated);
 
-      const entry = JSON.parse(result.data.toString().trim());
+      const entry = JSON.parse(result.data.toString().trim()) as Record<
+        string,
+        unknown
+      >;
       assert.strictEqual(entry.kind, 2); // EntryKind.Push
       assert.deepStrictEqual(entry.k, ["items"]);
       assert.deepStrictEqual(entry.v, [{ id: "b", value: 2 }]);
@@ -419,7 +425,10 @@ suite("ChatSessionOperationLog", () => {
       const updated: TestObject = { ...obj, items: [obj.items[0]] };
       const result = adapter.write(updated);
 
-      const entry = JSON.parse(result.data.toString().trim());
+      const entry = JSON.parse(result.data.toString().trim()) as Record<
+        string,
+        unknown
+      >;
       assert.strictEqual(entry.kind, 2); // EntryKind.Push
       assert.deepStrictEqual(entry.k, ["items"]);
       assert.strictEqual(entry.i, 1);
@@ -452,7 +461,10 @@ suite("ChatSessionOperationLog", () => {
       };
       const result = adapter.write(updated);
 
-      const entry = JSON.parse(result.data.toString().trim());
+      const entry = JSON.parse(result.data.toString().trim()) as Record<
+        string,
+        unknown
+      >;
       assert.strictEqual(entry.kind, 1); // EntryKind.Set - setting individual property
       assert.deepStrictEqual(entry.k, ["items", 1, "value"]);
       assert.strictEqual(entry.v, 999);
@@ -530,7 +542,7 @@ suite("ChatSessionOperationLog", () => {
         .split("\n")
         .filter((l) => l.trim());
       assert.strictEqual(lines.length, 1);
-      const entry = JSON.parse(lines[0]);
+      const entry = JSON.parse(lines[0]) as Record<string, unknown>;
       assert.strictEqual(entry.kind, 0); // EntryKind.Initial
     });
 
@@ -549,7 +561,10 @@ suite("ChatSessionOperationLog", () => {
       const updated: TestObject = { ...obj, metadata: { tags: ["a", "b"] } };
       const result = adapter.write(updated);
 
-      const entry = JSON.parse(result.data.toString().trim());
+      const entry = JSON.parse(result.data.toString().trim()) as Record<
+        string,
+        unknown
+      >;
       assert.strictEqual(entry.kind, 1); // EntryKind.Set
       assert.deepStrictEqual(entry.k, ["metadata"]);
       assert.deepStrictEqual(entry.v, { tags: ["a", "b"] });
@@ -584,7 +599,10 @@ suite("ChatSessionOperationLog", () => {
         "",
         "different type should trigger change",
       );
-      const entry1 = JSON.parse(result1.data.toString().trim());
+      const entry1 = JSON.parse(result1.data.toString().trim()) as Record<
+        string,
+        unknown
+      >;
       assert.strictEqual(entry1.kind, 1); // EntryKind.Set
       assert.deepStrictEqual(entry1.k, ["data"]);
       assert.strictEqual(entry1.v, "bar:2");
@@ -616,7 +634,10 @@ suite("ChatSessionOperationLog", () => {
       const result = adapter.write(obj);
 
       assert.strictEqual(result.op, "replace");
-      const entry = JSON.parse(result.data.toString().trim());
+      const entry = JSON.parse(result.data.toString().trim()) as Record<
+        string,
+        unknown
+      >;
       assert.strictEqual(entry.kind, 0); // EntryKind.Initial
     });
 
@@ -703,7 +724,10 @@ suite("ChatSessionOperationLog", () => {
         "key change should be detected even when sealed",
       );
 
-      const entry = JSON.parse(result.data.toString().trim());
+      const entry = JSON.parse(result.data.toString().trim()) as Record<
+        string,
+        unknown
+      >;
       assert.strictEqual(entry.kind, 2); // EntryKind.Push (array replacement)
     });
 
@@ -750,7 +774,10 @@ suite("ChatSessionOperationLog", () => {
         "non-sealed item should detect value change",
       );
 
-      const entry = JSON.parse(result1.data.toString().trim());
+      const entry = JSON.parse(result1.data.toString().trim()) as Record<
+        string,
+        unknown
+      >;
       assert.strictEqual(entry.kind, 1); // EntryKind.Set
       assert.deepStrictEqual(entry.k, ["items", 0, "value"]);
       assert.strictEqual(entry.v, 999);
@@ -877,7 +904,10 @@ suite("ChatSessionOperationLog", () => {
       // Next write should produce a full replace again since state was not committed
       const result2 = adapter.write({ ...obj, count: 2 });
       assert.deepStrictEqual(
-        { op: result2.op, entry: JSON.parse(result2.data.toString().trim()) },
+        {
+          op: result2.op,
+          entry: JSON.parse(result2.data.toString().trim()) as unknown,
+        },
         {
           op: "replace",
           entry: { kind: 0, v: { name: "test", count: 2, items: [] } },
@@ -898,7 +928,10 @@ suite("ChatSessionOperationLog", () => {
       // Next write should be an incremental append
       const result = adapter.write({ ...obj, count: 2 });
       assert.deepStrictEqual(
-        { op: result.op, entry: JSON.parse(result.data.toString().trim()) },
+        {
+          op: result.op,
+          entry: JSON.parse(result.data.toString().trim()) as unknown,
+        },
         { op: "append", entry: { kind: 1, k: ["count"], v: 2 } },
       );
     });
@@ -969,7 +1002,7 @@ suite("ChatSessionOperationLog", () => {
         obj,
         Adapt.makeTruncatingReplacer(1024 * 1024, 10 * 1024 * 1024),
       );
-      const parsed = JSON.parse(json);
+      const parsed = JSON.parse(json) as Record<string, string>;
       assert.notStrictEqual(parsed.content, big);
       assert.ok(parsed.content.startsWith("[VS Code:"));
       assert.strictEqual(parsed.label, "ok");
@@ -979,7 +1012,7 @@ suite("ChatSessionOperationLog", () => {
       const STRING_CAP = 1024 * 1024;
       const TOTAL_CAP = 1024 * 1024;
       const medium = "y".repeat(200 * 1024); // under per-string cap
-      const obj: any = {};
+      const obj: Record<string, string> = {};
       for (let i = 0; i < 20; i++) {
         obj[`k${i}`] = medium;
       }
@@ -987,7 +1020,7 @@ suite("ChatSessionOperationLog", () => {
         obj,
         Adapt.makeTruncatingReplacer(STRING_CAP, TOTAL_CAP),
       );
-      const parsed = JSON.parse(json);
+      const parsed = JSON.parse(json) as Record<string, string>;
       // Sum of preserved strings must not exceed the total budget.
       const preservedChars = Object.values(parsed)
         .filter((v): v is string => typeof v === "string" && v === medium)
@@ -1013,7 +1046,7 @@ suite("ChatSessionOperationLog", () => {
     });
 
     test("stringifyEntryWithFallback rethrows non-RangeError", () => {
-      const circular: any = {};
+      const circular: { self?: unknown } = {};
       circular.self = circular; // JSON.stringify throws TypeError on circulars
       assert.throws(
         () => Adapt.stringifyEntryWithFallback(circular),
@@ -1058,7 +1091,7 @@ suite("ChatSessionOperationLog", () => {
         },
       };
       const out = Adapt.stringifyEntryWithFallback(entry);
-      const parsed = JSON.parse(out);
+      const parsed = JSON.parse(out) as Record<string, string>;
       assert.notStrictEqual(parsed.content, big);
       assert.ok(
         parsed.content.startsWith("[VS Code:"),

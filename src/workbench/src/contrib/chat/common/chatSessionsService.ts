@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import * as SessionType from "./chatSessionTypes.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { IStringDictionary } from "@vswork/core/common/collections.js";
 import { Event } from "@vswork/core/common/event.js";
@@ -485,20 +486,8 @@ export function isTerminalCommandPrompt(
 /**
  * A set of well-known session types
  */
-export namespace SessionType {
-  export const CopilotCLI = "copilotcli";
-  export const CopilotCloud = "copilot-cloud-agent";
-  /** Core-owned conversations for existing GitHub automation tasks opened from History. */
-  export const CloudAutomationRun = "cloud-automation-run";
-  /** Cloud sessions created in a new sandbox; replaces {@link CopilotCloud} in the picker while registered. */
-  export const CloudSandbox = "cloud-sandbox";
-  export const Local = "local";
-  export const Codex = "openai-codex";
-  export const Growth = "copilot-growth";
-  export const AgentHostCopilot = "agent-host-copilotcli";
-  export const AgentHostClaude = "agent-host-claude";
-  export const AgentHostCodex = "agent-host-codex";
-}
+
+export { SessionType };
 
 /**
  * Returns whether the given session type is a local agent host target.
@@ -1147,55 +1136,52 @@ export type ChatSessionOptionsMap = Map<
   string | IChatSessionProviderOptionItem
 >;
 
-export namespace ChatSessionOptionsMap {
-  export function fromRecord(obj: {
-    [key: string]: string | IChatSessionProviderOptionItem;
-  }): ChatSessionOptionsMap {
-    return new Map(Object.entries(obj));
-  }
-
-  export function toRecord(
-    map: ReadonlyChatSessionOptionsMap,
-  ): Record<string, string | IChatSessionProviderOptionItem> {
-    const record: Record<string, string | IChatSessionProviderOptionItem> =
-      Object.create(null);
-    const entries = ensureIterable(map);
-    for (const [key, value] of entries) {
-      record[key] = value;
-    }
-    return record;
-  }
-
-  export function toStrValueArray(
-    map: ReadonlyChatSessionOptionsMap | undefined,
-  ): Array<{ optionId: string; value: string }> | undefined {
-    if (!map) {
-      return undefined;
-    }
-    const entries = ensureIterable(map);
-    return Array.from(entries, ([optionId, value]) => ({
-      optionId,
-      value: typeof value === "string" ? value : value.id,
-    }));
-  }
-
-  /**
-   * Ensures the input is iterable. If a plain object is passed (e.g. due to
-   * serialization across process boundaries losing the Map prototype), it is
-   * converted to Map entries on the fly.
-   */
-  function ensureIterable(
-    map: ReadonlyChatSessionOptionsMap,
-  ): Iterable<[string, string | IChatSessionProviderOptionItem]> {
-    if (map instanceof Map) {
-      return map;
-    }
-    // Fallback: treat as a plain record (e.g. from JSON deserialization)
-    return Object.entries(
-      map as unknown as Record<string, string | IChatSessionProviderOptionItem>,
-    );
-  }
+function fromRecord(obj: {
+  [key: string]: string | IChatSessionProviderOptionItem;
+}): ChatSessionOptionsMap {
+  return new Map(Object.entries(obj));
 }
+
+function toRecord(
+  map: ReadonlyChatSessionOptionsMap,
+): Record<string, string | IChatSessionProviderOptionItem> {
+  const record = Object.create(null) as Record<
+    string,
+    string | IChatSessionProviderOptionItem
+  >;
+  const entries = ensureIterable(map);
+  for (const [key, value] of entries) {
+    record[key] = value;
+  }
+  return record;
+}
+
+function toStrValueArray(
+  map: ReadonlyChatSessionOptionsMap | undefined,
+): Array<{ optionId: string; value: string }> | undefined {
+  if (!map) {
+    return undefined;
+  }
+  const entries = ensureIterable(map);
+  return Array.from(entries, ([optionId, value]) => ({
+    optionId,
+    value: typeof value === "string" ? value : value.id,
+  }));
+}
+
+/**
+ * Ensures the input is iterable. If a plain object is passed (e.g. due to
+ * serialization across process boundaries losing the Map prototype), it is
+ * converted to Map entries on the fly.
+ */
+function ensureIterable(
+  map:
+    | ReadonlyChatSessionOptionsMap
+    | Record<string, string | IChatSessionProviderOptionItem>,
+): Iterable<[string, string | IChatSessionProviderOptionItem]> {
+  return Symbol.iterator in map ? map : Object.entries(map);
+}
+export const ChatSessionOptionsMap = { fromRecord, toRecord, toStrValueArray };
 
 /**
  * Readonly version of {@link ChatSessionOptionsMap}

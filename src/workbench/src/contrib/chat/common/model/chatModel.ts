@@ -265,15 +265,13 @@ export interface IChatRequestVariableData {
   variables: readonly IChatRequestVariableEntry[];
 }
 
-export namespace IChatRequestVariableData {
-  export function toExport(
-    data: IChatRequestVariableData,
-  ): IChatRequestVariableData {
+export const IChatRequestVariableData = {
+  toExport(data: IChatRequestVariableData): IChatRequestVariableData {
     return {
       variables: data.variables.map(IChatRequestVariableEntry.toExport),
     };
-  }
-}
+  },
+};
 
 /** A feature that submits a chat request on the user's behalf. */
 export type ChatRequestSource = "agentMerge" | "artifactIntegration";
@@ -1012,7 +1010,10 @@ class AbstractResponse implements IResponse {
             };
             break;
           }
-          segment = { text: `${part.title}\n${part.message}`, isBlock: true };
+          segment = {
+            text: `${part.title}\n${typeof part.message === "string" ? part.message : part.message.value}`,
+            isBlock: true,
+          };
           break;
         case "markdownContent":
         case "markdownVuln":
@@ -1086,7 +1087,7 @@ class AbstractResponse implements IResponse {
       terminalData.commandLine.original;
 
     // Extract the message and input details
-    let message = "";
+    let message: string;
     let input = "";
     let exitCode: number | undefined;
 
@@ -1248,7 +1249,7 @@ export class Response extends AbstractResponse implements IDisposable {
   private _citations: IChatCodeCitation[] = [];
 
   constructor(
-    value: IMarkdownString | ReadonlyArray<SerializedChatResponsePart>,
+    value: IMarkdownString | ReadonlyArray<ExportableChatResponsePart>,
   ) {
     super(
       asArray(value).map((v) =>
@@ -1911,7 +1912,7 @@ export class Response extends AbstractResponse implements IDisposable {
 }
 
 export interface IChatResponseModelParameters {
-  responseContent: IMarkdownString | ReadonlyArray<SerializedChatResponsePart>;
+  responseContent: IMarkdownString | ReadonlyArray<ExportableChatResponsePart>;
   session: ChatModel;
   agent?: IChatAgentData;
   slashCommand?: IChatAgentCommand;
@@ -2964,6 +2965,12 @@ interface ISerializableChatResponseData {
   elapsedMs?: number;
 }
 
+function hasToJSON<T extends object>(value: T): value is T & { toJSON(): T } {
+  return "toJSON" in value && typeof value.toJSON === "function";
+}
+type ExportableChatResponsePart =
+  | SerializedChatResponsePart
+  | Exclude<IChatProgressResponseContent, IChatVoiceProgressPart>;
 export type SerializedChatResponsePart =
   | IMarkdownString
   | IChatResponseProgressFileTreeData
@@ -2981,7 +2988,7 @@ export interface ISerializableChatRequestData extends ISerializableChatResponseD
   message: string | IParsedChatRequest; // string => old format
   /** Is really like "prompt data". This is the message in the format in which the agent gets it + variable values. */
   variableData: IChatRequestVariableData;
-  response: ReadonlyArray<SerializedChatResponsePart> | undefined;
+  response: ReadonlyArray<ExportableChatResponsePart> | undefined;
 
   /**Old, persisted name for shouldBeRemovedOnSend */
   isHidden?: boolean;
@@ -3364,6 +3371,19 @@ export type ISerializableChatDataIn =
 export function normalizeSerializableChatData(
   raw: ISerializableChatDataIn,
 ): ISerializableChatData {
+  for (const request of raw.requests) {
+    const response:
+      readonly (ExportableChatResponsePart | string)[] | string | undefined =
+      request.response;
+    if (typeof response === "string") {
+      request.response = [new MarkdownString(response)];
+    } else if (Array.isArray(response)) {
+      request.response = response.map(
+        (part: ExportableChatResponsePart | string) =>
+          typeof part === "string" ? new MarkdownString(part) : part,
+      );
+    }
+  }
   normalizeOldFields(raw);
 
   if (!("version" in raw)) {
@@ -3395,8 +3415,7 @@ function normalizeOldFields(raw: ISerializableChatDataIn): void {
     raw.creationDate = getLastYearDate();
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  if ((raw.initialLocation as any) === "editing-session") {
+  if (String(raw.initialLocation) === "editing-session") {
     raw.initialLocation = ChatAgentLocation.Chat;
   }
 }
@@ -3407,6 +3426,15 @@ function getLastYearDate(): number {
   return lastYearDate.getTime();
 }
 
+export function isStoredChatSession(
+  value: unknown,
+): value is ISerializableChatDataIn {
+  return (
+    isExportableSessionData(value) &&
+    "sessionId" in value &&
+    typeof value.sessionId === "string"
+  );
+}
 export function isExportableSessionData(
   obj: unknown,
 ): obj is IExportableChatData {
@@ -4279,7 +4307,7 @@ export class ChatModel extends Disposable implements IChatModel {
         }
 
         reader.store.add(
-          request.response.onDidChange(async (ev) => {
+          request.response.onDidChange((ev) => {
             if (!this._editingSession || ev.reason !== "completedRequest") {
               return;
             }
@@ -4469,8 +4497,11 @@ export class ChatModel extends Disposable implements IChatModel {
     request.shouldBeRemovedOnSend = raw.isHidden
       ? { requestId: raw.requestId }
       : raw.shouldBeRemovedOnSend;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    if (raw.response || raw.result || (raw as any).responseErrorDetails) {
+    if (
+      raw.response ||
+      raw.result ||
+      ("responseErrorDetails" in raw && raw.responseErrorDetails)
+    ) {
       const agent =
         raw.agent && "metadata" in raw.agent // Check for the new format, ignore entries in the old format
           ? reviveSerializedAgent(raw.agent)
@@ -4984,15 +5015,14 @@ export class ChatModel extends Disposable implements IChatModel {
       requests: this._requests.map((r): ISerializableChatRequestData => {
         const message = {
           ...r.message,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          parts: r.message.parts.map((p: any) =>
-            p && "toJSON" in p ? (p.toJSON as Function)() : p,
+          parts: r.message.parts.map((p) =>
+            p && hasToJSON(p) ? p.toJSON() : p,
           ),
         };
         const agent = r.response?.agent;
         const agentJson =
-          agent && "toJSON" in agent
-            ? (agent.toJSON as Function)()
+          agent && hasToJSON(agent)
+            ? agent.toJSON()
             : agent
               ? { ...agent }
               : undefined;
@@ -5010,8 +5040,7 @@ export class ChatModel extends Disposable implements IChatModel {
                   } else if (item.kind === "markdownContent") {
                     return item.content;
                   } else {
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                    return item as any; // TODO
+                    return item;
                   }
                 })
             : undefined,
@@ -5234,7 +5263,10 @@ export function getLegacySubagentMarkdown(
         return result;
       }
       offset = start + token.raw.length;
-      const value: string = token.type === "code" ? token.text : token.raw;
+      const value: string =
+        token.type === "code" && typeof token.text === "string"
+          ? token.text
+          : token.raw;
       const references = Array.from(
         value.matchAll(marker),
         (match) => parts[Number(match.groups?.index)],
@@ -5366,71 +5398,71 @@ export interface IChatAgentEditedFileEvent {
 }
 
 /** URI for a resource embedded in a chat request/response */
-export namespace ChatResponseResource {
-  export const scheme = Schemas.vscodeChatResponseResource;
 
-  export function createUri(
-    sessionResource: URI,
-    toolCallId: string,
-    index: number,
-    basename?: string,
-  ): URI {
-    return createScopedUri(
-      sessionResource,
-      `/tool/${toolCallId}/${index}` + (basename ? `/${basename}` : ""),
-    );
+const scheme = Schemas.vscodeChatResponseResource;
+
+function createUri(
+  sessionResource: URI,
+  toolCallId: string,
+  index: number,
+  basename?: string,
+): URI {
+  return createScopedUri(
+    sessionResource,
+    `/tool/${toolCallId}/${index}` + (basename ? `/${basename}` : ""),
+  );
+}
+
+function createScopedUri(
+  sessionResource: URI,
+  path: string,
+  query?: string,
+): URI {
+  return URI.from({
+    scheme: ChatResponseResource.scheme,
+    authority: encodeHex(VSBuffer.fromString(sessionResource.toString())),
+    path,
+    query,
+  });
+}
+
+function parseUri(
+  uri: URI,
+): undefined | { sessionResource: URI; toolCallId: string; index: number } {
+  if (uri.scheme !== ChatResponseResource.scheme) {
+    return undefined;
   }
 
-  function createScopedUri(
-    sessionResource: URI,
-    path: string,
-    query?: string,
-  ): URI {
-    return URI.from({
-      scheme: ChatResponseResource.scheme,
-      authority: encodeHex(VSBuffer.fromString(sessionResource.toString())),
-      path,
-      query,
-    });
+  const parts = uri.path.split("/");
+  if (parts.length < 4) {
+    return undefined;
   }
 
-  export function parseUri(
-    uri: URI,
-  ): undefined | { sessionResource: URI; toolCallId: string; index: number } {
-    if (uri.scheme !== ChatResponseResource.scheme) {
-      return undefined;
-    }
-
-    const parts = uri.path.split("/");
-    if (parts.length < 4) {
-      return undefined;
-    }
-
-    const [, kind, toolCallId, index] = parts;
-    if (kind !== "tool") {
-      return undefined;
-    }
-
-    return {
-      sessionResource: parseSessionResource(uri),
-      toolCallId: toolCallId,
-      index: Number(index),
-    };
+  const [, kind, toolCallId, index] = parts;
+  if (kind !== "tool") {
+    return undefined;
   }
 
-  function parseSessionResource(uri: URI): URI {
-    try {
-      return URI.parse(decodeHex(uri.authority).toString());
-    } catch (e) {
-      if (e instanceof SyntaxError) {
-        // pre-1.108 local session ID
-        return LocalChatSessionUri.forSession(uri.authority);
-      } else {
-        throw e;
-      }
+  return {
+    sessionResource: parseSessionResource(uri),
+    toolCallId: toolCallId,
+    index: Number(index),
+  };
+}
+
+function parseSessionResource(uri: URI): URI {
+  try {
+    return URI.parse(decodeHex(uri.authority).toString());
+  } catch (e) {
+    if (e instanceof SyntaxError) {
+      // pre-1.108 local session ID
+      return LocalChatSessionUri.forSession(uri.authority);
+    } else {
+      throw e;
     }
   }
 }
+export const ChatResponseResource = { scheme, createUri, parseUri };
 
 function _logChangesToStateModel(
   newState: Partial<IChatModelInputState> | undefined,

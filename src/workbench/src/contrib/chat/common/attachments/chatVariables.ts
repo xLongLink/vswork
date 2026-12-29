@@ -6,11 +6,9 @@
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { IRange } from "@vswork/editor/common/core/range.js";
-import { Location } from "@vswork/editor/common/languages.js";
 import { createDecorator } from "@vswork/platform/instantiation/common/instantiation.js";
 import {
   IDiagnosticVariableEntryFilterData,
-  StringChatContextValue,
   type IChatRequestVariableEntry,
 } from "./chatVariableEntries.js";
 import { ToolAndToolSetEnablementMap } from "../tools/languageModelToolsService.js";
@@ -20,14 +18,7 @@ export interface IChatRequestProblemsVariable {
   filter: IDiagnosticVariableEntryFilterData;
 }
 
-export type IChatRequestVariableValue =
-  | string
-  | URI
-  | Location
-  | Uint8Array
-  | IChatRequestProblemsVariable
-  | StringChatContextValue
-  | unknown;
+export type IChatRequestVariableValue = unknown;
 
 export const IChatVariablesService = createDecorator<IChatVariablesService>(
   "IChatVariablesService",

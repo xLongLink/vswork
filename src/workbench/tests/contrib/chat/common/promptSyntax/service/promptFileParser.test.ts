@@ -1153,7 +1153,7 @@ suite("PromptFileParser", () => {
     assert.strictEqual(result4.header?.userInvocable, undefined);
   });
 
-  test("agent with all header fields including colons in description", async () => {
+  test("agent with all header fields including colons in description", () => {
     const uri = URI.parse("file:///test/test.agent.md");
     const content = [
       "---",

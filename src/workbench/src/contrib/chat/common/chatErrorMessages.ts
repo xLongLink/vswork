@@ -63,12 +63,12 @@ export type FilterReason = (typeof FilterReason)[keyof typeof FilterReason];
  * optional and consumers type-cast based on `type`.
  */
 export interface IChatFetchErrorPayload {
-  readonly type: ChatFetchResponseType | string;
+  readonly type: string;
   readonly reason?: string;
   readonly reasonDetail?: string;
   readonly requestId?: string;
   readonly serverRequestId?: string | undefined;
-  readonly category?: FilterReason | string;
+  readonly category?: string;
   readonly retryAfter?: number;
   readonly rateLimitKey?: string;
   readonly isAuto?: boolean;
@@ -534,7 +534,7 @@ function getQuotaHitMessage(
 }
 
 export function getFilteredMessage(
-  category: FilterReason | string,
+  category: string,
   supportsMarkdown: boolean = true,
 ): string {
   switch (category) {

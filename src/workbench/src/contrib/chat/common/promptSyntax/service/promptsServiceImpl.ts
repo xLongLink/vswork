@@ -777,7 +777,7 @@ export class PromptsService extends Disposable implements IPromptsService {
         break;
       default:
         throw new Error(
-          `[listPromptFilesForStorage] Unsupported prompt storage type: ${storage}`,
+          `[listPromptFilesForStorage] Unsupported prompt storage type: ${String(storage)}`,
         );
     }
 
@@ -996,7 +996,7 @@ export class PromptsService extends Disposable implements IPromptsService {
           } catch (e) {
             if (!isCancellationError(e)) {
               this.logger.error(
-                `[computeSlashCommandDiscoveryInfo] Failed to parse prompt file for slash command: ${promptPath.uri}`,
+                `[computeSlashCommandDiscoveryInfo] Failed to parse prompt file for slash command: ${promptPath.uri.toString()}`,
                 e instanceof Error ? e.message : String(e),
               );
             }
@@ -1341,12 +1341,12 @@ export class PromptsService extends Disposable implements IPromptsService {
               error.fileOperationResult === FileOperationResult.FILE_NOT_FOUND
             ) {
               this.logger.warn(
-                `[computeAgentDiscoveryInfo] Skipping agent file that does not exist: ${uri}`,
+                `[computeAgentDiscoveryInfo] Skipping agent file that does not exist: ${uri.toString()}`,
                 error.message,
               );
             } else {
               this.logger.error(
-                `[computeAgentDiscoveryInfo] Failed to parse agent file: ${uri}`,
+                `[computeAgentDiscoveryInfo] Failed to parse agent file: ${uri.toString()}`,
                 error,
               );
             }
@@ -1562,7 +1562,7 @@ export class PromptsService extends Disposable implements IPromptsService {
     for (const symlink of symlinks) {
       if (seenFileURI.has(symlink.realPath)) {
         logger?.logInfo(
-          `Skipping symlinked agent instructions file ${symlink.uri} as target already included: ${symlink.realPath}`,
+          `Skipping symlinked agent instructions file ${symlink.uri.toString()} as target already included: ${symlink.realPath.toString()}`,
         );
       } else {
         result.push(symlink);
@@ -1722,12 +1722,12 @@ export class PromptsService extends Disposable implements IPromptsService {
     const sanitized = this.sanitizeAgentSkillText(name);
     if (sanitized !== name) {
       this.logger.debug(
-        `[findAgentSkills] Agent skill name contains XML tags, removed: ${uri}`,
+        `[findAgentSkills] Agent skill name contains XML tags, removed: ${uri.toString()}`,
       );
     }
     if (sanitized.length > MAX_NAME_LENGTH) {
       this.logger.debug(
-        `[findAgentSkills] Agent skill name exceeds ${MAX_NAME_LENGTH} characters, truncated: ${uri}`,
+        `[findAgentSkills] Agent skill name exceeds ${MAX_NAME_LENGTH} characters, truncated: ${uri.toString()}`,
       );
       return sanitized.substring(0, MAX_NAME_LENGTH);
     }
@@ -1745,12 +1745,12 @@ export class PromptsService extends Disposable implements IPromptsService {
     const sanitized = this.sanitizeAgentSkillText(description);
     if (sanitized !== description) {
       this.logger.debug(
-        `[findAgentSkills] Agent skill description contains XML tags, removed: ${uri}`,
+        `[findAgentSkills] Agent skill description contains XML tags, removed: ${uri.toString()}`,
       );
     }
     if (sanitized.length > MAX_DESCRIPTION_LENGTH) {
       this.logger.debug(
-        `[findAgentSkills] Agent skill description exceeds ${MAX_DESCRIPTION_LENGTH} characters, truncated: ${uri}`,
+        `[findAgentSkills] Agent skill description exceeds ${MAX_DESCRIPTION_LENGTH} characters, truncated: ${uri.toString()}`,
       );
       return sanitized.substring(0, MAX_DESCRIPTION_LENGTH);
     }
@@ -2180,7 +2180,10 @@ export class PromptsService extends Disposable implements IPromptsService {
           try {
             const content = await this.fileService.readFile(hookFile.uri);
             const parseErrors: ParseError[] = [];
-            const json = parseJSONC(content.value.toString(), parseErrors);
+            const json: unknown = parseJSONC(
+              content.value.toString(),
+              parseErrors,
+            );
 
             if (parseErrors.length > 0) {
               const first = parseErrors[0];
@@ -2238,7 +2241,7 @@ export class PromptsService extends Disposable implements IPromptsService {
             // Skip files that have all hooks disabled
             if (disabledAllHooks) {
               this.logger.trace(
-                `[PromptsService] Skipping hook file with disableAllHooks: ${hookFile.uri}`,
+                `[PromptsService] Skipping hook file with disableAllHooks: ${hookFile.uri.toString()}`,
               );
               return {
                 file: {
@@ -2262,7 +2265,7 @@ export class PromptsService extends Disposable implements IPromptsService {
                 ({ hooks: cmds }) => cmds.length > 0,
               );
               this.logger.trace(
-                `[PromptsService] Skipping Claude hook file (disabled via setting): ${hookFile.uri}`,
+                `[PromptsService] Skipping Claude hook file (disabled via setting): ${hookFile.uri.toString()}`,
               );
               return {
                 file: {
@@ -2288,7 +2291,7 @@ export class PromptsService extends Disposable implements IPromptsService {
                 }
                 bucket.push(command);
                 this.logger.trace(
-                  `[PromptsService] Collected ${hookType} hook from ${hookFile.uri} (format: ${format})`,
+                  `[PromptsService] Collected ${hookType} hook from ${hookFile.uri.toString()} (format: ${format})`,
                 );
               }
             }
@@ -2308,7 +2311,7 @@ export class PromptsService extends Disposable implements IPromptsService {
           } catch (error) {
             const msg = error instanceof Error ? error.message : String(error);
             this.logger.warn(
-              `[PromptsService] Failed to parse hook file: ${hookFile.uri}`,
+              `[PromptsService] Failed to parse hook file: ${hookFile.uri.toString()}`,
               error,
             );
             return {
@@ -2489,21 +2492,21 @@ export class PromptsService extends Disposable implements IPromptsService {
 
         if (!name) {
           this.logger.debug(
-            `[computeSkillDiscoveryInfo] Agent skill file missing name attribute, using folder name "${folderName}": ${uri}`,
+            `[computeSkillDiscoveryInfo] Agent skill file missing name attribute, using folder name "${folderName}": ${uri.toString()}`,
           );
           name = folderName;
         }
         let sanitizedName = this.truncateAgentSkillName(name, uri);
         if (sanitizedName !== folderName) {
           this.logger.debug(
-            `[computeSkillDiscoveryInfo] Agent skill name "${sanitizedName}" does not match folder name "${folderName}", using folder name: ${uri}`,
+            `[computeSkillDiscoveryInfo] Agent skill name "${sanitizedName}" does not match folder name "${folderName}", using folder name: ${uri.toString()}`,
           );
           sanitizedName = folderName;
         }
 
         if (seenNames.has(sanitizedName)) {
           this.logger.debug(
-            `[computeSkillDiscoveryInfo] Skipping duplicate agent skill name: ${sanitizedName} at ${uri}`,
+            `[computeSkillDiscoveryInfo] Skipping duplicate agent skill name: ${sanitizedName} at ${uri.toString()}`,
           );
           files.push({
             status: "skipped",
@@ -2537,7 +2540,7 @@ export class PromptsService extends Disposable implements IPromptsService {
       } catch (e) {
         const msg = e instanceof Error ? e.message : String(e);
         this.logger.error(
-          `[computeSkillDiscoveryInfo] Failed to validate Agent skill file: ${uri}`,
+          `[computeSkillDiscoveryInfo] Failed to validate Agent skill file: ${uri.toString()}`,
           msg,
         );
         files.push({
@@ -2752,8 +2755,8 @@ class ModelChangeTracker extends Disposable {
   }
 }
 
-export namespace CustomAgent {
-  export function fromParsedPromptFile(
+export const CustomAgent = {
+  fromParsedPromptFile(
     ast: ParsedPromptFile,
     extra: {
       name?: string;
@@ -2767,17 +2770,16 @@ export namespace CustomAgent {
     const uri = ast.uri;
     const { hooks, sessionTypes, enabled } = extra;
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let metadata: any | undefined;
+    let metadata: IAgentInstructions["metadata"];
     if (ast.header) {
       const advanced = ast.header.getAttribute(
         PromptHeaderAttributes.advancedOptions,
       );
       if (advanced && advanced.value.type === "map") {
         metadata = {};
-        for (const [key, value] of Object.entries(advanced.value)) {
+        for (const { key, value } of advanced.value.properties) {
           if (value.type === "scalar") {
-            metadata[key] = value;
+            metadata[key.value] = value.value;
           }
         }
       }
@@ -2865,5 +2867,5 @@ export namespace CustomAgent {
       hooks,
       enabled,
     };
-  }
-}
+  },
+};

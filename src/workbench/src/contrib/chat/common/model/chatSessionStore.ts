@@ -7,7 +7,6 @@ import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Sequencer } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import { toErrorMessage } from "@vswork/core/common/errorMessage.js";
-import { MarkdownString } from "@vswork/core/common/htmlContent.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { revive } from "@vswork/core/common/marshalling.js";
 import { equals } from "@vswork/core/common/objects.js";
@@ -53,7 +52,7 @@ import {
 import {
   ChatModel,
   ISerializableChatData,
-  ISerializableChatDataIn,
+  isStoredChatSession,
   ISerializableChatModelInputState,
   ISerializableChatsData,
   ISerializedChatDataReference,
@@ -592,7 +591,7 @@ export class ChatSessionStore extends Disposable {
                   message: localize(
                     "chatSessionStore.writeError",
                     "Error serializing chat session for storage. The session will be lost if the window is closed. Please report this issue to the VS Code team:\n\n{0}",
-                    e.stack || toErrorMessage(e),
+                    (e instanceof Error && e.stack) || toErrorMessage(e),
                   ),
                   buttons: [
                     {
@@ -639,10 +638,10 @@ export class ChatSessionStore extends Disposable {
     }
   }
 
-  private async writeSessionMetadataOnly(session: ChatModel): Promise<void> {
+  private writeSessionMetadataOnly(session: ChatModel): Promise<void> {
     // Only to be used for external sessions
     if (LocalChatSessionUri.parseLocalSessionId(session.sessionResource)) {
-      return;
+      return Promise.resolve();
     }
 
     try {
@@ -662,6 +661,7 @@ export class ChatSessionStore extends Disposable {
         e,
       );
     }
+    return Promise.resolve();
   }
 
   private setIndexEntry(
@@ -682,8 +682,9 @@ export class ChatSessionStore extends Disposable {
     }
   }
 
-  private async flushIndex(): Promise<void> {
+  private flushIndex(): Promise<void> {
     this.flushIndexIfChanged("Error writing index");
+    return Promise.resolve();
   }
 
   /**
@@ -723,7 +724,7 @@ export class ChatSessionStore extends Disposable {
     return workspace.folders.length === 0 && !workspace.configuration;
   }
 
-  private async trimEntries(): Promise<void> {
+  private trimEntries(): Promise<void> {
     const index = this.internalGetIndex();
     const entries = Object.entries(index.entries)
       .filter(([_id, entry]) => !entry.isExternal)
@@ -740,6 +741,7 @@ export class ChatSessionStore extends Disposable {
         `ChatSessionStore: Trimmed ${entriesToDelete.length} old chat sessions from index`,
       );
     }
+    return Promise.resolve();
   }
 
   private async internalDeleteSession(sessionId: string): Promise<void> {
@@ -809,22 +811,24 @@ export class ChatSessionStore extends Disposable {
     sessionId: string,
     title: string,
   ): Promise<void> {
-    await this.storeQueue.queue(async () => {
+    await this.storeQueue.queue(() => {
       const index = this.internalGetIndex();
       const entry = index.entries[sessionId];
       if (entry && entry.title !== title) {
         entry.title = title;
         this.indexDirty = true;
       }
+      return Promise.resolve();
     });
   }
 
   private reportError(
     reasonForTelemetry: string,
     message: string,
-    error?: Error,
+    error?: unknown,
   ): void {
-    const fileOperationReason = error && toFileOperationResult(error);
+    const fileOperationReason =
+      error instanceof Error ? toFileOperationResult(error) : undefined;
 
     if (fileOperationReason === FileOperationResult.FILE_NOT_FOUND) {
       // Expected case (e.g. reading a non-existent session); keep noise low
@@ -928,8 +932,8 @@ export class ChatSessionStore extends Disposable {
   }
 
   async getIndex(): Promise<IChatSessionIndex> {
-    return this.storeQueue.queue(async () => {
-      return this.internalGetIndex().entries;
+    return this.storeQueue.queue(() => {
+      return Promise.resolve(this.internalGetIndex().entries);
     });
   }
 
@@ -1062,27 +1066,14 @@ export class ChatSessionStore extends Disposable {
     }
 
     try {
-      let session: ISerializableChatDataIn;
       const log = new ChatSessionOperationLog();
-      if (fromLocation === logStorageLocation) {
-        session = revive(log.read(rawData));
-      } else {
-        session = revive(JSON.parse(rawData.toString()));
-      }
-
-      // TODO Copied from ChatService.ts, cleanup
-      // Revive serialized markdown strings in response data
-      for (const request of session.requests) {
-        if (Array.isArray(request.response)) {
-          request.response = request.response.map((response) => {
-            if (typeof response === "string") {
-              return new MarkdownString(response);
-            }
-            return response;
-          });
-        } else if (typeof request.response === "string") {
-          request.response = [new MarkdownString(request.response)];
-        }
+      const session: unknown = revive(
+        fromLocation === logStorageLocation
+          ? log.read(rawData)
+          : JSON.parse(rawData.toString()),
+      );
+      if (!isStoredChatSession(session)) {
+        throw new Error("Invalid stored chat session");
       }
 
       return { value: normalizeSerializableChatData(session), serializer: log };

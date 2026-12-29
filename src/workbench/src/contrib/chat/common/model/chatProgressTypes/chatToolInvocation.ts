@@ -55,7 +55,7 @@ export interface IStreamingToolCallOptions {
 }
 
 export class ChatToolInvocation implements IChatToolInvocation {
-  public readonly kind: "toolInvocation" = "toolInvocation";
+  public readonly kind = "toolInvocation";
 
   public invocationMessage: string | IMarkdownString;
   public originMessage: string | IMarkdownString | undefined;

@@ -189,12 +189,12 @@ export class EditTool implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    return {
+    return Promise.resolve({
       presentation: ToolInvocationPresentation.Hidden,
-    };
+    });
   }
 }

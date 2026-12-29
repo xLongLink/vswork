@@ -409,11 +409,11 @@ suite("LanguageModels", function () {
             }));
             return modelMetadataAndIdentifier;
           }),
-        sendChatRequest: async (
+        sendChatRequest: (
           modelId: string,
           messages: IChatMessage[],
           _from: ExtensionIdentifier | undefined,
-          _options: { [name: string]: any },
+          _options: { [name: string]: unknown },
           token: CancellationToken,
         ) => {
           // const message = messages.at(-1);
@@ -429,10 +429,10 @@ suite("LanguageModels", function () {
             void defer.complete(undefined);
           })().catch(onUnexpectedError);
 
-          return {
+          return Promise.resolve({
             stream: stream.asyncIterable,
             result: defer.p,
-          };
+          });
         },
         provideTokenCount: () => {
           return Promise.reject(new Error());
@@ -2241,13 +2241,10 @@ suite("LanguageModels - Model Change Events", function () {
       },
     ];
 
-    let onDidChangeEmitter: any;
+    const onDidChangeEmitter = disposables.add(new Emitter<void>());
     disposables.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
-        onDidChange: (listener) => {
-          onDidChangeEmitter = { fire: () => listener() };
-          return { dispose: () => {} };
-        },
+        onDidChange: onDidChangeEmitter.event,
         provideLanguageModelChatInfo: () => Promise.resolve(models),
         sendChatRequest: () => {
           return Promise.reject(new Error());
@@ -2299,13 +2296,10 @@ suite("LanguageModels - Model Change Events", function () {
     ];
 
     let currentModels = initialModels;
-    let onDidChangeEmitter: any;
+    const onDidChangeEmitter = disposables.add(new Emitter<void>());
     disposables.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
-        onDidChange: (listener) => {
-          onDidChangeEmitter = { fire: () => listener() };
-          return { dispose: () => {} };
-        },
+        onDidChange: onDidChangeEmitter.event,
         provideLanguageModelChatInfo: () => Promise.resolve(currentModels),
         sendChatRequest: () => {
           return Promise.reject(new Error());
@@ -2363,13 +2357,10 @@ suite("LanguageModels - Model Change Events", function () {
       },
     ];
 
-    let onDidChangeEmitter: any;
+    const onDidChangeEmitter = disposables.add(new Emitter<void>());
     disposables.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
-        onDidChange: (listener) => {
-          onDidChangeEmitter = { fire: () => listener() };
-          return { dispose: () => {} };
-        },
+        onDidChange: onDidChangeEmitter.event,
         provideLanguageModelChatInfo: () => Promise.resolve(currentModels),
         sendChatRequest: () => {
           return Promise.reject(new Error());
@@ -2419,13 +2410,10 @@ suite("LanguageModels - Model Change Events", function () {
       },
     ];
 
-    let onDidChangeEmitter: any;
+    const onDidChangeEmitter = disposables.add(new Emitter<void>());
     disposables.add(
       languageModelsService.registerLanguageModelProvider("test-vendor", {
-        onDidChange: (listener) => {
-          onDidChangeEmitter = { fire: () => listener() };
-          return { dispose: () => {} };
-        },
+        onDidChange: onDidChangeEmitter.event,
         provideLanguageModelChatInfo: () => Promise.resolve(currentModels),
         sendChatRequest: () => {
           return Promise.reject(new Error());
@@ -4300,11 +4288,8 @@ suite("LanguageModels - provider usage telemetry", function () {
   const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
   class CapturingTelemetryService implements Partial<ITelemetryService> {
-    readonly events: { eventName: string; data: any }[] = [];
-    publicLog2<E extends Record<string, any>, T extends Record<string, any>>(
-      eventName: string,
-      data?: E,
-    ): void {
+    readonly events: { eventName: string; data: unknown }[] = [];
+    publicLog2(eventName: string, data?: unknown): void {
       this.events.push({ eventName, data });
     }
   }
@@ -4313,7 +4298,7 @@ suite("LanguageModels - provider usage telemetry", function () {
     vendor: string,
     extension: ExtensionIdentifier,
     isBYOK?: boolean,
-  ): Promise<{ eventName: string; data: any }[]> {
+  ): Promise<{ eventName: string; data: unknown }[]> {
     const telemetry = new CapturingTelemetryService();
     const service = disposables.add(
       new LanguageModelsService(

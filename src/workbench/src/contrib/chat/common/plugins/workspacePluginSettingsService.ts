@@ -225,7 +225,7 @@ class WorkspaceSettingsReader extends Disposable {
       for (const uri of [sharedUri, localUri]) {
         try {
           const content = await fileService.readFile(uri);
-          const json = parseJSONC(content.value.toString());
+          const json: unknown = parseJSONC(content.value.toString());
 
           if (!json || typeof json !== "object") {
             continue;

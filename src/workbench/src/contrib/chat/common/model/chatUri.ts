@@ -19,60 +19,65 @@ type ChatSessionIdentifier = {
   readonly sessionId: string;
 };
 
-export namespace LocalChatSessionUri {
-  export const scheme = Schemas.vscodeLocalChatSession;
+const scheme = Schemas.vscodeLocalChatSession;
 
-  export function forSession(sessionId: string): URI {
-    const encodedId = encodeBase64(
-      VSBuffer.wrap(new TextEncoder().encode(sessionId)),
-      false,
-      true,
-    );
-    return URI.from({
-      scheme,
-      authority: localChatSessionType,
-      path: "/" + encodedId,
-    });
-  }
-
-  export function getNewSessionUri(): URI {
-    const handle = Math.floor(Math.random() * 1e9);
-    return forSession(`chat-${handle}`);
-  }
-
-  export function parseLocalSessionId(resource: URI): string | undefined {
-    const parsed = parse(resource);
-    return parsed?.chatSessionType === localChatSessionType
-      ? parsed.sessionId
-      : undefined;
-  }
-
-  export function isLocalSession(resource: URI): boolean {
-    return !!parseLocalSessionId(resource);
-  }
-
-  function parse(resource: URI): ChatSessionIdentifier | undefined {
-    if (resource.scheme !== scheme) {
-      return undefined;
-    }
-
-    if (!resource.authority) {
-      return undefined;
-    }
-
-    const parts = resource.path.split("/");
-    if (parts.length !== 2) {
-      return undefined;
-    }
-
-    const chatSessionType = resource.authority;
-    const decodedSessionId = decodeBase64(parts[1]);
-    return {
-      chatSessionType,
-      sessionId: new TextDecoder().decode(decodedSessionId.buffer),
-    };
-  }
+function forSession(sessionId: string): URI {
+  const encodedId = encodeBase64(
+    VSBuffer.wrap(new TextEncoder().encode(sessionId)),
+    false,
+    true,
+  );
+  return URI.from({
+    scheme,
+    authority: localChatSessionType,
+    path: "/" + encodedId,
+  });
 }
+
+function getNewSessionUri(): URI {
+  const handle = Math.floor(Math.random() * 1e9);
+  return forSession(`chat-${handle}`);
+}
+
+function parseLocalSessionId(resource: URI): string | undefined {
+  const parsed = parse(resource);
+  return parsed?.chatSessionType === localChatSessionType
+    ? parsed.sessionId
+    : undefined;
+}
+
+function isLocalSession(resource: URI): boolean {
+  return !!parseLocalSessionId(resource);
+}
+
+function parse(resource: URI): ChatSessionIdentifier | undefined {
+  if (resource.scheme !== scheme) {
+    return undefined;
+  }
+
+  if (!resource.authority) {
+    return undefined;
+  }
+
+  const parts = resource.path.split("/");
+  if (parts.length !== 2) {
+    return undefined;
+  }
+
+  const chatSessionType = resource.authority;
+  const decodedSessionId = decodeBase64(parts[1]);
+  return {
+    chatSessionType,
+    sessionId: new TextDecoder().decode(decodedSessionId.buffer),
+  };
+}
+export const LocalChatSessionUri = {
+  scheme,
+  forSession,
+  getNewSessionUri,
+  parseLocalSessionId,
+  isLocalSession,
+};
 
 /**
  * Converts a chat session resource URI to a string ID.

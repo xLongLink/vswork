@@ -94,7 +94,7 @@ class TestPromptFileReference extends Disposable {
   /**
    * Run the test.
    */
-  public async run(): Promise<any> {
+  public async run(): Promise<Record<string, unknown>> {
     // create the files structure on the disk
     const mockFs = this.instantiationService.createInstance(
       MockFilesystem,
@@ -128,11 +128,11 @@ class TestPromptFileReference extends Disposable {
       this.expectedReferences.length,
       [
         `\nExpected(${this.expectedReferences.length}): [\n ${this.expectedReferences.join("\n ")}\n]`,
-        `Received(${resolvedReferences.length}): [\n ${resolvedReferences.join("\n ")}\n]`,
+        `Received(${resolvedReferences.length}): [\n ${resolvedReferences.map((ref) => ref.content).join("\n ")}\n]`,
       ].join("\n"),
     );
 
-    const result: any = {};
+    const result: Record<string, unknown> = {};
     result.promptType = getPromptFileType(this.rootFileUri);
     if (ast.header) {
       for (const key of [

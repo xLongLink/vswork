@@ -84,7 +84,7 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
         promptAST.body?.range,
       );
     }
-    const reference = await this.findVariableReference(model, position, token);
+    const reference = this.findVariableReference(model, position, token);
     if (!reference) {
       return undefined;
     }
@@ -100,7 +100,7 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
             suggestions,
           );
         } else {
-          await this.collectDefaultCompletions(
+          this.collectDefaultCompletions(
             model,
             reference.range,
             promptsType,
@@ -114,7 +114,7 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
             promptsType === PromptsType.agent ||
             promptsType === PromptsType.prompt
           ) {
-            await this.collectToolCompletions(
+            this.collectToolCompletions(
               model,
               position,
               reference.contentRange,
@@ -122,7 +122,7 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
             );
           }
         } else {
-          await this.collectDefaultCompletions(
+          this.collectDefaultCompletions(
             model,
             reference.range,
             promptsType,
@@ -131,7 +131,7 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
         }
         break;
       default:
-        await this.collectDefaultCompletions(
+        this.collectDefaultCompletions(
           model,
           reference.range,
           promptsType,
@@ -188,12 +188,12 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
     };
   }
 
-  private async collectToolCompletions(
+  private collectToolCompletions(
     model: ITextModel,
     position: Position,
     toolRange: Range,
     suggestions: CompletionItem[],
-  ): Promise<void> {
+  ): void {
     for (const toolName of this.languageModelToolsService.getFullReferenceNames()) {
       suggestions.push({
         label: toolName,
@@ -279,11 +279,11 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
   /**
    * Finds a file reference that suites the provided `position`.
    */
-  private async findVariableReference(
+  private findVariableReference(
     model: ITextModel,
     position: Position,
     _token: CancellationToken,
-  ): Promise<{ contentRange: Range; type: string; range: Range } | undefined> {
+  ): { contentRange: Range; type: string; range: Range } | undefined {
     if (model.getLineContent(1).trimEnd() === "---") {
       let i = 2;
       while (
@@ -344,12 +344,12 @@ export class PromptBodyAutocompletion implements CompletionItemProvider {
     return { type: "", contentRange: range, range };
   }
 
-  private async collectDefaultCompletions(
+  private collectDefaultCompletions(
     model: ITextModel,
     range: Range,
     promptFileType: PromptsType,
     suggestions: CompletionItem[],
-  ): Promise<void> {
+  ): void {
     const labels =
       promptFileType === PromptsType.instructions ? ["file"] : ["file", "tool"];
     labels.forEach((label) => {

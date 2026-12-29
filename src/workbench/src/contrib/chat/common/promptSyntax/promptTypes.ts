@@ -36,7 +36,7 @@ export function getDocumentationUrl(type: PromptsType): string {
     case PromptsType.hook:
       return HOOK_DOCUMENTATION_URL;
     default:
-      throw new Error(`Unknown prompt type: ${type}`);
+      throw new Error(`Unknown prompt type: ${String(type)}`);
   }
 }
 
@@ -116,7 +116,7 @@ export function getLanguageIdForPromptsType(type: PromptsType): string {
       // Hooks use JSONC syntax with schema validation
       return "jsonc";
     default:
-      throw new Error(`Unknown prompt type: ${type}`);
+      throw new Error(`Unknown prompt type: ${String(type)}`);
   }
 }
 

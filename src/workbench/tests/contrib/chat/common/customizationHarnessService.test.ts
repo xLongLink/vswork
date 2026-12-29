@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { PromptFileParser } from "../../../../src/contrib/chat/common/promptSyntax/promptFileParser.js";
 import { asPromise } from "@vswork/core/common/async.js";
 import assert from "assert";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
@@ -765,11 +766,13 @@ suite("CustomizationHarnessService", () => {
       // Case 1: header-only hint
       {
         const promptsService = new (class extends MockPromptsService {
-          override parseNew(): Promise<any> {
-            return Promise.resolve({
-              uri: fileUri,
-              header: { argumentHint: "Header hint" },
-            });
+          override parseNew() {
+            return Promise.resolve(
+              new PromptFileParser().parse(
+                fileUri,
+                "---\nargument-hint: Header hint\n---\n",
+              ),
+            );
           }
         })();
         const service = createSlashCommandService(
@@ -788,11 +791,13 @@ suite("CustomizationHarnessService", () => {
       // Case 2: header precedence over provider hint
       {
         const promptsService = new (class extends MockPromptsService {
-          override parseNew(): Promise<any> {
-            return Promise.resolve({
-              uri: fileUri,
-              header: { argumentHint: "Header hint" },
-            });
+          override parseNew() {
+            return Promise.resolve(
+              new PromptFileParser().parse(
+                fileUri,
+                "---\nargument-hint: Header hint\n---\n",
+              ),
+            );
           }
         })();
         const service = createSlashCommandService(
@@ -811,8 +816,10 @@ suite("CustomizationHarnessService", () => {
       // Case 3: provider fallback when header has no hint
       {
         const promptsService = new (class extends MockPromptsService {
-          override parseNew(): Promise<any> {
-            return Promise.resolve({ uri: fileUri, header: {} });
+          override parseNew() {
+            return Promise.resolve(
+              new PromptFileParser().parse(fileUri, "---\n---\n"),
+            );
           }
         })();
         const service = createSlashCommandService(

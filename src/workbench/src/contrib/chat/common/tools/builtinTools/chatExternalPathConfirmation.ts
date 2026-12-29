@@ -38,8 +38,12 @@ const workspaceAllowlistMemento = observableMemento<readonly string[]>({
   defaultValue: [],
   toStorage: (value) => JSON.stringify(value),
   fromStorage: (value) => {
-    const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed : [];
+    const parsed: unknown = JSON.parse(value);
+    return Array.isArray(parsed)
+      ? parsed.filter(
+          (path: unknown): path is string => typeof path === "string",
+        )
+      : [];
   },
 });
 
@@ -126,7 +130,7 @@ export class ChatExternalPathConfirmationContribution
     }
 
     try {
-      return pathInfos.map((info) => ({
+      return pathInfos.map((info: IExternalPathInfo) => ({
         pathUri: URI.file(info.path),
         isDirectory: info.isDirectory,
       }));
@@ -220,7 +224,7 @@ export class ChatExternalPathConfirmationContribution
     const actions: ILanguageModelToolConfirmationActions[] = [
       {
         ...this.getSessionApprovalLabels(folderUris.size),
-        select: async () => {
+        select: () => {
           let folders = this._sessionFolderAllowlist.get(sessionResource);
           if (!folders) {
             folders = new ResourceSet();
@@ -229,7 +233,7 @@ export class ChatExternalPathConfirmationContribution
           for (const folderUri of folderUris) {
             folders.add(folderUri);
           }
-          return true;
+          return Promise.resolve(true);
         },
       },
     ];
@@ -258,14 +262,14 @@ export class ChatExternalPathConfirmationContribution
             "Allow reading files from {0}",
             cached.fsPath,
           ),
-          select: async () => {
+          select: () => {
             let folders = allowlist.get(sessionResource);
             if (!folders) {
               folders = new ResourceSet();
               allowlist.set(sessionResource, folders);
             }
             folders.add(cached);
-            return true;
+            return Promise.resolve(true);
           },
         });
       } else {

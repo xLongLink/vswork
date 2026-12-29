@@ -22,7 +22,10 @@ import {
 } from "@vswork/platform/storage/common/storage.js";
 import { TestConfigurationService } from "@vswork/platform/tests/configuration/common/testConfigurationService.js";
 import { TestStorageService } from "../../../common/workbenchTestServices.js";
-import { IChatAgentService } from "../../../../src/contrib/chat/common/participants/chatAgents.js";
+import {
+  IChatAgent,
+  IChatAgentService,
+} from "../../../../src/contrib/chat/common/participants/chatAgents.js";
 import {
   ChatMode,
   ChatModeService,
@@ -52,7 +55,7 @@ class TestChatAgentService implements Partial<IChatAgentService> {
   _serviceBrand: undefined;
 
   private _hasToolsAgent = true;
-  private readonly _onDidChangeAgents = new Emitter<any>();
+  private readonly _onDidChangeAgents = new Emitter<IChatAgent | undefined>();
 
   get hasToolsAgent(): boolean {
     return this._hasToolsAgent;

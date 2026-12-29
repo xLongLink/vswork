@@ -108,12 +108,14 @@ function parseExtraMarketplaceConfigValue(
   value: string,
 ): IExtraKnownMarketplaceConfigValue | undefined {
   try {
-    const parsed = JSON.parse(value);
-    return parsed &&
+    const parsed: unknown = JSON.parse(value);
+    return parsed !== null &&
       typeof parsed === "object" &&
+      "source" in parsed &&
+      "autoUpdate" in parsed &&
       typeof parsed.source === "string" &&
       typeof parsed.autoUpdate === "boolean"
-      ? parsed
+      ? { source: parsed.source, autoUpdate: parsed.autoUpdate }
       : undefined;
   } catch {
     return undefined;
@@ -511,7 +513,9 @@ function isValidCacheSegments(
       (!windows ||
         !segment ||
         (isValidBasename(segment, true) &&
-          !/[\u0000-\u001f\u007f]/.test(segment))),
+          !Array.from(segment).some(
+            (char) => char.charCodeAt(0) < 32 || char.charCodeAt(0) === 127,
+          ))),
   );
 }
 

@@ -287,7 +287,7 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
       if (valueSuggestions.length > 0) {
         return `${key}: \${0:${valueSuggestions[0].name}}`;
       } else {
-        return `${key}: \$0`;
+        return `${key}: $0`;
       }
     };
 
@@ -346,16 +346,12 @@ export class PromptHeaderAutocompletion implements CompletionItemProvider {
       if (attribute.key === PromptHeaderAttributes.model) {
         if (attribute.value.type === "sequence") {
           // if the position is inside the tools metadata, we provide tool name completions
-          const getValues = async () => {
-            if (target === Target.Claude) {
-              return knownClaudeTools;
-            } else {
-              return this.getModelNames(
-                promptType === PromptsType.agent,
-                target,
-              );
-            }
-          };
+          const getValues = () =>
+            Promise.resolve(
+              target === Target.Claude
+                ? knownClaudeTools
+                : this.getModelNames(promptType === PromptsType.agent, target),
+            );
           return this.provideArrayCompletions(
             model,
             position,

@@ -192,7 +192,7 @@ export class ComputeAutomaticInstructions {
       return result;
     } catch (error) {
       this._logService.error(
-        `[InstructionsContextComputer] Failed to parse instruction file: ${uri}`,
+        `[InstructionsContextComputer] Failed to parse instruction file: ${uri.toString()}`,
         error,
       );
       return undefined;
@@ -218,7 +218,7 @@ export class ComputeAutomaticInstructions {
     const context = this._getContext(variables);
 
     // find instructions where the `applyTo` matches the attached context
-    await this.addApplyingInstructions(
+    this.addApplyingInstructions(
       instructionFiles,
       context,
       variables,
@@ -279,9 +279,7 @@ export class ComputeAutomaticInstructions {
     });
   }
 
-  private async _logSkillLoadedTelemetry(
-    skills: readonly IAgentSkill[],
-  ): Promise<void> {
+  private _logSkillLoadedTelemetry(skills: readonly IAgentSkill[]): void {
     type SkillLoadedIntoContextEvent = {
       skillNameHash: string;
       skillStorage: string;
@@ -363,14 +361,14 @@ export class ComputeAutomaticInstructions {
   }
 
   /** public for testing */
-  public async addApplyingInstructions(
+  public addApplyingInstructions(
     instructionFiles: readonly IInstructionFile[],
     context: { files: ResourceSet; instructions: ResourceSet },
     variables: ChatRequestVariableSet,
     telemetryEvent: InstructionsCollectionEvent,
     debugInfo: InstructionsCollectionDebugInfo,
     token: CancellationToken,
-  ): Promise<void> {
+  ): void {
     const includeApplyingInstructions = this._configurationService.getValue(
       PromptsConfig.INCLUDE_APPLYING_INSTRUCTIONS,
     );
@@ -398,7 +396,7 @@ export class ComputeAutomaticInstructions {
 
       if (!pattern) {
         this._logService.trace(
-          `[InstructionsContextComputer] No pattern (applyTo / paths) found: ${uri}`,
+          `[InstructionsContextComputer] No pattern (applyTo / paths) found: ${uri.toString()}`,
         );
         debugInfo.debugDetails.push({
           category: "skipped",
@@ -414,7 +412,7 @@ export class ComputeAutomaticInstructions {
       if (context.instructions.has(uri)) {
         // the instruction file is already part of the input or has already been processed
         this._logService.trace(
-          `[InstructionsContextComputer] Skipping already processed instruction file: ${uri}`,
+          `[InstructionsContextComputer] Skipping already processed instruction file: ${uri.toString()}`,
         );
         debugInfo.debugDetails.push({
           category: "skipped",
@@ -428,7 +426,7 @@ export class ComputeAutomaticInstructions {
       const match = this._matches(context.files, pattern);
       if (match) {
         this._logService.trace(
-          `[InstructionsContextComputer] Match for ${uri} with ${match.pattern}${match.file ? ` for file ${match.file}` : ""}`,
+          `[InstructionsContextComputer] Match for ${uri.toString()} with ${match.pattern}${match.file ? ` for file ${match.file.toString()}` : ""}`,
         );
 
         const reason = !match.file
@@ -463,7 +461,7 @@ export class ComputeAutomaticInstructions {
         }
       } else {
         this._logService.trace(
-          `[InstructionsContextComputer] No match for ${uri} with ${pattern}`,
+          `[InstructionsContextComputer] No match for ${uri.toString()} with ${pattern}`,
         );
         debugInfo.debugDetails.push({
           category: "skipped",
@@ -776,9 +774,11 @@ export class ComputeAutomaticInstructions {
       });
       if (modelInvocableSkills && modelInvocableSkills.length > 0) {
         // Log per-skill telemetry for each skill loaded into context
-        this._logSkillLoadedTelemetry(modelInvocableSkills)?.catch(
-          onUnexpectedError,
-        );
+        try {
+          this._logSkillLoadedTelemetry(modelInvocableSkills);
+        } catch (error) {
+          onUnexpectedError(error);
+        }
         for (const skill of modelInvocableSkills) {
           debugInfo.debugDetails.push({
             category: "skill",

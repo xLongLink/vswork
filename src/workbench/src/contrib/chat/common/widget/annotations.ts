@@ -15,7 +15,6 @@ import {
   getLegacySubagentMarkdown,
   isNestedSubagentResponsePart,
 } from "../model/chatModel.js";
-import { IChatAgentVulnerabilityDetails } from "../chatService/chatService.js";
 
 export const contentRefUrl = "http://_vscodecontentref_"; // must be lowercase for URI
 
@@ -474,21 +473,32 @@ export function extractVulnerabilitiesFromText(text: string): {
     const endColumn = start + content.length - (endPreviousNewlineIdx + 1) + 1;
 
     try {
-      const vulnDetails: IChatAgentVulnerabilityDetails[] = JSON.parse(
-        decodeURIComponent(details),
-      );
-      vulnDetails.forEach(({ title, description }) =>
-        vulnerabilities.push({
-          title,
-          description,
-          range: {
-            startLineNumber: linesBefore + 1,
-            startColumn,
-            endLineNumber: linesBefore + linesInside + 1,
-            endColumn,
-          },
-        }),
-      );
+      const vulnDetails: unknown = JSON.parse(decodeURIComponent(details));
+      if (Array.isArray(vulnDetails)) {
+        for (const detail of vulnDetails as unknown[]) {
+          if (
+            !detail ||
+            typeof detail !== "object" ||
+            !("title" in detail) ||
+            typeof detail.title !== "string" ||
+            !("description" in detail) ||
+            typeof detail.description !== "string"
+          ) {
+            continue;
+          }
+          const { title, description } = detail;
+          vulnerabilities.push({
+            title,
+            description,
+            range: {
+              startLineNumber: linesBefore + 1,
+              startColumn,
+              endLineNumber: linesBefore + linesInside + 1,
+              endColumn,
+            },
+          });
+        }
+      }
     } catch {
       // Something went wrong with encoding this text, just ignore it
     }

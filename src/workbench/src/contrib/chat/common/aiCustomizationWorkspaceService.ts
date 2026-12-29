@@ -22,20 +22,20 @@ export const IAICustomizationWorkspaceService =
 export type AICustomizationSource =
   "local" | "user" | "extension" | "plugin" | "builtin";
 
-export namespace AICustomizationSources {
-  export const local: AICustomizationSource = "local";
-  export const user: AICustomizationSource = "user";
-  export const extension: AICustomizationSource = "extension";
-  export const plugin: AICustomizationSource = "plugin";
-  export const builtin: AICustomizationSource = "builtin";
-  export const all: AICustomizationSource[] = [
-    local,
-    user,
-    extension,
-    plugin,
-    builtin,
-  ];
-}
+const local: AICustomizationSource = "local";
+const user = "user";
+const extension: AICustomizationSource = "extension";
+const plugin: AICustomizationSource = "plugin";
+const builtin: AICustomizationSource = "builtin";
+const all: AICustomizationSource[] = [local, user, extension, plugin, builtin];
+export const AICustomizationSources = {
+  local,
+  user,
+  extension,
+  plugin,
+  builtin,
+  all,
+} as const;
 
 /**
  * Storage type discriminator for built-in customizations shipped with the application.
@@ -57,40 +57,42 @@ export const BUILTIN_STORAGE = AICustomizationSources.builtin;
  */
 export type AICustomizationScope = "user" | "workspace" | "application";
 
-export namespace AICustomizationScopes {
-  export const user: AICustomizationScope = "user";
-  export const workspace: AICustomizationScope = "workspace";
-  export const application: AICustomizationScope = "application";
-  export const all: readonly AICustomizationScope[] = [
-    user,
-    workspace,
-    application,
-  ];
+const workspace: AICustomizationScope = "workspace";
+const application: AICustomizationScope = "application";
+const allScopes: readonly AICustomizationScope[] = [
+  user,
+  workspace,
+  application,
+];
 
-  /**
-   * Derives the scope implied by a storage source when a provider does not
-   * report one. Extensions and plugins are installed by the user; providers
-   * that know better should set the scope.
-   */
-  export function fromSource(
-    source: AICustomizationSource,
-  ): AICustomizationScope {
-    switch (source) {
-      case AICustomizationSources.local:
-        return workspace;
-      case AICustomizationSources.user:
-        return user;
-      case AICustomizationSources.plugin:
-        return user;
-      case AICustomizationSources.extension:
-        return user;
-      case AICustomizationSources.builtin:
-        return application;
-      default:
-        return user;
-    }
+/**
+ * Derives the scope implied by a storage source when a provider does not
+ * report one. Extensions and plugins are installed by the user; providers
+ * that know better should set the scope.
+ */
+function fromSource(source: AICustomizationSource): AICustomizationScope {
+  switch (source) {
+    case AICustomizationSources.local:
+      return workspace;
+    case AICustomizationSources.user:
+      return user;
+    case AICustomizationSources.plugin:
+      return user;
+    case AICustomizationSources.extension:
+      return user;
+    case AICustomizationSources.builtin:
+      return application;
+    default:
+      return user;
   }
 }
+export const AICustomizationScopes = {
+  user,
+  workspace,
+  application,
+  all: allScopes,
+  fromSource,
+} as const;
 
 /**
  * Possible section IDs for the AI Customization Management Editor sidebar.

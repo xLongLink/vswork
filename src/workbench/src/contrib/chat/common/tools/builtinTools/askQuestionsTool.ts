@@ -39,7 +39,7 @@ import {
 } from "../languageModelToolsService.js";
 import { ThemeIcon } from "@vswork/core/common/themables.js";
 import { Codicon } from "@vswork/core/common/codicons.js";
-import { raceCancellation } from "@vswork/core/common/async.js";
+import { raceCancellation, asPromise } from "@vswork/core/common/async.js";
 import { URI } from "@vswork/core/common/uri.js";
 import { TerminalToolId } from "../terminalToolIds.js";
 
@@ -371,71 +371,73 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
     };
   }
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    const parameters = context.parameters as IAskQuestionsParams;
-    const { questions } = parameters;
+    return asPromise(() => {
+      const parameters = context.parameters as IAskQuestionsParams;
+      const { questions } = parameters;
 
-    if (!questions || questions.length === 0) {
-      throw new Error(
-        localize(
-          "askQuestionsTool.noQuestions",
-          "No questions provided. The questions array must contain at least one question.",
-        ),
-      );
-    }
-
-    for (const question of questions) {
-      if (
-        question.options &&
-        question.options.length === 1 &&
-        !question.allowFreeformInput
-      ) {
+      if (!questions || questions.length === 0) {
         throw new Error(
           localize(
-            "askQuestionsTool.invalidOptions",
-            'Question "{0}" must have at least two options, or set allowFreeformInput when providing a single option, or omit options for free text input.',
-            question.header,
+            "askQuestionsTool.noQuestions",
+            "No questions provided. The questions array must contain at least one question.",
           ),
         );
       }
-    }
 
-    const questionCount = questions.length;
-    const headers = questions.map((q) => q.header).join(", ");
-    const message =
-      questionCount === 1
-        ? localize(
-            "askQuestionsTool.invocation.single",
-            "Asking a question ({0})",
-            headers,
-          )
-        : localize(
-            "askQuestionsTool.invocation.multiple",
-            "Asking {0} questions ({1})",
-            questionCount,
-            headers,
+      for (const question of questions) {
+        if (
+          question.options &&
+          question.options.length === 1 &&
+          !question.allowFreeformInput
+        ) {
+          throw new Error(
+            localize(
+              "askQuestionsTool.invalidOptions",
+              'Question "{0}" must have at least two options, or set allowFreeformInput when providing a single option, or omit options for free text input.',
+              question.header,
+            ),
           );
-    const pastMessage =
-      questionCount === 1
-        ? localize(
-            "askQuestionsTool.invocation.single.past",
-            "Asked a question ({0})",
-            headers,
-          )
-        : localize(
-            "askQuestionsTool.invocation.multiple.past",
-            "Asked {0} questions ({1})",
-            questionCount,
-            headers,
-          );
+        }
+      }
 
-    return {
-      invocationMessage: new MarkdownString(message),
-      pastTenseMessage: new MarkdownString(pastMessage),
-    };
+      const questionCount = questions.length;
+      const headers = questions.map((q) => q.header).join(", ");
+      const message =
+        questionCount === 1
+          ? localize(
+              "askQuestionsTool.invocation.single",
+              "Asking a question ({0})",
+              headers,
+            )
+          : localize(
+              "askQuestionsTool.invocation.multiple",
+              "Asking {0} questions ({1})",
+              questionCount,
+              headers,
+            );
+      const pastMessage =
+        questionCount === 1
+          ? localize(
+              "askQuestionsTool.invocation.single.past",
+              "Asked a question ({0})",
+              headers,
+            )
+          : localize(
+              "askQuestionsTool.invocation.multiple.past",
+              "Asked {0} questions ({1})",
+              questionCount,
+              headers,
+            );
+
+      return {
+        invocationMessage: new MarkdownString(message),
+        pastTenseMessage: new MarkdownString(pastMessage),
+      };
+    });
   }
 
   private getRequest(

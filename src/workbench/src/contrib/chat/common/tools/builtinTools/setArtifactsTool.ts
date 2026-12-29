@@ -86,16 +86,16 @@ export class SetArtifactsTool implements IToolImpl {
     @IChatService private readonly _chatService: IChatService,
   ) {}
 
-  async prepareToolInvocation(
+  prepareToolInvocation(
     _context: IToolInvocationPreparationContext,
     _token: CancellationToken,
   ): Promise<IPreparedToolInvocation | undefined> {
-    return {
+    return Promise.resolve({
       pastTenseMessage: new MarkdownString(
         localize("tool.setArtifacts.pastTense", "Updated session artifacts"),
       ),
       presentation: ToolInvocationPresentation.Hidden,
-    };
+    });
   }
 
   async invoke(

@@ -75,7 +75,7 @@ export interface TransformObject<TFrom, TTo> extends TransformBase<TFrom, TTo> {
   /** Schema entries sorted with Key properties first */
   readonly children: SchemaEntries;
   /** Checks if the object is sealed (won't change). */
-  sealed?(obj: TTo, wasSerialized: boolean): boolean;
+  sealed?(this: void, obj: TTo, wasSerialized: boolean): boolean;
 }
 
 export type Transform<TFrom, TTo> =
@@ -175,7 +175,7 @@ export function object<T, R extends object>(
         return from as unknown as R;
       }
 
-      const result: Record<string, unknown> = Object.create(null);
+      const result = Object.create(null) as Record<string, unknown>;
       for (const [key, transform] of entries) {
         try {
           result[key] = transform.extract(from);
