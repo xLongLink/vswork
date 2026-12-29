@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter } from "@vswork/core/common/event.js";
@@ -39,8 +40,8 @@ import * as vscode from "vscode";
 
 class ExtensionTunnel extends DisposableTunnel implements vscode.Tunnel {}
 
-export namespace TunnelDtoConverter {
-  export function fromApiTunnel(tunnel: vscode.Tunnel): TunnelDto {
+export const TunnelDtoConverter = {
+  fromApiTunnel(this: void, tunnel: vscode.Tunnel): TunnelDto {
     return {
       remoteAddress: tunnel.remoteAddress,
       localAddress: tunnel.localAddress,
@@ -50,8 +51,8 @@ export namespace TunnelDtoConverter {
         (tunnel.public ? TunnelPrivacyId.Public : TunnelPrivacyId.Private),
       protocol: tunnel.protocol,
     };
-  }
-  export function fromServiceTunnel(tunnel: RemoteTunnel): TunnelDto {
+  },
+  fromServiceTunnel(this: void, tunnel: RemoteTunnel): TunnelDto {
     return {
       remoteAddress: {
         host: tunnel.tunnelRemoteHost,
@@ -62,8 +63,8 @@ export namespace TunnelDtoConverter {
       privacy: tunnel.privacy,
       protocol: tunnel.protocol,
     };
-  }
-}
+  },
+};
 
 export interface Tunnel extends vscode.Disposable {
   remote: { port: number; host: string };
@@ -323,63 +324,65 @@ export class ExtHostTunnelService
    * If this is the case, the tunnel cannot be connected to via a websocket from
    * the share process, so a synethic tunnel factory is used as a default.
    */
-  async setTunnelFactory(
+  setTunnelFactory(
     provider: vscode.RemoteAuthorityResolver | undefined,
     managedRemoteAuthority: vscode.ManagedResolvedAuthority | undefined,
   ): Promise<IDisposable> {
-    // Do not wait for any of the proxy promises here.
-    // It will delay startup and there is nothing that needs to be waited for.
-    if (provider) {
-      if (provider.candidatePortSource !== undefined) {
-        this._proxy
-          .$setCandidatePortSource(provider.candidatePortSource)
-          ?.catch(onUnexpectedError);
-      }
-      if (provider.showCandidatePort) {
-        this._showCandidatePort = provider.showCandidatePort;
-        this._proxy.$setCandidateFilter()?.catch(onUnexpectedError);
-      }
-      const tunnelFactory =
-        provider.tunnelFactory ??
-        (managedRemoteAuthority
-          ? this.makeManagedTunnelFactory(managedRemoteAuthority)
-          : undefined);
-      if (tunnelFactory) {
-        this._forwardPortProvider = tunnelFactory;
-        let privacyOptions = provider.tunnelFeatures?.privacyOptions ?? [];
-        if (provider.tunnelFeatures?.public && privacyOptions.length === 0) {
-          privacyOptions = [
-            {
-              id: "private",
-              label: nls.localize("tunnelPrivacy.private", "Private"),
-              themeIcon: "lock",
-            },
-            {
-              id: "public",
-              label: nls.localize("tunnelPrivacy.public", "Public"),
-              themeIcon: "eye",
-            },
-          ];
+    return asPromise(() => {
+      // Do not wait for any of the proxy promises here.
+      // It will delay startup and there is nothing that needs to be waited for.
+      if (provider) {
+        if (provider.candidatePortSource !== undefined) {
+          this._proxy
+            .$setCandidatePortSource(provider.candidatePortSource)
+            ?.catch(onUnexpectedError);
         }
+        if (provider.showCandidatePort) {
+          this._showCandidatePort = provider.showCandidatePort;
+          this._proxy.$setCandidateFilter()?.catch(onUnexpectedError);
+        }
+        const tunnelFactory =
+          provider.tunnelFactory ??
+          (managedRemoteAuthority
+            ? this.makeManagedTunnelFactory(managedRemoteAuthority)
+            : undefined);
+        if (tunnelFactory) {
+          this._forwardPortProvider = tunnelFactory;
+          let privacyOptions = provider.tunnelFeatures?.privacyOptions ?? [];
+          if (provider.tunnelFeatures?.public && privacyOptions.length === 0) {
+            privacyOptions = [
+              {
+                id: "private",
+                label: nls.localize("tunnelPrivacy.private", "Private"),
+                themeIcon: "lock",
+              },
+              {
+                id: "public",
+                label: nls.localize("tunnelPrivacy.public", "Public"),
+                themeIcon: "eye",
+              },
+            ];
+          }
 
-        const tunnelFeatures = provider.tunnelFeatures
-          ? {
-              elevation: !!provider.tunnelFeatures?.elevation,
-              public: !!provider.tunnelFeatures?.public,
-              privacyOptions,
-              protocol: true,
-            }
-          : undefined;
+          const tunnelFeatures = provider.tunnelFeatures
+            ? {
+                elevation: !!provider.tunnelFeatures?.elevation,
+                public: !!provider.tunnelFeatures?.public,
+                privacyOptions,
+                protocol: true,
+              }
+            : undefined;
 
-        this._proxy
-          .$setTunnelProvider(tunnelFeatures, !!provider.tunnelFactory)
-          ?.catch(onUnexpectedError);
+          this._proxy
+            .$setTunnelProvider(tunnelFeatures, !!provider.tunnelFactory)
+            ?.catch(onUnexpectedError);
+        }
+      } else {
+        this._forwardPortProvider = undefined;
       }
-    } else {
-      this._forwardPortProvider = undefined;
-    }
-    return toDisposable(() => {
-      this._forwardPortProvider = undefined;
+      return toDisposable(() => {
+        this._forwardPortProvider = undefined;
+      });
     });
   }
 
@@ -405,8 +408,10 @@ export class ExtHostTunnelService
     }
   }
 
-  async $onDidTunnelsChange(): Promise<void> {
-    this._onDidChangeTunnels.fire();
+  $onDidTunnelsChange(): Promise<void> {
+    return asPromise(() => {
+      this._onDidChangeTunnels.fire();
+    });
   }
 
   async $forwardPort(

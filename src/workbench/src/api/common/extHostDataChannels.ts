@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type * as vscode from "vscode";
 import { CancellationToken } from "@vswork/core/common/cancellation.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
@@ -199,37 +200,39 @@ export class ExtHostDataChannels implements IExtHostDataChannels {
     this._linkPresentationWatchers.get(handle)?.acceptPresentation(data);
   }
 
-  async $createLinkPresentationWatcher(
+  $createLinkPresentationWatcher(
     handle: number,
     providerHandle: number,
     resource: UriComponents,
   ): Promise<unknown> {
-    const provider = this._linkPresentationProviders.get(providerHandle);
-    if (!provider) {
-      throw new Error(
-        `Link presentation provider handle '${providerHandle}' is not registered.`,
-      );
-    }
-
-    const watcher = provider.provideLinkPresentationWatcher(
-      URI.revive(resource),
-      CancellationToken.None,
-    );
-    const store = new DisposableStore();
-    store.add(watcher);
-    store.add(
-      watcher.onDidChangePresentation(() => {
-        this._proxy.$acceptLinkPresentationProviderData(
-          handle,
-          watcher.presentation,
+    return asPromise(() => {
+      const provider = this._linkPresentationProviders.get(providerHandle);
+      if (!provider) {
+        throw new Error(
+          `Link presentation provider handle '${providerHandle}' is not registered.`,
         );
-      }),
-    );
-    this._providedLinkPresentationWatchers.set(handle, {
-      providerHandle,
-      store,
+      }
+
+      const watcher = provider.provideLinkPresentationWatcher(
+        URI.revive(resource),
+        CancellationToken.None,
+      );
+      const store = new DisposableStore();
+      store.add(watcher);
+      store.add(
+        watcher.onDidChangePresentation(() => {
+          this._proxy.$acceptLinkPresentationProviderData(
+            handle,
+            watcher.presentation,
+          );
+        }),
+      );
+      this._providedLinkPresentationWatchers.set(handle, {
+        providerHandle,
+        store,
+      });
+      return watcher.presentation;
     });
-    return watcher.presentation;
   }
 
   $disposeLinkPresentationWatcher(handle: number): void {

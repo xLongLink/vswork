@@ -27,7 +27,7 @@ export function serializeWebviewMessage(
     // Extract all ArrayBuffers from the message and replace them with references.
     const arrayBuffers = new ArrayBufferSet();
 
-    const replacer = (_key: string, value: any) => {
+    const replacer = (_key: string, value: unknown) => {
       if (value instanceof ArrayBuffer) {
         const index = arrayBuffers.add(value);
         return {
@@ -110,7 +110,7 @@ export function deserializeWebviewMessage(
 
   const reviver = !buffers.length
     ? undefined
-    : (_key: string, value: any) => {
+    : (_key: string, value: unknown) => {
         if (
           value &&
           typeof value === "object" &&

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   CancellationToken,
@@ -135,7 +136,7 @@ class CustomDocumentStore {
     const key = this.key(viewType, document.uri);
     if (this._documents.has(key)) {
       throw new Error(
-        `Document already exists for viewType:${viewType} resource:${document.uri}`,
+        `Document already exists for viewType:${viewType} resource:${document.uri.toString()}`,
       );
     }
     const entry = new CustomDocumentStoreEntry(document, storagePath);
@@ -151,7 +152,7 @@ class CustomDocumentStore {
   }
 
   private key(viewType: string, resource: vscode.Uri): string {
-    return `${viewType}@@@${resource}`;
+    return `${viewType}@@@${resource.toString()}`;
   }
 }
 
@@ -404,17 +405,22 @@ export class ExtHostCustomEditors
     };
   }
 
-  async $disposeCustomDocument(
+  $disposeCustomDocument(
     resource: UriComponents,
     viewType: string,
   ): Promise<void> {
-    // Unregistering a provider disposes its models, so the provider may already be gone.
-    const revivedResource = URI.revive(resource);
-    const { document } = this.getCustomDocumentEntry(viewType, revivedResource);
-    // Pass the resource we used to look up the document, not document.uri,
-    // because the document's URI may have changed (e.g., after SaveAs).
-    this._documents.delete(viewType, revivedResource);
-    document.dispose();
+    return asPromise(() => {
+      // Unregistering a provider disposes its models, so the provider may already be gone.
+      const revivedResource = URI.revive(resource);
+      const { document } = this.getCustomDocumentEntry(
+        viewType,
+        revivedResource,
+      );
+      // Pass the resource we used to look up the document, not document.uri,
+      // because the document's URI may have changed (e.g., after SaveAs).
+      this._documents.delete(viewType, revivedResource);
+      document.dispose();
+    });
   }
 
   async $resolveCustomEditor(

@@ -197,7 +197,7 @@ export class ExtHostChatContext
     }
     // Execute the command with the original extension item as an argument (reference equality)
     const args = extItem.command.arguments
-      ? [extItem, ...extItem.command.arguments]
+      ? [extItem, ...(extItem.command.arguments as unknown[])]
       : [extItem];
     await this._commands.executeCommand(extItem.command.command, ...args);
   }

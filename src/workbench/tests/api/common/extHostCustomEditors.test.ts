@@ -239,7 +239,7 @@ suite("ExtHostCustomEditors backups", () => {
     completeBackup(0, "A");
     const firstResult = await first.then(
       (id) => id,
-      (error) => (isCancellationError(error) ? "cancelled" : error),
+      (error: unknown) => (isCancellationError(error) ? "cancelled" : error),
     );
     const deletedBeforeSave = [...deleted];
     await editors.$onSave(resource, viewType, CancellationToken.None);

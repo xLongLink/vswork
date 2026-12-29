@@ -77,13 +77,13 @@ const newCommands: ApiCommand[] = [
           extends types.SymbolInformation
           implements vscode.DocumentSymbol
         {
-          static to(symbol: languages.DocumentSymbol): MergedInfo {
+          static to(this: void, symbol: languages.DocumentSymbol): MergedInfo {
             const res = new MergedInfo(
               symbol.name,
               typeConverters.SymbolKind.to(symbol.kind),
               symbol.containerName || "",
               new types.Location(
-                apiArgs[0],
+                apiArgs[0] as URI,
                 typeConverters.Range.to(symbol.range),
               ),
             );
@@ -612,7 +612,7 @@ const newCommands: ApiCommand[] = [
         "rangeOrSelection",
         "Range in a text document. Some refactoring provider requires Selection object.",
         (v) => types.Range.isRange(v),
-        (v) =>
+        (v: types.Range) =>
           types.Selection.isSelection(v)
             ? typeConverters.Selection.from(v)
             : typeConverters.Range.from(v),
@@ -1163,7 +1163,7 @@ type InlineChatRunOptions = {
 
 export class ExtHostApiCommands {
   static register(commands: ExtHostCommands) {
-    newCommands.forEach(commands.registerApiCommand, commands);
+    newCommands.forEach((command) => commands.registerApiCommand(command));
 
     this._registerValidateWhenClausesCommand(commands);
   }

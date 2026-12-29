@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 
@@ -67,65 +68,72 @@ export interface IExtHostTask extends ExtHostTaskShape {
   terminateTask(execution: vscode.TaskExecution): Promise<void>;
 }
 
-namespace TaskDefinitionDTO {
-  export function from(
+const TaskDefinitionDTO = {
+  from(
+    this: void,
     value: vscode.TaskDefinition,
   ): tasks.ITaskDefinitionDTO | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
     return value;
-  }
-  export function to(
+  },
+  to(
+    this: void,
     value: tasks.ITaskDefinitionDTO,
   ): vscode.TaskDefinition | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
     return value;
-  }
-}
+  },
+};
 
-namespace TaskPresentationOptionsDTO {
-  export function from(
+const TaskPresentationOptionsDTO = {
+  from(
+    this: void,
     value: vscode.TaskPresentationOptions,
   ): tasks.ITaskPresentationOptionsDTO | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
     return value;
-  }
-  export function to(
+  },
+  to(
+    this: void,
     value: tasks.ITaskPresentationOptionsDTO,
   ): vscode.TaskPresentationOptions | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
     return value;
-  }
-}
+  },
+};
 
-namespace ProcessExecutionOptionsDTO {
-  export function from(
+const ProcessExecutionOptionsDTO = {
+  from(
+    this: void,
     value: vscode.ProcessExecutionOptions,
   ): tasks.IProcessExecutionOptionsDTO | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
     return value;
-  }
-  export function to(
+  },
+  to(
+    this: void,
     value: tasks.IProcessExecutionOptionsDTO,
   ): vscode.ProcessExecutionOptions | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
     return value;
-  }
-}
+  },
+};
 
-namespace ProcessExecutionDTO {
-  export function is(
+const ProcessExecutionDTO = {
+  is(
+    this: void,
     value:
       | tasks.IShellExecutionDTO
       | tasks.IProcessExecutionDTO
@@ -138,8 +146,9 @@ namespace ProcessExecutionDTO {
     } else {
       return false;
     }
-  }
-  export function from(
+  },
+  from(
+    this: void,
     value: vscode.ProcessExecution,
   ): tasks.IProcessExecutionDTO | undefined {
     if (value === undefined || value === null) {
@@ -153,38 +162,42 @@ namespace ProcessExecutionDTO {
       result.options = ProcessExecutionOptionsDTO.from(value.options);
     }
     return result;
-  }
-  export function to(
+  },
+  to(
+    this: void,
     value: tasks.IProcessExecutionDTO,
   ): types.ProcessExecution | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
     return new types.ProcessExecution(value.process, value.args, value.options);
-  }
-}
+  },
+};
 
-namespace ShellExecutionOptionsDTO {
-  export function from(
+const ShellExecutionOptionsDTO = {
+  from(
+    this: void,
     value: vscode.ShellExecutionOptions,
   ): tasks.IShellExecutionOptionsDTO | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
     return value;
-  }
-  export function to(
+  },
+  to(
+    this: void,
     value: tasks.IShellExecutionOptionsDTO,
   ): vscode.ShellExecutionOptions | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
     return value;
-  }
-}
+  },
+};
 
-namespace ShellExecutionDTO {
-  export function is(
+const ShellExecutionDTO = {
+  is(
+    this: void,
     value:
       | tasks.IShellExecutionDTO
       | tasks.IProcessExecutionDTO
@@ -197,8 +210,9 @@ namespace ShellExecutionDTO {
     } else {
       return false;
     }
-  }
-  export function from(
+  },
+  from(
+    this: void,
     value: vscode.ShellExecution,
   ): tasks.IShellExecutionDTO | undefined {
     if (value === undefined || value === null) {
@@ -215,8 +229,9 @@ namespace ShellExecutionDTO {
       result.options = ShellExecutionOptionsDTO.from(value.options);
     }
     return result;
-  }
-  export function to(
+  },
+  to(
+    this: void,
     value: tasks.IShellExecutionDTO,
   ): types.ShellExecution | undefined {
     if (
@@ -235,11 +250,12 @@ namespace ShellExecutionDTO {
         value.options,
       );
     }
-  }
-}
+  },
+};
 
-export namespace CustomExecutionDTO {
-  export function is(
+export const CustomExecutionDTO = {
+  is(
+    this: void,
     value:
       | tasks.IShellExecutionDTO
       | tasks.IProcessExecutionDTO
@@ -252,26 +268,26 @@ export namespace CustomExecutionDTO {
     } else {
       return false;
     }
-  }
+  },
 
-  export function from(
-    _value: vscode.CustomExecution,
-  ): tasks.ICustomExecutionDTO {
+  from(this: void, _value: vscode.CustomExecution): tasks.ICustomExecutionDTO {
     return {
       customExecution: "customExecution",
     };
-  }
+  },
 
-  export function to(
+  to(
+    this: void,
     taskId: string,
     providedCustomExeutions: Map<string, types.CustomExecution>,
   ): types.CustomExecution | undefined {
     return providedCustomExeutions.get(taskId);
-  }
-}
+  },
+};
 
-export namespace TaskHandleDTO {
-  export function from(
+export const TaskHandleDTO = {
+  from(
+    this: void,
     value: types.Task,
     workspaceService?: IExtHostWorkspace,
   ): tasks.ITaskHandleDTO {
@@ -295,21 +311,19 @@ export namespace TaskHandleDTO {
       workspaceFolder: folder!,
       type: value.definition?.type,
     };
-  }
-}
-namespace TaskGroupDTO {
-  export function from(
-    value: vscode.TaskGroup,
-  ): tasks.ITaskGroupDTO | undefined {
+  },
+};
+const TaskGroupDTO = {
+  from(this: void, value: vscode.TaskGroup): tasks.ITaskGroupDTO | undefined {
     if (value === undefined || value === null) {
       return undefined;
     }
     return { _id: value.id, isDefault: value.isDefault };
-  }
-}
+  },
+};
 
-export namespace TaskDTO {
-  export function fromMany(
+export const TaskDTO = (() => {
+  function fromMany(
     tasks: vscode.Task[],
     extension: IExtensionDescription,
   ): tasks.ITaskDTO[] {
@@ -326,7 +340,7 @@ export namespace TaskDTO {
     return result;
   }
 
-  export function from(
+  function from(
     value: vscode.Task,
     extension: IExtensionDescription,
   ): tasks.ITaskDTO | undefined {
@@ -389,7 +403,7 @@ export namespace TaskDTO {
     };
     return result;
   }
-  export async function to(
+  async function to(
     value: tasks.ITaskDTO | undefined,
     workspace: IExtHostWorkspaceProvider,
     providedCustomExeutions: Map<string, types.CustomExecution>,
@@ -469,24 +483,24 @@ export namespace TaskDTO {
     }
     return result;
   }
-}
+  return { fromMany, from, to };
+})();
 
-namespace TaskFilterDTO {
-  export function from(
+const TaskFilterDTO = {
+  from(
+    this: void,
     value: vscode.TaskFilter | undefined,
   ): tasks.ITaskFilterDTO | undefined {
     return value;
-  }
+  },
 
-  export function to(
-    value: tasks.ITaskFilterDTO,
-  ): vscode.TaskFilter | undefined {
+  to(this: void, value: tasks.ITaskFilterDTO): vscode.TaskFilter | undefined {
     if (!value) {
       return undefined;
     }
-    return Object.assign(Object.create(null), value);
-  }
-}
+    return Object.assign(Object.create(null) as object, value);
+  },
+};
 
 class TaskExecutionImpl implements vscode.TaskExecution {
   readonly #tasks: ExtHostTaskBase;
@@ -636,7 +650,11 @@ export abstract class ExtHostTaskBase
             this.removeCustomExecution(taskId, handler);
           }
         })
-        .catch((error) => this._logService.error(error));
+        .catch((error) =>
+          this._logService.error(
+            error instanceof Error ? error : String(error),
+          ),
+        );
     });
   }
 
@@ -1186,7 +1204,7 @@ export class WorkerExtHostTask extends ExtHostTaskBase {
       task,
     );
     this._proxy.$executeTask(dto).catch((error) => {
-      throw new Error(error);
+      throw new Error(String(error), { cause: error });
     });
     return execution;
   }
@@ -1229,29 +1247,33 @@ export class WorkerExtHostTask extends ExtHostTaskBase {
     };
   }
 
-  protected async resolveTaskInternal(
+  protected resolveTaskInternal(
     resolvedTaskDTO: tasks.ITaskDTO,
   ): Promise<tasks.ITaskDTO | undefined> {
-    if (CustomExecutionDTO.is(resolvedTaskDTO.execution)) {
-      return resolvedTaskDTO;
-    } else {
-      this._logService.warn("Only custom execution tasks supported.");
-    }
-    return undefined;
+    return asPromise(() => {
+      if (CustomExecutionDTO.is(resolvedTaskDTO.execution)) {
+        return resolvedTaskDTO;
+      } else {
+        this._logService.warn("Only custom execution tasks supported.");
+      }
+      return undefined;
+    });
   }
 
-  public async $resolveVariables(
+  public $resolveVariables(
     _uriComponents: UriComponents,
     _toResolve: {
       process?: { name: string; cwd?: string; path?: string };
       variables: string[];
     },
   ): Promise<{ process?: string; variables: { [key: string]: string } }> {
-    const result = {
-      process: (<unknown>undefined) as string,
-      variables: Object.create(null),
-    };
-    return result;
+    return asPromise(() => {
+      const result = {
+        process: undefined,
+        variables: Object.create(null) as Record<string, string>,
+      };
+      return result;
+    });
   }
 
   public $jsonTasksSupported(): Promise<boolean> {

@@ -113,10 +113,10 @@ export class ExtHostDecorations implements ExtHostDecorationsShape {
   ): Promise<DecorationReply> {
     if (!this._provider.has(handle)) {
       // might have been unregistered in the meantime
-      return Object.create(null);
+      return Object.create(null) as DecorationReply;
     }
 
-    const result: DecorationReply = Object.create(null);
+    const result: DecorationReply = Object.create(null) as DecorationReply;
     const { provider, extensionDescription: extensionId } =
       this._provider.get(handle)!;
 
@@ -147,7 +147,7 @@ export class ExtHostDecorations implements ExtHostDecorationsShape {
             );
           }
         } catch (err) {
-          this._logService.error(err);
+          this._logService.error(err instanceof Error ? err : String(err));
         }
       }),
     );
@@ -159,4 +159,4 @@ export class ExtHostDecorations implements ExtHostDecorationsShape {
 export const IExtHostDecorations = createDecorator<IExtHostDecorations>(
   "IExtHostDecorations",
 );
-export interface IExtHostDecorations extends ExtHostDecorations {}
+export type IExtHostDecorations = ExtHostDecorations;

@@ -5,7 +5,11 @@
 
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { asArray } from "@vswork/core/common/arrays.js";
-import { DeferredPromise, timeout } from "@vswork/core/common/async.js";
+import {
+  asPromise,
+  DeferredPromise,
+  timeout,
+} from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -211,7 +215,6 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
     }
 
     const handle = this._handlePool++;
-    const that = this;
 
     this._logService.trace(
       `NotebookController[${handle}], CREATED by ${extension.identifier.value}, ${id}`,
@@ -219,7 +222,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 
     const _defaultExecutHandler = () =>
       console.warn(
-        `NO execute handler from notebook controller '${data.id}' of extension: '${extension.identifier}'`,
+        `NO execute handler from notebook controller '${data.id}' of extension: '${extension.identifier.value}'`,
       );
 
     let isDisposed = false;
@@ -285,7 +288,9 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
     // notebook documents that are associated to this controller
     const associatedNotebooks = new ResourceMap<boolean>();
 
-    const controller: vscode.NotebookController = {
+    const createNotebookController = (
+      owner: this,
+    ): vscode.NotebookController => ({
       get id() {
         return id;
       },
@@ -296,35 +301,39 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
       get label() {
         return data.label;
       },
-      set label(value) {
+      set label(value: vscode.NotebookController["label"]) {
         data.label = value ?? extension.displayName ?? extension.name;
         _update();
       },
       get detail() {
         return data.detail ?? "";
       },
-      set detail(value) {
+      set detail(value: vscode.NotebookController["detail"]) {
         data.detail = value;
         _update();
       },
       get description() {
         return data.description ?? "";
       },
-      set description(value) {
+      set description(value: vscode.NotebookController["description"]) {
         data.description = value;
         _update();
       },
       get supportedLanguages() {
         return data.supportedLanguages;
       },
-      set supportedLanguages(value) {
+      set supportedLanguages(
+        value: vscode.NotebookController["supportedLanguages"],
+      ) {
         data.supportedLanguages = value;
         _update();
       },
       get supportsExecutionOrder() {
         return data.supportsExecutionOrder ?? false;
       },
-      set supportsExecutionOrder(value) {
+      set supportsExecutionOrder(
+        value: vscode.NotebookController["supportsExecutionOrder"],
+      ) {
         data.supportsExecutionOrder = value;
         _update();
       },
@@ -336,24 +345,28 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
       get executeHandler() {
         return _executeHandler;
       },
-      set executeHandler(value) {
+      set executeHandler(value: vscode.NotebookController["executeHandler"]) {
         _executeHandler = value ?? _defaultExecutHandler;
       },
       get interruptHandler() {
         return _interruptHandler;
       },
-      set interruptHandler(value) {
+      set interruptHandler(
+        value: vscode.NotebookController["interruptHandler"],
+      ) {
         _interruptHandler = value;
         data.supportsInterrupt = Boolean(value);
         _update();
       },
-      set variableProvider(value) {
+      set variableProvider(
+        value: vscode.NotebookController["variableProvider"],
+      ) {
         checkProposedApiEnabled(extension, "notebookVariableProvider");
         _variableProviderDisposable?.dispose();
         _variableProvider = value;
         data.hasVariableProvider = !!value;
         _variableProviderDisposable = value?.onDidChangeVariables((e) =>
-          that._proxy.$variablesUpdated(e.uri),
+          owner._proxy.$variablesUpdated(e.uri),
         );
         _update();
       },
@@ -365,7 +378,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
           throw new Error("notebook controller is DISPOSED");
         }
         if (!associatedNotebooks.has(cell.notebook.uri)) {
-          that._logService.trace(
+          owner._logService.trace(
             `NotebookController[${handle}] NOT associated to notebook, associated to THESE notebooks:`,
             Array.from(associatedNotebooks.keys()).map((u) => u.toString()),
           );
@@ -373,7 +386,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
             `notebook controller is NOT associated to notebook: ${cell.notebook.uri.toString()}`,
           );
         }
-        return that._createNotebookCellExecution(
+        return owner._createNotebookCellExecution(
           cell,
           createKernelId(extension.identifier, this.id),
         );
@@ -384,7 +397,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
           throw new Error("notebook controller is DISPOSED");
         }
         if (!associatedNotebooks.has(notebook.uri)) {
-          that._logService.trace(
+          owner._logService.trace(
             `NotebookController[${handle}] NOT associated to notebook, associated to THESE notebooks:`,
             Array.from(associatedNotebooks.keys()).map((u) => u.toString()),
           );
@@ -392,7 +405,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
             `notebook controller is NOT associated to notebook: ${notebook.uri.toString()}`,
           );
         }
-        return that._createNotebookExecution(
+        return owner._createNotebookExecution(
           notebook,
           createKernelId(extension.identifier, this.id),
         );
@@ -420,23 +433,25 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
             "notebookControllerAffinityHidden",
           );
         }
-        that._proxy.$updateNotebookPriority(handle, notebook.uri, priority);
+        owner._proxy.$updateNotebookPriority(handle, notebook.uri, priority);
       },
       // --- ipc
       onDidReceiveMessage: onDidReceiveMessage.event,
       postMessage(message, editor) {
         checkProposedApiEnabled(extension, "notebookMessaging");
-        return that._proxy.$postMessage(
+        return owner._proxy.$postMessage(
           handle,
-          editor && that._extHostNotebook.getIdByEditor(editor),
+          editor && owner._extHostNotebook.getIdByEditor(editor),
           message,
         );
       },
       asWebviewUri(uri: URI) {
         checkProposedApiEnabled(extension, "notebookMessaging");
-        return asWebviewUri(uri, that._initData.remote);
+        return asWebviewUri(uri, owner._initData.remote);
       },
-    };
+    });
+    const controller: vscode.NotebookController =
+      createNotebookController(this);
 
     this._kernelData.set(handle, {
       extensionId: extension.identifier,
@@ -462,7 +477,6 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
     viewType: string,
   ): vscode.NotebookControllerDetectionTask {
     const handle = this._kernelDetectionTaskHandlePool++;
-    const that = this;
 
     this._logService.trace(
       `NotebookControllerDetectionTask[${handle}], CREATED by ${extension.identifier.value}`,
@@ -474,7 +488,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
     const detectionTask: vscode.NotebookControllerDetectionTask = {
       dispose: () => {
         this._kernelDetectionTask.delete(handle);
-        that._proxy.$removeKernelDetectionTask(handle);
+        this._proxy.$removeKernelDetectionTask(handle);
       },
     };
 
@@ -492,7 +506,6 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
       typeof provider.onDidChangeNotebookKernelSourceActions === "function"
         ? handle
         : undefined;
-    const that = this;
 
     this._kernelSourceActionProviders.set(handle, provider);
     this._logService.trace(
@@ -512,7 +525,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
     return {
       dispose: () => {
         this._kernelSourceActionProviders.delete(handle);
-        that._proxy.$removeKernelSourceActionProvider(handle, handle);
+        this._proxy.$removeKernelSourceActionProvider(handle, handle);
         subscription?.dispose();
       },
     };
@@ -603,7 +616,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
         `NotebookController[${handle}] execute cells FAILED`,
         err,
       );
-      console.error(err);
+      console.error(err instanceof Error ? err : String(err));
     }
   }
 
@@ -756,7 +769,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
       throw new Error("invalid cell");
     }
     if (this._activeExecutions.has(cellObj.uri)) {
-      throw new Error(`duplicate execution for ${cellObj.uri}`);
+      throw new Error(`duplicate execution for ${cellObj.uri.toString()}`);
     }
     const execution = new NotebookCellExecutionTask(
       controllerId,
@@ -787,11 +800,13 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
     });
     if (runningCell) {
       throw new Error(
-        `duplicate cell execution for ${runningCell.document.uri}`,
+        `duplicate cell execution for ${runningCell.document.uri.toString()}`,
       );
     }
     if (this._activeNotebookExecutions.has(notebook.uri)) {
-      throw new Error(`duplicate notebook execution for ${notebook.uri}`);
+      throw new Error(
+        `duplicate notebook execution for ${notebook.uri.toString()}`,
+      );
     }
     const execution = new NotebookExecutionTask(
       controllerId,
@@ -862,14 +877,16 @@ class NotebookCellExecutionTask extends Disposable {
     await this._collector.addItem(update);
   }
 
-  private async update(
+  private update(
     update: ICellExecuteUpdateDto | ICellExecuteUpdateDto[],
   ): Promise<void> {
-    const updates = Array.isArray(update) ? update : [update];
-    return this._proxy.$updateExecution(
-      this._handle,
-      new SerializableObjectWithBuffers(updates),
-    );
+    return asPromise(() => {
+      const updates = Array.isArray(update) ? update : [update];
+      return this._proxy.$updateExecution(
+        this._handle,
+        new SerializableObjectWithBuffers(updates),
+      );
+    });
   }
 
   private verifyStateForOutput() {
@@ -944,24 +961,25 @@ class NotebookCellExecutionTask extends Disposable {
   }
 
   asApiObject(): vscode.NotebookCellExecution {
-    const that = this;
-    const result: vscode.NotebookCellExecution = {
+    const createNotebookCellExecution = (
+      owner: this,
+    ): vscode.NotebookCellExecution => ({
       get token() {
-        return that._tokenSource.token;
+        return owner._tokenSource.token;
       },
       get cell() {
-        return that._cell.apiCell;
+        return owner._cell.apiCell;
       },
       get executionOrder() {
-        return that._executionOrder;
+        return owner._executionOrder;
       },
       set executionOrder(v: number | undefined) {
-        that._executionOrder = v;
-        that
+        owner._executionOrder = v;
+        owner
           .update([
             {
               editType: CellExecutionUpdateType.ExecutionState,
-              executionOrder: that._executionOrder,
+              executionOrder: owner._executionOrder,
             },
           ])
           ?.catch(onUnexpectedError);
@@ -969,16 +987,16 @@ class NotebookCellExecutionTask extends Disposable {
 
       start(startTime?: number): void {
         if (
-          that._state === NotebookCellExecutionTaskState.Resolved ||
-          that._state === NotebookCellExecutionTaskState.Started
+          owner._state === NotebookCellExecutionTaskState.Resolved ||
+          owner._state === NotebookCellExecutionTaskState.Started
         ) {
           throw new Error("Cannot call start again");
         }
 
-        that._state = NotebookCellExecutionTaskState.Started;
-        that._onDidChangeState.fire();
+        owner._state = NotebookCellExecutionTaskState.Started;
+        owner._onDidChangeState.fire();
 
-        that
+        owner
           .update({
             editType: CellExecutionUpdateType.ExecutionState,
             runStartTime: startTime,
@@ -991,21 +1009,21 @@ class NotebookCellExecutionTask extends Disposable {
         endTime?: number,
         executionError?: vscode.CellExecutionError,
       ): void {
-        if (that._state === NotebookCellExecutionTaskState.Resolved) {
+        if (owner._state === NotebookCellExecutionTaskState.Resolved) {
           throw new Error("Cannot call resolve twice");
         }
 
-        that._state = NotebookCellExecutionTaskState.Resolved;
-        that._onDidChangeState.fire();
+        owner._state = NotebookCellExecutionTaskState.Resolved;
+        owner._onDidChangeState.fire();
 
         // The last update needs to be ordered correctly and applied immediately,
         // so we use updateSoon and immediately flush.
-        that._collector.flush()?.catch(onUnexpectedError);
+        owner._collector.flush()?.catch(onUnexpectedError);
 
         const error = createSerializeableError(executionError);
 
-        that._proxy.$completeExecution(
-          that._handle,
+        owner._proxy.$completeExecution(
+          owner._handle,
           new SerializableObjectWithBuffers({
             runEndTime: endTime,
             lastRunSuccess: success,
@@ -1015,42 +1033,44 @@ class NotebookCellExecutionTask extends Disposable {
       },
 
       clearOutput(cell?: vscode.NotebookCell): Thenable<void> {
-        that.verifyStateForOutput();
-        return that.updateOutputs([], cell, false);
+        owner.verifyStateForOutput();
+        return owner.updateOutputs([], cell, false);
       },
 
       appendOutput(
         outputs: vscode.NotebookCellOutput | vscode.NotebookCellOutput[],
         cell?: vscode.NotebookCell,
       ): Promise<void> {
-        that.verifyStateForOutput();
-        return that.updateOutputs(outputs, cell, true);
+        owner.verifyStateForOutput();
+        return owner.updateOutputs(outputs, cell, true);
       },
 
       replaceOutput(
         outputs: vscode.NotebookCellOutput | vscode.NotebookCellOutput[],
         cell?: vscode.NotebookCell,
       ): Promise<void> {
-        that.verifyStateForOutput();
-        return that.updateOutputs(outputs, cell, false);
+        owner.verifyStateForOutput();
+        return owner.updateOutputs(outputs, cell, false);
       },
 
       appendOutputItems(
         items: vscode.NotebookCellOutputItem | vscode.NotebookCellOutputItem[],
         output: vscode.NotebookCellOutput,
       ): Promise<void> {
-        that.verifyStateForOutput();
-        return that.updateOutputItems(items, output, true);
+        owner.verifyStateForOutput();
+        return owner.updateOutputItems(items, output, true);
       },
 
       replaceOutputItems(
         items: vscode.NotebookCellOutputItem | vscode.NotebookCellOutputItem[],
         output: vscode.NotebookCellOutput,
       ): Promise<void> {
-        that.verifyStateForOutput();
-        return that.updateOutputItems(items, output, false);
+        owner.verifyStateForOutput();
+        return owner.updateOutputItems(items, output, false);
       },
-    };
+    });
+    const result: vscode.NotebookCellExecution =
+      createNotebookCellExecution(this);
     return Object.freeze(result);
   }
 }

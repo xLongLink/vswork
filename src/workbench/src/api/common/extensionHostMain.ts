@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import * as errors from "@vswork/core/common/errors.js";
 import * as performance from "@vswork/core/common/performance.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -39,36 +40,46 @@ import { Mutable } from "@vswork/core/common/types.js";
 import { IExtHostApiDeprecationService } from "./extHostApiDeprecationService.js";
 
 export interface IExitFn {
-  (code?: number): any;
+  (code?: number): unknown;
 }
 
 export interface IConsolePatchFn {
-  (mainThreadConsole: MainThreadConsoleShape): any;
+  (mainThreadConsole: MainThreadConsoleShape): unknown;
 }
 
 export abstract class ErrorHandler {
-  static async installEarlyHandler(accessor: ServicesAccessor): Promise<void> {
-    // increase number of stack frames (from 10, https://github.com/v8/v8/wiki/Stack-Trace-API)
-    Error.stackTraceLimit = 100;
+  static installEarlyHandler(
+    this: void,
+    accessor: ServicesAccessor,
+  ): Promise<void> {
+    return asPromise(() => {
+      // increase number of stack frames (from 10, https://github.com/v8/v8/wiki/Stack-Trace-API)
+      Error.stackTraceLimit = 100;
 
-    // does NOT dependent of extension information, can be installed immediately, and simply forwards
-    // to the log service and main thread errors
-    const logService = accessor.get(ILogService);
-    const rpcService = accessor.get(IExtHostRpcService);
-    const mainThreadErrors = rpcService.getProxy(MainContext.MainThreadErrors);
-
-    errors.setUnexpectedErrorHandler((err) => {
-      logService.error(
-        err instanceof Error ? err : errors.getErrorMessage(err),
+      // does NOT dependent of extension information, can be installed immediately, and simply forwards
+      // to the log service and main thread errors
+      const logService = accessor.get(ILogService);
+      const rpcService = accessor.get(IExtHostRpcService);
+      const mainThreadErrors = rpcService.getProxy(
+        MainContext.MainThreadErrors,
       );
-      const data = errors.transformErrorForSerialization(err);
-      mainThreadErrors
-        .$onUnexpectedError(data)
-        ?.catch(errors.onUnexpectedError);
+
+      errors.setUnexpectedErrorHandler((err) => {
+        logService.error(
+          err instanceof Error ? err : errors.getErrorMessage(err),
+        );
+        const data = errors.transformErrorForSerialization(err);
+        mainThreadErrors
+          .$onUnexpectedError(data)
+          ?.catch(errors.onUnexpectedError);
+      });
     });
   }
 
-  static async installFullHandler(accessor: ServicesAccessor): Promise<void> {
+  static async installFullHandler(
+    this: void,
+    accessor: ServicesAccessor,
+  ): Promise<void> {
     // uses extension knowledges to correlate errors with extensions
 
     const logService = accessor.get(ILogService);
@@ -133,7 +144,13 @@ export abstract class ErrorHandler {
       get() {
         return _prepareStackTrace;
       },
-      set(v) {
+      set(
+        v:
+          | (typeof prepareStackTraceAndFindExtension & {
+              [_wasWrapped]?: boolean;
+            })
+          | undefined,
+      ) {
         if (v === prepareStackTraceAndFindExtension || !v || v[_wasWrapped]) {
           _prepareStackTrace = v || prepareStackTraceAndFindExtension;
           return;
@@ -183,7 +200,7 @@ export abstract class ErrorHandler {
           apiDeprecationService.report(
             err.name,
             extensionDesc,
-            `${err.message}\n FROM: ${err.stack}`,
+            `${err instanceof Error ? err.message : String(err)}\n FROM: ${err.stack}`,
           );
         }
       } else {

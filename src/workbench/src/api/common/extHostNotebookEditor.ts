@@ -36,19 +36,18 @@ export class ExtHostNotebookEditor {
 
   get apiEditor(): vscode.NotebookEditor {
     if (!this._editor) {
-      const that = this;
-      this._editor = {
+      const createEditor = (owner: this): vscode.NotebookEditor => ({
         get notebook() {
-          return that.notebookData.apiNotebook;
+          return owner.notebookData.apiNotebook;
         },
         get selection() {
-          return that._selections[0];
+          return owner._selections[0];
         },
         set selection(selection: vscode.NotebookRange) {
           this.selections = [selection];
         },
         get selections() {
-          return that._selections;
+          return owner._selections;
         },
         set selections(value: vscode.NotebookRange[]) {
           if (
@@ -57,27 +56,27 @@ export class ExtHostNotebookEditor {
           ) {
             throw illegalArgument("selections");
           }
-          that._selections =
+          owner._selections =
             value.length === 0 ? [new NotebookRange(0, 0)] : value;
-          that._trySetSelections(that._selections);
+          owner._trySetSelections(owner._selections);
         },
         get visibleRanges() {
-          return that._visibleRanges;
+          return owner._visibleRanges;
         },
         revealRange(range, revealType) {
-          that._proxy
+          owner._proxy
             .$tryRevealRange(
-              that.id,
+              owner.id,
               extHostConverter.NotebookRange.from(range),
               revealType ?? extHostTypes.NotebookEditorRevealType.Default,
             )
             ?.catch(onUnexpectedError);
         },
         get viewColumn() {
-          return that._viewColumn;
+          return owner._viewColumn;
         },
         get replOptions() {
-          if (that.viewType === "repl") {
+          if (owner.viewType === "repl") {
             return { appendIndex: this.notebook.cellCount - 1 };
           }
           return undefined;
@@ -85,7 +84,8 @@ export class ExtHostNotebookEditor {
         [Symbol.for("debug.description")]() {
           return `NotebookEditor(${this.notebook.uri.toString()})`;
         },
-      };
+      });
+      this._editor = createEditor(this);
 
       ExtHostNotebookEditor.apiEditorsToExtHost.set(this._editor, this);
     }

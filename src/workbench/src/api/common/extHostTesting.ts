@@ -3,8 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isMarshalledArgument } from "./extHostCommands.js";
 import type * as vscode from "vscode";
-import { RunOnceScheduler } from "@vswork/core/common/async.js";
+import { asPromise, RunOnceScheduler } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   CancellationToken,
@@ -38,8 +39,6 @@ import {
   IStartControllerTestsResult,
   ITestErrorMessage,
   ITestItem,
-  ITestItemContext,
-  ITestMessageMenuArgs,
   ITestRunProfile,
   IncrementalChangeCollector,
   IncrementalTestCollectionItem,
@@ -150,43 +149,40 @@ export class ExtHostTesting extends Disposable implements ExtHostTestingShape {
 
     commands.registerArgumentProcessor({
       processArgument: (arg) => {
-        switch (arg?.$mid) {
-          case MarshalledId.TestItemContext: {
-            const cast = arg as ITestItemContext;
-            const targetTest = cast.tests[cast.tests.length - 1].item.extId;
-            const controller = this.controllers.get(TestId.root(targetTest));
-            return (
-              controller?.collection.tree.get(targetTest)?.actual ??
-              toItemFromContext(arg)
-            );
-          }
-          case MarshalledId.TestMessageMenuArgs: {
-            const { test, message } = arg as ITestMessageMenuArgs;
-            const extId = test.item.extId;
-            return {
-              test:
-                this.controllers
-                  .get(TestId.root(extId))
-                  ?.collection.tree.get(extId)?.actual ??
-                toItemFromContext({
-                  $mid: MarshalledId.TestItemContext,
-                  tests: [test],
-                }),
-              message: Convert.TestMessage.to(
-                message as ITestErrorMessage.Serialized,
-              ),
-            };
-          }
-          default:
-            return arg;
+        if (isMarshalledArgument(arg, MarshalledId.TestItemContext)) {
+          const cast = arg;
+          const targetTest = cast.tests[cast.tests.length - 1].item.extId;
+          const controller = this.controllers.get(TestId.root(targetTest));
+          return (
+            controller?.collection.tree.get(targetTest)?.actual ??
+            toItemFromContext(arg)
+          );
         }
+        if (isMarshalledArgument(arg, MarshalledId.TestMessageMenuArgs)) {
+          const { test, message } = arg;
+          const extId = test.item.extId;
+          return {
+            test:
+              this.controllers
+                .get(TestId.root(extId))
+                ?.collection.tree.get(extId)?.actual ??
+              toItemFromContext({
+                $mid: MarshalledId.TestItemContext,
+                tests: [test],
+              }),
+            message: Convert.TestMessage.to(
+              message as ITestErrorMessage.Serialized,
+            ),
+          };
+        }
+        return arg;
       },
     });
 
     commands.registerCommand(
       false,
       "testing.getExplorerSelection",
-      async (): Promise<any> => {
+      async (): Promise<unknown> => {
         const inner = await commands.executeCommand<{
           include: string[];
           exclude: string[];
@@ -346,8 +342,13 @@ export class ExtHostTesting extends Disposable implements ExtHostTestingShape {
           );
         }
       },
-      set resolveHandler(fn) {
-        collection.resolveHandler = fn;
+      set resolveHandler(fn: vscode.TestController["resolveHandler"]) {
+        collection.resolveHandler = fn
+          ? (item) => {
+              const result = fn(item);
+              return result && Promise.resolve(result);
+            }
+          : undefined;
       },
       get resolveHandler() {
         return collection.resolveHandler as
@@ -549,8 +550,10 @@ export class ExtHostTesting extends Disposable implements ExtHostTestingShape {
   /**
    * @inheritdoc
    */
-  async $disposeRun(runId: string) {
-    this.runTracker.disposeTestRun(runId);
+  $disposeRun(runId: string) {
+    return asPromise(() => {
+      this.runTracker.disposeTestRun(runId);
+    });
   }
 
   /** @inheritdoc */
@@ -760,7 +763,7 @@ export class ExtHostTesting extends Disposable implements ExtHostTestingShape {
 
     return this.commands.executeCommand(
       command.command,
-      ...(command.arguments || []),
+      ...((command.arguments || []) as unknown[]),
     );
   }
 

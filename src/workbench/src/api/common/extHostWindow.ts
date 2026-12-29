@@ -103,20 +103,24 @@ export class ExtHostWindow implements ExtHostWindowShape {
       try {
         stringOrUri = URI.parse(stringOrUri);
       } catch {
-        return Promise.reject(`Invalid uri - '${stringOrUri}'`);
+        return Promise.reject(
+          new Error(`Invalid uri - '${stringOrUri.toString()}'`),
+        );
       }
     }
     if (isFalsyOrWhitespace(stringOrUri.scheme)) {
-      return Promise.reject("Invalid scheme - cannot be empty");
+      return Promise.reject(new Error("Invalid scheme - cannot be empty"));
     } else if (stringOrUri.scheme === Schemas.command) {
-      return Promise.reject(`Invalid scheme '${stringOrUri.scheme}'`);
+      return Promise.reject(
+        new Error(`Invalid scheme '${stringOrUri.scheme}'`),
+      );
     }
     return this._proxy.$openUri(stringOrUri, uriAsString, options);
   }
 
   async asExternalUri(uri: URI, options: IOpenUriOptions): Promise<URI> {
     if (isFalsyOrWhitespace(uri.scheme)) {
-      return Promise.reject("Invalid scheme - cannot be empty");
+      return Promise.reject(new Error("Invalid scheme - cannot be empty"));
     }
 
     const result = await this._proxy.$asExternalUri(uri, options);

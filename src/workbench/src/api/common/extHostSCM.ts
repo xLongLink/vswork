@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { isMarshalledArgument } from "./extHostCommands.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
@@ -64,7 +65,7 @@ type ProviderHandle = number;
 type GroupHandle = number;
 type ResourceStateHandle = number;
 
-function isUri(thing: any): thing is vscode.Uri {
+function isUri(thing: unknown): thing is vscode.Uri {
   return thing instanceof URI;
 }
 
@@ -172,7 +173,7 @@ function compareResourceStatesDecorations(
   a: vscode.SourceControlResourceDecorations,
   b: vscode.SourceControlResourceDecorations,
 ): number {
-  let result = 0;
+  let result: number;
 
   if (a.strikeThrough !== b.strikeThrough) {
     return a.strikeThrough ? 1 : -1;
@@ -245,8 +246,8 @@ function compareCommands(a: vscode.Command, b: vscode.Command): number {
   }
 
   for (let i = 0; i < a.arguments.length; i++) {
-    const aArg = a.arguments[i];
-    const bArg = b.arguments[i];
+    const aArg: unknown = a.arguments[i];
+    const bArg: unknown = b.arguments[i];
 
     if (aArg === bArg) {
       continue;
@@ -256,7 +257,7 @@ function compareCommands(a: vscode.Command, b: vscode.Command): number {
       continue;
     }
 
-    return aArg < bArg ? -1 : 1;
+    return (aArg as string | number) < (bArg as string | number) ? -1 : 1;
   }
 
   return 0;
@@ -327,7 +328,7 @@ function compareResourceStates(
   return result;
 }
 
-function compareArgs(a: any[], b: any[]): boolean {
+function compareArgs(a: unknown[], b: unknown[]): boolean {
   for (let i = 0; i < a.length; i++) {
     if (a[i] !== b[i]) {
       return false;
@@ -618,7 +619,7 @@ class ExtHostSourceControlResourceGroup
     return asPromise(() =>
       this._commands.executeCommand(
         command.command,
-        ...(command.arguments || []),
+        ...((command.arguments || []) as unknown[]),
         preserveFocus,
       ),
     );
@@ -1422,7 +1423,7 @@ export class ExtHostSCM implements ExtHostSCMShape {
 
     _commands.registerArgumentProcessor({
       processArgument: (arg) => {
-        if (arg && arg.$mid === MarshalledId.ScmResource) {
+        if (isMarshalledArgument(arg, MarshalledId.ScmResource)) {
           const sourceControl = this._sourceControls.get(
             arg.sourceControlHandle,
           );
@@ -1438,7 +1439,7 @@ export class ExtHostSCM implements ExtHostSCMShape {
           }
 
           return group.getResourceState(arg.handle);
-        } else if (arg && arg.$mid === MarshalledId.ScmResourceGroup) {
+        } else if (isMarshalledArgument(arg, MarshalledId.ScmResourceGroup)) {
           const sourceControl = this._sourceControls.get(
             arg.sourceControlHandle,
           );
@@ -1448,7 +1449,7 @@ export class ExtHostSCM implements ExtHostSCMShape {
           }
 
           return sourceControl.getResourceGroup(arg.groupHandle);
-        } else if (arg && arg.$mid === MarshalledId.ScmProvider) {
+        } else if (isMarshalledArgument(arg, MarshalledId.ScmProvider)) {
           const sourceControl = this._sourceControls.get(arg.handle);
 
           if (!sourceControl) {

@@ -45,15 +45,14 @@ export abstract class AbstractExtHostConsoleForwarder {
     method: "log" | "info" | "warn" | "error" | "debug",
     severity: "log" | "warn" | "error" | "debug",
   ) {
-    const that = this;
-    const original = console[method];
+    const original = console[method].bind(console);
 
     Object.defineProperty(console, method, {
       set: () => {},
       get:
         () =>
         (...args: unknown[]) => {
-          that._handleConsoleCall(method, severity, original, args);
+          this._handleConsoleCall(method, severity, original, args);
         },
     });
   }
@@ -139,6 +138,6 @@ function safeStringifyArgumentsToArray(
 
     return res;
   } catch (error) {
-    return `Output omitted for an object that cannot be inspected ('${error.toString()}')`;
+    return `Output omitted for an object that cannot be inspected ('${String(error)}')`;
   }
 }

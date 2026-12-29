@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import {
   ExtHostSecretStateShape,
   MainContext,
@@ -24,11 +25,10 @@ export class ExtHostSecretState implements ExtHostSecretStateShape {
     this._proxy = mainContext.getProxy(MainContext.MainThreadSecretState);
   }
 
-  async $onDidChangePassword(e: {
-    extensionId: string;
-    key: string;
-  }): Promise<void> {
-    this._onDidChangePassword.fire(e);
+  $onDidChangePassword(e: { extensionId: string; key: string }): Promise<void> {
+    return asPromise(() => {
+      this._onDidChangePassword.fire(e);
+    });
   }
 
   get(extensionId: string, key: string): Promise<string | undefined> {
@@ -48,7 +48,7 @@ export class ExtHostSecretState implements ExtHostSecretStateShape {
   }
 }
 
-export interface IExtHostSecretState extends ExtHostSecretState {}
+export type IExtHostSecretState = ExtHostSecretState;
 export const IExtHostSecretState = createDecorator<IExtHostSecretState>(
   "IExtHostSecretState",
 );

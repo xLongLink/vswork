@@ -10,7 +10,7 @@ import {
   isFalsyOrEmpty,
   isNonEmptyArray,
 } from "@vswork/core/common/arrays.js";
-import { raceCancellationError } from "@vswork/core/common/async.js";
+import { asPromise, raceCancellationError } from "@vswork/core/common/async.js";
 import { VSBuffer } from "@vswork/core/common/buffer.js";
 import {
   CancellationToken,
@@ -79,7 +79,7 @@ import {
   SemanticTokensEdits,
   SnippetString,
   SymbolInformation,
-  SyntaxTokenType,
+  syntaxTokenType,
 } from "./extHostTypes.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { IInlineCompletionsUnificationState } from "../../services/inlineCompletions/common/inlineCompletionsUnification.js";
@@ -306,7 +306,7 @@ class CodeLensAdapter {
           this._extension.identifier.value,
       );
       this._extTelemetry.onExtensionError(this._extension.identifier, error);
-      this._logService.error(error);
+      this._logService.error(error instanceof Error ? error : String(error));
       return undefined;
     }
 
@@ -333,7 +333,7 @@ function convertToLocationLinks(
     | null,
 ): languages.LocationLink[] {
   if (Array.isArray(value)) {
-    return (<any>value).map(typeConvert.DefinitionLink.from);
+    return value.map(typeConvert.DefinitionLink.from);
   } else if (value) {
     return [typeConvert.DefinitionLink.from(value)];
   }
@@ -579,7 +579,7 @@ class MultiDocumentHighlightAdapter {
         } catch (err) {
           this._logService.error(
             "Error: Unable to retrieve document from URI: " +
-              r +
+              r.toString() +
               ". Error message: " +
               err,
           );
@@ -838,7 +838,7 @@ class CodeActionAdapter {
     this._cache.delete(cachedId);
   }
 
-  private static _isCommand(thing: any): thing is vscode.Command {
+  private static _isCommand(thing: unknown): thing is vscode.Command {
     return (
       typeof (<vscode.Command>thing).command === "string" &&
       typeof (<vscode.Command>thing).title === "string"
@@ -1017,7 +1017,7 @@ class DocumentPasteEditProvider {
     };
   }
 
-  releasePasteEdits(id: number): any {
+  releasePasteEdits(id: number): void {
     this._editsCache.delete(id);
   }
 }
@@ -1037,7 +1037,7 @@ class DocumentFormattingAdapter {
 
     const value = await this._provider.provideDocumentFormattingEdits(
       document,
-      <any>options,
+      options as vscode.FormattingOptions,
       token,
     );
     if (Array.isArray(value)) {
@@ -1065,7 +1065,7 @@ class RangeFormattingAdapter {
     const value = await this._provider.provideDocumentRangeFormattingEdits(
       document,
       ran,
-      <any>options,
+      options as vscode.FormattingOptions,
       token,
     );
     if (Array.isArray(value)) {
@@ -1090,7 +1090,7 @@ class RangeFormattingAdapter {
     const value = await this._provider.provideDocumentRangesFormattingEdits(
       document,
       _ranges,
-      <any>options,
+      options as vscode.FormattingOptions,
       token,
     );
     if (Array.isArray(value)) {
@@ -1122,7 +1122,7 @@ class OnTypeFormattingAdapter {
       document,
       pos,
       ch,
-      <any>options,
+      options as vscode.FormattingOptions,
       token,
     );
     if (Array.isArray(value)) {
@@ -1194,7 +1194,7 @@ class NavigateTypeAdapter {
     return undefined;
   }
 
-  releaseWorkspaceSymbols(id: number): any {
+  releaseWorkspaceSymbols(id: number): void {
     this._cache.delete(id);
   }
 }
@@ -1238,7 +1238,7 @@ class RenameAdapter {
         return { rejectReason, edits: undefined! };
       } else {
         // generic error
-        return Promise.reject<extHostProtocol.IWorkspaceEditDto>(err);
+        throw err;
       }
     }
   }
@@ -1287,12 +1287,12 @@ class RenameAdapter {
       if (rejectReason) {
         return { rejectReason, range: undefined!, text: undefined! };
       } else {
-        return Promise.reject<any>(err);
+        throw err;
       }
     }
   }
 
-  private static _asMessage(err: any): string | undefined {
+  private static _asMessage(err: unknown): string | undefined {
     if (typeof err === "string") {
       return err;
     } else if (err instanceof Error && typeof err.message === "string") {
@@ -1367,7 +1367,7 @@ class NewSymbolNamesAdapter {
   }
 
   // @ulugbekna: this method is also defined in RenameAdapter but seems OK to be duplicated
-  private static _asMessage(err: any): string | undefined {
+  private static _asMessage(err: unknown): string | undefined {
     if (typeof err === "string") {
       return err;
     } else if (err instanceof Error && typeof err.message === "string") {
@@ -1447,10 +1447,12 @@ class DocumentSemanticTokensAdapter {
     );
   }
 
-  async releaseDocumentSemanticColoring(
+  releaseDocumentSemanticColoring(
     semanticColoringResultId: number,
   ): Promise<void> {
-    this._previousResults.delete(semanticColoringResultId);
+    return asPromise(() => {
+      this._previousResults.delete(semanticColoringResultId);
+    });
   }
 
   private static _fixProvidedSemanticTokens(
@@ -1811,7 +1813,7 @@ class CompletionsAdapter {
     };
   }
 
-  releaseCompletionItems(id: number): any {
+  releaseCompletionItems(id: number): void {
     this._disposables.get(id)?.dispose();
     this._disposables.delete(id);
     this._cache.delete(id);
@@ -2366,7 +2368,7 @@ class SignatureHelpAdapter {
     return { ...context, activeSignatureHelp };
   }
 
-  releaseSignatureHelp(id: number): any {
+  releaseSignatureHelp(id: number): void {
     this._cache.delete(id);
   }
 }
@@ -2439,7 +2441,7 @@ class InlayHintsAdapter {
     return this._convertInlayHint(hint, id);
   }
 
-  releaseHints(id: number): any {
+  releaseHints(id: number): void {
     this._disposables.get(id)?.dispose();
     this._disposables.delete(id);
     this._cache.delete(id);
@@ -2566,7 +2568,7 @@ class LinkProviderAdapter {
     }
   }
 
-  private static _validateLink(link: vscode.DocumentLink): boolean {
+  private static _validateLink(this: void, link: vscode.DocumentLink): boolean {
     if (link.target && link.target.path.length > 50_000) {
       console.warn("DROPPING link because it is too long");
       return false;
@@ -2592,7 +2594,7 @@ class LinkProviderAdapter {
     return typeConvert.DocumentLink.from(link);
   }
 
-  releaseLinks(id: number): any {
+  releaseLinks(id: number): void {
     this._cache.delete(id);
   }
 }
@@ -3024,7 +3026,7 @@ class DocumentDropEditAdapter {
     return { additionalEdit };
   }
 
-  releaseDropEdits(id: number): any {
+  releaseDropEdits(id: number): void {
     this._cache.delete(id);
   }
 }
@@ -3138,7 +3140,7 @@ export class ExtHostLanguageFeatures
 
   private async _withAdapter<A, R>(
     handle: number,
-    ctor: { new (...args: any[]): A },
+    ctor: { new (...args: never[]): A },
     callback: (adapter: A, extension: IExtensionDescription) => Promise<R>,
     fallbackValue: R,
     tokenToRaceAgainst: CancellationToken | undefined,
@@ -3165,11 +3167,11 @@ export class ExtHostLanguageFeatures
           this._logService.error(
             `[${data.extension.identifier.value}] provider FAILED`,
           );
-          this._logService.error(err);
+          this._logService.error(err instanceof Error ? err : String(err));
 
           this._extensionTelemetry.onExtensionError(
             data.extension.identifier,
-            err,
+            err instanceof Error ? err : new Error(String(err)),
           );
         }
       })
@@ -3848,7 +3850,7 @@ export class ExtHostLanguageFeatures
       },
       ExtHostLanguageFeatures._extLabel(extension),
       ExtHostLanguageFeatures._extId(extension),
-      Boolean(provider.resolveCodeAction),
+      typeof provider.resolveCodeAction === "function",
     );
     store.add(this._createDisposable(handle));
     return store;
@@ -4102,7 +4104,7 @@ export class ExtHostLanguageFeatures
     this._withAdapter(
       handle,
       NavigateTypeAdapter,
-      (adapter) => adapter.releaseWorkspaceSymbols(id),
+      (adapter) => asPromise(() => adapter.releaseWorkspaceSymbols(id)),
       undefined,
       undefined,
     )?.catch(onUnexpectedError);
@@ -4407,7 +4409,7 @@ export class ExtHostLanguageFeatures
     this._withAdapter(
       handle,
       CompletionsAdapter,
-      (adapter) => adapter.releaseCompletionItems(id),
+      (adapter) => asPromise(() => adapter.releaseCompletionItems(id)),
       undefined,
       undefined,
     )?.catch(onUnexpectedError);
@@ -4525,9 +4527,10 @@ export class ExtHostLanguageFeatures
       this._withAdapter(
         handle,
         InlineCompletionAdapter,
-        async (adapter) => {
-          adapter.handleDidShowCompletionItem(pid, idx, updatedInsertText);
-        },
+        (adapter) =>
+          asPromise(() => {
+            adapter.handleDidShowCompletionItem(pid, idx, updatedInsertText);
+          }),
         undefined,
         undefined,
       ),
@@ -4545,9 +4548,10 @@ export class ExtHostLanguageFeatures
       this._withAdapter(
         handle,
         InlineCompletionAdapter,
-        async (adapter) => {
-          adapter.handlePartialAccept(pid, idx, acceptedCharacters, info);
-        },
+        (adapter) =>
+          asPromise(() => {
+            adapter.handlePartialAccept(pid, idx, acceptedCharacters, info);
+          }),
         undefined,
         undefined,
       ),
@@ -4567,9 +4571,10 @@ export class ExtHostLanguageFeatures
       this._withAdapter(
         handle,
         InlineCompletionAdapter,
-        async (adapter) => {
-          adapter.handleEndOfLifetime(pid, idx, reason);
-        },
+        (adapter) =>
+          asPromise(() => {
+            adapter.handleEndOfLifetime(pid, idx, reason);
+          }),
         undefined,
         undefined,
       ),
@@ -4585,9 +4590,10 @@ export class ExtHostLanguageFeatures
       this._withAdapter(
         handle,
         InlineCompletionAdapter,
-        async (adapter) => {
-          adapter.handleRejection(pid, idx);
-        },
+        (adapter) =>
+          asPromise(() => {
+            adapter.handleRejection(pid, idx);
+          }),
         undefined,
         undefined,
       ),
@@ -4603,9 +4609,10 @@ export class ExtHostLanguageFeatures
       this._withAdapter(
         handle,
         InlineCompletionAdapter,
-        async (adapter) => {
-          adapter.disposeCompletions(pid, reason);
-        },
+        (adapter) =>
+          asPromise(() => {
+            adapter.disposeCompletions(pid, reason);
+          }),
         undefined,
         undefined,
       ),
@@ -4627,9 +4634,10 @@ export class ExtHostLanguageFeatures
       this._withAdapter(
         handle,
         InlineCompletionAdapter,
-        async (adapter) => {
-          adapter.setCurrentModelId(modelId);
-        },
+        (adapter) =>
+          asPromise(() => {
+            adapter.setCurrentModelId(modelId);
+          }),
         undefined,
         undefined,
       ),
@@ -4645,9 +4653,10 @@ export class ExtHostLanguageFeatures
       this._withAdapter(
         handle,
         InlineCompletionAdapter,
-        async (adapter) => {
-          adapter.setProviderOption(optionId, valueId);
-        },
+        (adapter) =>
+          asPromise(() => {
+            adapter.setProviderOption(optionId, valueId);
+          }),
         undefined,
         undefined,
       ),
@@ -4706,7 +4715,11 @@ export class ExtHostLanguageFeatures
     this._withAdapter(
       handle,
       SignatureHelpAdapter,
-      (adapter) => adapter.releaseSignatureHelp(id),
+      (adapter) =>
+        asPromise(() => {
+          adapter.releaseSignatureHelp(id);
+          return undefined;
+        }),
       undefined,
       undefined,
     )?.catch(onUnexpectedError);
@@ -4786,7 +4799,11 @@ export class ExtHostLanguageFeatures
     this._withAdapter(
       handle,
       InlayHintsAdapter,
-      (adapter) => adapter.releaseHints(id),
+      (adapter) =>
+        asPromise(() => {
+          adapter.releaseHints(id);
+          return undefined;
+        }),
       undefined,
       undefined,
     )?.catch(onUnexpectedError);
@@ -4845,7 +4862,11 @@ export class ExtHostLanguageFeatures
     this._withAdapter(
       handle,
       LinkProviderAdapter,
-      (adapter) => adapter.releaseLinks(id),
+      (adapter) =>
+        asPromise(() => {
+          adapter.releaseLinks(id);
+          return undefined;
+        }),
       undefined,
       undefined,
       true,
@@ -5377,6 +5398,7 @@ export class ExtHostLanguageFeatures
   }
 
   private static _serializeOnEnterRule(
+    this: void,
     onEnterRule: vscode.OnEnterRule,
   ): extHostProtocol.IOnEnterRuleDto {
     return {
@@ -5400,13 +5422,14 @@ export class ExtHostLanguageFeatures
   }
 
   private static _serializeAutoClosingPair(
+    this: void,
     autoClosingPair: vscode.AutoClosingPair,
   ): extHostProtocol.IAutoClosingPairDto {
     return {
       open: autoClosingPair.open,
       close: autoClosingPair.close,
       notIn: autoClosingPair.notIn
-        ? autoClosingPair.notIn.map((v) => SyntaxTokenType.toString(v))
+        ? autoClosingPair.notIn.map((v) => syntaxTokenType.toString(v))
         : undefined,
       beforeText: autoClosingPair.beforeText
         ? ExtHostLanguageFeatures._serializeRegExp(autoClosingPair.beforeText)

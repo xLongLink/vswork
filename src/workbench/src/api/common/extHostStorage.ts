@@ -74,7 +74,8 @@ export class ExtHostStorage implements ExtHostStorageShape {
     value: string,
   ): object | undefined {
     try {
-      return JSON.parse(value);
+      const result: unknown = JSON.parse(value);
+      return result && typeof result === "object" ? result : undefined;
     } catch (error) {
       // Do not fail this call but log it for diagnostics
       // https://github.com/microsoft/vscode/issues/132777
@@ -87,6 +88,6 @@ export class ExtHostStorage implements ExtHostStorageShape {
   }
 }
 
-export interface IExtHostStorage extends ExtHostStorage {}
+export type IExtHostStorage = ExtHostStorage;
 export const IExtHostStorage =
   createDecorator<IExtHostStorage>("IExtHostStorage");

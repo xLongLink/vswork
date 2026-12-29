@@ -43,26 +43,26 @@ class ExtHostBrowserTab {
     this._title = data.title;
     this._favicon = data.favicon;
 
-    const that = this;
-    this.value = {
+    const createValue = (owner: this): typeof this.value => ({
       get url(): string {
-        return that._url;
+        return owner._url;
       },
       get title(): string {
-        return that._title;
+        return owner._title;
       },
       get icon(): vscode.IconPath {
-        return that._favicon
-          ? URI.parse(that._favicon)
+        return owner._favicon
+          ? URI.parse(owner._favicon)
           : new extHostTypes.ThemeIcon(Codicon.globe.id);
       },
       startCDPSession(): Promise<vscode.BrowserCDPSession> {
-        return that._startCDPSession();
+        return owner._startCDPSession();
       },
       close(): Promise<void> {
-        return that._close();
+        return owner._close();
       },
-    };
+    });
+    this.value = createValue(this);
   }
 
   update(data: BrowserTabDto): boolean {
@@ -111,21 +111,21 @@ class ExtHostBrowserCDPSession {
     readonly id: string,
     private readonly _proxy: MainThreadBrowsersShape,
   ) {
-    const that = this;
-    this.value = {
+    const createValue = (owner: this): typeof this.value => ({
       get onDidReceiveMessage(): Event<unknown> {
-        return that._onDidReceiveMessage.event;
+        return owner._onDidReceiveMessage.event;
       },
       get onDidClose(): Event<void> {
-        return that._onDidClose.event;
+        return owner._onDidClose.event;
       },
       sendMessage(message: unknown): Promise<void> {
-        return that._sendMessage(message as CDPRequest);
+        return owner._sendMessage(message as CDPRequest);
       },
       close(): Promise<void> {
-        return that._close();
+        return owner._close();
       },
-    };
+    });
+    this.value = createValue(this);
   }
 
   dispose(): void {

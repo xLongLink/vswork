@@ -239,7 +239,7 @@ export function createApiFactoryAndRegisterActors(
   rpcProtocol.set(ExtHostContext.ExtHostFileSystemInfo, extHostFileSystemInfo);
   rpcProtocol.set(
     ExtHostContext.ExtHostLogLevelServiceShape,
-    <ExtHostLogLevelServiceShape>(<any>extHostLoggerService),
+    extHostLoggerService as ILoggerService & ExtHostLogLevelServiceShape,
   );
   rpcProtocol.set(ExtHostContext.ExtHostWorkspace, extHostWorkspace);
   rpcProtocol.set(ExtHostContext.ExtHostConfiguration, extHostConfiguration);
@@ -613,7 +613,7 @@ export function createApiFactoryAndRegisterActors(
   rpcProtocol.set(ExtHostContext.ExtHostMcp, accessor.get(IExtHostMpcService));
 
   // Check that no named customers are missing
-  const expected = Object.values<ProxyIdentifier<any>>(ExtHostContext);
+  const expected = Object.values<ProxyIdentifier<unknown>>(ExtHostContext);
   rpcProtocol.assertRegistered(expected);
 
   // Other instances
@@ -652,7 +652,7 @@ export function createApiFactoryAndRegisterActors(
             errors.onUnexpectedExternalError(
               new ExtensionError(
                 extension.identifier,
-                err,
+                err instanceof Error ? err : new Error(String(err)),
                 "FAILED to handle event",
               ),
             );
@@ -699,7 +699,7 @@ export function createApiFactoryAndRegisterActors(
     })();
 
     const authentication: typeof vscode.authentication = {
-      getSession(
+      getSession: function (
         providerId: string,
         scopesOrChallenge:
           readonly string[] | vscode.AuthenticationWwwAuthenticateRequest,
@@ -727,9 +727,9 @@ export function createApiFactoryAndRegisterActors(
           extension,
           providerId,
           scopesOrChallenge,
-          options as any,
+          options ?? {},
         );
-      },
+      } as typeof vscode.authentication.getSession,
       getAccounts(providerId: string) {
         return extHostAuthentication.getAccounts(providerId);
       },
@@ -740,7 +740,7 @@ export function createApiFactoryAndRegisterActors(
           extension,
           providerId,
           scopes,
-          { silent: true } as any,
+          { silent: true },
         ));
       },
       get onDidChangeSessions(): vscode.Event<vscode.AuthenticationSessionsChangeEvent> {
@@ -796,7 +796,7 @@ export function createApiFactoryAndRegisterActors(
         return extHostCommands.registerCommand(
           true,
           id,
-          (...args: unknown[]): any => {
+          (...args: unknown[]) => {
             const activeTextEditor = extHostEditors.getActiveTextEditor();
             if (!activeTextEditor) {
               extHostLogService.warn(
@@ -834,14 +834,14 @@ export function createApiFactoryAndRegisterActors(
       },
       registerDiffInformationCommand: (
         id: string,
-        callback: (diff: vscode.LineChange[], ...args: unknown[]) => any,
+        callback: (diff: vscode.LineChange[], ...args: unknown[]) => unknown,
         thisArg?: unknown,
       ): vscode.Disposable => {
         checkProposedApiEnabled(extension, "diffCommand");
         return extHostCommands.registerCommand(
           true,
           id,
-          async (...args: unknown[]): Promise<any> => {
+          async (...args: unknown[]): Promise<void> => {
             const activeTextEditor =
               extHostDocumentsAndEditors.activeEditor(true);
             if (!activeTextEditor) {
@@ -1123,7 +1123,7 @@ export function createApiFactoryAndRegisterActors(
       getExtension(
         extensionId: string,
         includeFromDifferentExtensionHosts?: boolean,
-      ): vscode.Extension<any> | undefined {
+      ): vscode.Extension<unknown> | undefined {
         if (!isProposedApiEnabled(extension, "extensionsAny")) {
           includeFromDifferentExtensionHosts = false;
         }
@@ -1152,8 +1152,8 @@ export function createApiFactoryAndRegisterActors(
         }
         return undefined;
       },
-      get all(): vscode.Extension<any>[] {
-        const result: vscode.Extension<any>[] = [];
+      get all(): vscode.Extension<unknown>[] {
+        const result: vscode.Extension<unknown>[] = [];
         for (const desc of extensionInfo.mine.getAllExtensionDescriptions()) {
           result.push(
             new Extension(
@@ -1167,18 +1167,18 @@ export function createApiFactoryAndRegisterActors(
         }
         return result;
       },
-      get allAcrossExtensionHosts(): vscode.Extension<any>[] {
+      get allAcrossExtensionHosts(): vscode.Extension<undefined>[] {
         checkProposedApiEnabled(extension, "extensionsAny");
         const local = new ExtensionIdentifierSet(
           extensionInfo.mine
             .getAllExtensionDescriptions()
             .map((desc) => desc.identifier),
         );
-        const result: vscode.Extension<any>[] = [];
+        const result: vscode.Extension<undefined>[] = [];
         for (const desc of extensionInfo.all.getAllExtensionDescriptions()) {
           const isFromDifferentExtensionHost = !local.has(desc.identifier);
           result.push(
-            new Extension(
+            new Extension<undefined>(
               extensionService,
               extension.identifier,
               desc,
@@ -1213,9 +1213,9 @@ export function createApiFactoryAndRegisterActors(
       get onDidChangeDiagnostics() {
         return _asExtensionEvent(extHostDiagnostics.onDidChangeDiagnostics);
       },
-      getDiagnostics: (resource?: vscode.Uri) => {
-        return <any>extHostDiagnostics.getDiagnostics(resource);
-      },
+      getDiagnostics: extHostDiagnostics.getDiagnostics.bind(
+        extHostDiagnostics,
+      ) as typeof vscode.languages.getDiagnostics,
       getLanguages(): Thenable<string[]> {
         return extHostLanguages.getLanguages();
       },
@@ -1749,8 +1749,8 @@ export function createApiFactoryAndRegisterActors(
         );
       },
       onDidChangeTextEditorSelection(
-        listener: (e: vscode.TextEditorSelectionChangeEvent) => any,
-        thisArgs?: any,
+        listener: (e: vscode.TextEditorSelectionChangeEvent) => unknown,
+        thisArgs?: unknown,
         disposables?: extHostTypes.Disposable[],
       ) {
         return _asExtensionEvent(extHostEditors.onDidChangeTextEditorSelection)(
@@ -1760,8 +1760,8 @@ export function createApiFactoryAndRegisterActors(
         );
       },
       onDidChangeTextEditorOptions(
-        listener: (e: vscode.TextEditorOptionsChangeEvent) => any,
-        thisArgs?: any,
+        listener: (e: vscode.TextEditorOptionsChangeEvent) => unknown,
+        thisArgs?: unknown,
         disposables?: extHostTypes.Disposable[],
       ) {
         return _asExtensionEvent(extHostEditors.onDidChangeTextEditorOptions)(
@@ -1771,8 +1771,8 @@ export function createApiFactoryAndRegisterActors(
         );
       },
       onDidChangeTextEditorVisibleRanges(
-        listener: (e: vscode.TextEditorVisibleRangesChangeEvent) => any,
-        thisArgs?: any,
+        listener: (e: vscode.TextEditorVisibleRangesChangeEvent) => unknown,
+        thisArgs?: unknown,
         disposables?: extHostTypes.Disposable[],
       ) {
         return _asExtensionEvent(
@@ -1863,7 +1863,7 @@ export function createApiFactoryAndRegisterActors(
         message: string,
         ...rest: Array<vscode.MessageOptions | string | vscode.MessageItem>
       ) {
-        return <Thenable<any>>(
+        return <Thenable<unknown>>(
           extHostMessageService.showMessage(
             extension,
             Severity.Info,
@@ -1877,7 +1877,7 @@ export function createApiFactoryAndRegisterActors(
         message: string,
         ...rest: Array<vscode.MessageOptions | string | vscode.MessageItem>
       ) {
-        return <Thenable<any>>(
+        return <Thenable<unknown>>(
           extHostMessageService.showMessage(
             extension,
             Severity.Warning,
@@ -1891,7 +1891,7 @@ export function createApiFactoryAndRegisterActors(
         message: string,
         ...rest: Array<vscode.MessageOptions | string | vscode.MessageItem>
       ) {
-        return <Thenable<any>>(
+        return <Thenable<unknown>>(
           extHostMessageService.showMessage(
             extension,
             Severity.Error,
@@ -1901,13 +1901,19 @@ export function createApiFactoryAndRegisterActors(
           )
         );
       },
-      showQuickPick(
-        items: any,
+      showQuickPick: ((
+        items:
+          | readonly (string | vscode.QuickPickItem)[]
+          | Thenable<readonly (string | vscode.QuickPickItem)[]>,
         options?: vscode.QuickPickOptions,
         token?: vscode.CancellationToken,
-      ): any {
-        return extHostQuickOpen.showQuickPick(extension, items, options, token);
-      },
+      ) =>
+        extHostQuickOpen.showQuickPick(
+          extension,
+          items,
+          options,
+          token,
+        )) as typeof vscode.window.showQuickPick,
       showWorkspaceFolderPick(options?: vscode.WorkspaceFolderPickOptions) {
         return extHostQuickOpen.showWorkspaceFolderPick(options);
       },
@@ -1950,7 +1956,7 @@ export function createApiFactoryAndRegisterActors(
       },
       setStatusBarMessage(
         text: string,
-        timeoutOrThenable?: number | Thenable<any>,
+        timeoutOrThenable?: number | Thenable<unknown>,
       ): vscode.Disposable {
         return extHostStatusBar.setStatusBarMessage(text, timeoutOrThenable);
       },
@@ -1983,16 +1989,12 @@ export function createApiFactoryAndRegisterActors(
       ) {
         return extHostProgress.withProgress(extension, options, task);
       },
-      createOutputChannel(
-        name: string,
-        options: string | { log: true } | undefined,
-      ): any {
-        return extHostOutputService.createOutputChannel(
+      createOutputChannel: ((name: string, options?: string | { log: true }) =>
+        extHostOutputService.createOutputChannel(
           name,
           options,
           extension,
-        );
-      },
+        )) as typeof vscode.window.createOutputChannel,
       createWebviewPanel(
         viewType: string,
         title: string,
@@ -2095,7 +2097,7 @@ export function createApiFactoryAndRegisterActors(
       },
       registerTreeDataProvider(
         viewId: string,
-        treeDataProvider: vscode.TreeDataProvider<any>,
+        treeDataProvider: vscode.TreeDataProvider<unknown>,
       ): vscode.Disposable {
         return extHostTreeViews.registerTreeDataProvider(
           viewId,
@@ -2103,10 +2105,10 @@ export function createApiFactoryAndRegisterActors(
           extension,
         );
       },
-      createTreeView(
+      createTreeView<T>(
         viewId: string,
-        options: { treeDataProvider: vscode.TreeDataProvider<any> },
-      ): vscode.TreeView<any> {
+        options: vscode.TreeViewOptions<T>,
+      ): vscode.TreeView<T> {
         return extHostTreeViews.createTreeView(viewId, options, extension);
       },
       registerWebviewPanelSerializer: (
@@ -2389,7 +2391,7 @@ export function createApiFactoryAndRegisterActors(
 
         return extHostWorkspace.getPath();
       },
-      set rootPath(value) {
+      set rootPath(value: (typeof vscode.workspace)["rootPath"]) {
         throw new errors.ReadonlyError("rootPath");
       },
       getWorkspaceFolder(resource) {
@@ -2401,13 +2403,13 @@ export function createApiFactoryAndRegisterActors(
       get name() {
         return extHostWorkspace.name;
       },
-      set name(value) {
+      set name(value: (typeof vscode.workspace)["name"]) {
         throw new errors.ReadonlyError("name");
       },
       get workspaceFile() {
         return extHostWorkspace.workspaceFile;
       },
-      set workspaceFile(value) {
+      set workspaceFile(value: (typeof vscode.workspace)["workspaceFile"]) {
         throw new errors.ReadonlyError("workspaceFile");
       },
       get isAgentManaged() {
@@ -2641,7 +2643,7 @@ export function createApiFactoryAndRegisterActors(
           .getAllDocumentData()
           .map((data) => data.document);
       },
-      set textDocuments(value) {
+      set textDocuments(value: (typeof vscode.workspace)["textDocuments"]) {
         throw new errors.ReadonlyError("textDocuments");
       },
       openTextDocument(
@@ -2669,7 +2671,7 @@ export function createApiFactoryAndRegisterActors(
 
         return uriPromise.then((uri) => {
           extHostLogService.trace(
-            `openTextDocument from ${extension.identifier}`,
+            `openTextDocument from ${extension.identifier.value}`,
           );
           if (uri.scheme === Schemas.vscodeRemote && !uri.authority) {
             extHostApiDeprecation.report(
@@ -2796,8 +2798,8 @@ export function createApiFactoryAndRegisterActors(
         );
       },
       onDidChangeConfiguration: (
-        listener: (_: any) => any,
-        thisArgs?: any,
+        listener: (_: vscode.ConfigurationChangeEvent) => unknown,
+        thisArgs?: unknown,
         disposables?: extHostTypes.Disposable[],
       ) => {
         return _asExtensionEvent(configProvider.onDidChangeConfiguration)(
@@ -2928,7 +2930,7 @@ export function createApiFactoryAndRegisterActors(
         );
       },
       onWillCreateFiles: (
-        listener: (e: vscode.FileWillCreateEvent) => any,
+        listener: (e: vscode.FileWillCreateEvent) => unknown,
         thisArg?: unknown,
         disposables?: vscode.Disposable[],
       ) => {
@@ -2937,7 +2939,7 @@ export function createApiFactoryAndRegisterActors(
         )(listener, thisArg, disposables);
       },
       onWillDeleteFiles: (
-        listener: (e: vscode.FileWillDeleteEvent) => any,
+        listener: (e: vscode.FileWillDeleteEvent) => unknown,
         thisArg?: unknown,
         disposables?: vscode.Disposable[],
       ) => {
@@ -2946,7 +2948,7 @@ export function createApiFactoryAndRegisterActors(
         )(listener, thisArg, disposables);
       },
       onWillRenameFiles: (
-        listener: (e: vscode.FileWillRenameEvent) => any,
+        listener: (e: vscode.FileWillRenameEvent) => unknown,
         thisArg?: unknown,
         disposables?: vscode.Disposable[],
       ) => {
@@ -3293,8 +3295,8 @@ export function createApiFactoryAndRegisterActors(
         return extHostTask.taskExecutions;
       },
       onDidStartTask: (
-        listener: (e: vscode.TaskStartEvent) => any,
-        thisArgs?: any,
+        listener: (e: vscode.TaskStartEvent) => unknown,
+        thisArgs?: unknown,
         disposables?,
       ) => {
         const wrappedListener = (event: vscode.TaskStartEvent) => {
@@ -3415,25 +3417,21 @@ export function createApiFactoryAndRegisterActors(
       t(
         ...params:
           | [message: string, ...args: Array<string | number | boolean>]
-          | [message: string, args: Record<string, any>]
+          | [message: string, args: Record<string, unknown>]
           | [
               {
                 message: string;
-                args?: Array<string | number | boolean> | Record<string, any>;
+                args?:
+                  Array<string | number | boolean> | Record<string, unknown>;
                 comment: string | string[];
               },
             ]
       ): string {
         if (typeof params[0] === "string") {
-          const key = params.shift() as string;
-
-          // We have either rest args which are Array<string | number | boolean> or an array with a single Record<string, any>.
-          // This ensures we get a Record<string | number, any> which will be formatted correctly.
-          const argsFormatted =
-            !params || typeof params[0] !== "object" ? params : params[0];
+          const [key, ...args] = params;
           return extHostLocalization.getMessage(extension.identifier.value, {
             message: key,
-            args: argsFormatted as Record<string | number, any> | undefined,
+            args: typeof args[0] === "object" ? args[0] : { ...args },
           });
         }
 
@@ -3901,22 +3899,16 @@ export function createApiFactoryAndRegisterActors(
           provider,
         );
       },
-      async computeEmbeddings(embeddingsModel, input, token?): Promise<any> {
+      computeEmbeddings: (async (
+        embeddingsModel: string,
+        input: string | string[],
+        token?: vscode.CancellationToken,
+      ) => {
         checkProposedApiEnabled(extension, "embeddings");
-        if (typeof input === "string") {
-          return extHostEmbeddings.computeEmbeddings(
-            embeddingsModel,
-            input,
-            token,
-          );
-        } else {
-          return extHostEmbeddings.computeEmbeddings(
-            embeddingsModel,
-            input,
-            token,
-          );
-        }
-      },
+        return typeof input === "string"
+          ? extHostEmbeddings.computeEmbeddings(embeddingsModel, input, token)
+          : extHostEmbeddings.computeEmbeddings(embeddingsModel, input, token);
+      }) as typeof vscode.lm.computeEmbeddings,
       registerTool<T>(name: string, tool: vscode.LanguageModelTool<T>) {
         return extHostLanguageModelTools.registerTool(extension, name, tool);
       },

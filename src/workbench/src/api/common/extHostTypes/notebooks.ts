@@ -19,7 +19,10 @@ export enum NotebookCellKind {
 }
 
 export class NotebookRange {
-  static isNotebookRange(thing: unknown): thing is vscode.NotebookRange {
+  static isNotebookRange(
+    this: void,
+    thing: unknown,
+  ): thing is vscode.NotebookRange {
     if (thing instanceof NotebookRange) {
       return true;
     }
@@ -81,7 +84,7 @@ export class NotebookRange {
 }
 
 export class NotebookCellData {
-  static validate(data: NotebookCellData): void {
+  static validate(this: void, data: NotebookCellData): void {
     if (typeof data.kind !== "number") {
       throw new Error(`NotebookCellData MUST have 'kind' property`);
     }
@@ -104,7 +107,9 @@ export class NotebookCellData {
     );
   }
 
-  static isNotebookCellData(value: unknown): value is vscode.NotebookCellData {
+  static isNotebookCellData(
+    _value: unknown,
+  ): _value is vscode.NotebookCellData {
     // return value instanceof NotebookCellData;
     return true;
   }

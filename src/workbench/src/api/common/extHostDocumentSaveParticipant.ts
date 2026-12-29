@@ -25,11 +25,12 @@ import { ILogService } from "@vswork/platform/log/common/log.js";
 import { IExtensionDescription } from "@vswork/platform/extensions/common/extensions.js";
 import { SerializableObjectWithBuffers } from "../../services/extensions/common/proxyIdentifier.js";
 
-type Listener = [Function, unknown, IExtensionDescription];
+type SaveListener = (event: vscode.TextDocumentWillSaveEvent) => unknown;
+type Listener = [SaveListener, unknown, IExtensionDescription];
 
 export class ExtHostDocumentSaveParticipant implements ExtHostDocumentSaveParticipantShape {
   private readonly _callbacks = new LinkedList<Listener>();
-  private readonly _badListeners = new WeakMap<Function, number>();
+  private readonly _badListeners = new WeakMap<SaveListener, number>();
 
   constructor(
     private readonly _logService: ILogService,
@@ -118,7 +119,7 @@ export class ExtHostDocumentSaveParticipant implements ExtHostDocumentSavePartic
         this._logService.error(
           `onWillSaveTextDocument-listener from extension '${extension.identifier.value}' threw ERROR`,
         );
-        this._logService.error(err);
+        this._logService.error(err instanceof Error ? err : String(err));
 
         if (!(err instanceof Error) || err.message !== "concurrent_edits") {
           const errors = this._badListeners.get(listener);
@@ -137,11 +138,11 @@ export class ExtHostDocumentSaveParticipant implements ExtHostDocumentSavePartic
 
   private _deliverEventAsync(
     extension: IExtensionDescription,
-    listener: Function,
+    listener: SaveListener,
     thisArg: unknown,
     stubEvent: Pick<vscode.TextDocumentWillSaveEvent, "document" | "reason">,
   ): Promise<boolean | undefined> {
-    const promises: Promise<vscode.TextEdit[]>[] = [];
+    const promises: Promise<unknown>[] = [];
 
     const t1 = Date.now();
     const { document, reason } = stubEvent;
@@ -150,8 +151,7 @@ export class ExtHostDocumentSaveParticipant implements ExtHostDocumentSavePartic
     const event = Object.freeze<vscode.TextDocumentWillSaveEvent>({
       document,
       reason,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      waitUntil(p: Promise<any | vscode.TextEdit[]>) {
+      waitUntil(p: Thenable<unknown>) {
         if (Object.isFrozen(promises)) {
           throw illegalState("waitUntil can not be called async");
         }
@@ -163,13 +163,15 @@ export class ExtHostDocumentSaveParticipant implements ExtHostDocumentSavePartic
       // fire event
       listener.apply(thisArg, [event]);
     } catch (err) {
-      return Promise.reject(err);
+      return Promise.reject(
+        err instanceof Error ? err : new Error(String(err)),
+      );
     }
 
     // freeze promises after event call
     void Object.freeze(promises);
 
-    return new Promise<vscode.TextEdit[][]>((resolve, reject) => {
+    return new Promise<unknown[]>((resolve, reject) => {
       // join on all listener promises, reject after timeout
       const handle = setTimeout(
         () => reject(new Error("timeout")),
@@ -186,12 +188,15 @@ export class ExtHostDocumentSaveParticipant implements ExtHostDocumentSavePartic
         })
         .catch((err) => {
           clearTimeout(handle);
-          reject(err);
+          reject(err instanceof Error ? err : new Error(String(err)));
         });
     }).then((values) => {
       const dto: IWorkspaceEditDto = { edits: [] };
       for (const value of values) {
-        if (Array.isArray(value) && value.every((e) => e instanceof TextEdit)) {
+        if (
+          Array.isArray(value) &&
+          value.every((e: unknown): e is TextEdit => e instanceof TextEdit)
+        ) {
           for (const { newText, newEol, range } of value) {
             dto.edits.push({
               resource: document.uri,

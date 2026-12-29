@@ -16,9 +16,6 @@ import {
 } from "@vswork/core/common/oauth.js";
 import { DynamicAuthProvider } from "./extHostAuthentication.js";
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-type Ctor<T> = new (...args: any[]) => T;
-
 /**
  * Scopes used when bootstrapping the IdP session for an XAA flow.
  *
@@ -90,9 +87,9 @@ export function isExpired(
  * resource's authorization server URL from `options.audience` on
  * {@link vscode.AuthenticationProviderSessionOptions}.
  */
-export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(
-  Base: TBase,
-): TBase {
+export function XaaifyAuthProvider(
+  Base: typeof DynamicAuthProvider,
+): typeof DynamicAuthProvider {
   return class XaaAuthenticationProvider extends Base {
     private readonly _resourceTokens = new Map<string, IResourceCacheEntry>();
     /**
@@ -111,8 +108,7 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(
       return `${resource}|${clientId}`;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    constructor(...args: any[]) {
+    constructor(...args: ConstructorParameters<typeof DynamicAuthProvider>) {
       super(...args);
       // `authorizationServer` is exposed as a readonly field by the base class — use it
       // directly instead of indexing into `args` so this can't silently break if the
@@ -463,7 +459,7 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(
         await fetchAuthorizationServerMetadata(audience);
       if (!metadata?.token_endpoint) {
         throw new Error(
-          `Failed to discover resource authorization server metadata for '${audience}': ${errors.map((e) => e.message).join("; ") || "no token_endpoint in metadata"}`,
+          `Failed to discover resource authorization server metadata for '${audience}': ${errors.map((e) => (e instanceof Error ? e.message : String(e))).join("; ") || "no token_endpoint in metadata"}`,
         );
       }
       return metadata.token_endpoint;
@@ -500,7 +496,7 @@ export function XaaifyAuthProvider<TBase extends Ctor<DynamicAuthProvider>>(
           `XAA token exchange (resource) failed: ${response.status} ${await safeText(response)}`,
         );
       }
-      const data = await response.json();
+      const data: unknown = await response.json();
       if (!isAuthorizationTokenResponse(data)) {
         throw new Error(
           `XAA token exchange (resource) returned an invalid token response: ${JSON.stringify(data)}`,

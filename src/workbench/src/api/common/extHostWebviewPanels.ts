@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Emitter } from "@vswork/core/common/event.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import { URI } from "@vswork/core/common/uri.js";
@@ -316,14 +317,16 @@ export class ExtHostWebviewPanels
     }
   }
 
-  async $onDidDisposeWebviewPanel(
+  $onDidDisposeWebviewPanel(
     handle: extHostProtocol.WebviewHandle,
   ): Promise<void> {
-    const panel = this.getWebviewPanel(handle);
-    panel?.dispose();
+    return asPromise(() => {
+      const panel = this.getWebviewPanel(handle);
+      panel?.dispose();
 
-    this._webviewPanels.delete(handle);
-    this.webviews.deleteWebview(handle);
+      this._webviewPanels.delete(handle);
+      this.webviews.deleteWebview(handle);
+    });
   }
 
   public registerWebviewPanelSerializer(
@@ -352,7 +355,7 @@ export class ExtHostWebviewPanels
     viewType: string,
     initData: {
       title: string;
-      state: any;
+      state: unknown;
       webviewOptions: extHostProtocol.IWebviewContentOptions;
       panelOptions: extHostProtocol.IWebviewPanelOptions;
       active: boolean;

@@ -5,7 +5,7 @@
 
 import assert from "assert";
 import type * as internalGitHub from "@vscode/internal-github";
-import { asPromise, DeferredPromise } from "@vswork/core/common/async.js";
+import { DeferredPromise } from "@vswork/core/common/async.js";
 import {
   CancellationToken,
   CancellationTokenSource,
@@ -44,13 +44,14 @@ class TestMainThreadGitHub extends mock<MainThreadGitHubShape>() {
   readonly calls: Call[] = [];
   acquireResult: GitHubResultDto<void> = { kind: "ok", value: undefined };
   /** When set, acquisition rejects with this value instead of returning a result. */
-  acquireThrows: unknown;
+  acquireThrows: { $isError: true; name: string; message: string } | undefined;
   operation: (
     token: CancellationToken,
-  ) => Promise<GitHubResultDto<IGitHubGistDto>> = async () => ({
-    kind: "ok",
-    value: gistDto,
-  });
+  ) => Promise<GitHubResultDto<IGitHubGistDto>> = () =>
+    Promise.resolve({
+      kind: "ok",
+      value: gistDto,
+    });
 
   override async $getClient(
     handle: number,
@@ -94,12 +95,12 @@ class TestMainThreadGitHub extends mock<MainThreadGitHubShape>() {
   override dispose(): void {}
 
   private _acquire(): Promise<GitHubResultDto<void>> {
-    return asPromise(() => {
-      if (this.acquireThrows !== undefined) {
-        throw this.acquireThrows;
-      }
-      return this.acquireResult;
-    });
+    if (this.acquireThrows) {
+      const response = new DeferredPromise<GitHubResultDto<void>>();
+      void response.error(this.acquireThrows);
+      return response.p;
+    }
+    return Promise.resolve(this.acquireResult);
   }
 }
 
@@ -119,7 +120,8 @@ async function rejection(
 ): Promise<{ type: string; code?: string; status?: number; message: string }> {
   try {
     await promise;
-  } catch (error) {
+  } catch (error: unknown) {
+    if (!(error instanceof Error)) throw error;
     return error instanceof GitHubError
       ? {
           type: "GitHubError",
@@ -181,7 +183,8 @@ suite("ExtHostGitHub", () => {
         try {
           factory.load("@vscode/internal-github", URI.file(path));
           return "loaded";
-        } catch (error) {
+        } catch (error: unknown) {
+          if (!(error instanceof Error)) throw error;
           return error.message;
         }
       },

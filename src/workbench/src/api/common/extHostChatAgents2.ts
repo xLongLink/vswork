@@ -7,6 +7,7 @@ import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import type * as vscode from "vscode";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import {
+  asPromise,
   DeferredPromise,
   raceCancellation,
   raceCancellationError,
@@ -134,21 +135,29 @@ export class ChatAgentResponseStream {
 
   get apiObject() {
     if (!this._apiObject) {
-      const that = this;
+      const proxy = this._proxy;
+      const request = this._request;
       this._stopWatch.reset();
 
       let taskHandlePool = 0;
 
-      function throwIfDone(source: Function | undefined) {
-        if (that._isClosed) {
+      const throwIfDone = (
+        stream: vscode.ChatResponseStream,
+        key: keyof vscode.ChatResponseStream,
+      ) => {
+        if (this._isClosed) {
           const err = new Error("Response stream has been closed");
-          Error.captureStackTrace(err, source);
+          const source: unknown = Reflect.get(stream, key);
+          Error.captureStackTrace(
+            err,
+            typeof source === "function" ? source : undefined,
+          );
           throw err;
         }
-      }
+      };
 
       const sendQueue: (IChatProgressDto | [IChatProgressDto, number])[] = [];
-      let notify: Function[] = [];
+      let notify: (() => void)[] = [];
 
       function send(chunk: IChatProgressDto): void;
       function send(chunk: IChatProgressDto, handle: number): Promise<void>;
@@ -162,8 +171,8 @@ export class ChatAgentResponseStream {
           queueMicrotask(() => {
             const toNotify = notify;
             notify = [];
-            that._proxy
-              .$handleProgressChunk(that._request.requestId, sendQueue)
+            proxy
+              .$handleProgressChunk(request.requestId, sendQueue)
               .finally(() => {
                 toNotify.forEach((f) => f());
               })
@@ -240,24 +249,26 @@ export class ChatAgentResponseStream {
         }
       };
 
-      this._apiObject = Object.freeze<vscode.ChatResponseStream>({
+      const createChatResponseStream = (
+        owner: this,
+      ): vscode.ChatResponseStream => ({
         clearToPreviousToolInvocation(reason) {
-          throwIfDone(this.markdown);
+          throwIfDone(this, "markdown");
           send({ kind: "clearToPreviousToolInvocation", reason: reason });
           return this;
         },
         markdown(value) {
-          throwIfDone(this.markdown);
+          throwIfDone(this, "markdown");
           const part = new extHostTypes.ChatResponseMarkdownPart(value);
           const dto = typeConvert.ChatResponseMarkdownPart.from(part);
           _report(dto);
           return this;
         },
         markdownWithVulnerabilities(value, vulnerabilities) {
-          throwIfDone(this.markdown);
+          throwIfDone(this, "markdown");
           if (vulnerabilities) {
             checkProposedApiEnabled(
-              that._extension,
+              owner._extension,
               "chatParticipantAdditions",
             );
           }
@@ -273,8 +284,8 @@ export class ChatAgentResponseStream {
           return this;
         },
         codeblockUri(value, isEdit) {
-          throwIfDone(this.codeblockUri);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "codeblockUri");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
           const part = new extHostTypes.ChatResponseCodeblockUriPart(
             value,
             isEdit,
@@ -284,7 +295,7 @@ export class ChatAgentResponseStream {
           return this;
         },
         filetree(value, baseUri) {
-          throwIfDone(this.filetree);
+          throwIfDone(this, "filetree");
           const part = new extHostTypes.ChatResponseFileTreePart(
             value,
             baseUri,
@@ -298,12 +309,12 @@ export class ChatAgentResponseStream {
           return this.push(part);
         },
         button(value) {
-          throwIfDone(this.anchor);
+          throwIfDone(this, "anchor");
           const part = new extHostTypes.ChatResponseCommandButtonPart(value);
           const dto = typeConvert.ChatResponseCommandButtonPart.from(
             part,
-            that._commandsConverter,
-            that._sessionDisposables,
+            owner._commandsConverter,
+            owner._sessionDisposables,
           );
           _report(dto);
           return this;
@@ -314,7 +325,7 @@ export class ChatAgentResponseStream {
             progress: vscode.Progress<vscode.ChatResponseWarningPart>,
           ) => Thenable<string | void>,
         ) {
-          throwIfDone(this.progress);
+          throwIfDone(this, "progress");
           const part = new extHostTypes.ChatResponseProgressPart2(value, task);
           const dto = task
             ? typeConvert.ChatTask.from(part)
@@ -323,8 +334,8 @@ export class ChatAgentResponseStream {
           return this;
         },
         thinkingProgress(thinkingDelta: vscode.ThinkingDelta) {
-          throwIfDone(this.thinkingProgress);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "thinkingProgress");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
           const part = new extHostTypes.ChatResponseThinkingProgressPart(
             thinkingDelta.text ?? "",
             thinkingDelta.id,
@@ -339,8 +350,8 @@ export class ChatAgentResponseStream {
           stopReason?: string,
           systemMessage?: string,
         ) {
-          throwIfDone(this.hookProgress);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "hookProgress");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
           const part = new extHostTypes.ChatResponseHookPart(
             hookType,
             stopReason,
@@ -354,8 +365,8 @@ export class ChatAgentResponseStream {
           id: vscode.ChatResponseVoiceProgressStage,
           value: string,
         ) {
-          throwIfDone(this.voiceProgress);
-          checkProposedApiEnabled(that._extension, "chatParticipantPrivate");
+          throwIfDone(this, "voiceProgress");
+          checkProposedApiEnabled(owner._extension, "chatParticipantPrivate");
           const part = new extHostTypes.ChatResponseVoiceProgressPart(
             id,
             value,
@@ -364,16 +375,16 @@ export class ChatAgentResponseStream {
           return this;
         },
         warning(value) {
-          throwIfDone(this.progress);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "progress");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
           const part = new extHostTypes.ChatResponseWarningPart(value);
           const dto = typeConvert.ChatResponseWarningPart.from(part);
           _report(dto);
           return this;
         },
         info(value) {
-          throwIfDone(this.progress);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "progress");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
           const part = new extHostTypes.ChatResponseInfoPart(value);
           const dto = typeConvert.ChatResponseInfoPart.from(part);
           _report(dto);
@@ -383,11 +394,11 @@ export class ChatAgentResponseStream {
           return this.reference2(value, iconPath);
         },
         reference2(value, iconPath, options) {
-          throwIfDone(this.reference);
+          throwIfDone(this, "reference");
 
           if (typeof value === "object" && "variableName" in value) {
             checkProposedApiEnabled(
-              that._extension,
+              owner._extension,
               "chatParticipantAdditions",
             );
           }
@@ -398,7 +409,7 @@ export class ChatAgentResponseStream {
             !value.value
           ) {
             // The participant used this variable. Does that variable have any references to pull in?
-            const matchingVarData = that._request.variables.variables.find(
+            const matchingVarData = owner._request.variables.variables.find(
               (v) => v.name === value.variableName,
             );
             if (matchingVarData) {
@@ -447,8 +458,8 @@ export class ChatAgentResponseStream {
           license: string,
           snippet: string,
         ): void {
-          throwIfDone(this.codeCitation);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "codeCitation");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
 
           const part = new extHostTypes.ChatResponseCodeCitationPart(
             value,
@@ -459,8 +470,8 @@ export class ChatAgentResponseStream {
           _report(dto);
         },
         textEdit(target, edits) {
-          throwIfDone(this.textEdit);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "textEdit");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
 
           const part = new extHostTypes.ChatResponseTextEditPart(target, edits);
           part.isDone = edits === true ? true : undefined;
@@ -469,8 +480,8 @@ export class ChatAgentResponseStream {
           return this;
         },
         notebookEdit(target, edits) {
-          throwIfDone(this.notebookEdit);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "notebookEdit");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
 
           const part = new extHostTypes.ChatResponseNotebookEditPart(
             target,
@@ -481,8 +492,8 @@ export class ChatAgentResponseStream {
           return this;
         },
         workspaceEdit(edits) {
-          throwIfDone(this.workspaceEdit);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "workspaceEdit");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
 
           const part = new extHostTypes.ChatResponseWorkspaceEditPart(edits);
           const dto = typeConvert.ChatResponseWorkspaceEditPart.from(part);
@@ -490,7 +501,7 @@ export class ChatAgentResponseStream {
           return this;
         },
         async externalEdit(target, callback) {
-          throwIfDone(this.externalEdit);
+          throwIfDone(this, "externalEdit");
           const resources = Array.isArray(target) ? target : [target];
           const operationId = taskHandlePool++;
           const undoStopId = generateUuid();
@@ -509,8 +520,8 @@ export class ChatAgentResponseStream {
           }
         },
         confirmation(title, message, data, buttons) {
-          throwIfDone(this.confirmation);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "confirmation");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
 
           const part = new extHostTypes.ChatResponseConfirmationPart(
             title,
@@ -526,8 +537,8 @@ export class ChatAgentResponseStream {
           questions: vscode.ChatQuestion[],
           allowSkip = true,
         ): Promise<Record<string, unknown> | undefined> {
-          throwIfDone(this.questionCarousel);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "questionCarousel");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
 
           const resolveId = generateUuid();
           const part = new extHostTypes.ChatResponseQuestionCarouselPart(
@@ -543,24 +554,24 @@ export class ChatAgentResponseStream {
           >();
 
           // Store the deferred promise for later resolution
-          if (!that._pendingCarouselResolvers.has(that._request.requestId)) {
-            that._pendingCarouselResolvers.set(
-              that._request.requestId,
+          if (!owner._pendingCarouselResolvers.has(owner._request.requestId)) {
+            owner._pendingCarouselResolvers.set(
+              owner._request.requestId,
               new Map(),
             );
           }
-          that._pendingCarouselResolvers
-            .get(that._request.requestId)!
+          owner._pendingCarouselResolvers
+            .get(owner._request.requestId)!
             .set(resolveId, deferred);
 
           _report(dto);
 
           // Wait for the user to submit answers, but respect cancellation
-          return raceCancellation(deferred.p, that._token);
+          return raceCancellation(deferred.p, owner._token);
         },
         beginToolInvocation(toolCallId, toolName, streamData) {
-          throwIfDone(this.beginToolInvocation);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "beginToolInvocation");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
 
           const dto: IChatProgressDto = {
             kind: "beginToolInvocation",
@@ -577,8 +588,8 @@ export class ChatAgentResponseStream {
           return this;
         },
         updateToolInvocation(toolCallId, streamData) {
-          throwIfDone(this.updateToolInvocation);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "updateToolInvocation");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
 
           const dto: IChatProgressDto = {
             kind: "updateToolInvocation",
@@ -591,7 +602,7 @@ export class ChatAgentResponseStream {
           return this;
         },
         push(part) {
-          throwIfDone(this.push);
+          throwIfDone(this, "push");
 
           if (
             part instanceof extHostTypes.ChatResponseTextEditPart ||
@@ -611,7 +622,7 @@ export class ChatAgentResponseStream {
             part instanceof extHostTypes.ChatResponseProgressPart2
           ) {
             checkProposedApiEnabled(
-              that._extension,
+              owner._extension,
               "chatParticipantAdditions",
             );
           }
@@ -640,7 +651,7 @@ export class ChatAgentResponseStream {
 
             if (part.resolve) {
               checkProposedApiEnabled(
-                that._extension,
+                owner._extension,
                 "chatParticipantAdditions",
               );
 
@@ -655,8 +666,8 @@ export class ChatAgentResponseStream {
                 .then(() => {
                   const resolvedDto =
                     typeConvert.ChatResponseAnchorPart.from(part);
-                  that._proxy.$handleAnchorResolve(
-                    that._request.requestId,
+                  owner._proxy.$handleAnchorResolve(
+                    owner._request.requestId,
                     dto.resolveId!,
                     resolvedDto,
                   );
@@ -665,7 +676,7 @@ export class ChatAgentResponseStream {
                   () => cts.dispose(),
                   () => cts.dispose(),
                 );
-              that._sessionDisposables.add(
+              owner._sessionDisposables.add(
                 toDisposable(() => cts.dispose(true)),
               );
             }
@@ -678,8 +689,8 @@ export class ChatAgentResponseStream {
           } else {
             const dto = typeConvert.ChatResponsePart.from(
               part,
-              that._commandsConverter,
-              that._sessionDisposables,
+              owner._commandsConverter,
+              owner._sessionDisposables,
             );
             _report(dto);
           }
@@ -687,8 +698,8 @@ export class ChatAgentResponseStream {
           return this;
         },
         usage(usage) {
-          throwIfDone(this.usage);
-          checkProposedApiEnabled(that._extension, "chatParticipantAdditions");
+          throwIfDone(this, "usage");
+          checkProposedApiEnabled(owner._extension, "chatParticipantAdditions");
 
           const dto: IChatProgressDto = {
             kind: "usage",
@@ -702,6 +713,9 @@ export class ChatAgentResponseStream {
           return this;
         },
       });
+      this._apiObject = Object.freeze<vscode.ChatResponseStream>(
+        createChatResponseStream(this),
+      );
     }
 
     return this._apiObject;
@@ -1600,7 +1614,7 @@ export class ExtHostChatAgents2
             try {
               JSON.stringify(result.metadata);
             } catch (err) {
-              const msg = `result.metadata MUST be JSON.stringify-able. Got error: ${err.message}`;
+              const msg = `result.metadata MUST be JSON.stringify-able. Got error: ${err instanceof Error ? err.message : String(err)}`;
               this._logService.error(
                 `[${agent.extension.identifier.value}] [@${agent.id}] ${msg}`,
                 agent.extension,
@@ -1640,8 +1654,12 @@ export class ExtHostChatAgents2
         }),
         token,
       );
-    } catch (e) {
-      this._logService.error(e, agent.extension);
+    } catch (caught: unknown) {
+      let e = caught;
+      this._logService.error(
+        e instanceof Error ? e : String(e),
+        agent.extension,
+      );
 
       const isLanguageModelRateLimited =
         e instanceof extHostTypes.LanguageModelError &&
@@ -1698,111 +1716,117 @@ export class ExtHostChatAgents2
     return this._diagnostics.getDiagnostics();
   }
 
-  private async getToolsForRequest(
+  private getToolsForRequest(
     extension: IExtensionDescription,
     tools: UserSelectedTools | undefined,
     _modelId: string,
     _token: CancellationToken,
   ): Promise<Map<vscode.LanguageModelToolInformation, boolean>> {
-    if (!tools) {
-      return new Map();
-    }
-    const result = new Map<vscode.LanguageModelToolInformation, boolean>();
-    for (const tool of this._tools.getTools(extension)) {
-      if (typeof tools[tool.name] === "boolean") {
-        result.set(tool, tools[tool.name]);
+    return asPromise(() => {
+      if (!tools) {
+        return new Map<vscode.LanguageModelToolInformation, boolean>();
       }
-    }
-    return result;
+      const result = new Map<vscode.LanguageModelToolInformation, boolean>();
+      for (const tool of this._tools.getTools(extension)) {
+        if (typeof tools[tool.name] === "boolean") {
+          result.set(tool, tools[tool.name]);
+        }
+      }
+      return result;
+    });
   }
 
-  private async prepareHistoryTurns(
+  private prepareHistoryTurns(
     extension: Readonly<IRelaxedExtensionDescription>,
     agentId: string,
     context: { history: IChatAgentHistoryEntryDto[] },
   ): Promise<(vscode.ChatRequestTurn | vscode.ChatResponseTurn)[]> {
-    const res: (vscode.ChatRequestTurn | vscode.ChatResponseTurn)[] = [];
+    return asPromise(() => {
+      const res: (vscode.ChatRequestTurn | vscode.ChatResponseTurn)[] = [];
 
-    for (const h of context.history) {
-      const ehResult = typeConvert.ChatAgentResult.to(h.result);
-      const result: vscode.ChatResult =
-        agentId === h.request.agentId ||
-        (isBuiltinParticipant(h.request.agentId) &&
-          isBuiltinParticipant(agentId))
-          ? ehResult
-          : { ...ehResult, metadata: undefined };
+      for (const h of context.history) {
+        const ehResult = typeConvert.ChatAgentResult.to(h.result);
+        const result: vscode.ChatResult =
+          agentId === h.request.agentId ||
+          (isBuiltinParticipant(h.request.agentId) &&
+            isBuiltinParticipant(agentId))
+            ? ehResult
+            : { ...ehResult, metadata: undefined };
 
-      // REQUEST turn
-      const varsWithoutTools: vscode.ChatPromptReference[] = [];
-      const toolReferences: vscode.ChatLanguageModelToolReference[] = [];
-      for (const v of h.request.variables.variables) {
-        if (v.kind === "tool") {
-          toolReferences.push(typeConvert.ChatLanguageModelToolReference.to(v));
-        } else if (v.kind === "toolset") {
-          toolReferences.push(
-            ...v.value.map(typeConvert.ChatLanguageModelToolReference.to),
-          );
-        } else {
-          varsWithoutTools.push(
-            ...typeConvert.ChatPromptReference.toReferences(
-              v,
-              this.getDiagnosticsWhenEnabled(extension),
-              this._logService,
-            ),
-          );
+        // REQUEST turn
+        const varsWithoutTools: vscode.ChatPromptReference[] = [];
+        const toolReferences: vscode.ChatLanguageModelToolReference[] = [];
+        for (const v of h.request.variables.variables) {
+          if (v.kind === "tool") {
+            toolReferences.push(
+              typeConvert.ChatLanguageModelToolReference.to(v),
+            );
+          } else if (v.kind === "toolset") {
+            toolReferences.push(
+              ...v.value.map(typeConvert.ChatLanguageModelToolReference.to),
+            );
+          } else {
+            varsWithoutTools.push(
+              ...typeConvert.ChatPromptReference.toReferences(
+                v,
+                this.getDiagnosticsWhenEnabled(extension),
+                this._logService,
+              ),
+            );
+          }
         }
+
+        const editedFileEvents = isProposedApiEnabled(
+          extension,
+          "chatParticipantPrivate",
+        )
+          ? h.request.editedFileEvents
+          : undefined;
+        const modeInstructions2 =
+          isProposedApiEnabled(extension, "chatParticipantPrivate") &&
+          h.request.modeInstructions
+            ? typeConvert.ChatRequestModeInstructions.to(
+                h.request.modeInstructions,
+              )
+            : undefined;
+        const isSystemInitiated = isProposedApiEnabled(
+          extension,
+          "chatParticipantPrivate",
+        )
+          ? h.request.isSystemInitiated
+          : undefined;
+        const turn = new extHostTypes.ChatRequestTurn(
+          h.request.message,
+          h.request.command,
+          varsWithoutTools,
+          h.request.agentId,
+          toolReferences,
+          editedFileEvents,
+          h.request.requestId,
+          undefined,
+          modeInstructions2,
+          isSystemInitiated,
+        );
+        res.push(turn);
+
+        // RESPONSE turn
+        const parts = coalesce(
+          h.response.map((r) =>
+            typeConvert.ChatResponsePart.toContent(r, this._commands.converter),
+          ),
+        );
+        res.push(
+          new extHostTypes.ChatResponseTurn(
+            parts,
+            result,
+            h.request.agentId,
+            h.request.command,
+          ),
+        );
       }
 
-      const editedFileEvents = isProposedApiEnabled(
-        extension,
-        "chatParticipantPrivate",
-      )
-        ? h.request.editedFileEvents
-        : undefined;
-      const modeInstructions2 =
-        isProposedApiEnabled(extension, "chatParticipantPrivate") &&
-        h.request.modeInstructions
-          ? typeConvert.ChatRequestModeInstructions.to(
-              h.request.modeInstructions,
-            )
-          : undefined;
-      const isSystemInitiated = isProposedApiEnabled(
-        extension,
-        "chatParticipantPrivate",
-      )
-        ? h.request.isSystemInitiated
-        : undefined;
-      const turn = new extHostTypes.ChatRequestTurn(
-        h.request.message,
-        h.request.command,
-        varsWithoutTools,
-        h.request.agentId,
-        toolReferences,
-        editedFileEvents,
-        h.request.requestId,
-        undefined,
-        modeInstructions2,
-        isSystemInitiated,
-      );
-      res.push(turn);
-
-      // RESPONSE turn
-      const parts = coalesce(
-        h.response.map((r) =>
-          typeConvert.ChatResponsePart.toContent(r, this._commands.converter),
-        ),
-      );
-      res.push(
-        new extHostTypes.ChatResponseTurn(
-          parts,
-          result,
-          h.request.agentId,
-          h.request.command,
-        ),
-      );
-    }
-
-    return res;
+      return res;
+    });
   }
 
   $releaseSession(sessionResourceDto: UriComponents): void {
@@ -2206,115 +2230,120 @@ class ExtHostChatAgent {
       });
     };
 
-    const that = this;
-    return {
+    const createChatParticipant = (owner: this): vscode.ChatParticipant => ({
       get id() {
-        return that.id;
+        return owner.id;
       },
       get iconPath() {
-        return that._iconPath;
+        return owner._iconPath;
       },
-      set iconPath(v) {
-        that._iconPath = v;
+      set iconPath(v: vscode.ChatParticipant["iconPath"]) {
+        owner._iconPath = v;
         updateMetadataSoon();
       },
       get requestHandler() {
-        return that._requestHandler;
+        return owner._requestHandler;
       },
-      set requestHandler(v) {
+      set requestHandler(v: vscode.ChatParticipant["requestHandler"]) {
         assertType(typeof v === "function", "Invalid request handler");
-        that._requestHandler = v;
+        owner._requestHandler = v;
       },
       get followupProvider() {
-        return that._followupProvider;
+        return owner._followupProvider;
       },
-      set followupProvider(v) {
-        that._followupProvider = v;
+      set followupProvider(v: vscode.ChatParticipant["followupProvider"]) {
+        owner._followupProvider = v;
         updateMetadataSoon();
       },
       get helpTextPrefix() {
-        checkProposedApiEnabled(that.extension, "defaultChatParticipant");
-        return that._helpTextPrefix;
+        checkProposedApiEnabled(owner.extension, "defaultChatParticipant");
+        return owner._helpTextPrefix;
       },
-      set helpTextPrefix(v) {
-        checkProposedApiEnabled(that.extension, "defaultChatParticipant");
-        that._helpTextPrefix = v;
+      set helpTextPrefix(v: vscode.ChatParticipant["helpTextPrefix"]) {
+        checkProposedApiEnabled(owner.extension, "defaultChatParticipant");
+        owner._helpTextPrefix = v;
         updateMetadataSoon();
       },
       get helpTextPostfix() {
-        checkProposedApiEnabled(that.extension, "defaultChatParticipant");
-        return that._helpTextPostfix;
+        checkProposedApiEnabled(owner.extension, "defaultChatParticipant");
+        return owner._helpTextPostfix;
       },
-      set helpTextPostfix(v) {
-        checkProposedApiEnabled(that.extension, "defaultChatParticipant");
-        that._helpTextPostfix = v;
+      set helpTextPostfix(v: vscode.ChatParticipant["helpTextPostfix"]) {
+        checkProposedApiEnabled(owner.extension, "defaultChatParticipant");
+        owner._helpTextPostfix = v;
         updateMetadataSoon();
       },
       get supportIssueReporting() {
-        checkProposedApiEnabled(that.extension, "chatParticipantPrivate");
-        return that._supportIssueReporting;
+        checkProposedApiEnabled(owner.extension, "chatParticipantPrivate");
+        return owner._supportIssueReporting;
       },
-      set supportIssueReporting(v) {
-        checkProposedApiEnabled(that.extension, "chatParticipantPrivate");
-        that._supportIssueReporting = v;
+      set supportIssueReporting(
+        v: vscode.ChatParticipant["supportIssueReporting"],
+      ) {
+        checkProposedApiEnabled(owner.extension, "chatParticipantPrivate");
+        owner._supportIssueReporting = v;
         updateMetadataSoon();
       },
       get onDidReceiveFeedback() {
-        return that._onDidReceiveFeedback.event;
+        return owner._onDidReceiveFeedback.event;
       },
-      set participantVariableProvider(v) {
-        checkProposedApiEnabled(that.extension, "chatParticipantAdditions");
-        that._agentVariableProvider = v;
+      set participantVariableProvider(
+        v: vscode.ChatParticipant["participantVariableProvider"],
+      ) {
+        checkProposedApiEnabled(owner.extension, "chatParticipantAdditions");
+        owner._agentVariableProvider = v;
         if (v) {
           if (!v.triggerCharacters.length) {
             throw new Error("triggerCharacters are required");
           }
 
-          that._proxy.$registerAgentCompletionsProvider(
-            that._handle,
-            that.id,
+          owner._proxy.$registerAgentCompletionsProvider(
+            owner._handle,
+            owner.id,
             v.triggerCharacters,
           );
         } else {
-          that._proxy.$unregisterAgentCompletionsProvider(
-            that._handle,
-            that.id,
+          owner._proxy.$unregisterAgentCompletionsProvider(
+            owner._handle,
+            owner.id,
           );
         }
       },
       get participantVariableProvider() {
-        checkProposedApiEnabled(that.extension, "chatParticipantAdditions");
-        return that._agentVariableProvider;
+        checkProposedApiEnabled(owner.extension, "chatParticipantAdditions");
+        return owner._agentVariableProvider;
       },
-      set additionalWelcomeMessage(v) {
-        checkProposedApiEnabled(that.extension, "defaultChatParticipant");
-        that._additionalWelcomeMessage = v;
+      set additionalWelcomeMessage(
+        v: vscode.ChatParticipant["additionalWelcomeMessage"],
+      ) {
+        checkProposedApiEnabled(owner.extension, "defaultChatParticipant");
+        owner._additionalWelcomeMessage = v;
         updateMetadataSoon();
       },
       get additionalWelcomeMessage() {
-        checkProposedApiEnabled(that.extension, "defaultChatParticipant");
-        return that._additionalWelcomeMessage;
+        checkProposedApiEnabled(owner.extension, "defaultChatParticipant");
+        return owner._additionalWelcomeMessage;
       },
-      set titleProvider(v) {
-        checkProposedApiEnabled(that.extension, "defaultChatParticipant");
-        that._titleProvider = v;
+      set titleProvider(v: vscode.ChatParticipant["titleProvider"]) {
+        checkProposedApiEnabled(owner.extension, "defaultChatParticipant");
+        owner._titleProvider = v;
         updateMetadataSoon();
       },
       get titleProvider() {
-        checkProposedApiEnabled(that.extension, "defaultChatParticipant");
-        return that._titleProvider;
+        checkProposedApiEnabled(owner.extension, "defaultChatParticipant");
+        return owner._titleProvider;
       },
-      set summarizer(v) {
-        checkProposedApiEnabled(that.extension, "defaultChatParticipant");
-        that._summarizer = v;
+      set summarizer(v: vscode.ChatParticipant["summarizer"]) {
+        checkProposedApiEnabled(owner.extension, "defaultChatParticipant");
+        owner._summarizer = v;
       },
       get summarizer() {
-        checkProposedApiEnabled(that.extension, "defaultChatParticipant");
-        return that._summarizer;
+        checkProposedApiEnabled(owner.extension, "defaultChatParticipant");
+        return owner._summarizer;
       },
       get onDidChangePauseState() {
-        checkProposedApiEnabled(that.extension, "chatParticipantAdditions");
-        return that._pauseStateEmitter.event;
+        checkProposedApiEnabled(owner.extension, "chatParticipantAdditions");
+        return owner._pauseStateEmitter.event;
       },
       onDidPerformAction: !isProposedApiEnabled(
         this.extension,
@@ -2327,21 +2356,22 @@ class ExtHostChatAgent {
           return;
         }
         disposed = true;
-        that._onDispose();
-        if (that._agentVariableProvider) {
-          that._agentVariableProvider = undefined;
-          that._proxy.$unregisterAgentCompletionsProvider(
-            that._handle,
-            that.id,
+        owner._onDispose();
+        if (owner._agentVariableProvider) {
+          owner._agentVariableProvider = undefined;
+          owner._proxy.$unregisterAgentCompletionsProvider(
+            owner._handle,
+            owner.id,
           );
         }
-        that._followupProvider = undefined;
-        that._onDidReceiveFeedback.dispose();
-        that._onDidPerformAction.dispose();
-        that._pauseStateEmitter.dispose();
-        that._proxy.$unregisterAgent(that._handle);
+        owner._followupProvider = undefined;
+        owner._onDidReceiveFeedback.dispose();
+        owner._onDidPerformAction.dispose();
+        owner._pauseStateEmitter.dispose();
+        owner._proxy.$unregisterAgent(owner._handle);
       },
-    } satisfies vscode.ChatParticipant;
+    });
+    return createChatParticipant(this) satisfies vscode.ChatParticipant;
   }
 
   invoke(

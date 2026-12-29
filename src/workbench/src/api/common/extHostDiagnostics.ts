@@ -105,7 +105,9 @@ export class DiagnosticCollection implements vscode.DiagnosticCollection {
       let lastUri: vscode.Uri | undefined;
 
       // ensure stable-sort
-      first = [...first].sort(DiagnosticCollection._compareIndexedTuplesByUri);
+      first = [
+        ...(first as readonly [vscode.Uri, readonly vscode.Diagnostic[]][]),
+      ].sort(DiagnosticCollection._compareIndexedTuplesByUri);
 
       for (const tuple of first) {
         const [uri, diagnostics] = tuple;
@@ -262,6 +264,7 @@ export class DiagnosticCollection implements vscode.DiagnosticCollection {
   }
 
   private static _compareIndexedTuplesByUri(
+    this: void,
     a: [vscode.Uri, readonly vscode.Diagnostic[]],
     b: [vscode.Uri, readonly vscode.Diagnostic[]],
   ): number {
@@ -287,7 +290,10 @@ export class ExtHostDiagnostics implements ExtHostDiagnosticsShape {
     readonly vscode.Uri[]
   >({ merge: (all) => all.flat(), delay: 50 });
 
-  static _mapper(last: readonly vscode.Uri[]): { uris: readonly vscode.Uri[] } {
+  static _mapper(
+    this: void,
+    last: readonly vscode.Uri[],
+  ): { uris: readonly vscode.Uri[] } {
     const map = new ResourceMap<vscode.Uri>();
     for (const uri of last) {
       map.set(uri, uri);

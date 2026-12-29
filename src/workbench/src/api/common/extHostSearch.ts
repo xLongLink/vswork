@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IDisposable, toDisposable } from "@vswork/core/common/lifecycle.js";
 import type * as vscode from "vscode";
 import {
@@ -310,14 +311,16 @@ export class ExtHostSearch implements IExtHostSearch {
 
   $enableExtensionHostSearch(): void {}
 
-  async $getAIName(handle: number): Promise<string | undefined> {
-    const provider = this._aiTextSearchProvider.get(handle);
-    if (!provider || !provider.provideAITextSearchResults) {
-      return undefined;
-    }
+  $getAIName(handle: number): Promise<string | undefined> {
+    return asPromise(() => {
+      const provider = this._aiTextSearchProvider.get(handle);
+      if (!provider || !provider.provideAITextSearchResults) {
+        return undefined;
+      }
 
-    // if the provider is defined, but has no name, use default name
-    return provider.name ?? "AI";
+      // if the provider is defined, but has no name, use default name
+      return provider.name ?? "AI";
+    });
   }
 
   protected createTextSearchManager(
@@ -355,9 +358,12 @@ export function reviveQuery<U extends IRawQuery>(
   ? ITextQuery
   : U extends IRawAITextQuery
     ? IAITextQuery
-    : IFileQuery {
+    : IFileQuery;
+export function reviveQuery(
+  rawQuery: IRawQuery,
+): ITextQuery | IAITextQuery | IFileQuery {
   return {
-    ...(<any>rawQuery), // TODO@rob ???
+    ...rawQuery,
     ...{
       folderQueries:
         rawQuery.folderQueries && rawQuery.folderQueries.map(reviveFolderQuery),

@@ -76,7 +76,7 @@ export interface ExtHostQuickOpen extends IDisposable {
   ): Promise<QuickPickItem | undefined>;
   showQuickPick(
     extension: IExtensionDescription,
-    itemsOrItemsPromise: Item[] | Promise<Item[]>,
+    itemsOrItemsPromise: readonly Item[] | Thenable<readonly Item[]>,
     options?: QuickPickOptions,
     token?: CancellationToken,
   ): Promise<Item | Item[] | undefined>;
@@ -157,7 +157,7 @@ export function createExtHostQuickOpen(
     ): Promise<QuickPickItem | undefined>;
     showQuickPick(
       extension: IExtensionDescription,
-      itemsOrItemsPromise: Item[] | Promise<Item[]>,
+      itemsOrItemsPromise: readonly Item[] | Thenable<readonly Item[]>,
       options?: QuickPickOptions,
       token: CancellationToken = CancellationToken.None,
     ): Promise<Item | Item[] | undefined> {
@@ -245,9 +245,14 @@ export function createExtHostQuickOpen(
             return undefined;
           }
 
-          proxy.$setError(instance, err)?.catch(onUnexpectedError);
+          proxy
+            .$setError(
+              instance,
+              err instanceof Error ? err : new Error(String(err)),
+            )
+            ?.catch(onUnexpectedError);
 
-          return Promise.reject(err);
+          throw err;
         });
     }
 
@@ -262,7 +267,7 @@ export function createExtHostQuickOpen(
       token: CancellationToken = CancellationToken.None,
     ): Promise<string | undefined> {
       // global validate fn used in callback below
-      this._validateInput = options?.validateInput;
+      this._validateInput = options?.validateInput?.bind(options);
 
       return proxy
         .$input(options, typeof this._validateInput === "function", token)
@@ -271,7 +276,7 @@ export function createExtHostQuickOpen(
             return undefined;
           }
 
-          return Promise.reject(err);
+          throw err;
         });
     }
 
@@ -316,7 +321,7 @@ export function createExtHostQuickOpen(
 
     async showWorkspaceFolderPick(
       options?: WorkspaceFolderPickOptions,
-      token = CancellationToken.None,
+      _token = CancellationToken.None,
     ): Promise<WorkspaceFolder | undefined> {
       const selectedFolder =
         await this._commands.executeCommand<WorkspaceFolder>(

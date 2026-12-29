@@ -180,6 +180,7 @@ suite("ExtensionsActivator", () => {
         activationEvent: "none",
       });
     } catch (err) {
+      if (!(err instanceof Error)) throw err;
       error = err;
     }
 

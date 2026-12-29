@@ -104,7 +104,9 @@ export class ExtHostDocumentsAndEditors implements ExtHostDocumentsAndEditorsSha
             resource.scheme !== Schemas.vscodeNotebookCell &&
             resource.scheme !== Schemas.vscodeInteractiveInput
           ) {
-            throw new Error(`document '${resource} already exists!'`);
+            throw new Error(
+              `document '${resource.toString()} already exists!'`,
+            );
           }
         }
         if (!ref) {
@@ -145,7 +147,7 @@ export class ExtHostDocumentsAndEditors implements ExtHostDocumentsAndEditorsSha
         const resource = URI.revive(data.documentUri);
         assert.ok(
           this._documents.has(resource),
-          `document '${resource}' does not exist`,
+          `document '${resource.toString()}' does not exist`,
         );
         assert.ok(
           !this._editors.has(data.id),
@@ -232,6 +234,6 @@ export class ExtHostDocumentsAndEditors implements ExtHostDocumentsAndEditorsSha
   }
 }
 
-export interface IExtHostDocumentsAndEditors extends ExtHostDocumentsAndEditors {}
+export type IExtHostDocumentsAndEditors = ExtHostDocumentsAndEditors;
 export const IExtHostDocumentsAndEditors =
   createDecorator<IExtHostDocumentsAndEditors>("IExtHostDocumentsAndEditors");

@@ -113,7 +113,9 @@ export class ExtHostDocuments implements ExtHostDocumentsShape {
   public getDocument(resource: vscode.Uri): vscode.TextDocument {
     const data = this.getDocumentData(resource);
     if (!data?.document) {
-      throw new Error(`Unable to retrieve document from URI '${resource}'`);
+      throw new Error(
+        `Unable to retrieve document from URI '${resource.toString()}'`,
+      );
     }
     return data.document;
   }
@@ -142,7 +144,7 @@ export class ExtHostDocuments implements ExtHostDocumentsShape {
         },
         (err) => {
           this._documentLoader.delete(uri.toString());
-          return Promise.reject(err);
+          throw err;
         },
       );
       this._documentLoader.set(uri.toString(), promise);

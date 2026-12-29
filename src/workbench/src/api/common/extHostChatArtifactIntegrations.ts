@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import type * as vscode from "vscode";
 import {
   CancellationToken,
@@ -377,7 +378,7 @@ export class ExtHostChatArtifactIntegrations
     this.integrations.get(handle)?.store.dispose();
   }
 
-  async $acquireDetails(
+  $acquireDetails(
     resourceHandle: number,
     detailsHandle: number,
     detailsId: string,
@@ -385,41 +386,43 @@ export class ExtHostChatArtifactIntegrations
     readonly details: ArtifactDetails;
     readonly canLoadMore: boolean;
   }> {
-    const entry = this.integrations.get(resourceHandle);
-    if (!entry || this.details.has(detailsHandle) || !detailsId.trim()) {
-      throw new CancellationError();
-    }
-    const model = entry.integration.acquireDetails(detailsId);
-    this.details.set(detailsHandle, model);
-    this.detailsOwners.set(detailsHandle, resourceHandle);
-    try {
-      const convert = () =>
-        convertDetails(
-          model,
-          entry.actions,
-          entry.options,
-          entry.integration.state.availability,
+    return asPromise(() => {
+      const entry = this.integrations.get(resourceHandle);
+      if (!entry || this.details.has(detailsHandle) || !detailsId.trim()) {
+        throw new CancellationError();
+      }
+      const model = entry.integration.acquireDetails(detailsId);
+      this.details.set(detailsHandle, model);
+      this.detailsOwners.set(detailsHandle, resourceHandle);
+      try {
+        const convert = () =>
+          convertDetails(
+            model,
+            entry.actions,
+            entry.options,
+            entry.integration.state.availability,
+          );
+        this.detailsListeners.set(
+          detailsHandle,
+          model.onDidChange(() => {
+            try {
+              this.proxy.$onDidChangeDetails(detailsHandle, convert());
+            } catch (error) {
+              this.logService.error(
+                "[ArtifactIntegrations] Invalid extension details",
+                error,
+              );
+            }
+          }),
         );
-      this.detailsListeners.set(
-        detailsHandle,
-        model.onDidChange(() => {
-          try {
-            this.proxy.$onDidChangeDetails(detailsHandle, convert());
-          } catch (error) {
-            this.logService.error(
-              "[ArtifactIntegrations] Invalid extension details",
-              error,
-            );
-          }
-        }),
-      );
-      return { details: convert(), canLoadMore: !!model.loadMore };
-    } catch (error) {
-      this.details.deleteAndDispose(detailsHandle);
-      this.detailsListeners.deleteAndDispose(detailsHandle);
-      this.detailsOwners.delete(detailsHandle);
-      throw error;
-    }
+        return { details: convert(), canLoadMore: !!model.loadMore };
+      } catch (error) {
+        this.details.deleteAndDispose(detailsHandle);
+        this.detailsListeners.deleteAndDispose(detailsHandle);
+        this.detailsOwners.delete(detailsHandle);
+        throw error;
+      }
+    });
   }
 
   async $loadMoreDetails(

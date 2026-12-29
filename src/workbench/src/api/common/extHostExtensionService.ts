@@ -373,7 +373,10 @@ export abstract class AbstractExtHostExtensionService
       ),
     );
     this._extensionPathIndex = null;
-    this._resolvers = Object.create(null);
+    this._resolvers = Object.create(null) as Record<
+      string,
+      vscode.RemoteAuthorityResolver
+    >;
     this._started = false;
     this._remoteConnectionData = this._initData.remote.connectionData;
   }
@@ -529,7 +532,10 @@ export abstract class AbstractExtHostExtensionService
       const extension = this._activator.getActivatedExtension(extensionId);
       if (extension.activationFailed) {
         // activation failed => bubble up the error as the promise result
-        return Promise.reject(extension.activationFailedError);
+        throw (
+          extension.activationFailedError ??
+          new Error("Extension activation failed")
+        );
       }
       return undefined;
     });
@@ -630,7 +636,7 @@ export abstract class AbstractExtHostExtensionService
         result = Promise.resolve(extension.module.deactivate()).then(
           undefined,
           (err) => {
-            this._logService.error(err);
+            this._logService.error(err instanceof Error ? err : String(err));
             return Promise.resolve(undefined);
           },
         );
@@ -639,7 +645,7 @@ export abstract class AbstractExtHostExtensionService
       this._logService.error(
         `An error occurred when deactivating the extension '${extensionId.value}':`,
       );
-      this._logService.error(err);
+      this._logService.error(err instanceof Error ? err : String(err));
     }
 
     // clean up subscriptions
@@ -649,7 +655,7 @@ export abstract class AbstractExtHostExtensionService
       this._logService.error(
         `An error occurred when disposing the subscriptions for extension '${extensionId.value}':`,
       );
-      this._logService.error(err);
+      this._logService.error(err instanceof Error ? err : String(err));
     }
 
     return result;
@@ -849,8 +855,7 @@ export abstract class AbstractExtHostExtensionService
       workspaceState.whenReady,
       this._storagePath.whenReady,
     ]).then(() => {
-      const that = this;
-      let extension: vscode.Extension<any> | undefined;
+      let extension: vscode.Extension<unknown> | undefined;
 
       let messagePassingProtocol: vscode.MessagePassingProtocol | undefined;
       const messagePort = isProposedApiEnabled(extensionDescription, "ipc")
@@ -859,7 +864,9 @@ export abstract class AbstractExtHostExtensionService
           )
         : undefined;
 
-      return Object.freeze<vscode.ExtensionContext>({
+      const createExtensionContext = (
+        owner: this,
+      ): vscode.ExtensionContext => ({
         globalState,
         workspaceState,
         secrets,
@@ -880,28 +887,29 @@ export abstract class AbstractExtHostExtensionService
           );
         },
         get storagePath() {
-          return that._storagePath.workspaceValue(extensionDescription)?.fsPath;
+          return owner._storagePath.workspaceValue(extensionDescription)
+            ?.fsPath;
         },
         get globalStoragePath() {
-          return that._storagePath.globalValue(extensionDescription).fsPath;
+          return owner._storagePath.globalValue(extensionDescription).fsPath;
         },
         get logPath() {
           return path.join(
-            that._initData.logsLocation.fsPath,
+            owner._initData.logsLocation.fsPath,
             extensionDescription.identifier.value,
           );
         },
         get logUri() {
           return URI.joinPath(
-            that._initData.logsLocation,
+            owner._initData.logsLocation,
             extensionDescription.identifier.value,
           );
         },
         get storageUri() {
-          return that._storagePath.workspaceValue(extensionDescription);
+          return owner._storagePath.workspaceValue(extensionDescription);
         },
         get globalStorageUri() {
-          return that._storagePath.globalValue(extensionDescription);
+          return owner._storagePath.globalValue(extensionDescription);
         },
         get extensionMode() {
           return extensionMode;
@@ -909,7 +917,7 @@ export abstract class AbstractExtHostExtensionService
         get extension() {
           if (extension === undefined) {
             extension = new Extension(
-              that,
+              owner,
               extensionDescription.identifier,
               extensionDescription,
               extensionKind,
@@ -920,10 +928,10 @@ export abstract class AbstractExtHostExtensionService
         },
         get extensionRuntime() {
           checkProposedApiEnabled(extensionDescription, "extensionRuntime");
-          return that.extensionRuntime;
+          return owner.extensionRuntime;
         },
         get environmentVariableCollection() {
-          return that._extHostTerminalService.getEnvironmentVariableCollection(
+          return owner._extHostTerminalService.getEnvironmentVariableCollection(
             extensionDescription,
           );
         },
@@ -940,19 +948,27 @@ export abstract class AbstractExtHostExtensionService
             }
 
             const onDidReceiveMessage = Event.buffer(
-              Event.fromDOMEventEmitter(messagePort, "message", (e) => e.data),
+              Event.fromDOMEventEmitter(
+                messagePort,
+                "message",
+                (e: MessageEvent<unknown>) => e.data,
+              ),
               "onDidReceiveMessage",
             );
             messagePort.start();
             messagePassingProtocol = {
               onDidReceiveMessage,
-              postMessage: messagePort.postMessage.bind(messagePort) as any,
+              postMessage: (message, transfer) =>
+                messagePort.postMessage(message, transfer ?? []),
             };
           }
 
           return messagePassingProtocol;
         },
       });
+      return Object.freeze<vscode.ExtensionContext>(
+        createExtensionContext(this),
+      );
     });
   }
 
@@ -1014,7 +1030,9 @@ export abstract class AbstractExtHostExtensionService
           return value;
         });
       } catch (err) {
-        return Promise.reject(err);
+        return Promise.reject(
+          err instanceof Error ? err : new Error(String(err)),
+        );
       }
     } else {
       // No activate found => the module is the extension's exports
@@ -1033,7 +1051,7 @@ export abstract class AbstractExtHostExtensionService
       extensionId: desc.identifier,
       activationEvent: activationEvent,
     }).then(undefined, (err) => {
-      this._logService.error(err);
+      this._logService.error(err instanceof Error ? err : String(err));
     });
   }
 
@@ -1099,7 +1117,7 @@ export abstract class AbstractExtHostExtensionService
     const starActivation = this._activateByEvent("*", true).then(
       undefined,
       (err) => {
-        this._logService.error(err);
+        this._logService.error(err instanceof Error ? err : String(err));
       },
     );
 
@@ -1172,7 +1190,9 @@ export abstract class AbstractExtHostExtensionService
       startup: true,
       extensionId: desc.identifier,
       activationEvent: result.activationEvent,
-    }).then(undefined, (err) => this._logService.error(err));
+    }).then(undefined, (err) =>
+      this._logService.error(err instanceof Error ? err : String(err)),
+    );
   }
 
   private async _handleRemoteResolverEagerExtensions(): Promise<void> {
@@ -1285,7 +1305,7 @@ export abstract class AbstractExtHostExtensionService
             if (isCI) {
               this._logService.error(`Test runner finished with error`, err);
             }
-            reject(err instanceof Error && err.stack ? err.stack : String(err));
+            reject(err instanceof Error ? err : new Error(String(err)));
           });
       }
     });
@@ -1372,7 +1392,7 @@ export abstract class AbstractExtHostExtensionService
     const logInfo = (msg: string) => this._logService.info(`${prefix()}${msg}`);
     const logWarning = (msg: string) =>
       this._logService.warn(`${prefix()}${msg}`);
-    const logError = (msg: string, err: any = undefined) =>
+    const logError = (msg: string, err: unknown = undefined) =>
       this._logService.error(`${prefix()}${msg}`, err);
     const normalizeError = (err: unknown) => {
       if (err instanceof RemoteAuthorityResolverError) {
@@ -1415,7 +1435,9 @@ export abstract class AbstractExtHostExtensionService
           ) {
             throw e;
           }
-          logWarning(`resolving nested authorities failed: ${e.message}`);
+          logWarning(
+            `resolving nested authorities failed: ${e instanceof Error ? e.message : String(e)}`,
+          );
           return [await getResolver(remoteAuthorityChain)];
         },
       );
@@ -1586,11 +1608,10 @@ export abstract class AbstractExtHostExtensionService
   public async $startExtensionHost(
     extensionsDelta: IExtensionDescriptionDelta,
   ): Promise<void> {
-    extensionsDelta.toAdd.forEach(
-      (extension) =>
-        ((<any>extension).extensionLocation = URI.revive(
-          extension.extensionLocation,
-        )),
+    extensionsDelta.toAdd.forEach((extension) =>
+      Object.assign(extension, {
+        extensionLocation: URI.revive(extension.extensionLocation),
+      }),
     );
 
     const { globalRegistry, myExtensions } = applyExtensionsDelta(
@@ -1648,11 +1669,10 @@ export abstract class AbstractExtHostExtensionService
   public async $deltaExtensions(
     extensionsDelta: IExtensionDescriptionDelta,
   ): Promise<void> {
-    extensionsDelta.toAdd.forEach(
-      (extension) =>
-        ((<any>extension).extensionLocation = URI.revive(
-          extension.extensionLocation,
-        )),
+    extensionsDelta.toAdd.forEach((extension) =>
+      Object.assign(extension, {
+        extensionLocation: URI.revive(extension.extensionLocation),
+      }),
     );
 
     // First build up and update the trie and only afterwards apply the delta
@@ -1680,28 +1700,32 @@ export abstract class AbstractExtHostExtensionService
     return Promise.resolve(undefined);
   }
 
-  public async $test_latency(n: number): Promise<number> {
-    return n;
+  public $test_latency(n: number): Promise<number> {
+    return asPromise(() => n);
   }
 
-  public async $test_up(b: VSBuffer): Promise<number> {
-    return b.byteLength;
+  public $test_up(b: VSBuffer): Promise<number> {
+    return asPromise(() => b.byteLength);
   }
 
-  public async $test_down(size: number): Promise<VSBuffer> {
-    const buff = VSBuffer.alloc(size);
-    const value = Math.random() % 256;
-    for (let i = 0; i < size; i++) {
-      buff.writeUInt8(value, i);
-    }
-    return buff;
+  public $test_down(size: number): Promise<VSBuffer> {
+    return asPromise(() => {
+      const buff = VSBuffer.alloc(size);
+      const value = Math.random() % 256;
+      for (let i = 0; i < size; i++) {
+        buff.writeUInt8(value, i);
+      }
+      return buff;
+    });
   }
 
-  public async $updateRemoteConnectionData(
+  public $updateRemoteConnectionData(
     connectionData: IRemoteConnectionData,
   ): Promise<void> {
-    this._remoteConnectionData = connectionData;
-    this._onDidChangeRemoteConnectionData.fire();
+    return asPromise(() => {
+      this._remoteConnectionData = connectionData;
+      this._onDidChangeRemoteConnectionData.fire();
+    });
   }
 
   protected _isESM(
@@ -1921,7 +1945,9 @@ export class ExtensionPaths {
     return this._searchTree.findSubstr(key);
   }
 
-  forEach(callback: (value: IExtensionDescription, index: URI) => any): void {
+  forEach(
+    callback: (value: IExtensionDescription, index: URI) => unknown,
+  ): void {
     return this._searchTree.forEach(callback);
   }
 }

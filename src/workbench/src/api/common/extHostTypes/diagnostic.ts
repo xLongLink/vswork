@@ -44,6 +44,7 @@ export class DiagnosticRelatedInformation {
   }
 
   static isEqual(
+    this: void,
     a: DiagnosticRelatedInformation,
     b: DiagnosticRelatedInformation,
   ): boolean {
@@ -104,6 +105,7 @@ export class Diagnostic {
   }
 
   static isEqual(
+    this: void,
     a: Diagnostic | undefined,
     b: Diagnostic | undefined,
   ): boolean {

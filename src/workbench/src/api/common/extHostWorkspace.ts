@@ -660,7 +660,7 @@ export class ExtHostWorkspace
                 "updateerror",
                 "Extension '{0}' failed to update workspace folders: {1}",
                 extName,
-                error.toString(),
+                String(error),
               ),
               options,
               [],
@@ -1934,7 +1934,7 @@ function parseSearchExcludeInclude(
 
 interface IExtensionListener<E> {
   extension: IExtensionDescription;
-  (e: E): any;
+  (e: E): unknown;
 }
 
 function globsToISearchPatternBuilder(

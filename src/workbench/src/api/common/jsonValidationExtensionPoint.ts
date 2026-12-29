@@ -170,7 +170,7 @@ export class JSONValidationExtensionPoint {
                 nls.localize(
                   "invalid.url.fileschema",
                   "'configuration.jsonValidation.url' is an invalid relative URL: {0}",
-                  e.message,
+                  e instanceof Error ? e.message : String(e),
                 ),
               );
             }
@@ -236,7 +236,7 @@ export class JSONValidationExtensionPoint {
                 nls.localize(
                   "invalid.jsonValidationRegistry.fileschema",
                   "'configuration.jsonValidationRegistry.url' is an invalid relative URI: {0}",
-                  e.message,
+                  e instanceof Error ? e.message : String(e),
                 ),
               );
             }

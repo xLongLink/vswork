@@ -863,11 +863,12 @@ class SettingsTableRenderer
   }
 
   render(manifest: IExtensionManifest): IRenderedData<ITableData> {
-    const configuration: IConfigurationNode[] = manifest.contributes
-      ?.configuration
-      ? Array.isArray(manifest.contributes.configuration)
-        ? manifest.contributes.configuration
-        : [manifest.contributes.configuration]
+    const contributed = manifest.contributes?.configuration as
+      IConfigurationNode | IConfigurationNode[] | undefined;
+    const configuration = contributed
+      ? Array.isArray(contributed)
+        ? contributed
+        : [contributed]
       : [];
 
     const properties = getAllConfigurationProperties(configuration);
@@ -932,7 +933,8 @@ class ConfigurationDefaultsTableRenderer
 
   render(manifest: IExtensionManifest): IRenderedData<ITableData> {
     const configurationDefaults =
-      manifest.contributes?.configurationDefaults ?? {};
+      (manifest.contributes?.configurationDefaults as
+        Record<string, unknown> | undefined) ?? {};
 
     const headers = [
       nls.localize("language", "Languages"),
@@ -945,7 +947,11 @@ class ConfigurationDefaultsTableRenderer
       a.localeCompare(b),
     )) {
       const value = configurationDefaults[key];
-      if (OVERRIDE_PROPERTY_REGEX.test(key)) {
+      if (
+        OVERRIDE_PROPERTY_REGEX.test(key) &&
+        typeof value === "object" &&
+        value !== null
+      ) {
         const languages = overrideIdentifiersFromKey(key);
         const languageMarkdown = new MarkdownString().appendMarkdown(
           `${languages.join(", ")}`,
@@ -959,7 +965,7 @@ class ConfigurationDefaultsTableRenderer
           row.push(
             new MarkdownString().appendCodeblock(
               "json",
-              JSON.stringify(value[key], null, 2),
+              JSON.stringify((value as Record<string, unknown>)[key], null, 2),
             ),
           );
           rows.push(row);

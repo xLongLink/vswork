@@ -43,7 +43,7 @@ export class ExtHostLocalizationService implements ExtHostLocalizationShape {
   getMessage(extensionId: string, details: IStringDetails): string {
     const { message, args, comment } = details;
     if (this.isDefaultLanguage) {
-      return format2(message, args ?? {});
+      return format2(message, Array.isArray(args) ? { ...args } : (args ?? {}));
     }
 
     let key = message;
@@ -56,7 +56,10 @@ export class ExtHostLocalizationService implements ExtHostLocalizationShape {
         `Using default string since no string found in i18n bundle that has the key: ${key}`,
       );
     }
-    return format2(str ?? message, args ?? {});
+    return format2(
+      str ?? message,
+      Array.isArray(args) ? { ...args } : (args ?? {}),
+    );
   }
 
   getBundle(extensionId: string): { [key: string]: string } | undefined {
@@ -89,12 +92,15 @@ export class ExtHostLocalizationService implements ExtHostLocalizationShape {
 
     try {
       const response = await this._proxy.$fetchBundleContents(bundleUri);
-      const result = JSON.parse(response);
+      const result: unknown = JSON.parse(response);
       // 'contents.bundle' is a well-known key in the language pack json file that contains the _code_ translations for the extension
-      contents = extension.isBuiltin ? result.contents?.bundle : result;
+      contents = extension.isBuiltin
+        ? (result as { contents?: { bundle?: Record<string, string> } })
+            .contents?.bundle
+        : (result as Record<string, string>);
     } catch (e) {
       this.logService.error(
-        `Failed to load translations for ${extension.identifier.value} from ${bundleUri}: ${e.message}`,
+        `Failed to load translations for ${extension.identifier.value} from ${bundleUri.toString()}: ${e instanceof Error ? e.message : String(e)}`,
       );
       return;
     }
@@ -130,4 +136,4 @@ export class ExtHostLocalizationService implements ExtHostLocalizationShape {
 
 export const IExtHostLocalizationService =
   createDecorator<IExtHostLocalizationService>("IExtHostLocalizationService");
-export interface IExtHostLocalizationService extends ExtHostLocalizationService {}
+export type IExtHostLocalizationService = ExtHostLocalizationService;

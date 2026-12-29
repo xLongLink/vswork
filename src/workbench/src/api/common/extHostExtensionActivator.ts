@@ -29,9 +29,7 @@ export interface IExtensionModule {
 /**
  * Represents the API of an extension (return value of `activate`).
  */
-export interface IExtensionAPI {
-  // _extensionAPIBrand: any;
-}
+export type IExtensionAPI = NonNullable<unknown>;
 
 export type ExtensionActivationTimesFragment = {
   startup?: {
@@ -240,7 +238,10 @@ export class ExtensionsActivator implements IDisposable {
     this._globalRegistry = globalRegistry;
     this._host = host;
     this._operations = new ExtensionIdentifierMap<ActivationOperation>();
-    this._alreadyActivatedEvents = Object.create(null);
+    this._alreadyActivatedEvents = Object.create(null) as Record<
+      string,
+      boolean
+    >;
   }
 
   public dispose(): void {
@@ -526,7 +527,7 @@ class ActivationOperation {
           const error = new Error(
             `Cannot activate the '${this.friendlyName}' extension because its dependency '${dep.friendlyName}' failed to activate`,
           );
-          (<any>error).detail = dep.value.activationFailedError;
+          Object.assign(error, { detail: dep.value.activationFailedError });
           this._value = new FailedExtension(error);
           this._host.onExtensionActivationError(this._id, error, null);
           return;
@@ -550,15 +551,15 @@ class ActivationOperation {
       );
     } catch (err) {
       const error = new Error();
-      if (err && err.name) {
+      if (err instanceof Error && err.name) {
         error.name = err.name;
       }
-      if (err && err.message) {
-        error.message = `Activating extension '${this._id.value}' failed: ${err.message}.`;
+      if (err instanceof Error && err.message) {
+        error.message = `Activating extension '${this._id.value}' failed: ${err instanceof Error ? err.message : String(err)}.`;
       } else {
         error.message = `Activating extension '${this._id.value}' failed: ${err}.`;
       }
-      if (err && err.stack) {
+      if (err instanceof Error && err.stack) {
         error.stack = err.stack;
       }
 
@@ -575,7 +576,7 @@ class ActivationOperation {
       this._logService.error(
         `Activating extension ${this._id.value} failed due to an error:`,
       );
-      this._logService.error(err);
+      this._logService.error(err instanceof Error ? err : String(err));
     }
   }
 }

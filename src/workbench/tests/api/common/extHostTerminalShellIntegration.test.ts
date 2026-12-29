@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { mock } from "@vswork/core/tests/common/mock.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   type Terminal,
@@ -106,7 +107,7 @@ suite("InternalTerminalShellIntegration", () => {
   }
 
   setup(() => {
-    terminal = Symbol("testTerminal") as any;
+    terminal = new (mock<Terminal>())();
     onDidStartTerminalShellExecution = store.add(new Emitter());
     si = store.add(
       new InternalTerminalShellIntegration(

@@ -25,7 +25,7 @@ import { NotebookDocumentWillSaveEvent } from "vscode";
 
 interface IExtensionListener<E> {
   extension: IExtensionDescription;
-  (e: E): any;
+  (e: E): unknown;
 }
 
 export class ExtHostNotebookDocumentSaveParticipant implements ExtHostNotebookDocumentSaveParticipantShape {

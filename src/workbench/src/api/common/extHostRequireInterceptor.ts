@@ -30,7 +30,7 @@ import { ExtHostGitHub, InternalGitHubModuleFactory } from "./extHostGitHub.js";
 import { escapeRegExpCharacters } from "@vswork/core/common/strings.js";
 
 interface LoadFunction {
-  (request: string): any;
+  (request: string): unknown;
 }
 
 interface IAlternativeModuleProvider {
@@ -39,7 +39,7 @@ interface IAlternativeModuleProvider {
 
 export interface INodeModuleFactory extends Partial<IAlternativeModuleProvider> {
   readonly nodeModuleName: string | string[];
-  load(request: string, parent: URI, original: LoadFunction): any;
+  load(request: string, parent: URI, original: LoadFunction): object;
 }
 
 export abstract class RequireInterceptor {
@@ -211,7 +211,7 @@ class VSCodeNodeModuleFactory implements INodeModuleFactory {
     private readonly _logService: ILogService,
   ) {}
 
-  public load(_request: string, parent: URI): any {
+  public load(_request: string, parent: URI): typeof vscode {
     // get extension id from filename and api for extension
     const ext = this._extensionPaths.findSubstr(parent);
     if (ext) {
@@ -232,10 +232,10 @@ class VSCodeNodeModuleFactory implements INodeModuleFactory {
       let extensionPathsPretty = "";
       this._extensionPaths.forEach(
         (value, index) =>
-          (extensionPathsPretty += `\t${index} -> ${value.identifier.value}\n`),
+          (extensionPathsPretty += `\t${String(index)} -> ${value.identifier.value}\n`),
       );
       this._logService.warn(
-        `Could not identify extension for 'vscode' require call from ${parent}. These are the extension path mappings: \n${extensionPathsPretty}`,
+        `Could not identify extension for 'vscode' require call from ${parent.toString()}. These are the extension path mappings: \n${extensionPathsPretty}`,
       );
       this._defaultApiImpl = this._apiFactory(
         nullExtensionDescription,
@@ -257,12 +257,10 @@ interface OpenOptions {
 }
 
 interface IOriginalOpen {
-  (target: string, options?: OpenOptions): Thenable<any>;
+  (target: string, options?: OpenOptions): Thenable<unknown>;
 }
 
-interface IOpenModule {
-  (target: string, options?: OpenOptions): Thenable<void>;
-}
+type IOpenModule = IOriginalOpen;
 
 class OpenNodeModuleFactory implements INodeModuleFactory {
   public readonly nodeModuleName: string[] = ["open", "opn"];
@@ -297,7 +295,7 @@ class OpenNodeModuleFactory implements INodeModuleFactory {
     };
   }
 
-  public load(request: string, parent: URI, original: LoadFunction): any {
+  public load(request: string, parent: URI, original: LoadFunction): object {
     // get extension id from filename and api for extension
     const extension = this._extensionPaths.findSubstr(parent);
     if (extension) {
@@ -305,14 +303,17 @@ class OpenNodeModuleFactory implements INodeModuleFactory {
       this.sendShimmingTelemetry();
     }
 
-    this._original = original(request);
+    const open = original(request);
+    if (typeof open !== "function")
+      throw new TypeError("Expected open function");
+    this._original = open as IOriginalOpen;
     return this._impl;
   }
 
   private callOriginal(
     target: string,
     options: OpenOptions | undefined,
-  ): Thenable<any> {
+  ): Thenable<unknown> {
     this.sendNoForwardTelemetry();
     return this._original!(target, options);
   }

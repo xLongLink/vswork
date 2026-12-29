@@ -284,18 +284,17 @@ export class InternalTerminalShellIntegration extends Disposable {
   ) {
     super();
 
-    const that = this;
-    this.value = {
+    const createValue = (owner: this): typeof this.value => ({
       get cwd(): URI | undefined {
-        return that._cwd;
+        return owner._cwd;
       },
       get env(): vscode.TerminalShellIntegrationEnvironment | undefined {
-        if (!that._env) {
+        if (!owner._env) {
           return undefined;
         }
         return Object.freeze({
-          isTrusted: that._env.isTrusted,
-          value: Object.freeze({ ...that._env.value }),
+          isTrusted: owner._env.isTrusted,
+          value: Object.freeze({ ...owner._env.value }),
         });
       },
       // executeCommand(commandLine: string): vscode.TerminalShellExecution;
@@ -321,7 +320,7 @@ export class InternalTerminalShellIntegration extends Disposable {
           }
         }
 
-        that._onDidRequestShellExecution.fire(commandLineValue);
+        owner._onDidRequestShellExecution.fire(commandLineValue);
         // Fire the event in a microtask to allow the extension to use the execution before
         // the start event fires
         const commandLine: vscode.TerminalShellExecutionCommandLine = {
@@ -329,13 +328,14 @@ export class InternalTerminalShellIntegration extends Disposable {
           confidence: TerminalShellExecutionCommandLineConfidence.High,
           isTrusted: true,
         };
-        const execution = that.requestNewShellExecution(
+        const execution = owner.requestNewShellExecution(
           commandLine,
-          that._cwd,
+          owner._cwd,
         ).value;
         return execution;
       },
-    };
+    });
+    this.value = createValue(this);
   }
 
   requestNewShellExecution(
@@ -411,7 +411,6 @@ export class InternalTerminalShellIntegration extends Disposable {
     if (confidence === TerminalShellExecutionCommandLineConfidence.High) {
       for (const [i, execution] of this._pendingExecutions.entries()) {
         if (execution.value.commandLine.value === commandLine.value) {
-          currentExecution = execution;
           this._currentExecutionProperties = {
             isMultiLine: false,
             unresolvedCommandLines: undefined,
@@ -544,18 +543,18 @@ class InternalTerminalShellExecution {
     private _commandLine: vscode.TerminalShellExecutionCommandLine,
     readonly cwd: URI | undefined,
   ) {
-    const that = this;
-    this.value = {
+    const createValue = (owner: this): typeof this.value => ({
       get commandLine(): vscode.TerminalShellExecutionCommandLine {
-        return that._commandLine;
+        return owner._commandLine;
       },
       get cwd(): URI | undefined {
-        return that.cwd;
+        return owner.cwd;
       },
       read(): AsyncIterable<string> {
-        return that._createDataStream();
+        return owner._createDataStream();
       },
-    };
+    });
+    this.value = createValue(this);
   }
 
   private _createDataStream(): AsyncIterable<string> {

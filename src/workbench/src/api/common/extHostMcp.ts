@@ -5,6 +5,7 @@
 
 import * as vscode from "vscode";
 import {
+  asPromise,
   DeferredPromise,
   raceCancellationError,
   Sequencer,
@@ -255,17 +256,19 @@ export class ExtHostMcpService
    * Hosts without a process environment, such as the web worker extension host,
    * leave references verbatim, as the Copilot runtime does without an environment.
    */
-  async $expandEnvironmentVariables(
+  $expandEnvironmentVariables(
     launch: McpServerLaunch.Serialized,
     _expansion: McpServerEnvironmentVariableExpansion,
   ): Promise<McpServerLaunch.Serialized> {
-    return launch;
+    return asPromise(() => launch);
   }
 
-  async $resolveMcpPolicyVariables(
+  $resolveMcpPolicyVariables(
     values: readonly string[],
   ): Promise<McpServerPolicyValues> {
-    return Object.fromEntries(values.map((value) => [value, value]));
+    return asPromise(() =>
+      Object.fromEntries(values.map((value) => [value, value])),
+    );
   }
 
   $stopMcp(id: number): void {
@@ -413,11 +416,15 @@ export class ExtHostMcpService
       store.add(provider.onDidChangeMcpServerDefinitions(update));
     }
     // todo@connor4312: proposed API back-compat
-    if ((provider as any).onDidChangeServerDefinitions) {
-      store.add((provider as any).onDidChangeServerDefinitions(update));
+    const legacy: typeof provider & {
+      onDidChangeServerDefinitions?: vscode.Event<void>;
+      onDidChange?: vscode.Event<void>;
+    } = provider;
+    if (legacy.onDidChangeServerDefinitions) {
+      store.add(legacy.onDidChangeServerDefinitions(update));
     }
-    if ((provider as any).onDidChange) {
-      store.add((provider as any).onDidChange(update));
+    if (legacy.onDidChange) {
+      store.add(legacy.onDidChange(update));
     }
 
     const promise = new Promise<void>((resolve) => {
@@ -438,6 +445,11 @@ export class ExtHostMcpService
   }
 }
 
+function formatCause(value: unknown): string {
+  return value instanceof Error && value.message
+    ? value.message
+    : String(value);
+}
 function stringifyError(err: unknown): string {
   if (!(err instanceof Error)) {
     return String(err);
@@ -445,7 +457,7 @@ function stringifyError(err: unknown): string {
   let msg = String(err);
   let cause: unknown = err.cause;
   for (let depth = 0; cause !== undefined && depth < 5; depth++) {
-    msg += `: ${cause instanceof Error ? cause.message || String(cause) : String(cause)}`;
+    msg += `: ${formatCause(cause)}`;
     cause = cause instanceof Error ? cause.cause : undefined;
   }
   return msg;
@@ -507,10 +519,7 @@ function isSameSocketEndpoint(url: string, configuredUrl: string): boolean {
  */
 export class McpHTTPHandle extends Disposable {
   private readonly _requestSequencer = new Sequencer();
-  private readonly _postEndpoint = new DeferredPromise<{
-    url: string;
-    transport: McpServerTransportHTTP;
-  }>();
+
   private _mode: HttpModeT = { value: HttpMode.Unknown };
   private readonly _cts = new CancellationTokenSource();
   private readonly _abortCtrl = new AbortController();
@@ -553,7 +562,7 @@ export class McpHTTPHandle extends Disposable {
     if (this._store.isDisposed) {
       return;
     }
-    const message = `Error sending message to ${this._launch.uri}: ${stringifyError(err)}`;
+    const message = `Error sending message to ${this._launch.uri.toString()}: ${stringifyError(err)}`;
     this.dispose();
     this._proxy.$onDidChangeState(this._id, {
       state: McpConnectionState.Kind.Error,
@@ -668,7 +677,7 @@ export class McpHTTPHandle extends Disposable {
     ) {
       this._log(
         LogLevel.Info,
-        `${res.status} status sending message to ${this._launch.uri}, will attempt to fall back to legacy SSE`,
+        `${res.status} status sending message to ${this._launch.uri.toString()}, will attempt to fall back to legacy SSE`,
       );
       this._sseFallbackWithMessage(message)?.catch(onUnexpectedError);
       return;
@@ -686,7 +695,7 @@ export class McpHTTPHandle extends Disposable {
       this._proxy.$onDidChangeState(this._id, {
         state: McpConnectionState.Kind.Error,
         message:
-          `${res.status} status sending message to ${this._launch.uri}: ${await this._getErrText(res)}` +
+          `${res.status} status sending message to ${this._launch.uri.toString()}: ${await this._getErrText(res)}` +
           (retryWithSessionId ? `; will retry with new session ID` : ""),
         shouldRetry: retryWithSessionId,
       });
@@ -732,7 +741,7 @@ export class McpHTTPHandle extends Disposable {
           // An SSE server that didn't correctly return a 4xx status when we POSTed
           this._log(
             LogLevel.Warning,
-            `Received SSE endpoint from a POST to ${this._launch.uri}, will fall back to legacy SSE`,
+            `Received SSE endpoint from a POST to ${this._launch.uri.toString()}, will fall back to legacy SSE`,
           );
           this._sseFallbackWithMessage(message)?.catch(onUnexpectedError);
           throw new CancellationError(); // just to end the SSE stream
@@ -815,7 +824,7 @@ export class McpHTTPHandle extends Disposable {
       } catch {
         this._log(
           LogLevel.Info,
-          `Error connecting to ${this._launch.uri} for async notifications, will retry`,
+          `Error connecting to ${this._launch.uri.toString()} for async notifications, will retry`,
         );
         continue;
       }
@@ -823,7 +832,7 @@ export class McpHTTPHandle extends Disposable {
       if (res.status >= 400) {
         this._log(
           LogLevel.Debug,
-          `${res.status} status connecting to ${this._launch.uri} for async notifications; they will be disabled: ${await this._getErrText(res)}`,
+          `${res.status} status connecting to ${this._launch.uri.toString()} for async notifications; they will be disabled: ${await this._getErrText(res)}`,
         );
         return;
       }
@@ -889,14 +898,14 @@ export class McpHTTPHandle extends Disposable {
       if (res.status >= 300) {
         this._proxy.$onDidChangeState(this._id, {
           state: McpConnectionState.Kind.Error,
-          message: `${res.status} status connecting to ${this._launch.uri} as SSE: ${await this._getErrText(res)}`,
+          message: `${res.status} status connecting to ${this._launch.uri.toString()} as SSE: ${await this._getErrText(res)}`,
         });
         return;
       }
     } catch (e) {
       this._proxy.$onDidChangeState(this._id, {
         state: McpConnectionState.Kind.Error,
-        message: `Error connecting to ${this._launch.uri} as SSE: ${e}`,
+        message: `Error connecting to ${this._launch.uri.toString()} as SSE: ${e}`,
       });
       return;
     }
@@ -954,7 +963,7 @@ export class McpHTTPHandle extends Disposable {
     if (res.status >= 300) {
       this._log(
         LogLevel.Warning,
-        `${res.status} status sending message to ${this._postEndpoint}: ${await this._getErrText(res)}`,
+        `${res.status} status sending message to ${url.toString()}: ${await this._getErrText(res)}`,
       );
     }
   }
@@ -1015,7 +1024,7 @@ export class McpHTTPHandle extends Disposable {
           setHostHeader(headers, "Authorization", `Bearer ${token}`);
         }
       } catch (e) {
-        if (UserInteractionRequiredError.is(e)) {
+        if (e instanceof Error && UserInteractionRequiredError.is(e)) {
           this._proxy.$onDidChangeState(this._id, {
             state: McpConnectionState.Kind.Stopped,
             reason: "needs-user-interaction",
@@ -1052,7 +1061,7 @@ export class McpHTTPHandle extends Disposable {
           );
         }
       } catch (e) {
-        if (UserInteractionRequiredError.is(e)) {
+        if (e instanceof Error && UserInteractionRequiredError.is(e)) {
           this._proxy.$onDidChangeState(this._id, {
             state: McpConnectionState.Kind.Stopped,
             reason: "needs-user-interaction",
@@ -1175,10 +1184,11 @@ export class McpHTTPHandle extends Disposable {
     }
 
     if (canLog(this._logService.getLevel(), LogLevel.Trace)) {
-      const traceObj: any = { ...init, headers: { ...init.headers } };
-      if (traceObj.body) {
-        traceObj.body = new TextDecoder().decode(traceObj.body);
-      }
+      const traceObj = {
+        ...init,
+        headers: { ...init.headers },
+        body: init.body ? new TextDecoder().decode(init.body) : init.body,
+      };
       if (traceObj.headers?.Authorization) {
         traceObj.headers.Authorization = "***"; // don't log the auth header
       }
@@ -1350,7 +1360,7 @@ export interface CommonResponse {
   headers: Headers;
   body?: ReadableStream | null;
   url: string;
-  json(): Promise<any>;
+  json(): Promise<unknown>;
   text(): Promise<string>;
 }
 
