@@ -70,7 +70,7 @@ suite("Lifecycle", () => {
   test("dispose array should dispose all if a child throws on dispose", () => {
     const disposedValues = new Set<number>();
 
-    let thrownError: any;
+    let thrownError: unknown;
     try {
       dispose([
         toDisposable(() => {
@@ -89,13 +89,14 @@ suite("Lifecycle", () => {
 
     assert.ok(disposedValues.has(1));
     assert.ok(disposedValues.has(3));
+    assert.ok(thrownError instanceof Error);
     assert.strictEqual(thrownError.message, "I am error");
   });
 
   test("dispose array should rethrow composite error if multiple entries throw on dispose", () => {
     const disposedValues = new Set<number>();
 
-    let thrownError: any;
+    let thrownError: unknown;
     try {
       dispose([
         toDisposable(() => {
@@ -119,8 +120,14 @@ suite("Lifecycle", () => {
     assert.ok(disposedValues.has(4));
     assert.ok(thrownError instanceof AggregateError);
     assert.strictEqual(thrownError.errors.length, 2);
-    assert.strictEqual(thrownError.errors[0].message, "I am error 1");
-    assert.strictEqual(thrownError.errors[1].message, "I am error 2");
+    assert.ok(thrownError instanceof AggregateError);
+    const err0: unknown = thrownError.errors[0];
+    assert.ok(err0 instanceof Error);
+    assert.strictEqual(err0.message, "I am error 1");
+    assert.ok(thrownError instanceof AggregateError);
+    const err1: unknown = thrownError.errors[1];
+    assert.ok(err1 instanceof Error);
+    assert.strictEqual(err1.message, "I am error 2");
   });
 
   test("Action bar has broken accessibility #100273", function () {
@@ -262,7 +269,7 @@ suite("DisposableStore", () => {
       }),
     );
 
-    let thrownError: any;
+    let thrownError: unknown;
     try {
       store.dispose();
     } catch (e) {
@@ -271,6 +278,7 @@ suite("DisposableStore", () => {
 
     assert.ok(disposedValues.has(1));
     assert.ok(disposedValues.has(3));
+    assert.ok(thrownError instanceof Error);
     assert.strictEqual(thrownError.message, "I am error");
   });
 
@@ -299,7 +307,7 @@ suite("DisposableStore", () => {
       }),
     );
 
-    let thrownError: any;
+    let thrownError: unknown;
     try {
       store.dispose();
     } catch (e) {
@@ -310,8 +318,14 @@ suite("DisposableStore", () => {
     assert.ok(disposedValues.has(4));
     assert.ok(thrownError instanceof AggregateError);
     assert.strictEqual(thrownError.errors.length, 2);
-    assert.strictEqual(thrownError.errors[0].message, "I am error 1");
-    assert.strictEqual(thrownError.errors[1].message, "I am error 2");
+    assert.ok(thrownError instanceof AggregateError);
+    const err0: unknown = thrownError.errors[0];
+    assert.ok(err0 instanceof Error);
+    assert.strictEqual(err0.message, "I am error 1");
+    assert.ok(thrownError instanceof AggregateError);
+    const err1: unknown = thrownError.errors[1];
+    assert.ok(err1 instanceof Error);
+    assert.strictEqual(err1.message, "I am error 2");
   });
 
   test("delete should evict and dispose of the disposables", () => {
@@ -422,7 +436,7 @@ suite("DisposableSet", () => {
       }),
     );
 
-    let thrownError: any;
+    let thrownError: unknown;
     try {
       set.dispose();
     } catch (e) {
@@ -431,6 +445,7 @@ suite("DisposableSet", () => {
 
     assert.ok(disposedValues.has(1));
     assert.ok(disposedValues.has(3));
+    assert.ok(thrownError instanceof Error);
     assert.strictEqual(thrownError.message, "I am error");
   });
 
@@ -620,41 +635,26 @@ suite("Reference Collection", () => {
   });
 });
 
-function assertThrows(fn: () => void, test: (error: any) => void) {
-  try {
-    fn();
-    assert.fail("Expected function to throw, but it did not.");
-  } catch (e) {
-    assert.ok(test(e));
-  }
-}
-
 suite("No Leakage Utilities", () => {
   suite("throwIfDisposablesAreLeaked", () => {
     test("throws if an event subscription is not cleaned up", () => {
       const eventEmitter = new Emitter();
 
-      assertThrows(
-        () => {
-          throwIfDisposablesAreLeaked(() => {
-            eventEmitter.event(() => {
-              // noop
-            });
-          }, false);
-        },
-        (e) => e.message.indexOf("undisposed disposables") !== -1,
-      );
+      assert.throws(() => {
+        throwIfDisposablesAreLeaked(() => {
+          eventEmitter.event(() => {
+            // noop
+          });
+        }, false);
+      }, /undisposed disposables/);
     });
 
     test("throws if a disposable is not disposed", () => {
-      assertThrows(
-        () => {
-          throwIfDisposablesAreLeaked(() => {
-            new DisposableStore();
-          }, false);
-        },
-        (e) => e.message.indexOf("undisposed disposables") !== -1,
-      );
+      assert.throws(() => {
+        throwIfDisposablesAreLeaked(() => {
+          new DisposableStore();
+        }, false);
+      }, /undisposed disposables/);
     });
 
     test("does not throw if all event subscriptions are cleaned up", () => {

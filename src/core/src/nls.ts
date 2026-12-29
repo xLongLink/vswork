@@ -39,7 +39,7 @@ function _format(
   if (args.length === 0) {
     result = message;
   } else {
-    result = message.replace(/\{(\d+)\}/g, (match, rest) => {
+    result = message.replace(/\{(\d+)\}/g, (match, rest: string) => {
       const index = parseInt(rest, 10);
       const arg = args[index];
       let result = match;

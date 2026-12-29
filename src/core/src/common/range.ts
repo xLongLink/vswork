@@ -13,12 +13,12 @@ export interface IRangedGroup {
   size: number;
 }
 
-export namespace Range {
+export const Range = (() => {
   /**
    * Returns the intersection between two ranges as a range itself.
    * Returns `{ start: 0, end: 0 }` if the intersection is empty.
    */
-  export function intersect(one: IRange, other: IRange): IRange {
+  function intersect(one: IRange, other: IRange): IRange {
     if (one.start >= other.end || other.start >= one.end) {
       return { start: 0, end: 0 };
     }
@@ -33,15 +33,15 @@ export namespace Range {
     return { start, end };
   }
 
-  export function isEmpty(range: IRange): boolean {
+  function isEmpty(range: IRange): boolean {
     return range.end - range.start <= 0;
   }
 
-  export function intersects(one: IRange, other: IRange): boolean {
+  function intersects(one: IRange, other: IRange): boolean {
     return !isEmpty(intersect(one, other));
   }
 
-  export function relativeComplement(one: IRange, other: IRange): IRange[] {
+  function relativeComplement(one: IRange, other: IRange): IRange[] {
     const result: IRange[] = [];
     const first = { start: one.start, end: Math.min(other.start, one.end) };
     const second = { start: Math.max(other.end, one.start), end: one.end };
@@ -56,4 +56,5 @@ export namespace Range {
 
     return result;
   }
-}
+  return { intersect, isEmpty, intersects, relativeComplement } as const;
+})();

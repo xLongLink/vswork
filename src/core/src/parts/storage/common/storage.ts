@@ -137,11 +137,13 @@ export class Storage extends Disposable implements IStorage {
 
   private pendingClose: Promise<void> | undefined = undefined;
 
-  private readonly whenFlushedCallbacks: Function[] = [];
+  private readonly whenFlushedCallbacks: (() => void)[] = [];
 
   constructor(
     protected readonly database: IStorageDatabase,
-    private readonly options: IStorageOptions = Object.create(null),
+    private readonly options: IStorageOptions = Object.create(
+      null,
+    ) as IStorageOptions,
   ) {
     super();
 
@@ -442,14 +444,15 @@ export class InMemoryStorageDatabase implements IStorageDatabase {
 
   private readonly items = new Map<string, string>();
 
-  async getItems(): Promise<Map<string, string>> {
-    return this.items;
+  getItems(): Promise<Map<string, string>> {
+    return Promise.resolve(this.items);
   }
 
-  async updateItems(request: IUpdateRequest): Promise<void> {
+  updateItems(request: IUpdateRequest): Promise<void> {
     request.insert?.forEach((value, key) => this.items.set(key, value));
 
     request.delete?.forEach((key) => this.items.delete(key));
+    return Promise.resolve();
   }
 
   async optimize(): Promise<void> {}
@@ -507,7 +510,7 @@ export class MigratingStorage extends Storage {
     const raw = super.get(MIGRATED_KEY);
     if (raw) {
       try {
-        return new Set(JSON.parse(raw));
+        return new Set(JSON.parse(raw) as string[]);
       } catch {
         // Fail gracefully
       }

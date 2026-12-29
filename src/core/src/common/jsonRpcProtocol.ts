@@ -55,10 +55,7 @@ interface IPendingRequest {
 }
 
 export interface IJsonRpcProtocolHandlers {
-  handleRequest?(
-    request: IJsonRpcRequest,
-    token: CancellationToken,
-  ): Promise<unknown> | unknown;
+  handleRequest?(request: IJsonRpcRequest, token: CancellationToken): unknown;
   handleNotification?(notification: IJsonRpcNotification): void;
 }
 

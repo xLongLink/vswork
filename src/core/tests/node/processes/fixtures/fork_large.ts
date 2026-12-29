@@ -5,9 +5,11 @@
 
 import * as processes from '../../../../src/node/processes.js';
 
-const sender = processes.createQueuedSender(<any>process);
+if (!process.send) { throw new Error('Expected a forked process'); }
+const sender = processes.createQueuedSender({ send: process.send.bind(process) });
 
 process.on('message', msg => {
+	if (typeof msg !== 'string') { throw new TypeError('Expected a string message'); }
 	sender.send(msg);
 	sender.send(msg);
 	sender.send(msg);

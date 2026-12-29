@@ -102,10 +102,12 @@ suite("Fetch request diagnostics", () => {
               signal.addEventListener(
                 "abort",
                 () => {
-                  abortReason = signal.reason.name;
+                  const reason: unknown = signal.reason;
+                  assert.ok(reason instanceof DOMException);
+                  abortReason = reason.name;
                   reject(
                     phase === "headers"
-                      ? signal.reason
+                      ? reason
                       : new DOMException("Aborted", "AbortError"),
                   );
                 },

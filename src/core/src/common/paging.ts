@@ -138,7 +138,7 @@ export class PagedModel<T> implements IPagedModel<T> {
           page.promise = null;
           page.cts = null;
         },
-        (err) => {
+        (err: Error) => {
           page.isResolved = false;
           page.promise = null;
           page.cts = null;

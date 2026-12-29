@@ -46,16 +46,20 @@ export function endTrackingDisposables(): void {
   if (currentTracker) {
     setDisposableTracker(null);
     console.log(
-      currentTracker.allDisposables.map((e) => `${e[0]}\n${e[1]}`).join("\n\n"),
+      currentTracker.allDisposables
+        .map((e) => `${e[0].constructor.name}\n${e[1]}`)
+        .join("\n\n"),
     );
     currentTracker = null;
   }
 }
 
 export function beginLoggingFS(withStacks: boolean = false): void {
-  (<any>self).beginLoggingFS?.(withStacks);
+  (
+    self as typeof self & { beginLoggingFS?: (withStacks: boolean) => void }
+  ).beginLoggingFS?.(withStacks);
 }
 
 export function endLoggingFS(): void {
-  (<any>self).endLoggingFS?.();
+  (self as typeof self & { endLoggingFS?: () => void }).endLoggingFS?.();
 }

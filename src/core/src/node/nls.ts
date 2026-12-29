@@ -148,22 +148,21 @@ export async function resolveNLSConfiguration({
       return result;
     }
 
-    const [nlsDefaultKeys, nlsDefaultMessages, nlsPackdata]: [
-      Array<[string, string[]]>,
-      string[],
-      { contents: Record<string, Record<string, string>> },
-    ] =
+    const [nlsDefaultKeys, nlsDefaultMessages, nlsPackdata] =
       //      ^moduleId ^nlsKeys                               ^moduleId      ^nlsKey ^nlsValue
       await Promise.all([
         promises
           .readFile(join(nlsMetadataPath, "nls.keys.json"), "utf-8")
-          .then((content) => JSON.parse(content)),
+          .then((content) => JSON.parse(content) as Array<[string, string[]]>),
         promises
           .readFile(join(nlsMetadataPath, "nls.messages.json"), "utf-8")
-          .then((content) => JSON.parse(content)),
-        promises
-          .readFile(mainLanguagePackPath, "utf-8")
-          .then((content) => JSON.parse(content)),
+          .then((content) => JSON.parse(content) as string[]),
+        promises.readFile(mainLanguagePackPath, "utf-8").then(
+          (content) =>
+            JSON.parse(content) as {
+              contents: Record<string, Record<string, string>>;
+            },
+        ),
       ]);
 
     const nlsResult: string[] = [];
@@ -222,7 +221,9 @@ async function getLanguagePackConfigurations(
 ): Promise<ILanguagePacks | undefined> {
   const configFile = join(userDataPath, "languagepacks.json");
   try {
-    return JSON.parse(await promises.readFile(configFile, "utf-8"));
+    return JSON.parse(
+      await promises.readFile(configFile, "utf-8"),
+    ) as ILanguagePacks;
   } catch {
     return undefined; // Do nothing. If we can't read the file we have no language pack config.
   }

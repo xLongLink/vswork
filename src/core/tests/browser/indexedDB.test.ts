@@ -27,7 +27,7 @@ flakySuite("IndexedDB", () => {
     await indexedDB.runInTransaction("test-store", "readwrite", (store) =>
       store.add("hello1", "key1"),
     );
-    const value = await indexedDB.runInTransaction(
+    const value: unknown = await indexedDB.runInTransaction(
       "test-store",
       "readonly",
       (store) => store.get("key1"),
@@ -72,10 +72,7 @@ flakySuite("IndexedDB", () => {
     );
     indexedDB.close();
     assert.deepStrictEqual(indexedDB.hasPendingTransactions(), false);
-    try {
-      await promise;
-      assert.fail("Transaction should be aborted");
-    } catch {}
+    await assert.rejects(promise, "Transaction should be aborted");
   });
 
   ensureNoDisposablesAreLeakedInTestSuite();

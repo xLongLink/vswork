@@ -91,7 +91,7 @@ export function listProcesses(rootPid: number): Promise<ProcessItem> {
         do {
           matches = JS_FILENAME_PATTERN.exec(cmd);
           if (matches) {
-            result += matches + " ";
+            result += matches.join() + " ";
           }
         } while (matches);
 

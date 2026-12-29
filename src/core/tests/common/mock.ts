@@ -11,7 +11,7 @@ export interface Ctor<T> {
 }
 
 export function mock<T>(): Ctor<T> {
-  return function () {} as any;
+  return class {} as Ctor<T>;
 }
 
 export type MockObject<T, ExceptProps = never> = {
@@ -22,20 +22,19 @@ export type MockObject<T, ExceptProps = never> = {
 // takes base properties.
 export const mockObject =
   <T extends object>() =>
-  <TP extends Partial<T> = {}>(properties?: TP): MockObject<T, keyof TP> => {
-    return new Proxy({ ...properties } as any, {
+  <TP extends Partial<T> = Pick<T, never>>(
+    properties?: TP,
+  ): MockObject<T, keyof TP> => {
+    const target: Record<PropertyKey, unknown> = { ...properties };
+    return new Proxy(target, {
       get(target, key) {
-        if (!target.hasOwnProperty(key)) {
+        if (!Object.hasOwn(target, key)) {
           target[key] = stub();
         }
 
         return target[key];
       },
-      set(target, key, value) {
-        target[key] = value;
-        return true;
-      },
-    });
+    }) as MockObject<T, keyof TP>;
   };
 
 /**

@@ -38,12 +38,12 @@ suite("Cache", () => {
       .get()
       .promise.then(
         () => assert.fail("Unexpected assertion error"),
-        (err) => assert.strictEqual(err.message, "0"),
+        (err: Error) => assert.strictEqual(err.message, "0"),
       )
       .then(() => cache.get().promise)
       .then(
         () => assert.fail("Unexpected assertion error"),
-        (err) => assert.strictEqual(err.message, "0"),
+        (err: Error) => assert.strictEqual(err.message, "0"),
       );
   });
 

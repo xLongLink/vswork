@@ -51,7 +51,10 @@ export interface INodeProcess {
 
 declare const process: INodeProcess;
 
-const $globalThis: any = globalThis;
+const $globalThis = globalThis as typeof globalThis & {
+  vscode?: { process?: INodeProcess };
+  importScripts?: unknown;
+};
 
 let nodeProcess: INodeProcess | undefined = undefined;
 if (
@@ -96,13 +99,15 @@ if (typeof nodeProcess === "object") {
   const rawNlsConfig = nodeProcess.env.VSCODE_NLS_CONFIG;
   if (rawNlsConfig) {
     try {
-      const nlsConfig: nls.INLSConfiguration = JSON.parse(rawNlsConfig);
+      const nlsConfig = JSON.parse(rawNlsConfig) as nls.INLSConfiguration;
       _locale = nlsConfig.userLocale;
       _platformLocale = nlsConfig.osLocale;
       _regionalLocale = nlsConfig.regionalLocale ?? nlsConfig.osLocale;
       _language = nlsConfig.resolvedLanguage || LANGUAGE_DEFAULT;
       _translationsConfigFile = nlsConfig.languagePack?.translationsConfigFile;
-    } catch {}
+    } catch {
+      /* Keep the default locale. */
+    }
   }
   _isNative = true;
 }
@@ -191,12 +196,12 @@ export const userAgent = _userAgent;
  */
 export const language = _language;
 
-export namespace Language {
-  export function value(): string {
+export const Language = (() => {
+  function value(): string {
     return language;
   }
 
-  export function isDefaultVariant(): boolean {
+  function isDefaultVariant(): boolean {
     if (language.length === 2) {
       return language === "en";
     } else if (language.length >= 3) {
@@ -206,10 +211,11 @@ export namespace Language {
     }
   }
 
-  export function isDefault(): boolean {
+  function isDefault(): boolean {
     return language === "en";
   }
-}
+  return { value, isDefaultVariant, isDefault } as const;
+})();
 
 /**
  * Desktop: The OS locale or the locale specified by --locale or `argv.json`.
@@ -254,18 +260,21 @@ export const setTimeout0 = (() => {
     }
     const pending: IQueueElement[] = [];
 
-    $globalThis.addEventListener("message", (e: any) => {
-      if (e.data && e.data.vscodeScheduleAsyncWork) {
-        for (let i = 0, len = pending.length; i < len; i++) {
-          const candidate = pending[i];
-          if (candidate.id === e.data.vscodeScheduleAsyncWork) {
-            pending.splice(i, 1);
-            candidate.callback();
-            return;
+    $globalThis.addEventListener(
+      "message",
+      (e: MessageEvent<{ vscodeScheduleAsyncWork?: number }>) => {
+        if (e.data && e.data.vscodeScheduleAsyncWork) {
+          for (let i = 0, len = pending.length; i < len; i++) {
+            const candidate = pending[i];
+            if (candidate.id === e.data.vscodeScheduleAsyncWork) {
+              pending.splice(i, 1);
+              candidate.callback();
+              return;
+            }
           }
         }
-      }
-    });
+      },
+    );
     let lastId = 0;
     return (callback: () => void) => {
       const myId = ++lastId;

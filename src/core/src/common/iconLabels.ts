@@ -42,7 +42,7 @@ export function stripIcons(text: string): string {
 
   return text.replace(
     stripIconsRegex,
-    (match, preWhitespace, escaped, postWhitespace) =>
+    (match, preWhitespace: string, escaped: string, postWhitespace: string) =>
       escaped ? match : preWhitespace || postWhitespace || "",
   );
 }

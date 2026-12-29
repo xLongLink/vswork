@@ -13,11 +13,6 @@ type MessageEvent = {
   data: unknown;
 };
 
-declare const globalThis: {
-  postMessage: (message: any) => void;
-  onmessage: (event: MessageEvent) => void;
-};
-
 let initialized = false;
 
 export function initialize<T extends IWebWorkerServerRequestHandler>(
@@ -40,8 +35,8 @@ export function initialize<T extends IWebWorkerServerRequestHandler>(
   return webWorkerServer;
 }
 
-export function bootstrapWebWorker(
-  factory: IWebWorkerServerRequestHandlerFactory<any>,
+export function bootstrapWebWorker<T extends IWebWorkerServerRequestHandler>(
+  factory: IWebWorkerServerRequestHandlerFactory<T>,
 ) {
   globalThis.onmessage = (_e: MessageEvent) => {
     // Ignore first message in this case and initialize if not yet initialized

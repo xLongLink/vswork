@@ -99,12 +99,10 @@ export class SnapshotContext {
 
     if (normalizeCrlf(expected) !== normalizeCrlf(actual)) {
       await __writeFileInTests(fpath + ".actual", actual);
-      const err: any = new Error(
-        `Snapshot #${nameOrIndex} does not match expected output`,
+      const err = Object.assign(
+        new Error(`Snapshot #${nameOrIndex} does not match expected output`),
+        { expected, actual, snapshotPath: fpath },
       );
-      err.expected = expected;
-      err.actual = actual;
-      err.snapshotPath = fpath;
       err.stack = (err.stack as string)
         .split("\n")
         // remove all frames from the async stack and keep the original caller's frame
@@ -161,9 +159,9 @@ function formatValue(value: unknown, level = 0, seen: unknown[] = []): string {
       }
       if (
         debugDescriptionSymbol in value &&
-        typeof (value as any)[debugDescriptionSymbol] === "function"
+        typeof value[debugDescriptionSymbol] === "function"
       ) {
-        return (value as any)[debugDescriptionSymbol]();
+        return String(Reflect.apply(value[debugDescriptionSymbol], value, []));
       }
       const oi = "  ".repeat(level);
       const ci = "  ".repeat(level + 1);
@@ -202,7 +200,7 @@ function formatValue(value: unknown, level = 0, seen: unknown[] = []): string {
       );
     }
     default:
-      throw new Error(`Unknown type ${value}`);
+      throw new Error(`Unknown type ${String(value)}`);
   }
 }
 

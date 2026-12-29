@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "./errors.js";
 enum LazyValueState {
   Uninitialized,
   Running,
@@ -35,7 +36,7 @@ export class Lazy<T> {
       try {
         this._value = this.executor();
       } catch (err) {
-        this._error = err;
+        this._error = toError(err);
       } finally {
         this._state = LazyValueState.Completed;
       }

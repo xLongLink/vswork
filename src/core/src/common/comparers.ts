@@ -53,7 +53,7 @@ const intlFileNameCollatorNumericCaseInsensitive: Lazy<{
 export function compareFileNames(
   one: string | null,
   other: string | null,
-  caseSensitive = false,
+  _caseSensitive = false,
 ): number {
   const a = one || "";
   const b = other || "";

@@ -77,7 +77,7 @@ export interface ErrorData {
 export interface TerminateResponse {
   success: boolean;
   code?: TerminateResponseCode;
-  error?: any;
+  error?: unknown;
 }
 
 export const enum TerminateResponseCode {

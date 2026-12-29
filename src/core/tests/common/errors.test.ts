@@ -20,11 +20,9 @@ suite("Errors", () => {
     assert.strictEqual(toErrorMessage("Foo Bar"), "Foo Bar");
     assert.strictEqual(toErrorMessage(new Error("Foo Bar")), "Foo Bar");
 
-    let error: any = new Error();
-    error = new Error();
-    error.detail = {};
-    error.detail.exception = {};
-    error.detail.exception.message = "Foo Bar";
+    const error = Object.assign(new Error(), {
+      detail: { exception: { message: "Foo Bar" } },
+    });
     assert.strictEqual(toErrorMessage(error), "Foo Bar");
     assert.strictEqual(toErrorMessage(error, true), "Foo Bar");
 
@@ -48,7 +46,7 @@ suite("Errors", () => {
   });
 
   test("Get Error Code", () => {
-    const inherited = Object.create({ code: "inherited" });
+    const inherited: unknown = Object.create({ code: "inherited" });
     assert.deepStrictEqual(
       [
         getErrorCode({ code: "ENOENT" }),

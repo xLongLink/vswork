@@ -93,11 +93,13 @@ export class DragMouseEvent extends StandardMouseEvent {
 
   constructor(targetWindow: Window, e: MouseEvent) {
     super(targetWindow, e);
-    this.dataTransfer = (<any>e).dataTransfer;
+    this.dataTransfer = (e as DragEvent).dataTransfer!;
   }
 }
 
-export interface IMouseWheelEvent extends MouseEvent {
+export interface IMouseWheelEvent
+  extends MouseEvent, Partial<IGeckoMouseWheelEvent> {
+  readonly targetNode?: Node;
   readonly wheelDelta: number;
   readonly wheelDeltaX: number;
   readonly wheelDeltaY: number;
@@ -108,23 +110,17 @@ export interface IMouseWheelEvent extends MouseEvent {
   readonly deltaMode: number;
 }
 
-interface IWebKitMouseWheelEvent {
-  wheelDeltaY: number;
-  wheelDeltaX: number;
-}
-
 interface IGeckoMouseWheelEvent {
   HORIZONTAL_AXIS: number;
   VERTICAL_AXIS: number;
   axis: number;
-  detail: number;
 }
 
 export class StandardWheelEvent {
   public readonly browserEvent: IMouseWheelEvent | null;
   public readonly deltaY: number;
   public readonly deltaX: number;
-  public readonly target: Node;
+  public readonly target: Node | null;
 
   constructor(
     e: IMouseWheelEvent | null,
@@ -132,7 +128,9 @@ export class StandardWheelEvent {
     deltaY: number = 0,
   ) {
     this.browserEvent = e || null;
-    this.target = e ? e.target || (<any>e).targetNode || e.srcElement : null;
+    this.target = e
+      ? ((e.target || e.targetNode || e.srcElement) as Node | null)
+      : null;
 
     this.deltaY = deltaY;
     this.deltaX = deltaX;
@@ -149,24 +147,21 @@ export class StandardWheelEvent {
     }
 
     if (e) {
-      // Old (deprecated) wheel events
-      const e1 = <IWebKitMouseWheelEvent>(<any>e);
-      const e2 = <IGeckoMouseWheelEvent>(<any>e);
       const devicePixelRatio = e.view?.devicePixelRatio || 1;
 
       // vertical delta scroll
-      if (typeof e1.wheelDeltaY !== "undefined") {
+      if (typeof e.wheelDeltaY !== "undefined") {
         if (shouldFactorDPR) {
           // Refs https://github.com/microsoft/vscode/issues/146403#issuecomment-1854538928
-          this.deltaY = e1.wheelDeltaY / (120 * devicePixelRatio);
+          this.deltaY = e.wheelDeltaY / (120 * devicePixelRatio);
         } else {
-          this.deltaY = e1.wheelDeltaY / 120;
+          this.deltaY = e.wheelDeltaY / 120;
         }
       } else if (
-        typeof e2.VERTICAL_AXIS !== "undefined" &&
-        e2.axis === e2.VERTICAL_AXIS
+        typeof e.VERTICAL_AXIS !== "undefined" &&
+        e.axis === e.VERTICAL_AXIS
       ) {
-        this.deltaY = -e2.detail / 3;
+        this.deltaY = -e.detail / 3;
       } else if (e.type === "wheel") {
         // Modern wheel event
         // https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent
@@ -185,18 +180,18 @@ export class StandardWheelEvent {
       }
 
       // horizontal delta scroll
-      if (typeof e1.wheelDeltaX !== "undefined") {
+      if (typeof e.wheelDeltaX !== "undefined") {
         if (browser.isSafari && platform.isWindows) {
-          this.deltaX = -(e1.wheelDeltaX / 120);
+          this.deltaX = -(e.wheelDeltaX / 120);
         } else if (shouldFactorDPR) {
           // Refs https://github.com/microsoft/vscode/issues/146403#issuecomment-1854538928
-          this.deltaX = e1.wheelDeltaX / (120 * devicePixelRatio);
+          this.deltaX = e.wheelDeltaX / (120 * devicePixelRatio);
         } else {
-          this.deltaX = e1.wheelDeltaX / 120;
+          this.deltaX = e.wheelDeltaX / 120;
         }
       } else if (
-        typeof e2.HORIZONTAL_AXIS !== "undefined" &&
-        e2.axis === e2.HORIZONTAL_AXIS
+        typeof e.HORIZONTAL_AXIS !== "undefined" &&
+        e.axis === e.HORIZONTAL_AXIS
       ) {
         this.deltaX = -e.detail / 3;
       } else if (e.type === "wheel") {

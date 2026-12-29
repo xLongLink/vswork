@@ -350,6 +350,7 @@ suite("Stream", () => {
       try {
         await peekStream(stream, 1);
       } catch (err) {
+        assert.ok(err instanceof Error);
         error = err;
       }
     })();
@@ -367,6 +368,7 @@ suite("Stream", () => {
       try {
         await peekStream(stream, 1);
       } catch (err) {
+        assert.ok(err instanceof Error);
         error = err;
       }
     })();
@@ -385,6 +387,7 @@ suite("Stream", () => {
       try {
         await peekStream(stream, 1);
       } catch (err) {
+        assert.ok(err instanceof Error);
         error = err;
       }
     })();
@@ -414,7 +417,7 @@ suite("Stream", () => {
 
     // Simulate async behavior
     setTimeout(() => {
-      let chunk: string | null = null;
+      let chunk: string | null;
       while ((chunk = readable.read()) !== null) {
         void stream.write(chunk);
       }
@@ -679,6 +682,7 @@ suite("Stream", () => {
     try {
       await consumeStream(prefixStream, (val) => val.join(","));
     } catch (e) {
+      assert.ok(e instanceof Error);
       error = e;
     }
     assert.ok(error);

@@ -12,7 +12,7 @@ export interface IJSONSchema {
   $schema?: string;
   type?: JSONSchemaType | JSONSchemaType[];
   title?: string;
-  default?: any;
+  default?: unknown;
   definitions?: IJSONSchemaMap;
   description?: string;
   properties?: IJSONSchemaMap;
@@ -40,14 +40,14 @@ export interface IJSONSchema {
   allOf?: IJSONSchema[];
   oneOf?: IJSONSchema[];
   not?: IJSONSchema;
-  enum?: any[];
+  enum?: unknown[];
   format?: string;
 
   // schema draft 06
-  const?: any;
+  const?: unknown;
   contains?: IJSONSchema;
   propertyNames?: IJSONSchema;
-  examples?: any[];
+  examples?: unknown[];
 
   // schema draft 07
   $comment?: string;
@@ -67,7 +67,7 @@ export interface IJSONSchema {
   $anchor?: string;
   $recursiveRef?: string;
   $recursiveAnchor?: string;
-  $vocabulary?: any;
+  $vocabulary?: unknown;
 
   // schema 2020-12
   prefixItems?: IJSONSchema[];
@@ -99,7 +99,7 @@ export interface IJSONSchemaMap {
 export interface IJSONSchemaSnippet {
   label?: string;
   description?: string;
-  body?: any; // a object that will be JSON stringified
+  body?: unknown; // a object that will be JSON stringified
   bodyText?: string; // an already stringified JSON object that can contain new lines (\n) and tabs (\t)
 }
 
@@ -182,9 +182,9 @@ type AdditionalPropertiesType<Schema> = Schema extends {
   additionalProperties: infer AP;
 }
   ? AP extends false
-    ? {}
+    ? unknown
     : { [key: string]: TypeFromJsonSchema<Schema["additionalProperties"]> }
-  : {};
+  : unknown;
 
 type MapSchemaToType<T> = T extends [infer First, ...infer Rest]
   ? TypeFromJsonSchema<First> | MapSchemaToType<Rest>
@@ -230,7 +230,7 @@ export function getCompressedContent(schema: IJSONSchema): string {
   }
 
   let defNodeName = "$defs";
-  while (schema.hasOwnProperty(defNodeName)) {
+  while (Object.hasOwn(schema, defNodeName)) {
     defNodeName += "_";
   }
 
@@ -238,9 +238,9 @@ export function getCompressedContent(schema: IJSONSchema): string {
   const definitions: IJSONSchema[] = [];
 
   function stringify(root: IJSONSchema): string {
-    return JSON.stringify(root, (_key: string, value: any) => {
+    return JSON.stringify(root, (_key: string, value: unknown) => {
       if (value !== root) {
-        const eq = nodeToEquals.get(value);
+        const eq = nodeToEquals.get(value as IJSONSchema);
         if (eq && eq.schemas.length > 1) {
           if (!eq.id) {
             eq.id = `_${definitions.length}`;

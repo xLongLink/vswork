@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "../common/errors.js";
 import { networkInterfaces } from "os";
 import { TernarySearchTree } from "../common/ternarySearchTree.js";
 import * as uuid from "../common/uuid.js";
@@ -98,7 +99,7 @@ async function getMacMachineId(
     const macAddress = getMac();
     return crypto.createHash("sha256").update(macAddress, "utf8").digest("hex");
   } catch (err) {
-    errorLogger(err);
+    errorLogger(toError(err));
     return undefined;
   }
 }
@@ -115,7 +116,7 @@ export async function getSqmMachineId(
         ""
       );
     } catch (err) {
-      errorLogger(err);
+      errorLogger(toError(err));
       return "";
     }
   }
@@ -130,7 +131,7 @@ export async function getDevDeviceId(
     const id = await deviceIdPackage.getDeviceId();
     return stripUTF8BOM(id);
   } catch (err) {
-    errorLogger(err);
+    errorLogger(toError(err));
     return uuid.generateUuid();
   }
 }

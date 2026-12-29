@@ -132,7 +132,7 @@ suite("snapshot", () => {
   });
 
   test("formats object nicely", async () => {
-    const circular: any = {};
+    const circular: { a?: object } = {};
     circular.a = circular;
 
     await assertSnapshot([

@@ -27,10 +27,10 @@ export type AnimationFrameId = number & {
  * is exactly which `TimeApi` instance is in use.
  */
 export interface TimeApi {
-  setTimeout(handler: () => void, timeout?: number): TimeoutId;
-  clearTimeout(id: TimeoutId): void;
-  setInterval(handler: () => void, interval: number): IntervalId;
-  clearInterval(id: IntervalId): void;
+  setTimeout(this: void, handler: () => void, timeout?: number): TimeoutId;
+  clearTimeout(this: void, id: TimeoutId): void;
+  setInterval(this: void, handler: () => void, interval: number): IntervalId;
+  clearInterval(this: void, id: IntervalId): void;
   setImmediate?: (handler: () => void) => ImmediateId;
   clearImmediate?: (id: ImmediateId) => void;
   requestAnimationFrame?: (cb: (time: number) => void) => AnimationFrameId;
