@@ -24,7 +24,7 @@ jobs:
           TMPDIR: ${{ runner.temp }}
         run: |
           bun run --cwd build typecheck
-          bun run test
+          bun run test:build
       - name: Enforce zero warnings for distribution targets
         run: |
           bun run lint:targets

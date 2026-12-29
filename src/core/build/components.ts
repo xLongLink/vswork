@@ -67,6 +67,7 @@ export async function buildComponents(
     const reused = new Set<string>();
     const rebuild = new Set(names);
     const stamps = [];
+    let assembly: { stamp: string; input: string; outputs: string[] } | undefined;
     if (!compile) {
         const recipe =
             Bun.version +
@@ -79,12 +80,16 @@ export async function buildComponents(
                     '../../../build/config/tsconfig.base.json'
                 ].map((file) => path.resolve(import.meta.dirname, file))
             );
+        const files = [...sources, ...resources];
+        const productionHashes = [];
         for (const name of names) {
             const prefix = path.join(root, name, 'src') + path.sep;
-            const files = [...sources, ...resources].filter((file) => file.startsWith(prefix));
+            const production = files.filter((file) => file.startsWith(prefix));
             const dist = path.join(root, name, 'dist');
             const stamp = path.join(repoRoot, '.build/components', `${name}.sha`);
-            const input = recipe + fingerprint(files);
+            const hash = fingerprint(production);
+            productionHashes.push(hash);
+            const input = recipe + hash;
             if (
                 components.length < moduleRoots.size &&
                 existsSync(stamp) &&
@@ -92,10 +97,28 @@ export async function buildComponents(
                 readFileSync(stamp, 'utf8') === input + distFingerprint(dist)
             ) {
                 rebuild.delete(name);
-                for (const file of files) reused.add(file);
-            } else if (files.length) {
+                for (const file of production) reused.add(file);
+            } else if (production.length) {
                 stamps.push({ dist, stamp, input });
             }
+        }
+        if (tests && outDir === clientOutput && components.length === 1 && !bundle) {
+            const stamp = path.join(repoRoot, '.build/components', `${components[0]}.tests.sha`);
+            const testInputs: string[] = [];
+            const outputs = files.map((file) => {
+                const source = path.relative(root, file).replaceAll('\\', '/');
+                if (!workspaceOutput(source)) testInputs.push(file);
+                return path.join(repoRoot, outDir, runtimePath(getOutputRelativePath(source)));
+            });
+            const input = recipe + productionHashes.join('') + fingerprint(testInputs);
+            if (
+                !rebuild.size &&
+                existsSync(stamp) &&
+                outputs.every(existsSync) &&
+                readFileSync(stamp, 'utf8') === input + fingerprint(outputs)
+            )
+                return;
+            assembly = { stamp, input, outputs };
         }
     }
     await Promise.all([...rebuild].map((name) => rm(path.join(root, name, 'dist'), { recursive: true, force: true })));
@@ -132,6 +155,7 @@ export async function buildComponents(
     for (const { stamp, input, dist } of stamps) {
         await Bun.write(stamp, input + distFingerprint(dist));
     }
+    if (assembly) await Bun.write(assembly.stamp, assembly.input + fingerprint(assembly.outputs));
 }
 
 export async function assembleBundle(target: string, repoRoot = path.resolve(import.meta.dirname, '../../..')) {

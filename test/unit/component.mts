@@ -20,6 +20,10 @@ if (!moduleRoots.has(component) || (runtime !== 'node' && runtime !== 'electron'
 }
 if (runtime === 'node') {
     await compile(component, { outDir: clientOutput, tests: true });
+    if (args.some((arg) => arg === '--run' || arg.startsWith('--run='))) {
+        await $`bun test/unit/node/index.ts ${args}`.cwd(root);
+        process.exit(0);
+    }
 }
 const files = globSync(`src/${component}/tests/**/*.{test,integrationTest}.ts`, { cwd: root });
 if (!files.some((file) => file.endsWith('.test.ts'))) {
