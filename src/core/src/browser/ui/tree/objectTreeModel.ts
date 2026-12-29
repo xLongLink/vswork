@@ -41,10 +41,8 @@ export interface IObjectTreeModel<T, TFilterData = void> extends ITreeModel<
   resort(element?: T | null, recursive?: boolean): void;
 }
 
-export interface IObjectTreeModelSetChildrenOptions<
-  T,
-  TFilterData,
-> extends IIndexTreeModelSpliceOptions<T, TFilterData> {}
+export type IObjectTreeModelSetChildrenOptions<T, TFilterData> =
+  IIndexTreeModelSpliceOptions<T, TFilterData>;
 
 export interface IObjectTreeModelOptions<
   T,
@@ -353,10 +351,17 @@ export class ObjectTreeModel<T, TFilterData = void> implements IObjectTreeModel<
       return this.model.getNode(this.model.rootRef);
     }
 
+    return this.getElementNode(element);
+  }
+
+  private getElementNode(element: T): ITreeNode<T, TFilterData> {
     const node = this.nodes.get(element);
 
     if (!node) {
-      throw new TreeError(this.user, `Tree element not found: ${element}`);
+      throw new TreeError(
+        this.user,
+        `Tree element not found: ${String(element)}`,
+      );
     }
 
     return node;
@@ -371,13 +376,7 @@ export class ObjectTreeModel<T, TFilterData = void> implements IObjectTreeModel<
       throw new TreeError(this.user, `Invalid getParentNodeLocation call`);
     }
 
-    const node = this.nodes.get(element);
-
-    if (!node) {
-      throw new TreeError(this.user, `Tree element not found: ${element}`);
-    }
-
-    const location = this.model.getNodeLocation(node);
+    const location = this.getElementLocation(element);
     const parentLocation = this.model.getParentNodeLocation(location);
     const parent = this.model.getNode(parentLocation);
 
@@ -389,12 +388,6 @@ export class ObjectTreeModel<T, TFilterData = void> implements IObjectTreeModel<
       return [];
     }
 
-    const node = this.nodes.get(element);
-
-    if (!node) {
-      throw new TreeError(this.user, `Tree element not found: ${element}`);
-    }
-
-    return this.model.getNodeLocation(node);
+    return this.model.getNodeLocation(this.getElementNode(element));
   }
 }

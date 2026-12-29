@@ -300,7 +300,7 @@ class TraitSpliceable<T> implements ISpliceable<T> {
       return this.trait.splice(
         start,
         deleteCount,
-        new Array(elements.length).fill(false),
+        new Array<boolean>(elements.length).fill(false),
       );
     }
 
@@ -313,7 +313,7 @@ class TraitSpliceable<T> implements ISpliceable<T> {
       return this.trait.splice(
         start,
         deleteCount,
-        new Array(elements.length).fill(false),
+        new Array<boolean>(elements.length).fill(false),
       );
     }
 
@@ -626,8 +626,8 @@ class TypeNavigationController<T> implements IDisposable {
       this.enabledDisposables,
     );
 
-    onInput(this.onInput, this, this.enabledDisposables);
-    onClear(this.onClear, this, this.enabledDisposables);
+    onInput(this.onInput.bind(this), undefined, this.enabledDisposables);
+    onClear(this.onClear.bind(this), undefined, this.enabledDisposables);
 
     onChar(() => (typing = true), undefined, this.enabledDisposables);
     onClear(() => (typing = false), undefined, this.enabledDisposables);
@@ -752,7 +752,7 @@ class DOMFocusController<T> implements IDisposable {
       ),
     );
 
-    onTab(this.onTab, this, this.disposables);
+    onTab(this.onTab.bind(this), undefined, this.disposables);
   }
 
   private onTab(e: StandardKeyboardEvent): void {
@@ -817,7 +817,7 @@ class DOMFocusController<T> implements IDisposable {
 }
 
 export function isSelectionSingleChangeEvent(
-  event: IListMouseEvent<any> | IListTouchEvent<any>,
+  event: IListMouseEvent<unknown> | IListTouchEvent<unknown>,
 ): boolean {
   return platform.isMacintosh
     ? event.browserEvent.metaKey
@@ -825,7 +825,7 @@ export function isSelectionSingleChangeEvent(
 }
 
 export function isSelectionRangeChangeEvent(
-  event: IListMouseEvent<any> | IListTouchEvent<any>,
+  event: IListMouseEvent<unknown> | IListTouchEvent<unknown>,
 ): boolean {
   return event.browserEvent.shiftKey;
 }
@@ -864,18 +864,34 @@ export class MouseController<T> implements IDisposable {
       !!list.options.mouseSupport;
 
     if (this.mouseSupport) {
-      list.onMouseDown(this.onMouseDown, this, this.disposables);
-      list.onContextMenu(this.onContextMenu, this, this.disposables);
-      list.onMouseDblClick(this.onDoubleClick, this, this.disposables);
-      list.onTouchStart(this.onMouseDown, this, this.disposables);
+      list.onMouseDown(
+        this.onMouseDown.bind(this),
+        undefined,
+        this.disposables,
+      );
+      list.onContextMenu(
+        this.onContextMenu.bind(this),
+        undefined,
+        this.disposables,
+      );
+      list.onMouseDblClick(
+        this.onDoubleClick.bind(this),
+        undefined,
+        this.disposables,
+      );
+      list.onTouchStart(
+        this.onMouseDown.bind(this),
+        undefined,
+        this.disposables,
+      );
       this.disposables.add(Gesture.addTarget(list.getHTMLElement()));
     }
 
-    Event.any<IListMouseEvent<any> | IListGestureEvent<any>>(
+    Event.any<IListMouseEvent<T> | IListGestureEvent<T>>(
       list.onMouseClick,
       list.onMouseMiddleClick,
       list.onTap,
-    )(this.onViewPointer, this, this.disposables);
+    )(this.onViewPointer.bind(this), undefined, this.disposables);
   }
 
   updateOptions(optionsUpdate: IListOptionsUpdate): void {
@@ -891,7 +907,7 @@ export class MouseController<T> implements IDisposable {
   }
 
   protected isSelectionSingleChangeEvent(
-    event: IListMouseEvent<any> | IListTouchEvent<any>,
+    event: IListMouseEvent<T> | IListTouchEvent<T>,
   ): boolean {
     if (!this.multipleSelectionController) {
       return false;
@@ -901,7 +917,7 @@ export class MouseController<T> implements IDisposable {
   }
 
   protected isSelectionRangeChangeEvent(
-    event: IListMouseEvent<any> | IListTouchEvent<any>,
+    event: IListMouseEvent<T> | IListTouchEvent<T>,
   ): boolean {
     if (!this.multipleSelectionController) {
       return false;
@@ -911,7 +927,7 @@ export class MouseController<T> implements IDisposable {
   }
 
   private isSelectionChangeEvent(
-    event: IListMouseEvent<any> | IListTouchEvent<any>,
+    event: IListMouseEvent<T> | IListTouchEvent<T>,
   ): boolean {
     return (
       this.isSelectionSingleChangeEvent(event) ||
@@ -1441,7 +1457,7 @@ export const unthemedListStyles: IListStyles = {
   treeStickyScrollShadow: undefined,
 };
 
-const DefaultOptions: IListOptions<any> = {
+const DefaultOptions = {
   keyboardSupport: true,
   mouseSupport: true,
   multipleSelectionSupport: true,
@@ -1456,7 +1472,7 @@ const DefaultOptions: IListOptions<any> = {
     drop() {},
     dispose() {},
   },
-};
+} satisfies IListOptions<unknown>;
 
 // TODO@Joao: move these utils into a SortedArray class
 
@@ -1544,24 +1560,24 @@ function relativeComplement(one: number[], other: number[]): number[] {
 
 const numericSort = (a: number, b: number) => a - b;
 
-class PipelineRenderer<T> implements IListRenderer<T, any> {
+class PipelineRenderer<T> implements IListRenderer<T, unknown[]> {
   constructor(
     private _templateId: string,
-    private renderers: IListRenderer<any /* TODO@joao */, any>[],
+    private renderers: IListRenderer<T, unknown>[],
   ) {}
 
   get templateId(): string {
     return this._templateId;
   }
 
-  renderTemplate(container: HTMLElement): any[] {
+  renderTemplate(container: HTMLElement): unknown[] {
     return this.renderers.map((r) => r.renderTemplate(container));
   }
 
   renderElement(
     element: T,
     index: number,
-    templateData: any[],
+    templateData: unknown[],
     renderDetails?: IListElementRenderDetails,
   ): void {
     let i = 0;
@@ -1574,7 +1590,7 @@ class PipelineRenderer<T> implements IListRenderer<T, any> {
   disposeElement(
     element: T,
     index: number,
-    templateData: any[],
+    templateData: unknown[],
     renderDetails?: IListElementRenderDetails,
   ): void {
     let i = 0;
@@ -1833,7 +1849,7 @@ export class List<T> implements ISpliceable<T>, IDisposable {
   @memoize get onContextMenu(): Event<IListContextMenuEvent<T>> {
     let didJustPressContextMenuKey = false;
 
-    const fromKeyDown: Event<any> = Event.chain(
+    const fromKeyDown = Event.chain(
       this.disposables.add(new DomEmitter(this.view.domNode, "keydown")).event,
       ($) =>
         $.map((e) => new StandardKeyboardEvent(e))
@@ -1844,7 +1860,7 @@ export class List<T> implements ISpliceable<T>, IDisposable {
                 (e.shiftKey && e.keyCode === KeyCode.F10)),
           )
           .map((e) => EventHelper.stop(e, true))
-          .filter(() => false),
+          .filter((_e): _e is never => false),
     );
 
     const fromKeyUp = Event.chain(
@@ -1927,7 +1943,7 @@ export class List<T> implements ISpliceable<T>, IDisposable {
     private user: string,
     container: HTMLElement,
     virtualDelegate: IListVirtualDelegate<T>,
-    renderers: IListRenderer<any /* TODO@joao */, any>[],
+    renderers: IListRenderer<NoInfer<T>, unknown>[],
     private _options: IListOptions<T> = DefaultOptions,
   ) {
     const role =
@@ -1950,8 +1966,8 @@ export class List<T> implements ISpliceable<T>, IDisposable {
       );
 
       this.accessibilityProvider.onDidChangeActiveDescendant?.(
-        this.onDidChangeActiveDescendant,
-        this,
+        this.onDidChangeActiveDescendant.bind(this),
+        undefined,
         this.disposables,
       );
     }
@@ -2027,11 +2043,19 @@ export class List<T> implements ISpliceable<T>, IDisposable {
     this.mouseController = this.createMouseController(_options);
     this.disposables.add(this.mouseController);
 
-    this.onDidChangeFocus(this._onFocusChange, this, this.disposables);
-    this.onDidChangeSelection(this._onSelectionChange, this, this.disposables);
+    this.onDidChangeFocus(
+      this._onFocusChange.bind(this),
+      undefined,
+      this.disposables,
+    );
+    this.onDidChangeSelection(
+      this._onSelectionChange.bind(this),
+      undefined,
+      this.disposables,
+    );
     this.view.onDidScroll(
-      this.onDidChangeActiveDescendant,
-      this,
+      this.onDidChangeActiveDescendant.bind(this),
+      undefined,
       this.disposables,
     );
 
@@ -2057,7 +2081,7 @@ export class List<T> implements ISpliceable<T>, IDisposable {
   protected createListView(
     container: HTMLElement,
     virtualDelegate: IListVirtualDelegate<T>,
-    renderers: IListRenderer<any, any>[],
+    renderers: IListRenderer<T, unknown>[],
     viewOptions: IListViewOptions<T>,
   ): IListView<T> {
     return new ListView(container, virtualDelegate, renderers, viewOptions);

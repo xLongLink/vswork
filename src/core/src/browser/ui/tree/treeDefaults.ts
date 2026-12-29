@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "../../../common/async.js";
 import { AsyncDataTree } from "./asyncDataTree.js";
 import { Action } from "../../../common/actions.js";
 import * as nls from "../../../nls.js";
@@ -20,9 +21,11 @@ export class CollapseAllAction<TInput, T, TFilterData = void> extends Action {
     );
   }
 
-  override async run(): Promise<void> {
-    this.viewer.collapseAll();
-    this.viewer.setSelection([]);
-    this.viewer.setFocus([]);
+  override run(): Promise<void> {
+    return asPromise(() => {
+      this.viewer.collapseAll();
+      this.viewer.setSelection([]);
+      this.viewer.setFocus([]);
+    });
   }
 }

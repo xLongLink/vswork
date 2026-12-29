@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "../../../common/async.js";
 import { IContextMenuProvider } from "../../contextmenu.js";
 import * as DOM from "../../dom.js";
 import {
@@ -1274,8 +1275,10 @@ export class ToggleMenuAction extends Action {
     this.toggleDropdownMenu = toggleDropdownMenu;
   }
 
-  override async run(): Promise<void> {
-    this.toggleDropdownMenu();
+  override run(): Promise<void> {
+    return asPromise(() => {
+      this.toggleDropdownMenu();
+    });
   }
 
   get menuActions(): ReadonlyArray<IAction> {

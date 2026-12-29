@@ -1169,7 +1169,7 @@ suite("ContextView", () => {
       );
       const errorsAtRender: number[] = [];
       const { delegate, contexts } = createDelegate();
-      const render = delegate.render;
+      const render = delegate.render.bind(delegate);
       delegate.render = (container, context) => {
         errorsAtRender.push(unexpectedErrors.length);
         return render(container, context);
@@ -1537,9 +1537,9 @@ suite("ContextView", () => {
 
         // Like an input box showing its message in the shared context view when focused
         const message = createDelegate({ getAnchor: () => input });
-        const focus = input.focus;
+        const focus = input.focus.bind(input);
         input.focus = function (this: HTMLInputElement) {
-          focus.call(this);
+          focus();
           input.focus = focus;
           contextView.setContainer(
             mainWindow.document.body,
@@ -1874,7 +1874,7 @@ suite("ContextView", () => {
             ? { className: "closing", duration: 50 }
             : undefined,
         });
-        const render = delegate.render;
+        const render = delegate.render.bind(delegate);
         delegate.render = (container, context) => {
           render(container, context);
           return toDisposable(() => events.push(`dispose:${state()}`));
@@ -1921,7 +1921,7 @@ suite("ContextView", () => {
         closeAnimation: { className: "closing", duration: 50 },
       });
       const disposed: string[] = [];
-      const render = first.delegate.render;
+      const render = first.delegate.render.bind(first.delegate);
       first.delegate.render = (container, context) => {
         render(container, context);
         return toDisposable(() => disposed.push("first"));
@@ -2021,7 +2021,7 @@ suite("ContextView", () => {
         const { delegate, hides } = createDelegate({
           focus: () => focusCalls++,
         });
-        const render = delegate.render;
+        const render = delegate.render.bind(delegate);
         delegate.render = (container, context) => {
           const result = render(container, context);
           if (lose === "removed") {

@@ -76,7 +76,7 @@ export class KeybindingLabel extends Disposable {
   ) {
     super();
 
-    this.options = options || Object.create(null);
+    this.options = options ?? unthemedKeybindingLabelOptions;
 
     const labelForeground = this.options.keybindingLabelForeground;
 

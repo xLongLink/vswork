@@ -433,36 +433,36 @@ export type InvisibleSizing = { type: "invisible"; cachedVisibleSize: number };
 export type Sizing =
   DistributeSizing | SplitSizing | AutoSizing | InvisibleSizing;
 
-export namespace Sizing {
+export const Sizing = {
   /**
    * When adding or removing views, distribute the delta space among
    * all other views.
    */
-  export const Distribute: DistributeSizing = { type: "distribute" };
+  Distribute: { type: "distribute" },
 
   /**
    * When adding or removing views, split the delta space with another
    * specific view, indexed by the provided `index`.
    */
-  export function Split(index: number): SplitSizing {
+  Split(index: number): SplitSizing {
     return { type: "split", index };
-  }
+  },
 
   /**
    * When adding a view, use DistributeSizing when all pre-existing views are
    * distributed evenly, otherwise use SplitSizing.
    */
-  export function Auto(index: number): AutoSizing {
+  Auto(index: number): AutoSizing {
     return { type: "auto", index };
-  }
+  },
 
   /**
    * When adding or removing views, assume the view is invisible.
    */
-  export function Invisible(cachedVisibleSize: number): InvisibleSizing {
+  Invisible(cachedVisibleSize: number): InvisibleSizing {
     return { type: "invisible", cachedVisibleSize };
-  }
-}
+  },
+} as const;
 
 /**
  * The {@link SplitView} is the UI component which implements a one dimensional
@@ -1458,13 +1458,13 @@ export class SplitView<
               });
 
         const onStart = Event.map(sash.onDidStart, sashEventMapper);
-        const onStartDisposable = onStart(this.onSashStart, this);
+        const onStartDisposable = onStart(this.onSashStart.bind(this));
         const onChange = Event.map(sash.onDidChange, sashEventMapper);
-        const onChangeDisposable = onChange(this.onSashChange, this);
+        const onChangeDisposable = onChange(this.onSashChange.bind(this));
         const onEnd = Event.map(sash.onDidEnd, () =>
           this.sashItems.findIndex((item) => item.sash === sash),
         );
-        const onEndDisposable = onEnd(this.onSashEnd, this);
+        const onEndDisposable = onEnd(this.onSashEnd.bind(this));
 
         const onDidResetDisposable = sash.onDidReset(() => {
           const index = this.sashItems.findIndex((item) => item.sash === sash);

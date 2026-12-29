@@ -958,7 +958,7 @@ suite("ListView", function () {
       { supportDynamicHeights: true },
     );
     let warmedTemplatesCount = 0;
-    let finalTemplatesCount = 0;
+    let finalTemplatesCount: number;
     try {
       listView.layout(300, 200);
       for (let batch = 0; batch < 100; batch++) {

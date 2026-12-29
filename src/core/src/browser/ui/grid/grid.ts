@@ -78,7 +78,7 @@ export type GridNode<T extends IView> = GridLeafNode<T> | GridBranchNode<T>;
 export function isGridBranchNode<T extends IView>(
   node: GridNode<T>,
 ): node is GridBranchNode<T> {
-  return !!(node as any).children;
+  return "children" in node;
 }
 
 function getGridNode<T extends IView>(
@@ -249,17 +249,17 @@ export type InvisibleSizing = { type: "invisible"; cachedVisibleSize: number };
 export type Sizing =
   DistributeSizing | SplitSizing | AutoSizing | InvisibleSizing;
 
-export namespace Sizing {
-  export const Distribute: DistributeSizing = { type: "distribute" };
-  export const Split: SplitSizing = { type: "split" };
-  export const Auto: AutoSizing = { type: "auto" };
-  export function Invisible(cachedVisibleSize: number): InvisibleSizing {
+export const Sizing = {
+  Distribute: { type: "distribute" },
+  Split: { type: "split" },
+  Auto: { type: "auto" },
+  Invisible(cachedVisibleSize: number): InvisibleSizing {
     return { type: "invisible", cachedVisibleSize };
-  }
-}
+  },
+} as const;
 
-export interface IGridStyles extends IGridViewStyles {}
-export interface IGridOptions extends IGridViewOptions {}
+export type IGridStyles = IGridViewStyles;
+export type IGridOptions = IGridViewOptions;
 
 /**
  * The {@link Grid} exposes a Grid widget in a friendlier API than the underlying
@@ -381,7 +381,9 @@ export class Grid<T extends IView = IView> extends Disposable {
     }
 
     this._register(this.gridview);
-    this._register(this.gridview.onDidSashReset(this.onDidSashReset, this));
+    this._register(
+      this.gridview.onDidSashReset(this.onDidSashReset.bind(this)),
+    );
 
     if (!(view instanceof GridView)) {
       this._addView(view, 0, [0]);
@@ -881,7 +883,7 @@ export interface ISerializableView extends IView {
 }
 
 export interface IViewDeserializer<T extends ISerializableView> {
-  fromJSON(json: any): T;
+  fromJSON(json: unknown): T;
 }
 
 export interface ISerializedLeafNode {
@@ -983,7 +985,7 @@ export class SerializableGrid<T extends ISerializableView> extends Grid<T> {
   ): SerializableGrid<T> {
     return SerializableGrid.deserialize(
       createSerializedGrid(gridDescriptor),
-      { fromJSON: (view) => view },
+      { fromJSON: (view: T) => view },
       options,
     );
   }
@@ -1021,7 +1023,11 @@ export class SerializableGrid<T extends ISerializableView> extends Grid<T> {
   }
 }
 
-export type GridLeafNodeDescriptor<T> = { size?: number; data?: any };
+export type GridLeafNodeDescriptor<T> = {
+  size?: number;
+  data?: T;
+  groups?: undefined;
+};
 export type GridBranchNodeDescriptor<T> = {
   size?: number;
   groups: GridNodeDescriptor<T>[];
@@ -1032,32 +1038,26 @@ export type GridDescriptor<T> = {
   orientation: Orientation;
 } & GridBranchNodeDescriptor<T>;
 
-function isGridBranchNodeDescriptor<T>(
-  nodeDescriptor: GridNodeDescriptor<T>,
-): nodeDescriptor is GridBranchNodeDescriptor<T> {
-  return !!(nodeDescriptor as GridBranchNodeDescriptor<T>).groups;
-}
-
 export function sanitizeGridNodeDescriptor<T>(
   nodeDescriptor: GridNodeDescriptor<T>,
   rootNode: boolean,
 ): void {
-  if (
-    !rootNode &&
-    (nodeDescriptor as any).groups &&
-    (nodeDescriptor as any).groups.length <= 1
-  ) {
-    (nodeDescriptor as any).groups = undefined;
+  const groups = nodeDescriptor.groups;
+  if (!groups) {
+    return;
   }
 
-  if (!isGridBranchNodeDescriptor(nodeDescriptor)) {
+  if (!rootNode && groups.length <= 1) {
+    Object.assign(nodeDescriptor, {
+      groups: undefined,
+    } satisfies GridLeafNodeDescriptor<T>);
     return;
   }
 
   let totalDefinedSize = 0;
   let totalDefinedSizeCount = 0;
 
-  for (const child of nodeDescriptor.groups) {
+  for (const child of groups) {
     sanitizeGridNodeDescriptor(child, false);
 
     if (child.size) {
@@ -1067,11 +1067,10 @@ export function sanitizeGridNodeDescriptor<T>(
   }
 
   const totalUndefinedSize = totalDefinedSizeCount > 0 ? totalDefinedSize : 1;
-  const totalUndefinedSizeCount =
-    nodeDescriptor.groups.length - totalDefinedSizeCount;
+  const totalUndefinedSizeCount = groups.length - totalDefinedSizeCount;
   const eachUndefinedSize = totalUndefinedSize / totalUndefinedSizeCount;
 
-  for (const child of nodeDescriptor.groups) {
+  for (const child of groups) {
     if (!child.size) {
       child.size = eachUndefinedSize;
     }
@@ -1081,7 +1080,7 @@ export function sanitizeGridNodeDescriptor<T>(
 function createSerializedNode<T>(
   nodeDescriptor: GridNodeDescriptor<T>,
 ): ISerializedNode {
-  if (isGridBranchNodeDescriptor(nodeDescriptor)) {
+  if (nodeDescriptor.groups) {
     return {
       type: "branch",
       data: nodeDescriptor.groups.map((c) => createSerializedNode(c)),

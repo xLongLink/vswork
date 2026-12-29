@@ -930,7 +930,7 @@ export class Dialog extends Disposable {
             localize("dialogClose", "Close Dialog"),
             ThemeIcon.asClassName(Codicon.dialogClose),
             true,
-            async () => {
+            () => {
               resolve({
                 button: this.options.cancelId || 0,
                 checkboxChecked: this.checkbox

@@ -10,10 +10,10 @@ import { ITreeElement, ITreeModel, ITreeRenderer, TreeError } from "./tree.js";
 import { Iterable } from "../../../common/iterator.js";
 import "./media/tree.css";
 
-export interface IIndexTreeOptions<
+export type IIndexTreeOptions<T, TFilterData = void> = IAbstractTreeOptions<
   T,
-  TFilterData = void,
-> extends IAbstractTreeOptions<T, TFilterData> {}
+  TFilterData
+>;
 
 export class IndexTree<T, TFilterData = void> extends AbstractTree<
   T,

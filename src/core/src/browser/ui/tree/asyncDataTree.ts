@@ -14,10 +14,7 @@ import {
   IListVirtualDelegate,
   NotSelectableGroupIdType,
 } from "../list/list.js";
-import {
-  ElementsDragAndDropData,
-  ListViewTargetSector,
-} from "../list/listView.js";
+import { ListViewTargetSector } from "../list/listView.js";
 import { IListStyles } from "../list/listWidget.js";
 import {
   ComposedTreeDelegate,
@@ -33,6 +30,7 @@ import {
   IFindControllerOptions,
   IStickyScrollDelegate,
   AbstractTree,
+  asTreeDragAndDropData,
 } from "./abstractTree.js";
 import {
   ICompressedTreeElement,
@@ -325,39 +323,6 @@ function asTreeContextMenuEvent<TInput, T>(
   };
 }
 
-class AsyncDataTreeElementsDragAndDropData<
-  TInput,
-  T,
-  TContext,
-> extends ElementsDragAndDropData<T, TContext> {
-  override set context(context: TContext | undefined) {
-    this.data.context = context;
-  }
-
-  override get context(): TContext | undefined {
-    return this.data.context;
-  }
-
-  constructor(
-    private data: ElementsDragAndDropData<
-      IAsyncDataTreeNode<TInput, T>,
-      TContext
-    >,
-  ) {
-    super(data.elements.map((node) => node.element as T));
-  }
-}
-
-function asAsyncDataTreeDragAndDropData<TInput, T>(
-  data: IDragAndDropData,
-): IDragAndDropData {
-  if (data instanceof ElementsDragAndDropData) {
-    return new AsyncDataTreeElementsDragAndDropData(data);
-  }
-
-  return data;
-}
-
 class AsyncDataTreeNodeListDragAndDrop<TInput, T> implements IListDragAndDrop<
   IAsyncDataTreeNode<TInput, T>
 > {
@@ -382,7 +347,7 @@ class AsyncDataTreeNodeListDragAndDrop<TInput, T> implements IListDragAndDrop<
   }
 
   onDragStart(data: IDragAndDropData, originalEvent: DragEvent): void {
-    this.dnd.onDragStart?.(asAsyncDataTreeDragAndDropData(data), originalEvent);
+    this.dnd.onDragStart?.(asTreeDragAndDropData(data), originalEvent);
   }
 
   onDragOver(
@@ -391,10 +356,9 @@ class AsyncDataTreeNodeListDragAndDrop<TInput, T> implements IListDragAndDrop<
     targetIndex: number | undefined,
     targetSector: ListViewTargetSector | undefined,
     originalEvent: DragEvent,
-    raw = true,
   ): boolean | IListDragOverReaction {
     return this.dnd.onDragOver(
-      asAsyncDataTreeDragAndDropData(data),
+      asTreeDragAndDropData(data),
       targetNode && (targetNode.element as T),
       targetIndex,
       targetSector,
@@ -411,7 +375,7 @@ class AsyncDataTreeNodeListDragAndDrop<TInput, T> implements IListDragAndDrop<
   ): void {
     Promise.resolve(
       this.dnd.drop(
-        asAsyncDataTreeDragAndDropData(data),
+        asTreeDragAndDropData(data),
         targetNode && (targetNode.element as T),
         targetIndex,
         targetSector,
@@ -792,12 +756,9 @@ function asObjectTreeOptions<TInput, T, TFilterData>(
     }
   );
 }
-export interface IAsyncDataTreeOptionsUpdate<
-  T,
-> extends IAbstractTreeOptionsUpdate<T> {}
-export interface IAsyncDataTreeUpdateChildrenOptions<
-  T,
-> extends IObjectTreeSetChildrenOptions<T> {}
+export type IAsyncDataTreeOptionsUpdate<T> = IAbstractTreeOptionsUpdate<T>;
+export type IAsyncDataTreeUpdateChildrenOptions<T> =
+  IObjectTreeSetChildrenOptions<T>;
 
 export interface IAsyncDataTreeOptions<T, TFilterData = void>
   extends
@@ -1045,8 +1006,8 @@ export class AsyncDataTree<
     this.nodes.set(null, this.root);
 
     this.tree.onDidChangeCollapseState(
-      this._onDidChangeCollapseState,
-      this,
+      this._onDidChangeCollapseState.bind(this),
+      undefined,
       this.disposables,
     );
 

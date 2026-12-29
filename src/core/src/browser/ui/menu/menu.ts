@@ -1508,10 +1508,11 @@ class SubmenuMenuActionViewItem extends BaseMenuActionViewItem {
       this.parentData.submenu &&
       (force || this.parentData.submenu !== this.mysubmenu)
     ) {
-      // disposal may throw if the submenu has already been removed
       try {
         this.parentData.submenu.dispose();
-      } catch {}
+      } catch {
+        // The submenu may already have been removed.
+      }
 
       this.parentData.submenu = undefined;
       this.updateAriaExpanded("false");

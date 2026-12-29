@@ -8,8 +8,8 @@ import { Codicon } from "../../../common/codicons.js";
 import { ThemeIcon } from "../../../common/themables.js";
 import Severity from "../../../common/severity.js";
 
-export namespace SeverityIcon {
-  export function className(severity: Severity): string {
+export const SeverityIcon = {
+  className(severity: Severity): string {
     switch (severity) {
       case Severity.Ignore:
         return "severity-ignore " + ThemeIcon.asClassName(Codicon.info);
@@ -22,5 +22,5 @@ export namespace SeverityIcon {
       default:
         return "";
     }
-  }
-}
+  },
+};

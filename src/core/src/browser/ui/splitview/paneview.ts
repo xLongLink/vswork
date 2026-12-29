@@ -680,7 +680,11 @@ export class PaneView extends Disposable {
 
   addPane(pane: Pane, size: number, index = this.splitview.length): void {
     const disposables = new DisposableStore();
-    pane.onDidChangeExpansionState(this.setupAnimation, this, disposables);
+    pane.onDidChangeExpansionState(
+      this.setupAnimation.bind(this),
+      undefined,
+      disposables,
+    );
 
     const paneItem = { pane: pane, disposable: disposables };
     this.paneItems.splice(index, 0, paneItem);
@@ -692,7 +696,7 @@ export class PaneView extends Disposable {
       const draggable = new PaneDraggable(pane, this.dnd, this.dndContext);
       disposables.add(draggable);
       disposables.add(
-        draggable.onDidDrop(this._onDidDrop.fire, this._onDidDrop),
+        draggable.onDidDrop(this._onDidDrop.fire.bind(this._onDidDrop)),
       );
     }
   }

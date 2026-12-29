@@ -16,9 +16,9 @@ import { timeout } from "../../../../src/common/async.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "../../../common/utils.js";
 import { IDisposable } from "../../../../src/common/lifecycle.js";
 
-function bindListToModel<T>(
+function bindListToModel<T, TRef>(
   list: ITreeNode<T>[],
-  model: ITreeModel<T, any, any>,
+  model: ITreeModel<T, void, TRef>,
 ): IDisposable {
   return model.onDidSpliceRenderedNodes(({ start, deleteCount, elements }) => {
     list.splice(start, deleteCount, ...elements);

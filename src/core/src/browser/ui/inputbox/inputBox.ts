@@ -219,9 +219,11 @@ export class InputBox extends Widget {
 
       // from DOM to ScrollableElement
       this._register(
-        onAnchoredSelectionChange(this.updateScrollDimensions, this),
+        onAnchoredSelectionChange(this.updateScrollDimensions.bind(this)),
       );
-      this._register(this.onDidHeightChange(this.updateScrollDimensions, this));
+      this._register(
+        this.onDidHeightChange(this.updateScrollDimensions.bind(this)),
+      );
     } else {
       this.input.type = this.options.type || "text";
       this.input.setAttribute("wrap", "off");
@@ -718,7 +720,7 @@ export class InputBox extends Widget {
     const value = this.value;
     const lastCharCode = value.charCodeAt(value.length - 1);
     const suffix = lastCharCode === 10 ? " " : "";
-    const mirrorTextContent = (value + suffix).replace(/\u000c/g, ""); // Don't measure with the form feed character, which messes up sizing
+    const mirrorTextContent = (value + suffix).replaceAll("\f", ""); // Don't measure with the form feed character, which messes up sizing
 
     if (mirrorTextContent) {
       this.mirror.textContent = value + suffix;

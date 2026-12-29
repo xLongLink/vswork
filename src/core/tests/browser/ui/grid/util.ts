@@ -134,7 +134,7 @@ export class TestView implements IView {
   }
 }
 
-export function nodesToArrays(node: GridNode): any {
+export function nodesToArrays(node: GridNode): unknown {
   if (isGridBranchNode(node)) {
     return node.children.map(nodesToArrays);
   } else {

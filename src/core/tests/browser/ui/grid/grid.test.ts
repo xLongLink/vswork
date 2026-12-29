@@ -1182,7 +1182,7 @@ class TestViewDeserializer implements IViewDeserializer<TestSerializableView> {
 
   constructor(private readonly store: Pick<DisposableStore, "add">) {}
 
-  fromJSON(json: any): TestSerializableView {
+  fromJSON(json: { name: string }): TestSerializableView {
     const view = this.store.add(
       new TestSerializableView(
         json.name,
@@ -1205,7 +1205,7 @@ class TestViewDeserializer implements IViewDeserializer<TestSerializableView> {
   }
 }
 
-function nodesToNames(node: GridNode<TestSerializableView>): any {
+function nodesToNames(node: GridNode<TestSerializableView>): unknown {
   if (isGridBranchNode(node)) {
     return node.children.map(nodesToNames);
   } else {
@@ -1703,7 +1703,7 @@ suite("SerializableGrid", function () {
   });
 
   test("sanitizeGridNodeDescriptor", () => {
-    const nodeDescriptor: GridNodeDescriptor<any> = {
+    const nodeDescriptor: GridNodeDescriptor<unknown> = {
       groups: [{ size: 0.2 }, { size: 0.2 }, { size: 0.6, groups: [{}, {}] }],
     };
     const nodeDescriptorCopy = deepClone(nodeDescriptor);

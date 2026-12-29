@@ -175,7 +175,7 @@ const DefaultOptions = {
   horizontalScrolling: false,
   transformOptimization: true,
   alwaysConsumeMouseWheel: true,
-} satisfies IListViewOptions<any>;
+} satisfies IListViewOptions<unknown>;
 
 export class ElementsDragAndDropData<
   T,
@@ -386,10 +386,7 @@ export class ListView<T> implements IListView<T> {
   private itemId: number;
   protected rangeMap: IRangeMap;
   private cache: RowCache<T>;
-  private renderers = new Map<
-    string,
-    IListRenderer<any /* TODO@joao */, any>
-  >();
+  private renderers = new Map<string, IListRenderer<T, unknown>>();
   protected lastRenderTop: number;
   protected lastRenderHeight: number;
   private renderWidth = 0;
@@ -507,7 +504,7 @@ export class ListView<T> implements IListView<T> {
   constructor(
     container: HTMLElement,
     private virtualDelegate: IListVirtualDelegate<T>,
-    renderers: IListRenderer<any /* TODO@joao */, any>[],
+    renderers: IListRenderer<NoInfer<T>, unknown>[],
     options: IListViewOptions<T> = DefaultOptions,
   ) {
     if (options.horizontalScrolling && options.supportDynamicHeights) {
@@ -597,10 +594,14 @@ export class ListView<T> implements IListView<T> {
     this.domNode.appendChild(this.scrollableElement.getDomNode());
     container.appendChild(this.domNode);
 
-    this.scrollableElement.onScroll(this.onScroll, this, this.disposables);
+    this.scrollableElement.onScroll(
+      this.onScroll.bind(this),
+      undefined,
+      this.disposables,
+    );
     this.disposables.add(
       addDisposableListener(this.rowsContainer, TouchEventType.Change, (e) =>
-        this.onTouchChange(e as GestureEvent),
+        this.onTouchChange(e),
       ),
     );
 
@@ -806,7 +807,7 @@ export class ListView<T> implements IListView<T> {
       this.lastRenderHeight,
     );
 
-    let heightDiff = 0;
+    let heightDiff: number;
 
     if (index < lastRenderRange.start) {
       // do not scroll the viewport if resized element is out of viewport
@@ -1633,7 +1634,7 @@ export class ListView<T> implements IListView<T> {
   @memoize get onContextMenu(): Event<
     IListMouseEvent<T> | IListGestureEvent<T>
   > {
-    return Event.any<IListMouseEvent<any> | IListGestureEvent<any>>(
+    return Event.any<IListMouseEvent<T> | IListGestureEvent<T>>(
       Event.map(
         this.disposables.add(new DomEmitter(this.domNode, "contextmenu")).event,
         (e) => this.toMouseEvent(e),

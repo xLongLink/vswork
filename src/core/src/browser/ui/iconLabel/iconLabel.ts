@@ -191,7 +191,7 @@ export class IconLabel extends Disposable {
         if (typeof options.title === "string") {
           ariaLabel += options.title;
         } else {
-          ariaLabel += label;
+          ariaLabel += String(label);
         }
       }
     }

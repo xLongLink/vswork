@@ -31,7 +31,7 @@ import "./gridview.css";
 export { Orientation } from "../sash/sash.js";
 export { LayoutPriority, Sizing } from "../splitview/splitview.js";
 
-export interface IGridViewStyles extends ISplitViewStyles {}
+export type IGridViewStyles = ISplitViewStyles;
 
 const defaultStyles: IGridViewStyles = {
   separatorBorder: Color.transparent,
@@ -164,7 +164,7 @@ export interface ISerializableView extends IView {
 }
 
 export interface IViewDeserializer<T extends ISerializableView> {
-  fromJSON(json: any): T;
+  fromJSON(json: unknown): T;
 }
 
 export interface ISerializedLeafNode {
@@ -219,7 +219,7 @@ export interface GridBranchNode {
 export type GridNode = GridLeafNode | GridBranchNode;
 
 export function isGridBranchNode(node: GridNode): node is GridBranchNode {
-  return !!(node as any).children;
+  return "children" in node;
 }
 
 class LayoutController {
@@ -516,7 +516,6 @@ class BranchNode implements ISplitView<ILayoutContext>, IDisposable {
     readonly splitviewProportionalLayout: boolean,
     size: number = 0,
     orthogonalSize: number = 0,
-    edgeSnapping: boolean = false,
     childDescriptors?: INodeDescriptor[],
   ) {
     this._styles = styles;
@@ -580,8 +579,7 @@ class BranchNode implements ISplitView<ILayoutContext>, IDisposable {
 
     const onDidSashReset = Event.map(this.splitview.onDidSashReset, (i) => [i]);
     this.splitviewSashResetDisposable = onDidSashReset(
-      this._onDidSashReset.fire,
-      this._onDidSashReset,
+      this._onDidSashReset.fire.bind(this._onDidSashReset),
     );
 
     this.updateChildrenEvents();
@@ -796,8 +794,7 @@ class BranchNode implements ISplitView<ILayoutContext>, IDisposable {
     );
     this.childrenChangeDisposable.dispose();
     this.childrenChangeDisposable = onDidChildrenChange(
-      this._onDidChange.fire,
-      this._onDidChange,
+      this._onDidChange.fire.bind(this._onDidChange),
     );
 
     const onDidChildrenSashReset = Event.any(
@@ -807,8 +804,7 @@ class BranchNode implements ISplitView<ILayoutContext>, IDisposable {
     );
     this.childrenSashResetDisposable.dispose();
     this.childrenSashResetDisposable = onDidChildrenSashReset(
-      this._onDidSashReset.fire,
-      this._onDidSashReset,
+      this._onDidSashReset.fire.bind(this._onDidSashReset),
     );
 
     const onDidScroll = Event.any(
@@ -817,8 +813,7 @@ class BranchNode implements ISplitView<ILayoutContext>, IDisposable {
     );
     this.onDidScrollDisposable.dispose();
     this.onDidScrollDisposable = onDidScroll(
-      this._onDidScroll.fire,
-      this._onDidScroll,
+      this._onDidScroll.fire.bind(this._onDidScroll),
     );
 
     this.childrenVisibilityChangeDisposable.clear();
@@ -1219,7 +1214,6 @@ function flipNode(node: Node, size: number, orthogonalSize: number): Node {
       node.splitviewProportionalLayout,
       size,
       orthogonalSize,
-      node.edgeSnapping,
     );
 
     let totalSize = 0;
@@ -1584,7 +1578,6 @@ export class GridView implements IDisposable {
         this.proportionalLayout,
         parent.size,
         parent.orthogonalSize,
-        grandParent.edgeSnapping,
       );
       grandParent.addChild(newParent, parent.size, parentIndex);
 
@@ -2168,7 +2161,6 @@ export class GridView implements IDisposable {
         this.proportionalLayout,
         node.size,
         orthogonalSize,
-        undefined,
         children,
       );
     } else {

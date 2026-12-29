@@ -222,23 +222,23 @@ export class BreadcrumbsWidget {
     return this._items[this._focusedItemIdx];
   }
 
-  setFocused(item: BreadcrumbsItem | undefined, payload?: any): void {
+  setFocused(item: BreadcrumbsItem | undefined, payload?: unknown): void {
     this._focus(this._items.indexOf(item!), payload);
   }
 
-  focusPrev(payload?: any): void {
+  focusPrev(payload?: unknown): void {
     if (this._focusedItemIdx > 0) {
       this._focus(this._focusedItemIdx - 1, payload);
     }
   }
 
-  focusNext(payload?: any): void {
+  focusNext(payload?: unknown): void {
     if (this._focusedItemIdx + 1 < this._nodes.length) {
       this._focus(this._focusedItemIdx + 1, payload);
     }
   }
 
-  private _focus(nth: number, payload: any): void {
+  private _focus(nth: number, payload: unknown): void {
     this._focusedItemIdx = -1;
     for (let i = 0; i < this._nodes.length; i++) {
       const node = this._nodes[i];
@@ -313,11 +313,11 @@ export class BreadcrumbsWidget {
     return this._items[this._selectedItemIdx];
   }
 
-  setSelection(item: BreadcrumbsItem | undefined, payload?: any): void {
+  setSelection(item: BreadcrumbsItem | undefined, payload?: unknown): void {
     this._select(this._items.indexOf(item!), payload);
   }
 
-  private _select(nth: number, payload: any): void {
+  private _select(nth: number, payload: unknown): void {
     this._selectedItemIdx = -1;
     for (let i = 0; i < this._nodes.length; i++) {
       const node = this._nodes[i];
@@ -358,8 +358,10 @@ export class BreadcrumbsWidget {
       const newError = new Error(
         `BreadcrumbsItem#setItems: newItems: ${items.length}, prefix: ${prefix}, removed: ${removed.length}`,
       );
-      newError.name = e.name;
-      newError.stack = e.stack;
+      if (e instanceof Error) {
+        newError.name = e.name;
+        newError.stack = e.stack;
+      }
       throw newError;
     }
   }
