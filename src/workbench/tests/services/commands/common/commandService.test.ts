@@ -69,7 +69,8 @@ suite("CommandService", function () {
 
     return service.executeCommand("foo").then(
       () => assert.ok(false),
-      (err) => {
+      (err: unknown) => {
+        assert.ok(err instanceof Error);
         assert.strictEqual(err.message, "bad_activate");
       },
     );
@@ -103,7 +104,7 @@ suite("CommandService", function () {
 
   test("issue #34913: !onReady, unknown command", function () {
     let callCounter = 0;
-    let resolveFunc: Function;
+    let resolveFunc: (value: boolean) => void;
     const whenInstalledExtensionsRegistered = new Promise<boolean>(
       (_resolve) => {
         resolveFunc = _resolve;

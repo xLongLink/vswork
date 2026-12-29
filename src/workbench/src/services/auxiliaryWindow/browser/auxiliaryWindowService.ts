@@ -33,7 +33,7 @@ import {
   mainWindow,
 } from "@vswork/core/browser/window.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
-import { Barrier } from "@vswork/core/common/async.js";
+import { asPromise, Barrier } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { MarkdownString } from "@vswork/core/common/htmlContent.js";
@@ -210,9 +210,11 @@ export class AuxiliaryWindow extends BaseWindow implements IAuxiliaryWindow {
     this.compact = options.compact;
   }
 
-  async setBounds(bounds: IRectangle): Promise<void> {
-    this.window.moveTo(bounds.x, bounds.y);
-    this.window.resizeTo(bounds.width, bounds.height);
+  setBounds(bounds: IRectangle): Promise<void> {
+    return asPromise(() => {
+      this.window.moveTo(bounds.x, bounds.y);
+      this.window.resizeTo(bounds.width, bounds.height);
+    });
   }
 
   private registerListeners(): void {
@@ -645,8 +647,8 @@ export class BrowserAuxiliaryWindowService
     return auxiliaryWindow?.window;
   }
 
-  protected async resolveWindowId(_auxiliaryWindow: Window): Promise<number> {
-    return BrowserAuxiliaryWindowService.WINDOW_IDS++;
+  protected resolveWindowId(_auxiliaryWindow: Window): Promise<number> {
+    return Promise.resolve(BrowserAuxiliaryWindowService.WINDOW_IDS++);
   }
 
   protected createContainer(

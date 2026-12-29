@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { structuralEquals } from "@vswork/core/common/equals.js";
-import { disposableTimeout } from "@vswork/core/common/async.js";
+import { asPromise, disposableTimeout } from "@vswork/core/common/async.js";
 import {
   Disposable,
   DisposableMap,
@@ -303,26 +303,28 @@ export class LocalModelService
     );
   }
 
-  async checkBeforeSend(
+  checkBeforeSend(
     connection: IAgentConnection,
     _sessionResource: URI,
     selectedModelId: string | undefined,
   ): Promise<LocalModelSendCheck> {
-    const status = this.getStatus(connection).get();
-    const family = selectedModelId
-      ? status?.families.find(
-          (candidate) => candidate.install?.modelId === selectedModelId,
-        )
-      : undefined;
-    if (!status || !family || status.active?.familyId === family.familyId) {
-      return { kind: "allow" };
-    }
-    return {
-      kind: "block",
-      reason: "modelNotActive",
-      familyId: family.familyId,
-      activeFamilyId: status.active?.familyId,
-    };
+    return asPromise(() => {
+      const status = this.getStatus(connection).get();
+      const family = selectedModelId
+        ? status?.families.find(
+            (candidate) => candidate.install?.modelId === selectedModelId,
+          )
+        : undefined;
+      if (!status || !family || status.active?.familyId === family.familyId) {
+        return { kind: "allow" };
+      }
+      return {
+        kind: "block",
+        reason: "modelNotActive",
+        familyId: family.familyId,
+        activeFamilyId: status.active?.familyId,
+      };
+    });
   }
 
   private _findFamily(

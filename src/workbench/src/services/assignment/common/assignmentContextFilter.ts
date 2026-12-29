@@ -136,7 +136,7 @@ export class AssignmentContextFilter extends Disposable {
     }
 
     try {
-      const parsed = JSON.parse(raw);
+      const parsed: unknown = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
         for (const [filterId, ids] of Object.entries(parsed)) {
           if (Array.isArray(ids)) {

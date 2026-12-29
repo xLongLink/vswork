@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { toError } from "@vswork/core/common/errors.js";
 import { Language, LANGUAGE_DEFAULT } from "@vswork/core/common/platform.js";
 import { IEnvironmentService } from "@vswork/platform/environment/common/environment.js";
 import {
@@ -189,7 +190,7 @@ class NativeLocaleService implements ILocaleService {
       await this.writeLocaleValue(locale);
       await this.hostService.restart();
     } catch (err) {
-      this.notificationService.error(err);
+      this.notificationService.error(toError(err));
     }
   }
 
@@ -200,7 +201,7 @@ class NativeLocaleService implements ILocaleService {
         await this.showRestartDialog("English");
       }
     } catch (err) {
-      this.notificationService.error(err);
+      this.notificationService.error(toError(err));
     }
   }
 

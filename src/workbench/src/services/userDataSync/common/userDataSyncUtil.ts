@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { IKeybindingService } from "@vswork/platform/keybinding/common/keybinding.js";
 import {
   IUserDataSyncUtilService,
@@ -33,21 +34,23 @@ class UserDataSyncUtilService implements IUserDataSyncUtilService {
     private readonly textResourceConfigurationService: ITextResourceConfigurationService,
   ) {}
 
-  async resolveDefaultCoreIgnoredSettings(): Promise<string[]> {
-    return getDefaultIgnoredSettings(true);
+  resolveDefaultCoreIgnoredSettings(): Promise<string[]> {
+    return Promise.resolve(getDefaultIgnoredSettings(true));
   }
 
-  async resolveUserBindings(
+  resolveUserBindings(
     userBindings: string[],
   ): Promise<IStringDictionary<string>> {
-    const keys: IStringDictionary<string> = {};
-    for (const userbinding of userBindings) {
-      keys[userbinding] = this.keybindingsService
-        .resolveUserBinding(userbinding)
-        .map((part) => part.getUserSettingsLabel())
-        .join(" ");
-    }
-    return keys;
+    return asPromise(() => {
+      const keys: IStringDictionary<string> = {};
+      for (const userbinding of userBindings) {
+        keys[userbinding] = this.keybindingsService
+          .resolveUserBinding(userbinding)
+          .map((part) => part.getUserSettingsLabel())
+          .join(" ");
+      }
+      return keys;
+    });
   }
 
   async resolveFormattingOptions(resource: URI): Promise<FormattingOptions> {
@@ -59,18 +62,19 @@ class UserDataSyncUtilService implements IUserDataSyncUtilService {
       const eol = modelReference.object.textEditorModel.getEOL();
       modelReference.dispose();
       return { eol, insertSpaces, tabSize };
-    } catch {}
-    return {
-      eol: this.textResourcePropertiesService.getEOL(resource),
-      insertSpaces: !!this.textResourceConfigurationService.getValue(
-        resource,
-        "editor.insertSpaces",
-      ),
-      tabSize: this.textResourceConfigurationService.getValue(
-        resource,
-        "editor.tabSize",
-      ),
-    };
+    } catch {
+      return {
+        eol: this.textResourcePropertiesService.getEOL(resource),
+        insertSpaces: !!this.textResourceConfigurationService.getValue(
+          resource,
+          "editor.insertSpaces",
+        ),
+        tabSize: this.textResourceConfigurationService.getValue(
+          resource,
+          "editor.tabSize",
+        ),
+      };
+    }
   }
 }
 

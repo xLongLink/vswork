@@ -490,9 +490,9 @@ export abstract class AbstractSideBySideEditorInputSerializer implements IEditor
     instantiationService: IInstantiationService,
     serializedEditorInput: string,
   ): EditorInput | undefined {
-    const deserialized: ISerializedSideBySideEditorInput = JSON.parse(
+    const deserialized = JSON.parse(
       serializedEditorInput,
-    );
+    ) as ISerializedSideBySideEditorInput;
 
     const [secondaryInputSerializer, primaryInputSerializer] =
       this.getSerializers(

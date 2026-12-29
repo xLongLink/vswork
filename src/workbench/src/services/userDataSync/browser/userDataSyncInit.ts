@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   IStorageService,
   StorageScope,
@@ -145,7 +145,7 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
               this.productService,
             );
           } catch (error) {
-            this.logService.error(error);
+            this.logService.error(toError(error));
           }
           if (!authenticationSession) {
             this.logService.trace(
@@ -193,7 +193,7 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
           );
           return userDataSyncStoreClient;
         } catch (error) {
-          this.logService.error(error);
+          this.logService.error(toError(error));
           return undefined;
         }
       })();
@@ -422,7 +422,7 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
           this.logService.info(
             `Error while initializing ${getSyncAreaLabel(syncResource)}`,
           );
-          this.logService.error(error);
+          this.logService.error(toError(error));
         }
       }),
     );
@@ -661,7 +661,7 @@ class NewExtensionsInitializer implements IUserDataSyncResourceInitializer {
           galleryExtension.identifier.id,
         );
       } catch (error) {
-        this.logService.error(error);
+        this.logService.error(toError(error));
       }
     }
 
@@ -678,7 +678,7 @@ class NewExtensionsInitializer implements IUserDataSyncResourceInitializer {
                 c();
               }
             } catch (error) {
-              e(error);
+              e(toError(error));
             }
           },
         );

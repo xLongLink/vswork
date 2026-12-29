@@ -93,11 +93,11 @@ export class BrowserLifecycleService extends AbstractLifecycleService {
   withExpectedShutdown(reason: ShutdownReason): Promise<void>;
   withExpectedShutdown(
     reason: { disableShutdownHandling: true },
-    callback: Function,
+    callback: () => void,
   ): void;
   withExpectedShutdown(
     reason: ShutdownReason | { disableShutdownHandling: true },
-    callback?: Function,
+    callback?: () => void,
   ): Promise<void> | void {
     // Standard shutdown
     if (typeof reason === "number") {

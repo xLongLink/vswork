@@ -266,7 +266,9 @@ export class UntitledTextEditorService
   }
 
   private doCreateOrGet(
-    options: IInternalUntitledTextEditorOptions = Object.create(null),
+    options: IInternalUntitledTextEditorOptions = Object.create(
+      null,
+    ) as IInternalUntitledTextEditorOptions,
   ): UntitledTextEditorModel {
     const massagedOptions = this.massageOptions(options);
 
@@ -285,8 +287,9 @@ export class UntitledTextEditorService
   private massageOptions(
     options: IInternalUntitledTextEditorOptions,
   ): IInternalUntitledTextEditorOptions {
-    const massagedOptions: IInternalUntitledTextEditorOptions =
-      Object.create(null);
+    const massagedOptions: IInternalUntitledTextEditorOptions = Object.create(
+      null,
+    ) as IInternalUntitledTextEditorOptions;
 
     // Figure out associated and untitled resource
     if (options.associatedResource) {

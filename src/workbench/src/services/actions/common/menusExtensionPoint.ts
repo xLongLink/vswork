@@ -861,571 +861,561 @@ const apiMenus: IAPIMenu[] = [
   },
 ];
 
-namespace schema {
-  // --- menus, submenus contribution point
+// --- menus, submenus contribution point
 
-  export interface IUserFriendlyMenuItem {
-    command: string;
-    alt?: string;
-    when?: string;
-    group?: string;
-  }
+interface IUserFriendlyMenuItem {
+  command: string;
+  alt?: string;
+  when?: string;
+  group?: string;
+}
 
-  export interface IUserFriendlySubmenuItem {
-    submenu: string;
-    when?: string;
-    group?: string;
-  }
+interface IUserFriendlySubmenuItem {
+  submenu: string;
+  when?: string;
+  group?: string;
+}
 
-  export interface IUserFriendlySubmenu {
-    id: string;
-    label: string;
-    icon?: IUserFriendlyIcon;
-  }
+interface IUserFriendlySubmenu {
+  id: string;
+  label: string;
+  icon?: IUserFriendlyIcon;
+}
 
-  export function isMenuItem(
-    item: IUserFriendlyMenuItem | IUserFriendlySubmenuItem,
-  ): item is IUserFriendlyMenuItem {
-    return typeof (item as IUserFriendlyMenuItem).command === "string";
-  }
+function isMenuItem(
+  item: IUserFriendlyMenuItem | IUserFriendlySubmenuItem,
+): item is IUserFriendlyMenuItem {
+  return typeof (item as IUserFriendlyMenuItem).command === "string";
+}
 
-  export function isValidMenuItem(
-    item: IUserFriendlyMenuItem,
-    collector: ExtensionMessageCollector,
-  ): boolean {
-    if (typeof item.command !== "string") {
-      collector.error(
-        localize(
-          "requirestring",
-          "property `{0}` is mandatory and must be of type `string`",
-          "command",
-        ),
-      );
-      return false;
-    }
-    if (item.alt && typeof item.alt !== "string") {
-      collector.error(
-        localize(
-          "optstring",
-          "property `{0}` can be omitted or must be of type `string`",
-          "alt",
-        ),
-      );
-      return false;
-    }
-    if (item.when && typeof item.when !== "string") {
-      collector.error(
-        localize(
-          "optstring",
-          "property `{0}` can be omitted or must be of type `string`",
-          "when",
-        ),
-      );
-      return false;
-    }
-    if (item.group && typeof item.group !== "string") {
-      collector.error(
-        localize(
-          "optstring",
-          "property `{0}` can be omitted or must be of type `string`",
-          "group",
-        ),
-      );
-      return false;
-    }
-
-    return true;
-  }
-
-  export function isValidSubmenuItem(
-    item: IUserFriendlySubmenuItem,
-    collector: ExtensionMessageCollector,
-  ): boolean {
-    if (typeof item.submenu !== "string") {
-      collector.error(
-        localize(
-          "requirestring",
-          "property `{0}` is mandatory and must be of type `string`",
-          "submenu",
-        ),
-      );
-      return false;
-    }
-    if (item.when && typeof item.when !== "string") {
-      collector.error(
-        localize(
-          "optstring",
-          "property `{0}` can be omitted or must be of type `string`",
-          "when",
-        ),
-      );
-      return false;
-    }
-    if (item.group && typeof item.group !== "string") {
-      collector.error(
-        localize(
-          "optstring",
-          "property `{0}` can be omitted or must be of type `string`",
-          "group",
-        ),
-      );
-      return false;
-    }
-
-    return true;
-  }
-
-  export function isValidItems(
-    items: (IUserFriendlyMenuItem | IUserFriendlySubmenuItem)[],
-    collector: ExtensionMessageCollector,
-  ): boolean {
-    if (!Array.isArray(items)) {
-      collector.error(
-        localize("requirearray", "submenu items must be an array"),
-      );
-      return false;
-    }
-
-    for (const item of items) {
-      if (isMenuItem(item)) {
-        if (!isValidMenuItem(item, collector)) {
-          return false;
-        }
-      } else {
-        if (!isValidSubmenuItem(item, collector)) {
-          return false;
-        }
-      }
-    }
-
-    return true;
-  }
-
-  export function isValidSubmenu(
-    submenu: IUserFriendlySubmenu,
-    collector: ExtensionMessageCollector,
-  ): boolean {
-    if (typeof submenu !== "object") {
-      collector.error(localize("require", "submenu items must be an object"));
-      return false;
-    }
-
-    if (typeof submenu.id !== "string") {
-      collector.error(
-        localize(
-          "requirestring",
-          "property `{0}` is mandatory and must be of type `string`",
-          "id",
-        ),
-      );
-      return false;
-    }
-    if (typeof submenu.label !== "string") {
-      collector.error(
-        localize(
-          "requirestring",
-          "property `{0}` is mandatory and must be of type `string`",
-          "label",
-        ),
-      );
-      return false;
-    }
-
-    return true;
-  }
-
-  const menuItem: IJSONSchema = {
-    type: "object",
-    required: ["command"],
-    properties: {
-      command: {
-        description: localize(
-          "vscode.extension.contributes.menuItem.command",
-          "Identifier of the command to execute. The command must be declared in the 'commands'-section",
-        ),
-        type: "string",
-      },
-      alt: {
-        description: localize(
-          "vscode.extension.contributes.menuItem.alt",
-          "Identifier of an alternative command to execute. The command must be declared in the 'commands'-section",
-        ),
-        type: "string",
-      },
-      when: {
-        description: localize(
-          "vscode.extension.contributes.menuItem.when",
-          "Condition which must be true to show this item",
-        ),
-        type: "string",
-      },
-      group: {
-        description: localize(
-          "vscode.extension.contributes.menuItem.group",
-          "Group into which this item belongs",
-        ),
-        type: "string",
-      },
-    },
-  };
-
-  const submenuItem: IJSONSchema = {
-    type: "object",
-    required: ["submenu"],
-    properties: {
-      submenu: {
-        description: localize(
-          "vscode.extension.contributes.menuItem.submenu",
-          "Identifier of the submenu to display in this item.",
-        ),
-        type: "string",
-      },
-      when: {
-        description: localize(
-          "vscode.extension.contributes.menuItem.when",
-          "Condition which must be true to show this item",
-        ),
-        type: "string",
-      },
-      group: {
-        description: localize(
-          "vscode.extension.contributes.menuItem.group",
-          "Group into which this item belongs",
-        ),
-        type: "string",
-      },
-    },
-  };
-
-  const submenu: IJSONSchema = {
-    type: "object",
-    required: ["id", "label"],
-    properties: {
-      id: {
-        description: localize(
-          "vscode.extension.contributes.submenu.id",
-          "Identifier of the menu to display as a submenu.",
-        ),
-        type: "string",
-      },
-      label: {
-        description: localize(
-          "vscode.extension.contributes.submenu.label",
-          "The label of the menu item which leads to this submenu.",
-        ),
-        type: "string",
-      },
-      icon: {
-        description: localize(
-          {
-            key: "vscode.extension.contributes.submenu.icon",
-            comment: [
-              'do not translate or change "\\$(zap)", \\ in front of $ is important.',
-            ],
-          },
-          '(Optional) Icon which is used to represent the submenu in the UI. Either a file path, an object with file paths for dark and light themes, or a theme icon references, like "\\$(zap)"',
-        ),
-        anyOf: [
-          {
-            type: "string",
-          },
-          {
-            type: "object",
-            properties: {
-              light: {
-                description: localize(
-                  "vscode.extension.contributes.submenu.icon.light",
-                  "Icon path when a light theme is used",
-                ),
-                type: "string",
-              },
-              dark: {
-                description: localize(
-                  "vscode.extension.contributes.submenu.icon.dark",
-                  "Icon path when a dark theme is used",
-                ),
-                type: "string",
-              },
-            },
-          },
-        ],
-      },
-    },
-  };
-
-  export const menusContribution: IJSONSchema = {
-    description: localize(
-      "vscode.extension.contributes.menus",
-      "Contributes menu items to the editor",
-    ),
-    type: "object",
-    properties: index(
-      apiMenus,
-      (menu) => menu.key,
-      (menu) => ({
-        markdownDescription: menu.proposed
-          ? localize(
-              "proposed",
-              'Proposed API, requires `enabledApiProposal: ["{0}"]` - {1}',
-              menu.proposed,
-              menu.description,
-            )
-          : menu.description,
-        type: "array",
-        items:
-          menu.supportsSubmenus === false
-            ? menuItem
-            : { oneOf: [menuItem, submenuItem] },
-      }),
-    ),
-    additionalProperties: {
-      description: "Submenu",
-      type: "array",
-      items: { oneOf: [menuItem, submenuItem] },
-    },
-  };
-
-  export const submenusContribution: IJSONSchema = {
-    description: localize(
-      "vscode.extension.contributes.submenus",
-      "Contributes submenu items to the editor",
-    ),
-    type: "array",
-    items: submenu,
-  };
-
-  // --- commands contribution point
-
-  export interface IUserFriendlyCommand {
-    command: string;
-    title: string | ILocalizedString;
-    shortTitle?: string | ILocalizedString;
-    enablement?: string;
-    category?: string | ILocalizedString;
-    icon?: IUserFriendlyIcon;
-  }
-
-  export type IUserFriendlyIcon = string | { light: string; dark: string };
-
-  export function isValidCommand(
-    command: IUserFriendlyCommand,
-    collector: ExtensionMessageCollector,
-  ): boolean {
-    if (!command) {
-      collector.error(localize("nonempty", "expected non-empty value."));
-      return false;
-    }
-    if (isFalsyOrWhitespace(command.command)) {
-      collector.error(
-        localize(
-          "requirestring",
-          "property `{0}` is mandatory and must be of type `string`",
-          "command",
-        ),
-      );
-      return false;
-    }
-    if (!isValidLocalizedString(command.title, collector, "title")) {
-      return false;
-    }
-    if (
-      command.shortTitle &&
-      !isValidLocalizedString(command.shortTitle, collector, "shortTitle")
-    ) {
-      return false;
-    }
-    if (command.enablement && typeof command.enablement !== "string") {
-      collector.error(
-        localize(
-          "optstring",
-          "property `{0}` can be omitted or must be of type `string`",
-          "precondition",
-        ),
-      );
-      return false;
-    }
-    if (
-      command.category &&
-      !isValidLocalizedString(command.category, collector, "category")
-    ) {
-      return false;
-    }
-    if (!isValidIcon(command.icon, collector)) {
-      return false;
-    }
-    return true;
-  }
-
-  function isValidIcon(
-    icon: IUserFriendlyIcon | undefined,
-    collector: ExtensionMessageCollector,
-  ): boolean {
-    if (typeof icon === "undefined") {
-      return true;
-    }
-    if (typeof icon === "string") {
-      return true;
-    } else if (
-      typeof icon.dark === "string" &&
-      typeof icon.light === "string"
-    ) {
-      return true;
-    }
+function isValidMenuItem(
+  item: IUserFriendlyMenuItem,
+  collector: ExtensionMessageCollector,
+): boolean {
+  if (typeof item.command !== "string") {
     collector.error(
       localize(
-        "opticon",
-        "property `icon` can be omitted or must be either a string or a literal like `{dark, light}`",
+        "requirestring",
+        "property `{0}` is mandatory and must be of type `string`",
+        "command",
+      ),
+    );
+    return false;
+  }
+  if (item.alt && typeof item.alt !== "string") {
+    collector.error(
+      localize(
+        "optstring",
+        "property `{0}` can be omitted or must be of type `string`",
+        "alt",
+      ),
+    );
+    return false;
+  }
+  if (item.when && typeof item.when !== "string") {
+    collector.error(
+      localize(
+        "optstring",
+        "property `{0}` can be omitted or must be of type `string`",
+        "when",
+      ),
+    );
+    return false;
+  }
+  if (item.group && typeof item.group !== "string") {
+    collector.error(
+      localize(
+        "optstring",
+        "property `{0}` can be omitted or must be of type `string`",
+        "group",
       ),
     );
     return false;
   }
 
-  function isValidLocalizedString(
-    localized: string | ILocalizedString,
-    collector: ExtensionMessageCollector,
-    propertyName: string,
-  ): boolean {
-    if (typeof localized === "undefined") {
-      collector.error(
-        localize(
-          "requireStringOrObject",
-          "property `{0}` is mandatory and must be of type `string` or `object`",
-          propertyName,
-        ),
-      );
-      return false;
-    } else if (
-      typeof localized === "string" &&
-      isFalsyOrWhitespace(localized)
-    ) {
-      collector.error(
-        localize(
-          "requirestring",
-          "property `{0}` is mandatory and must be of type `string`",
-          propertyName,
-        ),
-      );
-      return false;
-    } else if (
-      typeof localized !== "string" &&
-      (isFalsyOrWhitespace(localized.original) ||
-        isFalsyOrWhitespace(localized.value))
-    ) {
-      collector.error(
-        localize(
-          "requirestrings",
-          "properties `{0}` and `{1}` are mandatory and must be of type `string`",
-          `${propertyName}.value`,
-          `${propertyName}.original`,
-        ),
-      );
-      return false;
-    }
+  return true;
+}
 
-    return true;
+function isValidSubmenuItem(
+  item: IUserFriendlySubmenuItem,
+  collector: ExtensionMessageCollector,
+): boolean {
+  if (typeof item.submenu !== "string") {
+    collector.error(
+      localize(
+        "requirestring",
+        "property `{0}` is mandatory and must be of type `string`",
+        "submenu",
+      ),
+    );
+    return false;
+  }
+  if (item.when && typeof item.when !== "string") {
+    collector.error(
+      localize(
+        "optstring",
+        "property `{0}` can be omitted or must be of type `string`",
+        "when",
+      ),
+    );
+    return false;
+  }
+  if (item.group && typeof item.group !== "string") {
+    collector.error(
+      localize(
+        "optstring",
+        "property `{0}` can be omitted or must be of type `string`",
+        "group",
+      ),
+    );
+    return false;
   }
 
-  const commandType: IJSONSchema = {
-    type: "object",
-    required: ["command", "title"],
-    properties: {
-      command: {
-        description: localize(
-          "vscode.extension.contributes.commandType.command",
-          "Identifier of the command to execute",
-        ),
-        type: "string",
-      },
-      title: {
-        description: localize(
-          "vscode.extension.contributes.commandType.title",
-          "Title by which the command is represented in the UI",
-        ),
-        type: "string",
-      },
-      shortTitle: {
-        markdownDescription: localize(
-          "vscode.extension.contributes.commandType.shortTitle",
-          "(Optional) Short title by which the command is represented in the UI. Menus pick either `title` or `shortTitle` depending on the context in which they show commands.",
-        ),
-        type: "string",
-      },
-      category: {
-        description: localize(
-          "vscode.extension.contributes.commandType.category",
-          "(Optional) Category string by which the command is grouped in the UI",
-        ),
-        type: "string",
-      },
-      enablement: {
-        description: localize(
-          "vscode.extension.contributes.commandType.precondition",
-          "(Optional) Condition which must be true to enable the command in the UI (menu and keybindings). Does not prevent executing the command by other means, like the `executeCommand`-api.",
-        ),
-        type: "string",
-      },
-      icon: {
-        description: localize(
-          {
-            key: "vscode.extension.contributes.commandType.icon",
-            comment: [
-              'do not translate or change "\\$(zap)", \\ in front of $ is important.',
-            ],
-          },
-          '(Optional) Icon which is used to represent the command in the UI. Either a file path, an object with file paths for dark and light themes, or a theme icon references, like "\\$(zap)"',
-        ),
-        anyOf: [
-          {
-            type: "string",
-          },
-          {
-            type: "object",
-            properties: {
-              light: {
-                description: localize(
-                  "vscode.extension.contributes.commandType.icon.light",
-                  "Icon path when a light theme is used",
-                ),
-                type: "string",
-              },
-              dark: {
-                description: localize(
-                  "vscode.extension.contributes.commandType.icon.dark",
-                  "Icon path when a dark theme is used",
-                ),
-                type: "string",
-              },
+  return true;
+}
+
+function isValidItems(
+  items: (IUserFriendlyMenuItem | IUserFriendlySubmenuItem)[],
+  collector: ExtensionMessageCollector,
+): boolean {
+  if (!Array.isArray(items)) {
+    collector.error(localize("requirearray", "submenu items must be an array"));
+    return false;
+  }
+
+  for (const item of items) {
+    if (isMenuItem(item)) {
+      if (!isValidMenuItem(item, collector)) {
+        return false;
+      }
+    } else {
+      if (!isValidSubmenuItem(item, collector)) {
+        return false;
+      }
+    }
+  }
+
+  return true;
+}
+
+function isValidSubmenu(
+  submenu: IUserFriendlySubmenu,
+  collector: ExtensionMessageCollector,
+): boolean {
+  if (typeof submenu !== "object") {
+    collector.error(localize("require", "submenu items must be an object"));
+    return false;
+  }
+
+  if (typeof submenu.id !== "string") {
+    collector.error(
+      localize(
+        "requirestring",
+        "property `{0}` is mandatory and must be of type `string`",
+        "id",
+      ),
+    );
+    return false;
+  }
+  if (typeof submenu.label !== "string") {
+    collector.error(
+      localize(
+        "requirestring",
+        "property `{0}` is mandatory and must be of type `string`",
+        "label",
+      ),
+    );
+    return false;
+  }
+
+  return true;
+}
+
+const menuItem: IJSONSchema = {
+  type: "object",
+  required: ["command"],
+  properties: {
+    command: {
+      description: localize(
+        "vscode.extension.contributes.menuItem.command",
+        "Identifier of the command to execute. The command must be declared in the 'commands'-section",
+      ),
+      type: "string",
+    },
+    alt: {
+      description: localize(
+        "vscode.extension.contributes.menuItem.alt",
+        "Identifier of an alternative command to execute. The command must be declared in the 'commands'-section",
+      ),
+      type: "string",
+    },
+    when: {
+      description: localize(
+        "vscode.extension.contributes.menuItem.when",
+        "Condition which must be true to show this item",
+      ),
+      type: "string",
+    },
+    group: {
+      description: localize(
+        "vscode.extension.contributes.menuItem.group",
+        "Group into which this item belongs",
+      ),
+      type: "string",
+    },
+  },
+};
+
+const submenuItem: IJSONSchema = {
+  type: "object",
+  required: ["submenu"],
+  properties: {
+    submenu: {
+      description: localize(
+        "vscode.extension.contributes.menuItem.submenu",
+        "Identifier of the submenu to display in this item.",
+      ),
+      type: "string",
+    },
+    when: {
+      description: localize(
+        "vscode.extension.contributes.menuItem.when",
+        "Condition which must be true to show this item",
+      ),
+      type: "string",
+    },
+    group: {
+      description: localize(
+        "vscode.extension.contributes.menuItem.group",
+        "Group into which this item belongs",
+      ),
+      type: "string",
+    },
+  },
+};
+
+const submenu: IJSONSchema = {
+  type: "object",
+  required: ["id", "label"],
+  properties: {
+    id: {
+      description: localize(
+        "vscode.extension.contributes.submenu.id",
+        "Identifier of the menu to display as a submenu.",
+      ),
+      type: "string",
+    },
+    label: {
+      description: localize(
+        "vscode.extension.contributes.submenu.label",
+        "The label of the menu item which leads to this submenu.",
+      ),
+      type: "string",
+    },
+    icon: {
+      description: localize(
+        {
+          key: "vscode.extension.contributes.submenu.icon",
+          comment: [
+            'do not translate or change "\\$(zap)", \\ in front of $ is important.',
+          ],
+        },
+        '(Optional) Icon which is used to represent the submenu in the UI. Either a file path, an object with file paths for dark and light themes, or a theme icon references, like "\\$(zap)"',
+      ),
+      anyOf: [
+        {
+          type: "string",
+        },
+        {
+          type: "object",
+          properties: {
+            light: {
+              description: localize(
+                "vscode.extension.contributes.submenu.icon.light",
+                "Icon path when a light theme is used",
+              ),
+              type: "string",
+            },
+            dark: {
+              description: localize(
+                "vscode.extension.contributes.submenu.icon.dark",
+                "Icon path when a dark theme is used",
+              ),
+              type: "string",
             },
           },
-        ],
-      },
+        },
+      ],
     },
-  };
+  },
+};
 
-  export const commandsContribution: IJSONSchema = {
-    description: localize(
-      "vscode.extension.contributes.commands",
-      "Contributes commands to the command palette.",
-    ),
-    oneOf: [
-      commandType,
-      {
-        type: "array",
-        items: commandType,
-      },
-    ],
-  };
+const menusContribution: IJSONSchema = {
+  description: localize(
+    "vscode.extension.contributes.menus",
+    "Contributes menu items to the editor",
+  ),
+  type: "object",
+  properties: index(
+    apiMenus,
+    (menu) => menu.key,
+    (menu) => ({
+      markdownDescription: menu.proposed
+        ? localize(
+            "proposed",
+            'Proposed API, requires `enabledApiProposal: ["{0}"]` - {1}',
+            menu.proposed,
+            menu.description,
+          )
+        : menu.description,
+      type: "array",
+      items:
+        menu.supportsSubmenus === false
+          ? menuItem
+          : { oneOf: [menuItem, submenuItem] },
+    }),
+  ),
+  additionalProperties: {
+    description: "Submenu",
+    type: "array",
+    items: { oneOf: [menuItem, submenuItem] },
+  },
+};
+
+const submenusContribution: IJSONSchema = {
+  description: localize(
+    "vscode.extension.contributes.submenus",
+    "Contributes submenu items to the editor",
+  ),
+  type: "array",
+  items: submenu,
+};
+
+// --- commands contribution point
+
+interface IUserFriendlyCommand {
+  command: string;
+  title: string | ILocalizedString;
+  shortTitle?: string | ILocalizedString;
+  enablement?: string;
+  category?: string | ILocalizedString;
+  icon?: IUserFriendlyIcon;
 }
+
+type IUserFriendlyIcon = string | { light: string; dark: string };
+
+function isValidCommand(
+  command: IUserFriendlyCommand,
+  collector: ExtensionMessageCollector,
+): boolean {
+  if (!command) {
+    collector.error(localize("nonempty", "expected non-empty value."));
+    return false;
+  }
+  if (isFalsyOrWhitespace(command.command)) {
+    collector.error(
+      localize(
+        "requirestring",
+        "property `{0}` is mandatory and must be of type `string`",
+        "command",
+      ),
+    );
+    return false;
+  }
+  if (!isValidLocalizedString(command.title, collector, "title")) {
+    return false;
+  }
+  if (
+    command.shortTitle &&
+    !isValidLocalizedString(command.shortTitle, collector, "shortTitle")
+  ) {
+    return false;
+  }
+  if (command.enablement && typeof command.enablement !== "string") {
+    collector.error(
+      localize(
+        "optstring",
+        "property `{0}` can be omitted or must be of type `string`",
+        "precondition",
+      ),
+    );
+    return false;
+  }
+  if (
+    command.category &&
+    !isValidLocalizedString(command.category, collector, "category")
+  ) {
+    return false;
+  }
+  if (!isValidIcon(command.icon, collector)) {
+    return false;
+  }
+  return true;
+}
+
+function isValidIcon(
+  icon: IUserFriendlyIcon | undefined,
+  collector: ExtensionMessageCollector,
+): boolean {
+  if (typeof icon === "undefined") {
+    return true;
+  }
+  if (typeof icon === "string") {
+    return true;
+  } else if (typeof icon.dark === "string" && typeof icon.light === "string") {
+    return true;
+  }
+  collector.error(
+    localize(
+      "opticon",
+      "property `icon` can be omitted or must be either a string or a literal like `{dark, light}`",
+    ),
+  );
+  return false;
+}
+
+function isValidLocalizedString(
+  localized: string | ILocalizedString,
+  collector: ExtensionMessageCollector,
+  propertyName: string,
+): boolean {
+  if (typeof localized === "undefined") {
+    collector.error(
+      localize(
+        "requireStringOrObject",
+        "property `{0}` is mandatory and must be of type `string` or `object`",
+        propertyName,
+      ),
+    );
+    return false;
+  } else if (typeof localized === "string" && isFalsyOrWhitespace(localized)) {
+    collector.error(
+      localize(
+        "requirestring",
+        "property `{0}` is mandatory and must be of type `string`",
+        propertyName,
+      ),
+    );
+    return false;
+  } else if (
+    typeof localized !== "string" &&
+    (isFalsyOrWhitespace(localized.original) ||
+      isFalsyOrWhitespace(localized.value))
+  ) {
+    collector.error(
+      localize(
+        "requirestrings",
+        "properties `{0}` and `{1}` are mandatory and must be of type `string`",
+        `${propertyName}.value`,
+        `${propertyName}.original`,
+      ),
+    );
+    return false;
+  }
+
+  return true;
+}
+
+const commandType: IJSONSchema = {
+  type: "object",
+  required: ["command", "title"],
+  properties: {
+    command: {
+      description: localize(
+        "vscode.extension.contributes.commandType.command",
+        "Identifier of the command to execute",
+      ),
+      type: "string",
+    },
+    title: {
+      description: localize(
+        "vscode.extension.contributes.commandType.title",
+        "Title by which the command is represented in the UI",
+      ),
+      type: "string",
+    },
+    shortTitle: {
+      markdownDescription: localize(
+        "vscode.extension.contributes.commandType.shortTitle",
+        "(Optional) Short title by which the command is represented in the UI. Menus pick either `title` or `shortTitle` depending on the context in which they show commands.",
+      ),
+      type: "string",
+    },
+    category: {
+      description: localize(
+        "vscode.extension.contributes.commandType.category",
+        "(Optional) Category string by which the command is grouped in the UI",
+      ),
+      type: "string",
+    },
+    enablement: {
+      description: localize(
+        "vscode.extension.contributes.commandType.precondition",
+        "(Optional) Condition which must be true to enable the command in the UI (menu and keybindings). Does not prevent executing the command by other means, like the `executeCommand`-api.",
+      ),
+      type: "string",
+    },
+    icon: {
+      description: localize(
+        {
+          key: "vscode.extension.contributes.commandType.icon",
+          comment: [
+            'do not translate or change "\\$(zap)", \\ in front of $ is important.',
+          ],
+        },
+        '(Optional) Icon which is used to represent the command in the UI. Either a file path, an object with file paths for dark and light themes, or a theme icon references, like "\\$(zap)"',
+      ),
+      anyOf: [
+        {
+          type: "string",
+        },
+        {
+          type: "object",
+          properties: {
+            light: {
+              description: localize(
+                "vscode.extension.contributes.commandType.icon.light",
+                "Icon path when a light theme is used",
+              ),
+              type: "string",
+            },
+            dark: {
+              description: localize(
+                "vscode.extension.contributes.commandType.icon.dark",
+                "Icon path when a dark theme is used",
+              ),
+              type: "string",
+            },
+          },
+        },
+      ],
+    },
+  },
+};
+
+const commandsContribution: IJSONSchema = {
+  description: localize(
+    "vscode.extension.contributes.commands",
+    "Contributes commands to the command palette.",
+  ),
+  oneOf: [
+    commandType,
+    {
+      type: "array",
+      items: commandType,
+    },
+  ],
+};
 
 const _commandRegistrations = new DisposableStore();
 
 export const commandsExtensionPoint = ExtensionsRegistry.registerExtensionPoint<
-  schema.IUserFriendlyCommand | schema.IUserFriendlyCommand[]
+  IUserFriendlyCommand | IUserFriendlyCommand[]
 >({
   extensionPoint: "commands",
-  jsonSchema: schema.commandsContribution,
+  jsonSchema: commandsContribution,
   activationEventsGenerator: function* (
-    contribs: readonly schema.IUserFriendlyCommand[],
+    contribs: readonly IUserFriendlyCommand[],
   ) {
     for (const contrib of contribs) {
       if (contrib.command) {
@@ -1437,10 +1427,10 @@ export const commandsExtensionPoint = ExtensionsRegistry.registerExtensionPoint<
 
 commandsExtensionPoint.setHandler((extensions) => {
   function handleCommand(
-    userFriendlyCommand: schema.IUserFriendlyCommand,
+    userFriendlyCommand: IUserFriendlyCommand,
     extension: IExtensionPointUser<unknown>,
   ) {
-    if (!schema.isValidCommand(userFriendlyCommand, extension.collector)) {
+    if (!isValidCommand(userFriendlyCommand, extension.collector)) {
       return;
     }
 
@@ -1538,10 +1528,10 @@ interface IRegisteredSubmenu {
 const _submenus = new Map<string, IRegisteredSubmenu>();
 
 const submenusExtensionPoint = ExtensionsRegistry.registerExtensionPoint<
-  schema.IUserFriendlySubmenu[]
+  IUserFriendlySubmenu[]
 >({
   extensionPoint: "submenus",
-  jsonSchema: schema.submenusContribution,
+  jsonSchema: submenusContribution,
 });
 
 submenusExtensionPoint.setHandler((extensions) => {
@@ -1551,7 +1541,7 @@ submenusExtensionPoint.setHandler((extensions) => {
     const { value, collector } = extension;
 
     for (const [, submenuInfo] of Object.entries(value)) {
-      if (!schema.isValidSubmenu(submenuInfo, collector)) {
+      if (!isValidSubmenu(submenuInfo, collector)) {
         continue;
       }
 
@@ -1628,12 +1618,10 @@ const _submenuMenuItems = new Map<
 >();
 
 const menusExtensionPoint = ExtensionsRegistry.registerExtensionPoint<{
-  [loc: string]: (
-    schema.IUserFriendlyMenuItem | schema.IUserFriendlySubmenuItem
-  )[];
+  [loc: string]: (IUserFriendlyMenuItem | IUserFriendlySubmenuItem)[];
 }>({
   extensionPoint: "menus",
-  jsonSchema: schema.menusContribution,
+  jsonSchema: menusContribution,
   deps: [submenusExtensionPoint],
 });
 
@@ -1646,7 +1634,7 @@ menusExtensionPoint.setHandler((extensions) => {
     const { value, collector } = extension;
 
     for (const entry of Object.entries(value)) {
-      if (!schema.isValidItems(entry[1], collector)) {
+      if (!isValidItems(entry[1], collector)) {
         continue;
       }
 
@@ -1687,7 +1675,7 @@ menusExtensionPoint.setHandler((extensions) => {
       for (const menuItem of entry[1]) {
         let item: IMenuItem | ISubmenuItem;
 
-        if (schema.isMenuItem(menuItem)) {
+        if (isMenuItem(menuItem)) {
           const command = MenuRegistry.getCommand(menuItem.command);
           const alt =
             (menuItem.alt && MenuRegistry.getCommand(menuItem.alt)) ||

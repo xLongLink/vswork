@@ -203,8 +203,7 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
       modelJsonLoaderFunc: async () => {
         const response = await fetch(await this._host.$getModelJsonUri());
         try {
-          const modelJSON = await response.json();
-          return modelJSON;
+          return (await response.json()) as Record<string, unknown>;
         } catch {
           const message = `Failed to parse model JSON.`;
           throw new Error(message);

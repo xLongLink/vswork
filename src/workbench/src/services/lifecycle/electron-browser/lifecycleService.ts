@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { handleAsync } from "@vswork/core/common/errors.js";
+import { toError, handleAsync } from "@vswork/core/common/errors.js";
 import { handleVetos } from "@vswork/platform/lifecycle/common/lifecycle.js";
 import {
   ShutdownReason,
@@ -191,7 +191,7 @@ export class NativeLifecycleService extends AbstractLifecycleService {
         } catch (error) {
           veto = true; // treat error as veto
 
-          this.handleBeforeShutdownError(error, reason);
+          this.handleBeforeShutdownError(toError(error), reason);
         }
       }
 

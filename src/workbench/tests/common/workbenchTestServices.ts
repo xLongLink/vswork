@@ -215,7 +215,7 @@ export class TestUserDataProfileService implements IUserDataProfileService {
 export class TestContextService implements IWorkspaceContextService {
   declare readonly _serviceBrand: undefined;
 
-  private workspace: Workspace;
+  private workspace: IWorkspace;
   private options: object;
 
   private readonly _onDidChangeWorkspaceName: Emitter<void>;
@@ -240,9 +240,9 @@ export class TestContextService implements IWorkspaceContextService {
   readonly onDidChangeWorkbenchScope: Event<URI | undefined> = Event.None;
   readonly onDidChangeWorkbenchMode: Event<WorkbenchMode> = Event.None;
 
-  constructor(workspace = TestWorkspace, options = null) {
+  constructor(workspace = TestWorkspace, options: object | null = null) {
     this.workspace = workspace;
-    this.options = options || Object.create(null);
+    this.options = options ?? (Object.create(null) as object);
     this._onDidChangeWorkspaceName = new Emitter<void>();
     this._onWillChangeWorkspaceFolders =
       new Emitter<IWorkspaceFoldersWillChangeEvent>();
@@ -288,11 +288,18 @@ export class TestContextService implements IWorkspaceContextService {
   }
 
   getWorkspaceFolder(resource: URI): IWorkspaceFolder | null {
-    return this.workspace.getFolder(resource);
+    return this.workspace instanceof Workspace
+      ? this.workspace.getFolder(resource)
+      : (this.workspace.folders.find((folder) =>
+          isEqualOrParent(resource, folder.uri),
+        ) ?? null);
   }
 
-  setWorkspace(workspace: any): void {
-    this.workspace = workspace;
+  setWorkspace(
+    workspace: IWorkspace | Pick<IWorkspace, "id" | "folders">,
+  ): void {
+    this.workspace =
+      "uri" in workspace ? workspace : { ...workspace, uri: undefined };
   }
 
   getOptions() {
@@ -548,13 +555,7 @@ export class TestWorkingCopyFileService implements IWorkingCopyFileService {
   }
 }
 
-export function mock<T>(): Ctor<T> {
-  return function () {} as any;
-}
-
-export interface Ctor<T> {
-  new (): T;
-}
+export { mock, type Ctor } from "@vswork/core/tests/common/mock.js";
 
 export class TestExtensionService extends NullExtensionService {}
 
@@ -780,7 +781,7 @@ export class TestWorkspaceTrustRequestService
   extends Disposable
   implements IWorkspaceTrustRequestService
 {
-  _serviceBrand: any;
+  declare _serviceBrand: undefined;
 
   private readonly _onDidInitiateOpenFilesTrustRequest = this._register(
     new Emitter<void>(),
@@ -809,8 +810,8 @@ export class TestWorkspaceTrustRequestService
     super();
   }
 
-  requestOpenUrisHandler = async (_uris: URI[]) => {
-    return WorkspaceTrustUriResponse.Open;
+  requestOpenUrisHandler = (_uris: URI[]) => {
+    return Promise.resolve(WorkspaceTrustUriResponse.Open);
   };
 
   requestOpenFilesTrust(uris: URI[]): Promise<WorkspaceTrustUriResponse> {

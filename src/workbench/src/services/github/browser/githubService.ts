@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { coalesce } from "@vswork/core/common/arrays.js";
 import {
   cancelOnDispose,
@@ -190,11 +191,13 @@ export class WorkbenchGitHubService
     );
   }
 
-  async acquireAnonymousApiClient(
+  acquireAnonymousApiClient(
     cancellationToken: CancellationToken,
   ): Promise<IGitHubAnonymousClient> {
-    CancellationToken.throwIfCanceled(cancellationToken);
-    return this.acquireAnonymousClient();
+    return asPromise(() => {
+      CancellationToken.throwIfCanceled(cancellationToken);
+      return this.acquireAnonymousClient();
+    });
   }
 
   async acquireDefaultAccountClient(
@@ -256,20 +259,22 @@ export class WorkbenchGitHubService
     });
   }
 
-  protected async acquireApiClient(
+  protected acquireApiClient(
     options: GitHubClientOptions,
     cancellationToken: CancellationToken,
   ): Promise<IGitHubAccountClient> {
-    CancellationToken.throwIfCanceled(cancellationToken);
-    const scope = (this._apiScope.value ??= this.createRequestProviderScope(
-      this._credentialProvider,
-    ));
-    const reference = scope.acquireClient(options);
-    return new AccountClient(
-      reference.object.authorization,
-      reference.object,
-      reference,
-    );
+    return asPromise(() => {
+      CancellationToken.throwIfCanceled(cancellationToken);
+      const scope = (this._apiScope.value ??= this.createRequestProviderScope(
+        this._credentialProvider,
+      ));
+      const reference = scope.acquireClient(options);
+      return new AccountClient(
+        reference.object.authorization,
+        reference.object,
+        reference,
+      );
+    });
   }
 
   private async resolveDefaultAccountOptions(

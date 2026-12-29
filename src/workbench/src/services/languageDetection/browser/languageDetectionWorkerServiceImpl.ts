@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { Disposable } from "@vswork/core/common/lifecycle.js";
 import {
   ILanguageDetectionService,
@@ -261,7 +262,7 @@ export class LanguageDetectionService
           StorageScope.PROFILE,
           "[]",
         ),
-      );
+      ) as [string, true][];
       this.historicalGlobalOpenedLanguageIds.fromJSON(globalLangHistoryData);
     } catch (e) {
       console.error(e);
@@ -274,7 +275,7 @@ export class LanguageDetectionService
           StorageScope.WORKSPACE,
           "[]",
         ),
-      );
+      ) as [string, true][];
       this.historicalWorkspaceOpenedLanguageIds.fromJSON(
         workspaceLangHistoryData,
       );
@@ -350,8 +351,8 @@ export class LanguageDetectionWorkerClient extends Disposable {
       );
       LanguageDetectionWorkerHost.setChannel(workerClient, {
         $getIndexJsUri: async () => this.getIndexJsUri(),
-        $getLanguageId: async (languageIdOrExt) =>
-          this.getLanguageId(languageIdOrExt),
+        $getLanguageId: (languageIdOrExt) =>
+          asPromise(() => this.getLanguageId(languageIdOrExt)),
         $sendTelemetryEvent: async (languages, confidences, timeSpent) =>
           this.sendTelemetryEvent(languages, confidences, timeSpent),
         $getRegexpModelUri: async () => this.getRegexpModelUri(),
@@ -375,8 +376,8 @@ export class LanguageDetectionWorkerClient extends Disposable {
     return undefined;
   }
 
-  async getIndexJsUri() {
-    return this._indexJsUri;
+  getIndexJsUri() {
+    return Promise.resolve(this._indexJsUri);
   }
 
   getLanguageId(languageIdOrExt: string | undefined) {
@@ -395,30 +396,32 @@ export class LanguageDetectionWorkerClient extends Disposable {
     return guessed;
   }
 
-  async getModelJsonUri() {
-    return this._modelJsonUri;
+  getModelJsonUri() {
+    return Promise.resolve(this._modelJsonUri);
   }
 
-  async getWeightsUri() {
-    return this._weightsUri;
+  getWeightsUri() {
+    return Promise.resolve(this._weightsUri);
   }
 
-  async getRegexpModelUri() {
-    return this._regexpModelUri;
+  getRegexpModelUri() {
+    return Promise.resolve(this._regexpModelUri);
   }
 
-  async sendTelemetryEvent(
+  sendTelemetryEvent(
     languages: string[],
     confidences: number[],
     timeSpent: number,
   ): Promise<void> {
-    this._telemetryService.publicLog2<
-      ILanguageDetectionStats,
-      LanguageDetectionStatsClassification
-    >(LanguageDetectionStatsId, {
-      languages: languages.join(","),
-      confidences: confidences.join(","),
-      timeSpent,
+    return asPromise(() => {
+      this._telemetryService.publicLog2<
+        ILanguageDetectionStats,
+        LanguageDetectionStatsClassification
+      >(LanguageDetectionStatsId, {
+        languages: languages.join(","),
+        confidences: confidences.join(","),
+        timeSpent,
+      });
     });
   }
 

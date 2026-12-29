@@ -49,9 +49,9 @@ export class BrowserPowerService extends Disposable implements IPowerService {
     return Promise.resolve(false);
   }
 
-  async startPowerSaveBlocker(_type: PowerSaveBlockerType): Promise<number> {
+  startPowerSaveBlocker(_type: PowerSaveBlockerType): Promise<number> {
     // Return a fake ID (no-op in browser)
-    return -1;
+    return Promise.resolve(-1);
   }
 
   stopPowerSaveBlocker(_id: number): Promise<boolean> {

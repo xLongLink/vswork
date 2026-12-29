@@ -154,41 +154,39 @@ export class EditorProgressIndicator
   }
 }
 
-namespace ProgressIndicatorState {
-  export const enum Type {
-    None,
-    Done,
-    Infinite,
-    While,
-    Work,
-  }
-
-  export const None = { type: Type.None } as const;
-  export const Done = { type: Type.Done } as const;
-  export const Infinite = { type: Type.Infinite } as const;
-
-  export class While {
-    readonly type = Type.While;
-
-    constructor(
-      readonly whilePromise: Promise<unknown>,
-      readonly whileStart: number,
-      readonly whileDelay: number,
-    ) {}
-  }
-
-  export class Work {
-    readonly type = Type.Work;
-
-    constructor(
-      readonly total: number | undefined,
-      readonly worked: number | undefined,
-    ) {}
-  }
-
-  export type State =
-    typeof None | typeof Done | typeof Infinite | While | Work;
+const enum ProgressType {
+  None,
+  Done,
+  Infinite,
+  While,
+  Work,
 }
+
+const None = { type: ProgressType.None } as const;
+const Done = { type: ProgressType.Done } as const;
+const Infinite = { type: ProgressType.Infinite } as const;
+
+class While {
+  readonly type = ProgressType.While;
+
+  constructor(
+    readonly whilePromise: Promise<unknown>,
+    readonly whileStart: number,
+    readonly whileDelay: number,
+  ) {}
+}
+
+class Work {
+  readonly type = ProgressType.Work;
+
+  constructor(
+    readonly total: number | undefined,
+    readonly worked: number | undefined,
+  ) {}
+}
+
+type ProgressIndicatorState =
+  typeof None | typeof Done | typeof Infinite | While | Work;
 
 export interface IProgressScope {
   /**
@@ -206,8 +204,7 @@ export class ScopedProgressIndicator
   extends Disposable
   implements IProgressIndicator
 {
-  private progressState: ProgressIndicatorState.State =
-    ProgressIndicatorState.None;
+  private progressState: ProgressIndicatorState = None;
 
   constructor(
     private readonly progressBar: ProgressBar,
@@ -232,12 +229,12 @@ export class ScopedProgressIndicator
 
   private onDidScopeActivate(): void {
     // Return early if progress state indicates that progress is done
-    if (this.progressState.type === ProgressIndicatorState.Done.type) {
+    if (this.progressState.type === Done.type) {
       return;
     }
 
     // Replay Infinite Progress from Promise
-    if (this.progressState.type === ProgressIndicatorState.Type.While) {
+    if (this.progressState.type === ProgressType.While) {
       let delay: number | undefined;
       if (this.progressState.whileDelay > 0) {
         const remainingDelay =
@@ -252,12 +249,12 @@ export class ScopedProgressIndicator
     }
 
     // Replay Infinite Progress
-    else if (this.progressState.type === ProgressIndicatorState.Type.Infinite) {
+    else if (this.progressState.type === ProgressType.Infinite) {
       this.progressBar.infinite().show();
     }
 
     // Replay Finite Progress (Total & Worked)
-    else if (this.progressState.type === ProgressIndicatorState.Type.Work) {
+    else if (this.progressState.type === ProgressType.Work) {
       if (this.progressState.total) {
         this.progressBar.total(this.progressState.total).show();
       }
@@ -277,24 +274,21 @@ export class ScopedProgressIndicator
   show(infiniteOrTotal: true | number, delay?: number): IProgressRunner {
     // Sort out Arguments
     if (typeof infiniteOrTotal === "boolean") {
-      this.progressState = ProgressIndicatorState.Infinite;
+      this.progressState = Infinite;
     } else {
-      this.progressState = new ProgressIndicatorState.Work(
-        infiniteOrTotal,
-        undefined,
-      );
+      this.progressState = new Work(infiniteOrTotal, undefined);
     }
 
     // Active: Show Progress
     if (this.scope.isActive) {
       // Infinite: Start Progressbar and Show after Delay
-      if (this.progressState.type === ProgressIndicatorState.Type.Infinite) {
+      if (this.progressState.type === ProgressType.Infinite) {
         this.progressBar.infinite().show(delay);
       }
 
       // Finite: Start Progressbar and Show after Delay
       else if (
-        this.progressState.type === ProgressIndicatorState.Type.Work &&
+        this.progressState.type === ProgressType.Work &&
         typeof this.progressState.total === "number"
       ) {
         this.progressBar.total(this.progressState.total).show(delay);
@@ -303,9 +297,9 @@ export class ScopedProgressIndicator
 
     return {
       total: (total: number) => {
-        this.progressState = new ProgressIndicatorState.Work(
+        this.progressState = new Work(
           total,
-          this.progressState.type === ProgressIndicatorState.Type.Work
+          this.progressState.type === ProgressType.Work
             ? this.progressState.worked
             : undefined,
         );
@@ -318,11 +312,11 @@ export class ScopedProgressIndicator
       worked: (worked: number) => {
         // Verify first that we are either not active or the progressbar has a total set
         if (!this.scope.isActive || this.progressBar.hasTotal()) {
-          this.progressState = new ProgressIndicatorState.Work(
-            this.progressState.type === ProgressIndicatorState.Type.Work
+          this.progressState = new Work(
+            this.progressState.type === ProgressType.Work
               ? this.progressState.total
               : undefined,
-            this.progressState.type === ProgressIndicatorState.Type.Work &&
+            this.progressState.type === ProgressType.Work &&
               typeof this.progressState.worked === "number"
               ? this.progressState.worked + worked
               : worked,
@@ -335,13 +329,13 @@ export class ScopedProgressIndicator
 
         // Otherwise the progress bar does not support worked(), we fallback to infinite() progress
         else {
-          this.progressState = ProgressIndicatorState.Infinite;
+          this.progressState = Infinite;
           this.progressBar.infinite().show();
         }
       },
 
       done: () => {
-        this.progressState = ProgressIndicatorState.Done;
+        this.progressState = Done;
 
         if (this.scope.isActive) {
           this.progressBar.stop().hide();
@@ -352,16 +346,12 @@ export class ScopedProgressIndicator
 
   async showWhile(promise: Promise<unknown>, delay?: number): Promise<void> {
     // Join with existing running promise to ensure progress is accurate
-    if (this.progressState.type === ProgressIndicatorState.Type.While) {
+    if (this.progressState.type === ProgressType.While) {
       promise = Promise.allSettled([promise, this.progressState.whilePromise]);
     }
 
-    // Keep Promise in State
-    this.progressState = new ProgressIndicatorState.While(
-      promise,
-      Date.now(),
-      delay || 0,
-    );
+    // Keep Promise in ProgressIndicatorState
+    this.progressState = new While(promise, Date.now(), delay || 0);
 
     try {
       this.doShowWhile(delay);
@@ -372,11 +362,11 @@ export class ScopedProgressIndicator
     } finally {
       // If this is not the last promise in the list of joined promises, skip this
       if (
-        this.progressState.type !== ProgressIndicatorState.Type.While ||
+        this.progressState.type !== ProgressType.While ||
         this.progressState.whilePromise === promise
       ) {
         // The while promise is either null or equal the promise we last hooked on
-        this.progressState = ProgressIndicatorState.None;
+        this.progressState = None;
 
         if (this.scope.isActive) {
           this.progressBar.stop().hide();

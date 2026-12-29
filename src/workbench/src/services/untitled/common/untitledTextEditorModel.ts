@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ISaveOptions,
@@ -309,14 +310,16 @@ export class UntitledTextEditorModel
     return this.preferredEncoding || this.configuredEncoding;
   }
 
-  async setEncoding(encoding: string): Promise<void> {
-    const oldEncoding = this.getEncoding();
-    this.preferredEncoding = encoding;
+  setEncoding(encoding: string): Promise<void> {
+    return asPromise(() => {
+      const oldEncoding = this.getEncoding();
+      this.preferredEncoding = encoding;
 
-    // Emit if it changed
-    if (oldEncoding !== this.preferredEncoding) {
-      this._onDidChangeEncoding.fire();
-    }
+      // Emit if it changed
+      if (oldEncoding !== this.preferredEncoding) {
+        this._onDidChangeEncoding.fire();
+      }
+    });
   }
 
   //#endregion
@@ -360,20 +363,22 @@ export class UntitledTextEditorModel
     return !!target;
   }
 
-  async revert(): Promise<void> {
-    // Reset contents to be empty
-    this.ignoreDirtyOnModelContentChange = true;
-    try {
-      this.updateTextEditorModel(createTextBufferFactory(""));
-    } finally {
-      this.ignoreDirtyOnModelContentChange = false;
-    }
+  revert(): Promise<void> {
+    return asPromise(() => {
+      // Reset contents to be empty
+      this.ignoreDirtyOnModelContentChange = true;
+      try {
+        this.updateTextEditorModel(createTextBufferFactory(""));
+      } finally {
+        this.ignoreDirtyOnModelContentChange = false;
+      }
 
-    // No longer dirty
-    this.setDirty(false);
+      // No longer dirty
+      this.setDirty(false);
 
-    // Emit as event
-    this._onDidRevert.fire();
+      // Emit as event
+      this._onDidRevert.fire();
+    });
   }
 
   async backup(_token: CancellationToken): Promise<IWorkingCopyBackup> {

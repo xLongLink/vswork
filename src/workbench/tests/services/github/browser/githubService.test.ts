@@ -375,7 +375,7 @@ suite("Workbench GitHub service", () => {
       issuer: URI.parse("https://tenant.ghe.com"),
     },
   ]) {
-    test(`session acquisition preserves the ${providerId} grant with issuer ${issuer ?? "unset"}`, async () => {
+    test(`session acquisition preserves the ${providerId} grant with issuer ${issuer?.toString() ?? "unset"}`, async () => {
       const explicit = {
         ...session("explicit", "other-account", ["read:user"]),
         authorizationServer: issuer,
@@ -1117,7 +1117,7 @@ suite("Workbench GitHub service", () => {
           store.add(client);
           return undefined;
         },
-        (error) => error,
+        (error: unknown) => error,
       );
     changed.fire({
       providerId: "github",

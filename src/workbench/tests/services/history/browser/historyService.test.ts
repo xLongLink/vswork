@@ -671,7 +671,6 @@ suite("HistoryService", function () {
       reason: EditorPaneSelectionChangeReason.USER,
     });
     assert.strictEqual(changed, true);
-    changed = false;
 
     assert.strictEqual(stack.canGoBack(), true);
 
@@ -2921,6 +2920,7 @@ suite("HistoryService", function () {
     await part.activeGroup.openEditor(input5, { pinned: true });
     assert.strictEqual(part.activeGroup.activeEditor, input5);
 
+    await editorChangePromise;
     // stack should be [input1, input4, input5]
     await historyService.goBack();
     assert.strictEqual(part.activeGroup.activeEditor, input4);

@@ -34,6 +34,7 @@ import {
   IStatusbarEntry,
 } from "../../statusbar/browser/statusbar.js";
 import {
+  asPromise,
   DeferredPromise,
   RunOnceScheduler,
   timeout,
@@ -208,7 +209,7 @@ export class ProgressService extends Disposable implements IProgressService {
       case ProgressLocation.Dialog:
         return this.withDialogProgress(options, task, onDidCancel);
       default:
-        throw new Error(`Bad progress location: ${location}`);
+        throw new Error(`Bad progress location: ${String(location)}`);
     }
   }
 
@@ -461,8 +462,10 @@ export class ProgressService extends Disposable implements IProgressService {
               super(`progress.button.${button}`, button, undefined, true);
             }
 
-            override async run(): Promise<void> {
-              progressStateModel.cancel(index);
+            override run(): Promise<void> {
+              return asPromise(() => {
+                progressStateModel.cancel(index);
+              });
             }
           })();
           notificationDisposables.add(buttonAction);
@@ -484,8 +487,10 @@ export class ProgressService extends Disposable implements IProgressService {
             );
           }
 
-          override async run(): Promise<void> {
-            progressStateModel.cancel();
+          override run(): Promise<void> {
+            return asPromise(() => {
+              progressStateModel.cancel();
+            });
           }
         })();
         notificationDisposables.add(cancelAction);

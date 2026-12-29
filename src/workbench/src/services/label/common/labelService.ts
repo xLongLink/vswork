@@ -871,7 +871,7 @@ export class LabelService extends Disposable implements ILabelService {
   ): string {
     let label = formatting.label.replace(
       labelMatchingRegexp,
-      (match, token, qsToken, qsValue) => {
+      (match, token, qsToken, qsValue: string) => {
         switch (token) {
           case "scheme":
             return resource.scheme;
@@ -909,8 +909,11 @@ export class LabelService extends Disposable implements ILabelService {
                 query[query.length - 1] === "}"
               ) {
                 try {
-                  return JSON.parse(query)[qsValue] || "";
-                } catch {}
+                  const values = JSON.parse(query) as Record<string, string>;
+                  return values[qsValue] || "";
+                } catch {
+                  return "";
+                }
               }
             }
 

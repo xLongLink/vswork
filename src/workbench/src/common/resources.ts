@@ -193,7 +193,7 @@ export class ResourceGlobMatcher extends Disposable {
     // check with `URI.fsPath` which is always putting
     // the drive letter lowercased.
 
-    const massagedExpression: IExpression = Object.create(null);
+    const massagedExpression: IExpression = Object.create(null) as IExpression;
     for (const key of keys) {
       if (!hasAbsolutePath) {
         hasAbsolutePath = isAbsolute(key);

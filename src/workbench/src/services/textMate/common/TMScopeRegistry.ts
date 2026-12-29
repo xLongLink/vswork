@@ -5,10 +5,7 @@
 
 import * as resources from "@vswork/core/common/resources.js";
 import { URI } from "@vswork/core/common/uri.js";
-import {
-  LanguageId,
-  StandardTokenType,
-} from "@vswork/editor/common/encodedTokenAttributes.js";
+import { LanguageId } from "@vswork/editor/common/encodedTokenAttributes.js";
 
 export interface IValidGrammarDefinition {
   location: URI;
@@ -23,7 +20,7 @@ export interface IValidGrammarDefinition {
 }
 
 export interface IValidTokenTypeMap {
-  [selector: string]: StandardTokenType;
+  [selector: string]: 0 | 1 | 2 | 3;
 }
 
 export interface IValidEmbeddedLanguagesMap {
@@ -31,36 +28,30 @@ export interface IValidEmbeddedLanguagesMap {
 }
 
 export class TMScopeRegistry {
-  private _scopeNameToLanguageRegistration: {
-    [scopeName: string]: IValidGrammarDefinition;
-  };
-
-  constructor() {
-    this._scopeNameToLanguageRegistration = Object.create(null);
-  }
+  private readonly grammars = new Map<string, IValidGrammarDefinition>();
 
   public reset(): void {
-    this._scopeNameToLanguageRegistration = Object.create(null);
+    this.grammars.clear();
   }
 
   public register(def: IValidGrammarDefinition): void {
-    if (this._scopeNameToLanguageRegistration[def.scopeName]) {
-      const existingRegistration =
-        this._scopeNameToLanguageRegistration[def.scopeName];
-      if (!resources.isEqual(existingRegistration.location, def.location)) {
-        console.warn(
-          `Overwriting grammar scope name to file mapping for scope ${def.scopeName}.\n` +
-            `Old grammar file: ${existingRegistration.location.toString()}.\n` +
-            `New grammar file: ${def.location.toString()}`,
-        );
-      }
+    const existingRegistration = this.grammars.get(def.scopeName);
+    if (
+      existingRegistration &&
+      !resources.isEqual(existingRegistration.location, def.location)
+    ) {
+      console.warn(
+        `Overwriting grammar scope name to file mapping for scope ${def.scopeName}.\n` +
+          `Old grammar file: ${existingRegistration.location.toString()}.\n` +
+          `New grammar file: ${def.location.toString()}`,
+      );
     }
-    this._scopeNameToLanguageRegistration[def.scopeName] = def;
+    this.grammars.set(def.scopeName, def);
   }
 
   public getGrammarDefinition(
     scopeName: string,
   ): IValidGrammarDefinition | null {
-    return this._scopeNameToLanguageRegistration[scopeName] || null;
+    return this.grammars.get(scopeName) ?? null;
   }
 }

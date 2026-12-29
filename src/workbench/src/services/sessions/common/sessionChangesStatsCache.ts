@@ -284,7 +284,7 @@ export class SessionChangesStatsCache
     }
 
     try {
-      const stored: readonly IStoredEntry[] = JSON.parse(raw);
+      const stored = JSON.parse(raw) as IStoredEntry[];
       if (!Array.isArray(stored)) {
         return entries;
       }

@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Emitter, Event } from "@vswork/core/common/event.js";
 import { IHostService, IToastOptions, IToastResult } from "./host.js";
@@ -264,8 +265,10 @@ export class BrowserHostService extends Disposable implements IHostService {
     return Promise.resolve(true);
   }
 
-  async focus(targetWindow: Window): Promise<void> {
-    targetWindow.focus();
+  focus(targetWindow: Window): Promise<void> {
+    return asPromise(() => {
+      targetWindow.focus();
+    });
   }
 
   //#endregion
@@ -384,16 +387,16 @@ export class BrowserHostService extends Disposable implements IHostService {
     arg2?: IOpenWindowOptions,
   ): Promise<void> {
     if (Array.isArray(arg1)) {
-      return this.doOpenWindow(arg1, arg2);
+      return asPromise(() => this.doOpenWindow(arg1, arg2));
     }
 
     return this.doOpenEmptyWindow(arg1);
   }
 
-  private async doOpenWindow(
+  private doOpenWindow(
     toOpen: IWindowOpenable[],
     options?: IOpenWindowOptions,
-  ): Promise<void> {
+  ): void {
     const payload = this.preservePayload(
       false /* not an empty window */,
       options,
@@ -415,7 +418,10 @@ export class BrowserHostService extends Disposable implements IHostService {
         } else {
           this.doOpen(
             { folderUri: openable.folderUri },
-            { reuse: this.shouldReuse(options, false /* no file */), payload },
+            {
+              reuse: this.shouldReuse(options, false /* no file */),
+              payload,
+            },
           )?.catch(onUnexpectedError);
         }
       }
@@ -551,7 +557,7 @@ export class BrowserHostService extends Disposable implements IHostService {
           for (const openable of fileOpenables) {
             // Same Window: open via editor service in current window
             if (this.shouldReuse(options, true /* file */)) {
-              let openables: IPathData<ITextEditorOptions>[] = [];
+              let openables: IPathData<ITextEditorOptions>[];
 
               // Support: --goto parameter to open on line/col
               if (options?.gotoLineMode) {
@@ -716,7 +722,7 @@ export class BrowserHostService extends Disposable implements IHostService {
   }
 
   private shouldReuse(
-    options: IOpenWindowOptions = Object.create(null),
+    options: IOpenWindowOptions = Object.create(null) as IOpenWindowOptions,
     isFile: boolean,
   ): boolean {
     if (options.waitMarkerFileURI) {
@@ -903,45 +909,49 @@ export class BrowserHostService extends Disposable implements IHostService {
   getWindows(options: {
     includeAuxiliaryWindows: false;
   }): Promise<Array<IOpenedMainWindow>>;
-  async getWindows(options: {
+  getWindows(options: {
     includeAuxiliaryWindows: boolean;
   }): Promise<Array<IOpenedMainWindow | IOpenedAuxiliaryWindow>> {
-    const activeWindow = getActiveWindow();
-    const activeWindowId = getWindowId(activeWindow);
+    return asPromise(() => {
+      const activeWindow = getActiveWindow();
+      const activeWindowId = getWindowId(activeWindow);
 
-    // Main window
-    const result: Array<IOpenedMainWindow | IOpenedAuxiliaryWindow> = [
-      {
-        id: activeWindowId,
-        title: activeWindow.document.title,
-        workspace: toWorkspaceIdentifier(this.contextService.getWorkspace()),
-        dirty: false,
-      },
-    ];
+      // Main window
+      const result: Array<IOpenedMainWindow | IOpenedAuxiliaryWindow> = [
+        {
+          id: activeWindowId,
+          title: activeWindow.document.title,
+          workspace: toWorkspaceIdentifier(this.contextService.getWorkspace()),
+          dirty: false,
+        },
+      ];
 
-    // Auxiliary windows
-    if (options.includeAuxiliaryWindows) {
-      for (const { window } of getDOMWindows()) {
-        const windowId = getWindowId(window);
-        if (windowId !== activeWindowId && isAuxiliaryWindow(window)) {
-          result.push({
-            id: windowId,
-            title: window.document.title,
-            parentId: activeWindowId,
-          });
+      // Auxiliary windows
+      if (options.includeAuxiliaryWindows) {
+        for (const { window } of getDOMWindows()) {
+          const windowId = getWindowId(window);
+          if (windowId !== activeWindowId && isAuxiliaryWindow(window)) {
+            result.push({
+              id: windowId,
+              title: window.document.title,
+              parentId: activeWindowId,
+            });
+          }
         }
       }
-    }
 
-    return result;
+      return result;
+    });
   }
 
   //#endregion
 
   //#region Lifecycle
 
-  async restart(): Promise<void> {
-    this.reload()?.catch(onUnexpectedError);
+  restart(): Promise<void> {
+    return asPromise(() => {
+      this.reload()?.catch(onUnexpectedError);
+    });
   }
 
   async reload(): Promise<void> {
@@ -1086,8 +1096,10 @@ export class BrowserHostService extends Disposable implements IHostService {
     );
   }
 
-  private async clearToasts(): Promise<void> {
-    this.activeToasts.clearAndDisposeAll();
+  private clearToasts(): Promise<void> {
+    return asPromise(() => {
+      this.activeToasts.clearAndDisposeAll();
+    });
   }
 
   //#endregion

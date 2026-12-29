@@ -42,10 +42,10 @@ export const defaultViewIcon = registerIcon(
   localize("defaultViewIcon", "Default view icon."),
 );
 
-export namespace Extensions {
-  export const ViewContainersRegistry = "workbench.registry.view.containers";
-  export const ViewsRegistry = "workbench.registry.view";
-}
+export const Extensions = {
+  ViewContainersRegistry: "workbench.registry.view.containers",
+  ViewsRegistry: "workbench.registry.view",
+} as const;
 
 export const enum ViewContainerLocation {
   Sidebar,
@@ -231,7 +231,7 @@ interface ViewOrderDelegate {
   getOrder(group?: string): number | undefined;
 }
 
-export interface ViewContainer extends IViewContainerDescriptor {}
+export type ViewContainer = IViewContainerDescriptor;
 
 interface RelaxedViewContainer extends ViewContainer {
   openCommandActionDescriptor?: OpenCommandActionDescriptor;
@@ -906,7 +906,7 @@ export interface ITreeView extends IDisposable {
 
   readonly onDidChangeCheckboxState: Event<readonly ITreeItem[]>;
 
-  readonly container: unknown /* HTMLElement */ | undefined;
+  readonly container: unknown /* HTMLElement */;
 
   // checkboxesChanged is a subset of treeItems
   refresh(

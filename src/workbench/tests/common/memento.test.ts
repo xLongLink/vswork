@@ -253,8 +253,14 @@ suite("Memento", () => {
   });
 
   test("Save and Load - 2 Components with same id", () => {
-    const myMemento = new Memento<any>("memento.test", storage);
-    const myMemento2 = new Memento<any>("memento.test", storage);
+    const myMemento = new Memento<Record<string, string | number[]>>(
+      "memento.test",
+      storage,
+    );
+    const myMemento2 = new Memento<Record<string, string | number[]>>(
+      "memento.test",
+      storage,
+    );
 
     // Profile
     let memento = myMemento.getMemento(

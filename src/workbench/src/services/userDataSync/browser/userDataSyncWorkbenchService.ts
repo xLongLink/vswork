@@ -85,6 +85,7 @@ import { IInstantiationService } from "@vswork/platform/instantiation/common/ins
 import { UserDataSyncStoreClient } from "@vswork/platform/userDataSync/common/userDataSyncStoreService.js";
 import { UserDataSyncStoreTypeSynchronizer } from "@vswork/platform/userDataSync/common/globalStateSync.js";
 import {
+  toError,
   onUnexpectedError,
   CancellationError,
 } from "@vswork/core/common/errors.js";
@@ -324,7 +325,7 @@ export class UserDataSyncWorkbenchService
     } catch (error) {
       // Do not log if the current window is running extension tests
       if (!this.environmentService.extensionTestsLocationURI) {
-        this.logService.error(error);
+        this.logService.error(toError(error));
       }
     }
   }
@@ -493,7 +494,7 @@ export class UserDataSyncWorkbenchService
           authenticationProviderId: current.authenticationProviderId,
         };
       } catch (e) {
-        this.logService.error(e);
+        this.logService.error(toError(e));
       }
     }
     await this.userDataSyncAccountService.updateAccount(value);

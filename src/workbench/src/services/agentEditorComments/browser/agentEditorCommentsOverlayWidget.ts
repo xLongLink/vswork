@@ -183,7 +183,7 @@ export class AgentEditorCommentsOverlayWidget extends Disposable {
           menuOptions: { renderShortTitle: true },
           actionViewItemProvider: (action, options) => {
             if (action.id === this._options.navigationBearingActionId) {
-              const that = this;
+              const { _navigationBearings } = this;
               return new (class extends ActionViewItem {
                 constructor() {
                   super(undefined, action, {
@@ -201,7 +201,7 @@ export class AgentEditorCommentsOverlayWidget extends Disposable {
                     autorun((reader) => {
                       if (this.label) {
                         const { activeIdx, totalCount } =
-                          that._navigationBearings.read(reader);
+                          _navigationBearings.read(reader);
                         this.label.innerText =
                           totalCount > 0
                             ? localize(

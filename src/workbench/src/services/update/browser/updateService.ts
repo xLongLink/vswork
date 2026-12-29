@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { onUnexpectedError } from "@vswork/core/common/errors.js";
 import { Event, Emitter } from "@vswork/core/common/event.js";
 import {
@@ -108,12 +109,16 @@ export class BrowserUpdateService extends Disposable implements IUpdateService {
     // no-op
   }
 
-  async applyUpdate(): Promise<void> {
-    this.hostService.reload()?.catch(onUnexpectedError);
+  applyUpdate(): Promise<void> {
+    return asPromise(() => {
+      this.hostService.reload()?.catch(onUnexpectedError);
+    });
   }
 
-  async quitAndInstall(): Promise<void> {
-    this.hostService.reload()?.catch(onUnexpectedError);
+  quitAndInstall(): Promise<void> {
+    return asPromise(() => {
+      this.hostService.reload()?.catch(onUnexpectedError);
+    });
   }
 
   async _applySpecificUpdate(_packagePath: string): Promise<void> {

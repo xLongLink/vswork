@@ -650,7 +650,9 @@ export class DefaultAccountProvider
     );
     if (cached) {
       try {
-        const parsed = JSON.parse(cached);
+        const parsed = JSON.parse(cached) as Partial<
+          IAccountPolicyData & ICachedAccountData
+        >;
 
         // TODO: Remove old format migration after August 2026.
         // Previously, the cache stored a flat IAccountPolicyData shape
@@ -781,19 +783,17 @@ export class DefaultAccountProvider
     );
 
     this._register(
-      this.authenticationExtensionsService.onDidChangeAccountPreference(
-        async (e) => {
-          const defaultAccountProvider =
-            this.getDefaultAccountAuthenticationProvider();
-          if (e.providerId !== defaultAccountProvider.id) {
-            return;
-          }
-          this.logService.debug(
-            "[DefaultAccount] Account preference changed for default account provider, updating default account",
-          );
-          this.updateDefaultAccount()?.catch(onUnexpectedError);
-        },
-      ),
+      this.authenticationExtensionsService.onDidChangeAccountPreference((e) => {
+        const defaultAccountProvider =
+          this.getDefaultAccountAuthenticationProvider();
+        if (e.providerId !== defaultAccountProvider.id) {
+          return;
+        }
+        this.logService.debug(
+          "[DefaultAccount] Account preference changed for default account provider, updating default account",
+        );
+        this.updateDefaultAccount()?.catch(onUnexpectedError);
+      }),
     );
 
     let configuredProviderId =

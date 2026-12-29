@@ -56,7 +56,9 @@ CommandsRegistry.registerCommand(
       ? (await textModelService.files.resolve(resource)).textEditorModel
       : undefined;
     if (!textModel) {
-      throw new Error(`Cannot resolve text model for resource ${resource}`);
+      throw new Error(
+        `Cannot resolve text model for resource ${String(resource)}`,
+      );
     }
 
     const tokenizer = await TokenizationRegistry.getOrCreate(

@@ -390,7 +390,11 @@ suite("Managed settings update presentation", () => {
         new MockContextKeyService(),
         new (class extends mock<IBannerService>() {
           override show(item: IBannerItem) {
-            shown.push(String(item.message));
+            shown.push(
+              typeof item.message === "string"
+                ? item.message
+                : item.message.value,
+            );
           }
           override hide() {}
         })(),
@@ -432,7 +436,10 @@ suite("Managed settings update presentation", () => {
       return {
         shown: !!active,
         actions: active?.actions,
-        instructions: String(active?.message).includes("Update Instructions"),
+        instructions: (typeof active?.message === "string"
+          ? active.message
+          : (active?.message.value ?? "")
+        ).includes("Update Instructions"),
       };
     });
     assert.deepStrictEqual(

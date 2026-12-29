@@ -79,7 +79,7 @@ export const Extensions = {
   ConfigurationMigration: "base.contributions.configuration.migration",
 };
 
-type ConfigurationValue = { value: unknown | undefined /* Remove */ };
+type ConfigurationValue = { value: unknown };
 export type ConfigurationKeyValuePairs = [string, ConfigurationValue][];
 export type ConfigurationMigrationFn = (
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

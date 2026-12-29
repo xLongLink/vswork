@@ -336,11 +336,13 @@ export class BrowserStorageService extends AbstractStorageService {
     );
   }
 
-  protected async switchToWorkspace(
+  protected switchToWorkspace(
     _toWorkspace: IAnyWorkspaceIdentifier,
     _preserveData: boolean,
   ): Promise<void> {
-    throw new Error("Migrating storage is currently unsupported in Web");
+    return Promise.reject(
+      new Error("Migrating storage is currently unsupported in Web"),
+    );
   }
 
   protected override shouldFlushWhenIdle(): boolean {
@@ -619,7 +621,7 @@ export class IndexedDBStorageDatabase
 
   async getValue(key: string): Promise<string | undefined> {
     const db = await this.whenConnected;
-    const value = await db.runInTransaction(
+    const value: unknown = await db.runInTransaction(
       IndexedDBStorageDatabase.STORAGE_OBJECT_STORE,
       "readonly",
       (objectStore) => objectStore.get(key),
@@ -629,7 +631,7 @@ export class IndexedDBStorageDatabase
 
   async updateItems(request: IUpdateRequest): Promise<void> {
     // Run the update
-    let didUpdate = false;
+    let didUpdate: boolean;
     this.pendingUpdate = this.doUpdateItems(request);
     try {
       didUpdate = await this.pendingUpdate;

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { onUnexpectedError } from "@vswork/core/common/errors.js";
+import { toError, onUnexpectedError } from "@vswork/core/common/errors.js";
 import {
   ILogService,
   ILoggerService,
@@ -252,7 +252,7 @@ class DefaultLogLevelsService
           : [];
     } catch (error) {
       if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
-        this.logService.error(error);
+        this.logService.error(toError(error));
       }
     }
     return [];

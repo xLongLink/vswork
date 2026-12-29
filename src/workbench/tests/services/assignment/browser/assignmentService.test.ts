@@ -218,9 +218,9 @@ suite("WorkbenchAssignmentService polling", () => {
           token: CancellationToken,
         ) {
           assert.ok(options.data);
-          const body: { userParams: Record<string, string> } = JSON.parse(
-            options.data,
-          );
+          const body = JSON.parse(options.data) as {
+            userParams: Record<string, string>;
+          };
           requestedFilters.push(body.userParams);
           requestedHeaders.push(options.headers);
           requestedUrls.push(options.url);

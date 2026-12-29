@@ -824,8 +824,8 @@ export class ColorThemeData implements IWorkbenchColorTheme {
         settings: tc.settings,
         scope: tc.scope,
       })), // don't persist names
-      semanticTokenRules: this.semanticTokenRules.map(
-        SemanticTokenRule.toJSONObject,
+      semanticTokenRules: this.semanticTokenRules.map((rule) =>
+        SemanticTokenRule.toJSONObject(rule),
       ),
       extensionData: ExtensionData.toJSONObject(this.extensionData),
       themeSemanticHighlighting: this.themeSemanticHighlighting,

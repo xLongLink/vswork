@@ -20,7 +20,7 @@ import type {
 
 interface ITMGrammarFactoryHost {
   logTrace(msg: string): void;
-  logError(msg: string, err: any): void;
+  logError(msg: string, err: unknown): void;
   readFile(resource: URI): Promise<string>;
 }
 
@@ -75,7 +75,7 @@ export class TMGrammarFactory extends Disposable {
             return vscodeTextmate.parseRawGrammar(content, location.path);
           } catch (e) {
             this._host.logError(
-              `Unable to load and parse grammar for scope ${scopeName} from ${location}`,
+              `Unable to load and parse grammar for scope ${scopeName} from ${location.toString()}`,
               e,
             );
             return null;
@@ -180,16 +180,19 @@ export class TMGrammarFactory extends Disposable {
         encodedLanguageId,
         {
           embeddedLanguages,
-          tokenTypes: <any>grammarDefinition.tokenTypes,
+          tokenTypes: grammarDefinition.tokenTypes,
           balancedBracketSelectors: grammarDefinition.balancedBracketSelectors,
           unbalancedBracketSelectors:
             grammarDefinition.unbalancedBracketSelectors,
         },
       );
     } catch (err) {
-      if (err.message && err.message.startsWith("No grammar provided for")) {
+      if (
+        err instanceof Error &&
+        err.message.startsWith("No grammar provided for")
+      ) {
         // No TM grammar defined
-        throw new Error(missingTMGrammarErrorMessage);
+        throw new Error(missingTMGrammarErrorMessage, { cause: err });
       }
       throw err;
     }

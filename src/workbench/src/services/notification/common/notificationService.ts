@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { asPromise } from "@vswork/core/common/async.js";
 import { localize } from "@vswork/core/nls.js";
 import {
   INotificationService,
@@ -298,12 +299,14 @@ export class NotificationService
           localize("neverShowAgain", "Don't Show Again"),
           undefined,
           true,
-          async () => {
-            // Close notification
-            handle.close();
+          () => {
+            return asPromise(() => {
+              // Close notification
+              handle.close();
 
-            // Remember choice
-            this.storageService.store(id, true, scope, StorageTarget.USER);
+              // Remember choice
+              this.storageService.store(id, true, scope, StorageTarget.USER);
+            });
           },
         ),
       );

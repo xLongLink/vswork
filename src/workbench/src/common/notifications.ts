@@ -485,7 +485,7 @@ export class NotificationViewItemProgress
   constructor() {
     super();
 
-    this._state = Object.create(null);
+    this._state = Object.create(null) as INotificationViewItemProgressState;
   }
 
   get state(): INotificationViewItemProgressState {
