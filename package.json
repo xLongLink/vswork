@@ -45,7 +45,7 @@
     "test:documentation": "bun test/unit/electron/run.mts --runGlob '**/*.releaseTest.js'",
     "test-extension": "bun test/integration/extensions.mts",
     "check-cyclic-dependencies": "bun build/config/checkCyclicDependencies.ts out",
-    "setup": "bun install --frozen-lockfile",
+    "setup": "VSWORK_NATIVE=all bun install --frozen-lockfile",
     "postinstall": "bun tools/install/postinstall.ts",
     "build": "bun build/index.ts",
     "build:linux": "bun build/linux/index.ts",

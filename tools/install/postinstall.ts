@@ -18,8 +18,17 @@ if (pinned && process.env.npm_config_user_agent?.split(' ')[0] !== `bun/${pinned
     throw new Error(`Use "bun run setup" with Bun ${pinned}.`);
 }
 
-const desktop = !process.env.VSWORK_SKIP_DESKTOP_NATIVE;
-const remote = process.env.VSCODE_SKIP_REMOTE_INSTALL !== '1';
+await buildBrowserLibraries();
+
+const target = process.env.VSWORK_NATIVE;
+if (!target) {
+    process.exit(0);
+}
+const desktop = target === 'desktop' || target === 'all';
+const remote = target === 'server' || target === 'all';
+if (!desktop && !remote) {
+    throw new Error(`Unknown VSWORK_NATIVE target: ${target}`);
+}
 await installHeaders(root, desktop, remote);
 
 const tasks: (() => Promise<void>)[] = [];
@@ -49,5 +58,4 @@ if (failures.length) {
     throw new AggregateError(failures, 'Dependency installation failed');
 }
 
-await buildBrowserLibraries();
 finishCloudSandbox();

@@ -51,7 +51,10 @@ One editor that can **open and edit any file**.
 
 ## Build from source
 
-Run `bun run setup` from the repository root, then `bun run build`.
+Run `bun install` for web development and isolated Node tests.
+Platform tests also need the native file watcher.
+For Platform tests or a full build, run `bun run setup` from the repository root.
+Then run `bun run build` to build the application.
 Setup uses the frozen lockfiles and runs dependency scripts through Bun.
 
 | Command | Purpose |

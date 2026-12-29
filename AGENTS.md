@@ -58,7 +58,8 @@ vswork/                # Repository root
 
 ## Component workspaces
 
-Install dependencies at the repository root with `bun run setup`.
+Run `bun install` at the root for web development and isolated Node tests.
+Run `bun run setup` for Platform tests and native desktop or server builds.
 Bun discovers component manifests under `src/*`. The CLI and ArtCraft use Cargo through Bun scripts.
 
 - DO keep production dependencies acyclic.
