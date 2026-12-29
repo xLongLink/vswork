@@ -7,8 +7,8 @@ import assert from 'assert';
 import { createHash } from 'crypto';
 import { EventEmitter, once } from 'events';
 import { mkdtemp, rmdir } from 'fs/promises';
+import * as http from 'http';
 import { connect, createServer, Server, Socket } from 'net';
-import * as http from 'node:http';
 import { tmpdir } from 'os';
 
 import sinon from 'sinon';
