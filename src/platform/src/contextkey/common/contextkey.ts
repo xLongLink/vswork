@@ -740,7 +740,7 @@ export abstract class ContextKeyExpr {
   }
 }
 
-export function validateWhenClauses(whenClauses: string[]): any {
+export function validateWhenClauses(whenClauses: string[]) {
   const parser = new Parser({ regexParsingWithErrorRecovery: false }); // we run with no recovery to guide users to use correct regexes
 
   return whenClauses.map((whenClause) => {
