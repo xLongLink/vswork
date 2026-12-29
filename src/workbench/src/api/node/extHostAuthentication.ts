@@ -9,6 +9,7 @@ import { URL } from "url";
 import {
   ExtHostAuthentication,
   DynamicAuthProvider,
+  IAuthorizationToken,
   IExtHostAuthentication,
 } from "../common/extHostAuthentication.js";
 import { XaaifyAuthProvider } from "../common/extHostXaaAuthProvider.js";
@@ -26,10 +27,9 @@ import {
   IAuthorizationServerMetadata,
   IAuthorizationProtectedResourceMetadata,
   IAuthorizationTokenResponse,
-  IAuthorizationDeviceResponse,
   isAuthorizationDeviceResponse,
   isAuthorizationTokenResponse,
-  IAuthorizationDeviceTokenErrorResponse,
+  isAuthorizationErrorResponse,
   AuthorizationErrorType,
   AuthorizationDeviceCodeErrorType,
 } from "@vswork/core/common/oauth.js";
@@ -60,9 +60,9 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
     onDidDynamicAuthProviderTokensChange: Emitter<{
       authProviderId: string;
       clientId: string;
-      tokens: any[];
+      tokens: IAuthorizationToken[];
     }>,
-    initialTokens: any[],
+    initialTokens: IAuthorizationToken[],
     providerId?: string,
   ) {
     super(
@@ -127,7 +127,9 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
     try {
       appUri = await this._extHostUrls.createAppUri(callbackUri);
     } catch (error) {
-      throw new Error(`Failed to create external URI: ${error}`);
+      throw new Error(`Failed to create external URI: ${error}`, {
+        cause: error,
+      });
     }
 
     // Prepare the authorization request URL
@@ -158,7 +160,9 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
     try {
       await server.start();
     } catch (err) {
-      throw new Error(`Failed to start loopback server: ${err}`);
+      throw new Error(`Failed to start loopback server: ${err}`, {
+        cause: err,
+      });
     }
 
     // Update the authorization URL with the actual redirect URI
@@ -200,7 +204,9 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
           throw err;
         }
         this._logger.error(`Failed to receive authorization code: ${err}`);
-        throw new Error(`Failed to receive authorization code: ${err}`);
+        throw new Error(`Failed to receive authorization code: ${err}`, {
+          cause: err,
+        });
       }
       this._logger.info(
         `Authorization code received for scopes: ${scopeString}`,
@@ -264,7 +270,9 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
       });
     } catch (error) {
       this._logger.error(`Failed to request device code: ${error}`);
-      throw new Error(`Failed to request device code: ${error}`);
+      throw new Error(`Failed to request device code: ${error}`, {
+        cause: error,
+      });
     }
 
     if (!deviceCodeResponse.ok) {
@@ -274,8 +282,7 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
       );
     }
 
-    const deviceCodeData: IAuthorizationDeviceResponse =
-      await deviceCodeResponse.json();
+    const deviceCodeData: unknown = await deviceCodeResponse.json();
     if (!isAuthorizationDeviceResponse(deviceCodeData)) {
       this._logger.error("Invalid device code response received from server");
       throw new Error("Invalid device code response received from server");
@@ -344,8 +351,7 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
         });
 
         if (tokenResponse.ok) {
-          const tokenData: IAuthorizationTokenResponse =
-            await tokenResponse.json();
+          const tokenData: unknown = await tokenResponse.json();
           if (!isAuthorizationTokenResponse(tokenData)) {
             this._logger.error("Invalid token response received from server");
             throw new Error("Invalid token response received from server");
@@ -355,16 +361,20 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
           );
           return tokenData;
         } else {
-          let errorData: IAuthorizationDeviceTokenErrorResponse;
+          let errorData: unknown;
           try {
             errorData = await tokenResponse.json();
           } catch (e) {
             this._logger.error(`Failed to parse error response: ${e}`);
             throw new Error(
               `Token request failed with status ${tokenResponse.status}: ${tokenResponse.statusText}`,
+              { cause: e },
             );
           }
 
+          if (!isAuthorizationErrorResponse(errorData)) {
+            throw new Error("Token request failed: Unknown error");
+          }
           // Handle known error cases
           if (
             errorData.error ===
@@ -406,7 +416,7 @@ export class NodeDynamicAuthProvider extends DynamicAuthProvider {
         if (isCancellationError(error)) {
           throw error;
         }
-        throw new Error(`Error polling for token: ${error}`);
+        throw new Error(`Error polling for token: ${error}`, { cause: error });
       }
     }
 

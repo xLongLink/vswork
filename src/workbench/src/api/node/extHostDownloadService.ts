@@ -24,7 +24,7 @@ export class ExtHostDownloadService extends Disposable {
     commands.registerCommand(
       false,
       "_workbench.downloadResource",
-      async (resource: URI): Promise<any> => {
+      async (resource: URI): Promise<URI> => {
         const location = URI.file(join(tmpdir(), generateUuid()));
         await proxy.$download(resource, location);
         return location;

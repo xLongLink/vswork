@@ -166,15 +166,15 @@ export class ExtHostTask extends ExtHostTaskBase {
     };
   }
 
-  protected async resolveTaskInternal(
+  protected resolveTaskInternal(
     resolvedTaskDTO: tasks.ITaskDTO,
   ): Promise<tasks.ITaskDTO | undefined> {
-    return resolvedTaskDTO;
+    return Promise.resolve(resolvedTaskDTO);
   }
 
-  private async getAFolder(
+  private getAFolder(
     workspaceFolders: vscode.WorkspaceFolder[] | undefined,
-  ): Promise<IWorkspaceFolder> {
+  ): IWorkspaceFolder {
     let folder =
       workspaceFolders && workspaceFolders.length > 0
         ? workspaceFolders[0]
@@ -207,7 +207,7 @@ export class ExtHostTask extends ExtHostTaskBase {
     const uri: URI = URI.revive(uriComponents);
     const result = {
       process: undefined as string | undefined,
-      variables: Object.create(null),
+      variables: Object.create(null) as Record<string, string>,
     };
     const workspaceFolder =
       await this._workspaceProvider.resolveWorkspaceFolder(uri);
@@ -224,7 +224,7 @@ export class ExtHostTask extends ExtHostTaskBase {
             throw new Error("Not implemented");
           },
         }
-      : await this.getAFolder(workspaceFolders);
+      : this.getAFolder(workspaceFolders);
 
     for (const variable of toResolve.variables) {
       result.variables[variable] = await resolver.resolveAsync(ws, variable);

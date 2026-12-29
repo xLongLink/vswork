@@ -26,22 +26,20 @@ import { URI } from "@vswork/core/common/uri.js";
 
 //#region --- Define, capture, and override some globals
 
-declare function postMessage(data: any, transferables?: Transferable[]): void;
-declare const name: string; // https://developer.mozilla.org/en-US/docs/Web/API/DedicatedWorkerGlobalScope/name
-declare type _Fetch = typeof fetch;
-
-declare namespace self {
-  let close: any;
-  let postMessage: any;
-  let addEventListener: any;
-  let removeEventListener: any;
-  let dispatchEvent: any;
-  let indexedDB: { open: any; [k: string]: any };
-  let caches: { open: any; [k: string]: any };
-  let importScripts: any;
-  let fetch: _Fetch;
-  let XMLHttpRequest: any;
-}
+declare function postMessage(
+  data: unknown,
+  transferables?: Transferable[],
+): void;
+declare const name: string;
+declare const self: {
+  close: () => void;
+  postMessage: typeof postMessage;
+  addEventListener: typeof addEventListener;
+  importScripts: typeof importScripts;
+  fetch: typeof fetch;
+  XMLHttpRequest: typeof XMLHttpRequest;
+  Worker?: typeof Worker;
+};
 
 const nativeClose = self.close.bind(self);
 self.close = () => console.trace(`'close' has been blocked`);
@@ -91,89 +89,99 @@ self.importScripts = () => {
   throw new Error(`'importScripts' has been blocked`);
 };
 
-// const nativeAddEventListener = addEventListener.bind(self);
 self.addEventListener = () =>
   console.trace(`'addEventListener' has been blocked`);
 
-(<any>self).AMDLoader = undefined;
-(<any>self).NLSLoaderPlugin = undefined;
-(<any>self).define = undefined;
-(<any>self).require = undefined;
-(<any>self).webkitRequestFileSystem = undefined;
-(<any>self).webkitRequestFileSystemSync = undefined;
-(<any>self).webkitResolveLocalFileSystemSyncURL = undefined;
-(<any>self).webkitResolveLocalFileSystemURL = undefined;
+Object.assign(self, {
+  AMDLoader: undefined,
+  NLSLoaderPlugin: undefined,
+  define: undefined,
+  require: undefined,
+  webkitRequestFileSystem: undefined,
+  webkitRequestFileSystemSync: undefined,
+  webkitResolveLocalFileSystemSyncURL: undefined,
+  webkitResolveLocalFileSystemURL: undefined,
+});
 
-if ((<any>self).Worker) {
+if (self.Worker) {
   // make sure new Worker(...) always uses blob: (to maintain current origin)
-  const _Worker = (<any>self).Worker;
-  Worker = <any>function (stringUrl: string | URL, options?: WorkerOptions) {
-    if (/^file:/i.test(stringUrl.toString())) {
-      stringUrl = FileAccess.uriToBrowserUri(
-        URI.parse(stringUrl.toString()),
-      ).toString(true);
-    } else if (/^vscode-remote:/i.test(stringUrl.toString())) {
-      // Supporting transformation of vscode-remote URIs requires an async call to the main thread,
-      // but we cannot do this call from within the embedded Worker, and the only way out would be
-      // to use templating instead of a function in the web api (`resourceUriProvider`)
-      throw new Error(
-        `Creating workers from remote extensions is currently not supported.`,
-      );
-    }
-
-    // IMPORTANT: bootstrapFn is stringified and injected as worker blob-url. Because of that it CANNOT
-    // have dependencies on other functions or variables. Only constant values are supported. Due to
-    // that logic of FileAccess.asBrowserUri had to be copied, see `asWorkerBrowserUrl` (below).
-    const bootstrapFnSource = function bootstrapFn(workerUrl: string) {
-      function asWorkerBrowserUrl(url: string | URL | TrustedScriptURL): any {
-        if (typeof url === "string" || url instanceof URL) {
-          return String(url).replace(/^file:\/\//i, "vscode-file://vscode-app");
-        }
-        return url;
+  const NativeWorker = self.Worker;
+  self.Worker = class extends NativeWorker {
+    constructor(stringUrl: string | URL, options?: WorkerOptions) {
+      if (/^file:/i.test(stringUrl.toString())) {
+        stringUrl = FileAccess.uriToBrowserUri(
+          URI.parse(stringUrl.toString()),
+        ).toString(true);
+      } else if (/^vscode-remote:/i.test(stringUrl.toString())) {
+        // Supporting transformation of vscode-remote URIs requires an async call to the main thread,
+        // but we cannot do this call from within the embedded Worker, and the only way out would be
+        // to use templating instead of a function in the web api (`resourceUriProvider`)
+        throw new Error(
+          `Creating workers from remote extensions is currently not supported.`,
+        );
       }
 
-      const nativeFetch = fetch.bind(self);
-      self.fetch = function (input, init) {
-        if (input instanceof Request) {
-          // Request object - massage not supported
-          return nativeFetch(input, init);
+      // IMPORTANT: bootstrapFn is stringified and injected as worker blob-url. Because of that it CANNOT
+      // have dependencies on other functions or variables. Only constant values are supported. Due to
+      // that logic of FileAccess.asBrowserUri had to be copied, see `asWorkerBrowserUrl` (below).
+      const bootstrapFnSource = function bootstrapFn(workerUrl: string) {
+        function asWorkerBrowserUrl(url: string | URL): string;
+        function asWorkerBrowserUrl(
+          url: string | URL | TrustedScriptURL,
+        ): string | TrustedScriptURL;
+        function asWorkerBrowserUrl(url: string | URL | TrustedScriptURL) {
+          if (typeof url === "string" || url instanceof URL) {
+            return String(url).replace(
+              /^file:\/\//i,
+              "vscode-file://vscode-app",
+            );
+          }
+          return url;
         }
-        return nativeFetch(asWorkerBrowserUrl(input), init);
-      };
-      self.XMLHttpRequest = class extends XMLHttpRequest {
-        override open(
-          method: string,
-          url: string | URL,
-          async?: boolean,
-          username?: string | null,
-          password?: string | null,
-        ): void {
-          return super.open(
-            method,
-            asWorkerBrowserUrl(url),
-            async ?? true,
-            username,
-            password,
-          );
-        }
-      };
-      const nativeImportScripts = importScripts.bind(self);
-      self.importScripts = (...urls: string[]) => {
-        nativeImportScripts(...urls.map(asWorkerBrowserUrl));
-      };
 
-      nativeImportScripts(workerUrl);
-    }.toString();
+        const nativeFetch = fetch.bind(self);
+        self.fetch = function (input, init) {
+          if (input instanceof Request) {
+            // Request object - massage not supported
+            return nativeFetch(input, init);
+          }
+          return nativeFetch(asWorkerBrowserUrl(input), init);
+        };
+        self.XMLHttpRequest = class extends XMLHttpRequest {
+          override open(
+            method: string,
+            url: string | URL,
+            async?: boolean,
+            username?: string | null,
+            password?: string | null,
+          ): void {
+            return super.open(
+              method,
+              asWorkerBrowserUrl(url),
+              async ?? true,
+              username,
+              password,
+            );
+          }
+        };
+        const nativeImportScripts = importScripts.bind(self);
+        self.importScripts = (...urls: string[]) => {
+          nativeImportScripts(...urls.map((url) => asWorkerBrowserUrl(url)));
+        };
 
-    const js = `(${bootstrapFnSource}('${stringUrl}'))`;
-    options = options || {};
-    options.name = `${name} -> ${options.name || path.basename(stringUrl.toString())}`;
-    const blob = new Blob([js], { type: "application/javascript" });
-    const blobUrl = URL.createObjectURL(blob);
-    return new _Worker(blobUrl, options);
+        nativeImportScripts(workerUrl);
+      }.toString();
+
+      const js = `(${bootstrapFnSource}('${stringUrl}'))`;
+      options = options || {};
+      options.name = `${name} -> ${options.name || path.basename(stringUrl.toString())}`;
+      const blob = new Blob([js], { type: "application/javascript" });
+      const blobUrl = URL.createObjectURL(blob);
+      super(blobUrl, options);
+    }
   };
 } else {
-  (<any>self).Worker = class extends NestedWorker {
+  self.Worker = class extends NestedWorker {
     constructor(stringOrUrl: string | URL, options?: WorkerOptions) {
       super(nativePostMessage, stringOrUrl, {
         name: path.basename(stringOrUrl.toString()),
@@ -205,7 +213,7 @@ class ExtensionWorker {
     // send over port2, keep port1
     nativePostMessage(channel.port2, [channel.port2]);
 
-    channel.port1.onmessage = (event) => {
+    channel.port1.onmessage = (event: MessageEvent<unknown>) => {
       const { data } = event;
       if (!(data instanceof ArrayBuffer)) {
         console.warn("UNKNOWN data received", data);
@@ -264,21 +272,23 @@ interface IInitMessage {
   readonly data: ReadonlyMap<string, MessagePort>;
 }
 
-function isInitMessage(a: any): a is IInitMessage {
+function isInitMessage(a: unknown): a is IInitMessage {
   return (
     !!a &&
     typeof a === "object" &&
+    "type" in a &&
     a.type === "vscode.init" &&
+    "data" in a &&
     a.data instanceof Map
   );
 }
 
-export function create(): { onmessage: (message: any) => void } {
+export function create(): { onmessage: (message: unknown) => void } {
   performance.mark(`code/extHost/willConnectToRenderer`);
   const res = new ExtensionWorker();
 
   return {
-    onmessage(message: any) {
+    onmessage(message: unknown) {
       if (!isInitMessage(message)) {
         return; // silently ignore foreign messages
       }

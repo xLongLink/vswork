@@ -48,7 +48,7 @@ export class ExtHostConsoleForwarder extends AbstractExtHostConsoleForwarder {
     severity: "log" | "warn" | "error",
   ) {
     const stream = process[streamName];
-    const original = stream.write;
+    const original = stream.write.bind(stream);
 
     let buf = "";
 
@@ -62,7 +62,9 @@ export class ExtHostConsoleForwarder extends AbstractExtHostConsoleForwarder {
           callback?: (err?: Error | null) => void,
         ) => {
           if (!this._isMakingConsoleCall) {
-            buf += (chunk as any).toString(encoding);
+            buf += Buffer.isBuffer(chunk)
+              ? chunk.toString(encoding)
+              : chunk.toString();
             const eol =
               buf.length > MAX_STREAM_BUFFER_LENGTH
                 ? buf.length
@@ -73,7 +75,7 @@ export class ExtHostConsoleForwarder extends AbstractExtHostConsoleForwarder {
             }
           }
 
-          original.call(stream, chunk, encoding, callback);
+          original(chunk, encoding, callback);
         },
     });
   }

@@ -167,7 +167,7 @@ export function getRootProcesses(stdout: string) {
   return mapped;
 }
 
-export async function findPorts(
+export function findPorts(
   connections: { socket: number; ip: string; port: number }[],
   socketMap: Record<string, { pid: number; socket: number }>,
   processes: { pid: number; cwd: string; cmd: string }[],
@@ -188,7 +188,7 @@ export async function findPorts(
       ports.push({ host: ip, port, detail: command, pid });
     }
   });
-  return ports;
+  return Promise.resolve(ports);
 }
 
 export function tryFindRootPorts(

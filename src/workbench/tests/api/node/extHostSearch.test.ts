@@ -12,7 +12,7 @@ import { revive } from "@vswork/core/common/marshalling.js";
 import { joinPath } from "@vswork/core/common/resources.js";
 import { URI, UriComponents } from "@vswork/core/common/uri.js";
 import * as pfs from "@vswork/core/node/pfs.js";
-import { mock } from "@vswork/core/tests/common/mock.js";
+import { mock, upcastPartial } from "@vswork/core/tests/common/mock.js";
 import { ensureNoDisposablesAreLeakedInTestSuite } from "@vswork/core/tests/common/utils.js";
 import { NullLogService } from "@vswork/platform/log/common/log.js";
 import {
@@ -93,12 +93,27 @@ class MockMainThreadSearch implements MainThreadSearchShape {
     this.keywords.push(data);
   }
 
-  $handleTelemetry(_eventName: string, _data: any): void {}
+  $handleTelemetry(_eventName: string, _data: unknown): void {}
 
   dispose() {}
 }
 
-let mockPFS: Partial<typeof pfs>;
+let readdir: (path: string) => Promise<string[]>;
+
+function mockReaddir(path: string): Promise<string[]>;
+function mockReaddir(
+  path: string,
+  options: { withFileTypes: true },
+): Promise<pfs.IDirent[]>;
+function mockReaddir(
+  path: string,
+  options?: { withFileTypes: true },
+): Promise<string[] | pfs.IDirent[]> {
+  if (options) {
+    throw new Error("Unexpected directory entry request");
+  }
+  return readdir(path);
+}
 
 function extensionResultIsMatch(
   data: vscode.TextSearchResult,
@@ -201,7 +216,7 @@ suite("ExtHostSearch", () => {
 
     rpcProtocol.set(MainContext.MainThreadSearch, mockMainThreadSearch);
 
-    mockPFS = {};
+    readdir = () => Promise.reject(new Error("Unexpected readdir"));
     extHostSearch = disposables.add(
       new (class extends NativeExtHostSearch {
         constructor() {
@@ -242,7 +257,12 @@ suite("ExtHostSearch", () => {
             })(),
             logService,
           );
-          this._pfs = mockPFS as any;
+          this._pfs = {
+            ...pfs,
+            Promises: upcastPartial<typeof pfs.Promises>({
+              readdir: mockReaddir,
+            }),
+          };
         }
 
         protected override createTextSearchManager(
@@ -378,7 +398,9 @@ suite("ExtHostSearch", () => {
       await runFileSearch({ ...getSimpleQuery(), cacheKey: "2" }, true);
       await extHostSearch.$clearCache("1");
       assert.strictEqual(numSessionCancelled, 1);
-      disposables.forEach((d) => d?.dispose());
+      for (const d of disposables) {
+        d?.dispose();
+      }
     });
 
     test("provider returns null", async () => {
@@ -1210,14 +1232,12 @@ suite("ExtHostSearch", () => {
     });
 
     test("basic sibling clause", async () => {
-      (mockPFS as any).Promises = {
-        readdir: (_path: string): any => {
-          if (_path === rootFolderA.fsPath) {
-            return Promise.resolve(["file1.js", "file1.ts"]);
-          } else {
-            return Promise.reject(new Error("Wrong path"));
-          }
-        },
+      readdir = (_path) => {
+        if (_path === rootFolderA.fsPath) {
+          return Promise.resolve(["file1.js", "file1.ts"]);
+        } else {
+          return Promise.reject(new Error("Wrong path"));
+        }
       };
 
       const providedResults: vscode.TextSearchResult[] = [
@@ -1255,16 +1275,14 @@ suite("ExtHostSearch", () => {
     });
 
     test("multiroot sibling clause", async () => {
-      (mockPFS as any).Promises = {
-        readdir: (_path: string): any => {
-          if (_path === joinPath(rootFolderA, "folder").fsPath) {
-            return Promise.resolve(["fileA.scss", "fileA.css", "file2.css"]);
-          } else if (_path === rootFolderB.fsPath) {
-            return Promise.resolve(["fileB.ts", "fileB.js", "file3.js"]);
-          } else {
-            return Promise.reject(new Error("Wrong path"));
-          }
-        },
+      readdir = (_path) => {
+        if (_path === joinPath(rootFolderA, "folder").fsPath) {
+          return Promise.resolve(["fileA.scss", "fileA.css", "file2.css"]);
+        } else if (_path === rootFolderB.fsPath) {
+          return Promise.resolve(["fileB.ts", "fileB.js", "file3.js"]);
+        } else {
+          return Promise.reject(new Error("Wrong path"));
+        }
       };
 
       await registerTestTextSearchProvider({
