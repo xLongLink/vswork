@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util';
 import { spawn } from 'bun';
 
 import { getGitCommitDate } from '../src/core/build/date.ts';
-import { moduleRoots } from '../src/core/build/layout.ts';
+import { clientOutput, moduleRoots } from '../src/core/build/layout.ts';
 import { applyIncrementalClientChanges } from '../src/core/build/transpile.ts';
 import { collectSnapshot, createBuildFastState, createBuildPlan, discoverChanges, readState } from './incremental.ts';
 import { createBuildFastPrerequisites } from './prepareClient.ts';
@@ -70,7 +70,7 @@ async function build(root: string, statePath: string, force: boolean, clientOnly
     if (plan.client === 'full') {
         builds.push(runCommand(root, ['src/core/build/components.ts'], 'client'));
     } else if (plan.client === 'incremental') {
-        builds.push(runTimed('client', () => applyIncrementalClientChanges(root, 'out', clientChangedPaths)));
+        builds.push(runTimed('client', () => applyIncrementalClientChanges(root, clientOutput, clientChangedPaths)));
     }
     if (plan.extensions !== 'skip') {
         const args = ['src/extensions/build/compile.mts', 'transpile'];
@@ -85,12 +85,13 @@ async function build(root: string, statePath: string, force: boolean, clientOnly
     }
 
     const outputs = outputStatus(root);
-    if (!outputs.client) throw new Error('Client build completed without producing out/main.js or workspace outputs.');
+    if (!outputs.client)
+        throw new Error('Client build completed without producing .build/out/main.js or workspace outputs.');
     if (!clientOnly && !outputs.extensions)
         throw new Error('Extension build completed without producing the expected configuration-editing output.');
     if (!snapshot) return;
     if (saved.state?.client?.head !== snapshot.head) {
-        writeFileSync(path.join(root, 'out/date'), getGitCommitDate());
+        writeFileSync(path.join(root, clientOutput, 'date'), getGitCommitDate());
     }
     // Save the inputs seen before compilation so concurrent edits remain pending.
     const state = createBuildFastState(saved.state, environment, snapshot, clientOnly);
@@ -103,7 +104,7 @@ function outputStatus(root: string) {
     const exists = (file: string) => existsSync(path.join(root, file));
     return {
         client:
-            exists('out/main.js') &&
+            exists(`${clientOutput}/main.js`) &&
             [...moduleRoots.keys()].every((name) => exists(`src/${name}/dist`) || !exists(`src/${name}/package.json`)),
         extensions: exists('src/extensions/configuration-editing/out/configurationEditingMain.js')
     };

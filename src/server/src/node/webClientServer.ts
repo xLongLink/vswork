@@ -13,13 +13,12 @@ import { getErrorCode } from '@vswork/core/common/errors.js';
 import { isEqualOrParent } from '@vswork/core/common/extpath.js';
 import { getMediaMime } from '@vswork/core/common/mime.js';
 import {
-    builtinExtensionsPath,
     connectionTokenCookieName,
     connectionTokenQueryName,
     FileAccess,
     Schemas
 } from '@vswork/core/common/network.js';
-import { dirname, extname, join, normalize, posix, resolve } from '@vswork/core/common/path.js';
+import { extname, join, normalize, posix, resolve } from '@vswork/core/common/path.js';
 import { isLinux } from '@vswork/core/common/platform.js';
 import { IProductConfiguration } from '@vswork/core/common/product.js';
 import { htmlAttributeEncodeValue } from '@vswork/core/common/strings.js';
@@ -129,7 +128,7 @@ export async function serveFile(
     }
 }
 
-const APP_ROOT = dirname(FileAccess.asFileUri('').fsPath);
+const APP_ROOT = FileAccess.appRoot.fsPath;
 
 const STATIC_PATH = `/static`;
 const MANIFEST_PATH = `/resources/server/manifest.json`;
@@ -550,7 +549,7 @@ export class WebClientServer {
             WORKBENCH_AUTH_SESSION: authSessionInfo ? asJSON(authSessionInfo) : '',
             WORKBENCH_WEB_BASE_URL: staticRoute,
             WORKBENCH_NLS_URL,
-            WORKBENCH_NLS_FALLBACK_URL: `${staticRoute}/out/nls.messages.js`,
+            WORKBENCH_NLS_FALLBACK_URL: `${staticRoute}/${this._environmentService.isBuilt ? 'out' : '.build/out'}/nls.messages.js`,
             WORKBENCH_SCRIPT_NONCE: scriptNonce
         };
 
@@ -570,7 +569,7 @@ export class WebClientServer {
                 const packageJSON = JSON.parse(
                     (
                         await promises.readFile(
-                            FileAccess.asFileUri(`${builtinExtensionsPath}/${extensionPath}/package.json`).fsPath
+                            join(this._environmentService.builtinExtensionsPath, extensionPath, 'package.json')
                         )
                     ).toString()
                 ) as IExtensionManifest;

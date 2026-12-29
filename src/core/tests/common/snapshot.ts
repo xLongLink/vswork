@@ -44,7 +44,7 @@ export class SnapshotContext {
             throw new Error(`currentTest.file is not set, please open an issue with the test you're trying to run`);
         }
 
-        const src = URI.joinPath(FileAccess.asFileUri(''), '../src');
+        const src = URI.joinPath(FileAccess.appRoot, 'src');
         const parts = test.file.split(/[/\\]/g);
         if (parts[0] === 'vs') {
             const name = parts[1] === 'base' ? 'core' : parts[1] === 'code' ? 'desktop' : parts[1];

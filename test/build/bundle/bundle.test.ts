@@ -51,11 +51,13 @@ function positionOf(text: string, token: string): { line: number; column: number
 }
 
 suite('desktop workbench startup encoding', () => {
+    const sources = stageSources('workbench');
+
     test('the minified desktop JavaScript import graph stays within Latin-1', async () => {
         const file = path.join(repoRoot, 'out-test', `${desktopWorkbenchEntryPoint}.js`);
         const files = await compileWorkbench(
             desktopWorkbenchEntryPoint,
-            stageSources('bundle-test'),
+            sources,
             path.join(repoRoot, 'out-test'),
             true,
             true,

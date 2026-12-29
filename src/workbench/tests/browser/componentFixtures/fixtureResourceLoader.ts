@@ -10,7 +10,7 @@ import { URI } from '@vswork/core/common/uri.js';
 
 export function fixtureResourceUri(path: string): URI {
     return isNative
-        ? URI.joinPath(FileAccess.asFileUri(''), '..', path)
+        ? URI.joinPath(FileAccess.appRoot, path)
         : URI.parse(new URL(`/${path}`, mainWindow.document.baseURI).href);
 }
 

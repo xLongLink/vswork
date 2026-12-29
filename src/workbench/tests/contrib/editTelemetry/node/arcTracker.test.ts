@@ -8,7 +8,7 @@ import { readFileSync } from 'fs';
 
 import { EditArcTracker, IArcTextEdit } from '@vswork/core/common/editArcTracker.js';
 import { FileAccess } from '@vswork/core/common/network.js';
-import { join, resolve } from '@vswork/core/common/path.js';
+import { join } from '@vswork/core/common/path.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 import { StringEdit, StringReplacement } from '@vswork/editor/common/core/edits/stringEdit.js';
 import { OffsetRange } from '@vswork/editor/common/core/ranges/offsetRange.js';
@@ -21,10 +21,7 @@ suite('ArcTracker', () => {
     ensureNoDisposablesAreLeakedInTestSuite();
     ensureDependenciesAreSet();
 
-    const fixturesOutDir = FileAccess.asFileUri('vs/workbench/contrib/editTelemetry/test/node/data').fsPath;
-    const fixturesSrcDir = resolve(fixturesOutDir)
-        .replaceAll('\\', '/')
-        .replace('/out/vs/workbench/contrib/editTelemetry/test/', '/src/workbench/tests/contrib/editTelemetry/');
+    const fixturesSrcDir = join(FileAccess.appRoot.fsPath, 'src/workbench/tests/contrib/editTelemetry/node/data');
 
     function getData(name: string): IEdits {
         const path = join(fixturesSrcDir, name + '.edits.w.json');

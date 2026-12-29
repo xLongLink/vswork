@@ -8,7 +8,7 @@ import { createHash } from 'crypto';
 import { readFileSync } from 'fs';
 
 import { FileAccess } from '@vswork/core/common/network.js';
-import { join, resolve } from '@vswork/core/common/path.js';
+import { join } from '@vswork/core/common/path.js';
 import { upcastPartial } from '@vswork/core/tests/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
@@ -18,12 +18,12 @@ import { runWebviewScript as runShell } from './webviewScript.js';
 suite('Webview shell messaging', () => {
     ensureNoDisposablesAreLeakedInTestSuite();
 
+    const html = readFileSync(
+        join(FileAccess.appRoot.fsPath, 'src/workbench/src/contrib/webview/browser/pre/index.html'),
+        'utf8'
+    );
+
     test('sends host messages through startup-captured primitives', () => {
-        const compiledDir = FileAccess.asFileUri('vs/workbench/contrib/webview/test/node').fsPath;
-        const sourceDir = resolve(compiledDir)
-            .replaceAll('\\', '/')
-            .replace('/out/vs/workbench/', '/src/workbench/src/');
-        const html = readFileSync(join(sourceDir, '../../browser/pre/index.html'), 'utf8');
         const portSend = html.match(/postMessage\(channel, data, transfer\) \{\r?\n\t+(.+)/)?.[1];
         const readySend = html.match(/invoke\(sendToParent, window\.parent, (\{.+\}), parentOrigin/)?.[1];
 
@@ -48,11 +48,6 @@ suite('Webview shell messaging', () => {
     });
 
     test('restores the last editable before native commands, independent of context-menu dismissal', () => {
-        const compiledDir = FileAccess.asFileUri('vs/workbench/contrib/webview/test/node').fsPath;
-        const sourceDir = resolve(compiledDir)
-            .replaceAll('\\', '/')
-            .replace('/out/vs/workbench/', '/src/workbench/src/');
-        const html = readFileSync(join(sourceDir, '../../browser/pre/index.html'), 'utf8');
         const commandHandler = html.match(/hostMessaging\.onMessage\('execCommand',[\s\S]*?\r?\n\t{3}\}\);/)?.[0];
         assert.ok(commandHandler);
         const lastFocusedElements = new WeakMap<Document, HTMLElement>();
@@ -122,11 +117,6 @@ suite('Webview shell messaging', () => {
     });
 
     test('coalesces trusted mouse movement and captures events in both shell and content windows', () => {
-        const compiledDir = FileAccess.asFileUri('vs/workbench/contrib/webview/test/node').fsPath;
-        const sourceDir = resolve(compiledDir)
-            .replaceAll('\\', '/')
-            .replace('/out/vs/workbench/', '/src/workbench/src/');
-        const html = readFileSync(join(sourceDir, '../../browser/pre/index.html'), 'utf8');
         const startMarker = '// #region Mouse activity forwarding';
         const endMarker = '// #endregion Mouse activity forwarding';
         const start = html.indexOf(startMarker);
@@ -186,11 +176,6 @@ suite('Webview shell messaging', () => {
     });
 
     test('opted-in intrinsic height fits fractional content and native scrollbars without changing other webviews', () => {
-        const compiledDir = FileAccess.asFileUri('vs/workbench/contrib/webview/test/node').fsPath;
-        const sourceDir = resolve(compiledDir)
-            .replaceAll('\\', '/')
-            .replace('/out/vs/workbench/', '/src/workbench/src/');
-        const html = readFileSync(join(sourceDir, '../../browser/pre/index.html'), 'utf8');
         const reporter = html.match(/const postSize = \(\) => \{[\s\S]*?\r?\n\t+\};/)?.[0];
         assert.ok(reporter);
         const sizes: { width: number; height: number }[] = [];
@@ -219,11 +204,6 @@ suite('Webview shell messaging', () => {
     });
 
     test('only delegates recognized network permissions while preserving script and browser restrictions', () => {
-        const compiledDir = FileAccess.asFileUri('vs/workbench/contrib/webview/test/node').fsPath;
-        const sourceDir = resolve(compiledDir)
-            .replaceAll('\\', '/')
-            .replace('/out/vs/workbench/', '/src/workbench/src/');
-        const html = readFileSync(join(sourceDir, '../../browser/pre/index.html'), 'utf8');
         const allow = html.match(/const allowRules = \[[\s\S]*?newFrame\.setAttribute\('allow',[\s\S]*?\);/)?.[0];
         assert.ok(allow);
         const cases = [
@@ -257,11 +237,6 @@ suite('Webview shell messaging', () => {
     for (const command of ['copy', 'cut', 'paste']) {
         for (const activeRoot of ['body', 'documentElement'] as const) {
             test(`preserves the document selection for ${command} with ${activeRoot} focused`, () => {
-                const compiledDir = FileAccess.asFileUri('vs/workbench/contrib/webview/test/node').fsPath;
-                const sourceDir = resolve(compiledDir)
-                    .replaceAll('\\', '/')
-                    .replace('/out/vs/workbench/', '/src/workbench/src/');
-                const html = readFileSync(join(sourceDir, '../../browser/pre/index.html'), 'utf8');
                 const commandHandler = html.match(
                     /hostMessaging\.onMessage\('execCommand',[\s\S]*?\r?\n\t{3}\}\);/
                 )?.[0];
@@ -314,11 +289,6 @@ suite('Webview shell messaging', () => {
     }
 
     test('focuses an unfocused content window before native commands, then restores the last editable only without a selection', () => {
-        const compiledDir = FileAccess.asFileUri('vs/workbench/contrib/webview/test/node').fsPath;
-        const sourceDir = resolve(compiledDir)
-            .replaceAll('\\', '/')
-            .replace('/out/vs/workbench/', '/src/workbench/src/');
-        const html = readFileSync(join(sourceDir, '../../browser/pre/index.html'), 'utf8');
         const commandHandler = html.match(/hostMessaging\.onMessage\('execCommand',[\s\S]*?\r?\n\t{3}\}\);/)?.[0];
         assert.ok(commandHandler);
         const results = (['copy', 'paste'] as const).map((command) => {
@@ -379,11 +349,6 @@ suite('Webview shell messaging', () => {
     });
 
     test('leaves edit commands to a frame nested in the content while it has focus', () => {
-        const compiledDir = FileAccess.asFileUri('vs/workbench/contrib/webview/test/node').fsPath;
-        const sourceDir = resolve(compiledDir)
-            .replaceAll('\\', '/')
-            .replace('/out/vs/workbench/', '/src/workbench/src/');
-        const html = readFileSync(join(sourceDir, '../../browser/pre/index.html'), 'utf8');
         const commandHandler = html.match(/hostMessaging\.onMessage\('execCommand',[\s\S]*?\r?\n\t{3}\}\);/)?.[0];
         assert.ok(commandHandler);
         // The frame keeps focus within the content after the window loses focus to a host menu.
@@ -425,11 +390,6 @@ suite('Webview shell messaging', () => {
     });
 
     test('matches the preload script CSP hash', () => {
-        const compiledDir = FileAccess.asFileUri('vs/workbench/contrib/webview/test/node').fsPath;
-        const sourceDir = resolve(compiledDir)
-            .replaceAll('\\', '/')
-            .replace('/out/vs/workbench/', '/src/workbench/src/');
-        const html = readFileSync(join(sourceDir, '../../browser/pre/index.html'), 'utf8');
         const script = html.match(/<script async type="module">([\s\S]*?)<\/script>/)?.[1];
         assert.ok(script);
         const hash = createHash('sha256').update(script.replace(/\r\n/g, '\n')).digest('base64');

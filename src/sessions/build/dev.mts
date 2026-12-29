@@ -6,6 +6,7 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { clientOutput } from '@vswork/core/build/layout.ts';
 import open from 'open';
 
 const APP_ROOT = path.resolve(import.meta.dirname, '../../..');
@@ -50,7 +51,9 @@ async function main() {
         async fetch(request, server) {
             const { pathname } = new URL(request.url);
             if (pathname === '/' || pathname === '/index.html') {
-                const styles = [...css.scanSync(path.join(APP_ROOT, 'out'))].map((file) => file.replaceAll('\\', '/'));
+                const styles = [...css.scanSync(path.join(APP_ROOT, clientOutput))].map((file) =>
+                    file.replaceAll('\\', '/')
+                );
                 return new Response(getSessionsHTML(HOST, server.port!, styles, !!args.mock, !!args.mobile), {
                     headers: { 'Content-Type': 'text/html; charset=utf-8' }
                 });
@@ -70,7 +73,7 @@ async function main() {
 
 function getSessionsHTML(host: string, port: number, cssModules: string[], useMock: boolean, useMobile: boolean) {
     const baseUrl = `http://${host}:${port}`;
-    const fileRoot = `${baseUrl}/out`;
+    const fileRoot = `${baseUrl}/${clientOutput}`;
 
     // Build the import map server-side. Each CSS file gets mapped to a
     // data: URI containing a JS module that injects the stylesheet via

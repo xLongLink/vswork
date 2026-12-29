@@ -7,7 +7,7 @@ import * as cp from 'child_process';
 import * as util from 'util';
 
 import { FileAccess } from '@vswork/core/common/network.js';
-import { dirname, join } from '@vswork/core/common/path.js';
+import { join } from '@vswork/core/common/path.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
 const execFile = util.promisify(cp.execFile);
@@ -22,8 +22,7 @@ suite('PolicyExport Integration Tests', () => {
 
         this.timeout(120000);
 
-        // FileAccess.asFileUri('') points to the 'out' directory.
-        const rootPath = dirname(FileAccess.asFileUri('').fsPath);
+        const rootPath = FileAccess.appRoot.fsPath;
         const exportScript = join(rootPath, 'src/workbench/build/policies/exportPolicyData.ts');
         await execFile('node', [exportScript, '--check', '--skip-transpile'], {
             cwd: rootPath,

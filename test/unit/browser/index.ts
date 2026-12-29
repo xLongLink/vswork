@@ -37,7 +37,7 @@ if (args.help) {
     console.log(`Usage: bun ${process.argv[1]} [options]
 
 Options:
---build              run with build output (out-build)
+--build              run with build output (.build/out-build)
 --run <relative_file_path> only run tests matching <relative_file_path>
 --runList <file>     only run tests whose files are listed in <file>, one per line
 --grep, -g, -f <pattern> only run tests matching <pattern>
@@ -127,7 +127,7 @@ const withReporter = (function () {
 
 const outdir = args.build ? 'out-build' : 'out';
 const rootDir = path.resolve(import.meta.dirname, '..', '..', '..');
-const out = path.join(rootDir, `${outdir}`);
+const out = path.join(rootDir, '.build', outdir);
 
 function findTestModules() {
     const excludeGlob = '**/{node,electron-browser,electron-main,electron-utility}/**/*.test.js';
@@ -138,7 +138,7 @@ function findTestModules() {
         // use file list (--run)
         isDefaultModules = false;
         files = args.run.map((file) => {
-            file = file.replace(/^src\/(.*)$/, (_, name: string) => 'out/' + runtimePath(name));
+            file = file.replace(/^src\/(.*)$/, (_, name: string) => path.join(out, runtimePath(name)));
             file = file.replace(/\.ts$/, '.js');
             return path.relative(out, file);
         });

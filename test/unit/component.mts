@@ -9,7 +9,7 @@ import path from 'node:path';
 import { $ } from 'bun';
 
 import { compile } from '../../src/core/build/compile.ts';
-import { moduleRoots } from '../../src/core/build/layout.ts';
+import { clientOutput, moduleRoots } from '../../src/core/build/layout.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 
@@ -19,7 +19,7 @@ if (!moduleRoots.has(component) || (runtime !== 'node' && runtime !== 'electron'
     throw new Error(`Unknown test target: ${component} (${runtime})`);
 }
 if (runtime === 'node') {
-    await compile(component, { outDir: 'out', tests: true });
+    await compile(component, { outDir: clientOutput, tests: true });
 }
 const files = globSync(`src/${component}/tests/**/*.{test,integrationTest}.ts`, { cwd: root });
 if (!files.some((file) => file.endsWith('.test.ts'))) {

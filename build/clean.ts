@@ -8,32 +8,23 @@ import path from 'node:path';
 
 import { $ } from 'bun';
 
-import { moduleRoots } from '../src/core/build/layout.ts';
-import { bundleOutputs } from '../src/workbench/build/targets.ts';
+import { clientOutput, moduleRoots, productOutput } from '../src/core/build/layout.ts';
 
 const root = path.dirname(import.meta.dirname);
 const outputs = [
-    'out',
-    'out-build',
-    'out-editor-src',
-    'out-monaco-editor-core',
+    clientOutput,
+    productOutput,
+    '.build/editor-src',
+    '.build/monaco',
+    '.build/bundles',
     'test/monaco/esm-check/out',
     '.build/build-fast/state.json',
     '.build/components',
     '.build/test-plan',
     '.build/extensions',
-    '.build/web/extensions',
-    'out-src-mobile',
-    'out-src-mobile-check',
-    'out-src-monaco',
-    'out-src-bundle-test',
-    'out-src-resource-test',
-    'out-src-standalone-test'
+    '.build/web/extensions'
 ];
 
-for (const [target, dir] of Object.entries(bundleOutputs)) {
-    outputs.push(`out-src-${target}`, dir, `${dir}-min`);
-}
 for (const name of moduleRoots.keys()) {
     outputs.push(`src/${name}/dist`);
 }

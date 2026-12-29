@@ -18,7 +18,7 @@ import { type BuildTarget, copyResources, getResourcePaths } from '../../../src/
 import { optimizeSvgFiles } from '../../../src/workbench/build/svg.ts';
 import { parseSourceMap, stageSources } from './fixture.ts';
 
-const sources = stageSources('resource-test');
+const sources = stageSources('resources');
 const preDirectory = 'vs/workbench/contrib/webview/browser/pre';
 const serviceWorkerPath = `${preDirectory}/service-worker.js`;
 const targets: BuildTarget[] = ['desktop', 'server', 'server-web', 'web'];

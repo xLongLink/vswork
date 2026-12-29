@@ -6,6 +6,9 @@
 import { readFileSync } from 'node:fs';
 import { join, posix } from 'node:path';
 
+export const clientOutput = '.build/out';
+export const productOutput = '.build/out-build';
+
 // These module IDs are also used by the worker loader, localization and extension host.
 export const moduleRoots = new Map([
     ['core', 'vs/base'],
@@ -92,7 +95,7 @@ export function linkModules(source: string, code: string): string {
         /(\bfrom\s*|\bimport\s*(?:\(\s*)?|\bmodule\s+)(['"])(@vswork\/[^'"\n]+|\.[^'"\n]+)\2/g,
         (whole, prefix, quote, id: string) => {
             const target = id.startsWith('.') ? posix.join(posix.dirname(source), id) : workspacePath(id);
-            const linked = target.startsWith('extensions/') ? `../src/${target}` : runtimePath(target);
+            const linked = target.startsWith('extensions/') ? `../../src/${target}` : runtimePath(target);
             if (target === linked || posix.join(base, id) === linked) {
                 return whole;
             }

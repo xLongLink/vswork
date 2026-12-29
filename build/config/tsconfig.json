@@ -10,7 +10,7 @@
 		"resolveJsonModule": true,
 		"isolatedModules": false,
 		"skipLibCheck": true,
-		"outDir": "../../out/vs",
+		"outDir": "../../.build/out/vs",
 		"types": [
 			"@webgpu/types",
 			"mocha",

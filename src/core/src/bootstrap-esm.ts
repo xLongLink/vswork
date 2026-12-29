@@ -5,10 +5,10 @@
 
 import * as fs from 'node:fs';
 import nodeModule, { createRequire, isBuiltin, type Module } from 'node:module';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { pkg, product } from './bootstrap-meta.js';
+import { appRoot, pkg, product } from './bootstrap-meta.js';
 import './bootstrap-node.js';
 import * as performance from './common/performance.js';
 
@@ -110,7 +110,6 @@ function enableASARSupport(): void {
         return JSON.stringify([specifier, parentPath, context.conditions, importAttributes]);
     };
 
-    const appRoot = dirname(import.meta.dirname);
     const resourcesPath = process.env['VSCODE_DEV'] ? undefined : normalizeDriveLetter(appRoot);
     // Root require.resolve() inside the archive; the leading './' below avoids a node_modules walk.
     const asarRequire = resourcesPath ? createRequire(join(appRoot, 'node_modules.asar', 'x.js')) : undefined;

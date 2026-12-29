@@ -64,20 +64,7 @@ function isUriClass(value: unknown): value is typeof Uri {
 
 function getUri(): Promise<typeof Uri> {
     const outDir = process.argv.includes('--build') ? 'out-build' : 'out';
-    const uriModule = path.join(
-        __dirname,
-        '..',
-        '..',
-        '..',
-        '..',
-        '..',
-        '..',
-        outDir,
-        'vs',
-        'base',
-        'common',
-        'uri.js'
-    );
+    const uriModule = path.join(__dirname, '../../../../../../.build', outDir, 'vs/base/common/uri.js');
     const uri: unknown = createRequire(__filename)(uriModule);
     assert.ok(uri && typeof uri === 'object' && 'URI' in uri && isUriClass(uri.URI));
     return Promise.resolve(uri.URI);

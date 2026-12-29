@@ -48,30 +48,31 @@ test('workspace builds isolate dependencies and keep assembled modules in sync',
     await write(root, 'src/web/dist/keep', '');
     const rustOutput = 'src/artcraft/target/debug/editor';
     await write(root, rustOutput, 'native binary');
-    await applyIncrementalClientChanges(root, 'out', [rustOutput]);
+    await applyIncrementalClientChanges(root, '.build/out', [rustOutput]);
     await buildComponents(['editor'], { repoRoot: root });
-    assert.ok(!fs.existsSync(path.join(root, 'out')));
+    assert.ok(!fs.existsSync(path.join(root, '.build/out')));
     assert.ok(fs.existsSync(path.join(root, 'src/web/dist/keep')));
     assert.ok(!fs.existsSync(path.join(root, 'src/editor/dist/vs/editor/view/test/browser/view.test.js')));
     const dist = path.join(root, 'src/core/dist/vs/base/common/value.js');
-    const assembled = path.join(root, 'out/vs/base/common/value.js');
+    const assembled = path.join(root, '.build/out/vs/base/common/value.js');
     assert.ok(fs.existsSync(dist));
     const linked = path.join(root, 'src/editor/dist/vs/editor/mainView.ts');
     await fs.promises.utimes(linked, 1, 1);
-    const bundle = await assembleBundle('editor', root);
-    const entry = path.join(bundle, 'vs/editor/mainView.ts');
+    await using bundle = await assembleBundle('editor', root);
+    const entry = path.join(bundle.path, 'vs/editor/mainView.ts');
     assert.equal(fs.statSync(linked).mtimeMs, 1000);
     assert.equal(await Bun.file(entry).text(), await Bun.file(linked).text());
     assert.match(await Bun.file(entry).text(), /\.\.\/base\/common\/value\.js/);
-    assert.ok(!fs.existsSync(path.join(bundle, 'vs/editor/mainView.js')));
+    assert.ok(!fs.existsSync(path.join(bundle.path, 'vs/editor/mainView.js')));
     await write(root, 'src/editor/src/mainView.ts', 'export const latest = 2;');
-    await assembleBundle('editor', root);
-    assert.match(await Bun.file(entry).text(), /latest = 2/);
+    await using next = await assembleBundle('editor', root);
+    assert.match(await Bun.file(path.join(next.path, 'vs/editor/mainView.ts')).text(), /latest = 2/);
+    assert.doesNotMatch(await Bun.file(entry).text(), /latest = 2/);
     await write(root, 'src/editor/src/mainView.ts', `export { value } from '@vswork/core/common/value.js';`);
     await fs.promises.utimes(dist, 1, 1);
-    await buildComponents(['editor'], { outDir: 'out', tests: true, repoRoot: root });
+    await buildComponents(['editor'], { outDir: '.build/out', tests: true, repoRoot: root });
     for (const file of ['view/test/browser/view.test.js', 'mainView.js']) {
-        const entry = (await import(path.join(root, 'out/vs/editor', file))) as Record<string, unknown>;
+        const entry = (await import(path.join(root, '.build/out/vs/editor', file))) as Record<string, unknown>;
         assert.equal(entry.value, 1);
     }
     assert.equal(fs.statSync(dist).mtimeMs, 1000);
@@ -82,13 +83,13 @@ test('workspace builds isolate dependencies and keep assembled modules in sync',
     await buildComponents(['editor'], { repoRoot: root });
     assert.match(await Bun.file(dist).text(), /value = 3/);
     await write(root, source, 'export const value = 2;');
-    await applyIncrementalClientChanges(root, 'out', [source]);
+    await applyIncrementalClientChanges(root, '.build/out', [source]);
     const linkedValue = path.join(root, 'src/core/dist/vs/base/common/value.ts');
     assert.match(await Bun.file(linkedValue).text(), /value = 2/);
     assert.equal((await loadOutput(root, 'vs/base/common/value')).module.value, 2);
     assert.equal(await Bun.file(dist).text(), await Bun.file(assembled).text());
     await fs.promises.unlink(path.join(root, source));
-    await applyIncrementalClientChanges(root, 'out', [source]);
+    await applyIncrementalClientChanges(root, '.build/out', [source]);
     assert.ok(!fs.existsSync(dist) && !fs.existsSync(assembled));
     assert.ok(!fs.existsSync(linkedValue));
 });
@@ -358,10 +359,10 @@ suite('build-fast orchestration', () => {
 					const root = new URL('../../../', import.meta.url);
 					appendFileSync(new URL('.build/tasks', root), 'client\\n');
 					if (existsSync(new URL('.build/fail', root))) { throw new Error('fixture failure'); }
-					mkdirSync(new URL('out', root), { recursive: true });
-					writeFileSync(new URL('out/main.js', root), readFileSync(new URL('src/main.ts', root)));
+					mkdirSync(new URL('.build/out', root), { recursive: true });
+					writeFileSync(new URL('.build/out/main.js', root), readFileSync(new URL('src/main.ts', root)));
 					if (existsSync(new URL('src/data.json', root))) {
-						writeFileSync(new URL('out/data.json', root), readFileSync(new URL('src/data.json', root)));
+						writeFileSync(new URL('.build/out/data.json', root), readFileSync(new URL('src/data.json', root)));
 					}
 					if (existsSync(new URL('.build/late', root))) {
 						writeFileSync(new URL('src/main.ts', root), 'export const value: number = 3;\\n');
@@ -392,7 +393,7 @@ suite('build-fast orchestration', () => {
             assert.deepStrictEqual(
                 {
                     value: (await loadOutput(repoRoot, 'main')).module.value,
-                    deleted: fs.existsSync(path.join(repoRoot, 'out/data.json'))
+                    deleted: fs.existsSync(path.join(repoRoot, '.build/out/data.json'))
                 },
                 { value: 2, deleted: false }
             );
@@ -410,7 +411,7 @@ suite('build-fast orchestration', () => {
             await runBuildFast(repoRoot, false);
             await capture();
 
-            await fs.promises.rm(path.join(repoRoot, 'out'), { recursive: true });
+            await fs.promises.rm(path.join(repoRoot, '.build/out'), { recursive: true });
             await runBuildFast(repoRoot, false, true);
             await capture();
             await runBuildFast(repoRoot, true, true);
@@ -435,7 +436,7 @@ suite('build-fast orchestration', () => {
             await write(repoRoot, 'src/vscode-dts/vscode.proposed.example.d.ts', 'export {};');
             await runBuildFast(repoRoot, false, true);
             await capture();
-            assert.strictEqual(fs.existsSync(path.join(repoRoot, 'out/late.js')), false);
+            assert.strictEqual(fs.existsSync(path.join(repoRoot, '.build/out/late.js')), false);
             await fs.promises.rm(path.join(repoRoot, '.build/prerequisite-late'));
             await runBuildFast(repoRoot, false, true);
             await capture();
@@ -528,7 +529,7 @@ suite('incremental client output', () => {
 				export const worker = './worker.ts?esm';
 			`
             );
-            await applyIncrementalClientChanges(repoRoot, 'out', ['src/service.ts', 'src/client.ts']);
+            await applyIncrementalClientChanges(repoRoot, '.build/out', ['src/service.ts', 'src/client.ts']);
             for (const name of ['service', 'client']) {
                 const { code, module } = await loadOutput(repoRoot, name);
                 assert.strictEqual(module.value, 42);
@@ -553,12 +554,16 @@ suite('incremental client output', () => {
             await write(repoRoot, 'src/sample.d.ts', 'export declare const value: number;\n');
             await write(repoRoot, 'src/data.json', '{"value":1}\n');
 
-            await applyIncrementalClientChanges(repoRoot, 'out', ['src/sample.ts', 'src/sample.d.ts', 'src/data.json']);
+            await applyIncrementalClientChanges(repoRoot, '.build/out', [
+                'src/sample.ts',
+                'src/sample.d.ts',
+                'src/data.json'
+            ]);
 
             const initial = {
                 js: await loadOutput(repoRoot, 'sample'),
-                declaration: await fs.promises.readFile(path.join(repoRoot, 'out/sample.d.ts'), 'utf8'),
-                resource: await fs.promises.readFile(path.join(repoRoot, 'out/data.json'), 'utf8')
+                declaration: await fs.promises.readFile(path.join(repoRoot, '.build/out/sample.d.ts'), 'utf8'),
+                resource: await fs.promises.readFile(path.join(repoRoot, '.build/out/data.json'), 'utf8')
             };
             assert.deepStrictEqual(
                 {
@@ -576,8 +581,8 @@ suite('incremental client output', () => {
             );
 
             await fs.promises.rm(path.join(repoRoot, 'src/sample.ts'));
-            await applyIncrementalClientChanges(repoRoot, 'out', ['src/sample.ts']);
-            assert.strictEqual(fs.existsSync(path.join(repoRoot, 'out/sample.js')), false);
+            await applyIncrementalClientChanges(repoRoot, '.build/out', ['src/sample.ts']);
+            assert.strictEqual(fs.existsSync(path.join(repoRoot, '.build/out/sample.js')), false);
         } finally {
             await fs.promises.rm(repoRoot, { recursive: true, force: true });
         }
@@ -590,7 +595,7 @@ suite('incremental client output', () => {
             await write(repoRoot, 'src/collision.ts', 'export const source: string = "ts";\n');
             await write(repoRoot, 'src/collision.js', 'export const source = "js";\n');
 
-            await applyIncrementalClientChanges(repoRoot, 'out', [
+            await applyIncrementalClientChanges(repoRoot, '.build/out', [
                 'src/vs/test/fixtures/utf8/resource.txt',
                 'src/collision.ts'
             ]);
@@ -599,10 +604,12 @@ suite('incremental client output', () => {
                 {
                     bom: [
                         ...(
-                            await fs.promises.readFile(path.join(repoRoot, 'out/vs/test/fixtures/utf8/resource.txt'))
+                            await fs.promises.readFile(
+                                path.join(repoRoot, '.build/out/vs/test/fixtures/utf8/resource.txt')
+                            )
                         ).subarray(0, 3)
                     ],
-                    collision: await fs.promises.readFile(path.join(repoRoot, 'out/collision.js'), 'utf8'),
+                    collision: await fs.promises.readFile(path.join(repoRoot, '.build/out/collision.js'), 'utf8'),
                     declarationOutput: getOutputRelativePath('sample.d.ts'),
                     typeScriptOutput: getOutputRelativePath('sample.ts')
                 },
@@ -622,19 +629,25 @@ suite('incremental client output', () => {
         const repoRoot = await fs.promises.mkdtemp(path.join(os.tmpdir(), 'vscode-build-fast-'));
         try {
             await write(repoRoot, 'src/tree', 'file');
-            await applyIncrementalClientChanges(repoRoot, 'out', ['src/tree']);
+            await applyIncrementalClientChanges(repoRoot, '.build/out', ['src/tree']);
 
             await fs.promises.rm(path.join(repoRoot, 'src/tree'));
             await write(repoRoot, 'src/tree/child.txt', 'child');
-            await applyIncrementalClientChanges(repoRoot, 'out', ['src/tree', 'src/tree/child.txt']);
-            const directoryOutput = await fs.promises.readFile(path.join(repoRoot, 'out/tree/child.txt'), 'utf8');
+            await applyIncrementalClientChanges(repoRoot, '.build/out', ['src/tree', 'src/tree/child.txt']);
+            const directoryOutput = await fs.promises.readFile(
+                path.join(repoRoot, '.build/out/tree/child.txt'),
+                'utf8'
+            );
 
             await fs.promises.rm(path.join(repoRoot, 'src/tree'), { recursive: true });
             await write(repoRoot, 'src/tree', 'file-again');
-            await applyIncrementalClientChanges(repoRoot, 'out', ['src/tree/child.txt', 'src/tree']);
+            await applyIncrementalClientChanges(repoRoot, '.build/out', ['src/tree/child.txt', 'src/tree']);
 
             assert.deepStrictEqual(
-                { directoryOutput, fileOutput: await fs.promises.readFile(path.join(repoRoot, 'out/tree'), 'utf8') },
+                {
+                    directoryOutput,
+                    fileOutput: await fs.promises.readFile(path.join(repoRoot, '.build/out/tree'), 'utf8')
+                },
                 { directoryOutput: 'child', fileOutput: 'file-again' }
             );
         } finally {
@@ -657,7 +670,7 @@ function savedState(): StateReadResult {
 }
 
 async function loadOutput(repoRoot: string, name: string) {
-    const code = await fs.promises.readFile(path.join(repoRoot, `out/${name}.js`), 'utf8');
+    const code = await fs.promises.readFile(path.join(repoRoot, `.build/out/${name}.js`), 'utf8');
     return {
         code,
         module: (await import(`data:text/javascript;base64,${Buffer.from(code).toString('base64')}`)) as Record<

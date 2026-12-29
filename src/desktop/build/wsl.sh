@@ -7,7 +7,7 @@ export DISPLAY="$host:0"
 electron="$root/.build/electron/Code - OSS.exe"
 if [[ -f "$electron" ]]; then
 	export WSLENV=ELECTRON_RUN_AS_NODE/w:VSCODE_DEV/w:$WSLENV
-	extension=$(cd "$root" && VSCODE_DEV=1 ELECTRON_RUN_AS_NODE=1 "$electron" out/cli.js --locate-extension ms-vscode-remote.remote-wsl)
+	extension=$(cd "$root" && VSCODE_DEV=1 ELECTRON_RUN_AS_NODE=1 "$electron" .build/out/cli.js --locate-extension ms-vscode-remote.remote-wsl)
 	if [[ -n "$extension" ]]; then
 		exec "$(wslpath -u "${extension%$'\r'}")/scripts/wslCode-dev.sh" "$root" "$@"
 	fi

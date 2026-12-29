@@ -50,10 +50,9 @@ vswork/                # Repository root
 │   └── workbench/     # Workspace UI, contributions and extension host
 ├── test/              # Test suites, fixtures, and automation
 ├── dist/              # Distributions and release archives
-├── .build/            # Build caches, downloaded binaries, and logs
+├── .build/            # Compiled code, bundles, caches, binaries, and logs
 ├── .vscode-test/      # Isolated user data and extensions for test runs
-├── node_modules/      # Installed JavaScript dependencies
-└── out/               # Compiled client and server
+└── node_modules/      # Installed JavaScript dependencies
 ```
 
 ## Component workspaces
@@ -75,7 +74,7 @@ Bun discovers component manifests under `src/*`. The CLI and ArtCraft use Cargo 
 Run `bun run build`, `bun run check`, or `bun run test` inside a component.
 Each build writes production modules and assets to that component's `dist/`.
 Dependencies build into their own `dist/` directories. The files use runtime
-paths so the root build can combine them in `out/`. Tests and development
+paths so the root build can combine them in `.build/out/`. Tests and development
 launchers use the assembled tree.
 
 | Workspace | Additional commands |
@@ -96,7 +95,7 @@ tests. `bun run test-node` runs application tests after a build.
 - DO run `bun run transpile-client` once before running workspace `test:electron` suites.
 - DON'T add full application assembly to isolated Node tests.
 
-- DON'T edit generated `dist/`, `out/` or `out-src-*` trees.
+- DON'T edit generated `dist/` or `.build/` trees.
 - DO keep packaged entry points and `vs/` runtime module IDs stable.
 - DO update `src/core/build/layout.ts` when moving module roots.
 - DO verify affected bundles when changing module paths, worker entry points or localization.

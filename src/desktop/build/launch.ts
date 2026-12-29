@@ -2,12 +2,14 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
+
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import { shouldDownloadElectron } from './electronVersion.ts';
 
 const rootDir = path.resolve(import.meta.dirname, '../../..');
+export const cliEntry = path.join(rootDir, '.build/out/cli.js');
 
 async function runBun(...args: string[]) {
     const code = await Bun.spawn([process.execPath, ...args], {
@@ -31,7 +33,7 @@ export async function prepareLaunch(target: 'desktop' | 'server' | 'cli') {
     }
     if (target !== 'cli') {
         await runBun('run', 'build');
-    } else if (!existsSync(path.join(rootDir, 'out'))) {
+    } else if (!existsSync(cliEntry)) {
         await runBun('run', 'compile');
     }
 

@@ -10,7 +10,7 @@ import { performance } from 'perf_hooks';
 
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { FileAccess } from '@vswork/core/common/network.js';
-import { dirname, join } from '@vswork/core/common/path.js';
+import { join } from '@vswork/core/common/path.js';
 import * as perf from '@vswork/core/common/performance.js';
 import { ErrorReporter, parseArgs } from '@vswork/platform/environment/node/argv.js';
 import product from '@vswork/platform/product/common/product.js';
@@ -51,7 +51,7 @@ const GLOBAL_STORAGE_HOME = join(APP_SETTINGS_HOME, 'globalStorage');
 const LOCAL_HISTORY_HOME = join(APP_SETTINGS_HOME, 'History');
 const MACHINE_SETTINGS_HOME = join(USER_DATA_PATH, 'Machine');
 args['user-data-dir'] = USER_DATA_PATH;
-const APP_ROOT = dirname(FileAccess.asFileUri('').fsPath);
+const APP_ROOT = FileAccess.appRoot.fsPath;
 const BUILTIN_EXTENSIONS_FOLDER_PATH = join(APP_ROOT, process.env['VSCODE_DEV'] ? 'src/extensions' : 'extensions');
 args['builtin-extensions-dir'] = BUILTIN_EXTENSIONS_FOLDER_PATH;
 args['extensions-dir'] = args['extensions-dir'] || join(REMOTE_DATA_FOLDER, 'extensions');

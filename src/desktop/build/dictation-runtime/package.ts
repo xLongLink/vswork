@@ -178,7 +178,7 @@ function parseCliArgs(): IBuildArgs {
     if (!target) {
         throw new Error('--target=<platform-arch> is required (e.g. --target=darwin-arm64)');
     }
-    const outDir = flags.get('out') ?? path.resolve(process.cwd(), 'out');
+    const outDir = flags.get('out') ?? path.resolve(process.cwd(), 'dist/dictation-runtime');
     return { target, outDir };
 }
 

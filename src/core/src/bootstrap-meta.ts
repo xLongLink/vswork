@@ -4,12 +4,14 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
 
 import type { IProductConfiguration } from './common/product.js';
 
-const require = createRequire(
-    import.meta.url.endsWith('.ts') ? new URL('../../bootstrap-meta.ts', import.meta.url) : import.meta.url
-);
+const output = new URL('.', import.meta.url);
+const parent = /\/\.build\/out(?:-build)?\/$/.test(output.pathname) ? '../..' : '..';
+export const appRoot = resolve(import.meta.dirname, import.meta.url.endsWith('.ts') ? '../../..' : parent);
+const require = createRequire(resolve(appRoot, 'package.json'));
 
 function readMetadata(path: string): Record<string, unknown> {
     const data: unknown = require(path);
@@ -25,17 +27,17 @@ let productObj: Partial<IProductConfiguration> & { BUILD_INSERT_PRODUCT_CONFIGUR
     BUILD_INSERT_PRODUCT_CONFIGURATION: 'BUILD_INSERT_PRODUCT_CONFIGURATION'
 }; // DO NOT MODIFY, PATCHED DURING BUILD
 if (productObj.BUILD_INSERT_PRODUCT_CONFIGURATION) {
-    productObj = readMetadata('../product.json'); // Running out of sources
+    productObj = readMetadata('./product.json'); // Running out of sources
 }
 
 let pkgObj: Record<string, unknown> = { BUILD_INSERT_PACKAGE_CONFIGURATION: 'BUILD_INSERT_PACKAGE_CONFIGURATION' }; // DO NOT MODIFY, PATCHED DURING BUILD
 if (pkgObj.BUILD_INSERT_PACKAGE_CONFIGURATION) {
-    pkgObj = readMetadata('../package.json'); // Running out of sources
+    pkgObj = readMetadata('./package.json'); // Running out of sources
 }
 
 if (process.env['VSCODE_DEV']) {
     try {
-        Object.assign(productObj, readMetadata('../product.overrides.json'));
+        Object.assign(productObj, readMetadata('./product.overrides.json'));
     } catch {
         /* ignore */
     }

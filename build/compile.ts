@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { buildComponents } from '../src/core/build/components.ts';
-import { moduleRoots } from '../src/core/build/layout.ts';
+import { clientOutput, moduleRoots } from '../src/core/build/layout.ts';
 import { runTypeScript } from '../src/core/build/typescript.ts';
 import { MonacoGenerator } from '../src/editor/build/monacoGenerator.ts';
 import { buildExtensions } from '../src/extensions/build/compile.mts';
@@ -20,11 +20,11 @@ async function compileClient() {
     if (os.totalmem() < 4_000_000_000) {
         throw new Error('compilation requires 4GB of RAM');
     }
-    await fs.rm('out', { recursive: true, force: true, maxRetries: 5 });
+    await fs.rm(clientOutput, { recursive: true, force: true, maxRetries: 5 });
     await prepareClient();
     new MonacoGenerator(false).execute();
     await Promise.all([
-        buildComponents([...moduleRoots.keys()], { outDir: 'out', tests: true, compile: true }),
+        buildComponents([...moduleRoots.keys()], { outDir: clientOutput, tests: true, compile: true }),
         runTypeScript(project, 'compile-src')
     ]);
 }

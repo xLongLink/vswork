@@ -5,6 +5,7 @@ import path from 'node:path';
 import { copyCodicons } from '@vswork/core/build/codicons.ts';
 import { transpileClient } from '@vswork/core/build/components.ts';
 import { getVersion } from '@vswork/core/build/getVersion.ts';
+import { productOutput } from '@vswork/core/build/layout.ts';
 import { runTypeScript } from '@vswork/core/build/typescript.ts';
 import { checkApiProposalNames } from '@vswork/platform/build/apiProposalNames.ts';
 import { runBundle } from '@vswork/workbench/build/runBundle.ts';
@@ -18,7 +19,7 @@ const steps = {
         await prepareExtensions();
     },
     typecheck: () => runTypeScript(path.join(root, 'build/config/tsconfig.json'), 'typecheck'),
-    transpile: () => transpileClient('out-build'),
+    transpile: () => transpileClient(productOutput),
     bundle: runBundle
 };
 

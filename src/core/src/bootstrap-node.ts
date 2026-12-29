@@ -8,6 +8,7 @@ import * as fs from 'node:fs';
 import Module from 'node:module';
 import * as path from 'node:path';
 
+import { appRoot } from './bootstrap-meta.js';
 import type { IProductConfiguration } from './common/product.js';
 import type { IBunPluginBuilder } from './node/bunPlugin.js';
 
@@ -139,7 +140,7 @@ function enableASARSupport(): void {
         return p;
     };
 
-    const NODE_MODULES_PATH = normalizeDriveLetter(path.join(import.meta.dirname, '../node_modules'));
+    const NODE_MODULES_PATH = normalizeDriveLetter(path.join(appRoot, 'node_modules'));
 
     const hooks = nodeLookupHooks();
     const originalResolveLookupPaths = hooks._resolveLookupPaths;
@@ -274,8 +275,6 @@ export function configurePortable(product: Partial<IProductConfiguration>): {
     portableDataPath: string;
     isPortable: boolean;
 } {
-    const appRoot = path.dirname(import.meta.dirname);
-
     function getApplicationPath(): string {
         if (process.env['VSCODE_DEV']) {
             return appRoot;

@@ -45,11 +45,12 @@ const BUNDLED_FILE_HEADER = [
 
 async function extractEditorSrc() {
     copyCodicons();
-    const sourcesRoot = await assembleBundle('monaco');
+    await using stage = await assembleBundle('monaco');
+    const sourcesRoot = stage.path;
     const stagedPath = (file: string) => runtimePath(file.replace(/^\.\.\/\.\.\/src\//, ''));
     const config = {
         ...monacoConfig,
-        extends: '../build/config/tsconfig.base.json',
+        extends: '../../../build/config/tsconfig.base.json',
         include: monacoConfig.include.map(stagedPath),
         exclude: monacoConfig.exclude.map(stagedPath)
     };
@@ -79,14 +80,14 @@ async function extractEditorSrc() {
         shakeLevel: 2, // 0-Files, 1-InnerFile, 2-ClassMembers
         importIgnorePattern: /\.css$/,
         transformSource: (fileName, contents) => applyMonacoConditionals(contents, fileName),
-        destRoot: path.join(root, 'out-editor-src'),
-        tsOutDir: '../out-monaco-editor-core/esm/vs'
+        destRoot: path.join(root, '.build/editor-src'),
+        tsOutDir: '../monaco/esm/vs'
     });
 }
 
 async function compileEditorESM() {
-    const src = 'out-editor-src';
-    const out = 'out-monaco-editor-core/esm';
+    const src = '.build/editor-src';
+    const out = '.build/monaco/esm';
 
     await pipeline(
         Readable.from(compileEditor(src)),
@@ -109,7 +110,7 @@ async function compileEditorESM() {
             fileHeader: BUNDLED_FILE_HEADER,
             languages: [...i18n.defaultLanguages, ...i18n.extraLanguages]
         }),
-        filter(['**', '!**/inlineEntryPoint*']),
+        filter(['**', '!**/inlineEntryPoint*'], { dot: true }),
         writeFiles(out, 0o666 & ~process.umask())
     );
     await pipeline(
@@ -158,7 +159,7 @@ function toExternalDTS(contents: string) {
 }
 
 async function writeEditorResources() {
-    const output = path.join(root, 'out-monaco-editor-core');
+    const output = path.join(root, '.build/monaco');
     const declarations = await fs.promises.readFile(path.join(root, 'src/editor/src/monaco.d.ts'), 'utf8');
     if ('dependencies' in monacoPackage) throw new Error('Monaco dependencies are supplied by the workspace build');
     const manifest = {
@@ -188,10 +189,10 @@ async function writeEditorResources() {
 export async function packageEditor(name: string) {
     if (name === '--list') return console.log('editor-distro\nextract-editor-src\nmonacodts\nmonacodts-check');
     if (name === 'extract-editor-src' || name === 'editor-distro') {
-        await removeOutput('out-editor-src');
+        await removeOutput('.build/editor-src');
         await extractEditorSrc();
         if (name === 'extract-editor-src') return;
-        await removeOutput('out-monaco-editor-core');
+        await removeOutput('.build/monaco');
         await compileEditorESM();
         await writeEditorResources();
         return;

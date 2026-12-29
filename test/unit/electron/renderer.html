@@ -38,7 +38,7 @@
 		const urlParams = new URLSearchParams(window.location.search);
 		const argv = JSON.parse(urlParams.get('argv'));
 
-		const outdir = argv.build ? 'out-build' : 'out';
+		const outdir = argv.build ? '.build/out-build' : '.build/out';
 		const basePath = require('path').join(__dirname, `../../../${outdir}/`);
 		const baseUrl = require('url').pathToFileURL(basePath);
 
@@ -83,8 +83,8 @@
 		// generate import map
 		const importMap = {
 			imports: {
-				assert: new URL('../test/unit/assert.js', baseUrl).href,
-				sinon: new URL('../node_modules/sinon/pkg/sinon-esm.js', baseUrl).href,
+				assert: new URL('../assert.js', document.baseURI).href,
+				sinon: new URL('../../../node_modules/sinon/pkg/sinon-esm.js', document.baseURI).href,
 				'electron': asRequireBlobUri('electron'),
 				'@vscode/proxy-agent/out/agent.js': asRequireBlobUri('@vscode/proxy-agent/out/agent.js'),
 			}

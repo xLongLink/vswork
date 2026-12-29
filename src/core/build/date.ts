@@ -8,6 +8,8 @@ import path from 'path';
 
 import { spawnSync, write } from 'bun';
 
+import { productOutput } from './layout.ts';
+
 const root = path.join(import.meta.dirname, '../../..');
 
 /**
@@ -42,8 +44,8 @@ export function readISODate(outDir: string): string {
         return fs.readFileSync(path.join(outDirectory, 'date'), 'utf8');
     } catch {
         // Packaging can also use the shared date recorded by the build orchestration.
-        if (outDir !== 'out-build') {
-            return fs.readFileSync(path.join(root, 'out-build', 'date'), 'utf8');
+        if (outDir !== productOutput) {
+            return fs.readFileSync(path.join(root, productOutput, 'date'), 'utf8');
         }
         throw new Error(`Could not find date file in ${outDir}`);
     }

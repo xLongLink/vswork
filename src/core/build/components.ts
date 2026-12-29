@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { existsSync, readFileSync } from 'node:fs';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtempDisposable, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { getGitCommitDate } from './date.ts';
-import { moduleRoots, runtimePath, workspaceDependencies } from './layout.ts';
+import { clientOutput, moduleRoots, runtimePath, workspaceDependencies } from './layout.ts';
 import {
     applyIncrementalClientChanges,
     clientFiles,
@@ -143,11 +143,20 @@ export async function assembleBundle(target: string, repoRoot = path.resolve(imp
     };
     if (!moduleRoots.has(target) && !Object.hasOwn(components, target))
         throw new Error(`Invalid build target: ${target}`);
-    const outDir = path.join(repoRoot, `out-src-${target}`);
-    await rm(outDir, { recursive: true, force: true });
-    await Bun.write(path.join(outDir, 'tsconfig.json'), JSON.stringify({ extends: '../build/config/tsconfig.json' }));
-    await buildComponents(components[target] ?? [target], { repoRoot, outDir, bundle: true });
-    return outDir;
+    const tmp = path.join(repoRoot, '.build/tmp');
+    await mkdir(tmp, { recursive: true });
+    const stage = await mkdtempDisposable(path.join(tmp, `${target}-`));
+    try {
+        await Bun.write(
+            path.join(stage.path, 'tsconfig.json'),
+            JSON.stringify({ extends: '../../../build/config/tsconfig.json' })
+        );
+        await buildComponents(components[target] ?? [target], { repoRoot, outDir: stage.path, bundle: true });
+        return stage;
+    } catch (error) {
+        await stage.remove();
+        throw error;
+    }
 }
 
 export async function transpileClient(outDir: string, excludeTests = false) {
@@ -162,8 +171,8 @@ export async function transpileClient(outDir: string, excludeTests = false) {
 async function watch() {
     const root = process.cwd();
     console.log('Starting transpilation...');
-    await rm('out', { recursive: true, force: true });
-    await mkdir('out', { recursive: true });
+    await rm(clientOutput, { recursive: true, force: true });
+    await mkdir(clientOutput, { recursive: true });
     await watchClientSources(async (changes) => {
         const start = Date.now();
         try {
@@ -171,11 +180,11 @@ async function watch() {
                 console.log('Starting transpilation...');
                 await applyIncrementalClientChanges(
                     root,
-                    'out',
+                    clientOutput,
                     changes.map((file) => path.relative(root, file).split(path.sep).join('/'))
                 );
             } else {
-                await buildComponents([...moduleRoots.keys()], { outDir: 'out', tests: true });
+                await buildComponents([...moduleRoots.keys()], { outDir: clientOutput, tests: true });
             }
             console.log(`Finished transpilation with 0 errors after ${Date.now() - start} ms`);
         } catch (error) {
@@ -190,6 +199,6 @@ if (import.meta.main) {
     if (values.watch) {
         await watch();
     } else {
-        await transpileClient('out', values['exclude-tests']);
+        await transpileClient(clientOutput, values['exclude-tests']);
     }
 }

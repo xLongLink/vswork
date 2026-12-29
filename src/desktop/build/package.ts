@@ -22,6 +22,7 @@ import {
     updateDependencySourceMaps
 } from '@vswork/core/build/fileTransforms.ts';
 import { getVersion } from '@vswork/core/build/getVersion.ts';
+import { productOutput } from '@vswork/core/build/layout.ts';
 import * as i18n from '@vswork/core/build/nls/i18n.ts';
 import { computeNLSMetadataHash } from '@vswork/core/build/nls/nlsMetadata.ts';
 import { nodeModuleGlobs } from '@vswork/core/build/nodeModules.ts';
@@ -112,8 +113,8 @@ async function packageApp(platform: string, arch: string, out: string, destinati
 
     const src = readFiles(out + '/**', { base: '.' })
         .pipe(
-            rename(function (path) {
-                path.dirname = path.dirname.replace(new RegExp('^' + out), 'out');
+            rename(function (file) {
+                file.dirname = path.join('out', path.relative(out, file.dirname));
             })
         )
         .pipe(setExecutableBit(['**/*.sh']));
@@ -138,7 +139,7 @@ async function packageApp(platform: string, arch: string, out: string, destinati
     const sources = merge(src, extensions).pipe(filter(sourceFilterPattern, { dot: true }));
 
     const name = product.nameShort;
-    const packageJsonUpdates: Record<string, unknown> = { name, version };
+    const packageJsonUpdates: Record<string, unknown> = { name, version, main: './out/main.js' };
 
     if (platform === 'linux') {
         packageJsonUpdates.desktopName = `${product.applicationName}.desktop`;
@@ -497,7 +498,7 @@ async function buildDesktop(target: string, destination: string, min: boolean, s
     if (!skipBundle) {
         copyCodicons();
         await prepareExtensions();
-        await writeISODate('out-build');
+        await writeISODate(productOutput);
         await runBundle('desktop', min, min && isCI ? `${sourceMappingURLBase}/core` : undefined);
     }
     await packageNativeExtensions();
@@ -528,7 +529,7 @@ export async function prepareInstaller(platform: 'linux' | 'win32' | 'darwin') {
 async function exportTranslations() {
     await (await import('./product.ts')).buildProduct(false);
     await packageDesktopExtensions();
-    const pathToMetadata = './out-build/nls.metadata.json';
+    const pathToMetadata = path.join(productOutput, 'nls.metadata.json');
     const extensions = fs.globSync('.build/extensions/*');
     const pathToSetup = 'src/desktop/packaging/win32/i18n/messages.en.isl';
 

@@ -493,7 +493,7 @@ export class McpSandboxService extends Disposable implements IMcpSandboxService 
         if (remoteEnv) {
             return remoteEnv.appRoot.path;
         }
-        return dirname(FileAccess.asFileUri('').path);
+        return FileAccess.appRoot.path;
     }
 
     private async _getTempDir(remoteAuthority?: string): Promise<URI | undefined> {
