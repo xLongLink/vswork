@@ -13,7 +13,6 @@ import { applyEnv, buildNativeModules } from '../../../tools/install/native.ts';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const runtimes = path.join(root, 'build/runtimes');
-const modules = path.join(runtimes, 'server/node_modules');
 
 function getRemoteEnv() {
     return applyEnv(
@@ -33,7 +32,7 @@ export async function installRuntimes() {
     const container = process.env.VSCODE_REMOTE_DEPENDENCIES_CONTAINER_NAME;
     if (!container) {
         await $`${process.execPath} install --frozen-lockfile`.cwd(runtimes).env(env);
-        await buildNativeModules(runtimes, modules, env);
+        await buildNativeModules(runtimes, env);
         return;
     }
 
@@ -65,5 +64,5 @@ export async function installRuntimes() {
 }
 
 if (import.meta.main) {
-    await buildNativeModules(runtimes, modules, getRemoteEnv());
+    await buildNativeModules(runtimes, getRemoteEnv());
 }

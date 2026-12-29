@@ -13,9 +13,7 @@ import { getGitCommitDate } from '../src/core/build/date.ts';
 import { moduleRoots } from '../src/core/build/layout.ts';
 import { applyIncrementalClientChanges } from '../src/core/build/transpile.ts';
 import { collectSnapshot, createBuildFastState, createBuildPlan, discoverChanges, readState } from './incremental.ts';
-
-const API_PROPOSALS_OUTPUT = 'src/platform/src/extensions/common/extensionsApiProposals.ts';
-const EXTENSION_POINTS_OUTPUT = 'src/workbench/src/services/extensions/common/extensionPoints.json';
+import { createBuildFastPrerequisites } from './prepareClient.ts';
 
 export async function runBuildFast(root: string, force: boolean, clientOnly = false) {
     const dir = path.join(root, '.build/build-fast');
@@ -133,27 +131,6 @@ function acquireLock(lock: string) {
         throw new Error('Another build-fast process is acquiring the build lock.');
     }
     throw stale;
-}
-
-const generators = {
-    'compile-api-proposal-names': API_PROPOSALS_OUTPUT,
-    'compile-extension-point-names': EXTENSION_POINTS_OUTPUT
-};
-
-export function createBuildFastPrerequisites(fullBuild: boolean, changedPaths: readonly string[]) {
-    const paths = new Set(changedPaths);
-    if (changedPaths.some((file) => file.startsWith('src/vscode-dts/'))) {
-        paths.add(API_PROPOSALS_OUTPUT);
-    }
-    const tasks = fullBuild ? ['copy-codicons'] : [];
-    const generatedFiles = [];
-    for (const [task, output] of Object.entries(generators)) {
-        if (fullBuild || paths.has(output)) {
-            tasks.push(task);
-            generatedFiles.push(output);
-        }
-    }
-    return { tasks, clientChangedPaths: [...paths], generatedFiles };
 }
 
 async function runCommand(cwd: string, args: readonly string[], label: string): Promise<void> {

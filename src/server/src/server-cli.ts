@@ -4,12 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 import '@vswork/core/bootstrap-server.js'; // this MUST come before other imports as it changes global state
-import { join } from 'node:path';
 
 import { bootstrapESM } from '@vswork/core/bootstrap-esm.js';
 import { product } from '@vswork/core/bootstrap-meta.js';
-import { devInjectNodeModuleLookupPath } from '@vswork/core/bootstrap-node.js';
 import { resolveNLSConfiguration } from '@vswork/core/node/nls.js';
+
+import { configureServerModuleLookup } from './node/serverModuleLookup.js';
 
 // NLS
 const nlsConfiguration = await resolveNLSConfiguration({
@@ -22,21 +22,7 @@ const nlsConfiguration = await resolveNLSConfiguration({
 });
 process.env['VSCODE_NLS_CONFIG'] = JSON.stringify(nlsConfiguration); // required for `bootstrap-esm` to pick up NLS messages
 
-if (process.env['VSCODE_DEV']) {
-    // When running out of sources, we need to load node modules from build/runtimes/server/node_modules,
-    // which are compiled against nodejs, not electron
-    process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] =
-        process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'] ||
-        join(
-            import.meta.dirname,
-            import.meta.url.endsWith('.ts') ? '../../..' : '..',
-            'build/runtimes/server',
-            'node_modules'
-        );
-    devInjectNodeModuleLookupPath(process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH']);
-} else {
-    delete process.env['VSCODE_DEV_INJECT_NODE_MODULE_LOOKUP_PATH'];
-}
+configureServerModuleLookup(import.meta);
 
 // Bootstrap ESM
 await bootstrapESM();

@@ -28,7 +28,7 @@ vswork/                # Repository root
 │   ├── server/        # Headless and combined server packages
 │   ├── config/        # Shared TypeScript and security checks
 │   ├── docker/        # Container image for VSWork Server
-│   └── runtimes/      # Server and web dependency manifests
+│   └── runtimes/      # Isolated Node.js dependencies for server and web packages
 ├── src/               # Product source and assets
 │   ├── agents/        # Agent Host services and provider integration
 │   ├── artcraft/      # Rust editing engines and browser bindings

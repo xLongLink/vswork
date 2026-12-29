@@ -35,7 +35,7 @@
   "scripts": {
     "dev": "bun run --cwd src/desktop dev",
     "test": "bun run --cwd build test",
-    "test-browser": "bun run playwright-install && bun test/unit/browser/index.ts",
+    "test-browser": "bun run playwright-install && bun run test-browser-no-install",
     "test-browser-no-install": "bun test/unit/browser/index.ts",
     "test-node": "bun test/unit/node/index.ts",
     "test:electron": "bun test/unit/electron/run.mts",
@@ -87,8 +87,7 @@
     "format": "bun fmt \"{build,src,test,tools}/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}\"",
     "format:check": "bun run format --check",
     "perf": "bun test/performance/code-perf.mts",
-    "perf:css": "bun test/performance/workbench-css-performance.mts",
-    "update-build-ts-version": "bun run --cwd build update-typescript"
+    "perf:css": "bun test/performance/workbench-css-performance.mts"
   },
   "dependencies": {
     "@microsoft/1ds-core-js": "^3.2.13",

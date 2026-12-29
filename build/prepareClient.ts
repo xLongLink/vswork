@@ -6,26 +6,45 @@
 import { copyCodicons } from '../src/core/build/codicons.ts';
 import { writeApiProposalNames } from '../src/platform/build/apiProposalNames.ts';
 
-async function main(): Promise<void> {
-    for (const task of process.argv.slice(2)) {
-        switch (task) {
-            case 'copy-codicons':
-                copyCodicons();
-                break;
-            case 'compile-api-proposal-names':
-                writeApiProposalNames();
-                break;
-            case 'compile-extension-point-names':
-                (await import('../src/workbench/build/extractExtensionPoints.ts')).writeExtensionPointNames();
-                break;
-            default:
-                throw new Error(`Unknown client prerequisite: ${task}`);
+const proposals = 'src/platform/src/extensions/common/extensionsApiProposals.ts';
+const prerequisites: { name: string; output?: string; run: () => void | Promise<void> }[] = [
+    { name: 'copy-codicons', run: copyCodicons },
+    { name: 'compile-api-proposal-names', output: proposals, run: writeApiProposalNames },
+    {
+        name: 'compile-extension-point-names',
+        output: 'src/workbench/src/services/extensions/common/extensionPoints.json',
+        async run() {
+            (await import('../src/workbench/build/extractExtensionPoints.ts')).writeExtensionPointNames();
         }
+    }
+];
+
+export function createBuildFastPrerequisites(fullBuild: boolean, changedPaths: readonly string[]) {
+    const paths = new Set(changedPaths);
+    if (changedPaths.some((file) => file.startsWith('src/vscode-dts/'))) {
+        paths.add(proposals);
+    }
+    const tasks = [];
+    const generatedFiles = [];
+    for (const { name, output } of prerequisites) {
+        if (fullBuild || (output && paths.has(output))) {
+            tasks.push(name);
+            if (output) generatedFiles.push(output);
+        }
+    }
+    return { tasks, clientChangedPaths: [...paths], generatedFiles };
+}
+
+export async function prepareClient(tasks = prerequisites.map(({ name }) => name)): Promise<void> {
+    for (const task of tasks) {
+        const prerequisite = prerequisites.find(({ name }) => name === task);
+        if (!prerequisite) throw new Error(`Unknown client prerequisite: ${task}`);
+        await prerequisite.run();
     }
 }
 
 if (import.meta.main) {
-    main().catch((error) => {
+    prepareClient(process.argv.slice(2)).catch((error) => {
         console.error(error);
         process.exitCode = 1;
     });

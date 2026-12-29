@@ -48,7 +48,13 @@ function nativeOutputs(release: string): [string, number][] {
     return files.map((file) => [file, fs.statSync(path.join(release, file)).size]);
 }
 
-export async function buildNativeModules(dir: string, modules: string, env: NodeJS.ProcessEnv) {
+function copyNativeOutputs(from: string, to: string, outputs: [string, number][]) {
+    for (const [file] of outputs) {
+        fs.cpSync(path.join(from, file), path.join(to, file));
+    }
+}
+
+export async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
     const nativeBuild = readNativeBuildConfig(dir);
     if (!nativeBuild?.modules) {
         throw new Error(`Missing nativeBuild.modules in ${dir}/package.json`);
@@ -82,7 +88,7 @@ export async function buildNativeModules(dir: string, modules: string, env: Node
         if (name === '@vscode/fs-copyfile' && process.platform !== 'darwin') {
             continue;
         }
-        const cwd = fs.realpathSync(path.join(modules, name));
+        const cwd = fs.realpathSync(path.join(dir, 'node_modules', name));
         const stamp = path.join(cwd, 'build', '.vswork-target');
         const target = inputs
             .copy()
@@ -98,11 +104,10 @@ export async function buildNativeModules(dir: string, modules: string, env: Node
         const cache = env.VSWORK_NATIVE_CACHE && path.join(env.VSWORK_NATIVE_CACHE, target);
         if (cache && fs.existsSync(path.join(cache, 'outputs.json'))) {
             const files = nativeOutputs(cache);
-            if (files.length && fs.readFileSync(path.join(cache, 'outputs.json'), 'utf8') === JSON.stringify(files)) {
-                for (const [file] of files) {
-                    fs.cpSync(path.join(cache, file), path.join(release, file));
-                }
-                fs.writeFileSync(stamp, target + JSON.stringify(files));
+            const contents = JSON.stringify(files);
+            if (files.length && fs.readFileSync(path.join(cache, 'outputs.json'), 'utf8') === contents) {
+                copyNativeOutputs(cache, release, files);
+                fs.writeFileSync(stamp, target + contents);
                 log(dir, 'Restored ' + name);
                 continue;
             }
@@ -113,12 +118,11 @@ export async function buildNativeModules(dir: string, modules: string, env: Node
             await runBun(['scripts/post-install.js'], cwd, env);
         }
         const outputs = nativeOutputs(release);
-        fs.writeFileSync(stamp, target + JSON.stringify(outputs));
+        const contents = JSON.stringify(outputs);
+        fs.writeFileSync(stamp, target + contents);
         if (cache && outputs.length) {
-            for (const [file] of outputs) {
-                fs.cpSync(path.join(release, file), path.join(cache, file));
-            }
-            fs.writeFileSync(path.join(cache, 'outputs.json'), JSON.stringify(outputs));
+            copyNativeOutputs(release, cache, outputs);
+            fs.writeFileSync(path.join(cache, 'outputs.json'), contents);
         }
     }
 }

@@ -68,20 +68,27 @@ export function computeChangedPaths(
     return [...changed].sort();
 }
 
+function incompatibility(state: BuildFastState, environment: string): string | undefined {
+    if (state.schema !== STATE_SCHEMA || state.recipe !== BUILD_RECIPE) {
+        return 'incremental state schema or recipe changed';
+    }
+    if (state.environment !== environment) return 'build environment changed';
+    return undefined;
+}
+
 export function createBuildFastState(
     saved: BuildFastState | undefined,
     environment: string,
     snapshot: BuildFastSnapshot,
     clientOnly: boolean
 ): BuildFastState {
-    const compatible =
-        saved?.schema === STATE_SCHEMA && saved.recipe === BUILD_RECIPE && saved.environment === environment;
+    const previous = saved && !incompatibility(saved, environment) ? saved.extensions : undefined;
     return {
         schema: STATE_SCHEMA,
         recipe: BUILD_RECIPE,
         environment,
         client: snapshot,
-        extensions: clientOnly ? (compatible ? saved.extensions : undefined) : snapshot
+        extensions: clientOnly ? previous : snapshot
     };
 }
 
@@ -127,10 +134,8 @@ export function createBuildPlan(
     });
     if (force) return full('forced by --force');
     if (!saved.state) return full(saved.reason ?? 'incremental state is unavailable');
-    if (saved.state.schema !== STATE_SCHEMA || saved.state.recipe !== BUILD_RECIPE) {
-        return full('incremental state schema or recipe changed');
-    }
-    if (saved.state.environment !== environment) return full('build environment changed');
+    const incompatible = incompatibility(saved.state, environment);
+    if (incompatible) return full(incompatible);
     if (changed.size && !reasons.size) reasons.add(`${changed.size} input path(s) changed`);
     return {
         reason: [...reasons].join('; ') || 'inputs and outputs are up to date',

@@ -33,7 +33,7 @@ await installHeaders(root, desktop, remote);
 
 const tasks: (() => Promise<void>)[] = [];
 if (desktop) {
-    tasks.push(() => buildNativeModules(root, path.join(root, 'node_modules'), { ...process.env }));
+    tasks.push(() => buildNativeModules(root, { ...process.env }));
 }
 if (remote) {
     tasks.push(installRuntimes);

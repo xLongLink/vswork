@@ -11,7 +11,7 @@ import { pipeline } from 'node:stream/promises';
 import { $ } from 'bun';
 
 import product from '../../product.json' with { type: 'json' };
-import { type BuildFile, readFiles, removeOutput, writeFiles } from '../../src/core/build/buildFiles.ts';
+import { BuildFile, readFiles, removeOutput, writeFiles } from '../../src/core/build/buildFiles.ts';
 import { readISODate } from '../../src/core/build/date.ts';
 import { getProductionDependencies, toPackagedLayout } from '../../src/core/build/dependencies.ts';
 import { filter, packageFile, readManifest, updateDependencySourceMaps } from '../../src/core/build/fileTransforms.ts';
@@ -26,7 +26,7 @@ import { getRipgrepExcludeFilter } from '../../src/workbench/build/ripgrep.ts';
 import { getBootstrapEntryPointsForTarget } from '../../src/workbench/build/targets.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
-const REMOTE_FOLDER = path.join(REPO_ROOT, 'build/runtimes/server');
+const runtime = 'build/runtimes';
 const { platform, arch } = process;
 
 async function packageServer(target: 'server' | 'server-web', nodePath: string, destination: string) {
@@ -91,12 +91,11 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
     const extensions = readFiles(extensionPaths, { base: '.build', dot: true });
     const sources = merge(src, extensions).pipe(filter(['**', '!**/*.{js,css}.map'], { dot: true }));
 
-    const manifest = readManifest('build/runtimes/server/package.json', {
-        name: product.nameShort,
-        version,
-        dependencies: undefined,
-        optionalDependencies: undefined,
-        type: 'module'
+    const manifest = new BuildFile({
+        path: 'package.json',
+        contents: Buffer.from(
+            JSON.stringify({ name: product.nameShort, version, private: true, type: 'module' }, null, 2)
+        )
     });
     const productFile = readManifest('product.json', {
         commit,
@@ -107,12 +106,12 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
 
     const license = readFiles(product.licenseFileName, { base: '.' });
 
-    const productionDependencies = getProductionDependencies(REMOTE_FOLDER);
+    const productionDependencies = getProductionDependencies(runtime);
     const dependenciesSrc = productionDependencies.flatMap(({ source }) => {
         const dir = path.relative(REPO_ROOT, source);
         return [`${dir}/**`, `!${dir}/**/{test,tests}/**`, `!${dir}/.bin/**`];
     });
-    const deps = readFiles(dependenciesSrc, { base: 'build/runtimes/server', dot: true })
+    const deps = readFiles(dependenciesSrc, { base: runtime, dot: true })
         .pipe(toPackagedLayout(productionDependencies))
         // filter out unnecessary files, no source maps in server build
         .pipe(filter(['**', '!**/package-lock.json', '!**/*.{js,css}.map']))
