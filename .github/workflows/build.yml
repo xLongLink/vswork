@@ -61,12 +61,18 @@ jobs:
       - id: assemble
         run: |
           bun run transpile-client
-          mkdir -p "$RUNNER_TEMP/reports/"{unit,integration}
+          mkdir -p "$RUNNER_TEMP/reports/"{unit,focus,integration}
       - name: Run Electron tests
         env:
           TMPDIR: ${{ runner.temp }}
           VSWORK_ELECTRON_REPORT: ${{ runner.temp }}/reports/unit
-        run: xvfb-run -a bun run test:electron --workers 4
+        run: xvfb-run -a bun run test:electron --workers 4 --excludeRunGlob '**/quickInputFocusOut.test.js'
+      - name: Test native focus transitions in a fresh window
+        if: ${{ !cancelled() && steps.assemble.outcome == 'success' }}
+        env:
+          TMPDIR: ${{ runner.temp }}
+          VSWORK_ELECTRON_REPORT: ${{ runner.temp }}/reports/focus
+        run: xvfb-run -a bun run test:electron --run src/platform/tests/quickinput/electron-browser/quickInputFocusOut.test.ts
       - name: Run integration tests
         if: ${{ !cancelled() && steps.assemble.outcome == 'success' }}
         env:
