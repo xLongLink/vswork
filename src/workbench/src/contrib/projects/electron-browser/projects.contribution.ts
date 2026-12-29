@@ -4,13 +4,16 @@ import { $, append, getActiveDocument } from '@vswork/core/browser/dom.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { hash } from '@vswork/core/common/hash.js';
+import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { Schemas } from '@vswork/core/common/network.js';
+import { isMacintosh } from '@vswork/core/common/platform.js';
 import { basenameOrAuthority, dirname, extUriBiasedIgnorePathCase } from '@vswork/core/common/resources.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
 import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import {
@@ -34,6 +37,12 @@ registerAction2(
                 icon: Codicon.vscodeInsiders,
                 f1: true,
                 precondition: IsAuxiliaryWindowContext.toNegated(),
+                keybinding: isMacintosh
+                    ? undefined
+                    : {
+                          weight: KeybindingWeight.WorkbenchContrib,
+                          primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyP
+                      },
                 menu: { id: MenuId.TitleBar, group: TitleBarLeadingActionsGroup, order: 0 }
             });
         }

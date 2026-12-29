@@ -66,11 +66,17 @@ test('switching folders preserves live workbenches and closing releases only the
     const bravo = info.outputPath('bravo');
     try {
         const main = await app.firstWindow();
-        const switcher = main.getByLabel('Switch Project', { exact: true });
+        const switcher = main.getByLabel(/^Switch Project\b/);
         await switcher.waitFor();
         await main.keyboard.press('ControlOrMeta+n');
         await main.locator('.monaco-editor.focused').waitFor();
         await main.keyboard.type('unsaved text');
+        if (process.platform !== 'darwin') {
+            await main.keyboard.press('Control+Alt+p');
+            await expect(main.getByRole('main', { name: 'Projects' })).toBeVisible();
+            await main.keyboard.press('Control+Alt+p');
+            await expect(main.locator('.monaco-editor.focused')).toBeVisible();
+        }
         const second = await openSecond(app, main, bravo);
         const count = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
         expect(await count()).toBe(1);
@@ -83,7 +89,11 @@ test('switching folders preserves live workbenches and closing releases only the
             await expect.poll(() => readFile(resolve(bravo, 'terminal-pid'), 'utf8').catch(() => '')).toMatch(/^\d+/);
         }
         const active = () => app.evaluate(({ webContents }) => webContents.getFocusedWebContents()?.getTitle());
-        await projectLauncher(second).click();
+        if (process.platform === 'linux') {
+            await second.keyboard.press('Control+Alt+p');
+        } else {
+            await projectLauncher(second).click();
+        }
         await expect(second.getByRole('main', { name: 'Projects' })).toBeVisible();
         await expect(second.locator('.part.editor')).toBeHidden();
         await expect(second.locator('.part.sidebar')).toBeHidden();
@@ -110,7 +120,7 @@ test('switching folders preserves live workbenches and closing releases only the
             const pid = await readFile(resolve(bravo, 'terminal-pid'), 'utf8');
             await expect.poll(() => readFile(resolve(bravo, 'terminal-state'), 'utf8').catch(() => '')).toBe(pid);
         }
-        await second.getByLabel('Switch Project', { exact: true }).click();
+        await second.getByLabel(/^Switch Project\b/).click();
         await second.getByLabel('Close bravo', { exact: true }).click();
         await expect.poll(() => second.isClosed()).toBe(true);
         await expect.poll(active).toMatch(/alpha/);
