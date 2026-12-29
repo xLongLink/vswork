@@ -385,9 +385,9 @@ export async function main(argv: string[]): Promise<void> {
 
         try {
           const readFromStdinDone = new DeferredPromise<void>();
-          await readFromStdin(stdinFilePath, !!args.verbose, () =>
-            readFromStdinDone.complete(),
-          );
+          await readFromStdin(stdinFilePath, !!args.verbose, () => {
+            void readFromStdinDone.complete();
+          });
           if (!args.wait) {
             // if `--wait` is not provided, we keep this process alive
             // for at least as long as the stdin stream is open to

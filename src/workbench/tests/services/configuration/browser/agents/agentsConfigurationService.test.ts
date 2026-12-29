@@ -1903,7 +1903,7 @@ suite("AgentsConfigurationService", () => {
           elements.map((element) => {
             element.inspectSelf();
             return {
-              value: element.value as unknown,
+              value: element.value,
               configured: element.isConfigured,
             };
           });

@@ -224,7 +224,9 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
             if (!stdinFilePath) {
                 stdinFilePath = getStdinFilePath();
                 const readFromStdinDone = new DeferredPromise<void>();
-                await readFromStdin(stdinFilePath, verbose, () => readFromStdinDone.complete()); // throws error if file can not be written
+                await readFromStdin(stdinFilePath, verbose, () => {
+                    void readFromStdinDone.complete();
+                });
                 if (!parsedArgs.wait) {
                     // if `--wait` is not provided, we keep this process alive
                     // for at least as long as the stdin stream is open to
