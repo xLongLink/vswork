@@ -16,13 +16,6 @@
             }
         },
         {
-            "key": "InteractiveSession",
-            "name": {
-                "key": "interactiveSessionConfigurationTitle",
-                "value": "Chat"
-            }
-        },
-        {
             "key": "Telemetry",
             "name": {
                 "key": "telemetryConfigurationTitle",
@@ -51,51 +44,6 @@
             },
             "type": "object",
             "default": "*",
-            "included": true
-        },
-        {
-            "key": "github.copilot.chat.reviewAgent.enabled",
-            "name": "CopilotReviewAgent",
-            "category": "InteractiveSession",
-            "minimumVersion": "1.104",
-            "localization": {
-                "description": {
-                    "key": "github.copilot.chat.reviewAgent.enabled",
-                    "value": "Enables the code review agent."
-                }
-            },
-            "type": "boolean",
-            "default": true,
-            "included": true
-        },
-        {
-            "key": "github.copilot.chat.reviewSelection.enabled",
-            "name": "CopilotReviewSelection",
-            "category": "InteractiveSession",
-            "minimumVersion": "1.104",
-            "localization": {
-                "description": {
-                    "key": "github.copilot.chat.reviewSelection.enabled",
-                    "value": "Enables code review on current selection."
-                }
-            },
-            "type": "boolean",
-            "default": true,
-            "included": true
-        },
-        {
-            "key": "github.copilot.nextEditSuggestions.enabled",
-            "name": "CopilotNextEditSuggestions",
-            "category": "InteractiveSession",
-            "minimumVersion": "1.99",
-            "localization": {
-                "description": {
-                    "key": "github.copilot.nextEditSuggestions.enabled",
-                    "value": "Whether to enable next edit suggestions (NES). NES can propose a next edit based on your recent changes."
-                }
-            },
-            "type": "boolean",
-            "default": true,
             "included": true
         },
         {
@@ -199,7 +147,7 @@
             "localization": {
                 "description": {
                     "key": "restartWhenIdle",
-                    "value": "Controls whether to restart automatically to apply a downloaded update after the screen has been locked for a minute while on power, keeping the machine from going to sleep until then. The restart only happens if every window can be restored exactly as it was, for example when no terminal process, task, debug session, chat request, or agent session is running, and it does not take focus from another application. Only supported on macOS."
+                    "value": "Controls whether to restart automatically to apply a downloaded update after the screen has been locked for a minute while on power, keeping the machine from going to sleep until then. The restart only happens if every window can be restored exactly as it was, for example when no terminal process or task is running, and it does not take focus from another application. Only supported on macOS."
                 }
             },
             "type": "boolean",

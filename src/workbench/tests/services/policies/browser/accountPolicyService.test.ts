@@ -144,7 +144,7 @@ suite('AccountPolicyService', () => {
                 default: false,
                 policy: {
                     name: 'ChatTemporaryDefaultToLocalHarness',
-                    category: PolicyCategory.InteractiveSession,
+                    category: PolicyCategory.Extensions,
                     minimumVersion: '1.142',
                     localization: { description: { key: '', value: '' } },
                     value: managedSettingValue(COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY),

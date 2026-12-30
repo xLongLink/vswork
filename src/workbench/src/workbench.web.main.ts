@@ -67,7 +67,6 @@ import '@vswork/platform/extensionResourceLoader/browser/extensionResourceLoader
 import './services/auxiliaryWindow/browser/auxiliaryWindowService.js';
 import './services/power/browser/powerService.js';
 import './services/localTranscription/browser/localTranscriptionService.js';
-import '@vswork/platform/sandbox/browser/sandboxHelperService.js';
 
 import { AccessibilityService } from '@vswork/platform/accessibility/browser/accessibilityService.js';
 import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';

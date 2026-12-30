@@ -32,7 +32,6 @@ export type IManagedSettingsPolicyDefinitions = Readonly<Record<string, IManaged
 export enum PolicyCategory {
     Extensions = 'Extensions',
     IntegratedTerminal = 'IntegratedTerminal',
-    InteractiveSession = 'InteractiveSession',
     Telemetry = 'Telemetry',
     Update = 'Update'
 }
@@ -45,12 +44,6 @@ export const PolicyCategoryData: { [key in PolicyCategory]: { name: LocalizedVal
         name: {
             key: 'terminalIntegratedConfigurationTitle',
             value: localize('terminalIntegratedConfigurationTitle', 'Integrated Terminal')
-        }
-    },
-    [PolicyCategory.InteractiveSession]: {
-        name: {
-            key: 'interactiveSessionConfigurationTitle',
-            value: localize('interactiveSessionConfigurationTitle', 'Chat')
         }
     },
     [PolicyCategory.Telemetry]: {

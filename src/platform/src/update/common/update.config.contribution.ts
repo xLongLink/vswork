@@ -128,7 +128,7 @@ configurationRegistry.registerConfiguration({
             included: !isWeb,
             description: localize(
                 'restartWhenIdle',
-                'Controls whether to restart automatically to apply a downloaded update after the screen has been locked for a minute while on power, keeping the machine from going to sleep until then. The restart only happens if every window can be restored exactly as it was, for example when no terminal process, task, debug session, chat request, or agent session is running, and it does not take focus from another application. Only supported on macOS.'
+                'Controls whether to restart automatically to apply a downloaded update after the screen has been locked for a minute while on power, keeping the machine from going to sleep until then. The restart only happens if every window can be restored exactly as it was, for example when no terminal process or task is running, and it does not take focus from another application. Only supported on macOS.'
             ),
             policy: {
                 name: 'UpdateRestartWhenIdle',
@@ -139,7 +139,7 @@ configurationRegistry.registerConfiguration({
                         key: 'restartWhenIdle',
                         value: localize(
                             'restartWhenIdle',
-                            'Controls whether to restart automatically to apply a downloaded update after the screen has been locked for a minute while on power, keeping the machine from going to sleep until then. The restart only happens if every window can be restored exactly as it was, for example when no terminal process, task, debug session, chat request, or agent session is running, and it does not take focus from another application. Only supported on macOS.'
+                            'Controls whether to restart automatically to apply a downloaded update after the screen has been locked for a minute while on power, keeping the machine from going to sleep until then. The restart only happens if every window can be restored exactly as it was, for example when no terminal process or task is running, and it does not take focus from another application. Only supported on macOS.'
                         )
                     }
                 }

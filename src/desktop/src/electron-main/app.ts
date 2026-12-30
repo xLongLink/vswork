@@ -151,12 +151,6 @@ import {
     NodeRemoteResourceRouter
 } from '@vswork/platform/remote/common/electronRemoteResources.js';
 import { getRemoteAuthority } from '@vswork/platform/remote/common/remoteHosts.js';
-import {
-    ITerminalSandboxService,
-    NullTerminalSandboxService
-} from '@vswork/platform/sandbox/common/terminalSandboxService.js';
-import { ISandboxHelperMainService } from '@vswork/platform/sandbox/electron-main/sandboxHelperService.js';
-import { SandboxHelperService } from '@vswork/platform/sandbox/node/sandboxHelper.js';
 import { SharedProcess } from '@vswork/platform/sharedProcess/electron-main/sharedProcess.js';
 import { getResolvedShellEnv } from '@vswork/platform/shell/node/shellEnv.js';
 import { ISignService } from '@vswork/platform/sign/common/sign.js';
@@ -1661,7 +1655,6 @@ export class CodeApplication extends Disposable {
         services.set(IMeteredConnectionService, meteredConnectionService);
 
         // Web Contents Extractor
-        services.set(ITerminalSandboxService, new SyncDescriptor(NullTerminalSandboxService));
         services.set(IAgentNetworkFilterService, new SyncDescriptor(AgentNetworkFilterService, undefined, true));
         services.set(
             IWebContentExtractorService,
@@ -1713,7 +1706,6 @@ export class CodeApplication extends Disposable {
         } else if (isLinux) {
             services.set(IExternalTerminalMainService, new SyncDescriptor(LinuxExternalTerminalService));
         }
-        services.set(ISandboxHelperMainService, new SyncDescriptor(SandboxHelperService));
 
         // Backups
         const backupMainService = new BackupMainService(
@@ -1997,10 +1989,6 @@ export class CodeApplication extends Disposable {
             disposables
         );
         mainProcessElectronServer.registerChannel('externalTerminal', externalTerminalChannel);
-
-        // Sandbox Helper
-        const sandboxHelperChannel = ProxyChannel.fromService(accessor.get(ISandboxHelperMainService), disposables);
-        mainProcessElectronServer.registerChannel('sandboxHelper', sandboxHelperChannel);
 
         // Logger
         const loggerChannel = this._register(new LoggerChannel(accessor.get(ILoggerMainService)));

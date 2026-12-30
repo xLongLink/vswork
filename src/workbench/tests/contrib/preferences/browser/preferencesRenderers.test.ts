@@ -45,7 +45,7 @@ suite('Settings JSON policy descriptions', () => {
                             : undefined,
                         policy: {
                             name: 'TestPolicyDescription',
-                            category: PolicyCategory.InteractiveSession,
+                            category: PolicyCategory.Extensions,
                             minimumVersion: '1.0',
                             localization: {
                                 description: { key: 'test.policyDescription', value: 'Test policy description' }
