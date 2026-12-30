@@ -5,103 +5,18 @@
 
 import assert from 'assert';
 
-import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
 import { Action, IAction, Separator } from '@vswork/core/common/actions.js';
 import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
-import { Emitter } from '@vswork/core/common/event.js';
 import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-import { AccountsActivityActionViewItem, GlobalCompositeBar } from '../../../src/browser/parts/globalCompositeBar.js';
-import {
-    ACCOUNTS_ACTIVITY_ID,
-    ACCOUNTS_SHARED_SIGN_IN_GROUP,
-    GLOBAL_ACTIVITY_ID
-} from '../../../src/common/activity.js';
+import { AccountsActivityActionViewItem } from '../../../src/browser/parts/globalCompositeBar.js';
+import { ACCOUNTS_SHARED_SIGN_IN_GROUP } from '../../../src/common/activity.js';
 import {
     AuthenticationSession,
     AuthenticationSessionAccount
 } from '../../../src/services/authentication/common/authentication.js';
-
-interface IGlobalCompositeBarTestHarness {
-    globalActivityActionBar: ActionBar;
-    accountAction: Action;
-    accountsVisibilityPreference: boolean;
-    _onDidChange: Emitter<void>;
-    getHeight: typeof GlobalCompositeBar.prototype.getHeight;
-    toggleAccountsActivity(): void;
-}
-
-const toggleAccountsActivity = Reflect.get(GlobalCompositeBar.prototype, 'toggleAccountsActivity') as (
-    this: IGlobalCompositeBarTestHarness
-) => void;
-
-suite('GlobalCompositeBar', () => {
-    const store = ensureNoDisposablesAreLeakedInTestSuite();
-
-    function createGlobalBar(accountsVisible: boolean): IGlobalCompositeBarTestHarness {
-        const globalActivityActionBar = store.add(new ActionBar(document.createElement('div')));
-        const accountAction = store.add(new Action(ACCOUNTS_ACTIVITY_ID));
-        if (accountsVisible) {
-            globalActivityActionBar.push(accountAction);
-        }
-        globalActivityActionBar.push(store.add(new Action(GLOBAL_ACTIVITY_ID)));
-        return {
-            globalActivityActionBar,
-            accountAction,
-            accountsVisibilityPreference: accountsVisible,
-            _onDidChange: store.add(new Emitter<void>()),
-            getHeight(height: number, gap: number) {
-                return GlobalCompositeBar.prototype.getHeight.call(this, height, gap);
-            },
-            toggleAccountsActivity
-        };
-    }
-
-    test('counts only gaps between rendered actions', () => {
-        const bar = createGlobalBar(true);
-        const twoActions = bar.getHeight(36, 8);
-        bar.globalActivityActionBar.pull(0);
-        const oneAction = bar.getHeight(36, 8);
-        bar.globalActivityActionBar.clear();
-        const empty = bar.getHeight(36, 8);
-
-        assert.deepStrictEqual({ twoActions, oneAction, empty }, { twoActions: 80, oneAction: 36, empty: 0 });
-    });
-
-    test('reports size changes when Accounts is toggled, without duplicating actions', () => {
-        const bar = createGlobalBar(true);
-        const heights = [bar.getHeight(36, 8)];
-        store.add(bar._onDidChange.event(() => heights.push(bar.getHeight(36, 8))));
-
-        bar.toggleAccountsActivity();
-        bar.accountsVisibilityPreference = false;
-        bar.toggleAccountsActivity();
-        bar.toggleAccountsActivity();
-        bar.accountsVisibilityPreference = true;
-        bar.toggleAccountsActivity();
-        bar.toggleAccountsActivity();
-
-        assert.deepStrictEqual(
-            { heights, actions: bar.globalActivityActionBar.length() },
-            { heights: [80, 36, 80], actions: 2 }
-        );
-    });
-
-    test('keeps a hidden Accounts action hidden when its preference is unchanged', () => {
-        const bar = createGlobalBar(false);
-        const heights: number[] = [];
-        store.add(bar._onDidChange.event(() => heights.push(bar.getHeight(28, 0))));
-
-        bar.toggleAccountsActivity();
-
-        assert.deepStrictEqual(
-            { heights, height: bar.getHeight(28, 0), actions: bar.globalActivityActionBar.length() },
-            { heights: [], height: 28, actions: 1 }
-        );
-    });
-});
 
 interface IUpdateAvatarTestHarness {
     avatarImg: HTMLImageElement;
@@ -133,6 +48,7 @@ const addOrUpdateAccount = Reflect.get(AccountsActivityActionViewItem.prototype,
 const resolveMainMenuActions = Reflect.get(AccountsActivityActionViewItem.prototype, 'resolveMainMenuActions') as (
     this: object,
     menu: object,
+    settings: object,
     disposables: DisposableStore
 ) => Promise<IAction[]>;
 
@@ -258,7 +174,7 @@ suite('AccountsActivityActionViewItem - account tiers', () => {
         };
     }
 
-    test('keeps account commands available while shared accounts resolve', async () => {
+    test('keeps settings available below account commands while shared accounts resolve', async () => {
         const actionDisposables = disposables.add(new DisposableStore());
         const github = disposables.add(new Action('github', 'Sign in with GitHub'));
         const manage = disposables.add(new Action('manage', 'Manage Language Model Access'));
@@ -268,11 +184,25 @@ suite('AccountsActivityActionViewItem - account tiers', () => {
                 ['z_manage', [manage]]
             ]
         };
-        const actions = await resolveMainMenuActions.call(createHarness(false), menu, actionDisposables);
+        const settings = disposables.add(new Action('settings', 'Settings'));
+        const actions = await resolveMainMenuActions.call(
+            createHarness(false),
+            menu,
+            { getActions: () => [['configuration', [settings]]] },
+            actionDisposables
+        );
 
         assert.deepStrictEqual(
             actions.map((action) => (action instanceof Separator ? 'separator' : action.label)),
-            ['Loading...', 'separator', 'Sign in with GitHub', 'separator', 'Manage Language Model Access']
+            [
+                'Loading...',
+                'separator',
+                'Sign in with GitHub',
+                'separator',
+                'Manage Language Model Access',
+                'separator',
+                'Settings'
+            ]
         );
     });
 
@@ -286,7 +216,12 @@ suite('AccountsActivityActionViewItem - account tiers', () => {
                 ['z_manage', [manage]]
             ]
         };
-        const actions = await resolveMainMenuActions.call(createHarness(true), menu, actionDisposables);
+        const actions = await resolveMainMenuActions.call(
+            createHarness(true),
+            menu,
+            { getActions: () => [] },
+            actionDisposables
+        );
 
         assert.deepStrictEqual(
             actions.map((action) => (action instanceof Separator ? 'separator' : action.label)),

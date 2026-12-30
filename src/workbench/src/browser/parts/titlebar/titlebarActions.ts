@@ -17,7 +17,7 @@ import { ServicesAccessor } from '@vswork/platform/instantiation/common/instanti
 import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { CustomTitleBarVisibility, TitleBarSetting, TitlebarStyle } from '@vswork/platform/window/common/window.js';
 
-import { ACCOUNTS_ACTIVITY_ID, GLOBAL_ACTIVITY_ID } from '../../../common/activity.js';
+import { ACCOUNTS_ACTIVITY_ID } from '../../../common/activity.js';
 import {
     IsCompactTitleBarContext,
     IsMainWindowFullscreenContext,
@@ -380,17 +380,8 @@ registerAction2(
 
 export const ACCOUNTS_ACTIVITY_TILE_ACTION: IAction = {
     id: ACCOUNTS_ACTIVITY_ID,
-    label: localize('accounts', 'Accounts'),
-    tooltip: localize('accounts', 'Accounts'),
-    class: undefined,
-    enabled: true,
-    run: function (): void {}
-};
-
-export const GLOBAL_ACTIVITY_TITLE_ACTION: IAction = {
-    id: GLOBAL_ACTIVITY_ID,
-    label: localize('manage', 'Manage'),
-    tooltip: localize('manage', 'Manage'),
+    label: localize('accountsAndSettings', 'Accounts and Settings'),
+    tooltip: localize('accountsAndSettings', 'Accounts and Settings'),
     class: undefined,
     enabled: true,
     run: function (): void {}

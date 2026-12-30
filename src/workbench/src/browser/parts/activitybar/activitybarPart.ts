@@ -566,13 +566,6 @@ export class ActivityBarCompositeBar extends PaneCompositeBar {
                     this.options.activityHoverOptions
                 )
             );
-            this._register(
-                this.globalCompositeBar.onDidChange(() => {
-                    if (this.lastLayoutDimensions) {
-                        this.layout(this.lastLayoutDimensions.width, this.lastLayoutDimensions.height);
-                    }
-                })
-            );
         }
 
         // Register for configuration changes
@@ -659,11 +652,6 @@ export class ActivityBarCompositeBar extends PaneCompositeBar {
             }
         }
 
-        // Global Composite Bar
-        if (this.globalCompositeBar) {
-            actions.push(new Separator());
-            actions.push(...this.globalCompositeBar.getContextMenuActions());
-        }
         actions.push(new Separator());
         actions.push(...this.getActivityBarContextMenuActions());
     }

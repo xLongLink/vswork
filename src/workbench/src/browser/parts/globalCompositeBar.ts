@@ -26,7 +26,6 @@ import { IBaseActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/ac
 import { AnchorAlignment, AnchorAxisAlignment } from '@vswork/core/browser/ui/contextview/contextview.js';
 import { Action, IAction, Separator, SubmenuAction, toAction } from '@vswork/core/common/actions.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
-import { Emitter } from '@vswork/core/common/event.js';
 import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import { Lazy } from '@vswork/core/common/lazy.js';
 import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
@@ -48,11 +47,10 @@ import { IKeybindingService } from '@vswork/platform/keybinding/common/keybindin
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { ISecretStorageService } from '@vswork/platform/secrets/common/secrets.js';
-import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import { IColorTheme, IThemeService } from '@vswork/platform/theme/common/themeService.js';
 
-import { ACCOUNTS_ACTIVITY_ID, ACCOUNTS_SHARED_SIGN_IN_GROUP, GLOBAL_ACTIVITY_ID } from '../../common/activity.js';
+import { ACCOUNTS_ACTIVITY_ID, ACCOUNTS_SHARED_SIGN_IN_GROUP } from '../../common/activity.js';
 import { ACTIVITY_BAR_BADGE_BACKGROUND, ACTIVITY_BAR_BADGE_FOREGROUND } from '../../common/theme.js';
 import { IActivityService } from '../../services/activity/common/activity.js';
 import {
@@ -65,11 +63,8 @@ import {
     IAuthenticationService,
     INTERNAL_AUTH_PROVIDER_PREFIX
 } from '../../services/authentication/common/authentication.js';
-import { IWorkbenchEnvironmentService } from '../../services/environment/common/environmentService.js';
-import { IExtensionService } from '../../services/extensions/common/extensions.js';
 import { ILifecycleService, LifecyclePhase } from '../../services/lifecycle/common/lifecycle.js';
 import { IUserDataProfileService } from '../../services/userDataProfile/common/userDataProfile.js';
-import { DEFAULT_ICON } from '../../services/userDataProfile/common/userDataProfileIcons.js';
 import { WORKBENCH_MENU_MOTION_CLASS, workbenchMenuCloseAnimation } from '../actions/menuMotion.js';
 import {
     CompositeBarAction,
@@ -80,7 +75,6 @@ import {
 } from './compositeBarActions.js';
 
 export class GlobalCompositeBar extends Disposable {
-    private static readonly ACCOUNTS_ACTION_INDEX = 0;
     static readonly ACCOUNTS_ICON = registerIcon(
         'accounts-view-bar-icon',
         Codicon.account,
@@ -89,12 +83,7 @@ export class GlobalCompositeBar extends Disposable {
 
     readonly element: HTMLElement;
 
-    private readonly globalActivityAction = this._register(new Action(GLOBAL_ACTIVITY_ID));
-    private readonly accountAction = this._register(new Action(ACCOUNTS_ACTIVITY_ID));
     private readonly globalActivityActionBar: ActionBar;
-
-    private readonly _onDidChange = this._register(new Emitter<void>());
-    readonly onDidChange = this._onDidChange.event;
 
     constructor(
         private readonly contextMenuActionsProvider: () => IAction[],
@@ -102,9 +91,7 @@ export class GlobalCompositeBar extends Disposable {
         private readonly activityHoverOptions: IActivityHoverOptions,
         @IConfigurationService configurationService: IConfigurationService,
         @IInstantiationService
-        private readonly instantiationService: IInstantiationService,
-        @IStorageService private readonly storageService: IStorageService,
-        @IExtensionService private readonly extensionService: IExtensionService
+        private readonly instantiationService: IInstantiationService
     ) {
         super();
 
@@ -118,69 +105,20 @@ export class GlobalCompositeBar extends Disposable {
         });
         this.globalActivityActionBar = this._register(
             new ActionBar(this.element, {
-                actionViewItemProvider: (action, options) => {
-                    if (action.id === GLOBAL_ACTIVITY_ID) {
-                        return this.instantiationService.createInstance(
-                            GlobalActivityActionViewItem,
-                            this.contextMenuActionsProvider,
-                            { ...options, colors: this.colors, hoverOptions: this.activityHoverOptions },
-                            contextMenuAlignmentOptions
-                        );
-                    }
-
-                    if (action.id === ACCOUNTS_ACTIVITY_ID) {
-                        return this.instantiationService.createInstance(
-                            AccountsActivityActionViewItem,
-                            this.contextMenuActionsProvider,
-                            { ...options, colors: this.colors, hoverOptions: this.activityHoverOptions },
-                            contextMenuAlignmentOptions,
-                            (actions: IAction[]) => {
-                                actions.unshift(
-                                    ...[
-                                        toAction({
-                                            id: 'hideAccounts',
-                                            label: localize('hideAccounts', 'Hide Accounts'),
-                                            run: () => setAccountsActionVisible(storageService, false)
-                                        }),
-                                        new Separator()
-                                    ]
-                                );
-                            }
-                        );
-                    }
-
-                    throw new Error(`No view item for action '${action.id}'`);
-                },
+                actionViewItemProvider: (_, options) =>
+                    this.instantiationService.createInstance(
+                        AccountsActivityActionViewItem,
+                        this.contextMenuActionsProvider,
+                        { ...options, colors: this.colors, hoverOptions: this.activityHoverOptions },
+                        contextMenuAlignmentOptions
+                    ),
                 orientation: ActionsOrientation.VERTICAL,
                 ariaLabel: localize('manage', 'Manage'),
                 preventLoopNavigation: true
             })
         );
 
-        if (this.accountsVisibilityPreference) {
-            this.globalActivityActionBar.push(this.accountAction, { index: GlobalCompositeBar.ACCOUNTS_ACTION_INDEX });
-        }
-
-        this.globalActivityActionBar.push(this.globalActivityAction);
-
-        this.registerListeners();
-    }
-
-    private registerListeners(): void {
-        this.extensionService
-            .whenInstalledExtensionsRegistered()
-            .then(() => {
-                if (!this._store.isDisposed) {
-                    this._register(
-                        this.storageService.onDidChangeValue(
-                            StorageScope.PROFILE,
-                            AccountsActivityActionViewItem.ACCOUNTS_VISIBILITY_PREFERENCE_KEY,
-                            this._store
-                        )(() => this.toggleAccountsActivity())
-                    );
-                }
-            })
-            .catch(onUnexpectedError);
+        this.globalActivityActionBar.push(this._register(new Action(ACCOUNTS_ACTIVITY_ID)));
     }
 
     create(parent: HTMLElement): void {
@@ -195,59 +133,60 @@ export class GlobalCompositeBar extends Disposable {
         const count = this.globalActivityActionBar.length();
         return count * actionHeight + Math.max(0, count - 1) * actionGap;
     }
-
-    getContextMenuActions(): IAction[] {
-        return [
-            toAction({
-                id: 'toggleAccountsVisibility',
-                label: localize('accounts', 'Accounts'),
-                checked: this.accountsVisibilityPreference,
-                run: () => (this.accountsVisibilityPreference = !this.accountsVisibilityPreference)
-            })
-        ];
-    }
-
-    private toggleAccountsActivity() {
-        const accountsVisible = this.globalActivityActionBar.length() === 2;
-        if (accountsVisible === this.accountsVisibilityPreference) {
-            return;
-        }
-        if (accountsVisible) {
-            this.globalActivityActionBar.pull(GlobalCompositeBar.ACCOUNTS_ACTION_INDEX);
-        } else {
-            this.globalActivityActionBar.push(this.accountAction, { index: GlobalCompositeBar.ACCOUNTS_ACTION_INDEX });
-        }
-        this._onDidChange.fire();
-    }
-
-    private get accountsVisibilityPreference(): boolean {
-        return isAccountsActionVisible(this.storageService);
-    }
-
-    private set accountsVisibilityPreference(value: boolean) {
-        setAccountsActionVisible(this.storageService, value);
-    }
 }
 
-abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionViewItem {
+export class AccountsActivityActionViewItem extends CompositeBarActionViewItem {
+    private profileBadge: HTMLElement | undefined;
+    private profileBadgeContent: HTMLElement | undefined;
+    private readonly groupedAccounts: Map<string, (AuthenticationSessionAccount & { canSignOut: boolean })[]> =
+        new Map();
+    private readonly problematicProviders: Set<string> = new Set();
+
+    private initialized = false;
+    private sessionFromEmbedder = new Lazy<Promise<AuthenticationSessionInfo | undefined>>(() =>
+        getCurrentAuthenticationSessionInfo(this.secretStorageService, this.productService)
+    );
+    private avatarImg: HTMLImageElement | undefined;
+
     constructor(
-        private readonly menuId: MenuId,
-        action: CompositeBarAction,
-        options: ICompositeBarActionViewItemOptions,
         private readonly contextMenuActionsProvider: () => IAction[],
+        options: ICompositeBarActionViewItemOptions,
         private readonly contextMenuAlignmentOptions: () =>
             Readonly<{ anchorAlignment: AnchorAlignment; anchorAxisAlignment: AnchorAxisAlignment }> | undefined,
         @IThemeService themeService: IThemeService,
+        @ILifecycleService private readonly lifecycleService: ILifecycleService,
         @IHoverService hoverService: IHoverService,
+        @IContextMenuService private readonly contextMenuService: IContextMenuService,
         @IMenuService private readonly menuService: IMenuService,
-        @IContextMenuService
-        private readonly contextMenuService: IContextMenuService,
         @IContextKeyService private readonly contextKeyService: IContextKeyService,
-        @IConfigurationService
-        protected override readonly configurationService: IConfigurationService,
+        @IAuthenticationService
+        private readonly authenticationService: IAuthenticationService,
+        @IUserDataProfileService private readonly userDataProfileService: IUserDataProfileService,
+        @IProductService private readonly productService: IProductService,
+        @IConfigurationService configurationService: IConfigurationService,
         @IKeybindingService keybindingService: IKeybindingService,
-        @IActivityService private readonly activityService: IActivityService
+        @ISecretStorageService
+        private readonly secretStorageService: ISecretStorageService,
+        @ILogService private readonly logService: ILogService,
+        @IActivityService private readonly activityService: IActivityService,
+        @IInstantiationService instantiationService: IInstantiationService,
+        @ICommandService private readonly commandService: ICommandService,
+        @IDefaultAccountService
+        private readonly defaultAccountService: IDefaultAccountService
     ) {
+        const getName = () =>
+            userDataProfileService.currentProfile.isDefault
+                ? localize('accountsAndSettings', 'Accounts and Settings')
+                : localize(
+                      'accountsAndSettingsProfile',
+                      'Accounts and Settings ({0} Profile)',
+                      userDataProfileService.currentProfile.name
+                  );
+        const action = instantiationService.createInstance(CompositeBarAction, {
+            id: ACCOUNTS_ACTIVITY_ID,
+            name: getName(),
+            classNames: ThemeIcon.asClassNameArray(GlobalCompositeBar.ACCOUNTS_ICON)
+        });
         super(
             action,
             { draggable: false, icon: true, hasPopup: true, ...options },
@@ -258,6 +197,14 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
             keybindingService
         );
 
+        this._register(action);
+
+        this._register(
+            this.userDataProfileService.onDidChangeCurrentProfile(() => {
+                this.updateProfileBadge();
+                action.compositeBarActionItem = { ...action.compositeBarActionItem, name: getName() };
+            })
+        );
         this.updateItemActivity();
         this._register(
             this.activityService.onDidChangeActivity((viewContainerOrAction) => {
@@ -266,6 +213,8 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
                 }
             })
         );
+        this.registerListeners();
+        this.initialize()?.catch(onUnexpectedError);
     }
 
     private updateItemActivity(): void {
@@ -296,27 +245,22 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
 
         // The rest of the activity bar uses context menu event for the context menu, so we match this
         this._register(
-            addDisposableListener(
-                this.container,
-                EventType.CONTEXT_MENU,
-                handleAsync(async (e: MouseEvent) => {
-                    // Let the item decide on the context menu instead of the toolbar
-                    e.stopPropagation();
+            addDisposableListener(this.container, EventType.CONTEXT_MENU, (e: MouseEvent) => {
+                const actions = this.contextMenuActionsProvider();
+                if (!actions.length) {
+                    return;
+                }
+                e.stopPropagation();
 
-                    const disposables = new DisposableStore();
-                    const actions = await this.resolveContextMenuActions(disposables);
+                const event = new StandardMouseEvent(getWindow(this.container), e);
 
-                    const event = new StandardMouseEvent(getWindow(this.container), e);
-
-                    this.contextMenuService.showContextMenu({
-                        getAnchor: () => event,
-                        getActions: () => actions,
-                        getMenuClassName: () => WORKBENCH_MENU_MOTION_CLASS,
-                        onHide: () => disposables.dispose(),
-                        closeAnimation: workbenchMenuCloseAnimation
-                    });
-                })
-            )
+                this.contextMenuService.showContextMenu({
+                    getAnchor: () => event,
+                    getActions: () => actions,
+                    getMenuClassName: () => WORKBENCH_MENU_MOTION_CLASS,
+                    closeAnimation: workbenchMenuCloseAnimation
+                });
+            })
         );
 
         this._register(
@@ -335,18 +279,18 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
                 this.run()?.catch(onUnexpectedError);
             })
         );
-    }
-
-    protected resolveContextMenuActions(_disposables: DisposableStore): Promise<IAction[]> {
-        return asPromise(() => {
-            return this.contextMenuActionsProvider();
-        });
+        this.profileBadge = append(container, $('.profile-badge'));
+        this.profileBadgeContent = append(this.profileBadge, $('.profile-badge-content'));
+        this.updateProfileBadge();
+        this.renderAvatar();
     }
 
     private async run(): Promise<void> {
         const disposables = new DisposableStore();
-        const menu = disposables.add(this.menuService.createMenu(this.menuId, this.contextKeyService));
-        const actions = await this.resolveMainMenuActions(menu, disposables);
+
+        const menu = disposables.add(this.menuService.createMenu(MenuId.AccountsContext, this.contextKeyService));
+        const settings = disposables.add(this.menuService.createMenu(MenuId.GlobalActivity, this.contextKeyService));
+        const actions = await this.resolveMainMenuActions(menu, settings, disposables);
         const { anchorAlignment, anchorAxisAlignment } = this.contextMenuAlignmentOptions() ?? {
             anchorAlignment: undefined,
             anchorAxisAlignment: undefined
@@ -362,79 +306,6 @@ abstract class AbstractGlobalActivityActionViewItem extends CompositeBarActionVi
             menuActionOptions: { renderShortTitle: true },
             closeAnimation: workbenchMenuCloseAnimation
         });
-    }
-
-    protected resolveMainMenuActions(menu: IMenu, _disposable: DisposableStore): Promise<IAction[]> {
-        return asPromise(() => {
-            return getActionBarActions(menu.getActions({ renderShortTitle: true })).secondary;
-        });
-    }
-}
-
-export class AccountsActivityActionViewItem extends AbstractGlobalActivityActionViewItem {
-    static readonly ACCOUNTS_VISIBILITY_PREFERENCE_KEY = 'workbench.activity.showAccounts';
-
-    private readonly groupedAccounts: Map<string, (AuthenticationSessionAccount & { canSignOut: boolean })[]> =
-        new Map();
-    private readonly problematicProviders: Set<string> = new Set();
-
-    private initialized = false;
-    private sessionFromEmbedder = new Lazy<Promise<AuthenticationSessionInfo | undefined>>(() =>
-        getCurrentAuthenticationSessionInfo(this.secretStorageService, this.productService)
-    );
-    private avatarImg: HTMLImageElement | undefined;
-
-    constructor(
-        contextMenuActionsProvider: () => IAction[],
-        options: ICompositeBarActionViewItemOptions,
-        contextMenuAlignmentOptions: () =>
-            Readonly<{ anchorAlignment: AnchorAlignment; anchorAxisAlignment: AnchorAxisAlignment }> | undefined,
-        private readonly fillContextMenuActions: (actions: IAction[]) => void,
-        @IThemeService themeService: IThemeService,
-        @ILifecycleService private readonly lifecycleService: ILifecycleService,
-        @IHoverService hoverService: IHoverService,
-        @IContextMenuService contextMenuService: IContextMenuService,
-        @IMenuService menuService: IMenuService,
-        @IContextKeyService contextKeyService: IContextKeyService,
-        @IAuthenticationService
-        private readonly authenticationService: IAuthenticationService,
-        @IWorkbenchEnvironmentService
-        environmentService: IWorkbenchEnvironmentService,
-        @IProductService private readonly productService: IProductService,
-        @IConfigurationService configurationService: IConfigurationService,
-        @IKeybindingService keybindingService: IKeybindingService,
-        @ISecretStorageService
-        private readonly secretStorageService: ISecretStorageService,
-        @ILogService private readonly logService: ILogService,
-        @IActivityService activityService: IActivityService,
-        @IInstantiationService instantiationService: IInstantiationService,
-        @ICommandService private readonly commandService: ICommandService,
-        @IDefaultAccountService
-        private readonly defaultAccountService: IDefaultAccountService
-    ) {
-        const action = instantiationService.createInstance(CompositeBarAction, {
-            id: ACCOUNTS_ACTIVITY_ID,
-            name: localize('accounts', 'Accounts'),
-            classNames: ThemeIcon.asClassNameArray(GlobalCompositeBar.ACCOUNTS_ICON)
-        });
-        super(
-            MenuId.AccountsContext,
-            action,
-            options,
-            contextMenuActionsProvider,
-            contextMenuAlignmentOptions,
-            themeService,
-            hoverService,
-            menuService,
-            contextMenuService,
-            contextKeyService,
-            configurationService,
-            keybindingService,
-            activityService
-        );
-        this._register(action);
-        this.registerListeners();
-        this.initialize()?.catch(onUnexpectedError);
     }
 
     private registerListeners(): void {
@@ -528,9 +399,7 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
         this.updateAvatar();
     }
 
-    override render(container: HTMLElement): void {
-        super.render(container);
-
+    private renderAvatar(): void {
         this.avatarImg = $<HTMLImageElement>('img.accounts-avatar');
         this.avatarImg.alt = '';
         this.avatarImg.setAttribute('aria-hidden', 'true');
@@ -592,12 +461,11 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
 
     //#region overrides
 
-    protected override async resolveMainMenuActions(
+    private async resolveMainMenuActions(
         accountsMenu: IMenu,
+        settings: IMenu,
         disposables: DisposableStore
     ): Promise<IAction[]> {
-        await super.resolveMainMenuActions(accountsMenu, disposables);
-
         const providers = this.authenticationService
             .getProviderIds()
             .filter((p) => !p.startsWith(INTERNAL_AUTH_PROVIDER_PREFIX));
@@ -791,13 +659,7 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
 
         appendCommandGroups(remainingCommandGroups);
 
-        return menus;
-    }
-
-    protected override async resolveContextMenuActions(disposables: DisposableStore): Promise<IAction[]> {
-        const actions = await super.resolveContextMenuActions(disposables);
-        this.fillContextMenuActions(actions);
-        return actions;
+        return Separator.join(menus, getActionBarActions(settings.getActions({ renderShortTitle: true })).secondary);
     }
 
     //#endregion
@@ -871,77 +733,6 @@ export class AccountsActivityActionViewItem extends AbstractGlobalActivityAction
     }
 
     //#endregion
-}
-
-export class GlobalActivityActionViewItem extends AbstractGlobalActivityActionViewItem {
-    private profileBadge: HTMLElement | undefined;
-    private profileBadgeContent: HTMLElement | undefined;
-
-    constructor(
-        contextMenuActionsProvider: () => IAction[],
-        options: ICompositeBarActionViewItemOptions,
-        contextMenuAlignmentOptions: () =>
-            Readonly<{ anchorAlignment: AnchorAlignment; anchorAxisAlignment: AnchorAxisAlignment }> | undefined,
-        @IUserDataProfileService
-        private readonly userDataProfileService: IUserDataProfileService,
-        @IThemeService themeService: IThemeService,
-        @IHoverService hoverService: IHoverService,
-        @IMenuService menuService: IMenuService,
-        @IContextMenuService contextMenuService: IContextMenuService,
-        @IContextKeyService contextKeyService: IContextKeyService,
-        @IConfigurationService configurationService: IConfigurationService,
-        @IWorkbenchEnvironmentService
-        environmentService: IWorkbenchEnvironmentService,
-        @IKeybindingService keybindingService: IKeybindingService,
-        @IInstantiationService instantiationService: IInstantiationService,
-        @IActivityService activityService: IActivityService
-    ) {
-        const action = instantiationService.createInstance(CompositeBarAction, {
-            id: GLOBAL_ACTIVITY_ID,
-            name: localize('manage', 'Manage'),
-            classNames: ThemeIcon.asClassNameArray(
-                userDataProfileService.currentProfile.icon
-                    ? ThemeIcon.fromId(userDataProfileService.currentProfile.icon)
-                    : DEFAULT_ICON
-            )
-        });
-        super(
-            MenuId.GlobalActivity,
-            action,
-            options,
-            contextMenuActionsProvider,
-            contextMenuAlignmentOptions,
-            themeService,
-            hoverService,
-            menuService,
-            contextMenuService,
-            contextKeyService,
-            configurationService,
-            keybindingService,
-            activityService
-        );
-        this._register(action);
-        this._register(
-            this.userDataProfileService.onDidChangeCurrentProfile((_e) => {
-                action.compositeBarActionItem = {
-                    ...action.compositeBarActionItem,
-                    classNames: ThemeIcon.asClassNameArray(
-                        userDataProfileService.currentProfile.icon
-                            ? ThemeIcon.fromId(userDataProfileService.currentProfile.icon)
-                            : DEFAULT_ICON
-                    )
-                };
-            })
-        );
-    }
-
-    override render(container: HTMLElement): void {
-        super.render(container);
-
-        this.profileBadge = append(container, $('.profile-badge'));
-        this.profileBadgeContent = append(this.profileBadge, $('.profile-badge-content'));
-        this.updateProfileBadge();
-    }
 
     private updateProfileBadge(): void {
         if (!this.profileBadge || !this.profileBadgeContent) {
@@ -952,13 +743,6 @@ export class GlobalActivityActionViewItem extends AbstractGlobalActivityActionVi
         hide(this.profileBadge);
 
         if (this.userDataProfileService.currentProfile.isDefault) {
-            return;
-        }
-
-        if (
-            this.userDataProfileService.currentProfile.icon &&
-            this.userDataProfileService.currentProfile.icon !== DEFAULT_ICON.id
-        ) {
             return;
         }
 
@@ -977,12 +761,6 @@ export class GlobalActivityActionViewItem extends AbstractGlobalActivityActionVi
         super.updateActivity();
         this.updateProfileBadge();
     }
-
-    protected override computeTitle(): string {
-        return this.userDataProfileService.currentProfile.isDefault
-            ? super.computeTitle()
-            : localize('manage profile', 'Manage {0} (Profile)', this.userDataProfileService.currentProfile.name);
-    }
 }
 
 export class SimpleAccountActivityActionViewItem extends AccountsActivityActionViewItem {
@@ -996,13 +774,12 @@ export class SimpleAccountActivityActionViewItem extends AccountsActivityActionV
         @IMenuService menuService: IMenuService,
         @IContextKeyService contextKeyService: IContextKeyService,
         @IAuthenticationService authenticationService: IAuthenticationService,
-        @IWorkbenchEnvironmentService
-        environmentService: IWorkbenchEnvironmentService,
+        @IUserDataProfileService
+        userDataProfileService: IUserDataProfileService,
         @IProductService productService: IProductService,
         @IConfigurationService configurationService: IConfigurationService,
         @IKeybindingService keybindingService: IKeybindingService,
         @ISecretStorageService secretStorageService: ISecretStorageService,
-        @IStorageService storageService: IStorageService,
         @ILogService logService: ILogService,
         @IActivityService activityService: IActivityService,
         @IInstantiationService instantiationService: IInstantiationService,
@@ -1010,7 +787,7 @@ export class SimpleAccountActivityActionViewItem extends AccountsActivityActionV
         @IDefaultAccountService defaultAccountService: IDefaultAccountService
     ) {
         super(
-            () => simpleActivityContextMenuActions(storageService, true),
+            () => [],
             {
                 ...options,
                 colors: (theme) => ({
@@ -1021,7 +798,6 @@ export class SimpleAccountActivityActionViewItem extends AccountsActivityActionV
                 compact: true
             },
             () => undefined,
-            (actions) => actions,
             themeService,
             lifecycleService,
             hoverService,
@@ -1029,7 +805,7 @@ export class SimpleAccountActivityActionViewItem extends AccountsActivityActionV
             menuService,
             contextKeyService,
             authenticationService,
-            environmentService,
+            userDataProfileService,
             productService,
             configurationService,
             keybindingService,
@@ -1041,98 +817,4 @@ export class SimpleAccountActivityActionViewItem extends AccountsActivityActionV
             defaultAccountService
         );
     }
-}
-
-export class SimpleGlobalActivityActionViewItem extends GlobalActivityActionViewItem {
-    constructor(
-        hoverOptions: IActivityHoverOptions,
-        options: IBaseActionViewItemOptions,
-        @IUserDataProfileService userDataProfileService: IUserDataProfileService,
-        @IThemeService themeService: IThemeService,
-        @IHoverService hoverService: IHoverService,
-        @IMenuService menuService: IMenuService,
-        @IContextMenuService contextMenuService: IContextMenuService,
-        @IContextKeyService contextKeyService: IContextKeyService,
-        @IConfigurationService configurationService: IConfigurationService,
-        @IWorkbenchEnvironmentService
-        environmentService: IWorkbenchEnvironmentService,
-        @IKeybindingService keybindingService: IKeybindingService,
-        @IInstantiationService instantiationService: IInstantiationService,
-        @IActivityService activityService: IActivityService,
-        @IStorageService storageService: IStorageService
-    ) {
-        super(
-            () => simpleActivityContextMenuActions(storageService, false),
-            {
-                ...options,
-                colors: (theme) => ({
-                    badgeBackground: theme.getColor(ACTIVITY_BAR_BADGE_BACKGROUND),
-                    badgeForeground: theme.getColor(ACTIVITY_BAR_BADGE_FOREGROUND)
-                }),
-                hoverOptions,
-                compact: true
-            },
-            () => undefined,
-            userDataProfileService,
-            themeService,
-            hoverService,
-            menuService,
-            contextMenuService,
-            contextKeyService,
-            configurationService,
-            environmentService,
-            keybindingService,
-            instantiationService,
-            activityService
-        );
-    }
-}
-
-function simpleActivityContextMenuActions(storageService: IStorageService, isAccount: boolean): IAction[] {
-    const currentElementContextMenuActions: IAction[] = [];
-    if (isAccount) {
-        currentElementContextMenuActions.push(
-            toAction({
-                id: 'hideAccounts',
-                label: localize('hideAccounts', 'Hide Accounts'),
-                run: () => setAccountsActionVisible(storageService, false)
-            }),
-            new Separator()
-        );
-    }
-    return [
-        ...currentElementContextMenuActions,
-        toAction({
-            id: 'toggle.hideAccounts',
-            label: localize('accounts', 'Accounts'),
-            checked: isAccountsActionVisible(storageService),
-            run: () => setAccountsActionVisible(storageService, !isAccountsActionVisible(storageService))
-        }),
-        toAction({
-            id: 'toggle.hideManage',
-            label: localize('manage', 'Manage'),
-            checked: true,
-            enabled: false,
-            run: () => {
-                throw new Error('"Manage" can not be hidden');
-            }
-        })
-    ];
-}
-
-export function isAccountsActionVisible(storageService: IStorageService): boolean {
-    return storageService.getBoolean(
-        AccountsActivityActionViewItem.ACCOUNTS_VISIBILITY_PREFERENCE_KEY,
-        StorageScope.PROFILE,
-        true
-    );
-}
-
-function setAccountsActionVisible(storageService: IStorageService, visible: boolean) {
-    storageService.store(
-        AccountsActivityActionViewItem.ACCOUNTS_VISIBILITY_PREFERENCE_KEY,
-        visible,
-        StorageScope.PROFILE,
-        StorageTarget.USER
-    );
 }

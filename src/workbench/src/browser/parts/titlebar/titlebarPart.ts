@@ -65,7 +65,7 @@ import { IContextMenuService } from '@vswork/platform/contextview/browser/contex
 import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
-import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
+import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { IColorTheme, IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import {
     DEFAULT_CUSTOM_TITLEBAR_HEIGHT,
@@ -82,7 +82,7 @@ import {
     WindowControlsStyle
 } from '@vswork/platform/window/common/window.js';
 
-import { ACCOUNTS_ACTIVITY_ID, GLOBAL_ACTIVITY_ID } from '../../../common/activity.js';
+import { ACCOUNTS_ACTIVITY_ID } from '../../../common/activity.js';
 import { IsCompactTitleBarContext, TitleBarVisibleContext } from '../../../common/contextkeys.js';
 import { IEditorCommandsContext, IEditorPartOptionsChangeEvent, IToolbarActions } from '../../../common/editor.js';
 import {
@@ -113,19 +113,10 @@ import { MultiWindowParts, Part } from '../../part.js';
 import { EDITOR_CORE_NAVIGATION_COMMANDS } from '../editor/editorCommands.js';
 import { EditorPane } from '../editor/editorPane.js';
 import { EditorCommandsContextActionRunner } from '../editor/editorTabsControl.js';
-import {
-    AccountsActivityActionViewItem,
-    isAccountsActionVisible,
-    SimpleAccountActivityActionViewItem,
-    SimpleGlobalActivityActionViewItem
-} from '../globalCompositeBar.js';
+import { SimpleAccountActivityActionViewItem } from '../globalCompositeBar.js';
 import { CommandCenterControl } from './commandCenterControl.js';
 import { CustomMenubarControl } from './menubarControl.js';
-import {
-    ACCOUNTS_ACTIVITY_TILE_ACTION,
-    GLOBAL_ACTIVITY_TITLE_ACTION,
-    TitleBarLeadingActionsGroup
-} from './titlebarActions.js';
+import { ACCOUNTS_ACTIVITY_TILE_ACTION, TitleBarLeadingActionsGroup } from './titlebarActions.js';
 import { WindowTitle } from './windowTitle.js';
 
 export interface ITitleVariable {
@@ -391,7 +382,6 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
     private readonly globalToolbarMenuDisposables = this._register(new DisposableStore());
     private readonly editorToolbarMenuDisposables = this._register(new DisposableStore());
     private readonly layoutToolbarMenuDisposables = this._register(new DisposableStore());
-    private readonly activityToolbarDisposables = this._register(new DisposableStore());
 
     private readonly hoverDelegate: IHoverDelegate;
 
@@ -420,7 +410,7 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
         protected readonly environmentService: IBrowserWorkbenchEnvironmentService,
         @IInstantiationService instantiationService: IInstantiationService,
         @IThemeService themeService: IThemeService,
-        @IStorageService private readonly storageService: IStorageService,
+        @IStorageService storageService: IStorageService,
         @IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
         @IContextKeyService
         protected readonly contextKeyService: IContextKeyService,
@@ -506,10 +496,7 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
             const affectsActivityControl = event.affectsConfiguration(LayoutSettings.ACTIVITY_BAR_LOCATION);
 
             if (affectsLayoutControl || affectsActivityControl) {
-                this.createActionToolBarMenus({
-                    layoutActions: affectsLayoutControl,
-                    activityActions: affectsActivityControl
-                });
+                this.createActionToolBarMenus({ layoutActions: affectsLayoutControl });
 
                 this._onDidChange.fire(undefined);
             }
@@ -858,13 +845,6 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 
         // --- Activity Actions
         if (!this.isAuxiliary) {
-            if (action.id === GLOBAL_ACTIVITY_ID) {
-                return this.instantiationService.createInstance(
-                    SimpleGlobalActivityActionViewItem,
-                    { position: () => HoverPosition.BELOW },
-                    options
-                );
-            }
             if (action.id === ACCOUNTS_ACTIVITY_ID) {
                 return this.instantiationService.createInstance(
                     SimpleAccountActivityActionViewItem,
@@ -909,7 +889,7 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
                 getKeyBinding: (action) => this.getKeybinding(action),
                 overflowBehavior: {
                     maxItems: 12,
-                    exempted: [ACCOUNTS_ACTIVITY_ID, GLOBAL_ACTIVITY_ID, ...EDITOR_CORE_NAVIGATION_COMMANDS]
+                    exempted: [ACCOUNTS_ACTIVITY_ID, ...EDITOR_CORE_NAVIGATION_COMMANDS]
                 },
                 anchorAlignmentProvider: () => AnchorAlignment.RIGHT,
                 dropdownMenuClassName: WORKBENCH_MENU_MOTION_CLASS,
@@ -931,17 +911,10 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
     }
 
     private createActionToolBarMenus(
-        update:
-            | true
-            | {
-                  editorActions?: boolean;
-                  layoutActions?: boolean;
-                  globalActions?: boolean;
-                  activityActions?: boolean;
-              } = true
+        update: true | { editorActions?: boolean; layoutActions?: boolean; globalActions?: boolean } = true
     ): void {
         if (update === true) {
-            update = { editorActions: true, layoutActions: true, globalActions: true, activityActions: true };
+            update = { editorActions: true, layoutActions: true, globalActions: true };
         }
 
         const updateToolBarActions = () => {
@@ -996,11 +969,7 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 
             // --- Activity Actions (always at the end)
             if (this.activityActionsEnabled) {
-                if (isAccountsActionVisible(this.storageService)) {
-                    actions.primary.push(ACCOUNTS_ACTIVITY_TILE_ACTION);
-                }
-
-                actions.primary.push(GLOBAL_ACTIVITY_TITLE_ACTION);
+                actions.primary.push(ACCOUNTS_ACTIVITY_TILE_ACTION);
             }
 
             this.actionToolBar.setActions(prepareActions(actions.primary), prepareActions(actions.secondary));
@@ -1052,19 +1021,6 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
                 this.globalToolbarMenuDisposables.add(this.globalToolbarMenu.onDidChange(() => updateToolBarActions()));
             } else {
                 this.globalToolbarMenu = undefined;
-            }
-        }
-
-        if (update.activityActions) {
-            this.activityToolbarDisposables.clear();
-            if (this.activityActionsEnabled) {
-                this.activityToolbarDisposables.add(
-                    this.storageService.onDidChangeValue(
-                        StorageScope.PROFILE,
-                        AccountsActivityActionViewItem.ACCOUNTS_VISIBILITY_PREFERENCE_KEY,
-                        this._store
-                    )(() => updateToolBarActions())
-                );
             }
         }
 
