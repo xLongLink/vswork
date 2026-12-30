@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-.PHONY: web api install install-web install-api check test build clean
+.PHONY: web api install install-web install-api contract check test build clean
 
 export WORKSPACE ?= $(CURDIR)
 
@@ -17,6 +17,10 @@ install-web:
 
 install-api:
 	bun install --cwd api --frozen-lockfile
+
+contract: install-api
+	bun run --cwd api contract
+	cp api/src/protocol.d.ts web/src/protocol.d.ts
 
 check: install
 	bun run --cwd api check

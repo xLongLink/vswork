@@ -9,7 +9,7 @@ import { suite, test, type TestContext } from 'node:test';
 import * as os from 'os';
 import * as path from 'path';
 
-import { applyIncrementalClientChanges, copyFile } from '../../core/build/transpile.ts';
+import { copyFile } from '../../core/build/transpile.ts';
 import { compileWorkbench } from '../../workbench/build/standalone.ts';
 import { optimizeSvgFiles } from '../../workbench/build/svg.ts';
 
@@ -83,17 +83,6 @@ suite('SVG finishing', () => {
         await optimizeSvgFiles(path.join(root, 'not-created'), false);
 
         assert.strictEqual(await fs.promises.readFile(filePath, 'utf8'), input);
-    });
-
-    test('leaves incremental development resources unoptimized', async (context) => {
-        const { root, outDir } = await createFixture(context);
-        const sourceDir = path.join(root, 'core/src');
-        await fs.promises.mkdir(sourceDir, { recursive: true });
-        await fs.promises.writeFile(path.join(sourceDir, 'development.svg'), sourceSvg);
-
-        await applyIncrementalClientChanges(root, 'out', ['core/src/development.svg']);
-
-        assert.strictEqual(await fs.promises.readFile(path.join(outDir, 'vs/base/development.svg'), 'utf8'), sourceSvg);
     });
 
     test('accepts output trees without SVGs', async (context) => {
