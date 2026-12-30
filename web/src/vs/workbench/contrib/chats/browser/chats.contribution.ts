@@ -78,6 +78,11 @@ class ChatsView extends ViewPane {
         };
         refresh();
         this._register(chats.onDidChange(refresh));
+        void chats.ready.then(() => {
+            if (this._store.isDisposed) return;
+            refresh();
+            if (chats.loadError) void dialogs.error(chats.loadError);
+        });
         this._register(editors.onDidActiveEditorChange(select));
         this._register(list.onDidOpen(({ element }) => {
             if (element) void this.instantiationService.invokeFunction(openChat, element);
@@ -91,7 +96,10 @@ class ChatsView extends ViewPane {
                         id: 'vswork.renameChat', label: localize('rename', 'Rename Chat'),
                         run: async () => {
                             const value = await quickInput.input({ prompt: localize('title', 'Chat title'), value: title(chat) });
-                            if (value?.trim()) chats.rename(chat, value);
+                            if (value?.trim()) {
+                                await chats.rename(chat, value);
+                                if (chat.error) await dialogs.error(chat.error);
+                            }
                         }
                     }),
                     toAction({
@@ -101,7 +109,10 @@ class ChatsView extends ViewPane {
                                 message: localize('confirm', 'Delete “{0}” and its messages?', title(chat)),
                                 primaryButton: localize('deleteButton', 'Delete')
                             });
-                            if (result.confirmed) chats.remove(chat);
+                            if (result.confirmed) {
+                                await chats.remove(chat);
+                                if (chat.error) await dialogs.error(chat.error);
+                            }
                         }
                     })
                 ]

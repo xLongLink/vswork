@@ -21,6 +21,10 @@ For an API workspace, choose **Connect to Server**, enter the API origin and ses
 
 Open a file and use **Save** or Ctrl/Cmd+S. If the connection drops, keep the page open and choose **Reconnect** when the API returns. The current draft stays in memory. If the server restarts with a different token, copy any edits before signing in again.
 
+In **Chats**, press Enter to save a message. New server chats are shared with everyone who has workspace access. Drafts, older local chats and browser-folder chats stay in this browser. On an [OpenCode-enabled server](../api/README.md#workspace-chats-and-opencode), choose **Ask OpenCode** to submit the current draft to the agent. The editor shows the Git branch used for that conversation.
+
+Use **Go to Symbol in Workspace** (`Ctrl+T`) for server-side declaration search in JavaScript, TypeScript, Python and Rust files. This matches common declaration patterns in saved files and returns up to 500 matches. Simple extension filters such as `**/*.ts` run on the server before search limits apply.
+
 The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and **VSWork: Connect in New Window**. Use **Switch Project** in the title bar or command palette to open another workspace or return to a running one. Each open project keeps a workbench in memory, including unsaved changes and live terminals. Save edits before disconnecting or reloading. Projects remembers server origins in local storage; tokens stay in memory. On a server with terminal access enabled:
 
 - Use **Terminal: Create New Terminal** for an interactive shell.

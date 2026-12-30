@@ -66,7 +66,8 @@ export function workspaceFiles(
     engine: Pick<Engine, 'files' | 'Emitter' | 'Event'>,
     root: Resource,
     session: () => Transport,
-    compactReads = false
+    compactReads = false,
+    searchFilters = false
 ) {
     const { files } = engine;
     const changes = new engine.Emitter<Change[]>();
@@ -113,13 +114,18 @@ export function workspaceFiles(
         uri: Resource,
         content: { pattern: string; isRegExp?: boolean; isWordMatch?: boolean; isCaseSensitive?: boolean } | undefined,
         ignore: boolean,
-        filePattern?: string
+        filePattern?: string,
+        includes?: string[]
     ) {
         const fuzzy = compactReads && filePattern && filePattern.length < 8192 ? filePattern : undefined;
+        const extensions = searchFilters && includes?.length && includes.length <= 32 &&
+            includes.every(pattern => /^\*\*\/\*\.[A-Za-z0-9_-]{1,32}$/.test(pattern))
+            ? includes.map(pattern => pattern.slice(5)) : undefined;
         const reply = await request({
             op: 'search',
             path: relative(uri),
             fuzzy,
+            extensions,
             pattern: content?.pattern,
             regex: content?.isRegExp,
             sensitive: content?.isCaseSensitive,

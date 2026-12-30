@@ -31,7 +31,12 @@ import {
 } from '../../../common/views.js';
 import { VIEW_ID, VIEWLET_ID, ViewMode } from '../../../services/search/common/search.js';
 import * as Constants from '../common/constants.js';
-import { getWorkspaceSymbols, IWorkspaceSymbol, searchConfigurationNode } from '../common/search.js';
+import { getWorkspaceSymbols, IWorkspaceSymbol, searchConfigurationNode, WorkspaceSymbolProviderRegistry } from '../common/search.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Range } from '@vswork/editor/common/core/range.js';
+import { SymbolKind } from '@vswork/editor/common/languages.js';
+import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
 import { searchViewIcon } from './searchIcons.js';
 import { SearchViewModelWorkbenchService } from './searchTreeModel/searchModel.js';
 import { ISearchViewModelWorkbenchService } from './searchTreeModel/searchViewModelWorkbenchService.js';
@@ -53,6 +58,26 @@ import { TEXT_SEARCH_QUICK_ACCESS_PREFIX, TextSearchQuickAccess } from './quickT
 import { SearchAccessibilityHelp } from './searchAccessibilityHelp.js';
 
 registerSingleton(ISearchViewModelWorkbenchService, SearchViewModelWorkbenchService, InstantiationType.Delayed);
+
+class WorkspaceSymbols extends Disposable {
+    constructor(@IBrowserWorkbenchEnvironmentService environment: IBrowserWorkbenchEnvironmentService) {
+        super();
+        const search = environment.options?.workspaceSymbols;
+        if (!search) return;
+        this._register(WorkspaceSymbolProviderRegistry.register({
+            async provideWorkspaceSymbols(query, token) {
+                if (token.isCancellationRequested) return [];
+                const hits = await search(query);
+                return token.isCancellationRequested ? [] : hits.map(({ name, uri, line, start, end }) => ({
+                    name, kind: SymbolKind.Object,
+                    location: { uri, range: new Range(line + 1, start + 1, line + 1, end + 1) }
+                }));
+            }
+        }));
+    }
+}
+
+registerWorkbenchContribution2('vswork.symbols', WorkspaceSymbols, WorkbenchPhase.AfterRestored);
 
 searchWidgetContributions();
 

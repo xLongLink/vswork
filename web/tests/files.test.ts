@@ -8,7 +8,7 @@ function uri(path: string): Resource {
     return { authority: 'server', path, with: (change) => uri(change.path) };
 }
 
-function setup(send: (request: Operation) => Promise<Reply>, compactReads = false) {
+function setup(send: (request: Operation) => Promise<Reply>, compactReads = false, searchFilters = false) {
     const events: unknown[] = [];
     const socket = { send };
     const engine = {
@@ -22,8 +22,24 @@ function setup(send: (request: Operation) => Promise<Reply>, compactReads = fals
             errors: {}, createError: (message: string) => new Error(message)
         }
     };
-    return { ...workspaceFiles(engine, uri('/root'), () => socket, compactReads), events, socket };
+    return { ...workspaceFiles(engine, uri('/root'), () => socket, compactReads, searchFilters), events, socket };
 }
+
+test('search pushes simple extension sets to capable servers and preserves mixed glob searches', async () => {
+    const filters: (string[] | undefined)[] = [];
+    async function search(request: Operation) {
+        if (request.op !== 'search') throw new Error('Expected search');
+        filters.push(request.extensions);
+        return { hits: [], limited: false };
+    }
+    const current = setup(search, true, true);
+    const legacy = setup(search);
+    const includes = ['**/*.js', '**/*.ts'];
+    await current.find(uri('/root'), undefined, true, undefined, includes);
+    await current.find(uri('/root'), undefined, true, undefined, [...includes, 'src/**']);
+    await legacy.find(uri('/root'), undefined, true, undefined, includes);
+    expect(filters).toEqual([['js', 'ts'], undefined, undefined]);
+});
 
 test('reconnect batches listings, reports missed changes and falls back for older servers', async () => {
     const requests: Operation[] = [];

@@ -30,6 +30,11 @@ export type Operation =
   | {
       op: "search";
       path: string;
+      symbols?: string;
+      /**
+       * @maxItems 32
+       */
+      extensions?: string[];
       fuzzy?: string;
       pattern?: string;
       regex?: boolean;
@@ -105,12 +110,32 @@ export type Reply =
  * GET /v1/workspace returns the single Workspace. The credentials must match its name. Open /v1/workspace, send credentials first, then one request per reply.
  */
 export interface WorkspaceProtocol {
+  chatRequest?: ChatRequest;
+  chat?: WorkspaceChat;
   change: FileChange;
   terminal: TerminalInput;
   workspace: Workspace;
   credentials: Credentials;
   request: Operation;
   reply: Reply;
+}
+export interface ChatRequest {
+  id: string;
+  revision: number;
+  action: "send" | "agent" | "rename" | "delete";
+  text: string;
+}
+export interface WorkspaceChat {
+  id: string;
+  revision: number;
+  title: string;
+  branch?: string;
+  messages: (
+    | string
+    | {
+        answer: string;
+      }
+  )[];
 }
 export interface FileChange {
   changed: string;
@@ -122,6 +147,8 @@ export interface Workspace {
   sessions?: boolean;
   compactReads?: boolean;
   branchChoices?: boolean;
+  chats?: "storage" | "opencode";
+  searchFilters?: boolean;
   gridcraft?: boolean;
   status: "running" | "idle";
 }

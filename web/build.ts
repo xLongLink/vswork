@@ -17,7 +17,7 @@ export async function build() {
         copyRuntime('dist'),
         copyFile('LICENSE', 'dist/LICENSE'),
         $`bash artcraft/build/install.sh dist`,
-        Bun.build({ entrypoints: ['src/index.html'], outdir: 'dist', target: 'browser', define: { VSWORK_DEV: 'false' } })
+        Bun.build({ entrypoints: ['src/index.html'], outdir: 'dist', target: 'browser', minify: true, splitting: true, define: { VSWORK_DEV: 'false' } })
     ]);
 }
 
