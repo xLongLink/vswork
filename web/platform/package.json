@@ -16,13 +16,10 @@
   "dependencies": {
     "@vscode/iconv-lite-umd": "0.7.1",
     "@vswork/core": "workspace:*",
-    "@xterm/addon-serialize": "^0.15.0-beta.331",
-    "@xterm/addon-unicode11": "^0.10.0-beta.331",
     "@xterm/headless": "^6.1.0-beta.335",
     "@xterm/xterm": "^6.1.0-beta.337",
     "minimist": "^1.2.8",
-    "socket.io-client": "^4.8.4",
-    "vscode-regexpp": "^3.1.0"
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
     "events": "^3.3.0",

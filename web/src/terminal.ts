@@ -1,4 +1,5 @@
 import type { Connection } from './connection';
+import { openSocket } from './connection';
 import type { Engine } from './files';
 import type { Credentials, ProcessRequest, TerminalInput, WorkspaceProcess } from './protocol';
 
@@ -67,13 +68,16 @@ export function workspaceTerminals(
             if (persistent && !unloading) remember(id, false);
             close.fire(code);
         }
-        function connect(resume: boolean, command?: string[]) {
-            const ws = new WebSocket(origin.replace(/^http/, 'ws') + '/v1/terminal');
+        function connect(resume: boolean, command?: Credentials['command']) {
+            const ws = openSocket(origin, 'terminal', {
+                ...credentials,
+                command,
+                ...(persistent && { session: id, resume })
+            });
             const decoder = new TextDecoder();
             socket = ws;
             ws.binaryType = 'arraybuffer';
             ws.onopen = () => {
-                ws.send(JSON.stringify({ ...credentials, command, ...(persistent && { session: id, resume }) }));
                 send(dimensions);
                 if (persistent) remember(id, true);
                 if (resume) write.fire('\x1bc');
@@ -96,7 +100,7 @@ export function workspaceTerminals(
             onDidClose: close.event,
             async open() {
                 const args = typeof config.args === 'string' ? [config.args] : (config.args ?? []);
-                const command = config.executable ? [config.executable, ...args] : undefined;
+                const command: Credentials['command'] = config.executable ? [config.executable, ...args] : undefined;
                 if (
                     command &&
                     !(await engine.window.showInformationMessage(

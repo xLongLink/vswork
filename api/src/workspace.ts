@@ -23,6 +23,7 @@ import { search } from './search';
 
 const binaryLimit = 16 * 1024 * 1024;
 const textLimit = 1024 * 1024;
+const refreshLimit = 32;
 export function createWorkspace(root: string, notify: (change: FileChange) => void) {
     const watchers = new Map<string, FSWatcher>();
 
@@ -86,7 +87,33 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
         return { revision: Bun.SHA256.hash(bytes, 'hex') };
     }
 
+    function list(path: string, target: string) {
+        const entries = readdirSync(target, { withFileTypes: true })
+            .filter((item) => item.isFile() || item.isDirectory());
+        observe(target, path);
+        return entries;
+    }
+
     function execute(request: Operation): Reply | Promise<Reply> {
+        if (request.op === 'refresh') {
+            if (!request.paths.length || request.paths.length > refreshLimit) return { error: 'Invalid refresh size.' };
+            const listings: (string[] | null)[] = [];
+            let size = 0;
+            for (const path of request.paths) {
+                try {
+                    const names = list(path, resolvePath(path)).map((item) => item.name);
+                    size += Buffer.byteLength(JSON.stringify(names));
+                    if (size > binaryLimit) return { error: 'Directory listings too large.', code: 'EFBIG' };
+                    listings.push(names);
+                } catch (error) {
+                    if (!(error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR'))) {
+                        throw error;
+                    }
+                    listings.push(null);
+                }
+            }
+            return { listings };
+        }
         const { path, op } = request;
         const target = resolvePath(path);
         if (op === 'git' || op === 'status' || op === 'stage' || op === 'unstage') {
@@ -99,12 +126,10 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
             return { error: 'Cannot modify the workspace root.' };
         }
         if (op === 'list') {
-            const entries = readdirSync(target, { withFileTypes: true })
-                .filter((item) => item.isFile() || item.isDirectory())
+            const entries = list(path, target)
                 .map((item) => ({ name: item.name, directory: item.isDirectory() }))
                 .sort((a, b) => Number(b.directory) - Number(a.directory) || a.name.localeCompare(b.name));
-            observe(target, path);
-            return { entries };
+            return path ? { entries } : { entries, refreshLimit };
         }
         if (op === 'mkdir') {
             mkdirSync(target);

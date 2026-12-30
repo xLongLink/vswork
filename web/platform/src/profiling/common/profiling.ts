@@ -3,10 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { basename, isAbsolute, join } from '@vswork/core/common/path.js';
-
-import { createDecorator } from '../../instantiation/common/instantiation.js';
-
 export interface IV8Profile {
     nodes: IV8ProfileNode[];
     samples?: number[];
@@ -30,31 +26,4 @@ export interface IV8CallFrame {
     functionName: string;
     lineNumber: number;
     columnNumber: number;
-}
-
-export const IV8InspectProfilingService = createDecorator<IV8InspectProfilingService>('IV8InspectProfilingService');
-
-export interface IV8InspectProfilingService {
-    _serviceBrand: undefined;
-
-    startProfiling(options: { host: string; port: number }): Promise<string>;
-
-    stopProfiling(sessionId: string): Promise<IV8Profile>;
-}
-
-export const Utils = { isValidProfile, rewriteAbsolutePaths };
-
-function isValidProfile(profile: IV8Profile): profile is Required<IV8Profile> {
-    return Boolean(profile.samples && profile.timeDeltas);
-}
-
-function rewriteAbsolutePaths(profile: IV8Profile, replace: string = 'noAbsolutePaths') {
-    for (const node of profile.nodes) {
-        if (node.callFrame && node.callFrame.url) {
-            if (isAbsolute(node.callFrame.url) || /^\w[\w\d+.-]*:\/\/\/?/.test(node.callFrame.url)) {
-                node.callFrame.url = join(replace, basename(node.callFrame.url));
-            }
-        }
-    }
-    return profile;
 }

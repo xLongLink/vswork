@@ -9,7 +9,6 @@ import { IIdentityProvider, IListVirtualDelegate } from '@vswork/core/browser/ui
 import { ICompressedTreeElement, ICompressedTreeNode } from '@vswork/core/browser/ui/tree/compressedObjectTreeModel.js';
 import { ICompressibleTreeRenderer } from '@vswork/core/browser/ui/tree/objectTree.js';
 import { ITreeNode, ITreeSorter } from '@vswork/core/browser/ui/tree/tree.js';
-import { findLast } from '@vswork/core/common/arraysFind.js';
 import { assertNever } from '@vswork/core/common/assert.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { memoize } from '@vswork/core/common/decorators.js';
@@ -446,7 +445,7 @@ class TestCoverageTree extends Disposable {
 
         this.inputDisposables.add(
             onObservableChange(coverage.didAddCoverage, (nodes) => {
-                const toRender = findLast(nodes, (n) => this.tree.hasElement(n));
+                const toRender = nodes.findLast((n) => this.tree.hasElement(n));
                 if (toRender) {
                     this.tree.setChildren(toRender, Iterable.map(toRender.children?.values() || [], toChild), {
                         diffIdentityProvider: { getId: (el) => (el as TestCoverageFileNode).value!.id }

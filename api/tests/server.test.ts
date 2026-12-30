@@ -64,7 +64,7 @@ function send(ws: WebSocket, data: object) {
 
 async function open() {
     const ws = await connect();
-    expect(await send(ws, { token, workspace: 'project' })).toEqual({
+    expect(await send(ws, { token, workspace: 'project' })).toMatchObject({
         entries: [{ name: 'note.txt', directory: false }]
     });
     return ws;
@@ -75,6 +75,27 @@ async function state() {
     const result: unknown = await response.json();
     return result;
 }
+
+test('refresh restores nested watches and distinguishes missing from empty directories', async () => {
+    await start();
+    const ws = await open();
+    const root = join(dir, 'project');
+    mkdirSync(join(root, 'nested/empty'), { recursive: true });
+    expect(await send(ws, { op: 'refresh', paths: ['nested', 'missing', 'nested/empty', 'note.txt'] }))
+        .toEqual({ listings: [['empty'], null, [], null] });
+    expect(await send(ws, { op: 'refresh', paths: ['../'] })).toHaveProperty('error');
+    expect(await send(ws, { op: 'refresh', paths: Array(33).fill('nested') })).toHaveProperty('error');
+    const changed = new Promise<unknown>((resolve) => {
+        ws.onmessage = (event) => {
+            const notice: unknown = JSON.parse(String(event.data));
+            if (notice && typeof notice === 'object' && 'changed' in notice && notice.changed === 'nested/empty/new.txt') {
+                resolve(notice);
+            }
+        };
+    });
+    writeFileSync(join(root, 'nested/empty/new.txt'), 'new');
+    expect(await changed).toMatchObject({ deleted: false });
+});
 
 test('a renamed tree keeps reporting changes under its new path', async () => {
     await start();

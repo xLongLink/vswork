@@ -1,6 +1,5 @@
 import { addDisposableListener, getWindow, h } from '@vswork/core/browser/dom.js';
 import { IBoundarySashes } from '@vswork/core/browser/ui/sash/sash.js';
-import { findLast } from '@vswork/core/common/arraysFind.js';
 import { RunOnceScheduler } from '@vswork/core/common/async.js';
 import { BugIndicatingError, onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
@@ -998,7 +997,7 @@ export class DiffEditorWidget extends DelegatingEditor implements IDiffEditor {
             }
         } else {
             diff =
-                findLast(diffs, (d) => d.lineRangeMapping.modified.startLineNumber < curLineNumber) ??
+                diffs.findLast((d) => d.lineRangeMapping.modified.startLineNumber < curLineNumber) ??
                 diffs[diffs.length - 1];
         }
         this._goTo(diff);

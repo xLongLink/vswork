@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { compareBy, concatArrays, numberComparator } from '@vswork/core/common/arrays.js';
-import { findLast } from '@vswork/core/common/arraysFind.js';
 import { assertFn, checkAdjacentItems } from '@vswork/core/common/assert.js';
 import { BugIndicatingError } from '@vswork/core/common/errors.js';
 import { Position } from '@vswork/editor/common/core/position.js';
@@ -104,7 +103,7 @@ export class DocumentLineRangeMap {
     }
 
     public project(lineNumber: number): LineRangeMapping {
-        const lastBefore = findLast(this.lineRangeMappings, (r) => r.inputRange.startLineNumber <= lineNumber);
+        const lastBefore = this.lineRangeMappings.findLast((r) => r.inputRange.startLineNumber <= lineNumber);
         if (!lastBefore) {
             return new LineRangeMapping(
                 MergeEditorLineRange.fromLength(lineNumber, 1),
@@ -358,7 +357,7 @@ export class DocumentRangeMap {
     }
 
     public project(position: Position): RangeMapping {
-        const lastBefore = findLast(this.rangeMappings, (r) =>
+        const lastBefore = this.rangeMappings.findLast((r) =>
             r.inputRange.getStartPosition().isBeforeOrEqual(position)
         );
         if (!lastBefore) {

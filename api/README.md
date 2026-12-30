@@ -42,6 +42,7 @@ From `api/`, build with `docker build -t vswork-api .`. Run `docker run --rm --n
 - `GET /v1/health` returns public liveness information.
 - `GET /v1/workspace` requires `Authorization: Bearer <token>` and returns the workspace name, capabilities and status (`running` with connected clients, `idle` otherwise). The legacy `/v1/workspaces` endpoint wraps this object in a one-element array.
 - Connect to `/v1/workspace` over WebSocket. Send `{"workspace":"project","token":"..."}` within five seconds. The first reply lists the root.
+- If the root listing includes `refreshLimit`, send `{"op":"refresh","paths":["src","tests"]}` to restore directory watches after reconnecting. Send at most `refreshLimit` paths per request. `listings` contains child names in request order, with `null` for missing directories and `[]` for empty ones. Older servers support individual `list` requests.
 - Send one JSON operation at a time. `list` and `read` take a relative `path` with `/` separators. `save` also requires `text` and the `revision` returned by `read`. A stale revision returns an error.
 - `stat`, `bytes`, `write`, `mkdir`, `rename` and `delete` implement the workbench file provider. Binary data uses base64. Supply a null revision to create a new file. Directories must be empty before deletion.
 - `search` lists files or searches contents when `pattern` is provided. The API uses ripgrep and reports zero-based UTF-16 positions.
@@ -55,6 +56,6 @@ From `api/`, build with `docker build -t vswork-api .`. Run `docker run --rm --n
 - Send `{"op":"processes","path":""}` over the authenticated workspace socket to list sessions, including the process ID, attachment state, start timestamp in Unix milliseconds and exit code. Linux reports resident memory and cumulative CPU time for the process leader when available.
 - Add `id` and `action` (`output`, `stop` or `restart`) to inspect output or control a session. Restart runs the original command from the workspace root, detached, under the same session ID.
 
-`protocol.json` defines the wire types. Run `make contract` from the repository root to regenerate both the API and web declarations. In a standalone API checkout, `bun run contract` regenerates only `src/protocol.d.ts`.
+`protocol.json` defines the wire types. Run `make contract` from the repository root to regenerate the API and web declarations and the standalone browser validators. In a standalone API checkout, `bun run contract` regenerates only `src/protocol.d.ts`.
 
 The workbench file limit is 16 MiB. The text-only `read` and `save` operations accept UTF-8 files up to 1 MiB. The API skips symlinks and rejects parent traversal. Writes replace files by rename, retaining ordinary permission bits. Use trusted directories only: API processes run as the server user and do not provide OS sandboxing or protection against concurrent filesystem manipulation.

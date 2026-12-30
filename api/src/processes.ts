@@ -55,7 +55,7 @@ class Session {
         return Buffer.concat([this.history.subarray(this.offset), this.history.subarray(0, this.offset)]);
     }
 
-    info(): WorkspaceProcess {
+    info(metrics: boolean): WorkspaceProcess {
         const pid = this.child.pid;
         const info: WorkspaceProcess = {
             id: this.id,
@@ -65,7 +65,7 @@ class Session {
             attached: !!this.peer,
             exit: this.exit
         };
-        if (this.exit === undefined) {
+        if (metrics && this.exit === undefined) {
             try {
                 const status = readFileSync(`/proc/${pid}/status`, 'utf8');
                 const rss = /^VmRSS:\s+(\d+)/m.exec(status);
@@ -145,7 +145,7 @@ export function createProcesses(root: string) {
                     }
                 }
             }
-            return { processes: [...sessions.values()].map((item) => item.info()), output };
+            return { processes: [...sessions.values()].map((item) => item.info(!request.action)), output };
         },
         stop() {
             for (const session of sessions.values()) session.stop();

@@ -18,6 +18,10 @@ export type TerminalInput =
     };
 export type Operation =
   | ProcessRequest
+  | {
+      op: "refresh";
+      paths: string[];
+    }
   | GitRequest
   | {
       op: "status" | "stage" | "unstage";
@@ -59,6 +63,9 @@ export type Operation =
     };
 export type Reply =
   | ProcessResult
+  | {
+      listings: (string[] | null)[];
+    }
   | GitResult
   | {
       limited: boolean;
@@ -78,6 +85,7 @@ export type Reply =
       ok: true;
     }
   | {
+      refreshLimit?: number;
       entries: Entry[];
     }
   | {

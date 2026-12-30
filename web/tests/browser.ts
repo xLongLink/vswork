@@ -8,7 +8,8 @@ const browser = await chromium.launch();
 try {
     const server = serve(Number(Bun.env.WEB_TEST_PORT ?? 5173));
     try {
-        const page = await browser.newPage({ colorScheme: 'dark' });
+        // The workbench hides the app icon when the viewport fills the screen.
+        const page = await browser.newPage({ colorScheme: 'dark', screen: { width: 1920, height: 1080 } });
         await page.addInitScript(() => {
             window.showDirectoryPicker = async () => {
                 const root = await navigator.storage.getDirectory();
@@ -48,10 +49,19 @@ try {
             await launcher.getByRole('button', { name: 'Connect', exact: true }).click();
             return page.frameLocator(`iframe[title="project (127.0.0.1:${port})"]`);
         }
+        const fixture = Bun.env.VSWORK_BROWSER_FIXTURE;
+        const folders = ['src', 'lib'];
+        if (fixture) {
+            for (const folder of folders) await Bun.write(`${fixture}/${folder}/initial.txt`, 'before');
+        }
         const port = Number(Bun.env.API_TEST_PORT ?? 8787);
         const first = await connect(port, token);
         const example = first.getByRole('treeitem', { name: 'example.txt' });
         await example.waitFor();
+        if (fixture) {
+            for (const folder of folders) await first.getByRole('treeitem', { name: folder, exact: true }).click();
+            await first.getByRole('treeitem', { name: 'initial.txt' }).nth(1).waitFor();
+        }
         if (
             await first
                 .locator('.part.sidebar .pane-header')
@@ -81,7 +91,8 @@ try {
         await page.keyboard.type('draft ');
         const draft = first.locator('.view-lines').filter({ hasText: /draft\s+browser/ });
         await draft.first().waitFor();
-        await first.getByRole('button', { name: 'Switch Project' }).click();
+        await first.getByRole('button', { name: 'Back to Projects' }).click();
+        await launcher.getByRole('heading', { name: 'Projects' }).waitFor();
         const second = await connect(8788, `${token}-second`);
         await second.getByRole('treeitem', { name: 'example.txt' }).dblclick();
         await second
@@ -108,10 +119,15 @@ try {
         await first.locator('body').evaluate(() => window.dispatchEvent(new Event('testDisconnect')));
         const reconnect = first.getByRole('button', { name: 'Reconnect', exact: true });
         await reconnect.waitFor();
-        const fixture = Bun.env.VSWORK_BROWSER_FIXTURE;
-        if (fixture) await Bun.write(`${fixture}/offline.txt`, 'created offline');
+        if (fixture) {
+            await Bun.write(`${fixture}/offline.txt`, 'created offline');
+            for (const folder of folders) await Bun.write(`${fixture}/${folder}/new.txt`, 'created offline');
+        }
         await reconnect.click();
-        if (fixture) await first.getByRole('treeitem', { name: 'offline.txt' }).waitFor();
+        if (fixture) {
+            await first.getByRole('treeitem', { name: 'offline.txt' }).waitFor();
+            await first.getByRole('treeitem', { name: 'new.txt' }).nth(1).waitFor();
+        }
         await draft.first().waitFor();
         await first.getByRole('button', { name: 'Switch Project' }).click();
         for (const [parent, title] of [

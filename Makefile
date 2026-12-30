@@ -21,6 +21,7 @@ install-api:
 contract: install-api
 	bun run --cwd api contract
 	cp api/src/protocol.d.ts web/src/protocol.d.ts
+	bun api/build/validators.ts
 
 check: install
 	bun run --cwd api check

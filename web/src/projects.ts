@@ -63,8 +63,7 @@ async function openFolder(handle: FileSystemDirectoryHandle | File[]) {
     await foldersLoaded;
     for (const [path, entry] of localFolders) {
         if (!(await handle.isSameEntry(entry.handle))) continue;
-        const frame = sessions.get(path);
-        if (frame) return activate(frame);
+        if (entry.frame) return activate(entry.frame);
         return launch(path, { handle, path });
     }
     let path = `/${handle.name}`;
@@ -116,13 +115,21 @@ async function recentFolders() {
 }
 
 function rememberFolder(path: string, handle: FileSystemDirectoryHandle) {
-    const button = tile(path.slice(1), () => openFolder(handle), 'Local');
-    localFolders.set(path, { handle, button });
+    const entry: LocalFolder = {
+        handle,
+        button: tile(path.slice(1), async () => entry.frame ? activate(entry.frame) : openFolder(handle), 'Local')
+    };
+    localFolders.set(path, entry);
+    return entry;
 }
 
-const sessions = new Map<string, WorkspaceFrame>();
-const localFolders = new Map<string, { handle: FileSystemDirectoryHandle; button: HTMLButtonElement }>();
-const remoteTiles = new Map<string, HTMLButtonElement>();
+interface LocalFolder {
+    handle: FileSystemDirectoryHandle;
+    button: HTMLButtonElement;
+    frame?: WorkspaceFrame;
+}
+const localFolders = new Map<string, LocalFolder>();
+const remoteTiles = new Map<string, HTMLDivElement | WorkspaceFrame>();
 const launcher = document.createElement('iframe');
 launcher.id = 'projects-window';
 launcher.title = 'Projects';
@@ -167,7 +174,6 @@ function recent(origin: string) {
     const host = new URL(origin).host;
     const button = tile(host, async () => showConnection(origin), 'Sign in');
     button.title = origin;
-    remoteTiles.set(origin, button);
     const remove = document.createElement('button');
     remove.className = 'remove';
     remove.textContent = '×';
@@ -182,6 +188,7 @@ function recent(origin: string) {
     group.className = 'recent';
     button.replaceWith(group);
     group.append(button, remove);
+    remoteTiles.set(origin, group);
 }
 
 try {
@@ -212,11 +219,13 @@ async function launch(key: string, project: Project) {
     const close = () => {
         if (!confirm(`Close ${name}? Unsaved edits will be lost.`)) return;
         showProjects();
-        sessions.delete(key);
         frame.remove();
-        button?.remove();
-        if ('origin' in project) recent(key);
-        else if ('path' in project) localFolders.get(key)?.button.removeAttribute('hidden');
+        if ('path' in project) {
+            delete localFolders.get(key)!.frame;
+        } else {
+            button?.remove();
+            if ('origin' in project) recent(key);
+        }
     };
     let online = true;
     const state = () => `${host} · ${online ? 'Connected' : 'Offline'}`;
@@ -243,15 +252,17 @@ async function launch(key: string, project: Project) {
         frame.remove();
         throw error;
     }
-    sessions.set(key, frame);
-    button = tile(name, async () => activate(frame), 'origin' in project ? state() : host);
-    if ('origin' in project) {
-        remoteTiles.get(key)?.closest('.recent')?.remove();
-        remoteTiles.set(key, button);
-        remember();
-    } else if ('path' in project) {
-        if (!localFolders.has(key)) rememberFolder(key, project.handle);
-        localFolders.get(key)!.button.hidden = true;
+    if ('path' in project) {
+        const local = localFolders.get(key) ?? rememberFolder(key, project.handle);
+        local.frame = frame;
+        button = local.button;
+    } else {
+        button = tile(name, async () => activate(frame), 'origin' in project ? state() : host);
+        if ('origin' in project) {
+            remoteTiles.get(key)?.remove();
+            remoteTiles.set(key, frame);
+            remember();
+        }
     }
     showConnection();
     activate(frame);
@@ -261,8 +272,8 @@ form.onsubmit = (event) => {
     event.preventDefault();
     void run(async () => {
         const origin = endpoint(address.value);
-        const existing = sessions.get(origin);
-        if (existing) {
+        const existing = remoteTiles.get(origin);
+        if (existing instanceof HTMLIFrameElement) {
             showConnection();
             activate(existing);
             return;
