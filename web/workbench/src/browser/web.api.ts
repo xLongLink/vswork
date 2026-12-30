@@ -25,7 +25,7 @@ import type { IShellLaunchConfig } from '@vswork/platform/terminal/common/termin
 import type { TunnelProviderFeatures } from '@vswork/platform/tunnel/common/tunnel.js';
 import type { IFolderToOpen, IWorkspaceToOpen } from '@vswork/platform/window/common/window.js';
 
-import type { GitRequest, GitResult } from '../../../src/protocol.js';
+import type { GitRequest, GitResult, ProcessRequest, ProcessResult, WorkspaceProcess } from '../../../src/protocol.js';
 import type { IAuthenticationProvider } from '../services/authentication/common/authentication.js';
 import type { EditorGroupLayout } from '../services/editor/common/editorGroupsService.js';
 import type { IPatternInfo } from '../services/search/common/search.js';
@@ -251,6 +251,12 @@ export interface IWorkbenchConstructionOptions {
     readonly showProjects?: () => void;
     readonly projectsView?: (container: HTMLElement) => void;
     readonly localFolder?: FileSystemDirectoryHandle | File[];
+    readonly workspaceProcesses?: {
+        request(action?: ProcessRequest['action'], id?: string): Promise<ProcessResult>;
+        attach(item: WorkspaceProcess): Promise<void>;
+        canDetach(id: string): boolean;
+        detach(id: string): void;
+    };
     readonly workspaceTerminal?: (config: IShellLaunchConfig) => IEmbedderTerminalPty;
 
     readonly importSpreadsheet?: (resource: URI) => Promise<Uint8Array>;

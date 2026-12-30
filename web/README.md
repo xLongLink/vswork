@@ -17,9 +17,11 @@ For an API workspace, choose **Connect to Server**, enter the API origin and ses
 
 Open a file and use **Save** or Ctrl/Cmd+S. If the connection drops, keep the page open and choose **Reconnect** when the API returns. The current draft stays in memory. If the server restarts with a different token, copy any edits before signing in again.
 
-The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and **VSWork: Connect in New Window**. Use **Switch Project** in the title bar or command palette to open another workspace or return to a running one. Each open project keeps a workbench in memory, including unsaved changes and live terminals. Disconnect to release it. Reloading ends these sessions. Projects remembers server origins in local storage; tokens stay in memory. On a server with terminal access enabled:
+The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and **VSWork: Connect in New Window**. Use **Switch Project** in the title bar or command palette to open another workspace or return to a running one. Each open project keeps a workbench in memory, including unsaved changes and live terminals. Save edits before disconnecting or reloading. Projects remembers server origins in local storage; tokens stay in memory. On a server with terminal access enabled:
 
 - Use **Terminal: Create New Terminal** for an interactive shell.
+- Use **Terminal → Manage Workspace Processes** to inspect CPU time, memory and exit status, detach or attach a terminal, stop or restart a process, or show an output snapshot. Restart runs the original command from the project root.
+- Sign in again in the same browser tab after a reload to restore attached terminals. The tab remembers session IDs. **Kill Terminal** stops the process. Use a persistent API to keep detached tasks running beyond managed idle shutdown.
 - Use **Tasks: Run Task** to run configured shell and process tasks. Each starts at the project root. Only approve commands you trust.
 - Open a Git repository root and select a file in **Source Control** for a unified patch of its saved changes. Stage the files you want to commit, enter a message, then select **Commit Staged Changes**.
 - Right-click a file in Explorer for **Git: File History** or **Git: Blame**.

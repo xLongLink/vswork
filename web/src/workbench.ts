@@ -1,7 +1,7 @@
 import { Connection } from './connection';
 import { type Engine, type Resource, workspaceFiles } from './files';
 import type { Workspace } from './protocol';
-import { workspaceTerminal } from './terminal';
+import { workspaceTerminals } from './terminal';
 
 export type Project =
     | { handle: FileSystemDirectoryHandle; path: string }
@@ -141,10 +141,18 @@ export async function open(session: Session) {
 
     await reconnect();
     if (closed) return;
+    const terminals = workspace.terminal
+        ? workspaceTerminals(engine, origin, credentials, !!workspace.sessions, () => active)
+        : undefined;
     start(engine, folderUri, session, {
+        // Avoid launching an extra default shell while the saved panel is being restored.
+        configurationDefaults: terminals?.restoring
+            ? { ...configurationDefaults, 'terminal.integrated.hideOnStartup': 'whenEmpty' }
+            : configurationDefaults,
         workspaceFileSystem: provider,
         importSpreadsheet: workspace.gridcraft ? provider.importSpreadsheet : undefined,
-        workspaceTerminal: workspace.terminal ? workspaceTerminal.bind(null, engine, origin, credentials) : undefined,
+        workspaceTerminal: terminals?.create,
+        workspaceProcesses: terminals?.manager,
         commands: [
             { id: 'vswork.disconnect', label: 'VSWork: Disconnect', handler: session.close },
             { id: 'vswork.reconnect', label: 'VSWork: Reconnect', handler: reconnect },
@@ -155,6 +163,13 @@ export async function open(session: Session) {
             }
         ]
     });
+    void terminals
+        ?.restore()
+        .catch(() =>
+            engine.window.showInformationMessage(
+                'Could not restore terminals. Use Terminal: Manage Workspace Processes to reconnect.'
+            )
+        );
 }
 
 function start(engine: Engine, folderUri: Resource, session: Session, options: object) {

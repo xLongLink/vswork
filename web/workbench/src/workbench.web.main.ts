@@ -143,6 +143,7 @@ registerSingleton(ISharedWebContentExtractorService, NullSharedWebContentExtract
 // Logs
 import './contrib/logs/browser/logs.contribution.js';
 import './contrib/git/browser/workspaceGit.js';
+import './contrib/terminal/browser/workspaceProcesses.js';
 
 // Localization
 import './contrib/localization/browser/localization.contribution.js';

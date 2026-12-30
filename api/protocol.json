@@ -29,6 +29,7 @@
       "required": ["name", "status"],
       "properties": {
         "name": { "type": "string", "pattern": "^[^\\\\/\\u0000]+$" }, "terminal": { "type": "boolean" },
+        "sessions": { "type": "boolean" },
         "gridcraft": { "type": "boolean" },
         "status": { "enum": ["running", "idle"] }
       }
@@ -38,12 +39,22 @@
       "required": ["token", "workspace"],
       "properties": {
         "token": { "type": "string" }, "workspace": { "type": "string" },
+        "session": { "type": "string", "pattern": "^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$" },
+        "resume": { "type": "boolean" },
         "command": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
       }
     },
     "request": {
       "title": "Operation",
       "oneOf": [
+        {
+          "title": "ProcessRequest", "type": "object", "additionalProperties": false, "required": ["op", "path"],
+          "properties": {
+            "op": { "const": "processes" }, "path": { "const": "" },
+            "action": { "enum": ["stop", "restart", "output"] },
+            "id": { "type": "string" }
+          }
+        },
         {
           "type": "object", "additionalProperties": false, "required": ["op","paths"],
           "properties": {
@@ -116,6 +127,21 @@
     "reply": {
       "title": "Reply",
       "oneOf": [
+        {
+          "title": "ProcessResult", "type": "object", "additionalProperties": false, "required": ["processes"],
+          "properties": {
+            "output": { "type": "string" },
+            "processes": { "type": "array", "items": {
+              "title": "WorkspaceProcess", "type": "object", "additionalProperties": false,
+              "required": ["id","name","pid","attached","started"],
+              "properties": {
+                "id": { "type": "string" }, "name": { "type": "string" }, "pid": { "type": "integer" },
+                "attached": { "type": "boolean" }, "started": { "type": "integer" },
+                "exit": { "type": "integer" }, "rssKiB": { "type": "integer" }, "cpuMs": { "type": "integer" }
+              }
+            }}
+          }
+        },
         {
           "type": "object", "additionalProperties": false, "required": ["listings"],
           "properties": {
