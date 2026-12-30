@@ -1,5 +1,5 @@
 import { Connection, discover, endpoint } from './connection';
-import { type Engine, workspaceFiles } from './files';
+import { type Engine, type Resource, workspaceFiles } from './files';
 import type { Workspace } from './protocol';
 import { workspaceTerminal } from './terminal';
 
@@ -21,6 +21,8 @@ async function run(action: () => Promise<void>) {
     try {
         await action();
     } catch (error) {
+        status.textContent = '';
+        if (error instanceof DOMException && error.name === 'AbortError') return;
         alert.textContent = error instanceof Error ? error.message : 'Request failed.';
         alert.hidden = false;
     } finally {
@@ -118,18 +120,10 @@ async function open(origin: string, secret: string, workspace: Workspace) {
     }
 
     await reconnect();
-    token.value = '';
-    document.querySelector('style')?.remove();
-    document.body.replaceChildren();
-    engine.create(document.body, {
+    start(engine, folderUri, {
         workspaceFileSystem: provider,
         importSpreadsheet: workspace.gridcraft ? provider.importSpreadsheet : undefined,
         workspaceTerminal: workspace.terminal ? workspaceTerminal.bind(null, engine, origin, credentials) : undefined,
-        workspaceProvider: { workspace: { folderUri }, trusted: false, open: () => Promise.resolve(false) },
-        configurationDefaults: {
-            'workbench.startupEditor': 'none',
-            'terminal.integrated.enablePersistentSessions': false
-        },
         commands: [
             ...(workspace.terminal
                 ? [
@@ -158,46 +152,126 @@ async function open(origin: string, secret: string, workspace: Workspace) {
     });
 }
 
+function start(engine: Engine, folderUri: Resource, options: object) {
+    token.value = '';
+    document.querySelector('style')?.remove();
+    document.body.replaceChildren();
+    engine.create(document.body, {
+        workspaceProvider: { workspace: { folderUri }, trusted: false, open: () => Promise.resolve(false) },
+        configurationDefaults: {
+            'window.autoDetectColorScheme': true,
+            'workbench.startupEditor': 'none',
+            'terminal.integrated.enablePersistentSessions': false
+        },
+        ...options
+    });
+}
+
+const choices = document.querySelector<HTMLElement>('#choices')!;
+const folder = document.querySelector<HTMLButtonElement>('#folder')!;
+const remote = document.querySelector<HTMLButtonElement>('#remote')!;
+
+function tile(name: string, action: () => Promise<void>, state?: string) {
+    const button = document.createElement('button');
+    const icon = document.createElement('i');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = Array.from(name)[0]?.toUpperCase() ?? '';
+    button.append(icon, name);
+    if (state) {
+        const label = document.createElement('span');
+        label.textContent = state;
+        button.append(label);
+    }
+    button.onclick = () => run(action);
+    choices.insertBefore(button, folder);
+}
+
+async function openFolder(handle: FileSystemDirectoryHandle | File[]) {
+    if (Array.isArray(handle)) {
+        if (!handle.length) return;
+        if (handle.length > 10000 || handle.reduce((total, file) => total + file.size, 0) > 128 * 1024 * 1024) {
+            throw new Error('For folders over 128 MiB or 10,000 files, connect to a workspace server.');
+        }
+    } else if ((await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') {
+        throw new Error('Allow folder access to open this project.');
+    }
+    status.textContent = 'Opening…';
+    const engine = await loadEngine();
+    const uri = Array.isArray(handle)
+        ? engine.URI.from({ scheme: 'snapshot', authority: '', path: '/' + handle[0].webkitRelativePath.split('/')[0] })
+        : engine.URI.from({ scheme: 'file', authority: '', path: '/' + handle.name });
+    start(engine, uri, {
+        localFolder: handle,
+        commands: [
+            { id: 'vswork.projects', label: 'VSWork: Projects', handler: () => window.open('./', '_blank', 'noopener') }
+        ]
+    });
+}
+
+if (typeof window.showDirectoryPicker === 'function') {
+    folder.onclick = () => run(async () => openFolder(await window.showDirectoryPicker({ mode: 'readwrite' })));
+} else {
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.webkitdirectory = true;
+    picker.onchange = () => run(() => openFolder(Array.from(picker.files ?? [])));
+    const mode = document.createElement('span');
+    mode.textContent = 'Read-only';
+    folder.append(mode);
+    folder.onclick = () => picker.click();
+}
+
+// Reuse directory permissions remembered by the workbench's HTML file provider.
+async function recentFolders() {
+    if (
+        typeof window.showDirectoryPicker !== 'function' ||
+        !(await indexedDB.databases()).some((db) => db.name === 'vscode-web-db')
+    )
+        return;
+    const request = indexedDB.open('vscode-web-db');
+    request.onsuccess = () => {
+        const db = request.result;
+        const store = 'vscode-filehandles-store';
+        if (db.objectStoreNames.contains(store)) {
+            const handles = db.transaction(store).objectStore(store).getAll();
+            handles.onsuccess = () => {
+                for (const handle of handles.result as unknown[]) {
+                    if (handle instanceof FileSystemDirectoryHandle) {
+                        tile(handle.name, () => openFolder(handle), 'Local');
+                    }
+                }
+            };
+        }
+        db.close();
+    };
+}
+void recentFolders().catch(() => {});
+
+function showConnection(show: boolean) {
+    alert.hidden = true;
+    form.hidden = !show;
+    projects.hidden = show;
+    (show ? address : remote).focus();
+}
+remote.onclick = () => showConnection(true);
+document.querySelector<HTMLButtonElement>('#cancel')!.onclick = () => {
+    token.value = '';
+    showConnection(false);
+};
 form.onsubmit = (event) => {
     event.preventDefault();
     void run(async () => {
         const origin = endpoint(address.value);
         const secret = token.value;
         const items = await discover(origin, secret);
-        const selected = params.get('workspace');
-        const project = selected
-            ? items.find((item) => item.name === selected)
-            : items.length === 1
-              ? items[0]
-              : undefined;
-        if (local === origin && project) {
-            await open(origin, secret, project);
-            return;
-        }
-        const choices = document.querySelector('#choices')!;
-        choices.replaceChildren();
+        token.value = '';
         for (const item of items) {
-            const button = document.createElement('button');
-            button.textContent = item.name;
-            const state = document.createElement('span');
-            state.textContent = item.status;
-            button.append(state);
-            button.onclick = () => run(() => open(origin, secret, item));
-            choices.append(button);
+            tile(item.name, () => open(origin, secret, item), item.status);
         }
-        form.hidden = true;
+        form.hidden = remote.hidden = true;
         projects.hidden = disconnect.hidden = false;
         status.textContent = origin;
+        choices.querySelector<HTMLButtonElement>('button:not([hidden])')?.focus();
     });
 };
 disconnect.onclick = () => location.reload();
-
-const params = new URLSearchParams(location.hash.slice(1));
-const local = params.get('local');
-const secret = params.get('token');
-if (local && secret && /^http:\/\/127\.0\.0\.1:\d+$/.test(local)) {
-    history.replaceState(null, '', location.pathname);
-    address.value = local;
-    token.value = secret;
-    form.requestSubmit();
-}
