@@ -3,6 +3,41 @@ import { InMemoryStorageService } from '@vswork/platform/storage/common/storage.
 import { Chats, title } from '../../../../src/vs/workbench/contrib/chats/browser/chats.js';
 import type { WorkspaceChat } from '../../../../src/protocol';
 
+test('an existing local chat sends only new prompts to OpenCode and preserves its private history', async () => {
+    const storage = new InMemoryStorageService();
+    const local = new Chats(storage, { _serviceBrand: undefined });
+    const original = local.create();
+    local.edit(original, 'Private note');
+    await local.send(original);
+    local.dispose();
+
+    const record = { id: original.id, title: '', revision: 2, messages: ['New prompt', { answer: 'Hello' }] };
+    const requests: unknown[] = [];
+    const connected = new Chats(storage, {
+        _serviceBrand: undefined,
+        options: { workspaceChats: { agent: true, async request(change) {
+            if (!change) return [];
+            requests.push(change);
+            return [record];
+        } } }
+    });
+    await connected.ready;
+    const chat = connected.items[0];
+    connected.edit(chat, 'New prompt');
+    await connected.send(chat);
+    expect(requests).toEqual([{ id: original.id, action: 'agent', revision: 0, text: 'New prompt' }]);
+    expect(chat.messages).toEqual(['Private note', 'New prompt', { answer: 'Hello' }]);
+    connected.dispose();
+    const reopened = new Chats(storage, {
+        _serviceBrand: undefined,
+        options: { workspaceChats: { agent: true, request: async () => [record] } }
+    });
+    await reopened.ready;
+    expect(reopened.items[0].messages).toEqual(chat.messages);
+    reopened.dispose();
+    storage.dispose();
+});
+
 test('remote history restores into open tabs, while drafts stay local across failed and pending sends', async () => {
     const storage = new InMemoryStorageService();
     const response = Promise.withResolvers<WorkspaceChat[]>();
@@ -18,10 +53,10 @@ test('remote history restores into open tabs, while drafts stay local across fai
     await chats.ready;
     const chat = chats.items[0];
     chats.edit(chat, 'Try again');
-    await chats.send(chat);
+    await chats.send(chat, false);
     expect(chat.error).toBe('Disconnected');
     expect(chat.draft).toBe('Try again');
-    const pending = chats.send(chat, true);
+    const pending = chats.send(chat);
     chats.edit(chat, 'My next thought');
     const updated = { ...record, revision: 3, messages: ['Shared message', 'Try again', { answer: 'Done' }] };
     response.resolve([updated]);

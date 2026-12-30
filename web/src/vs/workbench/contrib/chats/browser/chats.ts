@@ -13,6 +13,7 @@ export interface Chat {
     id: string;
     title: string;
     messages: WorkspaceChat['messages'];
+    localHistory?: WorkspaceChat['messages'];
     draft: string;
     revision?: number;
     branch?: string;
@@ -70,14 +71,15 @@ export class Chats extends Disposable {
                 if (chat) {
                     cached.delete(record.id);
                     if (!chat.pending && record.revision >= (chat.revision ?? 0)) {
-                        Object.assign(chat, record);
+                        this.applyRecord(chat, record);
                         this.changed.fire(chat);
                     }
-                } else this.items.push({ ...record, draft: '' });
+                } else this.items.push({ ...record, draft: '', localHistory: [] });
             }
             for (const chat of cached.values()) {
                 if (chat.revision && !chat.pending) {
-                    if (chat.draft) chat.revision = 0;
+                    if (chat.messages.length) chat.revision = undefined;
+                    else if (chat.draft) chat.revision = 0;
                     else this.forget(chat);
                 }
             }
@@ -87,8 +89,15 @@ export class Chats extends Disposable {
         }
     }
 
-    canAsk(chat: Chat) {
-        return this.server?.agent && chat.revision !== undefined;
+    private applyRecord(chat: Chat, record: WorkspaceChat) {
+        // Only the new prompt is sent when a browser-local conversation joins a workspace.
+        chat.localHistory ??= chat.messages;
+        Object.assign(chat, record);
+        if (chat.localHistory.length) chat.messages = [...chat.localHistory, ...record.messages];
+    }
+
+    get connected() {
+        return this.server?.agent === true;
     }
 
     create(): Chat {
@@ -103,11 +112,11 @@ export class Chats extends Disposable {
         this.draftChanged.fire(chat);
     }
 
-    async send(chat: Chat, agent = false) {
+    async send(chat: Chat, agent = this.connected) {
         const text = chat.draft.trim();
         const index = this.items.indexOf(chat);
         if (!text || index < 0 || chat.pending) return;
-        if (chat.revision !== undefined) return this.change(chat, agent ? 'agent' : 'send', text);
+        if (agent || chat.revision !== undefined) return this.change(chat, agent ? 'agent' : 'send', text);
         chat.messages.push(text);
         chat.draft = '';
         this.items.splice(index, 1);
@@ -134,7 +143,7 @@ export class Chats extends Disposable {
     }
 
     private async change(chat: Chat, action: ChatRequest['action'], text: string) {
-        if (chat.pending || chat.revision === undefined) return;
+        if (chat.pending) return;
         if (!this.server) {
             chat.error = localize('serverMissing', 'Workspace chat is unavailable on this server.');
             this.changed.fire(chat);
@@ -145,13 +154,13 @@ export class Chats extends Disposable {
         chat.error = undefined;
         this.changed.fire(chat);
         try {
-            const [record] = await this.server.request({ id: chat.id, revision: chat.revision, action, text });
+            const [record] = await this.server.request({ id: chat.id, revision: chat.revision ?? 0, action, text });
             if (action === 'delete') {
                 this.items.splice(this.items.indexOf(chat), 1);
                 return;
             }
             if (!record || record.id !== chat.id) throw new Error('Missing chat.');
-            Object.assign(chat, record);
+            this.applyRecord(chat, record);
             if (action !== 'rename') {
                 if (chat.draft === draft) chat.draft = '';
                 this.items.splice(this.items.indexOf(chat), 1);
@@ -166,9 +175,9 @@ export class Chats extends Disposable {
     }
 
     private save(chat?: Chat): void {
-        const saved = this.items.map(item => item.revision === undefined ? item : {
-            id: item.id, draft: item.draft, revision: item.revision, title: '', messages: []
-        });
+        const saved = this.items.map(({ id, draft, revision, title, messages, localHistory }) =>
+            revision === undefined ? { id, draft, title, messages }
+                : { id, draft, revision, title: '', messages: localHistory ?? [] });
         this.storage.store(key, saved, StorageScope.WORKSPACE, StorageTarget.MACHINE);
         if (chat) this.changed.fire(chat);
     }

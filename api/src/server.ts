@@ -6,7 +6,7 @@ import type { ServerWebSocket } from 'bun';
 
 import protocol from '../protocol.json';
 import { workspaceRoot } from './cli';
-import { createChats } from './chats';
+import { createChats, openCodeMode } from './chats';
 import { createProcesses } from './processes';
 import type { Credentials, Operation, TerminalInput, Workspace } from './protocol';
 import { createWorkspace } from './workspace';
@@ -89,7 +89,7 @@ const server = Bun.serve<Client['data']>({
     hostname: '127.0.0.1',
     port: Number(Bun.env.PORT ?? 8787),
     maxRequestBodySize: 512 * 1024,
-    fetch(req, server) {
+    async fetch(req, server) {
         const { pathname: path, searchParams } = new URL(req.url);
         const from = req.headers.get('origin');
         if (from && from !== origin) {
@@ -115,7 +115,7 @@ const server = Bun.serve<Client['data']>({
         }
         if (path === '/v1/chats') {
             server.timeout(req, 0);
-            chats ??= createChats(root, agent);
+            chats ??= createChats(root, terminals);
             clearTimeout(shutdown);
             requests++;
             return chats(req, headers).finally(() => {
@@ -126,7 +126,7 @@ const server = Bun.serve<Client['data']>({
         if (path === '/v1/workspace' || path === '/v1/workspaces') {
             const info: Workspace = {
                 name,
-                ...(searchParams.has('chats') && { chats: agent ? 'opencode' : 'storage' }),
+                ...(searchParams.has('chats') && { chats: await openCodeMode(terminals) ? 'opencode' : 'storage' }),
                 ...(searchParams.has('searchFilters') && { searchFilters: true }),
                 ...(searchParams.has('compactReads') && { compactReads: true }),
                 status: clients.size ? 'running' : 'idle',

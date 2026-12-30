@@ -21,7 +21,7 @@ For an API workspace, choose **Connect to Server**, enter the API origin and ses
 
 Open a file and use **Save** or Ctrl/Cmd+S. If the connection drops, keep the page open and choose **Reconnect** when the API returns. The current draft stays in memory. If the server restarts with a different token, copy any edits before signing in again.
 
-In **Chats**, press Enter to save a message. New server chats are shared with everyone who has workspace access. Drafts, older local chats and browser-folder chats stay in this browser. On an [OpenCode-enabled server](../api/README.md#workspace-chats-and-opencode), choose **Ask OpenCode** to submit the current draft to the agent. The editor shows the Git branch used for that conversation.
+In **Chats**, when [OpenCode is connected](../api/README.md#workspace-chats-and-opencode), Enter and the send arrow submit your draft to the agent. **Save note** skips the agent. The editor shows the Git branch used for the conversation. New prompts and replies are shared with everyone who has workspace access. Earlier browser-only messages and drafts stay local. Without OpenCode, Enter saves a message.
 
 Use **Go to Symbol in Workspace** (`Ctrl+T`) for server-side declaration search in JavaScript, TypeScript, Python and Rust files. This matches common declaration patterns in saved files and returns up to 500 matches. Simple extension filters such as `**/*.ts` run on the server before search limits apply.
 

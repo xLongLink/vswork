@@ -85,7 +85,7 @@
 	cursor: default;
 }
 
-.vswork-chat .chat-composer .ask-agent {
+.vswork-chat .chat-composer .save-note {
 	width: auto;
 	padding: 0 8px;
 	background: var(--vscode-button-secondaryBackground);
