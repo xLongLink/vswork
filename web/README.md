@@ -11,7 +11,9 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open `http://127.0.0.1:5173`, enter the API origin and session token, then choose a workspace. The API must allow the web client's origin. Remote origins require HTTPS. A loopback HTTP origin also works through an SSH tunnel.
+Open `http://127.0.0.1:5173` to see Projects. In browsers with directory access, use **Open Folder** or select a previously opened folder. Browser folders use local file permissions and have no server terminal or Git access. When the browser does not offer directory write access, **Open Folder** loads a read-only copy limited to 128 MiB and 10,000 files. Projects and the workbench follow the browser's light or dark preference by default.
+
+For an API workspace, choose **Connect to Server**, enter the API origin and session token, then choose a project. The API must allow the web client's origin. Remote origins require HTTPS. A loopback HTTP origin also works through an SSH tunnel.
 
 Open a file and use **Save** or Ctrl/Cmd+S. If the connection drops, keep the page open and choose **Reconnect** when the API returns. The current draft stays in memory. If the server restarts with a different token, copy any edits before signing in again.
 

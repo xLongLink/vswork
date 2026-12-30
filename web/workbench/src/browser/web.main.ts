@@ -772,8 +772,21 @@ export class BrowserMain extends Disposable {
         fileService.registerProvider(Schemas.vscodeUserData, userDataProvider);
 
         // Local file access (if supported by browser)
-        if (WebFileSystemAccess.supported(mainWindow)) {
-            fileService.registerProvider(Schemas.file, new HTMLFileSystemProvider(indexedDB, handlesStore, logService));
+        const folder = this.configuration.localFolder;
+        if (Array.isArray(folder)) {
+            const provider = this._register(new InMemoryFileSystemProvider());
+            fileService.registerProvider('snapshot', provider);
+            for (const file of folder) {
+                const resource = URI.from({ scheme: 'snapshot', path: '/' + file.webkitRelativePath });
+                await fileService.writeFile(resource, VSBuffer.wrap(new Uint8Array(await file.arrayBuffer())));
+            }
+            provider.setReadOnly(true);
+        } else if (WebFileSystemAccess.supported(mainWindow)) {
+            const provider = new HTMLFileSystemProvider(indexedDB, handlesStore, logService);
+            if (folder) {
+                await provider.registerDirectoryHandle(folder);
+            }
+            fileService.registerProvider(Schemas.file, provider);
         }
 
         // In-memory

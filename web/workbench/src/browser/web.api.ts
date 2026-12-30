@@ -247,6 +247,7 @@ export interface IWorkbenchConstructionOptions {
      * A handler for opening workspaces and providing the initial workspace.
      */
     readonly workspaceProvider?: IWorkspaceProvider;
+    readonly localFolder?: FileSystemDirectoryHandle | File[];
     readonly workspaceTerminal?: (config: IShellLaunchConfig) => IEmbedderTerminalPty;
 
     readonly importSpreadsheet?: (resource: URI) => Promise<Uint8Array>;

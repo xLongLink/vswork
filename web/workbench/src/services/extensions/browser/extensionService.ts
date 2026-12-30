@@ -114,19 +114,20 @@ export class ExtensionService extends AbstractExtensionService implements IExten
         @IDialogService dialogService: IDialogService
     ) {
         const extensionsProposedApi = instantiationService.createInstance(ExtensionsProposedApi);
-        const extensionHostFactory = _browserEnvironmentService.options?.workspaceFileSystem
-            ? { createExtensionHost: () => null }
-            : new BrowserExtensionHostFactory(
-                  extensionsProposedApi,
-                  () => this._scanWebExtensions(),
-                  () => this._scanRemoteExtensionsForInitialStart(),
-                  () => this._getExtensionRegistrySnapshotWhenReady(),
-                  instantiationService,
-                  remoteAgentService,
-                  remoteAuthorityResolverService,
-                  extensionEnablementService,
-                  logService
-              );
+        const extensionHostFactory =
+            _browserEnvironmentService.options?.workspaceFileSystem || _browserEnvironmentService.options?.localFolder
+                ? { createExtensionHost: () => null }
+                : new BrowserExtensionHostFactory(
+                      extensionsProposedApi,
+                      () => this._scanWebExtensions(),
+                      () => this._scanRemoteExtensionsForInitialStart(),
+                      () => this._getExtensionRegistrySnapshotWhenReady(),
+                      instantiationService,
+                      remoteAgentService,
+                      remoteAuthorityResolverService,
+                      extensionEnablementService,
+                      logService
+                  );
         super(
             { hasLocalProcess: false, allowRemoteExtensionsInLocalWebWorker: true },
             extensionsProposedApi,
@@ -169,7 +170,10 @@ export class ExtensionService extends AbstractExtensionService implements IExten
 
     private _scanWebExtensionsPromise: Promise<IExtensionDescription[]> | undefined;
     private _scanWebExtensions(): Promise<IExtensionDescription[]> {
-        if (this._browserEnvironmentService.options?.workspaceFileSystem) {
+        if (
+            this._browserEnvironmentService.options?.workspaceFileSystem ||
+            this._browserEnvironmentService.options?.localFolder
+        ) {
             return Promise.resolve([]);
         }
         return (this._scanWebExtensionsPromise ??= this._webExtensionsScannerService

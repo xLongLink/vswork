@@ -6,7 +6,7 @@
     "allowImportingTsExtensions": true,
     "target": "ESNext",
     "lib": ["DOM", "ESNext", "DOM.Iterable"],
-    "types": ["bun"],
+    "types": ["bun", "wicg-file-system-access"],
     "noEmit": true
   },
   "include": ["src", "tests/*.ts", "dev.ts", "build.ts", "workbench/build/source-map-vlq.d.ts"]
