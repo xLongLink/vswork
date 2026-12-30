@@ -144,6 +144,7 @@ export class ExplorerViewletViewsContribution extends Disposable implements IWor
             name: OpenEditorsView.NAME,
             ctorDescriptor: new SyncDescriptor(OpenEditorsView),
             containerIcon: openEditorsViewIcon,
+            hideFromViewsMenu: true,
             order: 0,
             canToggleVisibility: true,
             canMoveView: true,

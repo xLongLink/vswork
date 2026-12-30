@@ -327,6 +327,8 @@ export interface IViewDescriptor {
 
     readonly canToggleVisibility?: boolean;
 
+    readonly hideFromViewsMenu?: boolean;
+
     readonly canMoveView?: boolean;
 
     readonly containerIcon?: ThemeIcon | URI;
