@@ -301,7 +301,7 @@ function createGrammarDefinitions(languageService: ILanguageService): IValidGram
             embeddedLanguages[scope] = languageService.languageIdCodec.encodeLanguageId(languageId);
         }
         return {
-            location: fixtureResourceUri(`src/${descriptor.path}`),
+            location: fixtureResourceUri(`web/${descriptor.path}`),
             language: descriptor.language,
             scopeName: descriptor.scopeName,
             embeddedLanguages,
