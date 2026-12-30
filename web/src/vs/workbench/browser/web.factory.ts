@@ -5,7 +5,6 @@
 
 import { asArray } from '@vswork/core/common/arrays.js';
 import { DeferredPromise } from '@vswork/core/common/async.js';
-import { Codicon } from '@vswork/core/common/codicons.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { mark, PerformanceMark } from '@vswork/core/common/performance.js';
@@ -24,7 +23,6 @@ import {
 } from '@vswork/platform/progress/common/progress.js';
 
 import { IEmbedderTerminalOptions } from '../services/terminal/common/embedderTerminalService.js';
-import { TitleBarLeadingActionsGroup } from './parts/titlebar/titlebarActions.js';
 import { ICommand, ITunnel, ITunnelOptions, IWorkbench, IWorkbenchConstructionOptions, Menu } from './web.api.js';
 import { BrowserMain } from './web.main.js';
 
@@ -47,13 +45,6 @@ export function create(domElement: HTMLElement, options: IWorkbenchConstructionO
         throw new Error('Unable to create the VSCode workbench more than once.');
     } else {
         created = true;
-    }
-
-    if (options.showProjects) {
-        const command = { id: 'vswork.projects', title: 'Switch Project', icon: Codicon.window };
-        CommandsRegistry.registerCommand(command.id, options.showProjects);
-        MenuRegistry.appendMenuItem(MenuId.TitleBar, { command, group: TitleBarLeadingActionsGroup, order: 0 });
-        MenuRegistry.appendMenuItem(MenuId.CommandPalette, { command });
     }
 
     // Register commands if any

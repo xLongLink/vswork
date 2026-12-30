@@ -25,7 +25,7 @@ In **Chats**, press Enter to save a message. New server chats are shared with ev
 
 Use **Go to Symbol in Workspace** (`Ctrl+T`) for server-side declaration search in JavaScript, TypeScript, Python and Rust files. This matches common declaration patterns in saved files and returns up to 500 matches. Simple extension filters such as `**/*.ts` run on the server before search limits apply.
 
-The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and **VSWork: Connect in New Window**. Use **Switch Project** in the title bar or command palette to open another workspace or return to a running one. Each open project keeps a workbench in memory, including unsaved changes and live terminals. Save edits before disconnecting or reloading. Projects remembers server origins in local storage; tokens stay in memory. On a server with terminal access enabled:
+The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and **VSWork: Connect in New Window**. Click the overlapping windows icon at the bottom left or run **Switch Project** from the command palette to open another workspace or return to a running one. Each open project keeps a workbench in memory, including unsaved changes and live terminals. Save edits before disconnecting or reloading. Projects remembers server origins in local storage; tokens stay in memory. On a server with terminal access enabled:
 
 - Use **Terminal: Create New Terminal** for an interactive shell.
 - Use **Terminal → Manage Workspace Processes** to inspect CPU time, memory and exit status, detach or attach a terminal, stop or restart a process, or show an output snapshot. Restart runs the original command from the project root.

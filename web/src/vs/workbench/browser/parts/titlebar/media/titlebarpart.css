@@ -322,14 +322,6 @@
 }
 
 /* App Icon */
-.monaco-workbench .part.titlebar button.window-appicon {
-	border: 0;
-	padding: 0;
-	background-color: transparent;
-	cursor: pointer;
-	-webkit-app-region: no-drag;
-}
-
 .monaco-workbench .part.titlebar > .titlebar-container > .titlebar-left > .window-appicon {
 	width: 35px;
 	height: 100%;

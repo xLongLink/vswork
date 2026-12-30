@@ -18,6 +18,9 @@ export interface Session {
 
 export const configurationDefaults = {
     'window.autoDetectColorScheme': true,
+    'window.commandCenter': false,
+    'window.menuBarVisibility': 'hidden',
+    'workbench.layoutControl.enabled': false,
     'workbench.startupEditor': 'none',
     'terminal.integrated.enablePersistentSessions': false
 };
@@ -195,14 +198,21 @@ export async function open(session: Session) {
         );
 }
 
-function start(engine: Engine, folderUri: Resource, session: Session, options: object) {
+function start<T extends { commands: object[] }>(engine: Engine, folderUri: Resource, session: Session, options: T) {
     document.querySelector('#project-styles')?.remove();
     document.body.replaceChildren();
+    const switchProject = { id: 'vswork.projects', label: 'Switch Project', handler: session.projects };
+    const location = 'origin' in session.project ? folderUri.authority : folderUri.path;
     engine.create(document.body, {
         workspaceProvider: { workspace: { folderUri }, trusted: false, open: () => Promise.resolve(false) },
         configurationDefaults,
-        showProjects: session.projects,
-        onReady: session.onReady,
-        ...options
+        ...options,
+        commands: [switchProject, ...options.commands],
+        windowIndicator: {
+            label: '$(multiple-windows)',
+            tooltip: `${switchProject.label} — ${location}`,
+            command: switchProject.id
+        },
+        onReady: session.onReady
     });
 }

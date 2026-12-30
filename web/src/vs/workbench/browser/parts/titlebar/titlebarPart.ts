@@ -631,17 +631,7 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 
         // App Icon (Windows, Linux)
         if ((isWindows || isLinux) && !hasNativeTitlebar(this.configurationService, this.titleBarStyle)) {
-            const showProjects = this.environmentService.options?.showProjects;
-            if (showProjects) {
-                const label = localize('backToProjects', 'Back to Projects');
-                const button = prepend(
-                    this.leftContent,
-                    $('button.window-appicon', { type: 'button', title: label, 'aria-label': label })
-                );
-                this._register(addDisposableListener(button, EventType.CLICK, showProjects));
-            } else {
-                prepend(this.leftContent, $('span.window-appicon'));
-            }
+            prepend(this.leftContent, $('span.window-appicon'));
         }
 
         // Draggable region that we can manipulate for #52522
