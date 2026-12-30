@@ -8,7 +8,7 @@ let dir: string;
 let url: string;
 let server: Bun.Subprocess;
 
-async function start(lifecycle = 'persistent', terminal = false, gridcraft?: string) {
+async function start(lifecycle = 'persistent', terminal?: '0' | '1', gridcraft?: string) {
     dir = mkdtempSync(join(import.meta.dir, 'fixture-'));
     mkdirSync(join(dir, 'project'));
     writeFileSync(join(dir, 'project/note.txt'), 'original');
@@ -21,7 +21,7 @@ async function start(lifecycle = 'persistent', terminal = false, gridcraft?: str
             VSWORK_GRIDCRAFT: gridcraft,
             IDLE_MS: '300',
             LIFECYCLE: lifecycle,
-            VSWORK_TERMINAL: terminal ? '1' : '0'
+            VSWORK_TERMINAL: terminal
         },
         stdout: 'pipe'
     });
@@ -78,7 +78,7 @@ async function state() {
 
 test('spreadsheet import converts an isolated copy without altering the original', async () => {
     const engine = join(import.meta.dir, 'gridcraft-fixture.sh');
-    await start('persistent', false, engine);
+    await start('persistent', '0', engine);
     const ws = await open();
     const csv = 'Item,Price\nTea,17\n';
     writeFileSync(join(dir, 'project/data.csv'), csv);
@@ -91,7 +91,7 @@ test('spreadsheet import converts an isolated copy without altering the original
 });
 
 test('discovery and opening require credentials and an allowed origin', async () => {
-    await start();
+    await start('persistent', '0');
     expect((await fetch(url + 'v1/workspaces')).status).toBe(401);
     expect(
         (
@@ -138,7 +138,7 @@ test('watch notifications reach another client without a request', async () => {
 test.skipIf(process.platform === 'win32')(
     'stages and unstages a literal path without changing file contents',
     async () => {
-        await start('persistent', true);
+        await start();
         const ws = await open();
         const cwd = join(dir, 'project');
         const git = (...args: string[]) => Bun.spawnSync(['git', ...args], { cwd }).stdout.toString();
@@ -167,9 +167,9 @@ test('search respects workspace boundaries and returns editor columns for Unicod
 });
 
 test.skipIf(process.platform === 'win32')(
-    'terminal requires authentication and starts inside the selected project',
+    'terminal is available by default, requires authentication and starts inside the selected project',
     async () => {
-        await start('persistent', true);
+        await start();
         await expect(send(await connect('terminal'), { token: 'wrong', workspace: 'project' })).rejects.toThrow(
             'closed'
         );
@@ -197,7 +197,7 @@ test.skipIf(process.platform === 'win32')(
 test.skipIf(process.platform === 'win32')(
     'task arguments stay separate and the process exit code reaches the client',
     async () => {
-        await start('persistent', true);
+        await start('persistent', '1');
         const ws = await connect('terminal');
         ws.binaryType = 'arraybuffer';
         let output = '';
@@ -222,7 +222,7 @@ test.skipIf(process.platform === 'win32')(
 );
 
 test('two clients share updates, reject stale saves and reopen after worker expiry', async () => {
-    await start();
+    await start('persistent', '0');
     const first = await open();
     const second = await open();
     const read = { op: 'read', path: 'note.txt' };

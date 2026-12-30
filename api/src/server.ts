@@ -12,7 +12,7 @@ type Client = ServerWebSocket<{
     terminal: boolean;
     shell?: Bun.Subprocess;
 }>;
-const terminals = Bun.env.VSWORK_TERMINAL === '1' && process.platform === 'linux';
+const terminals = (Bun.env.VSWORK_TERMINAL ?? '1') === '1' && process.platform === 'linux';
 const gridcraft = Bun.env.VSWORK_GRIDCRAFT && realpathSync(Bun.env.VSWORK_GRIDCRAFT);
 const projects = new Map<string, Project>();
 const lifecycle = Bun.env.LIFECYCLE ?? 'persistent';

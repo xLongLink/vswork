@@ -62,6 +62,8 @@ make web
 
 Open http://127.0.0.1:5173. From Projects, choose **Open Folder** for a browser-local project on supported browsers, or **Connect to Server** to use http://127.0.0.1:8787 with the token printed by the API. `WORKSPACE` defaults to the current directory. Only serve trusted folders. The first browser build downloads the checksum-verified ArtCraft archive.
 
-Set `VSWORK_TERMINAL=1` for Git, terminals and process tasks. This grants command execution as your user. `make api` shuts down after 30 seconds without a connected workspace. Use `make api LIFECYCLE=persistent` to keep it available during the first web build or for remote use. Running the server directly defaults to persistent mode.
+Linux enables terminals, Git and process tasks by default. Anyone with the API token can run commands as your user, including outside the workspace. Use `make api VSWORK_TERMINAL=0` to disable these features.
+
+`make api` shuts down after 30 seconds without a connected workspace. Use `make api LIFECYCLE=persistent` to keep it available during the first web build or for remote use. Running the server directly defaults to persistent mode.
 
 `make check`, `make test` and `make build` run both applications' commands. Each app has its own lockfile and works separately. Deploy [web/dist](web/README.md) as static files and run the [API](api/README.md) with Bun. The browser does not start an extension host.
