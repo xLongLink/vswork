@@ -54,7 +54,7 @@ import {
 } from '../../../../webview/browser/webview.js';
 import { WebviewWindowDragMonitor } from '../../../../webview/browser/webviewWindowDragMonitor.js';
 import { asWebviewUri, webviewGenericCspSource } from '../../../../webview/common/webview.js';
-import { CellUri, ICellOutput, INotebookRendererInfo, RendererMessagingSpec } from '../../../common/notebookCommon.js';
+import { BUILTIN_OUTPUT_RENDERER, CellUri, ICellOutput, INotebookRendererInfo, RendererMessagingSpec } from '../../../common/notebookCommon.js';
 import { INotebookKernel } from '../../../common/notebookKernelService.js';
 import { INotebookLoggingService } from '../../../common/notebookLoggingService.js';
 import { IScopedRendererMessaging } from '../../../common/notebookRendererMessagingService.js';
@@ -1039,7 +1039,7 @@ export class BackLayerWebView<T extends ICommonCellInfo> extends Themable {
                             data.duration,
                             data.rendererId
                         );
-                        if (data.outputSize && data.rendererId === 'vscode.builtin-renderer') {
+                        if (data.outputSize && data.rendererId === BUILTIN_OUTPUT_RENDERER) {
                             this._sendPerformanceData(data.outputSize, data.duration);
                         }
                         break;
