@@ -8,7 +8,7 @@ spreadsheets, presentations, design, and media.
 ## Repository layout
 
 - DO keep single-workspace server code and the wire schema in `api/`.
-- DO keep the browser application in `web/` and the Python SDK in `sdk/`.
+- DO keep the browser application in `web/`.
 - DO keep build logic with its owning component.
 - DO keep component tests in `tests/` alongside `src/`.
 - DO keep production dependencies acyclic.
