@@ -22,7 +22,6 @@
 	},
 	"devDependencies": {
 		"@vscode/test-web": "^0.0.81",
-		"@vswork/server": "workspace:*",
 		"open": "^10.1.2",
 		"vscode-extensions": "workspace:*"
 	}

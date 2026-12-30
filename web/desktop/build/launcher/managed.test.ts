@@ -42,14 +42,8 @@ test(
         const root = await fs.mkdtemp(path.join(tmpdir(), 'vswork-managed-test-'));
         const repo = path.join(root, 'repo');
         const source = path.join(root, 'source');
-        const shared = path.join(root, 'shared');
         const runRoot = path.join(root, 'runs');
-        const env: NodeJS.ProcessEnv = {
-            ...process.env,
-            CODE_OSS_DEV_RUN_ROOT: runRoot,
-            CODE_OSS_DEV_AUTHED_SHARED_DATA_DIR: shared,
-            CODE_OSS_DEV_REUSE: '0'
-        };
+        const env: NodeJS.ProcessEnv = { ...process.env, CODE_OSS_DEV_RUN_ROOT: runRoot, CODE_OSS_DEV_REUSE: '0' };
         delete env.CODE_OSS_DEV_SCRIPT_ARGS;
         delete env.CODE_OSS_DEV_STDOUT_FILE;
         delete env.CODE_OSS_DEV_STDERR_FILE;
@@ -156,18 +150,12 @@ test(
                 JSON.stringify({ nameShort: 'Code', sharedDataFolderName: '.unused' })
             );
             await fs.copyFile(path.join(import.meta.dirname, 'fixtures', 'fakeCode.ts'), path.join(repo, 'index.ts'));
-            if (process.platform === 'win32') {
-                await fs.mkdir(path.join(repo, '.build', 'electron'), { recursive: true });
-                await fs.writeFile(path.join(repo, 'scripts', 'code.bat'), '');
-                await fs.copyFile(process.execPath, path.join(repo, '.build', 'electron', 'Code.exe'));
-            } else {
-                const quote = (value: string) => `'${value.replaceAll(`'`, `'\\''`)}'`;
-                await fs.writeFile(
-                    path.join(repo, 'scripts', 'code.sh'),
-                    `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(path.join(repo, 'index.ts'))} "$@"\n`,
-                    { mode: 0o755 }
-                );
-            }
+            const quote = (value: string) => `'${value.replaceAll(`'`, `'\\''`)}'`;
+            await fs.writeFile(
+                path.join(repo, 'scripts', 'code.sh'),
+                `#!/bin/sh\nexec ${quote(process.execPath)} ${quote(path.join(repo, 'index.ts'))} "$@"\n`,
+                { mode: 0o755 }
+            );
             for (const [relative, content] of Object.entries({
                 'User/settings.json': '{"editor.fontSize": 14}',
                 'User/globalStorage/state.vscdb': 'synthetic auth state',
@@ -179,8 +167,6 @@ test(
                 await fs.mkdir(path.dirname(path.join(source, relative)), { recursive: true });
                 await fs.writeFile(path.join(source, relative), content);
             }
-            await fs.mkdir(shared, { recursive: true });
-            await fs.writeFile(path.join(shared, 'seed'), 'synthetic shared state');
 
             await t.test(
                 'emits one readiness record only after CDP and waits for the application exit code',
@@ -218,12 +204,6 @@ test(
                     assert.equal(args.at(-1), 'workspace with spaces');
                     assert.equal(launch.child.exitCode, null);
                     assert.equal(launch.stdout().trim().split('\n').length, 1);
-                    if (process.platform === 'win32') {
-                        assert.equal(
-                            await fs.readFile(path.join(record.sharedDataDir, 'seed'), 'utf8'),
-                            'synthetic shared state'
-                        );
-                    }
                     await fs.writeFile(launch.exitFile, '');
                     assert.equal(await launch.exited, 23, launch.stderr());
                     assert.deepStrictEqual(await stop(record.runDir), {

@@ -12,7 +12,6 @@ import { randomBytes } from 'node:crypto';
 import { promises as fs, realpathSync } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
 
 import { isRecord } from './json.ts';
 
@@ -37,26 +36,8 @@ export interface IRunState {
     readonly lastUsedAt: number;
 }
 
-/**
- * Where launches create run directories, in order of preference:
- * `CODE_OSS_DEV_RUN_ROOT`; on Windows `<volume>\.code-oss-dev` when the repo is on a Dev Drive
- * (ReFS, listed by the PowerShell wrapper in `CODE_OSS_DEV_REFS_VOLUMES`), whose performance-mode
- * virus scanning makes copies several times faster; otherwise a folder in the temp directory.
- */
-export function getRunRoot(repo: string): string {
-    if (process.env.CODE_OSS_DEV_RUN_ROOT) {
-        return path.resolve(process.env.CODE_OSS_DEV_RUN_ROOT);
-    }
-    if (process.platform === 'win32') {
-        const repoVolume = path.parse(path.resolve(repo)).root.toLowerCase();
-        const refsVolumes = (process.env.CODE_OSS_DEV_REFS_VOLUMES ?? '')
-            .split(';')
-            .map((volume) => volume.toLowerCase());
-        if (refsVolumes.includes(repoVolume)) {
-            return path.join(path.parse(path.resolve(repo)).root, '.code-oss-dev');
-        }
-    }
-    return getTempRunRoot();
+export function getRunRoot(): string {
+    return process.env.CODE_OSS_DEV_RUN_ROOT ? path.resolve(process.env.CODE_OSS_DEV_RUN_ROOT) : getTempRunRoot();
 }
 
 /**
@@ -65,11 +46,6 @@ export function getRunRoot(repo: string): string {
  */
 export function getTempRunRoot(): string {
     const temp = realpathSync.native(os.tmpdir());
-    if (process.platform === 'win32') {
-        return path.join(temp, 'code-oss-dev');
-    }
-    // Per user, since the temp directory may be shared, as /tmp is on Linux. macOS's default TMPDIR
-    // is too long for Electron's unix socket below a run directory.
     const name = `code-oss-dev-${os.userInfo().uid}`;
     const root = path.join(temp, name);
     return Buffer.byteLength(root) + '/20261020-120000-xxxxxx/'.length + UNIX_SOCKET_PATH_RESERVE <= 103
@@ -83,9 +59,6 @@ export function getTempRunRoot(): string {
  */
 async function ensureRunRoot(root: string): Promise<void> {
     await fs.mkdir(root, { recursive: true, mode: 0o700 });
-    if (process.platform === 'win32') {
-        return;
-    }
     const stat = await fs.lstat(root);
     if (!stat.isDirectory() || stat.uid !== os.userInfo().uid) {
         throw new Error(`The run root ${root} must be a directory owned by the current user.`);
@@ -100,15 +73,7 @@ async function ensureRunRoot(root: string): Promise<void> {
  */
 export function isInRunRoot(runDir: string): boolean {
     const parent = path.dirname(path.resolve(runDir));
-    if (process.env.CODE_OSS_DEV_RUN_ROOT) {
-        return isSamePath(process.env.CODE_OSS_DEV_RUN_ROOT, parent);
-    }
-    const roots = [getTempRunRoot()];
-    const isVolumeRoot =
-        process.platform === 'win32' &&
-        path.basename(parent) === '.code-oss-dev' &&
-        path.dirname(parent) === path.parse(parent).root;
-    return isVolumeRoot || roots.some((root) => isSamePath(root, parent));
+    return isSamePath(getRunRoot(), parent);
 }
 
 /**
@@ -197,11 +162,6 @@ export async function isRunDirInUse(runDir: string): Promise<boolean> {
 }
 
 async function isCodeRunningIn(runDir: string): Promise<boolean> {
-    if (process.platform === 'win32') {
-        // Running Code keeps files below the run directory open, which makes renaming it fail.
-        // Unlike a PID check, this is immune to PID reuse and also works without a state file.
-        return !(await canRename(runDir));
-    }
     const state = await readState(runDir);
     return state?.codePid !== undefined && isCodeProcessOf(runDir, state.codePid);
 }
@@ -221,9 +181,8 @@ function getUserDataArguments(runDir: string): string[] {
 }
 
 function matchesUserDataArgument(commandLine: string, runDir: string): boolean {
-    const flags = process.platform === 'win32' ? 'i' : '';
     return getUserDataArguments(runDir).some((argument) =>
-        new RegExp(`(?:^|[\\s"])${escapeRegExp(argument)}(?=["\\s]|$)`, flags).test(commandLine)
+        new RegExp(`(?:^|[\\s"])${escapeRegExp(argument)}(?=["\\s]|$)`).test(commandLine)
     );
 }
 
@@ -231,13 +190,6 @@ function matchesUserDataArgument(commandLine: string, runDir: string): boolean {
  * Stops only the process tree whose command line names this run's exact profile directory.
  */
 export function stopCodeProcesses(runDir: string, codePid: number | undefined): boolean {
-    if (process.platform === 'win32') {
-        const pids = findCodeProcesses(runDir);
-        for (const pid of pids) {
-            spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], { stdio: 'ignore' });
-        }
-        return pids.length > 0;
-    }
     if (codePid === undefined || !isCodeProcessOf(runDir, codePid)) {
         return false;
     }
@@ -268,33 +220,8 @@ export function isCodeProcessOf(runDir: string, pid: number): boolean {
     if (!isProcessAlive(pid)) {
         return false;
     }
-    if (process.platform === 'win32') {
-        return findCodeProcesses(runDir).includes(pid);
-    }
     const result = spawnSync('ps', ['-o', 'args=', '-p', String(pid)], { encoding: 'utf8' });
     return result.status === 0 && matchesUserDataArgument(result.stdout, runDir);
-}
-
-/**
- * The processes started with the profile in `runDir` on Windows: Code and its helper processes.
- */
-export function findCodeProcesses(runDir: string): number[] {
-    if (process.platform !== 'win32') {
-        throw new Error('findCodeProcesses is only implemented on Windows');
-    }
-    const script = `Get-CimInstance Win32_Process -Filter "CommandLine like '%--user-data-dir=%'" | ForEach-Object { "$($_.ProcessId)\`t$($_.CommandLine)" }`;
-    const result = spawnSync(
-        'powershell.exe',
-        ['-NoProfile', '-NonInteractive', '-Command', `[Console]::OutputEncoding = [Text.Encoding]::UTF8; ${script}`],
-        { encoding: 'utf8' }
-    );
-    return (result.stdout ?? '').split(/\r?\n/).flatMap((line) => {
-        const separator = line.indexOf('\t');
-        const pid = Number(line.slice(0, separator));
-        return separator > 0 && Number.isInteger(pid) && matchesUserDataArgument(line.slice(separator + 1), runDir)
-            ? [pid]
-            : [];
-    });
 }
 
 async function isClaimActive(runDir: string): Promise<boolean> {
@@ -311,31 +238,6 @@ async function isClaimActive(runDir: string): Promise<boolean> {
     } catch {
         return false;
     }
-}
-
-async function canRename(runDir: string): Promise<boolean> {
-    const probe = `${runDir}.probe-${randomBytes(4).toString('hex')}`;
-    try {
-        await fs.rename(runDir, probe);
-    } catch {
-        return false;
-    }
-    const errors: unknown[] = [];
-    for (let attempt = 0; attempt < 3; attempt++) {
-        try {
-            await fs.rename(probe, runDir);
-            return true;
-        } catch (error) {
-            errors.push(error);
-            if (attempt < 2) {
-                await delay(100);
-            }
-        }
-    }
-    throw new AggregateError(
-        errors,
-        `Cannot restore run directory ${runDir} after checking its lock. Its contents remain at ${probe}; restore that path before retrying.`
-    );
 }
 
 export function isProcessAlive(pid: number): boolean {
@@ -380,9 +282,8 @@ export async function collectGarbage(root: string): Promise<string[]> {
             if (!state) {
                 continue;
             }
-            const lastUsedAt = state?.lastUsedAt ?? (await fs.stat(runDir)).mtimeMs;
+            const lastUsedAt = state.lastUsedAt;
             const maxAge = entry.name.startsWith(REUSE_PREFIX) ? UNUSED_REUSE_MAX_AGE_MS : FRESH_GRACE_MS;
-            // Without a state file only Windows can tell whether Code uses the directory
             if (Date.now() - lastUsedAt < maxAge || (await isRunDirInUse(runDir))) {
                 continue;
             }

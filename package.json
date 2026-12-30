@@ -8,21 +8,14 @@
     "buildFromSource": true,
     "modules": [
       "@parcel/watcher",
-      "@vscode/deviceid",
-      "@vscode/fs-copyfile",
       "@vscode/native-watchdog",
       "@vscode/policy-watcher",
       "@vscode/spdlog",
       "@vscode/sqlite3",
-      "@vscode/windows-ca-certs",
-      "@vscode/windows-mutex",
-      "@vscode/windows-process-tree",
-      "@vscode/windows-registry",
       "kerberos",
       "native-is-elevated",
       "native-keymap",
-      "node-pty",
-      "windows-foreground-love"
+      "node-pty"
     ]
   },
   "author": {

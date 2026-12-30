@@ -6,9 +6,9 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 
 import { clientOutput } from '@vswork/core/build/layout.ts';
-import { parseServerArgs, startServer } from '@vswork/server/build/startServer.mts';
 import open from 'open';
 
 const require = createRequire(import.meta.url);
@@ -17,7 +17,19 @@ const testWebLocation = require.resolve('@vscode/test-web');
 const APP_ROOT = path.join(import.meta.dirname, '../../..');
 
 async function main() {
-    const { values: args, forwarded } = parseServerArgs();
+    const forwarded = process.argv.slice(2);
+    const { values: args } = parseArgs({
+        args: forwarded,
+        strict: false,
+        allowNegative: true,
+        options: {
+            help: { type: 'boolean' },
+            host: { type: 'string' },
+            port: { type: 'string' },
+            browser: { type: 'string' },
+            browserType: { type: 'string' }
+        }
+    });
 
     if (args.help) {
         console.log(
@@ -25,7 +37,7 @@ async function main() {
                 '                           Start with an empty workspace and no folder opened in explorer\n' +
                 '  folderMountPath          Open local folder (eg: use `.` to open current directory)\n'
         );
-        startServer(testWebLocation, ['--help']);
+        process.exitCode = await Bun.spawn([process.execPath, testWebLocation, '--help'], { stdout: 'inherit' }).exited;
         return;
     }
 
@@ -73,10 +85,15 @@ async function main() {
 
     serverArgs.push(...forwarded);
 
-    startServer(testWebLocation, serverArgs);
+    const server = Bun.spawn([process.execPath, testWebLocation, ...serverArgs], {
+        stdio: ['inherit', 'inherit', 'inherit']
+    });
+    process.on('SIGINT', () => server.kill('SIGINT'));
+    process.on('SIGTERM', () => server.kill());
     if (openSystemBrowser) {
         await open(`http://${HOST}:${PORT}/`);
     }
+    process.exitCode = await server.exited;
 }
 
 await main();

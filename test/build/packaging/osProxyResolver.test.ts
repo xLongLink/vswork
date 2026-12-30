@@ -20,23 +20,23 @@ import { writeBunLockfile } from './bunLockfileFixture.ts';
 
 suite('osProxyResolver', () => {
     test('selects the target platform package', () => {
-        assert.deepStrictEqual(getOSProxyResolverPlatformFiles('darwin', 'x64'), [
-            'node_modules/@vscode/os-proxy-resolver-darwin-x64/**'
+        assert.deepStrictEqual(getOSProxyResolverPlatformFiles('linux', 'x64'), [
+            'node_modules/@vscode/os-proxy-resolver-linux-x64-gnu/**'
         ]);
         assert.deepStrictEqual(getOSProxyResolverPlatformFiles('linux', 'armhf'), [
             'node_modules/@vscode/os-proxy-resolver-linux-arm-gnueabihf/**'
         ]);
-        assert.deepStrictEqual(getOSProxyResolverPlatformFiles('win32', 'arm64'), [
-            'node_modules/@vscode/os-proxy-resolver-win32-arm64-msvc/**'
+        assert.deepStrictEqual(getOSProxyResolverPlatformFiles('linux', 'arm64'), [
+            'node_modules/@vscode/os-proxy-resolver-linux-arm64-gnu/**'
         ]);
         assert.deepStrictEqual(getOSProxyResolverPlatformFiles('alpine', 'arm64'), []);
     });
 
     test('excludes non-target platform packages', () => {
-        assert.deepStrictEqual(getOSProxyResolverExcludeFilter('darwin', 'x64'), [
+        assert.deepStrictEqual(getOSProxyResolverExcludeFilter('linux', 'x64'), [
             '**',
             ...osProxyResolverPlatforms
-                .filter((platform) => platform !== 'darwin-x64')
+                .filter((platform) => platform !== 'linux-x64-gnu')
                 .map((platform) => `!**/node_modules/@vscode/os-proxy-resolver-${platform}/**`)
         ]);
         assert.deepStrictEqual(getOSProxyResolverExcludeFilter('alpine', 'arm64'), [
@@ -86,7 +86,7 @@ suite('osProxyResolver', () => {
         const nodeModulesRoot = path.join(repoRoot, 'node_modules');
         try {
             fs.mkdirSync(nodeModulesRoot, { recursive: true });
-            const name = '@vscode/os-proxy-resolver-darwin-x64';
+            const name = '@vscode/os-proxy-resolver-linux-x64-gnu';
             const version = '0.2.0';
             const archive = await new Bun.Archive(
                 {
@@ -97,13 +97,13 @@ suite('osProxyResolver', () => {
             ).bytes();
             const integrity = `sha512-${Bun.CryptoHasher.hash('sha512', archive, 'base64')}`;
             writeBunLockfile(path.join(repoRoot, 'bun.lock'), { [name]: { version, integrity } });
-            await ensureOSProxyResolverPlatformPackage('darwin', 'x64', nodeModulesRoot, {
+            await ensureOSProxyResolverPlatformPackage('linux', 'x64', nodeModulesRoot, {
                 fetch: () => Promise.resolve(new Response(archive))
             });
 
             assert(
                 fs.existsSync(
-                    path.join(nodeModulesRoot, '@vscode', 'os-proxy-resolver-darwin-x64', 'os_proxy_resolver.node')
+                    path.join(nodeModulesRoot, '@vscode', 'os-proxy-resolver-linux-x64-gnu', 'os_proxy_resolver.node')
                 )
             );
         } finally {

@@ -359,11 +359,8 @@ async function copyFile(source: string, destination: string): Promise<void> {
             return;
         }
     }
-    // Windows copies keep the modification time; elsewhere it is set so that copies can be compared later
-    if (process.platform !== 'win32') {
-        const stat = await fs.stat(source);
-        await fs.utimes(destination, stat.atime, stat.mtime);
-    }
+    const stat = await fs.stat(source);
+    await fs.utimes(destination, stat.atime, stat.mtime);
 }
 
 /**

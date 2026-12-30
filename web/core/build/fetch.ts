@@ -97,11 +97,14 @@ async function readBody(response: Response, controller: AbortController, idleTim
     );
     try {
         while (true) {
-            const { done, value } = await reader.read();
-            if (done) {
+            const chunk = await reader.read();
+            if (chunk.done) {
                 break;
             }
-            chunks.push(value);
+            if (!(chunk.value instanceof Uint8Array)) {
+                throw new TypeError('Expected binary download data.');
+            }
+            chunks.push(chunk.value);
             idleTimer.refresh();
         }
     } finally {

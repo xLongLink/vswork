@@ -6,8 +6,7 @@
 		"./tests/*.js": "./tests/*.ts",
 		"./tests/*": "./tests/*",
 		"./*.js": "./src/*.ts",
-		"./*": "./src/*",
-		"./build/startServer.mts": "./build/startServer.mts"
+		"./*": "./src/*"
 	},
 	"scripts": {
 		"build": "bun ../../web/core/build/compile.ts",

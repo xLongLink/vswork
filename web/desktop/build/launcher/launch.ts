@@ -60,7 +60,6 @@ interface ILaunchOptions {
 interface IReuseManifest {
     readonly version: 1;
     readonly profile?: ITreeManifest;
-    readonly sharedData?: ITreeManifest;
     readonly extensionFolders?: readonly string[];
 }
 
@@ -214,7 +213,7 @@ async function main(): Promise<number> {
         await validateExtensionSelection(path.join(sourceUserDataDir, 'extensions'), options.extensions.ids);
     }
 
-    const { runDir, reused } = await createRunDir(repo, sourceUserDataDir, options);
+    const { runDir, reused } = await createRunDir(sourceUserDataDir, options);
     let codePid: number | undefined;
     let disposeSignalHandlers: (() => void) | undefined;
     let receivedSignal: NodeJS.Signals | undefined;
@@ -227,8 +226,7 @@ async function main(): Promise<number> {
         log(`${reused ? 'reusing' : 'created'} run directory ${runDir}`);
 
         const preLaunch = options.skipPreLaunch ? undefined : runPreLaunch(repo, logFile);
-        const hasGitHubSession = await prepareProfile(
-            repo,
+        await prepareProfile(
             sourceUserDataDir,
             sourceProfileExists,
             runDir,
@@ -295,7 +293,7 @@ async function main(): Promise<number> {
             return 1;
         }
         log(`CDP ready after ${ready.elapsedMs}ms`);
-        if (hasGitHubSession === false) {
+        if (!sourceProfileExists) {
             log(
                 `WARNING: source profile ${sourceUserDataDir} has no stored GitHub session; the launched instance will prompt you to sign in.`
             );
@@ -352,11 +350,10 @@ async function main(): Promise<number> {
 }
 
 async function createRunDir(
-    repo: string,
     sourceUserDataDir: string,
     options: ILaunchOptions
 ): Promise<{ runDir: string; reused: boolean }> {
-    const root = getRunRoot(repo);
+    const root = getRunRoot();
     if (options.reuse) {
         // One reused run directory per source profile and copy selection, as their contents differ
         const extensionsKey = !options.extensions
@@ -367,9 +364,8 @@ async function createRunDir(
                     .map((id) => id.toLowerCase())
                     .sort()
                     .join(',');
-        const profileKey = process.platform === 'linux' ? sourceUserDataDir : sourceUserDataDir.toLowerCase();
         const key = createHash('sha256')
-            .update(JSON.stringify([profileKey, options.full, extensionsKey]))
+            .update(JSON.stringify([sourceUserDataDir, options.full, extensionsKey]))
             .digest('hex')
             .slice(0, 8);
         const runDir = await claimReuseRunDir(root, key);
@@ -392,11 +388,9 @@ async function createRunDir(
 }
 
 /**
- * Copies or syncs the profile, shared data and extensions, and prepares settings.
- * Returns whether the source profile has a stored GitHub session, where that can be determined.
+ * Copies or syncs the profile and extensions, and prepares settings.
  */
 async function prepareProfile(
-    repo: string,
     sourceUserDataDir: string,
     sourceProfileExists: boolean,
     runDir: string,
@@ -405,23 +399,12 @@ async function prepareProfile(
     sharedDataDir: string,
     reused: boolean,
     options: ILaunchOptions
-): Promise<boolean | undefined> {
+): Promise<void> {
     const manifestFile = path.join(runDir, 'launch-manifest.json');
     const previous: IReuseManifest = reused ? await readReuseManifest(manifestFile) : { version: 1 };
     await fs.mkdir(userDataDir, { recursive: true });
 
-    // On Windows the GitHub session is APPLICATION_SHARED scoped, so it lives in the shared-data-dir
-    // and not in the profile - see useSharedStorage in web/platform/src/secrets/common/secrets.ts.
-    // Without this copy the launched instance always prompts for sign-in.
-    const sourceSharedDataDir = getSourceSharedDataDir(repo);
-    const copiesSharedData = process.platform === 'win32' && (await isDirectory(sourceSharedDataDir));
-    if (process.platform === 'win32' && !copiesSharedData) {
-        log(`no shared-data-dir at ${sourceSharedDataDir}; nothing to seed`);
-    }
-
-    const sharedDataSync = copiesSharedData
-        ? syncTree(sourceSharedDataDir, sharedDataDir, previous.sharedData)
-        : fs.mkdir(sharedDataDir, { recursive: true }).then(() => undefined);
+    await fs.mkdir(sharedDataDir, { recursive: true });
     const profileSync = sourceProfileExists
         ? syncTree(
               sourceUserDataDir,
@@ -439,11 +422,6 @@ async function prepareProfile(
               previous.extensionFolders
           )
         : fs.mkdir(extensionsDir, { recursive: true }).then(() => undefined);
-    const gitHubSessionCheck =
-        process.platform === 'win32' && sourceProfileExists
-            ? hasGitHubSession(sourceUserDataDir, sourceSharedDataDir, runDir)
-            : Promise.resolve(sourceProfileExists ? undefined : false);
-
     log(
         `${sourceProfileExists ? `${options.full ? 'full' : 'slim'} ${reused ? 'sync' : 'copy'}: ${sourceUserDataDir}` : 'empty profile'} -> ${userDataDir}`
     );
@@ -452,34 +430,15 @@ async function prepareProfile(
             `${reused ? 'syncing' : 'copying'} extensions ${options.extensions.kind === 'all' ? '(all)' : options.extensions.ids.join(', ')} -> ${extensionsDir}`
         );
     }
-    const [sharedData, profile, extensionFolders, hasSession] = await Promise.all([
-        sharedDataSync,
-        profileSync,
-        extensionsSync,
-        gitHubSessionCheck
-    ]);
+    const [profile, extensionFolders] = await Promise.all([profileSync, extensionsSync]);
     if (reused) {
-        const copied = (profile?.copiedFiles ?? 0) + (sharedData?.copiedFiles ?? 0);
-        const deleted = (profile?.deletedFiles ?? 0) + (sharedData?.deletedFiles ?? 0);
-        log(`synced: ${copied} files copied, ${deleted} deleted`);
+        log(`synced: ${profile?.copiedFiles ?? 0} files copied, ${profile?.deletedFiles ?? 0} deleted`);
         const manifest: IReuseManifest = {
             version: 1,
             profile: profile?.manifest,
-            sharedData: sharedData?.manifest,
             extensionFolders: extensionFolders ?? undefined
         };
         await fs.writeFile(manifestFile, JSON.stringify(manifest));
-    }
-
-    if (process.platform === 'win32' && sourceProfileExists && hasSession !== false) {
-        const missing = ['Local State', 'machineid', 'User/globalStorage/state.vscdb', 'Network'].filter(
-            (relative) => !existsSync(path.join(userDataDir, relative))
-        );
-        if (missing.length > 0) {
-            throw new Error(
-                `Profile copy is missing auth-critical path(s): ${missing.join(', ')}. Refusing to launch a profile that cannot preserve Windows authentication.`
-            );
-        }
     }
 
     const settingsFile = path.join(userDataDir, 'User', 'settings.json');
@@ -489,64 +448,6 @@ async function prepareProfile(
     if (options.sessionTitle) {
         log(`set window.title for session: ${options.sessionTitle}`);
     }
-    return hasSession;
-}
-
-/**
- * Mirrors IEnvironmentService.appSharedDataHome, minus the --shared-data-dir branch, which names
- * the destination and not the source: VSCODE_PORTABLE\shared-data, else ~/<product.sharedDataFolderName>.
- */
-function getSourceSharedDataDir(repo: string): string {
-    if (process.env.CODE_OSS_DEV_AUTHED_SHARED_DATA_DIR) {
-        return process.env.CODE_OSS_DEV_AUTHED_SHARED_DATA_DIR;
-    }
-    if (process.env.VSCODE_PORTABLE) {
-        return path.join(process.env.VSCODE_PORTABLE, 'shared-data');
-    }
-    return path.join(os.homedir(), readProduct(repo).sharedDataFolderName ?? '.vscode-oss-shared');
-}
-
-/**
- * Looks for a GitHub session in the databases the launch copies. On Windows it is stored in the
- * shared-data-dir; older profiles may still hold it in globalStorage, so either one counts.
- */
-async function hasGitHubSession(
-    sourceUserDataDir: string,
-    sourceSharedDataDir: string,
-    runDir: string
-): Promise<boolean | undefined> {
-    let undetermined = false;
-    for (const database of [
-        path.join(sourceSharedDataDir, 'sharedStorage', 'state.vscdb'),
-        path.join(sourceUserDataDir, 'User', 'globalStorage', 'state.vscdb')
-    ]) {
-        if (!existsSync(database)) {
-            continue;
-        }
-        // Reads a copy, as a running Code instance may be writing to the database
-        const copy = path.join(runDir, `auth-preflight-${path.basename(path.dirname(database))}.vscdb`);
-        try {
-            await fs.copyFile(database, copy);
-            const { DatabaseSync } = await import('node:sqlite');
-            const db = new DatabaseSync(copy, { readOnly: true });
-            try {
-                if (
-                    db
-                        .prepare('SELECT 1 FROM ItemTable WHERE key LIKE ? LIMIT 1')
-                        .get('secret://%github-authentication%')
-                ) {
-                    return true;
-                }
-            } finally {
-                db.close();
-            }
-        } catch {
-            undetermined = true;
-        } finally {
-            await fs.rm(copy, { force: true });
-        }
-    }
-    return undetermined ? undefined : false;
 }
 
 /**
@@ -593,12 +494,7 @@ async function startCode(
 
     const logFd = openSync(logFile, 'a');
     try {
-        const child = spawn(command, args, {
-            cwd: repo,
-            env,
-            detached: process.platform !== 'win32' || !wait,
-            stdio: ['ignore', logFd, logFd]
-        });
+        const child = spawn(command, args, { cwd: repo, env, detached: true, stdio: ['ignore', logFd, logFd] });
         const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
             child.once('exit', (code, signal) => resolve({ code, signal }));
         });
@@ -640,15 +536,6 @@ async function allocatePorts(count: number): Promise<number[]> {
     }
 }
 
-function readProduct(repo: string): { nameShort: string; sharedDataFolderName?: string } {
-    const product: unknown = JSON.parse(readFileSync(path.join(repo, 'product.json'), 'utf8'));
-    if (!isRecord(product) || typeof product.nameShort !== 'string') {
-        throw new Error('Invalid product.json');
-    }
-    const { nameShort, sharedDataFolderName } = product;
-    return typeof sharedDataFolderName === 'string' ? { nameShort, sharedDataFolderName } : { nameShort };
-}
-
 function writeLogTail(logFile: string): void {
     try {
         writeStderr(readFileSync(logFile, 'utf8').split(/\r?\n/).slice(-80).join('\n') + '\n');
@@ -686,11 +573,10 @@ async function readReuseManifest(file: string): Promise<IReuseManifest> {
     if (!isRecord(manifest) || manifest.version !== 1) {
         return { version: 1 };
     }
-    const { profile, sharedData, extensionFolders } = manifest;
+    const { profile, extensionFolders } = manifest;
     return {
         version: 1,
         profile: isTreeManifest(profile) ? profile : undefined,
-        sharedData: isTreeManifest(sharedData) ? sharedData : undefined,
         extensionFolders: isStringArray(extensionFolders) ? extensionFolders : undefined
     };
 }

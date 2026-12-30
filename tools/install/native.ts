@@ -82,12 +82,6 @@ export async function buildNativeModules(dir: string, env: NodeJS.ProcessEnv) {
         }
     }
     for (const name of nativeBuild.modules) {
-        if (process.platform !== 'win32' && (name.startsWith('@vscode/windows-') || name === '@vscode/deviceid')) {
-            continue;
-        }
-        if (name === '@vscode/fs-copyfile' && process.platform !== 'darwin') {
-            continue;
-        }
         const cwd = fs.realpathSync(path.join(dir, 'node_modules', name));
         const stamp = path.join(cwd, 'build', '.vswork-target');
         const target = inputs

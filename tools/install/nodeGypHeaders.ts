@@ -76,21 +76,7 @@ export async function installNodeGypHeaders(
     }
 }
 
-/**
- * Returns the folder in node-gyp's cache with the C/C++ headers of runtime version `target`
- * (`include/node`), or `undefined` on Windows without `LOCALAPPDATA`.
- */
-export function getNodeGypHeadersDirectory(target: string): string | undefined {
-    if (process.platform === 'win32') {
-        const localAppData = process.env.LOCALAPPDATA;
-        if (!localAppData) {
-            return undefined;
-        }
-        return path.join(localAppData, 'node-gyp', 'Cache', target, 'include', 'node');
-    }
-    if (process.platform === 'darwin') {
-        return path.join(os.homedir(), 'Library', 'Caches', 'node-gyp', target, 'include', 'node');
-    }
+export function getNodeGypHeadersDirectory(target: string): string {
     const cachePath = process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache');
     return path.join(cachePath, 'node-gyp', target, 'include', 'node');
 }

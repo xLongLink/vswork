@@ -38,10 +38,7 @@ export async function launchDesktop(cli: boolean) {
         ...(cli ? { ELECTRON_RUN_AS_NODE: '1' } : { VSCODE_CLI: '1' })
     };
     const executable = electronExecutable();
-    if (process.platform !== 'win32') {
-        process.execve!(executable, [executable, ...args], env);
-    }
-    process.exitCode = await Bun.spawn([executable, ...args], { env, stdio: ['inherit', 'inherit', 'inherit'] }).exited;
+    process.execve!(executable, [executable, ...args], env);
 }
 
 if (import.meta.main) {

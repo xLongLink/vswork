@@ -7,17 +7,11 @@
     "target": "24.22.3",
     "disturl": "https://nodejs.org/dist",
     "buildFromSource": true,
-    "forceProcessConfig": true,
     "modules": [
       "@parcel/watcher",
-      "@vscode/deviceid",
-      "@vscode/fs-copyfile",
       "@vscode/native-watchdog",
       "@vscode/spdlog",
       "@vscode/sqlite3",
-      "@vscode/windows-ca-certs",
-      "@vscode/windows-process-tree",
-      "@vscode/windows-registry",
       "kerberos",
       "node-pty"
     ]
