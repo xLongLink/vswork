@@ -184,24 +184,15 @@ suite('Completions in settings.json', () => {
     });
 });
 
-suite('Completions in extensions.json', () => {
-    const testFile = 'extensions.json';
-    test('change recommendation', async () => {
-        {
-            const content = ['{', '  "recommendations": [', '    "|a.b"', '  ]', '}'].join('\n');
-            const resultText = ['{', '  "recommendations": [', '    "ms-vscode.js-debug"', '  ]', '}'].join('\n');
-            const expected = { label: 'ms-vscode.js-debug', resultText };
-            await testCompletion(testFile, 'jsonc', content, expected);
-        }
-    });
-    test('add recommendation', async () => {
-        {
-            const content = ['{', '  "recommendations": [', '    |', '  ]', '}'].join('\n');
-            const resultText = ['{', '  "recommendations": [', '    "ms-vscode.js-debug"', '  ]', '}'].join('\n');
-            const expected = { label: 'ms-vscode.js-debug', resultText };
-            await testCompletion(testFile, 'jsonc', content, expected);
-        }
-    });
+suite('Extension recommendations', () => {
+    for (const [file, content] of [
+        ['extensions.json', '{"recommendations": [|]}'],
+        ['project.code-workspace', '{"extensions": {"recommendations": [|]}}']
+    ]) {
+        test(`does not suggest example extensions in ${file}`, async () => {
+            await testCompletion(file, 'jsonc', content, { label: 'Example', notAvailable: true });
+        });
+    }
 });
 
 suite('Completions in launch.json', () => {

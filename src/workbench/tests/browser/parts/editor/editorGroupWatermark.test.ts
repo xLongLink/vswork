@@ -171,8 +171,7 @@ suite('EditorGroupWatermark', () => {
             'workbench.action.openRecent',
             'workbench.action.files.newUntitledFile',
             'workbench.action.findInFiles',
-            'workbench.action.terminal.toggleTerminal',
-            'workbench.action.debug.start'
+            'workbench.action.terminal.toggleTerminal'
         ]) {
             disposables.add(CommandsRegistry.registerCommand(id, () => {}));
         }
@@ -203,16 +202,10 @@ suite('EditorGroupWatermark', () => {
         assert.deepStrictEqual(
             {
                 commands: registry.getIcon('watermark-commands')?.defaults,
-                debug: registry.getIcon('watermark-debug')?.defaults,
                 settings: registry.getIcon('watermark-settings')?.defaults,
                 terminal: registry.getIcon('watermark-terminal')?.defaults
             },
-            {
-                commands: Codicon.listSelection,
-                debug: Codicon.run,
-                settings: Codicon.settings,
-                terminal: Codicon.terminal
-            }
+            { commands: Codicon.listSelection, settings: Codicon.settings, terminal: Codicon.terminal }
         );
     });
 
@@ -431,8 +424,7 @@ suite('EditorGroupWatermark', () => {
     for (const [id, icon] of [
         ['workbench.action.quickOpen', 'watermark-quick-open'],
         ['workbench.action.findInFiles', 'watermark-find-in-files'],
-        ['workbench.action.terminal.toggleTerminal', 'watermark-terminal'],
-        ['workbench.action.debug.start', 'watermark-debug']
+        ['workbench.action.terminal.toggleTerminal', 'watermark-terminal']
     ]) {
         test(`renders the icon for ${id}`, () => {
             keybindings.delete('workbench.action.openSettings');
