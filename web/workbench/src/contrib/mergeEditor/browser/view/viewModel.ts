@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { findLast } from '@vswork/core/common/arraysFind.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
 import {
     derived,
@@ -292,10 +291,9 @@ export class MergeEditorViewModel extends Disposable {
     public goToPreviousModifiedBaseRange(predicate: (m: ModifiedBaseRange) => boolean): void {
         this.goToConflict(
             (e, l) =>
-                findLast(
-                    this.model.modifiedBaseRanges.get(),
+                this.model.modifiedBaseRanges.get().findLast(
                     (r) => predicate(r) && this.getRangeOfModifiedBaseRange(e, r, undefined).endLineNumberExclusive < l
-                ) || findLast(this.model.modifiedBaseRanges.get(), (r) => predicate(r))
+                ) || this.model.modifiedBaseRanges.get().findLast(predicate)
         );
     }
 

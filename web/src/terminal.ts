@@ -1,3 +1,4 @@
+import { openSocket } from './connection';
 import type { Engine } from './files';
 import type { Credentials, TerminalInput } from './protocol';
 
@@ -22,7 +23,7 @@ export function workspaceTerminal(
         onDidClose: close.event,
         async open() {
             const args = typeof config.args === 'string' ? [config.args] : (config.args ?? []);
-            const command = config.executable ? [config.executable, ...args] : undefined;
+            const command: Credentials['command'] = config.executable ? [config.executable, ...args] : undefined;
             if (
                 command &&
                 !(await engine.window.showInformationMessage(
@@ -33,13 +34,10 @@ export function workspaceTerminal(
                 close.fire(1);
                 return;
             }
-            const ws = new WebSocket(origin.replace(/^http/, 'ws') + '/v1/terminal');
+            const ws = openSocket(origin, 'terminal', { ...credentials, command });
             socket = ws;
             ws.binaryType = 'arraybuffer';
-            ws.onopen = () => {
-                ws.send(JSON.stringify({ ...credentials, command }));
-                send(dimensions);
-            };
+            ws.onopen = () => send(dimensions);
             ws.onmessage = (event: MessageEvent<ArrayBuffer>) =>
                 write.fire(decoder.decode(event.data, { stream: true }));
             ws.onclose = (event) => {

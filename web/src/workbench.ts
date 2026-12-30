@@ -80,7 +80,6 @@ export async function open(session: Session) {
     window.addEventListener('pagehide', (event) => {
         if (event.persisted) return;
         closed = true;
-        active?.close();
     });
     function reconnect() {
         if (active) {
@@ -93,7 +92,7 @@ export async function open(session: Session) {
     }
 
     async function connect() {
-        const socket = new Connection(origin, (event) => {
+        const socket = new Connection(origin, credentials, (event) => {
             if (!closed && active === socket) {
                 active = undefined;
                 session.connected(false);
@@ -109,11 +108,11 @@ export async function open(session: Session) {
         try {
             const missed = new Map<string, boolean>();
             socket.onChange = (path, deleted) => missed.set(path, deleted);
-            const initial = await socket.send(credentials);
+            const initial = await socket.initial;
             if (!('entries' in initial)) {
                 throw new Error('Invalid workspace response.');
             }
-            const publish = opened && !closed ? await refresh(socket, initial.entries) : undefined;
+            const publish = opened && !closed ? await refresh(socket, initial) : undefined;
             if (closed) {
                 socket.close();
                 return;
@@ -147,22 +146,6 @@ export async function open(session: Session) {
         importSpreadsheet: workspace.gridcraft ? provider.importSpreadsheet : undefined,
         workspaceTerminal: workspace.terminal ? workspaceTerminal.bind(null, engine, origin, credentials) : undefined,
         commands: [
-            ...(workspace.terminal
-                ? [
-                      {
-                          id: 'vswork.gitStatus',
-                          label: 'VSWork: Git Status',
-                          handler: () =>
-                              engine.window.createTerminal({
-                                  name: 'Git',
-                                  pty: workspaceTerminal(engine, origin, credentials, {
-                                      executable: 'git',
-                                      args: ['status']
-                                  })
-                              })
-                      }
-                  ]
-                : []),
             { id: 'vswork.disconnect', label: 'VSWork: Disconnect', handler: session.close },
             { id: 'vswork.reconnect', label: 'VSWork: Reconnect', handler: reconnect },
             {

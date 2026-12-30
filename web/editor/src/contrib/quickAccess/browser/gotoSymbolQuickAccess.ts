@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { findLast } from '@vswork/core/common/arraysFind.js';
 import { DeferredPromise } from '@vswork/core/common/async.js';
 import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
@@ -280,7 +279,7 @@ export abstract class AbstractGotoSymbolQuickAccessProvider extends AbstractEdit
                     picker.items = items;
                     if (positionToEnclose && query.original.length === 0) {
                         const candidate = <IGotoSymbolQuickPickItem>(
-                            findLast(items, (item) =>
+                            items.findLast((item) =>
                                 Boolean(
                                     item.type !== 'separator' &&
                                     item.range &&

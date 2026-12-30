@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { $ } from '@vswork/core/browser/dom.js';
-import { findLastIdx } from '@vswork/core/common/arraysFind.js';
 import {
     IMarkdownString,
     isEmptyMarkdownString,
@@ -537,7 +536,7 @@ function addIncomingOutgoingChangesHistoryItems(
         // Incoming changes node
         if (addIncomingChanges && currentHistoryItemRemoteRef && currentHistoryItemRemoteRef.revision !== mergeBase) {
             // Find the before/after indices using the merge base (might not be present if the merge base history item is not loaded yet)
-            const beforeHistoryItemIndex = findLastIdx(viewModels, (vm) =>
+            const beforeHistoryItemIndex = viewModels.findLastIndex((vm) =>
                 vm.outputSwimlanes.some((node) => node.id === mergeBase)
             );
             const afterHistoryItemIndex = viewModels.findIndex((vm) => vm.historyItem.id === mergeBase);

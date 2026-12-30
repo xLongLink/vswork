@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Dimension, h } from '@vswork/core/browser/dom.js';
-import { findLast } from '@vswork/core/common/arraysFind.js';
 import { CancellationToken, cancelOnDispose } from '@vswork/core/common/cancellation.js';
 import { arrayEqualsC } from '@vswork/core/common/equals.js';
 import { BugIndicatingError, onUnexpectedError } from '@vswork/core/common/errors.js';
@@ -1063,7 +1062,7 @@ function translateEdge(
     mappings: readonly DetailedLineRangeMapping[],
     edge: 'start' | 'end'
 ): Position {
-    const change = findLast(mappings, (mapping) => mapping.original.startLineNumber <= position.lineNumber);
+    const change = mappings.findLast((mapping) => mapping.original.startLineNumber <= position.lineNumber);
     if (change && !change.innerChanges && change.original.contains(position.lineNumber)) {
         return new Position(
             edge === 'start' ? change.modified.startLineNumber : change.modified.endLineNumberExclusive,

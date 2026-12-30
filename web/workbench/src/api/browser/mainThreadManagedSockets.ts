@@ -131,7 +131,7 @@ export class MainThreadManagedSocket extends ManagedSocket {
         half: RemoteSocketHalf
     ): Promise<MainThreadManagedSocket> {
         const socket = new MainThreadManagedSocket(socketId, proxy, debugLabel, half);
-        return connectManagedSocket(socket, path, query, debugLabel, half);
+        return connectManagedSocket(socket, path, query, half);
     }
 
     private constructor(

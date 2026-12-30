@@ -17,6 +17,10 @@ export type TerminalInput =
       rows: number;
     };
 export type Operation =
+  | {
+      op: "refresh";
+      paths: string[];
+    }
   | GitRequest
   | {
       op: "status" | "stage" | "unstage";
@@ -57,6 +61,9 @@ export type Operation =
       revision: string;
     };
 export type Reply =
+  | {
+      listings: (string[] | null)[];
+    }
   | GitResult
   | {
       limited: boolean;
@@ -76,6 +83,7 @@ export type Reply =
       ok: true;
     }
   | {
+      refreshLimit?: number;
       entries: Entry[];
     }
   | {
