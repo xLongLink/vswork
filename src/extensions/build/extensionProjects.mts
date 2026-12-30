@@ -14,7 +14,6 @@ export const extensionProjects = [
     'src/extensions/css-language-features/client/tsconfig.json',
     'src/extensions/css-language-features/server/tsconfig.json',
     'src/extensions/emmet/tsconfig.json',
-    'src/extensions/extension-editing/tsconfig.json',
     'src/extensions/git/tsconfig.json',
     'src/extensions/git-base/tsconfig.json',
     'src/extensions/github/tsconfig.json',

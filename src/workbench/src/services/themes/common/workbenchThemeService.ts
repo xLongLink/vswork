@@ -591,5 +591,5 @@ export interface IThemeExtensionPoint {
     description?: string;
     path: string;
     uiTheme?: ThemeTypeSelector;
-    _watch: boolean; // unsupported options to watch location
+    _watch?: boolean; // unsupported options to watch location
 }

@@ -53,7 +53,7 @@ const grammarDescriptors: readonly FixtureGrammarDescriptor[] = [
     {
         language: 'typescript',
         scopeName: 'source.ts',
-        path: 'extensions/typescript-basics/syntaxes/TypeScript.tmLanguage.json',
+        path: 'workbench/src/services/language/media/typescript-basics/syntaxes/TypeScript.tmLanguage.json',
         tokenTypes: commonScriptTokenTypes,
         unbalancedBracketScopes: [
             'keyword.operator.relational',
@@ -67,7 +67,7 @@ const grammarDescriptors: readonly FixtureGrammarDescriptor[] = [
     {
         language: 'typescriptreact',
         scopeName: 'source.tsx',
-        path: 'extensions/typescript-basics/syntaxes/TypeScriptReact.tmLanguage.json',
+        path: 'workbench/src/services/language/media/typescript-basics/syntaxes/TypeScriptReact.tmLanguage.json',
         embeddedLanguages: {
             'meta.tag.tsx': 'jsx-tags',
             'meta.tag.without-attributes.tsx': 'jsx-tags',
@@ -85,18 +85,18 @@ const grammarDescriptors: readonly FixtureGrammarDescriptor[] = [
     },
     {
         scopeName: 'documentation.injection.ts',
-        path: 'extensions/typescript-basics/syntaxes/jsdoc.ts.injection.tmLanguage.json',
+        path: 'workbench/src/services/language/media/typescript-basics/syntaxes/jsdoc.ts.injection.tmLanguage.json',
         injectTo: ['source.ts', 'source.tsx']
     },
     {
         scopeName: 'documentation.injection.js.jsx',
-        path: 'extensions/typescript-basics/syntaxes/jsdoc.js.injection.tmLanguage.json',
+        path: 'workbench/src/services/language/media/typescript-basics/syntaxes/jsdoc.js.injection.tmLanguage.json',
         injectTo: ['source.js', 'source.js.jsx']
     },
     {
         language: 'javascript',
         scopeName: 'source.js',
-        path: 'extensions/javascript/syntaxes/JavaScript.tmLanguage.json',
+        path: 'workbench/src/services/language/media/javascript/syntaxes/JavaScript.tmLanguage.json',
         embeddedLanguages: {
             'meta.tag.js': 'jsx-tags',
             'meta.tag.without-attributes.js': 'jsx-tags',
@@ -108,7 +108,7 @@ const grammarDescriptors: readonly FixtureGrammarDescriptor[] = [
     {
         language: 'javascriptreact',
         scopeName: 'source.js.jsx',
-        path: 'extensions/javascript/syntaxes/JavaScriptReact.tmLanguage.json',
+        path: 'workbench/src/services/language/media/javascript/syntaxes/JavaScriptReact.tmLanguage.json',
         embeddedLanguages: {
             'meta.tag.js': 'jsx-tags',
             'meta.tag.without-attributes.js': 'jsx-tags',
@@ -119,25 +119,29 @@ const grammarDescriptors: readonly FixtureGrammarDescriptor[] = [
     },
     {
         scopeName: 'source.js.regexp',
-        path: 'extensions/javascript/syntaxes/Regular Expressions (JavaScript).tmLanguage'
+        path: 'workbench/src/services/language/media/javascript/syntaxes/Regular Expressions (JavaScript).tmLanguage'
     },
-    { language: 'json', scopeName: 'source.json', path: 'extensions/json/syntaxes/JSON.tmLanguage.json' },
+    {
+        language: 'json',
+        scopeName: 'source.json',
+        path: 'workbench/src/services/language/media/json/syntaxes/JSON.tmLanguage.json'
+    },
     {
         language: 'css',
         scopeName: 'source.css',
-        path: 'extensions/css/syntaxes/css.tmLanguage.json',
+        path: 'workbench/src/services/language/media/css/syntaxes/css.tmLanguage.json',
         tokenTypes: { 'meta.function.url string.quoted': StandardTokenType.Other }
     },
     {
         scopeName: 'text.html.basic',
-        path: 'extensions/html/syntaxes/html.tmLanguage.json',
+        path: 'workbench/src/services/language/media/html/syntaxes/html.tmLanguage.json',
         embeddedLanguages: { 'text.html': 'html', 'source.css': 'css', 'source.js': 'javascript' },
         tokenTypes: { 'meta.tag string.quoted': StandardTokenType.Other }
     },
     {
         language: 'html',
         scopeName: 'text.html.derivative',
-        path: 'extensions/html/syntaxes/html-derivative.tmLanguage.json',
+        path: 'workbench/src/services/language/media/html/syntaxes/html-derivative.tmLanguage.json',
         embeddedLanguages: { 'text.html': 'html', 'source.css': 'css', 'source.js': 'javascript' },
         tokenTypes: { 'meta.tag string.quoted': StandardTokenType.Other }
     }
@@ -304,8 +308,7 @@ function createGrammarDefinitions(languageService: ILanguageService): IValidGram
             tokenTypes: descriptor.tokenTypes ?? {},
             injectTo: descriptor.injectTo,
             balancedBracketSelectors: ['*'],
-            unbalancedBracketSelectors: descriptor.unbalancedBracketScopes ?? [],
-            sourceExtensionId: `vscode.${descriptor.path.split('/')[1]}`
+            unbalancedBracketSelectors: descriptor.unbalancedBracketScopes ?? []
         };
     });
 }

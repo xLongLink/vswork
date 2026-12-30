@@ -57,7 +57,6 @@ import { IWorkspaceTrustEnablementService } from '@vswork/platform/workspace/com
 import { IWorkbenchEnvironmentService } from '../../../../src/services/environment/common/environmentService.js';
 import {
     EnablementState,
-    IWebExtensionsScannerService,
     IWorkbenchExtensionEnablementService,
     IWorkbenchExtensionManagementService
 } from '../../../../src/services/extensionManagement/common/extensionManagement.js';
@@ -109,7 +108,6 @@ import {
     TestLifecycleService,
     TestRemoteAgentService,
     TestRemoteExtensionsScannerService,
-    TestWebExtensionsScannerService,
     TestWorkbenchExtensionEnablementService,
     TestWorkbenchExtensionManagementService
 } from '../../../browser/workbenchTestServices.js';
@@ -895,7 +893,6 @@ suite('ExtensionService', () => {
                 [INotificationService, TestNotificationService],
                 [IRemoteAgentService, TestRemoteAgentService],
                 [ILogService, NullLogService],
-                [IWebExtensionsScannerService, TestWebExtensionsScannerService],
                 [IExtensionManifestPropertiesService, ExtensionManifestPropertiesService],
                 [IConfigurationService, TestConfigurationService],
                 [IWorkspaceContextService, TestContextService],

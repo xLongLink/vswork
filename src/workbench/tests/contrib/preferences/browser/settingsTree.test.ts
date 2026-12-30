@@ -94,11 +94,7 @@ class TestSettingRenderer extends AbstractSettingRenderer {
             } as never,
             undefined!,
             undefined!,
-            undefined!,
             new TestConfigurationService(),
-            undefined!,
-            undefined!,
-            undefined!,
             { setupDelayedHover: () => Disposable.None } as never,
             undefined!
         );
@@ -133,7 +129,6 @@ function createSettingElement(deprecationMessageSeverity: 'warning' | 'info'): S
         true,
         undefined,
         undefined!,
-        { extensionRecommendations: undefined } as never,
         { currentProfile: { isDefault: true } } as never,
         new TestConfigurationService() as unknown as never,
         false,

@@ -114,7 +114,6 @@ import {
     IExtensionManagementParticipant,
     IExtensionsControlManifest,
     IGalleryExtension,
-    IGalleryMetadata,
     ILocalExtension,
     InstallExtensionInfo,
     InstallExtensionResult,
@@ -407,8 +406,6 @@ import {
     EnablementState,
     IExtensionManagementServer,
     IResourceExtension,
-    IScannedExtension,
-    IWebExtensionsScannerService,
     IWorkbenchExtensionEnablementService,
     IWorkbenchExtensionManagementService
 } from '../../src/services/extensionManagement/common/extensionManagement.js';
@@ -3484,71 +3481,6 @@ export class TestWorkbenchExtensionManagementService implements IWorkbenchExtens
     trustPublishers(): void {}
     untrustPublishers(): void {}
     async requestPublisherTrust(_extensions: InstallExtensionInfo[]): Promise<void> {}
-}
-
-export class TestWebExtensionsScannerService implements IWebExtensionsScannerService {
-    _serviceBrand: undefined;
-    onDidChangeProfile = Event.None;
-    scanSystemExtensions(): Promise<IExtension[]> {
-        return Promise.resolve([]);
-    }
-    scanUserExtensions(): Promise<IScannedExtension[]> {
-        return Promise.resolve([]);
-    }
-    scanExtensionsUnderDevelopment(): Promise<IExtension[]> {
-        return Promise.resolve([]);
-    }
-    copyExtensions(): Promise<void> {
-        return Promise.reject(new Error('Method not implemented.'));
-    }
-    scanExistingExtension(_extensionLocation: URI, _extensionType: ExtensionType): Promise<IScannedExtension | null> {
-        throw new Error('Method not implemented.');
-    }
-    addExtension(
-        _location: URI,
-        _metadata?: Partial<
-            IGalleryMetadata & {
-                isApplicationScoped: boolean;
-                isMachineScoped: boolean;
-                isBuiltin: boolean;
-                isSystem: boolean;
-                updated: boolean;
-                preRelease: boolean;
-                installedTimestamp: number;
-            }
-        >
-    ): Promise<IExtension> {
-        throw new Error('Method not implemented.');
-    }
-    addExtensionFromGallery(
-        _galleryExtension: IGalleryExtension,
-        _metadata?: Partial<
-            IGalleryMetadata & {
-                isApplicationScoped: boolean;
-                isMachineScoped: boolean;
-                isBuiltin: boolean;
-                isSystem: boolean;
-                updated: boolean;
-                preRelease: boolean;
-                installedTimestamp: number;
-            }
-        >
-    ): Promise<IExtension> {
-        throw new Error('Method not implemented.');
-    }
-    removeExtension(): Promise<void> {
-        throw new Error('Method not implemented.');
-    }
-    updateMetadata(
-        _extension: IScannedExtension,
-        _metaData: Partial<Metadata>,
-        _profileLocation: URI
-    ): Promise<IScannedExtension> {
-        throw new Error('Method not implemented.');
-    }
-    scanExtensionManifest(_extensionLocation: URI): Promise<Readonly<IRelaxedExtensionManifest> | null> {
-        throw new Error('Method not implemented.');
-    }
 }
 
 export async function workbenchTeardown(instantiationService: IInstantiationService): Promise<void> {

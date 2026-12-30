@@ -48,8 +48,8 @@ async function computePicks(
     const added = new Map<string, { snippet: ISnippetPick; detail: string }>();
 
     for (const file of await snippetService.getSnippetFiles()) {
-        if (file.source === SnippetSource.Extension) {
-            // skip extension snippets
+        if (file.source === SnippetSource.Builtin) {
+            // skip built-in snippets
             continue;
         }
 

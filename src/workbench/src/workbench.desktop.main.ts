@@ -64,8 +64,6 @@ import '@vswork/platform/extensionResourceLoader/common/extensionResourceLoaderS
 import './services/localization/electron-browser/localeService.js';
 import './services/extensions/electron-browser/extensionsScannerService.js';
 import './services/extensionManagement/electron-browser/extensionManagementServerService.js';
-import './services/extensionManagement/electron-browser/extensionGalleryManifestService.js';
-import './services/extensionManagement/electron-browser/extensionGalleryAccountService.js';
 import './services/extensionManagement/electron-browser/extensionTipsService.js';
 import './services/userDataSync/electron-browser/userDataSyncService.js';
 import './services/userDataSync/electron-browser/userDataAutoSyncService.js';

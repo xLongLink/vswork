@@ -6,9 +6,11 @@
 import { getActiveElement, isActiveElement } from '@vswork/core/browser/dom.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
 import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
 import { ModesRegistry } from '@vswork/editor/common/languages/modesRegistry.js';
+import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { InlineCompletionContextKeys } from '@vswork/editor/contrib/inlineCompletions/browser/controller/inlineCompletionContextKeys.js';
 import { Context as SuggestContext } from '@vswork/editor/contrib/suggest/browser/suggest.js';
 import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
@@ -37,6 +39,8 @@ import {
 } from '../../../common/views.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { MANAGE_TRUST_COMMAND_ID, WorkspaceTrustContext } from '../../workspace/common/workspace.js';
+import { getGitCommitFoldingRanges } from '../common/gitCommitFolding.js';
+import '../common/gitColors.js';
 import {
     HISTORY_VIEW_PANE_ID,
     ISCMProvider,
@@ -211,6 +215,16 @@ registerWorkbenchContribution2(
     WorkbenchPhase.AfterRestored
 );
 
+class GitCommitFolding extends Disposable {
+    constructor(@ILanguageFeaturesService features: ILanguageFeaturesService) {
+        super();
+        this._register(
+            features.foldingRangeProvider.register('git-commit', { provideFoldingRanges: getGitCommitFoldingRanges })
+        );
+    }
+}
+
+registerWorkbenchContribution2('scm.gitCommitFolding', GitCommitFolding, WorkbenchPhase.AfterRestored);
 registerWorkbenchContribution2(SCMWorkingSetController.ID, SCMWorkingSetController, WorkbenchPhase.AfterRestored);
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({

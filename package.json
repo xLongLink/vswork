@@ -214,7 +214,6 @@
     "src/extensions/css-language-features",
     "src/extensions/css-language-features/server",
     "src/extensions/emmet",
-    "src/extensions/extension-editing",
     "src/extensions/git",
     "src/extensions/git-base",
     "src/extensions/github",

@@ -60,11 +60,10 @@ const media = 'src/workbench/tests/browser/componentFixtures/chat/media';
 for (const name of new Bun.Glob('*.png').scanSync(path.join(root, media))) {
     assets.set(`/${media}/${name}`, Bun.file(path.join(root, media, name)));
 }
-for (const file of new Bun.Glob('extensions/*/{fileicons,icons,syntaxes}/**/*').scanSync(path.join(root, 'src'))) {
-    const resource = Bun.file(path.join(root, 'src', file));
+for (const file of new Bun.Glob('src/workbench/src/services/{language,themes}/media/**/*').scanSync(root)) {
+    const resource = Bun.file(path.join(root, file));
     const url = encodeURI(`/${file.replaceAll('\\', '/')}`);
     assets.set(url, resource);
-    assets.set(`/src${url}`, resource);
 }
 const html = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/fixtures.css">
 	<style>html,body,#root{height:100%;width:100%;margin:0;padding:0}</style>

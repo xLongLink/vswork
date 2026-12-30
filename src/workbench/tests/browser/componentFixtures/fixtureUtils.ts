@@ -353,22 +353,22 @@ class NullStorageService implements IStorageService {
 // Themes
 // ============================================================================
 
-import abyss from '../../../../extensions/theme-abyss/themes/abyss-color-theme.json' with { type: 'json' };
+import abyss from '../../../src/services/themes/media/theme-abyss/themes/abyss-color-theme.json' with { type: 'json' };
 // Bundle themes as text so the product JSONC parser handles comments and trailing commas.
-import dark_2026 from '../../../../extensions/theme-defaults/themes/2026-dark.json' with { type: 'json' };
-import light_2026 from '../../../../extensions/theme-defaults/themes/2026-light.json' with { type: 'json' };
-import dark_modern from '../../../../extensions/theme-defaults/themes/dark_modern.json' with { type: 'json' };
-import dark_plus from '../../../../extensions/theme-defaults/themes/dark_plus.json' with { type: 'json' };
-import dark_vs from '../../../../extensions/theme-defaults/themes/dark_vs.json' with { type: 'json' };
-import hc_black from '../../../../extensions/theme-defaults/themes/hc_black.json' with { type: 'json' };
-import hc_light from '../../../../extensions/theme-defaults/themes/hc_light.json' with { type: 'json' };
-import light_modern from '../../../../extensions/theme-defaults/themes/light_modern.json' with { type: 'json' };
-import light_plus from '../../../../extensions/theme-defaults/themes/light_plus.json' with { type: 'json' };
-import light_vs from '../../../../extensions/theme-defaults/themes/light_vs.json' with { type: 'json' };
-import monokai from '../../../../extensions/theme-monokai/themes/monokai-color-theme.json' with { type: 'json' };
-import quietlight from '../../../../extensions/theme-quietlight/themes/quietlight-color-theme.json' with { type: 'json' };
-import solarized_dark from '../../../../extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json' with { type: 'json' };
-import solarized_light from '../../../../extensions/theme-solarized-light/themes/solarized-light-color-theme.json' with { type: 'json' };
+import dark_2026 from '../../../src/services/themes/media/theme-defaults/themes/2026-dark.json' with { type: 'json' };
+import light_2026 from '../../../src/services/themes/media/theme-defaults/themes/2026-light.json' with { type: 'json' };
+import dark_modern from '../../../src/services/themes/media/theme-defaults/themes/dark_modern.json' with { type: 'json' };
+import dark_plus from '../../../src/services/themes/media/theme-defaults/themes/dark_plus.json' with { type: 'json' };
+import dark_vs from '../../../src/services/themes/media/theme-defaults/themes/dark_vs.json' with { type: 'json' };
+import hc_black from '../../../src/services/themes/media/theme-defaults/themes/hc_black.json' with { type: 'json' };
+import hc_light from '../../../src/services/themes/media/theme-defaults/themes/hc_light.json' with { type: 'json' };
+import light_modern from '../../../src/services/themes/media/theme-defaults/themes/light_modern.json' with { type: 'json' };
+import light_plus from '../../../src/services/themes/media/theme-defaults/themes/light_plus.json' with { type: 'json' };
+import light_vs from '../../../src/services/themes/media/theme-defaults/themes/light_vs.json' with { type: 'json' };
+import monokai from '../../../src/services/themes/media/theme-monokai/themes/monokai-color-theme.json' with { type: 'json' };
+import quietlight from '../../../src/services/themes/media/theme-quietlight/themes/quietlight-color-theme.json' with { type: 'json' };
+import solarized_dark from '../../../src/services/themes/media/theme-solarized-dark/themes/solarized-dark-color-theme.json' with { type: 'json' };
+import solarized_light from '../../../src/services/themes/media/theme-solarized-light/themes/solarized-light-color-theme.json' with { type: 'json' };
 
 function toThemeJsonText(theme: string | object): string {
     return typeof theme === 'string' ? theme : JSON.stringify(theme);
@@ -379,16 +379,27 @@ export type ComponentFixtureFileIconTheme =
 type BuiltInComponentFixtureFileIconTheme = Exclude<ComponentFixtureFileIconTheme, 'none'>;
 
 const fileIconThemeResources = {
-    'vs-seti': URI.parse(new URL('./extensions/theme-seti/icons/vs-seti-icon-theme.json', document.baseURI).href),
+    'vs-seti': URI.parse(
+        new URL('./src/workbench/src/services/themes/media/theme-seti/icons/vs-seti-icon-theme.json', document.baseURI)
+            .href
+    ),
     'vs-minimal': URI.parse(
-        new URL('./extensions/theme-defaults/fileicons/vs_minimal-icon-theme.json', document.baseURI).href
+        new URL(
+            './src/workbench/src/services/themes/media/theme-defaults/fileicons/vs_minimal-icon-theme.json',
+            document.baseURI
+        ).href
     ),
     'vscode-modern-icons': URI.parse(
-        new URL('./extensions/theme-modern-icons/fileicons/vscode-modern-icons-icon-theme.json', document.baseURI).href
+        new URL(
+            './src/workbench/src/services/themes/media/theme-modern-icons/fileicons/vscode-modern-icons-icon-theme.json',
+            document.baseURI
+        ).href
     ),
     'vscode-modern-color-icons': URI.parse(
-        new URL('./extensions/theme-modern-icons/fileicons/vscode-modern-color-icons-icon-theme.json', document.baseURI)
-            .href
+        new URL(
+            './src/workbench/src/services/themes/media/theme-modern-icons/fileicons/vscode-modern-color-icons-icon-theme.json',
+            document.baseURI
+        ).href
     )
 } satisfies Record<BuiltInComponentFixtureFileIconTheme, URI>;
 const fileIconThemeResourceUrls = new Set(
@@ -396,21 +407,24 @@ const fileIconThemeResourceUrls = new Set(
 );
 
 const themeJsonModules: Record<string, string> = {
-    '/extensions/theme-defaults/themes/2026-dark.json': toThemeJsonText(dark_2026),
-    '/extensions/theme-defaults/themes/2026-light.json': toThemeJsonText(light_2026),
-    '/extensions/theme-defaults/themes/dark_modern.json': toThemeJsonText(dark_modern),
-    '/extensions/theme-defaults/themes/dark_plus.json': toThemeJsonText(dark_plus),
-    '/extensions/theme-defaults/themes/dark_vs.json': toThemeJsonText(dark_vs),
-    '/extensions/theme-defaults/themes/hc_black.json': toThemeJsonText(hc_black),
-    '/extensions/theme-defaults/themes/hc_light.json': toThemeJsonText(hc_light),
-    '/extensions/theme-defaults/themes/light_modern.json': toThemeJsonText(light_modern),
-    '/extensions/theme-defaults/themes/light_plus.json': toThemeJsonText(light_plus),
-    '/extensions/theme-defaults/themes/light_vs.json': toThemeJsonText(light_vs),
-    '/extensions/theme-abyss/themes/abyss-color-theme.json': toThemeJsonText(abyss),
-    '/extensions/theme-monokai/themes/monokai-color-theme.json': toThemeJsonText(monokai),
-    '/extensions/theme-quietlight/themes/quietlight-color-theme.json': toThemeJsonText(quietlight),
-    '/extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json': toThemeJsonText(solarized_dark),
-    '/extensions/theme-solarized-light/themes/solarized-light-color-theme.json': toThemeJsonText(solarized_light)
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/2026-dark.json': toThemeJsonText(dark_2026),
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/2026-light.json': toThemeJsonText(light_2026),
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/dark_modern.json': toThemeJsonText(dark_modern),
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/dark_plus.json': toThemeJsonText(dark_plus),
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/dark_vs.json': toThemeJsonText(dark_vs),
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/hc_black.json': toThemeJsonText(hc_black),
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/hc_light.json': toThemeJsonText(hc_light),
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/light_modern.json': toThemeJsonText(light_modern),
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/light_plus.json': toThemeJsonText(light_plus),
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/light_vs.json': toThemeJsonText(light_vs),
+    '/src/workbench/src/services/themes/media/theme-abyss/themes/abyss-color-theme.json': toThemeJsonText(abyss),
+    '/src/workbench/src/services/themes/media/theme-monokai/themes/monokai-color-theme.json': toThemeJsonText(monokai),
+    '/src/workbench/src/services/themes/media/theme-quietlight/themes/quietlight-color-theme.json':
+        toThemeJsonText(quietlight),
+    '/src/workbench/src/services/themes/media/theme-solarized-dark/themes/solarized-dark-color-theme.json':
+        toThemeJsonText(solarized_dark),
+    '/src/workbench/src/services/themes/media/theme-solarized-light/themes/solarized-light-color-theme.json':
+        toThemeJsonText(solarized_light)
 };
 
 const fixtureExtensionResourceLoaderService = new (class implements IExtensionResourceLoaderService {
@@ -459,19 +473,19 @@ function createBuiltInTheme(
 }
 
 export const darkTheme = createBuiltInTheme(
-    '/extensions/theme-defaults/themes/2026-dark.json',
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/2026-dark.json',
     ThemeTypeSelector.VS_DARK
 );
 export const lightTheme = createBuiltInTheme(
-    '/extensions/theme-defaults/themes/light_modern.json',
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/light_modern.json',
     ThemeTypeSelector.VS
 );
 const darkHighContrastTheme = createBuiltInTheme(
-    '/extensions/theme-defaults/themes/hc_black.json',
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/hc_black.json',
     ThemeTypeSelector.HC_BLACK
 );
 const lightHighContrastTheme = createBuiltInTheme(
-    '/extensions/theme-defaults/themes/hc_light.json',
+    '/src/workbench/src/services/themes/media/theme-defaults/themes/hc_light.json',
     ThemeTypeSelector.HC_LIGHT
 );
 
@@ -516,32 +530,50 @@ const additionalThemeVariants = {
     darkModern: {
         label: 'DarkModern',
         background: 'dark',
-        theme: createBuiltInTheme('/extensions/theme-defaults/themes/dark_modern.json', ThemeTypeSelector.VS_DARK)
+        theme: createBuiltInTheme(
+            '/src/workbench/src/services/themes/media/theme-defaults/themes/dark_modern.json',
+            ThemeTypeSelector.VS_DARK
+        )
     },
     light2026: {
         label: 'Light2026',
         background: 'light',
-        theme: createBuiltInTheme('/extensions/theme-defaults/themes/2026-light.json', ThemeTypeSelector.VS)
+        theme: createBuiltInTheme(
+            '/src/workbench/src/services/themes/media/theme-defaults/themes/2026-light.json',
+            ThemeTypeSelector.VS
+        )
     },
     darkPlus: {
         label: 'DarkPlus',
         background: 'dark',
-        theme: createBuiltInTheme('/extensions/theme-defaults/themes/dark_plus.json', ThemeTypeSelector.VS_DARK)
+        theme: createBuiltInTheme(
+            '/src/workbench/src/services/themes/media/theme-defaults/themes/dark_plus.json',
+            ThemeTypeSelector.VS_DARK
+        )
     },
     lightPlus: {
         label: 'LightPlus',
         background: 'light',
-        theme: createBuiltInTheme('/extensions/theme-defaults/themes/light_plus.json', ThemeTypeSelector.VS)
+        theme: createBuiltInTheme(
+            '/src/workbench/src/services/themes/media/theme-defaults/themes/light_plus.json',
+            ThemeTypeSelector.VS
+        )
     },
     visualStudioDark: {
         label: 'VisualStudioDark',
         background: 'dark',
-        theme: createBuiltInTheme('/extensions/theme-defaults/themes/dark_vs.json', ThemeTypeSelector.VS_DARK)
+        theme: createBuiltInTheme(
+            '/src/workbench/src/services/themes/media/theme-defaults/themes/dark_vs.json',
+            ThemeTypeSelector.VS_DARK
+        )
     },
     visualStudioLight: {
         label: 'VisualStudioLight',
         background: 'light',
-        theme: createBuiltInTheme('/extensions/theme-defaults/themes/light_vs.json', ThemeTypeSelector.VS)
+        theme: createBuiltInTheme(
+            '/src/workbench/src/services/themes/media/theme-defaults/themes/light_vs.json',
+            ThemeTypeSelector.VS
+        )
     },
     darkHighContrast: { label: 'DarkHighContrast', background: 'dark', theme: darkHighContrastTheme },
     lightHighContrast: { label: 'LightHighContrast', background: 'light', theme: lightHighContrastTheme },
@@ -549,7 +581,7 @@ const additionalThemeVariants = {
         label: 'Abyss',
         background: 'dark',
         theme: createBuiltInTheme(
-            '/extensions/theme-abyss/themes/abyss-color-theme.json',
+            '/src/workbench/src/services/themes/media/theme-abyss/themes/abyss-color-theme.json',
             ThemeTypeSelector.VS_DARK,
             'theme-abyss'
         )
@@ -558,7 +590,7 @@ const additionalThemeVariants = {
         label: 'Monokai',
         background: 'dark',
         theme: createBuiltInTheme(
-            '/extensions/theme-monokai/themes/monokai-color-theme.json',
+            '/src/workbench/src/services/themes/media/theme-monokai/themes/monokai-color-theme.json',
             ThemeTypeSelector.VS_DARK,
             'theme-monokai'
         )
@@ -567,7 +599,7 @@ const additionalThemeVariants = {
         label: 'QuietLight',
         background: 'light',
         theme: createBuiltInTheme(
-            '/extensions/theme-quietlight/themes/quietlight-color-theme.json',
+            '/src/workbench/src/services/themes/media/theme-quietlight/themes/quietlight-color-theme.json',
             ThemeTypeSelector.VS,
             'theme-quietlight'
         )
@@ -576,7 +608,7 @@ const additionalThemeVariants = {
         label: 'SolarizedDark',
         background: 'dark',
         theme: createBuiltInTheme(
-            '/extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json',
+            '/src/workbench/src/services/themes/media/theme-solarized-dark/themes/solarized-dark-color-theme.json',
             ThemeTypeSelector.VS_DARK,
             'theme-solarized-dark'
         )
@@ -585,7 +617,7 @@ const additionalThemeVariants = {
         label: 'SolarizedLight',
         background: 'light',
         theme: createBuiltInTheme(
-            '/extensions/theme-solarized-light/themes/solarized-light-color-theme.json',
+            '/src/workbench/src/services/themes/media/theme-solarized-light/themes/solarized-light-color-theme.json',
             ThemeTypeSelector.VS,
             'theme-solarized-light'
         )

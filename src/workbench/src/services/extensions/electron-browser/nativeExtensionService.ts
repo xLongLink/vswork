@@ -936,7 +936,7 @@ class RestartExtensionHostAction extends Action2 {
             id: 'workbench.action.restartExtensionHost',
             title: nls.localize2('restartExtensionHost', 'Restart Extension Host'),
             category: Categories.Developer,
-            f1: true
+            f1: false
         });
     }
 

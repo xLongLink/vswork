@@ -7,40 +7,21 @@ import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { EditorAction, IActionOptions, ServicesAccessor } from '@vswork/editor/browser/editorExtensions.js';
 import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 
-import { ExtensionPointContribution, IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { grammarsExtPoint, ITMSyntaxExtensionPoint } from '../../../services/textMate/common/TMGrammars.js';
-
-interface ModeScopeMap {
-    [key: string]: string;
-}
+import { builtinLanguages } from '../../../services/language/common/builtinLanguages.js';
 
 export interface IGrammarContributions {
     getGrammar(mode: string): string;
 }
 
-class GrammarContributions implements IGrammarContributions {
-    private static _grammars: ModeScopeMap = {};
-
-    constructor(contributions: ExtensionPointContribution<ITMSyntaxExtensionPoint[]>[]) {
-        if (!Object.keys(GrammarContributions._grammars).length) {
-            this.fillModeScopeMap(contributions);
+const scopes = new Map<string, string>();
+for (const { grammars } of builtinLanguages) {
+    for (const grammar of grammars) {
+        if (grammar.language) {
+            scopes.set(grammar.language, grammar.scopeName);
         }
     }
-
-    private fillModeScopeMap(contributions: ExtensionPointContribution<ITMSyntaxExtensionPoint[]>[]) {
-        contributions.forEach((contribution) => {
-            contribution.value.forEach((grammar) => {
-                if (grammar.language && grammar.scopeName) {
-                    GrammarContributions._grammars[grammar.language] = grammar.scopeName;
-                }
-            });
-        });
-    }
-
-    public getGrammar(mode: string): string {
-        return GrammarContributions._grammars[mode];
-    }
 }
+const grammarContributions: IGrammarContributions = { getGrammar: (mode) => scopes.get(mode) ?? '' };
 
 type IEmmetActionOptions = IActionOptions & { actionName: string };
 
@@ -69,34 +50,15 @@ export abstract class EmmetEditorAction extends EditorAction {
         'svg'
     ];
 
-    private _lastGrammarContributions: Promise<GrammarContributions> | null = null;
-    private _lastExtensionService: IExtensionService | null = null;
-    private _withGrammarContributions(extensionService: IExtensionService): Promise<GrammarContributions | null> {
-        if (this._lastExtensionService !== extensionService) {
-            this._lastExtensionService = extensionService;
-            this._lastGrammarContributions = extensionService
-                .readExtensionPointContributions(grammarsExtPoint)
-                .then((contributions) => {
-                    return new GrammarContributions(contributions);
-                });
-        }
-        return this._lastGrammarContributions || Promise.resolve(null);
-    }
-
-    public run(accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
-        const extensionService = accessor.get(IExtensionService);
-        const commandService = accessor.get(ICommandService);
-
-        return this._withGrammarContributions(extensionService).then((grammarContributions) => {
-            if (this.id === 'editor.emmet.action.expandAbbreviation' && grammarContributions) {
-                return commandService.executeCommand<void>(
+    public async run(accessor: ServicesAccessor, editor: ICodeEditor): Promise<void> {
+        if (this.id === 'editor.emmet.action.expandAbbreviation') {
+            await accessor
+                .get(ICommandService)
+                .executeCommand(
                     'emmet.expandAbbreviation',
                     EmmetEditorAction.getLanguage(editor, grammarContributions)
                 );
-            }
-
-            return undefined;
-        });
+        }
     }
 
     public static getLanguage(editor: ICodeEditor, grammars: IGrammarContributions) {

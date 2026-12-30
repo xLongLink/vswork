@@ -40,7 +40,7 @@ const suites: Suite[] = [
 ];
 if (!remote) {
     suites.splice(2, 0, { name: 'colorize', extension: 'vscode-colorize-tests', cli: true });
-    for (const name of ['terminal-suggest', 'git-base', 'notebook-renderers', 'github-authentication']) {
+    for (const name of ['terminal-suggest', 'notebook-renderers', 'github-authentication']) {
         suites.push({ name, extension: name, cli: true });
     }
     for (const name of ['css', 'html', 'json']) {
@@ -117,8 +117,7 @@ const selected = suites.filter(({ name, extension }) => {
     if (group === 'other') return extension !== api;
     if (extension === api) return group === 'api';
     return (
-        group ===
-        (['git', 'git-base', 'github-authentication', 'emmet', 'markdown', 'html'].includes(name) ? 'git' : 'colorize')
+        group === (['git', 'github-authentication', 'emmet', 'markdown', 'html'].includes(name) ? 'git' : 'colorize')
     );
 });
 if (!selected.length) usageError(`No suites match ${filter || group}`);

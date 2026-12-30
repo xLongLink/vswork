@@ -13,7 +13,7 @@ import { Orientation, Sizing, SplitView } from '@vswork/core/browser/ui/splitvie
 import { ITreeElement } from '@vswork/core/browser/ui/tree/tree.js';
 import { CodeWindow } from '@vswork/core/browser/window.js';
 import { Action } from '@vswork/core/common/actions.js';
-import { Delayer, raceTimeout } from '@vswork/core/common/async.js';
+import { Delayer } from '@vswork/core/common/async.js';
 import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { Color } from '@vswork/core/common/color.js';
 import { fromNow } from '@vswork/core/common/date.js';
@@ -47,15 +47,8 @@ import {
     IConfigurationRegistry
 } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
-import {
-    IExtensionGalleryService,
-    IExtensionManagementService,
-    IGalleryExtension
-} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
-import { IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
-import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IEditorProgressService, IProgressRunner } from '@vswork/platform/progress/common/progress.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
@@ -89,13 +82,12 @@ import {
     ISetting,
     ISettingsEditorModel,
     ISettingsEditorOptions,
-    ISettingsGroup,
     SettingMatchType,
     SettingValueType,
     validateSettingsEditorOptions
 } from '../../../services/preferences/common/preferences.js';
 import { SettingsEditor2Input } from '../../../services/preferences/common/preferencesEditorInput.js';
-import { nullRange, Settings2EditorModel } from '../../../services/preferences/common/preferencesModels.js';
+import { Settings2EditorModel } from '../../../services/preferences/common/preferencesModels.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
 import { IUserDataSyncWorkbenchService } from '../../../services/userDataSync/common/userDataSync.js';
 import { SuggestEnabledInputWithHistory } from '../../codeEditor/browser/suggestEnabledInput/suggestEnabledInput.js';
@@ -108,11 +100,9 @@ import {
     CONTEXT_TOC_ROW_FOCUS,
     ENABLE_LANGUAGE_FILTER,
     EXP_ASSIGNMENT_SETTING_TAG,
-    EXTENSION_FETCH_TIMEOUT_MS,
     EXTENSION_SETTING_TAG,
     FEATURE_SETTING_TAG,
     FILTER_MODEL_SEARCH_PROVIDER_NAME,
-    getExperimentalExtensionToggleData,
     ID_SETTING_TAG,
     IPreferencesSearchService,
     ISearchProvider,
@@ -235,8 +225,6 @@ export class SettingsEditor2 extends EditorPane {
         `@${FEATURE_SETTING_TAG}scm`,
         `@${FEATURE_SETTING_TAG}explorer`,
         `@${FEATURE_SETTING_TAG}search`,
-        `@${FEATURE_SETTING_TAG}debug`,
-        `@${FEATURE_SETTING_TAG}extensions`,
         `@${FEATURE_SETTING_TAG}terminal`,
         `@${FEATURE_SETTING_TAG}task`,
         `@${FEATURE_SETTING_TAG}problems`,
@@ -336,12 +324,6 @@ export class SettingsEditor2 extends EditorPane {
     private settingsTreeScrollTop = 0;
     private dimension!: DOM.Dimension;
 
-    private installedExtensionIds: string[] = [];
-    private dismissedExtensionSettings: string[] = [];
-
-    private readonly DISMISSED_EXTENSION_SETTINGS_STORAGE_KEY = 'settingsEditor2.dismissedExtensionSettings';
-    private readonly DISMISSED_EXTENSION_SETTINGS_DELIMITER = '\t';
-
     private readonly SEARCH_HISTORY_STORAGE_KEY = 'settingsEditor2.searchHistory';
 
     private readonly inputChangeListener: MutableDisposable<IDisposable>;
@@ -374,11 +356,6 @@ export class SettingsEditor2 extends EditorPane {
         private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
         @IExtensionService private readonly extensionService: IExtensionService,
         @ILanguageService private readonly languageService: ILanguageService,
-        @IExtensionManagementService
-        private readonly extensionManagementService: IExtensionManagementService,
-        @IProductService private readonly productService: IProductService,
-        @IExtensionGalleryService
-        private readonly extensionGalleryService: IExtensionGalleryService,
         @IEditorProgressService
         private readonly editorProgressService: IEditorProgressService,
         @IUserDataProfileService userDataProfileService: IUserDataProfileService,
@@ -412,10 +389,6 @@ export class SettingsEditor2 extends EditorPane {
             textResourceConfigurationService,
             SETTINGS_EDITOR_STATE_KEY
         );
-
-        this.dismissedExtensionSettings = this.storageService
-            .get(this.DISMISSED_EXTENSION_SETTINGS_STORAGE_KEY, StorageScope.PROFILE, '')
-            .split(this.DISMISSED_EXTENSION_SETTINGS_DELIMITER);
 
         this._register(
             configurationService.onDidChangeConfiguration((e) => {
@@ -489,17 +462,6 @@ export class SettingsEditor2 extends EditorPane {
             })
         );
 
-        this._register(
-            extensionManagementService.onDidInstallExtensions(() => {
-                this.refreshInstalledExtensionsList()?.catch(onUnexpectedError);
-            })
-        );
-        this._register(
-            extensionManagementService.onDidUninstallExtension(() => {
-                this.refreshInstalledExtensionsList()?.catch(onUnexpectedError);
-            })
-        );
-
         this.modelDisposables = this._register(new DisposableStore());
 
         if (ENABLE_LANGUAGE_FILTER && !SettingsEditor2.SUGGESTIONS.includes(`@${LANGUAGE_SETTING_TAG}`)) {
@@ -511,9 +473,6 @@ export class SettingsEditor2 extends EditorPane {
     private whenCurrentProfileChanged(): Promise<void> {
         this.updatedConfigSchemaDelayer
             .trigger(() => {
-                this.dismissedExtensionSettings = this.storageService
-                    .get(this.DISMISSED_EXTENSION_SETTINGS_STORAGE_KEY, StorageScope.PROFILE, '')
-                    .split(this.DISMISSED_EXTENSION_SETTINGS_DELIMITER);
                 this.onConfigUpdate(undefined, true)?.catch(onUnexpectedError);
             })
             ?.catch(onUnexpectedError);
@@ -674,15 +633,6 @@ export class SettingsEditor2 extends EditorPane {
                 this.updateTreeScrollSync();
             })
             .catch(onUnexpectedError);
-
-        await this.refreshInstalledExtensionsList();
-    }
-
-    private async refreshInstalledExtensionsList(): Promise<void> {
-        const installedExtensions = await this.extensionManagementService.getInstalled();
-        this.installedExtensionIds = installedExtensions
-            .filter((ext) => ext.manifest.contributes?.configuration)
-            .map((ext) => ext.identifier.id);
     }
 
     private restoreCachedState(): ISettingsEditor2State | null {
@@ -980,10 +930,9 @@ export class SettingsEditor2 extends EditorPane {
                                 .sort();
                             return sortedLanguages.filter((langFilter) => !query.includes(langFilter));
                         } else if (queryParts[queryParts.length - 1].startsWith(`@${EXTENSION_SETTING_TAG}`)) {
-                            const installedExtensionsTags = this.installedExtensionIds
-                                .map((extensionId) => {
-                                    return `@${EXTENSION_SETTING_TAG}${extensionId} `;
-                                })
+                            const installedExtensionsTags = this.extensionService.extensions
+                                .filter((extension) => extension.contributes?.configuration)
+                                .map((extension) => `@${EXTENSION_SETTING_TAG}${extension.identifier.value} `)
                                 .sort();
                             return installedExtensionsTags.filter((extFilter) => !query.includes(extFilter));
                         } else if (query === '' || queryParts[queryParts.length - 1].startsWith('@')) {
@@ -1080,19 +1029,6 @@ export class SettingsEditor2 extends EditorPane {
         this.viewState.settingsTarget = target;
 
         // TODO Instead of rebuilding the whole model, refresh and uncache the inspected setting value
-        this.onConfigUpdate(undefined, true)?.catch(onUnexpectedError);
-    }
-
-    private onDidDismissExtensionSetting(extensionId: string): void {
-        if (!this.dismissedExtensionSettings.includes(extensionId)) {
-            this.dismissedExtensionSettings.push(extensionId);
-        }
-        this.storageService.store(
-            this.DISMISSED_EXTENSION_SETTINGS_STORAGE_KEY,
-            this.dismissedExtensionSettings.join(this.DISMISSED_EXTENSION_SETTINGS_DELIMITER),
-            StorageScope.PROFILE,
-            StorageTarget.USER
-        );
         this.onConfigUpdate(undefined, true)?.catch(onUnexpectedError);
     }
 
@@ -1387,7 +1323,6 @@ export class SettingsEditor2 extends EditorPane {
                 this.onDidChangeSetting(e.key, e.value, e.type, e.manualReset, e.scope)
             )
         );
-        this._register(this.settingRenderers.onDidDismissExtensionSetting((e) => this.onDidDismissExtensionSetting(e)));
         this._register(
             this.settingRenderers.onDidOpenSettings((settingKey) => {
                 this.openSettingsFile({ revealSetting: { key: settingKey, edit: true } })?.catch(onUnexpectedError);
@@ -1829,119 +1764,11 @@ export class SettingsEditor2 extends EditorPane {
             this.hasWarnedMissingSettings = true;
         }
 
-        const additionalGroups: ISettingsGroup[] = [];
-        let setAdditionalGroups = false;
-        const toggleData = await getExperimentalExtensionToggleData(this.extensionGalleryService, this.productService);
-        if (
-            toggleData &&
-            groups.filter((g) => g.extensionInfo).length &&
-            Object.keys(toggleData.settingsEditorRecommendedExtensions).length
-        ) {
-            // Refresh installed extensions once per onConfigUpdate invocation for performance,
-            // instead of per extension. The installed list may still change while iterating.
-            await this.refreshInstalledExtensionsList();
-            for (const key in toggleData.settingsEditorRecommendedExtensions) {
-                const extension: IGalleryExtension = toggleData.recommendedExtensionsGalleryInfo[key];
-                if (!extension) {
-                    continue;
-                }
-
-                const extensionId = extension.identifier.id;
-                const extensionInstalled = this.installedExtensionIds.includes(extensionId);
-
-                // Drill down to see whether the group and setting already exist
-                // and need to be removed.
-                const matchingGroupIndex = groups.findIndex(
-                    (g) =>
-                        g.extensionInfo &&
-                        g.extensionInfo.id.toLowerCase() === extensionId.toLowerCase() &&
-                        g.sections.length === 1 &&
-                        g.sections[0].settings.length === 1 &&
-                        g.sections[0].settings[0].displayExtensionId
-                );
-                if (extensionInstalled || this.dismissedExtensionSettings.includes(extensionId)) {
-                    if (matchingGroupIndex !== -1) {
-                        groups.splice(matchingGroupIndex, 1);
-                        setAdditionalGroups = true;
-                    }
-                    continue;
-                }
-
-                if (matchingGroupIndex !== -1) {
-                    continue;
-                }
-
-                // Create the entry. extensionInstalled is false in this case.
-                let manifest: IExtensionManifest | null;
-                try {
-                    manifest =
-                        (await raceTimeout(
-                            this.extensionGalleryService.getManifest(extension, CancellationToken.None),
-                            EXTENSION_FETCH_TIMEOUT_MS
-                        )) ?? null;
-                } catch {
-                    // Likely a networking issue.
-                    // Skip adding a button for this extension to the Settings editor.
-                    continue;
-                }
-
-                if (manifest === null) {
-                    continue;
-                }
-
-                const configuration: unknown = manifest.contributes?.configuration;
-                const group: unknown =
-                    Array.isArray(configuration) && configuration.length === 1 ? configuration[0] : configuration;
-                const groupTitle =
-                    group && typeof group === 'object' && 'title' in group && typeof group.title === 'string'
-                        ? group.title
-                        : undefined;
-
-                const recommendationInfo = toggleData.settingsEditorRecommendedExtensions[key];
-                const extensionName = extension.displayName ?? extension.name ?? extensionId;
-                const settingKey = `${key}.manageExtension`;
-                const setting: ISetting = {
-                    range: nullRange,
-                    key: settingKey,
-                    keyRange: nullRange,
-                    value: null,
-                    valueRange: nullRange,
-                    description: [
-                        recommendationInfo.onSettingsEditorOpen?.descriptionOverride ?? extension.description
-                    ],
-                    descriptionIsMarkdown: false,
-                    descriptionRanges: [],
-                    scope: ConfigurationScope.WINDOW,
-                    type: 'null',
-                    displayExtensionId: extensionId,
-                    extensionGroupTitle: groupTitle ?? extensionName,
-                    categoryLabel: 'Extensions',
-                    title: extensionName
-                };
-                const additionalGroup: ISettingsGroup = {
-                    sections: [{ settings: [setting] }],
-                    id: extensionId,
-                    title: setting.extensionGroupTitle!,
-                    titleRange: nullRange,
-                    range: nullRange,
-                    extensionInfo: { id: extensionId, displayName: extension.displayName }
-                };
-                groups.push(additionalGroup);
-                additionalGroups.push(additionalGroup);
-                setAdditionalGroups = true;
-            }
-        }
-
         resolvedSettingsRoot.children!.push(
             await createTocTreeForExtensionSettings(this.extensionService, extensionSettingsGroups, filter)
         );
 
         resolvedSettingsRoot.children!.unshift(getCommonlyUsedData(groups));
-
-        if (toggleData && setAdditionalGroups) {
-            // Add the additional groups to the model to help with searching.
-            this.defaultSettingsEditorModel.setAdditionalGroups(additionalGroups);
-        }
 
         if (
             !this.workspaceTrustManagementService.isWorkspaceTrusted() &&

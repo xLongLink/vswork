@@ -68,7 +68,7 @@ suite('SnippetRewrite', function () {
             'desc',
             'This is ${bogous} because it is a ${var}',
             'source',
-            SnippetSource.Extension,
+            SnippetSource.Builtin,
             generateUuid()
         );
         assert.strictEqual(snippet.body, 'This is ${bogous} because it is a ${var}');

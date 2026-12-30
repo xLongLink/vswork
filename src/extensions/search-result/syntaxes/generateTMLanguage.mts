@@ -226,4 +226,10 @@ const tmLanguage = {
     repository
 };
 
-writeFileSync(new URL('./searchResult.tmLanguage.json', import.meta.url), JSON.stringify(tmLanguage, null, 2));
+writeFileSync(
+    new URL(
+        '../../../workbench/src/services/language/media/search-result/syntaxes/searchResult.tmLanguage.json',
+        import.meta.url
+    ),
+    JSON.stringify(tmLanguage, null, 2)
+);

@@ -3,6 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { LanguageConfigurationFileHandler } from '../common/languageConfigurationExtensionPoint.js';
 import './menuPreventer.js';
 import './accessibility/accessibility.js';
 import './diffEditorHelper.js';
@@ -26,3 +28,9 @@ import './emptyTextEditorHint/emptyTextEditorHint.js';
 import './markdownEditorPromotion.js';
 import './workbenchReferenceSearch.js';
 import './editorLineNumberMenu.js';
+
+registerWorkbenchContribution2(
+    'workbench.contrib.languageConfiguration',
+    LanguageConfigurationFileHandler,
+    WorkbenchPhase.BlockStartup
+);

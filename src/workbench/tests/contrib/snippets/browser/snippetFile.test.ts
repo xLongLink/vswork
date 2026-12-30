@@ -17,7 +17,7 @@ suite('Snippets', function () {
 
     class TestSnippetFile extends SnippetFile {
         constructor(filepath: URI, snippets: Snippet[]) {
-            super(SnippetSource.Extension, filepath, undefined, undefined, undefined!, undefined!);
+            super(SnippetSource.Builtin, filepath, undefined, undefined, undefined!, undefined!);
             this.data.push(...snippets);
         }
     }

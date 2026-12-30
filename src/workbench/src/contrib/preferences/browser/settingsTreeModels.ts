@@ -24,7 +24,6 @@ import {
     Extensions,
     IConfigurationRegistry
 } from '@vswork/platform/configuration/common/configurationRegistry.js';
-import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { USER_LOCAL_AND_REMOTE_SETTINGS } from '@vswork/platform/request/common/request.js';
 import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
@@ -42,7 +41,6 @@ import { IExperimentalSettingsService } from '../../../services/configuration/co
 import { IManagedSettingsPresentationService } from '../../../services/configuration/common/managedSettingsPresentation.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import {
-    IExtensionSetting,
     ISearchResult,
     ISetting,
     ISettingMatch,
@@ -53,7 +51,6 @@ import { IUserDataProfileService } from '../../../services/userDataProfile/commo
 import {
     AGENTS_WINDOW_SETTING_TAG,
     compareTwoNullableNumbers,
-    ENABLE_EXTENSION_TOGGLE_SETTINGS,
     ENABLE_LANGUAGE_FILTER,
     EXP_ASSIGNMENT_SETTING_TAG,
     MODIFIED_SETTING_TAG,
@@ -103,8 +100,7 @@ export abstract class SettingsTreeElement extends Disposable {
     }
 }
 
-export type SettingsTreeGroupChild =
-    SettingsTreeGroupElement | SettingsTreeSettingElement | SettingsTreeNewExtensionsElement;
+export type SettingsTreeGroupChild = SettingsTreeGroupElement | SettingsTreeSettingElement;
 
 export class SettingsTreeGroupElement extends SettingsTreeElement {
     count?: number;
@@ -144,15 +140,6 @@ export class SettingsTreeGroupElement extends SettingsTreeElement {
      */
     containsSetting(key: string): boolean {
         return this._childSettingKeys.has(key);
-    }
-}
-
-export class SettingsTreeNewExtensionsElement extends SettingsTreeElement {
-    constructor(
-        _id: string,
-        public readonly extensionIds: string[]
-    ) {
-        super(_id);
     }
 }
 
@@ -232,7 +219,6 @@ export class SettingsTreeSettingElement extends SettingsTreeElement {
         private readonly isWorkspaceTrusted: boolean,
         private readonly languageFilter: string | undefined,
         private readonly languageService: ILanguageService,
-        private readonly productService: IProductService,
         private readonly userDataProfileService: IUserDataProfileService,
         private readonly configurationService: IWorkbenchConfigurationService,
         private readonly isSessionsWindow: boolean,
@@ -294,9 +280,7 @@ export class SettingsTreeSettingElement extends SettingsTreeElement {
     }
 
     private initSettingValueType() {
-        if (isExtensionToggleSetting(this.setting, this.productService)) {
-            this.valueType = SettingValueType.ExtensionToggle;
-        } else if (this.setting.enum && (!this.setting.type || settingTypeEnumRenderable(this.setting.type))) {
+        if (this.setting.enum && (!this.setting.type || settingTypeEnumRenderable(this.setting.type))) {
             this.valueType = SettingValueType.Enum;
         } else if (this.setting.type === 'string') {
             if (this.setting.editPresentation === EditPresentationTypes.Multiline) {
@@ -746,7 +730,6 @@ export class SettingsTreeModel implements IDisposable {
         @ILanguageService private readonly _languageService: ILanguageService,
         @IUserDataProfileService
         private readonly _userDataProfileService: IUserDataProfileService,
-        @IProductService private readonly _productService: IProductService,
         @IWorkbenchEnvironmentService
         private readonly _environmentService: IWorkbenchEnvironmentService,
         @IExperimentalSettingsService
@@ -871,7 +854,6 @@ export class SettingsTreeModel implements IDisposable {
             this._isWorkspaceTrusted,
             this._viewState.languageFilter,
             this._languageService,
-            this._productService,
             this._userDataProfileService,
             this._configurationService,
             this._environmentService.isSessionsWindow,
@@ -1076,12 +1058,6 @@ function trimCategoryForGroup(category: string, groupId: string): string {
     return trimmed;
 }
 
-function isExtensionToggleSetting(setting: ISetting, productService: IProductService): boolean {
-    return (
-        ENABLE_EXTENSION_TOGGLE_SETTINGS && !!productService.extensionRecommendations && !!setting.displayExtensionId
-    );
-}
-
 function isExcludeSetting(setting: ISetting): boolean {
     return (
         setting.key === 'files.exclude' ||
@@ -1220,7 +1196,6 @@ function settingTypeEnumRenderable(_type: string | string[]) {
 export const enum SearchResultIdx {
     Local = 0,
     Remote = 1,
-    NewExtensions = 2,
     Embeddings = 3,
     AiSelected = 4
 }
@@ -1228,7 +1203,6 @@ export const enum SearchResultIdx {
 export class SearchResultModel extends SettingsTreeModel {
     private rawSearchResults: (ISearchResult | undefined)[] | null = null;
     private cachedUniqueSearchResults: Map<boolean, ISearchResult | null>;
-    private newExtensionSearchResults: ISearchResult | null = null;
     private searchResultCount: number | null = null;
     private settingsOrderByTocIndex: Map<string, number> | null;
     private aiFilterEnabled: boolean = false;
@@ -1245,7 +1219,6 @@ export class SearchResultModel extends SettingsTreeModel {
         private readonly environmentService: IWorkbenchEnvironmentService,
         @ILanguageService languageService: ILanguageService,
         @IUserDataProfileService userDataProfileService: IUserDataProfileService,
-        @IProductService productService: IProductService,
         @IExperimentalSettingsService
         experimentalSettingsService: IExperimentalSettingsService,
         @IManagedSettingsPresentationService
@@ -1257,7 +1230,6 @@ export class SearchResultModel extends SettingsTreeModel {
             configurationService,
             languageService,
             userDataProfileService,
-            productService,
             environmentService,
             experimentalSettingsService,
             managedSettingsPresentationService
@@ -1362,8 +1334,6 @@ export class SearchResultModel extends SettingsTreeModel {
         if (remoteResult) {
             remoteResult.filterMatches = remoteResult.filterMatches.filter((m) => !localMatchKeys.has(m.setting.key));
             combinedFilterMatches = combinedFilterMatches.concat(remoteResult.filterMatches);
-
-            this.newExtensionSearchResults = this.rawSearchResults[SearchResultIdx.NewExtensions] ?? null;
         }
         combinedFilterMatches = this.sortResults(combinedFilterMatches);
         const result = {
@@ -1410,25 +1380,10 @@ export class SearchResultModel extends SettingsTreeModel {
         }
         this.root.children = newChildren;
         this.searchResultCount = this.root.children.length;
-
-        if (this.newExtensionSearchResults?.filterMatches.length) {
-            let resultExtensionIds = this.newExtensionSearchResults.filterMatches
-                .map((result) => <IExtensionSetting>result.setting)
-                .filter((setting) => setting.extensionName && setting.extensionPublisher)
-                .map((setting) => `${setting.extensionPublisher}.${setting.extensionName}`);
-            resultExtensionIds = arrays.distinct(resultExtensionIds);
-
-            if (resultExtensionIds.length) {
-                const newExtElement = new SettingsTreeNewExtensionsElement('newExtensions', resultExtensionIds);
-                newExtElement.parent = this._root;
-                this._root.children.push(newExtElement);
-            }
-        }
     }
 
     setResult(order: SearchResultIdx, result: ISearchResult | null): void {
         this.cachedUniqueSearchResults.clear();
-        this.newExtensionSearchResults = null;
 
         if (this.rawSearchResults && order === SearchResultIdx.Local) {
             // To prevent the Settings editor from showing

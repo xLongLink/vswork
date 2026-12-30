@@ -38,25 +38,7 @@
       "[search-result]": {
         "editor.lineNumbers": "off"
       }
-    },
-    "languages": [
-      {
-        "id": "search-result",
-        "extensions": [
-          ".code-search"
-        ],
-        "aliases": [
-          "Search Result"
-        ]
-      }
-    ],
-    "grammars": [
-      {
-        "language": "search-result",
-        "scopeName": "text.searchResult",
-        "path": "./syntaxes/searchResult.tmLanguage.json"
-      }
-    ]
+    }
   },
   "repository": {
     "type": "git",

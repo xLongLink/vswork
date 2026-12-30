@@ -367,7 +367,7 @@ suite('SnippetsService', function () {
         assert.strictEqual(completions2.items.length, 1);
     });
 
-    test('SnippetSuggest - ensure extension snippets come last ', async function () {
+    test('SnippetSuggest - ensure built-in snippets come last ', async function () {
         snippetService = new SimpleSnippetService([
             new Snippet(
                 false,
@@ -377,7 +377,7 @@ suite('SnippetsService', function () {
                 '',
                 'second',
                 '',
-                SnippetSource.Extension,
+                SnippetSource.Builtin,
                 generateUuid()
             ),
             new Snippet(false, ['fooLang'], 'first', 'first', '', 'first', '', SnippetSource.User, generateUuid())

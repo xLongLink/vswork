@@ -33,7 +33,7 @@ export async function activate(context: ExtensionContext) {
             }
         };
 
-        client = await startClient(context, newLanguageClient, { TextDecoder, timer });
+        client = await startClient(newLanguageClient, { timer });
     } catch (e) {
         console.log(e);
     }

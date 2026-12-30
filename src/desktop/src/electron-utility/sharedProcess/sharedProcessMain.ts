@@ -37,7 +37,7 @@ import { NativeEnvironmentService } from '@vswork/platform/environment/node/envi
 import { AllowedExtensionsService } from '@vswork/platform/extensionManagement/common/allowedExtensionsService.js';
 import { GlobalExtensionEnablementService } from '@vswork/platform/extensionManagement/common/extensionEnablementService.js';
 import { IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
-import { ExtensionGalleryManifestIPCService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifestServiceIpc.js';
+import { ExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifestService.js';
 import { ExtensionGalleryService } from '@vswork/platform/extensionManagement/common/extensionGalleryService.js';
 import {
     IAllowedExtensionsService,
@@ -556,10 +556,7 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
         );
 
         // Extension Gallery
-        services.set(
-            IExtensionGalleryManifestService,
-            new ExtensionGalleryManifestIPCService(this.server, logService, productService)
-        );
+        services.set(IExtensionGalleryManifestService, new ExtensionGalleryManifestService(productService));
         services.set(IExtensionGalleryService, new SyncDescriptor(ExtensionGalleryService, undefined, true));
 
         // Extension Tips

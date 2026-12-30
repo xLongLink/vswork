@@ -5,7 +5,6 @@
 
 import {
     CancellationToken,
-    commands,
     CompletionContext,
     CompletionItem,
     CompletionItemKind,
@@ -13,12 +12,9 @@ import {
     Disposable,
     DocumentRangeSemanticTokensProvider,
     DocumentSemanticTokensProvider,
-    ExtensionContext,
-    extensions,
     FormattingOptions,
     l10n,
     languages,
-    LogOutputChannel,
     Position,
     ProviderResult,
     Range,
@@ -46,7 +42,6 @@ import {
 
 import { activateAutoInsertion } from './autoInsertion';
 import { getCustomDataSource } from './customData';
-import { getLanguageParticipants, LanguageParticipants } from './languageParticipants';
 import { FileSystemProvider, serveFileSystemRequests } from './requests';
 
 const CustomDataChangedNotification = new NotificationType<string[]>('html/customDataChanged');
@@ -80,7 +75,7 @@ const SemanticTokenLegendRequest = new RequestType0<{ types: string[]; modifiers
     'html/semanticTokenLegend'
 );
 
-const SettingIds = { linkedEditing: 'editor.linkedEditing', formatEnable: 'html.format.enable' };
+const SettingIds = { formatEnable: 'html.format.enable' };
 
 export interface TelemetryReporter {
     sendTelemetryEvent(
@@ -99,7 +94,6 @@ export type LanguageClientConstructor = (
 export const languageServerDescription = l10n.t('HTML Language Server');
 
 export interface Runtime {
-    TextDecoder: typeof TextDecoder;
     fileFs?: FileSystemProvider;
     telemetry?: TelemetryReporter;
     readonly timer: { setTimeout(callback: () => void, ms: number): Disposable };
@@ -110,89 +104,14 @@ export interface AsyncDisposable {
 }
 
 export async function startClient(
-    context: ExtensionContext,
     newLanguageClient: LanguageClientConstructor,
     runtime: Runtime
 ): Promise<AsyncDisposable> {
     const logOutputChannel = window.createOutputChannel(languageServerDescription, { log: true });
 
-    const languageParticipants = getLanguageParticipants();
-    context.subscriptions.push(languageParticipants);
-
-    let client: Disposable | undefined = await startClientWithParticipants(
-        languageParticipants,
-        newLanguageClient,
-        logOutputChannel,
-        runtime
-    );
-
-    const promptForLinkedEditingKey = 'html.promptForLinkedEditing';
-    if (
-        extensions.getExtension('formulahendry.auto-rename-tag') !== undefined &&
-        context.globalState.get(promptForLinkedEditingKey) !== false
-    ) {
-        const config = workspace.getConfiguration('editor', { languageId: 'html' });
-        if (!config.get('linkedEditing') && !config.get('renameOnType')) {
-            const activeEditorListener = window.onDidChangeActiveTextEditor(async (e) => {
-                if (e && languageParticipants.hasLanguage(e.document.languageId)) {
-                    context.globalState.update(promptForLinkedEditingKey, false);
-                    activeEditorListener.dispose();
-                    const configure = l10n.t('Configure');
-                    const res = await window.showInformationMessage(
-                        l10n.t('VS Code now has built-in support for auto-renaming tags. Do you want to enable it?'),
-                        configure
-                    );
-                    if (res === configure) {
-                        commands.executeCommand('workbench.action.openSettings', SettingIds.linkedEditing);
-                    }
-                }
-            });
-            context.subscriptions.push(activeEditorListener);
-        }
-    }
-
-    let restartTrigger: Disposable | undefined;
-    languageParticipants.onDidChange(() => {
-        if (restartTrigger) {
-            restartTrigger.dispose();
-        }
-        restartTrigger = runtime.timer.setTimeout(() => {
-            (async () => {
-                if (client) {
-                    logOutputChannel.info('Extensions have changed, restarting HTML server...');
-                    logOutputChannel.info('');
-                    const oldClient = client;
-                    client = undefined;
-                    await oldClient.dispose();
-                    client = await startClientWithParticipants(
-                        languageParticipants,
-                        newLanguageClient,
-                        logOutputChannel,
-                        runtime
-                    );
-                }
-            })().catch(console.error);
-        }, 2000);
-    });
-
-    return {
-        dispose: async () => {
-            restartTrigger?.dispose();
-            await client?.dispose();
-            logOutputChannel.dispose();
-        }
-    };
-}
-
-async function startClientWithParticipants(
-    languageParticipants: LanguageParticipants,
-    newLanguageClient: LanguageClientConstructor,
-    logOutputChannel: LogOutputChannel,
-    runtime: Runtime
-): Promise<AsyncDisposable> {
     const toDispose: Disposable[] = [];
 
-    const documentSelector = languageParticipants.documentSelector;
+    const documentSelector = ['html', 'handlebars'];
     const embeddedLanguages = { css: true, javascript: true };
 
     let rangeFormatting: Disposable | undefined = undefined;
@@ -257,7 +176,7 @@ async function startClientWithParticipants(
 
     toDispose.push(serveFileSystemRequests(client, runtime));
 
-    const customDataSource = getCustomDataSource(runtime, toDispose);
+    const customDataSource = getCustomDataSource(toDispose);
 
     client.sendNotification(CustomDataChangedNotification, customDataSource.uris).catch(console.error);
     customDataSource.onDidChange(
@@ -282,7 +201,7 @@ async function startClientWithParticipants(
         return client.sendRequest(AutoInsertRequest, param);
     };
 
-    const disposable = activateAutoInsertion(insertRequestor, languageParticipants, runtime);
+    const disposable = activateAutoInsertion(insertRequestor, documentSelector, runtime);
     toDispose.push(disposable);
 
     const disposable2 = client.onTelemetry((e: { key: string; data?: Record<string, string> }) => {
@@ -431,6 +350,7 @@ async function startClientWithParticipants(
     return {
         dispose: async () => {
             await client.stop();
+            logOutputChannel.dispose();
             toDispose.forEach((d) => {
                 d.dispose();
             });

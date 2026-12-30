@@ -40,7 +40,7 @@ async function renderModernIcons(
     colored: boolean
 ): Promise<void> {
     const themeUrl = new URL(
-        `./extensions/theme-modern-icons/fileicons/vscode-modern${colored ? '-color' : ''}-icons-icon-theme.json`,
+        `./src/workbench/src/services/themes/media/theme-modern-icons/fileicons/vscode-modern${colored ? '-color' : ''}-icons-icon-theme.json`,
         document.baseURI
     );
     const response = await fetch(themeUrl);

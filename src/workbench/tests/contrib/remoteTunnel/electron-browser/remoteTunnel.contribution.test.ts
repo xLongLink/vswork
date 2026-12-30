@@ -49,7 +49,6 @@ import {
     IAuthenticationProvider,
     IAuthenticationService
 } from '../../../../src/services/authentication/common/authentication.js';
-import { IExtensionService } from '../../../../src/services/extensions/common/extensions.js';
 import { NotificationService } from '../../../../src/services/notification/common/notificationService.js';
 import { TestProgressService } from '../../../browser/workbenchTestServices.js';
 
@@ -215,16 +214,6 @@ class TestEnvironmentService extends mock<INativeEnvironmentService>() {
     override readonly userHome = URI.file('/test/home');
 }
 
-class TestExtensionService extends mock<IExtensionService>() {
-    override whenInstalledExtensionsRegistered(): Promise<boolean> {
-        return Promise.resolve(true);
-    }
-
-    override getExtension() {
-        return Promise.resolve(undefined);
-    }
-}
-
 class TestDialogService extends mock<IDialogService>() {
     override confirm() {
         return Promise.resolve({ confirmed: true });
@@ -267,7 +256,6 @@ function createContribution(
         new RemoteTunnelWorkbenchContribution(
             authenticationService,
             dialogService,
-            new TestExtensionService(),
             store.add(new MockContextKeyService()),
             new (class extends mock<IProductService>() {
                 override readonly tunnelApplicationName = 'Code';

@@ -1345,6 +1345,14 @@ class ProblemPatternRegistryImpl implements IProblemPatternRegistry {
     }
 
     private fillDefaults(): void {
+        this.add('nvcc-location', {
+            regexp: /^(.*)\((\d+)\):\s+(warning|error):\s+(.*)/,
+            kind: ProblemLocationKind.Location,
+            file: 1,
+            location: 2,
+            severity: 3,
+            message: 4
+        });
         this.add('msCompile', {
             regexp: /^\s*(?:\s*\d+>)?(\S.*?)(?:\((\d+|\d+,\d+|\d+,\d+,\d+,\d+)\))?\s*:\s+(?:(\S+)\s+)?((?:fatal +)?error|warning|info)\s+(\w+\d+)?\s*:\s*(.*)$/,
             kind: ProblemLocationKind.Location,
@@ -1831,6 +1839,48 @@ class ProblemMatcherRegistryImpl implements IProblemMatcherRegistry {
     }
 
     private fillDefaults(): void {
+        this.add({
+            name: 'nvcc',
+            label: 'nvcc',
+            owner: 'cuda-cpp',
+            applyTo: ApplyToKind.allDocuments,
+            fileLocation: FileLocationKind.Relative,
+            filePrefix: '${workspaceFolder}',
+            pattern: ProblemPatternRegistry.get('nvcc-location')
+        });
+        this.add({
+            name: 'lessc',
+            label: localize('lessc', 'Lessc compiler'),
+            owner: 'lessc',
+            source: 'less',
+            applyTo: ApplyToKind.allDocuments,
+            fileLocation: FileLocationKind.Absolute,
+            pattern: {
+                regexp: /(.*)\sin\s(.*)\son line\s(\d+),\scolumn\s(\d+)/,
+                kind: ProblemLocationKind.Location,
+                message: 1,
+                file: 2,
+                line: 3,
+                character: 4
+            }
+        });
+        this.add({
+            name: 'node-sass',
+            label: localize('nodeSass', 'Node Sass Compiler'),
+            owner: 'node-sass',
+            applyTo: ApplyToKind.allDocuments,
+            fileLocation: FileLocationKind.Absolute,
+            pattern: [
+                { regexp: /^\{$/, kind: ProblemLocationKind.Location },
+                { regexp: /\s*"status":\s\d+,/ },
+                { regexp: /\s*"file":\s"(.*)",/, file: 1 },
+                { regexp: /\s*"line":\s(\d+),/, line: 1 },
+                { regexp: /\s*"column":\s(\d+),/, character: 1 },
+                { regexp: /\s*"message":\s"(.*)",/, message: 1 },
+                { regexp: /\s*"formatted":\s(.*)/ },
+                { regexp: /^\}$/ }
+            ]
+        });
         this.add({
             name: 'msCompile',
             label: localize('msCompile', 'Microsoft compiler problems'),

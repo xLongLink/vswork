@@ -6,10 +6,6 @@
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../common/contributions.js';
-import { LanguageConfigurationFileHandler } from '../../contrib/codeEditor/common/languageConfigurationExtensionPoint.js';
-import { CSSExtensionPoint } from '../../services/themes/browser/cssExtensionPoint.js';
-import { ColorExtensionPoint } from '../../services/themes/common/colorExtensionPoint.js';
-import { IconExtensionPoint } from '../../services/themes/common/iconExtensionPoint.js';
 import { TokenClassificationExtensionPoints } from '../../services/themes/common/tokenClassificationExtensionPoint.js';
 // --- other interested parties
 import { JSONValidationExtensionPoint } from '../common/jsonValidationExtensionPoint.js';
@@ -99,12 +95,8 @@ export class ExtensionPoints implements IWorkbenchContribution {
     ) {
         // Classes that handle extension points...
         this.instantiationService.createInstance(JSONValidationExtensionPoint);
-        this.instantiationService.createInstance(ColorExtensionPoint);
-        this.instantiationService.createInstance(IconExtensionPoint);
         this.instantiationService.createInstance(TokenClassificationExtensionPoints);
-        this.instantiationService.createInstance(LanguageConfigurationFileHandler);
         this.instantiationService.createInstance(StatusBarItemsExtensionPoint);
-        this.instantiationService.createInstance(CSSExtensionPoint);
     }
 }
 

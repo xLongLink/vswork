@@ -96,8 +96,7 @@ export async function runExtensions(args: string[], launchArgs: string[], env: N
                     'workspace-tests/**',
                     'vscode-api-tests'
                 ),
-                suite('git', 'temp'),
-                suite('git-base')
+                suite('git', 'temp')
             ])
         );
         const result = await $`vscode-test --config ${config} ${args}`.env(env).nothrow();

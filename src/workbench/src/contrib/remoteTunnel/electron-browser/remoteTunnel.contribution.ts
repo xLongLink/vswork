@@ -10,7 +10,6 @@ import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import { ITunnelApplicationConfig } from '@vswork/core/common/product.js';
 import { joinPath } from '@vswork/core/common/resources.js';
-import { isNumber, isObject, isString } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
 import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
@@ -32,11 +31,7 @@ import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILogger, ILoggerService } from '@vswork/platform/log/common/log.js';
-import {
-    INotificationService,
-    NotificationPriority,
-    Severity
-} from '@vswork/platform/notification/common/notification.js';
+import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 import { NotificationText } from '@vswork/platform/notification/common/notificationMessage.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
@@ -78,7 +73,6 @@ import {
     AuthenticationSession,
     IAuthenticationService
 } from '../../../services/authentication/common/authentication.js';
-import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IOutputService } from '../../../services/output/common/output.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 
@@ -93,18 +87,10 @@ export const REMOTE_TUNNEL_CONNECTION_STATE = new RawContextKey<CONTEXT_KEY_STAT
 );
 const REMOTE_TUNNEL_HAS_LINK = new RawContextKey<boolean>('remoteTunnelHasLink', false);
 
-const REMOTE_TUNNEL_USED_STORAGE_KEY = 'remoteTunnelServiceUsed';
 const REMOTE_TUNNEL_PROMPTED_PREVIEW_STORAGE_KEY = 'remoteTunnelServicePromptedPreview';
-const REMOTE_TUNNEL_EXTENSION_RECOMMENDED_KEY = 'remoteTunnelExtensionRecommended';
 const REMOTE_TUNNEL_HAS_USED_BEFORE = 'remoteTunnelHasUsed';
-const REMOTE_TUNNEL_EXTENSION_TIMEOUT = 4 * 60 * 1000; // show the recommendation that a machine started using tunnels if it joined less than 4 minutes ago
 
 const INVALID_TOKEN_RETRIES = 2;
-
-interface UsedOnHostMessage {
-    hostName: string;
-    timeStamp: number;
-}
 
 type ExistingSessionItem = { session: AuthenticationSession; providerId: string; label: string; description: string };
 type IAuthenticationProvider = { id: string; scopes: string[] };
@@ -205,7 +191,6 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
         @IAuthenticationService
         private readonly authenticationService: IAuthenticationService,
         @IDialogService private readonly dialogService: IDialogService,
-        @IExtensionService private readonly extensionService: IExtensionService,
         @IContextKeyService private readonly contextKeyService: IContextKeyService,
         @IProductService productService: IProductService,
         @IStorageService private readonly storageService: IStorageService,
@@ -214,7 +199,7 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
         @INativeEnvironmentService
         private environmentService: INativeEnvironmentService,
         @IRemoteTunnelService private remoteTunnelService: IRemoteTunnelService,
-        @ICommandService private commandService: ICommandService,
+        @ICommandService private readonly commandService: ICommandService,
         @IWorkspaceContextService
         private workspaceContextService: IWorkspaceContextService,
         @IProgressService private progressService: IProgressService,
@@ -251,8 +236,6 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
         this.registerCommands();
 
         this.initialize()?.catch(onUnexpectedError);
-
-        this.recommendRemoteExtensionIfNeeded()?.catch(onUnexpectedError);
     }
 
     private handleTunnelStatusUpdate(status: TunnelStatus) {
@@ -269,111 +252,6 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
             this.connectionInfo = status.info;
             this.hasLinkContext.set(!!status.info.link);
             this.connectionStateContext.set('connected');
-        }
-    }
-
-    private async recommendRemoteExtensionIfNeeded() {
-        await this.extensionService.whenInstalledExtensionsRegistered();
-
-        const remoteExtension = this.serverConfiguration.extension;
-        const shouldRecommend = async () => {
-            if (this.storageService.getBoolean(REMOTE_TUNNEL_EXTENSION_RECOMMENDED_KEY, StorageScope.APPLICATION)) {
-                return false;
-            }
-            if (await this.extensionService.getExtension(remoteExtension.extensionId)) {
-                return false;
-            }
-            const usedOnHostMessage = this.storageService.get(REMOTE_TUNNEL_USED_STORAGE_KEY, StorageScope.APPLICATION);
-            if (!usedOnHostMessage) {
-                return false;
-            }
-            let usedTunnelName: string | undefined;
-            try {
-                const message: unknown = JSON.parse(usedOnHostMessage);
-                if (!isObject(message)) {
-                    return false;
-                }
-                const { hostName, timeStamp } = message as UsedOnHostMessage;
-                if (
-                    !isString(hostName) ||
-                    !isNumber(timeStamp) ||
-                    new Date().getTime() > timeStamp + REMOTE_TUNNEL_EXTENSION_TIMEOUT
-                ) {
-                    return false;
-                }
-                usedTunnelName = hostName;
-            } catch (_) {
-                // problems parsing the message, likly the old message format
-                return false;
-            }
-            const currentTunnelName = await this.remoteTunnelService.getTunnelName();
-            if (!currentTunnelName || currentTunnelName === usedTunnelName) {
-                return false;
-            }
-            return usedTunnelName;
-        };
-        const recommed = async () => {
-            const usedOnHost = await shouldRecommend();
-            if (!usedOnHost) {
-                return false;
-            }
-            this.notificationService.notify({
-                severity: Severity.Info,
-                priority: NotificationPriority.OPTIONAL,
-                message: localize(
-                    {
-                        key: 'recommend.remoteExtension',
-                        comment: [
-                            '{0} will be a tunnel name, {1} will the link address to the web UI, {6} an extension name. [label](command:commandId) is a markdown link. Only translate the label, do not modify the format'
-                        ]
-                    },
-                    "Tunnel '{0}' is available for remote access. The {1} extension can be used to connect to it.",
-                    usedOnHost,
-                    remoteExtension.friendlyName
-                ),
-                actions: {
-                    primary: [
-                        toAction({
-                            id: 'showExtension',
-                            label: localize('action.showExtension', 'Show Extension'),
-                            run: () => {
-                                return this.commandService.executeCommand(
-                                    'workbench.extensions.action.showExtensionsWithIds',
-                                    [remoteExtension.extensionId]
-                                );
-                            }
-                        }),
-                        toAction({
-                            id: 'doNotShowAgain',
-                            label: localize('action.doNotShowAgain', 'Do not show again'),
-                            run: () => {
-                                this.storageService.store(
-                                    REMOTE_TUNNEL_EXTENSION_RECOMMENDED_KEY,
-                                    true,
-                                    StorageScope.APPLICATION,
-                                    StorageTarget.USER
-                                );
-                            }
-                        })
-                    ]
-                }
-            });
-            return true;
-        };
-        if (await shouldRecommend()) {
-            const disposables = this._register(new DisposableStore());
-            disposables.add(
-                this.storageService.onDidChangeValue(
-                    StorageScope.APPLICATION,
-                    REMOTE_TUNNEL_USED_STORAGE_KEY,
-                    disposables
-                )(async () => {
-                    const success = await recommed();
-                    if (success) {
-                        disposables.dispose();
-                    }
-                })
-            );
         }
     }
 
@@ -804,7 +682,7 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
     }
 
     private registerCommands() {
-        const { serverConfiguration, remoteTunnelService, dialogService } = this;
+        const { remoteTunnelService, dialogService } = this;
         const startTunnel = this.startTunnel.bind(this);
         const getLinkToOpen = this.getLinkToOpen.bind(this);
         const showManageOptions = this.showManageOptions.bind(this);
@@ -930,7 +808,6 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 
                         if (connectionInfo) {
                             if (options?.showSuccessNotification !== false) {
-                                const remoteExtension = serverConfiguration.extension;
                                 const configureLabel = localize('progress.turnOn.configureLink', 'configure');
                                 const turnOffLink = NotificationText.link(
                                     localize('progress.turnOn.turnOffLink', 'turn off'),
@@ -945,10 +822,10 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
                                                 {
                                                     key: 'progress.turnOn.finalLinked',
                                                     comment: [
-                                                        '{0} is a link with the tunnel name, {1} a link to the web UI, {2} a link with an extension name, {3} a configure link, and {4} a turn off link.'
+                                                        '{0} is the tunnel name, {1} the browser link, {2} the documentation, {3} the configure link and {4} the turn off link.'
                                                     ]
                                                 },
-                                                'You can now access this machine anywhere via the secure tunnel {0}. To connect via a different machine, use the generated {1} link or use the {2} extension in the desktop or web. You can {3} or {4} this access via the VS Code Accounts menu.'
+                                                'The secure tunnel {0} is ready. Open {1} on another machine to connect. See the {2} guide for details. You can {3} or {4} access from the Accounts menu.'
                                             ),
                                             NotificationText.link(
                                                 connectionInfo.tunnelName,
@@ -956,7 +833,7 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
                                             ),
                                             NotificationText.link(connectionInfo.domain, linkToOpen.toString(false)),
                                             NotificationText.link(
-                                                remoteExtension.friendlyName,
+                                                localize('remoteTunnelsGuide', 'Remote Tunnels'),
                                                 'https://code.visualstudio.com/docs/remote/tunnels'
                                             ),
                                             NotificationText.link(
@@ -974,16 +851,6 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
                                                         'Copy Browser Link to Clipboard'
                                                     ),
                                                     run: () => clipboardService.writeText(linkToOpen.toString(true))
-                                                }),
-                                                toAction({
-                                                    id: 'showExtension',
-                                                    label: localize('action.showExtension', 'Show Extension'),
-                                                    run: () => {
-                                                        return commandService.executeCommand(
-                                                            'workbench.extensions.action.showExtensionsWithIds',
-                                                            [remoteExtension.extensionId]
-                                                        );
-                                                    }
                                                 })
                                             ]
                                         }
@@ -1006,16 +873,6 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
                                     });
                                 }
                             }
-                            const usedOnHostMessage: UsedOnHostMessage = {
-                                hostName: connectionInfo.tunnelName,
-                                timeStamp: new Date().getTime()
-                            };
-                            storageService.store(
-                                REMOTE_TUNNEL_USED_STORAGE_KEY,
-                                JSON.stringify(usedOnHostMessage),
-                                StorageScope.APPLICATION,
-                                StorageTarget.USER
-                            );
                         } else {
                             notificationService.notify({
                                 severity: Severity.Info,

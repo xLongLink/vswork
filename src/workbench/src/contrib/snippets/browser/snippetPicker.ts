@@ -58,7 +58,7 @@ export async function pickSnippet(
                     case SnippetSource.User:
                         label = nls.localize('sep.userSnippet', 'User Snippets');
                         break;
-                    case SnippetSource.Extension:
+                    case SnippetSource.Builtin:
                         label = snippet.source;
                         break;
                     case SnippetSource.Workspace:
@@ -68,7 +68,7 @@ export async function pickSnippet(
                 result.push({ type: 'separator', label });
             }
 
-            if (snippet.snippetSource === SnippetSource.Extension) {
+            if (snippet.snippetSource === SnippetSource.Builtin) {
                 const isEnabled = snippetService.isEnabled(snippet);
                 if (isEnabled) {
                     pick.buttons = [

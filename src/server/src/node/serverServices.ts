@@ -31,7 +31,7 @@ import { DownloadServiceChannelClient } from '@vswork/platform/download/common/d
 import { IEnvironmentService, INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import { AllowedExtensionsService } from '@vswork/platform/extensionManagement/common/allowedExtensionsService.js';
 import { IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
-import { ExtensionGalleryManifestIPCService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifestServiceIpc.js';
+import { ExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifestService.js';
 import { ExtensionGalleryServiceWithNoStorageService } from '@vswork/platform/extensionManagement/common/extensionGalleryService.js';
 import {
     IAllowedExtensionsService,
@@ -285,10 +285,7 @@ export async function setupServerServices(
         services.set(IServerTelemetryService, ServerNullTelemetryService);
     }
 
-    services.set(
-        IExtensionGalleryManifestService,
-        new ExtensionGalleryManifestIPCService(socketServer, logService, productService)
-    );
+    services.set(IExtensionGalleryManifestService, new ExtensionGalleryManifestService(productService));
     services.set(IExtensionGalleryService, new SyncDescriptor(ExtensionGalleryServiceWithNoStorageService));
 
     const downloadChannel = socketServer.getChannel('download', router);

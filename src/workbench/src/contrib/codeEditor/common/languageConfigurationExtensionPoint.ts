@@ -31,8 +31,6 @@ import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResou
 import { Extensions, IJSONContributionRegistry } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 
-import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-
 interface IRegExp {
     pattern: string;
     flags?: string;
@@ -105,7 +103,6 @@ export class LanguageConfigurationFileHandler extends Disposable {
         @ILanguageService private readonly _languageService: ILanguageService,
         @IExtensionResourceLoaderService
         private readonly _extensionResourceLoaderService: IExtensionResourceLoaderService,
-        @IExtensionService private readonly _extensionService: IExtensionService,
         @ILanguageConfigurationService
         private readonly _languageConfigurationService: ILanguageConfigurationService
     ) {
@@ -113,13 +110,7 @@ export class LanguageConfigurationFileHandler extends Disposable {
 
         this._register(
             this._languageService.onDidRequestBasicLanguageFeatures((languageIdentifier) => {
-                // Modes can be instantiated before the extension points have finished registering
-                this._extensionService
-                    .whenInstalledExtensionsRegistered()
-                    .then(() => {
-                        this._loadConfigurationsForMode(languageIdentifier)?.catch(onUnexpectedError);
-                    })
-                    .catch(onUnexpectedError);
+                this._loadConfigurationsForMode(languageIdentifier)?.catch(onUnexpectedError);
             })
         );
         this._register(

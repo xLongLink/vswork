@@ -715,7 +715,7 @@ registerAction2(
                 id: 'editor.action.measureExtHostLatency',
                 title: nls.localize2('measureExtHostLatency', 'Measure Extension Host Latency'),
                 category: Categories.Developer,
-                f1: true
+                f1: false
             });
         }
 

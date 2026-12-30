@@ -6,6 +6,7 @@
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import { IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
+import { ExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifestService.js';
 import { AbstractExtensionGalleryService } from '@vswork/platform/extensionManagement/common/extensionGalleryService.js';
 import {
     IAllowedExtensionsService,
@@ -49,4 +50,5 @@ export class WorkbenchExtensionGalleryService extends AbstractExtensionGallerySe
     }
 }
 
+registerSingleton(IExtensionGalleryManifestService, ExtensionGalleryManifestService, InstantiationType.Delayed);
 registerSingleton(IExtensionGalleryService, WorkbenchExtensionGalleryService, InstantiationType.Delayed);

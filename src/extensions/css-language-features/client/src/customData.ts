@@ -3,27 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, EventEmitter, extensions, Uri, workspace } from 'vscode';
+import { Disposable, EventEmitter, Uri, workspace } from 'vscode';
 import { Utils } from 'vscode-uri';
 
 export function getCustomDataSource(toDispose: Disposable[]) {
     let pathsInWorkspace = getCustomDataPathsInAllWorkspaces();
-    let pathsInExtensions = getCustomDataPathsFromAllExtensions();
-
     const onChange = new EventEmitter<void>();
-
-    toDispose.push(
-        extensions.onDidChange((_) => {
-            const newPathsInExtensions = getCustomDataPathsFromAllExtensions();
-            if (
-                newPathsInExtensions.length !== pathsInExtensions.length ||
-                !newPathsInExtensions.every((val, idx) => val === pathsInExtensions[idx])
-            ) {
-                pathsInExtensions = newPathsInExtensions;
-                onChange.fire();
-            }
-        })
-    );
+    toDispose.push(onChange);
     toDispose.push(
         workspace.onDidChangeConfiguration((e) => {
             if (e.affectsConfiguration('css.customData')) {
@@ -35,7 +21,7 @@ export function getCustomDataSource(toDispose: Disposable[]) {
 
     return {
         get uris() {
-            return pathsInWorkspace.concat(pathsInExtensions);
+            return pathsInWorkspace;
         },
         get onDidChange() {
             return onChange.event;
@@ -73,29 +59,6 @@ function getCustomDataPathsInAllWorkspaces(): string[] {
                     collect(customDataInspect.workspaceValue, workspace.workspaceFile);
                 }
                 collect(customDataInspect.globalValue, folderUri);
-            }
-        }
-    }
-    return dataPaths;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null;
-}
-
-function getCustomDataPathsFromAllExtensions(): string[] {
-    const dataPaths: string[] = [];
-    for (const extension of extensions.all) {
-        const manifest: unknown = extension.packageJSON;
-        if (!isRecord(manifest) || !isRecord(manifest.contributes) || !isRecord(manifest.contributes.css)) {
-            continue;
-        }
-        const { customData } = manifest.contributes.css;
-        if (Array.isArray(customData)) {
-            for (const rp of customData) {
-                if (typeof rp === 'string') {
-                    dataPaths.push(Utils.joinPath(extension.extensionUri, rp).toString());
-                }
             }
         }
     }
