@@ -360,7 +360,6 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 
     protected readonly customMenubar = this._register(new MutableDisposable<CustomMenubarControl>());
     private readonly customMenubarDisposables = this._register(new DisposableStore());
-    protected appIcon: HTMLElement | undefined;
     private appIconBadge: HTMLElement | undefined;
     protected menubar?: HTMLElement;
     private installedCompactMenubar = false;
@@ -632,7 +631,17 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 
         // App Icon (Windows, Linux)
         if ((isWindows || isLinux) && !hasNativeTitlebar(this.configurationService, this.titleBarStyle)) {
-            this.appIcon = prepend(this.leftContent, $('a.window-appicon'));
+            const showProjects = this.environmentService.options?.showProjects;
+            if (showProjects) {
+                const label = localize('backToProjects', 'Back to Projects');
+                const button = prepend(
+                    this.leftContent,
+                    $('button.window-appicon', { type: 'button', title: label, 'aria-label': label })
+                );
+                this._register(addDisposableListener(button, EventType.CLICK, showProjects));
+            } else {
+                prepend(this.leftContent, $('span.window-appicon'));
+            }
         }
 
         // Draggable region that we can manipulate for #52522
