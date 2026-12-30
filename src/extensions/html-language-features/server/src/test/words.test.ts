@@ -11,7 +11,13 @@ import * as words from '../utils/strings.js';
 
 suite('HTML Language Configuration', () => {
     const config: unknown = JSON.parse(
-        fs.readFileSync(path.join(import.meta.dirname, '../../../../html/language-configuration.json')).toString()
+        fs.readFileSync(
+            path.join(
+                import.meta.dirname,
+                '../../../../../workbench/src/services/language/media/html/language-configuration.json'
+            ),
+            'utf8'
+        )
     );
 
     assert.ok(
