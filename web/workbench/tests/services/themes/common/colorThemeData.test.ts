@@ -24,6 +24,24 @@ import { ColorThemeData } from '../../../../src/services/themes/common/colorThem
 suite('ColorThemeData - loading', () => {
     ensureNoDisposablesAreLeakedInTestSuite();
 
+    test('loads TextMate token colors from nested plist settings', async () => {
+        const theme = ColorThemeData.createUnloadedTheme('vs-dark');
+        theme.location = URI.file('/themes/example.tmTheme');
+        const loader = new (class extends mock<IExtensionResourceLoaderService>() {
+            override async readExtensionResource() {
+                return `<plist><dict><key>settings</key><array><dict>
+                    <key>scope</key><string>string.example</string>
+                    <key>settings</key><dict><key>foreground</key><string>#123456</string></dict>
+                </dict></array></dict></plist>`;
+            }
+        })();
+        await theme.ensureLoaded(loader);
+        assert.strictEqual(
+            theme.tokenColors.find((rule) => rule.scope === 'string.example')?.settings.foreground,
+            '#123456'
+        );
+    });
+
     test('includes the theme location when plist settings are not an array', async () => {
         const theme = ColorThemeData.createUnloadedTheme('vs-dark');
         theme.location = URI.file('/themes/invalid.tmTheme');

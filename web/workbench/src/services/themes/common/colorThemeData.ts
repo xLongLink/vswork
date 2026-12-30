@@ -3,6 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { importAMDNodeModule } from '@vswork/core/amdX.js';
 import { CharCode } from '@vswork/core/common/charCode.js';
 import { Color } from '@vswork/core/common/color.js';
 import * as Json from '@vswork/core/common/json.js';
@@ -37,7 +38,6 @@ import {
     TokenStyleValue
 } from '@vswork/platform/theme/common/tokenClassificationRegistry.js';
 
-import { parse as parsePList } from './plistParser.js';
 import { createMatchers, Matcher, MatcherWithPriority } from './textMateScopeMatcher.js';
 import { convertSettings } from './themeCompatibility.js';
 import { ThemeConfiguration } from './themeConfiguration.js';
@@ -992,9 +992,13 @@ function _loadSyntaxTokens(
     result: { textMateRules: ITextMateThemingRule[]; colors: IColorMap }
 ): Promise<void | null> {
     return extensionResourceLoaderService.readExtensionResource(themeLocation).then(
-        (content) => {
+        async (content) => {
             try {
-                const contentValue = parsePList(content);
+                const textMate = await importAMDNodeModule<typeof import('vscode-textmate')>(
+                    'vscode-textmate',
+                    'release/main.js'
+                );
+                const contentValue: unknown = textMate.parseRawGrammar(content);
                 const settings = isThemeObject(contentValue) ? readTextMateRules(contentValue.settings) : undefined;
                 if (!settings) {
                     return Promise.reject(
