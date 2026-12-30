@@ -81,7 +81,7 @@ const server = Bun.serve<Client['data']>({
     hostname: '127.0.0.1',
     port: Number(Bun.env.PORT ?? 8787),
     fetch(req, server) {
-        const path = new URL(req.url).pathname;
+        const { pathname: path, searchParams } = new URL(req.url);
         const from = req.headers.get('origin');
         if (from && from !== origin) {
             return new Response(null, { status: 403 });
@@ -108,7 +108,8 @@ const server = Bun.serve<Client['data']>({
             const info: Workspace = {
                 name,
                 status: clients.size ? 'running' : 'idle',
-                ...(terminals && { terminal: true, sessions: true }),
+                ...(terminals && { terminal: true }),
+                ...(terminals && searchParams.has('sessions') && { sessions: true }),
                 ...(gridcraft && { gridcraft: true })
             };
             return Response.json(path === '/v1/workspaces' ? [info] : info, { headers });
