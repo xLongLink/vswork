@@ -10,6 +10,11 @@ const projects = document.querySelector<HTMLElement>('#projects')!;
 const status = document.querySelector<HTMLElement>('#status')!;
 const disconnect = document.querySelector<HTMLButtonElement>('#disconnect')!;
 const alert = document.querySelector<HTMLElement>('#error')!;
+const configurationDefaults = {
+    'window.autoDetectColorScheme': true,
+    'workbench.startupEditor': 'none',
+    'terminal.integrated.enablePersistentSessions': false
+};
 let busy = false;
 
 async function run(action: () => Promise<void>) {
@@ -154,15 +159,11 @@ async function open(origin: string, secret: string, workspace: Workspace) {
 
 function start(engine: Engine, folderUri: Resource, options: object) {
     token.value = '';
-    document.querySelector('style')?.remove();
+    document.querySelector('#project-styles')?.remove();
     document.body.replaceChildren();
     engine.create(document.body, {
         workspaceProvider: { workspace: { folderUri }, trusted: false, open: () => Promise.resolve(false) },
-        configurationDefaults: {
-            'window.autoDetectColorScheme': true,
-            'workbench.startupEditor': 'none',
-            'terminal.integrated.enablePersistentSessions': false
-        },
+        configurationDefaults,
         ...options
     });
 }
@@ -245,7 +246,6 @@ async function recentFolders() {
         db.close();
     };
 }
-void recentFolders().catch(() => {});
 
 function showConnection(show: boolean) {
     alert.hidden = true;
@@ -275,3 +275,30 @@ form.onsubmit = (event) => {
     });
 };
 disconnect.onclick = () => location.reload();
+
+// A workbench can only be created once per window. Keep the empty window isolated
+// so opening a workspace needs no reload or storage of the API credentials.
+if (window.frameElement?.id === 'projects-window') {
+    const engine = await loadEngine();
+    const view = parent.document.querySelector('main')!;
+    const style = parent.document.querySelector('#project-styles')!;
+    document.body.replaceChildren();
+    document.querySelector('#project-styles')?.remove();
+    engine.create(document.body, {
+        configurationDefaults,
+        workspaceProvider: { trusted: false, open: () => Promise.resolve(false) },
+        projectsView: (container: HTMLElement) => {
+            const shadow = container.attachShadow({ mode: 'open' });
+            shadow.append(style, view);
+            view.hidden = false;
+        }
+    });
+} else {
+    void recentFolders().catch(() => {});
+    const frame = document.createElement('iframe');
+    frame.id = 'projects-window';
+    frame.title = 'Projects';
+    frame.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0';
+    frame.src = './';
+    document.body.append(frame);
+}
