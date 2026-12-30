@@ -54,7 +54,7 @@ class ProgressManager {
 
     private updateEnablement(): void {
         const config = workspace.getConfiguration('git', Uri.file(this.repository.root));
-        const showProgress = config.get<boolean>('showProgress') === true && !workspace.isAgentManaged;
+        const showProgress = config.get<boolean>('showProgress') === true;
 
         if (showProgress) {
             this.enable();
@@ -148,20 +148,13 @@ export class GitSourceControl implements Disposable {
         logger: LogOutputChannel,
         options: GitSourceControlOptions
     ) {
-        // Parent source control. Repositories opened in the Sessions app
-        // don't use the parent/child relationship and it is expected for
-        // a worktree repository to be opened while the main repository
-        // is closed. The repository of a workspace folder location has no
-        // parent either: a switch of the folder detaches the repository of
-        // the location it leaves, which closes the ones shown under it.
-        const parentRoot =
-            workspace.isAgentManaged || options.isFolderLocation
-                ? undefined
-                : repository.kind === 'submodule'
-                  ? repository.dotGit.superProjectPath
-                  : repository.kind === 'worktree' && repository.dotGit.commonPath
-                    ? path.dirname(repository.dotGit.commonPath)
-                    : undefined;
+        const parentRoot = options.isFolderLocation
+            ? undefined
+            : repository.kind === 'submodule'
+              ? repository.dotGit.superProjectPath
+              : repository.kind === 'worktree' && repository.dotGit.commonPath
+                ? path.dirname(repository.dotGit.commonPath)
+                : undefined;
         const parent = parentRoot
             ? repositoryResolver.getRepository(parentRoot)?.sourceControl.sourceControl
             : undefined;
@@ -287,13 +280,11 @@ export class GitSourceControl implements Disposable {
 
         this.disposables.push(new ProgressManager(repository));
 
-        if (!workspace.isAgentManaged) {
-            // Disable input box when the commit operation is running
-            const updateInputBoxEnablement = () =>
-                (this.sourceControl.inputBox.enabled = !repository.operations.isRunning(OperationKind.Commit));
-            repository.onDidChangeOperations(updateInputBoxEnablement, null, this.disposables);
-            updateInputBoxEnablement();
-        }
+        // Disable input box when the commit operation is running
+        const updateInputBoxEnablement = () =>
+            (this.sourceControl.inputBox.enabled = !repository.operations.isRunning(OperationKind.Commit));
+        repository.onDidChangeOperations(updateInputBoxEnablement, null, this.disposables);
+        updateInputBoxEnablement();
     }
 
     private updateResourceStates(): void {

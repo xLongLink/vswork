@@ -152,7 +152,7 @@ type ExtensionApi = Omit<
         typeof vscode.languages,
         'inlineCompletionsUnificationState' | 'onDidChangeCompletionsUnificationState'
     >;
-    workspace: Omit<typeof vscode.workspace, 'registerAITextSearchProvider' | 'isAgentManaged'>;
+    workspace: Omit<typeof vscode.workspace, 'registerAITextSearchProvider'>;
     window: Omit<
         typeof vscode.window,
         | 'createAgentEditorComments'

@@ -88,7 +88,6 @@ import './services/extensions/electron-browser/nativeExtensionService.js';
 import '@vswork/platform/userDataProfile/electron-browser/userDataProfileStorageService.js';
 import './services/auxiliaryWindow/electron-browser/auxiliaryWindowService.js';
 import '@vswork/platform/extensionManagement/electron-browser/extensionsProfileScannerService.js';
-import '@vswork/platform/sandbox/electron-browser/sandboxHelperService.js';
 import '@vswork/platform/webContentExtractor/electron-browser/webContentExtractorService.js';
 import './services/process/electron-browser/processService.js';
 import './services/power/electron-browser/powerService.js';

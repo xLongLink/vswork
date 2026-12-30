@@ -80,8 +80,6 @@ import { RemoteExtensionsScannerChannelName } from '@vswork/platform/remote/comm
 import { IRequestService } from '@vswork/platform/request/common/request.js';
 import { RequestChannel } from '@vswork/platform/request/common/requestIpc.js';
 import { RequestService } from '@vswork/platform/request/node/requestService.js';
-import { SANDBOX_HELPER_CHANNEL_NAME, SandboxHelperChannel } from '@vswork/platform/sandbox/common/sandboxHelperIpc.js';
-import { SandboxHelperService } from '@vswork/platform/sandbox/node/sandboxHelper.js';
 import { resolveCommonProperties } from '@vswork/platform/telemetry/common/commonProperties.js';
 import { ServerTelemetryChannel } from '@vswork/platform/telemetry/common/remoteTelemetryChannel.js';
 import {
@@ -346,8 +344,6 @@ export async function setupServerServices(
 
         const telemetryChannel = new ServerTelemetryChannel(accessor.get(IServerTelemetryService), oneDsAppender);
         socketServer.registerChannel('telemetry', telemetryChannel);
-
-        socketServer.registerChannel(SANDBOX_HELPER_CHANNEL_NAME, new SandboxHelperChannel(new SandboxHelperService()));
 
         socketServer.registerChannel(
             REMOTE_TERMINAL_CHANNEL_NAME,

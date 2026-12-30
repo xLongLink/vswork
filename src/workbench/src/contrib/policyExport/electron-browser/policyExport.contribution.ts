@@ -127,10 +127,7 @@ export class PolicyExportContribution extends Disposable implements IWorkbenchCo
 
                     const policyPath =
                         process.env['DISTRO_PRODUCT_JSON'] ||
-                        join(
-                            this.nativeEnvironmentService.appRoot,
-                            'src/workbench/build/policies/extensionPolicies.json'
-                        );
+                        join(this.nativeEnvironmentService.appRoot, 'product.json');
                     const product = JSON.parse(
                         (await this.fileService.readFile(URI.file(policyPath))).value.toString()
                     ) as { extensionConfigurationPolicy?: unknown };

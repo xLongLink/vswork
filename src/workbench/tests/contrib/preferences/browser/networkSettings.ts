@@ -57,7 +57,7 @@ export const networkSettings: Record<string, IConfigurationPropertySchema> = {
         },
         policy: {
             name: 'ChatAgentAllowedNetworkDomains',
-            category: PolicyCategory.InteractiveSession,
+            category: PolicyCategory.IntegratedTerminal,
             minimumVersion: '1.116',
             localization: {
                 description: {
@@ -95,7 +95,7 @@ export const networkSettings: Record<string, IConfigurationPropertySchema> = {
         restricted: true,
         policy: {
             name: 'ChatAgentDeniedNetworkDomains',
-            category: PolicyCategory.InteractiveSession,
+            category: PolicyCategory.IntegratedTerminal,
             minimumVersion: '1.116',
             localization: {
                 description: {
