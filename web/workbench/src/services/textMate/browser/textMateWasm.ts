@@ -8,8 +8,6 @@ import { FileAccess, nodeModulesAsarUnpackedPath, nodeModulesPath } from '@vswor
 import { isWeb } from '@vswork/core/common/platform.js';
 import type * as vscodeTextmate from 'vscode-textmate';
 
-import { parse as parsePList } from '../../themes/common/plistParser.js';
-
 type VSCodeTextmate = typeof vscodeTextmate;
 
 const textMateWasmPath = 'release/wasm/vscode-textmate.wasm';
@@ -31,9 +29,10 @@ export function getTextMateWasmUri(isBuilt: boolean): string {
  * Loads `vscode-textmate/wasm` with the `.wasm` at `wasmUri`. Each call makes a new instance.
  */
 export async function loadTextMateWasm(wasmUri: string): Promise<VSCodeTextmate> {
-    const [textMateWasm, response] = await Promise.all([
+    const [textMateWasm, response, textMateJS] = await Promise.all([
         importAMDNodeModule<typeof import('vscode-textmate/wasm')>('vscode-textmate', 'release/wasm/main.js'),
-        fetch(wasmUri)
+        fetch(wasmUri),
+        importAMDNodeModule<VSCodeTextmate>('vscode-textmate', 'release/main.js')
     ]);
     if (!response.ok) {
         throw new Error(`Failed to load ${wasmUri}: ${response.status} ${response.statusText}`);
@@ -47,11 +46,7 @@ export async function loadTextMateWasm(wasmUri: string): Promise<VSCodeTextmate>
         // and a grammar that fails to parse there fails the grammars that include it. Parse it here as well, so that a
         // malformed grammar throws inside the error handling of `loadGrammar`, like with the JavaScript build.
         parseRawGrammar: (content, filePath) => {
-            if (filePath && /\.json$/.test(filePath)) {
-                JSON.parse(content);
-            } else {
-                parsePList(content);
-            }
+            textMateJS.parseRawGrammar(content, filePath);
             return textMate.parseRawGrammar(content, filePath);
         }
     };
