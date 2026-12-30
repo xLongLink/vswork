@@ -60,9 +60,13 @@ jobs:
           key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
       - run: |
           sudo apt-get update
-          sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev
+          sudo apt-get install -y libx11-dev libxkbfile-dev libsecret-1-dev libkrb5-dev xvfb xauth
           GITHUB_TOKEN="${{ github.token }}" VSWORK_NATIVE=desktop bun install --frozen-lockfile
           VSCODE_NO_SOURCEMAP=1 VSWORK_VERSION="${GITHUB_REF_NAME#v}" bun run build:linux
+      - name: Verify the packaged Electron main process starts
+        run: |
+          dpkg-deb -x dist/VSWork-linux-amd64.deb "$RUNNER_TEMP/desktop"
+          timeout 45s xvfb-run -a "$RUNNER_TEMP/desktop/opt/vswork/work" --no-sandbox --user-data-dir="$RUNNER_TEMP/profile" --status | grep -F 'The --status argument can only be used'
       - uses: actions/upload-artifact@v4
         with:
           name: release-linux
