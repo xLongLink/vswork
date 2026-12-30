@@ -111,7 +111,8 @@ const server = Bun.serve<Client['data']>({
                 name,
                 ...(searchParams.has('compactReads') && { compactReads: true }),
                 status: clients.size ? 'running' : 'idle',
-                ...(terminals && { terminal: true, sessions: true }),
+                ...(terminals && { terminal: true }),
+                ...(terminals && searchParams.has('sessions') && { sessions: true }),
                 ...(gridcraft && { gridcraft: true })
             };
             return Response.json(path === '/v1/workspaces' ? [info] : info, { headers });

@@ -70,8 +70,8 @@ async function open() {
     return ws;
 }
 
-async function state() {
-    const response = await fetch(url + 'v1/workspace', { headers: { Authorization: `Bearer ${token}` } });
+async function state(query = '') {
+    const response = await fetch(url + 'v1/workspace' + query, { headers: { Authorization: `Bearer ${token}` } });
     const result: unknown = await response.json();
     return result;
 }
@@ -426,6 +426,12 @@ function disconnect(ws: WebSocket, code = 1000) {
         ws.close(code);
     });
 }
+
+test('keeps discovery compatible with strict clients until they request session support', async () => {
+    await start();
+    expect(await state()).toEqual({ name: 'project', status: 'idle', terminal: true });
+    expect(await state('?sessions&compactReads')).toMatchObject({ terminal: true, sessions: true, compactReads: true });
+});
 
 test('reattaches a detached task, replays output and preserves shell state without relaunching', async () => {
     await start();
