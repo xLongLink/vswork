@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>VSWork</title>
     <style>
+        body > iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
         .monaco-workbench > .projects-view { position: absolute; inset: 0; overflow: auto; }
         .monaco-workbench:has(> .projects-view:not([hidden])) > .monaco-grid-view :is(.part:not(.titlebar, .banner), .monaco-sash) { visibility: hidden; interactivity: inert; }
     </style>
@@ -29,6 +30,9 @@
         #projects { width: min(840px, 100%); text-align: center; }
         #choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 124px)); justify-content: center; gap: 32px 16px; }
         #choices button { display: flex; align-items: center; flex-direction: column; gap: 9px; background: transparent; border: none; padding: 4px; font-size: 13px; overflow-wrap: anywhere; }
+        .recent { position: relative; }
+        #choices .recent button:first-child { width: 100%; }
+        #choices .remove { position: absolute; top: 0; right: 0; padding: 0 5px; font-size: 18px; }
         #choices i { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 15px; background: var(--panel); color: var(--accent); border: 1px solid var(--line); font: 500 30px system-ui; }
         #choices button:is(:hover,:focus-visible) i { background: var(--hover); border-color: var(--accent); }
         #choices svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
@@ -41,7 +45,6 @@
     <main hidden>
         <div id="connection">
             <span id="status" role="status"></span>
-            <button id="disconnect" hidden>Disconnect</button>
         </div>
         <form id="connect" hidden>
             <h1>Connect to a server</h1>

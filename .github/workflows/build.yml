@@ -47,7 +47,13 @@ jobs:
           echo 'browser fixture' > "$project/example.txt"
           export VSWORK_TOKEN=$(openssl rand -hex 32)
           bun api/dist/server.js "$project" &
-          trap 'kill $!' EXIT
+          first=$!
+          second=$(mktemp -d)/project
+          mkdir "$second"
+          echo 'second fixture' > "$second/example.txt"
+          PORT=8788 VSWORK_TOKEN="${VSWORK_TOKEN}-second" bun api/dist/server.js "$second" &
+          trap 'kill "$first" $!' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8788/v1/health
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/v1/health
           bun web/tests/browser.ts
       - run: tar -C ${{ matrix.app }}/dist -czf VSWork-${{ matrix.app }}.tar.gz .

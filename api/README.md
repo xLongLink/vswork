@@ -7,25 +7,25 @@ bun install --frozen-lockfile
 bun run dev /absolute/path/to/project
 ```
 
-Pass one or more trusted directories with distinct base names. Install `rg` (ripgrep) on the server's `PATH` for search. The API binds to `127.0.0.1:8787` and prints a random session token unless `VSWORK_TOKEN` is set. Anyone with this token can read and edit files in **all** configured directories. Use a strong secret and protect server logs.
+Pass exactly one trusted directory. Run a separate API on a different port or host for each additional workspace. Install `rg` (ripgrep) on the server's `PATH` for search. The API binds to `127.0.0.1:8787` and prints a random session token unless `VSWORK_TOKEN` is set. Anyone with this token can read and edit files in this workspace. Use a strong secret and protect server logs.
 
-`bun run build` produces `dist/server.js` and `dist/workspace.js`. Keep both files together. Run `bun dist/server.js /absolute/path/to/project` to launch the built API. Use `bun run check` and `bun run test` for verification.
+`bun run build` produces `dist/server.js`. Run `bun dist/server.js /absolute/path/to/project` to launch the built API. Use `bun run check` and `bun run test` for verification.
 
 ## Lifecycle
 
 | Setting | Behavior |
 | --- | --- |
-| `LIFECYCLE=persistent` (default) | The API stays up. A workspace worker exits 30 minutes after its last socket closes. |
-| `LIFECYCLE=managed` | Workers and the API exit after 30 seconds without an open workspace, including after startup. |
+| `LIFECYCLE=persistent` (default) | The API stays up. Directory watchers close when the last client leaves. |
+| `LIFECYCLE=managed` | The API exits after 30 seconds without an open workspace, including after startup. |
 | `IDLE_MS` | Override the idle interval in milliseconds. |
 | `PORT` | Override the listening port. |
 | `WEB_ORIGIN` | Allow this browser origin (default `http://127.0.0.1:5173`). |
 | `VSWORK_TERMINAL=0` | Disable interactive terminals, Git and process execution. Enabled by default on Linux. |
 | `VSWORK_GRIDCRAFT` | Absolute path to a trusted Linux `gridcraft-cli` (tested with 0.20.0). Enables server-side spreadsheet import. |
 
-The workspace worker runs GridCraft on a private temporary copy of CSV, TSV, XLS, XLSB, XLSM, ODS or SLK files and returns XLSX bytes. The original stays unchanged; use Save As to keep edits. The converter runs as the API user with a 10-second timeout. The temporary directory is not a security sandbox. Only enable it for trusted files. Without this setting the browser handles imports.
+The API runs GridCraft on a private temporary copy of CSV, TSV, XLS, XLSB, XLSM, ODS or SLK files and returns XLSX bytes. The original stays unchanged; use Save As to keep edits. The converter runs as the API user with a 10-second timeout. The temporary directory is not a security sandbox. Only enable it for trusted files. Without this setting the browser handles imports.
 
-Each active folder has one worker shared by its clients. Reopening a stopped workspace starts a new worker. Use SIGTERM or SIGINT to stop the API and its workers. A persistent server can be run by a user service manager.
+Clients on the same endpoint share one workspace. Switching projects keeps the connection open. Use SIGTERM or SIGINT to stop the API. A persistent server can be run by a user service manager.
 
 **Terminal access grants full command execution as the API user, including outside the workspace.** Only enable it for trusted clients. The process starts in the selected project and is tied to the terminal socket. Closing that connection ends the terminal session.
 
@@ -38,15 +38,15 @@ From `api/`, build with `docker build -t vswork-api .`. Run `docker run --rm --n
 ## Protocol v1
 
 - `GET /v1/health` returns public liveness information.
-- `GET /v1/workspaces` requires `Authorization: Bearer <token>` and returns a list of workspace names and states.
+- `GET /v1/workspace` requires `Authorization: Bearer <token>` and returns the workspace name, capabilities and status (`running` with connected clients, `idle` otherwise). The legacy `/v1/workspaces` endpoint wraps this object in a one-element array.
 - Connect to `/v1/workspace` over WebSocket. Send `{"workspace":"project","token":"..."}` within five seconds. The first reply lists the root.
 - Send one JSON operation at a time. `list` and `read` take a relative `path` with `/` separators. `save` also requires `text` and the `revision` returned by `read`. A stale revision returns an error.
 - `stat`, `bytes`, `write`, `mkdir`, `rename` and `delete` implement the workbench file provider. Binary data uses base64. Supply a null revision to create a new file. Directories must be empty before deletion.
 - `search` lists files or searches contents when `pattern` is provided. The API uses ripgrep and reports zero-based UTF-16 positions.
 - `status`, `stage` and `unstage` use the server's Git executable when terminal access is enabled. Open the repository root as the workspace. `stage` and `unstage` take a literal file path.
-- The server sends `{ "changed": "note.txt", "deleted": false }` notifications independently of replies for up to 512 listed directories per worker.
+- The server sends `{ "changed": "note.txt", "deleted": false }` notifications independently of replies for up to 512 listed directories per API.
 - If enabled, `/v1/terminal` accepts the same credentials with an optional command argument array. Send JSON input and resize messages, and consume binary output frames. Normal closure reports the process exit code in the close reason.
 
 `protocol.json` defines the wire types. Run `bun run contract` to regenerate `src/protocol.d.ts`. Publish that declaration to clients when changing the contract. The web client keeps its own generated copy.
 
-The workbench file limit is 16 MiB. The text-only `read` and `save` operations accept UTF-8 files up to 1 MiB. The API skips symlinks and rejects parent traversal. Writes replace files by rename, retaining ordinary permission bits. Use trusted directories only: workers run as the API user and do not provide OS sandboxing or protection against concurrent filesystem manipulation.
+The workbench file limit is 16 MiB. The text-only `read` and `save` operations accept UTF-8 files up to 1 MiB. The API skips symlinks and rejects parent traversal. Writes replace files by rename, retaining ordinary permission bits. Use trusted directories only: API processes run as the server user and do not provide OS sandboxing or protection against concurrent filesystem manipulation.

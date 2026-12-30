@@ -13,11 +13,11 @@ bun run dev
 
 Open `http://127.0.0.1:5173` to see Projects. In browsers with directory access, use **Open Folder** or select a previously opened folder. Browser folders use local file permissions and have no server terminal or Git access. When the browser does not offer directory write access, **Open Folder** loads a read-only copy limited to 128 MiB and 10,000 files. Projects and the workbench follow the browser's light or dark preference by default.
 
-For an API workspace, choose **Connect to Server**, enter the API origin and session token, then choose a project. The API must allow the web client's origin. Remote origins require HTTPS. A loopback HTTP origin also works through an SSH tunnel.
+For an API workspace, choose **Connect to Server**, enter the API origin and session token, then click **Connect** to open its workspace. The API must allow the web client's origin. Remote origins require HTTPS. A loopback HTTP origin also works through an SSH tunnel.
 
 Open a file and use **Save** or Ctrl/Cmd+S. If the connection drops, keep the page open and choose **Reconnect** when the API returns. The current draft stays in memory. If the server restarts with a different token, copy any edits before signing in again.
 
-The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and **VSWork: Connect in New Window**. One browser tab opens one workspace. On a server with terminal access enabled:
+The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and **VSWork: Connect in New Window**. Use **Switch Project** in the title bar or command palette to open another workspace or return to a running one. Each open project keeps a workbench in memory, including unsaved changes and live terminals. Disconnect to release it. Reloading ends these sessions. Projects remembers server origins in local storage; tokens stay in memory. On a server with terminal access enabled:
 
 - Use **Terminal: Create New Terminal** for an interactive shell.
 - Use **Tasks: Run Task** to run configured shell and process tasks. Each starts at the project root. Only approve commands you trust.

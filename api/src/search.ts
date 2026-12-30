@@ -19,7 +19,13 @@ export async function search(folder: string, query: Extract<Operation, { op: 'se
         }
         args.push('--json', '--max-filesize', '16M', '--', query.pattern, '.');
     }
-    const child = Bun.spawn(args, { cwd: folder, stdin: 'ignore', stdout: 'pipe', stderr: 'ignore' });
+    const child = Bun.spawn(args, {
+        cwd: folder,
+        env: { PATH: Bun.env.PATH, TMPDIR: Bun.env.TMPDIR },
+        stdin: 'ignore',
+        stdout: 'pipe',
+        stderr: 'ignore'
+    });
     const hits: Hit[] = [];
     let limited = false;
     let buffer = '';
