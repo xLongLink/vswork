@@ -50,9 +50,6 @@
     "sinon": "^12.0.1",
     "source-map": "0.6.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
-    "yaml": "2.9.0",
-    "@types/xml2js": "0.0.33",
-    "@vscode/l10n-dev": "0.0.35",
-    "xml2js": "^0.5.0"
+    "yaml": "2.9.0"
   }
 }
