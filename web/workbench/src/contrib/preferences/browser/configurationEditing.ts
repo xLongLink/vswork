@@ -12,13 +12,14 @@ import { Extensions, IJSONContributionRegistry } from '@vswork/platform/jsonsche
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
 import { completionSpan } from '../common/configurationCompletion.js';
 
 const variables = [
     'workspaceFolder', 'workspaceFolderBasename', 'fileWorkspaceFolderBasename', 'relativeFile', 'relativeFileDirname',
     'file', 'cwd', 'lineNumber', 'selectedText', 'fileDirname', 'fileDirnameBasename', 'fileExtname', 'fileBasename',
-    'fileBasenameNoExtension', 'defaultBuildTask', 'pathSeparator', 'extensionInstallFolder:'
+    'fileBasenameNoExtension', 'defaultBuildTask', 'pathSeparator', 'extensionInstallFolder:publisher.extension'
 ];
 const windowTitle = [
     'activeEditorShort', 'activeEditorMedium', 'activeEditorLong', 'activeEditorLanguageId', 'activeFolderShort',
@@ -31,6 +32,7 @@ class ConfigurationEditing extends Disposable {
     constructor(
         @ILanguageFeaturesService features: ILanguageFeaturesService,
         @ILanguageService languages: ILanguageService,
+        @IExtensionService extensions: IExtensionService,
         @IUserDataProfileService profiles: IUserDataProfileService
     ) {
         super();
@@ -85,13 +87,14 @@ class ConfigurationEditing extends Disposable {
                         label: JSON.stringify(value), insertText: JSON.stringify(value), kind: CompletionItemKind.Value, range
                     })) };
                 }
-                if (settings && location.isAtPropertyKey && location.path.length === 2 && !inside) {
-                    const entries = key === 'files.associations' ? ['"*.txt": "plaintext"', '"/src/*.js": "javascript"']
-                        : ['files.exclude', 'search.exclude', 'explorer.autoRevealExclude'].includes(String(key))
-                            ? ['"**/*.log": true', '"**/build": true', '"**/*.js": { "when": "$(basename).ts" }']
-                            : key === 'remote.portsAttributes' ? ['"3000": { "onAutoForward": "openPreview" }', '"5000-6000": { "onAutoForward": "ignore" }'] : [];
-                    return { suggestions: entries.map(label => ({
-                        label, insertText: label, kind: CompletionItemKind.Property, range: Range.fromPositions(position)
+                if (settings && location.path.length === 2 &&
+                    ((key === 'remote.extensionKind' && location.isAtPropertyKey) || key === 'settingsSync.ignoredExtensions')) {
+                    const range = inside ? Range.fromPositions(model.getPositionAt(node.offset), model.getPositionAt(node.offset + node.length))
+                        : Range.fromPositions(position);
+                    const text = model.getValue();
+                    const suffix = key === 'remote.extensionKind' && !node ? ': ["ui"]' : '';
+                    return { suggestions: extensions.extensions.filter(e => !e.isBuiltin && !text.includes(JSON.stringify(e.identifier.value))).map(e => ({
+                        label: e.identifier.value, insertText: JSON.stringify(e.identifier.value) + suffix, kind: CompletionItemKind.Value, range
                     })) };
                 }
                 if (file === 'settings.json' && location.isAtPropertyKey && location.path.length === 1 && inside && /\[[^\]]*$/.test(prefix)) {
@@ -112,7 +115,7 @@ class ConfigurationEditing extends Disposable {
                     let names = variables;
                     if (file === 'settings.json') {
                         if (key === 'window.title') names = windowTitle;
-                        else if (key === 'workbench.editor.customLabels.patterns') names = ['dirname', 'filename', 'extname'];
+                        else if (key === 'workbench.editor.customLabels.patterns') names = ['dirname', 'dirname(1)', 'filename', 'extname'];
                         else return;
                     }
                     labels = names.map(name => '${' + name + '}');
