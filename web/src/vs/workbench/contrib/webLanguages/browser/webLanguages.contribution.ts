@@ -3,22 +3,28 @@
 import { RunOnceScheduler } from '@vswork/core/common/async.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Disposable, DisposableMap, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { emmet, getDocumentContext, jsonService } from '@vswork/core/common/webLanguages.js';
+import { localize2 } from '@vswork/core/nls.js';
 import { ICodeEditorService } from '@vswork/editor/browser/services/codeEditorService.js';
 import { Range } from '@vswork/editor/common/core/range.js';
+import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
 import { ITextModel, shouldSynchronizeModel } from '@vswork/editor/common/model.js';
 import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { IModelService } from '@vswork/editor/common/services/model.js';
+import { Action2, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { Extensions as ConfigExtensions, IConfigurationRegistry } from '@vswork/platform/configuration/common/configurationRegistry.js';
+import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { Extensions, IJSONContributionRegistry } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
 import { IMarkerService, MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IBrowserWorkbenchEnvironmentService, usesBuiltinWorkspace } from '../../../services/environment/browser/environmentService.js';
-import { abbreviation, completion, createDocuments, document, languages, markdown, position, range, symbol, textEdit } from './documents.js';
+import { abbreviation, completion, createDocuments, document, languages, markdown, markup, position, range, stylesheets, symbol, textEdit } from './documents.js';
 
 class WebLanguages extends Disposable {
     constructor(
@@ -90,6 +96,29 @@ class WebLanguages extends Disposable {
         this._register(models.onModelLanguageChanged(({ model }) => watch(model)));
         models.getModels().forEach(watch);
 
+        this._register(registerAction2(class extends Action2 {
+            constructor() {
+                super({
+                    id: 'json.sort', title: localize2('json.sort', 'Sort Document'), category: localize2('json', 'JSON'), f1: true,
+                    precondition: ContextKeyExpr.and(EditorContextKeys.writable, ContextKeyExpr.or(
+                        EditorContextKeys.languageId.isEqualTo('json'), EditorContextKeys.languageId.isEqualTo('jsonc')
+                    ))
+                });
+            }
+
+            run(accessor: ServicesAccessor) {
+                const editor = accessor.get(ICodeEditorService).getFocusedCodeEditor();
+                if (!editor?.hasModel()) return;
+                const model = editor.getModel();
+                if (!['json', 'jsonc'].includes(model.getLanguageId())) return;
+                const edits = json.sort(get(model).doc, { ...model.getFormattingOptions() }).map(textEdit);
+                if (!edits.length) return;
+                editor.pushUndoStop();
+                editor.executeEdits('json.sort', edits);
+                editor.pushUndoStop();
+            }
+        }));
+
         this._register(features.completionProvider.register(languages, {
             _debugDisplayName: 'Web Languages',
             triggerCharacters: ['<', '/', ' ', ':', '"', '=', '.', '#', '$', '@'],
@@ -115,7 +144,44 @@ class WebLanguages extends Disposable {
         this._register(features.definitionProvider.register(languages, {
             provideDefinition: (model, cursor) => get(model).definition(position(cursor))
         }));
-        this._register(features.linkedEditingRangeProvider.register('html', {
+        this._register(features.referenceProvider.register(stylesheets, {
+            provideReferences(model, cursor, context) {
+                const parsed = get(model);
+                if (!('references' in parsed) || !parsed.references) return;
+                const at = position(cursor);
+                const declaration = context.includeDeclaration ? undefined : parsed.definition(at)[0];
+                return parsed.references(at).map(ref => ({ uri: URI.parse(ref.uri), range: range(ref.range) }))
+                    .filter(ref => !declaration?.range.containsRange(ref.range));
+            }
+        }));
+        this._register(features.renameProvider.register([...markup, ...stylesheets], {
+            provideRenameEdits(model, cursor, name) {
+                const parsed = get(model);
+                if (!('rename' in parsed)) return;
+                const changes = parsed.rename?.(position(cursor), name)?.changes?.[parsed.doc.uri];
+                if (!changes?.length) return;
+                return { edits: changes.map(edit => ({
+                    resource: model.uri, versionId: parsed.doc.version, textEdit: textEdit(edit)
+                })) };
+            }
+        }));
+        this._register(features.colorProvider.register(languages, {
+            async provideDocumentColors(model) {
+                const colors = await get(model).colors();
+                return colors.map(item => ({ color: item.color, range: range(item.range) }));
+            },
+            provideColorPresentations(model, info) {
+                const span = Range.lift(info.range);
+                const items = get(model).presentations(info.color, {
+                    start: position(span.getStartPosition()), end: position(span.getEndPosition())
+                });
+                return items.map(item => ({
+                    label: item.label, textEdit: item.textEdit && textEdit(item.textEdit),
+                    additionalTextEdits: item.additionalTextEdits?.map(textEdit)
+                }));
+            }
+        }));
+        this._register(features.linkedEditingRangeProvider.register(markup, {
             provideLinkedEditingRanges(model, cursor) {
                 const parsed = get(model);
                 const linked = 'linked' in parsed && parsed.linked?.(position(cursor));

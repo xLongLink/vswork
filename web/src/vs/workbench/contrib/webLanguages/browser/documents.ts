@@ -13,7 +13,9 @@ import { Range } from '@vswork/editor/common/core/range.js';
 import { CompletionItem, CompletionItemKind, DocumentSymbol } from '@vswork/editor/common/languages.js';
 import { ITextModel } from '@vswork/editor/common/model.js';
 
-export const languages = ['html', 'css', 'scss', 'less', 'json', 'jsonc'];
+export const markup = ['html', 'handlebars'];
+export const stylesheets = ['css', 'scss', 'less'];
+export const languages = [...markup, ...stylesheets, 'json', 'jsonc'];
 
 export function position(p: IPosition) {
     return { line: p.lineNumber - 1, character: p.column - 1 };
@@ -84,6 +86,10 @@ export function createDocuments(json: ReturnType<typeof jsonService>) {
             hover: (at: lsp.Position) => service.doHover(doc, at, tree),
             symbols: () => service.findDocumentSymbols2(doc, tree),
             validate: () => service.doValidation(doc, tree),
+            colors: () => service.findDocumentColors(doc, tree),
+            presentations: (color: lsp.Color, span: lsp.Range) => service.getColorPresentations(doc, tree, color, span),
+            rename: (at: lsp.Position, name: string) => service.doRename(doc, at, name, tree),
+            references: (at: lsp.Position) => service.findReferences(doc, at, tree),
             links: (context: DocumentContext) => service.findDocumentLinks(doc, tree, context),
             definition(at: lsp.Position) {
                 const location = service.findDefinition(doc, at, tree);
@@ -93,7 +99,7 @@ export function createDocuments(json: ReturnType<typeof jsonService>) {
     }
 
     function parse(doc: TextDocument) {
-        if (doc.languageId === 'html') {
+        if (markup.includes(doc.languageId)) {
             const tree = html.parseHTMLDocument(doc);
             const regions = getDocumentRegions(html, doc);
             let styles: ReturnType<typeof stylesheet> | undefined;
@@ -107,6 +113,10 @@ export function createDocuments(json: ReturnType<typeof jsonService>) {
                 validate: () => regions.getLanguagesInDocument().includes('css') ? embedded().validate() : [],
                 links: (context: DocumentContext) => html.findDocumentLinks(doc, context),
                 linked: (at: lsp.Position) => html.findLinkedEditingRanges(doc, at, tree),
+                colors: () => embedded().colors(),
+                presentations: (color: lsp.Color, span: lsp.Range) => embedded().presentations(color, span),
+                rename: (at: lsp.Position, name: string) => inStyle(at)
+                    ? embedded().rename(at, name) : html.doRename(doc, at, name, tree),
                 definition(at: lsp.Position) {
                     if (inStyle(at)) return embedded().definition(at);
                     const target = html.findMatchingTagPosition(doc, at, tree);
@@ -124,6 +134,8 @@ export function createDocuments(json: ReturnType<typeof jsonService>) {
                 validate: () => json.doValidation(doc, tree, doc.languageId === 'jsonc'
                     ? { comments: 'ignore', trailingCommas: 'ignore' } : { comments: 'error', trailingCommas: 'error' }),
                 links: () => json.findLinks(doc, tree),
+                colors: () => json.findDocumentColors(doc, tree),
+                presentations: (color: lsp.Color, span: lsp.Range) => json.getColorPresentations(doc, tree, color, span),
                 async definition(at: lsp.Position) {
                     const links = await json.findDefinition(doc, at, tree);
                     return links.map(link => ({ uri: URI.parse(link.targetUri), range: range(link.targetSelectionRange) }));
