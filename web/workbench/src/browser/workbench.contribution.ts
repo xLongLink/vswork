@@ -1705,7 +1705,7 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
                               '`inherit`'
                           )
                 ],
-                default: 'classic',
+                default: isWeb ? 'visible' : 'classic',
                 scope: ConfigurationScope.APPLICATION,
                 markdownDescription: isMacintosh
                     ? localize(
