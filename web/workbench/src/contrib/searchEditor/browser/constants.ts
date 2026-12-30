@@ -8,6 +8,8 @@ import { RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js'
 export const InSearchEditor = new RawContextKey<boolean>('inSearchEditor', false);
 
 export const SearchEditorScheme = 'search-editor';
+export const RESULT_LINE_REGEX = /^[ \t]+(\d+)(: |  )/;
+export const FILE_LINE_REGEX = /^(\S.*):$/;
 
 export const SearchEditorWorkingCopyTypeId = 'search/editor';
 

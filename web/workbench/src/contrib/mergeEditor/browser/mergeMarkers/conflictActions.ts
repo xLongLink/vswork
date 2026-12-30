@@ -3,7 +3,7 @@
 import './conflicts.css';
 import { RunOnceScheduler } from '@vswork/core/common/async.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
-import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
 import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
@@ -60,6 +60,10 @@ class ConflictDecorations extends Disposable {
         super();
         const active = count.bindTo(context);
         const decorations = editor.createDecorationsCollection();
+        this._register(toDisposable(() => {
+            active.reset();
+            decorations.clear();
+        }));
         const update = () => {
             const model = editor.getModel();
             const conflicts = model ? scan(model) : [];
@@ -121,9 +125,9 @@ class ConflictFeatures extends Disposable {
         @IModelService models: IModelService
     ) {
         super();
-        this._register(features.codeLensProvider.register('*', {
+        const lenses = this._register(new MutableDisposable());
+        const registerLenses = () => features.codeLensProvider.register('*', {
             provideCodeLenses(model) {
-                if (!config.getValue('merge-conflict.codeLens.enabled')) return;
                 return { lenses: scan(model).flatMap(({ start }) =>
                     (['accept.current', 'accept.incoming', 'accept.both', 'compare'] as const).map(action => ({
                         range: new Range(start, 1, start, 1),
@@ -132,6 +136,13 @@ class ConflictFeatures extends Disposable {
                     }))
                 ) };
             }
+        });
+        const refreshLenses = () => {
+            lenses.value = config.getValue('merge-conflict.codeLens.enabled') ? registerLenses() : undefined;
+        };
+        refreshLenses();
+        this._register(config.onDidChangeConfiguration(e => {
+            if (e.affectsConfiguration('merge-conflict.codeLens.enabled')) refreshLenses();
         }));
         this._register(resolver.registerTextModelContentProvider('merge-conflict', {
             async provideTextContent(resource) {

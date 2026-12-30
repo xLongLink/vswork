@@ -14,6 +14,7 @@ import { IWorkspaceContextService } from '@vswork/platform/workspace/common/work
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { SEARCH_ELIDED_PREFIX, SEARCH_ELIDED_SUFFIX, SEARCH_RESULT_LANGUAGE_ID } from '../../../services/search/common/search.js';
+import { FILE_LINE_REGEX, RESULT_LINE_REGEX } from './constants.js';
 
 Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerDefaultConfigurations([
     { overrides: { '[search-result]': { 'editor.lineNumbers': 'off' } } }
@@ -25,7 +26,7 @@ const elision = new RegExp(`${SEARCH_ELIDED_PREFIX}(\\d+)${SEARCH_ELIDED_SUFFIX}
 
 function* files(model: ITextModel) {
     for (let line = 1; line <= model.getLineCount(); line++) {
-        const match = /^([^\s#].*):$/.exec(model.getLineContent(line));
+        const match = FILE_LINE_REGEX.exec(model.getLineContent(line));
         if (match) yield { path: match[1], range: new Range(line, 1, line, match[1].length + 1) };
     }
 }
@@ -69,7 +70,7 @@ class SearchResultFeatures extends Disposable {
         this._register(features.definitionProvider.register(selector, {
             provideDefinition(model, position) {
                 let header = position.lineNumber;
-                while (header > 0 && !/^[^\s#].*:$/.test(model.getLineContent(header))) header--;
+                while (header > 0 && !FILE_LINE_REGEX.test(model.getLineContent(header))) header--;
                 if (!header) return;
                 const uri = resolve(model.getLineContent(header).slice(0, -1), model);
                 if (!uri) return;
@@ -78,7 +79,7 @@ class SearchResultFeatures extends Disposable {
                 for (let i = onHeader ? header + 1 : position.lineNumber; i <= model.getLineCount(); i++) {
                     const line = model.getLineContent(i);
                     if (/^\S/.test(line)) break;
-                    const prefix = /^\s+(\d+)(: |  )/.exec(line);
+                    const prefix = RESULT_LINE_REGEX.exec(line);
                     if (!prefix || (onHeader && prefix[2] === '  ')) {
                         if (onHeader) continue;
                         return;
