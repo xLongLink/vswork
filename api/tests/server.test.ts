@@ -16,6 +16,7 @@ async function start(lifecycle = 'persistent', terminal?: '0' | '1', gridcraft?:
         env: {
             PATH: Bun.env.PATH,
             TMPDIR: dir,
+            XDG_STATE_HOME: dir,
             PORT: '0',
             VSWORK_TOKEN: token,
             VSWORK_GRIDCRAFT: gridcraft,
@@ -342,6 +343,40 @@ test('pushes to origin, fetches without editing files, and fast-forwards on pull
     expect(readFileSync(note, 'utf8')).toBe('original');
     expect(await run('pull')).toHaveProperty('changes');
     expect(readFileSync(note, 'utf8')).toBe('upstream');
+});
+
+test('workspace symbol search filters declarations by language and returns editor positions', async () => {
+    await start();
+    const ws = await open();
+    const source = '// class Mock\nexport async function MakePost() {}\n';
+    writeFileSync(join(dir, 'project/module.ts'), source);
+    writeFileSync(join(dir, 'project/example.txt'), source);
+    expect(await send(ws, { op: 'search', path: '', extensions: ['ts', 'js'] })).toEqual({
+        hits: [{ path: 'module.ts' }], limited: false
+    });
+    expect(await send(ws, { op: 'search', path: '', symbols: 'mkp' })).toEqual({
+        hits: [{ path: 'module.ts', text: 'MakePost', line: 1, start: 22, end: 30 }],
+        limited: false
+    });
+});
+
+test('chat history requires authentication and rejects stale edits and disabled agents', async () => {
+    await start('persistent', '0');
+    const address = url + 'v1/chats';
+    const headers = { Authorization: `Bearer ${token}` };
+    expect((await fetch(address)).status).toBe(401);
+    const id = crypto.randomUUID();
+    const change = (action: string, revision: number, text = '') =>
+        fetch(address, { headers, method: 'POST', body: JSON.stringify({ id, action, revision, text }) });
+    expect((await change('agent', 0, 'hello')).status).toBe(403);
+    expect((await change('send', 0, 'hello')).status).toBe(200);
+    expect((await change('delete', 0)).status).toBe(409);
+    expect((await change('rename', 1, 'Greeting')).status).toBe(200);
+    expect(await (await fetch(address, { headers })).json()).toEqual([
+        { id, revision: 2, title: 'Greeting', messages: ['hello'] }
+    ]);
+    expect((await change('delete', 2)).status).toBe(204);
+    expect(await (await fetch(address, { headers })).json()).toEqual([]);
 });
 
 test('file search filters relative paths in order before returning results', async () => {

@@ -1,4 +1,4 @@
-import { Connection } from './connection';
+import { Connection, workspaceChats } from './connection';
 import { type Engine, type Resource, workspaceFiles } from './files';
 import { workspaceGit } from './git';
 import type { Workspace } from './protocol';
@@ -24,8 +24,18 @@ export const configurationDefaults = {
 export async function loadEngine(): Promise<Engine> {
     const out = new URL('./out/', location.href).href;
     Object.assign(globalThis, { _VSCODE_FILE_ROOT: out });
-    await import(out + 'nls.messages.js');
-    const mod: unknown = await import(out + 'vs/workbench/workbench.web.main.internal.js');
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = out + 'vs/workbench/workbench.web.main.internal.css';
+    const styles = new Promise<void>((resolve, reject) => {
+        style.onload = () => resolve();
+        style.onerror = () => reject(new Error('Could not load the workbench stylesheet.'));
+        document.head.append(style);
+    });
+    const [mod] = await Promise.all([
+        import(out + 'nls.messages.js').then((): Promise<unknown> => import(out + 'vs/workbench/workbench.web.main.internal.js')),
+        styles
+    ]);
     if (
         !mod ||
         typeof mod !== 'object' ||
@@ -35,14 +45,6 @@ export async function loadEngine(): Promise<Engine> {
     ) {
         throw new Error('Rebuild the VSWork browser runtime for API support.');
     }
-    const style = document.createElement('link');
-    style.rel = 'stylesheet';
-    style.href = out + 'vs/workbench/workbench.web.main.internal.css';
-    await new Promise<void>((resolve, reject) => {
-        style.onload = () => resolve();
-        style.onerror = () => reject(new Error('Could not load the workbench stylesheet.'));
-        document.head.append(style);
-    });
     return mod as Engine;
 }
 
@@ -78,7 +80,8 @@ export async function open(session: Session) {
         engine,
         folderUri,
         connection,
-        workspace.compactReads
+        workspace.compactReads,
+        workspace.searchFilters
     );
 
     let connecting: Promise<void> | undefined;
@@ -158,8 +161,18 @@ export async function open(session: Session) {
             ? { ...configurationDefaults, 'terminal.integrated.hideOnStartup': 'whenEmpty' }
             : configurationDefaults,
         workspaceFileSystem: provider,
+        workspaceChats: workspaceChats(origin, secret, workspace.chats),
         workspaceGit: workspace.terminal ? workspaceGit(connection, relative, workspace) : undefined,
         workspaceSearch: find,
+        workspaceSymbols: workspace.searchFilters ? async (query: string) => {
+            if (query.length > 256) return [];
+            const result = await connection().send({ op: 'search', path: '', symbols: query });
+            if (!('hits' in result)) return [];
+            return result.hits.flatMap(({ path, text, line, start, end }) =>
+                text && line !== undefined && start !== undefined && end !== undefined
+                    ? [{ uri: engine.URI.from({ scheme: 'vswork', authority, path: `/${name}/${path}` }), name: text, line, start, end }]
+                    : []);
+        } : undefined,
         importSpreadsheet: workspace.gridcraft ? importSpreadsheet : undefined,
         workspaceTerminal: terminals?.create,
         workspaceProcesses: terminals?.manager,

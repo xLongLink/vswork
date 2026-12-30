@@ -73,12 +73,10 @@ jobs:
           path: VSWork-${{ matrix.app }}.tar.gz
   artcraft:
     uses: ./.github/workflows/artcraft.yml
-  cli:
-    uses: ./.github/workflows/cli.yml
   checks:
     name: VSWork PR tests
-    needs: [application, artcraft, cli]
+    needs: [application, artcraft]
     if: always()
     runs-on: ubuntu-24.04
     steps:
-      - run: test '${{ join(needs.*.result, ',') }}' = success,success,success
+      - run: test '${{ join(needs.*.result, ',') }}' = success,success

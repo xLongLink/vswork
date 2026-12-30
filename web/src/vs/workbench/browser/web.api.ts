@@ -25,7 +25,7 @@ import type { IShellLaunchConfig } from '@vswork/platform/terminal/common/termin
 import type { TunnelProviderFeatures } from '@vswork/platform/tunnel/common/tunnel.js';
 import type { IFolderToOpen, IWorkspaceToOpen } from '@vswork/platform/window/common/window.js';
 
-import type { GitRequest, GitResult, ProcessRequest, ProcessResult, WorkspaceProcess } from '../../../protocol.js';
+import type { ChatRequest, GitRequest, GitResult, ProcessRequest, ProcessResult, WorkspaceChat, WorkspaceProcess } from '../../../protocol.js';
 import type { IAuthenticationProvider } from '../services/authentication/common/authentication.js';
 import type { EditorGroupLayout } from '../services/editor/common/editorGroupsService.js';
 import type { IPatternInfo } from '../services/search/common/search.js';
@@ -252,6 +252,10 @@ export interface IWorkbenchConstructionOptions {
     readonly onReady?: (hasDirty: () => boolean) => void;
     readonly projectsView?: (container: HTMLElement) => void;
     readonly localFolder?: FileSystemDirectoryHandle | File[];
+    readonly workspaceChats?: {
+        agent: boolean;
+        request(change?: ChatRequest): Promise<WorkspaceChat[]>;
+    };
     readonly workspaceProcesses?: {
         request(action?: ProcessRequest['action'], id?: string): Promise<ProcessResult>;
         attach(item: WorkspaceProcess): Promise<void>;
@@ -273,12 +277,16 @@ export interface IWorkbenchConstructionOptions {
         folder: URI,
         content: IPatternInfo | undefined,
         ignore: boolean,
-        filePattern?: string
+        filePattern?: string,
+        includes?: string[]
     ) => Promise<{
         filtered: boolean;
         hits: { path: string; line?: number; start?: number; end?: number; text?: string }[];
         limited: boolean;
     }>;
+    readonly workspaceSymbols?: (query: string) => Promise<{
+        uri: URI; name: string; line: number; start: number; end: number;
+    }[]>;
 
     /**
      * Settings sync options

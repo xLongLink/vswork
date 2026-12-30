@@ -1,10 +1,12 @@
-import { realpathSync, statSync } from 'node:fs';
+import { realpathSync } from 'node:fs';
 import { basename } from 'node:path';
 
 import Ajv from 'ajv';
 import type { ServerWebSocket } from 'bun';
 
 import protocol from '../protocol.json';
+import { workspaceRoot } from './cli';
+import { createChats } from './chats';
 import { createProcesses } from './processes';
 import type { Credentials, Operation, TerminalInput, Workspace } from './protocol';
 import { createWorkspace } from './workspace';
@@ -16,13 +18,16 @@ type Client = ServerWebSocket<{
     pty?: Bun.Terminal;
     persistent?: boolean;
 }>;
+const root = await workspaceRoot(process.argv.slice(2));
 const terminals = (Bun.env.VSWORK_TERMINAL ?? '1') === '1' && process.platform === 'linux';
+const agent = Bun.env.VSWORK_OPENCODE === '1';
+if (agent && !terminals) throw new Error('OpenCode requires terminal access on Linux.');
+if (agent && !Bun.which('opencode')) throw new Error('Install OpenCode before enabling --opencode.');
+let chats: ReturnType<typeof createChats> | undefined;
+let requests = 0;
 const gridcraft = Bun.env.VSWORK_GRIDCRAFT;
 if (gridcraft) Bun.env.VSWORK_GRIDCRAFT = realpathSync(gridcraft);
-if (process.argv.length !== 3) throw new Error('Pass exactly one workspace directory.');
-const root = realpathSync(process.argv[2]);
 const name = basename(root);
-if (!name || !statSync(root).isDirectory()) throw new Error('Invalid workspace directory.');
 const processes = createProcesses(root);
 const clients = new Set<Client>();
 const workspace = createWorkspace(root, (change) => {
@@ -42,7 +47,7 @@ let shutdown: Timer | undefined;
 if (!Number.isSafeInteger(idle) || idle < 1 || idle > 2147483647) throw new Error('Invalid IDLE_MS.');
 
 function scheduleShutdown() {
-    if (managed && !clients.size) shutdown = setTimeout(stop, idle);
+    if (managed && !clients.size && !requests) shutdown = setTimeout(stop, idle);
 }
 
 async function send(client: Client, request: Operation) {
@@ -71,6 +76,7 @@ function operation(value: unknown): value is Operation {
         case 'unstage':
             return terminals;
         case 'search':
+            if (value.symbols !== undefined) return value.fuzzy === undefined && value.pattern === undefined && !value.extensions;
             return value.fuzzy === undefined
                 ? !value.pattern || value.pattern.length < 8192
                 : value.pattern === undefined && value.fuzzy.length < 8192;
@@ -82,6 +88,7 @@ function operation(value: unknown): value is Operation {
 const server = Bun.serve<Client['data']>({
     hostname: '127.0.0.1',
     port: Number(Bun.env.PORT ?? 8787),
+    maxRequestBodySize: 512 * 1024,
     fetch(req, server) {
         const { pathname: path, searchParams } = new URL(req.url);
         const from = req.headers.get('origin');
@@ -106,9 +113,21 @@ const server = Bun.serve<Client['data']>({
         if (req.headers.get('authorization') !== `Bearer ${token}`) {
             return new Response(null, { status: 401, headers });
         }
+        if (path === '/v1/chats') {
+            server.timeout(req, 0);
+            chats ??= createChats(root, agent);
+            clearTimeout(shutdown);
+            requests++;
+            return chats(req, headers).finally(() => {
+                requests--;
+                scheduleShutdown();
+            });
+        }
         if (path === '/v1/workspace' || path === '/v1/workspaces') {
             const info: Workspace = {
                 name,
+                ...(searchParams.has('chats') && { chats: agent ? 'opencode' : 'storage' }),
+                ...(searchParams.has('searchFilters') && { searchFilters: true }),
                 ...(searchParams.has('compactReads') && { compactReads: true }),
                 status: clients.size ? 'running' : 'idle',
                 ...(terminals && { terminal: true }),

@@ -6,8 +6,7 @@
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { memoize } from '@vswork/core/common/decorators.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
-import { Emitter, Event } from '@vswork/core/common/event.js';
-import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { revive } from '@vswork/core/common/marshalling.js';
 import { FileAccess, Schemas } from '@vswork/core/common/network.js';
 import { basename, joinPath } from '@vswork/core/common/resources.js';
@@ -57,7 +56,7 @@ export class RemoteSearchService extends SearchService {
         @IExtensionService extensionService: IExtensionService,
         @IFileService fileService: IFileService,
         @IInstantiationService
-        private readonly instantiationService: IInstantiationService,
+        instantiationService: IInstantiationService,
         @IUriIdentityService uriIdentityService: IUriIdentityService,
         @IBrowserWorkbenchEnvironmentService environment: IBrowserWorkbenchEnvironmentService
     ) {
@@ -70,7 +69,7 @@ export class RemoteSearchService extends SearchService {
             fileService,
             uriIdentityService
         );
-        const searchProvider = this.instantiationService.createInstance(LocalFileSearchWorkerClient);
+        const searchProvider = this._register(instantiationService.createInstance(LocalFileSearchWorkerClient));
         this.registerSearchResultProvider(Schemas.file, SearchProviderType.file, searchProvider);
         this.registerSearchResultProvider(Schemas.file, SearchProviderType.text, searchProvider);
         const workspace = environment.options?.workspaceSearch;
@@ -112,7 +111,9 @@ class WorkspaceSearch implements ISearchResultProvider {
                 folder.folder,
                 'contentPattern' in query ? query.contentPattern : undefined,
                 !folder.disregardIgnoreFiles,
-                'filePattern' in query && !query.shouldGlobMatchFilePattern ? query.filePattern : undefined
+                'filePattern' in query && !query.shouldGlobMatchFilePattern ? query.filePattern : undefined,
+                query.ignoreGlobCase || folder.ignoreGlobCase ? undefined :
+                    Object.keys({ ...query.includePattern, ...folder.includePattern })
             );
             limitHit ||= found.limited;
             const matches = new Map<string, IFileMatch>();
@@ -172,13 +173,7 @@ class WorkspaceSearch implements ISearchResultProvider {
 export class LocalFileSearchWorkerClient extends Disposable implements ISearchResultProvider {
     protected _worker: IWebWorkerClient<ILocalFileSearchWorker> | null;
 
-    private readonly _onDidReceiveTextSearchMatch = this._register(
-        new Emitter<{ match: IFileMatch<UriComponents>; queryId: number }>()
-    );
-    readonly onDidReceiveTextSearchMatch: Event<{ match: IFileMatch<UriComponents>; queryId: number }> =
-        this._onDidReceiveTextSearchMatch.event;
-
-    private cache: { key: string; cache: ISearchComplete } | undefined;
+    private readonly progress = new Map<number, (match: IFileMatch<UriComponents>) => void>();
 
     private queryId: number = 0;
 
@@ -191,32 +186,25 @@ export class LocalFileSearchWorkerClient extends Disposable implements ISearchRe
         this._worker = null;
     }
 
-    getAIName(): Promise<string | undefined> {
-        return Promise.resolve(undefined);
-    }
-
-    sendTextSearchMatch(match: IFileMatch<UriComponents>, queryId: number): void {
-        this._onDidReceiveTextSearchMatch.fire({ match, queryId });
-    }
-
     @memoize
     private get fileSystemProvider(): HTMLFileSystemProvider {
         return this.fileService.getProvider(Schemas.file) as HTMLFileSystemProvider;
     }
 
-    private cancelQuery(queryId: number) {
-        const proxy = this._getOrCreateWorker().proxy;
-        proxy.$cancelQuery(queryId)?.catch(onUnexpectedError);
+    fileSearch(query: IFileQuery, token?: CancellationToken) {
+        return this.search(query, token);
     }
 
-    async textSearch(
-        query: ITextQuery,
-        onProgress?: (p: ISearchProgressItem) => void,
-        token?: CancellationToken
+    textSearch(query: ITextQuery, onProgress?: (p: ISearchProgressItem) => void, token?: CancellationToken) {
+        return this.search(query, token, onProgress);
+    }
+
+    private async search(
+        query: IFileQuery | ITextQuery,
+        token?: CancellationToken,
+        onProgress?: (p: ISearchProgressItem) => void
     ): Promise<ISearchComplete> {
         try {
-            const queryDisposables = new DisposableStore();
-
             const proxy = this._getOrCreateWorker().proxy;
             const results: IFileMatch[] = [];
 
@@ -224,54 +212,46 @@ export class LocalFileSearchWorkerClient extends Disposable implements ISearchRe
 
             await Promise.all(
                 query.folderQueries.map(async (fq) => {
-                    const queryId = this.queryId++;
-                    queryDisposables.add(
-                        token?.onCancellationRequested((_e) => this.cancelQuery(queryId)) || Disposable.None
-                    );
-
                     const handle: FileSystemHandle | undefined = await this.fileSystemProvider.getHandle(fq.folder);
+                    if (token?.isCancellationRequested) return;
                     if (!handle || !WebFileSystemAccess.isFileSystemDirectoryHandle(handle)) {
                         console.error('Could not get directory handle for ', fq);
                         return;
                     }
 
-                    // force resource to revive using URI.revive.
-                    // TODO @andrea see why we can't just use `revive()` below. For some reason, (<MarshalledObject>obj).$mid was undefined for result.resource
-                    const reviveMatch = (result: IFileMatch<UriComponents>): IFileMatch => ({
-                        resource: URI.revive(result.resource),
-                        results: revive(result.results)
-                    });
-
-                    queryDisposables.add(
-                        this.onDidReceiveTextSearchMatch((e) => {
-                            if (e.queryId === queryId) {
-                                onProgress?.(reviveMatch(e.match));
-                            }
-                        })
-                    );
-
+                    const queryId = this.queryId++;
                     const ignorePathCasing = this.uriIdentityService.extUri.ignorePathCasing(fq.folder);
-                    const folderResults = await proxy.$searchDirectory(handle, query, fq, ignorePathCasing, queryId);
-                    for (const folderResult of folderResults.results) {
-                        results.push(revive(folderResult));
-                    }
-
-                    if (folderResults.limitHit) {
-                        limitHit = true;
+                    const cancel = token?.onCancellationRequested(() => proxy.$cancelQuery(queryId)?.catch(onUnexpectedError));
+                    try {
+                        if ('contentPattern' in query) {
+                            if (onProgress) this.progress.set(queryId, match => onProgress({
+                                resource: URI.revive(match.resource), results: revive(match.results)
+                            }));
+                            const found = await proxy.$searchDirectory(handle, query, fq, ignorePathCasing, queryId);
+                            for (const match of found.results) results.push(revive(match));
+                            limitHit ||= !!found.limitHit;
+                        } else {
+                            const found = await proxy.$listDirectory(handle, query, fq, ignorePathCasing, queryId);
+                            for (const path of found.results) results.push({ resource: URI.joinPath(fq.folder, path) });
+                            limitHit ||= !!found.limitHit;
+                        }
+                    } finally {
+                        cancel?.dispose();
+                        this.progress.delete(queryId);
                     }
                 })
             );
 
-            queryDisposables.dispose();
-            const result = { messages: [], results, limitHit };
-            return result;
+            return { messages: [], results, limitHit };
         } catch (e) {
-            console.error('Error performing web worker text search', e);
+            console.error('Error performing web worker search', e);
             return {
                 results: [],
                 messages: [
                     {
-                        text: localize('errorSearchText', 'Unable to search with Web Worker text searcher'),
+                        text: 'contentPattern' in query
+                            ? localize('errorSearchText', 'Unable to search with Web Worker text searcher')
+                            : localize('errorSearchFile', 'Unable to search with Web Worker file searcher'),
                         type: TextSearchCompleteMessageType.Warning
                     }
                 ]
@@ -279,60 +259,7 @@ export class LocalFileSearchWorkerClient extends Disposable implements ISearchRe
         }
     }
 
-    async fileSearch(query: IFileQuery, token?: CancellationToken): Promise<ISearchComplete> {
-        try {
-            const queryDisposables = new DisposableStore();
-            let limitHit = false;
-
-            const proxy = this._getOrCreateWorker().proxy;
-            const results: IFileMatch[] = [];
-            await Promise.all(
-                query.folderQueries.map(async (fq) => {
-                    const queryId = this.queryId++;
-                    queryDisposables.add(
-                        token?.onCancellationRequested((_e) => this.cancelQuery(queryId)) || Disposable.None
-                    );
-
-                    const handle: FileSystemHandle | undefined = await this.fileSystemProvider.getHandle(fq.folder);
-                    if (!handle || !WebFileSystemAccess.isFileSystemDirectoryHandle(handle)) {
-                        console.error('Could not get directory handle for ', fq);
-                        return;
-                    }
-                    const caseSensitive = this.uriIdentityService.extUri.ignorePathCasing(fq.folder);
-                    const folderResults = await proxy.$listDirectory(handle, query, fq, caseSensitive, queryId);
-                    for (const folderResult of folderResults.results) {
-                        results.push({ resource: URI.joinPath(fq.folder, folderResult) });
-                    }
-                    if (folderResults.limitHit) {
-                        limitHit = true;
-                    }
-                })
-            );
-
-            queryDisposables.dispose();
-
-            const result = { messages: [], results, limitHit };
-            return result;
-        } catch (e) {
-            console.error('Error performing web worker file search', e);
-            return {
-                results: [],
-                messages: [
-                    {
-                        text: localize('errorSearchFile', 'Unable to search with Web Worker file searcher'),
-                        type: TextSearchCompleteMessageType.Warning
-                    }
-                ]
-            };
-        }
-    }
-
-    clearCache(cacheKey: string): Promise<void> {
-        if (this.cache?.key === cacheKey) {
-            this.cache = undefined;
-        }
-        return Promise.resolve();
-    }
+    async clearCache(): Promise<void> {}
 
     private _getOrCreateWorker(): IWebWorkerClient<ILocalFileSearchWorker> {
         if (!this._worker) {
@@ -348,9 +275,7 @@ export class LocalFileSearchWorkerClient extends Disposable implements ISearchRe
                     )
                 );
                 LocalFileSearchWorkerHost.setChannel(this._worker, {
-                    $sendTextSearchMatch: (match, queryId) => {
-                        return this.sendTextSearchMatch(match, queryId);
-                    }
+                    $sendTextSearchMatch: (match, queryId) => this.progress.get(queryId)?.(match)
                 });
             } catch (err) {
                 logOnceWebWorkerWarning(err);

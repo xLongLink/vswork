@@ -27,8 +27,6 @@ test-results*.xml
 vscode.db
 /.profile-oss
 /web/artcraft/target
-/api/cli/target
-/api/cli/openssl
 product.overrides.json
 *.snap.actual
 *.tsbuildinfo

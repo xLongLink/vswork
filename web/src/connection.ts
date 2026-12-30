@@ -1,5 +1,5 @@
-import type { Credentials, Operation, Reply, Workspace } from './protocol';
-import { isChange, isReply, isWorkspace } from './validators.js';
+import type { ChatRequest, Credentials, Operation, Reply, Workspace } from './protocol';
+import { isChange, isChat, isReply, isWorkspace } from './validators.js';
 
 export function endpoint(address: string) {
     const url = new URL(address);
@@ -16,7 +16,7 @@ export function endpoint(address: string) {
 }
 
 export async function discover(address: string, token: string): Promise<Workspace> {
-    const response = await fetch(`${address}/v1/workspace?sessions&compactReads&branchChoices`, {
+    const response = await fetch(`${address}/v1/workspace?sessions&compactReads&branchChoices&chats&searchFilters`, {
         headers: { Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(8000),
         redirect: 'error'
@@ -27,6 +27,27 @@ export async function discover(address: string, token: string): Promise<Workspac
     const data: unknown = await response.json();
     if (!isWorkspace(data)) throw new Error('Invalid workspace response.');
     return data;
+}
+
+export function workspaceChats(origin: string, token: string, mode: Workspace['chats']) {
+    if (!mode) return;
+    async function request(change?: ChatRequest) {
+        const response = await fetch(`${origin}/v1/chats`, {
+            method: change ? 'POST' : 'GET',
+            headers: { Authorization: `Bearer ${token}` },
+            body: change && JSON.stringify(change),
+            redirect: 'error',
+            signal: AbortSignal.timeout(change?.action === 'agent' ? 690000 : 15000)
+        });
+        if (response.status === 409) throw new Error('Chat changed elsewhere. Reopen the project to refresh.');
+        if (response.status === 502) throw new Error('Cannot open the agent worktree. Check the Git repository and branch.');
+        if (!response.ok) throw new Error('Cannot access workspace chats.');
+        const data: unknown = response.status === 204 ? [] : await response.json();
+        const items: unknown[] = Array.isArray(data) ? data : [data];
+        if (!items.every(isChat)) throw new Error('Invalid workspace chat.');
+        return items;
+    }
+    return { agent: mode === 'opencode', request };
 }
 
 export function openSocket(address: string, channel: 'workspace' | 'terminal', credentials: Credentials) {

@@ -11,6 +11,33 @@ Pass exactly one trusted directory. Run a separate API on a different port or ho
 
 `bun run build` produces `dist/server.js`. Run `bun dist/server.js /absolute/path/to/project` to launch the built API. Use `bun run check` and `bun run test` for verification.
 
+## Workspace CLI
+
+The TypeScript CLI and API share the same entry point, build and dependencies. From `api/`:
+
+```sh
+bun run cli serve /absolute/path/to/project --port 8787 --managed
+bun run cli health --port 8787
+```
+
+Run the health check in another terminal. `--no-terminal` disables terminals, Git and agent execution. The upstream desktop, updater and tunnel commands have been removed.
+
+## Workspace chats and OpenCode
+
+The authenticated `GET /v1/chats` lists workspace conversations. `POST /v1/chats` accepts a `ChatRequest` from `protocol.json`. Use revision zero for a new conversation and the returned revision for each subsequent change. A stale edit or a concurrent request on a busy chat returns HTTP 409. Discover support with `GET /v1/workspace?chats`.
+
+Chats are shared by everyone with the workspace token. SQLite stores history under `$XDG_STATE_HOME/vswork/<workspace-hash>/` (default `~/.local/state/vswork/`), keyed by the canonical workspace path. Keep that directory private and outside the served project. Drafts and existing local-only chats stay in the browser.
+
+To enable **Ask OpenCode**, install and configure OpenCode V2 as the API user and serve a trusted Git repository root with at least one commit:
+
+```sh
+bun run cli serve /absolute/path/to/repository --opencode
+```
+
+`VSWORK_OPENCODE=1` also enables this mode. It requires Linux and terminal access. **Anyone with the workspace token can invoke the agent with the API user's privileges.** The configured model may receive repository contents. VSWork does not auto-approve permissions.
+
+The first agent prompt creates a `vswork/<task>` branch and a worktree under the workspace state directory from committed `HEAD`. Follow-ups reuse the worktree and OpenCode session. A worktree separates edits but provides no security sandbox. The API runs `opencode run --standalone` with a ten-minute timeout. Responses appear when the command finishes. Deleting a chat leaves the worktree, branch and OpenCode session intact. Use `git worktree list` to locate the checkout, review and commit useful changes there, and use `git worktree remove <path>` when finished.
+
 ## Lifecycle
 
 | Setting | Behavior |
