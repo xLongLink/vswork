@@ -48,7 +48,8 @@ try {
             await launcher.getByRole('button', { name: 'Connect', exact: true }).click();
             return page.frameLocator(`iframe[title="project (127.0.0.1:${port})"]`);
         }
-        const first = await connect(8787, token);
+        const port = Number(Bun.env.API_TEST_PORT ?? 8787);
+        const first = await connect(port, token);
         const example = first.getByRole('treeitem', { name: 'example.txt' });
         await example.waitFor();
         if (
@@ -102,7 +103,7 @@ try {
         await second.getByRole('button', { name: 'Commit Staged Changes' }).click();
         await second.getByRole('treeitem', { name: /^example\.txt,/ }).waitFor({ state: 'hidden' });
         await second.getByRole('button', { name: 'Switch Project' }).click();
-        await launcher.getByRole('button', { name: /8787.*Connected/ }).click();
+        await launcher.getByRole('button', { name: new RegExp(`${port}.*Connected`) }).click();
         await draft.first().waitFor();
         await first.locator('body').evaluate(() => window.dispatchEvent(new Event('testDisconnect')));
         const reconnect = first.getByRole('button', { name: 'Reconnect', exact: true });
@@ -113,7 +114,11 @@ try {
         if (fixture) await first.getByRole('treeitem', { name: 'offline.txt' }).waitFor();
         await draft.first().waitFor();
         await first.getByRole('button', { name: 'Switch Project' }).click();
-        for (const [parent, title] of [['one', 'local'], ['two', 'local-1'], ['one', 'local']]) {
+        for (const [parent, title] of [
+            ['one', 'local'],
+            ['two', 'local-1'],
+            ['one', 'local']
+        ]) {
             await page.evaluate((name) => sessionStorage.setItem('fixture', name), parent);
             await launcher.getByRole('button', { name: 'Open Folder' }).click();
             const local = page.frameLocator(`iframe[title="${title} (Local)"]`);
@@ -132,6 +137,26 @@ try {
         if (await page.evaluate((secret) => JSON.stringify(localStorage).includes(secret), token)) {
             throw new Error('The launcher persisted credentials.');
         }
+        await launcher.getByRole('button', { name: new RegExp(`${port}.*Connected`) }).click();
+        await draft.first().click();
+        await page.keyboard.press('Control+Backquote');
+        async function shell(command: string) {
+            await first.locator('.xterm-screen:visible').first().click();
+            await page.keyboard.type(command);
+            await page.keyboard.press('Enter');
+        }
+        await shell('export VSWORK_TEST=retained; touch ready');
+        await first.getByRole('treeitem', { name: 'ready' }).waitFor();
+        await page.reload();
+        await connect(port, token);
+        await first.locator('.xterm-screen:visible').first().click();
+        await page.keyboard.press('F1');
+        await page.keyboard.type('Manage Workspace Processes');
+        await first.getByRole('option', { name: /Manage Workspace Processes/ }).click();
+        await first.getByRole('option', { name: /Attached.*PID/ }).waitFor();
+        await page.keyboard.press('Escape');
+        await shell('touch "restored-$VSWORK_TEST"');
+        await first.getByRole('treeitem', { name: 'restored-retained' }).waitFor();
     } finally {
         await server.stop(true);
     }

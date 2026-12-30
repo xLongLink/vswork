@@ -210,7 +210,7 @@ async function launch(key: string, project: Project) {
         button?.focus();
     };
     const close = () => {
-        if (!confirm(`Close ${name}? Unsaved edits and terminal sessions will be lost.`)) return;
+        if (!confirm(`Close ${name}? Unsaved edits will be lost.`)) return;
         showProjects();
         sessions.delete(key);
         frame.remove();

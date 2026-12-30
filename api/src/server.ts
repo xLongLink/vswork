@@ -4,11 +4,18 @@ import { basename } from 'node:path';
 import Ajv from 'ajv';
 import type { ServerWebSocket } from 'bun';
 
-import type { Credentials, Operation, TerminalInput, Workspace } from './protocol';
 import protocol from '../protocol.json';
+import { createProcesses } from './processes';
+import type { Credentials, Operation, TerminalInput, Workspace } from './protocol';
 import { createWorkspace } from './workspace';
 
-type Client = ServerWebSocket<{ pending?: boolean; deadline?: Timer; terminal: boolean; shell?: Bun.Subprocess }>;
+type Client = ServerWebSocket<{
+    pending?: boolean;
+    deadline?: Timer;
+    terminal: boolean;
+    pty?: Bun.Terminal;
+    persistent?: boolean;
+}>;
 const terminals = (Bun.env.VSWORK_TERMINAL ?? '1') === '1' && process.platform === 'linux';
 const gridcraft = Bun.env.VSWORK_GRIDCRAFT;
 if (gridcraft) Bun.env.VSWORK_GRIDCRAFT = realpathSync(gridcraft);
@@ -16,6 +23,7 @@ if (process.argv.length !== 3) throw new Error('Pass exactly one workspace direc
 const root = realpathSync(process.argv[2]);
 const name = basename(root);
 if (!name || !statSync(root).isDirectory()) throw new Error('Invalid workspace directory.');
+const processes = createProcesses(root);
 const clients = new Set<Client>();
 const workspace = createWorkspace(root, (change) => {
     for (const client of clients) {
@@ -39,30 +47,9 @@ function scheduleShutdown() {
 
 async function send(client: Client, request: Operation) {
     client.data.pending = true;
-    const reply = await workspace.handle(request);
+    const reply = request.op === 'processes' ? await processes.handle(request) : await workspace.handle(request);
     client.data.pending = false;
     if (clients.has(client)) client.send(JSON.stringify(reply));
-}
-
-function attach(client: Client, command?: string[]) {
-    clearTimeout(shutdown);
-    clients.add(client);
-    if (client.data.terminal) {
-        const { HOME, USER, PATH, LANG, SHELL } = Bun.env;
-        const shell = Bun.spawn(command ?? [SHELL || '/bin/sh', '-i'], {
-            cwd: root,
-            env: { HOME, USER, PATH, LANG, SHELL, TERM: 'xterm-256color' },
-            terminal: {
-                data: (_, chunk) => {
-                    client.send(chunk);
-                }
-            }
-        });
-        client.data.shell = shell;
-        void shell.exited.then((code) => client.close(1000, String(code)));
-    } else {
-        void send(client, { op: 'list', path: '' });
-    }
 }
 
 const ajv = new Ajv();
@@ -73,6 +60,8 @@ const request = ajv.compile<Operation>(protocol.properties.request);
 function operation(value: unknown): value is Operation {
     if (!request(value)) return false;
     switch (value.op) {
+        case 'processes':
+            return terminals && (!value.action || !!value.id);
         case 'importSpreadsheet':
             return !!gridcraft;
         case 'git':
@@ -119,7 +108,7 @@ const server = Bun.serve<Client['data']>({
             const info: Workspace = {
                 name,
                 status: clients.size ? 'running' : 'idle',
-                ...(terminals && { terminal: true }),
+                ...(terminals && { terminal: true, sessions: true }),
                 ...(gridcraft && { gridcraft: true })
             };
             return Response.json(path === '/v1/workspaces' ? [info] : info, { headers });
@@ -142,23 +131,30 @@ const server = Bun.serve<Client['data']>({
                         value.workspace === name &&
                         (client.data.terminal || !value.command)
                     ) {
+                        const { session: id, resume = false, command } = value;
+                        if ((!client.data.terminal && (id || resume)) || (resume && (!id || command))) {
+                            client.close(1008);
+                            return;
+                        }
                         clearTimeout(client.data.deadline);
-                        attach(client, value.command);
+                        if (client.data.terminal) {
+                            client.data.persistent = !!id;
+                            client.data.pty = processes.attach(client, id ?? crypto.randomUUID(), resume, command);
+                            if (!client.data.pty) return;
+                        }
+                        clearTimeout(shutdown);
+                        clients.add(client);
+                        if (!client.data.terminal) void send(client, { op: 'list', path: '' });
                         return;
                     }
                 } else if (client.data.terminal) {
-                    const terminal = client.data.shell?.terminal;
+                    const terminal = client.data.pty;
                     if (terminal && terminalInput(value)) {
                         if ('input' in value) {
                             terminal.write(value.input);
                             return;
                         }
-                        if (
-                            value.columns > 0 &&
-                            value.rows > 0 &&
-                            value.columns <= 1000 &&
-                            value.rows <= 1000
-                        ) {
+                        if (value.columns > 0 && value.rows > 0 && value.columns <= 1000 && value.rows <= 1000) {
                             terminal.resize(value.columns, value.rows);
                             return;
                         }
@@ -173,10 +169,9 @@ const server = Bun.serve<Client['data']>({
             }
             client.close(1008, clients.has(client) ? 'Invalid workspace request' : 'Invalid credentials or workspace');
         },
-        close(client) {
+        close(client, code) {
             clearTimeout(client.data.deadline);
-            client.data.shell?.terminal?.close();
-            client.data.shell?.kill();
+            if (client.data.terminal) processes.detach(client, !client.data.persistent || code === 4001);
             if (clients.delete(client) && !clients.size) {
                 workspace.closeWatchers();
                 scheduleShutdown();
@@ -185,7 +180,7 @@ const server = Bun.serve<Client['data']>({
     }
 });
 function stop() {
-    for (const client of clients) client.data.shell?.kill();
+    processes.stop();
     void server.stop(true);
     process.exit();
 }

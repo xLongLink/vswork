@@ -27,7 +27,9 @@ The API runs GridCraft on a private temporary copy of CSV, TSV, XLS, XLSB, XLSM,
 
 Clients on the same endpoint share one workspace. Switching projects keeps the connection open. Use SIGTERM or SIGINT to stop the API. A persistent server can be run by a user service manager.
 
-**Terminal access grants full command execution as the API user, including outside the workspace.** Only enable it for trusted clients. The process starts in the selected project and is tied to the terminal socket. Closing that connection ends the terminal session.
+**Terminal access grants full command execution as the API user, including outside the workspace.** Anyone with the token can also read retained output and control all workspace sessions. Only enable it for trusted clients.
+
+The API keeps up to 32 sessions in memory, evicting finished sessions first. Each retains the latest 128 KiB of PTY output. Sessions survive browser disconnects when requested. The API loses sessions on shutdown, including managed idle shutdown. Use `LIFECYCLE=persistent` for long-running jobs. Stop and restart terminate the PTY process group; separately daemonized processes can outlive it.
 
 For remote use, keep the listener on loopback. Forward the port over SSH or put an HTTPS reverse proxy on the same host with WebSocket upgrades enabled. Set `WEB_ORIGIN` to the trusted web client's origin. Use the HTTPS origin as the API address when connecting through a proxy.
 
@@ -49,6 +51,9 @@ From `api/`, build with `docker build -t vswork-api .`. Run `docker run --rm --n
 - `discard` restores a tracked file from the index. `ours` and `theirs` check out one side of a conflict for review before staging.
 - The server sends `{ "changed": "note.txt", "deleted": false }` notifications independently of replies for up to 512 listed directories per API.
 - If enabled, `/v1/terminal` accepts the same credentials with an optional command argument array. Send JSON input and resize messages, and consume binary output frames. Normal closure reports the process exit code in the close reason.
+- When discovery advertises `sessions`, include a fresh UUID in `session` on terminal creation. To reattach, send the same credentials and UUID with `resume: true` and omit `command`. Only one connection can attach at a time. The API replays retained bytes before live output. Close with code `4001` to terminate. Without a UUID the session ends when the socket closes.
+- Send `{"op":"processes","path":""}` over the authenticated workspace socket to list sessions, including the process ID, attachment state, start timestamp in Unix milliseconds and exit code. Linux reports resident memory and cumulative CPU time for the process leader when available.
+- Add `id` and `action` (`output`, `stop` or `restart`) to inspect output or control a session. Restart runs the original command from the workspace root, detached, under the same session ID.
 
 `protocol.json` defines the wire types. Run `make contract` from the repository root to regenerate both the API and web declarations. In a standalone API checkout, `bun run contract` regenerates only `src/protocol.d.ts`.
 

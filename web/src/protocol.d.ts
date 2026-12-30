@@ -17,6 +17,7 @@ export type TerminalInput =
       rows: number;
     };
 export type Operation =
+  | ProcessRequest
   | GitRequest
   | {
       op: "status" | "stage" | "unstage";
@@ -57,6 +58,7 @@ export type Operation =
       revision: string;
     };
 export type Reply =
+  | ProcessResult
   | GitResult
   | {
       limited: boolean;
@@ -105,16 +107,25 @@ export interface FileChange {
 export interface Workspace {
   name: string;
   terminal?: boolean;
+  sessions?: boolean;
   gridcraft?: boolean;
   status: "running" | "idle";
 }
 export interface Credentials {
   token: string;
   workspace: string;
+  session?: string;
+  resume?: boolean;
   /**
    * @minItems 1
    */
   command?: [string, ...string[]];
+}
+export interface ProcessRequest {
+  op: "processes";
+  path: "";
+  action?: "stop" | "restart" | "output";
+  id?: string;
 }
 export interface GitRequest {
   op: "git";
@@ -137,6 +148,20 @@ export interface GitRequest {
     | "theirs";
   path: string;
   value?: string;
+}
+export interface ProcessResult {
+  output?: string;
+  processes: WorkspaceProcess[];
+}
+export interface WorkspaceProcess {
+  id: string;
+  name: string;
+  pid: number;
+  attached: boolean;
+  started: number;
+  exit?: number;
+  rssKiB?: number;
+  cpuMs?: number;
 }
 export interface GitResult {
   branch?: string;

@@ -1,7 +1,7 @@
 import { Connection } from './connection';
 import { type Engine, type Resource, workspaceFiles } from './files';
 import type { Workspace } from './protocol';
-import { workspaceTerminal } from './terminal';
+import { workspaceTerminals } from './terminal';
 
 export type Project =
     | { handle: FileSystemDirectoryHandle; path: string }
@@ -142,12 +142,20 @@ export async function open(session: Session) {
 
     await reconnect();
     if (closed) return;
+    const terminals = workspace.terminal
+        ? workspaceTerminals(engine, origin, credentials, !!workspace.sessions, () => active)
+        : undefined;
     start(engine, folderUri, session, {
+        // Avoid launching an extra default shell while the saved panel is being restored.
+        configurationDefaults: terminals?.restoring
+            ? { ...configurationDefaults, 'terminal.integrated.hideOnStartup': 'whenEmpty' }
+            : configurationDefaults,
         workspaceFileSystem: provider,
         importSpreadsheet: workspace.gridcraft ? provider.importSpreadsheet : undefined,
-        workspaceTerminal: workspace.terminal ? workspaceTerminal.bind(null, engine, origin, credentials) : undefined,
+        workspaceTerminal: terminals?.create,
+        workspaceProcesses: terminals?.manager,
         commands: [
-            ...(workspace.terminal
+            ...(terminals
                 ? [
                       {
                           id: 'vswork.gitStatus',
@@ -155,10 +163,7 @@ export async function open(session: Session) {
                           handler: () =>
                               engine.window.createTerminal({
                                   name: 'Git',
-                                  pty: workspaceTerminal(engine, origin, credentials, {
-                                      executable: 'git',
-                                      args: ['status']
-                                  })
+                                  pty: terminals.create({ executable: 'git', args: ['status'] })
                               })
                       }
                   ]
@@ -172,6 +177,13 @@ export async function open(session: Session) {
             }
         ]
     });
+    void terminals
+        ?.restore()
+        .catch(() =>
+            engine.window.showInformationMessage(
+                'Could not restore terminals. Use Terminal: Manage Workspace Processes to reconnect.'
+            )
+        );
 }
 
 function start(engine: Engine, folderUri: Resource, session: Session, options: object) {

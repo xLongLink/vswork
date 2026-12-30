@@ -38,6 +38,7 @@ export async function discover(address: string, token: string): Promise<Workspac
         /[\\/\0]/.test(data.name) ||
         !('status' in data) ||
         (data.status !== 'running' && data.status !== 'idle') ||
+        ('sessions' in data && typeof data.sessions !== 'boolean') ||
         ('terminal' in data && typeof data.terminal !== 'boolean') ||
         ('gridcraft' in data && typeof data.gridcraft !== 'boolean')
     ) {
@@ -46,6 +47,7 @@ export async function discover(address: string, token: string): Promise<Workspac
     return {
         name: data.name,
         status: data.status,
+        sessions: 'sessions' in data && data.sessions === true,
         terminal: 'terminal' in data && data.terminal === true,
         gridcraft: 'gridcraft' in data && data.gridcraft === true
     };
@@ -60,6 +62,21 @@ function isReply(value: unknown): value is Reply {
     }
     if ('ok' in value) {
         return value.ok === true;
+    }
+    if ('processes' in value) {
+        return (
+            (!('output' in value) || typeof value.output === 'string') &&
+            records(value.processes) &&
+            value.processes.every(
+                (item) =>
+                    typeof item?.id === 'string' &&
+                    typeof item.name === 'string' &&
+                    typeof item.attached === 'boolean' &&
+                    Number.isInteger(item.pid) &&
+                    Number.isInteger(item.started) &&
+                    ['exit', 'rssKiB', 'cpuMs'].every((key) => !(key in item) || Number.isInteger(item[key]))
+            )
+        );
     }
     if ('changes' in value) {
         return (
